@@ -1,0 +1,16 @@
+#!RuleTest
+#test CDISC-SEND-0422 expect=executionError domain=SJ
+#library standard=sendig-dart version=1-2
+#note "SVY OQ9 (B5 S9, 2026-10-16): relation= takes its comparison from the two operand columns' DECLARED types, once per run. SJENDTC is typed Num and carries values while SJSTDTC is Char, so the two have no common order and the rule ERRORs naming both columns (the twin of CDISC-SEND-0398's scenario). Red before: the per-cell arm compared a Num current cell numerically and reported a violation."
+#expect-execution-error "SJENDTC is declared Num and SJSTDTC is declared Char"
+dataset SJ label="Subject Stages"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col SJSEQ   type=Num  label="Sequence Number"
+col SJSTDTC type=Char label="Start Date/Time of Repro Stage"
+col SJENDTC type=Num  label="End Date/Time of Repro Stage"
+---
+STUDY01 | SJ | R-001 | 1 | 2020-01-01 | 20200120
+STUDY01 | SJ | R-001 | 2 | 2020-01-15 | 20200201
+---

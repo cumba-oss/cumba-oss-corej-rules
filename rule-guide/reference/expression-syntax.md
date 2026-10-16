@@ -282,8 +282,8 @@ expression: 'date_part(AESTDTC) == date_part(AEENDTC)'
 `str(A) == str(B)` is an ordinary string equality of two converted values, whatever the two
 columns' types. (Until 2026-09-30 `str` was a comparison marker that selected type-insensitive
 equality; the function answers the same on every column operand — a number written inside `str` on
-the left side, which the marker read as `"3.0"` and the function reads as `"3"`, is not yet
-settled — no shipped rule writes one.)
+the left side, which the marker read as `"3.0"`, reads `"3"`: the plain notation, settled by owner
+ruling `SVY OQ4`, 2026-10-16.)
 
 > **Use one whenever the operands' own types do not already make the intended reading
 > unambiguous** — and prefer a conversion to a mode where both would express the requirement,

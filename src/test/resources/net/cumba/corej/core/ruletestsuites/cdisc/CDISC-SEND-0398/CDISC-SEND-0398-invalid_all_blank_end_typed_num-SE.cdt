@@ -1,0 +1,19 @@
+#!RuleTest
+#test CDISC-SEND-0398 expect=violation domain=SE
+#library standard=sendig version=3-1-1
+#note "B5 T5 (SVY OQ9 / OQ11, 2026-10-16): an operand column blank in every row takes no part in the declared-type decision - a provider may type an all-blank column either way (an XLSX study types a never-filled SEENDTC Num, a CSV study Char) - so a Num SEENDTC with no value beside a Char SESTDTC is NOT the mixed-types ERROR of the sibling scenario. The verdict is identity's: a missing end never corresponds to a present next start, so every Element but the last fires (D-3), exactly as the same data gives with SEENDTC typed Char. Planted control: with the all-blank exemption removed this scenario reads executionError."
+#expectViolationCount 2
+#expectViolationAt row=1 SESEQ=1 USUBJID=01-701-1015
+#expectViolationAt row=2 SESEQ=2 USUBJID=01-701-1015
+dataset SE label="Subject Elements"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col SESEQ   type=Num  label="Sequence Number"
+col SESTDTC type=Char label="Start Date/Time of Element"
+col SEENDTC type=Num  label="End Date/Time of Element"
+---
+STUDY01 | SE | 01-701-1015 | 1 | 2013-12-26 |
+STUDY01 | SE | 01-701-1015 | 2 | 2014-01-02 |
+STUDY01 | SE | 01-701-1015 | 3 | 2014-01-09 |
+---

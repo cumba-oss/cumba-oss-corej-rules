@@ -886,7 +886,7 @@ Splits the value on a literal delimiter into a list of tokens
 expression: 'not contains_all(var_codelist_coded_values("LIBRARY"), split_by(value(), ";"))` (`CDISC-SEND-0049`)'
 ```
 
-**Missing and empty** — A missing `x` yields **that missing value** — a single value, not a list (rulings register `D85c`); `""` yields the plain missing (`MIS`). Either way there are no tokens, so a membership test over it does not fire.
+**Missing and empty** — A missing `x` yields **that missing value** — a single value, not a list (rulings register `D85c`), so there are no tokens and a membership test over it does not fire. A present `""` is the one-token list `[""]` (tokens = delimiters + 1; owner ruling `SVY OQ2`, 2026-10-16). ⚠ A `[""]` list used as a needle list ([`contains_any`](#contains_any)) matches **every** present string, since every string contains `""`: a rule that means "no tokens ⇒ no finding" guards the split with `not empty(x)`, as every shipped `split_by` rule does.
 
 ### starts_with
 
@@ -931,7 +931,7 @@ Check:
   expression: 'empty(substring(AETERM, 2))'
 ```
 
-**Missing and empty** — A missing `x`, `start` or `length` yields **that operand's missing value**, identity kept (rulings register `D36`; two or more distinct identities collapse to `MIS`, `D86a`). `""` is evaluated literally against the bounds rather than being suppressed beforehand — `substring("", 1)` is a start past the end of a length-0 string, so it is the computed missing `MIS`.
+**Missing and empty** — A missing `x`, `start` or `length` yields **that operand's missing value**, identity kept (rulings register `D36`; two or more distinct identities collapse to `MIS`, `D86a`). `""` is evaluated literally against the bounds rather than being suppressed beforehand — `substring("", 1)` is a start past the end of a length-0 string, so it is the **empty slice `""`** (owner ruling `SVY OQ1`, 2026-10-16), as is `substring("abc", 4)`; a `start` below 1 or not a whole number, or a `length` that is not a whole number, is the plain missing `MIS`; a `length` of 0 or less is `""`.
 
 ⛔ **Type error on character bounds.** `start` and `length` must be numeric; a character column raises a rule ERROR. Convert with `num(...)`.
 
@@ -2715,7 +2715,7 @@ True when a following record in the group matches under `relation=`; authored un
 | `value` | column reference — or `duration(COL)` | yes | The column read on the next record, marked exactly as `name` is |
 | `within` | one column reference, or a one-element list | yes | The column that partitions the rows. May be a `$`-reference to a dataset-level string or one-element list of column names, or the expression such a binding holds, written in place — spliced as [`record_count`](#record_count)'s `group=` splices it (a per-row binding or expression is a load error; two or more spliced names make the rule ERROR: the slot takes one column). |
 | `by` | one column reference, or a one-element list `[asc(COL)]` / `[COL]` | yes | The sort key, ascending: exactly one column (`by=AESEQ` or `by=[asc(AESEQ)]`), **required** (a call without it fails to load) — `desc(…)`, two keys or a `nulls=` placement fail to load (*"… is not supported for …"*). The rows are ordered as [`sequence`](#sequence) and [`is_sorted_by`](#is_sorted_by) order a sort key: the key is **classified over the group's cells** — numeric when every present cell is a number (`AESEQ` `9` before `10`, in a character column of numeric text too), else ISO dates and datetimes part by part with a UTC offset applied first, then other text, after every dated value — and a blank (`""`, whitespace only) or missing key cell sorts **first**; a tie keeps file order. This is not [`is_last_in_group`](#is_last_in_group)'s order (by the column's type, a character column as text). The retired spelling `ordering=` fails to load with the hint *"ordering= is retired — write by=…"*. Written **by keyword only** — a positional key (`has_next_corresponding_record(…, AESEQ)`) fails to load with the hint *"has_next_corresponding_record takes its sort key by keyword — write by=AESEQ"*. May be a `$`-reference to a dataset-level string or one-element list of column names, or the expression such a binding holds, written in place — spliced as [`record_count`](#record_count)'s `group=` splices it (a per-row binding or expression is a load error; two or more spliced names make the rule ERROR: the slot takes one column). |
-| `relation` | string | no | How a record must relate to the next one: `"=="` (the default), `"<="` or `">="`, applied **in disjunction with** identity (it only widens what corresponds). Numeric cells compare as numbers, ISO dates under the date hull rule, and — only when both operands are written `duration(COL)` — durations under the duration hull rule |
+| `relation` | string | no | How a record must relate to the next one: `"=="` (the default), `"<="` or `">="`, applied **in disjunction with** identity (it only widens what corresponds). The comparison is chosen **once from the two columns' declared types** (owner ruling `SVY OQ9`, 2026-10-16): two numeric columns compare as numbers, two character columns as ISO dates under the date hull rule (numeric-looking text is not compared as numbers), a numeric column beside a character one is a rule ERROR naming both; a column blank in every row takes no part in that choice. Only when both operands are written `duration(COL)` — durations under the duration hull rule |
 | `keep_missings` | boolean | no | Whether a row with a missing key stays in its group |
 
 **Example**
@@ -5566,7 +5566,9 @@ expression: 'num(QVAL) > 8'
 ```
 
 **Missing and empty** — A missing input yields **that missing value**; text that is not a number,
-and `""`, yield the plain missing (`MIS`).
+and `""`, yield the plain missing (`MIS`) — and so does text whose number does not fit
+(`"1e400"`, `"Infinity"`, `"NaN"`; owner ruling `SVY OQ3`, 2026-10-16), exactly the text
+[`is_numeric`](#is_numeric) answers `false` for. A numeric cell is handed through as it is.
 
 **List form (element-wise)** — over a list at `x` — the cells of several columns ([`values`](#values): `num(values([X, Y]))`), a per-row list such as `split_by(…)`, or a `$`-list — the function answers **a list of the same length**, each element read as a number; `num(values([X, Y])) in [1, 2]` compares each element numerically, exactly as the scalar call answers it; a missing element answers as the scalar call answers a missing value, in its position, `[]` gives `[]` and a missing list stays that missing. The list is a per-row membership set on the right of `in`, and on the left of `in` it asks whether **any** element is a member; compared with a single value (`==`, `<`, …) it fails the rule's load when the list is known statically — over an unknown-typed `$` value it is the rule's run-time ERROR. `[X, Y]` with bare names is a list of column *names*: read the values with `values([X, Y])`.
 
@@ -5609,9 +5611,9 @@ The value as text — a cell's own text: a floating-point cell's cleaned plain t
 12-digit numeric cleaning; no `.0` on a whole number, never scientific), an integer cell's exact
 digits (a large integer stays exact), a character value as it is. A computed number (`str(AGE +
 1)`) is written in the same plain notation, and so is a written number (`str(3.0)` is `"3"`).
-`str(A) == str(B)` compares two values as text, whatever their column types. ⚑ Until 2026-09-30
-that comparison read a number written on its **left** side as `"3.0"`; whether the plain
-notation stays there is not yet settled — no shipped rule writes a number inside `str`.
+`str(A) == str(B)` compares two values as text, whatever their column types. (Until 2026-09-30
+that comparison read a number written on its **left** side as `"3.0"`; the plain notation is the
+settled answer — owner ruling `SVY OQ4`, 2026-10-16: `str(3.0)` is `"3"`.)
 
 | parameter | type | required | description |
 |---|---|---|---|
