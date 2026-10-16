@@ -9,10 +9,15 @@ Scope:
   Domains:
     Include:
     - "DM"
+Bindings:
+- name: "$origin_ok"
+  expression: "[\"Collected\", \"CRF\"]"
 Check:
   expression: >-
     equalsIgnoreCase(varname(), "BRTHDTC") and not empty(var_name("DEFINE")) and
     max_value_length(variable_name) > 0 and var_origin_type("DEFINE") not in ["Collected", "CRF"]
+    and not (empty(var_origin_type("DEFINE")) and var_vlm_has_origin("DEFINE") == true and
+    contains_all($origin_ok, var_vlm_origin_types("DEFINE")))
 Outcome:
   Message: "BRTHDTC is populated but its Origin (Type) declared in the Define-XML\
     \ document is not Collected."

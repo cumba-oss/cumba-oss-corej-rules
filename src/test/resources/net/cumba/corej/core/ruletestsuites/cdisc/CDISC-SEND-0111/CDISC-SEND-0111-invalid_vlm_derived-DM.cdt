@@ -1,0 +1,15 @@
+#!RuleTest
+#test CDISC-SEND-0111 expect=violation domain=DM
+#note "Value-level-only origin with one entry Derived -> not every value-level origin is Collected -> 1 violation on BRTHDTC."
+#library standard=sendig version=3-1-1
+#define-xml CDISC-SEND-0111-vlm-derived-define.xml
+#expectViolationCount 1
+#expectViolationAt variable_name=BRTHDTC
+dataset DM
+col STUDYID type=Char
+col USUBJID type=Char
+col SEX type=Char
+col BRTHDTC type=Char
+---
+S1 | S1-001 | M | 2020-01-01
+S1 | S1-002 | F | 2020-02-01

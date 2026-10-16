@@ -4172,6 +4172,27 @@ Whether EVERY value-level entry of the variable has an origin (a `def:Origin` el
 expression: 'not empty(var_name("DEFINE")) and empty(var_origin_type("DEFINE")) and var_vlm_has_origin("DEFINE") != true'
 ```
 
+### var_vlm_origin_types
+
+`var_vlm_origin_types([x,] "DEFINE")` → **value**
+
+The distinct origin types of the variable's value-level entries, as a list in value-list order — an entry without an origin (no `def:Origin` element and no v2.0 `@Origin` attribute), or whose value-level `ItemDef` does not resolve, contributes `""`. `[]` without a usable value list, and `[]` for a variable the define does not declare (a list cannot be missing — guard with `not empty(var_name("DEFINE"))`). One answer per variable; with `var_vlm_has_origin` it answers "every value-level origin is X". Compose it with `contains_all` against a `$`-bound list literal — the allowed values first (`contains_all` does not take a list literal as its first operand). `DEFINE` only.
+
+| parameter | type | required | description |
+|---|---|---|---|
+| `x` | string, or a per-row expression | no | The variable's name as a string (`"AETERM"`) or an expression whose value names it; a bare column fails to load; defaults to the variable being iterated |
+| `level` | level | yes | Which metadata to read — supported here: `DEFINE` |
+
+**Example**
+
+```yaml
+Bindings:
+- name: "$origin_ok"
+  expression: '["Collected", "CRF"]'
+Check:
+  expression: 'empty(var_origin_type("DEFINE")) and var_vlm_has_origin("DEFINE") == true and contains_all($origin_ok, var_vlm_origin_types("DEFINE"))'
+```
+
 ### var_label
 
 `var_label([x,] [level])` → **value**
