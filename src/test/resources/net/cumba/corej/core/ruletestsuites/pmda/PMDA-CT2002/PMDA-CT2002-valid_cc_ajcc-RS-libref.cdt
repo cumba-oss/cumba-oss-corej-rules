@@ -1,0 +1,17 @@
+#!RuleTest
+#test PMDA-CT2002 expect=noViolation domain=RS
+#note "On OUR metadata store (sdtmct-2026-03-27 bound): RSCAT 'AJCC V7' is a CCCAT term (and an ONCRSCAT one, so RSCAT itself passes); AJCC101 / 'AJCC1-Anatomic Stage' are terms of the bound CT's AJCC v7 Test Code / Test Name lists (class read from the NCI preferred term); RSSTRESC 'STAGE IIA' is in no oncology list -> silent. Red against the rule without the exemption (3 findings)."
+#library-ref standard=sdtmig version=3-4 ct=sdtmct-2026-03-27
+#expectViolationCount 0
+dataset RS label="Disease Response and Clin Classification"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col RSSEQ    type=Num  label="Sequence Number"
+col RSTESTCD type=Char label="Assessment Short Name"
+col RSTEST   type=Char label="Assessment Name"
+col RSCAT    type=Char label="Category for Assessment"
+col RSORRES  type=Char label="Result or Finding in Original Units"
+col RSSTRESC type=Char label="Character Result/Finding in Std Format"
+---
+S1 | RS | 001 | 1 | AJCC101 | AJCC1-Anatomic Stage | AJCC V7 | STAGE IIA | STAGE IIA

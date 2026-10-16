@@ -12,13 +12,27 @@ Scope:
   Domains:
     Include:
     - "ALL"
+Bindings:
+- name: "$cc_categories"
+  expression: "ct_class_terms(ct_class=\"Clinical Classification\", ct_role=\"Category\"\
+    )"
+- name: "$cc_test_codes"
+  expression: "ct_class_terms(ct_class=\"Clinical Classification\", ct_role=\"Test\
+    \ Code\")"
+- name: "$cc_test_names"
+  expression: "ct_class_terms(ct_class=\"Clinical Classification\", ct_role=\"Test\
+    \ Name\")"
 Check:
   expression: >-
     var_codelist_extensible("LIBRARY") == false and not empty(var_codelist_coded_values("LIBRARY"))
-    and not empty(value()) and value() not in var_codelist_coded_values("LIBRARY")
+    and not empty(value()) and value() not in var_codelist_coded_values("LIBRARY") and not (RSCAT in
+    $cc_categories and (upper(varname()) == "RSSTRESC" or upper(varname()) == "RSTESTCD" and value()
+    in $cc_test_codes or upper(varname()) == "RSTEST" and value() in $cc_test_names))
 Outcome:
   Message: "The value is not a term in the non-extensible CDISC controlled terminology\
     \ codelist the CDISC Library defines for this variable."
+  Output_Variables:
+  - "!RSCAT"
 Source:
   Message: "Variable value not found in non-extensible codelist"
   Description: "Variable must be populated with terms from its CDISC controlled terminology\

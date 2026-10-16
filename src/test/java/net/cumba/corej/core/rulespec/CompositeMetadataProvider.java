@@ -180,6 +180,26 @@ final class CompositeMetadataProvider implements MetadataProvider
     }
 
 
+    // Same precedence as getCodelist: a spec mock's non-empty answer wins, the store-backed
+    // library answers otherwise. A capability (PLAN-ct-class-exemption-data-rules §4.2):
+    // inheriting the empty default would silently turn every ct_class_terms exemption off here.
+    @Override
+    public List<net.cumba.datatable.metadata.ICodeList> getCodelistsOfClass(String aQrsClass,
+            String aRole)
+    {
+        if (mock != null)
+        {
+            List<net.cumba.datatable.metadata.ICodeList> fromMock = mock
+                    .getCodelistsOfClass(aQrsClass, aRole);
+            if (!fromMock.isEmpty())
+            {
+                return fromMock;
+            }
+        }
+        return stored != null ? stored.getCodelistsOfClass(aQrsClass, aRole) : List.of();
+    }
+
+
     /**
      * ⚠⚠ Delegated — the sibling of the codelist accessors above ({@link #getCodelistTerms},
      * {@link #getCodelist}), and the one that was missed. The interface default is {@code Map.of()}

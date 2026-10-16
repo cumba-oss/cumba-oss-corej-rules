@@ -4797,6 +4797,39 @@ Check:
 
 **When there is nothing to answer** — ⚠ **the rule is SKIPPED**, an exception to the totality rule above: when the named codelists resolve no term in the selected representation — a codelist the Library does not hold, or a shape the metadata store cannot serve — the answer is *library not available* (*"Rule skipped — library returned no data for codelist_terms"*), never an empty list a `not in` would fire over.
 
+See also [`ct_class_terms`](#ct_class_terms), which reads codelists by their QRS class and role instead of by name — and whose empty answer is an **answer**, not a SKIP.
+
+### ct_class_terms
+
+`ct_class_terms(ct_class=, ct_role=)` → **value (a list)**
+
+The term submission values of every codelist of the run's **bound** controlled terminology whose CDISC QRS class and role equal the arguments, as one de-duplicated list in CT order. The class and role are read from the codelist's NCI preferred term: `"CDISC Clinical Classification HAMD 17 Test Code Terminology"` is class `Clinical Classification`, role `Test Code`. Built for **class exemptions**: since SDTMIG 3.3 the RS dataset holds clinical classifications, each instrument with its own codelists, while the Library binds `RSTESTCD` / `RSTEST` / `RSSTRESC` to the oncology lists only.
+
+| parameter | type | required | description |
+|---|---|---|---|
+| `ct_class` | string | yes | The QRS class: `"Clinical Classification"`, `"Questionnaire"` or `"Functional Test"`. Any other value fails to load |
+| `ct_role` | string | yes | The role inside the instrument: `"Test Code"`, `"Test Name"`, `"Original Response"`, `"Character Response"` or `"Category"`. Any other value fails to load |
+
+A **registry function** and an **aggregate**: one list for the dataset, computed once per rule and dataset and read by every row. Both parameters are read once per call and must be string literals of their closed vocabularies. It answers submission values only — for a C-code question use `codelist_terms(…, returntype="code")`. It reads only the CT the run bound (the run's CT selection); it never picks a package on its own. It needs the CDISC Library: without one the rule is **SKIPPED** (*"Rule skipped — no Library access"*).
+
+**Example**
+
+```yaml
+Bindings:
+- name: "$cc_categories"
+  expression: 'ct_class_terms(ct_class="Clinical Classification", ct_role="Category")'
+- name: "$cc_test_codes"
+  expression: 'ct_class_terms(ct_class="Clinical Classification", ct_role="Test Code")'
+Check:
+  expression: >-
+    value() not in var_codelist_coded_values("LIBRARY") and
+    not (RSCAT in $cc_categories and upper(varname()) == "RSTESTCD" and value() in $cc_test_codes)
+```
+
+The example above is the complete call.
+
+**When there is nothing to answer** — **the empty list**, never a SKIP (unlike `codelist_terms`): no CT bound, or no codelist of that class and role in it (every SEND run has no Clinical Classification codelist). An exemption written as `value() in $list` then never applies, and the rule runs exactly as it would without it.
+
 
 ### define_available
 

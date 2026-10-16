@@ -107,12 +107,16 @@ class CaseFoldedNameTestCensusTest
 
     private static final int EXPECTED_FOLDED_SITES = 193;
 
-    private static final int EXPECTED_FOLDED_MEMBERSHIP_RULES = 50;
+    // 2026-10-16 (PLAN-ct-class-exemption-data-rules C9): +4 rules — FDA/PMDA-CT2001 / -CT2002
+    // exempt RS clinical classifications by `upper(varname()) == "RSSTRESC" / "RSTESTCD" /
+    // "RSTEST"` (3 sites each, +12 below).
+    private static final int EXPECTED_FOLDED_MEMBERSHIP_RULES = 54;
 
     // 2026-10-15 (rule round 2026-10-15, FDA/PMDA-SD1076): membership sites 124 -> 128, rules
     // unchanged. Each SD1076 now tests `upper(varname()) not in` the three core-filtered IG lists
     // ($ig_req / $ig_exp / $ig_perm) instead of one $library_order: +2 sites per rule.
-    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 128;
+    // 2026-10-16 (PLAN-ct-class-exemption-data-rules C9): 128 -> 140, the 12 RS exemption sites.
+    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 140;
 
     private static final Set<String> PREDICATES = Set.of("ends_with", "starts_with", "contains",
             "does_not_contain", "prefix_matches", "suffix_matches");

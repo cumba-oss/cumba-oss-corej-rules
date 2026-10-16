@@ -1,0 +1,26 @@
+#!RuleTest
+#test PMDA-CT2002 expect=violation domain=RS
+#note "The exemption reads the ROLE as well as the class (CC2): row 1 puts a Test NAME value ('HAMD1-Agitation') in RSTESTCD under a CCCAT category, which no Clinical Classification Test Code list holds -> fires; row 2's HAMD101 is a Test Code term -> silent."
+#library standard=sdtmig version=3-4
+#library variable-metadata RS RSTESTCD codelist=ONCRTSCD codelist_extensible=true codelist_coded_values="[\"OVRLRESP\",\"TRGRESP\"]"
+#library codelist-terms CCCAT "HAMD 17" "HAM-A"
+#library codelist-meta CCCAT ccode=C118971 pref="CDISC Clinical Classification Category Terminology"
+#library codelist-terms HAMD1TC HAMD101 HAMD102
+#library codelist-meta HAMD1TC ccode=C100138 pref="CDISC Clinical Classification HAMD 17 Test Code Terminology"
+#library codelist-terms HAMD1TN "HAMD1-Depressed Mood" "HAMD1-Agitation"
+#library codelist-meta HAMD1TN ccode=C100137 pref="CDISC Clinical Classification HAMD 17 Test Name Terminology"
+#expectViolationCount 1
+#expectViolationAt variable_name=RSTESTCD variable_value="HAMD1-Agitation"
+dataset RS label="Disease Response and Clin Classification"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col RSSEQ    type=Num  label="Sequence Number"
+col RSTESTCD type=Char label="Assessment Short Name"
+col RSTEST   type=Char label="Assessment Name"
+col RSCAT    type=Char label="Category for Assessment"
+col RSORRES  type=Char label="Result or Finding in Original Units"
+col RSSTRESC type=Char label="Character Result/Finding in Std Format"
+---
+S1 | RS | 001 | 1 | HAMD1-Agitation | HAMD1-Agitation | HAMD 17 | 1 | 1
+S1 | RS | 001 | 2 | HAMD101 | HAMD1-Depressed Mood | HAMD 17 | 2 | 2

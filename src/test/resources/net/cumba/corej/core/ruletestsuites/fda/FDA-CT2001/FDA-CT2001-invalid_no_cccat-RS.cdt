@@ -1,0 +1,29 @@
+#!RuleTest
+#test FDA-CT2001 expect=violation domain=RS
+#note "The exemption is gated on RSCAT being a CCCAT term (CC2, the IG's own test): RSCAT 'MY SCALE' is not one, so the instrument codes and the score are judged against the non-extensible oncology lists the Library binds -> fires on RSTESTCD, RSTEST and RSSTRESC."
+#library standard=sdtmig version=3-4
+#library variable-metadata RS RSTESTCD codelist=ONCRTSCD codelist_extensible=false codelist_coded_values="[\"OVRLRESP\",\"TRGRESP\"]"
+#library variable-metadata RS RSTEST codelist=ONCRTS codelist_extensible=false codelist_coded_values="[\"Overall Response\",\"Target Response\"]"
+#library variable-metadata RS RSSTRESC codelist=ONCRSR codelist_extensible=false codelist_coded_values="[\"CR\",\"PR\",\"SD\",\"PD\"]"
+#library codelist-terms CCCAT "HAMD 17" "HAM-A"
+#library codelist-meta CCCAT ccode=C118971 pref="CDISC Clinical Classification Category Terminology"
+#library codelist-terms HAMD1TC HAMD101 HAMD102
+#library codelist-meta HAMD1TC ccode=C100138 pref="CDISC Clinical Classification HAMD 17 Test Code Terminology"
+#library codelist-terms HAMD1TN "HAMD1-Depressed Mood" "HAMD1-Agitation"
+#library codelist-meta HAMD1TN ccode=C100137 pref="CDISC Clinical Classification HAMD 17 Test Name Terminology"
+#expectViolationCount 3
+#expectViolationAt variable_name=RSTESTCD variable_value=HAMD101
+#expectViolationAt variable_name=RSTEST variable_value="HAMD1-Depressed Mood"
+#expectViolationAt variable_name=RSSTRESC variable_value=17
+dataset RS label="Disease Response and Clin Classification"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col RSSEQ    type=Num  label="Sequence Number"
+col RSTESTCD type=Char label="Assessment Short Name"
+col RSTEST   type=Char label="Assessment Name"
+col RSCAT    type=Char label="Category for Assessment"
+col RSORRES  type=Char label="Result or Finding in Original Units"
+col RSSTRESC type=Char label="Character Result/Finding in Std Format"
+---
+S1 | RS | 001 | 1 | HAMD101 | HAMD1-Depressed Mood | MY SCALE | 17 | 17

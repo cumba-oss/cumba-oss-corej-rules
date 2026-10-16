@@ -1,0 +1,26 @@
+#!RuleTest
+#test FDA-CT2001 expect=noViolation domain=RS
+#note "CC4 (b), owner 2026-10-15: RSSTRESC of a clinical-classification record (RSCAT a CCCAT term) is not judged against the non-extensible oncology list, whatever its value - a score ('17', the IG: 'may be a score') or a value in no list. Row 3 (oncology, a term of the list) stays judged and passes. Red against the rule without the exemption (2 findings)."
+#library standard=sdtmig version=3-4
+#library variable-metadata RS RSSTRESC codelist=ONCRSR codelist_extensible=false codelist_coded_values="[\"CR\",\"PR\",\"SD\",\"PD\"]"
+#library codelist-terms CCCAT "HAMD 17" "HAM-A"
+#library codelist-meta CCCAT ccode=C118971 pref="CDISC Clinical Classification Category Terminology"
+#library codelist-terms HAMD1TC HAMD101 HAMD102
+#library codelist-meta HAMD1TC ccode=C100138 pref="CDISC Clinical Classification HAMD 17 Test Code Terminology"
+#library codelist-terms HAMD1TN "HAMD1-Depressed Mood" "HAMD1-Agitation"
+#library codelist-meta HAMD1TN ccode=C100137 pref="CDISC Clinical Classification HAMD 17 Test Name Terminology"
+#expectViolationCount 0
+dataset RS label="Disease Response and Clin Classification"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col RSSEQ    type=Num  label="Sequence Number"
+col RSTESTCD type=Char label="Assessment Short Name"
+col RSTEST   type=Char label="Assessment Name"
+col RSCAT    type=Char label="Category for Assessment"
+col RSORRES  type=Char label="Result or Finding in Original Units"
+col RSSTRESC type=Char label="Character Result/Finding in Std Format"
+---
+S1 | RS | 001 | 1 | HAMD101 | HAMD1-Depressed Mood | HAMD 17 | 17 | 17
+S1 | RS | 001 | 2 | HAMD102 | HAMD1-Agitation | HAMD 17 | MODERATE | NOT A LISTED TERM
+S1 | RS | 002 | 1 | OVRLRESP | Overall Response | RECIST 1.1 | CR | CR
