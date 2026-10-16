@@ -1510,7 +1510,7 @@ Check:
 
 ### earliest_date
 
-`earliest_date(a, b)` → **value**
+`earliest_date(a, b, ties=)` → **value**
 
 The earlier of two dates — exactly what [`min_date`](#min_date) answers over a group holding the two cells `a` and `b`: the same candidate rule and the same determinability rule, in the same accumulator, so the two can never drift. Written for a SEND subject's first dose, which is the earlier of the subject's own first dose and its pools' (recipe 9).
 
@@ -1518,10 +1518,13 @@ The earlier of two dates — exactly what [`min_date`](#min_date) answers over a
 |---|---|---|---|
 | `a` | date | yes | The first date — a column, a `date(…)` conversion, or a date-valued binding such as a `min_date(…)` result. Positional, or by name (`a=`) |
 | `b` | date | yes | The second date, likewise. Positional, or by name (`b=`) |
+| `ties` | `"hull"` · `"precise"` | no | How a same-day tie is broken — see **Ties** below. `"hull"` (the default) answers the wider hull; `"precise"` the more precise value. A string literal (a column, a binding or another word fails the rule's load); positional as the third argument, or by name (`ties=`) |
 
-Exactly two arguments; more than two nest (`earliest_date(a, earliest_date(b, c))`), which is exact for determinate operands but not the three-way extreme once an inner pair is undeterminable. A string literal argument fails the rule's load (a type error, `stage A: PARAMETER_TYPE`), as does a number literal — write `earliest_date(date("2012-06"), date("2012-06-01"))`. The result is a **date**, so it meets `date(X) != …` and `date(X) == …` as a date. A **numeric column** is not refused: a number is never a complete calendar date, so it never wins — beside a date it makes the answer undeterminable (no answer) unless its text reads as a year (`2020`), which it then is — a partial date the other date can still beat — exactly as inside `min_date`. When the two arguments differ in column type (a numeric `EXSTDTC` read from an Excel serial beside a character one), the answer is typed as text, which only a character date or a missing can be. A numeric column passed directly as an argument is **observed** as a numeric date read, not an error — the same observe-only treatment `date()` over a numeric column has (`D55`). There is no `missing_values=` parameter: a per-part `indeterminate` belongs on the grouped call that feeds it.
+Two dates and the optional `ties`; more than two dates nest (`earliest_date(a, earliest_date(b, c))`), which is exact for determinate operands but not the three-way extreme once an inner pair is undeterminable. A string literal argument fails the rule's load (a type error, `stage A: PARAMETER_TYPE`), as does a number literal — write `earliest_date(date("2012-06"), date("2012-06-01"))`. The result is a **date**, so it meets `date(X) != …` and `date(X) == …` as a date. A **numeric column** is not refused: a number is never a complete calendar date, so it never wins — beside a date it makes the answer undeterminable (no answer) unless its text reads as a year (`2020`), which it then is — a partial date the other date can still beat — exactly as inside `min_date`. When the two arguments differ in column type (a numeric `EXSTDTC` read from an Excel serial beside a character one), the answer is typed as text, which only a character date or a missing can be. A numeric column passed directly as an argument is **observed** as a numeric date read, not an error — the same observe-only treatment `date()` over a numeric column has (`D55`). There is no `missing_values=` parameter: a per-part `indeterminate` belongs on the grouped call that feeds it.
 
-**Determinability (EC-46)** — as `min_date`: the determined candidate that reaches every possible completion of the other wins, and its own cell is the answer. `earliest_date(date("2012-06"), date("2012-06-01"))` is `2012-06-01`; `earliest_date(date("2012-06"), date("2012-06-02"))` has no answer (the partial could be the 1st); two partials have no answer; a present value that cannot be positioned (`UNK`, `2020-02-30`) makes the answer undeterminable. On equal text `a` wins.
+**Determinability (EC-46)** — as `min_date`: the determined candidate that reaches every possible completion of the other wins, and its own cell is the answer. `earliest_date(date("2012-06"), date("2012-06-01"))` is `2012-06-01`; `earliest_date(date("2012-06"), date("2012-06-02"))` has no answer (the partial could be the 1st); two partials have no answer; a present value that cannot be positioned (`UNK`, `2020-02-30`) makes the answer undeterminable. On identical text `a` wins.
+
+**Ties** — as [`min_date`](#min_date)'s, in the one accumulator: by default (`ties="hull"`) a date beside a same-day datetime answers the **date** (its hull starts at 00:00, and a same-edge `…T00:00` yields to it in either order); with `ties="precise"` it answers the **datetime** — `earliest_date(date("2020-01-01"), date("2020-01-01T08:00"), ties="precise")` is `2020-01-01T08:00`. One instant spelt twice answers the longer text in both modes. The argument order never decides.
 
 **Example**
 
@@ -1529,11 +1532,11 @@ Exactly two arguments; more than two nest (`earliest_date(a, earliest_date(b, c)
 # CDISC-SEND-0305
 Bindings:
 - name: "$min_ex_exstdtc"
-  expression: 'min_date(EXSTDTC, domain="EX", group=[USUBJID])'
+  expression: 'min_date(EXSTDTC, domain="EX", group=[USUBJID], ties="precise")'
 - name: "$pool_min_exstdtc"
-  expression: 'min_date(min_date(EXSTDTC, domain="EX", group=[POOLID], filter=(not empty(POOLID))), domain="POOLDEF", group=[USUBJID])'
+  expression: 'min_date(min_date(EXSTDTC, domain="EX", group=[POOLID], filter=(not empty(POOLID)), ties="precise"), domain="POOLDEF", group=[USUBJID], ties="precise")'
 - name: "$first_exstdtc"
-  expression: 'earliest_date($min_ex_exstdtc, $pool_min_exstdtc)'
+  expression: 'earliest_date($min_ex_exstdtc, $pool_min_exstdtc, ties="precise")'
 Check:
   expression: 'not empty(RFXSTDTC) and (USUBJID in $ex_usubjid or $pool_ex_rows > 0) and RFXSTDTC != $first_exstdtc'
 ```
@@ -1733,7 +1736,7 @@ expression: 'is_valid_duration(--ELTM)'
 
 ### latest_date
 
-`latest_date(a, b)` → **value**
+`latest_date(a, b, ties=)` → **value**
 
 The later of two dates — exactly what [`max_date`](#max_date) answers over a group holding the two cells `a` and `b`, in the other direction from [`earliest_date`](#earliest_date), whose parameters, nesting, typing and missing rules it shares. Written for a SEND subject's last dose (`CDISC-SEND-0306`: the later of the subject's own latest `EXENDTC` and its pools').
 
@@ -1741,8 +1744,9 @@ The later of two dates — exactly what [`max_date`](#max_date) answers over a g
 |---|---|---|---|
 | `a` | date | yes | The first date — a column, a `date(…)` conversion, or a date-valued binding. Positional, or by name (`a=`) |
 | `b` | date | yes | The second date, likewise. Positional, or by name (`b=`) |
+| `ties` | `"hull"` · `"precise"` | no | How a same-day tie is broken — see **Ties** below. `"hull"` (the default) answers the wider hull; `"precise"` the more precise value. A string literal (a column, a binding or another word fails the rule's load); positional as the third argument, or by name (`ties=`) |
 
-**Determinability (EC-46)** — as `max_date`: `latest_date(date("2012-06"), date("2012-06-30"))` is `2012-06-30`; `latest_date(date("2012-06"), date("2012-06-15"))` has no answer (the partial could be the 30th). A date beside a datetime of the same day answers the date, whose hull ends at the end of the day.
+**Determinability (EC-46)** — as `max_date`: `latest_date(date("2012-06"), date("2012-06-30"))` is `2012-06-30`; `latest_date(date("2012-06"), date("2012-06-15"))` has no answer (the partial could be the 30th). A date beside a datetime of the same day answers the date by default (`ties="hull"`: its hull ends at the end of the day) and the datetime under `ties="precise"` — as [`max_date`](#max_date)'s **Ties**.
 
 **Example**
 
@@ -1750,11 +1754,11 @@ The later of two dates — exactly what [`max_date`](#max_date) answers over a g
 # CDISC-SEND-0306
 Bindings:
 - name: "$latest_exendtc"
-  expression: 'max_date(EXENDTC, domain="EX", missing_values="indeterminate", group=[USUBJID])'
+  expression: 'max_date(EXENDTC, domain="EX", missing_values="indeterminate", group=[USUBJID], ties="precise")'
 - name: "$pool_latest_exendtc"
-  expression: 'max_date(max_date(EXENDTC, domain="EX", missing_values="indeterminate", group=[POOLID], filter=(not empty(POOLID))), domain="POOLDEF", group=[USUBJID])'
+  expression: 'max_date(max_date(EXENDTC, domain="EX", missing_values="indeterminate", group=[POOLID], filter=(not empty(POOLID)), ties="precise"), domain="POOLDEF", group=[USUBJID], ties="precise")'
 - name: "$last_exendtc"
-  expression: 'latest_date($latest_exendtc, $pool_latest_exendtc)'
+  expression: 'latest_date($latest_exendtc, $pool_latest_exendtc, ties="precise")'
 Check:
   expression: 'not empty(RFXENDTC) and (USUBJID in $ex_subjects or $pool_ex_rows > 0) and RFXENDTC != $last_exendtc and RFXENDTC != $last_exstdtc'
 ```
@@ -2099,11 +2103,11 @@ identity.
 
 ### max_date
 
-`max_date(name, group=, domain=, filter=, keep_missings=, missing_values=)` → **value**
+`max_date(name, group=, domain=, filter=, keep_missings=, missing_values=, ties=)` → **value**
 
 The latest date in a column **per group**, broadcast to every row of the group; a value that
 cannot be positioned yields no value. A registry function; the parameters are
-`max`'s, plus `missing_values`:
+`max`'s, plus `missing_values` and `ties`:
 
 | parameter | type | required | description |
 |---|---|---|---|
@@ -2113,12 +2117,33 @@ cannot be positioned yields no value. A registry function; the parameters are
 | `group` | list of columns | **yes** | Columns whose combined value defines a group — on the target dataset; the value is read per row of the evaluated dataset by the same columns (an absent group column partitions nothing, on both sides). A member may be [qualified](#qualified-group-members) (`DM.RPATHCD`) with `domain`. A member may be a `$`-reference to a dataset-level **list of column names**, or the expression such a binding holds, written in place — spliced exactly as [`record_count`](#record_count)'s `group=` splices it (a dataset-level string is one name; a per-row binding or expression is a load error; a bare `group=$names` / `group=<expression>` is the one-member list); a spliced member is never qualified under `domain`. |
 | `keep_missings` | boolean | no | Whether a row with a missing group key stays in its group (default `true`: the blank key forms its own group) |
 | `missing_values` | `"skip"` · `"indeterminate"` | no | How a missing input affects the result: skipped (the default), or making the group's extreme undeterminable (EC-51). `"indeterminate"` may only be consumed by a negative-polarity comparison (`!=`); a positive one (`<`, `==`, …) is a load error, because it would read "no value" as "no violation" |
+| `ties` | `"hull"` · `"precise"` | no | How a same-day tie is broken — see **Ties** below. `"hull"` (the default) answers the wider hull (an ordering check); `"precise"` the more precise of same-day values (a copy check, `D130`). A string literal; any other word is a load error |
 
 **Determinability (EC-46).** The extreme is answered only when a fully determined candidate wins
 against every possible completion of every other candidate: `max{2012-06, 2012-06-15}` has no
 answer (the partial could be the 30th), `max{2012-06, 2012-06-30}` is `2012-06-30`. A present
 value that cannot be positioned (`UNK`, a masked day) makes the group's extreme undeterminable.
 The answer is the winning cell's own text.
+
+**Ties** (`PLAN-date-extreme-precision-tie`, rulings register `DTB`). Values of the same day at
+different precision tie on the hull rule — `2020-01-01` could be as late as `23:59:59`, so
+`max{2020-01-01, 2020-01-01T08:00}` reaches the extreme with either. `ties=` decides:
+
+- `"hull"` (the default) — the **wider hull**: the date. An **ordering** check wants it — the date
+  could be the later record (`date(SSDTC) < $max_ds_dsstdtc`).
+- `"precise"` — the **more precise value**, at every nesting step (date ⊃ minute ⊃ second): the
+  latest value that contains no other, here `2020-01-01T08:00`. A **copy** check wants it — the
+  derivation copies the extreme as precisely as it is known, and the copy is compared as text
+  (`D130`): `RFXENDTC != $max_ex_exendtc` with `ties="precise"` is quiet for `2020-01-01T08:00`
+  and fires for `2020-01-01`. Hour precision (`…T08`) and an interval are not determined values:
+  they never win, and where one lies inside the winning day and could be the later value, the
+  answer stays the hull's.
+- In both modes **one instant spelt twice** (`…T09:00+01:00` / `…T08:00Z`, a fraction of a second
+  / none) answers the **longer text**, then the text order (descending for a max, ascending for a
+  min) — so the answer never depends on the row order.
+
+Determinability is unchanged: a partial or unpositionable candidate decides exactly as above
+before any tie is broken.
 
 **One positional argument**, as for `max`: `max_date(DSSTDTC, DS, group=[USUBJID])` is a load
 error naming the keyword spelling (`domain="DS"`), never a read of `DS`.
@@ -2128,7 +2153,7 @@ error naming the keyword spelling (`domain="DS"`), never a read of `DS`.
 ```yaml
 Bindings:
 - name: "$max_ex_exendtc"
-  expression: 'max_date(EXENDTC, domain="EX", missing_values="indeterminate", group=[USUBJID])'
+  expression: 'max_date(EXENDTC, domain="EX", missing_values="indeterminate", group=[USUBJID], ties="precise")'
 Check:
   expression: 'USUBJID in $ex_usubjid and RFXENDTC != $max_ex_exstdtc and RFXENDTC != $max_ex_exendtc'
 ```
@@ -2149,12 +2174,14 @@ candidate, and a row of the evaluated dataset whose key has no group. `!=` again
 
 ### min_date
 
-`min_date(name, group=, domain=, filter=, keep_missings=, missing_values=)` → **value**
+`min_date(name, group=, domain=, filter=, keep_missings=, missing_values=, ties=)` → **value**
 
 The earliest date in a column per group — the same contract as `max_date`, in the other direction
 (`min{2012-06, 2012-06-01}` is `2012-06-01`; `min{2012-06, 2012-06-02}` has no answer, the
-partial could be the 1st). Its parameters, its `--` resolution in `domain=` and its **one positional
-argument** are `max_date`'s: `min_date(DSSTDTC, DS, group=[USUBJID])` is a load error naming the
+partial could be the 1st). Its parameters, its **Ties** (in the other direction: `"precise"` answers
+the earliest value that contains no other — `min{2020-01-01, 2020-01-01T08:00}` is `…T08:00` —
+and an equal-hull pair the longer text, then the ascending text order), its `--` resolution in
+`domain=` and its **one positional argument** are `max_date`'s: `min_date(DSSTDTC, DS, group=[USUBJID])` is a load error naming the
 keyword spelling.
 
 | parameter | type | required | description |
@@ -2165,25 +2192,30 @@ keyword spelling.
 | `group` | list of columns | **yes** | Columns whose combined value defines a group — on the target dataset; the value is read per row of the evaluated dataset by the same columns (an absent group column partitions nothing, on both sides). A member may be [qualified](#qualified-group-members) (`DM.RPATHCD`) with `domain`. A member may be a `$`-reference to a dataset-level **list of column names**, or the expression such a binding holds, written in place — spliced exactly as [`record_count`](#record_count)'s `group=` splices it (a dataset-level string is one name; a per-row binding or expression is a load error; a bare `group=$names` / `group=<expression>` is the one-member list); a spliced member is never qualified under `domain`. |
 | `keep_missings` | boolean | no | Whether a row with a missing group key stays in its group (default `true`: the blank key forms its own group) |
 | `missing_values` | `"skip"` · `"indeterminate"` | no | How a missing input affects the result: skipped (the default), or making the group's extreme undeterminable (EC-51). `"indeterminate"` may only be consumed by a negative-polarity comparison (`!=`); a positive one (`<`, `==`, …) is a load error, because it would read "no value" as "no violation" |
+| `ties` | `"hull"` · `"precise"` | no | How a same-day tie is broken — see **Ties** below. `"hull"` (the default) answers the wider hull (an ordering check); `"precise"` the more precise of same-day values (a copy check, `D130`). A string literal; any other word is a load error |
 
 **Example**
 
 ```yaml
 Bindings:
 - name: "$min_ds_dsstdtc"
-  expression: 'min_date(DSSTDTC, domain="DS", group=[USUBJID], filter=(DSDECOD=="INFORMED CONSENT OBTAINED"))'
+  expression: 'min_date(DSSTDTC, domain="DS", group=[USUBJID], filter=(DSDECOD=="INFORMED CONSENT OBTAINED"), ties="precise")'
 Check:
   expression: 'not empty(DSSTDTC) and DSDECOD == "INFORMED CONSENT OBTAINED" and present_on_multiple_rows_within(DSDECOD, within=USUBJID) and $min_ds_dsstdtc == DSSTDTC and $min_ds_dsstdtc != DM.RFICDTC'
 ```
 
-**Minimal — required parameters only**
+**Minimal — required parameters only** — `CDISC-CG0143`'s earliest-record selector, an ordering
+question that keeps the default hull; its copy check reads a second, informed-consent-filtered
+binding with `ties="precise"`:
 
 ```yaml
 Bindings:
 - name: "$min_ds_dsstdtc"
   expression: 'min_date(DSSTDTC, domain="DS", group=[USUBJID])'
+- name: "$min_ic_dsstdtc"
+  expression: 'min_date(DSSTDTC, domain="DS", group=[USUBJID], filter=(DSDECOD=="INFORMED CONSENT OBTAINED"), ties="precise")'
 Check:
-  expression: 'DSDECOD == "INFORMED CONSENT OBTAINED" and not empty(DSSTDTC) and DSSTDTC == $min_ds_dsstdtc and not empty(DM.RFICDTC) and DM.RFICDTC != $min_ds_dsstdtc'
+  expression: 'DSDECOD == "INFORMED CONSENT OBTAINED" and not empty(DSSTDTC) and DSSTDTC == $min_ds_dsstdtc and not empty(DM.RFICDTC) and DM.RFICDTC != $min_ic_dsstdtc'
 ```
 
 **When there is nothing to answer** — **missing**, as for `max_date`.

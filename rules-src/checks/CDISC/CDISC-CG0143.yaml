@@ -31,10 +31,13 @@ Match_Datasets:
 Bindings:
 - name: "$min_ds_dsstdtc"
   expression: "min_date(DSSTDTC, domain=\"DS\", group=[USUBJID])"
+- name: "$min_ic_dsstdtc"
+  expression: "min_date(DSSTDTC, domain=\"DS\", group=[USUBJID], filter=(DSDECOD==\"\
+    INFORMED CONSENT OBTAINED\"), ties=\"precise\")"
 Check:
   expression: >-
     DSDECOD == "INFORMED CONSENT OBTAINED" and not empty(DSSTDTC) and DSSTDTC == $min_ds_dsstdtc and
-    not empty(DM.RFICDTC) and DM.RFICDTC != $min_ds_dsstdtc
+    not empty(DM.RFICDTC) and DM.RFICDTC != $min_ic_dsstdtc
 Outcome:
   Message: "RFICDTC does not equal the earliest DSSTDTC for the subject's informed\
     \ consent record in the DS dataset."

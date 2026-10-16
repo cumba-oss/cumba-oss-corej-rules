@@ -41,22 +41,26 @@ Bindings:
   expression: "distinct(USUBJID, domain=\"EX\")"
 - name: "$latest_exendtc"
   expression: "max_date(EXENDTC, domain=\"EX\", missing_values=\"indeterminate\",\
-    \ group=[USUBJID])"
+    \ group=[USUBJID], ties=\"precise\")"
 - name: "$latest_exstdtc"
-  expression: "max_date(EXSTDTC, domain=\"EX\", group=[USUBJID])"
+  expression: "max_date(EXSTDTC, domain=\"EX\", group=[USUBJID], ties=\"precise\")"
 - name: "$pool_latest_exendtc"
   expression: "max_date(max_date(EXENDTC, domain=\"EX\", missing_values=\"indeterminate\"\
-    , group=[POOLID], filter=(not empty(POOLID))), domain=\"POOLDEF\", group=[USUBJID])"
+    , group=[POOLID], filter=(not empty(POOLID)), ties=\"precise\"), domain=\"POOLDEF\"\
+    , group=[USUBJID], ties=\"precise\")"
 - name: "$pool_latest_exstdtc"
   expression: "max_date(max_date(EXSTDTC, domain=\"EX\", group=[POOLID], filter=(not\
-    \ empty(POOLID))), domain=\"POOLDEF\", group=[USUBJID])"
+    \ empty(POOLID)), ties=\"precise\"), domain=\"POOLDEF\", group=[USUBJID], ties=\"\
+    precise\")"
 - name: "$pool_ex_rows"
   expression: "max(record_count(domain=\"EX\", group=[POOLID], filter=(not empty(POOLID))),\
     \ domain=\"POOLDEF\", group=[USUBJID])"
 - name: "$last_exendtc"
-  expression: "latest_date($latest_exendtc, $pool_latest_exendtc)"
+  expression: "latest_date($latest_exendtc, $pool_latest_exendtc, ties=\"precise\"\
+    )"
 - name: "$last_exstdtc"
-  expression: "latest_date($latest_exstdtc, $pool_latest_exstdtc)"
+  expression: "latest_date($latest_exstdtc, $pool_latest_exstdtc, ties=\"precise\"\
+    )"
 Check:
   expression: >-
     not empty(RFXENDTC) and (USUBJID in $ex_subjects or $pool_ex_rows > 0) and RFXENDTC !=

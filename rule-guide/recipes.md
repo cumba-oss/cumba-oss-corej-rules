@@ -188,19 +188,19 @@ Bindings:
 - name: "$ex_usubjid"
   expression: 'distinct(USUBJID, domain="EX")'
 - name: "$min_ex_exstdtc"
-  expression: 'min_date(EXSTDTC, domain="EX", group=[USUBJID])'
+  expression: 'min_date(EXSTDTC, domain="EX", group=[USUBJID], ties="precise")'
 - name: "$pool_min_exstdtc"
-  expression: 'min_date(min_date(EXSTDTC, domain="EX", group=[POOLID], filter=(not empty(POOLID))), domain="POOLDEF", group=[USUBJID])'
+  expression: 'min_date(min_date(EXSTDTC, domain="EX", group=[POOLID], filter=(not empty(POOLID)), ties="precise"), domain="POOLDEF", group=[USUBJID], ties="precise")'
 - name: "$pool_ex_rows"
   expression: 'max(record_count(domain="EX", group=[POOLID], filter=(not empty(POOLID))), domain="POOLDEF", group=[USUBJID])'
 - name: "$first_exstdtc"
-  expression: 'earliest_date($min_ex_exstdtc, $pool_min_exstdtc)'
+  expression: 'earliest_date($min_ex_exstdtc, $pool_min_exstdtc, ties="precise")'
 Check:
   expression: >-
     not empty(RFXSTDTC) and (USUBJID in $ex_usubjid or $pool_ex_rows > 0) and RFXSTDTC != $first_exstdtc
 ```
 
-The DM date is compared with the selected extreme **as text**, never wrapped in `date()`: the extreme returns the winning row's own value, and the question is whether DM copied it (rulings register `D130`) — a same-day value at another precision is not the copy.
+The DM date is compared with the selected extreme **as text**, never wrapped in `date()`: the extreme returns the winning row's own value, and the question is whether DM copied it (rulings register `D130`) — a same-day value at another precision is not the copy. A copy check therefore sets `ties="precise"` on every extreme it reads, nested ones included: of a date and a same-day date-time the extreme then selects the **more precise** value (the first dose as precisely as it is known), and the copy must be that one — `RFXSTDTC = 2020-01-01T08:00` beside EX `2020-01-01` + `2020-01-01T08:00` is quiet, `RFXSTDTC = 2020-01-01` fires (rulings register `DTB`). An **ordering** check keeps the default `ties="hull"`, where the date — which could be the later record — wins. When one rule asks both, it binds the extreme twice: `CDISC-CG0143` picks the subject's earliest DS record with a hull `min_date` over all of DS, and compares `RFICDTC` with a second, informed-consent-filtered `min_date(…, ties="precise")`.
 
 SEND records a dose given to a group-housed pool **once per pool**: the EX row carries `POOLID` and a
 blank `USUBJID`, and POOLDEF maps each pool to its subjects (a subject can be in several pools). A

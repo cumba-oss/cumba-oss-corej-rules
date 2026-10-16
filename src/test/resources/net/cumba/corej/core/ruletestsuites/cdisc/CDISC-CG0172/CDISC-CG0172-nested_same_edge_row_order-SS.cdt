@@ -1,0 +1,27 @@
+#!RuleTest
+#test CDISC-CG0172 expect=noViolation domain=SS
+#note "PLAN-date-extreme-precision-tie T2 / T7 (i): the default (hull) max over a same-edge nested pair answers the wider hull -- the date -- in either row order. Subject 01 has DS 2020-01-01T23:59 then 2020-01-01, subject 02 the reverse; SSDTC 2020-01-01T23:00 is not earlier than the date 2020-01-01 (compared at day precision) -> quiet for both. Red on the pre-plan engine: the first-seen 2020-01-01T23:59 won subject 01's max (equal upper bound T23:59:59) and T23:00 < T23:59 fired."
+#library standard=sdtmig version=3-4
+dataset SS label="Subject Status"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col SSSTRESC type=Char label="Character Result/Finding in Std Format"
+col SSDTC type=Char label="Date/Time of Collection"
+---
+S1 | SS | 01 | DEAD | 2020-01-01T23:00
+S1 | SS | 02 | DEAD | 2020-01-01T23:00
+---
+
+dataset DS label=Disposition
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col DSSEQ type=Num label="Sequence Number"
+col DSSTDTC type=Char label="Start Date/Time of Disposition Event"
+---
+S1 | DS | 01 | 1 | 2020-01-01T23:59
+S1 | DS | 01 | 2 | 2020-01-01
+S1 | DS | 02 | 1 | 2020-01-01
+S1 | DS | 02 | 2 | 2020-01-01T23:59
+---

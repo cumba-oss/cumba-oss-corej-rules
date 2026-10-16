@@ -1,0 +1,26 @@
+#!RuleTest
+#test CDISC-CG0143 expect=violation domain=DS
+#note "PLAN-date-extreme-precision-tie T6 (pre-go review H1): the earliest-record selector must stay on the hull. Informed consent 2020-01-01 and RANDOMIZED 2020-01-01T08:00 on the same day; RFICDTC 2020-01-01T07:00 is not the consent date -> FIRES on the consent record. A naive opt-in (ties=precise on the single unfiltered binding) would select RANDOMIZED's 08:00 as the subject's earliest record, no consent row would match, and the rule would go silent -- the planted control that proves this scenario guards the split binding."
+#library standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=1 USUBJID=P1
+dataset DS label=Disposition
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col DSSEQ type=Num label="Sequence Number"
+col DSDECOD type=Char label="Standardized Disposition Term"
+col DSSTDTC type=Char label="Start Date/Time of Disposition Event"
+---
+S1 | DS | P1 | 1 | INFORMED CONSENT OBTAINED | 2020-01-01
+S1 | DS | P1 | 2 | RANDOMIZED                | 2020-01-01T08:00
+---
+
+dataset DM label=Demographics
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col RFICDTC type=Char label="Date/Time of Informed Consent"
+---
+S1 | DM | P1 | 2020-01-01T07:00
+---

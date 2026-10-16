@@ -19,10 +19,10 @@ Bindings:
 - name: "$ex_usubjid"
   expression: "distinct(USUBJID, domain=\"EX\")"
 - name: "$max_ex_exstdtc"
-  expression: "max_date(EXSTDTC, domain=\"EX\", group=[USUBJID])"
+  expression: "max_date(EXSTDTC, domain=\"EX\", group=[USUBJID], ties=\"precise\")"
 - name: "$max_ex_exendtc"
   expression: "max_date(EXENDTC, domain=\"EX\", missing_values=\"indeterminate\",\
-    \ group=[USUBJID])"
+    \ group=[USUBJID], ties=\"precise\")"
 Check:
   expression: >-
     USUBJID in $ex_usubjid and RFXENDTC != $max_ex_exstdtc and RFXENDTC != $max_ex_exendtc

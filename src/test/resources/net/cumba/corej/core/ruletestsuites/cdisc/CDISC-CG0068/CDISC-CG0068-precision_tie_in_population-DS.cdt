@@ -1,0 +1,27 @@
+#!RuleTest
+#test CDISC-CG0068 expect=violation domain=DS
+#note "PLAN-date-extreme-precision-tie (DT1 (a), DT4 (b): the binding sets ties=precise): each subject has two informed-consent records on the same day, a date and a date-time, in either row order. The precise min selects the date-time (the more precise of same-day values), so the selector picks that record: A's RFICDTC 2026-01-01T09:00 is the selected text -> quiet; B's RFICDTC 2026-01-01 is not -> FIRES on B's date-time record. Red on the pre-plan engine: the hull min answered the date, so A fired and B was quiet."
+#expectViolationCount 1
+#expectViolationAt row=3 USUBJID=B
+dataset DS label=Disposition
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col DSDECOD type=Char label="Standardized Disposition Term"
+col DSSTDTC type=Char label="Start Date/Time of Disposition Event"
+---
+S1 | DS | A | INFORMED CONSENT OBTAINED | 2026-01-01
+S1 | DS | A | INFORMED CONSENT OBTAINED | 2026-01-01T09:00
+S1 | DS | B | INFORMED CONSENT OBTAINED | 2026-01-01T09:00
+S1 | DS | B | INFORMED CONSENT OBTAINED | 2026-01-01
+---
+
+dataset DM label=Demographics
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col RFICDTC type=Char label="Date/Time of Informed Consent"
+---
+S1 | DM | A | 2026-01-01T09:00
+S1 | DM | B | 2026-01-01
+---

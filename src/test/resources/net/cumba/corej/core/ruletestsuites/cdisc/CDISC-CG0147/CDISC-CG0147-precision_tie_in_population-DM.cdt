@@ -1,0 +1,27 @@
+#!RuleTest
+#test CDISC-CG0147 expect=violation domain=DM
+#note "PLAN-date-extreme-precision-tie (DT1 (a), DT4 (b): both bindings set ties=precise): each subject's last exposure ends on one day twice, as a date and as a date-time, in either row order. The precise max of EXENDTC is the date-time: A's RFXENDTC 2020-01-05T10:00 is that value -> quiet; B's RFXENDTC 2020-01-05 equals neither latest EXSTDTC nor the selected EXENDTC -> FIRES. Red on the pre-plan engine: the hull max answered the date, so A fired and B was quiet."
+#expectViolationCount 1
+#expectViolationAt row=2 USUBJID=B
+dataset DM label=Demographics
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col RFXENDTC type=Char label="Date/Time of Last Study Treatment"
+---
+S1 | DM | A | 2020-01-05T10:00
+S1 | DM | B | 2020-01-05
+---
+
+dataset EX label=Exposure
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col EXSTDTC type=Char label="Start Date/Time of Treatment"
+col EXENDTC type=Char label="End Date/Time of Treatment"
+---
+S1 | EX | A | 2020-01-01 | 2020-01-05
+S1 | EX | A | 2020-01-01 | 2020-01-05T10:00
+S1 | EX | B | 2020-01-01 | 2020-01-05T10:00
+S1 | EX | B | 2020-01-01 | 2020-01-05
+---

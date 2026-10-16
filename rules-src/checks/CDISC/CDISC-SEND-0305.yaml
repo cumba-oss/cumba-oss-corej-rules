@@ -36,15 +36,16 @@ Bindings:
 - name: "$ex_usubjid"
   expression: "distinct(USUBJID, domain=\"EX\")"
 - name: "$min_ex_exstdtc"
-  expression: "min_date(EXSTDTC, domain=\"EX\", group=[USUBJID])"
+  expression: "min_date(EXSTDTC, domain=\"EX\", group=[USUBJID], ties=\"precise\")"
 - name: "$pool_min_exstdtc"
   expression: "min_date(min_date(EXSTDTC, domain=\"EX\", group=[POOLID], filter=(not\
-    \ empty(POOLID))), domain=\"POOLDEF\", group=[USUBJID])"
+    \ empty(POOLID)), ties=\"precise\"), domain=\"POOLDEF\", group=[USUBJID], ties=\"\
+    precise\")"
 - name: "$pool_ex_rows"
   expression: "max(record_count(domain=\"EX\", group=[POOLID], filter=(not empty(POOLID))),\
     \ domain=\"POOLDEF\", group=[USUBJID])"
 - name: "$first_exstdtc"
-  expression: "earliest_date($min_ex_exstdtc, $pool_min_exstdtc)"
+  expression: "earliest_date($min_ex_exstdtc, $pool_min_exstdtc, ties=\"precise\")"
 Check:
   expression: >-
     not empty(RFXSTDTC) and (USUBJID in $ex_usubjid or $pool_ex_rows > 0) and RFXSTDTC !=

@@ -1,0 +1,29 @@
+#!RuleTest
+#test CDISC-SEND-0305-A expect=violation domain=DM
+#note "PLAN-date-extreme-precision-tie (DT1 (a), DT4 (b): the binding sets ties=precise): non-pooled; each subject's first exposure is recorded on one day as a date and as a date-time, in either row order. The precise min is the date-time: 001's RFXSTDTC 2020-01-01T08:00 is that value -> quiet; 002's 2020-01-01 is not -> FIRES. Red on the pre-plan engine: the hull min answered the date, so 001 fired and 002 was quiet."
+#library standard=sendig version=3-1-1
+#expectViolationCount 1
+#expectViolationAt row=2 USUBJID=002
+dataset DM label=Demographics
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col RFXSTDTC type=Char label="Date/Time of First Study Treatment"
+---
+S1 | DM | 001 | 2020-01-01T08:00
+S1 | DM | 002 | 2020-01-01
+---
+dataset EX class=INTERVENTIONS label="Exposure"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col POOLID  type=Char label="Pool Identifier"
+col EXSEQ   type=Num  label="Sequence Number"
+col EXTRT   type=Char label="Name of Treatment"
+col EXSTDTC type=Char label="Start Date/Time of Treatment"
+---
+S1 | EX | 001 |  | 1 | DRUG A | 2020-01-01
+S1 | EX | 001 |  | 2 | DRUG A | 2020-01-01T08:00
+S1 | EX | 002 |  | 3 | DRUG A | 2020-01-01T08:00
+S1 | EX | 002 |  | 4 | DRUG A | 2020-01-01
+---
