@@ -147,9 +147,9 @@ class RuleSrcExpressionWriterCorpusTest
                     + "and (num(TSVAL) <= 0 or num(TSVAL) > 1 or TSVAL !~ /^[+-]?([0-9]+(\\\\.[0-9]+)?|\\\\.[0-9]+)$/)",
             "CDISC-CG0332",
             "ds_name() =~ /(?i)^(?!AP|FA)[A-Z]{2}[A-Z0-9]{1,2}$/ "
-                    + "and upper(prefix(ds_name(), 2)) not in $study_domains",
+                    + "and upper(prefix(ds_name(), 2)) not in upper($study_domains)",
             "CDISC-CG0333", "ds_name() =~ /(?i)^FA[A-Z]{1,2}$/ "
-                    + "and upper(suffix(ds_name(), 2)) not in $study_domains");
+                    + "and upper(suffix(ds_name(), 2)) not in upper($study_domains)");
 
     /**
      * The carriers of the retired {@code does_not_equal_string_part} leaf-signature rewrite; their

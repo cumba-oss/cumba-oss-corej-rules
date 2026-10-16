@@ -28,17 +28,17 @@ Bindings:
 Check:
   ERROR:
     expression: >-
-      upper(varname()) not in $model_variables and upper(varname()) not in $ig_variables and not
-      (upper(varname()) in $timing_variables and upper(varname()) !~
-      /^..(TPT|TPTNUM|ELTM|TPTREF|RFTDTC)$/) and not (upper(varname()) in $identifier_variables and
-      upper(varname()) =~ /^..(SEQ|GRPID|REFID|SPID)$/)
+      upper(varname()) not in upper($model_variables) and upper(varname()) not in
+      upper($ig_variables) and not (upper(varname()) in upper($timing_variables) and
+      upper(varname()) !~ /^..(TPT|TPTNUM|ELTM|TPTREF|RFTDTC)$/) and not (upper(varname()) in
+      upper($identifier_variables) and upper(varname()) =~ /^..(SEQ|GRPID|REFID|SPID)$/)
     Message: "Variable is in neither the SDTM model list for the observation class nor\
       \ the IG variable list for the dataset, and is not one of the identifiers --SEQ,\
       \ --GRPID, --REFID, --SPID and the Timing variables except the time-point variables,\
       \ which the IG permits adding to SE/SV."
   WARNING:
     expression: >-
-      upper(varname()) not in $model_variables and upper(varname()) in $ig_variables
+      upper(varname()) not in upper($model_variables) and upper(varname()) in upper($ig_variables)
     Message: "Variable is defined by the IG for this dataset but is not in the SDTM model\
       \ list of allowed variables for the observation class of the model version the IG\
       \ links to."

@@ -1,0 +1,17 @@
+#!RuleTest
+#test CDISC-SEND-0040 expect=noViolation domain=DM
+#note "Every submitted value matches its codelist term in exact case (M/F, RAT/MOUSE), or is blank, or is no term in any case (HAMSTER - another rule's finding): nothing differs from a published term by case alone. Control for the invalid_case_mismatch sibling."
+#library standard=sendig version=3-1-1
+#library variable-metadata DM SEX codelist=SEX codelist_extensible=false codelist_coded_values="[\"M\",\"F\",\"U\"]"
+#library variable-metadata DM SPECIES codelist=SPECIES codelist_extensible=true codelist_coded_values="[\"RAT\",\"MOUSE\"]"
+dataset DM class="SPECIAL PURPOSE" label=Demographics
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col SEX     type=Char label="Sex"
+col SPECIES type=Char label="Species"
+---
+S1 | DM | 001 | M | RAT
+S1 | DM | 002 | F | MOUSE
+S1 | DM | 003 |   | HAMSTER
+---

@@ -717,8 +717,9 @@ expression: 'len(ETCD) > 8'
 
 The value lower-cased. Also spelled `lowcase`.
 
-`lower(X) in [...]` compares the lower-cased value with the members **as written** — only
-[`upper`](#upper) / `upcase` is the case-insensitive membership surface that folds the members too.
+`lower(X) in [...]` compares the lower-cased value with the members **as written**, exactly as
+[`upper`](#upper) does; a member literal that is not lower-case can never match and fails the
+rule's load (`SVY OQ6`).
 
 | parameter | type | required | description |
 |---|---|---|---|
@@ -1018,10 +1019,13 @@ expression: 'trim(QVAL) != QVAL'
 
 The value upper-cased. Also spelled `upcase`.
 
-**Case-insensitive membership** — `upper(X) in [...]` is the case-insensitive membership surface:
-the probe **and** the members are folded, so `upper(X) not in ["a"]` fires only on a value that is
-not `a` in any case. `upcase(X) in [...]` is the same surface (and an `upcase("…")` member the same
-member as `upper("…")`). [`lower`](#lower) / `lowcase` have no such surface.
+**Case-insensitive membership** — `upper` is a plain function in a membership too: `upper(X) in
+[...]` compares the upper-cased value with the members **as written**, so a rule that wants a
+case-insensitive membership folds **both** sides — `upper(X) in upper($list)`, `upper(X) in
+upper(get_model_column_order())` (`upper` is element-wise over a list). Against a list literal,
+write the members in upper case; a literal that is not upper-case can never match and **fails the
+rule's load** (`upper(X) in ["mild"]`, `upper(X) == "Mild"`). Owner ruling `SVY OQ6`, 2026-10-16 —
+until then `upper(X) in [...]` was a surface of its own that folded the members as well.
 
 | parameter | type | required | description |
 |---|---|---|---|

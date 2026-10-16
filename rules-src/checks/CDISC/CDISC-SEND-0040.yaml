@@ -10,10 +10,13 @@ Scope:
   Domains:
     Include:
     - "ALL"
+Bindings:
+- name: "$coded_values"
+  expression: "var_codelist_coded_values(\"LIBRARY\")"
 Check:
   expression: >-
-    not empty(var_codelist_coded_values("LIBRARY")) and not empty(value()) and upper(value()) in
-    var_codelist_coded_values("LIBRARY") and value() not in var_codelist_coded_values("LIBRARY")
+    not empty($coded_values) and not empty(value()) and upper(value()) in upper($coded_values) and
+    value() not in $coded_values
 Outcome:
   Message: "The value matches a CDISC controlled terminology term only when case is\
     \ ignored; it must match the case of the published term exactly."

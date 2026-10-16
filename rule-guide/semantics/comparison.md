@@ -237,8 +237,9 @@ the weaker surface here. It is the same partiality in both.
 > text rather than erroring. So prefer a literal list where you can — for the gate, not for the
 > arithmetic.
 
-`upper(X) in [...]` is the case-insensitive surface, and is always textual — numbers have no
-case.
+`upper(X) in [...]` folds the probe only (`upper` is a plain function, `SVY OQ6`); a
+case-insensitive membership folds both sides, `upper(X) in upper($list)`. It is textual — numbers
+have no case.
 
 > ⭐ **A column name handled as a value is a string** (rulings register `CIT §3`). Column names match ignoring case wherever the engine looks a column *up* (`CIT §1`),
 > but a `varname()`, a `QNAM` cell or an element of `get_column_order_from_dataset()` is a value,

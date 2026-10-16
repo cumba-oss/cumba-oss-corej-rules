@@ -1,8 +1,7 @@
 #!RuleTest
-#test CDISC-SEND-0305 expect=executionError domain=DM
-#note "PLAN-scalar-date-extremes: S14 / GKI Q2: EX POOLID Char (all blank), POOLDEF POOLID Num -> the POOLDEF read's key pair differs in kind and the rule ERRORs. Green only after the rule reads POOLDEF (red-before: executed, POOLDEF unread)."
+#test CDISC-SEND-0305 expect=noViolation domain=DM
+#note "SVY OQ11 (B5 S11, owner 2026-10-16: an all-blank key column is exempt in every key-kind check): EX carries POOLID blank in every row (a provider may type an all-blank column either way - this fixture declares it Char, an XLSX study would type it Num) and POOLDEF carries POOLID as Num. The two kinds differ, but a column with no value has no type of its own, so the POOLDEF read is no longer the GKI Q2 ERROR this scenario pinned (error_poolid_type_mismatch, re-based 2026-10-16): the pool read matches nothing, the subject's own EX row gives the first dose, and the rule evaluates to the verdict the same data gives with matching kinds. The populated-kinds ERROR is kept by the error_poolid_populated_type_mismatch sibling."
 #library standard=sendig version=3-1-1
-#expect-execution-error "key column POOLID is Character in EX"
 dataset DM label=Demographics
 col STUDYID  type=Char label="Study Identifier"
 col DOMAIN   type=Char label="Domain Abbreviation"
