@@ -3,17 +3,22 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise an error when AGE or AGEU is declared in the DM Define-XML document\
-  \ with Origin Type Derived but has no derivation Method."
+  \ with Origin Type Derived but has no derivation Method, at the variable level or,\
+  \ when the variable level carries no origin, for a value-level entry without a method."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "DM"
+Bindings:
+- name: "$derived"
+  expression: "[\"Derived\"]"
 Check:
   expression: >-
     upper(varname()) in ["AGE", "AGEU"] and not empty(var_name("DEFINE")) and
-    var_origin_type("DEFINE") == "Derived" and var_has_method("DEFINE") == false and
-    var_vlm_has_method("DEFINE") != true
+    var_has_method("DEFINE") == false and (var_origin_type("DEFINE") == "Derived" and
+    var_vlm_has_method("DEFINE") != true or empty(var_origin_type("DEFINE")) and
+    contains_all(var_vlm_origin_types_without_method("DEFINE"), $derived))
 Outcome:
   Message: "AGE/AGEU has no derivation method (algorithm) in the Define-XML document."
 Source:

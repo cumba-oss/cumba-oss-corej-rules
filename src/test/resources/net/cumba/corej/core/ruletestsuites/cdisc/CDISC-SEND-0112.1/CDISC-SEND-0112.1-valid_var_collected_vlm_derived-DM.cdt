@@ -1,0 +1,13 @@
+#!RuleTest
+#test CDISC-SEND-0112.1 expect=noViolation domain=DM
+#note "PLAN-vlm-unmethoded-origin-accessor M8 (Define-XML 2.1 section 5.3.12.3: the origin may be given at the value level only): DM.AGE: variable-level origin Collected, no variable-level method; value level - AGEU=WEEKS: origin Derived, without a method; AGEU=DAYS: origin Collected, without a method. A variable-level origin decides (T1): Collected at the variable level, so the value-level Derived entry without a method is not read and nothing fires."
+#library standard=sendig version=3-1-1
+#define-xml CDISC-SEND-0112.1-var-collected-vlm-derived-define.xml
+dataset DM
+col STUDYID  type=Char
+col USUBJID  type=Char
+col AGE      type=Num
+col AGEU     type=Char
+---
+S1 | S1-001 | 56 | WEEKS
+S1 | S1-002 | 70 | DAYS

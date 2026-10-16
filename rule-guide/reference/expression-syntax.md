@@ -736,6 +736,7 @@ quantifier over a scalar predicate is that predicate (`any(p(X))` ≡ `p(X)`, `n
 | [`var_vlm_has_method([x,] "DEFINE")`](functions.md#var_vlm_has_method) | value | Whether EVERY value-level entry of the variable carries a derivation method; one answer per variable; `DEFINE` only |
 | [`var_vlm_has_origin([x,] "DEFINE")`](functions.md#var_vlm_has_origin) | value | Whether EVERY value-level entry of the variable has an origin; one answer per variable; `DEFINE` only |
 | [`var_vlm_origin_types([x,] "DEFINE")`](functions.md#var_vlm_origin_types) | value | The distinct origin types of the variable's value-level entries, as a list; one answer per variable; `DEFINE` only |
+| [`var_vlm_origin_types_without_method([x,] "DEFINE")`](functions.md#var_vlm_origin_types_without_method) | value | The distinct origin types of the variable's value-level entries without a method, as a list; one answer per variable; `DEFINE` only |
 | [`var_label([x,] [level])`](functions.md#var_label) | value | The variable's label; available at every level |
 | [`var_length([x,] [level])`](functions.md#var_length) | value | The variable's declared length; available at every level |
 | [`var_mandatory([x,] "DEFINE")`](functions.md#var_mandatory) | value | Whether Define-XML marks the variable mandatory; `DEFINE` only |

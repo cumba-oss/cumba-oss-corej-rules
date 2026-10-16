@@ -3,17 +3,24 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise an error when the SESTDTC variable is declared in the SE Define-XML\
-  \ document with a non-collected Origin (Type) but has no derivation Method."
+  \ document with a non-collected Origin (Type) but has no derivation Method, at the\
+  \ variable level or, when the variable level carries no origin, for a value-level\
+  \ entry without a method."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "SE"
+Bindings:
+- name: "$collected_blank"
+  expression: "[\"Collected\", \"CRF\", \"\"]"
 Check:
   expression: >-
-    equalsIgnoreCase(varname(), "SESTDTC") and not empty(var_name("DEFINE")) and not
-    empty(var_origin_type("DEFINE")) and var_origin_type("DEFINE") not in ["Collected", "CRF"] and
-    var_has_method("DEFINE") == false and var_vlm_has_method("DEFINE") != true
+    equalsIgnoreCase(varname(), "SESTDTC") and not empty(var_name("DEFINE")) and
+    var_has_method("DEFINE") == false and (not empty(var_origin_type("DEFINE")) and
+    var_origin_type("DEFINE") not in ["Collected", "CRF"] and var_vlm_has_method("DEFINE") != true
+    or empty(var_origin_type("DEFINE")) and not contains_all($collected_blank,
+    var_vlm_origin_types_without_method("DEFINE")))
 Outcome:
   Message: "SESTDTC has no method explaining how the Element start date/time was determined\
     \ in the Define-XML document."

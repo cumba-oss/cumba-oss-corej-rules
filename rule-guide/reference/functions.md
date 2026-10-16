@@ -4229,6 +4229,27 @@ Check:
   expression: 'empty(var_origin_type("DEFINE")) and var_vlm_has_origin("DEFINE") == true and contains_all($origin_ok, var_vlm_origin_types("DEFINE"))'
 ```
 
+### var_vlm_origin_types_without_method
+
+`var_vlm_origin_types_without_method([x,] "DEFINE")` → **value**
+
+`var_vlm_origin_types` restricted to the value-level entries without a method: the distinct origin types, as a list in value-list order, of the entries whose `ItemRef` carries no `MethodOID` — such an entry without an origin, or whose value-level `ItemDef` does not resolve, contributes `""`; an entry with a `MethodOID` contributes nothing (whether its `MethodDef` or `ItemDef` resolves is not checked). `[]` without a usable value list, when every entry has a method, and for a variable the define does not declare (a list cannot be missing — guard with `not empty(var_name("DEFINE"))`). One answer per variable. With `contains_all`, the accessor first and a `$`-bound list literal second, it answers "some entry of origin X has no method"; the other way round (`not contains_all($allowed, …)`) it answers "some entry without a method has an origin outside the allowed list" (an empty list never fires). `DEFINE` only.
+
+| parameter | type | required | description |
+|---|---|---|---|
+| `x` | string, or a per-row expression | no | The variable's name as a string (`"AETERM"`) or an expression whose value names it; a bare column fails to load; defaults to the variable being iterated |
+| `level` | level | yes | Which metadata to read — supported here: `DEFINE` |
+
+**Example**
+
+```yaml
+Bindings:
+- name: "$derived"
+  expression: '["Derived"]'
+Check:
+  expression: 'var_has_method("DEFINE") == false and empty(var_origin_type("DEFINE")) and contains_all(var_vlm_origin_types_without_method("DEFINE"), $derived)'
+```
+
 ### var_label
 
 `var_label([x,] [level])` → **value**

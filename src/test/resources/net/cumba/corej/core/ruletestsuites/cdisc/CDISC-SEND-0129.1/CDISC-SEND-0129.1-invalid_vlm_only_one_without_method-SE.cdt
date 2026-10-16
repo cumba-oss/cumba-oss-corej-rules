@@ -1,0 +1,15 @@
+#!RuleTest
+#test CDISC-SEND-0129.1 expect=violation domain=SE
+#note "PLAN-vlm-unmethoded-origin-accessor M1 (Define-XML 2.1 section 5.3.12.3: the origin may be given at the value level only): SE.SESTDTC: no variable-level origin, no variable-level method; value level - ETCD=SCREEN: origin Derived, with a method; ETCD=TRT: origin Derived, without a method. One value-level entry is Derived (not collected) without a method, so the variable is reported once. No finding under the rule before var_vlm_origin_types_without_method (it read the variable level only)."
+#library standard=sendig version=3-1-1
+#define-xml CDISC-SEND-0129.1-vlm-only-one-without-method-define.xml
+#expectViolationCount 1
+#expectViolationAt variable_name=SESTDTC
+dataset SE
+col STUDYID  type=Char
+col USUBJID  type=Char
+col ETCD     type=Char
+col SESTDTC  type=Char
+---
+S1 | S1-001 | SCREEN | 2026-01-01
+S1 | S1-001 | TRT | 2026-01-08
