@@ -1,0 +1,16 @@
+#!RuleTest
+#test PMDA-AD0047 expect=violation domain=ADAE
+#note "PLAN-bugfix-engine-define BD2 (a) (owner 2026-10-15), on OUR metadata store: ADaMIG-OCCDS v1.1 §3 — the --SEQ prefix is the SDTM domain name, and a multi-domain dataset carries --SEQ per domain or SRCDOM. This ADAE carries exactly one --SEQ (AESEQ) and a copied EX topic column (EXTRT): the one --SEQ names the one domain, AE, so the D10-inferred OCCDS 1.0's Req --TERM resolves to AETERM, which is absent -> one violation naming AETERM (--SEQ resolves to the present AESEQ; AESER carries AE and is present; CMTRT carries CM, not the dataset's domain, and is not demanded; --DECOD is Cond, not Req, so AEDECOD is not asked for). Before BD2 (a) the copied EXTRT made the dataset multi-domain {AE, EX} and no -- name was demanded: the missing AETERM went unreported (BACKLOG M3)."
+#library-ref standard=adamig version=1-1
+#expectViolationCount 1
+#expectViolationAt "$missing_required_variables"="[AETERM]"
+dataset ADAE
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col AESEQ type=Num label="Sequence Number"
+col AEDECOD type=Char label="Dictionary-Derived Term"
+col AESER type=Char label="Serious Event"
+col EXTRT type=Char label="Name of Treatment"
+---
+CDISCPILOT01 | 01-701-1015 | 1 | HEADACHE | N | DRUG A
+---

@@ -95,6 +95,12 @@ and your `!X` exclusions struck through; names appear as written in the rule —
 > alone is always fine — also in a rule with no `Output_Variables`, whose reported names the
 > engine infers from the Check.
 
+> ⛔ **An entry may not carry a `${…}` driver.** A driver template such as
+> `ADSL.PH${APHASEN:%d}SDT` names a different column on every row, so it can never name a report
+> column: listing one is a load error that names the entry — list the concrete columns instead.
+> A Check or a binding may still read a driver template; the engine simply never derives one. A
+> driver-free `${*}` wildcard (`ADSL.TRT0${*}A`) is fine: it expands to the matching columns.
+
 ### Excluding with `!`
 
 An entry may begin with `!` to **subtract** from the list the engine otherwise derives:
@@ -106,8 +112,9 @@ An entry may begin with `!` to **subtract** from the list the engine otherwise d
 | `!TSVAL` | exclude `TSVAL` |
 | `!--STDTC` · `!$count` · `!DM.RFSTDTC` | exclude a wildcard variable, a binding, or a joined column |
 
-Everything after the `!` is the name, verbatim. Two shapes are load errors: `!` on its own, and a
-doubled `!!X`.
+Everything after the `!` is the name, verbatim. Three shapes are load errors: `!` on its own, a
+doubled `!!X`, and `!` before a driver template (`!ADSL.PH${X}SDT`) — a driver template is never
+derived, so there is nothing to exclude.
 
 Use an exclusion when the derived list would carry a column that is noise in the finding — not as
 a way to hand-write the whole list, which the derivation already does.

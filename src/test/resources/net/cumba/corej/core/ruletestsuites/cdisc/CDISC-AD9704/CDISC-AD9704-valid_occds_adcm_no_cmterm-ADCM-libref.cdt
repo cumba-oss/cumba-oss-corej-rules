@@ -1,0 +1,14 @@
+#!RuleTest
+#test CDISC-AD9704 expect=noViolation domain=ADCM
+#note "PLAN-bugfix-engine-define BD4 (a) with BD8 (a) (owner 2026-10-15 / 2026-10-16), on OUR metadata store: the D10-inferred OCCDS 1.0 publishes --TERM as Req, but --TERM is the topic variable of the Events class only; CMTRT, the evidence that names this dataset's domain CM, is an Interventions topic variable, so --TERM is not demanded of CM (SDTM CM defines no CMTERM). --SEQ resolves to the present CMSEQ, CMTRT (CM) is present, AESER (AE) is not demanded of a CM dataset -> silent. Before: CMTERM was demanded and reported missing (BACKLOG L5, the pinned gap). The BD8 (a) control — a dataset evidenced by CMSEQ alone, which names no class — is pinned in ListFunctionsTest."
+#library-ref standard=adamig version=1-1
+#expectViolationCount 0
+dataset ADCM
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col CMSEQ type=Num label="Sequence Number"
+col CMTRT type=Char label="Reported Name of Drug, Med, or Therapy"
+col CMDECOD type=Char label="Standardized Medication Name"
+---
+CDISCPILOT01 | 01-701-1015 | 1 | ASPIRIN | ASPIRIN
+---
