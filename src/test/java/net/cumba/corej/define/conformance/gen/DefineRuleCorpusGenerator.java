@@ -20,7 +20,6 @@ import net.cumba.corej.define.conformance.rule.ConformanceRule;
 import net.cumba.corej.define.conformance.rule.DefineRulePackage;
 import net.cumba.corej.define.conformance.rule.DefineRulePackageManifest;
 import net.cumba.corej.define.conformance.rule.RuleRepository;
-import net.cumba.corej.define.conformance.rule.RuleSet;
 
 /**
  * Offline developer tool — the Define-XML counterpart of
@@ -29,7 +28,7 @@ import net.cumba.corej.define.conformance.rule.RuleSet;
  * {@code rules-define/}, plus their {@code packages.json}.
  *
  * <pre>
- * rules-define-src/checks/{CDISC,PMDA}/&lt;Rule_Id&gt;.yaml
+ * rules-define-src/checks/&lt;FAMILY&gt;/&lt;Rule_Id&gt;.yaml
  *      │
  *      └── RuleRepository.parse ──&gt; ConformanceRule
  *            │
@@ -37,6 +36,16 @@ import net.cumba.corej.define.conformance.rule.RuleSet;
  *                  │
  *                  └── rules-define/rules-define-&lt;family&gt;-&lt;version&gt;.json + packages.json
  * </pre>
+ *
+ * <p>
+ * <b>The family is the rule's {@code Rule_Set} field</b>, a free string
+ * (PLAN-define-families-from-packages): the packages and the manifest are keyed by it, so the set
+ * of families the corpus publishes is whatever the authored rules say. The directory under
+ * {@code checks/} is a convention this generator never reads; {@code DefineRuleFamilyLayoutTest}
+ * guards that every file's {@code Rule_Set} equals its directory exactly, so a typo cannot mint a
+ * family of its own, and this class refuses two keys that would share one package file name (a case
+ * variant such as {@code "Pmda"} beside {@code "PMDA"}) as its own belt.
+ * </p>
  *
  * <p>
  * <b>A rule is published once per version it declares.</b> 292 of the 409 authored rules apply to
@@ -181,6 +190,14 @@ public final class DefineRuleCorpusGenerator
         {
             Key key = keys.get(bucket.getKey());
             String name = DefineRulePackageManifest.packageFileName(key.family(), key.version());
+            if (files.containsKey(name))
+            {
+                // Two keys, one file: the second put would silently overwrite the first package.
+                // With string families this is reachable through a case variant ("Pmda" beside
+                // "PMDA"); the layout test reds first, this is the generator's own belt.
+                throw new IllegalStateException("two package keys map to the same file " + name
+                        + ": " + key.id() + " and another family/version differing only in case");
+            }
             DefineRulePackage pkg = DefineRulePackage.of(key.family(), key.version(),
                     bucket.getValue());
             files.put(name, mapper.writeValueAsString(pkg) + "\n");
@@ -196,8 +213,10 @@ public final class DefineRuleCorpusGenerator
     /** Every {@code (family, version)} the corpus declares, family-major then version-ascending. */
     private static List<Key> orderedKeys(List<ConformanceRule> aAuthored)
     {
+        // Family-major by the string's natural order, then version — the order the enum's name()
+        // gave, so the generated manifest keeps its byte order.
         TreeSet<Key> keys = new TreeSet<>(
-                Comparator.comparing((Key k) -> k.family().name()).thenComparing(Key::version));
+                Comparator.comparing(Key::family).thenComparing(Key::version));
         for (ConformanceRule rule : aAuthored)
         {
             for (String version : rule.applicableVersions())
@@ -209,12 +228,25 @@ public final class DefineRuleCorpusGenerator
     }
 
     /** A package key. {@code id()} is its stable map key. */
-    private record Key(RuleSet family, String version)
+    private record Key(String family, String version)
     {
+
+        Key
+        {
+            if (family == null || family.isBlank())
+            {
+                // The authored corpus is manifest-resolved, so every rule must say its family;
+                // a rule without one has no package to go to.
+                throw new IllegalStateException(
+                        "an authored rule has no Rule_Set — every rule under rules-define-src/"
+                                + " must name its family");
+            }
+        }
+
 
         String id()
         {
-            return family.name() + "/" + version;
+            return family + "/" + version;
         }
     }
 

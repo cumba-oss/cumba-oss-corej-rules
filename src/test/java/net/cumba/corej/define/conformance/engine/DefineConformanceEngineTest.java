@@ -186,7 +186,7 @@ class DefineConformanceEngineTest
         // No rule ran; an empty execution summary, a fatal XSD-category finding present.
         assertTrue(report.executions().isEmpty(), "no rule should run on an unparseable document");
         assertFalse(report.findings().isEmpty());
-        assertTrue(report.findings().stream().anyMatch(f -> f.getCategory() == Category.XSD),
+        assertTrue(report.findings().stream().anyMatch(f -> Category.XSD.equals(f.getCategory())),
                 "expected a fatal XSD-category finding");
     }
 

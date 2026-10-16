@@ -271,6 +271,11 @@ releases, and engine 0.7.x needs corpus 0.6.x or later; of the current releases,
 was built against engine `0.6.0`. Background:
 [`rule-guide/reference/language-level.md`](rule-guide/reference/language-level.md).
 
+⚠ **A corpus release that adds a Define-XML rule family** (a new directory under
+`rules-define-src/checks/`, hence a new `family` in `packages.json`) needs an engine at or after
+0.7.x, which reads the family set from `packages.json`; earlier engines bind the family to a closed
+set (`CDISC`, `PMDA`) and fail every Define-XML check against such a corpus at manifest load.
+
 ## Build conventions
 
 Java 25, `<revision>` + `flatten-maven-plugin`, Spotless-on-save at `process-sources`,
