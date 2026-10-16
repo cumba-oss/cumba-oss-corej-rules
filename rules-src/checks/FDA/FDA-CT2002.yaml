@@ -8,7 +8,10 @@ Description: "Raise an informational issue when a non-empty value is not a term 
   \ the MI, TF and EG standardised-result variables only, a semicolon-separated combination\
   \ of such terms is also accepted. A variable should be populated with terms from\
   \ its CDISC codelist; because new terms may be added to an extensible codelist,\
-  \ a legitimately-added term is also flagged by this check."
+  \ a legitimately-added term is also flagged by this check; on an RS clinical-classification\
+  \ record (RSCAT a term of the bound CT's CCCAT codelist) RSCAT, RSSTRESC and the\
+  \ instrument's own RSTESTCD / RSTEST terms are not judged against the Library's\
+  \ oncology lists."
 Severity: "Warning"
 Executability: "Partially Executable - Possible Overreporting"
 ExecutabilityHint:
@@ -45,8 +48,9 @@ Check:
     and not empty(value()) and value() not in var_codelist_coded_values("LIBRARY") and
     (upper(varname()) !~ /^[A-Z0-9]{2}(LAT|DIR|PORTOT)$|^(MI|TF|EG)STRESC$/ or not
     contains_all(var_codelist_coded_values("LIBRARY"), split_by(value(), ";"))) and not (RSCAT in
-    $cc_categories and (upper(varname()) == "RSSTRESC" or upper(varname()) == "RSTESTCD" and value()
-    in $cc_test_codes or upper(varname()) == "RSTEST" and value() in $cc_test_names))
+    $cc_categories and (upper(varname()) == "RSCAT" or upper(varname()) == "RSSTRESC" or
+    upper(varname()) == "RSTESTCD" and value() in $cc_test_codes or upper(varname()) == "RSTEST" and
+    value() in $cc_test_names))
 Outcome:
   Message: "The value is not a term in the extensible CDISC controlled terminology\
     \ codelist the CDISC Library defines for this variable (a semicolon-separated\

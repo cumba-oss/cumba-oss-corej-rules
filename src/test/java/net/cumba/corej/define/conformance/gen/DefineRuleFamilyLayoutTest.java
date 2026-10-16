@@ -26,17 +26,11 @@ import org.junit.jupiter.api.Test;
  *
  * <ol>
  * <li><b>Guard 2 — the directory is the family, exactly.</b> Every file under
- * {@code rules-define-src/checks/
- *
-<DIR>
- * /} carries {@code Rule_Set} equal to {@code
- *
-<DIR>
- * }, case-sensitively, and {@code
- *
-<DIR>
- * } is an upper-case token ({@code [A-Z][A-Z0-9]*}). The generator groups by the field, not the
- * directory, so this is what keeps the two in step.</li>
+ * {@code rules-define-src/checks/DIR/} carries {@code Rule_Set} equal to {@code DIR},
+ * case-sensitively, and {@code DIR} is an upper-case token ({@code [A-Z][A-Z0-9]*}). The generator
+ * groups by the field, not the directory, so this is what keeps the two in step — and every
+ * {@code .yaml} under {@code checks/} sits exactly one directory deep (a file at the root or two
+ * levels down belongs to no family; DF review L3).</li>
  * <li><b>Guard 3 — one category rule per family (DF1 (a)).</b> Within one family either every rule
  * carries {@code Source_Type} or none does. A finding's category is {@code Source_Type} when
  * present and the family otherwise, so one rule of a family drifting to the other shape would
@@ -55,21 +49,33 @@ class DefineRuleFamilyLayoutTest
 
     private static final int MIN_FILES = 400;
 
-    /** Directory name → its rule files, every family under {@code checks/}. */
+    /**
+     * Directory name → its rule files, every family under {@code checks/}: the SOURCE tree is
+     * walked (DF review L3), every {@code .yaml} must sit exactly one directory below it — a file
+     * at the root or deeper would be generated into no package and go unnoticed by a per-directory
+     * listing — and the files are grouped by their parent.
+     */
     private static Map<String, List<Path>> filesByDirectory() throws IOException
     {
         Map<String, List<Path>> out = new TreeMap<>();
-        try (Stream<Path> dirs = Files.list(DefineRuleCorpusGenerator.SOURCE))
+        List<Path> files;
+        try (Stream<Path> walk = Files.walk(DefineRuleCorpusGenerator.SOURCE))
         {
-            for (Path dir : dirs.filter(Files::isDirectory).toList())
-            {
-                try (Stream<Path> files = Files.list(dir))
-                {
-                    out.put(dir.getFileName().toString(),
-                            files.filter(p -> p.toString().endsWith(".yaml")).sorted().toList());
-                }
-            }
+            files = walk.filter(p -> p.toString().endsWith(".yaml")).sorted().toList();
         }
+        List<Path> misplaced = new ArrayList<>();
+        for (Path file : files)
+        {
+            Path dir = file.getParent();
+            if (dir == null || !DefineRuleCorpusGenerator.SOURCE.equals(dir.getParent()))
+            {
+                misplaced.add(file);
+                continue;
+            }
+            out.computeIfAbsent(dir.getFileName().toString(), _ -> new ArrayList<>()).add(file);
+        }
+        assertEquals(List.of(), misplaced, "every authored rule sits exactly one directory below "
+                + DefineRuleCorpusGenerator.SOURCE.toAbsolutePath() + " (its family)");
         return out;
     }
 

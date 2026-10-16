@@ -412,8 +412,8 @@ A **column name a rule handles as a value** — `varname()`, the list
 `get_column_order_from_dataset()` returns — is a string and compares exactly like one: a
 string that contains a column name is still a string in the engine. A rule that wants such a name
 to match regardless of letter case folds **both sides** — the upper-case version of a name against
-the upper-case version of a list of strings: `upper(varname()) in $required_variables` (the case-insensitive
-membership surface upper-cases the list as well as the probe), `equalsIgnoreCase(varname(),
+the upper-case version of a list of strings: `upper(varname()) in upper($required_variables)` (the
+membership compares the members as written, so the list is folded too — `SVY OQ6`), `equalsIgnoreCase(varname(),
 var_name("LIBRARY"))`, and for two lists a sibling binding per side —
 `$dataset_variables_upper: upper($dataset_variables)`, `$required_variables_upper:
 upper($required_variables)` — read by `contains_all` / `is_ordered_subset_of` /

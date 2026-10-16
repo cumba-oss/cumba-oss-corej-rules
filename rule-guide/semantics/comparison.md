@@ -245,8 +245,8 @@ have no case.
 > but a `varname()`, a `QNAM` cell or an element of `get_column_order_from_dataset()` is a value,
 > and a value compares as ruled here — exactly. A rule that compares or tests a NAME folds it,
 > and folds **both sides** of a comparison (the upper-case version of a name against the upper-case
-> version of a list of strings): `upper(varname()) in $x` (the membership
-> surface above folds the list too), `equalsIgnoreCase(varname(), …)`, `upper($dataset_variables)`
+> version of a list of strings): `upper(varname()) in upper($x)` (the membership
+> compares the members as written, `SVY OQ6`), `equalsIgnoreCase(varname(), …)`, `upper($dataset_variables)`
 > against `upper($required_variables)`; and a name **test** folds the name it tests —
 > `ends_with(upper(varname()), "DTC")`, `upper(varname()) =~ /^ANL\d\dFL$/` — against a literal
 > or pattern authored in upper case. A `QNAM` / `IDVAR` / `DOMAIN` cell is left as it is; the

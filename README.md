@@ -261,7 +261,7 @@ repository, and needs no corpus release.
 ### Engine and corpus compatibility
 
 The corpus and the engine each carry a **rule-language level**: `rules-src/LANGUAGE-LEVEL`
-here and `RuleLanguage.LEVEL` in `cumba-oss-corej-core` (both `5` on `main`).
+here and `RuleLanguage.LEVEL` in `cumba-oss-corej-core` (equal on `main`).
 `RuleLanguageLevelTest` fails this build when the two differ, so a corpus release is gated
 against the engine level it was built with. ⚠ The engine does **not** read the level at run
 time, so a corpus of another level is not refused when it loads — the pairing is simply

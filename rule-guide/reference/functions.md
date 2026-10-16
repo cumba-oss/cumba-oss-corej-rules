@@ -1024,8 +1024,11 @@ The value upper-cased. Also spelled `upcase`.
 case-insensitive membership folds **both** sides — `upper(X) in upper($list)`, `upper(X) in
 upper(get_model_column_order())` (`upper` is element-wise over a list). Against a list literal,
 write the members in upper case; a literal that is not upper-case can never match and **fails the
-rule's load** (`upper(X) in ["mild"]`, `upper(X) == "Mild"`). Owner ruling `SVY OQ6`, 2026-10-16 —
-until then `upper(X) in [...]` was a surface of its own that folded the members as well.
+rule's load** (`upper(X) in ["mild"]`, `upper(X) == "Mild"`). A per-variable metadata accessor on
+the right-hand side goes through a `$` binding — `$v: var_codelist_coded_values("LIBRARY")`, then
+`upper(X) in upper($v)` — because `upper` folds the list the binding holds, not the accessor call.
+Owner ruling `SVY OQ6`, 2026-10-16 — until then `upper(X) in [...]` was a surface of its own that
+folded the members as well.
 
 | parameter | type | required | description |
 |---|---|---|---|
@@ -1082,8 +1085,9 @@ The un-folded bindings stay available for `Output_Variables` (each sibling is ex
 `!$x_upper`), so a reported name keeps its own spelling; the two-step `minus` subtracts both
 spellings of the dataset's names, so the missing list keeps a library name — or an unmatched template
 such as `TRTxxP` — verbatim and drops a template instance the dataset carries in its own spelling. The
-scalar spellings are `upper(varname()) in $required_variables` (the membership surface folds the
-list too) and `equalsIgnoreCase(varname(), var_name("LIBRARY"))`; a name **test** is
+scalar spellings are `upper(varname()) in upper($required_variables)` (both sides folded — the
+membership compares the members as written, `SVY OQ6`) and `equalsIgnoreCase(varname(),
+var_name("LIBRARY"))`; a name **test** is
 `ends_with(upper(varname()), "DTC")` / `upper(varname()) =~ /^ANL\d\dFL$/`. A `QNAM` / `IDVAR`
 **cell** is a value and is not folded — it compares exactly, as every string does. The naming rules
 (`varname() =~ /.*[a-z]/`, `varname() !~ /^[A-Z0-9_]+$/` and kin) test the letter case of the name itself and are
@@ -2131,7 +2135,7 @@ The answer is the winning cell's own text.
 
 **Ties** (`PLAN-date-extreme-precision-tie`, rulings register `DTB`). Values of the same day at
 different precision tie on the hull rule — `2020-01-01` could be as late as `23:59:59`, so
-`max{2020-01-01, 2020-01-01T08:00}` reaches the extreme with either. `ties=` decides:
+`max{2020-01-01, 2020-01-01T08:00}`: the true latest value could be either. `ties=` decides:
 
 - `"hull"` (the default) — the **wider hull**: the date. An **ordering** check wants it — the date
   could be the later record (`date(SSDTC) < $max_ds_dsstdtc`).
@@ -2141,7 +2145,10 @@ different precision tie on the hull rule — `2020-01-01` could be as late as `2
   (`D130`): `RFXENDTC != $max_ex_exendtc` with `ties="precise"` is quiet for `2020-01-01T08:00`
   and fires for `2020-01-01`. Hour precision (`…T08`) and an interval are not determined values:
   they never win, and where one lies inside the winning day and could be the later value, the
-  answer stays the hull's.
+  answer stays the hull's — so a nested `max_date(max_date(…, ties="precise"), …, ties="precise")`
+  over hour-precision or interval values may answer the inner hull (the date) at the outer step,
+  exactly as one flat call over the same cells would (the caveat is the values', not the
+  nesting's).
 - In both modes **one instant spelt twice** (`…T09:00+01:00` / `…T08:00Z`, a fraction of a second
   / none) answers the **longer text**, then the text order (descending for a max, ascending for a
   min) — so the answer never depends on the row order.
@@ -2208,9 +2215,9 @@ Check:
   expression: 'not empty(DSSTDTC) and DSDECOD == "INFORMED CONSENT OBTAINED" and present_on_multiple_rows_within(DSDECOD, within=USUBJID) and $min_ds_dsstdtc == DSSTDTC and $min_ds_dsstdtc != DM.RFICDTC'
 ```
 
-**Minimal — required parameters only** — `CDISC-CG0143`'s earliest-record selector, an ordering
-question that keeps the default hull; its copy check reads a second, informed-consent-filtered
-binding with `ties="precise"`:
+**The two tie modes side by side** — `CDISC-CG0143`'s earliest-record selector, an ordering
+question that keeps the default hull (and so no `ties=`); its copy check reads a second,
+informed-consent-filtered binding with `ties="precise"`:
 
 ```yaml
 Bindings:
@@ -2719,7 +2726,7 @@ True when a following record in the group matches under `relation=`; authored un
 | `value` | column reference — or `duration(COL)` | yes | The column read on the next record, marked exactly as `name` is |
 | `within` | one column reference, or a one-element list | yes | The column that partitions the rows. May be a `$`-reference to a dataset-level string or one-element list of column names, or the expression such a binding holds, written in place — spliced as [`record_count`](#record_count)'s `group=` splices it (a per-row binding or expression is a load error; two or more spliced names make the rule ERROR: the slot takes one column). |
 | `by` | one column reference, or a one-element list `[asc(COL)]` / `[COL]` | yes | The sort key, ascending: exactly one column (`by=AESEQ` or `by=[asc(AESEQ)]`), **required** (a call without it fails to load) — `desc(…)`, two keys or a `nulls=` placement fail to load (*"… is not supported for …"*). The rows are ordered as [`sequence`](#sequence) and [`is_sorted_by`](#is_sorted_by) order a sort key: the key is **classified over the group's cells** — numeric when every present cell is a number (`AESEQ` `9` before `10`, in a character column of numeric text too), else ISO dates and datetimes part by part with a UTC offset applied first, then other text, after every dated value — and a blank (`""`, whitespace only) or missing key cell sorts **first**; a tie keeps file order. This is not [`is_last_in_group`](#is_last_in_group)'s order (by the column's type, a character column as text). The retired spelling `ordering=` fails to load with the hint *"ordering= is retired — write by=…"*. Written **by keyword only** — a positional key (`has_next_corresponding_record(…, AESEQ)`) fails to load with the hint *"has_next_corresponding_record takes its sort key by keyword — write by=AESEQ"*. May be a `$`-reference to a dataset-level string or one-element list of column names, or the expression such a binding holds, written in place — spliced as [`record_count`](#record_count)'s `group=` splices it (a per-row binding or expression is a load error; two or more spliced names make the rule ERROR: the slot takes one column). |
-| `relation` | string | no | How a record must relate to the next one: `"=="` (the default), `"<="` or `">="`, applied **in disjunction with** identity (it only widens what corresponds). The comparison is chosen **once from the two columns' declared types** (owner ruling `SVY OQ9`, 2026-10-16): two numeric columns compare as numbers, two character columns as ISO dates under the date hull rule (numeric-looking text is not compared as numbers), a numeric column beside a character one is a rule ERROR naming both; a column blank in every row takes no part in that choice. Only when both operands are written `duration(COL)` — durations under the duration hull rule |
+| `relation` | string | no | How a record must relate to the next one: `"=="` (the default), `"<="` or `">="`, applied **in disjunction with** identity (it only widens what corresponds). The comparison is chosen **once from the two columns' declared types** (under `"<="` / `">="`; owner ruling `SVY OQ9`, 2026-10-16): two numeric columns compare as numbers, two character columns as ISO dates under the date hull rule (numeric-looking text is not compared as numbers), a numeric column beside a character one is a rule ERROR naming both; a column blank in every row takes no part in that choice, and a column of a kindless type (`BOOLEAN`) keeps identity alone. Only when both operands are written `duration(COL)` — durations under the duration hull rule |
 | `keep_missings` | boolean | no | Whether a row with a missing key stays in its group |
 
 **Example**
@@ -4212,7 +4219,7 @@ expression: 'not empty(var_name("DEFINE")) and empty(var_origin_type("DEFINE")) 
 
 `var_vlm_origin_types([x,] "DEFINE")` → **value**
 
-The distinct origin types of the variable's value-level entries, as a list in value-list order — an entry without an origin (no `def:Origin` element and no v2.0 `@Origin` attribute), or whose value-level `ItemDef` does not resolve, contributes `""`. `[]` without a usable value list, and `[]` for a variable the define does not declare (a list cannot be missing — guard with `not empty(var_name("DEFINE"))`). One answer per variable; with `var_vlm_has_origin` it answers "every value-level origin is X". Compose it with `contains_all` against a `$`-bound list literal — the allowed values first (`contains_all` does not take a list literal as its first operand). `DEFINE` only.
+The distinct origin types of the variable's value-level entries, as a list in value-list order — an entry without an origin (no `def:Origin` element and no v1.0 `@Origin` attribute), or whose value-level `ItemDef` does not resolve, contributes `""`. `[]` without a usable value list, and `[]` for a variable the define does not declare (a list cannot be missing — guard with `not empty(var_name("DEFINE"))`). One answer per variable; with `var_vlm_has_origin` it answers "every value-level origin is X". Compose it with `contains_all` against a `$`-bound list literal — the allowed values first (`contains_all` does not take a list literal as its first operand). `DEFINE` only.
 
 | parameter | type | required | description |
 |---|---|---|---|
@@ -4226,8 +4233,11 @@ Bindings:
 - name: "$origin_ok"
   expression: '["Collected", "CRF"]'
 Check:
-  expression: 'empty(var_origin_type("DEFINE")) and var_vlm_has_origin("DEFINE") == true and contains_all($origin_ok, var_vlm_origin_types("DEFINE"))'
+  expression: 'not empty(var_name("DEFINE")) and var_origin_type("DEFINE") not in ["Collected", "CRF"] and not (empty(var_origin_type("DEFINE")) and var_vlm_has_origin("DEFINE") == true and contains_all($origin_ok, var_vlm_origin_types("DEFINE")))'
 ```
+
+The exemption is the negated conjunction: a variable whose origin lives at the value level only, every
+entry `Collected` / `CRF`, is conformant and stays silent (`CDISC-SEND-0111`).
 
 ### var_vlm_origin_types_without_method
 

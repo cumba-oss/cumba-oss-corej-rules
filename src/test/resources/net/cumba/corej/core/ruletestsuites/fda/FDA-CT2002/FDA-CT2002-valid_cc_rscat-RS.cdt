@@ -1,0 +1,27 @@
+#!RuleTest
+#test FDA-CT2002 expect=noViolation domain=RS
+#note "PACK H fold PH-1 (owner ruling 2026-10-16 (a), PLAN-ct-class-exemption-data-rules): on an RS clinical-classification record RSCAT itself is exempt — the Library binds the extensible oncology category list (ONCRSCAT) to RSCAT, which no clinical-classification category ('HAMD 17', a CCCAT term) can be in. The disjunct is value-blind (RSCAT in $cc_categories already judges the value), so row 1 is silent; row 2 is an oncology record whose RSCAT is in ONCRSCAT. Red before the fold: 1 finding on 'HAMD 17'."
+#library standard=sdtmig version=3-4
+#library variable-metadata RS RSCAT codelist=ONCRSCAT codelist_extensible=true codelist_coded_values="[\"RECIST 1.1\",\"AJCC V7\"]"
+#library variable-metadata RS RSTESTCD codelist=ONCRTSCD codelist_extensible=true codelist_coded_values="[\"OVRLRESP\",\"TRGRESP\"]"
+#library variable-metadata RS RSTEST codelist=ONCRTS codelist_extensible=true codelist_coded_values="[\"Overall Response\",\"Target Response\"]"
+#library codelist-terms CCCAT "HAMD 17" "HAM-A"
+#library codelist-meta CCCAT ccode=C118971 pref="CDISC Clinical Classification Category Terminology"
+#library codelist-terms HAMD1TC HAMD101 HAMD102
+#library codelist-meta HAMD1TC ccode=C100138 pref="CDISC Clinical Classification HAMD 17 Test Code Terminology"
+#library codelist-terms HAMD1TN "HAMD1-Depressed Mood" "HAMD1-Agitation"
+#library codelist-meta HAMD1TN ccode=C100137 pref="CDISC Clinical Classification HAMD 17 Test Name Terminology"
+#expectViolationCount 0
+dataset RS label="Disease Response and Clin Classification"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col RSSEQ    type=Num  label="Sequence Number"
+col RSTESTCD type=Char label="Assessment Short Name"
+col RSTEST   type=Char label="Assessment Name"
+col RSCAT    type=Char label="Category for Assessment"
+col RSORRES  type=Char label="Result or Finding in Original Units"
+col RSSTRESC type=Char label="Character Result/Finding in Std Format"
+---
+S1 | RS | 001 | 1 | HAMD101 | HAMD1-Depressed Mood | HAMD 17 | 2 | 2
+S1 | RS | 002 | 1 | OVRLRESP | Overall Response | RECIST 1.1 | CR | CR

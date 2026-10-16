@@ -5,7 +5,10 @@ Core:
 Description: "Raise an error when a non-empty value is not a term in the non-extensible\
   \ CDISC controlled terminology codelist the CDISC Library defines for the variable.\
   \ A variable must be populated with terms from its CDISC controlled-terminology\
-  \ codelist; new terms cannot be added to a non-extensible codelist."
+  \ codelist; new terms cannot be added to a non-extensible codelist; on an RS clinical-classification\
+  \ record (RSCAT a term of the bound CT's CCCAT codelist) RSCAT, RSSTRESC and the\
+  \ instrument's own RSTESTCD / RSTEST terms are not judged against the Library's\
+  \ oncology lists."
 Executability: "Partially Executable - Possible Underreporting"
 Scope:
   Domains:
@@ -25,8 +28,9 @@ Check:
   expression: >-
     var_codelist_extensible("LIBRARY") == false and not empty(var_codelist_coded_values("LIBRARY"))
     and not empty(value()) and value() not in var_codelist_coded_values("LIBRARY") and not (RSCAT in
-    $cc_categories and (upper(varname()) == "RSSTRESC" or upper(varname()) == "RSTESTCD" and value()
-    in $cc_test_codes or upper(varname()) == "RSTEST" and value() in $cc_test_names))
+    $cc_categories and (upper(varname()) == "RSCAT" or upper(varname()) == "RSSTRESC" or
+    upper(varname()) == "RSTESTCD" and value() in $cc_test_codes or upper(varname()) == "RSTEST" and
+    value() in $cc_test_names))
 Outcome:
   Message: "The value is not a term in the non-extensible CDISC controlled terminology\
     \ codelist the CDISC Library defines for this variable."

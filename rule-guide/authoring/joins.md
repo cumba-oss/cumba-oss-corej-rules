@@ -504,12 +504,16 @@ That ordering is the point. Filtering after the join would depend on *which* par
 survived; filtering before it makes the question — *does a fatal AE exist for this subject?* —
 independent of the collapse.
 
-Two constraints:
+Three constraints:
 
 - **Right-side columns only.** A reference to the primary dataset, or to a `$`-binding, is a load
   error. A filter that correlates the two sides is a different feature and is not this one.
 - **An unresolvable filter column is a bind error** — unless it is declared in
   [`Requirements.Variables`](requirements.md), in which case the rule skips cleanly instead.
+- **No dictionary call.** A `valid_external_dictionary_*` / `dictionary_has_decode` call inside a
+  `Filter` is a load error: the filter runs before the join, where no dictionary is bound to the
+  joined side. (A Library call is allowed and reads the run's library; a run without one skips the
+  rule.)
 
 ## `Child: true` — resolving a parent row
 

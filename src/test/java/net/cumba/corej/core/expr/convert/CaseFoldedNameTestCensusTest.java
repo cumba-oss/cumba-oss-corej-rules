@@ -116,7 +116,9 @@ class CaseFoldedNameTestCensusTest
     // unchanged. Each SD1076 now tests `upper(varname()) not in` the three core-filtered IG lists
     // ($ig_req / $ig_exp / $ig_perm) instead of one $library_order: +2 sites per rule.
     // 2026-10-16 (PLAN-ct-class-exemption-data-rules C9): 128 -> 140, the 12 RS exemption sites.
-    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 140;
+    // 2026-10-16 (PACK H fold PH-1, owner ruling (a)): 140 -> 144 — each of the four rules gains
+    // the value-blind `upper(varname()) == "RSCAT"` disjunct (+1 site each, rules unchanged).
+    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 144;
 
     private static final Set<String> PREDICATES = Set.of("ends_with", "starts_with", "contains",
             "does_not_contain", "prefix_matches", "suffix_matches");
