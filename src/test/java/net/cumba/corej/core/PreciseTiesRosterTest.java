@@ -24,7 +24,10 @@ import org.yaml.snakeyaml.Yaml;
  * that keeps the default. A roster, not a count: a {@code ties="precise"} dropped from a copy check
  * reds here naming the binding (twelve of the twenty calls have no scenario that would move), one
  * added to an ordering binding reds here too, and so does a second hull call in a rule that
- * otherwise copies. Both corpora carry this test byte-identically.
+ * otherwise copies. A {@code ties=} anywhere else in a rule's executable text — its {@code Check},
+ * a {@code Match_Datasets} entry's {@code Filter}, any entry but {@code Bindings} and the
+ * documentary ones — reds too (ENGINE FOLD LOW-4): the roster reads the bindings only, so a tie
+ * mode authored inline would be invisible to it. Both corpora carry this test byte-identically.
  */
 class PreciseTiesRosterTest
 {
@@ -66,11 +69,24 @@ class PreciseTiesRosterTest
 
     private static final Pattern PRECISE_TIES = Pattern.compile("ties=\"precise\"");
 
+    /** Any tie mode, spelled with or without blanks around the {@code =}. */
+    private static final Pattern ANY_TIES = Pattern.compile("\\bties\\s*=");
+
+    /**
+     * The top-level entries that hold prose or identity, never an expression — every other entry
+     * but {@code Bindings} is scanned for an inline {@code ties=}.
+     */
+    private static final java.util.Set<String> DOCUMENTARY = java.util.Set.of("Core", "Description",
+            "Executability", "ExecutabilityHint", "Outcome", "Source", "Source_Proposed",
+            "Standards");
+
     @Test
     void everyPreciseTieIsOnTheRosterAndTheRosterIsComplete() throws IOException
     {
         Map<String, Integer> found = new TreeMap<>();
         Map<String, Integer> hullCallsBesidePrecise = new TreeMap<>();
+        Map<String, Integer> tiesOutsideBindings = new TreeMap<>();
+        int checksScanned = 0;
         List<Path> files;
         try (Stream<Path> walk = Files.walk(Path.of("rules-src", "checks")))
         {
@@ -82,6 +98,18 @@ class PreciseTiesRosterTest
         {
             Map<String, Object> rule = yaml.load(Files.readString(file, StandardCharsets.UTF_8));
             String id = String.valueOf(((Map<?, ?>) rule.get("Core")).get("Id"));
+            for (Map.Entry<String, Object> entry : rule.entrySet())
+            {
+                if (!"Bindings".equals(entry.getKey()) && !DOCUMENTARY.contains(entry.getKey()))
+                {
+                    int inline = count(ANY_TIES.matcher(String.valueOf(entry.getValue())));
+                    if (inline > 0)
+                    {
+                        tiesOutsideBindings.merge(id + " " + entry.getKey(), inline, Integer::sum);
+                    }
+                    checksScanned += "Check".equals(entry.getKey()) ? 1 : 0;
+                }
+            }
             Object bindings = rule.get("Bindings");
             if (!(bindings instanceof List<?> list))
             {
@@ -111,6 +139,9 @@ class PreciseTiesRosterTest
                 hullCallsBesidePrecise.putAll(hullCalls);
             }
         }
+        assertEquals(files.size(), checksScanned, "every rule's Check was scanned");
+        assertEquals(Map.of(), tiesOutsideBindings,
+                "a ties= outside Bindings (rule entry -> occurrences): the roster cannot see it");
         assertEquals(PRECISE, found, "the ties=\"precise\" roster (rule binding -> calls)");
         assertEquals(EXPECTED_PRECISE_CALLS,
                 found.values().stream().mapToInt(Integer::intValue).sum());
