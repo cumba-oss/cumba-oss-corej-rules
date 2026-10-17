@@ -226,7 +226,19 @@ class ScenarioFixtureCoverageRatchetTest
     // ⭐ 312 -> 283 the same day: the remaining 29 CDISC-CG rules without a #test directive
     // gained their first suites (80 files). Measured by zeroing and reading 283 back. The 283 are
     // CDISC-SEND 175 + CDISC-AD 85 + DRAFT 23: no CDISC-CG, FDA or PMDA rule is uncovered.
-    private static final int MAX_UNCOVERED = 283;
+    // ⭐ 283 -> 16 on 2026-10-17 (rule round 2026-10-15-b): the .cdt waves covered the 260 uncovered
+    // CDISC-SEND / CDISC-AD rules and the round's own mints landed with fixtures. Measured by
+    // setting
+    // the ceiling to 0 and reading the count: 16 uncovered, every one a DRAFT rule. Owner
+    // 2026-10-17: "the draft rules do not need a cdt, as long as they are draft" — so the ceiling
+    // now
+    // holds DRAFT rules only, and ANY uncovered non-DRAFT rule is a failure of its own (below).
+    private static final int MAX_UNCOVERED = 16;
+
+    /**
+     * The family the owner exempts from needing a fixture while its rules stay DRAFT (2026-10-17).
+     */
+    private static final String EXEMPT_PREFIX = "DRAFT-";
 
     /**
      * Floor on the corpus, so a run that loaded nothing cannot report perfect coverage. The corpus
@@ -269,6 +281,17 @@ class ScenarioFixtureCoverageRatchetTest
         NavigableSet<String> uncovered = new TreeSet<>(shipped);
         uncovered.removeAll(covered);
 
+        NavigableSet<String> uncoveredOutsideDraft = new TreeSet<>();
+        for (String id : uncovered)
+        {
+            if (!id.startsWith(EXEMPT_PREFIX))
+            {
+                uncoveredOutsideDraft.add(id);
+            }
+        }
+        assertEquals(new TreeSet<>(), uncoveredOutsideDraft, uncoveredOutsideDraft.size()
+                + " shipped non-DRAFT rules have no .cdt scenario fixture; only DRAFT rules are exempt"
+                + " (owner 2026-10-17). Add a scenario.");
         assertTrue(uncovered.size() <= MAX_UNCOVERED,
                 uncovered.size() + " shipped rules have no .cdt scenario fixture; the ratchet"
                         + " allows " + MAX_UNCOVERED + ". A rule with no fixture can have its"
