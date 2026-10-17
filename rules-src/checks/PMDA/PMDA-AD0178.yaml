@@ -3,17 +3,28 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise an error when a variable of the form ANLzzFL (Analysis Record\
-  \ Flag, where zz is a two-digit number) has a value other than Y or empty."
+  \ Flag, where zz is a two-digit number) has a value other than Y or empty. Multi-severity\
+  \ since owner ruling Q25 (d), 2026-10-17: 'Y' and null pass, 'N' is reported at\
+  \ INFO, any other value at the rule's own severity (Error)."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "ALL"
 Check:
-  expression: >-
-    upper(varname()) =~ /^ANL(0[1-9]|[1-9][0-9])FL$/ and not empty(value()) and value() not in ["Y"]
+  ERROR:
+    expression: >-
+      upper(varname()) =~ /^ANL(0[1-9]|[1-9][0-9])FL$/ and not empty(value()) and value() not in
+      ["Y", "N"]
+  INFO:
+    expression: >-
+      upper(varname()) =~ /^ANL(0[1-9]|[1-9][0-9])FL$/ and value() == "N"
+    Message: "ANLzzFL equals 'N'. Reported for information, not as an error (owner ruling\
+      \ Q25 (d)): 'N' belongs to the Y/N/null flag scheme ADaMIG allows a producer to\
+      \ specify."
 Outcome:
-  Message: "ANLzzFL value is not Y or empty"
+  Message: "ANLzzFL is populated with a value other than 'Y' (or 'N', which is reported\
+    \ at INFO)."
 Source:
   Message: "ANLzzFL value is not Y or null"
   Description: "A variable of form ANLzzFL (analysis record flag) must be Y or null."

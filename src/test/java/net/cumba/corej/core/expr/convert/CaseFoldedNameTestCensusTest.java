@@ -116,7 +116,11 @@ class CaseFoldedNameTestCensusTest
     // 2026-10-17 round merge (edits-send +1, mints-b +1, mints-a +2): 119 rules / 197 sites.
     private static final int EXPECTED_FOLDED_RULES = 119;
 
-    private static final int EXPECTED_FOLDED_SITES = 197;
+    // 2026-10-17 (rule round 2026-10-15-b, lane cat-c): name-test sites 193 -> 200, rules unchanged
+    // at 115 - the Q25 (d) INFO levels repeat their rule's `upper(varname()) =~` name test
+    // (CDISC-AD0178 / AD0212, PMDA-AD0178 / 0212 / 0269 / 0272, +6) and PMDA-AD0059 gains
+    // `upper(varname()) !~ /^[A-Z]{2}ELTM$/` (+1). Re-derived from a run.
+    private static final int EXPECTED_FOLDED_SITES = 204;
 
     // 2026-10-16 (PLAN-ct-class-exemption-data-rules C9): +4 rules — FDA/PMDA-CT2001 / -CT2002
     // exempt RS clinical classifications by `upper(varname()) == "RSSTRESC" / "RSTESTCD" /

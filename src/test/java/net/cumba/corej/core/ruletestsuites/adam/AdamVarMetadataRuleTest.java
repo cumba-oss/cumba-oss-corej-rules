@@ -68,98 +68,11 @@ class AdamVarMetadataRuleTest extends AbstractAdamRuleTest // NOSONAR S3577 —
         assertViolation("CDISC-AD0640", table, "ADAE", resolverWith(overrides));
     }
 
-    // ---- Regex-rewrite rules (post-2026-04-27) ----
-    // CDISC-AD0041 / 0043 used to expand via the WildcardExpander (one rule per
-    // *DT or *DTM column). They were rewritten to a single rule using
-    // ``variable_name matches_regex .+DT$`` (resp. ``.+DTM$``) so the engine
-    // iterates columns once and resolves the predicate per-column. Tests
-    // here exercise the rewritten form directly.
-
-
-    /**
-     * Builds a single-row ADaM-style table whose only column has the requested name and metadata.
-     * The row value stays null — VMC rules iterate over column metadata, not row values.
-     */
-    private OverlayDataTable vmcFixture(String colName,
-            net.cumba.datatable.values.DataValueType type, String displayFormat)
-    {
-        OverlayDataTable t = virtualTable("ADSL", 1, colName);
-        if (type != null)
-        {
-            t.setColumnType(colName, type);
-        }
-        if (displayFormat != null)
-        {
-            t.setColumnFormat(colName, displayFormat);
-        }
-        return t;
-    }
-
-
-    @Test
-    void CDISC_AD0041_invalid_numericDtWithoutDateFormat()
-    {
-        // *DT column, Num type, non-date format → fires
-        var table = vmcFixture("TRTSDT", net.cumba.datatable.values.DataValueType.DOUBLE,
-                "BEST12.");
-        assertViolation("CDISC-AD0041", table, "ADSL");
-    }
-
-
-    @Test
-    void CDISC_AD0041_valid_numericDtWithDateFormat()
-    {
-        var table = vmcFixture("TRTSDT", net.cumba.datatable.values.DataValueType.DOUBLE, "DATE9.");
-        assertNoViolation("CDISC-AD0041", table, "ADSL");
-    }
-
-
-    @Test
-    void CDISC_AD0041_valid_charDtIgnored()
-    {
-        // Char type with a *DT name → variable_data_type != "Num" → no fire
-        var table = vmcFixture("TRTSDT", net.cumba.datatable.values.DataValueType.STRING,
-                "BEST12.");
-        assertNoViolation("CDISC-AD0041", table, "ADSL");
-    }
-
-
-    @Test
-    void CDISC_AD0041_valid_dtmColumnIgnored()
-    {
-        // *DTM column should not match ``.+DT$`` regex → no fire
-        var table = vmcFixture("TRTSDTM", net.cumba.datatable.values.DataValueType.DOUBLE,
-                "BEST12.");
-        assertNoViolation("CDISC-AD0041", table, "ADSL");
-    }
-
-
-    @Test
-    void CDISC_AD0043_invalid_numericDtmWithoutDatetimeFormat()
-    {
-        var table = vmcFixture("TRTSDTM", net.cumba.datatable.values.DataValueType.DOUBLE,
-                "BEST12.");
-        assertViolation("CDISC-AD0043", table, "ADSL");
-    }
-
-
-    @Test
-    void CDISC_AD0043_valid_numericDtmWithDatetimeFormat()
-    {
-        var table = vmcFixture("TRTSDTM", net.cumba.datatable.values.DataValueType.DOUBLE,
-                "DATETIME20.");
-        assertNoViolation("CDISC-AD0043", table, "ADSL");
-    }
-
-
-    @Test
-    void CDISC_AD0043_valid_dtColumnIgnored()
-    {
-        // *DT column should not match ``.+DTM$`` regex → no fire
-        var table = vmcFixture("TRTSDT", net.cumba.datatable.values.DataValueType.DOUBLE,
-                "BEST12.");
-        assertNoViolation("CDISC-AD0043", table, "ADSL");
-    }
+    // ---- Regex-rewrite rules: retired 2026-10-17 ----
+    // The seven CDISC-AD0041 / 0043 cases here pinned rules that rule round 2026-10-15-b parks
+    // (catalog corpus queue T13: ADaMIG leaves the display format of a numeric date to the
+    // producer). A parked rule ships in no package, so getRule() cannot load it; the per-column
+    // metadata iteration they also exercised stays covered by the CDISC-AD0005 cases below.
 
     // ---- VCVM regex-rewrite rules (post-2026-04-27) ----
     // CDISC-AD0005 used to expand via WildcardExpander (one rule per *FL column).

@@ -3,7 +3,7 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise an error when a variable's name ends in TMF and its label does\
-  \ not end with 'Imputation Flag' (or 'Imput. Flag') or does not contain 'Time' -\
+  \ not contain 'Imputation Flag' (or 'Imput. Flag') or does not contain 'Time' -\
   \ every such name, also one that ends in STMF or ETMF and so falls under that longer\
   \ fragment's rule as well."
 Executability: "Fully Executable"
@@ -14,9 +14,9 @@ Scope:
 Check:
   expression: >-
     ends_with(upper(varname()), "TMF") and not empty(label_template("LIBRARY", stem="*TMF")) and
-    (var_label() !~ / Imput(\\.|ation) Flag$/ or not contains(var_label(), "Time"))
+    (var_label() !~ /Imput(\\.|ation) Flag/ or not contains(var_label(), "Time"))
 Outcome:
-  Message: "A variable ending in TMF has a label that does not end with 'Imputation\
+  Message: "A variable ending in TMF has a label that does not contain 'Imputation\
     \ Flag' (or 'Imput. Flag') or does not contain 'Time'."
   Output_Variables:
   - "library_variable_label_template"

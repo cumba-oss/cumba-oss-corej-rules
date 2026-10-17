@@ -3,18 +3,27 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise an error when a 1st Occurrence Flag variable whose name matches\
-  \ AOCC*FL has a value that is not Y or empty."
+  \ AOCC*FL has a value that is not Y or empty. Multi-severity since owner ruling\
+  \ Q25 (d), 2026-10-17: 'Y' and null pass, 'N' is reported at INFO, any other value\
+  \ at the rule's own severity (Error)."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "ALL"
 Check:
-  expression: >-
-    upper(varname()) =~ /^AOCC.*FL$/ and not empty(value()) and value() not in ["Y"]
+  ERROR:
+    expression: >-
+      upper(varname()) =~ /^AOCC.*FL$/ and not empty(value()) and value() not in ["Y", "N"]
+  INFO:
+    expression: >-
+      upper(varname()) =~ /^AOCC.*FL$/ and value() == "N"
+    Message: "the AOCC*FL flag equals 'N'. Reported for information, not as an error (owner\
+      \ ruling Q25 (d)): 'N' belongs to the Y/N/null flag scheme ADaMIG allows a producer\
+      \ to specify."
 Outcome:
-  Message: "A 1st Occurrence Flag (AOCC*FL) variable has a populated value that is\
-    \ not Y."
+  Message: "the AOCC*FL flag is populated with a value other than 'Y' (or 'N', which\
+    \ is reported at INFO)."
 Source:
   Message: "Variable flag value is not Y or null"
   Description: "1st Occurrence * Flag (AOCC*FL) variable values must be Y or null."
@@ -41,14 +50,6 @@ Standards:
       Version: "6.0"
   - Name: "ADaMIG"
     Version: "1.1"
-    References:
-    - Origin: "PMDA Validation Rules"
-      Rule_Identifier:
-        Id: "AD0272"
-        Version: "1"
-      Version: "6.0"
-  - Name: "ADaMIG"
-    Version: "1.0"
     References:
     - Origin: "PMDA Validation Rules"
       Rule_Identifier:

@@ -409,6 +409,12 @@ class GuardPositionLintTest
     // four R-5.25 split siblings
     // CDISC-SEND-0204-A / 0205-A / 0305-A / 0306-A read EX (and 0204-A / 0205-A CL, PM, MA) through
     // domain= calls only, as their pooled parents do. Re-derived from the run (184 measured).
+    // 184 -> 185 on 2026-10-17 (owner ruling Q47 (a)): PMDA-AD0256-A, the ADaMIG 1.0 / 1.1 arm
+    // of PMDA-AD0256, reads ADSL through its distinct(USUBJID, domain="ADSL") binding as its
+    // parent does. Re-derived from the run.
+    // 185 -> 187 the same day (catalog T14): CDISC-AD0034 / AD0035 read ADSL through their
+    // cross_dataset_variable_metadata("data_type", domain="ADSL") binding (the ADSL-copy
+    // exception).
     // 184 -> 185 on 2026-10-17 (rule round 2026-10-15-b, batch 4, owner 2026-10-16): FDA-SD1143
     // was turned to its PMDA twin's direction and now reaches SUPPAE only through its
     // $suppae_aesosp_keys distinct(..., domain="SUPPAE") binding, as PMDA-SD1143 always has; its
@@ -444,7 +450,8 @@ class GuardPositionLintTest
     // for these rules; the clone read 191 while lane edits-sdtm's uncommitted FDA-SD1143 edit sat
     // in it).
     // 2026-10-17 round merge (edits-send +2, mints-b +1, mints-a +6): 184 + 9 = 193.
-    private static final int DOMAIN_CALL_ONLY_RULES = 196; // round merge: + cat-a CG0407, send-obs
+    private static final int DOMAIN_CALL_ONLY_RULES = 199; // + cat-c +3 // round merge: + cat-a
+                                                           // CG0407, send-obs
                                                            // SEND-0155, edits-sdtm FDA-SD1143
 
     // ------------------------------------------------------------------

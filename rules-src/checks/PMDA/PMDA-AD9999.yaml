@@ -2,9 +2,13 @@ Core:
   Id: "PMDA-AD9999"
   Status: "Published"
   Version: "1"
-Description: "Raise a warning when an ADaM dataset's structure is not one of the supported\
-  \ ADSL (Subject-Level Analysis Dataset), BDS (Basic Data Structure), or OCCDS (Occurrence\
-  \ Data Structure) structures, so the dataset is not validated."
+Description: "Raise a warning when an ADaM dataset's declared class is not one of\
+  \ the ADaM dataset classes - ADSL (Subject-Level Analysis Dataset), BDS (Basic Data\
+  \ Structure), OCCDS (Occurrence Data Structure) or ADAM OTHER (ADaMIG 1.0: 'Other')\
+  \ - so the dataset is not validated. ADaMIG 1.1 - 1.3 define ADAM OTHER as the class\
+  \ of an ADaM dataset that follows none of the three structures, and ADaMIG 1.0's\
+  \ class vocabulary is 'ADSL, BDS, or Other', so a dataset of that class is not reported\
+  \ (catalog corpus queue T13 / T14 / T15, rule round 2026-10-15-b)."
 Severity: "Warning"
 Executability: "Fully Executable"
 Scope:
@@ -14,7 +18,8 @@ Scope:
 Check:
   expression: >-
     not empty(ds_class("DEFINE")) and upper(ds_class("DEFINE")) not in
-    ["SUBJECT LEVEL ANALYSIS DATASET", "BASIC DATA STRUCTURE", "OCCURRENCE DATA STRUCTURE"]
+    ["SUBJECT LEVEL ANALYSIS DATASET", "BASIC DATA STRUCTURE", "OCCURRENCE DATA STRUCTURE",
+    "ADAM OTHER", "OTHER"]
 Outcome:
   Message: "The dataset structure is not one of the supported ADSL, BDS, or OCCDS\
     \ structures, so the dataset is not validated."

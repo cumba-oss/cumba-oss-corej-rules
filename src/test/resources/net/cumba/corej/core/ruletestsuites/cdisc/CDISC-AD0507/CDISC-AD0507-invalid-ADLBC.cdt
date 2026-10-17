@@ -1,11 +1,10 @@
 #!RuleTest
 #test CDISC-AD0507 expect=violation domain=ADLBC
 # Rule:Description: A variable ending in DTF must have a label that ends with "Imputation Flag" (or "Imput. Flag") and contains "Date"
-#note "XDTF has no Imputation-Flag suffix; BDTF has the suffix but no "Date"; CDTF carries the phrase but not at the END; DDTF and FDTF differ from a passing label only in CASE -> five violations"
-#expectViolationCount 5
+#note "XDTF has no Imputation-Flag suffix; BDTF has the suffix but no "Date"; CDTF carries the phrase but not at the END; DDTF and FDTF differ from a passing label only in CASE -> five violations CDTF ('Date Imputation Flag Extra') carries the phrase before further text and CONFORMS since catalog T13/T14 (round 2026-10-15-b): ADaMIG 1.1 p. 21:7-9 / 1.2 p. 20:39-41 ask only that the label contain the bracketed phrase somewhere in the text, so the end anchor was dropped -> 4 violations."
+#expectViolationCount 4
 #expectViolationAt variable_label="Date Flag" variable_name=XDTF
 #expectViolationAt variable_label="Analysis Imputation Flag" variable_name=BDTF
-#expectViolationAt variable_label="Date Imputation Flag Extra" variable_name=CDTF
 #expectViolationAt variable_label="Analysis Date imputation Flag" variable_name=DDTF
 #expectViolationAt variable_label="Analysis date Imputation Flag" variable_name=FDTF
 #library standard=adamig version=1-3

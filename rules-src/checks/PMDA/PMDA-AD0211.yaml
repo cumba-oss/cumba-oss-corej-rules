@@ -5,7 +5,9 @@ Core:
 Description: "Raise an error when the Analysis Baseline Flag Numeric (ABLFN) variable\
   \ has a populated value other than 1. For this parameter-level / record-level numeric\
   \ population flag, 1 indicates the record is included; a missing value is allowed,\
-  \ so only populated values that are not 1 are flagged."
+  \ so only populated values that are not 1 are flagged. Multi-severity since owner\
+  \ ruling Q25 (d), 2026-10-17: 1 and null pass, 0 is reported at INFO, any other\
+  \ value at the rule's own severity (Error)."
 Executability: "Fully Executable"
 Scope:
   Data_Structures:
@@ -13,10 +15,17 @@ Scope:
     - "BASIC DATA STRUCTURE"
     - "MEDICAL DEVICE BASIC DATA STRUCTURE"
 Check:
-  expression: >-
-    not empty(ABLFN) and ABLFN not in [1]
+  ERROR:
+    expression: >-
+      not empty(ABLFN) and ABLFN not in [1, 0]
+  INFO:
+    expression: >-
+      ABLFN == 0
+    Message: "ABLFN equals 0. Reported for information, not as an error (owner ruling\
+      \ Q25 (d)): 0 belongs to the Y/N/null flag scheme ADaMIG allows a producer to specify."
 Outcome:
-  Message: "ABLFN value is not 1 or missing."
+  Message: "ABLFN is populated with a value other than 1 (or 0, which is reported\
+    \ at INFO)."
 Source:
   Message: "ABLFN value is not 1 or null"
   Description: "ABLFN (Analysis Baseline Flag Numeric) must be 1 or null. For Parameter-Level\

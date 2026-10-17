@@ -1,0 +1,75 @@
+Core:
+  Id: "CDISC-AD0256-A"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a subject in the dataset is not present in ADSL.\
+  \ ADaMIG 1.0 and 1.1 state no such obligation (only that USUBJID is the key linking\
+  \ ADSL to other datasets), so at those versions this is asserted as referential\
+  \ integrity in the catalog's integrity class, at WARNING (owner ruling Q47 (a),\
+  \ 2026-10-17); CDISC-AD0256 carries the IG-stated obligation at ADaMIG 1.2 / 1.3\
+  \ at the published severity."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Requirements:
+  Variables:
+    All:
+    - "ADSL.USUBJID"
+    - "STUDYID"
+    - "USUBJID"
+    All_Or_None:
+    - - "STUDYID"
+      - "ADSL.STUDYID"
+    - - "USUBJID"
+      - "ADSL.USUBJID"
+Match_Datasets:
+- Name: "ADSL"
+  Keys:
+  - "STUDYID"
+  - "USUBJID"
+  Cardinality: "n:1"
+  Join_Type: "left"
+Check:
+  expression: >-
+    not ADSL._matched_
+Outcome:
+  Message: "This subject's USUBJID is not present in ADSL."
+  Output_Variables:
+  - "ADSL.USUBJID"
+Source_Proposed:
+  Class: "ALL"
+  Subclass: ""
+  SEND_SDTM_Domain: ""
+  Variable_or_Item: "USUBJID"
+  Natural_Language_Rule_Failure_Criteria: "The values of USUBJID are not present in\
+    \ ADSL (ADaMIG 1.0 / 1.1: referential integrity, no IG citation; WARNING)"
+  Rule_Failure_Criteria: "The values of USUBJID are not present in ADSL"
+  Condition_Failure: "USUBJID is present"
+Source:
+  Class: "ALL"
+  Natural_Language_Rule_Failure_Criteria: "The values of USUBJID are not present in\
+    \ ADSL"
+  Rule_Failure_Criteria: "The values of USUBJID are not present in ADSL"
+  Condition_Failure: "USUBJID is present"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "ADaM Conformance Rules"
+      Rule_Identifier:
+        Id: "CR256"
+        Version: "1"
+      Version: "5.0"
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "ADaM Conformance Rules"
+      Rule_Identifier:
+        Id: "CR256"
+        Version: "1"
+      Version: "5.0"

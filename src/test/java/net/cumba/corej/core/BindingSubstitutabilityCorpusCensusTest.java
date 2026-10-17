@@ -58,9 +58,12 @@ class BindingSubstitutabilityCorpusCensusTest
      * The recorded rows {@code <rule id> | <reason>} — measured at clone HEAD after W1a U3
      * (2026-10-07), classified against {@code PLAN-binding-substitutability} §3:
      * <ul>
-     * <li><b>C15 — declared exception (Q5):</b> CDISC-AD0002 / AD0085 / AD0086 / AD0199 / AD0590
-     * bind {@code cross_dataset_variable_metadata(…)}, a per-variable map that IS the rule's
-     * cursor; inline it is refused by {@code rejectInlinePerVariableCalls}. Stays.</li>
+     * <li><b>C15 — declared exception (Q5):</b> CDISC-AD0002 / AD0034 / AD0035 / AD0085 / AD0199 /
+     * AD0590 bind {@code cross_dataset_variable_metadata(…)}, a per-variable map that IS the rule's
+     * cursor; inline it is refused by {@code rejectInlinePerVariableCalls}. Stays. (CDISC-AD0086
+     * left the shipped population 2026-10-17: parked by rule round 2026-10-15-b, catalog queue T12
+     * R-53. AD0034 / AD0035 joined the same day: they read the ADSL data type for their ADSL-copy
+     * exception, catalog T14.)</li>
      * <li><b>C4 — LEFT with W1a BS2 (splice slots, ruled Q1 / Q2):</b> CDISC-CG0562 ({@code
      * record_count(group=[…, $TIMING_VARIABLES])}), FDA-SD1117 / PMDA-SD1117 ({@code
      * is_unique_set([…, $natural_key])}), PMDA-SD1152 ({@code is_unique_set([STUDYID,
@@ -77,8 +80,9 @@ class BindingSubstitutabilityCorpusCensusTest
      */
     private static final Set<String> EXPECTED = new TreeSet<>(Set.of(
             "CDISC-AD0002 | cross_dataset_variable_metadata answers one value per variable and is read only through a binding: that binding is the rule's variable cursor",
+            "CDISC-AD0034 | cross_dataset_variable_metadata answers one value per variable and is read only through a binding: that binding is the rule's variable cursor",
+            "CDISC-AD0035 | cross_dataset_variable_metadata answers one value per variable and is read only through a binding: that binding is the rule's variable cursor",
             "CDISC-AD0085 | cross_dataset_variable_metadata answers one value per variable and is read only through a binding: that binding is the rule's variable cursor",
-            "CDISC-AD0086 | cross_dataset_variable_metadata answers one value per variable and is read only through a binding: that binding is the rule's variable cursor",
             "CDISC-AD0199 | cross_dataset_variable_metadata answers one value per variable and is read only through a binding: that binding is the rule's variable cursor",
             "CDISC-AD0590 | cross_dataset_variable_metadata answers one value per variable and is read only through a binding: that binding is the rule's variable cursor"));
 

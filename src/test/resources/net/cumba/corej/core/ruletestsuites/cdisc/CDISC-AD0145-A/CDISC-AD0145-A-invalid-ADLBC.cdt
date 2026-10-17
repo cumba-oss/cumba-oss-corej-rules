@@ -1,0 +1,15 @@
+#!RuleTest
+#test CDISC-AD0145-A expect=violation domain=ADLBC
+#note "A character outside letters, digits and underscore still fires at 1.0 (row 1: ALB!01); the lower-case row 2 does not."
+#library standard=adamig version=1-0
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset ADLBC structure=BDS
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL    type=Num
+---
+S1 | 001 | ALB!01 | 4
+S1 | 002 | alb01  | 4
+---

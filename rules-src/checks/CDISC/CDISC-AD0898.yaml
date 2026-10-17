@@ -3,7 +3,11 @@ Core:
   Status: "Draft"
   Version: "1"
 Description: "Raise an error when an ADaM record's STUDYID, USUBJID, and --SEQ combination\
-  \ does not match any record in the parent SDTM domain."
+  \ does not match any record in the parent SDTM domain. A record whose --SEQ is blank\
+  \ is not judged: it is a derived record, created from data already in the dataset\
+  \ and carrying no parent record (ADaMIG 1.0 Table 4.2.1.4 prints AVISIT 'Endpoint',\
+  \ DTYPE 'AVERAGE' rows with a blank VSSEQ), and the guide funds the --SEQ / parent\
+  \ match for copied records only (catalog corpus queue T15, rule round 2026-10-15-b)."
 Executability: "Fully Executable"
 ExecutabilityHint:
   Category: "fully executable"
@@ -35,11 +39,9 @@ Match_Datasets:
   Join_Type: "left"
 Check:
   expression: >-
-    var_exists(&DOM&.&DOM&SEQ) and empty(&DOM&.&DOM&SEQ)
+    not empty(&DOM&SEQ) and var_exists(&DOM&.&DOM&SEQ) and empty(&DOM&.&DOM&SEQ)
 Outcome:
   Message: "The ADaM --SEQ value is not present in the parent SDTM domain's --SEQ."
-  Output_Variables:
-  - "&DOM&SEQ"
 Expansion:
 - token: "&DOM&"
   over: "domain_from_variable"

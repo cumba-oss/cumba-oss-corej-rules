@@ -1,0 +1,13 @@
+#!RuleTest
+#test PMDA-AD0327 expect=noViolation domain=ADLBC
+#note "FLIPPED violation -> noViolation by catalog T14 'a kwarg or a missing guard that defeats the rule's OWN stated condition' (round 2026-10-15-b): AVALCA1N is not in the dataset (both AVALCATy and AVALCAyN are Perm; the guide's own Headache Severity example, 1.1 p. 41:22-25, carries AVALCAT1 alone). The operator used to drop the absent key and regroup on PARAMCD, so AVALCAT1 had to be constant within a parameter and row 3 fired; the rule now guards the key, not empty(AVALCAyN), as its siblings PMDA-AD0330 / 0333 / 0343 guard theirs."
+#library standard=adamig version=1-3
+dataset ADLBC class=BDS
+col STUDYID  type=Char
+col USUBJID  type=Char
+col PARAMCD  type=Char
+col AVALCAT1 type=Char
+---
+S1 | 001 | ALB | LOW
+S1 | 002 | ALB | LOW
+S1 | 003 | ALB | HIGH

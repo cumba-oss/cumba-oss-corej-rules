@@ -1,0 +1,18 @@
+#!RuleTest
+#test CDISC-AD0784 expect=violation domain=ADAE
+#note "OCCDS carries no PARAMCD: within=PARAMCD then has no key column and the one-to-one is checked over the whole dataset, as OCCDS Table 3.2.8.1 (dataset-level ATOXGR) wants. ATOXGR=GRADE1 carries {1,2} -> rows 1,3 fire."
+#library standard=adamig version=1-3
+#expectViolationCount 2
+#expectViolationAt row=1 USUBJID=01-701-1015 ATOXGR=GRADE1 ATOXGRN=1
+#expectViolationAt row=3 USUBJID=01-701-1034 ATOXGR=GRADE1 ATOXGRN=2
+dataset ADAE structure=OCCDS
+col STUDYID type=Char
+col USUBJID type=Char
+col AESEQ   type=Num
+col AEDECOD type=Char
+col ATOXGR  type=Char
+col ATOXGRN type=Num
+---
+CDISCPILOT01 | 01-701-1015 | 1 | HEADACHE | GRADE1 | 1
+CDISCPILOT01 | 01-701-1023 | 1 | NAUSEA   | GRADE2 | 1
+CDISCPILOT01 | 01-701-1034 | 2 | RASH     | GRADE1 | 2

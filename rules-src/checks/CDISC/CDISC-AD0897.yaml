@@ -31,12 +31,12 @@ Check:
   expression: >-
     not empty(TRTA) and (not empty(APERIOD) and TRTA != colref(concat("ADSL.TRT", printf("%02d",
     APERIOD), "A")) or empty(APERIOD) and count(find_vars("ADSL.TRTxxA")) == 1 and TRTA not in
-    colref(find_vars("ADSL.TRTxxA"))) and TRTA not in colref(find_vars("ADSL.TRTAGy")) and TRTA not
-    in colref(find_vars("ADSL.TRxxAGy"))
+    colref(find_vars("ADSL.TRTxxA"))) and TRTA != ADSL.TRTSEQA and TRTA not in
+    colref(find_vars("ADSL.TRTAGy")) and TRTA not in colref(find_vars("ADSL.TRxxAGy"))
 Outcome:
   Message: "TRTA is populated, but does not match the ADSL actual treatment variable\
-    \ of the record's period (TRTxxA for APERIOD, or the only TRTxxA) nor any ADSL\
-    \ actual treatment group variable"
+    \ of the record's period (TRTxxA for APERIOD, or the only TRTxxA), nor ADSL.TRTSEQA,\
+    \ nor any ADSL actual treatment group variable"
   Keep_Row_Findings:
   - "APERIOD"
 Source:

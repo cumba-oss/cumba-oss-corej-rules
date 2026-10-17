@@ -1,0 +1,54 @@
+Core:
+  Id: "CDISC-AD0145-A"
+  Status: "Published"
+  Version: "2"
+Description: "Raise an error when PARAMCD has characters that are not letters, digits,\
+  \ and underscores, letters of either case. ADaMIG 1.0 asks PARAMCD values to 'follow\
+  \ SAS 5 variable naming conventions (8 characters or less; starts with a letter;\
+  \ contains only letters and digits)' with no case constraint, so a lower-case PARAMCD\
+  \ (sysbp) conforms at 1.0; from 1.2 the guide says 'letters (A-Z)' and CDISC-AD0145\
+  \ keeps the upper-case pattern there (catalog corpus queue T15 case sensitivity,\
+  \ rule round 2026-10-15-b)."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+    - "MEDICAL DEVICE BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "PARAMCD"
+Check:
+  expression: >-
+    not empty(PARAMCD) and PARAMCD !~ /^[A-Za-z0-9_]+$/
+Outcome:
+  Message: "PARAMCD contains a character that is not a letter, digit, or underscore."
+Source_Proposed:
+  Class: "BASIC DATA STRUCTURE; MEDICAL DEVICE BASIC DATA STRUCTURE"
+  Subclass: ""
+  SEND_SDTM_Domain: ""
+  Variable_or_Item: "PARAMCD"
+  Natural_Language_Rule_Failure_Criteria: "PARAMCD has characters that are not letters,\
+    \ digits, and underscores (ADaMIG 1.0: letters of either case)"
+  Rule_Failure_Criteria: "PARAMCD has characters that are not letters, digits, and\
+    \ underscores"
+  Condition_Failure: ""
+Source:
+  Class: "BASIC DATA STRUCTURE; MEDICAL DEVICE BASIC DATA STRUCTURE"
+  Variable_or_Item: "PARAMCD"
+  Natural_Language_Rule_Failure_Criteria: "PARAMCD has characters that are not letters,\
+    \ digits, and underscores"
+  Rule_Failure_Criteria: "PARAMCD has characters that are not letters, digits, and\
+    \ underscores"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "ADaM Conformance Rules"
+      Rule_Identifier:
+        Id: "CR145"
+        Version: "1"
+      Version: "5.0"

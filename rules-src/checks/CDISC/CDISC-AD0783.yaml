@@ -2,8 +2,10 @@ Core:
   Id: "CDISC-AD0783"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when there is more than one value of ATOXGR for a given\
-  \ value of ATOXGRN, considering only rows on which both variables are populated"
+Description: "Raise an error when, within a given value of PARAMCD, there is more\
+  \ than one value of ATOXGR for a given value of ATOXGRN, considering only rows on\
+  \ which both variables are populated (a dataset without PARAMCD, such as an occurrence\
+  \ data structure, is checked as a whole)"
 Executability: "Fully Executable"
 Scope:
   Data_Structures:
@@ -13,10 +15,11 @@ Scope:
     - "MEDICAL DEVICE OCCURRENCE DATA STRUCTURE"
 Check:
   expression: >-
-    not empty(ATOXGR) and not empty(ATOXGRN) and has_multiple_values_for(ATOXGR, ATOXGRN)
+    not empty(ATOXGR) and not empty(ATOXGRN) and has_multiple_values_for(ATOXGR, ATOXGRN,
+    within=PARAMCD)
 Outcome:
-  Message: "ATOXGR takes more than one value for the same value of ATOXGRN, considering\
-    \ only rows on which both variables are populated."
+  Message: "Within this PARAMCD, ATOXGR takes more than one value for the same value\
+    \ of ATOXGRN, considering only rows on which both variables are populated."
 Source:
   Class: "BASIC DATA STRUCTURE; MEDICAL DEVICE BASIC DATA STRUCTURE; OCCURRENCE DATA\
     \ STRUCTURE; MEDICAL DEVICE OCCURRENCE DATA STRUCTURE"

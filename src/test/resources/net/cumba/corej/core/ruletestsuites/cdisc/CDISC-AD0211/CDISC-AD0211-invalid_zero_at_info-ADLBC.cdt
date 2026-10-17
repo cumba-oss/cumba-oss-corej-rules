@@ -1,0 +1,19 @@
+#!RuleTest
+#test CDISC-AD0211 expect=violation domain=ADLBC
+#runLevel Info
+#note "Owner ruling Q25 (d), 2026-10-17: the flag rule is multi-severity - Y / 1 and null pass, N / 0 at INFO, any other value at the rule severity (ERROR). Row 1 (ABLFN=0) is reported at INFO, row 2 (ABLFN=2) at ERROR, rows 3-4 (1, null) pass. Before the ruling row 1 fired at ERROR."
+#library standard=adamig version=1-1
+#expectViolationCount 2
+#expectViolationAt row=1 USUBJID=01-701-1015 severity=INFO
+#expectViolationAt row=2 USUBJID=01-701-1023 severity=ERROR
+dataset ADLBC structure=BDS
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col ABLFN type=Num
+---
+CDISCPILOT01 | 01-701-1015 | ALT | 0
+CDISCPILOT01 | 01-701-1023 | ALT | 2
+CDISCPILOT01 | 01-701-1028 | ALT | 1
+CDISCPILOT01 | 01-701-1034 | ALT | .
+---

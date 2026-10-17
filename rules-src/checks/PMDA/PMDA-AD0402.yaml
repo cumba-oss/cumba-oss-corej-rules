@@ -4,8 +4,11 @@ Core:
   Version: "1"
 Description: "Raise an error when, on a given record, the character Analysis Toxicity\
   \ Description High (ATOXDSCH) is populated but the numeric Analysis Value (AVAL)\
-  \ is missing and/or the character Analysis Toxicity Grade High (ATOXGRH) is empty;\
-  \ whenever ATOXDSCH is populated, both AVAL and ATOXGRH must also be populated."
+  \ is missing; whenever ATOXDSCH is populated, AVAL must also be populated. The sheet\
+  \ also requires ATOXGRH (Analysis Toxicity Grade High); that half is not applied,\
+  \ because ADaMIG 1.2 p. 101:14-15 / 1.3 p. 82:26-27 state that ATOXDSCH is populated\
+  \ whenever AVAL is not null and grading is in the HIGH direction, even if ATOXGRH\
+  \ is null."
 Executability: "Fully Executable"
 Scope:
   Data_Structures:
@@ -18,12 +21,12 @@ Requirements:
     - "ATOXDSCH"
 Check:
   expression: >-
-    not empty(ATOXDSCH) and (empty(AVAL) or empty(ATOXGRH))
+    not empty(ATOXDSCH) and empty(AVAL)
 Outcome:
-  Message: "ATOXDSCH is populated but AVAL and/or ATOXGRH is not populated."
-  Message_Folded: "ATOXGRH and AVAL absent or not populated in any record of the dataset,\
-    \ and at least one record meets the rest of the condition: ATOXDSCH is populated\
-    \ but AVAL and/or ATOXGRH is not populated."
+  Message: "ATOXDSCH is populated but AVAL is not populated."
+  Message_Folded: "AVAL absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: ATOXDSCH is populated but\
+    \ AVAL is not populated."
 Source:
   Message: "AVAL is not populated or ATOXGRH is not populated, and ATOXDSCH is populated"
   Description: "On a given record, if Analysis Toxicity Description High (ATOXDSCH)\

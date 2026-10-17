@@ -1,0 +1,20 @@
+#!RuleTest
+#test CDISC-AD0784 expect=violation domain=ADLB
+#note "Sensitivity arm for the within=PARAMCD repair: inside PARAMCD=ALT one ATOXGR carries two ATOXGRN values -> both ALT rows fire; QTCF is consistent within itself and stays silent."
+#library standard=adamig version=1-3
+#expectViolationCount 2
+#expectViolationAt row=1 PARAMCD=ALT
+#expectViolationAt row=2 PARAMCD=ALT
+dataset ADLB structure=BDS
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVISITN type=Num
+col ATOXGR  type=Char
+col ATOXGRN type=Num
+---
+CDISCPILOT01 | 01-701-1015 | ALT  | 1 | GRADE 1 | 1
+CDISCPILOT01 | 01-701-1015 | ALT  | 2 | GRADE 1 | 3
+CDISCPILOT01 | 01-701-1015 | QTCF | 1 | GRADE 1 | 10
+CDISCPILOT01 | 01-701-1015 | QTCF | 2 | GRADE 1 | 10
+---

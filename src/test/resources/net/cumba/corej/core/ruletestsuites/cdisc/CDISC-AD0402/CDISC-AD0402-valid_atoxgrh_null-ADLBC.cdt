@@ -1,0 +1,14 @@
+#!RuleTest
+#test CDISC-AD0402 expect=noViolation domain=ADLBC
+# Rule:Description: AVAL is not populated or ATOXGRH is not populated, and ATOXDSCH is populated
+#note "FLIPPED violation -> noViolation by catalog T12 R-49 / T13 Source guard (round 2026-10-15-b): ADaMIG 1.2 p. 101:14-15 / 1.3 p. 82:26-27 - ATOXDSCH is populated whenever AVAL is not null and grading is in the HIGH direction, EVEN IF ATOXGRH IS NULL. AVAL populated, ATOXGRH empty -> silent."
+dataset ADLBC
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL type=Num
+col ATOXGRH type=Char
+col ATOXDSCH type=Char
+---
+CDISCPILOT01 | 01-701-1015 | ALT | 5 |  | Grade 2 low
+---

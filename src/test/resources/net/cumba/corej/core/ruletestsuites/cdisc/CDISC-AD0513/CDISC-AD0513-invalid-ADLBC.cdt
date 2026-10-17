@@ -1,12 +1,11 @@
 #!RuleTest
 #test CDISC-AD0513 expect=violation domain=ADLBC
 # Rule:Description: A variable ending in SDTF must have a label that ends with "Imputation Flag" (or "Imput. Flag") and contains "Start" and "Date"
-#note "ASDTF has no Imputation-Flag suffix; BSDTF lacks "Start"; CSDTF lacks "Date"; DSDTF carries the phrase but not at the END; ESDTF differs only in CASE. TR1SDTF, TRTSDTF, TR01SDTF and TR99SDTF all carry the SAME label, and only the library tells them apart: TRTSDTF is the ADSL literal TRTSDTF and TR01SDTF / TR99SDTF match the ADSL template TRxxSDTF (D9, PLAN-library-template-label-resolution), so they are no stem case - label_template(\"LIBRARY\", stem=\"*SDTF\") answers a missing for them (R2-3) - and the rule does not judge them; the near-miss TR1SDTF (one digit) matches no template, falls to the *SDTF stem and still fires."
-#expectViolationCount 6
+#note "ASDTF has no Imputation-Flag suffix; BSDTF lacks "Start"; CSDTF lacks "Date"; DSDTF carries the phrase but not at the END; ESDTF differs only in CASE. TR1SDTF, TRTSDTF, TR01SDTF and TR99SDTF all carry the SAME label, and only the library tells them apart: TRTSDTF is the ADSL literal TRTSDTF and TR01SDTF / TR99SDTF match the ADSL template TRxxSDTF (D9, PLAN-library-template-label-resolution), so they are no stem case - label_template(\"LIBRARY\", stem=\"*SDTF\") answers a missing for them (R2-3) - and the rule does not judge them; the near-miss TR1SDTF (one digit) matches no template, falls to the *SDTF stem and still fires. DSDTF ('Start Date Imputation Flag Extra') carries the phrase before further text and CONFORMS since catalog T13/T14 (round 2026-10-15-b): ADaMIG 1.1 p. 21:7-9 / 1.2 p. 20:39-41 ask only that the label contain the bracketed phrase somewhere in the text, so the end anchor was dropped -> 5 violations."
+#expectViolationCount 5
 #expectViolationAt variable_label="Start Date Flag" variable_name=ASDTF
 #expectViolationAt variable_label="Analysis Date Imput. Flag" variable_name=BSDTF
 #expectViolationAt variable_label="Analysis Start Imput. Flag" variable_name=CSDTF
-#expectViolationAt variable_label="Start Date Imputation Flag Extra" variable_name=DSDTF
 #expectViolationAt variable_label="Analysis Start Date imputation Flag" variable_name=ESDTF
 #expectViolationAt variable_label="Date of First Exposure Imput. Flag" variable_name=TR1SDTF
 #library standard=adamig version=1-3

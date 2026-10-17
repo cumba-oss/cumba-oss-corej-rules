@@ -1,0 +1,21 @@
+#!RuleTest
+#test CDISC-AD0720 expect=violation domain=ADLBC
+#note "Sensitivity arm for the TRTSEQP leg: ADSL carries TRTSEQP, but with a different sequence than the record's TRTP, and no other ADSL planned treatment variable matches -> fires."
+#define standard=adamig version=1-3
+#expectViolationCount 1
+dataset ADLBC structure=BDS
+col STUDYID type=Char
+col USUBJID type=Char
+col TRTP type=Char
+---
+CDISCPILOT01 | 01-701-1015 | Drug A then Placebo
+---
+
+dataset ADSL label="Subject-Level Analysis"
+col STUDYID type=Char
+col USUBJID type=Char
+col TRT01P  type=Char
+col TRTSEQP type=Char
+---
+CDISCPILOT01 | 01-701-1015 | Placebo | Placebo then Drug A
+---

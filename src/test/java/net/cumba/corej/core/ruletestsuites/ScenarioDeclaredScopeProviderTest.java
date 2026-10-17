@@ -8,7 +8,10 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
@@ -31,6 +34,7 @@ import net.cumba.datatable.IDataTable;
 import net.cumba.datatable.impl.support.OverlayDataTable;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 /**
  * Pins the declared-tier channel of the {@code .cdt} scenario format end to end: a scenario's
@@ -324,12 +328,12 @@ class ScenarioDeclaredScopeProviderTest
      * {@code library_available()} folded TRUE and the rule executed and reported a violation.
      */
     @Test
-    void aDeclaredAxisLeavesALibraryDependentRulesSelfSkipIntact()
+    void aDeclaredAxisLeavesALibraryDependentRulesSelfSkipIntact(@TempDir Path aTmp)
+        throws IOException
     {
         OverlayDataTable adae = table("dataset ADAE structure=OCCDS subclass=AE",
                 NO_SIGNAL_COLUMNS);
-        Rule rule = rulesByCoreId.get("CDISC-AD0497");
-        assertNotNull(rule, "CDISC-AD0497 missing from " + RULES_PATH);
+        Rule rule = librarySpecimen(aTmp);
 
         ScenarioDeclaredScopeProvider.Slots slots = ScenarioDeclaredScopeProvider.install(adae,
                 null, defineDouble(), "inline.cdt", true);
@@ -346,6 +350,34 @@ class ScenarioDeclaredScopeProviderTest
                 "ADAE", defineDouble());
         assertFalse(withLibrary.isSkipped(), statusOf(withLibrary));
         assertTrue(withLibrary.hasViolations());
+    }
+
+
+    /**
+     * The library-dependent specimen this regression was measured with: {@code CDISC-AD0497} as it
+     * shipped until 2026-10-17 ({@code starts_with(ds_name(), "AD") and empty($dataset_class)},
+     * {@code $dataset_class = dataset_class_from_library()}). Rule round 2026-10-15-b (catalog T13)
+     * moved the shipped rule onto the define.xml class, so no shipped ADaM rule reads the Library's
+     * dataset class any more; the specimen is that rule spliced back into a copy of the shipped
+     * package, so the assertion still runs the real loader and engine.
+     */
+    private static Rule librarySpecimen(Path aTmp) throws IOException
+    {
+        ObjectMapper mapper = new ObjectMapper();
+        ObjectNode pkg = (ObjectNode) mapper.readTree(Path.of(RULES_PATH).toFile());
+        ObjectNode rule = (ObjectNode) pkg.path("rules").path("CDISC-AD0497");
+        assertFalse(rule.isMissingNode(), "CDISC-AD0497 missing from " + RULES_PATH);
+        rule.putArray("Bindings").addObject().put("name", "$dataset_class").put("expression",
+                "dataset_class_from_library()");
+        rule.putObject("Check").put("expression",
+                "starts_with(ds_name(), \"AD\") and empty($dataset_class)");
+        rule.withObject("Outcome").putArray("Output_Variables").add("!$dataset_class");
+        Path file = aTmp.resolve("rules-cdisc-adamig-1-3.json");
+        Files.writeString(file, mapper.writeValueAsString(pkg));
+        Rule loaded = RulePackageLoader.load(file).getRules().values().stream()
+                .filter(r -> "CDISC-AD0497".equals(r.getCore().getId())).findFirst().orElseThrow();
+        assertNotNull(loaded);
+        return loaded;
     }
 
     // ---- 6: the two table-metadata keys ------------------------------------------

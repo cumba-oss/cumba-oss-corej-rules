@@ -36,12 +36,14 @@ import org.junit.jupiter.params.provider.MethodSource;
  * {@code target/rules}, not a hand-built rule.
  *
  * <p>
- * Three rules carry the five pure-gate {@code $}-operation exclusions (§5.9 item 9): the operation
- * result is read only by an {@code empty($x)} guard, so whenever the rule fires the value is empty
- * by construction and carries nothing a reviewer can act on. A green {@code .cdt} suite proves
- * nothing here (§4.6 hazard 1 — the table fallback), and the study-level findings snapshot has no
- * reach over SEND/ADaM rules; so each case runs the rule's own {@code expect=violation} fixture
- * through {@link RuleRunner} and asserts the excluded key is <b>absent</b> from
+ * Two rules carry the four pure-gate {@code $}-operation exclusions (§5.9 item 9; CDISC-AD0497's
+ * {@code !$dataset_class} left on 2026-10-17, when rule round 2026-10-15-b moved it onto the
+ * define.xml class and it stopped reading the Library): the operation result is read only by an
+ * {@code empty($x)} guard, so whenever the rule fires the value is empty by construction and
+ * carries nothing a reviewer can act on. A green {@code .cdt} suite proves nothing here (§4.6
+ * hazard 1 — the table fallback), and the study-level findings snapshot has no reach over SEND/ADaM
+ * rules; so each case runs the rule's own {@code expect=violation} fixture through
+ * {@link RuleRunner} and asserts the excluded key is <b>absent</b> from
  * {@link Violation#getValues()} — {@code !containsKey}, never {@code get() == null}, which ruling 5
  * forbids.
  * </p>
@@ -64,9 +66,6 @@ class ExcludedOutputVariableShippedRuleTest
     static Stream<Arguments> exclusions()
     {
         return Stream.of(
-                Arguments.of("CDISC-AD0497", "rules-cdisc-adamig-1-3.json",
-                        "cdisc/CDISC-AD0497/CDISC-AD0497-invalid-ADLBC.cdt",
-                        List.of("dataset_name"), Set.of("$dataset_class")),
                 Arguments.of("CDISC-SEND-0105.1", "rules-cdisc-sendig-3-1-1.json",
                         "cdisc/CDISC-SEND-0105.1/CDISC-SEND-0105.1-invalid_no_species_param-DM.cdt",
                         List.of("SPECIES"), Set.of("$ts_species", "$tx_species")),

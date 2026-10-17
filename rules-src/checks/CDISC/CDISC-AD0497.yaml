@@ -3,23 +3,23 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise an error when a dataset name starts with 'AD' but the dataset\
-  \ class is missing."
+  \ class declared for it in the define.xml is missing. ADaMIG requires an ADaM dataset\
+  \ to declare its class in the analysis dataset metadata (1.2 Section 1.6: ADSL,\
+  \ BDS, OCCDS or ADAM OTHER), not that the CDISC Library publish a class for the\
+  \ dataset's name, so an ADEFF declared BASIC DATA STRUCTURE conforms (catalog corpus\
+  \ queue T13 singleton, rule round 2026-10-15-b). A dataset the define does not describe\
+  \ is not judged."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "ALL"
-Bindings:
-- name: "$dataset_class"
-  expression: "dataset_class_from_library()"
 Check:
   expression: >-
-    starts_with(ds_name(), "AD") and empty($dataset_class)
+    starts_with(ds_name(), "AD") and not empty(ds_name("DEFINE")) and empty(ds_class("DEFINE"))
 Outcome:
-  Message: "Dataset name starts with \"AD\" but the dataset class is not defined in\
-    \ the CDISC Library."
-  Output_Variables:
-  - "!$dataset_class"
+  Message: "Dataset name starts with \"AD\" but the define.xml declares no dataset\
+    \ class for it."
 Source:
   Class: "ALL"
   Natural_Language_Rule_Failure_Criteria: "A dataset name starts with \"AD\" when\

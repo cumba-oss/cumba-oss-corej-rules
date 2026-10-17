@@ -152,10 +152,12 @@ class ShippedExpansionTemplateTest
         // is the template's own text with the tokens substituted. ⚠ This used to be an equality
         // against PMDA-AD0258's Check; see the class javadoc — that rule moved to the join match
         // flag under D118 and CDISC-AD0898 is the fifth, un-rewritten proxy carrier. Comparing the
-        // parsed source keeps the assertion on what expansion actually owes.
+        // parsed source keeps the assertion on what expansion actually owes. ⚑ 2026-10-17 (rule
+        // round 2026-10-15-b, catalog T15): the template gained "not empty(&DOM&SEQ)" - a derived
+        // record with a blank --SEQ has no parent - so the bound text gains "not empty(AESEQ)".
         assertEquals(
                 net.cumba.corej.core.expr.CheckExpressionParser
-                        .parse("var_exists(AE.AESEQ) and empty(AE.AESEQ)"),
+                        .parse("not empty(AESEQ) and var_exists(AE.AESEQ) and empty(AE.AESEQ)"),
                 assertInstanceOf(net.cumba.corej.core.model.CheckConditionExpression.class,
                         concrete.getCheck()).expr(),
                 "the expansion must bind the tokens and leave the authored shape alone");

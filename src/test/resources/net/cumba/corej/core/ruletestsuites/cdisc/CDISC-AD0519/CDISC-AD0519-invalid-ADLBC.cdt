@@ -1,12 +1,11 @@
 #!RuleTest
 #test CDISC-AD0519 expect=violation domain=ADLBC
 # Rule:Description: A variable ending in EDTF must have a label that ends with "Imputation Flag" (or "Imput. Flag") and contains "End" and "Date"
-#note "AEDTF has no Imputation-Flag suffix; BEDTF lacks "End"; CEDTF lacks "Date"; DEDTF carries the phrase but not at the END; EEDTF differs only in CASE. TR1EDTF, TRTEDTF, TR01EDTF and TR99EDTF all carry the SAME label, and only the library tells them apart: TRTEDTF is the ADSL literal TRTEDTF and TR01EDTF / TR99EDTF match the ADSL template TRxxEDTF (D9, PLAN-library-template-label-resolution), so they are no stem case - label_template(\"LIBRARY\", stem=\"*EDTF\") answers a missing for them (R2-3) - and the rule does not judge them; the near-miss TR1EDTF (one digit) matches no template, falls to the *EDTF stem and still fires."
-#expectViolationCount 6
+#note "AEDTF has no Imputation-Flag suffix; BEDTF lacks "End"; CEDTF lacks "Date"; DEDTF carries the phrase but not at the END; EEDTF differs only in CASE. TR1EDTF, TRTEDTF, TR01EDTF and TR99EDTF all carry the SAME label, and only the library tells them apart: TRTEDTF is the ADSL literal TRTEDTF and TR01EDTF / TR99EDTF match the ADSL template TRxxEDTF (D9, PLAN-library-template-label-resolution), so they are no stem case - label_template(\"LIBRARY\", stem=\"*EDTF\") answers a missing for them (R2-3) - and the rule does not judge them; the near-miss TR1EDTF (one digit) matches no template, falls to the *EDTF stem and still fires. DEDTF ('End Date Imputation Flag Extra') carries the phrase before further text and CONFORMS since catalog T13/T14 (round 2026-10-15-b): ADaMIG 1.1 p. 21:7-9 / 1.2 p. 20:39-41 ask only that the label contain the bracketed phrase somewhere in the text, so the end anchor was dropped -> 5 violations."
+#expectViolationCount 5
 #expectViolationAt variable_label="End Date Flag" variable_name=AEDTF
 #expectViolationAt variable_label="Analysis Date Imput. Flag" variable_name=BEDTF
 #expectViolationAt variable_label="Analysis End Imput. Flag" variable_name=CEDTF
-#expectViolationAt variable_label="End Date Imputation Flag Extra" variable_name=DEDTF
 #expectViolationAt variable_label="Analysis End Date imputation Flag" variable_name=EEDTF
 #expectViolationAt variable_label="Date of Last Exposure Imput. Flag" variable_name=TR1EDTF
 #library standard=adamig version=1-3

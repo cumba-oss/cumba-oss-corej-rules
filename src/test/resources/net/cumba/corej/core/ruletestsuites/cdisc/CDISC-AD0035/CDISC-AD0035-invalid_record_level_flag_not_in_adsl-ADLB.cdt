@@ -1,0 +1,26 @@
+#!RuleTest
+#test CDISC-AD0035 expect=violation domain=ADLB
+#note "Sensitivity arm for the ADSL-copy exception: ADSL is present but does not carry ITTRFN, so ITTRFN is the dataset's own parameter- / record-level flag and its 0 still fires (row 2). RESPRFN, copied from ADSL, stays silent."
+#library standard=adamig version=1-1
+#expectViolationCount 1
+#expectViolationAt row=2 USUBJID=01-701-1023
+dataset ADLB class=BDS label="Laboratory Analysis Dataset"
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL    type=Num
+col ITTRFN type=Num
+col RESPRFN type=Num
+---
+CDISCPILOT01 | 01-701-1015 | SODIUM | 140 | 1 | 1
+CDISCPILOT01 | 01-701-1023 | SODIUM | 138 | 0 | 0
+---
+
+dataset ADSL class=ADSL label="Subject-Level Analysis Dataset"
+col STUDYID type=Char
+col USUBJID type=Char
+col RESPRFN type=Num
+---
+CDISCPILOT01 | 01-701-1015 | 1
+CDISCPILOT01 | 01-701-1023 | 0
+---

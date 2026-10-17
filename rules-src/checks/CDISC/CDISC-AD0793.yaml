@@ -3,8 +3,13 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise an error when, on a given record, a variable with a suffix of\
-  \ STM has a value greater than the value of the variable with the same root and\
-  \ a suffix of ETM, and both variables are populated"
+  \ STM has a value greater than the variable with the same root and a suffix of ETM,\
+  \ both populated, and the start and end DATES of that root (*SDT, *EDT) are populated\
+  \ and equal. *STM / *ETM are numeric times of day, not instants: a period running\
+  \ 2020-01-01 14:00 to 2020-06-30 09:00 has APERSTM 14:00 > APERETM 09:00 and is\
+  \ in order, so the times are compared only on a same-day interval; with no same-root\
+  \ dates the order cannot be judged and the record is not reported (catalog corpus\
+  \ queue T13, re-specified by RECENSUS-2026-10-17 under Q22 (a); severity as published)."
 Executability: "Fully Executable"
 Scope:
   Data_Structures:
@@ -12,10 +17,11 @@ Scope:
     - "BASIC DATA STRUCTURE"
 Check:
   expression: >-
-    not empty(*STM) and not empty(*ETM) and *STM > *ETM
+    not empty(*STM) and not empty(*ETM) and not empty(*SDT) and *SDT == *EDT and *STM > *ETM
 Outcome:
   Message: "A variable with a suffix of STM has a greater value than the variable\
-    \ with the same root and a suffix of ETM on this record."
+    \ with the same root and a suffix of ETM on this record, on a same-day interval\
+    \ (*SDT = *EDT)."
   Output_Variables:
   - "*STM"
   - "*ETM"

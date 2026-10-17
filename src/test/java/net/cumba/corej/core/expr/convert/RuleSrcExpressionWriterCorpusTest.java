@@ -92,6 +92,25 @@ class RuleSrcExpressionWriterCorpusTest
     // CDISC-SEND-0205 UN-PARKED — Partially Executable, the detection method read from the --SPID
     // link and the detection date from DS.DSSTDTC. Their siblings 0202 / 0203 stay parked. An
     // EXACT set equality, so no headroom applied.
+    // ⭐ 23 -> 32 on 2026-10-17 (rule round 2026-10-15-b, catalog queue lane cat-c): CDISC-AD0493 /
+    // AD0494 parked (T12 R-43 / T13: an 'N' on a Table 3.3.8.1 flag is a value ADaMIG 1.2 / 1.3
+    // license) and CDISC-AD0583 / 0587 / 0747 / 0748 / 0749 / 0750 / 0751 parked (T13 / T14: ADaMIG
+    // says each xxCATy is 'not necessarily a one-to-one mapping' to its source value, which is the
+    // rules' whole check). An EXACT set equality, so no headroom applied.
+    // ⭐ 32 -> 39 on 2026-10-17 (rule round 2026-10-15-b, catalog queue lane cat-c): CDISC-AD0041 /
+    // 0042 / 0043 and PMDA-AD0041 / 0042 / 0043 parked (T13: ADaMIG leaves a numeric date's display
+    // format to the producer, and the two families rejected each other's formats) and CDISC-AD0086
+    // parked (T12 R-53 / T13 / T14 / T15: a copied ADSL variable keeps its values, type and label,
+    // not its format).
+    // ⭐ 39 -> 45 on 2026-10-17 (rule round 2026-10-15-b, catalog queue lane cat-c): PMDA-AD0283 /
+    // 0284
+    // / 0289 / 0290 / 0295 / 0296 parked under owner ruling Q137 (a): they bind ADaMIG 1.0 only,
+    // which defines none of ASEV / AREL / ATOXGR and their numeric pairs; their -B twins cover 1.1
+    // and later.
+    // ⭐ 45 -> 50 on 2026-10-17 (rule round 2026-10-15-b, catalog queue lane cat-c): DRAFT-900030 /
+    // 900031 / 900037 / 900038 / 900041 parked (T12 R-51 / R-44 / R-53: producer choice, extensible
+    // CT measured from our metadata store, PCT is not an ADaM variable, and AAGE's condition is not
+    // observable).
     // ⭐ 23 -> 24 on 2026-10-17 (rule round 2026-10-15-b, batch 1 #9 E5): CDISC-CG0124 parked as an
     // R-5.26 duplicate of CDISC-CG0125, the ACTARMCD contrapositive pair (D-8 + D-18 form).
     // ⭐ 23 -> 24 on 2026-10-17 (rule round 2026-10-15-b batch 7 #5): CDISC-SEND-0256 parked —
@@ -113,15 +132,20 @@ class RuleSrcExpressionWriterCorpusTest
     // 2026-10-17 round merge: lane cat-b parked 16 (catalog queue T12-T15 presence dependencies),
     // net with R4's two un-parks.
     // round merge: union of cat-b (+16) and cat-a (CG0552 for CG0626, + CG0568).
-    private static final Set<String> PARKED = Set.of("CDISC-AD0163", "CDISC-AD0166", "CDISC-AD0167",
-            "CDISC-AD0352", "CDISC-CG0091", "CDISC-CG0117", "CDISC-CG0120", "CDISC-CG0124",
-            "CDISC-CG0126", "CDISC-CG0158", "CDISC-CG0254", "CDISC-CG0328", "CDISC-CG0361",
-            "CDISC-CG0552", "CDISC-CG0568", "CDISC-CG0622", "CDISC-CG0630", "CDISC-CG0635",
-            "CDISC-CG0636", "CDISC-CG0640", "CDISC-CG0642", "CDISC-CG0643", "CDISC-CG0644",
-            "CDISC-SEND-0256", "CDISC-SEND-0268", "CDISC-SEND-0364", "DRAFT-900026", "DRAFT-900027",
-            "DRAFT-900032", "FDA-SD0063", "PMDA-AD0112-A", "PMDA-AD0163", "PMDA-AD0164",
-            "PMDA-AD0166", "PMDA-AD0170", "PMDA-AD0245", "PMDA-AD0246", "PMDA-AD0250",
-            "PMDA-AD0352", "PMDA-AD0366B", "PMDA-SD0063");
+    private static final Set<String> PARKED = Set.of("CDISC-AD0041", "CDISC-AD0042", "CDISC-AD0043",
+            "CDISC-AD0086", "CDISC-AD0163", "CDISC-AD0166", "CDISC-AD0167", "CDISC-AD0352",
+            "CDISC-AD0493", "CDISC-AD0494", "CDISC-AD0583", "CDISC-AD0587", "CDISC-AD0747",
+            "CDISC-AD0748", "CDISC-AD0749", "CDISC-AD0750", "CDISC-AD0751", "CDISC-CG0091",
+            "CDISC-CG0117", "CDISC-CG0120", "CDISC-CG0124", "CDISC-CG0126", "CDISC-CG0158",
+            "CDISC-CG0254", "CDISC-CG0328", "CDISC-CG0361", "CDISC-CG0552", "CDISC-CG0568",
+            "CDISC-CG0622", "CDISC-CG0630", "CDISC-CG0635", "CDISC-CG0636", "CDISC-CG0640",
+            "CDISC-CG0642", "CDISC-CG0643", "CDISC-CG0644", "CDISC-SEND-0256", "CDISC-SEND-0268",
+            "CDISC-SEND-0364", "DRAFT-900026", "DRAFT-900027", "DRAFT-900030", "DRAFT-900031",
+            "DRAFT-900032", "DRAFT-900037", "DRAFT-900038", "DRAFT-900041", "FDA-SD0063",
+            "PMDA-AD0041", "PMDA-AD0042", "PMDA-AD0043", "PMDA-AD0112-A", "PMDA-AD0163",
+            "PMDA-AD0164", "PMDA-AD0166", "PMDA-AD0170", "PMDA-AD0245", "PMDA-AD0246",
+            "PMDA-AD0250", "PMDA-AD0283", "PMDA-AD0284", "PMDA-AD0289", "PMDA-AD0290",
+            "PMDA-AD0295", "PMDA-AD0296", "PMDA-AD0352", "PMDA-AD0366B", "PMDA-SD0063");
 
     /**
      * Ordinary authored-text pins for the three formerly-curated expressions. ⚠ These are, and

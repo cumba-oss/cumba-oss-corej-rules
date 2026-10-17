@@ -3,7 +3,7 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise an error when a variable's name ends in DTF and its label does\
-  \ not end with 'Imputation Flag' (or 'Imput. Flag') or does not contain 'Date' -\
+  \ not contain 'Imputation Flag' (or 'Imput. Flag') or does not contain 'Date' -\
   \ every such name, also one that ends in SDTF or EDTF and so falls under that longer\
   \ fragment's rule as well."
 Executability: "Fully Executable"
@@ -14,9 +14,9 @@ Scope:
 Check:
   expression: >-
     ends_with(upper(varname()), "DTF") and not empty(label_template("LIBRARY", stem="*DTF")) and
-    (var_label() !~ / Imput(\\.|ation) Flag$/ or not contains(var_label(), "Date"))
+    (var_label() !~ /Imput(\\.|ation) Flag/ or not contains(var_label(), "Date"))
 Outcome:
-  Message: "A variable ending in DTF has a label that does not end with 'Imputation\
+  Message: "A variable ending in DTF has a label that does not contain 'Imputation\
     \ Flag' (or 'Imput. Flag') or does not contain 'Date'."
   Output_Variables:
   - "library_variable_label_template"

@@ -1,0 +1,15 @@
+#!RuleTest
+#test PMDA-AD0662 expect=skipped domain=ADLB
+#note "A BDS dataset declared as another subclass (POPPK; the column heuristic alone would call any dataset carrying these NCA relative-time / dose-duration columns NCA, and the declaration wins, Fix #154) carrying the same values that fire in the ADNCA / ADPC scenarios: the rule is an ADNCA rule (its sheet Domains: ADNCA; ADaMIG 1.3 never names these variables), so since the catalog T12 R-44 scope repair (Scope.Subclasses = NON-COMPARTMENTAL ANALYSIS, as its CDISC twin carries) it does not run here. Fired before the repair."
+#library standard=adamig version=1-3
+dataset ADLB structure=BDS subclass=POPPK
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col NRRLT   type=Num
+col ARRLT   type=Num
+col TMPCTDF type=Num
+---
+CDISCPILOT01 | 01-701-1015 | CONC | 1.0 |  | 12.5
+CDISCPILOT01 | 01-701-1023 | CONC | 1.0 | 1.1 | 9.1
+---

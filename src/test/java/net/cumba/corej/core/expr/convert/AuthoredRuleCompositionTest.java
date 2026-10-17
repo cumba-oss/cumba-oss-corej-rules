@@ -60,8 +60,10 @@ class AuthoredRuleCompositionTest
     // FDA 4_500 -> 4_400 on 2026-10-07 (PLAN-message-folded-corpus-alignment phase 2): the 17 FDA
     // R-4.11c sisters retired, 4 464 FDA rule x package entries measured (CDISC 4 809, PMDA 3 334,
     // DRAFT 83 stay above their floors).
+    // DRAFT 80 -> 75 on 2026-10-17 (rule round 2026-10-15-b, catalog queue): five DRAFT rules
+    // parked (DRAFT-900030 / 900031 / 900037 / 900038 / 900041), 78 DRAFT entries measured.
     private static final Map<String, Integer> MIN_PER_FAMILY = Map.of("CDISC", 4_800, "FDA", 4_400,
-            "PMDA", 3_300, "DRAFT", 80);
+            "PMDA", 3_300, "DRAFT", 75);
 
     @Test
     void everyRuleComposesToItsPackagedNodeInEveryPackage() throws IOException

@@ -2,7 +2,9 @@ Core:
   Id: "CDISC-AD0211"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when ABLFN is populated and does not equal 1"
+Description: "Raise an error when ABLFN is populated and does not equal 1. Multi-severity\
+  \ since owner ruling Q25 (d), 2026-10-17: 1 and null pass, 0 is reported at INFO,\
+  \ any other value at the rule's own severity (Error)."
 Executability: "Fully Executable"
 Scope:
   Data_Structures:
@@ -13,10 +15,17 @@ Requirements:
     All:
     - "ABLFN"
 Check:
-  expression: >-
-    not empty(ABLFN) and ABLFN != 1
+  ERROR:
+    expression: >-
+      not empty(ABLFN) and ABLFN not in [1, 0]
+  INFO:
+    expression: >-
+      ABLFN == 0
+    Message: "ABLFN equals 0. Reported for information, not as an error (owner ruling\
+      \ Q25 (d)): 0 belongs to the Y/N/null flag scheme ADaMIG allows a producer to specify."
 Outcome:
-  Message: "ABLFN is populated, but does not equal 1"
+  Message: "ABLFN is populated with a value other than 1 (or 0, which is reported\
+    \ at INFO)."
 Source:
   Class: "BASIC DATA STRUCTURE; MEDICAL DEVICE BASIC DATA STRUCTURE"
   Variable_or_Item: "ABLFN"

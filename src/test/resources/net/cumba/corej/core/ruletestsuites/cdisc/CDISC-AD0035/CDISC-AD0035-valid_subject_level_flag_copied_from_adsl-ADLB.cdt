@@ -1,0 +1,23 @@
+#!RuleTest
+#test CDISC-AD0035 expect=noViolation domain=ADLB
+#note "ADaMIG 1.1 Section 3.1.4 item 7 (catalog corpus queue T14, round 2026-10-15-b): a producer-defined SUBJECT-level flag RESPRFN copied from ADSL into a BDS dataset keeps the subject-level values (0 = not in the population), and the guide warns that a check keyed on the name suffix misfires on it. RESPRFN is in ADSL, so the rule leaves it alone. Fired before the exception was carried."
+#library standard=adamig version=1-1
+dataset ADLB class=BDS label="Laboratory Analysis Dataset"
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL    type=Num
+col RESPRFN type=Num
+---
+CDISCPILOT01 | 01-701-1015 | SODIUM | 140 | 1
+CDISCPILOT01 | 01-701-1023 | SODIUM | 138 | 0
+---
+
+dataset ADSL class=ADSL label="Subject-Level Analysis Dataset"
+col STUDYID type=Char
+col USUBJID type=Char
+col RESPRFN type=Num
+---
+CDISCPILOT01 | 01-701-1015 | 1
+CDISCPILOT01 | 01-701-1023 | 0
+---

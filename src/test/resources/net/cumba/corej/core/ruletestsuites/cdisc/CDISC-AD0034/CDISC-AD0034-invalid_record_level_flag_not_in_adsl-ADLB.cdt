@@ -1,0 +1,26 @@
+#!RuleTest
+#test CDISC-AD0034 expect=violation domain=ADLB
+#note "Sensitivity arm for the ADSL-copy exception: ADSL is present but does not carry ITTPFL, so ITTPFL is the dataset's own parameter- / record-level flag and its N still fires (row 2). PPFL, copied from ADSL, stays silent."
+#library standard=adamig version=1-1
+#expectViolationCount 1
+#expectViolationAt row=2 USUBJID=01-701-1023
+dataset ADLB class=BDS label="Laboratory Analysis Dataset"
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL    type=Num
+col ITTPFL type=Char
+col PPFL type=Char
+---
+CDISCPILOT01 | 01-701-1015 | SODIUM | 140 | Y | Y
+CDISCPILOT01 | 01-701-1023 | SODIUM | 138 | N | N
+---
+
+dataset ADSL class=ADSL label="Subject-Level Analysis Dataset"
+col STUDYID type=Char
+col USUBJID type=Char
+col PPFL type=Char
+---
+CDISCPILOT01 | 01-701-1015 | Y
+CDISCPILOT01 | 01-701-1023 | N
+---

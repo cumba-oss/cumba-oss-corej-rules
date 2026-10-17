@@ -4,8 +4,11 @@ Core:
   Version: "1"
 Description: "Raise an error when, on a given record, the character Analysis Toxicity\
   \ Description Low (ATOXDSCL) is populated but the numeric Analysis Value (AVAL)\
-  \ is missing and/or the character Analysis Toxicity Grade Low (ATOXGRL) is empty;\
-  \ whenever ATOXDSCL is populated, both AVAL and ATOXGRL must also be populated."
+  \ is missing; whenever ATOXDSCL is populated, AVAL must also be populated. The sheet\
+  \ also requires ATOXGRL (Analysis Toxicity Grade Low); that half is not applied,\
+  \ because ADaMIG 1.2 p. 101:14-15 / 1.3 p. 82:26-27 state that ATOXDSCL is populated\
+  \ whenever AVAL is not null and grading is in the LOW direction, even if ATOXGRL\
+  \ is null."
 Executability: "Fully Executable"
 Scope:
   Data_Structures:
@@ -18,12 +21,12 @@ Requirements:
     - "ATOXDSCL"
 Check:
   expression: >-
-    not empty(ATOXDSCL) and (empty(AVAL) or empty(ATOXGRL))
+    not empty(ATOXDSCL) and empty(AVAL)
 Outcome:
-  Message: "ATOXDSCL is populated but AVAL and/or ATOXGRL is not populated."
-  Message_Folded: "ATOXGRL and AVAL absent or not populated in any record of the dataset,\
-    \ and at least one record meets the rest of the condition: ATOXDSCL is populated\
-    \ but AVAL and/or ATOXGRL is not populated."
+  Message: "ATOXDSCL is populated but AVAL is not populated."
+  Message_Folded: "AVAL absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: ATOXDSCL is populated but\
+    \ AVAL is not populated."
 Source:
   Message: "AVAL is not populated or ATOXGRL is not populated, and ATOXDSCL is populated"
   Description: "On a given record, if Analysis Toxicity Description Low (ATOXDSCL)\

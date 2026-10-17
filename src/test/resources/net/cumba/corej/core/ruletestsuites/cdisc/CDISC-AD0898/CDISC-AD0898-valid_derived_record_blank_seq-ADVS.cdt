@@ -1,0 +1,26 @@
+#!RuleTest
+#test CDISC-AD0898 expect=noViolation domain=ADVS
+#note "ADaMIG 1.0 PRINTS this record (Table 4.2.1.4 rows 7 and 14): a derived analysis-timepoint row, AVISIT='Endpoint', DTYPE='AVERAGE', VSSEQ blank, in a dataset whose observed rows carry VSSEQ. The guide funds the --SEQ / parent match for copied records only, so a blank ADaM --SEQ is not judged (catalog T15 'ADaMIG 1.0 PRINTS the conforming record the rule fires on', round 2026-10-15-b). Row 1 matches VS; the left join used to keep row 2 null-bound and empty() fired."
+#library standard=adamig version=1-0
+#library standard-domains VS DM
+dataset ADVS structure=BDS
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVISIT  type=Char
+col DTYPE   type=Char
+col AVAL    type=Num
+col VSSEQ   type=Char
+---
+CDISCPILOT01 | 01-701-1015 | SYSBP | Week 2   |         | 120 | 1
+CDISCPILOT01 | 01-701-1015 | SYSBP | Endpoint | AVERAGE | 121 |
+---
+
+dataset VS label="Vital Signs"
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col VSSEQ   type=Char
+---
+CDISCPILOT01 | VS | 01-701-1015 | 1
+---

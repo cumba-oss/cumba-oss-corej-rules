@@ -5,8 +5,9 @@ Core:
 Description: "Raise an error when, within a study and a parameter, the character Analysis\
   \ Value Category y (AVALCATy) variable does not hold a single consistent value for\
   \ each unique value of its numeric equivalent Analysis Value Category y (N) (AVALCAyN),\
-  \ evaluated on rows where the primary variable AVALCATy is populated. AVALCATy is\
-  \ a derived category variable (name ends in AVALCAT followed by y, y = 1-9) and\
+  \ evaluated on rows where the primary variable AVALCATy and its numeric key AVALCAyN\
+  \ are both populated (a dataset without AVALCAyN has no mapping to check). AVALCATy\
+  \ is a derived category variable (name ends in AVALCAT followed by y, y = 1-9) and\
   \ AVALCAyN is its numeric code (AVALCA followed by y then N). The mapping is evaluated\
   \ within each Parameter Code (PARAMCD)."
 Executability: "Fully Executable"
@@ -17,8 +18,8 @@ Scope:
     - "MEDICAL DEVICE BASIC DATA STRUCTURE"
 Check:
   expression: >-
-    not empty(PARAMCD) and not empty(AVALCATy) and is_inconsistent_across_dataset(AVALCATy,
-    keys=[PARAMCD, AVALCAyN])
+    not empty(PARAMCD) and not empty(AVALCATy) and not empty(AVALCAyN) and
+    is_inconsistent_across_dataset(AVALCATy, keys=[PARAMCD, AVALCAyN])
 Outcome:
   Message: "Inconsistent value for AVALCATy"
   Output_Variables:

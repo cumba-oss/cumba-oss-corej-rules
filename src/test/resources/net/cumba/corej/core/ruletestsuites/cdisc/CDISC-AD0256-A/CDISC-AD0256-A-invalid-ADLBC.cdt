@@ -1,0 +1,22 @@
+#!RuleTest
+#test CDISC-AD0256-A expect=violation domain=ADLBC
+#library standard=adamig version=1-1
+# Rule:Description: The values of USUBJID are not present in ADSL
+#note "ADSL present but ADLBC USUBJID has no matching ADSL row -> ADSL._matched_ false -> violation Split sibling for ADaMIG 1.0 / 1.1 (owner ruling Q47 (a), 2026-10-17): referential integrity the IG does not state at these versions, asserted at WARNING."
+#expectViolationCount 1
+#expectViolationAt row=1 USUBJID=01-701-9999
+dataset ADLBC
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL type=Num
+---
+CDISCPILOT01 | 01-701-9999 | ALT | 12.5
+---
+
+dataset ADSL label="Subject-Level Analysis"
+col STUDYID type=Char
+col USUBJID type=Char
+---
+CDISCPILOT01 | 01-701-1015
+---

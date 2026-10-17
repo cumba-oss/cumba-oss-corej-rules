@@ -1,0 +1,15 @@
+#!RuleTest
+#test CDISC-AD0793 expect=noViolation domain=ADLBC
+#note "Catalog T13 'a date ordering ADaMIG 1.2 states nowhere' (round 2026-10-15-b, re-specified under Q22 (a)): *STM / *ETM are times of day (ADaMIG 1.2 Section 3.1.2 item 4), so a period running from day 21915 14:00 (50400 s) to day 22096 09:00 (32400 s) has start time > end time and is in order. Row 2, no dates at all, cannot be ordered either. Both fired before the same-day condition."
+dataset ADLBC class=BDS
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col APERSDT type=Num
+col APEREDT type=Num
+col APERSTM type=Num
+col APERETM type=Num
+---
+CDISCPILOT01 | 01-701-1015 | GLUC | 21915 | 22096 | 50400 | 32400
+CDISCPILOT01 | 01-701-1023 | GLUC |       |       | 50400 | 32400
+---

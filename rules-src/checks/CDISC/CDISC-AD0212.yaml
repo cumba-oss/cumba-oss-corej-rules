@@ -3,17 +3,27 @@ Core:
   Status: "Published"
   Version: "2"
 Description: "Raise an error when a value of ANLzzFN is populated and does not equal\
-  \ 1, where zz is a zero-padded two-digit integer [01-99]"
+  \ 1, where zz is a zero-padded two-digit integer [01-99]. Multi-severity since owner\
+  \ ruling Q25 (d), 2026-10-17: 1 and null pass, 0 is reported at INFO, any other\
+  \ value at the rule's own severity (Error)."
 Executability: "Fully Executable"
 Scope:
   Data_Structures:
     Include:
     - "BASIC DATA STRUCTURE"
 Check:
-  expression: >-
-    upper(varname()) =~ /^ANL(0[1-9]|[1-9][0-9])FN$/ and not empty(value()) and value() != 1
+  ERROR:
+    expression: >-
+      upper(varname()) =~ /^ANL(0[1-9]|[1-9][0-9])FN$/ and not empty(value()) and value() not in [1,
+      0]
+  INFO:
+    expression: >-
+      upper(varname()) =~ /^ANL(0[1-9]|[1-9][0-9])FN$/ and not empty(value()) and value() == 0
+    Message: "ANLzzFN equals 0. Reported for information, not as an error (owner ruling\
+      \ Q25 (d)): 0 belongs to the Y/N/null flag scheme ADaMIG allows a producer to specify."
 Outcome:
-  Message: "ANLzzFN is populated, but does not equal 1"
+  Message: "ANLzzFN is populated with a value other than 1 (or 0, which is reported\
+    \ at INFO)."
 Source:
   Class: "BASIC DATA STRUCTURE; MEDICAL DEVICE BASIC DATA STRUCTURE"
   Variable_or_Item: "ANLzzFN where zz is an integer [01-99, zero-padded]"

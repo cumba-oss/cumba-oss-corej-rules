@@ -3,11 +3,13 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise an error when the ATOXGRN variable is not uniquely determined\
-  \ by ATOXGR within the dataset: a single value of ATOXGR maps to more than one value\
-  \ of ATOXGRN, considering only the records on which both variables are populated.\
-  \ The PMDA validation sheet's 'inconsistent value across studies' intent is reinterpreted\
-  \ as a within-dataset unique (1-to-1) relationship check between the paired character/numeric\
-  \ variables ATOXGRN and ATOXGR; the cross-study scope is not evaluated."
+  \ by ATOXGR within a parameter (PARAMCD) of the dataset: a single value of ATOXGR\
+  \ maps to more than one value of ATOXGRN, considering only the records on which\
+  \ both variables are populated. The PMDA validation sheet's 'inconsistent value\
+  \ across studies' intent is reinterpreted as a within-dataset unique (1-to-1) relationship\
+  \ check between the paired character/numeric variables ATOXGRN and ATOXGR, scoped\
+  \ within PARAMCD as ADaMIG's 'within a parameter' states (a dataset without PARAMCD\
+  \ is checked as a whole); the cross-study scope is not evaluated."
 Executability: "Partially Executable"
 ExecutabilityHint:
   Category: "partially executable"
@@ -21,10 +23,11 @@ Scope:
     - "OCCURRENCE DATA STRUCTURE"
 Check:
   expression: >-
-    not empty(ATOXGRN) and not empty(ATOXGR) and has_multiple_values_for(ATOXGRN, ATOXGR)
+    not empty(ATOXGRN) and not empty(ATOXGR) and has_multiple_values_for(ATOXGRN, ATOXGR,
+    within=PARAMCD)
 Outcome:
-  Message: "There is more than one value of ATOXGRN for a given value of ATOXGR (within\
-    \ the dataset)."
+  Message: "There is more than one value of ATOXGRN for a given value of ATOXGR within\
+    \ this PARAMCD."
 Source:
   Message: "Inconsistent value for ATOXGRN"
   Description: "Across studies, all Analysis Toxicity Grade (N) (ATOXGRN) variable\

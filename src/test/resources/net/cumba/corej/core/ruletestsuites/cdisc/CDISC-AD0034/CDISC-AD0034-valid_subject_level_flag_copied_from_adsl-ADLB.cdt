@@ -1,0 +1,23 @@
+#!RuleTest
+#test CDISC-AD0034 expect=noViolation domain=ADLB
+#note "ADaMIG 1.1 Section 3.1.4 item 7 (catalog corpus queue T14, round 2026-10-15-b): a producer-defined SUBJECT-level flag PPFL copied from ADSL into a BDS dataset keeps the subject-level values (N = not in the population), and the guide warns that a check keyed on the name suffix misfires on it. PPFL is in ADSL, so the rule leaves it alone. Fired before the exception was carried."
+#library standard=adamig version=1-1
+dataset ADLB class=BDS label="Laboratory Analysis Dataset"
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL    type=Num
+col PPFL type=Char
+---
+CDISCPILOT01 | 01-701-1015 | SODIUM | 140 | Y
+CDISCPILOT01 | 01-701-1023 | SODIUM | 138 | N
+---
+
+dataset ADSL class=ADSL label="Subject-Level Analysis Dataset"
+col STUDYID type=Char
+col USUBJID type=Char
+col PPFL type=Char
+---
+CDISCPILOT01 | 01-701-1015 | Y
+CDISCPILOT01 | 01-701-1023 | N
+---
