@@ -221,8 +221,11 @@ grouped call with no key member left on both sides is a rule **ERROR**. So the p
 own rule, gated `Requirements.Variables.All: ["POOLDEF.POOLID", "EX.POOLID"]`, and a `-A` sibling
 without the pool bindings judges a study that defines no pools, gated
 `Requirements.Variables.None: ["POOLDEF.POOLID"]` (`CDISC-SEND-0204` / `-0205` / `-0305` / `-0306`
-and their `-A` siblings). The shape in between — pools in POOLDEF, no `POOLID` in EX — skips both. The own extreme groups EX by
-`USUBJID`, so both arms also declare `EX.USUBJID` in `All`: an EX without `USUBJID` skips the rule
+and their `-A` siblings). The shape in between — pools in POOLDEF, no `POOLID` in EX — has a third
+arm, a `-B` sibling gated `All: [..., "POOLDEF.POOLID"]` + `None: ["EX.POOLID"]` that judges it on the
+subject's own EX records (no EX record can be a pool's), so the three arms partition the pool shapes
+(`CDISC-SEND-0202-B` / `-0203-B` / `-0204-B` / `-0205-B` / `-0305-B` / `-0306-B`). The own extreme groups EX by
+`USUBJID`, so every arm also declares `EX.USUBJID` in `All`: an EX without `USUBJID` skips the rule
 instead of making it ERROR.
 
 A subject in no pool and a pool with no EX row answer *missing* for the pool part, which
