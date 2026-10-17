@@ -1,0 +1,17 @@
+#!RuleTest
+#test FDA-SD1369 expect=violation domain=LB
+#note "Owner ruling batch 9 #36 (rule round 2026-10-15-b, 2026-10-17: ungate --STREFC and --ORREF, 2-1 + Message_Folded, as lane fix-sdtm did for the CDISC twin CDISC-CG0549). LB has no LBSTREFC column, yet rows 1 and 2 carry LBORREF: the standard-format reference result is owed also when its column is absent. --STREFC left Requirements.Variables.All, so the rule runs; the absent column decides every such record and the finding folds to ONE dataset-level finding under Outcome.Message_Folded. Row 3 has no LBORREF. Red under the old gate (rule SKIPPED)."
+#library standard=sdtmig version=3-4
+#expectViolationCount 1
+dataset LB class=FINDINGS label="Laboratory Test Results"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col LBSEQ    type=Num  label="Sequence Number"
+col LBTESTCD type=Char label="Lab Test or Examination Short Name"
+col LBORREF  type=Char label="Reference Result in Original Units"
+---
+S1 | LB | 001 | 1 | GLUC | NEGATIVE
+S1 | LB | 001 | 2 | KETONES | NEGATIVE
+S1 | LB | 001 | 3 | ALT  |
+---

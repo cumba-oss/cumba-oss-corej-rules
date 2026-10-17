@@ -1,0 +1,16 @@
+#!RuleTest
+#test FDA-SD0035 expect=noViolation domain=CM
+#note "Owner ruling batch 9 #36: CM has no CMDOSU column and no record gives a dose (CMDOSE / CMDOSTXT empty), so no record meets the rest of the condition -> no finding (the rule runs, it is no longer skipped). Red under the old gate (rule SKIPPED)."
+#library standard=sdtmig version=3-4
+dataset CM class=INTERVENTIONS label="Concomitant Medications"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col CMSEQ    type=Num  label="Sequence Number"
+col CMTRT    type=Char label="Reported Name of Drug, Med, or Therapy"
+col CMDOSE   type=Num  label="Dose per Administration"
+col CMDOSTXT type=Char label="Dose Description"
+---
+S1 | CM | 001 | 1 | ASPIRIN   |  |
+S1 | CM | 001 | 2 | VITAMIN C |  |
+---

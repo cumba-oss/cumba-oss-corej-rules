@@ -1,0 +1,15 @@
+#!RuleTest
+#test PMDA-SD1369 expect=noViolation domain=LB
+#note "Owner ruling batch 9 #36: --ORREF left Requirements.Variables.All with --STREFC. LB has no LBORREF column, so no record meets the condition (not empty(--ORREF)) -> the rule runs and stays silent; an absent trigger column is no finding. Red under the old gate (rule SKIPPED)."
+#library standard=sdtmig version=3-4
+dataset LB class=FINDINGS label="Laboratory Test Results"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col LBSEQ    type=Num  label="Sequence Number"
+col LBTESTCD type=Char label="Lab Test or Examination Short Name"
+col LBSTREFC type=Char label="Reference Result in Std Format"
+---
+S1 | LB | 001 | 1 | GLUC |
+S1 | LB | 001 | 2 | ALB  |
+---
