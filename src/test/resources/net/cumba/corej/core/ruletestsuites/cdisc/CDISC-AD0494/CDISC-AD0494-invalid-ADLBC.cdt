@@ -1,0 +1,21 @@
+#!RuleTest
+#test CDISC-AD0494 expect=violation domain=ADLBC
+# Rule:Description: ABLFL is equal to "N"
+#runLevel Info
+#note "Owner ruling batch 9 #31 (rule round 2026-10-15-b, 2026-10-17, the Q25 (d) shape): the rule is multi-severity - Y and null pass, N at INFO, any other value at the rule severity (ERROR); #runLevel Info evaluates the INFO level and each pin names its level. Row 1 (ABLFL=N) is reported at INFO, row 2 (ABLFL=X) at ERROR, rows 3 (Y) and 4 (null) stay silent. Before the ruling the rule was parked; before the park it reported N at ERROR and did not report X."
+#expectViolationCount 2
+#expectViolationAt row=1 USUBJID=01-701-1015 severity=INFO
+#expectViolationAt row=2 USUBJID=01-701-1023 severity=ERROR
+# Declared-tier scope: structure= states the ADaM data structure this minimal table stands for;
+# #define is its mandatory carrier (ScenarioDeclaredScopeProvider.install).
+#define standard=adamig version=1-3
+dataset ADLBC structure=BDS
+col STUDYID type=Char
+col USUBJID type=Char
+col ABLFL type=Char
+---
+CDISCPILOT01 | 01-701-1015 | N
+CDISCPILOT01 | 01-701-1023 | X
+CDISCPILOT01 | 01-701-1028 | Y
+CDISCPILOT01 | 01-701-1034 |
+---
