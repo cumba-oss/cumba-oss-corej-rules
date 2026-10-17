@@ -1,0 +1,45 @@
+Core:
+  Id: "CDISC-AD9708-A"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a BDS dataset contains AVISIT and, for a record,\
+  \ the study's define.xml either does not define it or defines it with no derivation\
+  \ method and no comment, neither on the variable nor in the value-level metadata\
+  \ that applies to the record. The ADaMIG 1.0 arm of CDISC-AD9708 (owner ruling batch\
+  \ 9 #32, rule round 2026-10-15-b, 2026-10-17): ADaMIG v1.0 Table 3.2.3.1 (p. 24)\
+  \ prints 'The way that AVISIT is calculated, including the variables used in its\
+  \ derivation, should be indicated in the variable metadata for AVISIT.' for AVISIT\
+  \ only; its ATPT row carries no such sentence."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Check:
+  expression: >-
+    upper(varname()) == "AVISIT" and (empty(var_name("DEFINE")) or var_has_method("DEFINE") == false
+    and var_has_comment("DEFINE") == false and vlm_has_method(varname()) != true and
+    vlm_has_comment(varname()) != true)
+Outcome:
+  Message: "The define.xml does not indicate how AVISIT is calculated for this record:\
+    \ it is not defined there, or neither it nor the value-level metadata that applies\
+    \ to the record carries a derivation method or a comment."
+Source_Proposed:
+  Sheet_Issue: "#349"
+  Class: "BASIC DATA STRUCTURE"
+  Subclass: ""
+  SEND_SDTM_Domain: ""
+  Variable_or_Item: "AVISIT"
+  Natural_Language_Rule_Failure_Criteria: "AVISIT is present and the define.xml does\
+    \ not define it, or defines it with no derivation method and no comment on the\
+    \ variable or on the value-level metadata that applies to the record (ADaMIG 1.0:\
+    \ AVISIT only)"
+  Rule_Failure_Criteria: "the way the variable is calculated is not indicated in its\
+    \ variable metadata"
+  Condition_Failure: "AVISIT is present"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"

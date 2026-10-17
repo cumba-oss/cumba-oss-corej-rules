@@ -1,0 +1,16 @@
+#!RuleTest
+#test CDISC-AD9708-A expect=violation domain=ADLB
+#note "The ADaMIG 1.0 arm of CDISC-AD9708 (owner ruling batch 9 #32): AVISIT has no variable-level method or comment. Value-level metadata documents PARAMCD=ALT with a method (row 1 silent) and PARAMCD=AST with neither (row 2) -> 1 finding, per record (the define-vlm-method composite)."
+#library standard=adamig version=1-0
+#define-xml CDISC-AD9708-A-vlm-define.xml
+#expectViolationCount 1
+#expectViolationAt row=2 variable_name=AVISIT
+dataset ADLB structure=BDS
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL    type=Num
+col AVISIT  type=Char
+---
+S1 | S1-001 | ALT | 30 | WEEK 2
+S1 | S1-001 | AST | 25 | WEEK 2
