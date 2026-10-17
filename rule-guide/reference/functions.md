@@ -2711,8 +2711,11 @@ a missing by its marker); a missing list is the empty list.
 
 ```yaml
 Check:
-  expression: 'count(collapse_runs(sequence(EPOCH, group=[ARMCD], by=[asc(TAETORD)]))) != count(distinct(EPOCH, group=[ARMCD]))'
+  expression: 'count(collapse_runs(sequence(EPOCH, group=[ARMCD], by=[asc(TAETORD)], filter=(not empty(EPOCH))))) != count(distinct(EPOCH, group=[ARMCD]))'
 ```
+
+The `filter=` is needed: `sequence` keeps a blank `""` as an element at its position, while `distinct` does not
+count it, so without the filter an arm with a blank EPOCH between two equal values reads as non-contiguous.
 
 ### has_next_corresponding_record
 
@@ -3238,7 +3241,7 @@ One dataset-metadata value of the current dataset, named by its key: `"dataset_n
 
 Its result type follows the key: `"dataset_size"` is a **number**; `"dataset_name"`, `"dataset_label"`, `"dataset_location"`, `"filename"`, `"file_format"`, `"encoding"` and `"encoding_source"` are **strings**. A finding reporting a binding over one of these keys with no value prints `.` or `""` by that type ([Outcome](../authoring/outcome.md#output_variables)). Any other key is **untyped at load** — its value is whatever the dataset's reader publishes, present on one file format and absent on another — so a binding over it cannot be reported: naming it in `Output_Variables` is a load error (it is never derived, so simply leave it out). Reading it in the Check is always fine: a binding the engine does not derive is never reported — not even by a rule that lists no `Output_Variables` at all, whose reported names the engine otherwise infers from the Check. Use it in the Check only, or use a typed key.
 
-**The decode charset.** `"encoding"` is the canonical Java name of the charset the reader decoded the dataset's text with (`UTF-8`, `ISO-8859-1`, `windows-1252`, `US-ASCII`, …), or `MIXED` when the strings of one dataset decoded with more than one (an RDS file whose R encoding marks differ). `"encoding_source"` says where that charset came from: `DECLARED` — the file names it (a sas7bdat header, R's per-string marks or the RDS header); `FORMAT` — the format fixes it (Dataset-JSON, Parquet, XLSX, CDT, Databricks, the OpenStudyBuilder and CDISC Library APIs); `CONFIGURED` — a charset other than the reader's default was chosen for a format that records none (XPT, CSV); `DEFAULT` — the reader's default, because nothing was declared or chosen, or what was declared could not be used. The value describes the decode, never the file's claim: a sas7bdat whose encoding byte maps to no usable charset reports the fallback it was read with, as `DEFAULT`. Use these snake-case keys: the reader publishes the values under `"Encoding"` / `"EncodingSource"`, and `extract_metadata("Encoding")` is an untyped raw lookup. A dataset whose reader publishes neither (a table built in memory) answers **missing**. A `.cdt` scenario declares `Encoding=` to simulate another format's decode ([Scenarios](../testing/scenarios.md)).
+**The decode charset.** `"encoding"` is the canonical Java name of the charset the reader decoded the dataset's text with (`UTF-8`, `ISO-8859-1`, `windows-1252`, `US-ASCII`, …), or `MIXED` when the strings of one dataset decoded with more than one (an RDS file whose R encoding marks differ). `"encoding_source"` says where that charset came from: `DECLARED` — the file names it (a sas7bdat header, R's per-string marks or the RDS header); `FORMAT` — the format fixes it (Dataset-JSON, Parquet, XLSX, CDT, Databricks, the OpenStudyBuilder and CDISC Library APIs); `CONFIGURED` — a charset other than the reader's default was chosen for a format that records none (XPT, CSV); `DEFAULT` — the reader's default, because nothing was declared or chosen, or what was declared could not be used. The value describes the decode, never the file's claim: a sas7bdat whose encoding byte maps to no usable charset reports the fallback it was read with, as `DEFAULT`. One exception: a Dataset-JSON table always reports `UTF-8` / `FORMAT`, even for a non-conforming UTF-16 or UTF-32 file the reader decoded, so its `unit="bytes"` lengths are UTF-8 counts. Use these snake-case keys: the reader publishes the values under `"Encoding"` / `"EncodingSource"`, and `extract_metadata("Encoding")` is an untyped raw lookup. A dataset whose reader publishes neither (a table built in memory) answers **missing**. A `.cdt` scenario declares `Encoding=` to simulate another format's decode ([Scenarios](../testing/scenarios.md)).
 
 | parameter | type | required | description |
 |---|---|---|---|
@@ -3420,7 +3423,7 @@ study dataset carries, answers **missing**. A boolean value, not a predicate: co
 # SDTMIG 3.3 §8.3: a dataset RELREC declares ONE for has at most one record per USUBJID and IDVAR
 Scope: {Domains: {Include: [RELREC]}}
 Check:
-  expression: 'empty(USUBJID) and RELTYPE == "ONE" and referenced_key_is_unique(RDOMAIN, key_variable=IDVAR, keys=[USUBJID]) == false'
+  expression: 'RELTYPE == "ONE" and referenced_key_is_unique(RDOMAIN, key_variable=IDVAR, keys=[USUBJID]) == false'
 ```
 
 The example above is the complete call.

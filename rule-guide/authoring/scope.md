@@ -162,6 +162,11 @@ letter case of the file name — so `Include: ["SUPPLB"]` and `SUPP--` select ev
 dataset-name position — `domain=`, `Requirements.Datasets`, a join name — the family name reads every
 member and `SUPP--` is the family of the rule's domain; see [Requirements](requirements.md#datasets--a-whole-dataset-must-be-present).)
 
+Where the members are read together as one domain (a `domain=` read, a join partner), a
+member that does not carry a column reads that column's **absent-column default** in its rows — `""` for a
+character column, `MIS` for a numeric one — exactly as a column absent from an unsplit dataset does. A member column
+that is blank in every row takes the type of the members that carry values.
+
 `include_split_datasets` makes that explicit:
 
 - `true` — the rule applies **only** where the domain is actually split. A rule comparing split
