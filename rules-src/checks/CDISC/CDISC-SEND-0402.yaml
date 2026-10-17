@@ -3,10 +3,11 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise an error when, within a reproductive phase (RPHASE), the observation\
-  \ start date (--STDTC) is a complete date and the reproductive-phase start day (--RPSTDY)\
-  \ is populated but does not equal the date portion of --STDTC minus the date portion\
-  \ of the earliest phase start date (earliest SJSTDTC within the subject's RPHASE)\
-  \ plus RPRFDY (the path's first phase day reference, read from TP through DM.RPATHCD)."
+  \ start date (--STDTC) has a complete date portion and the reproductive-phase start\
+  \ day (--RPSTDY) is populated but does not equal the date portion of --STDTC minus\
+  \ the date portion of the earliest phase start date (earliest SJSTDTC within the\
+  \ subject's RPHASE) plus RPRFDY (the path's first phase day reference, read from\
+  \ TP through DM.RPATHCD)."
 Executability: "Fully Executable"
 Scope:
   Classes:
@@ -52,8 +53,8 @@ Bindings:
     \ RPHASE])) + $rprfdy"
 Check:
   expression: >-
-    is_complete_date(--STDTC) and not empty(--RPSTDY) and $sj_stages > 0 and not empty($rprfdy) and
-    --RPSTDY != $rpref_day
+    is_complete_date_part(--STDTC) and not empty(--RPSTDY) and $sj_stages > 0 and not empty($rprfdy)
+    and --RPSTDY != $rpref_day
 Outcome:
   Message: "--RPSTDY does not equal the reproductive-phase start day derived from\
     \ --STDTC, the earliest SJSTDTC within the RPHASE, plus RPRFDY (the path's first\
