@@ -2,8 +2,9 @@ Core:
   Id: "CDISC-SEND-0047"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when Category (--CAT) is populated and its value is identical\
-  \ to the Dictionary-Derived Term (--DECOD) or the Body System or Organ Class (--BODSYS)."
+Description: "Raise an error when Category (--CAT) is populated and its value is identical,\
+  \ ignoring letter case, to the Dictionary-Derived Term (--DECOD) or the Body System\
+  \ or Organ Class (--BODSYS)."
 Executability: "Fully Executable"
 Scope:
   Classes:
@@ -18,10 +19,13 @@ Requirements:
     - "--CAT"
 Check:
   expression: >-
-    not empty(--CAT) and (--CAT == --DECOD or --CAT == --BODSYS)
+    not empty(--CAT) and (equalsIgnoreCase(--CAT, --DECOD) or equalsIgnoreCase(--CAT, --BODSYS))
 Outcome:
   Message: "--CAT is redundant with --DECOD or --BODSYS (--CAT is equal to --DECOD\
-    \ or --BODSYS)."
+    \ or --BODSYS, ignoring letter case)."
+  Output_Variables:
+  - "--DECOD"
+  - "--BODSYS"
 Source:
   Class: "ALL"
   Domain: "ALL"

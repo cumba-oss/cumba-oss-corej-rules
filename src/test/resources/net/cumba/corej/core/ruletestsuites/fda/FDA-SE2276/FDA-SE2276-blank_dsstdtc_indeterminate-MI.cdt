@@ -1,9 +1,8 @@
 #!RuleTest
-#test FDA-SE2276 expect=violation domain=MI
-#note "$max_ds_dsstdtc declares missing_values: indeterminate. DSSTDTC is Required in every SENDIG package this rule ships to, so a blank one is itself a violation and the subject's LATEST disposition cannot be established: the extreme yields no value and date_not_equal_to reports on the populated MIDTC. Under the default `skip` the blank row would simply not be a candidate, the extreme would come out as 2020-01-20, MIDTC would match it and the rule would stay silent -- so this scenario is red exactly when the declaration is absent."
+#test FDA-SE2276 expect=noViolation domain=MI
+#note "Rule round 2026-10-15-b batch 1 #4c (ruling (a)): VERDICT FLIPPED violation -> noViolation, and MIDTC moved 2020-01-20 -> 2020-01-22 so the scenario keeps pinning the indeterminate declaration. $max_ds_dsstdtc declares missing_values: indeterminate. Subject 001 has two Disposition records, one with a BLANK DSSTDTC (Req: itself the required-variable rules' finding), so the subject's LATEST disposition cannot be established and the extreme yields no value; the Check's not empty($max_ds_dsstdtc) guard then leaves the subject unjudged -> silent. Under the default `skip` the blank row would simply not be a candidate, the extreme would come out as 2020-01-20, MIDTC 2020-01-22 would differ and the rule would fire -- so this scenario is red exactly when the declaration is dropped (ruling (b)). Before the round it was pinned firing: a subject-level unknown fanned out to every necropsy record."
 #library standard=sendig version=3-1-1
-#expectViolationCount 1
-#expectViolationAt row=1 USUBJID=001
+#expectViolationCount 0
 dataset MI label="Microscopic Findings"
 col STUDYID  type=Char label="Study Identifier"
 col DOMAIN   type=Char label="Domain Abbreviation"
@@ -14,7 +13,7 @@ col MISPEC   type=Char label="Specimen Material Type"
 col MIORRES  type=Char label="Result or Finding in Original Units"
 col MIDTC    type=Char label="Date/Time of Collection"
 ---
-S1 | MI | 001 | 1 | MIEXAM | LIVER | NECROSIS | 2020-01-20
+S1 | MI | 001 | 1 | MIEXAM | LIVER | NECROSIS | 2020-01-22
 ---
 
 dataset DS label="Disposition"

@@ -5,7 +5,8 @@ Core:
 Description: "Raise an error when the SEENDTC of the subject's last Subject Element\
   \ (highest SESEQ) does not equal the subject disposition date (DS.DSSTDTC); because\
   \ there are no time gaps between Elements, the last Element ends on the disposition\
-  \ date."
+  \ date. A subject whose disposition date is blank is not judged (the blank is the\
+  \ required-variable rules' finding); a blank SEENDTC on the last Element is reported."
 Executability: "Partially Executable"
 Scope:
   Domains:
@@ -34,7 +35,7 @@ Bindings:
   expression: "is_last_in_group(by=SESEQ, group=[USUBJID], keep_missings=false)"
 Check:
   expression: >-
-    $is_last_se == true and date(SEENDTC) != date(DS.DSSTDTC)
+    $is_last_se == true and not empty(DS.DSSTDTC) and date(SEENDTC) != date(DS.DSSTDTC)
 Outcome:
   Message: "SEENDTC of the last Subject Element does not equal the subject disposition\
     \ date DS.DSSTDTC."

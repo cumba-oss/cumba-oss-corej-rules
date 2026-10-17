@@ -1,0 +1,17 @@
+#!RuleTest
+#test CDISC-SEND-0040 expect=violation domain=DM
+#note "Rule round 2026-10-15-b batch 2 (owner 2026-10-16: add a .cdt suite for CDISC-SEND-0040): on OUR metadata store (SENDIG 3.1.1, SEND CT 2026-03-27): the codelists the Library binds to DM.SEX (SEX: M, F, U, ...) and DM.SPECIES (SPECIES: RAT, MOUSE, ...) are published upper-case. Row 2's 'm' and 'Rat' match a term only when case is ignored -> 2 findings; row 1 is exact case."
+#library-ref standard=sendig version=3-1-1 ct=sendct-2026-03-27
+#expectViolationCount 2
+#expectViolationAt variable_name=SEX variable_value=m
+#expectViolationAt variable_name=SPECIES variable_value=Rat
+dataset DM class="SPECIAL PURPOSE" label=Demographics
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col SEX     type=Char label="Sex"
+col SPECIES type=Char label="Species"
+---
+S1 | DM | 001 | M | RAT
+S1 | DM | 002 | m | Rat
+---

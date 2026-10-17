@@ -1,0 +1,17 @@
+#!RuleTest
+#test CDISC-SEND-0040 expect=violation domain=DM
+#note "Rule round 2026-10-15-b batch 2 (owner 2026-10-16: add a .cdt suite for CDISC-SEND-0040): the standards boundary: the rule ships into SENDIG-DART 1.2 as into SENDIG 3.1.1 (Standards block, membership checked by the harness). SEX 'f' matches F only when case is ignored -> 1 finding."
+#library standard=sendig-dart version=1-2
+#library variable-metadata DM SEX codelist=SEX codelist_extensible=false codelist_coded_values="[\"M\",\"F\",\"U\"]"
+#expectViolationCount 1
+#expectViolationAt variable_name=SEX variable_value=f
+dataset DM class="SPECIAL PURPOSE" label=Demographics
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col SEX     type=Char label="Sex"
+col SPECIES type=Char label="Species"
+---
+S1 | DM | 001 | M | RAT
+S1 | DM | 002 | f | RAT
+---

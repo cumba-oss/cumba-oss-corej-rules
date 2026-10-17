@@ -1,0 +1,18 @@
+#!RuleTest
+#test CDISC-SEND-0398 expect=violation domain=SE
+#library standard=sendig version=3-1-1
+#note "Rule round 2026-10-15-b batch 5 #3 (owner 2026-10-17: keep as a finding unless the IG allows a blank end): SENDIG 3.1.1 SE Assumption 1 reads 'There are, by definition, no time gaps between elements; therefore, the value of SEENDTC for one element will always be immediately before or the same as the value of SESTDTC for the next element.' SEENDTC is Exp, and the IG's general 'Expected variables may contain some null values' does not lift that domain assumption; Assumption 3 has a non-collected element date inferred and its method explained, not left blank. So a blank SEENDTC on an Element that is NOT the last is reported: row 2 (SESEQ 2, a later Element follows) -> 1 finding. Row 1 ends the day Element 2 starts (control). Row 3 is the subject's last Element: its blank SEENDTC is outside the rule's Condition ('Element is not the last Element for the subject') -> silent. Character SEENDTC (the all-blank Num case is invalid_all_blank_end_typed_num)."
+#expectViolationCount 1
+#expectViolationAt row=2 SESEQ=2 USUBJID=01-701-1015
+dataset SE label="Subject Elements"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col SESEQ   type=Num  label="Sequence Number"
+col SESTDTC type=Char label="Start Date/Time of Element"
+col SEENDTC type=Char label="End Date/Time of Element"
+---
+STUDY01 | SE | 01-701-1015 | 1 | 2013-12-26 | 2014-01-02
+STUDY01 | SE | 01-701-1015 | 2 | 2014-01-02 |
+STUDY01 | SE | 01-701-1015 | 3 | 2014-01-10 |
+---

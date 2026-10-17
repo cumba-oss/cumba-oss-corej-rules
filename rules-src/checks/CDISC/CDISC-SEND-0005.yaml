@@ -4,7 +4,8 @@ Core:
   Version: "1"
 Description: "Raise an error when a variable name declared in the Define-XML document\
   \ is not a variable name defined in the SENDIG (or, for a domain the SENDIG does\
-  \ not define, in the SDTM Model)."
+  \ not define, in the SDTM Model); a dataset that no observation class places (no\
+  \ DOMAIN or topic variable the Library can classify) is not judged."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -13,7 +14,8 @@ Scope:
 Variable_Universe: "Define"
 Check:
   expression: >-
-    not empty(var_name("DEFINE")) and not equalsIgnoreCase(var_name("DEFINE"), var_name("LIBRARY"))
+    not empty(var_name("STUDYID", "LIBRARY")) and not empty(var_name("DEFINE")) and not
+    equalsIgnoreCase(var_name("DEFINE"), var_name("LIBRARY"))
 Outcome:
   Message: "The variable name in the Define-XML document does not match a variable\
     \ name in the SENDIG."

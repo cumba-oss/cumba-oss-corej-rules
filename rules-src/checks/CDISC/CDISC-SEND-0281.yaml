@@ -2,9 +2,10 @@ Core:
   Id: "CDISC-SEND-0281"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when a Trial Summary Parameter Value (TSVAL) is longer\
-  \ than 200 characters, indicating the value was not broken into 200-character sections\
-  \ across sequentially named TSVAL...TSVALn columns."
+Description: "Raise an error when a Trial Summary Parameter Value column (TSVAL or\
+  \ a continuation column TSVAL1 to TSVALn) holds more than 200 characters, indicating\
+  \ the value was not broken into 200-character sections across sequentially named\
+  \ TSVAL...TSVALn columns."
 Executability: "Partially Executable - Possible Underreporting"
 Scope:
   Domains:
@@ -12,10 +13,11 @@ Scope:
     - "TS"
 Check:
   expression: >-
-    len(TSVAL) > 200
+    upper(varname()) =~ /^TSVAL[0-9]*$/ and len(value()) > 200
 Outcome:
-  Message: "TSVAL is longer than 200 characters; the value must be broken into 200-character\
-    \ sections across sequentially named TSVAL...TSVALn columns."
+  Message: "The Trial Summary parameter value column holds more than 200 characters;\
+    \ the value must be broken into 200-character sections across sequentially named\
+    \ TSVAL...TSVALn columns."
 Source:
   Class: "TDM"
   Domain: "TS"

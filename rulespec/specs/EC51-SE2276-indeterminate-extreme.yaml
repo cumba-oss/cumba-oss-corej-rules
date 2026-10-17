@@ -39,6 +39,16 @@ description: |
   nothing reported on either lane. MA is used as the in-scope domain; the rule's Scope also
   admits MI and TF, which travel the same expression.
 
+  RE-PINNED, rule round 2026-10-15-b batch 1 #4c (owner 2026-10-16, ruling (a)): the Check gains
+  `not empty($max_ds_dsstdtc)` and KEEPS `missing_values: "indeterminate"`, so a subject whose
+  latest disposition cannot be determined is no longer judged (the blank Req DSSTDTC is the
+  required-variable rules' finding; a subject-level unknown must not fan out to every necropsy
+  record). The spec now pins the guard together with the declaration: subject `002`'s `MADTC`
+  is moved `2026-02-05` -> `2026-09-09` (the NEUTER-AND-WATCH value above), so under the
+  default `skip` the extreme would come out as `2026-02-05` and the row would fire; under
+  `indeterminate` + the guard nothing is reported. Expected violations: none (was one, on
+  `002`/1). The divergence narrative above is history (parity retired 2026-09-17).
+
   NEUTER-AND-WATCH, 2026-08-08. Deleting the `DSSTDTC: ''` row makes the JAVA lane report
   nothing (`- missing` on this spec's expectation), so the Java expectation is pinned on the
   blank cell reaching the disposition and not on the rule firing generally. Rewriting subject
@@ -55,7 +65,7 @@ datasets:
       MASEQ: LONG
     rows:
       - {STUDYID: S1, DOMAIN: MA, USUBJID: '001', MASEQ: 1, MATESTCD: GROSPATH, MADTC: '2026-01-10'}
-      - {STUDYID: S1, DOMAIN: MA, USUBJID: '002', MASEQ: 1, MATESTCD: GROSPATH, MADTC: '2026-02-05'}
+      - {STUDYID: S1, DOMAIN: MA, USUBJID: '002', MASEQ: 1, MATESTCD: GROSPATH, MADTC: '2026-09-09'}
   DS:
     row_key: [STUDYID, USUBJID, DSSEQ]
     column_types:
@@ -72,13 +82,5 @@ library_mocks:
     findings: [MA]
     events: [DS]
 expected_status: EXECUTED
-expected_violations:
-  - rule_id: FDA-SE2276
-    dataset: MA
-    row_key: {STUDYID: S1, USUBJID: '002', MASEQ: 1}
-    status: SUCCESS
-    output_variables:
-      $ds_usubjid: '[001, 002]'
-      $max_ds_dsstdtc: '.'
-      MADTC: '2026-02-05'
+expected_violations: []
 expected_errors: []

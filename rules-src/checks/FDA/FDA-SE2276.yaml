@@ -3,7 +3,10 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise an error when the Date/Time of Collection (--DTC) of a necropsy\
-  \ findings record does not equal the subject's latest Disposition start date (DSSTDTC)."
+  \ findings record does not equal the subject's latest Disposition start date (DSSTDTC).\
+  \ A subject whose latest DSSTDTC cannot be determined (a blank DSSTDTC on any of\
+  \ its Disposition records) is not judged; the blank is the required-variable rules'\
+  \ finding."
 Executability: "Partially Executable"
 Scope:
   Domains:
@@ -26,7 +29,8 @@ Bindings:
     \ group=[USUBJID])"
 Check:
   expression: >-
-    USUBJID in $ds_usubjid and not empty(--DTC) and date(--DTC) != $max_ds_dsstdtc
+    USUBJID in $ds_usubjid and not empty(--DTC) and not empty($max_ds_dsstdtc) and date(--DTC) !=
+    $max_ds_dsstdtc
 Outcome:
   Message: "--DTC does not equal the Start Date/Time of the subject's latest Disposition\
     \ (DSSTDTC)."

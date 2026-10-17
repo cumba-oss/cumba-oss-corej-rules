@@ -2,29 +2,48 @@ Core:
   Id: "CDISC-SEND-0203"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when the tumor-detection interval (TFDETECT) is populated\
-  \ but does not equal the number of days from the earliest dose date (earliest EXSTDTC\
-  \ for the subject) to the tumor-detection date, plus one (first dose day = day 1)."
-Executability: "Not Executable"
+Description: "Raise an error when a tumor record's mass identifier (TFSPID) is populated\
+  \ and linked by --SPID to a palpable mass of the same subject (a PM record with\
+  \ that PMSPID), so the tumor was detected as a palpable mass, and its populated\
+  \ TFDETECT does not equal the number of days from the earliest dose date (earliest\
+  \ EXSTDTC of the subject's own EX records and of its pools' (POOLDEF)) to the earliest\
+  \ PMDTC of that mass, plus one (first dose day = day 1). A mass also linked to a\
+  \ clinical sign (CL) is judged here only when its earliest PMDTC is strictly before\
+  \ its earliest CLDTC, compared at day level (the tumor was first detected in the\
+  \ domain holding the earlier date; on the same day the clinical sign, CDISC-SEND-0202,\
+  \ judges)."
+Executability: "Partially Executable"
 ExecutabilityHint:
-  Category: "not executable"
-  Detail: "Parked: the detection method is expressible, the detection date is not.\
-    \ The link is readable: SENDIG TF Assumption 5 (SENDIG 3.0 Assumption 4) makes\
-    \ the mass identifier in --SPID consistent across CL, PM, MA, MI and TF, so a\
-    \ TF record whose USUBJID and TFSPID are also a PM mass (PMSPID) was detected\
-    \ as a palpable mass, as CDISC-SEND-0204 and CDISC-SEND-0205 read it. The formula\
-    \ is TFDETECT = (PMDTC - EXSTDTC) + 1, where PMDTC is the date of the PM observation\
-    \ of THAT mass, and the engine cannot read it (engine feature F1): it needs a\
-    \ grouped read of PM keyed by USUBJID and the mass identifier, whose key column\
-    \ is named differently on the two sides (TFSPID here, PMSPID in PM), and a --SPID\
-    \ group member is refused under domain=; a keyed Match_Datasets join on PM instead\
-    \ multiplies each TF record by the mass's PM observations with nothing to aggregate\
-    \ them to the earliest PMDTC. The split between CDISC-SEND-0202 and CDISC-SEND-0203\
-    \ needs the same read (R4): a mass that is both a clinical sign and a palpable\
-    \ mass was first detected in the domain holding the earlier date, ties to CL,\
-    \ so the two rules must compare CLDTC with PMDTC before either applies. The parked\
-    \ Check is the old stand-in, the local --DTC for PMDTC with EX joined, and must\
-    \ not be un-parked as it stands."
+  Category: "partially executable"
+  Detail: "The detection method is read from the --SPID link alone (SENDIG TF Assumption\
+    \ 5, SENDIG 3.0 Assumption 4: the mass identifier in --SPID is consistent across\
+    \ CL, PM, MA, MI and TF): a TF record whose USUBJID and TFSPID are also a CL or\
+    \ PM mass was detected in life (CDISC-SEND-0202, CDISC-SEND-0203), one that is\
+    \ an MA mass and neither of those at necropsy (CDISC-SEND-0204), one that is none\
+    \ of them at histopathology (CDISC-SEND-0205); the detection date is the earliest\
+    \ PMDTC of the PM records of that subject and mass (PMSPID = TFSPID). Gaps: a\
+    \ record with a blank TFSPID is not judged, because its detection method cannot\
+    \ be determined; a mass linked to CL or PM only through RELREC, not by --SPID,\
+    \ is not seen; a mass whose earliest PMDTC is not a complete date is not judged;\
+    \ a mass linked to both CL and PM whose earliest CLDTC cannot be determined (a\
+    \ partial or unreadable date) is judged by neither CDISC-SEND-0202 nor CDISC-SEND-0203,\
+    \ because the domain of first detection cannot be decided; a study whose PM dataset\
+    \ lacks PMSPID or PMDTC skips the rule, and so does one whose CL dataset is present\
+    \ without CLSPID or CLDTC; a first dose that cannot be determined (no EX record\
+    \ for the subject or its pools, or only partial or unreadable EXSTDTC values)\
+    \ is a missing day count, which the populated TFDETECT does not equal, so the\
+    \ record is reported; EX rows recorded per pool (POOLID, USUBJID blank) are read\
+    \ through POOLDEF for every pool the subject belongs to; when the earliest EXSTDTC\
+    \ of the subject's own EX records or of any of its pools cannot be determined\
+    \ while another can, the earliest of those that can is taken as the first dose,\
+    \ so the rule may be silent where the earliest over all of them would be reported.\
+    \ A POOLID typed differently in EX and POOLDEF, a USUBJID typed differently in\
+    \ TF and POOLDEF, or a TFSPID typed differently from PMSPID or CLSPID (Char against\
+    \ Num) makes the rule ERROR; in a CSV or XLSX study the type is inferred from\
+    \ the data, and a column blank in every row reads as Char from CSV but as Num\
+    \ from XLSX. The rule runs on a pooled study only — POOLDEF with POOLID and EX\
+    \ with POOLID; a study that defines no pools, or whose POOLDEF defines pools while\
+    \ EX has no POOLID, skips it."
 Scope:
   Domains:
     Include:
@@ -32,35 +51,54 @@ Scope:
 Requirements:
   Variables:
     All:
-    - "EX.EXSTDTC"
     - "STUDYID"
     - "USUBJID"
-    - "--DTC"
+    - "TFSPID"
     - "TFDETECT"
+    - "PM.USUBJID"
+    - "PM.PMSPID"
+    - "PM.PMDTC"
+    - "EX.EXSTDTC"
+    - "EX.USUBJID"
+    - "POOLDEF.POOLID"
+    - "EX.POOLID"
     All_Or_None:
-    - - "STUDYID"
-      - "EX.STUDYID"
-    - - "USUBJID"
-      - "EX.USUBJID"
-Match_Datasets:
-- Keys:
-  - "STUDYID"
-  - "USUBJID"
-  Name: "EX"
+    - - "CL.USUBJID"
+      - "CL.CLSPID"
+      - "CL.CLDTC"
 Bindings:
-- name: "$days_from_first_dose"
-  expression: "date_diff_days(--DTC, min_date(EXSTDTC, domain=\"EX\", group=[USUBJID]))\
-    \ + 1"
+- name: "$own_masses"
+  expression: "distinct([USUBJID, PMSPID], domain=\"PM\", filter=(not empty(PMSPID)))"
+- name: "$other_masses"
+  expression: "distinct([USUBJID, CLSPID], domain=\"CL\", filter=(not empty(CLSPID)))"
+- name: "$own_date"
+  expression: "min_date(PMDTC, domain=\"PM\", group=[USUBJID, {left: TFSPID, right:\
+    \ PMSPID}], filter=(not empty(PMSPID)))"
+- name: "$other_date"
+  expression: "min_date(CLDTC, domain=\"CL\", group=[USUBJID, {left: TFSPID, right:\
+    \ CLSPID}], filter=(not empty(CLSPID)))"
+- name: "$own_first_dose"
+  expression: "min_date(EXSTDTC, domain=\"EX\", group=[USUBJID])"
+- name: "$pool_first_dose"
+  expression: "min_date(min_date(EXSTDTC, domain=\"EX\", group=[POOLID], filter=(not\
+    \ empty(POOLID))), domain=\"POOLDEF\", group=[USUBJID])"
+- name: "$first_dose"
+  expression: "earliest_date($own_first_dose, $pool_first_dose)"
+- name: "$days_to_detection"
+  expression: "date_diff_days($own_date, $first_dose) + 1"
+- name: "$other_minus_own"
+  expression: "date_diff_days($other_date, $own_date)"
 Check:
   expression: >-
-    is_complete_date(--DTC) and not empty(TFDETECT) and TFDETECT != $days_from_first_dose
+    not empty(TFSPID) and not empty(TFDETECT) and tuple(USUBJID, TFSPID) in $own_masses and
+    is_complete_date(trim($own_date)) and (tuple(USUBJID, TFSPID) not in $other_masses or not
+    empty($other_minus_own) and $other_minus_own > 0) and TFDETECT != $days_to_detection
 Outcome:
-  Message: "TFDETECT does not equal the number of days from the earliest EXSTDTC to\
-    \ the detection date plus one."
-  Output_Variables:
-  - "$days_from_first_dose"
-  - "--DTC"
-  - "TFDETECT"
+  Message: "TFDETECT does not equal (the earliest PMDTC of the mass - the earliest\
+    \ EXSTDTC of the subject's own EX records and of the EX records of every pool\
+    \ POOLDEF assigns it to) + 1 for a tumor first detected as a palpable mass (its\
+    \ TFSPID matches a PM record of the subject and no CL record of that mass is dated\
+    \ on or before it)."
 Source:
   Class: "FND"
   Domain: "TF"

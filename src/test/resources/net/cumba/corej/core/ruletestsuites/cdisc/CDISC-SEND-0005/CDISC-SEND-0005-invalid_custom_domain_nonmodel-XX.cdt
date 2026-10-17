@@ -1,0 +1,20 @@
+#!RuleTest
+#test CDISC-SEND-0005 expect=violation domain=XX
+#note "Rule round 2026-10-15-b batch 4 (OQ13 (c) / LVC-D2 (a)), synthetic library: the library places the custom domain XX (STUDYID, DOMAIN, USUBJID, XXTESTCD carry LIBRARY names), so the guard admits it and the Define-declared XXFOO, unknown to the library, is reported once."
+#library standard=sendig version=3-1-1
+#library variable-metadata XX STUDYID name=STUDYID
+#library variable-metadata XX DOMAIN name=DOMAIN
+#library variable-metadata XX USUBJID name=USUBJID
+#library variable-metadata XX XXTESTCD name=XXTESTCD
+#define-xml CDISC-SEND-0005-placement-define.xml
+#expectViolationCount 1
+#expectViolationAt define_variable_name=XXFOO
+dataset XX
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col XXTESTCD type=Char
+col XXFOO    type=Char
+---
+S1 | XX | 001 | T1 | A
+---

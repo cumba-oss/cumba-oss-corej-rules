@@ -3,8 +3,8 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise an error when Subcategory (--SCAT) is populated and its value\
-  \ is identical to the Dictionary-Derived Term (--DECOD) or the Body System or Organ\
-  \ Class (--BODSYS)."
+  \ is identical, ignoring letter case, to the Dictionary-Derived Term (--DECOD) or\
+  \ the Body System or Organ Class (--BODSYS)."
 Executability: "Fully Executable"
 Scope:
   Classes:
@@ -19,10 +19,13 @@ Requirements:
     - "--SCAT"
 Check:
   expression: >-
-    not empty(--SCAT) and (--SCAT == --DECOD or --SCAT == --BODSYS)
+    not empty(--SCAT) and (equalsIgnoreCase(--SCAT, --DECOD) or equalsIgnoreCase(--SCAT, --BODSYS))
 Outcome:
   Message: "--SCAT is redundant with --DECOD or --BODSYS (--SCAT is equal to --DECOD\
-    \ or --BODSYS)."
+    \ or --BODSYS, ignoring letter case)."
+  Output_Variables:
+  - "--DECOD"
+  - "--BODSYS"
 Source:
   Class: "ALL"
   Domain: "ALL"

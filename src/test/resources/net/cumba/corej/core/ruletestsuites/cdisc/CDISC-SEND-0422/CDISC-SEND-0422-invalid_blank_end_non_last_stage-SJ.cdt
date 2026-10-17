@@ -1,0 +1,18 @@
+#!RuleTest
+#test CDISC-SEND-0422 expect=violation domain=SJ
+#library standard=sendig-dart version=1-2
+#note "Rule round 2026-10-15-b batch 5 #3 (owner 2026-10-17: keep as a finding unless the IG allows a blank end): SENDIG-DART 1.2 SJ Assumption 1 reads 'There are, by definition, no time gaps between stages; therefore, the value of SJENDTC for one stage will always be immediately before or the same as the value of SJSTDTC for the next stage, except for the last stage within the RPATH.' SJENDTC is Exp; the IG's general allowance of some nulls in an Expected variable does not lift that assumption, and Assumption 4 has a non-collected stage date inferred and its method explained. So a blank SJENDTC on a stage that is NOT the last is reported: row 2 (SJSEQ 2, a later stage follows) -> 1 finding. Row 1 ends the day stage 2 starts (control). Row 3 is the subject's last stage: its blank SJENDTC is exempt by the assumption's own 'except for the last stage' -> silent."
+#expectViolationCount 1
+#expectViolationAt row=2 SJSEQ=2 USUBJID=R-001
+dataset SJ label="Subject Stages"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col SJSEQ   type=Num  label="Sequence Number"
+col SJSTDTC type=Char label="Start Date/Time of Repro Stage"
+col SJENDTC type=Char label="End Date/Time of Repro Stage"
+---
+STUDY01 | SJ | R-001 | 1 | 2020-01-01 | 2020-01-15
+STUDY01 | SJ | R-001 | 2 | 2020-01-15 |
+STUDY01 | SJ | R-001 | 3 | 2020-01-20 |
+---

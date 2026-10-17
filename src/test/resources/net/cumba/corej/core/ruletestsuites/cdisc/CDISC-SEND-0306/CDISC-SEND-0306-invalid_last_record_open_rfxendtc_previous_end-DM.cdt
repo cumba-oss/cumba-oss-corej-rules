@@ -1,0 +1,36 @@
+#!RuleTest
+#test CDISC-SEND-0306 expect=violation domain=DM
+#note "Rule round 2026-10-15-b batch 1 #4a (E8 closed as ruled, EC-51 / PLAN-scalar-date-extremes D2 (a)): the SEND counterpart of CDISC-CG0147's blank-last-EXENDTC shape, on a pooled study and the subject's OWN EX records. Subject 001 has two exposures, 2020-03-21..2020-04-04 and 2020-04-05..(blank EXENDTC), with RFXENDTC 2020-04-04. $latest_exendtc declares missing_values: indeterminate, so the open last exposure leaves the latest EXENDTC undeterminable and the Source's fallback to EXSTDTC decides: RFXENDTC differs from the latest EXSTDTC 2020-04-05 -> 1 finding (a true positive: the last exposure started after RFXENDTC). Under the default `skip` the latest EXENDTC would come out as 2020-04-04 = RFXENDTC and the row would be silent: this scenario is red exactly when the own-record declaration is absent (invalid_pool_open_interval_reported pins the per-pool one). Subject 002 is the pool control (pool P1, dates agree) -> silent."
+#library standard=sendig version=3-1-1
+#expectViolationCount 1
+#expectViolationAt row=1 USUBJID=001
+dataset DM label=Demographics
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col RFXENDTC type=Char label="Date/Time of Last Study Treatment"
+---
+S1 | DM | 001 | 2020-04-04
+S1 | DM | 002 | 2020-03-10
+---
+dataset EX class=INTERVENTIONS label="Exposure"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col POOLID  type=Char label="Pool Identifier"
+col EXSEQ   type=Num  label="Sequence Number"
+col EXTRT   type=Char label="Name of Treatment"
+col EXSTDTC type=Char label="Start Date/Time of Treatment"
+col EXENDTC type=Char label="End Date/Time of Treatment"
+---
+S1 | EX | 001 |  | 1 | DRUG A | 2020-03-21 | 2020-04-04
+S1 | EX | 001 |  | 2 | DRUG A | 2020-04-05 |
+S1 | EX |  | P1 | 3 | DRUG A | 2020-03-01 | 2020-03-10
+---
+dataset POOLDEF label="Pool Definition"
+col STUDYID type=Char label="Study Identifier"
+col POOLID  type=Char label="Pool Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+---
+S1 | P1 | 002
+---

@@ -1,0 +1,16 @@
+#!RuleTest
+#test CDISC-SEND-0005 expect=violation domain=BW
+#note "Rule round 2026-10-15-b batch 4 (CDISC-SEND-0005), on OUR metadata store at SENDIG-DART 1.2 (the smallest SEND product in the store): BW is an IG domain, so var_name(\"STUDYID\", \"LIBRARY\") is served and the guard admits it; the Define-declared BWFOO is reported, the IG variables stay silent. Pins that the STUDYID guard does not drop an IG-defined dataset at DART 1.2."
+#library-ref standard=sendig version=dart-1-2
+#define-xml CDISC-SEND-0005-placement-define.xml
+#expectViolationCount 1
+#expectViolationAt define_variable_name=BWFOO
+dataset BW
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col BWTESTCD type=Char
+col BWFOO    type=Char
+---
+S1 | BW | 001 | BW | A
+---

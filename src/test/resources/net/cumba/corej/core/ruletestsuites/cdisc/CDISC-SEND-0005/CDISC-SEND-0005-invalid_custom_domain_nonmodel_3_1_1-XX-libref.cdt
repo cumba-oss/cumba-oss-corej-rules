@@ -1,0 +1,16 @@
+#!RuleTest
+#test CDISC-SEND-0005 expect=violation domain=XX
+#note "Rule round 2026-10-15-b batch 4 (CDISC-SEND-0005, OQ13 (c) / LVC-D2 (a)), on OUR metadata store at SENDIG 3.1.1: XX is a custom domain the IG does not define, placed in the Findings class by its DOMAIN + topic (XXTESTCD). The class walk serves var_name(\"STUDYID\", \"LIBRARY\"), so the guard admits the dataset, and the Define-declared XXFOO -- a name no class model defines -- is reported; STUDYID / DOMAIN / USUBJID / XXTESTCD resolve through the class model and stay silent. Pins that the guard is NOT ds_class(\"LIBRARY\") (empty on a class-placed custom domain, measured in prep: it would lose XXFOO)."
+#library-ref standard=sendig version=3-1-1
+#define-xml CDISC-SEND-0005-placement-define.xml
+#expectViolationCount 1
+#expectViolationAt define_variable_name=XXFOO
+dataset XX
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col XXTESTCD type=Char
+col XXFOO    type=Char
+---
+S1 | XX | 001 | T1 | A
+---

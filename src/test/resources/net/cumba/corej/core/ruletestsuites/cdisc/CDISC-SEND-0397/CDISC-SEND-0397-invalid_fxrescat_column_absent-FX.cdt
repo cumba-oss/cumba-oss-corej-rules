@@ -1,0 +1,18 @@
+#!RuleTest
+#test CDISC-SEND-0397 expect=violation domain=FX
+#note "The FXRESCAT column -- the SUBJECT of the rule -- is absent entirely. Was expect=skipped while Requirements.Variables.All [FXRESCAT] gated the rule (2026-09-11); rule round 2026-10-15-b batch 5 #5 (owner 2026-10-17) drops that gate under PLAN-requirements-doctrine D1 / M2-D24 (a requirement is for a thing whose absence means nothing to check, never for the thing whose absence IS the defect) and relies on Outcome.Message_Folded: the absent FXRESCAT (all-missing, empty() TRUE on every row) decides every record, so the rule folds to ONE dataset-level finding instead of one per non-exempt row, reported at row 1 (the first record meeting the rest of the condition). Row 2 (FXSTRESC UNREMARKABLE) is exempt. The Any gate on the exemption columns stays; the no-exemption-columns shape is CDISC-SEND-9438's."
+#library standard=sendig-dart version=1-2
+#expectViolationCount 1
+#expectViolationAt row=1 FXSEQ=1
+dataset FX class=FINDINGS label="Fetal Pathology Findings"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col FXSEQ    type=Num  label="Sequence Number"
+col FXTESTCD type=Char label="Fetal Pathology Test Short Name"
+col FXSTRESC type=Char label="Character Result/Finding in Std Format"
+col FXSTAT   type=Char label="Completion Status"
+---
+S1 | FX | 001 | 1 | FPEXAM | MALFORMATION |
+S1 | FX | 001 | 2 | FPEXAM | UNREMARKABLE |
+S1 | FX | 001 | 3 | FPEXAM | VARIATION    |

@@ -1,0 +1,21 @@
+#!RuleTest
+#test CDISC-SEND-0047 expect=violation domain=CL
+#note "Rule round 2026-10-15-b batch 4 (6b): the redundancy test folds letter case on both disjuncts (equalsIgnoreCase, as CDISC-CG0337-0340 / FDA-SD1039-1040). Row 1: CLCAT 'integumentary' vs CLBODSYS 'INTEGUMENTARY' -> fires. Row 2: CLCAT 'headache' vs a sponsor-added CLDECOD 'HEADACHE' -> fires (the --DECOD disjunct). Row 3: CLCAT 'GENERAL' matches neither -> silent. Red under the old exact == Check: 0 findings. Ruling #6 (exact where the value is a CT / IG definition) does not apply: neither side is a value that must match a definition."
+#library standard=sendig version=3-1-1
+#expectViolationCount 2
+#expectViolationAt row=1 CLSEQ=1
+#expectViolationAt row=2 CLSEQ=2
+dataset CL class=FINDINGS label="Clinical Observations"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col CLSEQ    type=Num  label="Sequence Number"
+col CLTESTCD type=Char label="Clinical Observation Test Short Name"
+col CLCAT  type=Char label="Category for Clinical Observations"
+col CLDECOD  type=Char label="Dictionary-Derived Term"
+col CLBODSYS type=Char label="Body System or Organ Class"
+---
+S1 | CL | 001 | 1 | CLINOBS | integumentary |          | INTEGUMENTARY
+S1 | CL | 001 | 2 | CLINOBS | headache      | HEADACHE | NERVOUS
+S1 | CL | 001 | 3 | CLINOBS | GENERAL       | HEADACHE | NERVOUS
+---

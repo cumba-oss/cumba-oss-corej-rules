@@ -402,7 +402,11 @@ class GuardPositionLintTest
     // four R-5.25 split siblings
     // CDISC-SEND-0204-A / 0205-A / 0305-A / 0306-A read EX (and 0204-A / 0205-A CL, PM, MA) through
     // domain= calls only, as their pooled parents do. Re-derived from the run (184 measured).
-    private static final int DOMAIN_CALL_ONLY_RULES = 184;
+    // 184 -> 186 on 2026-10-17 (rule round 2026-10-15-b R4): CDISC-SEND-0202 / 0203 un-parked,
+    // reading CL, PM, EX and POOLDEF through domain= calls only (the artifact gained exactly the
+    // two
+    // `c CDISC-SEND-0202 / 0203 CDISC CL,EX,PM,POOLDEF` rows; their old EX join is gone).
+    private static final int DOMAIN_CALL_ONLY_RULES = 186;
 
     // ------------------------------------------------------------------
     // Corpus plumbing

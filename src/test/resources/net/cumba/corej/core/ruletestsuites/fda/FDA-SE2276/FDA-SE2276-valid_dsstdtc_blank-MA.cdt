@@ -1,0 +1,30 @@
+#!RuleTest
+#test FDA-SE2276 expect=noViolation domain=MA
+#note "Rule round 2026-10-15-b batch 1 #4c (ruling (a)): the Check gains not empty($max_ds_dsstdtc), keeping missing_values: indeterminate. Subject 001's only Disposition record carries a BLANK DSSTDTC (Req: the required-variable rules report the blank), so the subject's latest disposition date cannot be determined and its necropsy records are not judged -> silent. Red under the old YAML: date(MADTC) != <no value> fired on every populated MADTC of the subject (here 2 rows of one subject, folded by Grouping into 1 finding)."
+#library standard=sendig version=3-1-1
+#expectViolationCount 0
+dataset MA label="Macroscopic Findings"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col MASEQ    type=Num  label="Sequence Number"
+col MATESTCD type=Char label="Macroscopic Examination Short Name"
+col MASPEC   type=Char label="Specimen Material Type"
+col MAORRES  type=Char label="Result or Finding in Original Units"
+col MADTC    type=Char label="Date/Time of Collection"
+---
+S1 | MA | 001 | 1 | GROSPATH | LIVER  | NORMAL | 2020-01-20
+S1 | MA | 001 | 2 | GROSPATH | KIDNEY | NORMAL | 2020-01-20
+---
+
+dataset DS label="Disposition"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col DSSEQ   type=Num  label="Sequence Number"
+col DSTERM  type=Char label="Reported Term for the Disposition Event"
+col DSDECOD type=Char label="Standardized Disposition Term"
+col DSSTDTC type=Char label="Start Date/Time of Disposition Event"
+---
+S1 | DS | 001 | 1 | TERMINAL SACRIFICE | TERMINAL SACRIFICE |
+---

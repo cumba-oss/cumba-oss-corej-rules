@@ -1,0 +1,14 @@
+#!RuleTest
+#test CDISC-SEND-0112.1 expect=noViolation domain=DM
+#note "Rule round 2026-10-15-b batch 5 #2: the authority's data Condition 'AGE ^= null' is now tested (not var_is_empty(varname()): the variable carries data on at least one record). AGE is declared Derived with NO method (the invalid-DM define) but is blank on every record -> no algorithm is owed -> silent. Red under the old Check: 1 finding (variable_name=AGE)."
+#library standard=sendig version=3-1-1
+#define-xml CDISC-SEND-0112.1-define.xml
+#expectViolationCount 0
+dataset DM
+col STUDYID type=Char
+col USUBJID type=Char
+col AGE     type=Num
+col AGEU    type=Char
+---
+S1 | S1-001 |  |
+S1 | S1-002 |  |

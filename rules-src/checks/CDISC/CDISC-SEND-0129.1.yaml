@@ -2,10 +2,11 @@ Core:
   Id: "CDISC-SEND-0129.1"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when the SESTDTC variable is declared in the SE Define-XML\
-  \ document with a non-collected Origin (Type) but has no derivation Method, at the\
-  \ variable level or, when the variable level carries no origin, for a value-level\
-  \ entry without a method."
+Description: "Raise an error when the SESTDTC variable is populated (not blank on\
+  \ every record) and declared in the SE Define-XML document with a non-collected\
+  \ Origin (Type) (collected: Collected, or in a Define-XML 2.0 document CRF or eDT)\
+  \ but has no derivation Method, at the variable level or, when the variable level\
+  \ carries no origin, for a value-level entry without a method."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -13,14 +14,14 @@ Scope:
     - "SE"
 Bindings:
 - name: "$collected_blank"
-  expression: "[\"Collected\", \"CRF\", \"\"]"
+  expression: "[\"Collected\", \"CRF\", \"eDT\", \"\"]"
 Check:
   expression: >-
-    equalsIgnoreCase(varname(), "SESTDTC") and not empty(var_name("DEFINE")) and
-    var_has_method("DEFINE") == false and (not empty(var_origin_type("DEFINE")) and
-    var_origin_type("DEFINE") not in ["Collected", "CRF"] and var_vlm_has_method("DEFINE") != true
-    or empty(var_origin_type("DEFINE")) and not contains_all($collected_blank,
-    var_vlm_origin_types_without_method("DEFINE")))
+    equalsIgnoreCase(varname(), "SESTDTC") and not empty(var_name("DEFINE")) and not
+    var_is_empty(varname()) and var_has_method("DEFINE") == false and (not
+    empty(var_origin_type("DEFINE")) and var_origin_type("DEFINE") not in ["Collected", "CRF",
+    "eDT"] and var_vlm_has_method("DEFINE") != true or empty(var_origin_type("DEFINE")) and not
+    contains_all($collected_blank, var_vlm_origin_types_without_method("DEFINE")))
 Outcome:
   Message: "SESTDTC has no method explaining how the Element start date/time was determined\
     \ in the Define-XML document."

@@ -1,0 +1,17 @@
+#!RuleTest
+#test CDISC-SEND-0281 expect=noViolation domain=TS
+#library standard=sendig version=3-1-1
+#note "Rule round 2026-10-15-b batch 5 #7: a 241-character title split 200 / 41 across TSVAL and TSVAL1 (SENDIG TS Assumption 4) and a short value -> every column of the series holds at most 200 characters -> silent."
+#expectViolationCount 0
+dataset TS label="Trial Summary"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col TSSEQ    type=Num  label="Sequence Number"
+col TSPARMCD type=Char label="Trial Summary Parameter Short Name"
+col TSPARM   type=Char label="Trial Summary Parameter"
+col TSVAL    type=Char label="Parameter Value"
+col TSVAL1   type=Char label="Parameter Value 1"
+---
+S1 | TS | 1 | STITLE | Study Title | A four-week repeat-dose oral toxicity study A four-week repeat-dose oral toxicity study A four-week repeat-dose oral toxicity study A four-week repeat-dose oral toxicity study A four-week repeat-doseX | with a two-week recovery period in rats.Z
+S1 | TS | 1 | SSPONSOR | Sponsoring Organization | Example Pharma |
+---

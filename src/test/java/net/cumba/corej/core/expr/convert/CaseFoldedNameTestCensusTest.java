@@ -103,9 +103,12 @@ class CaseFoldedNameTestCensusTest
     // Each stem rule now judges every name its suffix matches through label_template(…,
     // stem="*TM"), which a DTM name matches too, so AD0504's own pre-plan scope test
     // `not ends_with(upper(varname()), "DTM")` (+1 site) is back. Re-derived from a run.
-    private static final int EXPECTED_FOLDED_RULES = 115;
+    // 2026-10-17 (rule round 2026-10-15-b batch 5 #7): 115 -> 116 rules / 193 -> 194 sites -
+    // CDISC-SEND-0281 reads the whole TSVAL series through `upper(varname()) =~ /^TSVAL[0-9]*$/`.
+    // Identity checked: with the pre-round SEND-0281 back the census is 115 / 193 again.
+    private static final int EXPECTED_FOLDED_RULES = 116;
 
-    private static final int EXPECTED_FOLDED_SITES = 193;
+    private static final int EXPECTED_FOLDED_SITES = 194;
 
     // 2026-10-16 (PLAN-ct-class-exemption-data-rules C9): +4 rules — FDA/PMDA-CT2001 / -CT2002
     // exempt RS clinical classifications by `upper(varname()) == "RSSTRESC" / "RSTESTCD" /

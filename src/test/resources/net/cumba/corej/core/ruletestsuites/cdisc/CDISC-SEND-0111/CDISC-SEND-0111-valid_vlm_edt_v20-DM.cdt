@@ -1,0 +1,14 @@
+#!RuleTest
+#test CDISC-SEND-0111 expect=noViolation domain=DM
+#note "Rule round 2026-10-15-b batch 5 #1 (owner 2026-10-17): a Define-XML 2.0 eDT origin (electronic data transfer) counts as collected -- Define-XML 2.1 maps eDT to Collected with Source Vendor. Value-level-only origin: SEX=M entry eDT, SEX=F entry CRF -> every value-level origin is collected ($origin_ok now holds eDT) -> silent. Red under the old $origin_ok [Collected, CRF]: 1 finding."
+#library standard=sendig version=3-1-1
+#define-xml CDISC-SEND-0111-vlm-edt-v20-define.xml
+#expectViolationCount 0
+dataset DM
+col STUDYID type=Char
+col USUBJID type=Char
+col SEX type=Char
+col BRTHDTC type=Char
+---
+S1 | S1-001 | M | 2020-01-01
+S1 | S1-002 | F | 2020-02-01

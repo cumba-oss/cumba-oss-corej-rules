@@ -1,0 +1,29 @@
+#!RuleTest
+#test CDISC-SEND-0127 expect=violation domain=SE
+#note "Rule round 2026-10-15-b batch 1 #4b: the guard covers only the reference (DS.DSSTDTC); a blank SEENDTC on the subject's LAST Element is the rule's own subject and is reported -- blank is not the disposition date 2020-01-15. Row 1 (SESEQ=1) is not the last Element -> exactly one finding, on row 2."
+#library standard=sendig version=3-0
+#expectViolationCount 1
+#expectViolationAt row=2 USUBJID=001 SESEQ=2
+dataset SE label="Subject Elements"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col SESEQ   type=Num  label="Sequence Number"
+col ETCD    type=Char label="Element Code"
+col SESTDTC type=Char label="Start Date/Time of Element"
+col SEENDTC type=Char label="End Date/Time of Element"
+---
+S1 | SE | 001 | 1 | SCRN | 2020-01-01 | 2020-01-10
+S1 | SE | 001 | 2 | TRT | 2020-01-10 |
+---
+
+dataset DS label="Disposition"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col DSSEQ   type=Num  label="Sequence Number"
+col DSDECOD type=Char label="Standardized Disposition Term"
+col DSSTDTC type=Char label="Start Date/Time of Disposition Event"
+---
+S1 | DS | 001 | 1 | TERMINAL SACRIFICE | 2020-01-15
+---

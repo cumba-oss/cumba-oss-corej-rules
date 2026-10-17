@@ -1,0 +1,13 @@
+#!RuleTest
+#test CDISC-SEND-0005 expect=noViolation domain=ZZ
+#note "Rule round 2026-10-15-b batch 4 (CDISC-SEND-0005, OQ13 (c)), on OUR metadata store at SENDIG 3.1.1: ZZ has neither a DOMAIN nor a topic variable, so no observation class places it and var_name(\"STUDYID\", \"LIBRARY\") is empty -> the dataset is not judged. Red under the old Check: every Define-declared variable of ZZ (STUDYID, USUBJID, ZZVAL) was reported, 3 findings."
+#library-ref standard=sendig version=3-1-1
+#define-xml CDISC-SEND-0005-placement-define.xml
+#expectViolationCount 0
+dataset ZZ
+col STUDYID type=Char
+col USUBJID type=Char
+col ZZVAL   type=Char
+---
+S1 | 001 | A
+---

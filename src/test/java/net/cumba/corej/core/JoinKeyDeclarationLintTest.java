@@ -114,7 +114,10 @@ class JoinKeyDeclarationLintTest
     // CDISC-SEND-0204-A and 0205-A,
     // the non-pooled split siblings, keep their parents' DS join on [STUDYID, USUBJID] with its
     // declarations (one All_Or_None group per key, the first key bare in All).
-    private static final int EXPECTED_ORDINARY = 199;
+    // 199 -> 197 on 2026-10-17 (rule round 2026-10-15-b R4): CDISC-SEND-0202 / 0203 un-parked
+    // without their stand-in EX join on [STUDYID, USUBJID] — exactly those two entries left (the
+    // rules now read EX through domain= calls; nothing arrived).
+    private static final int EXPECTED_ORDINARY = 197;
 
     private static final int EXPECTED_CHILD = 11;
 

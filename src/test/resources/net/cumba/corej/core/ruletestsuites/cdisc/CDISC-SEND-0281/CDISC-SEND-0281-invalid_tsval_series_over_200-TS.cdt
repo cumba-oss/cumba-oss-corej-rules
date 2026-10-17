@@ -1,0 +1,20 @@
+#!RuleTest
+#test CDISC-SEND-0281 expect=violation domain=TS
+#library standard=sendig version=3-1-1
+#note "Rule round 2026-10-15-b batch 5 #7 (owner 2026-10-17: extend to TSVAL1...n, as the CG9692 mint): SENDIG 3.1.1 TS Assumption 4 'TS allows for 1 TSVAL value to span multiple variables (TSVAL-TSVALn), in order to accommodate values longer than 200 characters', so each column of the series is a 200-character section. Row 1: TSVAL holds 250 characters -> finding. Row 2: TSVAL holds 200 and the continuation TSVAL1 holds 201 -> finding on TSVAL1. Row 3: TSVAL 200 + TSVAL1 41 -> silent. Red under the old Check len(TSVAL) > 200: 1 finding (row 1 only)."
+#expectViolationCount 2
+#expectViolationAt row=1 TSSEQ=1
+#expectViolationAt row=2 TSSEQ=1
+dataset TS label="Trial Summary"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col TSSEQ    type=Num  label="Sequence Number"
+col TSPARMCD type=Char label="Trial Summary Parameter Short Name"
+col TSPARM   type=Char label="Trial Summary Parameter"
+col TSVAL    type=Char label="Parameter Value"
+col TSVAL1   type=Char label="Parameter Value 1"
+---
+S1 | TS | 1 | STITLE | Study Title | Study objective text Study objective text Study objective text Study objective text Study objective text Study objective text Study objective text Study objective text Study objective text Study objective text Study objective text Study objective tex |
+S1 | TS | 1 | SPLANSUB | Planned Number of Subjects | A four-week repeat-dose oral toxicity study A four-week repeat-dose oral toxicity study A four-week repeat-dose oral toxicity study A four-week repeat-dose oral toxicity study A four-week repeat-doseX | continued text continued text continued text continued text continued text continued text continued text continued text continued text continued text continued text continued text continued text contin
+S1 | TS | 1 | SDESIGN | Study Design | A four-week repeat-dose oral toxicity study A four-week repeat-dose oral toxicity study A four-week repeat-dose oral toxicity study A four-week repeat-dose oral toxicity study A four-week repeat-doseX | with a two-week recovery period in rats.Z
+---
