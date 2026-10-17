@@ -5,7 +5,8 @@ Core:
 Description: "Raise an error when the BRTHDTC variable is populated but the Origin\
   \ (Type) declared for it in the DM Define-XML document is not Collected (in a Define-XML\
   \ 2.0 document, CRF or eDT, or the SENDIG origin term COLLECTED; the SENDIG terms\
-  \ DERIVED and OTHER are not collected), and is not the SENDIG origin term NOT AVAILABLE."
+  \ DERIVED and OTHER are not collected), and is neither the SENDIG origin term NOT\
+  \ AVAILABLE nor the Define-XML 2.1 term Not Available."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -13,13 +14,14 @@ Scope:
     - "DM"
 Bindings:
 - name: "$origin_ok"
-  expression: "[\"Collected\", \"CRF\", \"eDT\", \"COLLECTED\", \"NOT AVAILABLE\"]"
+  expression: "[\"Collected\", \"CRF\", \"eDT\", \"COLLECTED\", \"NOT AVAILABLE\"\
+    , \"Not Available\"]"
 Check:
   expression: >-
     equalsIgnoreCase(varname(), "BRTHDTC") and not empty(var_name("DEFINE")) and
     max_value_length(variable_name) > 0 and var_origin_type("DEFINE") not in ["Collected", "CRF",
-    "eDT", "COLLECTED", "NOT AVAILABLE"] and not (empty(var_origin_type("DEFINE")) and
-    var_vlm_has_origin("DEFINE") == true and contains_all($origin_ok,
+    "eDT", "COLLECTED", "NOT AVAILABLE", "Not Available"] and not (empty(var_origin_type("DEFINE"))
+    and var_vlm_has_origin("DEFINE") == true and contains_all($origin_ok,
     var_vlm_origin_types("DEFINE")))
 Outcome:
   Message: "BRTHDTC is populated but its Origin (Type) declared in the Define-XML\
