@@ -1,6 +1,6 @@
 #!RuleTest
 #test FDA-SD1312 expect=noViolation domain=TS
-#note "Owner ruling 2026-10-17 (batch 8 #13: fix as their CDISC rule, CDISC-CG0279): SDTMIG 3.2 Appendix C1 / 3.3 TS parameter table - 'If a record is included, either TSVAL or TSVALNF must be populated.' STYPE = INTERVENTIONAL holds and the PCLAS record has TSVAL null and TSVALNF = NI -> conforming, silent. Red under the old Check, which tested empty(TSVAL) alone."
+#note "Owner ruling 2026-10-17 (batch 8 #13: fix as their CDISC rule, CDISC-CG0279): SDTMIG 3.2 Appendix C1 / 3.3 TS parameter table - 'If a record is included, either TSVAL or TSVALNF must be populated.' STYPE = INTERVENTIONAL holds and the PCLAS record has TSVAL null and TSVALNF = NI -> conforming, silent. INTTYPE = DRUG keeps the pharmacological-class guard of owner ruling batch 9 #37 satisfied, so the silence is owed to TSVALNF. Red under the old Check, which tested empty(TSVAL) alone."
 #library standard=sdtmig version=3-4
 dataset TS class="TRIAL DESIGN" label="Trial Summary"
 col STUDYID  type=Char label="Study Identifier"
@@ -11,6 +11,7 @@ col TSVAL    type=Char label="Parameter Value"
 col TSVALNF  type=Char label="Parameter Null Flavor"
 ---
 S01 | TS | 1 | STYPE | INTERVENTIONAL |
+S01 | TS | 1 | INTTYPE | DRUG |
 S01 | TS | 1 | PCLAS |  | NI
 S01 | TS | 1 | TITLE | A Study of Drug X |
 ---

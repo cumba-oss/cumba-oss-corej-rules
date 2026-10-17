@@ -3,10 +3,12 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise a warning when a record with TSPARMCD equal to 'STYPE' and TSVAL\
-  \ equal to 'INTERVENTIONAL' exists in TS but both TSVAL and TSVALNF are empty for\
-  \ the record where TSPARMCD equals 'PCLAS'."
+  \ equal to 'INTERVENTIONAL' exists in TS and the intervention type (INTTYPE) is\
+  \ one for which pharmacological class is applicable (DRUG, BIOLOGIC, VACCINE, DIETARY\
+  \ SUPPLEMENT or COMBINATION PRODUCT), but both TSVAL and TSVALNF are empty for the\
+  \ record where TSPARMCD equals 'PCLAS'."
 Severity: "Warning"
-Executability: "Partially Executable - Possible Overreporting"
+Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
@@ -19,12 +21,18 @@ Bindings:
 - name: "$STYPE_INTERVENTIONAL"
   expression: "record_count(group=[STUDYID], filter=(TSPARMCD == \"STYPE\" and TSVAL\
     \ == \"INTERVENTIONAL\"))"
+- name: "$INTTYPE_PHARM"
+  expression: "record_count(group=[STUDYID], filter=(TSPARMCD == \"INTTYPE\" and TSVAL\
+    \ in [\"DRUG\", \"BIOLOGIC\", \"VACCINE\", \"DIETARY SUPPLEMENT\", \"COMBINATION\
+    \ PRODUCT\"]))"
 Check:
   expression: >-
-    TSPARMCD == "PCLAS" and $STYPE_INTERVENTIONAL >= 1 and empty(TSVAL) and empty(TSVALNF)
+    TSPARMCD == "PCLAS" and $STYPE_INTERVENTIONAL >= 1 and $INTTYPE_PHARM >= 1 and empty(TSVAL) and
+    empty(TSVALNF)
 Outcome:
   Message: "TSVAL and TSVALNF are both empty for the PCLAS Trial Summary Parameter\
-    \ when a record exists with TSPARMCD equal to 'STYPE' and TSVAL equal to 'INTERVENTIONAL'."
+    \ when a record exists with TSPARMCD equal to 'STYPE' and TSVAL equal to 'INTERVENTIONAL'\
+    \ and the intervention type is one for which pharmacological class is applicable."
   Message_Folded: "TSVAL absent or not populated in any record of the dataset, and\
     \ at least one record meets the rest of the condition: TSVAL is empty for the\
     \ PCLAS Trial Summary Parameter when a record exists with TSPARMCD equal to 'STYPE'\
