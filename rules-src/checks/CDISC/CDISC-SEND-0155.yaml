@@ -2,9 +2,18 @@ Core:
   Id: "CDISC-SEND-0155"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when the Exclusion Flag (BGEXCLFL) is populated but the\
-  \ Reason for Exclusion (BGREASEX) is not \"EXCLUDED BODY WEIGHT\"."
+Description: "Raise an error when one of the two body weights a body weight gain is\
+  \ calculated from carries an exclusion flag (a Body Weight (BW) record of the subject\
+  \ with BWEXCLFL populated, dated at the start (BGDTC) or the end (BGENDTC) of the\
+  \ gain's interval) but the gain's Reason for Exclusion (BGREASEX) is not \"EXCLUDED\
+  \ BODY WEIGHT\"."
 Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "The two body weights of a gain are the subject's BW records whose BWDTC\
+    \ falls on the date of BGDTC or BGENDTC (SENDIG v3.1.1 6.3.2.1 Assumption 6, Example\
+    \ 1). A gain whose interval is given only by study day (BGDY / BGENDY), or by\
+    \ a partial date, is not matched to its body weights and is not judged."
 Scope:
   Domains:
     Include:
@@ -12,14 +21,22 @@ Scope:
 Requirements:
   Variables:
     All:
-    - "BGEXCLFL"
     - "BGREASEX"
+    - "USUBJID"
+    - "BW.USUBJID"
+    - "BW.BWDTC"
+    - "BW.BWEXCLFL"
+Bindings:
+- name: "$excluded_bw_dtcs"
+  expression: "distinct(BWDTC, domain=\"BW\", group=[USUBJID], filter=(not empty(BWEXCLFL)))"
 Check:
   expression: >-
-    not empty(BGEXCLFL) and BGREASEX != "EXCLUDED BODY WEIGHT"
+    not empty(USUBJID) and (date(BGDTC) in $excluded_bw_dtcs or date(BGENDTC) in $excluded_bw_dtcs)
+    and BGREASEX != "EXCLUDED BODY WEIGHT"
 Outcome:
-  Message: "BGREASEX is not \"EXCLUDED BODY WEIGHT\" for a record where the exclusion\
-    \ flag (BGEXCLFL) is populated."
+  Message: "BGREASEX is not \"EXCLUDED BODY WEIGHT\" although a body weight this gain\
+    \ is calculated from is excluded (BWEXCLFL populated on the BW record at BGDTC\
+    \ or BGENDTC)."
 Source:
   Class: "FND"
   Domain: "BG"

@@ -1,0 +1,18 @@
+#!RuleTest
+#test CDISC-SEND-0155 expect=skipped domain=BG
+#note "SEND155's Condition is about the BW records ('BWEXCLFL ^= null for one of the two body weights needed for the calculation'); Requirements.Variables.All names BW.USUBJID, BW.BWDTC and BW.BWEXCLFL, so a study without BW cannot be judged and the rule skips. Row 1 carries no BGREASEX, which would be reported if a body weight at 2026-01-10 or 2026-01-17 were excluded. (Before the 2026-10-17 re-expression this scenario pinned the skip on an absent BGREASEX; it now carries the column, so only the absent BW skips it.)"
+#library standard=sendig version=3-1-1
+dataset BG class=FINDINGS label="Body Weight Gains"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col BGSEQ    type=Num  label="Sequence Number"
+col BGTESTCD type=Char label="Body Weight Gain Short Name"
+col BGORRES  type=Char label="Result or Finding in Original Units"
+col BGEXCLFL type=Char label="Exclusion Flag"
+col BGREASEX type=Char label="Reason for Exclusion"
+col BGDTC    type=Char label="Date/Time of Collection"
+col BGENDTC  type=Char label="End Date/Time of Observation"
+---
+S1 | BG | S1-001 | 1 | BWGAINA | 5 |   |   | 2026-01-10 | 2026-01-17
+---

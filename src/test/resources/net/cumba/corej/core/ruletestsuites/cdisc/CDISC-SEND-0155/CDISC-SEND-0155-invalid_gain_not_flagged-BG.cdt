@@ -1,0 +1,40 @@
+#!RuleTest
+#test CDISC-SEND-0155 expect=violation domain=BG
+#note "SEND Conformance Rules v5.0 SEND155 (SENDIG v3.1.1 6.3.2.1 Assumption 5: 'If 1 of the 2 body weights needed for the calculation has an exclusion flag, then the corresponding BG values should also have BGEXCL = \"Y\". The BGREASEX value should be \"EXCLUDED BODY WEIGHT\".'). The 2026-01-17 body weight (weighed 08:30, BWDTC a date-time) is excluded in BW; the gain ending on that day (row 1) and the gain starting on it (row 2) carry no BGREASEX (and no BGEXCLFL) -> both reported; row 3 uses neither weight and is silent. The interval dates are compared at the coarser precision (date against date-time). Under the rule before the 2026-10-17 re-expression (rule round 2026-10-15-b batch 7 #2), which required BGEXCLFL populated, nothing was reported. A missing BGEXCLFL beside a populated BGREASEX is CDISC-SEND-0149's finding (--REASEX populated, --EXCLFL not Y)."
+#library standard=sendig version=3-1-1
+#expectViolationCount 2
+#expectViolationAt row=1 BGSEQ=1 USUBJID=S1-001
+#expectViolationAt row=2 BGSEQ=2 USUBJID=S1-001
+dataset BG class=FINDINGS label="Body Weight Gains"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col BGSEQ    type=Num  label="Sequence Number"
+col BGTESTCD type=Char label="Body Weight Gain Short Name"
+col BGORRES  type=Char label="Result or Finding in Original Units"
+col BGEXCLFL type=Char label="Exclusion Flag"
+col BGREASEX type=Char label="Reason for Exclusion"
+col BGDTC    type=Char label="Date/Time of Collection"
+col BGENDTC  type=Char label="End Date/Time of Observation"
+---
+S1 | BG | S1-001 | 1 | BWGAINA | 5 |   |  | 2026-01-10 | 2026-01-17
+S1 | BG | S1-001 | 2 | BWGAINA | 4 |   |  | 2026-01-17 | 2026-01-24
+S1 | BG | S1-001 | 3 | BWGAINA | 9 |   |  | 2026-01-24 | 2026-01-31
+---
+
+dataset BW class=FINDINGS label="Body Weight"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col BWSEQ    type=Num  label="Sequence Number"
+col BWTESTCD type=Char label="Test Short Name"
+col BWORRES  type=Char label="Result or Finding as Collected"
+col BWEXCLFL type=Char label="Exclusion Flag"
+col BWREASEX type=Char label="Reason for Exclusion"
+col BWDTC    type=Char label="Date/Time of Measurement"
+---
+S1 | BW | S1-001 | 1 | BW | 250 |   |                 | 2026-01-10
+S1 | BW | S1-001 | 2 | BW | 255 | Y | SCALE NOT TARED | 2026-01-17T08:30
+S1 | BW | S1-001 | 3 | BW | 259 |   |                 | 2026-01-24
+S1 | BW | S1-001 | 4 | BW | 268 |   |                 | 2026-01-31
+---

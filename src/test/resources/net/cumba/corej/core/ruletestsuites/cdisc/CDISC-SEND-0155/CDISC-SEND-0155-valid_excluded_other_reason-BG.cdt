@@ -1,0 +1,35 @@
+#!RuleTest
+#test CDISC-SEND-0155 expect=noViolation domain=BG
+#note "SEND Conformance Rules v5.0 SEND155: Condition 'BWEXCLFL ^= null for one of the two body weights needed for the calculation', Rule 'BGEXCLFL ^= null AND BGREASEX = \"EXCLUDED BODY WEIGHT\"' (SENDIG v3.1.1 6.3.2.1 Assumption 5). Row 2's gain is excluded by the sponsor for another reason (BGREASEX OUTLIER) while neither of its body weights (2026-01-17, 2026-01-24) is excluded in BW: the Condition does not hold -> silent. Under the rule before the 2026-10-17 re-expression (rule round 2026-10-15-b batch 7 #2), which read any populated BGEXCLFL as the Condition, this gain was reported."
+#library standard=sendig version=3-1-1
+dataset BG class=FINDINGS label="Body Weight Gains"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col BGSEQ    type=Num  label="Sequence Number"
+col BGTESTCD type=Char label="Body Weight Gain Short Name"
+col BGORRES  type=Char label="Result or Finding in Original Units"
+col BGEXCLFL type=Char label="Exclusion Flag"
+col BGREASEX type=Char label="Reason for Exclusion"
+col BGDTC    type=Char label="Date/Time of Collection"
+col BGENDTC  type=Char label="End Date/Time of Observation"
+---
+S1 | BG | S1-001 | 1 | BWGAINA | 5 |   |         | 2026-01-10 | 2026-01-17
+S1 | BG | S1-001 | 2 | BWGAINA | 4 | Y | OUTLIER | 2026-01-17 | 2026-01-24
+---
+
+dataset BW class=FINDINGS label="Body Weight"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col BWSEQ    type=Num  label="Sequence Number"
+col BWTESTCD type=Char label="Test Short Name"
+col BWORRES  type=Char label="Result or Finding as Collected"
+col BWEXCLFL type=Char label="Exclusion Flag"
+col BWREASEX type=Char label="Reason for Exclusion"
+col BWDTC    type=Char label="Date/Time of Measurement"
+---
+S1 | BW | S1-001 | 1 | BW | 250 |   |  | 2026-01-10
+S1 | BW | S1-001 | 2 | BW | 255 |   |  | 2026-01-17
+S1 | BW | S1-001 | 3 | BW | 259 |   |  | 2026-01-24
+---

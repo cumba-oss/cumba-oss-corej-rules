@@ -1,0 +1,17 @@
+#!RuleTest
+#test CDISC-SEND-0143 expect=skipped domain=SC
+#note "THE EXCLUSION PIN (rule round 2026-10-15-b batch 7 #3, taken as the twin of CDISC-SEND-0145 / -0146). SEND Conformance Rules v5.0 SEND143 Domain cell reads `NOT (SC)`, an explicit exclusion that Source.Domain transcribed and Scope never encoded. SC is a FINDINGS-class domain, so the Classes gate admits it; row 2 carries SCSTAT ND, not a term of the ND codelist, exactly the shape -invalid-LB fires on (under the rule before Scope.Domains.Exclude [SC] it reported 1 violation here). Now the rule is SKIPPED on SC, as CDISC-SEND-0144 is. ESCALATE if this reports a violation: the exclusion is not being read."
+#library standard=sendig version=3-1-1
+#library dataset-class SC FINDINGS
+#library codelist-terms ND "NOT DONE"
+dataset SC label="Subject Characteristics" class=FINDINGS
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col SCSEQ    type=Num  label="Sequence Number"
+col SCTESTCD type=Char label="Subject Characteristic Short Name"
+col SCSTAT   type=Char label="Completion Status"
+---
+S1 | SC | 001 | 1 | AGE  | NOT DONE
+S1 | SC | 001 | 2 | SEX  | ND
+---

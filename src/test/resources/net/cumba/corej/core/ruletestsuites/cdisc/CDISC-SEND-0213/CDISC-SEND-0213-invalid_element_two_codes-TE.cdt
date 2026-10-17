@@ -1,0 +1,19 @@
+#!RuleTest
+#test CDISC-SEND-0213 expect=violation domain=TE
+#note "SEND Conformance Rules v5.0, SEND213: ETCD and ELEMENT have a one-to-one relationship. The reverse direction of -invalid-TE: ELEMENT 'Dosing 10 mg/kg' is coded both TRT1 and TRT2 (rows 2 and 3) -> reported; SCRN maps one-to-one -> silent. Pins the rule-round 2026-10-15-b batch 7 cleanup: the single not is_unique_relationship(ETCD, ELEMENT) is strict one-to-one (rule-guide functions.md), so it reports this shape without the old second, mirrored call."
+#library standard=sendig version=3-1-1
+#expectViolationCount 2
+#expectViolationAt row=2 ETCD=TRT1
+#expectViolationAt row=3 ETCD=TRT2
+dataset TE class="TRIAL DESIGN" label="Trial Elements"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col ETCD    type=Char label="Element Code"
+col ELEMENT type=Char label="Description of Element"
+col TESTRL  type=Char label="Rule for Start of Element"
+col TEDUR   type=Char label="Planned Duration of Element"
+---
+S1 | TE | SCRN | Screening       | Arrival at test facility | P7D
+S1 | TE | TRT1 | Dosing 10 mg/kg | First dose of 10 mg/kg   | P28D
+S1 | TE | TRT2 | Dosing 10 mg/kg | First dose, second cohort | P28D
+---

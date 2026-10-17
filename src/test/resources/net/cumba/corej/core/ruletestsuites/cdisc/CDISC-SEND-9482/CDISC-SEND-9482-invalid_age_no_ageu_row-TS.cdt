@@ -1,0 +1,17 @@
+#!RuleTest
+#test CDISC-SEND-9482 expect=violation domain=TS
+#note "Authority: SEND Conformance Rules v5.0 SEND104 (Domain 'DM,TS'; Condition 'AGE ^= null OR AGETXT^= null', Rule 'AGEU ^= null'; SENDIG v3.1.1 7.6.2 Trial Summary Codes AGEU: 'Units associated with AGE and AGETXT (e.g., WEEKS, MONTHS, etc.).'). The TS arm of CDISC-SEND-0104, minted 2026-10-17 (rule round 2026-10-15-b batch 7 #4). TS gives AGE 7 and has no AGEU row at all -> the AGE row is reported."
+#library standard=sendig version=3-1-1
+#expectViolationCount 1
+#expectViolationAt row=1 TSPARMCD=AGE
+dataset TS label="Trial Summary"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col TSSEQ    type=Num  label="Sequence Number"
+col TSPARMCD type=Char label="Trial Summary Parameter Short Name"
+col TSPARM   type=Char label="Trial Summary Parameter"
+col TSVAL    type=Char label="Parameter Value"
+---
+S1 | TS | 1 | AGE     | Age     | 7
+S1 | TS | 2 | SPECIES | Species | RAT
+---

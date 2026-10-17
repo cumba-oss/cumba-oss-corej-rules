@@ -6,7 +6,18 @@ Description: "Raise an error when more than one Nonclinical Pregnancy Results (P
   \ record exists for the same combination of Pregnancy Findings Test Code (PYTESTCD),\
   \ Unique Subject Identifier (USUBJID), and Result Location (PYRESLOC); the domain\
   \ is expected to hold one record per test per subject per finding."
-Executability: "Partially Executable - Possible Overreporting"
+Executability: "Not Executable"
+ExecutabilityHint:
+  Category: "not executable"
+  Detail: "Parked as an R-5.26 duplicate of CDISC-SEND-0368 (owner rulings D-8 + D-18,\
+    \ 2026-09-14; applied to this pair 2026-10-17, rule round 2026-10-15-b batch 7\
+    \ #6). SEND364 ('One record per test per subject per finding') is implemented\
+    \ as one PY record per PYTESTCD, USUBJID and PYRESLOC, and SEND368 (Condition\
+    \ 'If > 1 record for one test per USUBID', Rule 'PYRESLOC for each record are\
+    \ not equivalent'; SENDIG-DART 5.2.2: a null PYRESLOC is the total count) states\
+    \ the same constraint: both Checks are not is_unique_set over the same three columns,\
+    \ so one run reported every duplicate twice. Both are CDISC / SENDIG-DART 1.1\
+    \ and 1.2 / PY, so the package sets are equal and parking loses no coverage."
 Scope:
   Domains:
     Include:

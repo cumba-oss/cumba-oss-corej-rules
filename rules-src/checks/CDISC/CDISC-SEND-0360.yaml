@@ -2,20 +2,29 @@ Core:
   Id: "CDISC-SEND-0360"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when the Fetus Identifier (FETUSID) is not unique for\
-  \ a given combination of Unique Subject Identifier (USUBJID) and Implantation Site\
-  \ Label (ICIMPLBL) in the Implantation Classification (IC) dataset."
+Description: "Raise an error when an implantation site holds more than one Implantation\
+  \ Classification (IC) record for the subject (the same USUBJID, ICRESLOC and ICIMPLBL)\
+  \ and a record is not uniquely identified by the Fetus Identifier (FETUSID): FETUSID\
+  \ is not populated, or two of the site's records share it."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "IC"
+Bindings:
+- name: "$site_records"
+  expression: "record_count(group=[USUBJID, ICRESLOC, ICIMPLBL])"
 Check:
   expression: >-
-    not is_unique_set([FETUSID, USUBJID, ICIMPLBL])
+    not empty(ICIMPLBL) and $site_records > 1 and (empty(FETUSID) or not is_unique_set([FETUSID,
+    USUBJID, ICRESLOC, ICIMPLBL]))
 Outcome:
-  Message: "FETUSID is not unique for the combination of subject (USUBJID) and implantation\
-    \ site (ICIMPLBL)."
+  Message: "More than one IC record exists for this implantation site (ICIMPLBL) of\
+    \ the subject, and FETUSID does not identify each of them uniquely."
+  Message_Folded: "FETUSID absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: More than one IC record\
+    \ exists for this implantation site (ICIMPLBL) of the subject, and FETUSID does\
+    \ not identify each of them uniquely."
 Source:
   Class: "FND"
   Domain: "IC"

@@ -1,0 +1,20 @@
+#!RuleTest
+#test CDISC-SEND-0360 expect=noViolation domain=IC
+#note "SEND360 judges the records of ONE implantation site. SENDIG-DART v1.2 5.1.1 ICRESLOC CDISC Notes: 'Should be populated if ICIMPLBL is unique per horn but not unique per subject. If there are duplicate ICIMPLBL values within a single USUBJID then ICRESLOC needs to be populated.' Here the sites are numbered from 1 in each horn: label 1 of the left and label 1 of the right horn are two sites with one resorption each, and FETUSID 'can be null for implantations where no other findings are scheduled or collected (e.g., resorptions)' (Assumption 2.c) -> silent. Under the rule before the 2026-10-17 re-expression (is_unique_set over ICIMPLBL, USUBJID, FETUSID) rows 1 and 2 were one key and both were reported."
+#library standard=sendig-dart version=1-2
+#expectViolationCount 0
+dataset IC class=FINDINGS label="Implantation Classification"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col FETUSID  type=Char label="Fetus Identifier"
+col ICSEQ    type=Num  label="Sequence Number"
+col ICTESTCD type=Char label="Test Short Name"
+col ICSTRESC type=Char label="Standardized Result in Character Format"
+col ICIMPLBL type=Char label="Implantation Site Label"
+col ICRESLOC type=Char label="Result Location of Finding"
+---
+TST01 | IC | TST01-020 |   | 1 | IMPSCHCT | EARLY INTRAUTERINE DEATH | 1 | Left Horn
+TST01 | IC | TST01-020 |   | 2 | IMPSCHCT | EARLY INTRAUTERINE DEATH | 1 | Right Horn
+TST01 | IC | TST01-020 | 1 | 3 | IMPSCHCT | ALIVE                    | 2 | Left Horn
+---

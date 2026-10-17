@@ -92,6 +92,11 @@ class RuleSrcExpressionWriterCorpusTest
     // CDISC-SEND-0205 UN-PARKED — Partially Executable, the detection method read from the --SPID
     // link and the detection date from DS.DSSTDTC. Their siblings 0202 / 0203 stay parked. An
     // EXACT set equality, so no headroom applied.
+    // ⭐ 23 -> 24 on 2026-10-17 (rule round 2026-10-15-b batch 7 #5): CDISC-SEND-0256 parked —
+    // QORIG cannot tell objective from subjective SUPP-- data, and the SENDIG's own examples
+    // carry QORIG COLLECTED / DERIVED with QEVAL populated (its ExecutabilityHint quotes them).
+    // ⭐ 24 -> 25 on 2026-10-17 (batch 7 #6): CDISC-SEND-0364 parked as the R-5.26 duplicate of
+    // CDISC-SEND-0368 (D-8 + D-18: the same is_unique_set, equal package sets).
     // ⭐ 23 -> 23 on 2026-10-17 (rule round 2026-10-15-b, catalog corpus task T7, catalog Q76 (a)):
     // CDISC-CG0626 UN-PARKED and CDISC-CG0552 PARKED in its place. With CG0552's wrong SDTMIG 3.3
     // binding removed the two are identical in standards too, so D-8's tie-break disables the lower
@@ -110,8 +115,8 @@ class RuleSrcExpressionWriterCorpusTest
             "CDISC-AD0352", "CDISC-CG0091", "CDISC-CG0117", "CDISC-CG0120", "CDISC-CG0126",
             "CDISC-CG0158", "CDISC-CG0254", "CDISC-CG0328", "CDISC-CG0361", "CDISC-CG0552",
             "CDISC-CG0568", "CDISC-CG0622", "CDISC-CG0630", "CDISC-CG0635", "CDISC-CG0636",
-            "CDISC-CG0640", "CDISC-CG0642", "CDISC-CG0643", "CDISC-CG0644", "CDISC-SEND-0202",
-            "CDISC-SEND-0203", "CDISC-SEND-0268", "DRAFT-900026", "DRAFT-900027", "DRAFT-900032",
+            "CDISC-CG0640", "CDISC-CG0642", "CDISC-CG0643", "CDISC-CG0644", "CDISC-SEND-0256",
+            "CDISC-SEND-0268", "CDISC-SEND-0364", "DRAFT-900026", "DRAFT-900027", "DRAFT-900032",
             "FDA-SD0063", "PMDA-AD0112-A", "PMDA-AD0163", "PMDA-AD0164", "PMDA-AD0166",
             "PMDA-AD0170", "PMDA-AD0245", "PMDA-AD0246", "PMDA-AD0250", "PMDA-AD0352",
             "PMDA-AD0366B", "PMDA-SD0063");
