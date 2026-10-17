@@ -45,9 +45,10 @@ class MergeRefusedPopulationTest
     /**
      * The measured size of the population (5 OD-10 DM copies, AD0256, CG0006, CG0174; rule round
      * 2026-10-12: +6 from {@code Cardinality: "n:1"} on the SENDIG DS joins — SEND-0127 / SEND-0283
-     * on SE -> DS, SEND-0204 / SEND-0205 (+ -A) on TF -> DS, a second DS record per subject).
+     * on SE -> DS, SEND-0204 / SEND-0205 (+ -A) on TF -> DS, a second DS record per subject;
+     * 2026-10-17, owner batch 11 #42 (b): +2, the same refusal in the -B arms of SEND-0204 / 0205).
      */
-    static final int EXPECTED_COUNT = 14;
+    static final int EXPECTED_COUNT = 16;
 
     /** The population by file name, sorted. */
     static final List<String> EXPECTED = List.of(
@@ -57,8 +58,10 @@ class MergeRefusedPopulationTest
             "CDISC-CG0174-error_reltype_one_side_repeats-FA.cdt",
             "CDISC-SEND-0127-invalid_ds_one_to_many_tie-SE.cdt",
             "CDISC-SEND-0204-A-error_ds_two_dispositions-TF.cdt",
+            "CDISC-SEND-0204-B-error_ds_two_dispositions-TF.cdt",
             "CDISC-SEND-0204-error_ds_two_dispositions-TF.cdt",
             "CDISC-SEND-0205-A-error_ds_two_dispositions-TF.cdt",
+            "CDISC-SEND-0205-B-error_ds_two_dispositions-TF.cdt",
             "CDISC-SEND-0205-error_ds_two_dispositions-TF.cdt",
             "CDISC-SEND-0283-error_ds_two_dispositions-SE.cdt",
             "CDISC-SEND-0401-invalid_dm_duplicate_usubjid_copies-BW.cdt",
