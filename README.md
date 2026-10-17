@@ -57,7 +57,7 @@ tag returns the same bytes.
 | `rules-define-src/` | 411 authored Define-XML conformance rules |
 | `rulespec/specs/` | 988 rule-execution specs, run by `RuleExecutionSpecTest` |
 | `schema/rule-format.schema.json` | Machine-readable schema every generated rule package is validated against |
-| `src/test/resources/.../ruletestsuites/` | 11 859 `.cdt` scenario fixtures |
+| `src/test/resources/.../ruletestsuites/` | 11 880 `.cdt` scenario fixtures |
 
 **The generated corpus is not committed.** `mvn install` generates 47 rule packages into
 `target/rules/` and 4 Define-XML packages into `target/rules-define/`, each beside a
