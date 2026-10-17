@@ -3,7 +3,9 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise an error when Trial Summary Parameter Short Name (TSPARMCD) equals\
-  \ 'FCNTRY' but Name of the Reference Terminology (TSVCDREF) is not 'ISO 3166-1 alpha-3'."
+  \ 'FCNTRY' but Name of the Reference Terminology (TSVCDREF) is neither 'ISO 3166-1\
+  \ alpha-3' (the FCNTRY row of SDTMIG 3.2 / 3.3 Appendix C1) nor 'ISO 3166' (the\
+  \ FCNTRY rows of SDTMIG 3.2 / 3.3 TS Example 1); exact case."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -16,9 +18,10 @@ Requirements:
     - "TSVCDREF"
 Check:
   expression: >-
-    TSPARMCD == "FCNTRY" and TSVCDREF != "ISO 3166-1 alpha-3"
+    TSPARMCD == "FCNTRY" and TSVCDREF not in ["ISO 3166-1 alpha-3", "ISO 3166"]
 Outcome:
-  Message: "TSPARMCD equals 'FCNTRY' but TSVCDREF is not 'ISO 3166-1 alpha-3'."
+  Message: "TSPARMCD equals 'FCNTRY' but TSVCDREF is neither 'ISO 3166-1 alpha-3'\
+    \ nor 'ISO 3166'."
 Source:
   Class: "TDM"
   Domain: "TS"

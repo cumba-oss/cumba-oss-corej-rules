@@ -1,0 +1,22 @@
+#!RuleTest
+#test CDISC-CG0455-A expect=violation domain=TS
+#note "Authority: SDTM and SDTMIG Conformance Rules v2.0 CG0455 at SDTMIG 3.2 (Condition: TSPARMCD = 'PCLAS'; Rule: TSVCDREF = 'NDF-RT'). SDTMIG 3.2 Appendix C1 lists PCLAS with 'NDF-RT' (p. 380) and TS Example 1 row 32 ships TSVCDREF = NDF-RT (p. 357); MED-RT does not occur in 3.2 (owner ruling 2026-10-17, batch 8 #12: a 3.2 sibling testing NDF-RT). row 1 (PCLAS, TSVCDREF=MED-RT, the 3.3 name) -> fires; row 2 (PCLAS, TSVCDREF=Ndf-Rt) matches only when case is ignored -> fires. Silent: row 3 (PCLAS, TSVCDREF=NDF-RT); row 4 (FCNTRY, outside the Condition)."
+#library standard=sdtmig version=3-2
+#expectViolationCount 2
+#expectViolationAt row=1 TSSEQ=1 TSPARMCD=PCLAS TSVCDREF=MED-RT
+#expectViolationAt row=2 TSSEQ=2 TSPARMCD=PCLAS TSVCDREF=Ndf-Rt
+dataset TS class="TRIAL DESIGN" label="Trial Summary"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col TSSEQ    type=Num label="Sequence Number"
+col TSPARMCD type=Char label="Trial Summary Parameter Short Name"
+col TSPARM   type=Char label="Trial Summary Parameter"
+col TSVAL    type=Char label="Parameter Value"
+col TSVALCD  type=Char label="Parameter Value Code"
+col TSVCDREF type=Char label="Name of the Reference Terminology"
+---
+XYZ | TS | 1 | PCLAS | Pharmacological Class of Investigational Therapy | Anti-epileptic Agent | N0000175753 | MED-RT
+XYZ | TS | 2 | PCLAS | Pharmacological Class of Investigational Therapy | Anti-epileptic Agent | | Ndf-Rt
+XYZ | TS | 3 | PCLAS | Pharmacological Class of Investigational Therapy | Anti-epileptic Agent | N0000175753 | NDF-RT
+XYZ | TS | 1 | FCNTRY | Planned Country of Investigational Site(s) | USA | USA | ISO 3166
+---

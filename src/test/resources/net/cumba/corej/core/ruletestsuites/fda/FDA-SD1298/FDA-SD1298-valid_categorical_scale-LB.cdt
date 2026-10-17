@@ -1,0 +1,15 @@
+#!RuleTest
+#test FDA-SD1298 expect=noViolation domain=LB
+#note "Owner ruling 2026-10-17 (batch 8 #13: the categorical-scale guard as CDISC-CG0185, catalog T9 / R-33): rows 1 and 2 record a CATEGORICAL toxicity scale (MILD, MODERATE); the sheet text limits the rule to a numeric scale ('When a numeric scale is used (Grade 1, Grade 2, etc.)'), and the Check reads that through its observable proxy - a value from a numeric scale carries a digit (SDTMIG's own 'Grade 2' example) - so the two are silent; row 3 is the integer 3. Red under the old Check, which fired twice."
+#library standard=sdtmig version=3-4
+dataset LB class=FINDINGS label="Laboratory Test Results"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col LBSEQ    type=Num  label="Sequence Number"
+col LBTESTCD type=Char label="Lab Test or Examination Short Name"
+col LBTOXGR  type=Char label="Standard Toxicity Grade"
+---
+CDISCPILOT01 | LB | 01-701-1015 | 1 | ALB   | MILD
+CDISCPILOT01 | LB | 01-701-1015 | 2 | GLUC  | MODERATE
+CDISCPILOT01 | LB | 01-701-1015 | 3 | CREAT | 3

@@ -1,0 +1,17 @@
+#!RuleTest
+#test PMDA-SD1462 expect=noViolation domain=AE
+#note "Owner ruling 2026-10-17 (rule round 2026-10-15-b batch 8 #20: align with CDISC-CG0039 / PMDA-SD1463, the two-sided not-empty guard). Row 1: AESOC blank beside a populated AEBODSYS; row 2: AEBODSYS blank beside a populated AESOC; row 3: equal. With one side blank the primary SOC used for analysis cannot be compared, so nothing fires. Red under the old Check (--BODSYS != --SOC alone), which fired on rows 1 and 2."
+#library standard=sdtmig version=3-4
+dataset AE class=EVENTS label="Adverse Events"
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col AESEQ    type=Num
+col AETERM   type=Char
+col AEBODSYS type=Char
+col AESOC    type=Char
+---
+S1 | AE | 001 | 1 | RASH         | SKIN DISORDERS             |
+S1 | AE | 001 | 2 | PALPITATIONS |                            | CARDIAC DISORDERS
+S1 | AE | 001 | 3 | NAUSEA       | GASTROINTESTINAL DISORDERS | GASTROINTESTINAL DISORDERS
+---

@@ -3,8 +3,8 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise a warning when a record exists in TS with TSPARMCD equal to 'HLTSUBJI'\
-  \ and TSVAL equal to 'N', but TSVAL is empty for the record where TSPARMCD equals\
-  \ 'TDIGRP'."
+  \ and TSVAL equal to 'N', but both TSVAL and TSVALNF are empty for the record where\
+  \ TSPARMCD equals 'TDIGRP'."
 Severity: "Warning"
 Executability: "Fully Executable"
 Scope:
@@ -21,14 +21,16 @@ Bindings:
     \ TSVAL == \"N\"))"
 Check:
   expression: >-
-    TSPARMCD == "TDIGRP" and $HLTSUBJI_N_COUNT >= 1 and empty(TSVAL)
+    TSPARMCD == "TDIGRP" and $HLTSUBJI_N_COUNT >= 1 and empty(TSVAL) and empty(TSVALNF)
 Outcome:
-  Message: "TSVAL is empty for the TDIGRP Trial Summary Parameter when a record exists\
-    \ with TSPARMCD equal to 'HLTSUBJI' and TSVAL equal to 'N'."
+  Message: "TSVAL and TSVALNF are both empty for the TDIGRP Trial Summary Parameter\
+    \ when a record exists with TSPARMCD equal to 'HLTSUBJI' and TSVAL equal to 'N'."
   Message_Folded: "TSVAL absent or not populated in any record of the dataset, and\
     \ at least one record meets the rest of the condition: TSVAL is empty for the\
     \ TDIGRP Trial Summary Parameter when a record exists with TSPARMCD equal to 'HLTSUBJI'\
     \ and TSVAL equal to 'N'."
+  Keep_Row_Findings:
+  - "TSVALNF"
 Source:
   Message: "TSVAL is missing for the TDIGRP Trial Summary Parameter when HLTSUBJI\
     \ parameter equals 'N'"

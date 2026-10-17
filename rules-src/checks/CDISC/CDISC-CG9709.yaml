@@ -1,0 +1,50 @@
+Core:
+  Id: "CDISC-CG9709"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the duration (--DUR) is definitely different from\
+  \ the time between the start date/time (--STDTC) and the end date/time (--ENDTC)\
+  \ of the same record; the duration is the quantity of time equal to the difference\
+  \ between these two instants."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "Only records whose --STDTC and --ENDTC both carry a time are judged. SDTMIG\
+    \ defines the duration as the difference of the two instants but does not say\
+    \ how a pair of date-only instants is to be read (whole days counted inclusively,\
+    \ as the SENDIG example behind the SEND twin CDISC-SEND-9447 does, or the ISO\
+    \ difference of the two days), so a date-only pair is not judged."
+Scope:
+  Classes:
+    Include:
+    - "INTERVENTIONS"
+    - "EVENTS"
+Requirements:
+  Variables:
+    All:
+    - "--STDTC"
+    - "--ENDTC"
+    - "--DUR"
+Check:
+  expression: >-
+    not empty(--DUR) and is_valid_duration(--DUR) and is_valid_date(--STDTC) and --STDTC =~ /T/ and
+    is_valid_date(--ENDTC) and --ENDTC =~ /T/ and duration(--DUR) != duration_between(--STDTC,
+    --ENDTC)
+Outcome:
+  Message: "--DUR is not the time between --STDTC and --ENDTC."
+Source_Proposed:
+  Sheet_Issue: "#444"
+  Class: "ALL"
+  Domain: "ALL"
+  Variable: "--DUR"
+  Condition: "--STDTC ^= null and --ENDTC ^= null and --DUR ^= null"
+  Rule: "--DUR = --ENDTC - --STDTC"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+  - Name: "SDTMIG"
+    Version: "3.3"
+  - Name: "SDTMIG"
+    Version: "3.2"

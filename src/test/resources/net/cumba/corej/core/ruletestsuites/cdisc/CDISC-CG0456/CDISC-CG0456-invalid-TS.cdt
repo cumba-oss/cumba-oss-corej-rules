@@ -1,9 +1,10 @@
 #!RuleTest
 #test CDISC-CG0456 expect=violation domain=TS
-#note "Authority: SDTM and SDTMIG Conformance Rules v2.0 CG0456 (Domain TS, Variable TSVCDREF; Condition: TSPARMCD = 'FCNTRY'; Rule: TSVCDREF = 'ISO 3166-1 alpha-3'). row 3 (FCNTRY, TSVCDREF=ISO 3166-1 alpha-2) meets the Condition with a different reference terminology -> fires. Silent: row 1 (TITLE, outside the Condition); row 2 (FCNTRY, TSVCDREF=ISO 3166-1 alpha-3); row 4 (REGID, TSVCDREF=ClinicalTrials.gov)."
+#note "Authority: SDTM and SDTMIG Conformance Rules v2.0 CG0456 (Domain TS, Variable TSVCDREF; Condition: TSPARMCD = 'FCNTRY'; Rule: TSVCDREF = 'ISO 3166-1 alpha-3'). The bound IGs print two spellings for FCNTRY: 'ISO 3166-1 alpha-3' (SDTMIG 3.2 p. 380 / 3.3 p. 419, Appendix C1) and 'ISO 3166' (TS Example 1 rows 33-35, 3.2 p. 357 / 3.3 p. 395); owner ruling 2026-10-17 (batch 8 #10): accept both, exact case. row 3 (FCNTRY, TSVCDREF=ISO 3166-1 alpha-2) meets the Condition with a different reference terminology -> fires; row 6 (FCNTRY, TSVCDREF=ISO 3166-1 Alpha-3) matches the Appendix C1 spelling only when case is ignored -> fires (that capital A is SDTMIG 3.4's example spelling, and CG0456 is retired at 3.4). Silent: row 1 (TITLE, outside the Condition); row 2 (FCNTRY, TSVCDREF=ISO 3166-1 alpha-3); row 4 (REGID, TSVCDREF=ClinicalTrials.gov); row 5 (FCNTRY, TSVCDREF=ISO 3166, the TS Example 1 spelling)."
 #library standard=sdtmig version=3-3
-#expectViolationCount 1
+#expectViolationCount 2
 #expectViolationAt row=3 TSSEQ=2 TSPARMCD=FCNTRY TSVCDREF="ISO 3166-1 alpha-2"
+#expectViolationAt row=6 TSSEQ=4 TSPARMCD=FCNTRY TSVCDREF="ISO 3166-1 Alpha-3"
 dataset TS class="TRIAL DESIGN" label="Trial Summary"
 col STUDYID  type=Char label="Study Identifier"
 col DOMAIN   type=Char label="Domain Abbreviation"
@@ -19,4 +20,6 @@ CDISCPILOT01 | TS | 1 | TITLE | Trial Title | A Study of Xanomeline | | |
 CDISCPILOT01 | TS | 1 | FCNTRY | Planned Country of Investigational Sites | USA | USA | ISO 3166-1 alpha-3 | 
 CDISCPILOT01 | TS | 2 | FCNTRY | Planned Country of Investigational Sites | DE | DE | ISO 3166-1 alpha-2 | 
 CDISCPILOT01 | TS | 1 | REGID | Registry Identifier | NCT00000000 | NCT00000000 | ClinicalTrials.gov | 
+CDISCPILOT01 | TS | 3 | FCNTRY | Planned Country of Investigational Sites | CAN | CAN | ISO 3166 | 
+CDISCPILOT01 | TS | 4 | FCNTRY | Planned Country of Investigational Sites | MEX | MEX | ISO 3166-1 Alpha-3 | 
 ---

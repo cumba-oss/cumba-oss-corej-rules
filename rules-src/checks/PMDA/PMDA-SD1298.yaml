@@ -2,10 +2,11 @@ Core:
   Id: "PMDA-SD1298"
   Status: "Published"
   Version: "1"
-Description: "Raise a warning when LBTOXGR is populated but does not contain only\
-  \ a numeric (integer) value."
+Description: "Raise a warning when LBTOXGR is populated with a value from a numeric\
+  \ toxicity scale (the value carries a digit, as 'Grade 2' does) but does not contain\
+  \ only a numeric (integer) value."
 Severity: "Warning"
-Executability: "Partially Executable - Possible Overreporting"
+Executability: "Partially Executable - Possible Underreporting"
 Scope:
   Domains:
     Include:
@@ -16,7 +17,7 @@ Requirements:
     - "LBTOXGR"
 Check:
   expression: >-
-    not empty(LBTOXGR) and LBTOXGR !~ /^[0-9]+$/
+    not empty(LBTOXGR) and LBTOXGR =~ /[0-9]/ and LBTOXGR !~ /^[0-9]+$/
 Outcome:
   Message: "LBTOXGR is not a numeric value when a numeric scale is used."
 Source:

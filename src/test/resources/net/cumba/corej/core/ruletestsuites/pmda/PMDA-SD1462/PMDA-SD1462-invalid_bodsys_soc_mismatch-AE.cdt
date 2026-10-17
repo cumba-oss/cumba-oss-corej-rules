@@ -1,10 +1,9 @@
 #!RuleTest
 #test PMDA-SD1462 expect=violation domain=AE
-#note "Row 1: mismatch -> FIRES. Row 2: equal -> clean. Row 3: AESOC empty: 'SKIN DISORDERS' != '' is TRUE (B.1 populated-vs-empty) -> FIRES (load-bearing: an unpopulated primary SOC does not excuse a populated --BODSYS under the shipped !=)."
+#note "Row 1: mismatch -> FIRES. Row 2: equal -> clean. Row 3: AESOC empty -> clean. Verdict of row 3 flipped 2026-10-17 (rule round 2026-10-15-b, owner batch 8 #20: align with CDISC-CG0039 / PMDA-SD1463): the rule now guards both sides (not empty(--BODSYS) and not empty(--SOC)), as its code-pair sibling PMDA-SD1463 and CDISC-CG0039 (batch 3 #2) do - with the primary SOC blank, 'the primary SOC used for analysis' cannot be established, so a populated --BODSYS is not compared against nothing. It used to fire (the unguarded != read populated-vs-empty as a mismatch)."
 #library standard=sdtmig version=3-4
-#expectViolationCount 2
+#expectViolationCount 1
 #expectViolationAt row=1 AESEQ=1
-#expectViolationAt row=3 AESEQ=3
 dataset AE class=EVENTS label="Adverse Events"
 col STUDYID  type=Char
 col DOMAIN   type=Char
