@@ -1,0 +1,54 @@
+#!RuleTest
+#test CDISC-SEND-0403 expect=violation domain=FW
+#note "PACK I E5 (PI-Q4 (ii), owner 2026-10-17): hour precision is determined in the date extremes. Phase P1 of both subjects starts with STAGE1 at SJSTDTC 2020-01-01T10 (hour precision) before STAGE2 at 2020-01-08, so the earliest SJSTDTC is 2020-01-01T10 and the day count takes its date part: (2020-01-15 - 2020-01-01) + RPRFDY 0 = 14. Subject 001 carries 14 -> silent (the phase is judged); subject 002 carries 99 -> REPORTED. Red on the pre-E5 engine: the hour-precision start was not determined, the phase had no earliest SJSTDTC, and both records were reported against the missing day count."
+#library standard=sendig-dart version=1-2
+#expectViolationCount 1
+#expectViolationAt row=2 FWRPENDY=99
+dataset FW class=FINDINGS label="Food and Water Consumption"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col FWSEQ   type=Num  label="Sequence Number"
+col RPHASE  type=Char label="Repro Phase"
+col FWENDTC type=Char label="End Date/Time of Observation"
+col FWRPENDY type=Num  label="Repro Phase Day of End of Observation"
+---
+S1 | FW | 001 | 1 | P1 | 2020-01-15 | 14
+S1 | FW | 002 | 2 | P1 | 2020-01-15 | 99
+---
+dataset SJ class="SPECIAL PURPOSE" label="Subject Repro Stages"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col SJSEQ   type=Num  label="Sequence Number"
+col RPHASE  type=Char label="Repro Phase"
+col RSTAGE  type=Char label="Repro Stage"
+col SJSTDTC type=Char label="Start Date/Time of Repro Stage"
+col SJENDTC type=Char label="End Date/Time of Repro Stage"
+---
+S1 | SJ | 001 | 1 | P1 | STAGE1 | 2020-01-01T10 | 2020-01-07
+S1 | SJ | 001 | 2 | P1 | STAGE2 | 2020-01-08 | 2020-01-20
+S1 | SJ | 002 | 3 | P1 | STAGE1 | 2020-01-01T10 | 2020-01-07
+S1 | SJ | 002 | 4 | P1 | STAGE2 | 2020-01-08 | 2020-01-20
+---
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col RPATHCD type=Char label="Planned Repro Path Code"
+---
+S1 | DM | 001 | A
+S1 | DM | 002 | A
+---
+dataset TP class="TRIAL DESIGN" label="Trial Repro Paths"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col RPATHCD  type=Char label="Planned Repro Path Code"
+col TPSTGORD type=Num  label="Order of Repro Stage within Repro Path"
+col RSTGCD   type=Char label="Repro Stage Code"
+col RSTAGE   type=Char label="Description of Repro Stage"
+col RPHASE   type=Char label="Repro Phase"
+col RPRFDY   type=Num  label="Repro Phase Start Reference Day"
+---
+S1 | TP | A | 1 | STG1 | Stg1 | P1 | 0
+---

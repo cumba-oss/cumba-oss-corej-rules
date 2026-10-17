@@ -2130,9 +2130,11 @@ cannot be positioned yields no value. A registry function; the parameters are
 
 **Determinability (EC-46).** The extreme is answered only when a fully determined candidate wins
 against every possible completion of every other candidate: `max{2012-06, 2012-06-15}` has no
-answer (the partial could be the 30th), `max{2012-06, 2012-06-30}` is `2012-06-30`. A present
-value that cannot be positioned (`UNK`, a masked day) makes the group's extreme undeterminable.
-The answer is the winning cell's own text.
+answer (the partial could be the 30th), `max{2012-06, 2012-06-30}` is `2012-06-30`. A complete
+date is determined, and so is a time at hour, minute or second precision: `max{2012-06-15T10}` is
+`2012-06-15T10` (one hour lies within one day; owner ruling PI-Q4, 2026-10-17). An interval is not.
+A present value that cannot be positioned (`UNK`, a masked day) makes the group's extreme
+undeterminable. The answer is the winning cell's own text.
 
 **Ties** (`PLAN-date-extreme-precision-tie`, rulings register `DTB`). Values of the same day at
 different precision tie on the hull rule — `2020-01-01` could be as late as `23:59:59`, so
@@ -2140,16 +2142,17 @@ different precision tie on the hull rule — `2020-01-01` could be as late as `2
 
 - `"hull"` (the default) — the **wider hull**: the date. An **ordering** check wants it — the date
   could be the later record (`date(SSDTC) < $max_ds_dsstdtc`).
-- `"precise"` — the **more precise value**, at every nesting step (date ⊃ minute ⊃ second): the
+- `"precise"` — the **more precise value**, at every nesting step (date ⊃ hour ⊃ minute ⊃ second): the
   latest value that contains no other, here `2020-01-01T08:00`. A **copy** check wants it — the
   derivation copies the extreme as precisely as it is known, and the copy is compared as text
   (`D130`): `RFXENDTC != $max_ex_exendtc` with `ties="precise"` is quiet for `2020-01-01T08:00`
-  and fires for `2020-01-01`. Hour precision (`…T08`) and an interval are not determined values:
-  they never win, and where one lies inside the winning day and could be the later value, the
-  answer stays the hull's — so a nested `max_date(max_date(…, ties="precise"), …, ties="precise")`
-  over hour-precision or interval values may answer the inner hull (the date) at the outer step,
-  exactly as one flat call over the same cells would (the caveat is the values', not the
-  nesting's).
+  and fires for `2020-01-01`. Hour precision (`…T08`) is a determined value and takes part in
+  the nesting: `max{2020-01-01T08, 2020-01-01T08:30}` is `…T08` in the hull mode and `…T08:30` in
+  the precise one. An interval is not a determined value: it never wins, and where one lies inside
+  the winning day and could be the later value, the answer stays the hull's — so a nested
+  `max_date(max_date(…, ties="precise"), …, ties="precise")` over interval values may answer the
+  inner hull (the date) at the outer step, exactly as one flat call over the same cells would (the
+  caveat is the values', not the nesting's).
 - In both modes **one instant spelt twice** (`…T09:00+01:00` / `…T08:00Z`, a fraction of a second
   / none) answers the **longer text**, then the text order (descending for a max, ascending for a
   min) — so the answer never depends on the row order.
