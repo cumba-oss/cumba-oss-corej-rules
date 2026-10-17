@@ -30,12 +30,12 @@ ExecutabilityHint:
     \ without MASPID links no record, so CDISC-SEND-0204 finds no tumor first detected\
     \ at necropsy and CDISC-SEND-0205 judges those tumors by the same formula, a necropsy\
     \ finding then being reported under CDISC-SEND-0205's id; a subject without a\
-    \ DS record, or whose DSSTDTC is not a complete date, is not judged; a first dose\
-    \ that cannot be determined (the earliest own EXSTDTC is a partial or unreadable\
-    \ date) is a missing day count, which the populated TFDETECT does not equal. The\
-    \ study must define no pools (no POOLDEF dataset with POOLID): a pooled study\
-    \ is judged by CDISC-SEND-0205, and a study whose POOLDEF defines pools while\
-    \ EX has no POOLID skips both."
+    \ DS record, or whose DSSTDTC is not a complete date, is not judged; a record\
+    \ whose first dose cannot be determined (no own EX record, or only partial or\
+    \ unreadable EXSTDTC values) is not judged, as its day count is missing (owner\
+    \ ruling batch 10 #39). The study must define no pools (no POOLDEF dataset with\
+    \ POOLID): a pooled study is judged by CDISC-SEND-0205, and a study whose POOLDEF\
+    \ defines pools while EX has no POOLID skips both."
 Scope:
   Domains:
     Include:
@@ -82,7 +82,8 @@ Check:
   expression: >-
     not empty(TFSPID) and not empty(TFDETECT) and is_complete_date(DS.DSSTDTC) and tuple(USUBJID,
     TFSPID) not in $cl_masses and tuple(USUBJID, TFSPID) not in $pm_masses and tuple(USUBJID,
-    TFSPID) not in $ma_masses and TFDETECT != $days_to_disposition
+    TFSPID) not in $ma_masses and not empty($days_to_disposition) and TFDETECT !=
+    $days_to_disposition
 Outcome:
   Message: "TFDETECT does not equal (DSSTDTC - the earliest EXSTDTC of the subject's\
     \ own EX records; the study defines no pools) + 1 for a tumor first detected at\

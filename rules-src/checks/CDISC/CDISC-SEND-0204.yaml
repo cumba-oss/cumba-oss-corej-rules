@@ -30,20 +30,23 @@ ExecutabilityHint:
     \ without MASPID links no record, so CDISC-SEND-0204 finds no tumor first detected\
     \ at necropsy and CDISC-SEND-0205 judges those tumors by the same formula, a necropsy\
     \ finding then being reported under CDISC-SEND-0205's id; a subject without a\
-    \ DS record, or whose DSSTDTC is not a complete date, is not judged; EX rows recorded\
-    \ per pool (POOLID, USUBJID blank) are read through POOLDEF for every pool the\
-    \ subject belongs to; when the earliest EXSTDTC of the subject's own EX records\
-    \ or of any of its pools cannot be determined (a partial or unreadable date) while\
-    \ another can, the earliest of those that can is taken as the first dose, so the\
-    \ rule may be silent where the earliest over all of them would be reported. A\
-    \ POOLID typed differently in EX and POOLDEF, or a USUBJID typed differently in\
-    \ TF and POOLDEF (Char against Num), makes the rule ERROR; in a CSV or XLSX study\
-    \ the type is inferred from the data, and a column blank in every row reads as\
-    \ Char from CSV but as Num from XLSX (e.g. an empty EX POOLID in an XLSX study\
-    \ beside character POOLDEF pool IDs such as POOL1). The rule runs on a pooled\
-    \ study only — POOLDEF with POOLID and EX with POOLID; a study that defines no\
-    \ pools is judged by CDISC-SEND-0204-A, and a study whose POOLDEF defines pools\
-    \ while EX has no POOLID skips both (the pool part cannot be read)."
+    \ DS record, or whose DSSTDTC is not a complete date, is not judged; a record\
+    \ whose first dose cannot be determined (no EX record for the subject or its pools,\
+    \ or only partial or unreadable EXSTDTC values) is not judged, as its day count\
+    \ is missing (owner ruling batch 10 #39); EX rows recorded per pool (POOLID, USUBJID\
+    \ blank) are read through POOLDEF for every pool the subject belongs to; when\
+    \ the earliest EXSTDTC of the subject's own EX records or of any of its pools\
+    \ cannot be determined (a partial or unreadable date) while another can, the earliest\
+    \ of those that can is taken as the first dose, so the rule may be silent where\
+    \ the earliest over all of them would be reported. A POOLID typed differently\
+    \ in EX and POOLDEF, or a USUBJID typed differently in TF and POOLDEF (Char against\
+    \ Num), makes the rule ERROR; in a CSV or XLSX study the type is inferred from\
+    \ the data, and a column blank in every row reads as Char from CSV but as Num\
+    \ from XLSX (e.g. an empty EX POOLID in an XLSX study beside character POOLDEF\
+    \ pool IDs such as POOL1). The rule runs on a pooled study only — POOLDEF with\
+    \ POOLID and EX with POOLID; a study that defines no pools is judged by CDISC-SEND-0204-A,\
+    \ and a study whose POOLDEF defines pools while EX has no POOLID skips both (the\
+    \ pool part cannot be read)."
 Scope:
   Domains:
     Include:
@@ -95,7 +98,7 @@ Check:
   expression: >-
     not empty(TFSPID) and not empty(TFDETECT) and is_complete_date(DS.DSSTDTC) and tuple(USUBJID,
     TFSPID) not in $cl_masses and tuple(USUBJID, TFSPID) not in $pm_masses and tuple(USUBJID,
-    TFSPID) in $ma_masses and TFDETECT != $days_to_disposition
+    TFSPID) in $ma_masses and not empty($days_to_disposition) and TFDETECT != $days_to_disposition
 Outcome:
   Message: "TFDETECT does not equal (DSSTDTC - the earliest EXSTDTC of the subject's\
     \ own EX records and of the EX records of every pool POOLDEF assigns it to) +\

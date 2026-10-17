@@ -1,10 +1,7 @@
 #!RuleTest
-#test CDISC-SEND-0204-A expect=violation domain=TF
-#note "PLAN-send-tfdetect-pathology-unpark: EC-45: a TFDETECT that cannot be derived because the first dose is unusable is REPORTED, not silent. Subject 001's only EX row has a blank EXSTDTC; subject 002 has no EX row at all; both carry TFDETECT 100 -> both REPORTED. Subject 003 (first dose 2020-01-01) carries the right 100 -> silent. Red-before: the rule was parked (Executability Not Executable), so the scenario failed with the rule not a member of the sendig 3.1.1 package. ⚑ PLAN-join-key-one-side-absent-drop QK17 (owner 2026-10-11): split by the pool gate — a study that defines no pools is judged by CDISC-SEND-0204-A (moved from CDISC-SEND-0204, same expectation)"
+#test CDISC-SEND-0204-A expect=noViolation domain=TF
+#note "Owner ruling batch 10 #39 (rule round 2026-10-15-b, 2026-10-17; extended to the CDISC-SEND-0204 / 0205 twins as the SEND-0202 / 0203 precedent): an undeterminable first dose gives no finding. Subject 001's only EX row has a blank EXSTDTC; subject 002 has no EX row at all -> the first dose cannot be determined and the day count is missing -> not judged (the Check asks not empty($days_to_disposition)). Subject 003 (first dose 2020-01-01) carries the right 100 -> silent. Before the ruling the populated TFDETECT did not equal the missing count and both records were reported (EC-45). QK17 split: a study that defines no pools is judged by CDISC-SEND-0204-A."
 #library standard=sendig version=3-1-1
-#expectViolationCount 2
-#expectViolationAt row=1 TFSPID=M1
-#expectViolationAt row=2 TFSPID=M2
 dataset TF class=FINDINGS label="Tumor Findings"
 col STUDYID  type=Char label="Study Identifier"
 col DOMAIN   type=Char label="Domain Abbreviation"

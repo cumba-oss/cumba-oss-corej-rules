@@ -1,9 +1,7 @@
 #!RuleTest
-#test CDISC-SEND-0204 expect=violation domain=TF
-#note "PLAN-scalar-date-extremes: Subject 001 pool-only; the pool's only EX row has a BLANK EXSTDTC (the investigation's S_blankpool). The subject IS dosed (the pool has an EX row, S12 counts rows, never dates) but its first dose cannot be derived -> reported (EC-45: an underivable TFDETECT is reported, never silent). Pin (reported before too, for no first dose)."
+#test CDISC-SEND-0205 expect=noViolation domain=TF
+#note "Owner ruling batch 10 #39 (rule round 2026-10-15-b, 2026-10-17; extended to the CDISC-SEND-0204 / 0205 twins as the SEND-0202 / 0203 precedent): an undeterminable first dose gives no finding. Subject 001 pool-only; the pool's only EX row has a BLANK EXSTDTC -> the subject is dosed but its first dose cannot be determined and the day count is missing -> not judged (the Check asks not empty($days_to_disposition)). Before the ruling the populated TFDETECT did not equal the missing count and the record was reported (EC-45, PLAN-scalar-date-extremes S_blankpool)."
 #library standard=sendig version=3-1-1
-#expectViolationCount 1
-#expectViolationAt row=1 TFSPID=M1
 dataset TF class=FINDINGS label="Tumor Findings"
 col STUDYID  type=Char label="Study Identifier"
 col DOMAIN   type=Char label="Domain Abbreviation"
@@ -46,7 +44,7 @@ col MASPID   type=Char label="Sponsor-Defined Identifier"
 col MATESTCD type=Char label="Macroscopic Examination Short Name"
 col MAORRES  type=Char label="Result or Finding in Original Units"
 ---
-S1 | MA | 001 | 1 | M1 | GROSPATH | MASS
+S1 | MA | 001 | 1 | M9 | GROSPATH | MASS
 ---
 dataset POOLDEF label="Pool Definition"
 col STUDYID type=Char label="Study Identifier"
