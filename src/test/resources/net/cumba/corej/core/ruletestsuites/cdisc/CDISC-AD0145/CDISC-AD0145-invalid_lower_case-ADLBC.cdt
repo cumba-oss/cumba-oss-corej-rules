@@ -1,0 +1,15 @@
+#!RuleTest
+#test CDISC-AD0145 expect=violation domain=ADLBC
+#note "ADaMIG 1.1: the PARAMCD cell asks values to follow the conventions 'noted under General Variable Conventions in Section 3.1.1', which say 'comprised only of letters (A-Z), underscore (_), and numerals (0-9)'. A lower-case PARAMCD (row 1: sysbp) is a finding from 1.1 on (CDISC-AD0145-A keeps either case at 1.0); the upper-case row 2 is not."
+#library standard=adamig version=1-1
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset ADLBC structure=BDS
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL    type=Num
+---
+S1 | 001 | sysbp | 120
+S1 | 002 | SYSBP | 118
+---
