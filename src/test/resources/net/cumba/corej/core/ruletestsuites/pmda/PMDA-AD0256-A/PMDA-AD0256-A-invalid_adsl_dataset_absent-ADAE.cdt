@@ -1,0 +1,14 @@
+#!RuleTest
+#test PMDA-AD0256-A expect=violation domain=ADAE
+#note "Ported from PMDA-AD0256 (round-close review of rule round 2026-10-15-b, fold item 20) to the ADaMIG 1.0 / 1.1 split sibling, at WARNING (owner ruling Q47 (a)). MECHANISM PIN - Q17-a absent-domain EmptyResult. NO ADSL block at all. distinct over the unresolvable ADSL answers the SET codomain's EmptyResult - the EMPTY set - so `USUBJID not in $adsl_usubjid` fires on BOTH populated rows. Loud-by-design when ADSL is missing (every ADaM subject is then untraceable), matching the sheet's intent."
+#library standard=adamig version=1-1
+#expectViolationCount 2
+#expectViolationAt row=1 USUBJID=01-701-1015
+#expectViolationAt row=2 USUBJID=01-701-1023
+dataset ADAE
+col STUDYID type=Char
+col USUBJID type=Char
+col AEDECOD type=Char
+---
+S1 | 01-701-1015 | HEADACHE
+S1 | 01-701-1023 | NAUSEA
