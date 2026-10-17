@@ -432,7 +432,7 @@ col DOMAIN  type=Char
 | `#run-product <product>` | no | the metadata product a run-level CT-selection scenario runs on, canonical and lower-case without the `standards/` prefix (e.g. `sendig/3-1-1`, `adam/adamig-1-3`, `tig/1-0/sdtm`); absent means `sdtmig/3-4`. It sets the run's rule package and store product, and with them the CT roots consumed and the Trial Summary family read. Ignored by the per-rule runner |
 | `#dictionaries dummy` | no | run with the checked-in dummy external-dictionary bundle (see below) |
 | `#runLevel <LEVEL>` | no | the **run severity threshold** for this scenario — the weakest check level it evaluates (see *Check levels and the run threshold*) |
-| `#reported-absent <DS> [<DS> ...]` | no | datasets the submission **names but did not supply** (2026-10-17): they become the engine's `reportedDatasets` for the rule-level run, so a rule reading a listed dataset is silenced (SKIPPED, or its reading branch dropped) while a rule that does not read it still runs. Names are upper-cased; an empty list, a name given twice, a second directive, or a dataset the scenario itself supplies is a load error. Ignored by the run-level CT-selection runner |
+| `#reported-absent <DS> [<DS> ...]` | no | datasets that are **absent and whose absence the run reports** (2026-10-17): they become the engine's `reportedDatasets` for the rule-level run, so a rule reading a listed dataset is silenced (SKIPPED, or its reading branch dropped) while a rule that does not read it still runs. ⚠ Every listed name must be one the family package's **bare presence rules** report: production derives the set from the run's rules (`AbsentDatasetSkip.reportedDatasets` — an unscoped rule whose whole Check is `not ds_exists("<DS>")`, e.g. `FDA-SD1115` for TS), and the factory fails a scenario listing any other name. Names are upper-cased; an empty list, a name given twice, a second directive, or a dataset the scenario itself supplies — exactly, or as a split domain / supplemental family (`LBCH` + `LBHE` supply `LB`, `SUPPAE1` + `SUPPAE2` supply `SUPPAE`) — is a load error. Ignored by the run-level CT-selection runner |
 
 The verdict asserts both the rule's **execution state** and its violations:
 
@@ -858,7 +858,8 @@ most recent additions.
   synonyms. A term with no line has **no** synonyms, so a synonym rule SKIPs —
   as it does on store data without synonyms. Synonyms are served **as stored**
   (`Gram`, not `GRAM`): a rule that folds the data side must fold the list too.
-  The YAML sidecar has no synonyms key yet.
+  The YAML sidecar has no synonyms key yet. `#library` only: under `#define` the
+  kind is a load error naming the line (nothing reads synonyms from the define).
 
 - **`codelist-term-ccodes`** declares one codelist's **term submission value →
   NCI concept id ("C-code")** map — the term-conceptId channel of
