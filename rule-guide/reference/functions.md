@@ -1363,7 +1363,7 @@ The calendar days from a reference date to a record's date — `date − referen
 
 | parameter | type | required | description |
 |---|---|---|---|
-| `name` | column | yes | The record's date column (`--DTC`, `--STDTC`, `--ENDTC`), or a column read through a declared join (`PM.PMDTC`) |
+| `name` | column | yes | The record's date column (`--DTC`, `--STDTC`, `--ENDTC`), a column read through a declared join (`PM.PMDTC`), or a `$`-binding holding a per-row date — e.g. the earliest date of the row's own group in another dataset, `$own_date` = `min_date(CLDTC, domain="CL", group=[…])` |
 | `reference` | value | yes | The date to measure from: a column of the record, a column read through the rule's declared join, or a **named aggregation** — `min_date(…)` / `max_date(…)` over another dataset |
 
 Both arguments are read **per record**. A reference that is the earliest (or latest) date of a group in another dataset is written as that aggregation, `min_date(SJSTDTC, domain="SJ", group=[USUBJID, RPHASE])` — its `domain=`, `group=`, `filter=`, `keep_missings=` and `missing_values=` belong to [`min_date`](#min_date) / [`max_date`](#max_date), never to `date_diff_days`. An offset is plain arithmetic — a constant (`date_diff_days(…) + 1`) or a value read from another dataset (`+ $rprfdy`). A date read from a *matched record of another dataset* is a declared join and a dotted `name` (`Match_Datasets` on the matching keys, then `PM.PMDTC`). A quoted name (`"--DTC"`) is a string literal, never a column, and fails to load. The keywords `domain=`, `group=`, `reference="…"`, `offset=`, `reference_extreme=`, `missing_values=`, `minuend_domain=` and `minuend_match=` are each a load error on `date_diff_days`; write what they meant as above.

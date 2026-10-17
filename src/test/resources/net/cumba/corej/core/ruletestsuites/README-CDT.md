@@ -432,6 +432,7 @@ col DOMAIN  type=Char
 | `#run-product <product>` | no | the metadata product a run-level CT-selection scenario runs on, canonical and lower-case without the `standards/` prefix (e.g. `sendig/3-1-1`, `adam/adamig-1-3`, `tig/1-0/sdtm`); absent means `sdtmig/3-4`. It sets the run's rule package and store product, and with them the CT roots consumed and the Trial Summary family read. Ignored by the per-rule runner |
 | `#dictionaries dummy` | no | run with the checked-in dummy external-dictionary bundle (see below) |
 | `#runLevel <LEVEL>` | no | the **run severity threshold** for this scenario — the weakest check level it evaluates (see *Check levels and the run threshold*) |
+| `#reported-absent <DS> [<DS> ...]` | no | datasets the submission **names but did not supply** (2026-10-17): they become the engine's `reportedDatasets` for the rule-level run, so a rule reading a listed dataset is silenced (SKIPPED, or its reading branch dropped) while a rule that does not read it still runs. Names are upper-cased; an empty list, a name given twice, a second directive, or a dataset the scenario itself supplies is a load error. Ignored by the run-level CT-selection runner |
 
 The verdict asserts both the rule's **execution state** and its violations:
 
@@ -787,6 +788,7 @@ assert `"My Label"` against `"Other Label"`.
 #library dataset-metadata       DOMAIN key=value key=value ...
 #library codelist-codes         DOMAIN VARIABLE TERM=Cxxxxxx TERM=Cxxxxxx ...
 #library codelist-term-ccodes   CODELIST TERM=Cxxxxxx TERM=Cxxxxxx ...
+#library codelist-term-synonyms CODELIST TERM SYN [SYN ...]
 #library codelist-meta          CODELIST ccode=Cxxxxxx pref="NCI Preferred Term"
 #library codelist-attributes    PKG "ATTRIBUTE" VALUE VALUE ...
 ```
@@ -845,6 +847,18 @@ most recent additions.
   fires — that is also why an `expect=skipped` is *not* reachable for it: its
   skip gate is a **null Library provider**, and every `fda` / `pmda` scenario
   must declare `#library standard=…`.
+
+- **`codelist-term-synonyms`** (2026-10-17) declares the CT **synonyms** of one
+  term of one codelist — what `codelist_terms(returntype="synonym")` reads. One
+  line per term; quote a synonym that contains spaces
+  (`#library codelist-term-synonyms UNIT g Gram "gram unit"`). The term must also
+  be on that codelist's `codelist-terms` line (checked after every line is read,
+  so the order does not matter); an unknown codelist or an unlisted term is a load
+  error naming the line, and a second line for the same term replaces its
+  synonyms. A term with no line has **no** synonyms, so a synonym rule SKIPs —
+  as it does on store data without synonyms. Synonyms are served **as stored**
+  (`Gram`, not `GRAM`): a rule that folds the data side must fold the list too.
+  The YAML sidecar has no synonyms key yet.
 
 - **`codelist-term-ccodes`** declares one codelist's **term submission value →
   NCI concept id ("C-code")** map — the term-conceptId channel of
