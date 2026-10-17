@@ -1,0 +1,19 @@
+#!RuleTest
+#test CDISC-SEND-0329 expect=noViolation domain=PC
+#note "SEND329 (SENDIG v3.1.1 6.3.11.1 Assumption 7.a): the BLQ result leaves PCSTRESN null; the quantified result carries its number -> the rule executes and stays silent."
+#library standard=sendig version=3-1-1
+#expectViolationCount 0
+dataset PC class=FINDINGS label="Pharmacokinetics Concentrations"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col PCSEQ    type=Num  label="Sequence Number"
+col PCTESTCD type=Char label="Test Short Name"
+col PCORRES  type=Char label="Result or Finding as Collected"
+col PCSTRESC type=Char label="Character Result/Finding in Std Format"
+col PCSTRESN type=Num  label="Numeric Result/Finding in Standard Units"
+col PCSTRESU type=Char label="Standard Units"
+col PCLLOQ   type=Num  label="Lower Limit of Quantitation"
+---
+S1 | PC | S1-001 | 1 | DRUGA | 12.5     | 12.5 | 12.5 | ng/mL | 1
+S1 | PC | S1-001 | 2 | DRUGA | <1 ng/mL | BLQ  |      | ng/mL | 1

@@ -1,0 +1,20 @@
+#!RuleTest
+#test CDISC-SEND-0220 expect=violation domain=TA
+#note "SEND Conformance Rules v5.0, SEND220 (SENDIG v3.1.1 7.3.1 Domain Table Header): 'ta.xpt, Trial Arms - Trial Design. One record per planned Element per Arm, Tabulation.' Arm 1 lists Element TRT twice (rows 2 and 3) -> both reported; arm 2's single TRT record is silent."
+#library standard=sendig version=3-1-1
+#expectViolationCount 2
+#expectViolationAt row=2 TAETORD=2
+#expectViolationAt row=3 TAETORD=3
+dataset TA class="TRIAL DESIGN" label="Trial Arms"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col ARMCD   type=Char label="Planned Arm Code"
+col ARM     type=Char label="Description of Planned Arm"
+col TAETORD type=Num  label="Planned Order of Element within Arm"
+col ETCD    type=Char label="Element Code"
+---
+S1 | TA | 1 | Control | 1 | SCRN
+S1 | TA | 1 | Control | 2 | TRT
+S1 | TA | 1 | Control | 3 | TRT
+S1 | TA | 2 | Low dose | 1 | SCRN
+S1 | TA | 2 | Low dose | 2 | TRT

@@ -1,0 +1,20 @@
+#!RuleTest
+#test CDISC-SEND-0413 expect=violation domain=DP
+#note "SEND Conformance Rules v5.0, SEND413 (SENDIG-DART v1.2 5.5.1 Domain Table Header): 'dp.xpt, Developmental Milestone Test Results - Findings. One record per test per observation time per subject, Tabulation.' Rows 1 and 2 repeat the same milestone test on the same DPDTC for the pup -> both reported; row 3 is the next day -> silent."
+#library standard=sendig-dart version=1-2
+#expectViolationCount 2
+#expectViolationAt row=1 DPSEQ=1
+#expectViolationAt row=2 DPSEQ=2
+dataset DP class=FINDINGS label="Developmental Milestone"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col DPSEQ    type=Num  label="Sequence Number"
+col DPTESTCD type=Char label="Developmental Milestone Short Name"
+col DPORRES  type=Char label="Result or Finding in Original Units"
+col DPDTC    type=Char label="Date/Time of Observation"
+col RPHASE   type=Char label="Repro Phase"
+---
+PPN1 | DP | PPN1-0101 | 1 | EYEOPEN | N | 2021-06-14 | LACTATION
+PPN1 | DP | PPN1-0101 | 2 | EYEOPEN | Y | 2021-06-14 | LACTATION
+PPN1 | DP | PPN1-0101 | 3 | EYEOPEN | Y | 2021-06-15 | LACTATION

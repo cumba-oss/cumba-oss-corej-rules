@@ -1,0 +1,18 @@
+#!RuleTest
+#test CDISC-SEND-0293 expect=violation domain=PC
+#note "SEND Conformance Rules v5.0, SEND293 (SENDIG v3.1.1 4.4.7.2.1 Text): '...there must be a one-to-one relationship between the values of --TPT and --TPTNUM.' Condition --TPT ^= null, Rule --TPTNUM ^= null. Row 2 has PCTPT '2 hours post dose' and no PCTPTNUM -> fires; row 1 has both, row 3 has no time point -> silent."
+#library standard=sendig version=3-1-1
+#expectViolationCount 1
+#expectViolationAt row=2 PCSEQ=2
+dataset PC class=FINDINGS label="Pharmacokinetics Concentrations"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col PCSEQ    type=Num  label="Sequence Number"
+col PCTESTCD type=Char label="Test Short Name"
+col PCTPT    type=Char label="Planned Time Point Name"
+col PCTPTNUM type=Num  label="Planned Time Point Number"
+---
+S1 | PC | S1-001 | 1 | DRUGA | 1 hour post dose  | 1
+S1 | PC | S1-001 | 2 | DRUGA | 2 hours post dose |
+S1 | PC | S1-001 | 3 | DRUGA |                   |

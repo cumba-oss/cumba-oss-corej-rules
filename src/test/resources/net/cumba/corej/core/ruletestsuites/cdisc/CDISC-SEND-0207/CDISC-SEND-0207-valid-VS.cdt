@@ -1,0 +1,17 @@
+#!RuleTest
+#test CDISC-SEND-0207 expect=noViolation domain=VS
+#note "SEND207 (SENDIG v3.0 6.3.15): every time-pointed record carries VSTPTNUM; the untimed record (VSTPT empty) needs none -> the rule executes and stays silent."
+#library standard=sendig version=3-0
+#expectViolationCount 0
+dataset VS class=FINDINGS label="Vital Signs"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col VSSEQ    type=Num  label="Sequence Number"
+col VSTESTCD type=Char label="Vital Signs Test Short Name"
+col VSTPT    type=Char label="Planned Time Point Name"
+col VSTPTNUM type=Num  label="Planned Time Point Number"
+---
+S1 | VS | S1-001 | 1 | HR   | PREDOSE     | 1
+S1 | VS | S1-001 | 2 | HR   | 2H POSTDOSE | 2
+S1 | VS | S1-001 | 3 | TEMP |             |

@@ -1,0 +1,20 @@
+#!RuleTest
+#test CDISC-SEND-0240.1 expect=noViolation domain=TX
+#note "SEND240.1 (SENDIG v3.1.1 7.4.2 TRTDOS): a number, a decimal, the semicolon-delimited string without spaces and SEE PROTOCOL are the three permitted forms -> the rule executes and stays silent. The TRTDOSU text value is outside the Condition (TXPARMCD = 'TRTDOS')."
+#library standard=sendig version=3-1-1
+#expectViolationCount 0
+dataset TX class="TRIAL DESIGN" label="Trial Sets"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col SETCD    type=Char label="Set Code"
+col SET      type=Char label="Set Description"
+col TXSEQ    type=Num  label="Sequence Number"
+col TXPARMCD type=Char label="Trial Set Parameter Short Name"
+col TXPARM   type=Char label="Trial Set Parameter"
+col TXVAL    type=Char label="Trial Set Parameter Value"
+---
+S1 | TX | 1 | Control Group  | 1 | TRTDOS  | Dose Level | 0
+S1 | TX | 2 | Low-Dose Group | 2 | TRTDOS  | Dose Level | 12.5
+S1 | TX | 3 | Ramp Group     | 3 | TRTDOS  | Dose Level | 100;150;7
+S1 | TX | 4 | Complex Group  | 4 | TRTDOS  | Dose Level | SEE PROTOCOL
+S1 | TX | 2 | Low-Dose Group | 5 | TRTDOSU | Dose Units | mg/kg

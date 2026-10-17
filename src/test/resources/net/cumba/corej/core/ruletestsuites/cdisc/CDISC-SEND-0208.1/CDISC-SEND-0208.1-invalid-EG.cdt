@@ -1,0 +1,20 @@
+#!RuleTest
+#test CDISC-SEND-0208.1 expect=violation domain=EG
+#note "SEND Conformance Rules v5.0, SEND208.1 (SENDIG v3.1.1 6.3.16 Domain Table Header): 'eg.xpt, ECG - Findings. One record per test per ECG reference per observation time per subject, Tabulation.' Rows 1 and 2 repeat QTCBAG for the same animal, EGREFID and EGDTC -> both reported; row 3 is the same test and time on a second tracing (EGREFID ECG2) -> silent."
+#library standard=sendig version=3-1-1
+#expectViolationCount 2
+#expectViolationAt row=1 EGSEQ=1
+#expectViolationAt row=2 EGSEQ=2
+dataset EG class=FINDINGS label="Electrocardiogram Test Results"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col EGSEQ    type=Num  label="Sequence Number"
+col EGREFID  type=Char label="ECG Reference ID"
+col EGTESTCD type=Char label="ECG Test Short Name"
+col EGORRES  type=Char label="Result or Finding in Original Units"
+col EGDTC    type=Char label="Date/Time of ECG"
+---
+S1 | EG | S1-001 | 1 | ECG1 | QTCBAG | 250 | 2021-03-01T09:00
+S1 | EG | S1-001 | 2 | ECG1 | QTCBAG | 255 | 2021-03-01T09:00
+S1 | EG | S1-001 | 3 | ECG2 | QTCBAG | 252 | 2021-03-01T09:00

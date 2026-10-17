@@ -1,0 +1,16 @@
+#!RuleTest
+#test CDISC-SEND-0271 expect=violation domain=BW
+#note "SEND Conformance Rules v5.0, SEND271 (SENDIG v3.1.1 3.3 Text): 'Using SDTM-specified data types for all variables.' Rule: 'The variable type in the .xpt dataset must match the SDTM specified data type.' The library declares BWSTRESN Num; the dataset ships it as Char -> fires on BWSTRESN. BWTESTCD (Char/Char) agrees; STUDYID/USUBJID/BWSEQ have no library line, so var_type('LIBRARY') is empty and they are excluded."
+#library standard=sendig version=3-1-1
+#library variable-metadata BW BWTESTCD name=BWTESTCD simpleDatatype=Char
+#library variable-metadata BW BWSTRESN name=BWSTRESN simpleDatatype=Num
+#expectViolationCount 1
+#expectViolationAt variable_name=BWSTRESN
+dataset BW class=FINDINGS label="Body Weight"
+col STUDYID  type=Char label="Study Identifier"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col BWSEQ    type=Num  label="Sequence Number"
+col BWTESTCD type=Char label="Test Short Name"
+col BWSTRESN type=Char label="Numeric Result/Finding in Standard Units"
+---
+S1 | S1-001 | 1 | BW | 250

@@ -1,0 +1,22 @@
+#!RuleTest
+#test CDISC-SEND-0254 expect=violation domain=SUPPMI
+#note "SEND Conformance Rules v5.0, SEND254 (SENDIG v3.0 8.5 Domain Table Header): 'SUPP--.xpt ... One record per IDVAR, IDVARVAL, and QNAM value per subject per related domain'. Rule: 'There should only be one record in a SUPP-- dataset with the same QNAM value' when IDVAR, IDVARVAL, RDOMAIN and USUBJID are the same. MIRESMOD is given twice for MISEQ 3 of the same animal (rows 1 and 2) -> both reported; row 3 qualifies MISEQ 7 -> silent."
+#library standard=sendig version=3-0
+#expectViolationCount 2
+#expectViolationAt row=1 QVAL=Myofiber
+#expectViolationAt row=2 QVAL=Primary
+dataset SUPPMI label="Supplemental Qualifiers for MI"
+col STUDYID  type=Char label="Study Identifier"
+col RDOMAIN  type=Char label="Related Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col IDVAR    type=Char label="Identifying Variable"
+col IDVARVAL type=Char label="Identifying Variable Value"
+col QNAM     type=Char label="Qualifier Variable Name"
+col QLABEL   type=Char label="Qualifier Variable Label"
+col QVAL     type=Char label="Data Value"
+col QORIG    type=Char label="Origin"
+col QEVAL    type=Char label="Evaluator"
+---
+123 | MI | 123-01 | MISEQ | 3 | MIRESMOD | Result Modifiers | Myofiber    | COLLECTED | PATHOLOGIST
+123 | MI | 123-01 | MISEQ | 3 | MIRESMOD | Result Modifiers | Primary     | COLLECTED | PATHOLOGIST
+123 | MI | 123-01 | MISEQ | 7 | MIRESMOD | Result Modifiers | Multicentric | COLLECTED | PATHOLOGIST

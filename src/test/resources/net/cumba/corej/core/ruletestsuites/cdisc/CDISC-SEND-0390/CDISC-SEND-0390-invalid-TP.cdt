@@ -1,0 +1,19 @@
+#!RuleTest
+#test CDISC-SEND-0390 expect=violation domain=TP
+#note "SEND Conformance Rules v5.0, SEND390 (SENDIG-DART v1.2 3.2 Assumption 3 / 6.3.1 RPRFDY CDISC Notes): 'Phase days may begin with 0 or 1.' / 'Protocol-defined first day of Repro Phase. Should be 0 or 1.' Row 2's RPRFDY 2 fires; row 1 (0), row 3 (1) and row 4 (missing) are silent."
+#library standard=sendig-dart version=1-2
+#expectViolationCount 1
+#expectViolationAt row=2 RSTGCD=LACT
+dataset TP class="TRIAL DESIGN" label="Trial Repro Paths"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col RPATHCD  type=Char label="Repro Path Code"
+col TPSTGORD type=Num  label="Planned Order of Repro Stage"
+col RSTGCD   type=Char label="Repro Stage Code"
+col RPHASE   type=Char label="Repro Phase"
+col RPRFDY   type=Num  label="Planned Repro Phase Day of First Exposure"
+---
+EFD111 | TP | PPND | 1 | GEST | GESTATION | 0
+EFD111 | TP | PPND | 2 | LACT | LACTATION | 2
+EFD111 | TP | EFD  | 1 | GEST | GESTATION | 1
+EFD111 | TP | EFD  | 2 | PREM | PREMATING |

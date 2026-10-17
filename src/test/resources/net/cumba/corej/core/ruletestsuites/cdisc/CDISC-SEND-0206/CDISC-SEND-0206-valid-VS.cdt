@@ -1,0 +1,20 @@
+#!RuleTest
+#test CDISC-SEND-0206 expect=noViolation domain=VS
+#note "SEND206 (SENDIG v3.1.1 6.3.15): one record per measurement per observation time per subject. Same day, two planned time points (VSTPT/VSTPTNUM differ); a second test; a second animal -> all tuples distinct, the rule executes and stays silent."
+#library standard=sendig version=3-1-1
+#expectViolationCount 0
+dataset VS class=FINDINGS label="Vital Signs"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col VSSEQ    type=Num  label="Sequence Number"
+col VSTESTCD type=Char label="Vital Signs Test Short Name"
+col VSORRES  type=Char label="Result or Finding in Original Units"
+col VSDTC    type=Char label="Date/Time of Measurement"
+col VSTPT    type=Char label="Planned Time Point Name"
+col VSTPTNUM type=Num  label="Planned Time Point Number"
+---
+S1 | VS | S1-001 | 1 | HR   | 320  | 2021-03-01 | PREDOSE     | 1
+S1 | VS | S1-001 | 2 | HR   | 345  | 2021-03-01 | 2H POSTDOSE | 2
+S1 | VS | S1-001 | 3 | TEMP | 38.5 | 2021-03-01 | PREDOSE     | 1
+S1 | VS | S1-002 | 1 | HR   | 310  | 2021-03-01 | PREDOSE     | 1

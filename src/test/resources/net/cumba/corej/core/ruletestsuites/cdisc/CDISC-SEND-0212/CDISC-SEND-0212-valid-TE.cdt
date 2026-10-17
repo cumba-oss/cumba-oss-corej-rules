@@ -1,0 +1,16 @@
+#!RuleTest
+#test CDISC-SEND-0212 expect=noViolation domain=TE
+#note "SEND212 (SENDIG v3.1.1 7.2.1): one record per planned Element. Three Elements, each ETCD once -> the rule executes and stays silent."
+#library standard=sendig version=3-1-1
+#expectViolationCount 0
+dataset TE class="TRIAL DESIGN" label="Trial Elements"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col ETCD    type=Char label="Element Code"
+col ELEMENT type=Char label="Description of Element"
+col TESTRL  type=Char label="Rule for Start of Element"
+col TEDUR   type=Char label="Planned Duration of Element"
+---
+S1 | TE | SCRN | Screening | Arrival at test facility | P7D
+S1 | TE | TRT  | Dosing    | First dose               | P28D
+S1 | TE | REC  | Recovery  | Day after last dose      | P14D

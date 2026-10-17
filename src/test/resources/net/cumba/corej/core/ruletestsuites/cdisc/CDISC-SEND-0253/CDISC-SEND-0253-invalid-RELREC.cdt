@@ -1,0 +1,19 @@
+#!RuleTest
+#test CDISC-SEND-0253 expect=violation domain=RELREC
+#note "SEND Conformance Rules v5.0, SEND253 (SENDIG v3.0 8.3.1 RELTYPE CDISC Notes): 'Values should be either ONE or MANY, only when --SPID is used. However, values are only necessary when identifying a relationship between datasets.' Condition IDVAR = --SPID AND IDVARVAL = null. Row 2 is the dataset-level MISPID side with RELTYPE empty -> fires; row 1 (MASPID, ONE) is lawful and rows 3-4 are record-level (IDVARVAL populated), outside the Condition."
+#library standard=sendig version=3-0
+#expectViolationCount 1
+#expectViolationAt row=2 IDVAR=MISPID
+dataset RELREC label="Related Records"
+col STUDYID  type=Char label="Study Identifier"
+col RDOMAIN  type=Char label="Related Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col IDVAR    type=Char label="Identifying Variable"
+col IDVARVAL type=Char label="Identifying Variable Value"
+col RELTYPE  type=Char label="Relationship Type"
+col RELID    type=Char label="Relationship Identifier"
+---
+S1 | MA |        | MASPID |   | ONE | 1
+S1 | MI |        | MISPID |   |     | 1
+S1 | MA | S1-001 | MASEQ  | 3 |     | 2
+S1 | MI | S1-001 | MISEQ  | 7 |     | 2

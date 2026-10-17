@@ -1,0 +1,21 @@
+#!RuleTest
+#test CDISC-SEND-0286 expect=noViolation domain=RELREC
+#note "SEND286 (SENDIG v3.1.1 8.2.1 Assumption 3): every record-to-record row names its subject or pool and leaves RELTYPE null; the dataset-to-dataset rows carry RELTYPE with IDVARVAL null -> the rule executes and stays silent."
+#library standard=sendig version=3-1-1
+#expectViolationCount 0
+dataset RELREC label="Related Records"
+col STUDYID  type=Char label="Study Identifier"
+col RDOMAIN  type=Char label="Related Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col POOLID   type=Char label="Pool Identifier"
+col IDVAR    type=Char label="Identifying Variable"
+col IDVARVAL type=Char label="Identifying Variable Value"
+col RELTYPE  type=Char label="Relationship Type"
+col RELID    type=Char label="Relationship Identifier"
+---
+S1 | LB | S1-001 |    | LBSEQ  | 12 |      | R1
+S1 | CL | S1-001 |    | CLSEQ  | 5  |      | R1
+S1 | PC |        | P1 | PCSEQ  | 1  |      | R3
+S1 | PP |        | P1 | PPSEQ  | 1  |      | R3
+S1 | MA |        |    | MASPID |    | ONE  | R4
+S1 | MI |        |    | MISPID |    | MANY | R4

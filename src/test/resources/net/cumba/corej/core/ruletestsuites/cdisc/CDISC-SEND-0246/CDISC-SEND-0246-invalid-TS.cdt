@@ -1,0 +1,18 @@
+#!RuleTest
+#test CDISC-SEND-0246 expect=violation domain=TS
+#note "SEND Conformance Rules v5.0, SEND246 (SENDIG v3.1.1 7.6.1.1 Assumption 7): 'The TSSEQ variable is Required to identify each record as unique, in cases where the same TSPARMCD is used within the dataset.' Two SPECIES records share TSSEQ 1 (rows 2 and 3) -> both reported; SSTYP's TSSEQ 1 is a different parameter -> silent."
+#library standard=sendig version=3-1-1
+#expectViolationCount 2
+#expectViolationAt row=2 TSVAL=RAT
+#expectViolationAt row=3 TSVAL=DOG
+dataset TS class="TRIAL DESIGN" label="Trial Summary"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col TSSEQ    type=Num  label="Sequence Number"
+col TSPARMCD type=Char label="Trial Summary Parameter Short Name"
+col TSPARM   type=Char label="Trial Summary Parameter"
+col TSVAL    type=Char label="Parameter Value"
+---
+S1 | TS | 1 | SSTYP   | Study Type | REPEAT DOSE TOXICITY
+S1 | TS | 1 | SPECIES | Species    | RAT
+S1 | TS | 1 | SPECIES | Species    | DOG

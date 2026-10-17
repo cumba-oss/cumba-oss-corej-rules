@@ -1,0 +1,13 @@
+#!RuleTest
+#test CDISC-SEND-0262 expect=noViolation domain=POOLDEF
+#note "SEND262 (SENDIG v3.0 8.7.1): one record per subject per pool; a subject may belong to several pools -> the rule executes and stays silent."
+#library standard=sendig version=3-0
+#expectViolationCount 0
+dataset POOLDEF label="Pool Definition"
+col STUDYID type=Char label="Study Identifier"
+col POOLID  type=Char label="Pool Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+---
+S1 | P1 | S1-001
+S1 | P1 | S1-002
+S1 | P2 | S1-001

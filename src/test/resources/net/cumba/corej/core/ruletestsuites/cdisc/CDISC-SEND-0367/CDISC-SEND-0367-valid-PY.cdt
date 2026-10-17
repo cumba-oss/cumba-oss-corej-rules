@@ -1,0 +1,18 @@
+#!RuleTest
+#test CDISC-SEND-0367 expect=noViolation domain=PY
+#note "SEND367 (SENDIG-DART v1.2 5.2.2 Assumption 7): UNDETERMINED is used only on examined records; the not-done record leaves PYSTRESC and PYRESCAT null -> the rule executes and stays silent."
+#library standard=sendig-dart version=1-2
+#expectViolationCount 0
+dataset PY class=FINDINGS label="Nonclinical Pregnancy Results"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col PYSEQ    type=Num  label="Sequence Number"
+col PYTESTCD type=Char label="Test Short Name"
+col PYSTRESC type=Char label="Character Result/Finding in Std Format"
+col PYRESCAT type=Char label="Result Category"
+col PYSTAT   type=Char label="Completion Status"
+col PYREASND type=Char label="Reason Not Done"
+---
+99861 | PY | 99861-01 | 1 | PREGST | UNDETERMINED | UNDETERMINED |          |
+99861 | PY | 99861-03 | 1 | PREGST |              |              | NOT DONE | Not examined per protocol

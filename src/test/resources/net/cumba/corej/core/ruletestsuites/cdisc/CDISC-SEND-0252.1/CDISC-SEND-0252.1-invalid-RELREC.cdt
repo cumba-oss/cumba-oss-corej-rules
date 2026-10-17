@@ -1,0 +1,21 @@
+#!RuleTest
+#test CDISC-SEND-0252.1 expect=violation domain=RELREC
+#note "SEND Conformance Rules v5.0, SEND252.1 (SENDIG v3.1.1 8.2 Domain Table Header): 'relrec.xpt, Related Records - Relationship Datasets. One record per related record, related group of records, or related domain, Tabulation.' Rows 1 and 2 are the same LB record in the same relationship -> both reported; the partner CL record (row 3) and the second relationship (row 4) are single -> silent."
+#library standard=sendig version=3-1-1
+#expectViolationCount 2
+#expectViolationAt row=1 RDOMAIN=LB
+#expectViolationAt row=2 RDOMAIN=LB
+dataset RELREC label="Related Records"
+col STUDYID  type=Char label="Study Identifier"
+col RDOMAIN  type=Char label="Related Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col POOLID   type=Char label="Pool Identifier"
+col IDVAR    type=Char label="Identifying Variable"
+col IDVARVAL type=Char label="Identifying Variable Value"
+col RELTYPE  type=Char label="Relationship Type"
+col RELID    type=Char label="Relationship Identifier"
+---
+S1 | LB | S1-001 |  | LBSEQ | 12 |  | R1
+S1 | LB | S1-001 |  | LBSEQ | 12 |  | R1
+S1 | CL | S1-001 |  | CLSEQ | 5  |  | R1
+S1 | LB | S1-001 |  | LBSEQ | 13 |  | R2

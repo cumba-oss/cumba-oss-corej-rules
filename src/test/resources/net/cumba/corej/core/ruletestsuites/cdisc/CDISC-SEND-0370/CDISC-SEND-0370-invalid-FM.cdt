@@ -1,0 +1,20 @@
+#!RuleTest
+#test CDISC-SEND-0370 expect=violation domain=FM
+#note "SEND Conformance Rules v5.0, SEND370 (SENDIG-DART v1.2 5.3.1 Domain Table Header): 'fm.xpt, Fetal Measurements - Findings. One record per finding per fetus per subject per test, Tabulation.' Fetus 1's body weight is recorded twice with the same standardized result (rows 1 and 2) -> both reported; fetus 2's record is silent."
+#library standard=sendig-dart version=1-2
+#expectViolationCount 2
+#expectViolationAt row=1 FMSEQ=1
+#expectViolationAt row=2 FMSEQ=2
+dataset FM class=FINDINGS label="Fetal Measurements"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col FETUSID  type=Char label="Fetus Identifier"
+col FMSEQ    type=Num  label="Sequence Number"
+col FMTESTCD type=Char label="Test Short Name"
+col FMSTRESC type=Char label="Character Result/Finding in Std Format"
+col FMSTRESU type=Char label="Standard Units"
+---
+TST01 | FM | TST01-014 | 1 | 1 | FETWT | 3.5 | g
+TST01 | FM | TST01-014 | 1 | 2 | FETWT | 3.5 | g
+TST01 | FM | TST01-014 | 2 | 3 | FETWT | 3.6 | g

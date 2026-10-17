@@ -1,0 +1,16 @@
+#!RuleTest
+#test CDISC-SEND-0317 expect=noViolation domain=DS
+#note "SEND317 (SENDIG v3.1.1 6.2.1.1 Assumption 3.a): the animal found dead carries the date it was found (a single ISO 8601 value, no '/') -> the rule executes and stays silent."
+#library standard=sendig version=3-1-1
+#expectViolationCount 0
+dataset DS class=EVENTS label="Disposition"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col DSSEQ   type=Num  label="Sequence Number"
+col DSTERM  type=Char label="Reported Term for the Disposition Event"
+col DSDECOD type=Char label="Standardized Disposition Term"
+col DSSTDTC type=Char label="Start Date/Time of Disposition Event"
+---
+S1 | DS | S1-001 | 1 | TERMINAL SACRIFICE | TERMINAL SACRIFICE | 2021-03-29T08:00
+S1 | DS | S1-002 | 1 | FOUND DEAD         | FOUND DEAD         | 2021-03-28

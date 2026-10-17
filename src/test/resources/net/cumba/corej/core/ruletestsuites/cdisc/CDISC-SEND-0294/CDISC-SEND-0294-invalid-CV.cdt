@@ -1,0 +1,19 @@
+#!RuleTest
+#test CDISC-SEND-0294 expect=violation domain=CV
+#note "SEND Conformance Rules v5.0, SEND294 (SENDIG v3.1.1 4.4.7.2.3 Text): 'Time points with collections over a duration also typically include the --STINT and --ENINT variables, which specify the start and end of the period over which the assessment was evaluated, based on the --TPTREF anchor.' Condition --STINT ^= null AND --ENINT ^= null, Rule --TPTREF ^= null. Row 2 has the interval but no CVTPTREF -> fires; row 1 is anchored, row 3 has no interval -> silent."
+#library standard=sendig version=3-1-1
+#expectViolationCount 1
+#expectViolationAt row=2 CVSEQ=2
+dataset CV class=FINDINGS label="Cardiovascular System Findings"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col CVSEQ    type=Num  label="Sequence Number"
+col CVTESTCD type=Char label="Test Short Name"
+col CVTPTREF type=Char label="Time Point Reference"
+col CVSTINT  type=Char label="Planned Start of Assessment Interval"
+col CVENINT  type=Char label="Planned End of Assessment Interval"
+---
+S1 | CV | S1-001 | 1 | SYSBP | Day 1 dose | PT0H | PT1H
+S1 | CV | S1-001 | 2 | SYSBP |            | PT1H | PT2H
+S1 | CV | S1-001 | 3 | SYSBP |            |      |

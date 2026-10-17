@@ -1,0 +1,21 @@
+#!RuleTest
+#test CDISC-SEND-0206 expect=violation domain=VS
+#note "SEND Conformance Rules v5.0, SEND206 (SENDIG v3.1.1 6.3.15 Domain Table Header): 'vs.xpt, Vital Signs - Findings. One record per measurement per observation time per subject, Tabulation.' Rows 1 and 2 repeat HR for the same animal, VSDTC, VSTPT and VSTPTNUM (VSNOMDY not declared, dropped from the key) -> both reported. Row 3 is the same test at the next time point -> silent."
+#library standard=sendig version=3-1-1
+#expectViolationCount 2
+#expectViolationAt row=1 VSSEQ=1
+#expectViolationAt row=2 VSSEQ=2
+dataset VS class=FINDINGS label="Vital Signs"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col VSSEQ    type=Num  label="Sequence Number"
+col VSTESTCD type=Char label="Vital Signs Test Short Name"
+col VSORRES  type=Char label="Result or Finding in Original Units"
+col VSDTC    type=Char label="Date/Time of Measurement"
+col VSTPT    type=Char label="Planned Time Point Name"
+col VSTPTNUM type=Num  label="Planned Time Point Number"
+---
+S1 | VS | S1-001 | 1 | HR | 320 | 2021-03-01 | PREDOSE   | 1
+S1 | VS | S1-001 | 2 | HR | 330 | 2021-03-01 | PREDOSE   | 1
+S1 | VS | S1-001 | 3 | HR | 345 | 2021-03-01 | 2H POSTDOSE | 2

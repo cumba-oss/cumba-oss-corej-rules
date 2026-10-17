@@ -1,0 +1,18 @@
+#!RuleTest
+#test CDISC-SEND-0201 expect=violation domain=TF
+#note "SEND Conformance Rules v5.0, SEND201 (SENDIG v3.0 6.3.14, TFDTHREL CDISC Notes): 'Y if the tumor was the cause of death, N if the tumor was not the cause of death, or U for Unknown.' Rule: TFDTHREL = 'Y' OR 'N' OR 'U'. Row 2 carries YES -> fires; rows 1 and 3 (N, U) are permitted."
+#library standard=sendig version=3-0
+#expectViolationCount 1
+#expectViolationAt row=2 TFDTHREL=YES
+dataset TF class=FINDINGS label="Tumor Findings"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col TFSEQ    type=Num  label="Sequence Number"
+col TFTESTCD type=Char label="Tumor Examination Short Name"
+col TFORRES  type=Char label="Result or Finding as Collected"
+col TFDTHREL type=Char label="Relationship to Death"
+---
+S1 | TF | S1-001 | 1 | TUMEX | ADENOMA        | N
+S1 | TF | S1-002 | 1 | TUMEX | ADENOCARCINOMA | YES
+S1 | TF | S1-003 | 1 | TUMEX | LYMPHOMA       | U

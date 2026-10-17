@@ -1,0 +1,18 @@
+#!RuleTest
+#test CDISC-SEND-0233 expect=noViolation domain=TX
+#note "SEND233 (SENDIG v3.1.1 7.4.1.1 Assumption 2): each SETCD carries exactly one SET across its records -> the rule executes and stays silent."
+#library standard=sendig version=3-1-1
+#expectViolationCount 0
+dataset TX class="TRIAL DESIGN" label="Trial Sets"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col SETCD    type=Char label="Set Code"
+col SET      type=Char label="Set Description"
+col TXSEQ    type=Num  label="Sequence Number"
+col TXPARMCD type=Char label="Trial Set Parameter Short Name"
+col TXPARM   type=Char label="Trial Set Parameter"
+col TXVAL    type=Char label="Trial Set Parameter Value"
+---
+S1 | TX | 1 | Control Group             | 1 | TRTDOS | Dose Level | 0
+S1 | TX | 2 | Low-Dose Group, 100 mg/kg | 2 | TRTDOS | Dose Level | 100
+S1 | TX | 2 | Low-Dose Group, 100 mg/kg | 3 | ARMCD  | Arm Code   | 2

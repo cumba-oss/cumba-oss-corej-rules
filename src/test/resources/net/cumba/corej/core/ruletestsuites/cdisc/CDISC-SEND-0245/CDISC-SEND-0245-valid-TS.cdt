@@ -1,0 +1,16 @@
+#!RuleTest
+#test CDISC-SEND-0245 expect=noViolation domain=TS
+#note "SEND245 (SENDIG v3.1.1 7.6.1): one record per Trial Summary parameter value; a parameter with two values has two records (SPECIES RAT and DOG) -> the rule executes and stays silent."
+#library standard=sendig version=3-1-1
+#expectViolationCount 0
+dataset TS class="TRIAL DESIGN" label="Trial Summary"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col TSSEQ    type=Num  label="Sequence Number"
+col TSPARMCD type=Char label="Trial Summary Parameter Short Name"
+col TSPARM   type=Char label="Trial Summary Parameter"
+col TSVAL    type=Char label="Parameter Value"
+---
+S1 | TS | 1 | SSTYP   | Study Type | REPEAT DOSE TOXICITY
+S1 | TS | 1 | SPECIES | Species    | RAT
+S1 | TS | 2 | SPECIES | Species    | DOG

@@ -1,0 +1,21 @@
+#!RuleTest
+#test CDISC-SEND-0360 expect=violation domain=IC
+#note "SEND Conformance Rules v5.0, SEND360 (SENDIG-DART v1.2 5.1.2 Assumption 1.b): 'In cases where two or more fetuses share the same implantation site, there should be one record per fetus, each uniquely identified by FETUSID.' The twins of site 9 both carry FETUSID 2 (rows 2 and 3) -> both reported; site 3's single fetus is silent."
+#library standard=sendig-dart version=1-2
+#expectViolationCount 2
+#expectViolationAt row=2 ICSEQ=2
+#expectViolationAt row=3 ICSEQ=3
+dataset IC class=FINDINGS label="Implantation Classification"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col FETUSID  type=Char label="Fetus Identifier"
+col ICSEQ    type=Num  label="Sequence Number"
+col ICTESTCD type=Char label="Test Short Name"
+col ICSTRESC type=Char label="Standardized Result in Character Format"
+col ICIMPLBL type=Char label="Implantation Site Label"
+col ICRESLOC type=Char label="Result Location of Finding"
+---
+TST01 | IC | TST01-014 | 1 | 1 | IMPSCHCT | ALIVE | 3 | Left Horn
+TST01 | IC | TST01-014 | 2 | 2 | IMPSCHCT | DEAD  | 9 | Right Horn
+TST01 | IC | TST01-014 | 2 | 3 | IMPSCHCT | ALIVE | 9 | Right Horn

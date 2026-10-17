@@ -1,0 +1,18 @@
+#!RuleTest
+#test CDISC-SEND-0253 expect=noViolation domain=RELREC
+#note "SEND253 (SENDIG v3.0 8.3.1 RELTYPE): both dataset-level --SPID sides carry ONE / MANY; the record-level pair needs no RELTYPE -> the rule executes and stays silent."
+#library standard=sendig version=3-0
+#expectViolationCount 0
+dataset RELREC label="Related Records"
+col STUDYID  type=Char label="Study Identifier"
+col RDOMAIN  type=Char label="Related Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col IDVAR    type=Char label="Identifying Variable"
+col IDVARVAL type=Char label="Identifying Variable Value"
+col RELTYPE  type=Char label="Relationship Type"
+col RELID    type=Char label="Relationship Identifier"
+---
+S1 | MA |        | MASPID |   | ONE  | 1
+S1 | MI |        | MISPID |   | MANY | 1
+S1 | MA | S1-001 | MASEQ  | 3 |      | 2
+S1 | MI | S1-001 | MISEQ  | 7 |      | 2

@@ -1,0 +1,22 @@
+#!RuleTest
+#test CDISC-SEND-0331 expect=violation domain=PC
+#note "SEND Conformance Rules v5.0, SEND331 (SENDIG v3.1.1 6.3.11.1 Assumption 7.c): 'When a measurement is identified as being below a limit of quantification threshold in PCSTRESC, PCLLOQ should be populated and PCSTRESU must be populated.' Row 2 (BLQ) has no PCLLOQ and row 3 (BLQ) no PCSTRESU -> both fire; row 1 (BLQ, both populated) and row 4 (quantified) are silent."
+#library standard=sendig version=3-1-1
+#expectViolationCount 2
+#expectViolationAt row=2 PCSEQ=2
+#expectViolationAt row=3 PCSEQ=3
+dataset PC class=FINDINGS label="Pharmacokinetics Concentrations"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col PCSEQ    type=Num  label="Sequence Number"
+col PCTESTCD type=Char label="Test Short Name"
+col PCSTRESC type=Char label="Character Result/Finding in Std Format"
+col PCSTRESN type=Num  label="Numeric Result/Finding in Standard Units"
+col PCSTRESU type=Char label="Standard Units"
+col PCLLOQ   type=Num  label="Lower Limit of Quantitation"
+---
+S1 | PC | S1-001 | 1 | DRUGA | BLQ  |      | ng/mL | 1
+S1 | PC | S1-001 | 2 | DRUGA | BLQ  |      | ng/mL |
+S1 | PC | S1-001 | 3 | DRUGA | BLQ  |      |       | 1
+S1 | PC | S1-001 | 4 | DRUGA | 12.5 | 12.5 | ng/mL |

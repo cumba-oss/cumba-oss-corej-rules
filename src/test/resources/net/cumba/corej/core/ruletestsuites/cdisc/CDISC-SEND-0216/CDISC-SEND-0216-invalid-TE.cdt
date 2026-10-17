@@ -1,0 +1,20 @@
+#!RuleTest
+#test CDISC-SEND-0216 expect=violation domain=TE
+#note "SEND Conformance Rules v5.0, SEND216 (SENDIG v3.1.1 7.2.1.1 Assumptions 2 and 4): 'Each record must have a unique combination of values for ELEMENT, TESTRL, and (TEENRL OR TEDUR)'. Rows 2 and 3 are one Element recorded under two codes with identical ELEMENT, TESTRL, TEENRL and TEDUR -> both reported. Row 4 has the same ELEMENT and TESTRL but a different TEDUR -> a different Element, silent."
+#library standard=sendig version=3-1-1
+#expectViolationCount 2
+#expectViolationAt row=2 ETCD=TRT
+#expectViolationAt row=3 ETCD=TRTA
+dataset TE class="TRIAL DESIGN" label="Trial Elements"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col ETCD    type=Char label="Element Code"
+col ELEMENT type=Char label="Description of Element"
+col TESTRL  type=Char label="Rule for Start of Element"
+col TEENRL  type=Char label="Rule for End of Element"
+col TEDUR   type=Char label="Planned Duration of Element"
+---
+S1 | TE | SCRN | Screening | Arrival at test facility | First dose        | P7D
+S1 | TE | TRT  | Dosing    | First dose               | Day after last dose | P28D
+S1 | TE | TRTA | Dosing    | First dose               | Day after last dose | P28D
+S1 | TE | TRTB | Dosing    | First dose               | Day after last dose | P14D

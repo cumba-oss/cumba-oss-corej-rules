@@ -1,0 +1,20 @@
+#!RuleTest
+#test CDISC-SEND-0200 expect=violation domain=TF
+#note "SEND Conformance Rules v5.0, SEND200 (SENDIG v3.1.1 6.3.14 Domain Table Header): 'tf.xpt, Tumor Findings - Findings. One record per tumor per specimen per subject, Tabulation.' Rows 1 and 2 repeat the same tumor (USUBJID, TFTESTCD, TFSPEC, TFSPID; TFANTREG/TFLAT/TFDIR not declared, so dropped from the key) -> both reported. Row 3 is a second mass (TFSPID MASS 2) of the same animal and specimen -> silent."
+#library standard=sendig version=3-1-1
+#expectViolationCount 2
+#expectViolationAt row=1 TFSEQ=1
+#expectViolationAt row=2 TFSEQ=2
+dataset TF class=FINDINGS label="Tumor Findings"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col TFSEQ    type=Num  label="Sequence Number"
+col TFSPID   type=Char label="Mass Identifier"
+col TFTESTCD type=Char label="Tumor Examination Short Name"
+col TFORRES  type=Char label="Result or Finding as Collected"
+col TFSPEC   type=Char label="Specimen Material Type"
+---
+S1 | TF | S1-001 | 1 | MASS 1 | TUMEX | ADENOMA       | LIVER
+S1 | TF | S1-001 | 2 | MASS 1 | TUMEX | ADENOMA       | LIVER
+S1 | TF | S1-001 | 3 | MASS 2 | TUMEX | ADENOCARCINOMA | LIVER

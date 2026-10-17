@@ -1,0 +1,18 @@
+#!RuleTest
+#test CDISC-SEND-0363 expect=noViolation domain=IC
+#note "SEND363 (SENDIG-DART v1.2 5.1.2 Assumption 4.b): DART IC example 5 - the not-evaluated animal is represented by one record labelled ALL; an evaluated animal's sites carry their own labels -> the rule executes and stays silent."
+#library standard=sendig-dart version=1-2
+#expectViolationCount 0
+dataset IC class=FINDINGS label="Implantation Classification"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col ICSEQ    type=Num  label="Sequence Number"
+col ICTESTCD type=Char label="Test Short Name"
+col ICIMPLBL type=Char label="Implantation Site Label"
+col ICSTAT   type=Char label="Completion Status"
+col ICREASND type=Char label="Reason Not Done"
+col ICSPEC   type=Char label="Specimen Material Type"
+---
+TST05 | IC | TST05-015 | 1 | IMPSCHCT | ALL | NOT DONE | Results not recorded | UTERUS
+TST05 | IC | TST05-017 | 1 | IMPSCHCT | 1   |          |                      | UTERUS

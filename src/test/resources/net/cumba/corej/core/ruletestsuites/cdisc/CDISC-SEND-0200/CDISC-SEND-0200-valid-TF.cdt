@@ -1,0 +1,19 @@
+#!RuleTest
+#test CDISC-SEND-0200 expect=noViolation domain=TF
+#note "SEND200 (SENDIG v3.1.1 6.3.14): one record per tumor per specimen per subject. Two masses of one animal in the same specimen differ by TFSPID; the same mass identifier in a different specimen differs by TFSPEC; a second animal reuses MASS 1 -> every key tuple is distinct, the rule executes and stays silent."
+#library standard=sendig version=3-1-1
+#expectViolationCount 0
+dataset TF class=FINDINGS label="Tumor Findings"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col TFSEQ    type=Num  label="Sequence Number"
+col TFSPID   type=Char label="Mass Identifier"
+col TFTESTCD type=Char label="Tumor Examination Short Name"
+col TFORRES  type=Char label="Result or Finding as Collected"
+col TFSPEC   type=Char label="Specimen Material Type"
+---
+S1 | TF | S1-001 | 1 | MASS 1 | TUMEX | ADENOMA        | LIVER
+S1 | TF | S1-001 | 2 | MASS 2 | TUMEX | ADENOCARCINOMA | LIVER
+S1 | TF | S1-001 | 3 | MASS 1 | TUMEX | ADENOMA        | KIDNEY
+S1 | TF | S1-002 | 1 | MASS 1 | TUMEX | ADENOMA        | LIVER

@@ -1,0 +1,20 @@
+#!RuleTest
+#test CDISC-SEND-0226 expect=violation domain=TA
+#note "SEND Conformance Rules v5.0, SEND226 (SENDIG v3.1.1 7.3.1.1 Assumption 3): 'Although the values of TAETORD need not always be consecutive, the values must always be populated according to the correct order of the Elements within an Arm'. Rule: TAETORD is unique within an ARM. Arm 1 uses TAETORD 2 twice (rows 2 and 3) -> both reported; arm 2 reuses the values 1 and 2 of arm 1, which is lawful -> silent."
+#library standard=sendig version=3-1-1
+#expectViolationCount 2
+#expectViolationAt row=2 ETCD=TRT
+#expectViolationAt row=3 ETCD=REC
+dataset TA class="TRIAL DESIGN" label="Trial Arms"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col ARMCD   type=Char label="Planned Arm Code"
+col ARM     type=Char label="Description of Planned Arm"
+col TAETORD type=Num  label="Planned Order of Element within Arm"
+col ETCD    type=Char label="Element Code"
+---
+S1 | TA | 1 | Control  | 1 | SCRN
+S1 | TA | 1 | Control  | 2 | TRT
+S1 | TA | 1 | Control  | 2 | REC
+S1 | TA | 2 | Low dose | 1 | SCRN
+S1 | TA | 2 | Low dose | 2 | TRT

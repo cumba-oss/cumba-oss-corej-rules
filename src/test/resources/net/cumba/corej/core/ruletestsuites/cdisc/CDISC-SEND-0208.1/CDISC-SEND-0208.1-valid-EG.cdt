@@ -1,0 +1,18 @@
+#!RuleTest
+#test CDISC-SEND-0208.1 expect=noViolation domain=EG
+#note "SEND208.1 (SENDIG v3.1.1 6.3.16): the ECG reference is part of the record key, so two tracings taken at the same EGDTC for the same test are two records (rows 1 and 2) -> silent. The SENDIG v3.0 key of SEND208 (no EGREFID) would collide on exactly these rows."
+#library standard=sendig version=3-1-1
+#expectViolationCount 0
+dataset EG class=FINDINGS label="Electrocardiogram Test Results"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col EGSEQ    type=Num  label="Sequence Number"
+col EGREFID  type=Char label="ECG Reference ID"
+col EGTESTCD type=Char label="ECG Test Short Name"
+col EGORRES  type=Char label="Result or Finding in Original Units"
+col EGDTC    type=Char label="Date/Time of ECG"
+---
+S1 | EG | S1-001 | 1 | ECG1 | QTCBAG | 250 | 2021-03-01T09:00
+S1 | EG | S1-001 | 2 | ECG2 | QTCBAG | 252 | 2021-03-01T09:00
+S1 | EG | S1-001 | 3 | ECG1 | PRAG   | 95  | 2021-03-01T09:00

@@ -1,0 +1,19 @@
+#!RuleTest
+#test CDISC-SEND-0360 expect=noViolation domain=IC
+#note "SEND360 (SENDIG-DART v1.2 5.1.2 Assumption 1.b): the twins of site 9 carry distinct FETUSIDs (DART 1.2 IC example 1, rows 9-10) -> the rule executes and stays silent."
+#library standard=sendig-dart version=1-2
+#expectViolationCount 0
+dataset IC class=FINDINGS label="Implantation Classification"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col FETUSID  type=Char label="Fetus Identifier"
+col ICSEQ    type=Num  label="Sequence Number"
+col ICTESTCD type=Char label="Test Short Name"
+col ICSTRESC type=Char label="Standardized Result in Character Format"
+col ICIMPLBL type=Char label="Implantation Site Label"
+col ICRESLOC type=Char label="Result Location of Finding"
+---
+TST01 | IC | TST01-014 | 1 | 1 | IMPSCHCT | ALIVE | 3 | Left Horn
+TST01 | IC | TST01-014 | 2 | 2 | IMPSCHCT | DEAD  | 9 | Right Horn
+TST01 | IC | TST01-014 | 3 | 3 | IMPSCHCT | ALIVE | 9 | Right Horn

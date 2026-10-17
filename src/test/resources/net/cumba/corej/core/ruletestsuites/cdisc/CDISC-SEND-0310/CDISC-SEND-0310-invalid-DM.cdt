@@ -1,0 +1,18 @@
+#!RuleTest
+#test CDISC-SEND-0310 expect=violation domain=DM
+#note "SEND Conformance Rules v5.0, SEND310 (SENDIG v3.1.1 5.1.1.1 Assumption 6): 'Trial Sets (TX) can have multiple species and/or strains if they are different by set.' Rule: 'DM records with different values for DM.STRAIN must have different values for DM.SETCD.' Set 1 holds two WISTAR and one SPRAGUE-DAWLEY animal -> the minority record (row 3) is reported; set 2 is consistent -> silent."
+#library standard=sendig version=3-1-1
+#expectViolationCount 1
+#expectViolationAt row=3 USUBJID=S1-003
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col SPECIES type=Char label="Species"
+col STRAIN  type=Char label="Strain/Substrain"
+col SETCD   type=Char label="Set Code"
+---
+S1 | DM | S1-001 | RAT | WISTAR         | 1
+S1 | DM | S1-002 | RAT | WISTAR         | 1
+S1 | DM | S1-003 | RAT | SPRAGUE-DAWLEY | 1
+S1 | DM | S1-004 | RAT | WISTAR         | 2

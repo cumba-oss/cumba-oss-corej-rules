@@ -1,0 +1,19 @@
+#!RuleTest
+#test CDISC-SEND-0373 expect=violation domain=FX
+#note "SEND Conformance Rules v5.0, SEND373 (SENDIG-DART v1.2 5.4.1 FXDISTR CDISC Notes): 'Multiple terms are not allowed for this variable'. Rule: only one term from the DSTRBN controlled list is present OR one extended term is present. Row 2's FXDISTR FOCAL;MULTIFOCAL fires; row 1 is a single term and row 3 is empty -> silent."
+#library standard=sendig-dart version=1-2
+#expectViolationCount 1
+#expectViolationAt row=2 FXSEQ=2
+dataset FX class=FINDINGS label="Fetal Pathology Findings"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col FETUSID  type=Char label="Fetus Identifier"
+col FXSEQ    type=Num  label="Sequence Number"
+col FXTESTCD type=Char label="Test Short Name"
+col FXSTRESC type=Char label="Standardized Result in Character Format"
+col FXDISTR  type=Char label="Distribution Pattern of Finding"
+---
+TST01 | FX | TST01-014 | 1 | 1 | FVISCEX | HEMORRHAGE   | FOCAL
+TST01 | FX | TST01-014 | 1 | 2 | FVISCEX | HEMORRHAGE   | FOCAL;MULTIFOCAL
+TST01 | FX | TST01-014 | 2 | 3 | FVISCEX | UNREMARKABLE |

@@ -1,0 +1,21 @@
+#!RuleTest
+#test CDISC-SEND-0354 expect=violation domain=SJ
+#note "SEND Conformance Rules v5.0, SEND354 (SENDIG-DART v1.2 4.1.2 Assumption 7): 'The values of SJSTDTC provide the chronological order of the actual subject Stages. SJSEQ should be assigned to be consistent with the chronological order of the Stages per subject.' Animal 0001's SJSEQ 1 starts after SJSEQ 2 -> its unsorted group (rows 1-2) is reported; animal 0002 is numbered in date order -> silent."
+#library standard=sendig-dart version=1-2
+#expectViolationCount 2
+#expectViolationAt row=1 USUBJID=PPD-0001
+#expectViolationAt row=2 USUBJID=PPD-0001
+dataset SJ class="SPECIAL PURPOSE" label="Subject Repro Stages"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col SJSEQ   type=Num  label="Sequence Number"
+col RSTGCD  type=Char label="Repro Stage Code"
+col RSTAGE  type=Char label="Description of Repro Stage"
+col SJSTDTC type=Char label="Start Date/Time of Repro Stage"
+col RPHASE  type=Char label="Repro Phase"
+---
+PPD1 | SJ | PPD-0001 | 1 | GEST | Gestation | 2021-04-01 | GESTATION
+PPD1 | SJ | PPD-0001 | 2 | PREM | Premating | 2021-03-15 | PREMATING
+PPD1 | SJ | PPD-0002 | 1 | PREM | Premating | 2021-03-15 | PREMATING
+PPD1 | SJ | PPD-0002 | 2 | GEST | Gestation | 2021-04-01 | GESTATION

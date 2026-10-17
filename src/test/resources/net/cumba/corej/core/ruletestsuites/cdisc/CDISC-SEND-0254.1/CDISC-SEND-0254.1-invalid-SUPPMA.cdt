@@ -1,0 +1,23 @@
+#!RuleTest
+#test CDISC-SEND-0254.1 expect=violation domain=SUPPMA
+#note "SEND Conformance Rules v5.0, SEND254.1 (SENDIG v3.1.1 8.3 Domain Table Header): 'supp--.xpt ... One record per supplemental qualifier per related parent domain record(s), Tabulation.' The SENDIG 8.3 mass-size example: MASSWDTH for MASS A is given twice (rows 1 and 2) -> both reported; MASSLGTH (row 3) is single -> silent."
+#library standard=sendig version=3-1-1
+#expectViolationCount 2
+#expectViolationAt row=1 QVAL="6 mm"
+#expectViolationAt row=2 QVAL="7 mm"
+dataset SUPPMA label="Supplemental Qualifiers for MA"
+col STUDYID  type=Char label="Study Identifier"
+col RDOMAIN  type=Char label="Related Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col POOLID   type=Char label="Pool Identifier"
+col IDVAR    type=Char label="Identifying Variable"
+col IDVARVAL type=Char label="Identifying Variable Value"
+col QNAM     type=Char label="Qualifier Variable Name"
+col QLABEL   type=Char label="Qualifier Variable Label"
+col QVAL     type=Char label="Data Value"
+col QORIG    type=Char label="Origin"
+col QEVAL    type=Char label="Evaluator"
+---
+1996001 | MA | 199601-101 |  | MASPID | MASS A | MASSWDTH | Mass Width  | "6 mm"           | COLLECTED | PATHOLOGIST
+1996001 | MA | 199601-101 |  | MASPID | MASS A | MASSWDTH | Mass Width  | "7 mm"           | COLLECTED | PATHOLOGIST
+1996001 | MA | 199601-101 |  | MASPID | MASS A | MASSLGTH | Mass Length | approximately 8 mm | COLLECTED | PATHOLOGIST

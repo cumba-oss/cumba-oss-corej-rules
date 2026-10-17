@@ -1,0 +1,19 @@
+#!RuleTest
+#test CDISC-SEND-0368 expect=violation domain=PY
+#note "SEND Conformance Rules v5.0, SEND368 (SENDIG-DART v1.2 5.2.2 Assumption 8): 'When the corpora lutea count is recorded separately for each ovary, there should be a record for each location (PYRESLOC).' Condition: more than one record for one test per USUBJID; Rule: their PYRESLOC values differ. Both implantation counts of the animal name LEFT UTERINE HORN (rows 1 and 2) -> both reported; the right-horn count is silent."
+#library standard=sendig-dart version=1-2
+#expectViolationCount 2
+#expectViolationAt row=1 PYSEQ=1
+#expectViolationAt row=2 PYSEQ=2
+dataset PY class=FINDINGS label="Nonclinical Pregnancy Results"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col PYSEQ    type=Num  label="Sequence Number"
+col PYTESTCD type=Char label="Test Short Name"
+col PYORRES  type=Char label="Result or Finding in Original Units"
+col PYRESLOC type=Char label="Result Location of Finding"
+---
+99861 | PY | 99861-01 | 1 | IMPLNTCT | 6 | UTERINE HORN, LEFT
+99861 | PY | 99861-01 | 2 | IMPLNTCT | 7 | UTERINE HORN, LEFT
+99861 | PY | 99861-01 | 3 | IMPLNTCT | 5 | UTERINE HORN, RIGHT

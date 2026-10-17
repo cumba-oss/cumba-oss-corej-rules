@@ -1,0 +1,18 @@
+#!RuleTest
+#test CDISC-SEND-0373 expect=noViolation domain=FX
+#note "SEND373 (SENDIG-DART v1.2 5.4.1 FXDISTR): every populated FXDISTR is a single term -> the rule executes and stays silent."
+#library standard=sendig-dart version=1-2
+#expectViolationCount 0
+dataset FX class=FINDINGS label="Fetal Pathology Findings"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col FETUSID  type=Char label="Fetus Identifier"
+col FXSEQ    type=Num  label="Sequence Number"
+col FXTESTCD type=Char label="Test Short Name"
+col FXSTRESC type=Char label="Standardized Result in Character Format"
+col FXDISTR  type=Char label="Distribution Pattern of Finding"
+---
+TST01 | FX | TST01-014 | 1 | 1 | FVISCEX | HEMORRHAGE   | FOCAL
+TST01 | FX | TST01-014 | 1 | 2 | FVISCEX | HEMORRHAGE   | MULTIFOCAL
+TST01 | FX | TST01-014 | 2 | 3 | FVISCEX | UNREMARKABLE |

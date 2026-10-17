@@ -1,0 +1,19 @@
+#!RuleTest
+#test CDISC-SEND-0264 expect=violation domain=LB
+#note "SEND Conformance Rules v5.0, SEND264 (SENDIG v3.1.1 4.5.1.1 Text): 'The variable --STRESC is either derived by the conversion of values in --ORRES to values with standard units, or by the assignment of the value of --ORRES'. Condition --ORRES = null, Rule --STRESC = null. Row 2 has LBORRES empty but LBSTRESC 45 -> fires; row 1 has both, row 3 has neither -> silent."
+#library standard=sendig version=3-1-1
+#expectViolationCount 1
+#expectViolationAt row=2 LBSEQ=2
+dataset LB class=FINDINGS label="Laboratory Test Results"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col LBSEQ    type=Num  label="Sequence Number"
+col LBTESTCD type=Char label="Lab Test or Examination Short Name"
+col LBORRES  type=Char label="Result or Finding in Original Units"
+col LBSTRESC type=Char label="Character Result/Finding in Std Format"
+col LBSTAT   type=Char label="Completion Status"
+---
+S1 | LB | S1-001 | 1 | ALT  | 40 | 40 |
+S1 | LB | S1-001 | 2 | AST  |    | 45 |
+S1 | LB | S1-001 | 3 | GLUC |    |    | NOT DONE

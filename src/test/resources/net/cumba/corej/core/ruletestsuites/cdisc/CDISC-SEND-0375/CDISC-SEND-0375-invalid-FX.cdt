@@ -1,0 +1,21 @@
+#!RuleTest
+#test CDISC-SEND-0375 expect=violation domain=FX
+#note "SEND Conformance Rules v5.0, SEND375 (SENDIG-DART v1.2 5.4.2 Assumption 5.d): 'FXRESCAT should be populated, with the following exceptions: If FXSTRESC is UNREMARKABLE or FXSTAT is NOT DONE.' Row 2 (UNREMARKABLE) and row 3 (NOT DONE) carry a FXRESCAT -> both fire; row 1 is a finding with its category -> silent."
+#library standard=sendig-dart version=1-2
+#expectViolationCount 2
+#expectViolationAt row=2 FXSEQ=2
+#expectViolationAt row=3 FXSEQ=3
+dataset FX class=FINDINGS label="Fetal Pathology Findings"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col FETUSID  type=Char label="Fetus Identifier"
+col FXSEQ    type=Num  label="Sequence Number"
+col FXTESTCD type=Char label="Test Short Name"
+col FXSTRESC type=Char label="Standardized Result in Character Format"
+col FXRESCAT type=Char label="Result Category"
+col FXSTAT   type=Char label="Completion Status"
+---
+TST01 | FX | TST01-014 | 1 | 1 | FVISCEX | DILATED      | VARIATION |
+TST01 | FX | TST01-014 | 2 | 2 | FVISCEX | UNREMARKABLE | VARIATION |
+TST01 | FX | TST01-014 | 3 | 3 | FVISCEX |              | VARIATION | NOT DONE

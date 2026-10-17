@@ -1,0 +1,19 @@
+#!RuleTest
+#test CDISC-SEND-0258.1 expect=noViolation domain=CO
+#note "SEND258.1 (SENDIG v3.1.1 8.4): every comment without parent linkage identifies its subject (USUBJID) or pool (POOLID); the record comment carries RDOMAIN/IDVAR/IDVARVAL -> the rule executes and stays silent."
+#library standard=sendig version=3-1-1
+#expectViolationCount 0
+dataset CO class="SPECIAL PURPOSE" label="Comments"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col RDOMAIN  type=Char label="Related Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col POOLID   type=Char label="Pool Identifier"
+col COSEQ    type=Num  label="Sequence Number"
+col IDVAR    type=Char label="Identifying Variable"
+col IDVARVAL type=Char label="Identifying Variable Value"
+col COVAL    type=Char label="Comment"
+---
+S1 | CO |    | S1-001 |    | 1 |       |   | Animal was hyperactive throughout the study
+S1 | CO |    |        | P1 | 2 |       |   | Pool collected late
+S1 | CO | LB | S1-002 |    | 3 | LBSEQ | 3 | Sample hemolyzed

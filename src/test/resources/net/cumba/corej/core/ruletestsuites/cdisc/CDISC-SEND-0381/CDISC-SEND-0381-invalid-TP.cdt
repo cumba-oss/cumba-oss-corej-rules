@@ -1,0 +1,20 @@
+#!RuleTest
+#test CDISC-SEND-0381 expect=violation domain=TP
+#note "SEND Conformance Rules v5.0, SEND381 (SENDIG-DART v1.2 6.2.2 Assumption 2): 'A Stage cannot span more than one Repro Phase (RPHASE)'. Stage GEST sits in GESTATION on paths EFD and PPND but in LACTATION on path X (row 3) -> the minority record is reported; LACT is consistent -> silent."
+#library standard=sendig-dart version=1-2
+#expectViolationCount 1
+#expectViolationAt row=3 RPATHCD=X
+dataset TP class="TRIAL DESIGN" label="Trial Repro Paths"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col RPATHCD  type=Char label="Repro Path Code"
+col RPATH    type=Char label="Description of Repro Path"
+col TPSTGORD type=Num  label="Planned Order of Repro Stage"
+col RSTGCD   type=Char label="Repro Stage Code"
+col RPHASE   type=Char label="Repro Phase"
+col RPRFDY   type=Num  label="Planned Repro Phase Day of First Exposure"
+---
+EFD111 | TP | EFD  | Embryo-Fetal Development | 1 | GEST | GESTATION | 0
+EFD111 | TP | PPND | Pre/Postnatal            | 1 | GEST | GESTATION | 0
+EFD111 | TP | X    | Cross-fostered           | 1 | GEST | LACTATION | 0
+EFD111 | TP | PPND | Pre/Postnatal            | 2 | LACT | LACTATION | 0

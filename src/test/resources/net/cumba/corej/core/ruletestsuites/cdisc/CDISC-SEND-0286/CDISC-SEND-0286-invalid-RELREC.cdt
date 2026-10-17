@@ -1,0 +1,23 @@
+#!RuleTest
+#test CDISC-SEND-0286 expect=violation domain=RELREC
+#note "SEND Conformance Rules v5.0, SEND286 (SENDIG v3.1.1 8.2.1 Assumption 3): 'Record-to-record relationships (USUBJID or POOLID, and IDVARVAL are populated; RELTYPE is null)'. Row 2 is record-level (IDVARVAL 5) but names neither subject nor pool -> fires; row 3 is record-level with RELTYPE ONE -> fires. Row 1 (subject-keyed), row 4 (pool-keyed) and the dataset-level rows 5-6 (IDVARVAL empty, outside the Condition) are silent."
+#library standard=sendig version=3-1-1
+#expectViolationCount 2
+#expectViolationAt row=2 IDVARVAL=5
+#expectViolationAt row=3 RELTYPE=ONE
+dataset RELREC label="Related Records"
+col STUDYID  type=Char label="Study Identifier"
+col RDOMAIN  type=Char label="Related Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col POOLID   type=Char label="Pool Identifier"
+col IDVAR    type=Char label="Identifying Variable"
+col IDVARVAL type=Char label="Identifying Variable Value"
+col RELTYPE  type=Char label="Relationship Type"
+col RELID    type=Char label="Relationship Identifier"
+---
+S1 | LB | S1-001 |    | LBSEQ  | 12 |      | R1
+S1 | CL |        |    | CLSEQ  | 5  |      | R1
+S1 | MA | S1-002 |    | MASEQ  | 3  | ONE  | R2
+S1 | PC |        | P1 | PCSEQ  | 1  |      | R3
+S1 | MA |        |    | MASPID |    | ONE  | R4
+S1 | MI |        |    | MISPID |    | MANY | R4

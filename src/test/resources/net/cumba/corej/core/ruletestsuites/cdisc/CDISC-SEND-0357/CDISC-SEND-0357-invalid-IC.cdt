@@ -1,0 +1,23 @@
+#!RuleTest
+#test CDISC-SEND-0357 expect=violation domain=IC
+#note "SEND Conformance Rules v5.0, SEND357 (SENDIG-DART v1.2 5.1.1 ICRESLOC CDISC Notes): 'Should be populated if ICIMPLBL is unique per horn but not unique per subject.' Condition: duplicate ICIMPLBL per USUBJID. Site label 1 is used in both horns of the same animal with ICRESLOC empty (rows 1 and 2) -> both reported; site label 2 is unique within the animal (row 3, ICRESLOC empty) -> silent; site label 3 repeats across the horns with ICRESLOC populated (rows 4 and 5) -> silent. Those two rows also keep ICRESLOC populated somewhere in the dataset: with ICRESLOC empty on every record the engine folds the findings into one dataset-level finding (Message_Folded), measured."
+#library standard=sendig-dart version=1-2
+#expectViolationCount 2
+#expectViolationAt row=1 ICSEQ=1
+#expectViolationAt row=2 ICSEQ=2
+dataset IC class=FINDINGS label="Implantation Classification"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col FETUSID  type=Char label="Fetus Identifier"
+col ICSEQ    type=Num  label="Sequence Number"
+col ICTESTCD type=Char label="Test Short Name"
+col ICSTRESC type=Char label="Standardized Result in Character Format"
+col ICIMPLBL type=Char label="Implantation Site Label"
+col ICRESLOC type=Char label="Result Location of Finding"
+---
+TST01 | IC | TST01-014 | 1 | 1 | IMPSCHCT | ALIVE | 1 |
+TST01 | IC | TST01-014 | 2 | 2 | IMPSCHCT | ALIVE | 1 |
+TST01 | IC | TST01-014 | 3 | 3 | IMPSCHCT | ALIVE | 2 |
+TST01 | IC | TST01-014 | 4 | 4 | IMPSCHCT | ALIVE | 3 | Left Horn
+TST01 | IC | TST01-014 | 5 | 5 | IMPSCHCT | ALIVE | 3 | Right Horn

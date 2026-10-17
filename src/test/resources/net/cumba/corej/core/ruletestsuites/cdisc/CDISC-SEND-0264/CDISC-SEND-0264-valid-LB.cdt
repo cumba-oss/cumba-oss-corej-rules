@@ -1,0 +1,18 @@
+#!RuleTest
+#test CDISC-SEND-0264 expect=noViolation domain=LB
+#note "SEND264 (SENDIG v3.1.1 4.5.1.1): LBSTRESC is populated only where LBORRES is; the not-done record has both empty -> the rule executes and stays silent."
+#library standard=sendig version=3-1-1
+#expectViolationCount 0
+dataset LB class=FINDINGS label="Laboratory Test Results"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col LBSEQ    type=Num  label="Sequence Number"
+col LBTESTCD type=Char label="Lab Test or Examination Short Name"
+col LBORRES  type=Char label="Result or Finding in Original Units"
+col LBSTRESC type=Char label="Character Result/Finding in Std Format"
+col LBSTAT   type=Char label="Completion Status"
+---
+S1 | LB | S1-001 | 1 | ALT  | 40   | 40   |
+S1 | LB | S1-001 | 2 | AST  | 0.75 | 0.75 |
+S1 | LB | S1-001 | 3 | GLUC |      |      | NOT DONE

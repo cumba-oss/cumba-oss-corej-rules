@@ -1,0 +1,20 @@
+#!RuleTest
+#test CDISC-SEND-0372 expect=violation domain=FX
+#note "SEND Conformance Rules v5.0, SEND372 (SENDIG-DART v1.2 5.4.1 Domain Table Header): 'fx.xpt, Fetal Pathology Findings - Findings. One record per test per location per finding per fetus per subject, Tabulation.' Fetus 1's visceral finding in the same location is recorded twice (rows 1 and 2) -> both reported; the same finding in another location (row 3) is silent. FXLOC/FXLAT are not declared and drop out of the key."
+#library standard=sendig-dart version=1-2
+#expectViolationCount 2
+#expectViolationAt row=1 FXSEQ=1
+#expectViolationAt row=2 FXSEQ=2
+dataset FX class=FINDINGS label="Fetal Pathology Findings"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col FETUSID  type=Char label="Fetus Identifier"
+col FXSEQ    type=Num  label="Sequence Number"
+col FXTESTCD type=Char label="Test Short Name"
+col FXSTRESC type=Char label="Standardized Result in Character Format"
+col FXRESLOC type=Char label="Result Location of Finding"
+---
+TST01 | FX | TST01-014 | 1 | 1 | FVISCEX | DILATED | KIDNEY, PELVIS
+TST01 | FX | TST01-014 | 1 | 2 | FVISCEX | DILATED | KIDNEY, PELVIS
+TST01 | FX | TST01-014 | 1 | 3 | FVISCEX | DILATED | URETER

@@ -1,0 +1,16 @@
+#!RuleTest
+#test CDISC-SEND-0377 expect=violation domain=TT
+#note "SEND Conformance Rules v5.0, SEND377 (SENDIG-DART v1.2 6.2.1 RSTGCD CDISC Notes): 'Max 8 characters. Does not have special character restrictions.' Row 2's RSTGCD GESTATION1 has 10 characters -> fires; row 1's 8-character LACTATN1 sits on the limit -> silent."
+#library standard=sendig-dart version=1-2
+#expectViolationCount 1
+#expectViolationAt row=2 RSTGCD=GESTATION1
+dataset TT class="TRIAL DESIGN" label="Trial Repro Stages"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col RSTGCD  type=Char label="Repro Stage Code"
+col RSTAGE  type=Char label="Description of Repro Stage"
+col TTSTRL  type=Char label="Rule for Start of Repro Stage"
+col TTDUR   type=Char label="Planned Duration of Repro Stage"
+---
+111209 | TT | LACTATN1   | Lactation | Parturition            | P21D
+111209 | TT | GESTATION1 | Gestation | Confirmation of Mating | P19D

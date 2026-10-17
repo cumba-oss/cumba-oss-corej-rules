@@ -1,0 +1,19 @@
+#!RuleTest
+#test CDISC-SEND-0376 expect=violation domain=TT
+#note "SEND Conformance Rules v5.0, SEND376 (SENDIG-DART v1.2 6.2.1 Domain Table Header): 'tt.xpt, Trial Repro Stages - Trial Design. One record per planned Stage, Tabulation.' Stage GEST is defined twice (rows 2 and 3) -> both reported; PREM is defined once -> silent."
+#library standard=sendig-dart version=1-2
+#expectViolationCount 2
+#expectViolationAt row=2 RSTGCD=GEST
+#expectViolationAt row=3 RSTGCD=GEST
+dataset TT class="TRIAL DESIGN" label="Trial Repro Stages"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col RSTGCD  type=Char label="Repro Stage Code"
+col RSTAGE  type=Char label="Description of Repro Stage"
+col TTSTRL  type=Char label="Rule for Start of Repro Stage"
+col TTENRL  type=Char label="Rule for End of Repro Stage"
+col TTDUR   type=Char label="Planned Duration of Repro Stage"
+---
+111209 | TT | PREM | Premating | Start of cohabitation  | Confirmation of Mating          | P14D
+111209 | TT | GEST | Gestation | Confirmation of Mating | Scheduled C-section Sacrifice   | P19D
+111209 | TT | GEST | Gestation | Confirmation of Mating | Scheduled C-section Sacrifice   | P20D

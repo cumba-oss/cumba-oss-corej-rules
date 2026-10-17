@@ -1,0 +1,23 @@
+#!RuleTest
+#test CDISC-SEND-0355 expect=violation domain=IC
+#note "SEND Conformance Rules v5.0, SEND355 (SENDIG-DART v1.2 5.1.1 Domain Table Header): 'ic.xpt, Implantation Classification - Findings. One record per implantation site per fetus per subject, Tabulation.' Implantation site 3 with fetus 1 is recorded twice (rows 2 and 3) -> both reported; site 1 (no fetus) and the twins of site 9 (fetuses 2 and 3, the DART example 1 shape) are distinct -> silent."
+#library standard=sendig-dart version=1-2
+#expectViolationCount 2
+#expectViolationAt row=2 ICSEQ=2
+#expectViolationAt row=3 ICSEQ=3
+dataset IC class=FINDINGS label="Implantation Classification"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col FETUSID  type=Char label="Fetus Identifier"
+col ICSEQ    type=Num  label="Sequence Number"
+col ICTESTCD type=Char label="Test Short Name"
+col ICSTRESC type=Char label="Standardized Result in Character Format"
+col ICIMPLBL type=Char label="Implantation Site Label"
+col ICRESLOC type=Char label="Result Location of Finding"
+---
+TST01 | IC | TST01-014 |   | 1 | IMPSCHCT | EARLY RESORPTION | 1 | Left Horn
+TST01 | IC | TST01-014 | 1 | 2 | IMPSCHCT | ALIVE            | 3 | Left Horn
+TST01 | IC | TST01-014 | 1 | 3 | IMPSCHCT | ALIVE            | 3 | Left Horn
+TST01 | IC | TST01-014 | 2 | 4 | IMPSCHCT | DEAD             | 9 | Right Horn
+TST01 | IC | TST01-014 | 3 | 5 | IMPSCHCT | ALIVE            | 9 | Right Horn

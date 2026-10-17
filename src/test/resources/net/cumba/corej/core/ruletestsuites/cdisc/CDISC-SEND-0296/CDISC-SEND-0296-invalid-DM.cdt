@@ -1,0 +1,18 @@
+#!RuleTest
+#test CDISC-SEND-0296 expect=violation domain=DM
+#note "SEND Conformance Rules v5.0, SEND296 (SENDIG v3.1.1 4.3.1 Text): 'The SEND CT indicates whether a particular codelist is extensible or not.' Condition: the codelist is non-extensible; Rule: only terms from the CDISC published CT codelist are used. SEX binds the non-extensible SEX codelist (M/F/U): row 2's X fires. SPECIES binds the EXTENSIBLE SPECIES codelist, so row 2's HAMSTER is outside the Condition and silent. Rows 1 and 3 use codelist terms."
+#library standard=sendig version=3-1-1
+#library variable-metadata DM SEX codelist=SEX codelist_extensible=false codelist_coded_values="[\"M\",\"F\",\"U\"]"
+#library variable-metadata DM SPECIES codelist=SPECIES codelist_extensible=true codelist_coded_values="[\"RAT\",\"MOUSE\"]"
+#expectViolationCount 1
+#expectViolationAt variable_name=SEX variable_value=X
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col SEX     type=Char label="Sex"
+col SPECIES type=Char label="Species"
+---
+S1 | DM | 001 | M | RAT
+S1 | DM | 002 | X | HAMSTER
+S1 | DM | 003 | F | MOUSE

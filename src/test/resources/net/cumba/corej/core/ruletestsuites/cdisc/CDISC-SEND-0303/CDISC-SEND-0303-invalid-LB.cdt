@@ -1,0 +1,17 @@
+#!RuleTest
+#test CDISC-SEND-0303 expect=violation domain=LB
+#note "SEND Conformance Rules v5.0, SEND303 (SENDIG v3.1.1 4.2.9 Text / 6.2.1 DSUSCHFL CDISC Notes): 'The Unscheduled Flag (--USCHFL) variable is populated when the timing of a performed test or observation was not driven by the study schedule.' / 'Expected values are Y or null.' Row 2 carries N -> fires; row 1 (Y) and row 3 (null) are lawful."
+#library standard=sendig version=3-1-1
+#expectViolationCount 1
+#expectViolationAt row=2 LBUSCHFL=N
+dataset LB class=FINDINGS label="Laboratory Test Results"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col LBSEQ    type=Num  label="Sequence Number"
+col LBTESTCD type=Char label="Lab Test or Examination Short Name"
+col LBUSCHFL type=Char label="Unscheduled Flag"
+---
+S1 | LB | S1-001 | 1 | ALT | Y
+S1 | LB | S1-001 | 2 | AST | N
+S1 | LB | S1-001 | 3 | ALT |

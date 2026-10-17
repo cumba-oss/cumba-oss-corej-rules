@@ -1,0 +1,19 @@
+#!RuleTest
+#test CDISC-SEND-0352 expect=violation domain=SJ
+#note "SEND Conformance Rules v5.0, SEND352 (SENDIG-DART v1.2 4.1.2 Assumption 6): 'The value of RSTGCD for an unplanned stage is UNPLAN and SJUPDES should be populated with a description of the unplanned Stage.' Row 2 (UNPLAN) has SJUPDES empty -> fires; row 1 is planned, row 3 (UNPLAN) is described -> silent."
+#library standard=sendig-dart version=1-2
+#expectViolationCount 1
+#expectViolationAt row=2 SJSEQ=2
+dataset SJ class="SPECIAL PURPOSE" label="Subject Repro Stages"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col SJSEQ   type=Num  label="Sequence Number"
+col RSTGCD  type=Char label="Repro Stage Code"
+col RSTAGE  type=Char label="Description of Repro Stage"
+col SJUPDES type=Char label="Description of Unplanned Repro Stage"
+col SJSTDTC type=Char label="Start Date/Time of Repro Stage"
+---
+EFD111 | SJ | EFD111-0001 | 1 | GEST   | Gestation28D |                   | 2007-03-01
+EFD111 | SJ | EFD111-0001 | 2 | UNPLAN |              |                   | 2007-03-20
+EFD111 | SJ | EFD111-0003 | 1 | UNPLAN |              | Early termination | 2007-03-01

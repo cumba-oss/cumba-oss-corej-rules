@@ -1,0 +1,17 @@
+#!RuleTest
+#test CDISC-SEND-0208 expect=noViolation domain=EG
+#note "SEND208 (SENDIG v3.0 6.3.16): one record per test per observation time per subject. The same test at two times and two tests at one time -> all distinct, the rule executes and stays silent."
+#library standard=sendig version=3-0
+#expectViolationCount 0
+dataset EG class=FINDINGS label="ECG Test Results"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col EGSEQ    type=Num  label="Sequence Number"
+col EGTESTCD type=Char label="ECG Test Short Name"
+col EGORRES  type=Char label="Result or Finding in Original Units"
+col EGDTC    type=Char label="Date/Time of ECG"
+---
+S1 | EG | S1-001 | 1 | QTCBAG | 250 | 2021-03-01T09:00
+S1 | EG | S1-001 | 2 | QTCBAG | 255 | 2021-03-08T09:00
+S1 | EG | S1-001 | 3 | PRAG   | 95  | 2021-03-01T09:00

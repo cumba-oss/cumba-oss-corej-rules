@@ -1,0 +1,17 @@
+#!RuleTest
+#test CDISC-SEND-0201 expect=noViolation domain=TF
+#note "SEND201 (SENDIG v3.0 6.3.14): TFDTHREL takes Y, N or U. Every record uses one of the three -> the rule executes and stays silent."
+#library standard=sendig version=3-0
+#expectViolationCount 0
+dataset TF class=FINDINGS label="Tumor Findings"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col TFSEQ    type=Num  label="Sequence Number"
+col TFTESTCD type=Char label="Tumor Examination Short Name"
+col TFORRES  type=Char label="Result or Finding as Collected"
+col TFDTHREL type=Char label="Relationship to Death"
+---
+S1 | TF | S1-001 | 1 | TUMEX | ADENOMA        | N
+S1 | TF | S1-002 | 1 | TUMEX | ADENOCARCINOMA | Y
+S1 | TF | S1-003 | 1 | TUMEX | LYMPHOMA       | U

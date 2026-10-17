@@ -1,0 +1,18 @@
+#!RuleTest
+#test CDISC-SEND-0317 expect=violation domain=DS
+#note "SEND Conformance Rules v5.0, SEND317 (SENDIG v3.1.1 6.2.1.1 Assumption 3.a): 'The use of an interval of uncertainty, as described in Section 4.4.2, cannot be used for DSSTDTC.' Row 2's DSSTDTC 2021-03-27/2021-03-28 is an interval of uncertainty -> fires; rows 1 and 3 are single date/times -> silent."
+#library standard=sendig version=3-1-1
+#expectViolationCount 1
+#expectViolationAt row=2 DSSEQ=1
+dataset DS class=EVENTS label="Disposition"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col DSSEQ   type=Num  label="Sequence Number"
+col DSTERM  type=Char label="Reported Term for the Disposition Event"
+col DSDECOD type=Char label="Standardized Disposition Term"
+col DSSTDTC type=Char label="Start Date/Time of Disposition Event"
+---
+S1 | DS | S1-001 | 1 | TERMINAL SACRIFICE | TERMINAL SACRIFICE | 2021-03-29T08:00
+S1 | DS | S1-002 | 1 | FOUND DEAD         | FOUND DEAD         | 2021-03-27/2021-03-28
+S1 | DS | S1-003 | 1 | FOUND DEAD         | FOUND DEAD         | 2021-03-28

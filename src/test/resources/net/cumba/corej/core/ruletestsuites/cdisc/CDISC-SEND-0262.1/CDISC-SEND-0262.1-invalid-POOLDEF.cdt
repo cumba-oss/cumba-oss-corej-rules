@@ -1,0 +1,16 @@
+#!RuleTest
+#test CDISC-SEND-0262.1 expect=violation domain=POOLDEF
+#note "SEND Conformance Rules v5.0, SEND262.1 (SENDIG v3.1.1 8.5.1 Domain Table Header): 'pooldef.xpt, Pool Definition - Relationship Datasets. One record per subject per pool, Tabulation.' Animal S1-002 is listed twice in pool P1 (rows 2 and 3) -> both reported; the other memberships are single -> silent."
+#library standard=sendig version=3-1-1
+#expectViolationCount 2
+#expectViolationAt row=2 USUBJID=S1-002
+#expectViolationAt row=3 USUBJID=S1-002
+dataset POOLDEF label="Pool Definition"
+col STUDYID type=Char label="Study Identifier"
+col POOLID  type=Char label="Pool Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+---
+S1 | P1 | S1-001
+S1 | P1 | S1-002
+S1 | P1 | S1-002
+S1 | P2 | S1-003

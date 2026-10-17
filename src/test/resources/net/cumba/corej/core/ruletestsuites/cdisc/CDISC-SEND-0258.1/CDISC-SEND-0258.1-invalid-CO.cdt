@@ -1,0 +1,21 @@
+#!RuleTest
+#test CDISC-SEND-0258.1 expect=violation domain=CO
+#note "SEND Conformance Rules v5.0, SEND258.1 (SENDIG v3.1.1 8.4 Text): 'Comments related only to a subject in general would have RDOMAIN, IDVAR, IDVARVAL null, as the only key needed to identify the relationship/association to that subject is USUBJID (or POOLID in the case of comments on a pool of subjects).' Row 3 has no parent linkage and neither USUBJID nor POOLID -> fires. Row 1 is a subject comment, row 2 a pool comment, row 4 a record comment -> silent."
+#library standard=sendig version=3-1-1
+#expectViolationCount 1
+#expectViolationAt row=3 COSEQ=3
+dataset CO class="SPECIAL PURPOSE" label="Comments"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col RDOMAIN  type=Char label="Related Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col POOLID   type=Char label="Pool Identifier"
+col COSEQ    type=Num  label="Sequence Number"
+col IDVAR    type=Char label="Identifying Variable"
+col IDVARVAL type=Char label="Identifying Variable Value"
+col COVAL    type=Char label="Comment"
+---
+S1 | CO |    | S1-001 |    | 1 |       |   | Animal was hyperactive throughout the study
+S1 | CO |    |        | P1 | 2 |       |   | Pool collected late
+S1 | CO |    |        |    | 3 |       |   | Comment with no subject
+S1 | CO | LB | S1-002 |    | 4 | LBSEQ | 3 | Sample hemolyzed

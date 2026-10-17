@@ -1,0 +1,17 @@
+#!RuleTest
+#test CDISC-SEND-0251 expect=violation domain=TS
+#note "SEND Conformance Rules v5.0, SEND251 (SENDIG v3.1.1 7.6.3 SRANDOM CDISC Notes): 'TSVAL values associated with this TSPARMCD would be \"Y\" or \"N\".' Row 2's SRANDOM value YES -> fires; row 1's SRANDOM Y is lawful and row 3 (SSTYP) is outside the Condition."
+#library standard=sendig version=3-1-1
+#expectViolationCount 1
+#expectViolationAt row=2 TSVAL=YES
+dataset TS class="TRIAL DESIGN" label="Trial Summary"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col TSSEQ    type=Num  label="Sequence Number"
+col TSPARMCD type=Char label="Trial Summary Parameter Short Name"
+col TSPARM   type=Char label="Trial Summary Parameter"
+col TSVAL    type=Char label="Parameter Value"
+---
+S1 | TS | 1 | SRANDOM | Randomized | Y
+S1 | TS | 2 | SRANDOM | Randomized | YES
+S1 | TS | 1 | SSTYP   | Study Type | REPEAT DOSE TOXICITY

@@ -1,0 +1,21 @@
+#!RuleTest
+#test CDISC-SEND-0417 expect=noViolation domain=DP
+#note "SEND417 (SENDIG-DART v1.2 5.5.2 Assumption 3): every record with RPHASE carries at least one further timing variable -> the rule executes and stays silent."
+#library standard=sendig-dart version=1-2
+#expectViolationCount 0
+dataset DP class=FINDINGS label="Developmental Milestone"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col DPSEQ    type=Num  label="Sequence Number"
+col DPTESTCD type=Char label="Developmental Milestone Short Name"
+col DPORRES  type=Char label="Result or Finding in Original Units"
+col RPHASE   type=Char label="Repro Phase"
+col RPPLDY   type=Num  label="Planned Repro Phase Day of Observation"
+col DPDTC    type=Char label="Date/Time of Observation"
+col DPDY     type=Num  label="Study Day of Observation"
+col DPRPDY   type=Num  label="Actual Repro Phase Day of Observation"
+---
+PPN1 | DP | PPN1-0101 | 1 | EYEOPEN | Y | LACTATION |    | 2021-06-14 |    |
+PPN1 | DP | PPN1-0101 | 2 | PINNA   | Y | LACTATION |    |            | 30 |
+PPN1 | DP | PPN1-0101 | 3 | INCISOR | Y | LACTATION |    |            |    | 10

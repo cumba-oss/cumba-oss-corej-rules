@@ -1,0 +1,20 @@
+#!RuleTest
+#test CDISC-SEND-0407 expect=violation domain=GV
+#note "SEND Conformance Rules v5.0, SEND407 (SENDIG-GENETOX v1.0 5.1.1 Domain Table Header): 'gv.xpt, Genetic Toxicology In Vivo Test Results - Findings. One record per test per specimen material type per observation time per subject, Tabulation.' Rows 1 and 2 repeat the same test, specimen and GVDTC for the animal -> both reported; row 3 is the same test on another specimen -> silent."
+#library standard=sendig-genetox version=1-0
+#expectViolationCount 2
+#expectViolationAt row=1 GVSEQ=1
+#expectViolationAt row=2 GVSEQ=2
+dataset GV class=FINDINGS label="Genetic Toxicology In Vivo Results"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col GVSEQ    type=Num  label="Sequence Number"
+col GVTESTCD type=Char label="Short Name of Genetic Toxicology Test"
+col GVORRES  type=Char label="Result or Finding in Original Units"
+col GVSPEC   type=Char label="Specimen Material Type"
+col GVDTC    type=Char label="Date/Time of Collection"
+---
+GT1 | GV | GT1-001 | 1 | MNPCE | 2.1 | BONE MARROW     | 2021-05-03
+GT1 | GV | GT1-001 | 2 | MNPCE | 2.3 | BONE MARROW     | 2021-05-03
+GT1 | GV | GT1-001 | 3 | MNPCE | 1.8 | BLOOD           | 2021-05-03

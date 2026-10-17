@@ -1,0 +1,21 @@
+#!RuleTest
+#test CDISC-SEND-0329 expect=violation domain=PC
+#note "SEND Conformance Rules v5.0, SEND329 (SENDIG v3.1.1 6.3.11.1 Assumption 7.a): 'If the PCORRES result is outside the Limit of Quantification, a. PCSTRESN should be null and not populated with the value of zero (0).' Row 2 (BLQ) carries PCSTRESN 0 -> fires; row 1 is a quantified result and row 3 (BLQ) has PCSTRESN null -> silent."
+#library standard=sendig version=3-1-1
+#expectViolationCount 1
+#expectViolationAt row=2 PCSEQ=2
+dataset PC class=FINDINGS label="Pharmacokinetics Concentrations"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col PCSEQ    type=Num  label="Sequence Number"
+col PCTESTCD type=Char label="Test Short Name"
+col PCORRES  type=Char label="Result or Finding as Collected"
+col PCSTRESC type=Char label="Character Result/Finding in Std Format"
+col PCSTRESN type=Num  label="Numeric Result/Finding in Standard Units"
+col PCSTRESU type=Char label="Standard Units"
+col PCLLOQ   type=Num  label="Lower Limit of Quantitation"
+---
+S1 | PC | S1-001 | 1 | DRUGA | 12.5     | 12.5 | 12.5 | ng/mL | 1
+S1 | PC | S1-001 | 2 | DRUGA | <1 ng/mL | BLQ  | 0    | ng/mL | 1
+S1 | PC | S1-001 | 3 | DRUGA | <1 ng/mL | BLQ  |      | ng/mL | 1

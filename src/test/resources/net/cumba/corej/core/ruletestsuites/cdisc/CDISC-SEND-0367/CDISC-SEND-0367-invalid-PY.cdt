@@ -1,0 +1,20 @@
+#!RuleTest
+#test CDISC-SEND-0367 expect=violation domain=PY
+#note "SEND Conformance Rules v5.0, SEND367 (SENDIG-DART v1.2 5.2.2 Assumption 7): 'The PYFINDRS and/or PYRESCAT term of UNDETERMINED should only be used if there was an examination and a result was collected. If there is a record for a subject that was not examined per protocol, PYSTAT should be NOT DONE ... and PYORRES, PYSTRESC, and PYRESCAT should be null.' Row 2 is NOT DONE with PYSTRESC UNDETERMINED -> fires; row 1 is an examined UNDETERMINED and row 3 a not-done record with null results -> silent."
+#library standard=sendig-dart version=1-2
+#expectViolationCount 1
+#expectViolationAt row=2 PYSEQ=1
+dataset PY class=FINDINGS label="Nonclinical Pregnancy Results"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col PYSEQ    type=Num  label="Sequence Number"
+col PYTESTCD type=Char label="Test Short Name"
+col PYSTRESC type=Char label="Character Result/Finding in Std Format"
+col PYRESCAT type=Char label="Result Category"
+col PYSTAT   type=Char label="Completion Status"
+col PYREASND type=Char label="Reason Not Done"
+---
+99861 | PY | 99861-01 | 1 | PREGST | UNDETERMINED |  |          |
+99861 | PY | 99861-02 | 1 | PREGST | UNDETERMINED |  | NOT DONE | Not examined per protocol
+99861 | PY | 99861-03 | 1 | PREGST |              |  | NOT DONE | Not examined per protocol

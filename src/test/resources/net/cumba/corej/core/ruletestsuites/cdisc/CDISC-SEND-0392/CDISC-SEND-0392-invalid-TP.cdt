@@ -1,0 +1,19 @@
+#!RuleTest
+#test CDISC-SEND-0392 expect=violation domain=TP
+#note "SEND Conformance Rules v5.0, SEND392 (SENDIG-DART v1.2 6.3.2 Assumption 3): 'Although the values of TPSTGORD need not always be consecutive, the values must always be populated according to the correct order of the Stages within a Path'. Rule: TPSTGORD is unique within a Repro Path. Path PPND uses TPSTGORD 2 twice (rows 2 and 3) -> both reported; path EFD reuses order 1, which is lawful -> silent."
+#library standard=sendig-dart version=1-2
+#expectViolationCount 2
+#expectViolationAt row=2 RSTGCD=GEST
+#expectViolationAt row=3 RSTGCD=LACT
+dataset TP class="TRIAL DESIGN" label="Trial Repro Paths"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col RPATHCD  type=Char label="Repro Path Code"
+col TPSTGORD type=Num  label="Planned Order of Repro Stage"
+col RSTGCD   type=Char label="Repro Stage Code"
+col RPHASE   type=Char label="Repro Phase"
+---
+EFD111 | TP | PPND | 1 | PREM | PREMATING
+EFD111 | TP | PPND | 2 | GEST | GESTATION
+EFD111 | TP | PPND | 2 | LACT | LACTATION
+EFD111 | TP | EFD  | 1 | GEST | GESTATION
