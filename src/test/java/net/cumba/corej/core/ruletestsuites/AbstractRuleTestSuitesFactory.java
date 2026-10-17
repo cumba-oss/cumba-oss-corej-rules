@@ -14,15 +14,13 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.TreeSet;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
 import net.cumba.corej.core.CorpusPaths;
 import net.cumba.corej.core.FindingValuesNullGuard;
-import net.cumba.corej.core.exec.AbsentDatasetSkip;
-import net.cumba.corej.core.exec.ScopeMatcher;
 import net.cumba.corej.core.model.Rule;
 import net.cumba.corej.ruletest.cdt.ruletest.ExecutionObserver;
+import net.cumba.corej.ruletest.cdt.ruletest.ReportedAbsentCoverage;
 import net.cumba.corej.ruletest.cdt.ruletest.RuleTestCdt;
 import net.cumba.corej.ruletest.cdt.ruletest.RuleTestScenario;
 import net.cumba.corej.ruletest.cdt.ruletest.RunEnvironment;
@@ -435,7 +433,7 @@ abstract class AbstractRuleTestSuitesFactory
         assertNotNull(primary, "Scenario " + s.getCoreId() + " declares domain=" + s.getDomain()
                 + " but no such dataset is present in the file");
 
-        checkReportedAbsentCoverage(s, rule);
+        checkReportedAbsentCoverage(s);
 
         if (ScenarioOutcomeDump.enabled())
         {
@@ -511,7 +509,7 @@ abstract class AbstractRuleTestSuitesFactory
         OverlayDataTable primary = s.primaryTable();
         assertNotNull(primary, "Scenario " + s.getCoreId() + " declares domain=" + s.getDomain()
                 + " but no such dataset is present in the file");
-        checkReportedAbsentCoverage(s, rule);
+        checkReportedAbsentCoverage(s);
         return evaluateScenario(aFile, s, rule, primary);
     }
 
@@ -611,62 +609,29 @@ abstract class AbstractRuleTestSuitesFactory
 
     /**
      * The {@code #reported-absent} coverage gate: every listed dataset must be one whose absence a
-     * run of this family's package <b>reports</b>. The runner hands the listed names to the engine
-     * as its {@code reportedDatasets}, but production never takes that set as input:
-     * {@code LibraryValidator} derives it from the run's rules
-     * ({@link AbsentDatasetSkip#reportedDatasets} over {@link ScopeMatcher#rulesInUseCase} — only
-     * an unscoped rule whose whole Check is a bare {@code not ds_exists("D")} adds D). A name no
-     * presence rule reports would make the scenario prove a SKIP that no run ever takes, so it
-     * fails here.
-     *
-     * <p>
-     * The set is derived from the package the scenario's rule was resolved from — the declared
-     * standard+version's, else the canonical fallback's — exactly as one run of that package would
-     * derive it. A {@code .cdt} scenario cannot request a use case ({@code LibraryRef}), so the
-     * use-case restriction keeps the whole package; it is spelled as {@code LibraryValidator}
-     * spells it so the two derivations cannot drift apart.
-     * </p>
+     * run of the scenario's package <b>reports</b> — {@link ReportedAbsentCoverage}, the one check
+     * the rule editor runs too, over the package {@link ScenarioRuleSelector#packageKey} selects
+     * (the one {@link #resolveRule} resolves the rule from).
      */
-    private void checkReportedAbsentCoverage(RuleTestScenario aScenario, Rule aRule)
+    private void checkReportedAbsentCoverage(RuleTestScenario aScenario)
     {
-        List<String> listed = aScenario.getReportedAbsent();
-        if (listed.isEmpty())
+        if (aScenario.getReportedAbsent().isEmpty())
         {
             return;
         }
         Map<String, Map<String, Rule>> packages = familyPackages();
-        String packageKey = packageKeyOf(packages, aScenario.getCoreId(), aRule);
-        Set<String> reported = AbsentDatasetSkip.reportedDatasets(
-                ScopeMatcher.rulesInUseCase(List.copyOf(packages.get(packageKey).values()), null));
-        List<String> uncovered = listed.stream().filter(name -> !reported.contains(name)).toList();
-        if (!uncovered.isEmpty())
+        List<String> holding = packages.entrySet().stream()
+                .filter(e -> e.getValue().containsKey(aScenario.getCoreId())).map(Map.Entry::getKey)
+                .toList();
+        String key = ScenarioRuleSelector.packageKey(aScenario, holding);
+        Map<String, Rule> pkg = key == null ? null : packages.get(key);
+        String refusal = ReportedAbsentCoverage.refusal(aScenario,
+                pkg == null ? Set.of() : ReportedAbsentCoverage.reportedDatasets(pkg.values()),
+                ReportedAbsentCoverage.packageLabel(family(), key));
+        if (refusal != null)
         {
-            fail("Scenario " + aScenario.getCoreId() + " (" + aScenario.getSource()
-                    + ") declares #reported-absent " + uncovered + ", but no rule of the "
-                    + family() + " family's '" + packageKey + "' package reports that absence"
-                    + " (an unscoped rule whose whole Check is not ds_exists(\"<DS>\")); the"
-                    + " package reports " + new TreeSet<>(reported) + ". Production derives the"
-                    + " set from the run's rules, so no run would silence the dependant.");
+            fail(refusal);
         }
-    }
-
-
-    /**
-     * The key of the package {@code aRule} was resolved from.
-     * {@link ScenarioRuleSelector#resolveIn} returns the instance a package holds and every package
-     * loads its own instances, so the identity match is unique.
-     */
-    private static String packageKeyOf(Map<String, Map<String, Rule>> aPackages, String aCoreId,
-            Rule aRule)
-    {
-        for (String key : new TreeSet<>(aPackages.keySet()))
-        {
-            if (aPackages.get(key).get(aCoreId) == aRule)
-            {
-                return key;
-            }
-        }
-        throw new IllegalStateException("rule " + aCoreId + " is in none of the packages");
     }
 
 
