@@ -160,8 +160,11 @@ class UnqualifiedJoinedReadLintTest
     // was turned to its PMDA twin's direction (AE-primary, a $suppae_aesosp_keys binding over
     // SUPPAE)
     // and lost its Child AE join, which was examined in its four SDTMIG packages. FLAGS stayed 0.
+    // SEND 174 -> 186 on 2026-10-17 (rule round 2026-10-15-b, owner batch 11 #42 (b) by
+    // precedent): CDISC-SEND-0204-B and 0205-B join DS like their -A siblings and are examined in
+    // the same six SEND packages (2 x 6); each reads no bare joined column (FLAGS stayed 0).
     private static final Map<String, Integer> EXPECTED_REACH = Map.of("ADaM", 187, "SDTM", 417,
-            "SEND", 174);
+            "SEND", 186);
 
     // SEND 6 -> 9 -> 6 on 2026-09-30 (PLAN-rprfdy-offset-tp-join). Phase 4 gave CDISC-SEND-0401/
     // 0402/0403 read_value(RPRFDY, domain="TP", group=[DM.RPATHCD, RPHASE], mode="MAX"), and the

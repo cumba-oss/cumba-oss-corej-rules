@@ -42,11 +42,14 @@ class PreciseTiesRosterTest
                     Map.entry("CDISC-CG0147 $max_ex_exendtc", 1),
                     Map.entry("CDISC-CG0148 $min_ex_exstdtc", 1),
                     Map.entry("CDISC-SEND-0305-A $min_ex_exstdtc", 1),
+                    Map.entry("CDISC-SEND-0305-B $min_ex_exstdtc", 1),
                     Map.entry("CDISC-SEND-0305 $min_ex_exstdtc", 1),
                     Map.entry("CDISC-SEND-0305 $pool_min_exstdtc", 2),
                     Map.entry("CDISC-SEND-0305 $first_exstdtc", 1),
                     Map.entry("CDISC-SEND-0306-A $latest_exendtc", 1),
                     Map.entry("CDISC-SEND-0306-A $latest_exstdtc", 1),
+                    Map.entry("CDISC-SEND-0306-B $latest_exendtc", 1),
+                    Map.entry("CDISC-SEND-0306-B $latest_exstdtc", 1),
                     Map.entry("CDISC-SEND-0306 $latest_exendtc", 1),
                     Map.entry("CDISC-SEND-0306 $latest_exstdtc", 1),
                     Map.entry("CDISC-SEND-0306 $pool_latest_exendtc", 2),
@@ -54,8 +57,12 @@ class PreciseTiesRosterTest
                     Map.entry("CDISC-SEND-0306 $last_exendtc", 1),
                     Map.entry("CDISC-SEND-0306 $last_exstdtc", 1)));
 
-    /** The twenty calls the plan's §4.2 names. */
-    private static final int EXPECTED_PRECISE_CALLS = 20;
+    /**
+     * The twenty calls the plan's §4.2 names, plus three since 2026-10-17: the -B arms
+     * CDISC-SEND-0305-B / 0306-B copy their -A siblings' bindings (owner batch 11 #42 (b) by
+     * precedent).
+     */
+    private static final int EXPECTED_PRECISE_CALLS = 23;
 
     /**
      * The one date-extreme call WITHOUT {@code ties=} in a rule that also carries a precise one:
