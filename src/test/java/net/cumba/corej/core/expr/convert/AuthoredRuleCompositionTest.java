@@ -64,8 +64,10 @@ class AuthoredRuleCompositionTest
     // parked (DRAFT-900030 / 900031 / 900037 / 900038 / 900041), 78 DRAFT entries measured.
     // PMDA 3_300 -> 3_297 on 2026-10-17 (rule round 2026-10-15-b, lane cat-c): the catalog-queue
     // parks and version drops of PMDA-AD rules; 3 297 PMDA entries measured.
+    // PMDA 3_297 -> 3_289 the same day (batch 9 #23, lane fix9): PMDA-AD1025 / AD1026 parked, four
+    // ADaMIG packages each; 3 289 PMDA entries measured.
     private static final Map<String, Integer> MIN_PER_FAMILY = Map.of("CDISC", 4_800, "FDA", 4_400,
-            "PMDA", 3_297, "DRAFT", 75);
+            "PMDA", 3_289, "DRAFT", 75);
 
     @Test
     void everyRuleComposesToItsPackagedNodeInEveryPackage() throws IOException

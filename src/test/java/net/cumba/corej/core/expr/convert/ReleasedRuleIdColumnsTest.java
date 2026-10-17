@@ -103,7 +103,10 @@ class ReleasedRuleIdColumnsTest
     // rules were parked (825eafb8) and no longer ship; measured, the floor sits on it.
     // ⚑ 3292 -> 3267 (2026-10-17, rule round 2026-10-15-b, lane cat-c): the catalog-queue parks and
     // version drops of PMDA-AD rules (T12-T15, Q137) left the released corpus. Measured by run.
-    private static final int MIN_NON_EMPTY_PMDA = 3267;
+    // ⚑ 3267 -> 3259 (2026-10-17, rule round 2026-10-15-b batch 9 #23, lane fix9): PMDA-AD1025 /
+    // AD1026 parked, each had shipped in the four ADaMIG packages (-8); the AD0252-B / -E version
+    // split moves none. Measured by run.
+    private static final int MIN_NON_EMPTY_PMDA = 3259;
 
     @Test
     void theReleasedCorpusReportsTheSameRuleIdColumnsAsTheAuthoredSource() throws Exception

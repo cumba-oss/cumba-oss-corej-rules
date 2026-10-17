@@ -114,13 +114,17 @@ class CaseFoldedNameTestCensusTest
     // select their column series by `upper(varname()) =~ /^TSVAL[0-9]*$/` / `/^COVAL[0-9]*$/`
     // (one name-test site each). Re-derived from a run, not nudged.
     // 2026-10-17 round merge (edits-send +1, mints-b +1, mints-a +2): 119 rules / 197 sites.
-    private static final int EXPECTED_FOLDED_RULES = 119;
+    // 2026-10-17 (rule round 2026-10-15-b batch 9, lane fix9): 119 rules / 204 sites -> 120 / 218 -
+    // PMDA-AD0252-E (the ADaMIG 1.0 split of PMDA-AD0252-B) carries thirteen `upper(varname()) =~`
+    // name tests (+1 rule, +13 sites), and the un-parked CDISC-AD0493 repeats its name test at
+    // the INFO level (+1 site). Re-derived from a run.
+    private static final int EXPECTED_FOLDED_RULES = 120;
 
     // 2026-10-17 (rule round 2026-10-15-b, lane cat-c): name-test sites 193 -> 200, rules unchanged
     // at 115 - the Q25 (d) INFO levels repeat their rule's `upper(varname()) =~` name test
     // (CDISC-AD0178 / AD0212, PMDA-AD0178 / 0212 / 0269 / 0272, +6) and PMDA-AD0059 gains
     // `upper(varname()) !~ /^[A-Z]{2}ELTM$/` (+1). Re-derived from a run.
-    private static final int EXPECTED_FOLDED_SITES = 204;
+    private static final int EXPECTED_FOLDED_SITES = 218;
 
     // 2026-10-16 (PLAN-ct-class-exemption-data-rules C9): +4 rules — FDA/PMDA-CT2001 / -CT2002
     // exempt RS clinical classifications by `upper(varname()) == "RSSTRESC" / "RSTESTCD" /
@@ -138,7 +142,11 @@ class CaseFoldedNameTestCensusTest
     // exemption, i.e. the four `upper(varname()) == "RSCAT" / "RSSTRESC" / "RSTESTCD" / "RSTEST"`
     // name tests (+4 sites, one rule). Re-derived from a run, not nudged.
     // 2026-10-17 round merge (mints-b +5, mints-a +1): 60 rules / 153 sites.
-    private static final int EXPECTED_FOLDED_MEMBERSHIP_RULES = 61;
+    // 2026-10-17 (rule round 2026-10-15-b batch 9, lane fix9): 61 / 157 -> 63 / 159 -
+    // PMDA-AD0252-E's
+    // `upper(varname()) in [...]` and CDISC-AD9708-A's `upper(varname()) == "AVISIT"` (+1 rule,
+    // +1 site each). Re-derived from a run.
+    private static final int EXPECTED_FOLDED_MEMBERSHIP_RULES = 63;
 
     // 2026-10-15 (rule round 2026-10-15, FDA/PMDA-SD1076): membership sites 124 -> 128, rules
     // unchanged. Each SD1076 now tests `upper(varname()) not in` the three core-filtered IG lists
@@ -149,7 +157,7 @@ class CaseFoldedNameTestCensusTest
     // 2026-10-17 (rule round 2026-10-15-b, batch 1 #6): 144 -> 148 — FDA-CT2002-A's four RS
     // exemption sites (RSCAT / RSSTRESC / RSTESTCD / RSTEST), copied with the split.
     // 2026-10-17 (rule round 2026-10-15-b batch 2): 144 -> 149, the five ADaM anchors above.
-    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 157;
+    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 159;
 
     private static final Set<String> PREDICATES = Set.of("ends_with", "starts_with", "contains",
             "does_not_contain", "prefix_matches", "suffix_matches");
