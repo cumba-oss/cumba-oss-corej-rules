@@ -1,9 +1,7 @@
 #!RuleTest
-#test CDISC-SEND-0203 expect=violation domain=TF
-#note "Rule round 2026-10-15-b R4 (ruling (a), owner 2026-10-16): un-parked with the sided group member. Subject 003 has a PM mass (2020-01-10) but no EX record of its own and no pool -> the first dose cannot be determined, the day count is missing and the populated TFDETECT does not equal it -> reported (EC-45, as CDISC-SEND-0204)."
+#test CDISC-SEND-0203 expect=noViolation domain=TF
+#note "Owner ruling batch 10 #39 (rule round 2026-10-15-b, 2026-10-17): an undeterminable first dose gives no finding. Subject 003 has a PM mass but no EX record of its own and no pool -> the first dose cannot be determined and the day count is missing -> not judged (the Check asks not empty($days_to_detection)). Before the ruling the populated TFDETECT did not equal the missing count and the record was reported (EC-45)."
 #library standard=sendig version=3-1-1
-#expectViolationCount 1
-#expectViolationAt row=1 TFSPID=M1 USUBJID=003
 dataset TF class=FINDINGS label="Tumor Findings"
 col STUDYID  type=Char label="Study Identifier"
 col DOMAIN   type=Char label="Domain Abbreviation"
