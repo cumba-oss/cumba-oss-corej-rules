@@ -194,6 +194,31 @@ class BatchD1RulesTest
 
 
     /**
+     * The Define-CT spelling of the SEND standard name: {@code def:StandardName="SENDIG"} (the
+     * STDNAM term {@code PMDA-DD0022-B} accepts beside {@code SEND-IG}) is a SEND define file too,
+     * so the same six origins give the same single finding, and its message names the SENDIG terms.
+     * Round-close review of rule round 2026-10-15-b (fold item 10): the rule knew only the
+     * hyphenated {@code SEND-IG} spellings and reported the four SENDIG terms here (5 findings).
+     */
+    @Test
+    void sendDefine20NamedInTheCtSpellingAcceptsTheSendigOriginTypes()
+    {
+        RuleResult originType20 = evaluateBatch(
+                context("batch-d1-send-origin-sendig-20.xml", "2.0")).get(V20_ONLY_ID);
+        assertEquals(ExecutionStatus.EXECUTED, originType20.status());
+        assertEquals(1, originType20.findings().size(),
+                V20_ONLY_ID + " findings: " + originType20.findings());
+        var finding = originType20.findings().get(0);
+        assertTrue(finding.getXpath().contains("ItemDef[@OID='IT.MIX']"), finding.getXpath());
+        assertTrue(finding.getMessage().contains("[Collected]"), finding.getMessage());
+        assertTrue(
+                finding.getMessage()
+                        .contains("\"COLLECTED\", \"DERIVED\", \"OTHER\", \"NOT AVAILABLE\""),
+                finding.getMessage());
+    }
+
+
+    /**
      * The control of {@link #sendDefine20AcceptsTheSendigOriginTypesExactly}: the same six origins
      * in an SDTM define file still fire on every term outside the Define-XML 2.0 list - the ruling
      * leaves SDTM / ADaM defines unchanged.
