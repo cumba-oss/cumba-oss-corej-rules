@@ -76,6 +76,16 @@ class BindingSubstitutabilityCorpusCensusTest
      * reference name operand"), so the binding {@code $relrec_links_lnkid} had no native form once
      * its operands were inlined; since SH the expression a binding holds is admitted in place, as a
      * dataset-level value evaluated once, and the row is gone.</li>
+     * <li><b>PACK I E2 (PI-C3, 2026-10-17) — a gap made VISIBLE, not created:</b> 31 rules whose
+     * {@code contains_all} / {@code not contains_all} source or {@code is_ordered_subset_of} name
+     * operand is a binding holding an expression (a literal list, {@code upper(…)}, {@code
+     * minus(…)}, {@code codelist_terms(…)}, {@code dataset_names()}, {@code distinct(…)}). The set
+     * operators compile a {@code $}-reference (or a list-valued {@code var_*} accessor) only, so
+     * the inlined form never had a native compile: before E2 it loaded silently with no check and
+     * ERRORED at run, which this load-time census could not see; since E2 it is the load error
+     * {@code COMPUTED_SET_OPERAND}, whose message advises exactly the bound form these rules use.
+     * Candidates for {@code PLAN-binding-substitutability} §3 (a native in-place source would
+     * remove them).</li>
      * </ul>
      */
     private static final Set<String> EXPECTED = new TreeSet<>(Set.of(
@@ -84,7 +94,39 @@ class BindingSubstitutabilityCorpusCensusTest
             "CDISC-AD0035 | cross_dataset_variable_metadata answers one value per variable and is read only through a binding: that binding is the rule's variable cursor",
             "CDISC-AD0085 | cross_dataset_variable_metadata answers one value per variable and is read only through a binding: that binding is the rule's variable cursor",
             "CDISC-AD0199 | cross_dataset_variable_metadata answers one value per variable and is read only through a binding: that binding is the rule's variable cursor",
-            "CDISC-AD0590 | cross_dataset_variable_metadata answers one value per variable and is read only through a binding: that binding is the rule's variable cursor"));
+            "CDISC-AD0590 | cross_dataset_variable_metadata answers one value per variable and is read only through a binding: that binding is the rule's variable cursor",
+            // PACK I E2 (PI-C3): a set operator's source written in place (see above)
+            "CDISC-AD9704 | stage A: COMPUTED_SET_OPERAND: contains_all's source list must be a column, a $-binding or a list-valued var_* accessor, not upper(get_column_order_from_dataset()) — bind it first:",
+            "CDISC-CG0014 | stage A: COMPUTED_SET_OPERAND: contains_all's source list must be a column, a $-binding or a list-valued var_* accessor, not upper(get_column_order_from_dataset()) — bind it first:",
+            "CDISC-CG0016 | stage A: COMPUTED_SET_OPERAND: contains_all's source list must be a column, a $-binding or a list-valued var_* accessor, not upper(get_column_order_from_dataset()) — bind it first:",
+            "CDISC-CG0330 | stage A: COMPUTED_SET_OPERAND: is_ordered_subset_of's name operand must be a column or a $-binding, not minus(upper(get_column_order_from_dataset()), subtract=minus(upper(get_column_order_from_dataset",
+            "CDISC-CG0664 | stage A: COMPUTED_SET_OPERAND: is_ordered_subset_of's name operand must be a column or a $-binding, not minus(upper(get_column_order_from_dataset()), subtract=minus(upper(get_column_order_from_dataset",
+            "CDISC-SEND-0012 | stage A: COMPUTED_SET_OPERAND: contains_all's source list must be a column, a $-binding or a list-valued var_* accessor, not upper(get_column_order_from_dataset()) — bind it first:",
+            "CDISC-SEND-0013 | stage A: COMPUTED_SET_OPERAND: contains_all's source list must be a column, a $-binding or a list-valued var_* accessor, not upper(get_column_order_from_dataset()) — bind it first:",
+            "CDISC-SEND-0048 | stage A: COMPUTED_SET_OPERAND: is_ordered_subset_of's name operand must be a column or a $-binding, not minus(upper(get_column_order_from_dataset()), subtract=minus(upper(get_column_order_from_dataset",
+            "CDISC-SEND-0056 | stage A: COMPUTED_SET_OPERAND: contains_all's source list must be a column, a $-binding or a list-valued var_* accessor, not codelist_terms(codelists=[\"SPEC\"], level=\"term\", returntype=\"value\") — bind",
+            "CDISC-SEND-0057 | stage A: COMPUTED_SET_OPERAND: contains_all's source list must be a column, a $-binding or a list-valued var_* accessor, not codelist_terms(codelists=[\"LAT\"], level=\"term\", returntype=\"value\") — bind",
+            "CDISC-SEND-0057-A | stage A: COMPUTED_SET_OPERAND: contains_all's source list must be a column, a $-binding or a list-valued var_* accessor, not codelist_terms(codelists=[\"DIR\"], level=\"term\", returntype=\"value\") — bind",
+            "CDISC-SEND-0057-B | stage A: COMPUTED_SET_OPERAND: contains_all's source list must be a column, a $-binding or a list-valued var_* accessor, not codelist_terms(codelists=[\"PORTOT\"], level=\"term\", returntype=\"value\") — bi",
+            "CDISC-SEND-0111 | stage A: COMPUTED_SET_OPERAND: contains_all's source list must be a column, a $-binding or a list-valued var_* accessor, not [\"Collected\", \"CRF\", \"eDT\", \"COLLECTED\", \"NOT AVAILABLE\", \"Not Available\"]",
+            "CDISC-SEND-0129.1 | stage A: COMPUTED_SET_OPERAND: contains_all's source list must be a column, a $-binding or a list-valued var_* accessor, not [\"Collected\", \"CRF\", \"eDT\", \"COLLECTED\", \"NOT AVAILABLE\", \"Not Available\",",
+            "CDISC-SEND-0282 | stage A: COMPUTED_SET_OPERAND: contains_all's source list must be a column, a $-binding or a list-valued var_* accessor, not codelist_terms(codelists=[\"SPEC\"], level=\"term\", returntype=\"value\") — bind",
+            "CDISC-SEND-0393 | stage A: COMPUTED_SET_OPERAND: is_ordered_subset_of's name operand must be a column or a $-binding, not minus(upper(get_column_order_from_dataset()), subtract=minus(upper(get_column_order_from_dataset",
+            "CDISC-SEND-9449 | stage A: COMPUTED_SET_OPERAND: contains_all's source list must be a column, a $-binding or a list-valued var_* accessor, not upper(var_codelist_coded_values(\"LIBRARY\")) — bind it first:",
+            "FDA-SD0054 | stage A: COMPUTED_SET_OPERAND: contains_all's source list must be a column, a $-binding or a list-valued var_* accessor, not upper(get_column_order_from_dataset()) — bind it first:",
+            "FDA-SD0056 | stage A: COMPUTED_SET_OPERAND: contains_all's source list must be a column, a $-binding or a list-valued var_* accessor, not upper(get_column_order_from_dataset()) — bind it first:",
+            "FDA-SD0057 | stage A: COMPUTED_SET_OPERAND: contains_all's source list must be a column, a $-binding or a list-valued var_* accessor, not upper(get_column_order_from_dataset()) — bind it first:",
+            "FDA-SD0061 | stage A: COMPUTED_SET_OPERAND: contains_all's source list must be a column, a $-binding or a list-valued var_* accessor, not dataset_names() — bind it first:",
+            "FDA-SD1079 | stage A: COMPUTED_SET_OPERAND: is_ordered_subset_of's name operand must be a column or a $-binding, not minus(upper(get_column_order_from_dataset()), subtract=minus(upper(get_column_order_from_dataset",
+            "FDA-SE0056 | stage A: COMPUTED_SET_OPERAND: contains_all's source list must be a column, a $-binding or a list-valued var_* accessor, not upper(get_column_order_from_dataset()) — bind it first:",
+            "FDA-SE0057 | stage A: COMPUTED_SET_OPERAND: contains_all's source list must be a column, a $-binding or a list-valued var_* accessor, not upper(get_column_order_from_dataset()) — bind it first:",
+            "PMDA-AD0047 | stage A: COMPUTED_SET_OPERAND: contains_all's source list must be a column, a $-binding or a list-valued var_* accessor, not upper(get_column_order_from_dataset()) — bind it first:",
+            "PMDA-AD0253 | stage A: COMPUTED_SET_OPERAND: contains_all's source list must be a column, a $-binding or a list-valued var_* accessor, not distinct([STUDYID, USUBJID, AESEQ]) — bind it first:",
+            "PMDA-SD0054 | stage A: COMPUTED_SET_OPERAND: contains_all's source list must be a column, a $-binding or a list-valued var_* accessor, not upper(get_column_order_from_dataset()) — bind it first:",
+            "PMDA-SD0056 | stage A: COMPUTED_SET_OPERAND: contains_all's source list must be a column, a $-binding or a list-valued var_* accessor, not upper(get_column_order_from_dataset()) — bind it first:",
+            "PMDA-SD0057 | stage A: COMPUTED_SET_OPERAND: contains_all's source list must be a column, a $-binding or a list-valued var_* accessor, not upper(get_column_order_from_dataset()) — bind it first:",
+            "PMDA-SD0061 | stage A: COMPUTED_SET_OPERAND: contains_all's source list must be a column, a $-binding or a list-valued var_* accessor, not dataset_names() — bind it first:",
+            "PMDA-SD1079 | stage A: COMPUTED_SET_OPERAND: is_ordered_subset_of's name operand must be a column or a $-binding, not minus(upper(get_column_order_from_dataset()), subtract=minus(upper(get_column_order_from_dataset"));
 
     @Test
     void everyShippedRuleLoadsAlikeWithItsBindingsInlined() throws Exception
