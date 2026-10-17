@@ -113,7 +113,11 @@ class QualifiedScopeVariableLintTest
             "CDISC-SEND-0305-A|POOLDEF.POOLID", "CDISC-SEND-0306-A|POOLDEF.POOLID",
             // 2026-10-17 (rule round 2026-10-15-b, owner batch 8 #1): the same gate in the
             // non-pooled siblings of the un-parked TFDETECT rules
-            "CDISC-SEND-0202-A|POOLDEF.POOLID", "CDISC-SEND-0203-A|POOLDEF.POOLID");
+            "CDISC-SEND-0202-A|POOLDEF.POOLID", "CDISC-SEND-0203-A|POOLDEF.POOLID",
+            // 2026-10-17 (owner batch 11 #42 (b)): the -B siblings name POOLDEF only in
+            // Requirements.Variables.All - the gate "POOLDEF defines pools" (with None [EX.POOLID])
+            // - and judge on the subject's own EX records, never reading POOLDEF
+            "CDISC-SEND-0202-B|POOLDEF.POOLID", "CDISC-SEND-0203-B|POOLDEF.POOLID");
 
     @Test
     void qualifiedScopeVariableEntriesAreWellFormed() throws Exception

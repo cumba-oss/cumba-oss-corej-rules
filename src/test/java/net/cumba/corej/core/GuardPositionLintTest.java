@@ -453,7 +453,10 @@ class GuardPositionLintTest
     // 196 -> 198 on 2026-10-17 (rule round 2026-10-15-b, owner batch 8 #1): the non-pooled split
     // siblings CDISC-SEND-0202-A / 0203-A read CL, PM and EX through domain= calls only, as their
     // pooled parents do. Re-derived from the run (198 measured).
-    private static final int DOMAIN_CALL_ONLY_RULES = 201; // + cat-c +3 // round merge: + cat-a
+    // 201 -> 203 on 2026-10-17 (owner batch 11 #42 (b)): the split siblings CDISC-SEND-0202-B /
+    // 0203-B read CL, PM and EX through domain= calls only, as their -A siblings do. Re-derived
+    // from the run (203 measured).
+    private static final int DOMAIN_CALL_ONLY_RULES = 203; // + cat-c +3 // round merge: + cat-a
                                                            // CG0407, send-obs
                                                            // SEND-0155, edits-sdtm FDA-SD1143
 

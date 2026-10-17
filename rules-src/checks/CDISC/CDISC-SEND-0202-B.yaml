@@ -1,0 +1,157 @@
+Core:
+  Id: "CDISC-SEND-0202-B"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a tumor record's mass identifier (TFSPID) is populated\
+  \ and linked by --SPID to a clinical sign of the same subject (a CL record with\
+  \ that CLSPID), so the tumor was detected as a clinical sign, and its populated\
+  \ TFDETECT does not equal the number of days from the earliest dose date (earliest\
+  \ EXSTDTC of the subject's own EX records; POOLDEF defines pools while EX has no\
+  \ POOLID, so no EX record is a pool's) to the earliest CLDTC of that mass, plus\
+  \ one (first dose day = day 1). A mass also linked to a palpable mass (PM) is judged\
+  \ here only when its earliest CLDTC is on or before its earliest PMDTC, compared\
+  \ at day level (the tumor was first detected in the domain holding the earlier date;\
+  \ on the same day the clinical sign, CDISC-SEND-0202, judges)."
+Executability: "Partially Executable"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "The detection method is read from the --SPID link alone (SENDIG TF Assumption\
+    \ 5, SENDIG 3.0 Assumption 4: the mass identifier in --SPID is consistent across\
+    \ CL, PM, MA, MI and TF): a TF record whose USUBJID and TFSPID are also a CL or\
+    \ PM mass was detected in life (CDISC-SEND-0202, CDISC-SEND-0203), one that is\
+    \ an MA mass and neither of those at necropsy (CDISC-SEND-0204), one that is none\
+    \ of them at histopathology (CDISC-SEND-0205); the detection date is the earliest\
+    \ CLDTC of the CL records of that subject and mass (CLSPID = TFSPID). Gaps: a\
+    \ record with a blank TFSPID is not judged, because its detection method cannot\
+    \ be determined; a mass linked to CL or PM only through RELREC, not by --SPID,\
+    \ is not seen; a mass whose earliest CLDTC is not a complete date is not judged;\
+    \ a mass linked to both CL and PM whose earliest PMDTC cannot be determined (a\
+    \ partial or unreadable date) is judged by neither CDISC-SEND-0202 nor CDISC-SEND-0203,\
+    \ because the domain of first detection cannot be decided; a study whose CL dataset\
+    \ lacks CLSPID or CLDTC skips the rule, and so does one whose PM dataset is present\
+    \ without PMSPID or PMDTC; a record whose first dose cannot be determined (no\
+    \ own EX record, or only partial or unreadable EXSTDTC values) is not judged,\
+    \ as its day count is missing (owner ruling batch 10 #39). A TFSPID typed differently\
+    \ from CLSPID or PMSPID (Char against Num) makes the rule ERROR. The rule runs\
+    \ on a study whose POOLDEF defines pools (POOLDEF with POOLID) while EX has no\
+    \ POOLID, so no EX record is recorded for a pool and the first dose is the subject's\
+    \ own (owner ruling batch 11 #42): a pooled study (POOLDEF and EX with POOLID)\
+    \ is judged by CDISC-SEND-0202, and a study that defines no pools by CDISC-SEND-0202-A."
+Scope:
+  Domains:
+    Include:
+    - "TF"
+Requirements:
+  Variables:
+    All:
+    - "STUDYID"
+    - "USUBJID"
+    - "TFSPID"
+    - "TFDETECT"
+    - "CL.USUBJID"
+    - "CL.CLSPID"
+    - "CL.CLDTC"
+    - "EX.EXSTDTC"
+    - "EX.USUBJID"
+    - "POOLDEF.POOLID"
+    None:
+    - "EX.POOLID"
+    All_Or_None:
+    - - "PM.USUBJID"
+      - "PM.PMSPID"
+      - "PM.PMDTC"
+Bindings:
+- name: "$own_masses"
+  expression: "distinct([USUBJID, CLSPID], domain=\"CL\", filter=(not empty(CLSPID)))"
+- name: "$other_masses"
+  expression: "distinct([USUBJID, PMSPID], domain=\"PM\", filter=(not empty(PMSPID)))"
+- name: "$own_date"
+  expression: "min_date(CLDTC, domain=\"CL\", group=[USUBJID, {left: TFSPID, right:\
+    \ CLSPID}], filter=(not empty(CLSPID)))"
+- name: "$other_date"
+  expression: "min_date(PMDTC, domain=\"PM\", group=[USUBJID, {left: TFSPID, right:\
+    \ PMSPID}], filter=(not empty(PMSPID)))"
+- name: "$own_first_dose"
+  expression: "min_date(EXSTDTC, domain=\"EX\", group=[USUBJID])"
+- name: "$days_to_detection"
+  expression: "date_diff_days($own_date, $own_first_dose) + 1"
+- name: "$other_minus_own"
+  expression: "date_diff_days($other_date, $own_date)"
+Check:
+  expression: >-
+    not empty(TFSPID) and not empty(TFDETECT) and tuple(USUBJID, TFSPID) in $own_masses and
+    is_complete_date(trim($own_date)) and (tuple(USUBJID, TFSPID) not in $other_masses or not
+    empty($other_minus_own) and $other_minus_own >= 0) and not empty($days_to_detection) and
+    TFDETECT != $days_to_detection
+Outcome:
+  Message: "TFDETECT does not equal (the earliest CLDTC of the mass - the earliest\
+    \ EXSTDTC of the subject's own EX records; EX records no pool doses) + 1 for a\
+    \ tumor first detected as a clinical sign (its TFSPID matches a CL record of the\
+    \ subject and no PM record of that mass is dated earlier)."
+Source_Proposed:
+  Class: "FND"
+  Domain: "TF"
+  Variable: "TFDETECT"
+  Condition: "Tumor was detected as a clinical sign and the study's POOLDEF defines\
+    \ pools while EX has no POOLID (no EX record is a pool's)"
+  Rule: "TFDETECT = (CLDTC - EXSTDTC) + 1"
+Source:
+  Class: "FND"
+  Domain: "TF"
+  Variable: "TFDETECT"
+  Plain_Text_Explanation: "If the tumor was detected as a clinical sign, then TFDETECT\
+    \ is based off the CL domain variable CLDTC (Start Date/Time of Observation).\
+    \ This is calculated as (CLDTC - EXSTDTC) + 1."
+  Condition: "Tumor was detected as a clinical sign"
+  Rule: "TFDETECT = (CLDTC - EXSTDTC) + 1"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SENDIG-GENETOX"
+    Version: "1.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND202"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND202"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND202"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND202"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND202"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND202"
+        Version: "1"
+      Version: "5.0"
