@@ -109,6 +109,11 @@ class WildcardUniversalAbsenceLintTest
      * (PLAN-dynamic-column-functions Q13): still 140 — AD0581's templates came back into its Check
      * as {@code find_vars} entries, which are not presence calls and never anchor an expansion.
      */
+    // ⚑ 140 -> 138 (2026-10-17, rule round 2026-10-15-b, catalog queue T13/T14): CDISC-AD0352 and
+    // PMDA-AD0352 (the AyIND presence template) were parked and no longer ship.
+    // ⚑ 138 -> 140 (same round, catalog queue T14): PMDA-AD0012 (var_exists("*FN")) and
+    // PMDA-AD1011 (var_exists("*N") / var_exists("*C")) now test the pair at column level; each
+    // carries the positive anchor this test checks.
     private static final int EXPECTED_PRESENCE_TEMPLATE_RULES = 140;
 
     /**

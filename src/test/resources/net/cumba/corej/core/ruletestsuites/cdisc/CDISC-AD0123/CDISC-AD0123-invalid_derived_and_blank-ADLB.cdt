@@ -1,0 +1,19 @@
+#!RuleTest
+#test CDISC-AD0123 expect=violation domain=ADLB
+#note "Owner ruling 2026-10-17 (rule round 2026-10-15-b, batch 6): CR123 reads 'There is more than one value of PARAMTYP for a given value of PARAMCD' with no Condition, so a blank PARAMTYP beside DERIVED within one PARAMCD is two values. Rows 1-2: PARAMCD=BMI carries DERIVED and a blank -> both rows fire (include_empty=true). Row 3 (WEIGHT, blank on its only row) is one value and stays silent. The old rule excluded the blank and reported nothing."
+#library standard=adamig version=1-0
+#expectViolationCount 2
+#expectViolationAt row=1 USUBJID=01-701-1015
+#expectViolationAt row=2 USUBJID=01-701-1023
+dataset ADLB class=BDS label="Laboratory Analysis Dataset"
+col STUDYID  type=Char label="Study Identifier"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col PARAMCD  type=Char label="Parameter Code"
+col PARAM    type=Char label="Parameter"
+col AVAL     type=Num  label="Analysis Value"
+col PARAMTYP type=Char label="Parameter Type"
+---
+CDISCPILOT01 | 01-701-1015 | BMI | Body Mass Index (kg/m2) | 20 | DERIVED
+CDISCPILOT01 | 01-701-1023 | BMI | Body Mass Index (kg/m2) | 21 | 
+CDISCPILOT01 | 01-701-1028 | WEIGHT | Weight (kg) | 22 | 
+---

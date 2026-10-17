@@ -3,9 +3,10 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise a warning when Planned Treatment for Period xx (TRTxxP) is present\
-  \ for a treatment period beyond the first (xx greater than 01) but the corresponding\
-  \ Last Treatment date for Period xx (TRxxEDT) is not present. For a single treatment\
-  \ period (Period 01) TRTEDT is sufficient."
+  \ for a treatment period beyond the first (xx greater than 01) but neither the corresponding\
+  \ Last Treatment date for Period xx (TRxxEDT) nor the datetime (TRxxEDTM) is present\
+  \ (ADaMIG: TRxxEDT and/or TRxxEDTM). For a single treatment period (Period 01) TRTEDT\
+  \ is sufficient."
 Severity: "Warning"
 Executability: "Fully Executable"
 Scope:
@@ -15,10 +16,10 @@ Scope:
     - "DEVICE LEVEL ANALYSIS DATASET"
 Check:
   expression: >-
-    var_exists("TRTxxP") and not var_exists("TRxxEDT")
+    var_exists("TRTxxP") and not var_exists("TRxxEDT") and not var_exists("TRxxEDTM")
 Outcome:
-  Message: "TRTxxP is present, but TRxxEDT is not present for periods greater than\
-    \ 01."
+  Message: "TRTxxP is present, but neither TRxxEDT nor TRxxEDTM is present for periods\
+    \ greater than 01."
   Output_Variables:
   - "TRTxxP"
 wildcards:

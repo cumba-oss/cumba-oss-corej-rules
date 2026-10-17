@@ -2,9 +2,10 @@ Core:
   Id: "PMDA-AD0012"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when a Flag Numeric (*FN) variable is populated but its\
-  \ corresponding Flag Character (*FL) variable (sharing the same name root) is not\
-  \ populated."
+Description: "Raise an error when a Flag Numeric (*FN) variable is present in the\
+  \ dataset but its corresponding Flag Character (*FL) variable (sharing the same\
+  \ name root) is not present. ADaMIG states the pair at column level (\"can be included\
+  \ only if ... is also included\"); on a record either may be null."
 Executability: "Fully Executable"
 Scope:
   Data_Structures:
@@ -17,13 +18,10 @@ Scope:
     - "MEDICAL DEVICE OCCURRENCE DATA STRUCTURE"
 Check:
   expression: >-
-    not empty(*FN) and empty(*FL)
+    var_exists("*FN") and not var_exists("*FL")
 Outcome:
-  Message: "A Flag Numeric (*FN) variable is populated, but its corresponding Flag\
-    \ Character (*FL) variable is not populated."
-  Message_Folded: "*FL not populated in any record of the dataset, and at least one\
-    \ record meets the rest of the condition: A Flag Numeric (*FN) variable is populated,\
-    \ but its corresponding Flag Character (*FL) variable is not populated."
+  Message: "A Flag Numeric (*FN) variable is present, but its corresponding Flag Character\
+    \ (*FL) variable is not present."
   Output_Variables:
   - "*FN"
   - "*FL"

@@ -1,0 +1,20 @@
+#!RuleTest
+#test CDISC-AD0104 expect=noViolation domain=ADAE
+#note "Catalog queue T12 R-47 / T13 / T14 / T15 (and/or ground): APERIOD=2 and ADSL carries TR02EDTM but no TR02EDT. ADaMIG reads \"TRxxEDT and/or TRxxEDTM\", so the datetime form alone satisfies the period; the rule now tests both bound names ($tr_edt and $tr_edtm). The one-half rule fired on this row."
+#library standard=adamig version=1-3
+dataset ADAE
+col STUDYID type=Char
+col USUBJID type=Char
+col APERIOD type=Num
+col AETERM  type=Char
+---
+STUDY1 | S1 | 2 | AE1
+---
+
+dataset ADSL label="Subject-Level Analysis"
+col STUDYID type=Char
+col USUBJID type=Char
+col TR02EDTM type=Num
+---
+STUDY1 | S1 | 1896134400
+---

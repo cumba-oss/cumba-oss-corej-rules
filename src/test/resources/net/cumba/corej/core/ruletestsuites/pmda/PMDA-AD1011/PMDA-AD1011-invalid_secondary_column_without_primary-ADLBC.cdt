@@ -1,0 +1,13 @@
+#!RuleTest
+#test PMDA-AD1011 expect=violation domain=ADLBC
+#note "Flipped by Catalog queue T14 (was valid_no_primary_secondary_blank): the presence form reports the column pair - AVISITN is present and AVISIT is not, which ADaMIG 1.1 states as a presence obligation (the secondary \"cannot be present ... unless\" its primary is) whatever the values. The row-level rule needed a populated AVISITN and stayed silent."
+#expectViolationCount 1
+#library standard=adamig version=1-3
+dataset ADLBC
+col STUDYID type=Char
+col USUBJID type=Char
+col AVISITN type=Num
+---
+CDISCPILOT01 | 01-701-1015 |
+CDISCPILOT01 | 01-701-1023 |
+---

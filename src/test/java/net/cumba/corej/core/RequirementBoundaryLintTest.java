@@ -73,8 +73,13 @@ class RequirementBoundaryLintTest
         // 716 -> 709 (item 8b): the same one-arm form for CDISC-SEND-0085.1 (--STAT),
         // FDA/PMDA-SD0047 (--STAT, --DRVFL) and FDA/PMDA-SD1371 (--DRVFL): seven `not var_exists`
         // leaves gone.
-        assertTrue(absenceTests >= 709, "only " + absenceTests + " positive-firing absence"
-                + " test(s) read (709 on 2026-10-12) — the presence-test reader went blind");
+        // 709 -> 696 (2026-10-17, rule round 2026-10-15-b, catalog queue T12-T15): the parked
+        // presence-dependency rules CDISC-AD0163 / AD0166 / AD0167 / AD0352, PMDA-AD0163 / AD0164 /
+        // AD0166 / AD0170 / AD0245 / AD0246 / AD0250 / AD0352 and DRAFT-900026 / 900032 left the
+        // shipped corpus with their `not var_exists` leaves; the and/or repair of CDISC/PMDA-AD0078
+        // / AD0079 / AD0103 / AD0104 added one each. Measured, not adjusted by arithmetic.
+        assertTrue(absenceTests >= 696, "only " + absenceTests + " positive-firing absence"
+                + " test(s) read (696 on 2026-10-17) — the presence-test reader went blind");
         assertTrue(suffixed >= 3,
                 "only " + suffixed + " suffixed requirement entries (3 on" + " 2026-10-07)");
         assertEquals(List.of(), hits, "R-4.27: a rule requires what it reports — the gate skips"

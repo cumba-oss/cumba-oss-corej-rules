@@ -3,9 +3,12 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise an error when the Analysis Window Unit (AWU) variable is present\
-  \ in the dataset but the Analysis Window Beginning Timepoint (AWLO) and Analysis\
-  \ Window Ending Timepoint (AWHI) variables are not both present; when AWU is used,\
-  \ both AWLO and AWHI must accompany it."
+  \ in the dataset but none of the variables it is the unit of is present: ADaMIG\
+  \ 1.2 amended the AWU note to \"Unit used for AWTARGET, AWTDIFF, AWLO and AWHI\"\
+  \ (1.0 / 1.1: \"Unit used for AWLO and AWHI\"), so AWU beside any one of Analysis\
+  \ Window Target (AWTARGET), Analysis Window Diff from Target (AWTDIFF), Analysis\
+  \ Window Beginning Timepoint (AWLO) or Analysis Window Ending Timepoint (AWHI) is\
+  \ not reported."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -13,9 +16,10 @@ Scope:
     - "ALL"
 Check:
   expression: >-
-    var_exists("AWU") and (not var_exists("AWLO") or not var_exists("AWHI"))
+    var_exists("AWU") and not var_exists("AWTARGET") and not var_exists("AWTDIFF") and not
+    var_exists("AWLO") and not var_exists("AWHI")
 Outcome:
-  Message: "AWU is present, but AWLO and AWHI are not both present."
+  Message: "AWU is present, but none of AWTARGET, AWTDIFF, AWLO or AWHI is present."
   Output_Variables:
   - "AWU"
 Source:

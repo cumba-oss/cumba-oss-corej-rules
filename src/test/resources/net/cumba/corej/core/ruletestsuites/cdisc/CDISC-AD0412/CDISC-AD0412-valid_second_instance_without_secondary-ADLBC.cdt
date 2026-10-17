@@ -1,0 +1,16 @@
+#!RuleTest
+#test CDISC-AD0412 expect=noViolation domain=ADLBC
+# Rule:Description: On a given record, ANLzzFL is populated and ANLzzFN is not populated
+#note "Catalog queue T13 (ADaMIG 1.2 co-population ground, \"When ANLzzFL and ANLzzFN are present\"): ANL01FL and its ANLzzFN instance are both populated; ANL02FL is populated and its ANLzzFN instance is absent, which conforms (ANLzzFN is Perm). Each expansion rewrites the Requirements entries from its own binding, so the ANL02FL instance skips and the dataset reports nothing; the ungated rule reported the absent instance."
+# Declared-tier scope: the class= declaration disagrees with the columns, so #define must
+# carry it to RuleRunner (ScenarioDeclaredScopeProvider.install).
+#define standard=adamig version=1-3
+dataset ADLBC class=BDS
+col STUDYID type=Char
+col USUBJID type=Char
+col ANL01FL type=Char
+col ANL01FN type=Char
+col ANL02FL type=Char
+---
+CDISCPILOT01 | 01-701-1015 | VAL | VAL | VAL
+---

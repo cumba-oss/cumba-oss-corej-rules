@@ -2,8 +2,9 @@ Core:
   Id: "CDISC-AD0612"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when, on a BDS or OCCDS record where APHASEN is not present,\
-  \ PHETM does not equal any ADSL variable PHwETM (for any w) for the same USUBJID."
+Description: "Raise an error when, on a BDS or OCCDS record where APHASEN is not present\
+  \ and ADSL carries at least one PHwETM variable, PHETM does not equal any ADSL variable\
+  \ PHwETM (for any w) for the same USUBJID."
 Executability: "Fully Executable"
 Scope:
   Data_Structures:
@@ -29,7 +30,8 @@ Match_Datasets:
   Cardinality: "n:1"
 Check:
   expression: >-
-    not var_exists("APHASEN") and not empty(PHETM) and PHETM not in colref(find_vars("ADSL.PHwETM"))
+    not var_exists("APHASEN") and not empty(PHETM) and count(find_vars("ADSL.PHwETM")) > 0 and PHETM
+    not in colref(find_vars("ADSL.PHwETM"))
 Outcome:
   Message: "On a given record, APHASEN is not present and the value of PHETM does\
     \ not equal any PHwETM variable"

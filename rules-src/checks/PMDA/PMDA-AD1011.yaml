@@ -3,8 +3,9 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise a warning when a secondary variable (the same root name with an\
-  \ N or C suffix) is populated on a record but its corresponding primary analysis\
-  \ variable is not populated."
+  \ N or C suffix) is present in the dataset but its corresponding primary analysis\
+  \ variable is not present. ADaMIG states the pair at column level (a secondary \"\
+  cannot be present ... unless\" its primary is); on a record either may be null."
 Severity: "Warning"
 Executability: "Fully Executable"
 Scope:
@@ -13,13 +14,10 @@ Scope:
     - "ALL"
 Check:
   expression: >-
-    not empty(*N) and empty(*) or not empty(*C) and empty(*)
+    var_exists("*N") and not var_exists("*") or var_exists("*C") and not var_exists("*")
 Outcome:
-  Message: "A secondary variable is populated on a record, but its corresponding primary\
-    \ analysis variable is not populated."
-  Message_Folded: "* not populated in any record of the dataset, and at least one\
-    \ record meets the rest of the condition: A secondary variable is populated on\
-    \ a record, but its corresponding primary analysis variable is not populated."
+  Message: "A secondary variable is present, but its corresponding primary analysis\
+    \ variable is not present."
   Output_Variables:
   - "*"
 wildcardExclude:

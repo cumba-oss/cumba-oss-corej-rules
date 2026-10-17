@@ -8,24 +8,26 @@ python_source: rules-adamig-1-3.json (CDISC-AD0865)
 rule:
   coreId: CDISC-AD0865
 datasets:
-  ADLB:
+  ADPPK:
     row_key: [STUDYID, USUBJID, PARAMCD]
     rows:
       - {STUDYID: S1, USUBJID: '001', PARAMCD: 'HGB', RACE: '', RACEN: ''}      # ok
       - {STUDYID: S1, USUBJID: '002', PARAMCD: 'HGB', RACE: 'X', RACEN: ''}     # bad
+# Q138 (a), 2026-10-17: the rule is scoped to Subclasses [POPULATION PHARMACOKINETIC ANALYSIS], so the frame is named ADPPK
+# (AdamSubclassDetector name tier); under the old name ADLB it is a core BDS dataset and the rule skips.
 config:
   standard: adamig
   standard_version: '1.3'
 library_mocks:
   classes:
-    basic data structure: [ADLB]
+    basic data structure: [ADPPK]
 # PLAN-message-folded-corpus-alignment (2026-10-07): the trigger column is blank or absent on every
 # fixture row, so the rule now reports ONE dataset-level finding (Outcome.Message_Folded, D5) where
 # it reported per row; the per-row rows were replaced by the collapsed one (anchored at the first
 # firing row, columns listed by name).
 expected_violations:
 - rule_id: CDISC-AD0865
-  dataset: ADLB
+  dataset: ADPPK
   row_key: {PARAMCD: HGB, STUDYID: S1, USUBJID: '002'}
   status: SUCCESS
   output_variables: {}

@@ -1,0 +1,14 @@
+#!RuleTest
+#test CDISC-AD0425 expect=skipped domain=ADLBC
+# Rule:Description: On a given record, TRTAGy is populated and TRTAGyN is not populated
+#note "Catalog queue T13 (ADaMIG 1.2 co-population ground): the duty reads \"When TRTAGy and TRTAGyN are present\" and TRTAGyN is Perm, so a dataset carrying TRTAGy without the TRTAGyN column conforms. Requirements.Variables.All [TRTAGy, TRTAGyN] skips the rule, as its 13 guarded siblings do; the ungated rule reported the absent column."
+# Declared-tier scope: the class= declaration disagrees with the columns, so #define must
+# carry it to RuleRunner (ScenarioDeclaredScopeProvider.install).
+#define standard=adamig version=1-3
+dataset ADLBC class=BDS
+col STUDYID type=Char
+col USUBJID type=Char
+col TRTAG1 type=Char
+---
+CDISCPILOT01 | 01-701-1015 | VAL
+---

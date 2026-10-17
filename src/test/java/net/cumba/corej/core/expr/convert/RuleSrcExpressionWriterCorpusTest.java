@@ -96,11 +96,16 @@ class RuleSrcExpressionWriterCorpusTest
     // CDISC-SEND-0203 UN-PARKED — the detection date is the earliest CLDTC / PMDTC of the mass,
     // read through the sided group member {left: TFSPID, right: --SPID}; a CL and PM mass is
     // judged by the domain holding the earlier date (same day: CL).
-    private static final Set<String> PARKED = Set.of("CDISC-CG0091", "CDISC-CG0117", "CDISC-CG0120",
-            "CDISC-CG0126", "CDISC-CG0158", "CDISC-CG0254", "CDISC-CG0328", "CDISC-CG0361",
-            "CDISC-CG0622", "CDISC-CG0626", "CDISC-CG0630", "CDISC-CG0635", "CDISC-CG0636",
-            "CDISC-CG0640", "CDISC-CG0642", "CDISC-CG0643", "CDISC-CG0644", "CDISC-SEND-0268",
-            "DRAFT-900027", "FDA-SD0063", "PMDA-SD0063");
+    // 2026-10-17 round merge: lane cat-b parked 16 (catalog queue T12-T15 presence dependencies),
+    // net with R4's two un-parks.
+    private static final Set<String> PARKED = Set.of("CDISC-AD0163", "CDISC-AD0166", "CDISC-AD0167",
+            "CDISC-AD0352", "CDISC-CG0091", "CDISC-CG0117", "CDISC-CG0120", "CDISC-CG0126",
+            "CDISC-CG0158", "CDISC-CG0254", "CDISC-CG0328", "CDISC-CG0361", "CDISC-CG0622",
+            "CDISC-CG0626", "CDISC-CG0630", "CDISC-CG0635", "CDISC-CG0636", "CDISC-CG0640",
+            "CDISC-CG0642", "CDISC-CG0643", "CDISC-CG0644", "CDISC-SEND-0268", "DRAFT-900026",
+            "DRAFT-900027", "DRAFT-900032", "FDA-SD0063", "PMDA-AD0112-A", "PMDA-AD0163",
+            "PMDA-AD0164", "PMDA-AD0166", "PMDA-AD0170", "PMDA-AD0245", "PMDA-AD0246",
+            "PMDA-AD0250", "PMDA-AD0352", "PMDA-AD0366B", "PMDA-SD0063");
 
     /**
      * Ordinary authored-text pins for the three formerly-curated expressions. ⚠ These are, and

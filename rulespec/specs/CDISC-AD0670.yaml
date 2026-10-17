@@ -1,7 +1,7 @@
 name: CDISC-AD0670
 kind: rule
 description: |
-  Wave D8 port - T3-VMC Variable Metadata Check. BDS/ADLB: ACYCLEC exists and
+  Wave D8 port - T3-VMC Variable Metadata Check. BDS/ADNCA: ACYCLEC exists and
   ACYCLE not_exists. Baselined on Python lane under Finding #9 (VMC dataset
   projection divergence).
 python_notes: |
@@ -14,21 +14,23 @@ python_source: rules-adamig-1-3.json (CDISC-AD0670)
 rule:
   coreId: CDISC-AD0670
 datasets:
-  ADLB:
+  ADNCA:
     row_key: [STUDYID, USUBJID, PARAMCD, AVISITN]
     column_types:
       AVISITN: LONG
     rows:
       - {STUDYID: S1, USUBJID: '001', PARAMCD: HGB, AVISITN: 1, ACYCLEC: 'C1'}
+# Q138 (a), 2026-10-17: the rule is scoped to Subclasses [NON-COMPARTMENTAL ANALYSIS], so the frame is named ADNCA
+# (AdamSubclassDetector name tier); under the old name ADLB it is a core BDS dataset and the rule skips.
 config:
   standard: adamig
   standard_version: '1.3'
 library_mocks:
   classes:
-    basic data structure: [ADLB]
+    basic data structure: [ADNCA]
 expected_violations:
   - rule_id: CDISC-AD0670
-    dataset: ADLB
+    dataset: ADNCA
     row_key: {STUDYID: S1, USUBJID: '001', PARAMCD: HGB, AVISITN: 1}
     status: SUCCESS
     output_variables: {}

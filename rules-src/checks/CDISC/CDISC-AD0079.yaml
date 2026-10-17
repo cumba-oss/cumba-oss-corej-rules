@@ -2,9 +2,9 @@ Core:
   Id: "CDISC-AD0079"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when TRTxxP is present but the corresponding TRxxEDT\
-  \ is not present, where xx is an integer [01-99, zero-padded] and is greater than\
-  \ 01"
+Description: "Raise an error when TRTxxP is present but neither the corresponding\
+  \ TRxxEDT nor TRxxEDTM is present, where xx is an integer [01-99, zero-padded] and\
+  \ is greater than 01 (ADaMIG: TRxxEDT and/or TRxxEDTM)"
 Executability: "Fully Executable"
 Scope:
   Data_Structures:
@@ -12,9 +12,10 @@ Scope:
     - "SUBJECT LEVEL ANALYSIS DATASET"
 Check:
   expression: >-
-    var_exists("TRTxxP") and not var_exists("TRxxEDT")
+    var_exists("TRTxxP") and not var_exists("TRxxEDT") and not var_exists("TRxxEDTM")
 Outcome:
-  Message: "TRTxxP is present but the corresponding TRxxEDT is not present"
+  Message: "TRTxxP is present but neither the corresponding TRxxEDT nor TRxxEDTM is\
+    \ present"
   Output_Variables:
   - "TRTxxP"
 wildcards:

@@ -1,0 +1,21 @@
+#!RuleTest
+#test CDISC-AD0605 expect=noViolation domain=ADLBC
+#note "Flipped by catalog queue T12 R-45 (was invalid_nonintegral_aphasen_fires): APHASEN=1.5 is not a phase number, printf(\"%d\", 1.5) is a computed missing, so $ph_sdt is missing and the not empty($ph_sdt) guard keeps the rule silent, exactly as the sibling CDISC-AD0592 answers a non-integral APERIOD (valid_nonintegral_aperiod_silent). The unguarded rule fired (PHSDT != <missing>)."
+#define standard=adamig version=1-3
+dataset ADLBC structure=BDS
+col STUDYID type=Char
+col USUBJID type=Char
+col APHASEN type=Num
+col PHSDT type=Num
+---
+CDISCPILOT01 | 01-701-1015 | 1.5 | 21915
+---
+
+dataset ADSL label="Subject-Level Analysis"
+col STUDYID type=Char
+col USUBJID type=Char
+col PH1SDT type=Num
+col PH2SDT type=Num
+---
+CDISCPILOT01 | 01-701-1015 | 21915 | 21950
+---

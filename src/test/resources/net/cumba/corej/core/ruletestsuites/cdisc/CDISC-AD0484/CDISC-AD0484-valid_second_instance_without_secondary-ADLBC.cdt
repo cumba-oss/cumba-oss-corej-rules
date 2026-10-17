@@ -1,0 +1,14 @@
+#!RuleTest
+#test CDISC-AD0484 expect=noViolation domain=ADLBC
+# Rule:Description: On a given record, PBCHGCAy is populated and PBCHGCyN is not populated
+#note "Catalog queue T13 (ADaMIG 1.2 co-population ground, \"When PBCHGCAy and PBCHGCyN are present\"): PBCHGCA1 and its PBCHGCyN instance are both populated; PBCHGCA2 is populated and its PBCHGCyN instance is absent, which conforms (PBCHGCyN is Perm). Each expansion rewrites the Requirements entries from its own binding, so the PBCHGCA2 instance skips and the dataset reports nothing; the ungated rule reported the absent instance."
+dataset ADLBC class=BDS
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col PBCHGCA1 type=Char
+col PBCHGC1N type=Char
+col PBCHGCA2 type=Char
+---
+CDISCPILOT01 | 01-701-1015 | GLUC | X | Y | X
+---

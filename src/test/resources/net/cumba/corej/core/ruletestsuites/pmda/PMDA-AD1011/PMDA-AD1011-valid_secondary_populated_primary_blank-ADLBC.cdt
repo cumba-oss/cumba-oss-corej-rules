@@ -1,0 +1,12 @@
+#!RuleTest
+#test PMDA-AD1011 expect=noViolation domain=ADLBC
+#note "Flipped by Catalog queue T14 (a row-level co-population obligation where ADaMIG 1.1 states only presence; was invalid_secondary_without_primary): AVISIT and AVISITN are both present; 1.1 states the pair at column level (a secondary \"cannot be present ... unless\" its primary is) and allows nulls, and 1.3 p. 34:59-61 even says the reverse null is allowed. Row 1 (AVISIT blank, AVISITN=1) conforms. The row-level rule fired."
+#library standard=adamig version=1-3
+dataset ADLBC
+col STUDYID type=Char
+col USUBJID type=Char
+col AVISIT  type=Char
+col AVISITN type=Num
+---
+CDISCPILOT01 | 01-701-1015 |       | 1
+CDISCPILOT01 | 01-701-1023 | WEEK2 | 2

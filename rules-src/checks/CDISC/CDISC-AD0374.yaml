@@ -2,8 +2,8 @@ Core:
   Id: "CDISC-AD0374"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when AVAL is not present in an ADTTE (time-to-event)\
-  \ dataset."
+Description: "Raise an error when neither AVAL nor AVALC is present in an ADTTE (time-to-event)\
+  \ dataset (ADaMIG: \"either AVAL or AVALC must be present in the dataset\")."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -11,9 +11,9 @@ Scope:
     - "ADTTE*"
 Check:
   expression: >-
-    not var_exists("AVAL")
+    not var_exists("AVAL") and not var_exists("AVALC")
 Outcome:
-  Message: "AVAL is not present"
+  Message: "Neither AVAL nor AVALC is present"
 Source:
   Class: "BASIC DATA STRUCTURE; MEDICAL DEVICE BASIC DATA STRUCTURE"
   Subclass: "TIME-TO-EVENT; MEDICAL DEVICE TIME-TO-EVENT"

@@ -2,8 +2,9 @@ Core:
   Id: "PMDA-AD0104"
   Status: "Published"
   Version: "1"
-Description: "Raise a warning when APERIOD is populated with a value xx but the ADSL\
-  \ variable TRxxEDT is not present."
+Description: "Raise a warning when APERIOD is populated with a value xx greater than\
+  \ 1 but neither the ADSL variable TRxxEDT nor TRxxEDTM is present (ADaMIG: TRxxEDT\
+  \ and/or TRxxEDTM are only required when there is a TRTxxP other than TRT01P)."
 Severity: "Warning"
 Executability: "Fully Executable"
 Scope:
@@ -31,11 +32,14 @@ Match_Datasets:
 Bindings:
 - name: "$tr_edt"
   expression: "concat(\"ADSL.TR\", printf(\"%02d\", APERIOD), \"EDT\")"
+- name: "$tr_edtm"
+  expression: "concat(\"ADSL.TR\", printf(\"%02d\", APERIOD), \"EDTM\")"
 Check:
   expression: >-
-    not empty(APERIOD) and not empty($tr_edt) and not var_exists($tr_edt)
+    APERIOD > 1 and not empty($tr_edt) and not var_exists($tr_edt) and not var_exists($tr_edtm)
 Outcome:
-  Message: "TRxxEDT is not present in ADSL for this record's APERIOD value."
+  Message: "Neither TRxxEDT nor TRxxEDTM is present in ADSL for this record's APERIOD\
+    \ value (greater than 1)."
   Output_Variables:
   - "!$tr_edt"
 Source:

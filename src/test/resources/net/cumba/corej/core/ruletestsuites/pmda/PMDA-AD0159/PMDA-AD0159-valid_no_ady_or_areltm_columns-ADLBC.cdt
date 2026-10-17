@@ -1,0 +1,13 @@
+#!RuleTest
+#test PMDA-AD0159 expect=noViolation domain=ADLBC
+#note "Flipped by Catalog queue T13 (a definition read as a presence dependency; was invalid): ADaMIG defines AWTDIFF as the absolute difference between ADY or ARELTM and AWTARGET - a derivation - and all four are Perm, so a dataset carrying AWTARGET and AWTDIFF but neither ADY nor ARELTM (the relative day was not retained) conforms. The ADY/ARELTM half is now read only where one of the two columns is present. The old rule fired (empty() is true on an absent column)."
+#library standard=adamig version=1-3
+dataset ADLBC
+col STUDYID  type=Char
+col USUBJID  type=Char
+col PARAMCD  type=Char
+col AVAL     type=Num
+col AWTARGET type=Num
+col AWTDIFF  type=Num
+---
+CDISCPILOT01 | 01-701-1015 | ALB | 30 | 7 | 2

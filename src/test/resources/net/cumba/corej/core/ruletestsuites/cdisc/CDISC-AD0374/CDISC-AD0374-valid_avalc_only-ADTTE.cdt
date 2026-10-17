@@ -1,0 +1,12 @@
+#!RuleTest
+#test CDISC-AD0374 expect=noViolation domain=ADTTE
+#note "Catalog queue T12 R-47 (presence demanded of a Cond/Perm variable; R-56 in T13/T14): ADaMIG reads AVAL \"required if AVALC is not present, since either AVAL or AVALC must be present in the dataset\". An ADTTE carrying AVALC and no AVAL satisfies that; the rule now reports neither-present only. The old rule (not var_exists(AVAL)) fired."
+dataset ADTTE class=BDS
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVALC type=Char
+col CNSR type=Num
+---
+CDISCPILOT01 | 01-701-1015 | TTDEATH | 120 | 0
+---

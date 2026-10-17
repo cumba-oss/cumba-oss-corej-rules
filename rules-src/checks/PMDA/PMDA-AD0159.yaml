@@ -3,10 +3,12 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise an error when Analysis Window Diff from Target (AWTDIFF) is populated\
-  \ but the values required to derive it are not both present and populated: the Analysis\
-  \ Window Target (AWTARGET) must be populated, and at least one of Analysis Relative\
-  \ Day (ADY) or Analysis Relative Time (ARELTM) must be present and populated. AWTDIFF\
-  \ is the absolute value of (ADY or ARELTM) minus AWTARGET."
+  \ but the values it is derived from are not: the Analysis Window Target (AWTARGET)\
+  \ is empty, or the dataset carries Analysis Relative Day (ADY) and/or Analysis Relative\
+  \ Time (ARELTM) and neither is populated on the record. AWTDIFF is the absolute\
+  \ value of (ADY or ARELTM) minus AWTARGET; a dataset that carries neither ADY nor\
+  \ ARELTM (the relative day was an input to the derivation and not retained) is not\
+  \ reported, since ADaMIG states the derivation, not a presence obligation."
 Executability: "Partially Executable - Possible Underreporting"
 Scope:
   Domains:
@@ -14,7 +16,8 @@ Scope:
     - "ALL"
 Check:
   expression: >-
-    not empty(AWTDIFF) and (empty(AWTARGET) or empty(ADY) and empty(ARELTM))
+    not empty(AWTDIFF) and (empty(AWTARGET) or (var_exists("ADY") or var_exists("ARELTM")) and
+    empty(ADY) and empty(ARELTM))
 Outcome:
   Message: "AWTDIFF is populated, but AWTARGET and/or one of [ADY, ARELTM] are not\
     \ both present and populated."

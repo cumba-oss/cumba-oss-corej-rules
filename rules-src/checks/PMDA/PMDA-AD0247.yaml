@@ -3,11 +3,10 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise an error when the Censor (CNSR) variable is populated on a record\
-  \ but one or more of the companion analysis variables is missing on the same record:\
-  \ the Analysis Value (AVAL) is missing, or the Time-to-Event Origin Date for Subject\
-  \ (STARTDT) is missing, or both the Analysis Date (ADT) and Analysis Datetime (ADTM)\
-  \ are missing. When an event is censored, AVAL, STARTDT, and at least one of ADT\
-  \ or ADTM must all be populated."
+  \ but the Analysis Value (AVAL), the time to event or censoring, is missing on the\
+  \ same record. ADaMIG states no obligation for STARTDT (Perm, with STARTDTM as its\
+  \ datetime alternative) or ADT / ADTM to be present or populated where CNSR is,\
+  \ so those companions are not checked."
 Executability: "Fully Executable"
 Scope:
   Data_Structures:
@@ -16,7 +15,7 @@ Scope:
     - "MEDICAL DEVICE BASIC DATA STRUCTURE"
 Check:
   expression: >-
-    not empty(CNSR) and (empty(AVAL) or empty(STARTDT) or empty(ADT) and empty(ADTM))
+    not empty(CNSR) and empty(AVAL)
 Outcome:
   Message: "CNSR is populated, but AVAL, STARTDT, and at least one of ADT or ADTM\
     \ are not all populated."

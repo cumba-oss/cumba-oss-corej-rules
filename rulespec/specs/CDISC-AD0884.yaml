@@ -16,21 +16,23 @@ python_source: rules-adamig-1-3.json (CDISC-AD0884)
 rule:
   coreId: CDISC-AD0884
 datasets:
-  ADLB:
+  ADPPK:
     row_key: [STUDYID, USUBJID, PARAMCD, AVISITN]
     column_types:
       AVISITN: LONG
     rows:
       - {STUDYID: S1, USUBJID: '001', PARAMCD: HGB, AVISITN: 1, COUNTRYL: 'United States'}
+# Q138 (a), 2026-10-17: the rule is scoped to Subclasses [POPULATION PHARMACOKINETIC ANALYSIS], so the frame is named ADPPK
+# (AdamSubclassDetector name tier); under the old name ADLB it is a core BDS dataset and the rule skips.
 config:
   standard: adamig
   standard_version: '1.3'
 library_mocks:
   classes:
-    basic data structure: [ADLB]
+    basic data structure: [ADPPK]
 expected_violations:
   - rule_id: CDISC-AD0884
-    dataset: ADLB
+    dataset: ADPPK
     row_key: {STUDYID: S1, USUBJID: '001', PARAMCD: HGB, AVISITN: 1}
     status: SUCCESS
     output_variables: {}

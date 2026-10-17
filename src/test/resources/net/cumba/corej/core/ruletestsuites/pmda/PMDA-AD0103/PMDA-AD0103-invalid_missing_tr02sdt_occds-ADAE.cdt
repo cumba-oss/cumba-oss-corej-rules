@@ -1,0 +1,22 @@
+#!RuleTest
+#test PMDA-AD0103 expect=violation domain=ADAE
+#note "dataset ADAE (AEDECOD detects OCCDS -- no class= key). Row 1 FIRES: APERIOD=2 and ADSL lacks both TR02SDT and TR02SDTM. TRT01P/TRT02P are present in ADSL to prove the rule tests TRxxSDT / TRxxSDTM specifically, not any period variable. JOIN: ADSL on [USUBJID], inner, 1:1, subject present. Pins the OCCDS structure token positively for the family's shared scope block (pinned on AD0102). Re-keyed by catalog queue T13 from APERIOD=1 (was invalid_missing_tr01sdt_occds): with the APERIOD > 1 condition a single-period row is conforming (valid_single_period_without_tr01sdt)."
+#library standard=adamig version=1-3
+#expectViolationCount 1
+#expectViolationAt row=1 APERIOD=2
+dataset ADAE
+col STUDYID type=Char
+col USUBJID type=Char
+col AEDECOD type=Char
+col APERIOD type=Num
+---
+S1 | 001 | HEADACHE | 2
+---
+
+dataset ADSL
+col STUDYID type=Char
+col USUBJID type=Char
+col TRT01P  type=Char
+col TRT02P  type=Char
+---
+S1 | 001 | Placebo | Drug A

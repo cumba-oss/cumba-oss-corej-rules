@@ -140,10 +140,15 @@ class AdamTemplateDeclaredStructureProbeTest extends AbstractAdamTemplateTest
      * list ever needs to change, re-derive the bucket from the TSV first.</b>
      * </p>
      */
-    private static final List<String> HELD = List.of("CDISC-AD0346", "CDISC-AD0349", "CDISC-AD0352",
-            "CDISC-AD0369", "CDISC-AD0411", "CDISC-AD0412", "CDISC-AD0413", "CDISC-AD0414",
-            "CDISC-AD0445", "CDISC-AD0446", "CDISC-AD0526", "CDISC-AD0547", "CDISC-AD0730",
-            "CDISC-AD0731", "CDISC-AD0792");
+    // ⚑ Three families left both lists 2026-10-17 (rule round 2026-10-15-b, catalog queue T13):
+    // CDISC-AD0352 is parked (Executability "Not Executable"); CDISC-AD0412 and CDISC-AD0445 now
+    // gate on Requirements.Variables.All [primary, secondary] (the T13 co-population ground), and
+    // the synthesised template fixture carries the primary alone, so their expansions skip. Their
+    // own .cdt suites carry the gate (skipped_no_*_column, valid_second_instance_*). 12 families
+    // and 19 pairs remain.
+    private static final List<String> HELD = List.of("CDISC-AD0346", "CDISC-AD0349", "CDISC-AD0369",
+            "CDISC-AD0411", "CDISC-AD0413", "CDISC-AD0414", "CDISC-AD0446", "CDISC-AD0526",
+            "CDISC-AD0547", "CDISC-AD0730", "CDISC-AD0731", "CDISC-AD0792");
 
     /**
      * The 22 {@code <expanded rule id>@<domain>} pairs the three arms measure, sorted — the
@@ -158,8 +163,8 @@ class AdamTemplateDeclaredStructureProbeTest extends AbstractAdamTemplateTest
      * </p>
      */
     private static final List<String> EXPECTED_CASES = List.of("CDISC-AD0346-R2A1LO@ADLBC",
-            "CDISC-AD0349-R2A1HI@ADLBC", "CDISC-AD0352-A1IND@ADLBC", "CDISC-AD0369-ADTF@ADLBC",
-            "CDISC-AD0369-AENDTF@ADAE", "CDISC-AD0369-ASTDTF@ADAE",
+            "CDISC-AD0349-R2A1HI@ADLBC", "CDISC-AD0369-ADTF@ADLBC", "CDISC-AD0369-AENDTF@ADAE",
+            "CDISC-AD0369-ASTDTF@ADAE",
             // AXDTF joined when the M4 fixture work (terminal review of
             // PLAN-typed-expression-engine, 2026-09-17) added the AXDTM/AXTM ISO columns to the
             // ADLBC fixture for the CDISC-AD0044 *DTM/*TM template pair — AD0369's *DTF family
@@ -167,8 +172,7 @@ class AdamTemplateDeclaredStructureProbeTest extends AbstractAdamTemplateTest
             // growth, not drift.
             "CDISC-AD0369-AXDTF@ADLBC", "CDISC-AD0369-TRTEDTF@ADAE", "CDISC-AD0369-TRTEDTF@ADLBC",
             "CDISC-AD0369-TRTSDTF@ADAE", "CDISC-AD0369-TRTSDTF@ADLBC", "CDISC-AD0411-ANL01FN@ADLBC",
-            "CDISC-AD0412-ANL01FL@ADLBC", "CDISC-AD0413-ANL01FN@ADLBC",
-            "CDISC-AD0414-ANL01FL@ADLBC", "CDISC-AD0445-PARCAT1@ADLBC",
+            "CDISC-AD0413-ANL01FN@ADLBC", "CDISC-AD0414-ANL01FL@ADLBC",
             "CDISC-AD0446-PARCAT1N@ADLBC", "CDISC-AD0526-ANL01FN@ADLBC",
             "CDISC-AD0547-PARCAT1N@ADLBC", "CDISC-AD0730-PARCAT1@ADLBC",
             "CDISC-AD0731-PARCAT1N@ADLBC", "CDISC-AD0792-TRTSDT@ADLBC");

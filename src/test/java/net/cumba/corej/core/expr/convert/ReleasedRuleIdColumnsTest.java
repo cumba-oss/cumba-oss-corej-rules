@@ -99,7 +99,9 @@ class ReleasedRuleIdColumnsTest
      * everywhere — the R4 blanking failure, for the column this floor was added with — and stay
      * green. Floor, not an equality: the corpus grows.
      */
-    private static final int MIN_NON_EMPTY_PMDA = 3300;
+    // ⚑ 3300 -> 3292 (2026-10-17, rule round 2026-10-15-b, catalog queue T12-T15): ten PMDA-AD
+    // rules were parked (825eafb8) and no longer ship; measured, the floor sits on it.
+    private static final int MIN_NON_EMPTY_PMDA = 3292;
 
     @Test
     void theReleasedCorpusReportsTheSameRuleIdColumnsAsTheAuthoredSource() throws Exception
