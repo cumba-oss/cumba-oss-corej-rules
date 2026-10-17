@@ -9,6 +9,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import net.cumba.cdisc.define.DefineDomIo;
 import net.cumba.corej.define.conformance.eval.DocumentContext;
@@ -58,6 +60,9 @@ class PmdaP3RulesTest
 
     /** Surefire pins the CWD to target/test-cwd; anchor via projectBasedir (root pom). */
     private static final Path RULES_DIR = TestRules.PMDA;
+
+    /** The MetaDataVersion OID a finding's XPath names. */
+    private static final Pattern MDV_OID = Pattern.compile("MetaDataVersion\\[@OID='([^']+)'\\]");
 
     private static DocumentContext context(String aFixture, String aVersion)
     {
@@ -155,10 +160,12 @@ class PmdaP3RulesTest
     /**
      * The Define-XML 2.0 half of {@code PMDA-DD0087} (ARM metadata in an SDTM or SEND define) takes
      * the Define-CT STDNAM spelling of the standard name ({@code SDTMIG}, {@code SENDIG}) beside
-     * the hyphenated one, as its 2.1 half's {@code (SDTM|SEND).*} name match does; an
-     * {@code ADaMIG} define stays silent. Rule round 2026-10-15-b (last lane, the
-     * {@code PMDA-DD0073-E} precedent b7811f76): the rule knew only the hyphenated spellings and
-     * judged nothing here (0 findings).
+     * the hyphenated one, as its 2.1 half's {@code (SDTM|SEND).*} name match does, and every SEND
+     * variant in both spellings ({@code SEND-IG-AR} / {@code SENDIG-AR}, {@code -DART},
+     * {@code -GENETOX}) is a SEND define too; an {@code ADaMIG} define stays silent. Rule round
+     * 2026-10-15-b (last lane, the {@code PMDA-DD0073-E} precedent b7811f76; the SEND variants on
+     * the coordinator's reading of PMDA's "SDTM or SEND defines"): the rule knew only
+     * {@code SDTM-IG} / {@code SEND-IG} and judged none of these (0 findings).
      */
     @Test
     void dd0087Define20GuardJudgesTheCtSpelling()
@@ -166,10 +173,14 @@ class PmdaP3RulesTest
         RuleResult arm = evaluateBatch(context("pmda-p3-ct-spelling-20.xml", "2.0"))
                 .get("PMDA-DD0087");
         assertEquals(ExecutionStatus.EXECUTED, arm.status());
-        List<String> xpaths = arm.findings().stream().map(ConformanceFinding::getXpath).toList();
-        assertEquals(2, xpaths.size(), "PMDA-DD0087 findings: " + xpaths);
-        assertTrue(xpaths.get(0).contains("MetaDataVersion[@OID='MDV.1']"), xpaths.get(0));
-        assertTrue(xpaths.get(1).contains("MetaDataVersion[@OID='MDV.2']"), xpaths.get(1));
+        List<String> mdvs = arm.findings().stream().map(finding ->
+        {
+            Matcher matcher = MDV_OID.matcher(finding.getXpath());
+            return matcher.find() ? matcher.group(1) : finding.getXpath();
+        }).toList();
+        assertEquals(
+                List.of("MDV.1", "MDV.2", "MDV.4", "MDV.5", "MDV.6", "MDV.7", "MDV.8", "MDV.9"),
+                mdvs, "the MetaDataVersions PMDA-DD0087 fires on");
     }
 
 

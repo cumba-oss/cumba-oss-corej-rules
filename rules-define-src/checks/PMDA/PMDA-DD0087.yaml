@@ -8,7 +8,9 @@ Severity: "Error"
 Plain_Text_Rule: "Analysis Results Metadata was developed specifically for ADaM and therefore should not be included with SDTM or SEND defines. Analysis Results Metadata inclusion is indicated by the presence of the arm:AnalysisResultDisplays element. Note: Refer to the data standards catalog by the relevant Regulatory Agency for acceptance of standards and their versions."
 # The 2.0 SDTM / SEND guard accepts the hyphenated sheet spelling and the
 # Define-CT STDNAM spelling (SDTMIG, SENDIG), as the 2.1 name match does (rule
-# round 2026-10-15-b, precedent f8396a4f / b7811f76).
+# round 2026-10-15-b, precedent f8396a4f / b7811f76), and every SEND variant
+# (-AR / -DART / -GENETOX, both spellings): PMDA's "SDTM or SEND defines"
+# covers them, as the (SDTM|SEND).* 2.1 match does.
 Message: "ARM metadata included in non ADaM define.xml"
 # "SDTM or SEND define" is detected per version leg (2.0:
 # MetaDataVersion/@def:StandardName; 2.1: def:Standards/def:Standard names) and
@@ -22,7 +24,7 @@ Check:
     all:
     - any:
       - path: "@StandardName"
-        oneOf: ["SDTM-IG", "SEND-IG", "SDTMIG", "SENDIG"]
+        oneOf: ["SDTM-IG", "SEND-IG", "SEND-IG-AR", "SEND-IG-DART", "SEND-IG-GENETOX", "SDTMIG", "SENDIG", "SENDIG-AR", "SENDIG-DART", "SENDIG-GENETOX"]
       - path: "Standards/Standard/@Name"
         matchesRegex: "(SDTM|SEND).*"
     - not:
