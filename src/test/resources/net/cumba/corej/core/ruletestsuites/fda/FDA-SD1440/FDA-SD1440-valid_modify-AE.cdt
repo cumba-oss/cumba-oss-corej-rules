@@ -1,0 +1,16 @@
+#!RuleTest
+#test FDA-SD1440 expect=noViolation domain=AE
+#note "Catalog corpus task T3 (ruling Q3 (ii)): the coding key is coalesce(--MODIFY, --TERM) - SDTMIG 3.4 Section 4.3.6 (AETERM -> AEMODIFY -> AEDECOD) and the AE spec table, AEDECOD is the 'Dictionary-derived text description of AETERM or AEMODIFY'. Both records share the verbatim AETERM 'PAIN' but were modified to different terms before coding, so their AEDECOD values legitimately differ. Silent. Red under the old Check, which keyed on AETERM alone and reported both records."
+#library standard=sdtmig version=3-4
+dataset AE class=EVENTS label="Adverse Events"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col AESEQ    type=Num  label="Sequence Number"
+col AETERM   type=Char label="Reported Term for the Adverse Event"
+col AEMODIFY type=Char label="Modified Reported Term"
+col AEDECOD  type=Char label="Dictionary-Derived Term"
+---
+S1 | AE | 001 | 1 | PAIN | HEADACHE  | Headache
+S1 | AE | 002 | 1 | PAIN | BACK PAIN | Back pain
+---

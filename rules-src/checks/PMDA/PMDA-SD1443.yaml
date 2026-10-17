@@ -3,7 +3,8 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise a warning when --TERM is present and --BODSYS is present and --BODSYS\
-  \ does not have the same value across records with the same value of --TERM."
+  \ does not have the same value across records with the same coded term (--MODIFY\
+  \ where populated, else --TERM)."
 Severity: "Warning"
 Executability: "Fully Executable"
 Scope:
@@ -19,9 +20,12 @@ Requirements:
     - "--TERM"
 Check:
   expression: >-
-    is_inconsistent_across_dataset(--BODSYS, keys=[--TERM])
+    is_inconsistent_across_dataset(--BODSYS, keys=[coalesce(--MODIFY, --TERM)])
 Outcome:
-  Message: "Inconsistent value for --BODSYS within --TERM"
+  Message: "Inconsistent value for --BODSYS within the coded term (--MODIFY, else\
+    \ --TERM)"
+  Output_Variables:
+  - "--TERM"
 Source:
   Message: "Inconsistent value for --BODSYS within --TERM"
   Description: "Body System (--BODSYS) should be consistent for the same collected\

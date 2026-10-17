@@ -1,0 +1,19 @@
+#!RuleTest
+#test FDA-SD1440 expect=violation domain=AE
+#note "Catalog corpus task T3 (ruling Q3 (ii)): records 1 and 2 have different verbatim terms but the same coded input once modified (AEMODIFY 'HEADACHE'), and are coded to two different AEDECOD values -> both reported. Record 3 has no AEMODIFY, so its key is its AETERM 'HEADACHE', the same coded input, and its AEDECOD agrees with record 1's."
+#library standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=2 USUBJID=002 AEDECOD=Cephalalgia
+dataset AE class=EVENTS label="Adverse Events"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col AESEQ    type=Num  label="Sequence Number"
+col AETERM   type=Char label="Reported Term for the Adverse Event"
+col AEMODIFY type=Char label="Modified Reported Term"
+col AEDECOD  type=Char label="Dictionary-Derived Term"
+---
+S1 | AE | 001 | 1 | HEAD ACHE   | HEADACHE | Headache
+S1 | AE | 002 | 1 | HEADACHE!!  | HEADACHE | Cephalalgia
+S1 | AE | 003 | 1 | HEADACHE    |          | Headache
+---

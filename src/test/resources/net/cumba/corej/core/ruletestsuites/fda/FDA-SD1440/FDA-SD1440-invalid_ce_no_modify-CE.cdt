@@ -1,0 +1,18 @@
+#!RuleTest
+#test FDA-SD1440 expect=violation domain=CE
+#note "Catalog corpus task T3: CE has no CEMODIFY variable (Library-confirmed in the ruling), so coalesce(--MODIFY, --TERM) over the absent column is the never-null missing and yields CETERM - the re-keyed rule behaves on CE exactly as the CETERM-keyed one did. The collected term 'MIGRAINE' is coded to two different CEDECOD values -> both records reported."
+#library standard=sdtmig version=3-4
+#expectViolationCount 2
+#expectViolationAt row=1 CEDECOD=Migraine
+#expectViolationAt row=2 CEDECOD=Headache
+dataset CE class=EVENTS label="Clinical Events"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col CESEQ   type=Num  label="Sequence Number"
+col CETERM  type=Char label="Reported Term for the Clinical Event"
+col CEDECOD type=Char label="Dictionary-Derived Term"
+---
+S1 | CE | 001 | 1 | MIGRAINE | Migraine
+S1 | CE | 002 | 1 | MIGRAINE | Headache
+---
