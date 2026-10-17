@@ -171,6 +171,47 @@ class BatchD1RulesTest
     }
 
 
+    /**
+     * Owner ruling batch 9 #33 (rule round 2026-10-15-b, 2026-10-17): in a SEND define file
+     * (Define-XML 2.0, {@code def:StandardName} SEND-IG) {@code DEFINE-XML-0160-B} accepts the
+     * SENDIG origin types {@code COLLECTED}, {@code DERIVED}, {@code OTHER} and
+     * {@code NOT AVAILABLE} exactly, as {@code PMDA-DD0073-E} does, beside the Define-XML 2.0
+     * terms. Only the 2.1 spelling {@code Collected} - neither a 2.0 term nor a SENDIG term -
+     * fires. Before the ruling the four SENDIG terms fired too (5 findings).
+     */
+    @Test
+    void sendDefine20AcceptsTheSendigOriginTypesExactly()
+    {
+        RuleResult originType20 = evaluateBatch(context("batch-d1-send-origin-20.xml", "2.0"))
+                .get(V20_ONLY_ID);
+        assertEquals(ExecutionStatus.EXECUTED, originType20.status());
+        assertEquals(1, originType20.findings().size(),
+                V20_ONLY_ID + " findings: " + originType20.findings());
+        var finding = originType20.findings().get(0);
+        assertTrue(finding.getMessage().contains("[Collected]"), finding.getMessage());
+        assertTrue(finding.getXpath().contains("ItemDef[@OID='IT.MIX']"), finding.getXpath());
+    }
+
+
+    /**
+     * The control of {@link #sendDefine20AcceptsTheSendigOriginTypesExactly}: the same six origins
+     * in an SDTM define file still fire on every term outside the Define-XML 2.0 list - the ruling
+     * leaves SDTM / ADaM defines unchanged.
+     */
+    @Test
+    void sdtmDefine20StillRejectsTheSendigOriginTypes()
+    {
+        RuleResult originType20 = evaluateBatch(
+                context("batch-d1-sdtm-sendig-origin-20.xml", "2.0")).get(V20_ONLY_ID);
+        assertEquals(ExecutionStatus.EXECUTED, originType20.status());
+        assertEquals(List.of("IT.COLL", "IT.DER", "IT.MIX", "IT.NA", "IT.OTH"),
+                originType20.findings().stream()
+                        .map(f -> f.getXpath().replaceAll(".*ItemDef\\[@OID='([^']+)'\\].*", "$1"))
+                        .sorted().toList(),
+                V20_ONLY_ID + " findings: " + originType20.findings());
+    }
+
+
     @Test
     void violatorsCarryTheExpectedMessagesAndLocations()
     {
