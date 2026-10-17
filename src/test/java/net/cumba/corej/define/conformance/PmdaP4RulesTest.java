@@ -195,6 +195,31 @@ class PmdaP4RulesTest
     }
 
 
+    /**
+     * The Define-CT spelling of the SEND standard name: {@code def:StandardName="SENDIG"} (the
+     * STDNAM term {@code PMDA-DD0022-B} accepts beside {@code SEND-IG}) is a SEND define file too,
+     * so {@code PMDA-DD0073-E} judges its origins: the four SENDIG terms pass, {@code CRF} and the
+     * Define-XML 2.1 spelling {@code Collected} fire. Rule round 2026-10-15-b (twins lane, the
+     * {@code DEFINE-XML-0160-B} precedent of fold item 10): the rule knew only the hyphenated
+     * {@code SEND-IG} spellings and judged nothing here (0 findings).
+     */
+    @Test
+    void dd0073eJudgesASendDefineNamedInTheCtSpelling()
+    {
+        Map<String, RuleResult> results = evaluateBatch(
+                context("batch-d1-send-origin-sendig-20.xml", "2.0"));
+        RuleResult send = results.get("PMDA-DD0073-E");
+        assertEquals(ExecutionStatus.EXECUTED, send.status());
+        assertEquals(2, send.findings().size(), "PMDA-DD0073-E findings: " + send.findings());
+        assertTrue(send.findings().get(0).getXpath().contains("ItemDef[@OID='IT.CRF']"),
+                send.findings().get(0).getXpath());
+        assertTrue(send.findings().get(1).getXpath().contains("ItemDef[@OID='IT.MIX']"),
+                send.findings().get(1).getXpath());
+        assertEquals(List.of(), results.get("PMDA-DD0073-D").findings(),
+                "the SDTM / ADaM leg does not judge a SEND define file");
+    }
+
+
     @Test
     void od0080IsCompatibleInOneDirectionOnly()
     {
