@@ -1,0 +1,52 @@
+#!RuleTest
+#test CDISC-SEND-0403 expect=violation domain=FW
+#note "PACK I fold L1 (2026-10-17): an interval FWENDTC is judged by its start date (the ExecutabilityHint names it). Both records carry FWENDTC 2020-01-15/2020-01-17, an interval whose start date portion is complete; the earliest SJSTDTC of phase P1 is 2020-01-01 and path A declares RPRFDY 0, so the phase day read from the start is (2020-01-15 - 2020-01-01) + 0 = 14, from the end it would be 16. Subject 001 carries 16 -> REPORTED (the end is not what is judged); subject 002 carries 14 -> silent (the start is)."
+#library standard=sendig-dart version=1-2
+#expectViolationCount 1
+#expectViolationAt row=1 FWRPENDY=16
+dataset FW class=FINDINGS label="Food and Water Consumption"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col FWSEQ   type=Num  label="Sequence Number"
+col RPHASE  type=Char label="Repro Phase"
+col FWENDTC type=Char label="End Date/Time of Observation"
+col FWRPENDY type=Num  label="Repro Phase Day of End of Observation"
+---
+S1 | FW | 001 | 1 | P1 | 2020-01-15/2020-01-17 | 16
+S1 | FW | 002 | 2 | P1 | 2020-01-15/2020-01-17 | 14
+---
+dataset SJ class="SPECIAL PURPOSE" label="Subject Repro Stages"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col SJSEQ   type=Num  label="Sequence Number"
+col RPHASE  type=Char label="Repro Phase"
+col RSTAGE  type=Char label="Repro Stage"
+col SJSTDTC type=Char label="Start Date/Time of Repro Stage"
+col SJENDTC type=Char label="End Date/Time of Repro Stage"
+---
+S1 | SJ | 001 | 1 | P1 | STAGE1 | 2020-01-01 | 2020-01-20
+S1 | SJ | 002 | 2 | P1 | STAGE1 | 2020-01-01 | 2020-01-20
+---
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col RPATHCD type=Char label="Planned Repro Path Code"
+---
+S1 | DM | 001 | A
+S1 | DM | 002 | A
+---
+dataset TP class="TRIAL DESIGN" label="Trial Repro Paths"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col RPATHCD  type=Char label="Planned Repro Path Code"
+col TPSTGORD type=Num  label="Order of Repro Stage within Repro Path"
+col RSTGCD   type=Char label="Repro Stage Code"
+col RSTAGE   type=Char label="Description of Repro Stage"
+col RPHASE   type=Char label="Repro Phase"
+col RPRFDY   type=Num  label="Repro Phase Start Reference Day"
+---
+S1 | TP | A | 1 | STG1 | Stg1 | P1 | 0
+---
