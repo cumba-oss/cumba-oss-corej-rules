@@ -1,6 +1,7 @@
 package net.cumba.corej.core.ruletestsuites;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -50,8 +51,11 @@ class ReportedAbsentCoverageTest
     @Test
     void aDatasetThePackageReportsAbsentSilencesTheDependant(@TempDir Path aDir) throws IOException
     {
-        // FDA-SD1115 reports TS's absence, so the SKIP the scenario declares is one a run takes.
-        new RuleTestSuitesFdaFactoryTest().runScenario(scenario(aDir, "TS"));
+        // FDA-SD1115 reports TS's absence, so the SKIP the scenario declares is one a run takes:
+        // the scenario passing (no assertion error) IS the claim.
+        Path file = scenario(aDir, "TS");
+        assertDoesNotThrow(() -> new RuleTestSuitesFdaFactoryTest().runScenario(file),
+                "a #reported-absent name the package reports must pass");
     }
 
 
