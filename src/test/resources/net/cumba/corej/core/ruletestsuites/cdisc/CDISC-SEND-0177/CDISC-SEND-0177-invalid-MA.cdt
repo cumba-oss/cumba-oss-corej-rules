@@ -1,0 +1,19 @@
+#!RuleTest
+#test CDISC-SEND-0177 expect=violation domain=MA
+#note "Authority: SEND Conformance Rules v5.0 SEND177 (Condition 'MATEST = Gross Pathological Examination', Rule 'MASPEC ^= null'; SENDIG v3.0 6.3.7.1 Assumption 4.b: 'MASPEC defines the base organ or tissue examined and is required when MATEST is Gross Pathological Examination. It should not be used when MATEST is Clinical Signs Follow-up'). Row 2 is a gross pathological examination without MASPEC -> violation; row 1 names its organ, row 3 is a Clinical Signs Follow-up (outside the Condition) without MASPEC -> no violation."
+#expectViolationCount 1
+#expectViolationAt row=2 MASEQ=2 USUBJID=S1-001
+#library standard=sendig version=3-0
+dataset MA class=FINDINGS label="Macroscopic Findings"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col MASEQ    type=Num  label="Sequence Number"
+col MATESTCD type=Char label="Macroscopic Examination Short Name"
+col MATEST   type=Char label="Macroscopic Examination Name"
+col MASPEC   type=Char label="Specimen Material Type"
+col MASTRESC type=Char label="Character Result/Finding in Std Format"
+---
+S1 | MA | S1-001 | 1 | GROSPATH | Gross Pathological Examination | LIVER | ENLARGED
+S1 | MA | S1-001 | 2 | GROSPATH | Gross Pathological Examination |       | MASS
+S1 | MA | S1-001 | 3 | CLSIGNS  | Clinical Signs Follow-up       |       | NO CORRELATE

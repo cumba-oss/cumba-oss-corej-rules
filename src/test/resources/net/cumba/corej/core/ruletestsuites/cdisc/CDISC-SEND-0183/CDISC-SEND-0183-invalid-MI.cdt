@@ -1,0 +1,20 @@
+#!RuleTest
+#test CDISC-SEND-0183 expect=violation domain=MI
+#note "Authority: SEND Conformance Rules v5.0 SEND183 (Condition 'DTHREL ^= null', Rule 'DTHREL = Y OR DTHREL = N OR DTHREL = U'; SENDIG v3.0 6.3.7 / 6.3.8 --DTHREL CDISC Notes: 'Describes the relationship of a particular finding to the death of a subject (Y=caused death, N=did not cause death, U=unknown). May be left null if not available'). Row 3's MIDTHREL YES is outside Y/N/U -> violation; rows 1-2 (Y, U) and row 4 (null) do not fire."
+#expectViolationCount 1
+#expectViolationAt row=3 MISEQ=1 USUBJID=S1-002
+#library standard=sendig version=3-1-1
+dataset MI class=FINDINGS label="Microscopic Findings"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col MISEQ    type=Num  label="Sequence Number"
+col MITESTCD type=Char label="Microscopic Examination Short Name"
+col MISPEC   type=Char label="Specimen Material Type"
+col MISTRESC type=Char label="Standardized Result in Character Format"
+col MIDTHREL type=Char label="Relationship to Death"
+---
+S1 | MI | S1-001 | 1 | MIEXAM | LIVER  | NECROSIS     | Y
+S1 | MI | S1-001 | 2 | MIEXAM | KIDNEY | INFLAMMATION | U
+S1 | MI | S1-002 | 1 | MIEXAM | LIVER  | NECROSIS     | YES
+S1 | MI | S1-002 | 2 | MIEXAM | SPLEEN | NORMAL       |

@@ -1,0 +1,19 @@
+#!RuleTest
+#test CDISC-SEND-0072.1 expect=violation domain=BW
+#note "Authority: SEND Conformance Rules v5.0 SEND72.1 (Condition 'Study day variable (--DY, --STDY, --ENDY, VISITDY) ^= null', Rule 'Study day variable ... = nonzero integer'; SENDIG v3.0 4.4.4: 'All Study Day values are integers', and the reference start date is Day 1, so there is no Day 0). Row 2's BWDY is 0 -> violation; rows 1 and 3 carry nonzero study days (1, -1), and row 3's empty VISITDY is outside the Condition -> no violation."
+#expectViolationCount 1
+#expectViolationAt row=2
+#library standard=sendig version=3-1-1
+dataset BW class=FINDINGS label="Body Weight"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col BWSEQ    type=Num  label="Sequence Number"
+col BWTESTCD type=Char label="Test Short Name"
+col BWSTRESN type=Num  label="Numeric Result/Finding in Standard Units"
+col VISITDY  type=Num  label="Planned Study Day of Collection"
+col BWDY     type=Num  label="Study Day of Collection"
+---
+S1 | BW | S1-001 | 1 | BW | 250 | 1 | 1
+S1 | BW | S1-001 | 2 | BW | 251 | 1 | 0
+S1 | BW | S1-001 | 3 | BW | 248 |   | -1

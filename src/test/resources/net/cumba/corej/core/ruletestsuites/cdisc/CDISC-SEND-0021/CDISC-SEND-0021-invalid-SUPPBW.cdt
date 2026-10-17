@@ -1,0 +1,18 @@
+#!RuleTest
+#test CDISC-SEND-0021 expect=violation domain=SUPPBW
+#note "Authority: SEND Conformance Rules v5.0 SEND21 ('QNAM value cannot start with a number'; SENDIG v3.0 4.2.1: 'Values of --TESTCD and QNAM values must be limited to 8 characters, and cannot start with a number, nor can they contain characters other than letters, numbers, or underscores'). Row 2's QNAM 1BWQUAL starts with a digit -> violation; row 1's QNAM BWQUAL_1 (eight upper-case characters, starts with a letter, letters/digit/underscore only) does not fire."
+#expectViolationCount 1
+#expectViolationAt row=2 USUBJID=S1-001
+#library standard=sendig version=3-1-1
+dataset SUPPBW class=RELATIONSHIP label="Supplemental Qualifiers for BW"
+col STUDYID  type=Char label="Study Identifier"
+col RDOMAIN  type=Char label="Related Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col IDVAR    type=Char label="Identifying Variable"
+col IDVARVAL type=Char label="Identifying Variable Value"
+col QNAM     type=Char label="Qualifier Variable Name"
+col QLABEL   type=Char label="Qualifier Variable Label"
+col QVAL     type=Char label="Data Value"
+---
+S1 | BW | S1-001 | BWSEQ | 1 | BWQUAL_1 | Weighing Condition | FASTED
+S1 | BW | S1-001 | BWSEQ | 2 | 1BWQUAL | Weighing Condition | FED

@@ -1,0 +1,16 @@
+#!RuleTest
+#test CDISC-SEND-0087 expect=noViolation domain=LB
+#note "Authority: SEND Conformance Rules v5.0 SEND87 ('--STRESC ^= null' when '--ORRES ^= null'). Numeric and character results alike are standardized into LBSTRESC; the not-done row 3 has no LBORRES -> no violation."
+#library standard=sendig version=3-1-1
+dataset LB class=FINDINGS label="Laboratory Test Results"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col LBSEQ    type=Num  label="Sequence Number"
+col LBTESTCD type=Char label="Lab Test or Examination Short Name"
+col LBORRES  type=Char label="Result or Finding in Original Units"
+col LBSTRESC type=Char label="Character Result/Finding in Std Format"
+---
+S1 | LB | S1-001 | 1 | ALB     | 3.2      | 32
+S1 | LB | S1-001 | 2 | COLOR   | YELLOW   | YELLOW
+S1 | LB | S1-001 | 3 | GLUC    |          |

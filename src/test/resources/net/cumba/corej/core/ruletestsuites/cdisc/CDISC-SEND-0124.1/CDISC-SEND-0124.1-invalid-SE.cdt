@@ -1,0 +1,20 @@
+#!RuleTest
+#test CDISC-SEND-0124.1 expect=violation domain=SE
+#note "Authority: SEND Conformance Rules v5.0 SEND124.1 (Condition 'ETCD = UNPLAN', Rule 'ELEMENT = null'; SENDIG v3.0 5.3.1 ELEMENT CDISC Notes: 'If ETCD has a value of UNPLAN, then Element should be blank'). Row 3's unplanned element carries ELEMENT 'Unplanned Treatment' -> violation; the planned rows 1-2 and S1-002's blank-ELEMENT UNPLAN row do not fire."
+#expectViolationCount 1
+#expectViolationAt row=3 SESEQ=3 USUBJID=S1-001
+#library standard=sendig version=3-1-1
+dataset SE class="SPECIAL PURPOSE" label="Subject Elements"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col SESEQ   type=Num  label="Sequence Number"
+col ETCD    type=Char label="Element Code"
+col ELEMENT type=Char label="Description of Element"
+col SESTDTC type=Char label="Start Date/Time of Element"
+col SEENDTC type=Char label="End Date/Time of Element"
+---
+S1 | SE | S1-001 | 1 | SCRN   | Screening           | 2026-01-03 | 2026-01-10
+S1 | SE | S1-001 | 2 | TRT    | Treatment           | 2026-01-10 | 2026-01-20
+S1 | SE | S1-001 | 3 | UNPLAN | Unplanned Treatment | 2026-01-20 | 2026-02-07
+S1 | SE | S1-002 | 1 | UNPLAN |                     | 2026-01-10 | 2026-02-07

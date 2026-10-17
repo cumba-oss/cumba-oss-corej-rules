@@ -1,0 +1,17 @@
+#!RuleTest
+#test CDISC-SEND-0156 expect=noViolation domain=CL
+#note "Authority: SEND Conformance Rules v5.0 SEND156. One record per finding, observation time and subject or pool (pool P1's finding matches S1-001's but is another pool/subject) -> no violation."
+#library standard=sendig version=3-1-1
+dataset CL class=FINDINGS label="Clinical Observations"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col POOLID   type=Char label="Pool Identifier"
+col CLSEQ    type=Num  label="Sequence Number"
+col CLTESTCD type=Char label="Observation Short Name"
+col CLSTRESC type=Char label="Character Result/Finding in Std Format"
+col CLDTC    type=Char label="Date/Time of Observation"
+---
+S1 | CL | S1-001 |    | 1 | CLOBS | ALOPECIA   | 2026-01-17T08:00
+S1 | CL | S1-001 |    | 2 | CLOBS | SALIVATION | 2026-01-17T08:00
+S1 | CL |        | P1 | 1 | CLOBS | ALOPECIA   | 2026-01-17T08:00

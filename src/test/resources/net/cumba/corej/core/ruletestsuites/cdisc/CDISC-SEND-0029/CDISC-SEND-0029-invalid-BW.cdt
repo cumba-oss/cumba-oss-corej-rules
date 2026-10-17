@@ -1,0 +1,15 @@
+#!RuleTest
+#test CDISC-SEND-0029 expect=violation domain=BW
+#note "Authority: SEND Conformance Rules v5.0 SEND29 ('Variable labels are in title case'; SENDIG v3.0 4.2.1: 'Variable descriptive names (labels), up to 40 characters in title case, should be provided as data variable labels'). BWTESTCD's label 'test Short Name' begins with a lowercase letter -> one violation on that variable; the other labels begin upper case."
+#expectViolationCount 1
+#expectViolationAt variable_label="test Short Name" variable_name=BWTESTCD
+#library standard=sendig version=3-1-1
+dataset BW class=FINDINGS label="Body Weight"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col BWSEQ    type=Num  label="Sequence Number"
+col BWTESTCD type=Char label="test Short Name"
+col BWSTRESN type=Num  label="Numeric Result/Finding in Standard Units"
+---
+S1 | BW | S1-001 | 1 | BW | 250

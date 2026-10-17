@@ -1,0 +1,19 @@
+#!RuleTest
+#test CDISC-SEND-0146 expect=violation domain=BW
+#note "Authority: SEND Conformance Rules v5.0 SEND146 (Condition '--STAT = null', Rule '--REASND = null'; SENDIG v3.0 6.3.1 BWREASND CDISC Notes: 'Describes why BWSTAT is NOT DONE'). Row 2 gives a BWREASND without BWSTAT -> violation; row 1 (NOT DONE with its reason) and row 3 (neither) do not fire."
+#expectViolationCount 1
+#expectViolationAt row=2 BWSEQ=2 USUBJID=S1-001
+#library standard=sendig version=3-1-1
+dataset BW class=FINDINGS label="Body Weight"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col BWSEQ    type=Num  label="Sequence Number"
+col BWTESTCD type=Char label="Test Short Name"
+col BWORRES  type=Char label="Result or Finding as Collected"
+col BWSTAT   type=Char label="Completion Status"
+col BWREASND type=Char label="Reason Not Done"
+---
+S1 | BW | S1-001 | 1 | BW |     | NOT DONE | SCALE MALFUNCTION
+S1 | BW | S1-001 | 2 | BW | 255 |          | SCALE MALFUNCTION
+S1 | BW | S1-001 | 3 | BW | 258 |          |

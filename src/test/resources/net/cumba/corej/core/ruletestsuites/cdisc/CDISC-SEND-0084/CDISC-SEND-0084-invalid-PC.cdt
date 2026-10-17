@@ -1,0 +1,18 @@
+#!RuleTest
+#test CDISC-SEND-0084 expect=violation domain=PC
+#note "Authority: SEND Conformance Rules v5.0 SEND84 (Condition '--ELTM ^= null', Rule '--ELTM is the planned elapsed time from --TPTREF'; SENDIG v3.0 6.1.1, SDTM 1.2 2.2.5: 'Planned elapsed time (in ISO 8601) format relative to a planned fixed reference (--TPTREF) such as Previous Dose or Previous Meal'). Row 2 has PCELTM PT2H but no PCTPTREF to measure it from -> violation; row 1 names its reference, row 3 has no elapsed time -> no violation."
+#expectViolationCount 1
+#expectViolationAt row=2 PCSEQ=2 USUBJID=S1-001
+#library standard=sendig version=3-1-1
+dataset PC class=FINDINGS label="Pharmacokinetics Concentrations"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col PCSEQ    type=Num  label="Sequence Number"
+col PCTESTCD type=Char label="PK Concentrations Short Name"
+col PCELTM   type=Char label="Planned Elapsed Time from Time Point Ref"
+col PCTPTREF type=Char label="Time Point Reference"
+---
+S1 | PC | S1-001 | 1 | DRUGA | PT1H | DAY 1 DOSE
+S1 | PC | S1-001 | 2 | DRUGA | PT2H |
+S1 | PC | S1-002 | 1 | DRUGA |      |

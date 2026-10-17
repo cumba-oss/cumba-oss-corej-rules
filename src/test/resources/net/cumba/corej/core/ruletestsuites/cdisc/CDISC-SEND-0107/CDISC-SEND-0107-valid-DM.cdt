@@ -1,0 +1,26 @@
+#!RuleTest
+#test CDISC-SEND-0107 expect=noViolation domain=DM
+#note "Authority: SEND Conformance Rules v5.0 SEND107 ('DM.ARMCD ^= null' when 'TA exists'). Arms are defined in TA and every DM subject carries an ARMCD -> no violation."
+#library standard=sendig version=3-1-1
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col ARMCD   type=Char label="Planned Arm Code"
+col ARM     type=Char label="Description of Planned Arm"
+---
+S1 | DM | S1-001 | 1 | Control
+S1 | DM | S1-002 | 2 | High Dose
+---
+
+dataset TA class="TRIAL DESIGN" label="Trial Arms"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col ARMCD   type=Char label="Planned Arm Code"
+col ARM     type=Char label="Description of Planned Arm"
+col TAETORD type=Num  label="Planned Order of Element within Arm"
+col ETCD    type=Char label="Element Code"
+---
+S1 | TA | 1 | Control   | 1 | CTRL
+S1 | TA | 2 | High Dose | 1 | HD
+---

@@ -1,0 +1,19 @@
+#!RuleTest
+#test CDISC-SEND-0186 expect=violation domain=MI
+#note "Authority: SEND Conformance Rules v5.0 SEND186 (Condition 'Scheduled tissue was not examined', Rule 'MIORRES = null AND MISTAT = NOT DONE'; SENDIG v3.0 6.3.8.1 Assumption 3.b.i: 'If an organ ... for some reason was not examined, the record will have a blank value in MIORRES and MISTAT will be NOT DONE'). Row 2 is NOT DONE yet carries MIORRES -> violation; row 1 (examined, result, no status) and row 3 (NOT DONE, blank MIORRES) do not fire."
+#expectViolationCount 1
+#expectViolationAt row=2 MISEQ=2 USUBJID=S1-001
+#library standard=sendig version=3-1-1
+dataset MI class=FINDINGS label="Microscopic Findings"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col MISEQ    type=Num  label="Sequence Number"
+col MITESTCD type=Char label="Microscopic Examination Short Name"
+col MISPEC   type=Char label="Specimen Material Type"
+col MIORRES  type=Char label="Result or Finding as Collected"
+col MISTAT   type=Char label="Completion Status"
+---
+S1 | MI | S1-001 | 1 | MIEXAM | LIVER  | NECROSIS |
+S1 | MI | S1-001 | 2 | MIEXAM | KIDNEY | NORMAL   | NOT DONE
+S1 | MI | S1-001 | 3 | MIEXAM | SPLEEN |          | NOT DONE

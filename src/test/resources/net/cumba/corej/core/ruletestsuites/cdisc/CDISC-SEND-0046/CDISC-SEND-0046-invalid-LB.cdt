@@ -1,0 +1,17 @@
+#!RuleTest
+#test CDISC-SEND-0046 expect=violation domain=LB
+#note "Authority: SEND Conformance Rules v5.0 SEND46 (Condition '--CAT ^= null', Rule '--CAT ^= Domain Name'; SENDIG v3.0 4.2.6: 'Values for --CAT and --SCAT should not be redundant with the domain or dictionary classification provided by --DECOD and --BODSYS'). Row 2's LBCAT LB equals the domain code DOMAIN -> violation; row 1's LBCAT CLINICAL CHEMISTRY and row 3's null LBCAT do not fire."
+#expectViolationCount 1
+#expectViolationAt row=2 LBSEQ=2 USUBJID=S1-001
+#library standard=sendig version=3-1-1
+dataset LB class=FINDINGS label="Laboratory Test Results"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col LBSEQ    type=Num  label="Sequence Number"
+col LBTESTCD type=Char label="Lab Test or Examination Short Name"
+col LBCAT    type=Char label="Category for Lab Test"
+---
+S1 | LB | S1-001 | 1 | SODIUM | CLINICAL CHEMISTRY
+S1 | LB | S1-001 | 2 | ALB    | LB
+S1 | LB | S1-001 | 3 | WBC    |

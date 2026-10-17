@@ -1,0 +1,19 @@
+#!RuleTest
+#test CDISC-SEND-0154 expect=violation domain=BG
+#note "Authority: SEND Conformance Rules v5.0 SEND154 (Condition 'One or both of the two body weights needed for the calculation is missing', Rule 'BGORRES = null AND BGSTAT = NOT DONE'; SENDIG v3.0 6.3.2.1 Assumption 4: 'If one of the two body weights needed for the calculation is missing, BGSTAT should be NOT DONE, and BGREASND could be MISSING BODY WEIGHT'). Row 2's gain could not be calculated (no BGORRES) but BGSTAT is blank -> violation; row 1 has a result, row 3 is NOT DONE with MISSING BODY WEIGHT -> no violation."
+#expectViolationCount 1
+#expectViolationAt row=2 BGSEQ=2 USUBJID=S1-001
+#library standard=sendig version=3-1-1
+dataset BG class=FINDINGS label="Body Weight Gains"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col BGSEQ    type=Num  label="Sequence Number"
+col BGTESTCD type=Char label="Body Weight Gain Short Name"
+col BGORRES  type=Char label="Result or Finding in Original Units"
+col BGSTAT   type=Char label="Completion Status"
+col BGREASND type=Char label="Reason Not Done"
+---
+S1 | BG | S1-001 | 1 | BWGAINA | 5 |          |
+S1 | BG | S1-001 | 2 | BWGAINA |   |          |
+S1 | BG | S1-002 | 1 | BWGAINA |   | NOT DONE | MISSING BODY WEIGHT

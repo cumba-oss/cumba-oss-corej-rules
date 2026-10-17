@@ -1,0 +1,22 @@
+#!RuleTest
+#test CDISC-SEND-0168 expect=violation domain=FW
+#note "Authority: SEND Conformance Rules v5.0 SEND168 ('One record per test per interval per subject or pool'; SENDIG v3.0 6.3.5 Domain Table Header: 'fw.xpt, Food and Water Consumption - Findings. One record per test per interval per subject or pool'). Pool P1 has two FC records for 2026-01-10..2026-01-17 -> both fire; its next interval and S1-001's same interval do not."
+#expectViolationCount 2
+#expectViolationAt row=1 FWSEQ=1
+#expectViolationAt row=2 FWSEQ=2
+#library standard=sendig version=3-1-1
+dataset FW class=FINDINGS label="Food and Water Consumption"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col POOLID   type=Char label="Pool Identifier"
+col FWSEQ    type=Num  label="Sequence Number"
+col FWTESTCD type=Char label="Food/Water Consumption Short Name"
+col FWORRES  type=Char label="Result or Finding as Collected"
+col FWDTC    type=Char label="Start Date/Time of Observation"
+col FWENDTC  type=Char label="End Date/Time of Observation"
+---
+S1 | FW |        | P1 | 1 | FC | 140 | 2026-01-10 | 2026-01-17
+S1 | FW |        | P1 | 2 | FC | 142 | 2026-01-10 | 2026-01-17
+S1 | FW |        | P1 | 3 | FC | 150 | 2026-01-17 | 2026-01-24
+S1 | FW | S1-001 |    | 1 | FC | 70  | 2026-01-10 | 2026-01-17

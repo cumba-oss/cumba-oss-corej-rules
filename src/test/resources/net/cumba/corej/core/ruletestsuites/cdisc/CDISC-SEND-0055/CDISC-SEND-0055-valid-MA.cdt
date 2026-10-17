@@ -1,0 +1,20 @@
+#!RuleTest
+#test CDISC-SEND-0055 expect=noViolation domain=MA
+#note "Authority: SEND Conformance Rules v5.0 SEND55 ('Variable = Y,N,U,or NA'). The Perm NY variable MADTHREL holds Y, N, U, NA or null on every row; MASTRESC is not NY-bound -> no violation."
+#library standard=sendig version=3-1-1
+#library variable-metadata MA MADTHREL core=Perm ccode=C66742 codelist=C66742 label="Relationship to Death"
+#library variable-metadata MA MASTRESC core=Exp  label="Character Result/Finding in Std Format"
+dataset MA class=FINDINGS label="Macroscopic Findings"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col MASEQ    type=Num  label="Sequence Number"
+col MATESTCD type=Char label="Macroscopic Examination Short Name"
+col MASTRESC type=Char label="Character Result/Finding in Std Format"
+col MADTHREL type=Char label="Relationship to Death"
+---
+S1 | MA | S1-001 | 1 | GROSPATH | NORMAL     | N
+S1 | MA | S1-002 | 1 | GROSPATH | MASS       | Y
+S1 | MA | S1-003 | 1 | GROSPATH | ENLARGED   | U
+S1 | MA | S1-004 | 1 | GROSPATH | DISCOLORED | NA
+S1 | MA | S1-005 | 1 | GROSPATH | NORMAL     |

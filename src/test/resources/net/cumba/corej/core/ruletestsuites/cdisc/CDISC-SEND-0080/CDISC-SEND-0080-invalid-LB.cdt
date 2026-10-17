@@ -1,0 +1,21 @@
+#!RuleTest
+#test CDISC-SEND-0080 expect=violation domain=LB
+#note "Authority: SEND Conformance Rules v5.0 SEND80 (Condition '--TPT ^= null', Rule 'VISITDY or --DTC or --DY ^= null'; SENDIG v3.0 4.4.7: 'When using time points, at least one corresponding timing variable should be provided (e.g., VISITDY, --DTC, --DY)'). Row 3 has LBTPT 2 HOURS POST DOSE but none of VISITDY, LBDTC, LBDY -> violation; row 1 has LBDTC, row 2 has only VISITDY, row 4 has no time point -> no violation."
+#expectViolationCount 1
+#expectViolationAt row=3 LBSEQ=3 USUBJID=S1-001
+#library standard=sendig version=3-0
+dataset LB class=FINDINGS label="Laboratory Test Results"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col LBSEQ    type=Num  label="Sequence Number"
+col LBTESTCD type=Char label="Lab Test or Examination Short Name"
+col LBTPT    type=Char label="Planned Time Point Name"
+col VISITDY  type=Num  label="Planned Study Day of Collection"
+col LBDTC    type=Char label="Date/Time of Specimen Collection"
+col LBDY     type=Num  label="Study Day of Specimen Collection"
+---
+S1 | LB | S1-001 | 1 | GLUC | 1 HOUR POST DOSE  |   | 2026-01-10T09:00 |
+S1 | LB | S1-001 | 2 | GLUC | 1 HOUR POST DOSE  | 8 |                  |
+S1 | LB | S1-001 | 3 | GLUC | 2 HOURS POST DOSE |   |                  |
+S1 | LB | S1-001 | 4 | ALB  |                   |   |                  |

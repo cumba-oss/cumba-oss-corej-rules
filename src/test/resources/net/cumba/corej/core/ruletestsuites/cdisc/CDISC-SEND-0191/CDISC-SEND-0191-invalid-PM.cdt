@@ -1,0 +1,23 @@
+#!RuleTest
+#test CDISC-SEND-0191 expect=violation domain=PM
+#note "Authority: SEND Conformance Rules v5.0 SEND191 ('One record per test per palpable mass per observation time per subject'; SENDIG v3.0 6.3.10 Domain Table Header: 'pm.xpt, Palpable Masses - Findings. One record per test per palpable mass per observation time per subject'). Mass MASS 1's LENGTH on day 29 is recorded twice -> both fire; the same mass on day 36 and its WIDTH on day 29 do not."
+#expectViolationCount 2
+#expectViolationAt row=1 PMSEQ=1 USUBJID=S1-001
+#expectViolationAt row=2 PMSEQ=2 USUBJID=S1-001
+#library standard=sendig version=3-1-1
+dataset PM class=FINDINGS label="Palpable Masses"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col PMSEQ    type=Num  label="Sequence Number"
+col PMSPID   type=Char label="Mass Identifier"
+col PMTESTCD type=Char label="Test Short Name"
+col PMORRES  type=Char label="Result or Finding as Collected"
+col PMLOC    type=Char label="Location of a Finding"
+col PMDTC    type=Char label="Date/Time of Observation"
+col PMNOMDY  type=Num  label="Nominal Study Day for Tabulations"
+---
+S1 | PM | S1-001 | 1 | MASS 1 | LENGTH | 5 | SKIN, ABDOMEN | 2026-02-07 | 29
+S1 | PM | S1-001 | 2 | MASS 1 | LENGTH | 6 | SKIN, ABDOMEN | 2026-02-07 | 29
+S1 | PM | S1-001 | 3 | MASS 1 | WIDTH  | 4 | SKIN, ABDOMEN | 2026-02-07 | 29
+S1 | PM | S1-001 | 4 | MASS 1 | LENGTH | 7 | SKIN, ABDOMEN | 2026-02-14 | 36

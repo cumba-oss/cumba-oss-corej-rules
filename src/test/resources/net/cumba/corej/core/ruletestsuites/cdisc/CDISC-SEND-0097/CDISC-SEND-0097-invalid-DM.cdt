@@ -1,0 +1,17 @@
+#!RuleTest
+#test CDISC-SEND-0097 expect=violation domain=DM
+#note "Authority: SEND Conformance Rules v5.0 SEND97 (Condition 'Domain = DM', Rule 'One record per subject'; SENDIG v3.0 5.1.1 Domain Table Header: 'dm.xpt, Demographics - Special-Purpose Domains. One record per subject'). Subject S1-002 has two DM records (e.g. a re-randomized animal entered twice) -> both records fire; S1-001 has one and does not."
+#expectViolationCount 2
+#expectViolationAt row=2 USUBJID=S1-002
+#expectViolationAt row=3 USUBJID=S1-002
+#library standard=sendig version=3-1-1
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col SEX     type=Char label="Sex"
+col ARMCD   type=Char label="Planned Arm Code"
+---
+S1 | DM | S1-001 | M | 1
+S1 | DM | S1-002 | F | 1
+S1 | DM | S1-002 | F | 2

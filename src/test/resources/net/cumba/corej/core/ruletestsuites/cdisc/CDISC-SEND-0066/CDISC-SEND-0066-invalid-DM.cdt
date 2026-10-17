@@ -1,0 +1,18 @@
+#!RuleTest
+#test CDISC-SEND-0066 expect=violation domain=DM
+#note "Authority: SEND Conformance Rules v5.0 SEND66 (Condition 'Variable = RFSTDTC, RFENDTC, BRTHDTC, --STDTC, --ENDTC, --DTC, --RFTDTC', Rule 'Variable populated in ISO 8601 date or date/time format'; SENDIG v3.1 4.4: 'The SENDIG requires dates and times of day to be stored according to the international standard ISO 8601'). S1-002's RFSTDTC 10/01/2026 and S1-003's BRTHDTC 2025-13-05 (month 13) are not ISO 8601 -> two violations; S1-001's full date/time, S1-003's RFSTDTC with an unknown day (2026-01) and S1-002's empty BRTHDTC do not fire, nor does the non-date SEX."
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=3
+#library standard=sendig version=3-1-1
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col RFSTDTC type=Char label="Subject Reference Start Date/Time"
+col BRTHDTC type=Char label="Date/Time of Birth"
+col SEX     type=Char label="Sex"
+---
+S1 | DM | S1-001 | 2026-01-10T08:30 | 2025-11-20 | M
+S1 | DM | S1-002 | 10/01/2026       |            | F
+S1 | DM | S1-003 | 2026-01          | 2025-13-05 | F

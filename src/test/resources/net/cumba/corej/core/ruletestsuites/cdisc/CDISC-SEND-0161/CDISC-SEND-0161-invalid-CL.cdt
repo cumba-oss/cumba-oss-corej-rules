@@ -1,0 +1,21 @@
+#!RuleTest
+#test CDISC-SEND-0161 expect=violation domain=CL
+#note "Authority: SEND Conformance Rules v5.0 SEND161 ('CLRESCAT ^= CLTEST AND CLRESCAT ^= CLSCAT'; SENDIG v3.0 6.3.3.1 Assumption 3.c: 'CLRESCAT is used for post collection categorization of results and should not be a duplication of CLTEST or CLSCAT which are considered categories at the time of collection'). Row 2's CLRESCAT repeats CLTEST, row 3's repeats CLSCAT -> two violations; row 1's post-collection category NEUROLOGICAL and row 4's empty CLRESCAT do not fire."
+#expectViolationCount 2
+#expectViolationAt row=2 CLSEQ=2 USUBJID=S1-001
+#expectViolationAt row=3 CLSEQ=3 USUBJID=S1-001
+#library standard=sendig version=3-1-1
+dataset CL class=FINDINGS label="Clinical Observations"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col CLSEQ    type=Num  label="Sequence Number"
+col CLTESTCD type=Char label="Observation Short Name"
+col CLTEST   type=Char label="Observation Name"
+col CLSCAT   type=Char label="Subcategory for Clinical Observation"
+col CLRESCAT type=Char label="Result Category"
+---
+S1 | CL | S1-001 | 1 | CLOBS | Clinical Signs | FUNCTIONAL | NEUROLOGICAL
+S1 | CL | S1-001 | 2 | CLOBS | Clinical Signs | FUNCTIONAL | Clinical Signs
+S1 | CL | S1-001 | 3 | CLOBS | Clinical Signs | FUNCTIONAL | FUNCTIONAL
+S1 | CL | S1-001 | 4 | CLOBS | Clinical Signs | FUNCTIONAL |

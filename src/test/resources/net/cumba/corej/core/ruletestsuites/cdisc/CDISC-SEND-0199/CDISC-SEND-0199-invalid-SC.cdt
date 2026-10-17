@@ -1,0 +1,19 @@
+#!RuleTest
+#test CDISC-SEND-0199 expect=violation domain=SC
+#note "Authority: SEND Conformance Rules v5.0 SEND199 ('One record per characteristic per subject'; SENDIG v3.0 6.3.13 Domain Table Header: 'sc.xpt, Subject Characteristics - Findings. One record per characteristic per subject'). S1-001 has two EYECOL records -> both fire; its FURCOL and S1-002's EYECOL do not."
+#expectViolationCount 2
+#expectViolationAt row=1 SCSEQ=1 USUBJID=S1-001
+#expectViolationAt row=2 SCSEQ=2 USUBJID=S1-001
+#library standard=sendig version=3-1-1
+dataset SC class=FINDINGS label="Subject Characteristics"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col SCSEQ    type=Num  label="Sequence Number"
+col SCTESTCD type=Char label="Subject Characteristic Short Name"
+col SCORRES  type=Char label="Result or Finding in Original Units"
+---
+S1 | SC | S1-001 | 1 | EYECOL | RED
+S1 | SC | S1-001 | 2 | EYECOL | PINK
+S1 | SC | S1-001 | 3 | FURCOL | WHITE
+S1 | SC | S1-002 | 1 | EYECOL | RED

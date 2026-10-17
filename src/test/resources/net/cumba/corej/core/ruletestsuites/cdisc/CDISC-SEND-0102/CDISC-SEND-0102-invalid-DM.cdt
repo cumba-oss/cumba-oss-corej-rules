@@ -1,0 +1,18 @@
+#!RuleTest
+#test CDISC-SEND-0102 expect=violation domain=DM
+#note "Authority: SEND Conformance Rules v5.0 SEND102 (Condition 'AGETXT^= null', Rule 'AGETXT = number-number'; SENDIG v3.0 5.1.1 AGETXT CDISC Notes: 'AGETXT is number-number'). S1-002's AGETXT '6 to 8' and S1-003's '6-8 weeks' are not number-number -> two violations; S1-001's 6-8 and S1-004's null AGETXT do not fire."
+#expectViolationCount 2
+#expectViolationAt row=2 USUBJID=S1-002
+#expectViolationAt row=3 USUBJID=S1-003
+#library standard=sendig version=3-1-1
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col AGETXT  type=Char label="Age Range"
+col AGEU    type=Char label="Age Unit"
+---
+S1 | DM | S1-001 | 6-8       | WEEKS
+S1 | DM | S1-002 | 6 to 8    | WEEKS
+S1 | DM | S1-003 | 6-8 weeks | WEEKS
+S1 | DM | S1-004 |           |

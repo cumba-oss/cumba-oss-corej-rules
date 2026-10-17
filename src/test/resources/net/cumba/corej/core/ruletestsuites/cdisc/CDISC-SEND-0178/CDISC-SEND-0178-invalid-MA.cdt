@@ -1,0 +1,19 @@
+#!RuleTest
+#test CDISC-SEND-0178 expect=violation domain=MA
+#note "Authority: SEND Conformance Rules v5.0 SEND178 (Condition 'MATEST = Clinical Signs Follow-up', Rule 'MASPEC = null'; SENDIG v3.0 6.3.7.1 Assumption 4.b: 'MASPEC ... should not be used when MATEST is Clinical Signs Follow-up'). Row 2 is a Clinical Signs Follow-up naming MASPEC SKIN -> violation; row 1 (gross pathological examination of the LIVER) and row 3 (follow-up without MASPEC) do not fire."
+#expectViolationCount 1
+#expectViolationAt row=2 MASEQ=2 USUBJID=S1-001
+#library standard=sendig version=3-1-1
+dataset MA class=FINDINGS label="Macroscopic Findings"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col MASEQ    type=Num  label="Sequence Number"
+col MATESTCD type=Char label="Macroscopic Examination Short Name"
+col MATEST   type=Char label="Macroscopic Examination Name"
+col MASPEC   type=Char label="Specimen Material Type"
+col MASTRESC type=Char label="Character Result/Finding in Std Format"
+---
+S1 | MA | S1-001 | 1 | GROSPATH | Gross Pathological Examination | LIVER | ENLARGED
+S1 | MA | S1-001 | 2 | CLSIGNS  | Clinical Signs Follow-up       | SKIN  | MASS
+S1 | MA | S1-002 | 1 | CLSIGNS  | Clinical Signs Follow-up       |       | NO CORRELATE

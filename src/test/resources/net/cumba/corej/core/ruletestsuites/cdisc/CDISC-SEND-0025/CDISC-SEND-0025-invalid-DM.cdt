@@ -1,0 +1,14 @@
+#!RuleTest
+#test CDISC-SEND-0025 expect=violation domain=DM
+#note "Authority: SEND Conformance Rules v5.0 SEND25 (Domain DM, TX: '--SETCD value length <= 8'). The rule's second scope domain: subject S1-002's SETCD HIGHDOSE1 has nine characters -> violation; S1-001's HD does not fire."
+#expectViolationCount 1
+#expectViolationAt row=2 USUBJID=S1-002
+#library standard=sendig version=3-1-1
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col SETCD   type=Char label="Set Code"
+---
+S1 | DM | S1-001 | HD
+S1 | DM | S1-002 | HIGHDOSE1

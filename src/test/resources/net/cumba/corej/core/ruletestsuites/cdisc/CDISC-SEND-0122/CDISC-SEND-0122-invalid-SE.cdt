@@ -1,0 +1,21 @@
+#!RuleTest
+#test CDISC-SEND-0122 expect=violation domain=SE
+#note "Authority: SEND Conformance Rules v5.0 SEND122 ('One record in SE per occurrence of an element experienced per subject'; SENDIG v3.0 5.3.1 Domain Table Header: 'se.xpt, Subject Elements ... One record per element experienced per subject'). S1-001's TRT element starting 2026-01-10 is recorded twice -> both records fire; its SCRN element and S1-002's TRT element (same ETCD and start, other subject) are unique and do not."
+#expectViolationCount 2
+#expectViolationAt row=2 SESEQ=2 USUBJID=S1-001
+#expectViolationAt row=3 SESEQ=3 USUBJID=S1-001
+#library standard=sendig version=3-1-1
+dataset SE class="SPECIAL PURPOSE" label="Subject Elements"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col SESEQ   type=Num  label="Sequence Number"
+col ETCD    type=Char label="Element Code"
+col ELEMENT type=Char label="Description of Element"
+col SESTDTC type=Char label="Start Date/Time of Element"
+col SEENDTC type=Char label="End Date/Time of Element"
+---
+S1 | SE | S1-001 | 1 | SCRN | Screening | 2026-01-03 | 2026-01-10
+S1 | SE | S1-001 | 2 | TRT  | Treatment | 2026-01-10 | 2026-02-07
+S1 | SE | S1-001 | 3 | TRT  | Treatment | 2026-01-10 | 2026-02-07
+S1 | SE | S1-002 | 1 | TRT  | Treatment | 2026-01-10 | 2026-02-07

@@ -1,0 +1,16 @@
+#!RuleTest
+#test CDISC-SEND-0033 expect=violation domain=BW
+#note "Authority: SEND Conformance Rules v5.0 SEND33 ('Two character domain identifier is in uppercase'; SENDIG v3.0 4.2.2: 'The two-character domain code is limited to A to Z for the first character, and A-Z, 0 to 9 for the second character and is always represented in uppercase'). Row 2's DOMAIN Bw holds a lowercase letter -> violation; row 1's DOMAIN BW does not fire."
+#expectViolationCount 1
+#expectViolationAt row=2 nameOnly=DOMAIN
+#library standard=sendig version=3-1-1
+dataset BW class=FINDINGS label="Body Weight"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col BWSEQ    type=Num  label="Sequence Number"
+col BWTESTCD type=Char label="Test Short Name"
+col BWSTRESN type=Num  label="Numeric Result/Finding in Standard Units"
+---
+S1 | BW | S1-001 | 1 | BW | 250
+S1 | Bw | S1-001 | 2 | BW | 252

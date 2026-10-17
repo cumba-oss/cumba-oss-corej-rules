@@ -1,0 +1,21 @@
+#!RuleTest
+#test CDISC-SEND-0055 expect=violation domain=MA
+#note "Authority: SEND Conformance Rules v5.0 SEND55 (Condition 'Variable = permissible and codelist is NY', Rule 'Variable = Y,N,U,or NA'; SENDIG v3.0 4.3.5: 'Permissible values for variables with controlled terms of Y or N may be extended to include U or NA'). MADTHREL is Perm with the NY codelist (C66742) in the Library (SENDIG v3.1.1 MA: 'Y = caused death, N = did not cause death, U = unknown'). Row 3's MADTHREL YES is outside Y/N/U/NA -> violation; rows 1-2 (N, U) and row 4 (null) do not fire, nor does the Exp, non-NY MASTRESC."
+#expectViolationCount 1
+#expectViolationAt row=3
+#library standard=sendig version=3-1-1
+#library variable-metadata MA MADTHREL core=Perm ccode=C66742 codelist=C66742 label="Relationship to Death"
+#library variable-metadata MA MASTRESC core=Exp  label="Character Result/Finding in Std Format"
+dataset MA class=FINDINGS label="Macroscopic Findings"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col MASEQ    type=Num  label="Sequence Number"
+col MATESTCD type=Char label="Macroscopic Examination Short Name"
+col MASTRESC type=Char label="Character Result/Finding in Std Format"
+col MADTHREL type=Char label="Relationship to Death"
+---
+S1 | MA | S1-001 | 1 | GROSPATH | NORMAL       | N
+S1 | MA | S1-002 | 1 | GROSPATH | MASS         | U
+S1 | MA | S1-003 | 1 | GROSPATH | ENLARGED     | YES
+S1 | MA | S1-004 | 1 | GROSPATH | DISCOLORED   |

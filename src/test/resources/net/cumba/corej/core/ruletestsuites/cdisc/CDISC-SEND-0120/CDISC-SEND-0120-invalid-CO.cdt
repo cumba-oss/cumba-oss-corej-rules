@@ -1,0 +1,20 @@
+#!RuleTest
+#test CDISC-SEND-0120 expect=violation domain=CO
+#note "Authority: SEND Conformance Rules v5.0 SEND120 (Condition 'IDVAR ^= null', Rule 'CODTC = null'; SENDIG v3.0 5.2.1 CODTC CDISC Notes: 'Should be null if this is a child record of another domain or if comment date was not collected'). Row 2 is a child record of CL (IDVAR CLSEQ) yet carries CODTC -> violation; row 1 is a child record without CODTC, row 3 a subject-level comment with a date -> no violation."
+#expectViolationCount 1
+#expectViolationAt row=2 COSEQ=2 USUBJID=S1-001
+#library standard=sendig version=3-0
+dataset CO class="SPECIAL PURPOSE" label="Comments"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col RDOMAIN  type=Char label="Related Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col COSEQ    type=Num  label="Sequence Number"
+col IDVAR    type=Char label="Identifying Variable"
+col IDVARVAL type=Char label="Identifying Variable Value"
+col COVAL    type=Char label="Comment"
+col CODTC    type=Char label="Date/Time of Comment"
+---
+S1 | CO | CL | S1-001 | 1 | CLSEQ | 2 | Observation recorded late |
+S1 | CO | CL | S1-001 | 2 | CLSEQ | 3 | Observation repeated      | 2026-01-12
+S1 | CO |    | S1-002 | 1 |       |   | Animal replaced           | 2026-01-05

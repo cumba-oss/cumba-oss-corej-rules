@@ -1,0 +1,38 @@
+#!RuleTest
+#test CDISC-SEND-0155 expect=violation domain=BG
+#note "Authority: SEND Conformance Rules v5.0 SEND155 (Condition 'BWEXCLFL ^= null for one of the two body weights needed for the calculation', Rule 'BGEXCLFL ^= null AND BGREASEX = EXCLUDED BODY WEIGHT'; SENDIG v3.0 6.3.2.1 Assumption 4: 'If one of the two body weights (BW) needed for the calculation has an exclusion flag, then the corresponding BG values should have the exclusion flag set. The BGREASEX should be EXCLUDED BODY WEIGHT'). The 2026-01-17 body weight is excluded in BW, so both gains that use it are excluded; row 2 gives BGREASEX 'BODY WEIGHT EXCLUDED' instead of the prescribed text -> violation; row 1 is right, row 3 is not excluded -> no violation."
+#expectViolationCount 1
+#expectViolationAt row=2 BGSEQ=2 USUBJID=S1-001
+#library standard=sendig version=3-1-1
+dataset BG class=FINDINGS label="Body Weight Gains"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col BGSEQ    type=Num  label="Sequence Number"
+col BGTESTCD type=Char label="Body Weight Gain Short Name"
+col BGORRES  type=Char label="Result or Finding in Original Units"
+col BGEXCLFL type=Char label="Exclusion Flag"
+col BGREASEX type=Char label="Reason for Exclusion"
+col BGDTC    type=Char label="Date/Time of Collection"
+col BGENDTC  type=Char label="End Date/Time of Observation"
+---
+S1 | BG | S1-001 | 1 | BWGAINA | 5 | Y | EXCLUDED BODY WEIGHT | 2026-01-10 | 2026-01-17
+S1 | BG | S1-001 | 2 | BWGAINA | 4 | Y | BODY WEIGHT EXCLUDED | 2026-01-17 | 2026-01-24
+S1 | BG | S1-001 | 3 | BWGAINA | 9 |   |                      | 2026-01-10 | 2026-01-24
+---
+
+dataset BW class=FINDINGS label="Body Weight"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col BWSEQ    type=Num  label="Sequence Number"
+col BWTESTCD type=Char label="Test Short Name"
+col BWORRES  type=Char label="Result or Finding as Collected"
+col BWEXCLFL type=Char label="Exclusion Flag"
+col BWREASEX type=Char label="Reason for Exclusion"
+col BWDTC    type=Char label="Date/Time of Measurement"
+---
+S1 | BW | S1-001 | 1 | BW | 250 |   |                   | 2026-01-10
+S1 | BW | S1-001 | 2 | BW | 255 | Y | SCALE NOT TARED   | 2026-01-17
+S1 | BW | S1-001 | 3 | BW | 259 |   |                   | 2026-01-24
+---

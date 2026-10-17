@@ -1,0 +1,19 @@
+#!RuleTest
+#test CDISC-SEND-0152.1 expect=violation domain=BG
+#note "Authority: SEND Conformance Rules v5.0 SEND152.1 (Condition 'BGTESTCD = BWGAINA', Rule 'BGENDTC ^= null'; SENDIG v3.0 6.3.2 BGENDTC CDISC Notes, as the workbook cites it: 'Date/time of the end of the weight interval in ISO 8601 format. This must be populated when BGTESTCD is BWGAINA'). Row 2 is a BWGAINA record without BGENDTC -> violation; row 1 has its end, row 3 is another test (BWGAINP, outside the Condition) without BGENDTC -> no violation."
+#expectViolationCount 1
+#expectViolationAt row=2 BGSEQ=2 USUBJID=S1-001
+#library standard=sendig version=3-0
+dataset BG class=FINDINGS label="Body Weight Gains"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col BGSEQ    type=Num  label="Sequence Number"
+col BGTESTCD type=Char label="Body Weight Gain Short Name"
+col BGORRES  type=Char label="Result or Finding in Original Units"
+col BGDTC    type=Char label="Date/Time of Collection"
+col BGENDTC  type=Char label="End Date/Time of Observation"
+---
+S1 | BG | S1-001 | 1 | BWGAINA | 5 | 2026-01-10 | 2026-01-17
+S1 | BG | S1-001 | 2 | BWGAINA | 4 | 2026-01-17 |
+S1 | BG | S1-001 | 3 | BWGAINP | 2 | 2026-01-17 |

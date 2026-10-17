@@ -1,0 +1,16 @@
+#!RuleTest
+#test CDISC-SEND-0064 expect=violation domain=LB
+#note "Authority: SEND Conformance Rules v5.0 SEND64 ('--TEST value length <= 40 chars'; SENDIG v3.1 4.5.2: 'Because --TEST values may become column labels upon transformation, the SDTM additionally restricts them to 40 characters'). Row 2's LBTEST has 45 characters -> violation; row 1's 40-character LBTEST does not fire."
+#expectViolationCount 1
+#expectViolationAt row=2 LBSEQ=2 USUBJID=S1-001
+#library standard=sendig version=3-1-1
+dataset LB class=FINDINGS label="Laboratory Test Results"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col LBSEQ    type=Num  label="Sequence Number"
+col LBTESTCD type=Char label="Lab Test or Examination Short Name"
+col LBTEST   type=Char label="Lab Test or Examination Name"
+---
+S1 | LB | S1-001 | 1 | ALPHAGT | Alpha Glutamyl Transferase Activity Unit
+S1 | LB | S1-001 | 2 | BETAGT  | Beta Glutamyl Transferase Activity Unit Value

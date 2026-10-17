@@ -1,0 +1,21 @@
+#!RuleTest
+#test CDISC-SEND-0130.1 expect=violation domain=SE
+#note "Authority: SEND Conformance Rules v5.0 SEND130.1 ('SESEQ values are in chronological order within a subject'; SENDIG v3.1 5.3.1.1 Assumption 7: 'The values of SESTDTC provide the chronological order of the actual subject Elements. SESEQ should be assigned to be consistent with the chronological order'). S1-001's SESEQ 1 starts 2026-01-10, after SESEQ 2 (2026-01-03): the sequence contradicts the chronology -> both S1-001 records fire; S1-002's SESEQ follow SESTDTC and do not fire."
+#expectViolationCount 2
+#expectViolationAt row=1 SESEQ=1 USUBJID=S1-001
+#expectViolationAt row=2 SESEQ=2 USUBJID=S1-001
+#library standard=sendig version=3-1-1
+dataset SE class="SPECIAL PURPOSE" label="Subject Elements"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col SESEQ   type=Num  label="Sequence Number"
+col ETCD    type=Char label="Element Code"
+col ELEMENT type=Char label="Description of Element"
+col SESTDTC type=Char label="Start Date/Time of Element"
+col SEENDTC type=Char label="End Date/Time of Element"
+---
+S1 | SE | S1-001 | 1 | TRT  | Treatment | 2026-01-10 | 2026-02-07
+S1 | SE | S1-001 | 2 | SCRN | Screening | 2026-01-03 | 2026-01-10
+S1 | SE | S1-002 | 1 | SCRN | Screening | 2026-01-03 | 2026-01-10
+S1 | SE | S1-002 | 2 | TRT  | Treatment | 2026-01-10 | 2026-02-07

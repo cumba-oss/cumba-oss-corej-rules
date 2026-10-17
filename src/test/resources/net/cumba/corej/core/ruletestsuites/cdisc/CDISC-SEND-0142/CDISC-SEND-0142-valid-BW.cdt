@@ -1,0 +1,16 @@
+#!RuleTest
+#test CDISC-SEND-0142 expect=noViolation domain=BW
+#note "Authority: SEND Conformance Rules v5.0 SEND142. One record per (BWTESTCD, USUBJID, BWDTC); a terminal body weight (TERMBW) on the same day as a routine one is a different test -> no violation."
+#library standard=sendig version=3-1-1
+dataset BW class=FINDINGS label="Body Weight"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col BWSEQ    type=Num  label="Sequence Number"
+col BWTESTCD type=Char label="Test Short Name"
+col BWORRES  type=Char label="Result or Finding as Collected"
+col BWDTC    type=Char label="Date/Time of Measurement"
+---
+S1 | BW | S1-001 | 1 | BW     | 250 | 2026-01-10
+S1 | BW | S1-001 | 2 | BW     | 255 | 2026-01-17
+S1 | BW | S1-001 | 3 | TERMBW | 251 | 2026-01-17

@@ -1,0 +1,19 @@
+#!RuleTest
+#test CDISC-SEND-0118 expect=violation domain=CO
+#note "Authority: SEND Conformance Rules v5.0 SEND118 (Condition 'IDVAR = null', Rule 'IDVARVAL = null'; SENDIG v3.0 5.2.1 IDVARVAL CDISC Notes: 'Used only when individual comments are related to domain records. Cannot be populated if IDVAR is null'). Row 2 has IDVARVAL 3 without an IDVAR -> violation; row 1 identifies its CL record (IDVAR CLSEQ), row 3 is a subject-level comment with neither -> no violation."
+#expectViolationCount 1
+#expectViolationAt row=2 COSEQ=2 USUBJID=S1-001
+#library standard=sendig version=3-1-1
+dataset CO class="SPECIAL PURPOSE" label="Comments"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col RDOMAIN  type=Char label="Related Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col COSEQ    type=Num  label="Sequence Number"
+col IDVAR    type=Char label="Identifying Variable"
+col IDVARVAL type=Char label="Identifying Variable Value"
+col COVAL    type=Char label="Comment"
+---
+S1 | CO | CL | S1-001 | 1 | CLSEQ | 2 | Observation recorded late
+S1 | CO | CL | S1-001 | 2 |       | 3 | Observation repeated
+S1 | CO |    | S1-002 | 1 |       |   | Animal replaced before dosing

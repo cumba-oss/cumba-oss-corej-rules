@@ -1,0 +1,16 @@
+#!RuleTest
+#test CDISC-SEND-0018 expect=violation domain=BW
+#note "Authority: SEND Conformance Rules v5.0 SEND18 ('--TESTCD value can not start with a number'; SENDIG v3.0 4.2.1: 'Values of --TESTCD and QNAM values must be limited to 8 characters, and cannot start with a number, nor can they contain characters other than letters, numbers, or underscores'). Row 2's value 1BW starts with a digit -> violation; row 1's BWTESTCD BW_TERM1 (eight characters, letters, digit and underscore) does not fire."
+#expectViolationCount 1
+#expectViolationAt row=2 BWSEQ=2 USUBJID=S1-001
+#library standard=sendig version=3-1-1
+dataset BW class=FINDINGS label="Body Weight"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col BWSEQ    type=Num  label="Sequence Number"
+col BWTESTCD type=Char label="Test Short Name"
+col BWSTRESN type=Num  label="Numeric Result/Finding in Standard Units"
+---
+S1 | BW | S1-001 | 1 | BW_TERM1 | 250
+S1 | BW | S1-001 | 2 | 1BW | 252

@@ -1,0 +1,16 @@
+#!RuleTest
+#test CDISC-SEND-0091 expect=noViolation domain=LB
+#note "Authority: SEND Conformance Rules v5.0 SEND91 ('--STRESN = null' for numeric data with characters attached). The comparator results <1 and >10000 have a null LBSTRESN; the plain number is converted -> no violation."
+#library standard=sendig version=3-1-1
+dataset LB class=FINDINGS label="Laboratory Test Results"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col LBSEQ    type=Num  label="Sequence Number"
+col LBTESTCD type=Char label="Lab Test or Examination Short Name"
+col LBSTRESC type=Char label="Character Result/Finding in Std Format"
+col LBSTRESN type=Num  label="Numeric Result/Finding in Standard Units"
+---
+S1 | LB | S1-001 | 1 | ALB   | 32     | 32
+S1 | LB | S1-001 | 2 | BILI  | <1     |
+S1 | LB | S1-001 | 3 | WBC   | >10000 |
