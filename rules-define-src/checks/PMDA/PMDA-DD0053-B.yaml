@@ -9,6 +9,8 @@ Plain_Text_Rule: "The Purpose attribute must have a value of 'Tabulation' for SD
 # ADaM leg of PMDA-DD0053 (see the base rule's comment): datasets following an
 # ADaM standard must carry Purpose='Analysis' (CDISC twin 0252 pins Name to
 # 'ADaMIG'; the begins-with form also admits the 2.0 'ADaM-IG' spelling).
+# The 2.0 guard accepts 'ADaM-IG' and the Define-CT STDNAM spelling 'ADaMIG'
+# (rule round 2026-10-15-b, precedent f8396a4f / b7811f76).
 Message: "Invalid Purpose value"
 Check:
   kind: "one_of"
@@ -17,6 +19,6 @@ Check:
   when:
     any:
     - path: "../@StandardName"
-      equals: "ADaM-IG"
+      oneOf: ["ADaM-IG", "ADaMIG"]
     - path: "@StandardOID->Standard@OID/@Name"
       matchesRegex: "ADaM.*"

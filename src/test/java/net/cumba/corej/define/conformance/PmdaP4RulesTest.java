@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.InputStream;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -87,6 +88,12 @@ class PmdaP4RulesTest
 
     /** Surefire pins the CWD to target/test-cwd; anchor via projectBasedir (root pom). */
     private static final Path RULES_DIR = TestRules.PMDA;
+
+    /** The MetaDataVersion / ItemGroupDef OID a finding's XPath names. */
+    private static final Pattern MDV_OID = Pattern.compile("MetaDataVersion\\[@OID='([^']+)'\\]");
+
+    private static final Pattern ITEM_GROUP_OID = Pattern
+            .compile("ItemGroupDef\\[@OID='([^']+)'\\]");
 
     private static DocumentContext context(String aFixture, String aVersion)
     {
@@ -267,24 +274,47 @@ class PmdaP4RulesTest
                 "PMDA-DD0022-H", List.of("MDV.5"), //
                 "PMDA-DD0022-I", List.of("MDV.6", "MDV.7"), //
                 "PMDA-DD0022-J", List.of("MDV.8"));
-        Map<String, List<String>> actual = expected.keySet().stream()
-                .collect(Collectors.toMap(ruleId -> ruleId, ruleId ->
-                {
-                    RuleResult result = results.get(ruleId);
-                    assertEquals(ExecutionStatus.EXECUTED, result.status(), ruleId + " status");
-                    return result.findings().stream().map(PmdaP4RulesTest::metaDataVersionOid)
-                            .toList();
-                }));
+        Map<String, List<String>> actual = firingOids(results, MDV_OID,
+                expected.keySet().toArray(String[]::new));
         assertEquals(expected, actual, "the MetaDataVersion each 2.0 leg fires on");
     }
 
-    private static final Pattern MDV_OID = Pattern.compile("MetaDataVersion\\[@OID='([^']+)'\\]");
 
-    /** The OID of the MetaDataVersion a finding's XPath names, or the XPath itself. */
-    private static String metaDataVersionOid(ConformanceFinding aFinding)
+    /**
+     * The Define-XML 2.0 standard-family guard of {@code PMDA-DD0053} / {@code -B} (Purpose
+     * 'Tabulation' for SDTM / SEND, 'Analysis' for ADaM) takes the Define-CT STDNAM spelling of the
+     * standard name ({@code SDTMIG}, {@code SENDIG*}, {@code ADaMIG}) beside the hyphenated one, as
+     * the 2.1 leg's {@code (SDTM|SEND).*} / {@code ADaM.*} name match does. Rule round 2026-10-15-b
+     * (last lane, the {@code PMDA-DD0073-E} precedent b7811f76): the guard knew only the hyphenated
+     * spellings and judged nothing here (0 findings).
+     */
+    @Test
+    void dd0053Define20GuardJudgesTheCtSpelling()
     {
-        Matcher matcher = MDV_OID.matcher(aFinding.getXpath());
-        return matcher.find() ? matcher.group(1) : aFinding.getXpath();
+        Map<String, RuleResult> results = evaluateBatch(
+                context("pmda-p4-ct-spelling-20.xml", "2.0"));
+        assertEquals(Map.of(//
+                "PMDA-DD0053", List.of("IG.AE", "IG.LB", "IG.PC", "IG.GV", "IG.FX"), //
+                "PMDA-DD0053-B", List.of("IG.ADSL")),
+                firingOids(results, ITEM_GROUP_OID, "PMDA-DD0053", "PMDA-DD0053-B"),
+                "the ItemGroupDef each standard-family leg fires on");
+    }
+
+
+    /** Per rule, the OIDs {@code aOid} extracts from its findings' XPaths, in finding order. */
+    private static Map<String, List<String>> firingOids(Map<String, RuleResult> aResults,
+            Pattern aOid, String... aRuleIds)
+    {
+        return Arrays.stream(aRuleIds).collect(Collectors.toMap(ruleId -> ruleId, ruleId ->
+        {
+            RuleResult result = aResults.get(ruleId);
+            assertEquals(ExecutionStatus.EXECUTED, result.status(), ruleId + " status");
+            return result.findings().stream().map(finding ->
+            {
+                Matcher matcher = aOid.matcher(finding.getXpath());
+                return matcher.find() ? matcher.group(1) : finding.getXpath();
+            }).toList();
+        }));
     }
 
 

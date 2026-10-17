@@ -12,6 +12,9 @@ Plain_Text_Rule: "The Purpose attribute must have a value of 'Tabulation' for SD
 # MetaDataVersion's def:StandardName, 2.1 via def:StandardOID dereferenced to
 # the def:Standard whose Name begins with SDTM/SEND (CDISC twins 0251/0252's
 # encoding - AGREE on values; PMDA additionally covers 2.0).
+# The 2.0 guard accepts the hyphenated sheet spelling and the Define-CT STDNAM
+# spelling (SDTMIG, SENDIG*), as the 2.1 name match does (rule round
+# 2026-10-15-b, precedent f8396a4f / b7811f76).
 Message: "Invalid Purpose value"
 Check:
   kind: "one_of"
@@ -20,6 +23,6 @@ Check:
   when:
     any:
     - path: "../@StandardName"
-      oneOf: ["SDTM-IG", "SEND-IG", "SEND-IG-AR", "SEND-IG-DART", "SEND-IG-GENETOX"]
+      oneOf: ["SDTM-IG", "SEND-IG", "SEND-IG-AR", "SEND-IG-DART", "SEND-IG-GENETOX", "SDTMIG", "SENDIG", "SENDIG-AR", "SENDIG-DART", "SENDIG-GENETOX"]
     - path: "@StandardOID->Standard@OID/@Name"
       matchesRegex: "(SDTM|SEND).*"
