@@ -106,8 +106,10 @@ class ReleasedRuleIdColumnsTest
     // ⚑ 3267 -> 3259 (2026-10-17, rule round 2026-10-15-b batch 9 #23, lane fix9): PMDA-AD1025 /
     // AD1026 parked, each had shipped in the four ADaMIG packages (-8); the AD0252-B / -E version
     // split moves none. Measured by run.
-    private static final int MIN_NON_EMPTY_PMDA = 3258; // -1: PMDA-AD0252 leaves ADaMIG 1.0 (Q137
-                                                        // (a) by precedent)
+    // ⚑ 3259 -> 3258 (PMDA-AD0252 leaves ADaMIG 1.0, Q137 (a) by precedent) -> 3256 at the rule
+    // round 2026-10-15-b close (fold items 24 / 29): PMDA-AD0295B / AD0296B leave the ADaMIG 1.1
+    // package (batch 10 #41). Measured by run.
+    private static final int MIN_NON_EMPTY_PMDA = 3256;
 
     @Test
     void theReleasedCorpusReportsTheSameRuleIdColumnsAsTheAuthoredSource() throws Exception
