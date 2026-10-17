@@ -301,6 +301,26 @@ class PmdaP4RulesTest
     }
 
 
+    /**
+     * The standard-family guard of the Define-XML 2.0 rules {@code PMDA-DD0055} / {@code -B}
+     * (def:Class per SDTM / SEND and ADaM) takes the Define-CT STDNAM spelling of the standard name
+     * beside the hyphenated one. Rule round 2026-10-15-b (last lane, the {@code PMDA-DD0073-E}
+     * precedent b7811f76): the guard knew only the hyphenated spellings and judged nothing here (0
+     * findings).
+     */
+    @Test
+    void dd0055GuardJudgesTheCtSpelling()
+    {
+        Map<String, RuleResult> results = evaluateBatch(
+                context("pmda-p4-ct-spelling-20.xml", "2.0"));
+        assertEquals(Map.of(//
+                "PMDA-DD0055", List.of("IG.DM", "IG.BW", "IG.PP", "IG.GT", "IG.DD"), //
+                "PMDA-DD0055-B", List.of("IG.ADAE")),
+                firingOids(results, ITEM_GROUP_OID, "PMDA-DD0055", "PMDA-DD0055-B"),
+                "the ItemGroupDef each standard-family leg fires on");
+    }
+
+
     /** Per rule, the OIDs {@code aOid} extracts from its findings' XPaths, in finding order. */
     private static Map<String, List<String>> firingOids(Map<String, RuleResult> aResults,
             Pattern aOid, String... aRuleIds)
