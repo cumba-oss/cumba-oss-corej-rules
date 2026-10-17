@@ -1,0 +1,48 @@
+Core:
+  Id: "CDISC-CG9698"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when two different NHOID values carry the same set of\
+  \ OIPARMCD/OIVAL pairs: a unique NHOID must represent a unique identity as represented\
+  \ in its combination of OIPARMCD/OIVAL pairs."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "OI"
+Requirements:
+  Variables:
+    All:
+    - "NHOID"
+    - "OIPARMCD"
+    - "OIVAL"
+Check:
+  expression: >-
+    is_not_unique_member_set(group=[NHOID], members=[OIPARMCD, OIVAL])
+Outcome:
+  Message: "Another NHOID carries the same set of OIPARMCD/OIVAL pairs; a unique NHOID\
+    \ must represent a unique identity."
+Source_Proposed:
+  Sheet_Issue: "#313"
+  Class: "SPC"
+  Domain: "OI"
+  Variable: "NHOID"
+  Plain_Text_Explanation: "A unique NHOID must represent a unique identity as represented\
+    \ in its combination of OIPARMCD/OIVAL pairs. If 2 organisms share the same first\
+    \ 2 levels of taxonomy with regard to OIPARMCD/OIVAL, but 1 is identified to a\
+    \ third level and the other is not, they should be assigned 2 unique NHOIDs (SDTMIG\
+    \ 3.4 section 9.2, OI assumption 2a; SDTMIG 3.3 alike). The NHOID variable: it\
+    \ must be unique for each unique organism as defined by the specific values of\
+    \ the organism's entire known taxonomy described by pairs of OIPARMCD and OIVAL.\
+    \ The whole set of pairs is compared: an organism identified to one more level\
+    \ is a different organism."
+  Condition: "NHOID ^= NHOID of another record"
+  Rule: "The set of OIPARMCD/OIVAL pairs of the NHOID differs from the set of every\
+    \ other NHOID"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+  - Name: "SDTMIG"
+    Version: "3.3"

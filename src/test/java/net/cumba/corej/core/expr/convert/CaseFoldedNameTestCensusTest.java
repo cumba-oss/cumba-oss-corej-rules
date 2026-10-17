@@ -109,10 +109,14 @@ class CaseFoldedNameTestCensusTest
     // 2026-10-17 (rule round 2026-10-15-b batch 2, lane mints-b): 115 -> 116 rules, 193 -> 194
     // sites - the minted CDISC-AD9712 selects its ANLzzFL by `upper(varname()) =~
     // /^ANL[0-9]{2}FL$/`. Re-derived from a run.
-    // 2026-10-17 round merge: both moves together, 117 rules / 195 sites.
-    private static final int EXPECTED_FOLDED_RULES = 117;
+    // 2026-10-17 (rule round 2026-10-15-b, owner 2026-10-16 batch 2): 115 -> 117 rules / 193 -> 195
+    // sites — the two minted section-length rules CDISC-CG9691 (TS) and CDISC-CG9692 (CO) each
+    // select their column series by `upper(varname()) =~ /^TSVAL[0-9]*$/` / `/^COVAL[0-9]*$/`
+    // (one name-test site each). Re-derived from a run, not nudged.
+    // 2026-10-17 round merge (edits-send +1, mints-b +1, mints-a +2): 119 rules / 197 sites.
+    private static final int EXPECTED_FOLDED_RULES = 119;
 
-    private static final int EXPECTED_FOLDED_SITES = 195;
+    private static final int EXPECTED_FOLDED_SITES = 197;
 
     // 2026-10-16 (PLAN-ct-class-exemption-data-rules C9): +4 rules — FDA/PMDA-CT2001 / -CT2002
     // exempt RS clinical classifications by `upper(varname()) == "RSSTRESC" / "RSTESTCD" /
@@ -121,7 +125,14 @@ class CaseFoldedNameTestCensusTest
     // rules anchored on their variable - CDISC-AD9705 (`== "DTYPE"`), AD9709 (`== "ARELTM"`),
     // AD9710 (`== "ABLFL"`), AD9708 (`in ["AVISIT", "ATPT"]`), AD9711 (`in` the 17 population
     // flags); one site each (+5 below).
-    private static final int EXPECTED_FOLDED_MEMBERSHIP_RULES = 59;
+    // 2026-10-17 (rule round 2026-10-15-b, owner 2026-10-16 batch 1 #1b): 54 -> 55 rules / 144 ->
+    // 148
+    // sites — the minted SDTM membership rule CDISC-CG9707 carries FDA-CT2001's
+    // clinical-classification
+    // exemption, i.e. the four `upper(varname()) == "RSCAT" / "RSSTRESC" / "RSTESTCD" / "RSTEST"`
+    // name tests (+4 sites, one rule). Re-derived from a run, not nudged.
+    // 2026-10-17 round merge (mints-b +5, mints-a +1): 60 rules / 153 sites.
+    private static final int EXPECTED_FOLDED_MEMBERSHIP_RULES = 60;
 
     // 2026-10-15 (rule round 2026-10-15, FDA/PMDA-SD1076): membership sites 124 -> 128, rules
     // unchanged. Each SD1076 now tests `upper(varname()) not in` the three core-filtered IG lists
@@ -130,7 +141,7 @@ class CaseFoldedNameTestCensusTest
     // 2026-10-16 (PACK H fold PH-1, owner ruling (a)): 140 -> 144 — each of the four rules gains
     // the value-blind `upper(varname()) == "RSCAT"` disjunct (+1 site each, rules unchanged).
     // 2026-10-17 (rule round 2026-10-15-b batch 2): 144 -> 149, the five ADaM anchors above.
-    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 149;
+    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 153;
 
     private static final Set<String> PREDICATES = Set.of("ends_with", "starts_with", "contains",
             "does_not_contain", "prefix_matches", "suffix_matches");

@@ -1,0 +1,45 @@
+Core:
+  Id: "CDISC-CG9708"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the overflow comment variable COVAL1 is present\
+  \ in the Comments (CO) dataset but populated on no record: a COVALn variable is\
+  \ present only when a comment exceeds 200 characters, so a COVAL1 that is never\
+  \ used describes no overflow."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CO"
+Requirements:
+  Variables:
+    All:
+    - "COVAL"
+    - "COVAL1"
+Bindings:
+- name: "$coval1_used"
+  expression: "record_count(filter=(not empty(COVAL1)))"
+Check:
+  expression: >-
+    $coval1_used == 0
+Outcome:
+  Message: "COVAL1 is present in the dataset although no comment uses it; COVALn variables\
+    \ are present only when a comment exceeds 200 characters."
+  Output_Variables:
+  - "!$coval1_used"
+Source_Proposed:
+  Sheet_Issue: "#325"
+  Class: "SPC"
+  Domain: "CO"
+  Variable: "COVAL1"
+  Condition: "No comment > 200 characters (COVAL1 populated on no record)"
+  Rule: "COVALn not present in dataset"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+  - Name: "SDTMIG"
+    Version: "3.3"
+  - Name: "SDTMIG"
+    Version: "3.2"

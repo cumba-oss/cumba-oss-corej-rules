@@ -1,0 +1,16 @@
+#!RuleTest
+#test CDISC-CG9691 expect=noViolation domain=TS
+#note "SDTMIG 3.3 section 4.5.3.2 (3.4 alike): The first 200 characters of text should be stored in TSVAL and each additional 200 characters of text should be stored in TSVAL1 to TSVALn; SDTMIG 3.2 TS assumption 6: If TSVAL is > 200 characters, then it should be split into multiple variables, TSVAL-TSVALn. The title is longer than 200 characters and is split as the IG shows it (TS example: the title stored in TSVAL and TSVAL1): 200 characters in TSVAL, the remainder in TSVAL1 -> no finding."
+#library standard=sdtmig version=3-4
+dataset TS class="TRIAL DESIGN" label="Trial Summary"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col TSSEQ    type=Num  label="Sequence Number"
+col TSPARMCD type=Char label="Trial Summary Parameter Short Name"
+col TSPARM   type=Char label="Trial Summary Parameter"
+col TSVAL    type=Char label="Parameter Value"
+col TSVAL1   type=Char label="Parameter Value"
+---
+XYZ | TS | 1 | TITLE  | Trial Title | A Double-Blind, Placebo-Controlled, Parallel-Group Study of the Safety and Efficacy of the Investigational Product in Adult Subjects With Moderate to Severe Disease Who Have Had an Inadequate Response |  to Standard Therapy Over Fifty Two Weeks
+XYZ | TS | 1 | ADDON  | Added on to Existing Treatments | N |
+---

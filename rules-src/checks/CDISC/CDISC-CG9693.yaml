@@ -1,0 +1,64 @@
+Core:
+  Id: "CDISC-CG9693"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a subject's ACTARMCD names an arm of the Trial\
+  \ Arms (TA) dataset and the elements recorded for that subject in the Subject Elements\
+  \ (SE) dataset, in start-date order and leaving out unplanned elements, are not\
+  \ the opening elements, in order, of the element sequence TA defines for that arm."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "ACTARMCD"
+  Datasets:
+  - "SE"
+  - "TA"
+Bindings:
+- name: "$se"
+  expression: "sequence(ETCD, domain=\"SE\", group=[USUBJID], by=[asc(SESTDTC)], filter=(ETCD\
+    \ != \"UNPLAN\"))"
+- name: "$ta"
+  expression: "sequence(ETCD, domain=\"TA\", group=[{left: ACTARMCD, right: ARMCD}],\
+    \ by=[asc(TAETORD)])"
+Check:
+  expression: >-
+    not empty(ACTARMCD) and ACTARMCD not in ["SCRNFAIL", "NOTASSGN", "NOTTRT", "UNPLAN"] and
+    count($ta) > 0 and not is_prefix_of($se, $ta)
+Outcome:
+  Message: "The elements recorded for this subject in SE, in start-date order and\
+    \ leaving out unplanned elements, are not the opening elements of the TA element\
+    \ sequence of the arm ACTARMCD names."
+  Output_Variables:
+  - "$se"
+  - "$ta"
+Source_Proposed:
+  Sheet_Issue: "#308"
+  Class: "SPC"
+  Domain: "DM"
+  Variable: "ACTARMCD"
+  Plain_Text_Explanation: "The Subject Elements (SE) dataset records the series of\
+    \ elements a subject passed through in the course of a trial, and these determine\
+    \ the value of ACTARMCD (SDTMIG 3.4 section 5.2, DM assumption 4c.ii; SDTMIG 3.3\
+    \ assumption 4c.2). A subject who withdraws early has passed through the opening\
+    \ elements of the arm only, so the subject's SE elements, in SESTDTC order and\
+    \ without unplanned (UNPLAN) elements, must be the opening elements of the TA\
+    \ element sequence (by TAETORD) of the arm ACTARMCD names. The reserved values\
+    \ SCRNFAIL, NOTASSGN, NOTTRT and UNPLAN, and a truncated code of a multistage\
+    \ assignment that names no TA arm, are not judged."
+  Condition: "ACTARMCD not in (SCRNFAIL, NOTASSGN, NOTTRT, UNPLAN) and ACTARMCD =\
+    \ TA.ARMCD"
+  Rule: "SE.ETCD of the subject (by SESTDTC, ETCD ^= UNPLAN) is a prefix of TA.ETCD\
+    \ of the arm (by TAETORD)"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+  - Name: "SDTMIG"
+    Version: "3.3"

@@ -1,0 +1,16 @@
+#!RuleTest
+#test CDISC-CG0546-A expect=skipped domain=SM
+#note "SDTMIG 3.3 section 5.4 SM assumption 2b (3.4 alike): For types of Disease Milestones that can occur multiple times, MIDS ... will always end with a sequence number. Sequence numbers should start with one and indicate the chronological order of the instances of this type of Disease Milestone. Repeatable = TM.TMRPT Y (the CG0546 condition). No TM dataset: which milestone types are repeatable is unknown, so Requirements.Datasets [TM] skips the rule (the absence of TM is FDA-SD1355's finding). The data would fire with TM present (HYPO2 before HYPO1 in date order)."
+#library standard=sdtmig version=3-4
+dataset SM label="Subject Disease Milestones"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col SMSEQ    type=Num  label="Sequence Number"
+col MIDS     type=Char label="Disease Milestone Instance Name"
+col MIDSTYPE type=Char label="Disease Milestone Type"
+col SMSTDTC  type=Char label="Start Date/Time of Milestone"
+---
+XYZ | SM | 001 | 1 | HYPO2  | HYPOGLYCEMIC EVENT | 2013-09-01T11:00
+XYZ | SM | 001 | 2 | HYPO1  | HYPOGLYCEMIC EVENT | 2013-09-24T08:48
+---

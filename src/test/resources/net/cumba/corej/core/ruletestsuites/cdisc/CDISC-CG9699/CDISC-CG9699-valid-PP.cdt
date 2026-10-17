@@ -1,0 +1,20 @@
+#!RuleTest
+#test CDISC-CG9699 expect=noViolation domain=PP
+#note "SDTMIG 3.4 PP Example 3 shape: AUC segments 0-12 h and 12-24 h (rows 1-2); row 3 the same instant spelled two ways (PT90M to PT1H30M, empty not inverted); row 4 a month against days (P1M to P30D: P1M spans 28 to 31 days, not definitely later); row 5 an invalid PPSTINT (validity is another rule's, never this one's); row 6 PPENINT empty (pairing is another rule's)."
+#library standard=sdtmig version=3-4
+dataset PP class=FINDINGS label="Pharmacokinetics Parameters"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col PPSEQ    type=Num  label="Sequence Number"
+col PPTESTCD type=Char label="Parameter Short Name"
+col PPRFTDTC type=Char label="Date/Time of Reference Point"
+col PPSTINT  type=Char label="Planned Start of Assessment Interval"
+col PPENINT  type=Char label="Planned End of Assessment Interval"
+---
+ABC-123 | PP | ABC-123-001 | 1 | AUCINT | 2001-02-01T08:00 | PT0H  | PT12H
+ABC-123 | PP | ABC-123-001 | 2 | AUCINT | 2001-02-01T08:00 | PT12H | PT24H
+ABC-123 | PP | ABC-123-001 | 3 | AUCINT | 2001-02-01T08:00 | PT90M | PT1H30M
+ABC-123 | PP | ABC-123-001 | 4 | AUCINT | 2001-02-01T08:00 | P1M   | P30D
+ABC-123 | PP | ABC-123-001 | 5 | AUCINT | 2001-02-01T08:00 | 12H   | PT24H
+ABC-123 | PP | ABC-123-001 | 6 | AUCINT | 2001-02-01T08:00 | PT4H  |

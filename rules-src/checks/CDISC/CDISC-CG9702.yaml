@@ -1,0 +1,47 @@
+Core:
+  Id: "CDISC-CG9702"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a dataset-level RELREC record declares RELTYPE =\
+  \ \"ONE\" for a dataset and that dataset has more than one record with the same\
+  \ USUBJID and the same value of the variable IDVAR names."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RELREC"
+Requirements:
+  Variables:
+    All:
+    - "RDOMAIN"
+    - "IDVAR"
+    - "RELTYPE"
+Check:
+  expression: >-
+    RELTYPE == "ONE" and referenced_key_is_unique(RDOMAIN, key_variable=IDVAR, keys=[USUBJID]) ==
+    false
+Outcome:
+  Message: "RELREC declares RELTYPE ONE for this dataset, but the dataset has more\
+    \ than one record with the same USUBJID and value of IDVAR."
+  Output_Variables:
+  - "RELID"
+Source_Proposed:
+  Sheet_Issue: "#317"
+  Class: "RELATIONSHIP"
+  Domain: "RELREC"
+  Variable: "RELTYPE"
+  Plain_Text_Explanation: "Where RELREC relates two datasets, RELTYPE = \"ONE\" declares\
+    \ that only one record within USUBJID in that dataset will potentially have the\
+    \ same value of the IDVAR (SDTMIG 3.3 section 8.3)."
+  Condition: "RELTYPE = \"ONE\""
+  Rule: "Dataset RDOMAIN has at most one record per USUBJID and value of the variable\
+    \ named by IDVAR"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+  - Name: "SDTMIG"
+    Version: "3.3"
+  - Name: "SDTMIG"
+    Version: "3.2"

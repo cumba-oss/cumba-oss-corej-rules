@@ -1,0 +1,19 @@
+#!RuleTest
+#test CDISC-CG9690 expect=violation domain=IE
+#note "SDTMIG 3.3 section 4.5.3.1 (3.2 section 4.1.5.3.1, 3.4 section 4.5.3.1 alike): IETEST values in IE and TI are exceptions to the above 40-character rule and are limited to 200 characters. A value over 200 characters is impossible in a 200-byte XPT column, so the rule reaches data read from other sources (Dataset-JSON). IE carries the same limit (the sentence names IE and TI; SDTMIG 3.4 IE: IETEST cannot be longer than 200 characters). Subject 002's IETEST is 250 characters -> one finding; subject 001's is the IG-style short text."
+#library standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=2 USUBJID=002
+dataset IE class=FINDINGS label="Inclusion/Exclusion Criteria Not Met"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col IESEQ    type=Num  label="Sequence Number"
+col IETESTCD type=Char label="Inclusion/Exclusion Criterion Short Name"
+col IETEST   type=Char label="Inclusion/Exclusion Criterion"
+col IECAT    type=Char label="Inclusion/Exclusion Category"
+col IEORRES  type=Char label="I/E Criterion Original Result"
+---
+XYZ | IE | 001 | 1 | INCL02 | Age 21 or greater | INCLUSION | N
+XYZ | IE | 002 | 1 | INCL03 | Subject has a documented history of the condition under study confirmed by the investigator Subject has a documented history of the condition under study confirmed by the investigator Subject has a documented history of the condition under study conf | INCLUSION | N
+---

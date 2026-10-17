@@ -1,0 +1,40 @@
+Core:
+  Id: "PMDA-SD9756"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when Description of Planned Arm (ARM) carries one of\
+  \ the reserved non-treatment values but does not spell it as the SDTMIG spells it\
+  \ (for example 'SCREEN FAILURE' or 'Screen failure' instead of 'Screen Failure')."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "ARM"
+Check:
+  expression: >-
+    upper(ARM) in ["SCREEN FAILURE", "NOT ASSIGNED", "NOT TREATED", "UNPLANNED TREATMENT"] and ARM
+    not in ["Screen Failure", "Not Assigned", "Not Treated", "Unplanned Treatment"]
+Outcome:
+  Message: "ARM carries a reserved non-treatment value that is not spelled as the\
+    \ SDTMIG spells it."
+Source_Proposed:
+  Sheet_Issue: "#322"
+  Message: "ARM reserved value is not spelled as the SDTMIG spells it"
+  Description: "Description of Planned Arm (ARM) that matches a reserved non-treatment\
+    \ value ignoring letter case must be spelled exactly as the SDTMIG spells it (Screen\
+    \ Failure, Not Assigned, Not Treated, Unplanned Treatment)."
+  Domains: "DM"
+  Severity: "Error"
+Standards:
+- Organization: "PMDA"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+  - Name: "SDTMIG"
+    Version: "3.1.2"

@@ -1,0 +1,26 @@
+#!RuleTest
+#test CDISC-CG9703 expect=noViolation domain=SUPPDM
+#note "Exemption (a), owner 2026-10-16 (rule round 2026-10-15-b batch 2): SDTMIG 3.3 DM Example (p. 70-71) represents multiple races as SUPPDM RACE1 / RACE2 with QLABEL 'Race 1' / 'Race 2' - a multiple-values family, not a text continuation (DM.RACE = MULTIPLE). The name test alone cannot tell them apart (the IG's own example fired in prep); a QLABEL ending in the QNAM's digit is therefore not judged -> no finding."
+#library standard=sdtmig version=3-3
+dataset SUPPDM label="Supplemental Qualifiers for DM"
+col STUDYID  type=Char
+col RDOMAIN  type=Char
+col USUBJID  type=Char
+col IDVAR    type=Char
+col IDVARVAL type=Char
+col QNAM     type=Char
+col QLABEL   type=Char
+col QVAL     type=Char
+---
+S1 | DM | 002 |  |  | RACE1 | Race 1 | BLACK OR AFRICAN AMERICAN
+S1 | DM | 002 |  |  | RACE2 | Race 2 | AMERICAN INDIAN OR ALASKA NATIVE
+---
+
+dataset DM label="Demographics"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col RACE    type=Char label="Race"
+---
+S1 | DM | 002 | MULTIPLE
+---

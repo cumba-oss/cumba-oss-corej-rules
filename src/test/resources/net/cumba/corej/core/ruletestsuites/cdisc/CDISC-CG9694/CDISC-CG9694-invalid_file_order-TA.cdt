@@ -1,0 +1,23 @@
+#!RuleTest
+#test CDISC-CG9694 expect=violation domain=TA
+#note "The order is TAETORD's, not the file's: in file order arm X reads SCREENING, TREATMENT, TREATMENT, FOLLOW-UP (contiguous), but in TAETORD order it is SCREENING(1), TREATMENT(2), FOLLOW-UP(3), TREATMENT(4) - TREATMENT resumes after FOLLOW-UP -> the 4 records of the arm are reported. An empty EPOCH (arm Y, TAETORD 2) is not read as a value of its own (EPOCH is Req; its emptiness is another rule's) -> arm Y no finding."
+#library standard=sdtmig version=3-4
+#expectViolationCount 4
+dataset TA class="TRIAL DESIGN" label="Trial Arms"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col ARMCD   type=Char label="Planned Arm Code"
+col ARM     type=Char label="Description of Planned Arm"
+col TAETORD type=Num  label="Planned Order of Element within Arm"
+col ETCD    type=Char label="Element Code"
+col ELEMENT type=Char label="Description of Element"
+col EPOCH   type=Char label="Epoch"
+---
+S1 | TA | X | X | 1 | SCRN | Screen    | SCREENING
+S1 | TA | X | X | 2 | A    | Trt A     | TREATMENT
+S1 | TA | X | X | 4 | B    | Trt B     | TREATMENT
+S1 | TA | X | X | 3 | FU   | Follow-up | FOLLOW-UP
+S1 | TA | Y | Y | 1 | SCRN | Screen    | SCREENING
+S1 | TA | Y | Y | 2 | A    | Trt A     |
+S1 | TA | Y | Y | 3 | B    | Trt B     | SCREENING
+---

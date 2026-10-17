@@ -1,0 +1,37 @@
+#!RuleTest
+#test CDISC-CG9694 expect=violation domain=TA
+#note "SDTMIG 3.4 TA assumption 12: values of EPOCH must be different for different epochs ('in a crossover trial with 3 treatment epochs ... all 3 cannot be called TREATMENT'). Arm P-5-10 (after Example Trial 2, p. 389) names its three treatment epochs TREATMENT, separated by WASHOUT epochs: TREATMENT resumes after WASHOUT -> every record of the arm is reported (the verdict is per arm; 7 records). Arm 5-P-10 names them TREATMENT 1/2/3 and WASHOUT 1/2 as the IG does -> no finding."
+#library standard=sdtmig version=3-4
+#expectViolationCount 7
+#expectViolationAt row=1 ARMCD=P-5-10
+#expectViolationAt row=2 ARMCD=P-5-10
+#expectViolationAt row=3 ARMCD=P-5-10
+#expectViolationAt row=4 ARMCD=P-5-10
+#expectViolationAt row=5 ARMCD=P-5-10
+#expectViolationAt row=6 ARMCD=P-5-10
+#expectViolationAt row=7 ARMCD=P-5-10
+dataset TA class="TRIAL DESIGN" label="Trial Arms"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col ARMCD   type=Char label="Planned Arm Code"
+col ARM     type=Char label="Description of Planned Arm"
+col TAETORD type=Num  label="Planned Order of Element within Arm"
+col ETCD    type=Char label="Element Code"
+col ELEMENT type=Char label="Description of Element"
+col EPOCH   type=Char label="Epoch"
+---
+EX2 | TA | P-5-10 | Placebo-5mg-10mg | 1 | SCRN | Screen    | SCREENING
+EX2 | TA | P-5-10 | Placebo-5mg-10mg | 2 | P    | Placebo   | TREATMENT
+EX2 | TA | P-5-10 | Placebo-5mg-10mg | 3 | REST | Rest      | WASHOUT
+EX2 | TA | P-5-10 | Placebo-5mg-10mg | 4 | 5    | 5 mg      | TREATMENT
+EX2 | TA | P-5-10 | Placebo-5mg-10mg | 5 | REST | Rest      | WASHOUT
+EX2 | TA | P-5-10 | Placebo-5mg-10mg | 6 | 10   | 10 mg     | TREATMENT
+EX2 | TA | P-5-10 | Placebo-5mg-10mg | 7 | FU   | Follow-up | FOLLOW-UP
+EX2 | TA | 5-P-10 | 5mg-Placebo-10mg | 1 | SCRN | Screen    | SCREENING
+EX2 | TA | 5-P-10 | 5mg-Placebo-10mg | 2 | 5    | 5 mg      | TREATMENT 1
+EX2 | TA | 5-P-10 | 5mg-Placebo-10mg | 3 | REST | Rest      | WASHOUT 1
+EX2 | TA | 5-P-10 | 5mg-Placebo-10mg | 4 | P    | Placebo   | TREATMENT 2
+EX2 | TA | 5-P-10 | 5mg-Placebo-10mg | 5 | REST | Rest      | WASHOUT 2
+EX2 | TA | 5-P-10 | 5mg-Placebo-10mg | 6 | 10   | 10 mg     | TREATMENT 3
+EX2 | TA | 5-P-10 | 5mg-Placebo-10mg | 7 | FU   | Follow-up | FOLLOW-UP
+---

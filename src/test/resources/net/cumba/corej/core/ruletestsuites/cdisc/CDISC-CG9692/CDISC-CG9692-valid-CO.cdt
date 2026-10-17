@@ -1,0 +1,16 @@
+#!RuleTest
+#test CDISC-CG9692 expect=noViolation domain=CO
+#note "SDTMIG 3.2 CO assumption 3 (3.3 assumption 3, 3.4 assumption 4 alike): When the comment text is longer than 200 characters, the first 200 characters of the comment will be in COVAL, the next 200 in COVAL1, and additional text stored as needed to COVALn. As the IG CO example rows 3-4: first 200 characters in COVAL, the rest in COVAL1 (here 120) -> no finding; a short comment in COVAL alone."
+#library standard=sdtmig version=3-4
+dataset CO label="Comments"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col COSEQ    type=Num  label="Sequence Number"
+col COVAL    type=Char label="Comment"
+col COVAL1   type=Char label="Comment"
+col COEVAL   type=Char label="Evaluator"
+---
+XYZ | CO | 001 | 1 | Subject has a documented history of the condition under study confirmed by the investigator Subject has a documented history of the condition under study confirmed by the investigator Subject has a do | Subject has a documented history of the condition under study confirmed by the investigator Subject has a documented his | PRINCIPAL INVESTIGATOR
+XYZ | CO | 002 | 1 | Subject withdrew consent | | PRINCIPAL INVESTIGATOR
+---

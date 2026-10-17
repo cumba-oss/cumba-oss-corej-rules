@@ -1,0 +1,53 @@
+Core:
+  Id: "CDISC-CG9704"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --SOC is not the MedDRA primary system organ class\
+  \ of the preferred term in --DECOD."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+    - "CE"
+    - "MH"
+Requirements:
+  Variables:
+    All:
+    - "--DECOD"
+    - "--SOC"
+Bindings:
+- name: "$decod_valid"
+  expression: "valid_external_dictionary_value(--DECOD, external_dictionary_type=\"\
+    meddra\", dictionary_term_type=\"PT\", case_sensitive=false)"
+- name: "$soc_primary"
+  expression: "valid_external_dictionary_hierarchy(--DECOD, --SOC, external_dictionary_type=\"\
+    meddra\", case_sensitive=false)"
+Check:
+  expression: >-
+    not empty(--SOC) and not empty(--DECOD) and $decod_valid == true and $soc_primary == false
+Outcome:
+  Message: "--SOC is not the MedDRA primary system organ class of the preferred term\
+    \ in --DECOD."
+  Output_Variables:
+  - "!$decod_valid"
+  - "!$soc_primary"
+Source_Proposed:
+  Sheet_Issue: "#319"
+  Class: "EVT"
+  Domain: "AE, CE, MH"
+  Variable: "--SOC"
+  Plain_Text_Explanation: "If a dictionary is multi-axial, populate --SOC with the\
+    \ dictionary-derived primary SOC (SDTMIG 3.3 section 4.3.5); --BODSYS may hold\
+    \ the SOC used for analysis, which may not be the primary SOC."
+  Condition: "--DECOD is a MedDRA preferred term"
+  Rule: "--SOC = primary SOC of --DECOD in MedDRA"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+  - Name: "SDTMIG"
+    Version: "3.3"
+  - Name: "SDTMIG"
+    Version: "3.2"

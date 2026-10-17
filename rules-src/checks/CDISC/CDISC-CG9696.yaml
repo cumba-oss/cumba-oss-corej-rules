@@ -1,0 +1,61 @@
+Core:
+  Id: "CDISC-CG9696"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when an element appears in more than one arm of the\
+  \ Trial Arms (TA) dataset and its description (ELEMENT) contains the name or code\
+  \ of an arm (names and codes of fewer than three characters are not probed)."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Overreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "\"Refer to an arm\" is detected as an ARM or ARMCD value of TA occurring\
+    \ inside ELEMENT as text, case-insensitively; a value of fewer than three characters\
+    \ is not probed (it would match ordinary words). An element description that names\
+    \ a drug spelled like an arm description of another arm is reported too."
+Scope:
+  Domains:
+    Include:
+    - "TE"
+Requirements:
+  Variables:
+    All:
+    - "ETCD"
+    - "ELEMENT"
+  Datasets:
+  - "TA"
+Bindings:
+- name: "$arms"
+  expression: "union(distinct(upper(ARM), domain=\"TA\", filter=(len(ARM) >= 3)),\
+    \ distinct(upper(ARMCD), domain=\"TA\", filter=(len(ARMCD) >= 3)))"
+- name: "$element_arms"
+  expression: "distinct(ARMCD, domain=\"TA\", group=[ETCD])"
+Check:
+  expression: >-
+    count($element_arms) > 1 and contains_any(upper(ELEMENT), $arms)
+Outcome:
+  Message: "The element appears in more than one arm, and ELEMENT refers to an arm."
+  Output_Variables:
+  - "ETCD"
+Source_Proposed:
+  Sheet_Issue: "#311"
+  Class: "TDM"
+  Domain: "TE"
+  Variable: "ELEMENT"
+  Plain_Text_Explanation: "If the Element appears in more than one Arm in the Trial\
+    \ Arms dataset, then the Element description (ELEMENT) must not refer to any Arms\
+    \ (SDTMIG 3.4 section 7.2.2, TE assumption 8; SDTMIG 3.3 and 3.2 alike). An element\
+    \ of one arm only may be named after it. A reference to an arm is detected as\
+    \ an ARM or ARMCD value of TA, case-insensitively, inside ELEMENT; values of fewer\
+    \ than three characters are not probed."
+  Condition: "ETCD appears with more than one TA.ARMCD"
+  Rule: "ELEMENT does not contain a TA.ARM or TA.ARMCD value"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+  - Name: "SDTMIG"
+    Version: "3.3"
+  - Name: "SDTMIG"
+    Version: "3.2"

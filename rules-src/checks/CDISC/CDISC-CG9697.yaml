@@ -1,0 +1,58 @@
+Core:
+  Id: "CDISC-CG9697"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when an element appears in more than one epoch of the\
+  \ Trial Arms (TA) dataset and its description (ELEMENT) contains an EPOCH value\
+  \ of TA."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Overreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "\"Refer to an epoch\" is detected as an EPOCH value of TA occurring inside\
+    \ ELEMENT as text, case-insensitively. An epoch named by a common word (TREATMENT)\
+    \ matches every ELEMENT containing the word, although the IG uses such words generically."
+Scope:
+  Domains:
+    Include:
+    - "TE"
+Requirements:
+  Variables:
+    All:
+    - "ETCD"
+    - "ELEMENT"
+  Datasets:
+  - "TA"
+Bindings:
+- name: "$epochs"
+  expression: "distinct(upper(EPOCH), domain=\"TA\")"
+- name: "$element_epochs"
+  expression: "distinct(EPOCH, domain=\"TA\", group=[ETCD])"
+Check:
+  expression: >-
+    count($element_epochs) > 1 and contains_any(upper(ELEMENT), $epochs)
+Outcome:
+  Message: "The element appears in more than one epoch, and ELEMENT refers to an epoch."
+  Output_Variables:
+  - "ETCD"
+Source_Proposed:
+  Sheet_Issue: "#312"
+  Class: "TDM"
+  Domain: "TE"
+  Variable: "ELEMENT"
+  Plain_Text_Explanation: "If the Element appears in more than one Epoch in the Trial\
+    \ Arms dataset, then the Element description (ELEMENT) must not refer to any Epochs\
+    \ (SDTMIG 3.4 section 7.2.2, TE assumption 9; SDTMIG 3.3 and 3.2 alike). A reference\
+    \ to an epoch is detected as an EPOCH value of TA, case-insensitively, inside\
+    \ ELEMENT; the generic word epoch is not a reference."
+  Condition: "ETCD appears with more than one TA.EPOCH"
+  Rule: "ELEMENT does not contain a TA.EPOCH value"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+  - Name: "SDTMIG"
+    Version: "3.3"
+  - Name: "SDTMIG"
+    Version: "3.2"

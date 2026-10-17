@@ -1,0 +1,16 @@
+#!RuleTest
+#test CDISC-CG9706 expect=noViolation domain=DM
+#note "Every RACE value is a published term in its published case, an extension that matches no term in any case (MARTIAN), or blank -> no finding."
+#library standard=sdtmig version=3-4
+#library variable-metadata DM RACE codelist=RACE codelist_extensible=true codelist_coded_values="[\"WHITE\",\"ASIAN\"]"
+dataset DM label="Demographics"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col RACE    type=Char label="Race"
+---
+S1 | DM | 001 | WHITE
+S1 | DM | 002 | ASIAN
+S1 | DM | 003 | MARTIAN
+S1 | DM | 004 | 
+---

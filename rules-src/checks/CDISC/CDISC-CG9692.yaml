@@ -1,0 +1,38 @@
+Core:
+  Id: "CDISC-CG9692"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a comment column (COVAL or a continuation column\
+  \ COVAL1 to COVALn) holds more than 200 characters: comment text over 200 characters\
+  \ is split into 200-character sections across COVAL to COVALn."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CO"
+Check:
+  expression: >-
+    upper(varname()) =~ /^COVAL[0-9]*$/ and len(value()) > 200
+Outcome:
+  Message: "The comment column holds more than 200 characters; the first 200 characters\
+    \ belong in COVAL and each further 200 in COVAL1 to COVALn."
+Source_Proposed:
+  Sheet_Issue: "#307"
+  Class: "SPC"
+  Domain: "CO"
+  Variable: "COVAL"
+  Plain_Text_Explanation: "When the comment text is longer than 200 characters, the\
+    \ first 200 characters of the comment will be in COVAL, the next 200 in COVAL1,\
+    \ and additional text stored as needed to COVALn (SDTMIG 3.2 section 5, CO assumption\
+    \ 3; SDTMIG 3.3 section 5.1 assumption 3 and SDTMIG 3.4 section 5.1 assumption\
+    \ 4 alike)."
+  Rule: "COVAL and each COVALn length <= 200"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+  - Name: "SDTMIG"
+    Version: "3.3"
+  - Name: "SDTMIG"
+    Version: "3.2"

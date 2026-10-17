@@ -1,0 +1,71 @@
+Core:
+  Id: "CDISC-CG0546-A"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when the sequence numbers at the end of the Disease\
+  \ Milestone Instance Name (MIDS) of a subject's instances of a repeatable disease\
+  \ milestone type (the matching Trial Disease Milestones (TM) record has TMRPT equal\
+  \ to 'Y') do not strictly increase in the chronological order of the milestone start\
+  \ (SMSTDTC)."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SM"
+Requirements:
+  Datasets:
+  - "TM"
+  Variables:
+    All:
+    - "MIDS"
+    - "MIDSTYPE"
+    - "SMSTDTC"
+Bindings:
+- name: "$repeatable_types"
+  expression: "distinct(MIDSTYPE, domain=\"TM\", filter=(TMRPT == \"Y\"))"
+- name: "$numbers_in_date_order"
+  expression: "sequence(MIDS ~ /^.*?([0-9]+)$/$1/, group=[USUBJID, MIDSTYPE], by=[asc(SMSTDTC)],\
+    \ filter=(MIDS =~ /[0-9]$/ and not empty(SMSTDTC)))"
+Check:
+  expression: >-
+    MIDSTYPE in $repeatable_types and MIDS =~ /[0-9]$/ and not empty(SMSTDTC) and not
+    is_increasing($numbers_in_date_order)
+Outcome:
+  Message: "The MIDS sequence numbers of this repeatable disease milestone type do\
+    \ not follow the chronological order of SMSTDTC for the subject."
+  Output_Variables:
+  - "USUBJID"
+Source_Proposed:
+  Class: "SPC"
+  Domain: "SM"
+  Variable: "MIDS"
+  Condition: "MIDSTYPE = TM.MIDSTYPE and TM.TMRPT = 'Y' and MIDS ends with a sequence\
+    \ number and SMSTDTC ^= null"
+  Rule: "The MIDS sequence numbers of the subject's instances of the milestone type\
+    \ increase in the chronological order of SMSTDTC"
+Source:
+  Class: "SPC"
+  Domain: "SM"
+  Variable: "MIDS"
+  Condition: "MIDSTYPE = TM.MIDSTYPE and TM.TMRPT = 'Y'"
+  Rule: "MIDS is suffixed with a sequence number in consistent chronological order"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0546"
+        Version: "1"
+      Version: "2.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0546"
+        Version: "1"
+      Version: "2.0"

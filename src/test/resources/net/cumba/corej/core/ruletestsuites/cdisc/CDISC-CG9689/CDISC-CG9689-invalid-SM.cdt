@@ -1,0 +1,33 @@
+#!RuleTest
+#test CDISC-CG9689 expect=violation domain=SM
+#note "SDTMIG 3.3 section 5.4 SM assumption 2b (3.4 alike): For types of Disease Milestones that can occur multiple times, MIDS ... will always end with a sequence number. Sequence numbers should start with one and indicate the chronological order of the instances of this type of Disease Milestone. Repeatable = TM.TMRPT Y (the CG0546 condition). Subject 001's two hypoglycemic events are numbered HYPO2 and HYPO3 - none is numbered one -> both numbered records fire (one finding per record of the group). Subject 002's single event HYPO1 starts with one. DXCYC2 ends in a digit but its type DIAGNOSIS IN CYCLE 2 is not repeatable (TMRPT N; assumption 2a imposes nothing) -> no finding: the TM gate is load-bearing."
+#library standard=sdtmig version=3-4
+#expectViolationCount 2
+#expectViolationAt row=2 USUBJID=001 MIDS=HYPO2
+#expectViolationAt row=3 USUBJID=001 MIDS=HYPO3
+dataset SM label="Subject Disease Milestones"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col SMSEQ    type=Num  label="Sequence Number"
+col MIDS     type=Char label="Disease Milestone Instance Name"
+col MIDSTYPE type=Char label="Disease Milestone Type"
+col SMSTDTC  type=Char label="Start Date/Time of Milestone"
+---
+XYZ | SM | 001 | 1 | DIAG   | DIAGNOSIS          | 2005-10
+XYZ | SM | 001 | 2 | HYPO2  | HYPOGLYCEMIC EVENT | 2013-09-01T11:00
+XYZ | SM | 001 | 3 | HYPO3  | HYPOGLYCEMIC EVENT | 2013-09-24T08:48
+XYZ | SM | 002 | 1 | HYPO1  | HYPOGLYCEMIC EVENT | 2014-02-11
+XYZ | SM | 002 | 2 | DXCYC2 | DIAGNOSIS IN CYCLE 2 | 2014-03-01
+---
+
+dataset TM label="Trial Disease Milestones"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col MIDSTYPE type=Char label="Disease Milestone Type"
+col TMRPT    type=Char label="Disease Milestone Repetition Indicator"
+---
+XYZ | TM | DIAGNOSIS          | N
+XYZ | TM | HYPOGLYCEMIC EVENT | Y
+XYZ | TM | DIAGNOSIS IN CYCLE 2 | N
+---

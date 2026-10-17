@@ -1,0 +1,56 @@
+Core:
+  Id: "CDISC-CG9700"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when, among the Trial Disease Assessment records that\
+  \ share an anchor variable (TDANCVAR), the offset from the anchor (TDSTOFF) of the\
+  \ next pattern in TDORDER order is definitely earlier than this pattern's offset;\
+  \ a subsequent pattern starts at a later offset from the same anchor."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Overreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "A pattern whose next pattern on the same anchor has an empty or invalid\
+    \ TDSTOFF (including the literal 0 that CDISC-CG0376 tolerates) is also reported:\
+    \ the neighbour comparison cannot order a value that is not an ISO 8601 duration,\
+    \ so the pair does not correspond. The invalid value itself is reported by CDISC-CG0376."
+Scope:
+  Domains:
+    Include:
+    - "TD"
+Requirements:
+  Variables:
+    All:
+    - "TDORDER"
+    - "TDANCVAR"
+    - "TDSTOFF"
+Check:
+  expression: >-
+    is_valid_duration(TDSTOFF) and not has_next_corresponding_record(duration(TDSTOFF),
+    duration(TDSTOFF), by=TDORDER, relation="<=", within=TDANCVAR)
+Outcome:
+  Message: "TDSTOFF of the next assessment pattern in TDORDER order for the same TDANCVAR\
+    \ is earlier than this pattern's TDSTOFF."
+Source_Proposed:
+  Sheet_Issue: "#315"
+  Class: "TDM"
+  Domain: "TD"
+  Variable: "TDSTOFF, TDORDER, TDANCVAR"
+  Plain_Text_Explanation: "TDORDER is a number given to ensure ordinal sequencing\
+    \ of the planned assessment schedules within a trial; when one anchor date anchors\
+    \ more than one pattern, the offset for the start of a subsequent pattern should\
+    \ be provided in TDSTOFF (SDTMIG 3.3 TD and assumption 2; SDTMIG 3.2 and 3.4 alike).\
+    \ Within one anchor the offset is the pattern's start, so the offsets follow TDORDER\
+    \ (Example 1: P0D, P60W, P120W). Patterns on different anchors are not compared."
+  Condition: "Two TD records with the same TDANCVAR, consecutive in TDORDER"
+  Rule: "TDSTOFF of the later record >= TDSTOFF of the earlier record, compared as\
+    \ ISO 8601 durations"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+  - Name: "SDTMIG"
+    Version: "3.3"
+  - Name: "SDTMIG"
+    Version: "3.2"

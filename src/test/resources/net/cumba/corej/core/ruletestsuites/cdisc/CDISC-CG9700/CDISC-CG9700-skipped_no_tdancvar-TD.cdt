@@ -1,0 +1,14 @@
+#!RuleTest
+#test CDISC-CG9700 expect=skipped domain=TD
+#note "Scope boundary: the offsets are ordered WITHIN one anchor variable (SDTMIG 3.3 TD assumption 2, one anchor date anchoring more than one pattern). Without TDANCVAR the patterns cannot be grouped by anchor -> Requirements All [TDANCVAR] skips the rule; the missing variable is a presence rule's finding. The data would fire with TDANCVAR present (P60W before P0D in TDORDER order)."
+#library standard=sdtmig version=3-4
+dataset TD class="TRIAL DESIGN" label="Trial Disease Assessments"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col TDORDER  type=Num  label="Sequence of Planned Assessment Schedule"
+col TDSTOFF  type=Char label="Offset from the Anchor"
+col TDTGTPAI type=Char label="Planned Assessment Interval Target"
+---
+XYZ | TD | 1 | P60W | P6W
+XYZ | TD | 2 | P0D  | P6W
+---

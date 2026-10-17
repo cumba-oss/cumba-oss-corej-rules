@@ -1,0 +1,18 @@
+#!RuleTest
+#test PMDA-SD9755 expect=violation domain=DM
+#note "The PMDA backstop of the 2026-09-22 upper() alignment (owner 2026-10-16, rule round 2026-10-15-b batch 1 #2; mirror of the CDISC CG9679 fixture with the four reserved values): row 1 'Screen Failure' is the IG spelling -> silent; row 2 'SCREEN FAILURE' (CT casing), row 3 'Screen failure', row 4 'not treated' and row 5 'Unplanned treatment' match a reserved value ignoring case but none is the IG spelling -> four findings. Row 6 is an ordinary arm -> silent. The PMDA reserved-value rules (PMDA-SD2003 and its kin) fold case since the alignment, so an PMDA-only run reported these spellings nowhere."
+#library standard=sdtmig version=3-4
+#expectViolationCount 4
+dataset DM label="Demographics"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col ACTARM   type=Char label="Description of Actual Arm"
+---
+CDISCPILOT01 | DM | 01-001 | Screen Failure
+CDISCPILOT01 | DM | 01-002 | SCREEN FAILURE
+CDISCPILOT01 | DM | 01-003 | Screen failure
+CDISCPILOT01 | DM | 01-004 | not treated
+CDISCPILOT01 | DM | 01-005 | Unplanned treatment
+CDISCPILOT01 | DM | 01-006 | Placebo
+---

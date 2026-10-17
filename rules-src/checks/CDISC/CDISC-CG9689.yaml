@@ -1,0 +1,57 @@
+Core:
+  Id: "CDISC-CG9689"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a subject's instances of a repeatable disease milestone\
+  \ type (the matching Trial Disease Milestones (TM) record has TMRPT equal to 'Y')\
+  \ carry sequence numbers at the end of the Disease Milestone Instance Name (MIDS),\
+  \ but none of them is numbered one."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SM"
+Requirements:
+  Datasets:
+  - "TM"
+  Variables:
+    All:
+    - "MIDS"
+    - "MIDSTYPE"
+Bindings:
+- name: "$repeatable_types"
+  expression: "distinct(MIDSTYPE, domain=\"TM\", filter=(TMRPT == \"Y\"))"
+- name: "$instances_numbered_one"
+  expression: "record_count(group=[USUBJID, MIDSTYPE], filter=(num(MIDS ~ /^.*?([0-9]+)$/$1/)\
+    \ == 1))"
+Check:
+  expression: >-
+    MIDSTYPE in $repeatable_types and MIDS =~ /[0-9]$/ and $instances_numbered_one == 0
+Outcome:
+  Message: "No instance of this repeatable disease milestone type is numbered one\
+    \ for the subject; the MIDS sequence numbers should start with one."
+  Output_Variables:
+  - "USUBJID"
+  - "!$instances_numbered_one"
+Source_Proposed:
+  Sheet_Issue: "#304"
+  Class: "SPC"
+  Domain: "SM"
+  Variable: "MIDS"
+  Plain_Text_Explanation: "For types of Disease Milestones that can occur multiple\
+    \ times, MIDS will usually be an abbreviated version of MIDSTYPE and will always\
+    \ end with a sequence number. Sequence numbers should start with one and indicate\
+    \ the chronological order of the instances of this type of Disease Milestone (SDTMIG\
+    \ 3.3 section 5.4, SM assumption 2b; SDTMIG 3.4 alike)."
+  Condition: "MIDSTYPE = TM.MIDSTYPE and TM.TMRPT = 'Y' and MIDS ends with a sequence\
+    \ number"
+  Rule: "The sequence numbers of the subject's instances of the milestone type start\
+    \ with one"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+  - Name: "SDTMIG"
+    Version: "3.3"

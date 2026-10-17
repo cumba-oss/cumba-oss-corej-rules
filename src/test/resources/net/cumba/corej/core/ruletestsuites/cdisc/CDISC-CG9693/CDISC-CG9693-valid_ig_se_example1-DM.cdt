@@ -1,0 +1,59 @@
+#!RuleTest
+#test CDISC-CG9693 expect=noViolation domain=DM
+#note "SDTMIG 3.4 section 5.3 SE Example 1 (p. 82): 789 followed IV-ORAL; 790 was assigned ORAL-IV but received IV then ORAL, so ACTARMCD is IO; 791 withdrew after the IV element (a prefix of IO). SE rows are in file order with mixed date precision (date vs date/time). 792 has ACTARMCD IO and no SE records (the empty list starts every arm). 793 is a screen failure (ACTARMCD SCRNFAIL, SE holds only SCREEN) -> not judged. TA is authored for the trial (arms IO and OI)."
+#library standard=sdtmig version=3-4
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col ARMCD    type=Char label="Planned Arm Code"
+col ACTARMCD type=Char label="Actual Arm Code"
+---
+S1 | DM | 789 | IO | IO
+S1 | DM | 790 | OI | IO
+S1 | DM | 791 | IO | IO
+S1 | DM | 792 | IO | IO
+S1 | DM | 793 | SCRNFAIL | SCRNFAIL
+---
+
+dataset SE class="SPECIAL PURPOSE" label="Subject Elements"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col SESEQ   type=Num  label="Sequence Number"
+col ETCD    type=Char label="Element Code"
+col SESTDTC type=Char label="Start Date/Time of Element"
+col SEENDTC type=Char label="End Date/Time of Element"
+---
+S1 | SE | 789 | 1 | SCREEN   | 2006-06-01       | 2006-06-03T10:32
+S1 | SE | 789 | 2 | IV       | 2006-06-03T10:32 | 2006-06-10T09:47
+S1 | SE | 789 | 3 | ORAL     | 2006-06-10T09:47 | 2006-06-17
+S1 | SE | 789 | 4 | FOLLOWUP | 2006-06-17       | 2006-06-17
+S1 | SE | 790 | 1 | SCREEN   | 2006-06-01       | 2006-06-03T10:14
+S1 | SE | 790 | 2 | IV       | 2006-06-03T10:14 | 2006-06-10T10:32
+S1 | SE | 790 | 3 | ORAL     | 2006-06-10T10:32 | 2006-06-17
+S1 | SE | 790 | 4 | FOLLOWUP | 2006-06-17       | 2006-06-17
+S1 | SE | 791 | 1 | SCREEN   | 2006-06-01       | 2006-06-03T10:17
+S1 | SE | 791 | 2 | IV       | 2006-06-03T10:17 | 2006-06-07
+S1 | SE | 793 | 1 | SCREEN   | 2006-06-01       | 2006-06-02
+---
+
+dataset TA class="TRIAL DESIGN" label="Trial Arms"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col ARMCD   type=Char label="Planned Arm Code"
+col ARM     type=Char label="Description of Planned Arm"
+col TAETORD type=Num  label="Planned Order of Element within Arm"
+col ETCD    type=Char label="Element Code"
+col ELEMENT type=Char label="Description of Element"
+col EPOCH   type=Char label="Epoch"
+---
+S1 | TA | IO | IV-ORAL | 1 | SCREEN   | Screen    | SCREENING
+S1 | TA | IO | IV-ORAL | 2 | IV       | IV        | TREATMENT 1
+S1 | TA | IO | IV-ORAL | 3 | ORAL     | Oral      | TREATMENT 2
+S1 | TA | IO | IV-ORAL | 4 | FOLLOWUP | Follow-up | FOLLOW-UP
+S1 | TA | OI | ORAL-IV | 1 | SCREEN   | Screen    | SCREENING
+S1 | TA | OI | ORAL-IV | 2 | ORAL     | Oral      | TREATMENT 1
+S1 | TA | OI | ORAL-IV | 3 | IV       | IV        | TREATMENT 2
+S1 | TA | OI | ORAL-IV | 4 | FOLLOWUP | Follow-up | FOLLOW-UP
+---

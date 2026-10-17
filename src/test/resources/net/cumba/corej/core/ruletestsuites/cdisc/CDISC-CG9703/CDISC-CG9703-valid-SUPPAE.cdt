@@ -1,0 +1,29 @@
+#!RuleTest
+#test CDISC-CG9703 expect=noViolation domain=SUPPAE
+#note "Both continuation records carry the parent label unchanged. AEACNOT1 (the 8-character branch, AEACNOTH -> AEACNOT1) has no 7-character parent column AEACNOT, so it is not judged (the rule under-reports there; its label is wrong on purpose here to show it)."
+#library standard=sdtmig version=3-3
+dataset SUPPAE label="Supplemental Qualifiers for AE"
+col STUDYID  type=Char
+col RDOMAIN  type=Char
+col USUBJID  type=Char
+col IDVAR    type=Char
+col IDVARVAL type=Char
+col QNAM     type=Char
+col QLABEL   type=Char
+col QVAL     type=Char
+---
+S1 | AE | 001 | AESEQ | 1 | AETERM1  | Reported Term for the Adverse Event | NEXT 200
+S1 | AE | 001 | AESEQ | 1 | AETERM2  | Reported Term for the Adverse Event | LAST PART
+S1 | AE | 001 | AESEQ | 1 | AEACNOT1 | Other Action 1 | MORE TEXT
+---
+
+dataset AE label="Adverse Events"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col AESEQ   type=Num  label="Sequence Number"
+col AETERM  type=Char label="Reported Term for the Adverse Event"
+col AEACNOTH type=Char label="Other Action Taken"
+---
+S1 | AE | 001 | 1 | LONG TEXT FIRST 200 | NONE
+---

@@ -1,0 +1,20 @@
+#!RuleTest
+#test CDISC-CG9691 expect=violation domain=TS
+#note "SDTMIG 3.3 section 4.5.3.2 (3.4 alike): The first 200 characters of text should be stored in TSVAL and each additional 200 characters of text should be stored in TSVAL1 to TSVALn; SDTMIG 3.2 TS assumption 6: If TSVAL is > 200 characters, then it should be split into multiple variables, TSVAL-TSVALn. Row 1 keeps a 250-character title whole in TSVAL -> one finding on TSVAL. Row 2 splits its title, but TSVAL1 holds 201 characters -> one finding on TSVAL1 (each continuation column is a 200-character section too). Row 3 is short. Not TSVALCD / TSVALNF: only TSVAL and TSVALn are read."
+#library standard=sdtmig version=3-4
+#expectViolationCount 2
+#expectViolationAt row=1 variable_name=TSVAL
+#expectViolationAt row=2 variable_name=TSVAL1
+dataset TS class="TRIAL DESIGN" label="Trial Summary"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col TSSEQ    type=Num  label="Sequence Number"
+col TSPARMCD type=Char label="Trial Summary Parameter Short Name"
+col TSPARM   type=Char label="Trial Summary Parameter"
+col TSVAL    type=Char label="Parameter Value"
+col TSVAL1   type=Char label="Parameter Value"
+---
+XYZ | TS | 1 | TITLE  | Trial Title          | Subject has a documented history of the condition under study confirmed by the investigator Subject has a documented history of the condition under study confirmed by the investigator Subject has a documented history of the condition under study conf |
+XYZ | TS | 2 | OBJPRIM | Trial Primary Objective | Subject has a documented history of the condition under study confirmed by the investigator Subject has a documented history of the condition under study confirmed by the investigator Subject has a do | Subject has a documented history of the condition under study confirmed by the investigator Subject has a documented history of the condition under study confirmed by the investigator Subject has a doc
+XYZ | TS | 1 | ADDON  | Added on to Existing Treatments | N |
+---

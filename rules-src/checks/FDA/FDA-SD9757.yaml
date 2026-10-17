@@ -1,0 +1,42 @@
+Core:
+  Id: "FDA-SD9757"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when Actual Arm Code (ACTARMCD) carries one of the reserved\
+  \ non-treatment codes but does not spell it as the SDTMIG spells it (for example\
+  \ 'Scrnfail' or 'scrnfail' instead of 'SCRNFAIL')."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "ACTARMCD"
+Check:
+  expression: >-
+    upper(ACTARMCD) in ["SCRNFAIL", "NOTASSGN", "NOTTRT", "UNPLAN"] and ACTARMCD not in ["SCRNFAIL",
+    "NOTASSGN", "NOTTRT", "UNPLAN"]
+Outcome:
+  Message: "ACTARMCD carries a reserved non-treatment code that is not spelled as\
+    \ the SDTMIG spells it."
+Source_Proposed:
+  Sheet_Issue: "#321"
+  FDA_Validator_Rule_Message: "ACTARMCD reserved code is not spelled as the SDTMIG\
+    \ spells it"
+  FDA_Validator_Rule_Description: "Actual Arm Code (ACTARMCD) that matches a reserved\
+    \ non-treatment code ignoring letter case must be spelled exactly as the SDTMIG\
+    \ spells it (SCRNFAIL, NOTASSGN, NOTTRT, UNPLAN)."
+  Domains: "DM"
+Standards:
+- Organization: "FDA"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+  - Name: "SDTMIG"
+    Version: "3.3"
+  - Name: "SDTMIG"
+    Version: "3.2"
+  - Name: "SDTMIG"
+    Version: "3.1.3"

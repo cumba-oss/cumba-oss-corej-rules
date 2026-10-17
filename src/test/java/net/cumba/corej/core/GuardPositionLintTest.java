@@ -413,8 +413,21 @@ class GuardPositionLintTest
     // the qualified Requirements entries EX.USUBJID / EX.EXSTDTC (bucket a +2: 93 -> 95). The
     // artifact gained one `c CDISC-SEND-9448 CDISC EX` row; re-derived from the run (185
     // measured), EXPECTED_DEFECTS did not move.
-    // 2026-10-17 round merge: both moves together, 184 + 2 + 1 = 187.
-    private static final int DOMAIN_CALL_ONLY_RULES = 187;
+    // 184 -> 186 on 2026-10-17 (rule round 2026-10-15-b, owner 2026-10-16 batch 2): CDISC-CG9689
+    // and
+    // the split sibling CDISC-CG0546-A bind the repeatable milestone types through
+    // distinct(MIDSTYPE, domain="TM", filter=(TMRPT == "Y")) — a domain= call only, no
+    // Match_Datasets join (their parent CG0546 joins TM). Re-derived from the run (186 measured).
+    // 186 -> 190 on 2026-10-17 (rule round 2026-10-15-b, owner 2026-10-16 batch 2, prep lane A2
+    // mints):
+    // CDISC-CG9693 reads SE and TA through sequence(…, domain=) and CDISC-CG9695 / CG9696 / CG9697
+    // read
+    // TA through distinct(…, domain=) — no Match_Datasets join. Re-derived from the run (190
+    // measured
+    // for these rules; the clone read 191 while lane edits-sdtm's uncommitted FDA-SD1143 edit sat
+    // in it).
+    // 2026-10-17 round merge (edits-send +2, mints-b +1, mints-a +6): 184 + 9 = 193.
+    private static final int DOMAIN_CALL_ONLY_RULES = 193;
 
     // ------------------------------------------------------------------
     // Corpus plumbing

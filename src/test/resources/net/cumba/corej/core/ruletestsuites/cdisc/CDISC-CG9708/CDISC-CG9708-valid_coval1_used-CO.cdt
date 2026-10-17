@@ -1,0 +1,16 @@
+#!RuleTest
+#test CDISC-CG9708 expect=noViolation domain=CO
+#note "COVAL1 is used: row 2 holds a 200-character COVAL whose text continues in COVAL1 -> the overflow variable describes an overflow -> no finding (whether the split sits at 200 characters is CG0169's / CG9692's question)."
+#library standard=sdtmig version=3-4
+dataset CO label="Comments"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col RDOMAIN  type=Char label="Related Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col COSEQ    type=Num  label="Sequence Number"
+col COVAL    type=Char label="Comment"
+col COVAL1   type=Char label="Comment"
+---
+S1 | CO | AE | 001 | 1 | Short comment | 
+S1 | CO | AE | 002 | 2 | AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA | the rest of the comment
+---
