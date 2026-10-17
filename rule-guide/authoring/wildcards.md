@@ -279,8 +279,9 @@ A rule using both is **rejected at load** — a block, not a warning and not a p
 Choose the one that fits: the cursor when the check is about *the current variable's value*,
 `over: all_*` when you want a separate rule, and a separate finding, per column.
 
-> ⛔ A rule with `over: all_*` whose `Check` has no native expression form is also rejected at
-> load, because the exclusivity test cannot be decided for it.
+> ⛔ A rule whose `Check` has no native expression form is rejected at load — with or without
+> `over: all_*` — and the load error names the compiler's reason. Only a wildcard template is
+> compiled later, per expanded copy.
 
 A [type suffix](requirements.md#demanding-a-type-as-well-as-presence) on a requirement survives
 expansion — `TRTxxP:Num` becomes `TRT01P:Num`, tag intact.

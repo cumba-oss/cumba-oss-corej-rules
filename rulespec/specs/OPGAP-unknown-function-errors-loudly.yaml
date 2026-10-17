@@ -12,15 +12,18 @@ description: |
   WHAT IT PINS — a real capability gap, not malformed input. The expression parses cleanly
   (`shares_at_least_one_element_with` lexes as an ordinary function call), so it passes load
   and parse; the engine has no such builtin, so `ExprCompiler` declines at compile with an
-  ExpressionException, `RulePackageLoader.installNativeExpr` installs no checkExpr, and
-  `RuleRunner` reports a rule-level ERROR. This is externally-supplied-rule territory — a
+  ExpressionException. Since PACK I E6 (owner PI-Q5 (a), 2026-10-17) that refusal on a
+  non-template rule is the rule's LOAD ERROR, carrying the compiler's reason ("the Check has no
+  native expression form: no native function 'shares_at_least_one_element_with'"), and
+  `RuleRunner` reports it as a rule-level ERROR. Before E6 the loader installed no checkExpr and
+  no load error, and the runner's generic NO_NATIVE_CHECK_EXPR message (no reason) was the pin. This is externally-supplied-rule territory — a
   `--rules-dir` user authoring a function this engine version lacks must get a loud per-rule
   ERROR carrying a reason.
 
   WHY THE `errors` CHANNEL IS WHAT MAKES IT MEANINGFUL. `expected_status: ERROR` alone would
   still be satisfied if the rule started erroring for an entirely different cause — a load
-  error, or the RELREC/key-expansion conflict. `expected_errors: [NO_NATIVE_CHECK_EXPR]` says
-  *which*, so an engine change that alters the cause is a red rather than a silent pass. That
+  error of another kind, or the RELREC/key-expansion conflict. `expected_errors: [LOAD_ERROR]`
+  says *which*, so an engine change that alters the cause is a red rather than a silent pass. That
   is the claim of PLAN-parity-expected-errors, and this is the spec that exercises it.
 
   The function name is kept from the predecessor deliberately: the fork implements
@@ -44,4 +47,4 @@ config:
 expected_status: ERROR
 expected_violations: []
 expected_errors:
-  - NO_NATIVE_CHECK_EXPR
+  - LOAD_ERROR

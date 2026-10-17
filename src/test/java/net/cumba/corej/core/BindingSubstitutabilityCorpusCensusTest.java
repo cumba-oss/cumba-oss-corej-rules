@@ -86,6 +86,13 @@ class BindingSubstitutabilityCorpusCensusTest
      * {@code COMPUTED_SET_OPERAND}, whose message advises exactly the bound form these rules use.
      * Candidates for {@code PLAN-binding-substitutability} §3 (a native in-place source would
      * remove them).</li>
+     * <li><b>PACK I E6 (PI-Q5 (a), 2026-10-17) — a gap made VISIBLE, not created:</b>
+     * CDISC-SEND-0112.1 binds the one-element lists {@code $derived} / {@code $send_derived} as
+     * {@code contains_all}'s required operand. Inlined, the operand is a list literal, which the
+     * compiler refuses ("a list literal is not a scalar operand"): before E6 the inlined form
+     * loaded with no check and ERRORED at run, invisible to this load-time census; since E6 a
+     * non-template Check the compiler refuses is a load error. Candidate for
+     * {@code PLAN-binding-substitutability} §3, as the E2 rows.</li>
      * </ul>
      */
     private static final Set<String> EXPECTED = new TreeSet<>(Set.of(
@@ -108,6 +115,8 @@ class BindingSubstitutabilityCorpusCensusTest
             "CDISC-SEND-0057 | stage A: COMPUTED_SET_OPERAND: contains_all's source list must be a column, a $-binding or a list-valued var_* accessor, not codelist_terms(codelists=[\"LAT\"], level=\"term\", returntype=\"value\") — bind",
             "CDISC-SEND-0057-A | stage A: COMPUTED_SET_OPERAND: contains_all's source list must be a column, a $-binding or a list-valued var_* accessor, not codelist_terms(codelists=[\"DIR\"], level=\"term\", returntype=\"value\") — bind",
             "CDISC-SEND-0057-B | stage A: COMPUTED_SET_OPERAND: contains_all's source list must be a column, a $-binding or a list-valued var_* accessor, not codelist_terms(codelists=[\"PORTOT\"], level=\"term\", returntype=\"value\") — bi",
+            // PACK I E6 (PI-Q5 (a)): a list literal written in place of a bound required operand
+            "CDISC-SEND-0112.1 | [CDISC-SEND-0112.1] Check: the Check has no native expression form: a list literal is not a scalar operand",
             "CDISC-SEND-0111 | stage A: COMPUTED_SET_OPERAND: contains_all's source list must be a column, a $-binding or a list-valued var_* accessor, not [\"Collected\", \"CRF\", \"eDT\", \"COLLECTED\", \"NOT AVAILABLE\", \"Not Available\"]",
             "CDISC-SEND-0129.1 | stage A: COMPUTED_SET_OPERAND: contains_all's source list must be a column, a $-binding or a list-valued var_* accessor, not [\"Collected\", \"CRF\", \"eDT\", \"COLLECTED\", \"NOT AVAILABLE\", \"Not Available\",",
             "CDISC-SEND-0282 | stage A: COMPUTED_SET_OPERAND: contains_all's source list must be a column, a $-binding or a list-valued var_* accessor, not codelist_terms(codelists=[\"SPEC\"], level=\"term\", returntype=\"value\") — bind",

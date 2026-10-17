@@ -458,9 +458,11 @@ class ExpectedErrorsTest
             // with the reason in the message.
             //
             // It also proves the pin is not vacuous: the spec passes the sweep only because the
-            // engine really emits NO_NATIVE_CHECK_EXPR here — the expression parses (an ordinary
-            // function call), the compiler declines the unknown function, no checkExpr is
-            // installed, and RuleRunner errors rather than reporting zero findings. Were the
+            // engine really emits LOAD_ERROR here — the expression parses (an ordinary function
+            // call), the compiler declines the unknown function, and since PACK I E6 (owner PI-Q5
+            // (a)) that refusal on a non-template rule is the rule's load error, so RuleRunner
+            // errors rather than reporting zero findings (before E6: NO_NATIVE_CHECK_EXPR, no
+            // checkExpr and no load error). Were the
             // function to gain a builtin, observedReasons would be empty, expectedErrors would
             // not, and both this test and the sweep would go red — the intended signal.
             Path spec = Path.of("rulespec", "specs", "OPGAP-unknown-function-errors-loudly.yaml");
@@ -471,8 +473,7 @@ class ExpectedErrorsTest
 
             Assertions.assertEquals(RuleExecutionStatus.ERROR, result.engineStatus(),
                     "the function gained a builtin, or the spec stopped reaching the compiler");
-            Assertions.assertEquals(
-                    List.of(ViolationNormaliser.ErrorReason.NO_NATIVE_CHECK_EXPR.name()),
+            Assertions.assertEquals(List.of(ViolationNormaliser.ErrorReason.LOAD_ERROR.name()),
                     result.observedReasons());
             Assertions.assertTrue(result.errorsMatch(),
                     () -> "the spec's expected_errors no longer matches what the engine produces: "
