@@ -1,0 +1,26 @@
+#!RuleTest
+#test CDISC-SEND-0305-A expect=violation domain=DM
+#note "Rule round 2026-10-15-b, conjunct sweep of the -A / -B arms (2026-10-17): the dosed guard (USUBJID in the EX subjects). Subject 003 has no EX record, yet carries RFXSTDTC 2020-01-03 -> NOT judged (no reference can be derived; an undosed subject's RFXSTDTC is another rule's question). Subject 002 is dosed and carries 2020-01-03 (the right value is 2020-01-01) -> REPORTED. No POOLDEF (a study that defines no pools); EX carries a POOLID column blank on every row."
+#library standard=sendig version=3-1-1
+#expectViolationCount 1
+#expectViolationAt row=1 USUBJID=002
+dataset DM label=Demographics
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col RFXSTDTC type=Char label="Date/Time of First Study Treatment"
+---
+S1 | DM | 002 | 2020-01-03
+S1 | DM | 003 | 2020-01-03
+---
+dataset EX class=INTERVENTIONS label="Exposure"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col POOLID  type=Char label="Pool Identifier"
+col EXSEQ   type=Num  label="Sequence Number"
+col EXTRT   type=Char label="Name of Treatment"
+col EXSTDTC type=Char label="Start Date/Time of Treatment"
+---
+S1 | EX | 002 |  | 2 | DRUG A | 2020-01-01
+---
