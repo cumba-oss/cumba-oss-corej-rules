@@ -101,7 +101,9 @@ class ReleasedRuleIdColumnsTest
      */
     // ⚑ 3300 -> 3292 (2026-10-17, rule round 2026-10-15-b, catalog queue T12-T15): ten PMDA-AD
     // rules were parked (825eafb8) and no longer ship; measured, the floor sits on it.
-    private static final int MIN_NON_EMPTY_PMDA = 3292;
+    // ⚑ 3292 -> 3267 (2026-10-17, rule round 2026-10-15-b, lane cat-c): the catalog-queue parks and
+    // version drops of PMDA-AD rules (T12-T15, Q137) left the released corpus. Measured by run.
+    private static final int MIN_NON_EMPTY_PMDA = 3267;
 
     @Test
     void theReleasedCorpusReportsTheSameRuleIdColumnsAsTheAuthoredSource() throws Exception
