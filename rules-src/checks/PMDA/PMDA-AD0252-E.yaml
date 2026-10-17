@@ -1,0 +1,67 @@
+Core:
+  Id: "PMDA-AD0252-E"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error for each variable in a subject-level or device-level\
+  \ analysis dataset (ADSL or ADDL) whose name is a basic-data-structure analysis\
+  \ variable name prohibited at subject or device level (e.g. PARAM, AVAL, BASE, CHG,\
+  \ DTYPE, CRITy). The ADaMIG 1.0 arm of PMDA-AD0252-B (owner ruling batch 9 #30,\
+  \ rule round 2026-10-15-b, 2026-10-17): ADaMIG 1.0 defines only ADSL and BDS, so\
+  \ the occurrence-data-structure names the 1.1+ parent also prohibits are not record-level\
+  \ analysis variables there."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "SUBJECT LEVEL ANALYSIS DATASET"
+    - "DEVICE LEVEL ANALYSIS DATASET"
+Check:
+  expression: >-
+    upper(varname()) in ["PARAM", "PARAMCD", "PARAMN", "AVAL", "AVALC", "BASE", "BASEC", "BASETYPE",
+    "ABLFL", "CHG", "PCHG", "DTYPE", "AVISIT", "AVISITN", "ATPT", "ATPTN", "ATPTREF", "AWRANGE",
+    "AWLO", "AWHI", "AWTARGET", "AWTDIFF", "AWU", "ANRLO", "ANRHI", "ANRIND", "BNRIND", "CNSR"] or
+    upper(varname()) =~ /^PARCAT([1-9]|[1-9][0-9])$/ or upper(varname()) =~
+    /^PARCAT([1-9]|[1-9][0-9])N$/ or upper(varname()) =~ /^AVALCAT([1-9]|[1-9][0-9])$/ or
+    upper(varname()) =~ /^BASECAT([1-9]|[1-9][0-9])$/ or upper(varname()) =~
+    /^CHGCAT([1-9]|[1-9][0-9])$/ or upper(varname()) =~ /^PCHGCAT([1-9]|[1-9][0-9])$/ or
+    upper(varname()) =~ /^A([1-9]|[1-9][0-9])LO$/ or upper(varname()) =~ /^A([1-9]|[1-9][0-9])HI$/
+    or upper(varname()) =~ /^A([1-9]|[1-9][0-9])IND$/ or upper(varname()) =~
+    /^SHIFT([1-9]|[1-9][0-9])$/ or upper(varname()) =~ /^CRIT([1-9]|[1-9][0-9])$/ or
+    upper(varname()) =~ /^CRIT([1-9]|[1-9][0-9])FL$/ or upper(varname()) =~
+    /^CRIT([1-9]|[1-9][0-9])FN$/
+Outcome:
+  Message: "The variable is prohibited in the subject-level analysis dataset: its\
+    \ name is a basic-data-structure analysis variable name such as PARAM, AVAL, BASE,\
+    \ CHG or CRITy."
+Source_Proposed:
+  Sheet_Issue: "#445"
+  Message: "The variable is prohibited in the subject-level analysis dataset: its\
+    \ name is a basic-data-structure analysis variable name such as PARAM, AVAL, BASE,\
+    \ CHG or CRITy."
+  Description: "Raise an error for each variable in a subject-level or device-level\
+    \ analysis dataset (ADSL or ADDL) whose name is a basic-data-structure analysis\
+    \ variable name prohibited at subject or device level (e.g. PARAM, AVAL, BASE,\
+    \ CHG, DTYPE, CRITy). The ADaMIG 1.0 arm of PMDA-AD0252-B (owner ruling batch\
+    \ 9 #30, rule round 2026-10-15-b, 2026-10-17): ADaMIG 1.0 defines only ADSL and\
+    \ BDS, so the occurrence-data-structure names the 1.1+ parent also prohibits are\
+    \ not record-level analysis variables there."
+  Domains: "SUBJECT LEVEL ANALYSIS DATASET, DEVICE LEVEL ANALYSIS DATASET"
+  Severity: "Error"
+Source:
+  Message: "Variable present in dataset is prohibited for use in ADaM"
+  Description: "Variables described in ADaM IG as inappropriate for usage must be\
+    \ not included in the dataset. i.e., for ADAE, there is no need for AVAL, AVALC\
+    \ and Parameter variables."
+  Domains: "ADSL, ADDL, BDS, ADNCA, MDBDS, OCCDS, ADAE, MDOCCDS"
+  Severity: "Error"
+Standards:
+- Organization: "PMDA"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "PMDA Validation Rules"
+      Rule_Identifier:
+        Id: "AD0252"
+        Version: "1"
+      Version: "6.0"

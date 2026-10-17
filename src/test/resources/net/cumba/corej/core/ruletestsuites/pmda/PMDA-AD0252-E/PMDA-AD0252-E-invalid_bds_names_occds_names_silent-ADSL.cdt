@@ -1,0 +1,19 @@
+#!RuleTest
+#test PMDA-AD0252-E expect=violation domain=ADSL
+#note "The ADaMIG 1.0 arm of PMDA-AD0252-B (owner ruling batch 9 #30, rule round 2026-10-15-b, 2026-10-17). PARAMCD, AVAL and CRIT1 are basic-data-structure names ADaMIG 1.0 defines, so each fires (one finding per variable, pinned by variable_name). TRTEMFL and ASEV are occurrence-data-structure names: ADaMIG 1.0 defines only ADSL and BDS and has none of them, so at 1.0 they are not record-level analysis variables and stay silent. Before the split PMDA-AD0252-B ran at 1.0 with its 1.1+ list and reported them too."
+#library standard=adamig version=1-0
+#expectViolationCount 3
+#expectViolationAt variable_name=PARAMCD
+#expectViolationAt variable_name=AVAL
+#expectViolationAt variable_name=CRIT1
+dataset ADSL structure=ADSL
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL    type=Num
+col CRIT1   type=Char
+col TRTEMFL type=Char
+col ASEV    type=Char
+---
+CDISCPILOT01 | 01-701-1015 | ALB | 30 | ALB > 35 | Y | MILD
+CDISCPILOT01 | 01-701-1023 | ALB | 31 | ALB > 35 | Y | MILD
