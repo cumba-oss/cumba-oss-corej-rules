@@ -220,6 +220,31 @@ class PmdaP4RulesTest
     }
 
 
+    /**
+     * The Define-CT spelling of the SDTM and ADaM standard names: {@code def:StandardName="SDTMIG"}
+     * and {@code "ADaMIG"} (the STDNAM terms {@code PMDA-DD0022} and {@code -C} accept beside
+     * {@code SDTM-IG} / {@code ADaM-IG}) select the SDTM / ADaM leg {@code PMDA-DD0073-D}: the
+     * Define-XML 2.1 spelling {@code Collected} fires once per standard, {@code CRF} and
+     * {@code Derived} pass. Rule round 2026-10-15-b (last lane, the {@code PMDA-DD0073-E} precedent
+     * b7811f76): the rule knew only the hyphenated spellings and judged nothing here (0 findings).
+     */
+    @Test
+    void dd0073dJudgesSdtmAndAdamDefinesNamedInTheCtSpelling()
+    {
+        Map<String, RuleResult> results = evaluateBatch(
+                context("pmda-p4-ct-spelling-20.xml", "2.0"));
+        RuleResult origins = results.get("PMDA-DD0073-D");
+        assertEquals(ExecutionStatus.EXECUTED, origins.status());
+        assertEquals(2, origins.findings().size(), "PMDA-DD0073-D findings: " + origins.findings());
+        assertTrue(origins.findings().get(0).getXpath().contains("ItemDef[@OID='IT.AESEV']"),
+                origins.findings().get(0).getXpath());
+        assertTrue(origins.findings().get(1).getXpath().contains("ItemDef[@OID='IT.AVAL']"),
+                origins.findings().get(1).getXpath());
+        assertEquals(List.of(), results.get("PMDA-DD0073-E").findings(),
+                "the SEND leg does not judge an SDTM / ADaM define file");
+    }
+
+
     @Test
     void od0080IsCompatibleInOneDirectionOnly()
     {
