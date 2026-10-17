@@ -3,23 +3,30 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise a warning when an ADaM dataset's declared class is not one of\
-  \ the ADaM dataset classes - ADSL (Subject-Level Analysis Dataset), BDS (Basic Data\
-  \ Structure), OCCDS (Occurrence Data Structure) or ADAM OTHER (ADaMIG 1.0: 'Other')\
-  \ - so the dataset is not validated. ADaMIG 1.1 - 1.3 define ADAM OTHER as the class\
-  \ of an ADaM dataset that follows none of the three structures, and ADaMIG 1.0's\
-  \ class vocabulary is 'ADSL, BDS, or Other', so a dataset of that class is not reported\
-  \ (catalog corpus queue T13 / T14 / T15, rule round 2026-10-15-b)."
+  \ the ADaM dataset classes, spelled as the guide spells them - SUBJECT LEVEL ANALYSIS\
+  \ DATASET, BASIC DATA STRUCTURE, OCCURRENCE DATA STRUCTURE or ADAM OTHER (ADaMIG\
+  \ 1.1 - 1.3), or ADSL, BDS or Other (ADaMIG 1.0 p. 39: 'The Class attribute of analysis\
+  \ dataset metadata indicates the structure that a dataset follows: ADSL, BDS, or\
+  \ Other.') - so the dataset is not validated. The class is compared exactly: a value\
+  \ matching a class only when letter case is ignored (other, Basic Data Structure)\
+  \ is reported (catalog corpus queue T13 / T14 / T15, rule round 2026-10-15-b; round-close\
+  \ review)."
 Severity: "Warning"
-Executability: "Fully Executable"
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "One rule binds ADaMIG 1.0 - 1.3 and the Check cannot tell the bound version,\
+    \ so each version's class literals are accepted at every version: an ADSL, BDS\
+    \ or Other class in a 1.1 - 1.3 define, or a 1.1 - 1.3 class name in a 1.0 define,\
+    \ is not reported."
 Scope:
   Domains:
     Include:
     - "ALL"
 Check:
   expression: >-
-    not empty(ds_class("DEFINE")) and upper(ds_class("DEFINE")) not in
-    ["SUBJECT LEVEL ANALYSIS DATASET", "BASIC DATA STRUCTURE", "OCCURRENCE DATA STRUCTURE",
-    "ADAM OTHER", "OTHER"]
+    not empty(ds_class("DEFINE")) and ds_class("DEFINE") not in ["SUBJECT LEVEL ANALYSIS DATASET",
+    "BASIC DATA STRUCTURE", "OCCURRENCE DATA STRUCTURE", "ADAM OTHER", "ADSL", "BDS", "Other"]
 Outcome:
   Message: "The dataset structure is not one of the supported ADSL, BDS, or OCCDS\
     \ structures, so the dataset is not validated."

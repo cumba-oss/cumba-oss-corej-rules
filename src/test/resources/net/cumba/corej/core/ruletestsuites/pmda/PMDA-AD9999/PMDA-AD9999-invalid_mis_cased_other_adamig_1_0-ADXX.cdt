@@ -1,0 +1,12 @@
+#!RuleTest
+#test PMDA-AD9999 expect=violation domain=ADXX
+#note "Round-close review of rule round 2026-10-15-b (fold item 16), letter-case doctrine (owner 2026-10-16: a value that matches a defined term only when case is ignored is a finding): ADaMIG 1.0 p. 39: 'The Class attribute of analysis dataset metadata indicates the structure that a dataset follows: ADSL, BDS, or Other.' The define declares ADXX of class other - the 1.0 class Other only when letter case is ignored -> one finding. The rule upper-cased the class before (upper(ds_class) in [... OTHER]) and was silent."
+#library standard=adamig version=1-0
+#define dataset-class ADXX "other"
+#expectViolationCount 1
+#expectViolationAt define_dataset_class="other"
+dataset ADXX label="Analysis Dataset"
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+---
+S1 | 001
