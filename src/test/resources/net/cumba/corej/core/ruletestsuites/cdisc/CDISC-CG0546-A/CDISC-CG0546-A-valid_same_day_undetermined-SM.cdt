@@ -1,0 +1,25 @@
+#!RuleTest
+#test CDISC-CG0546-A expect=noViolation domain=SM
+#note "SDTMIG 3.3 / 3.4 section 5.4 SM assumption 2b: the sequence numbers 'indicate the chronological order of the instances'. Subject 001 has HYPO2 and HYPO1 on the same day (2014-01-05): the dates do not order them, so neither order is a finding. A date sort keeps the file order on a tie and reads 2, 1 - the pre-fold rule reported both records."
+#library standard=sdtmig version=3-4
+dataset SM label="Subject Disease Milestones"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col SMSEQ    type=Num  label="Sequence Number"
+col MIDS     type=Char label="Disease Milestone Instance Name"
+col MIDSTYPE type=Char label="Disease Milestone Type"
+col SMSTDTC  type=Char label="Start Date/Time of Milestone"
+---
+XYZ | SM | 001 | 1 | HYPO2 | HYPOGLYCEMIC EVENT | 2014-01-05
+XYZ | SM | 001 | 2 | HYPO1 | HYPOGLYCEMIC EVENT | 2014-01-05
+---
+
+dataset TM label="Trial Disease Milestones"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col MIDSTYPE type=Char label="Disease Milestone Type"
+col TMRPT    type=Char label="Disease Milestone Repetition Indicator"
+---
+XYZ | TM | HYPOGLYCEMIC EVENT | Y
+---

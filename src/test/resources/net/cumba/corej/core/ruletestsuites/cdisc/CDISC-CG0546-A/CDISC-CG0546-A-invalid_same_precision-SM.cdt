@@ -1,0 +1,34 @@
+#!RuleTest
+#test CDISC-CG0546-A expect=violation domain=SM
+#note "SDTMIG 3.3 / 3.4 section 5.4 SM assumption 2b: the sequence numbers 'indicate the chronological order of the instances'. Subject 001: HYPO1 in 2014-02 and HYPO2 in 2014-01 - two year-month values, ordered by the dates -> both records fire. Subject 002: HYPO1 on 2014-03-20 and HYPO2 on 2014-03-05, two dates of the same precision -> both fire. Subject 003: HYPO1 in 2014-05 and HYPO2 on 2014-04-10 - ordered too (May is after 10 April whatever the day), but of different precision, which the rule does not compare (ExecutabilityHint: possible underreporting) -> silent."
+#library standard=sdtmig version=3-4
+#expectViolationCount 4
+#expectViolationAt row=1 USUBJID=001 MIDS=HYPO1
+#expectViolationAt row=2 USUBJID=001 MIDS=HYPO2
+#expectViolationAt row=3 USUBJID=002 MIDS=HYPO1
+#expectViolationAt row=4 USUBJID=002 MIDS=HYPO2
+dataset SM label="Subject Disease Milestones"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col SMSEQ    type=Num  label="Sequence Number"
+col MIDS     type=Char label="Disease Milestone Instance Name"
+col MIDSTYPE type=Char label="Disease Milestone Type"
+col SMSTDTC  type=Char label="Start Date/Time of Milestone"
+---
+XYZ | SM | 001 | 1 | HYPO1 | HYPOGLYCEMIC EVENT | 2014-02
+XYZ | SM | 001 | 2 | HYPO2 | HYPOGLYCEMIC EVENT | 2014-01
+XYZ | SM | 002 | 1 | HYPO1 | HYPOGLYCEMIC EVENT | 2014-03-20
+XYZ | SM | 002 | 2 | HYPO2 | HYPOGLYCEMIC EVENT | 2014-03-05
+XYZ | SM | 003 | 1 | HYPO1 | HYPOGLYCEMIC EVENT | 2014-05
+XYZ | SM | 003 | 2 | HYPO2 | HYPOGLYCEMIC EVENT | 2014-04-10
+---
+
+dataset TM label="Trial Disease Milestones"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col MIDSTYPE type=Char label="Disease Milestone Type"
+col TMRPT    type=Char label="Disease Milestone Repetition Indicator"
+---
+XYZ | TM | HYPOGLYCEMIC EVENT | Y
+---
