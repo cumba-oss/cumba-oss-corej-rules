@@ -54,7 +54,7 @@ tag returns the same bytes.
 | Path | What it is |
 |---|---|
 | `rules-src/checks/` | The authored rule corpus — 3 443 YAML checks across the `CDISC`, `FDA`, `PMDA` and `DRAFT` families |
-| `rules-define-src/` | 410 authored Define-XML conformance rules |
+| `rules-define-src/` | 411 authored Define-XML conformance rules |
 | `rulespec/specs/` | 987 rule-execution specs, run by `RuleExecutionSpecTest` |
 | `schema/rule-format.schema.json` | Machine-readable schema every generated rule package is validated against |
 | `src/test/resources/.../ruletestsuites/` | 9 091 `.cdt` scenario fixtures |
