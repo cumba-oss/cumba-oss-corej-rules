@@ -2,16 +2,25 @@ Core:
   Id: "CDISC-CG0407"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when the study includes protocol-specified study treatment\
-  \ but the EX domain is not present in the submission."
+Description: "Raise an error when the study is interventional (a TS record with TSPARMCD\
+  \ equal to 'STYPE' and TSVAL equal to 'INTERVENTIONAL', the corpus's observable\
+  \ proxy for protocol-specified study treatment) but the EX domain is not present\
+  \ in the submission."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "TA"
+Requirements:
+  Datasets:
+  - "TS"
+Bindings:
+- name: "$STYPE_INTERVENTIONAL"
+  expression: "record_count(domain=\"TS\", filter=(TSPARMCD == \"STYPE\" and TSVAL\
+    \ == \"INTERVENTIONAL\"))"
 Check:
   expression: >-
-    ds_exists("TA") and not ds_exists("EX")
+    ds_exists("TA") and not ds_exists("EX") and $STYPE_INTERVENTIONAL >= 1
 Outcome:
   Message: "EX is not present in study when study includes protocol-specified study\
     \ treatment."

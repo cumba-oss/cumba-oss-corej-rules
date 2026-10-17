@@ -7,6 +7,9 @@ description: |
   (no matching column), so the canonical violation has empty
   output_variables - matching Python's behaviour after the adapter strips
   "Not in dataset" sentinels (Finding #10).
+  2026-10-17 (catalog corpus task T9, R-38): the Condition "study includes protocol-specified
+  study treatment" is read from TS STYPE = INTERVENTIONAL ($STYPE_INTERVENTIONAL), so the spec
+  carries that TS record (without TS the rule now SKIPS, Requirements.Datasets).
 python_source: rules-sdtmig-3-4.json (CORE-000739)
 rule:
   coreId: CDISC-CG0407
@@ -15,16 +18,21 @@ datasets:
     row_key: [STUDYID]
     rows:
       - {STUDYID: S1, DOMAIN: TA}
+  TS:
+    row_key: [STUDYID, TSSEQ]
+    rows:
+      - {STUDYID: S1, DOMAIN: TS, TSSEQ: 1, TSPARMCD: STYPE, TSVAL: INTERVENTIONAL}
 config:
   standard: sdtmig
   standard_version: '3.4'
 library_mocks:
   classes:
-    trial design: [TA]
+    trial design: [TA, TS]
 expected_violations:
   - rule_id: CDISC-CG0407
     dataset: TA
     row_key: {STUDYID: S1}
     status: SUCCESS
-    output_variables: {}
+    output_variables:
+      $STYPE_INTERVENTIONAL: '1'
 expected_errors: []

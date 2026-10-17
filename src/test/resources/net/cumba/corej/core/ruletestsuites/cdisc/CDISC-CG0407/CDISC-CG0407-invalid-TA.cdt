@@ -1,6 +1,6 @@
 #!RuleTest
 #test CDISC-CG0407 expect=violation domain=TA
-#note "TA is in the study inventory but EX is not -> the anchored presence check fires, once, on its anchor."
+#note "TS records STYPE = INTERVENTIONAL (the observable proxy for protocol-specified study treatment, catalog corpus task T9) and TA is in the study inventory but EX is not -> the anchored presence check fires, once, on its anchor."
 #library standard=sdtmig version=3-4
 #expectViolationCount 1
 dataset TA class="TRIAL DESIGN" label="Trial Arms"
@@ -12,3 +12,14 @@ col TAETORD type=Num  label="Planned Order of Element within Arm"
 col ETCD    type=Char label="Element Code"
 ---
 CDISCPILOT01 | TA | A | Drug A | 1 | SCRN
+---
+
+dataset TS class="TRIAL DESIGN" label="Trial Summary"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col TSSEQ    type=Num  label="Sequence Number"
+col TSPARMCD type=Char label="Trial Summary Parameter Short Name"
+col TSVAL    type=Char label="Parameter Value"
+---
+CDISCPILOT01 | TS | 1 | STYPE | INTERVENTIONAL
+---

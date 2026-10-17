@@ -1,6 +1,6 @@
 #!RuleTest
 #test CDISC-CG0407 expect=noViolation domain=TA
-#note "EX is present alongside TA -> the second conjunct is false -> no violation."
+#note "TS records STYPE = INTERVENTIONAL and EX is present alongside TA -> the second conjunct is false -> no violation."
 #library standard=sdtmig version=3-4
 dataset TA class="TRIAL DESIGN" label="Trial Arms"
 col STUDYID type=Char label="Study Identifier"
@@ -21,4 +21,14 @@ col EXSEQ   type=Num  label="Sequence Number"
 col EXTRT   type=Char label="Name of Treatment"
 ---
 CDISCPILOT01 | EX | 01-701-1015 | 1 | Drug A
+---
+
+dataset TS class="TRIAL DESIGN" label="Trial Summary"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col TSSEQ    type=Num  label="Sequence Number"
+col TSPARMCD type=Char label="Trial Summary Parameter Short Name"
+col TSVAL    type=Char label="Parameter Value"
+---
+CDISCPILOT01 | TS | 1 | STYPE | INTERVENTIONAL
 ---

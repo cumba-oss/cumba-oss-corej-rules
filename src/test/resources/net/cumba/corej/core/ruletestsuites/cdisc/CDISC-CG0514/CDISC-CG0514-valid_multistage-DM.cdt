@@ -1,0 +1,42 @@
+#!RuleTest
+#test CDISC-CG0514 expect=noViolation domain=DM
+#note "Catalog Q136 (a), owner 2026-10-17 (corpus task T9, R-42): the Condition 'Study does not use multi-stage arm assignments' is read from TA - a study uses multi-stage assignment when an Arm has two or more Elements with TABRANCH populated. TA is SDTMIG 3.4 Section 7.2.1 Example Trial 3 (2 branch points, so TABRANCH on 2 records in each Arm), DM its DM Example 3 (Section 5.2): subject 002 was lost before the second assignment and carries the truncated ARMCD/ARM 'A', which Assumption 4b allows only for multistage assignment. Silent. Red under the old Check (subject 002 fired). Measured on the 3.3 and 3.4 TA examples: Example Trial 3 is the only one with more than one TABRANCH record per Arm."
+#library standard=sdtmig version=3-4
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col ARMCD    type=Char label="Planned Arm Code"
+col ARM      type=Char label="Description of Planned Arm"
+col ACTARMCD type=Char label="Actual Arm Code"
+col ACTARM   type=Char label="Description of Actual Arm"
+---
+DEF | DM | 001 | AA | A-Open A | AA | A-Open A
+DEF | DM | 002 | A  | A        | A  | A
+DEF | DM | 003 | AR | A-Rescue | BR | B-Rescue
+---
+
+dataset TA class="TRIAL DESIGN" label="Trial Arms"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col ARMCD    type=Char label="Planned Arm Code"
+col ARM      type=Char label="Description of Planned Arm"
+col TAETORD  type=Num  label="Planned Order of Element within Arm"
+col ETCD     type=Char label="Element Code"
+col ELEMENT  type=Char label="Description of Element"
+col TABRANCH type=Char label="Branch"
+col EPOCH    type=Char label="Epoch"
+---
+DEF | TA | AA | A-Open A | 1 | SCRN | Screen | Randomized to Treatment A | SCREENING
+DEF | TA | AA | A-Open A | 2 | DBA | Treatment A | Assigned to Open Drug A on basis of response evaluation | BLINDED TREATMENT
+DEF | TA | AA | A-Open A | 3 | OA | Open Drug A |  | OPEN LABEL TREATMENT
+DEF | TA | AR | A-Rescue | 1 | SCRN | Screen | Randomized to Treatment A | SCREENING
+DEF | TA | AR | A-Rescue | 2 | DBA | Treatment A | Assigned to Rescue on basis of response evaluation | BLINDED TREATMENT
+DEF | TA | AR | A-Rescue | 3 | RSC | Rescue |  | OPEN LABEL TREATMENT
+DEF | TA | BA | B-Open A | 1 | SCRN | Screen | Randomized to Treatment B | SCREENING
+DEF | TA | BA | B-Open A | 2 | DBB | Treatment B | Assigned to Open Drug A on basis of response evaluation | BLINDED TREATMENT
+DEF | TA | BA | B-Open A | 3 | OA | Open Drug A |  | OPEN LABEL TREATMENT
+DEF | TA | BR | B-Rescue | 1 | SCRN | Screen | Randomized to Treatment B | SCREENING
+DEF | TA | BR | B-Rescue | 2 | DBB | Treatment B | Assigned to Rescue on basis of response evaluation | BLINDED TREATMENT
+DEF | TA | BR | B-Rescue | 3 | RSC | Rescue |  | OPEN LABEL TREATMENT
+---

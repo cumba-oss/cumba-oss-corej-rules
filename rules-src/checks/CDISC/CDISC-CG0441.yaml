@@ -2,7 +2,8 @@ Core:
   Id: "CDISC-CG0441"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when TSPARMCD equals 'STOPRULE' and TSVAL is empty."
+Description: "Raise an error when TSPARMCD equals 'STOPRULE' and both TSVAL and TSVALNF\
+  \ are empty."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -14,12 +15,14 @@ Requirements:
     - "TSPARMCD"
 Check:
   expression: >-
-    TSPARMCD == "STOPRULE" and empty(TSVAL)
+    TSPARMCD == "STOPRULE" and empty(TSVAL) and empty(TSVALNF)
 Outcome:
-  Message: "TSVAL is empty when TSPARMCD equals 'STOPRULE'."
+  Message: "TSVAL and TSVALNF are both empty when TSPARMCD equals 'STOPRULE'."
   Message_Folded: "TSVAL absent or not populated in any record of the dataset, and\
     \ at least one record meets the rest of the condition: TSVAL is empty when TSPARMCD\
     \ equals 'STOPRULE'."
+  Keep_Row_Findings:
+  - "TSVALNF"
 Source:
   Class: "TDM"
   Domain: "TS"

@@ -1,0 +1,18 @@
+#!RuleTest
+#test CDISC-CG0390 expect=violation domain=AE
+#note "Catalog corpus task T1, ruling Q1 (e), arm 3: no Define-XML is supplied, so the sponsor's practice is not observable; AESDISAB = 'U' / 'NA' is outside the SDTMIG default ('Y', 'N') but inside the non-extensible (NY) codelist, so it is reported as unverifiable at WARNING, not ERROR (Q134: the higher of WARNING / INFO). Red under the old Check, which reported it at ERROR."
+#library standard=sdtmig version=3-4
+#expectViolationCount 2
+#expectViolationAt row=1 AESEQ=1 severity=WARNING
+#expectViolationAt row=2 AESEQ=2 severity=WARNING
+dataset AE label="Adverse Events"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col AESEQ type=Num label="Sequence Number"
+col AESDISAB type=Char label="Persist or Signif Disability/Incapacity"
+---
+CDISCPILOT01 | AE | 01-701-1015 | 1 | U
+CDISCPILOT01 | AE | 01-701-1015 | 2 | NA
+CDISCPILOT01 | AE | 01-701-1015 | 3 | Y
+---

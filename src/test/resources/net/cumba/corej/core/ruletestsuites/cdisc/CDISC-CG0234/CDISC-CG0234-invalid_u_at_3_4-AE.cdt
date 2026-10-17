@@ -1,0 +1,18 @@
+#!RuleTest
+#test CDISC-CG0234 expect=violation domain=AE
+#note "Catalog corpus task T10, ruling Q104 (a'): after the version split this rule binds SDTMIG 3.4 only, whose Section 4.4.7 reads 'it can be UNKNOWN' and whose change log records the U -> UNKNOWN update, so a 'U' is outside the list and fires (row 1); 'UNKNOWN' (row 2) is silent. The SDTMIG 3.2 / 3.3 arm is CDISC-CG0234-A."
+#library standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=1 AESEQ=1
+dataset AE label="Adverse Events"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col AESEQ type=Num label="Sequence Number"
+col AEDTC type=Char label="Date/Time of Collection"
+col AEENTPT type=Char label="End Reference Time Point"
+col AEENRTPT type=Char label="End Relative to Reference Time Point"
+---
+CDISCPILOT01 | AE | 01-701-1015 | 1 | 2014-01-15 | 2014-01-15 | U
+CDISCPILOT01 | AE | 01-701-1015 | 2 | 2014-01-15 | 2014-01-15 | UNKNOWN
+---

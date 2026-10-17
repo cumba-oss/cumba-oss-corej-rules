@@ -16,6 +16,10 @@ description: |
   surface: TSGRPID was a derived Output_Variable only because it was a group key, so it no
   longer decorates the finding. That closed the EC-37 / Fix #127 Java-over-derivation gap for
   this spec, and its parity-diff-baseline.json entry was retired as HEALED.
+  2026-10-17 (catalog corpus tasks T9 + T11): the Source.Condition's "Pharmacological Class
+  ... is applicable" guard is restored as $INTTYPE_PHARM (an INTTYPE record in DRUG /
+  BIOLOGIC / VACCINE / DIETARY SUPPLEMENT / COMBINATION PRODUCT, the CG0279-A list), and an
+  empty TSVAL is excused by a populated TSVALNF; the spec gains the INTTYPE = DRUG row.
 python_source: rules-sdtmig-3-3.json (CORE-000497)
 rule:
   coreId: CDISC-CG0279
@@ -25,6 +29,7 @@ datasets:
     rows:
       - {STUDYID: S1, DOMAIN: TS, TSSEQ: 1, TSGRPID: G1, TSPARMCD: STYPE, TSPARM: Study Type, TSVAL: INTERVENTIONAL}
       - {STUDYID: S1, DOMAIN: TS, TSSEQ: 2, TSGRPID: G1, TSPARMCD: PCLAS, TSPARM: Pharmacological Class, TSVAL: ''}
+      - {STUDYID: S1, DOMAIN: TS, TSSEQ: 3, TSGRPID: G1, TSPARMCD: INTTYPE, TSPARM: Intervention Type, TSVAL: DRUG}
 config:
   standard: sdtmig
   standard_version: '3.3'
@@ -37,6 +42,7 @@ expected_violations:
     row_key: {STUDYID: S1, TSSEQ: 2}
     status: SUCCESS
     output_variables:
+      $INTTYPE_PHARM: '1'
       $STYPE_INTERVENTIONAL: '1'
       TSPARMCD: PCLAS
       TSVAL:

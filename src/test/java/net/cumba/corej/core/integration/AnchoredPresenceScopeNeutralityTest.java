@@ -62,7 +62,8 @@ import org.junit.jupiter.params.provider.MethodSource;
  * </tr>
  * <tr>
  * <td>{@code CDISC-CG0407}</td>
- * <td>{@code ds_exists(TA) and ds_not_exists(EX)}</td>
+ * <td>{@code ds_exists(TA) and ds_not_exists(EX)} (and, since 2026-10-17, a TS
+ * {@code STYPE = INTERVENTIONAL} record, carried as a reference in every configuration)</td>
  * <td>{@code [TA]}</td>
  * <td>{@code [ALL]}</td>
  * </tr>
@@ -160,8 +161,23 @@ class AnchoredPresenceScopeNeutralityTest
      *            pretending it did would overstate what the narrowing changed
      */
     record AnchoredRule(String coreId, String packageFile, String standard, String version,
-            String anchor, String partner, String bystander, List<String> previousInclude)
+            String anchor, String partner, String bystander, List<String> previousInclude,
+            List<String> context)
     {
+
+        /**
+         * A rule whose verdict reads nothing beyond its anchor and partner. {@code context} is the
+         * other form: the datasets every configuration carries as REFERENCES because the rule's
+         * guard reads them (CDISC-CG0407's TS STYPE = INTERVENTIONAL, catalog corpus task T9,
+         * 2026-10-17) — held constant, so the anchor/partner differential is unchanged.
+         */
+        AnchoredRule(String coreId, String packageFile, String standard, String version,
+                String anchor, String partner, String bystander, List<String> previousInclude)
+        {
+            this(coreId, packageFile, standard, version, anchor, partner, bystander,
+                    previousInclude, List.of());
+        }
+
 
         /** Whether the pre-fix scope offered the rule to {@code aDataset}. */
         boolean previouslyCovered(String aDataset)
@@ -181,7 +197,7 @@ class AnchoredPresenceScopeNeutralityTest
     {
         return Stream.of(
                 new AnchoredRule("CDISC-CG0407", "rules-cdisc-sdtmig-3-4.json", "sdtmig", "3-4",
-                        "TA", "EX", "DM", ALL),
+                        "TA", "EX", "DM", ALL, List.of("TS")),
                 new AnchoredRule("PMDA-AD1024", "rules-pmda-adamig-1-3.json", "adamig", "1-3",
                         "ADSL", "DM", "ADAE", ALL),
                 new AnchoredRule("PMDA-AD1025", "rules-pmda-adamig-1-3.json", "adamig", "1-3",
@@ -580,8 +596,10 @@ class AnchoredPresenceScopeNeutralityTest
     private static LibraryValidator validator(AnchoredRule aCase, Rule aRule, List<String> aTargets,
             List<String> aReferences)
     {
+        List<String> references = new ArrayList<>(aReferences);
+        references.addAll(aCase.context());
         List<String> known = new ArrayList<>(aTargets);
-        known.addAll(aReferences);
+        known.addAll(references);
         LibraryValidator.Builder builder = LibraryValidator.builder()
                 .provider(provider(aCase, known)).rules(List.of(aRule));
         for (String dataset : aTargets)
@@ -589,7 +607,7 @@ class AnchoredPresenceScopeNeutralityTest
             builder = builder.targetDataset(dataset, dataset.toLowerCase(Locale.ROOT) + ".xpt",
                     table(dataset));
         }
-        for (String dataset : aReferences)
+        for (String dataset : references)
         {
             builder = builder.referenceDataset(dataset, table(dataset));
         }
@@ -617,6 +635,12 @@ class AnchoredPresenceScopeNeutralityTest
 
     private static IDataTable table(String aDataset)
     {
+        if ("TS".equals(aDataset))
+        {
+            // The interventional-study record CDISC-CG0407's guard reads.
+            return MockTable.of().name(aDataset).col("STUDYID", "S1").col("TSPARMCD", "STYPE")
+                    .col("TSVAL", "INTERVENTIONAL").build();
+        }
         return MockTable.of().name(aDataset).col("STUDYID", "S1").build();
     }
 

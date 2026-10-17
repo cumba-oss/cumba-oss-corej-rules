@@ -92,20 +92,29 @@ class RuleSrcExpressionWriterCorpusTest
     // CDISC-SEND-0205 UN-PARKED — Partially Executable, the detection method read from the --SPID
     // link and the detection date from DS.DSSTDTC. Their siblings 0202 / 0203 stay parked. An
     // EXACT set equality, so no headroom applied.
+    // ⭐ 23 -> 23 on 2026-10-17 (rule round 2026-10-15-b, catalog corpus task T7, catalog Q76 (a)):
+    // CDISC-CG0626 UN-PARKED and CDISC-CG0552 PARKED in its place. With CG0552's wrong SDTMIG 3.3
+    // binding removed the two are identical in standards too, so D-8's tie-break disables the lower
+    // number. A swap, not a move: the count holds.
+    // ⭐ 23 -> 24 on 2026-10-17 (same round, catalog corpus task T8): CDISC-CG0568 PARKED — it binds
+    // SDTMIG 3.3 only, 3.3 §2.7 does not prohibit --METHOD, and CDISC-CG0621 carries the SDTMIG 3.4
+    // prohibition for every Interventions dataset.
     // ⭐ 23 -> 21 on 2026-10-17 (rule round 2026-10-15-b R4, owner ruling (a)): CDISC-SEND-0202 and
     // CDISC-SEND-0203 UN-PARKED — the detection date is the earliest CLDTC / PMDTC of the mass,
     // read through the sided group member {left: TFSPID, right: --SPID}; a CL and PM mass is
     // judged by the domain holding the earlier date (same day: CL).
     // 2026-10-17 round merge: lane cat-b parked 16 (catalog queue T12-T15 presence dependencies),
     // net with R4's two un-parks.
+    // round merge: union of cat-b (+16) and cat-a (CG0552 for CG0626, + CG0568).
     private static final Set<String> PARKED = Set.of("CDISC-AD0163", "CDISC-AD0166", "CDISC-AD0167",
             "CDISC-AD0352", "CDISC-CG0091", "CDISC-CG0117", "CDISC-CG0120", "CDISC-CG0126",
-            "CDISC-CG0158", "CDISC-CG0254", "CDISC-CG0328", "CDISC-CG0361", "CDISC-CG0622",
-            "CDISC-CG0626", "CDISC-CG0630", "CDISC-CG0635", "CDISC-CG0636", "CDISC-CG0640",
-            "CDISC-CG0642", "CDISC-CG0643", "CDISC-CG0644", "CDISC-SEND-0268", "DRAFT-900026",
-            "DRAFT-900027", "DRAFT-900032", "FDA-SD0063", "PMDA-AD0112-A", "PMDA-AD0163",
-            "PMDA-AD0164", "PMDA-AD0166", "PMDA-AD0170", "PMDA-AD0245", "PMDA-AD0246",
-            "PMDA-AD0250", "PMDA-AD0352", "PMDA-AD0366B", "PMDA-SD0063");
+            "CDISC-CG0158", "CDISC-CG0254", "CDISC-CG0328", "CDISC-CG0361", "CDISC-CG0552",
+            "CDISC-CG0568", "CDISC-CG0622", "CDISC-CG0630", "CDISC-CG0635", "CDISC-CG0636",
+            "CDISC-CG0640", "CDISC-CG0642", "CDISC-CG0643", "CDISC-CG0644", "CDISC-SEND-0202",
+            "CDISC-SEND-0203", "CDISC-SEND-0268", "DRAFT-900026", "DRAFT-900027", "DRAFT-900032",
+            "FDA-SD0063", "PMDA-AD0112-A", "PMDA-AD0163", "PMDA-AD0164", "PMDA-AD0166",
+            "PMDA-AD0170", "PMDA-AD0245", "PMDA-AD0246", "PMDA-AD0250", "PMDA-AD0352",
+            "PMDA-AD0366B", "PMDA-SD0063");
 
     /**
      * Ordinary authored-text pins for the three formerly-curated expressions. ⚠ These are, and

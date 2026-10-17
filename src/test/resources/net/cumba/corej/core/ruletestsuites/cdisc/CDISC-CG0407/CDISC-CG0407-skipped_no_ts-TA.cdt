@@ -1,0 +1,14 @@
+#!RuleTest
+#test CDISC-CG0407 expect=skipped domain=TA
+#note "Catalog corpus task T9 (R-38): whether the study includes protocol-specified treatment is read from TS (STYPE), so without a TS dataset the guard is unobservable and the rule SKIPS with a stated reason (Requirements.Datasets, S3) - an auditable skip, never a silent pass or a false finding. Red under the old Check, which fired on TA without EX."
+#library standard=sdtmig version=3-4
+dataset TA class="TRIAL DESIGN" label="Trial Arms"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col ARMCD   type=Char label="Planned Arm Code"
+col ARM     type=Char label="Description of Planned Arm"
+col TAETORD type=Num  label="Planned Order of Element within Arm"
+col ETCD    type=Char label="Element Code"
+---
+CDISCPILOT01 | TA | A | Drug A | 1 | SCRN
+---

@@ -1,0 +1,16 @@
+#!RuleTest
+#test CDISC-CG0388 expect=noViolation domain=AE
+#note "Catalog corpus task T1, ruling Q1 (e), arm 2: the Define-XML declares AESCAN's value set as Y / N / U (a subset of the non-extensible (NY) codelist), so 'U' is the sponsor's declared practice and is silent. Red under the old Check, which allowed only 'Y' / 'N'."
+#library standard=sdtmig version=3-4
+#define-xml CDISC-CG0388-define-ynu.xml
+dataset AE label="Adverse Events"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col AESEQ type=Num label="Sequence Number"
+col AESCAN type=Char label="Involves Cancer"
+---
+CDISCPILOT01 | AE | 01-701-1015 | 1 | U
+CDISCPILOT01 | AE | 01-701-1015 | 2 | Y
+CDISCPILOT01 | AE | 01-701-1015 | 3 | N
+---

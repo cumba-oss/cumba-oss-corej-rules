@@ -2,8 +2,11 @@ Core:
   Id: "CDISC-CG0388"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when AESCAN is populated and its value is not 'Y' or\
-  \ 'N'."
+Description: "Raise an error when AESCAN is populated with a value outside the (NY)\
+  \ codelist ('Y', 'N', 'U', 'NA'), or outside the value set the Define-XML declares\
+  \ for AESCAN; raise a warning when AESCAN is 'U' or 'NA' and no Define-XML codelist\
+  \ declares the sponsor's practice (unverifiable against the SDTMIG default 'Y' /\
+  \ 'N')."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -14,10 +17,20 @@ Requirements:
     All:
     - "AESCAN"
 Check:
-  expression: >-
-    not empty(AESCAN) and AESCAN not in ["Y", "N"]
+  ERROR:
+    expression: >-
+      not empty(AESCAN) and (AESCAN not in ["Y", "N", "U", "NA"] or define_available() and
+      var_has_codelist("AESCAN", "DEFINE") == true and AESCAN not in
+      var_codelist_coded_values("AESCAN", "DEFINE"))
+  WARNING:
+    expression: >-
+      not empty(AESCAN) and AESCAN in ["U", "NA"] and (not define_available() or
+      var_has_codelist("AESCAN", "DEFINE") != true)
+    Message: "AESCAN is 'U' or 'NA', outside the SDTMIG default ('Y', 'N'), and no Define-XML\
+      \ codelist declares the sponsor's value set for AESCAN, so the value cannot be verified."
 Outcome:
-  Message: "AESCAN is populated but its value is not 'Y' or 'N'."
+  Message: "AESCAN is populated with a value outside the (NY) codelist or outside\
+    \ the value set the Define-XML declares for it."
 Source:
   Class: "EVT"
   Domain: "AE"

@@ -1,0 +1,19 @@
+#!RuleTest
+#test CDISC-CG0041 expect=noViolation domain=AE
+#note "Catalog corpus task T2 (ruling Q2 (f)): in the criterion-implies-serious direction only the six ICH E2A/E2B criteria (AESDTH, AESLIFE, AESHOSP, AESDISAB, AESCONG, AESMIE) compel AESER='Y'. AESCAN and AESOD are legacy pre-ICH categories (SDTMIG Assumption 7b) and AESINTV is the US federal / device definition, so none of them may compel seriousness. Rows 1-3 each raise only one of those three with AESER=N -> silent. Red under the nine-flag Check, which fired on all three rows."
+#library standard=sdtmig version=3-4
+dataset AE class=EVENTS label="Adverse Events"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col AESEQ   type=Num  label="Sequence Number"
+col AETERM  type=Char label="Reported Term for the Adverse Event"
+col AESER   type=Char label="Serious Event"
+col AESCAN  type=Char label="Involves Cancer"
+col AESOD   type=Char label="Occurred with Overdose"
+col AESINTV type=Char label="Needs Intervention to Prevent Impairment"
+col AESHOSP type=Char label="Requires or Prolongs Hospitalization"
+---
+CDISCPILOT01 | AE | 01-701-1015 | 1 | BASAL CELL CARCINOMA | N | Y | N | N | N
+CDISCPILOT01 | AE | 01-701-1023 | 1 | ACCIDENTAL OVERDOSE  | N | N | Y | N | N
+CDISCPILOT01 | AE | 01-701-1028 | 1 | DEVICE MALFUNCTION   | N | N | N | Y | N

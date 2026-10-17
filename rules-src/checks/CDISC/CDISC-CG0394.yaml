@@ -2,7 +2,11 @@ Core:
   Id: "CDISC-CG0394"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when AESOD is populated and its value is not 'Y' or 'N'."
+Description: "Raise an error when AESOD is populated with a value outside the (NY)\
+  \ codelist ('Y', 'N', 'U', 'NA'), or outside the value set the Define-XML declares\
+  \ for AESOD; raise a warning when AESOD is 'U' or 'NA' and no Define-XML codelist\
+  \ declares the sponsor's practice (unverifiable against the SDTMIG default 'Y' /\
+  \ 'N')."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -13,10 +17,20 @@ Requirements:
     All:
     - "AESOD"
 Check:
-  expression: >-
-    not empty(AESOD) and AESOD not in ["Y", "N"]
+  ERROR:
+    expression: >-
+      not empty(AESOD) and (AESOD not in ["Y", "N", "U", "NA"] or define_available() and
+      var_has_codelist("AESOD", "DEFINE") == true and AESOD not in
+      var_codelist_coded_values("AESOD", "DEFINE"))
+  WARNING:
+    expression: >-
+      not empty(AESOD) and AESOD in ["U", "NA"] and (not define_available() or
+      var_has_codelist("AESOD", "DEFINE") != true)
+    Message: "AESOD is 'U' or 'NA', outside the SDTMIG default ('Y', 'N'), and no Define-XML\
+      \ codelist declares the sponsor's value set for AESOD, so the value cannot be verified."
 Outcome:
-  Message: "AESOD is populated, but its value is not 'Y' or 'N'."
+  Message: "AESOD is populated with a value outside the (NY) codelist or outside the\
+    \ value set the Define-XML declares for it."
 Source:
   Class: "EVT"
   Domain: "AE"

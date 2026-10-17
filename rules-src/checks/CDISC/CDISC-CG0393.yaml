@@ -2,8 +2,11 @@ Core:
   Id: "CDISC-CG0393"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when AESLIFE is populated and its value is not 'Y' or\
-  \ 'N'."
+Description: "Raise an error when AESLIFE is populated with a value outside the (NY)\
+  \ codelist ('Y', 'N', 'U', 'NA'), or outside the value set the Define-XML declares\
+  \ for AESLIFE; raise a warning when AESLIFE is 'U' or 'NA' and no Define-XML codelist\
+  \ declares the sponsor's practice (unverifiable against the SDTMIG default 'Y' /\
+  \ 'N')."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -14,10 +17,21 @@ Requirements:
     All:
     - "AESLIFE"
 Check:
-  expression: >-
-    not empty(AESLIFE) and AESLIFE not in ["Y", "N"]
+  ERROR:
+    expression: >-
+      not empty(AESLIFE) and (AESLIFE not in ["Y", "N", "U", "NA"] or define_available() and
+      var_has_codelist("AESLIFE", "DEFINE") == true and AESLIFE not in
+      var_codelist_coded_values("AESLIFE", "DEFINE"))
+  WARNING:
+    expression: >-
+      not empty(AESLIFE) and AESLIFE in ["U", "NA"] and (not define_available() or
+      var_has_codelist("AESLIFE", "DEFINE") != true)
+    Message: "AESLIFE is 'U' or 'NA', outside the SDTMIG default ('Y', 'N'), and no Define-XML\
+      \ codelist declares the sponsor's value set for AESLIFE, so the value cannot be\
+      \ verified."
 Outcome:
-  Message: "AESLIFE is populated, but its value is not 'Y' or 'N'."
+  Message: "AESLIFE is populated with a value outside the (NY) codelist or outside\
+    \ the value set the Define-XML declares for it."
 Source:
   Class: "EVT"
   Domain: "AE"

@@ -402,6 +402,9 @@ class GuardPositionLintTest
     // four R-5.25 split siblings
     // CDISC-SEND-0204-A / 0205-A / 0305-A / 0306-A read EX (and 0204-A / 0205-A CL, PM, MA) through
     // domain= calls only, as their pooled parents do. Re-derived from the run (184 measured).
+    // 184 -> 185 on 2026-10-17 (rule round 2026-10-15-b, catalog corpus task T9): CDISC-CG0407
+    // reads its "protocol-specified study treatment" guard from TS through record_count(domain=
+    // "TS", ...), its only foreign read. Re-derived from the run (185 measured).
     // 184 -> 186 on 2026-10-17 (rule round 2026-10-15-b R4): CDISC-SEND-0202 / 0203 un-parked,
     // reading CL, PM, EX and POOLDEF through domain= calls only (the artifact gained exactly the
     // two
@@ -427,7 +430,7 @@ class GuardPositionLintTest
     // for these rules; the clone read 191 while lane edits-sdtm's uncommitted FDA-SD1143 edit sat
     // in it).
     // 2026-10-17 round merge (edits-send +2, mints-b +1, mints-a +6): 184 + 9 = 193.
-    private static final int DOMAIN_CALL_ONLY_RULES = 193;
+    private static final int DOMAIN_CALL_ONLY_RULES = 194; // round merge: + cat-a CG0407
 
     // ------------------------------------------------------------------
     // Corpus plumbing

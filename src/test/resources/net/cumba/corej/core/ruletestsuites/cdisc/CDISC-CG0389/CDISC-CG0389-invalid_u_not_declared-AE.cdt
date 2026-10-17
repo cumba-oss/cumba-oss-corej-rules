@@ -1,0 +1,17 @@
+#!RuleTest
+#test CDISC-CG0389 expect=violation domain=AE
+#note "Catalog corpus task T1, ruling Q1 (e), arm 2: the Define-XML declares AESCONG's value set as Y / N only, so a 'U' is outside the sponsor's declared practice and is an ERROR; row 2 ('N') is silent."
+#library standard=sdtmig version=3-4
+#define-xml CDISC-CG0389-define-yn.xml
+#expectViolationCount 1
+#expectViolationAt row=1 AESEQ=1 severity=ERROR
+dataset AE label="Adverse Events"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col AESEQ type=Num label="Sequence Number"
+col AESCONG type=Char label="Congenital Anomaly or Birth Defect"
+---
+CDISCPILOT01 | AE | 01-701-1015 | 1 | U
+CDISCPILOT01 | AE | 01-701-1015 | 2 | N
+---

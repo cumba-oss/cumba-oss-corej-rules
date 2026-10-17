@@ -1,0 +1,16 @@
+#!RuleTest
+#test CDISC-CG0234-A expect=noViolation domain=AE
+#note "Catalog corpus task T10, ruling Q104 (a'): SDTMIG 3.2 / 3.3 Section 4.1.4.7 / 4.4.7 spell the unknown relative-timing value 'U' ('it is unknown (U) when it started'), so a 'U' at those versions gives no finding. AEENTPT is a complete date equal to AEDTC and AEENRTPT = 'U'. Silent. Red under the pre-split rule, whose list had only 'UNKNOWN' (it fired on row 1)."
+#library standard=sdtmig version=3-3
+dataset AE label="Adverse Events"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col AESEQ type=Num label="Sequence Number"
+col AEDTC type=Char label="Date/Time of Collection"
+col AEENTPT type=Char label="End Reference Time Point"
+col AEENRTPT type=Char label="End Relative to Reference Time Point"
+---
+CDISCPILOT01 | AE | 01-701-1015 | 1 | 2014-01-15 | 2014-01-15 | U
+CDISCPILOT01 | AE | 01-701-1015 | 2 | 2014-01-15 | 2014-01-15 | UNKNOWN
+---

@@ -1,0 +1,17 @@
+#!RuleTest
+#test CDISC-CG0279 expect=noViolation domain=TS
+#note "Catalog corpus task T9 (R-41 ii): the Source.Condition's guard 'Pharmacological Class of Interventional Therapy is applicable' is restored from the CDISC-CG0279-A sibling (INTTYPE in DRUG, BIOLOGIC, VACCINE, DIETARY SUPPLEMENT, COMBINATION PRODUCT). INTTYPE = PROCEDURE, so an empty PCLAS record is not reported. Red under the old Check, which had no INTTYPE guard."
+#library standard=sdtmig version=3-3
+dataset TS class="TRIAL DESIGN" label="Trial Summary"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col TSSEQ    type=Num  label="Sequence Number"
+col TSPARMCD type=Char label="Trial Summary Parameter Short Name"
+col TSVAL    type=Char label="Parameter Value"
+col TSVALNF  type=Char label="Parameter Null Flavor"
+---
+S01 | TS | 1 | STYPE | INTERVENTIONAL |
+S01 | TS | 1 | INTTYPE | PROCEDURE |
+S01 | TS | 1 | PCLAS |  |
+S01 | TS | 1 | TITLE | A Study of a Procedure |
+---

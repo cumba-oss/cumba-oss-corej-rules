@@ -2,6 +2,9 @@ name: CDISC-CG0041
 kind: rule
 description: |
   Wave 15 port - non-wildcard plain Record-Data rule. (CORE-000022)
+  Catalog corpus task T2 (ruling Q2 (f), 2026-09-02): the criterion-implies-serious list is the
+  six ICH criteria, so the firing row raises AESDTH (was AESCAN) and row 003 pins that a
+  legacy AESCAN=Y no longer compels AESER=Y.
 python_source: rules-sdtmig-3-4.json (CORE-000022)
 rule:
   coreId: CDISC-CG0041
@@ -10,7 +13,8 @@ datasets:
     row_key: [STUDYID, USUBJID, AESEQ]
     rows:
       - {STUDYID: S1, DOMAIN: AE, USUBJID: '001', AESEQ: 1, AESER: Y, AESCAN: N, AESCONG: N, AESDISAB: N, AESDTH: N, AESHOSP: Y, AESLIFE: N, AESOD: N, AESMIE: N}
-      - {STUDYID: S1, DOMAIN: AE, USUBJID: '002', AESEQ: 1, AESER: N, AESCAN: Y, AESCONG: N, AESDISAB: N, AESDTH: N, AESHOSP: N, AESLIFE: N, AESOD: N, AESMIE: N}
+      - {STUDYID: S1, DOMAIN: AE, USUBJID: '002', AESEQ: 1, AESER: N, AESCAN: N, AESCONG: N, AESDISAB: N, AESDTH: Y, AESHOSP: N, AESLIFE: N, AESOD: N, AESMIE: N}
+      - {STUDYID: S1, DOMAIN: AE, USUBJID: '003', AESEQ: 1, AESER: N, AESCAN: Y, AESCONG: N, AESDISAB: N, AESDTH: N, AESHOSP: N, AESLIFE: N, AESOD: N, AESMIE: N}
 config:
   standard: sdtmig
   standard_version: '3.4'
@@ -23,13 +27,11 @@ expected_violations:
     row_key: {AESEQ: 1, STUDYID: S1, USUBJID: '002'}
     status: SUCCESS
     output_variables:
-      AESCAN: Y
       AESCONG: N
       AESDISAB: N
-      AESDTH: N
+      AESDTH: Y
       AESER: N
       AESHOSP: N
       AESLIFE: N
       AESMIE: N
-      AESOD: N
 expected_errors: []
