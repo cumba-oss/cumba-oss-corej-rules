@@ -1,0 +1,14 @@
+#!RuleTest
+#test CDISC-SEND-0129.1 expect=noViolation domain=SE
+#note "Rule round 2026-10-15-b batch 8 #2 (owner 2026-10-17): SENDIG 3.1.1 section 3.2.2.1 defines the SEND origin terms COLLECTED, DERIVED, OTHER and NOT AVAILABLE, matched exactly. SESTDTC has no variable-level origin; value level, both entries without a method - ETCD=SCREEN: COLLECTED, ETCD=TRT: NOT AVAILABLE -> no entry owes a method -> silent. Red under the old $collected_blank [Collected, CRF, eDT, '']: 1 finding."
+#library standard=sendig version=3-1-1
+#define-xml CDISC-SEND-0129.1-vlm-only-send-terms-v20-define.xml
+#expectViolationCount 0
+dataset SE
+col STUDYID  type=Char
+col USUBJID  type=Char
+col ETCD     type=Char
+col SESTDTC  type=Char
+---
+S1 | S1-001 | SCREEN | 2026-01-01
+S1 | S1-001 | TRT | 2026-01-08

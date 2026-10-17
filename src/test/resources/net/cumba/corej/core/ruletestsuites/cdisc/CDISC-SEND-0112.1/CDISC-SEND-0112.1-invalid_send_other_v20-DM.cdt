@@ -1,0 +1,14 @@
+#!RuleTest
+#test CDISC-SEND-0112.1 expect=violation domain=DM
+#note "Rule round 2026-10-15-b batch 8 #2 (owner 2026-10-17): SENDIG 3.1.1 section 3.2.2.1 defines the SEND origin terms COLLECTED, DERIVED, OTHER and NOT AVAILABLE, matched exactly. AGE declared with def:Origin Type=OTHER and no MethodOID on its ItemRef -> not collected, the method is owed (owner ruling) -> 1 finding. Red under the old rule (== "Derived"): no finding."
+#library standard=sendig version=3-1-1
+#define-xml CDISC-SEND-0112.1-send-other-v20-define.xml
+#expectViolationCount 1
+#expectViolationAt variable_name=AGE
+dataset DM
+col STUDYID type=Char
+col USUBJID type=Char
+col AGE     type=Num
+col AGEU    type=Char
+---
+S1 | S1-001 | 56 | WEEKS

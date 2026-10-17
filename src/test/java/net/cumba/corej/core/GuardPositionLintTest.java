@@ -450,7 +450,10 @@ class GuardPositionLintTest
     // for these rules; the clone read 191 while lane edits-sdtm's uncommitted FDA-SD1143 edit sat
     // in it).
     // 2026-10-17 round merge (edits-send +2, mints-b +1, mints-a +6): 184 + 9 = 193.
-    private static final int DOMAIN_CALL_ONLY_RULES = 199; // + cat-c +3 // round merge: + cat-a
+    // 196 -> 198 on 2026-10-17 (rule round 2026-10-15-b, owner batch 8 #1): the non-pooled split
+    // siblings CDISC-SEND-0202-A / 0203-A read CL, PM and EX through domain= calls only, as their
+    // pooled parents do. Re-derived from the run (198 measured).
+    private static final int DOMAIN_CALL_ONLY_RULES = 201; // + cat-c +3 // round merge: + cat-a
                                                            // CG0407, send-obs
                                                            // SEND-0155, edits-sdtm FDA-SD1143
 

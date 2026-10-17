@@ -3,9 +3,11 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise an error when more than one Implantation Classification (IC) record\
-  \ exists for the same combination of Implantation Site Label (ICIMPLBL), Fetus Identifier\
-  \ (FETUSID), and Unique Subject Identifier (USUBJID); the domain should hold one\
-  \ record per implantation site per fetus per subject."
+  \ exists for the same combination of Implantation Site Label (ICIMPLBL), Result\
+  \ Location of Finding (ICRESLOC), Fetus Identifier (FETUSID), and Unique Subject\
+  \ Identifier (USUBJID); the domain should hold one record per implantation site\
+  \ per fetus per subject, and an implantation site is identified by ICIMPLBL together\
+  \ with ICRESLOC where the labels are unique per horn but not per subject."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -13,10 +15,10 @@ Scope:
     - "IC"
 Check:
   expression: >-
-    not is_unique_set([ICIMPLBL, USUBJID, FETUSID])
+    not is_unique_set([ICIMPLBL, USUBJID, ICRESLOC, FETUSID])
 Outcome:
-  Message: "More than one IC record exists for the same implantation site (ICIMPLBL),\
-    \ fetus (FETUSID), and subject (USUBJID)."
+  Message: "More than one IC record exists for the same implantation site (ICIMPLBL,\
+    \ ICRESLOC), fetus (FETUSID), and subject (USUBJID)."
 Source:
   Class: "FND"
   Domain: "IC"

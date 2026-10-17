@@ -110,7 +110,10 @@ class QualifiedScopeVariableLintTest
             // Requirements.Variables.None — the gate "the study defines no pools" — and never read
             // it, so the dataset is undeclared by design (R-4.30 + R-4.12)
             "CDISC-SEND-0204-A|POOLDEF.POOLID", "CDISC-SEND-0205-A|POOLDEF.POOLID",
-            "CDISC-SEND-0305-A|POOLDEF.POOLID", "CDISC-SEND-0306-A|POOLDEF.POOLID");
+            "CDISC-SEND-0305-A|POOLDEF.POOLID", "CDISC-SEND-0306-A|POOLDEF.POOLID",
+            // 2026-10-17 (rule round 2026-10-15-b, owner batch 8 #1): the same gate in the
+            // non-pooled siblings of the un-parked TFDETECT rules
+            "CDISC-SEND-0202-A|POOLDEF.POOLID", "CDISC-SEND-0203-A|POOLDEF.POOLID");
 
     @Test
     void qualifiedScopeVariableEntriesAreWellFormed() throws Exception

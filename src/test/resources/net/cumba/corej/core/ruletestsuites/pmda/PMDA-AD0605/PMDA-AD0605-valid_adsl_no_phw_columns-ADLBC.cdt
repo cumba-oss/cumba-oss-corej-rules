@@ -1,0 +1,21 @@
+#!RuleTest
+#test PMDA-AD0605 expect=noViolation domain=ADLBC
+#note "Rule round 2026-10-15-b batch 8 #6 (owner 2026-10-17): the scenario of the CDISC twin CDISC-AD0605 (catalog queue T12 R-45) (ADaMIG 1.3 Table 3.2.7: every PHw* timing variable is Perm or Cond, none Req): APHASEN=2 names ADSL.PH2SDT, which an ADSL declaring only APHASE1/APHASE2 does not carry. The not empty($ph_sdt) guard of the siblings AD0592-AD0603 keeps the rule silent; the unguarded rule compared PHSDT with the absent default and fired."
+#library standard=adamig version=1-3
+dataset ADLBC structure=BDS
+col STUDYID type=Char
+col USUBJID type=Char
+col APHASEN type=Num
+col PHSDT type=Num
+---
+CDISCPILOT01 | 01-701-1015 | 2 | 21950
+---
+
+dataset ADSL label="Subject-Level Analysis"
+col STUDYID type=Char
+col USUBJID type=Char
+col APHASE1 type=Char
+col APHASE2 type=Char
+---
+CDISCPILOT01 | 01-701-1015 | SCREENING | ON TREATMENT
+---

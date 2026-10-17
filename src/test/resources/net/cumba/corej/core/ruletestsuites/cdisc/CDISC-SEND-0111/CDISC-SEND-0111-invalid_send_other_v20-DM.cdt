@@ -1,0 +1,15 @@
+#!RuleTest
+#test CDISC-SEND-0111 expect=violation domain=DM
+#note "Rule round 2026-10-15-b batch 8 #2 (owner 2026-10-17): SENDIG 3.1.1 section 3.2.2.1 defines the SEND origin terms COLLECTED, DERIVED, OTHER and NOT AVAILABLE, matched exactly. BRTHDTC populated, declared with def:Origin Type=OTHER (neither collected nor derived) -> not collected -> 1 finding. A pin of the ruled reading: the old rule reported it too."
+#library standard=sendig version=3-1-1
+#define-xml CDISC-SEND-0111-send-other-v20-define.xml
+#expectViolationCount 1
+#expectViolationAt variable_name=BRTHDTC
+dataset DM
+col STUDYID type=Char
+col USUBJID type=Char
+col SEX type=Char
+col BRTHDTC type=Char
+---
+S1 | S1-001 | M | 2020-01-01
+S1 | S1-002 | F | 2020-02-01

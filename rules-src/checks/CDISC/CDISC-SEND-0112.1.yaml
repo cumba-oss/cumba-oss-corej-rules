@@ -3,9 +3,10 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise an error when AGE or AGEU is populated (not blank on every record)\
-  \ and declared in the DM Define-XML document with Origin Type Derived but has no\
-  \ derivation Method, at the variable level or, when the variable level carries no\
-  \ origin, for a value-level entry without a method."
+  \ and declared in the DM Define-XML document with Origin Type Derived (or the SENDIG\
+  \ origin term DERIVED or OTHER; COLLECTED and NOT AVAILABLE owe no method) but has\
+  \ no derivation Method, at the variable level or, when the variable level carries\
+  \ no origin, for a value-level entry without a method."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -14,12 +15,19 @@ Scope:
 Bindings:
 - name: "$derived"
   expression: "[\"Derived\"]"
+- name: "$send_derived"
+  expression: "[\"DERIVED\"]"
+- name: "$send_other"
+  expression: "[\"OTHER\"]"
 Check:
   expression: >-
     upper(varname()) in ["AGE", "AGEU"] and not empty(var_name("DEFINE")) and not
-    var_is_empty(varname()) and var_has_method("DEFINE") == false and (var_origin_type("DEFINE") ==
-    "Derived" and var_vlm_has_method("DEFINE") != true or empty(var_origin_type("DEFINE")) and
-    contains_all(var_vlm_origin_types_without_method("DEFINE"), $derived))
+    var_is_empty(varname()) and var_has_method("DEFINE") == false and (var_origin_type("DEFINE") in
+    ["Derived", "DERIVED", "OTHER"] and var_vlm_has_method("DEFINE") != true or
+    empty(var_origin_type("DEFINE")) and
+    (contains_all(var_vlm_origin_types_without_method("DEFINE"), $derived) or
+    contains_all(var_vlm_origin_types_without_method("DEFINE"), $send_derived) or
+    contains_all(var_vlm_origin_types_without_method("DEFINE"), $send_other)))
 Outcome:
   Message: "AGE/AGEU has no derivation method (algorithm) in the Define-XML document."
 Source:

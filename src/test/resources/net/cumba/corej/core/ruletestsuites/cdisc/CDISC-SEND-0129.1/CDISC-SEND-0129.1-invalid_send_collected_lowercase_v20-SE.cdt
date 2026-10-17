@@ -1,0 +1,15 @@
+#!RuleTest
+#test CDISC-SEND-0129.1 expect=violation domain=SE
+#note "Rule round 2026-10-15-b batch 8 #2 (owner 2026-10-17): SENDIG 3.1.1 section 3.2.2.1 defines the SEND origin terms COLLECTED, DERIVED, OTHER and NOT AVAILABLE, matched exactly. SESTDTC declared with def:Origin Type=collected (lower case) and no method: COLLECTED is matched exactly, and a spelling that matches only when case is ignored is not the SENDIG term -> 1 finding. A pin of the ruled reading: the old rule reported it too."
+#library standard=sendig version=3-1-1
+#define-xml CDISC-SEND-0129.1-send-collected-lowercase-v20-define.xml
+#expectViolationCount 1
+#expectViolationAt variable_name=SESTDTC
+dataset SE
+col STUDYID  type=Char
+col USUBJID  type=Char
+col ETCD     type=Char
+col SESTDTC  type=Char
+---
+S1 | S1-001 | SCREEN | 2026-01-01
+S1 | S1-001 | TRT | 2026-01-08
