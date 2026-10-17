@@ -1,0 +1,53 @@
+Core:
+  Id: "CDISC-SEND-9448"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an informational issue when the Date/Time of Reference Point (PCRFTDTC)\
+  \ of a subject's Pharmacokinetics Concentrations (PC) record is not the start date/time\
+  \ (EXSTDTC) of any Exposure (EX) dosing record of that subject."
+Severity: "Info"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PC"
+Requirements:
+  Variables:
+    All:
+    - "PCRFTDTC"
+    - "USUBJID"
+    - "EX.USUBJID"
+    - "EX.EXSTDTC"
+Bindings:
+- name: "$ex_subjects"
+  expression: "distinct(USUBJID, domain=\"EX\")"
+- name: "$ex_dose_dtcs"
+  expression: "distinct(EXSTDTC, domain=\"EX\", group=[USUBJID])"
+Check:
+  expression: >-
+    not empty(USUBJID) and not empty(PCRFTDTC) and USUBJID in $ex_subjects and date(PCRFTDTC) not in
+    $ex_dose_dtcs
+Outcome:
+  Message: "PCRFTDTC is not the EXSTDTC of any dosing record of the subject in EX;\
+    \ the reference time point of individually timed sampling is the time of the dose\
+    \ it refers to."
+Source_Proposed:
+  Sheet_Issue: "#342"
+  Class: "FND"
+  Domain: "PC"
+  Variable: "PCRFTDTC, EXSTDTC"
+  Plain_Text_Explanation: "The Exposure (EX) records are provided to show the relationship\
+    \ between the time recorded in the dosing records (EXSTDTC) and the PCRFTDTC and\
+    \ PPRFTDTC (SENDIG 3.1.1 section 6.3.13.1); PC and PP records are directly linked\
+    \ by the unique timestamp for the dosing event (EXDTC = PCRFTDTC = PPRFTDTC) except\
+    \ in sparse sampling (section 6.3.13.3). A date-only PCRFTDTC (Example 2: the\
+    \ time was not recorded) matches a dose on that day."
+  Condition: "PC record of an individual subject (USUBJID populated) with PCRFTDTC\
+    \ populated, and the subject has EX records"
+  Rule: "PCRFTDTC equals the EXSTDTC of a dosing record of the subject (at the coarser\
+    \ of the two precisions)"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1.1"

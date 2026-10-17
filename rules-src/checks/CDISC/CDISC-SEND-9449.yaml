@@ -1,0 +1,56 @@
+Core:
+  Id: "CDISC-SEND-9449"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a value of a variable bound to an extensible CDISC\
+  \ controlled terminology codelist is not a term of that codelist, even ignoring\
+  \ case, and is not in upper case although every term of the codelist is."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Overreporting"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Bindings:
+- name: "$codelist_terms"
+  expression: "var_codelist_coded_values(\"LIBRARY\")"
+- name: "$codelist_terms_upper"
+  expression: "upper($codelist_terms)"
+Check:
+  expression: >-
+    var_codelist_extensible("LIBRARY") == true and not empty($codelist_terms) and not empty(value())
+    and upper(value()) not in $codelist_terms_upper and contains_all($codelist_terms_upper,
+    $codelist_terms) and value() != upper(value())
+Outcome:
+  Message: "The value extends an upper-case controlled terminology codelist but is\
+    \ not in upper case; an extension follows the case convention of the codelist."
+  Output_Variables:
+  - "!$codelist_terms"
+  - "!$codelist_terms_upper"
+Source_Proposed:
+  Sheet_Issue: "#343"
+  Class: "ALL"
+  Domain: "ALL"
+  Variable: "ALL"
+  Plain_Text_Explanation: "When extending a controlled terminology list, follow the\
+    \ case convention of that list (SENDIG 3.1.1 section 4.2.4; section 4.3.2: the\
+    \ case-sensitivity convention of that list should be followed; SENDIG 3.0 and\
+    \ 3.1 alike). Deviations should be described in the data definition file."
+  Condition: "Variable is bound to an extensible codelist whose terms are all upper\
+    \ case, and the value is not a term of the codelist (ignoring case)"
+  Rule: "The sponsor-extended value is in upper case"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SENDIG-GENETOX"
+    Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+  - Name: "SENDIG"
+    Version: "3.1"
+  - Name: "SENDIG"
+    Version: "3.0"

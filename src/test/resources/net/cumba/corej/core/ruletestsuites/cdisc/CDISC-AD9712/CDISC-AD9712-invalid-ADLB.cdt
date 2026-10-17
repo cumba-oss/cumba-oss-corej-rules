@@ -1,0 +1,15 @@
+#!RuleTest
+#test CDISC-AD9712 expect=violation domain=ADLB
+#note "ANL01FL has no variable-level method or comment. Value-level metadata documents PARAMCD=ALT with a method (row 1 silent) and PARAMCD=AST with neither (row 2) -> 1 finding, per record (the define-vlm-method composite)."
+#define-xml CDISC-AD9712-vlm-define.xml
+#expectViolationCount 1
+#expectViolationAt row=2 variable_name=ANL01FL
+dataset ADLB structure=BDS
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL    type=Num
+col ANL01FL type=Char
+---
+S1 | S1-001 | ALT | 30 | Y
+S1 | S1-001 | AST | 25 | Y

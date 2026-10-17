@@ -1,0 +1,51 @@
+Core:
+  Id: "CDISC-AD9711"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an ADaM dataset contains a population flag (ITTFL,\
+  \ PPROTFL, SAFFL, FASFL, COMPLFL, RANDFL, ENRLFL, ITTRFL, PPROTRFL, SAFRFL, FASRFL,\
+  \ COMPLRFL, ITTPFL, PPROTPFL, SAFPFL, FASPFL, COMPLPFL) and, for a record, the study's\
+  \ define.xml either does not define that flag or defines it with no derivation method\
+  \ and no comment, neither on the variable nor in the value-level metadata that applies\
+  \ to the record."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "SUBJECT LEVEL ANALYSIS DATASET"
+    - "BASIC DATA STRUCTURE"
+    - "OCCURRENCE DATA STRUCTURE"
+    - "ADAM OTHER"
+    - "DEVICE LEVEL ANALYSIS DATASET"
+    - "REFERENCE DATA STRUCTURE"
+Check:
+  expression: >-
+    upper(varname()) in ["ITTFL", "PPROTFL", "SAFFL", "FASFL", "COMPLFL", "RANDFL", "ENRLFL",
+    "ITTRFL", "PPROTRFL", "SAFRFL", "FASRFL", "COMPLRFL", "ITTPFL", "PPROTPFL", "SAFPFL", "FASPFL",
+    "COMPLPFL"] and (empty(var_name("DEFINE")) or var_has_method("DEFINE") == false and
+    var_has_comment("DEFINE") == false and vlm_has_method(varname()) != true and
+    vlm_has_comment(varname()) != true)
+Outcome:
+  Message: "The define.xml provides no metadata from which this population flag can\
+    \ be reproduced for this record: the flag is not defined there, or neither it\
+    \ nor the value-level metadata that applies to the record carries a derivation\
+    \ method or a comment."
+Source_Proposed:
+  Sheet_Issue: "#352"
+  Class: "SUBJECT LEVEL ANALYSIS DATASET; BASIC DATA STRUCTURE; OCCURRENCE DATA STRUCTURE;\
+    \ ADAM OTHER; DEVICE LEVEL ANALYSIS DATASET; REFERENCE DATA STRUCTURE"
+  Subclass: ""
+  SEND_SDTM_Domain: ""
+  Variable_or_Item: "ITTFL, PPROTFL, SAFFL, FASFL, COMPLFL, RANDFL, ENRLFL, ITTRFL,\
+    \ PPROTRFL, SAFRFL, FASRFL, COMPLRFL, ITTPFL, PPROTPFL, SAFPFL, FASPFL, COMPLPFL"
+  Natural_Language_Rule_Failure_Criteria: "a population flag is present and the define.xml\
+    \ does not define it, or defines it with no derivation method and no comment on\
+    \ the variable or on the value-level metadata that applies to the record"
+  Rule_Failure_Criteria: "no metadata from which the analysis selected by the population\
+    \ flag can be reproduced"
+  Condition_Failure: "a population flag is present"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.3"

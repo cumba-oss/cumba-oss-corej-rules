@@ -1,0 +1,14 @@
+#!RuleTest
+#test CDISC-AD9708 expect=violation domain=ADLB
+#note "The coarse arm: AVISIT is not defined in the define.xml at all -> reported once per record (2 records -> 2 findings; lane UNHOLD FOUND-WRONG 6: the composite moves the coarse arm from one finding per variable to one per record)."
+#define-xml CDISC-AD9708-absent-define.xml
+#expectViolationCount 2
+dataset ADLB structure=BDS
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL    type=Num
+col AVISIT type=Char
+---
+S1 | S1-001 | ALT | 30 | WEEK 2
+S1 | S1-001 | AST | 25 | WEEK 2

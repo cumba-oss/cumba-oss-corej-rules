@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- CDISC-AD9712 (lane D draft): ADLB, a BDS dataset. ANL01FL has no variable-level method or comment; its value-level metadata documents PARAMCD=ALT with a method and PARAMCD=AST with neither. -->
+<ODM xmlns:def="http://www.cdisc.org/ns/def/v2.1" ODMVersion="1.3.2" FileType="Snapshot"
+     FileOID="DEF.CDISCAD9712VLM" CreationDateTime="2026-01-01T00:00:00">
+  <Study OID="S1">
+    <MetaDataVersion OID="MDV.1" Name="CDISC-AD9712 fixture" DefineVersion="2.1.0" StandardName="ADaMIG" StandardVersion="1.3">
+      <ItemGroupDef OID="IG.ADLB" Name="ADLB" Repeating="Yes" Purpose="Analysis" SASDatasetName="ADLB">
+        <ItemRef ItemOID="IT.ADLB.STUDYID" OrderNumber="1" Mandatory="Yes"/>
+        <ItemRef ItemOID="IT.ADLB.USUBJID" OrderNumber="2" Mandatory="Yes"/>
+        <ItemRef ItemOID="IT.ADLB.PARAMCD" OrderNumber="3" Mandatory="Yes"/>
+        <ItemRef ItemOID="IT.ADLB.AVAL" OrderNumber="4" Mandatory="No" MethodOID="MT.AVAL"/>
+        <ItemRef ItemOID="IT.ADLB.ANL01FL" OrderNumber="5" Mandatory="No"/>
+        <def:Class Name="BASIC DATA STRUCTURE"/>
+      </ItemGroupDef>
+      <ItemDef OID="IT.ADLB.STUDYID" Name="STUDYID" DataType="text" Length="20" def:CommentOID="COM.STD">
+        <Description><TranslatedText xml:lang="en">Study Identifier</TranslatedText></Description>
+      </ItemDef>
+      <ItemDef OID="IT.ADLB.USUBJID" Name="USUBJID" DataType="text" Length="20" def:CommentOID="COM.STD">
+        <Description><TranslatedText xml:lang="en">Unique Subject Identifier</TranslatedText></Description>
+      </ItemDef>
+      <ItemDef OID="IT.ADLB.PARAMCD" Name="PARAMCD" DataType="text" Length="8" def:CommentOID="COM.STD">
+        <Description><TranslatedText xml:lang="en">Parameter Code</TranslatedText></Description>
+      </ItemDef>
+      <ItemDef OID="IT.ADLB.AVAL" Name="AVAL" DataType="float" Length="8">
+        <Description><TranslatedText xml:lang="en">Analysis Value</TranslatedText></Description>
+      </ItemDef>
+      <ItemDef OID="IT.ADLB.ANL01FL" Name="ANL01FL" DataType="text" Length="8">
+        <Description><TranslatedText xml:lang="en">ANL01FL</TranslatedText></Description>
+        <def:ValueListRef ValueListOID="VL.ADLB.ANL01FL"/>
+      </ItemDef>
+      <ItemDef OID="IT.ADLB.ANL01FL.ALT" Name="ANL01FL" DataType="text" Length="8">
+        <Description><TranslatedText xml:lang="en">ANL01FL (PARAMCD=ALT)</TranslatedText></Description>
+      </ItemDef>
+      <ItemDef OID="IT.ADLB.ANL01FL.AST" Name="ANL01FL" DataType="text" Length="8">
+        <Description><TranslatedText xml:lang="en">ANL01FL (PARAMCD=AST)</TranslatedText></Description>
+      </ItemDef>
+      <def:ValueListDef OID="VL.ADLB.ANL01FL">
+        <ItemRef ItemOID="IT.ADLB.ANL01FL.ALT" OrderNumber="1" Mandatory="No" MethodOID="MT.ANL01FL.ALT">
+          <def:WhereClauseRef WhereClauseOID="WC.PARAMCD.ALT"/>
+        </ItemRef>
+        <ItemRef ItemOID="IT.ADLB.ANL01FL.AST" OrderNumber="2" Mandatory="No">
+          <def:WhereClauseRef WhereClauseOID="WC.PARAMCD.AST"/>
+        </ItemRef>
+      </def:ValueListDef>
+      <def:WhereClauseDef OID="WC.PARAMCD.ALT">
+        <RangeCheck SoftHard="Soft" def:ItemOID="IT.ADLB.PARAMCD" Comparator="EQ"><CheckValue>ALT</CheckValue></RangeCheck>
+      </def:WhereClauseDef>
+      <def:WhereClauseDef OID="WC.PARAMCD.AST">
+        <RangeCheck SoftHard="Soft" def:ItemOID="IT.ADLB.PARAMCD" Comparator="EQ"><CheckValue>AST</CheckValue></RangeCheck>
+      </def:WhereClauseDef>
+      <MethodDef OID="MT.ANL01FL.ALT" Name="ANL01FL for PARAMCD=ALT" Type="Computation">
+        <Description><TranslatedText xml:lang="en">Derivation of ANL01FL for the ALT parameter.</TranslatedText></Description>
+      </MethodDef>
+      <MethodDef OID="MT.AVAL" Name="AVAL" Type="Computation">
+        <Description><TranslatedText xml:lang="en">LBSTRESN.</TranslatedText></Description>
+      </MethodDef>
+      <def:CommentDef OID="COM.STD">
+        <Description><TranslatedText xml:lang="en">Standard identifier.</TranslatedText></Description>
+      </def:CommentDef>
+    </MetaDataVersion>
+  </Study>
+</ODM>

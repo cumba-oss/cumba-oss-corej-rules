@@ -1,0 +1,58 @@
+Core:
+  Id: "CDISC-SEND-9451"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when the unit of the original result (--ORRESU) is not\
+  \ a submission value of the CDISC unit codelists (UNIT, PKUNIT, VSRESU), even ignoring\
+  \ case, but is a CDISC synonym of one of their terms."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+Requirements:
+  Variables:
+    All:
+    - "--ORRESU"
+Bindings:
+- name: "$unit_values"
+  expression: "codelist_terms(codelists=[\"UNIT\", \"PKUNIT\", \"VSRESU\"], level=\"\
+    term\", returntype=\"value\")"
+- name: "$unit_synonyms"
+  expression: "codelist_terms(codelists=[\"UNIT\", \"PKUNIT\", \"VSRESU\"], level=\"\
+    term\", returntype=\"synonym\")"
+Check:
+  expression: >-
+    not empty(--ORRESU) and upper(--ORRESU) not in upper($unit_values) and upper(--ORRESU) in
+    upper($unit_synonyms)
+Outcome:
+  Message: "--ORRESU is a synonym of a CDISC unit term but not its submission value;\
+    \ the unit of the original result should be mapped to the synonymous unit on the\
+    \ controlled terminology list."
+Source_Proposed:
+  Sheet_Issue: "#355"
+  Class: "FND"
+  Domain: "ALL"
+  Variable: "--ORRESU"
+  Plain_Text_Explanation: "The unit of the original result should be mapped to a synonymous\
+    \ unit on the Controlled Terminology list (SENDIG 3.1.1 CDISC Notes of BWORRESU\
+    \ and the other --ORRESU variables; SENDIG 3.0 and 3.1, SENDIG-DART 1.1 and 1.2\
+    \ and SENDIG-Genetox 1.0 alike)."
+  Condition: "--ORRESU is populated and is not a submission value of the unit codelists"
+  Rule: "--ORRESU is not a CDISC synonym of a unit term"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SENDIG-GENETOX"
+    Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+  - Name: "SENDIG"
+    Version: "3.1"
+  - Name: "SENDIG"
+    Version: "3.0"

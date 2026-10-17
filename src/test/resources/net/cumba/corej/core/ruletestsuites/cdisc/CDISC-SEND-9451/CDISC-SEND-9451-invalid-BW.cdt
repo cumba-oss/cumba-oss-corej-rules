@@ -1,0 +1,24 @@
+#!RuleTest
+#test CDISC-SEND-9451 expect=violation domain=BW
+#note "SENDIG 3.1.1 BWORRESU CDISC Notes: the unit of the original result should be mapped to a synonymous unit on the Controlled Terminology list. UNIT terms g and kg, with the CDISC synonyms as the store serves them (Gram, Kilogram). Rows 1 and 2 submit the synonym Gram (row 2 in upper case: both sides are folded) -> two findings. Row 3 submits the term g, which is also listed among its own synonyms (a synonym can equal a submission value): a submission value is never reported. Row 4's G matches the term only when case is ignored (the case rules' finding, not this one's). Row 5's lb is neither a term nor a synonym (the CT membership rules' finding)."
+#library standard=sendig version=3-1-1
+#library codelist-terms UNIT g kg
+#library codelist-term-synonyms UNIT g Gram g
+#library codelist-term-synonyms UNIT kg Kilogram
+#expectViolationCount 2
+#expectViolationAt BWSEQ=1
+#expectViolationAt BWSEQ=2
+dataset BW class=FINDINGS label="Body Weights"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col BWSEQ    type=Num  label="Sequence Number"
+col BWTESTCD type=Char label="Test Short Name"
+col BWORRES  type=Char label="Result or Findings as Collected"
+col BWORRESU type=Char label="Unit of the Original Result"
+---
+S1 | BW | S1-001 | 1 | BW | 250 | Gram
+S1 | BW | S1-001 | 2 | BW | 251 | GRAM
+S1 | BW | S1-002 | 3 | BW | 260 | g
+S1 | BW | S1-002 | 4 | BW | 262 | G
+S1 | BW | S1-003 | 5 | BW | 0.6 | lb

@@ -1,0 +1,13 @@
+#!RuleTest
+#test CDISC-AD9713 expect=violation domain=ADMH
+#note "OCCDS 1.1 Table 3.2.3.1 (p. 15): --TERM is Req (Copied from XX.--TERM); MedDRA coding is typically used for adverse events and medical history. This ADMH carries MH variables (MHDECOD, MHBODSYS) but no occurrence column, so the missing topic variable MHTERM is reported once."
+#define standard=adamig version=1-3
+#expectViolationCount 1
+dataset ADMH structure=OCCDS
+col STUDYID  type=Char
+col USUBJID  type=Char
+col ASEQ     type=Num
+col MHDECOD  type=Char
+col MHBODSYS type=Char
+---
+S1 | S1-001 | 1 | Hypertension | Vascular disorders

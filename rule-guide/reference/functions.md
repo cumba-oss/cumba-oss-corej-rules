@@ -2939,8 +2939,12 @@ A quantifier inside `joined(…)` stays refused.
 that declares no keyed or RELREC `Match_Datasets` entry has nothing for `joined(…)` to range over —
 each of these fails the rule's load with a message naming the position. A quantifier answers the
 same on every row of a record, so a Check that is only a quantifier fires on every evaluation row
-of a failing record — anchor the level on a row condition beside it (`<row> and none(joined(…))`),
-as `CDISC-CG0218` does. The YAML Check composites `any:` / `all:` (a list of conditions under a
+of a failing record — and so does one whose other conjuncts read only the record's own columns
+(`not empty(EPOCH) and not any(joined(…))`): such a conjunct is true on every partner row as well.
+To report the record once, anchor the level on a row condition that holds on **one** partner row
+(`<this element contains the visit start> and none(joined(…))`, as `CDISC-CG0218` does); where no
+condition picks one partner, ask through a `$`-set instead of a join (`EPOCH not in $se_epochs`
+with `$se_epochs: distinct(EPOCH, domain="SE", group=[USUBJID])`, as `CDISC-SEND-9448` does). The YAML Check composites `any:` / `all:` (a list of conditions under a
 level) are a different thing: they combine whole conditions, they do not range over rows.
 
 ### any
@@ -2967,9 +2971,20 @@ Check:
   expression: 'not empty(EPOCH) and not any(joined(EPOCH == SE.EPOCH))'
 ```
 
-> A quantifier answers the same on every evaluation row of a record, so a Check that is only a
-> quantifier fires once per joined row of the record. Anchor it on a row conjunct (`not
-> empty(EPOCH) and …` above) to report the record once, where the finding belongs.
+> ⚠ This Check reports a failing visit **once per SE element** of the subject, not once: a
+> quantifier answers the same on every evaluation row of a record, and `not empty(EPOCH)` reads
+> only the visit's own column, so it is true on every joined row too (measured 2026-10-17: one
+> visit, three elements, no matching EPOCH → three findings). A conjunct reports the record once
+> only when it holds on one partner row — see `none` below (`CDISC-CG0218`). Where nothing picks
+> one partner, the `$`-set form reports the visit once (measured: one finding):
+>
+> ```yaml
+> Bindings:
+> - name: "$se_epochs"
+>   expression: 'distinct(EPOCH, domain="SE", group=[USUBJID])'
+> Check:
+>   expression: 'not empty(EPOCH) and EPOCH not in $se_epochs'
+> ```
 
 **Example** — over the values of two columns, per row
 
@@ -3001,7 +3016,8 @@ Check:
   expression: 'not empty(SVSTDTC) and all(joined(empty(SE.SEENDTC)))'
 ```
 
-> Anchored on `not empty(SVSTDTC)`: a quantifier-only Check fires once per joined row (see `any`).
+> ⚠ `not empty(SVSTDTC)` reads only the visit's own column, so this Check reports a failing visit
+> once per SE element of the subject (see `any`).
 
 ### none
 
@@ -3068,7 +3084,9 @@ Check:
   expression: 'DTHFL != "Y" and any(joined(AE.AEOUT == "FATAL"))'
 ```
 
-> Anchored on the row conjunct `DTHFL != "Y"`: a quantifier-only Check fires once per joined row.
+> ⚠ `DTHFL != "Y"` reads only the record's own column, so this Check reports a failing subject
+> once per AE record (see `any`); `USUBJID in $fatal_subjects` with `$fatal_subjects:
+> distinct(USUBJID, domain="AE", filter=(AEOUT == "FATAL"))` reports it once.
 
 
 ## Dataset and domain metadata

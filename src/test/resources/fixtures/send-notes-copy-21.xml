@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  DEFINE-XML-9002 against the metadata store, written for DefineXml9002RealStoreTest (rule round
+  2026-10-15-b batch 2): Define-XML 2.1, SENDIG 3.1.1 in def:Standards, the dataset governed by def:StandardOID; the CT standard is a package the store holds (sendct-2024-09-27), since a package the store lacks aborts the binding. Each BW variable's ItemDef references a comment:
+  COM.1 copies the SENDIG CDISC Notes of BWTESTCD verbatim and COM.3 those of BWSTRESC re-wrapped
+  over two lines with a doubled space (both fire: whitespace is collapsed); COM.2 is BWORRES's Notes
+  with a lower-case first letter (letter case is kept: silent); COM.4 is the sponsor's own text
+  (silent); the sponsor variable BWANCD references COM.1 too (no Notes to copy: silent). The Notes
+  are the store's descriptions, which SENDIG 3.1 and 3.1.1 publish alike for these four variables.
+-->
+<ODM xmlns="http://www.cdisc.org/ns/odm/v1.3"
+     xmlns:def="http://www.cdisc.org/ns/def/v2.1"
+     FileOID="www.example.org/define/send-notes-copy-21"
+     FileType="Snapshot"
+     ODMVersion="1.3.2"
+     CreationDateTime="2026-10-17T10:00:00">
+  <Study OID="ST.NOTES">
+    <GlobalVariables>
+      <StudyName>NOTES COPY</StudyName>
+      <StudyDescription>Synthetic SEND study for the CDISC Notes copy rule</StudyDescription>
+      <ProtocolName>NOTES COPY</ProtocolName>
+    </GlobalVariables>
+    <MetaDataVersion OID="MDV.NOTES.21" Name="Notes copy 2.1" def:DefineVersion="2.1.0">
+      <def:Standards>
+        <def:Standard OID="STD.IG" Name="SENDIG" Type="IG" Version="3.1.1" Status="Final"/>
+        <def:Standard OID="STD.CT" Name="CDISC/NCI" Type="CT" PublishingSet="SEND" Version="2024-09-27" Status="Final"/>
+      </def:Standards>
+      <ItemGroupDef OID="IG.BW" Name="BW" Repeating="Yes" Domain="BW" SASDatasetName="BW" def:Structure="One record per weighing per subject" def:ArchiveLocationID="LF.BW" def:StandardOID="STD.IG">
+        <Description><TranslatedText xml:lang="en">Body Weight</TranslatedText></Description>
+        <ItemRef ItemOID="IT.BW.BWTESTCD" Mandatory="Yes" OrderNumber="1"/>
+        <ItemRef ItemOID="IT.BW.BWORRES" Mandatory="No" OrderNumber="2"/>
+        <ItemRef ItemOID="IT.BW.BWSTRESC" Mandatory="No" OrderNumber="3"/>
+        <ItemRef ItemOID="IT.BW.BWSTRESN" Mandatory="No" OrderNumber="4"/>
+        <ItemRef ItemOID="IT.BW.BWANCD" Mandatory="No" OrderNumber="5"/>
+      </ItemGroupDef>
+      <ItemDef OID="IT.BW.BWTESTCD" Name="BWTESTCD" DataType="text" Length="8" def:CommentOID="COM.1">
+        <Description><TranslatedText xml:lang="en">Test Short Name</TranslatedText></Description>
+      </ItemDef>
+      <ItemDef OID="IT.BW.BWORRES" Name="BWORRES" DataType="text" Length="20" def:CommentOID="COM.2">
+        <Description><TranslatedText xml:lang="en">Result or Findings as Collected</TranslatedText></Description>
+      </ItemDef>
+      <ItemDef OID="IT.BW.BWSTRESC" Name="BWSTRESC" DataType="text" Length="20" def:CommentOID="COM.3">
+        <Description><TranslatedText xml:lang="en">Standardized Result in Character Format</TranslatedText></Description>
+      </ItemDef>
+      <ItemDef OID="IT.BW.BWSTRESN" Name="BWSTRESN" DataType="float" Length="8" def:CommentOID="COM.4">
+        <Description><TranslatedText xml:lang="en">Standardized Result in Numeric Format</TranslatedText></Description>
+      </ItemDef>
+      <ItemDef OID="IT.BW.BWANCD" Name="BWANCD" DataType="text" Length="8" def:CommentOID="COM.1">
+        <Description><TranslatedText xml:lang="en">Sponsor Weight Code</TranslatedText></Description>
+      </ItemDef>
+      <def:CommentDef OID="COM.1">
+        <Description><TranslatedText xml:lang="en">Short name of the measurement, test, or examination described in BWTEST. It can be used as a column name when converting a dataset from a vertical to a horizontal format. The value in BWTESTCD cannot be longer than 8 characters, nor can it start with a number (e.g., "1TEST" is not valid). BWTESTCD cannot contain characters other than letters, numbers, or underscores.</TranslatedText></Description>
+      </def:CommentDef>
+      <def:CommentDef OID="COM.2">
+        <Description><TranslatedText xml:lang="en">result of the measurement or finding as originally received or collected.</TranslatedText></Description>
+      </def:CommentDef>
+      <def:CommentDef OID="COM.3">
+        <Description><TranslatedText xml:lang="en">Contains the result value for all findings, copied or derived from BWORRES
+          in a standard  format or standard units. BWSTRESC should store all results or findings in character format;
+          if results are numeric, they should also be submitted in numeric format in BWSTRESN.</TranslatedText></Description>
+      </def:CommentDef>
+      <def:CommentDef OID="COM.4">
+        <Description><TranslatedText xml:lang="en">Body weights were recorded in grams and standardised to kilograms.</TranslatedText></Description>
+      </def:CommentDef>
+    </MetaDataVersion>
+  </Study>
+</ODM>

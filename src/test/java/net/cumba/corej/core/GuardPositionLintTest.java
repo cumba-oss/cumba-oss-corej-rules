@@ -406,7 +406,15 @@ class GuardPositionLintTest
     // reading CL, PM, EX and POOLDEF through domain= calls only (the artifact gained exactly the
     // two
     // `c CDISC-SEND-0202 / 0203 CDISC CL,EX,PM,POOLDEF` rows; their old EX join is gone).
-    private static final int DOMAIN_CALL_ONLY_RULES = 186;
+    // 184 -> 185 on 2026-10-17 (rule round 2026-10-15-b, batch 2, lane mints-b): the minted
+    // CDISC-SEND-9448 reads EX only through distinct(..., domain="EX") bindings - the subjects with
+    // EX records and each subject's EXSTDTC set, PCRFTDTC judged by temporal $-set membership
+    // (one finding per PC record; the EX-join sketch reported once per joined EX row). Guarded by
+    // the qualified Requirements entries EX.USUBJID / EX.EXSTDTC (bucket a +2: 93 -> 95). The
+    // artifact gained one `c CDISC-SEND-9448 CDISC EX` row; re-derived from the run (185
+    // measured), EXPECTED_DEFECTS did not move.
+    // 2026-10-17 round merge: both moves together, 184 + 2 + 1 = 187.
+    private static final int DOMAIN_CALL_ONLY_RULES = 187;
 
     // ------------------------------------------------------------------
     // Corpus plumbing

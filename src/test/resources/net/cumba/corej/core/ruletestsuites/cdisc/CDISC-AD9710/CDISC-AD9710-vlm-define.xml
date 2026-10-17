@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- CDISC-AD9710 (lane D draft): ADLB, a BDS dataset. ABLFL has no variable-level method or comment; its value-level metadata documents PARAMCD=ALT with a method and PARAMCD=AST with neither. -->
+<ODM xmlns:def="http://www.cdisc.org/ns/def/v2.1" ODMVersion="1.3.2" FileType="Snapshot"
+     FileOID="DEF.CDISCAD9710VLM" CreationDateTime="2026-01-01T00:00:00">
+  <Study OID="S1">
+    <MetaDataVersion OID="MDV.1" Name="CDISC-AD9710 fixture" DefineVersion="2.1.0" StandardName="ADaMIG" StandardVersion="1.3">
+      <ItemGroupDef OID="IG.ADLB" Name="ADLB" Repeating="Yes" Purpose="Analysis" SASDatasetName="ADLB">
+        <ItemRef ItemOID="IT.ADLB.STUDYID" OrderNumber="1" Mandatory="Yes"/>
+        <ItemRef ItemOID="IT.ADLB.USUBJID" OrderNumber="2" Mandatory="Yes"/>
+        <ItemRef ItemOID="IT.ADLB.PARAMCD" OrderNumber="3" Mandatory="Yes"/>
+        <ItemRef ItemOID="IT.ADLB.AVAL" OrderNumber="4" Mandatory="No" MethodOID="MT.AVAL"/>
+        <ItemRef ItemOID="IT.ADLB.ABLFL" OrderNumber="5" Mandatory="No"/>
+        <def:Class Name="BASIC DATA STRUCTURE"/>
+      </ItemGroupDef>
+      <ItemDef OID="IT.ADLB.STUDYID" Name="STUDYID" DataType="text" Length="20" def:CommentOID="COM.STD">
+        <Description><TranslatedText xml:lang="en">Study Identifier</TranslatedText></Description>
+      </ItemDef>
+      <ItemDef OID="IT.ADLB.USUBJID" Name="USUBJID" DataType="text" Length="20" def:CommentOID="COM.STD">
+        <Description><TranslatedText xml:lang="en">Unique Subject Identifier</TranslatedText></Description>
+      </ItemDef>
+      <ItemDef OID="IT.ADLB.PARAMCD" Name="PARAMCD" DataType="text" Length="8" def:CommentOID="COM.STD">
+        <Description><TranslatedText xml:lang="en">Parameter Code</TranslatedText></Description>
+      </ItemDef>
+      <ItemDef OID="IT.ADLB.AVAL" Name="AVAL" DataType="float" Length="8">
+        <Description><TranslatedText xml:lang="en">Analysis Value</TranslatedText></Description>
+      </ItemDef>
+      <ItemDef OID="IT.ADLB.ABLFL" Name="ABLFL" DataType="text" Length="8">
+        <Description><TranslatedText xml:lang="en">ABLFL</TranslatedText></Description>
+        <def:ValueListRef ValueListOID="VL.ADLB.ABLFL"/>
+      </ItemDef>
+      <ItemDef OID="IT.ADLB.ABLFL.ALT" Name="ABLFL" DataType="text" Length="8">
+        <Description><TranslatedText xml:lang="en">ABLFL (PARAMCD=ALT)</TranslatedText></Description>
+      </ItemDef>
+      <ItemDef OID="IT.ADLB.ABLFL.AST" Name="ABLFL" DataType="text" Length="8">
+        <Description><TranslatedText xml:lang="en">ABLFL (PARAMCD=AST)</TranslatedText></Description>
+      </ItemDef>
+      <def:ValueListDef OID="VL.ADLB.ABLFL">
+        <ItemRef ItemOID="IT.ADLB.ABLFL.ALT" OrderNumber="1" Mandatory="No" MethodOID="MT.ABLFL.ALT">
+          <def:WhereClauseRef WhereClauseOID="WC.PARAMCD.ALT"/>
+        </ItemRef>
+        <ItemRef ItemOID="IT.ADLB.ABLFL.AST" OrderNumber="2" Mandatory="No">
+          <def:WhereClauseRef WhereClauseOID="WC.PARAMCD.AST"/>
+        </ItemRef>
+      </def:ValueListDef>
+      <def:WhereClauseDef OID="WC.PARAMCD.ALT">
+        <RangeCheck SoftHard="Soft" def:ItemOID="IT.ADLB.PARAMCD" Comparator="EQ"><CheckValue>ALT</CheckValue></RangeCheck>
+      </def:WhereClauseDef>
+      <def:WhereClauseDef OID="WC.PARAMCD.AST">
+        <RangeCheck SoftHard="Soft" def:ItemOID="IT.ADLB.PARAMCD" Comparator="EQ"><CheckValue>AST</CheckValue></RangeCheck>
+      </def:WhereClauseDef>
+      <MethodDef OID="MT.ABLFL.ALT" Name="ABLFL for PARAMCD=ALT" Type="Computation">
+        <Description><TranslatedText xml:lang="en">Derivation of ABLFL for the ALT parameter.</TranslatedText></Description>
+      </MethodDef>
+      <MethodDef OID="MT.AVAL" Name="AVAL" Type="Computation">
+        <Description><TranslatedText xml:lang="en">LBSTRESN.</TranslatedText></Description>
+      </MethodDef>
+      <def:CommentDef OID="COM.STD">
+        <Description><TranslatedText xml:lang="en">Standard identifier.</TranslatedText></Description>
+      </def:CommentDef>
+    </MetaDataVersion>
+  </Study>
+</ODM>

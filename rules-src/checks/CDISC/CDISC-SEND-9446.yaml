@@ -1,0 +1,48 @@
+Core:
+  Id: "CDISC-SEND-9446"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the planned start of the assessment interval (--STINT)\
+  \ is definitely later than its planned end (--ENINT); the two state the start and\
+  \ the end of one interval relative to the --TPTREF anchor."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+Requirements:
+  Variables:
+    All:
+    - "--STINT"
+    - "--ENINT"
+Check:
+  expression: >-
+    not empty(--STINT) and not empty(--ENINT) and duration(--STINT) > duration(--ENINT)
+Outcome:
+  Message: "--STINT is later than --ENINT; the planned start of the assessment interval\
+    \ must not be later than its planned end."
+Source_Proposed:
+  Sheet_Issue: "#340"
+  Class: "FND"
+  Domain: "ALL"
+  Variable: "--STINT, --ENINT"
+  Plain_Text_Explanation: "--STINT and --ENINT specify the start and end of the period\
+    \ over which the assessment was evaluated, based on the --TPTREF anchor; they\
+    \ definitively state the bounds of the evaluation (SENDIG 3.1.1 section 4.4.7.2.3;\
+    \ SENDIG 3.1 alike). Both are ISO 8601 durations and may be negative (-PT1H).\
+    \ A start later than the end bounds no interval."
+  Condition: "--STINT ^= null AND --ENINT ^= null"
+  Rule: "--STINT <= --ENINT, compared as ISO 8601 durations"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SENDIG-GENETOX"
+    Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+  - Name: "SENDIG"
+    Version: "3.1"

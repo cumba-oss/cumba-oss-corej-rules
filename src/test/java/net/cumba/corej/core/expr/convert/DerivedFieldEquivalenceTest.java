@@ -105,6 +105,12 @@ class DerivedFieldEquivalenceTest
             // the sister's one dataset-level fact; its trigger not empty(--REASEX) is per record,
             // so the derivation would read Record. Authored Dataset is correct.
             "CDISC-SEND-9445",
+            // 2026-10-17 (rule round 2026-10-15-b, batch 2, R-SEND-L1-0009): CDISC-SEND-9450, no
+            // Define-XML supplied with the study - not define_available(). The Check reads no
+            // column and uses no operation, so the derivation ABSTAINS (generation refuses the
+            // rule without the field); one fact per study, so authored Study (owner 2026-10-16:
+            // "admit Study").
+            "CDISC-SEND-9450",
             // 2026-10-12 (rule round 2026-10-12, batch D item 2): FDA-SE9704, the FDA arm of
             // CDISC-SEND-9445 (the guarded sister of the --EXCLFL gate on FDA-SE2354). Same shape,
             // same reason: authored Dataset is correct, the derivation would read Record.

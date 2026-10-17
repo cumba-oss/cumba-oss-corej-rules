@@ -106,14 +106,22 @@ class CaseFoldedNameTestCensusTest
     // 2026-10-17 (rule round 2026-10-15-b batch 5 #7): 115 -> 116 rules / 193 -> 194 sites -
     // CDISC-SEND-0281 reads the whole TSVAL series through `upper(varname()) =~ /^TSVAL[0-9]*$/`.
     // Identity checked: with the pre-round SEND-0281 back the census is 115 / 193 again.
-    private static final int EXPECTED_FOLDED_RULES = 116;
+    // 2026-10-17 (rule round 2026-10-15-b batch 2, lane mints-b): 115 -> 116 rules, 193 -> 194
+    // sites - the minted CDISC-AD9712 selects its ANLzzFL by `upper(varname()) =~
+    // /^ANL[0-9]{2}FL$/`. Re-derived from a run.
+    // 2026-10-17 round merge: both moves together, 117 rules / 195 sites.
+    private static final int EXPECTED_FOLDED_RULES = 117;
 
-    private static final int EXPECTED_FOLDED_SITES = 194;
+    private static final int EXPECTED_FOLDED_SITES = 195;
 
     // 2026-10-16 (PLAN-ct-class-exemption-data-rules C9): +4 rules — FDA/PMDA-CT2001 / -CT2002
     // exempt RS clinical classifications by `upper(varname()) == "RSSTRESC" / "RSTESTCD" /
     // "RSTEST"` (3 sites each, +12 below).
-    private static final int EXPECTED_FOLDED_MEMBERSHIP_RULES = 54;
+    // 2026-10-17 (rule round 2026-10-15-b batch 2, lane mints-b): 54 -> 59, the minted ADaM
+    // rules anchored on their variable - CDISC-AD9705 (`== "DTYPE"`), AD9709 (`== "ARELTM"`),
+    // AD9710 (`== "ABLFL"`), AD9708 (`in ["AVISIT", "ATPT"]`), AD9711 (`in` the 17 population
+    // flags); one site each (+5 below).
+    private static final int EXPECTED_FOLDED_MEMBERSHIP_RULES = 59;
 
     // 2026-10-15 (rule round 2026-10-15, FDA/PMDA-SD1076): membership sites 124 -> 128, rules
     // unchanged. Each SD1076 now tests `upper(varname()) not in` the three core-filtered IG lists
@@ -121,7 +129,8 @@ class CaseFoldedNameTestCensusTest
     // 2026-10-16 (PLAN-ct-class-exemption-data-rules C9): 128 -> 140, the 12 RS exemption sites.
     // 2026-10-16 (PACK H fold PH-1, owner ruling (a)): 140 -> 144 — each of the four rules gains
     // the value-blind `upper(varname()) == "RSCAT"` disjunct (+1 site each, rules unchanged).
-    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 144;
+    // 2026-10-17 (rule round 2026-10-15-b batch 2): 144 -> 149, the five ADaM anchors above.
+    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 149;
 
     private static final Set<String> PREDICATES = Set.of("ends_with", "starts_with", "contains",
             "does_not_contain", "prefix_matches", "suffix_matches");

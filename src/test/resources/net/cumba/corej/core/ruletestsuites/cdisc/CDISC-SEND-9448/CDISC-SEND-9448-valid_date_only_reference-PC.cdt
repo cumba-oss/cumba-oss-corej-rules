@@ -1,0 +1,31 @@
+#!RuleTest
+#test CDISC-SEND-9448 expect=noViolation domain=PC
+#runLevel Info
+#library standard=sendig version=3-1-1
+#note "SENDIG 3.1.1 section 6.3.13.2 (PC PP Cross-domain Example 2, p. 144): PCRFTDTC is populated with only the date of dose as the time was not recorded. A date-only PCRFTDTC equals a datetime EXSTDTC of the same day (compared at the coarser precision) -> no finding, on both profiles."
+dataset PC label="Pharmacokinetics Concentrations"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col POOLID   type=Char label="Pool Identifier"
+col PCSEQ    type=Num  label="Sequence Number"
+col PCTESTCD type=Char label="Test Short Name"
+col PCTPTREF type=Char label="Time Point Reference"
+col PCRFTDTC type=Char label="Date/Time of Reference Point"
+---
+ABC-123 | PC | ABC-123-1001 |  | 1 | XYZ123 | Day 1 Dose | 2017-06-20
+ABC-123 | PC | ABC-123-1001 |  | 2 | XYZ123 | Day 7 Dose | 2017-06-26
+---
+
+dataset EX label="Exposure"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col EXSEQ   type=Num  label="Sequence Number"
+col EXTRT   type=Char label="Name of Treatment"
+col EXSTDTC type=Char label="Start Date/Time of Treatment"
+---
+ABC-123 | EX | ABC-123-1001 | 1 | XYZ-123 | 2017-06-20T09:49:39
+ABC-123 | EX | ABC-123-1001 | 2 | XYZ-123 | 2017-06-21T09:36:08
+ABC-123 | EX | ABC-123-1001 | 7 | XYZ-123 | 2017-06-26T09:08:40
+---

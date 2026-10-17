@@ -1,0 +1,40 @@
+Core:
+  Id: "CDISC-AD9712"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a BDS dataset contains an analysis flag ANLzzFL\
+  \ and, for a record, the study's define.xml either does not define that flag or\
+  \ defines it with no derivation method and no comment, neither on the variable nor\
+  \ in the value-level metadata that applies to the record."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Check:
+  expression: >-
+    upper(varname()) =~ /^ANL[0-9]{2}FL$/ and (empty(var_name("DEFINE")) or var_has_method("DEFINE")
+    == false and var_has_comment("DEFINE") == false and vlm_has_method(varname()) != true and
+    vlm_has_comment(varname()) != true)
+Outcome:
+  Message: "The define.xml does not define this analysis flag's (ANLzzFL) record-selection\
+    \ algorithm for this record: the flag is not defined there, or neither it nor\
+    \ the value-level metadata that applies to the record carries a derivation method\
+    \ or a comment."
+Source_Proposed:
+  Sheet_Issue: "#353"
+  Class: "BASIC DATA STRUCTURE"
+  Subclass: ""
+  SEND_SDTM_Domain: ""
+  Variable_or_Item: "ANLzzFL"
+  Natural_Language_Rule_Failure_Criteria: "ANLzzFL is present and the define.xml does\
+    \ not define it, or defines it with no derivation method and no comment on the\
+    \ variable or on the value-level metadata that applies to the record"
+  Rule_Failure_Criteria: "the record selection algorithm of ANLzzFL is not defined\
+    \ in variable metadata"
+  Condition_Failure: "ANLzzFL is present"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.3"

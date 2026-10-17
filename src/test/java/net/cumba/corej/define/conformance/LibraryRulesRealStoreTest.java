@@ -107,13 +107,16 @@ class LibraryRulesRealStoreTest
     private static final String MSG = "define-v21-msg-sdtm.xml";
 
     /**
-     * The 9 CDISC Define-XML 2.1 library rules (0263-B is the 2.0 leg). {@code DEFINE-XML-9001}
+     * The 10 CDISC Define-XML 2.1 library rules (0263-B is the 2.0 leg). {@code DEFINE-XML-9001}
      * reads the Library only for its label exemption (PLAN-define-rule-library-label); a SEND rule,
      * it executes over nothing on this SDTM define ({@link DefineXml9001RealStoreTest} runs it).
+     * {@code DEFINE-XML-9002} (rule round 2026-10-15-b, a comment only copies the CDISC Notes) is a
+     * SEND rule too: its {@code when:} drops every ItemRef here ({@link DefineXml9002RealStoreTest}
+     * runs it).
      */
     private static final Set<String> CDISC_21 = Set.of("DEFINE-XML-0067", "DEFINE-XML-0097",
             "DEFINE-XML-0098", "DEFINE-XML-0099", "DEFINE-XML-0149", "DEFINE-XML-0263",
-            "DEFINE-XML-0265", "DEFINE-XML-0266", "DEFINE-XML-9001");
+            "DEFINE-XML-0265", "DEFINE-XML-0266", "DEFINE-XML-9001", "DEFINE-XML-9002");
 
     /** The 5 PMDA Define-XML 2.1 library rules. */
     private static final Set<String> PMDA_21 = Set.of("PMDA-DD0116", "PMDA-DD0118", "PMDA-DD0124",
@@ -148,7 +151,7 @@ class LibraryRulesRealStoreTest
         Set<String> expected = new TreeSet<>(CDISC_21);
         expected.addAll(PMDA_21);
         assertEquals(expected, rules.keySet(), "Requires: library rules applicable at 2.1");
-        assertEquals(14, rules.size(), "9 CDISC + 5 PMDA");
+        assertEquals(15, rules.size(), "10 CDISC + 5 PMDA");
         return rules;
     }
 
