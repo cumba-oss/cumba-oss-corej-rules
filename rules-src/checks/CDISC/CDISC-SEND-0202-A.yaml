@@ -24,18 +24,18 @@ ExecutabilityHint:
     \ the earliest CLDTC of the CL records of that subject and mass (CLSPID = TFSPID).\
     \ Gaps: a record with a blank TFSPID is not judged, because its detection method\
     \ cannot be determined; a mass linked to CL or PM only through RELREC, not by\
-    \ --SPID, is not seen; a mass whose earliest CLDTC is not a complete date is not\
-    \ judged; a mass linked to both CL and PM whose earliest PMDTC cannot be determined\
-    \ (a partial or unreadable date) is judged by neither CDISC-SEND-0202-A nor CDISC-SEND-0203-A,\
-    \ because the domain of first detection cannot be decided; a study whose CL dataset\
-    \ lacks CLSPID or CLDTC skips the rule, and so does one whose PM dataset is present\
-    \ without PMSPID or PMDTC; a record whose first dose cannot be determined (no\
-    \ own EX record, or only partial or unreadable EXSTDTC values) is not judged,\
-    \ as its day count is missing (owner ruling batch 10 #39). A TFSPID typed differently\
-    \ from CLSPID or PMSPID (Char against Num) makes the rule ERROR. The study must\
-    \ define no pools (no POOLDEF dataset with POOLID): a pooled study is judged by\
-    \ CDISC-SEND-0202, and a study whose POOLDEF defines pools while EX has no POOLID\
-    \ is judged by CDISC-SEND-0202-B."
+    \ --SPID, is not seen; a mass whose earliest CLDTC has no complete date portion\
+    \ is not judged; a mass linked to both CL and PM whose earliest PMDTC cannot be\
+    \ determined (a partial or unreadable date) is judged by neither CDISC-SEND-0202-A\
+    \ nor CDISC-SEND-0203-A, because the domain of first detection cannot be decided;\
+    \ a study whose CL dataset lacks CLSPID or CLDTC skips the rule, and so does one\
+    \ whose PM dataset is present without PMSPID or PMDTC; a record whose first dose\
+    \ cannot be determined (no own EX record, or only partial or unreadable EXSTDTC\
+    \ values) is not judged, as its day count is missing (owner ruling batch 10 #39).\
+    \ A TFSPID typed differently from CLSPID or PMSPID (Char against Num) makes the\
+    \ rule ERROR. The study must define no pools (no POOLDEF dataset with POOLID):\
+    \ a pooled study is judged by CDISC-SEND-0202, and a study whose POOLDEF defines\
+    \ pools while EX has no POOLID is judged by CDISC-SEND-0202-B."
 Scope:
   Domains:
     Include:
@@ -78,7 +78,7 @@ Bindings:
 Check:
   expression: >-
     not empty(TFSPID) and not empty(TFDETECT) and tuple(USUBJID, TFSPID) in $own_masses and
-    is_complete_date(trim($own_date)) and (tuple(USUBJID, TFSPID) not in $other_masses or not
+    is_complete_date_part(trim($own_date)) and (tuple(USUBJID, TFSPID) not in $other_masses or not
     empty($other_minus_own) and $other_minus_own >= 0) and not empty($days_to_detection) and
     TFDETECT != $days_to_detection
 Outcome:

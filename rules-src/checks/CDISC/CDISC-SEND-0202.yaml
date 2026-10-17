@@ -24,9 +24,9 @@ ExecutabilityHint:
     \ CLDTC of the CL records of that subject and mass (CLSPID = TFSPID). Gaps: a\
     \ record with a blank TFSPID is not judged, because its detection method cannot\
     \ be determined; a mass linked to CL or PM only through RELREC, not by --SPID,\
-    \ is not seen; a mass whose earliest CLDTC is not a complete date is not judged;\
-    \ a mass linked to both CL and PM whose earliest PMDTC cannot be determined (a\
-    \ partial or unreadable date) is judged by neither CDISC-SEND-0202 nor CDISC-SEND-0203,\
+    \ is not seen; a mass whose earliest CLDTC has no complete date portion is not\
+    \ judged; a mass linked to both CL and PM whose earliest PMDTC cannot be determined\
+    \ (a partial or unreadable date) is judged by neither CDISC-SEND-0202 nor CDISC-SEND-0203,\
     \ because the domain of first detection cannot be decided; a study whose CL dataset\
     \ lacks CLSPID or CLDTC skips the rule, and so does one whose PM dataset is present\
     \ without PMSPID or PMDTC; a record whose first dose cannot be determined (no\
@@ -91,7 +91,7 @@ Bindings:
 Check:
   expression: >-
     not empty(TFSPID) and not empty(TFDETECT) and tuple(USUBJID, TFSPID) in $own_masses and
-    is_complete_date(trim($own_date)) and (tuple(USUBJID, TFSPID) not in $other_masses or not
+    is_complete_date_part(trim($own_date)) and (tuple(USUBJID, TFSPID) not in $other_masses or not
     empty($other_minus_own) and $other_minus_own >= 0) and not empty($days_to_detection) and
     TFDETECT != $days_to_detection
 Outcome:

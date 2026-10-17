@@ -8,8 +8,8 @@ Description: "Raise an error when a tumor record's mass identifier (TFSPID) is p
   \ the tumor was first detected at necropsy, and its populated TFDETECT does not\
   \ equal the number of days from the earliest dose date (earliest EXSTDTC of the\
   \ subject's own EX records; the study defines no pools (no POOLDEF dataset with\
-  \ POOLID)) to the subject's disposition date (DS.DSSTDTC, a complete date), plus\
-  \ one (first dose day = day 1)."
+  \ POOLID)) to the subject's disposition date (DS.DSSTDTC, read by its complete date\
+  \ portion), plus one (first dose day = day 1)."
 Executability: "Partially Executable"
 ExecutabilityHint:
   Category: "partially executable"
@@ -31,7 +31,7 @@ ExecutabilityHint:
     \ an MA dataset without MASPID links no record, so CDISC-SEND-0204-A finds no\
     \ tumor first detected at necropsy and CDISC-SEND-0205-A judges those tumors by\
     \ the same formula, a necropsy finding then being reported under CDISC-SEND-0205-A's\
-    \ id; a subject without a DS record, or whose DSSTDTC is not a complete date,\
+    \ id; a subject without a DS record, or whose DSSTDTC has no complete date portion,\
     \ is not judged; a record whose first dose cannot be determined (no own EX record,\
     \ or only partial or unreadable EXSTDTC values) is not judged, as its day count\
     \ is missing (owner ruling batch 10 #39). The study must define no pools (no POOLDEF\
@@ -81,9 +81,10 @@ Bindings:
   expression: "date_diff_days(DS.DSSTDTC, $own_first_dose) + 1"
 Check:
   expression: >-
-    not empty(TFSPID) and not empty(TFDETECT) and is_complete_date(DS.DSSTDTC) and tuple(USUBJID,
-    TFSPID) not in $cl_masses and tuple(USUBJID, TFSPID) not in $pm_masses and tuple(USUBJID,
-    TFSPID) in $ma_masses and not empty($days_to_disposition) and TFDETECT != $days_to_disposition
+    not empty(TFSPID) and not empty(TFDETECT) and is_complete_date_part(DS.DSSTDTC) and
+    tuple(USUBJID, TFSPID) not in $cl_masses and tuple(USUBJID, TFSPID) not in $pm_masses and
+    tuple(USUBJID, TFSPID) in $ma_masses and not empty($days_to_disposition) and TFDETECT !=
+    $days_to_disposition
 Outcome:
   Message: "TFDETECT does not equal (DSSTDTC - the earliest EXSTDTC of the subject's\
     \ own EX records; the study defines no pools) + 1 for a tumor first detected at\
