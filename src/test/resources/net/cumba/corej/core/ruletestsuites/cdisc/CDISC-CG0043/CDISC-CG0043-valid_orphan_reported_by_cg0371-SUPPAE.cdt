@@ -1,0 +1,27 @@
+#!RuleTest
+#test CDISC-CG0043 expect=noViolation domain=SUPPAE
+#note "Round 2026-10-15-b batch 1 #5 (owner 2026-10-16): the AESOSP qualifier points at AE record 2, which does not exist. The rule's subject is the PARENT AE record's AESMIE (sheet Variable AESMIE, Rule AESMIE = Y); with no parent there is no AESMIE to judge, so AE._matched_ keeps the rule silent and the orphan is CDISC-CG0371's finding (FDA/PMDA-SD0077). Was invalid-no_parent under FDA-SD1143: before the fix the unmatched merge left AE.AESMIE missing and the negative leaf != Y fired."
+#library standard=sdtmig version=3-4
+dataset SUPPAE label="Supplemental Qualifiers for AE"
+col STUDYID  type=Char
+col RDOMAIN  type=Char
+col USUBJID  type=Char
+col IDVAR    type=Char
+col IDVARVAL type=Char
+col QNAM     type=Char
+col QLABEL   type=Char
+col QVAL     type=Char
+---
+S1 | AE | 001 | AESEQ | 2 | AESOSP | Other Medically Important SAE | Description text
+---
+
+dataset AE label="Adverse Events"
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col AESEQ   type=Num
+col AETERM  type=Char
+col AESMIE  type=Char
+---
+S1 | AE | 001 | 1 | HEADACHE | Y
+---

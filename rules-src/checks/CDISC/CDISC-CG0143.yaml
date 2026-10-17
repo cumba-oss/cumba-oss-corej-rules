@@ -2,10 +2,12 @@ Core:
   Id: "CDISC-CG0143"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when the earliest Disposition (DS) record for a subject\
-  \ indicates that informed consent was obtained, but the Subject Reference Start\
-  \ Date/Time of Informed Consent (RFICDTC) in the Demographics (DM) domain does not\
-  \ equal that earliest Start Date/Time of Disposition Event (DSSTDTC)."
+Description: "Raise an error when the Subject Reference Start Date/Time of Informed\
+  \ Consent (RFICDTC) in the Demographics (DM) domain does not equal the earliest\
+  \ Start Date/Time of Disposition Event (DSSTDTC) among the subject's informed-consent\
+  \ records (DSDECOD equals 'INFORMED CONSENT OBTAINED'); the finding is reported\
+  \ on that earliest informed-consent record, and a DS record of another kind dated\
+  \ earlier does not matter."
 Executability: "Partially Executable - Possible Underreporting"
 Scope:
   Domains:
@@ -29,15 +31,16 @@ Match_Datasets:
   Cardinality: "n:1"
   Name: "DM"
 Bindings:
-- name: "$min_ds_dsstdtc"
-  expression: "min_date(DSSTDTC, domain=\"DS\", group=[USUBJID])"
+- name: "$min_ic_hull_dsstdtc"
+  expression: "min_date(DSSTDTC, domain=\"DS\", group=[USUBJID], filter=(DSDECOD==\"\
+    INFORMED CONSENT OBTAINED\"))"
 - name: "$min_ic_dsstdtc"
   expression: "min_date(DSSTDTC, domain=\"DS\", group=[USUBJID], filter=(DSDECOD==\"\
     INFORMED CONSENT OBTAINED\"), ties=\"precise\")"
 Check:
   expression: >-
-    DSDECOD == "INFORMED CONSENT OBTAINED" and not empty(DSSTDTC) and DSSTDTC == $min_ds_dsstdtc and
-    not empty(DM.RFICDTC) and DM.RFICDTC != $min_ic_dsstdtc
+    DSDECOD == "INFORMED CONSENT OBTAINED" and not empty(DSSTDTC) and DSSTDTC ==
+    $min_ic_hull_dsstdtc and not empty(DM.RFICDTC) and DM.RFICDTC != $min_ic_dsstdtc
 Outcome:
   Message: "RFICDTC does not equal the earliest DSSTDTC for the subject's informed\
     \ consent record in the DS dataset."

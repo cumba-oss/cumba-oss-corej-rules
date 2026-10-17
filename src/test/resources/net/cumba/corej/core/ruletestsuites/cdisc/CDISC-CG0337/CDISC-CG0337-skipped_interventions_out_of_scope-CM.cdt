@@ -1,0 +1,16 @@
+#!RuleTest
+#test CDISC-CG0337 expect=skipped domain=CM
+#note "Round 2026-10-15-b batch 4 Q2 (owner 2026-10-16): the scope is narrowed to EVENTS, the authority row's Class EVT (as CDISC-CG0339 / CG0340); a CM (INTERVENTIONS) dataset is out of scope and the rule skips. Interventions are covered by FDA-SD1039 / SD1040. Was invalid-CM (it fired on row 2's CMCAT Aspirin = CMDECOD ASPIRIN under the EVENTS + INTERVENTIONS scope)."
+#library standard=sdtmig version=3-4
+dataset CM class=INTERVENTIONS label="Concomitant/Concomitant Medications"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col CMSEQ   type=Num  label="Sequence Number"
+col CMTRT   type=Char label="Reported Name of Drug, Med, or Therapy"
+col CMDECOD type=Char label="Standardized Medication Name"
+col CMCAT   type=Char label="Category for Medication"
+---
+CDISCPILOT01 | CM | 01-701-1015 | 1 | TYLENOL | PARACETAMOL | ANALGESIC
+CDISCPILOT01 | CM | 01-701-1015 | 2 | ASA | ASPIRIN | Aspirin
+---

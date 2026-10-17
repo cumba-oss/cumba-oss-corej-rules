@@ -49,6 +49,16 @@ import org.junit.jupiter.api.TestFactory;
  * </p>
  *
  * <p>
+ * ⚑ <b>The SUPPAE→AE class is gone since 2026-10-17</b> (rule round 2026-10-15-b, batch 4, owner
+ * 2026-10-16): {@code FDA-SD1143} was turned round to its PMDA twin's direction (on AE: an
+ * {@code AESMIE = 'Y'} record without a SUPPAE {@code AESOSP} description), and
+ * {@code CDISC-CG0043} gained {@code AE._matched_} (batch 1 #5), so the two no longer share a Check
+ * and {@code CG0043} is the class's only member. Its scenarios, including the ones that were
+ * authored under {@code fda/FDA-SD1143}, live in {@code cdisc/CDISC-CG0043} and run under the CDISC
+ * factory; a one-member class would replay a rule against itself.
+ * </p>
+ *
+ * <p>
  * The scenario files themselves also run under their own family factory (the base directory's own
  * family) with the full location assertions; this class adds the cross-family identity contract,
  * including the split-LB scenarios whose parent resolves through the {@code SplitDomainResolution}
@@ -62,10 +72,8 @@ class SplitUnionTwinScenarioTest
     {
     }
 
-    private static final List<TwinClass> TWIN_CLASSES = List.of(
-            new TwinClass("cdisc/CDISC-CG0371",
-                    List.of("CDISC-CG0371", "FDA-SD0077", "PMDA-SD0077")),
-            new TwinClass("fda/FDA-SD1143", List.of("FDA-SD1143", "CDISC-CG0043")));
+    private static final List<TwinClass> TWIN_CLASSES = List.of(new TwinClass("cdisc/CDISC-CG0371",
+            List.of("CDISC-CG0371", "FDA-SD0077", "PMDA-SD0077")));
 
     private static final Path RESOURCE_BASE = Path.of(System.getProperty("projectBasedir"),
             "src/test/resources/net/cumba/corej/core/ruletestsuites");

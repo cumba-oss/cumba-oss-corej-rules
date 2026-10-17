@@ -121,6 +121,8 @@ class CaseFoldedNameTestCensusTest
     // 2026-10-16 (PLAN-ct-class-exemption-data-rules C9): +4 rules — FDA/PMDA-CT2001 / -CT2002
     // exempt RS clinical classifications by `upper(varname()) == "RSSTRESC" / "RSTESTCD" /
     // "RSTEST"` (3 sites each, +12 below).
+    // 2026-10-17 (rule round 2026-10-15-b, batch 1 #6): 54 -> 55 — FDA-CT2002-A, the SEND split
+    // sibling of FDA-CT2002, carries the parent's RS exemption (+4 sites below).
     // 2026-10-17 (rule round 2026-10-15-b batch 2, lane mints-b): 54 -> 59, the minted ADaM
     // rules anchored on their variable - CDISC-AD9705 (`== "DTYPE"`), AD9709 (`== "ARELTM"`),
     // AD9710 (`== "ABLFL"`), AD9708 (`in ["AVISIT", "ATPT"]`), AD9711 (`in` the 17 population
@@ -132,7 +134,7 @@ class CaseFoldedNameTestCensusTest
     // exemption, i.e. the four `upper(varname()) == "RSCAT" / "RSSTRESC" / "RSTESTCD" / "RSTEST"`
     // name tests (+4 sites, one rule). Re-derived from a run, not nudged.
     // 2026-10-17 round merge (mints-b +5, mints-a +1): 60 rules / 153 sites.
-    private static final int EXPECTED_FOLDED_MEMBERSHIP_RULES = 60;
+    private static final int EXPECTED_FOLDED_MEMBERSHIP_RULES = 61;
 
     // 2026-10-15 (rule round 2026-10-15, FDA/PMDA-SD1076): membership sites 124 -> 128, rules
     // unchanged. Each SD1076 now tests `upper(varname()) not in` the three core-filtered IG lists
@@ -140,8 +142,10 @@ class CaseFoldedNameTestCensusTest
     // 2026-10-16 (PLAN-ct-class-exemption-data-rules C9): 128 -> 140, the 12 RS exemption sites.
     // 2026-10-16 (PACK H fold PH-1, owner ruling (a)): 140 -> 144 — each of the four rules gains
     // the value-blind `upper(varname()) == "RSCAT"` disjunct (+1 site each, rules unchanged).
+    // 2026-10-17 (rule round 2026-10-15-b, batch 1 #6): 144 -> 148 — FDA-CT2002-A's four RS
+    // exemption sites (RSCAT / RSSTRESC / RSTESTCD / RSTEST), copied with the split.
     // 2026-10-17 (rule round 2026-10-15-b batch 2): 144 -> 149, the five ADaM anchors above.
-    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 153;
+    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 157;
 
     private static final Set<String> PREDICATES = Set.of("ends_with", "starts_with", "contains",
             "does_not_contain", "prefix_matches", "suffix_matches");

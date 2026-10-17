@@ -1,0 +1,18 @@
+#!RuleTest
+#test CDISC-CG0201 expect=violation domain=RELREC
+#note "The explicit collapse pin (rule round 2026-10-15-b, batch 1 #12 item 6): the data of invalid_multiple before its enrichment. IDVARVAL and USUBJID are blank on EVERY record, so both Message_Folded triggers are decided and the two offending rows fold into ONE dataset-level finding (PLAN-message-folded-corpus-alignment)."
+#library standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=1 nameOnly=IDVAR
+dataset RELREC label="Related Records"
+col STUDYID  type=Char label="Study Identifier"
+col RDOMAIN  type=Char label="Related Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col IDVAR    type=Char label="Identifying Variable"
+col IDVARVAL type=Char label="Identifying Variable Value"
+col RELTYPE  type=Char label="Relationship Type"
+col RELID    type=Char label="Relationship Identifier"
+---
+S1 | AE |  | AESEQ   |  | ONE  | R01
+S1 | CM |  | CMSEQ   |  | MANY | R01
+S1 | LB |  | LBGRPID |  | ONE  | R02

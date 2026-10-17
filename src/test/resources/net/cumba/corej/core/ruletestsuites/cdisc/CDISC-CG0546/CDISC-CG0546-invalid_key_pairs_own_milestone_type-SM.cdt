@@ -1,0 +1,28 @@
+#!RuleTest
+#test CDISC-CG0546 expect=violation domain=SM
+#note "Round 2026-10-15-b batch 1 #10 (owner 2026-10-16): a join-key probe. Two milestone types, both in TM: HYPOGLYCEMIC EVENT is repeatable (TMRPT=Y), DIAGNOSIS is not (TMRPT=N). Both SM records carry a MIDS without a numeric suffix; the TM join on MIDSTYPE pairs each record with its OWN type, so only the repeatable one fires (row 2). A join that paired SM records with another type's TM record (a key without MIDSTYPE) would read TMRPT=Y for the DIAGNOSIS record too: this scenario reds."
+#library standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=2 MIDS=HYPO
+dataset SM label="Subject Disease Milestones"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col SMSEQ    type=Num  label="Sequence Number"
+col MIDS     type=Char label="Disease Milestone Instance Name"
+col MIDSTYPE type=Char label="Disease Milestone Type"
+col SMSTDTC  type=Char label="Start Date/Time of Milestone"
+---
+CDISCPILOT01 | SM | 01-701-1015 | 1 | DIAGNOSIS | DIAGNOSIS          | 2013-01-10
+CDISCPILOT01 | SM | 01-701-1015 | 2 | HYPO      | HYPOGLYCEMIC EVENT | 2014-01-20
+---
+
+dataset TM label="Trial Disease Milestones"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col MIDSTYPE type=Char label="Disease Milestone Type"
+col TMRPT    type=Char label="Disease Milestone Repetition Indicator"
+---
+CDISCPILOT01 | TM | HYPOGLYCEMIC EVENT | Y
+CDISCPILOT01 | TM | DIAGNOSIS          | N
+---

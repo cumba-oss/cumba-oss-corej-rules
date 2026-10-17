@@ -1,0 +1,17 @@
+#!RuleTest
+#test CDISC-CG0376 expect=violation domain=TD
+#note "Round 2026-10-15-b batch 5 #6 (owner 2026-10-17: report it). SDTMIG TD, TDSTOFF: 'The value of this variable will be either zero or a positive value and will be represented in ISO 8601 character format' (3.2 / 3.3 / 3.4); the IG's TD examples write the zero offset as P0D. Row 1's bare '0' is a zero but not an ISO 8601 duration -> fires (the old Check exempted the literal '0'). Row 2 (P0D) and row 3 (P48W) are ISO 8601 durations, zero and positive -> silent."
+#library standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=1 TDORDER=1
+dataset TD class="TRIAL DESIGN" label="Trial Disease Assessments"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col TDORDER  type=Num  label="Order of Assessment Schedule"
+col TDANCVAR type=Char label="Anchor Variable Name"
+col TDSTOFF  type=Char label="Offset from the Anchor"
+---
+ABC123 | TD | 1 | ANCH1DT | 0
+ABC123 | TD | 2 | ANCH1DT | P0D
+ABC123 | TD | 3 | ANCH1DT | P48W
+---

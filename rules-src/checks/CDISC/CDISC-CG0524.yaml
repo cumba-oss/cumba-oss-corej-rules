@@ -3,9 +3,11 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise an error when a subject's actual arm is empty (ARMNRS indicates\
-  \ Screen Failure, Not Assigned, Assigned Not Treated, or Unplanned Treatment) but\
-  \ the Actual Arm Code (ACTARMCD) is populated; ACTARMCD must be empty for any of\
-  \ these ARMNRS reasons."
+  \ Screen Failure, Not Assigned, Screening Not Completed, Assigned Not Treated, or\
+  \ Unplanned Treatment) but the Actual Arm Code (ACTARMCD) is populated; ACTARMCD\
+  \ must be empty for any of these ARMNRS reasons. The first three are the not-assigned\
+  \ reasons CDISC-CG0523 shares for ARMCD; the last two leave ARMCD populated (DM\
+  \ assumption 4a.3), so only ACTARMCD is judged for them."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -17,11 +19,12 @@ Requirements:
     - "ARMNRS"
 Check:
   expression: >-
-    ARMNRS in ["SCREEN FAILURE", "NOT ASSIGNED", "ASSIGNED, NOT TREATED", "UNPLANNED TREATMENT"] and
-    not empty(ACTARMCD)
+    ARMNRS in ["SCREEN FAILURE", "NOT ASSIGNED", "SCREENING NOT COMPLETED", "ASSIGNED, NOT TREATED",
+    "UNPLANNED TREATMENT"] and not empty(ACTARMCD)
 Outcome:
   Message: "ACTARMCD is populated for a subject whose actual arm is empty (ARMNRS\
-    \ indicates Screen Failure, Not Assigned, Assigned Not Treated, or Unplanned Treatment)."
+    \ indicates Screen Failure, Not Assigned, Screening Not Completed, Assigned Not\
+    \ Treated, or Unplanned Treatment)."
 Source:
   Class: "SPC"
   Domain: "DM"

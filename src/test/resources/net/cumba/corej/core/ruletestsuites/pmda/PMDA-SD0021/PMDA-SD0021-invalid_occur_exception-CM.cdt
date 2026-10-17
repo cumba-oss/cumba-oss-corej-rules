@@ -1,9 +1,10 @@
 #!RuleTest
 #test PMDA-SD0021 expect=violation domain=CM
-#note "Interventions branch, no STAT / DUR columns; the CMENDTC column is present but blank on every row, satisfying the Any gate [--ENDTC, --ENRF, --ENRTPT, --DUR] while leaving the end-timepoint leaves empty-true. Row 1: CMOCCUR=Y (!= 'N') -> fires. Row 2: CMOCCUR=N is the exception -> clean. Row 3: CMOCCUR empty -> empty != 'N' is TRUE (operator-examples B.1) -> fires. Only OCCUR exactly 'N' excepts."
+#note "Interventions branch, no STAT / DUR columns; the CMENDTC column is present but blank on every row, satisfying the Any gate [--ENDTC, --ENRF, --ENRTPT, --DUR] while leaving the end-timepoint leaves empty-true. Row 1: CMOCCUR=Y (!= 'N') -> fires. Row 2: CMOCCUR=N is the exception -> clean. Row 3: CMOCCUR empty -> empty != 'N' is TRUE (operator-examples B.1) -> fires. Only OCCUR exactly 'N' excepts. ⚑ Enriched 2026-10-17 (rule round 2026-10-15-b, batch 1 #12 item 6): row 4 has CMENDTC populated (an end time point, silent), so the collapse trigger CMENDTC is no longer blank on every record and the per-row verdict is exercised again: rows 1 and 3 fire as two findings. The collapsed form is pinned by invalid_occur_exception_collapsed-CM."
 #library standard=sdtmig version=3-4
-#expectViolationCount 1
+#expectViolationCount 2
 #expectViolationAt row=1 CMSEQ=1
+#expectViolationAt row=3 CMSEQ=3
 dataset CM class=INTERVENTIONS
 col STUDYID  type=Char
 col DOMAIN   type=Char
@@ -16,3 +17,4 @@ col CMENDTC  type=Char
 S1 | CM | 001 | 1 | ASPIRIN     | Y |
 S1 | CM | 001 | 2 | IBUPROFEN   | N |
 S1 | CM | 001 | 3 | PARACETAMOL |   |
+S1 | CM | 001 | 4 | METFORMIN   | Y | 2020-02-01

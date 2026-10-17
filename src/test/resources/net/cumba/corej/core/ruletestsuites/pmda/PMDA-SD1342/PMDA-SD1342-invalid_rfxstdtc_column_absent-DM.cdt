@@ -1,0 +1,14 @@
+#!RuleTest
+#test PMDA-SD1342 expect=violation domain=DM
+#note "Round 2026-10-15-b batch 5 #9 (owner 2026-10-17: the SD0024 treatment). DM has no RFXSTDTC column, yet RFXENDTC (last study treatment) is populated: a last-treatment date without a first-treatment date is a finding also when the column is absent (RFXSTDTC is Permissible in SENDIG DM, where no Expected-variable rule reports it). RFXSTDTC left Requirements.Variables.All, so the rule runs; the absent column decides every record and the finding folds to ONE dataset-level finding under Outcome.Message_Folded. Was valid_rfxstdtc_absent-DM (expect=skipped), which pinned the gate: wave TA-4/TA-5 (CL-D) had gated the column because the engine then read it as empty on every row."
+#library standard=sdtmig version=3-4
+#expectViolationCount 1
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col SUBJID   type=Char label="Subject Identifier for the Study"
+col RFSTDTC  type=Char label="Subject Reference Start Date/Time"
+col RFXENDTC type=Char label="Date/Time of Last Study Treatment"
+---
+S1 | DM | 001 | 001 | 2020-01-01 | 2020-03-15

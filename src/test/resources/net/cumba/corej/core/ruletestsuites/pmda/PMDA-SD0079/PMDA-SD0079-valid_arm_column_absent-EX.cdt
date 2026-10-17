@@ -1,0 +1,28 @@
+#!RuleTest
+#test PMDA-SD0079 expect=noViolation domain=EX
+#note "DM has no ARM column (round 2026-10-15-b batch 1 #3, owner 2026-10-16: in-Check form). Every subject has a real ARMCD, so nobody is unassigned and the rule is silent. Before the fix empty(DM.ARM) was TRUE on the absent column and every non-run-in EX record fired (here 3 of 4; measured 581 on the pilot). The absence of ARM itself (Req <= 3.2, Exp 3.3/3.4, metadata store) is reported by the required / expected-variable rules PMDA-SD0056 / -SD0057, so the gate is var_exists(\"DM.ARM\") inside the Check (verdict 2-2)."
+#library standard=sdtmig version=3-4
+dataset EX class=INTERVENTIONS label="Exposure"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col EXSEQ   type=Num  label="Sequence Number"
+col EXTRT   type=Char label="Name of Treatment"
+col EPOCH   type=Char label="Epoch"
+---
+S1 | EX | 001 | 1 | DRUG A | RUN-IN
+S1 | EX | 001 | 2 | DRUG A | TREATMENT
+S1 | EX | 002 | 1 | DRUG A | TREATMENT
+S1 | EX | 003 | 1 | DRUG B | TREATMENT
+---
+
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col ARMCD   type=Char label="Planned Arm Code"
+---
+S1 | DM | 001 | ARM1
+S1 | DM | 002 | ARM1
+S1 | DM | 003 | ARM2
+---

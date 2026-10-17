@@ -2215,18 +2215,18 @@ Check:
   expression: 'not empty(DSSTDTC) and DSDECOD == "INFORMED CONSENT OBTAINED" and present_on_multiple_rows_within(DSDECOD, within=USUBJID) and $min_ds_dsstdtc == DSSTDTC and $min_ds_dsstdtc != DM.RFICDTC'
 ```
 
-**The two tie modes side by side** — `CDISC-CG0143`'s earliest-record selector, an ordering
-question that keeps the default hull (and so no `ties=`); its copy check reads a second,
-informed-consent-filtered binding with `ties="precise"`:
+**The two tie modes side by side** — `CDISC-CG0143`'s earliest-consent-record selector, an
+ordering question that keeps the default hull (and so no `ties=`); its copy check reads a second
+binding over the same informed-consent records with `ties="precise"`:
 
 ```yaml
 Bindings:
-- name: "$min_ds_dsstdtc"
-  expression: 'min_date(DSSTDTC, domain="DS", group=[USUBJID])'
+- name: "$min_ic_hull_dsstdtc"
+  expression: 'min_date(DSSTDTC, domain="DS", group=[USUBJID], filter=(DSDECOD=="INFORMED CONSENT OBTAINED"))'
 - name: "$min_ic_dsstdtc"
   expression: 'min_date(DSSTDTC, domain="DS", group=[USUBJID], filter=(DSDECOD=="INFORMED CONSENT OBTAINED"), ties="precise")'
 Check:
-  expression: 'DSDECOD == "INFORMED CONSENT OBTAINED" and not empty(DSSTDTC) and DSSTDTC == $min_ds_dsstdtc and not empty(DM.RFICDTC) and DM.RFICDTC != $min_ic_dsstdtc'
+  expression: 'DSDECOD == "INFORMED CONSENT OBTAINED" and not empty(DSSTDTC) and DSSTDTC == $min_ic_hull_dsstdtc and not empty(DM.RFICDTC) and DM.RFICDTC != $min_ic_dsstdtc'
 ```
 
 **When there is nothing to answer** — **missing**, as for `max_date`.

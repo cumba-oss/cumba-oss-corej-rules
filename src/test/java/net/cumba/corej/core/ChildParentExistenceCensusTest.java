@@ -58,9 +58,13 @@ import org.junit.jupiter.api.Test;
 class ChildParentExistenceCensusTest
 {
 
-    /** (rule \t qualified read) → packages judged. Measured at W4 (both corpora identical). */
-    private static final Map<String, Integer> EXPECTED_JUDGED = Map.of("CDISC-CG0043\tAE.AESMIE", 3,
-            "FDA-SD1143\tAE.AESMIE", 4);
+    /**
+     * (rule \t qualified read) → packages judged. Measured at W4 (both corpora identical).
+     * {@code FDA-SD1143} left on 2026-10-17 (rule round 2026-10-15-b, batch 4): turned to its PMDA
+     * twin's AE-primary direction, it carries no {@code Child} entry any more.
+     */
+    private static final Map<String, Integer> EXPECTED_JUDGED = Map.of("CDISC-CG0043\tAE.AESMIE",
+            3);
 
     /** rule → packages whose parent reads are data-derived (the per-row pointer rules). */
     private static final Map<String, Integer> EXPECTED_DYNAMIC = Map.of("CDISC-CG0371", 3,

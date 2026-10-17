@@ -1,0 +1,27 @@
+#!RuleTest
+#test CDISC-CG0043 expect=noViolation domain=SUPPAE
+#note "Round 2026-10-15-b batch 1 #5 (owner 2026-10-16). A SUBJECT-level AESOSP qualifier (IDVAR and IDVARVAL blank) names no AE record, so there is no parent AESMIE to judge: AE._matched_ is false and the rule is silent (the record-level placement is not this rule's question). Subject 001's AE record has AESMIE=N; before the fix the unmatched merge left AE.AESMIE missing and the record fired."
+#library standard=sdtmig version=3-4
+dataset SUPPAE label="Supplemental Qualifiers for AE"
+col STUDYID  type=Char
+col RDOMAIN  type=Char
+col USUBJID  type=Char
+col IDVAR    type=Char
+col IDVARVAL type=Char
+col QNAM     type=Char
+col QLABEL   type=Char
+col QVAL     type=Char
+---
+S1 | AE | 001 |  |  | AESOSP | Other Medically Important SAE | Description text
+---
+
+dataset AE label="Adverse Events"
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col AESEQ   type=Num
+col AETERM  type=Char
+col AESMIE  type=Char
+---
+S1 | AE | 001 | 1 | HEADACHE | N
+---

@@ -7,7 +7,8 @@ Description: "Raise an informational issue when a non-empty value is not a term 
   \ for the variable. A variable should be populated with terms from its CDISC codelist;\
   \ because new terms may be added to an extensible codelist, a legitimately-added\
   \ term is also flagged by this check; on an RS clinical-classification record (RSCAT\
-  \ a term of the bound CT's CCCAT codelist) RSCAT, RSSTRESC and the instrument's\
+  \ a term of the bound CT's CCCAT codelist) RSCAT, RSSTRESC (unless RSTESTCD is a\
+  \ term of the Library's oncology test-code list, ONCRTSCD) and the instrument's\
   \ own RSTESTCD / RSTEST terms are not judged against the Library's oncology lists."
 Severity: "Warning"
 Executability: "Partially Executable - Possible Overreporting"
@@ -25,13 +26,15 @@ Bindings:
 - name: "$cc_test_names"
   expression: "ct_class_terms(ct_class=\"Clinical Classification\", ct_role=\"Test\
     \ Name\")"
+- name: "$onc_test_codes"
+  expression: "var_codelist_coded_values(\"RSTESTCD\", \"LIBRARY\")"
 Check:
   expression: >-
     var_codelist_extensible("LIBRARY") == true and not empty(var_codelist_coded_values("LIBRARY"))
     and not empty(value()) and value() not in var_codelist_coded_values("LIBRARY") and not (RSCAT in
-    $cc_categories and (upper(varname()) == "RSCAT" or upper(varname()) == "RSSTRESC" or
-    upper(varname()) == "RSTESTCD" and value() in $cc_test_codes or upper(varname()) == "RSTEST" and
-    value() in $cc_test_names))
+    $cc_categories and (upper(varname()) == "RSCAT" or upper(varname()) == "RSSTRESC" and RSTESTCD
+    not in $onc_test_codes or upper(varname()) == "RSTESTCD" and value() in $cc_test_codes or
+    upper(varname()) == "RSTEST" and value() in $cc_test_names))
 Outcome:
   Message: "The value is not a term in the extensible CDISC controlled terminology\
     \ codelist the CDISC Library defines for this variable; new terms may be added\
@@ -39,6 +42,8 @@ Outcome:
     \ or subset of an existing standard term."
   Output_Variables:
   - "!RSCAT"
+  - "!RSTESTCD"
+  - "!$onc_test_codes"
 Source:
   Message: "Variable value not found in extensible codelist"
   Description: "Variable should be populated with terms from its CDISC controlled\

@@ -20,14 +20,14 @@ import org.yaml.snakeyaml.Yaml;
  * DT review M3 (PACK H fold; {@code PLAN-date-extreme-precision-tie}): the roster of the authored
  * bindings that carry {@code ties="precise"} — the copy checks, whose derivation copies the extreme
  * as precisely as it is known ({@code D130}) — and the ONE hull call beside them,
- * {@code CDISC-CG0143}'s earliest-record selector {@code $min_ds_dsstdtc}, an ORDERING question
- * that keeps the default. A roster, not a count: a {@code ties="precise"} dropped from a copy check
- * reds here naming the binding (twelve of the twenty calls have no scenario that would move), one
- * added to an ordering binding reds here too, and so does a second hull call in a rule that
- * otherwise copies. A {@code ties=} anywhere else in a rule's executable text — its {@code Check},
- * a {@code Match_Datasets} entry's {@code Filter}, any entry but {@code Bindings} and the
- * documentary ones — reds too (ENGINE FOLD LOW-4): the roster reads the bindings only, so a tie
- * mode authored inline would be invisible to it. Both corpora carry this test byte-identically.
+ * {@code CDISC-CG0143}'s earliest-record selector {@code $min_ic_hull_dsstdtc}, an ORDERING
+ * question that keeps the default. A roster, not a count: a {@code ties="precise"} dropped from a
+ * copy check reds here naming the binding (twelve of the twenty calls have no scenario that would
+ * move), one added to an ordering binding reds here too, and so does a second hull call in a rule
+ * that otherwise copies. A {@code ties=} anywhere else in a rule's executable text — its
+ * {@code Check}, a {@code Match_Datasets} entry's {@code Filter}, any entry but {@code Bindings}
+ * and the documentary ones — reds too (ENGINE FOLD LOW-4): the roster reads the bindings only, so a
+ * tie mode authored inline would be invisible to it. Both corpora carry this test byte-identically.
  */
 class PreciseTiesRosterTest
 {
@@ -62,7 +62,10 @@ class PreciseTiesRosterTest
      * CG0143's earliest-record selector keeps the hull (an ordering question, functions.md
      * {@code max_date} **Ties**).
      */
-    private static final String HULL_BESIDE_PRECISE = "CDISC-CG0143 $min_ds_dsstdtc";
+    // Renamed 2026-10-17 (rule round 2026-10-15-b, batch 5 #4): the selector now ranges over the
+    // informed-consent records only (filter=DSDECOD), so $min_ds_dsstdtc became
+    // $min_ic_hull_dsstdtc.
+    private static final String HULL_BESIDE_PRECISE = "CDISC-CG0143 $min_ic_hull_dsstdtc";
 
     private static final Pattern EXTREME_CALL = Pattern
             .compile("\\b(?:min_date|max_date|earliest_date|latest_date)\\(");

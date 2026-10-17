@@ -1,8 +1,9 @@
 #!RuleTest
 #test CDISC-CG0562 expect=violation domain=VS
-#note "D1 (W6): one SYSBP record dated 2014-01-01 and one at 2014-01-01T09:00, VSREPNUM empty on both. Under the binding's regex both collapse to the date, the timing group holds 2 records, and the empty VSREPNUM fires both rows. RED on the pre-port engine (the unread regex left them in two one-record groups)."
-#expectViolationCount 1
+#note "D1 (W6): one SYSBP record dated 2014-01-01 and one at 2014-01-01T09:00, VSREPNUM empty on both. Under the binding's regex both collapse to the date, the timing group holds 2 records, and the empty VSREPNUM fires both rows. RED on the pre-port engine (the unread regex left them in two one-record groups). ⚑ Enriched 2026-10-17 (rule round 2026-10-15-b, batch 1 #12 item 6): a single DIABP record with VSREPNUM 1 (a group of one, silent) is added, so the --REPNUM collapse trigger is no longer blank on every record and the per-row verdict is exercised again: both rows of the offending group fire. The collapsed form is pinned by invalid_repnum_never_populated_collapsed-VS."
+#expectViolationCount 2
 #expectViolationAt row=1 USUBJID=01-701-1015 VSSEQ=1
+#expectViolationAt row=2 USUBJID=01-701-1015 VSSEQ=2
 #library standard=sdtmig version=3-4
 #library domain-variables VS USUBJID:Identifier VSTESTCD:Topic VSDTC:Timing VSREPNUM:Qualifier DOMAIN:Identifier
 dataset VS label="Vital Signs"
@@ -16,4 +17,5 @@ col VSREPNUM type=Char label="Repetition Number"
 ---
 CDISCPILOT01 | VS | 01-701-1015 | 1 | SYSBP | 2014-01-01 |
 CDISCPILOT01 | VS | 01-701-1015 | 2 | SYSBP | 2014-01-01T09:00 |
+CDISCPILOT01 | VS | 01-701-1015 | 9 | DIABP | 2014-01-01 | 1
 ---

@@ -1,0 +1,30 @@
+#!RuleTest
+#test CDISC-CG0213 expect=violation domain=SV
+#note "Round 2026-10-15-b batch 1 #12 (owner 2026-10-16): SVUPDES is Type 1 (EXEMPTION, Keep_Row_Findings). SV carries neither SVPRESP nor SVUPDES, so planned-ness comes from the VISIT name: rows 2 and 3 (WEEK 99, WEEK 98) are planned-named with VISITNUM not in TV -> TWO per-row findings; row 4's UNSCHEDULED marker exempts it, row 1 is in TV. Before the ruling the absent SVUPDES triggered the Message_Folded collapse and the two findings folded into ONE dataset-level finding, losing the row locations (measured 3 -> 1 on the pilot SV)."
+#library standard=sdtmig version=3-3
+#expectViolationCount 2
+#expectViolationAt row=2 VISITNUM=99
+#expectViolationAt row=3 VISITNUM=98
+dataset SV label="Subject Visits"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col SVSEQ    type=Num label="Sequence Number"
+col VISITNUM type=Num label="Visit Number"
+col VISIT    type=Char label="Visit Name"
+---
+CDISCPILOT01 | SV | 01-701-1015 | 1 | 2 | BASELINE
+CDISCPILOT01 | SV | 01-701-1015 | 2 | 99 | WEEK 99
+CDISCPILOT01 | SV | 01-701-1015 | 3 | 98 | WEEK 98
+CDISCPILOT01 | SV | 01-701-1015 | 4 | 97 | UNSCHEDULED 4
+---
+
+dataset TV label="Trial Visits"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col VISITNUM type=Num label="Visit Number"
+col VISIT    type=Char label="Visit Name"
+---
+CDISCPILOT01 | TV | 1 | SCREENING
+CDISCPILOT01 | TV | 2 | BASELINE
+---

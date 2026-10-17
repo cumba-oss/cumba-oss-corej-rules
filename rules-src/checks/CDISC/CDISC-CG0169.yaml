@@ -3,8 +3,10 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise an error when the overflow comment variable COVAL1 is populated\
-  \ while COVAL contains fewer than 200 characters, indicating a COVALn variable is\
-  \ used when the comment does not exceed 200 characters."
+  \ although the comment text (COVAL and COVAL1 together) does not exceed 200 characters,\
+  \ indicating a COVALn variable is used when the comment does not exceed 200 characters.\
+  \ A comment split between words (SDTMIG 4.5.3.2), so that COVAL holds fewer than\
+  \ 200 characters, is not reported when the text is longer than 200 characters."
 Executability: "Partially Executable - Possible Underreporting"
 Scope:
   Domains:
@@ -16,10 +18,11 @@ Requirements:
     - "COVAL"
 Check:
   expression: >-
-    not empty(COVAL1) and len(COVAL) < 200
+    not empty(COVAL1) and (len(COVAL) + len(COVAL1)) <= 200
 Outcome:
-  Message: "COVAL1 is populated while COVAL is shorter than 200 characters; COVALn\
-    \ variables should be used only when the comment text exceeds 200 characters."
+  Message: "COVAL1 is populated while the comment text (COVAL plus COVAL1) does not\
+    \ exceed 200 characters; COVALn variables should be used only when the comment\
+    \ text exceeds 200 characters."
   Output_Variables:
   - "!COVAL1"
 Source:

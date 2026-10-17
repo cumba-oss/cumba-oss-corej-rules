@@ -3,7 +3,10 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise an error when Offset from the Anchor (TDSTOFF) is populated with\
-  \ a value that is not 0 and is not a positive value in ISO 8601 duration format."
+  \ a value that is not a zero or positive duration in ISO 8601 format. The IG asks\
+  \ that the value be either zero or positive and represented in ISO 8601 character\
+  \ format, so zero is written as a duration (P0D, as in the IG's TD examples); a\
+  \ bare '0' is not ISO 8601 and is reported."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -15,10 +18,10 @@ Requirements:
     - "TDSTOFF"
 Check:
   expression: >-
-    not empty(TDSTOFF) and TDSTOFF != "0" and invalid_duration(TDSTOFF, negative=false)
+    not empty(TDSTOFF) and invalid_duration(TDSTOFF, negative=false)
 Outcome:
-  Message: "TDSTOFF is populated with a value that is not 0 and not a positive value\
-    \ in ISO 8601 duration format."
+  Message: "TDSTOFF is populated with a value that is not a zero or positive ISO 8601\
+    \ duration (zero is written as a duration, e.g. P0D)."
 Source:
   Class: "TDM"
   Domain: "TD"

@@ -1,0 +1,19 @@
+#!RuleTest
+#test FDA-CT2002 expect=noViolation domain=RS
+#note "Round 2026-10-15-b, batch 4 Q1 (d), on OUR metadata store (sdtmct-2026-03-27 bound). Row 1 is an AJCC V7 staging record (AJCC101 / 'AJCC1-Anatomic Stage' are terms of the bound CT's AJCC v7 test-code / test-name lists, not oncology test codes): its RSSTRESC 'T2' is in no oncology list and stays exempt. Row 2 is an oncology response under 'AJCC V8' whose RSSTRESC 'PD' IS an ONCRSR term, so judging it (as (d) now does) finds nothing. Silent before and after (d); a narrowing that dropped the exemption for AJCC categories altogether would report row 1."
+#library-ref standard=sdtmig version=3-4 ct=sdtmct-2026-03-27
+#expectViolationCount 0
+dataset RS label="Disease Response and Clin Classification"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col RSSEQ    type=Num  label="Sequence Number"
+col RSTESTCD type=Char label="Assessment Short Name"
+col RSTEST   type=Char label="Assessment Name"
+col RSCAT    type=Char label="Category for Assessment"
+col RSORRES  type=Char label="Result or Finding in Original Units"
+col RSSTRESC type=Char label="Character Result/Finding in Std Format"
+---
+S1 | RS | 001 | 1 | AJCC101 | AJCC1-Anatomic Stage | AJCC V7 | T2 | T2
+S1 | RS | 001 | 2 | OVRLRESP | Overall Response | AJCC V8 | PD | PD
+---

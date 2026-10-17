@@ -1,0 +1,20 @@
+#!RuleTest
+#test CDISC-CG0100 expect=violation domain=EC
+#note "Round 2026-10-15-b batch 1 #12 (owner 2026-10-16): ECSTAT is Type 1 (EXEMPTION, Keep_Row_Findings). EC carries no ECSTAT column (no record is marked not done) and no ECOCCUR: rows 1 and 3 (ECDOSE 0, e.g. placebo; ECDOSTXT empty) fire per record, row 2 (ECDOSE 50) and row 4 (a text dose) are silent -> 2 findings. Before the ruling the absent ECSTAT triggered the Message_Folded collapse and the findings folded into ONE (measured 227 -> 1 on the pilot EX renamed EC)."
+#library standard=sdtmig version=3-4
+#expectViolationCount 2
+#expectViolationAt row=1 ECSEQ=1
+#expectViolationAt row=3 ECSEQ=3
+dataset EC label="Exposure as Collected"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col ECSEQ    type=Num  label="Sequence Number"
+col ECDOSTXT type=Char label="Dose Description"
+col ECDOSE   type=Num  label="Dose per Administration"
+---
+CDISCPILOT01 | EC | 01-701-1015 | 1 |  | 0
+CDISCPILOT01 | EC | 01-701-1015 | 2 |  | 50
+CDISCPILOT01 | EC | 01-701-1023 | 3 |  | 0
+CDISCPILOT01 | EC | 01-701-1023 | 4 | 10-20 | 
+---

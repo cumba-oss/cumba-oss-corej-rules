@@ -1,0 +1,29 @@
+#!RuleTest
+#test CDISC-CG0143 expect=violation domain=DS
+#note "Round 2026-10-15-b batch 5 #4 (owner 2026-10-17): RFICDTC is compared with the earliest INFORMED-CONSENT DSSTDTC only (the rule's Condition: DS.DSTERM indicates informed consent obtained). P1 has a RANDOMIZED record dated BEFORE its consent record (2025-12-20 vs 2026-01-01) and RFICDTC 2026-03-15 differs from the consent date -> fires on the consent record. Under the old all-DS selector (DSSTDTC == the subject's earliest DSSTDTC over every DS record) the earlier RANDOMIZED record made the consent record 'not the earliest' and silenced the rule. P2 has the same shape with RFICDTC equal to the consent date -> quiet."
+#library standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=2 USUBJID=P1 DSSTDTC=2026-01-01
+dataset DS label=Disposition
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col DSSEQ type=Num label="Sequence Number"
+col DSDECOD type=Char label="Standardized Disposition Term"
+col DSSTDTC type=Char label="Start Date/Time of Disposition Event"
+---
+S1 | DS | P1 | 1 | RANDOMIZED                | 2025-12-20
+S1 | DS | P1 | 2 | INFORMED CONSENT OBTAINED | 2026-01-01
+S1 | DS | P2 | 1 | RANDOMIZED                | 2025-12-20
+S1 | DS | P2 | 2 | INFORMED CONSENT OBTAINED | 2026-01-01
+---
+
+dataset DM label=Demographics
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col RFICDTC type=Char label="Date/Time of Informed Consent"
+---
+S1 | DM | P1 | 2026-03-15
+S1 | DM | P2 | 2026-01-01
+---

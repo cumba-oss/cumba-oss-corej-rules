@@ -119,7 +119,9 @@ class JoinKeyDeclarationLintTest
     // rules now read EX through domain= calls; nothing arrived).
     private static final int EXPECTED_ORDINARY = 197;
 
-    private static final int EXPECTED_CHILD = 11;
+    // 11 -> 10 on 2026-10-17 (rule round 2026-10-15-b, batch 4, owner 2026-10-16): FDA-SD1143 was
+    // turned to its PMDA twin's AE-primary direction and carries no Child AE join any more.
+    private static final int EXPECTED_CHILD = 10;
 
     private static final int EXPECTED_TEMPLATE = 1;
 

@@ -155,7 +155,12 @@ class UnqualifiedJoinedReadLintTest
     // 0074, 0401, 0402, 0403), RELREC (0198, 0339), DS (0204, 0205, 0283) — are examined under
     // that package instead of being counted in R-UNRES (exactly the three dart-1-2 rows that left
     // it, 5 + 2 + 3 references). FLAGS stayed 0 and CANDIDATES did not move.
-    private static final Map<String, Integer> EXPECTED_REACH = Map.of("ADaM", 187, "SDTM", 421,
+    // SDTM 421 -> 417 on 2026-10-17 (rule round 2026-10-15-b, batch 4, owner 2026-10-16):
+    // FDA-SD1143
+    // was turned to its PMDA twin's direction (AE-primary, a $suppae_aesosp_keys binding over
+    // SUPPAE)
+    // and lost its Child AE join, which was examined in its four SDTMIG packages. FLAGS stayed 0.
+    private static final Map<String, Integer> EXPECTED_REACH = Map.of("ADaM", 187, "SDTM", 417,
             "SEND", 174);
 
     // SEND 6 -> 9 -> 6 on 2026-09-30 (PLAN-rprfdy-offset-tp-join). Phase 4 gave CDISC-SEND-0401/

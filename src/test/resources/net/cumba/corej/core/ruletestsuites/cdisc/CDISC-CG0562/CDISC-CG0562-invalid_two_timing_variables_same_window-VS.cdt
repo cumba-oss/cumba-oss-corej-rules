@@ -1,8 +1,9 @@
 #!RuleTest
 #test CDISC-CG0562 expect=violation domain=VS
-#note "The two-element $TIMING_VARIABLES splice, the firing half: two SYSBP records on the same date AND the same VISITNUM, VSREPNUM empty -> one timing group of two, both rows fire. The regex leaves VISITNUM verbatim (its first value '1' does not match the date pattern), so a numeric timing key is grouped by its own identity. W6 phase 0, scenarios-first."
-#expectViolationCount 1
+#note "The two-element $TIMING_VARIABLES splice, the firing half: two SYSBP records on the same date AND the same VISITNUM, VSREPNUM empty -> one timing group of two, both rows fire. The regex leaves VISITNUM verbatim (its first value '1' does not match the date pattern), so a numeric timing key is grouped by its own identity. W6 phase 0, scenarios-first. ⚑ Enriched 2026-10-17 (rule round 2026-10-15-b, batch 1 #12 item 6): a single DIABP record with VSREPNUM 1 (a group of one, silent) is added, so the --REPNUM collapse trigger is no longer blank on every record and the per-row verdict is exercised again: both rows of the offending group fire. The collapsed form is pinned by invalid_repnum_never_populated_collapsed-VS."
+#expectViolationCount 2
 #expectViolationAt row=1 USUBJID=01-701-1015 VSSEQ=1
+#expectViolationAt row=2 USUBJID=01-701-1015 VSSEQ=2
 #library standard=sdtmig version=3-4
 #library domain-variables VS USUBJID:Identifier VSTESTCD:Topic VSDTC:Timing VISITNUM:Timing VSREPNUM:Qualifier DOMAIN:Identifier
 dataset VS label="Vital Signs"
@@ -17,4 +18,5 @@ col VSREPNUM type=Char label="Repetition Number"
 ---
 CDISCPILOT01 | VS | 01-701-1015 | 1 | SYSBP | 2014-01-01 | 1 |
 CDISCPILOT01 | VS | 01-701-1015 | 2 | SYSBP | 2014-01-01 | 1 |
+CDISCPILOT01 | VS | 01-701-1015 | 9 | DIABP | 2014-01-01 | 1 | 1
 ---

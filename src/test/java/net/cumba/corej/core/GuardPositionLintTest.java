@@ -207,9 +207,16 @@ class GuardPositionLintTest
     // arms carry the identical adjudication, so the defect CLASS is still pinned — what is lost is
     // two of its four instances. ⚠ Both also sat inside the `21 kept` and `88 naive` counts below
     // and inside LeftJoinPositiveTestCoverageLintTest's carrier floor; all four moved together.
+    // ⭐ FOUR KEYS -> SIX on 2026-10-17 (rule round 2026-10-15-b, batch 1 #3, owner 2026-10-16:
+    // "agree to in check form"): FDA/PMDA-SD0079 now carry var_exists("DM.ARM") inside the third
+    // disjunct of their unassigned-subject test. Adjudicated at source, the CORE-000709 kind:
+    // a true positional finding, not a defect (SD0079_ADJUDICATION).
+    private static final String SD0079_ADJUDICATION = "Rule round 2026-10-15-b batch 1 #3 (owner 2026-10-16, in-Check form): var_exists(\"DM.ARM\") is a COLUMN-level guard for its own conjunct's sibling empty(DM.ARM), not a guard for the rule, and it sits correctly relative to the one leaf it protects; the other two disjuncts (DM.ARMCD == NOTASSGN / SCRNFAIL) must keep firing when ARM is absent, which is why it cannot be hoisted (a disjunct is not a precondition). Unlike CORE-000709's leaf it is NOT redundant: empty() is TRUE on an absent column, and without the guard an absent DM.ARM fired every non-run-in EX record (581 measured).";
+
     private static final Map<String, String> EXPECTED_DEFECTS = Map.of("CDISC-CG0031|SV",
             CASCADE_ADJUDICATION, "CDISC-CG0033|SV", CASCADE_ADJUDICATION, "FDA-SD1023|SV",
-            CASCADE_ADJUDICATION, "PMDA-SD1023|SV", CASCADE_ADJUDICATION);
+            CASCADE_ADJUDICATION, "PMDA-SD1023|SV", CASCADE_ADJUDICATION, "FDA-SD0079|DM",
+            SD0079_ADJUDICATION, "PMDA-SD0079|DM", SD0079_ADJUDICATION);
 
     /*
      * Bucket <b>(a)</b> &mdash; foreign presence leaves that really do guard. A floor, not a pin:
@@ -402,6 +409,10 @@ class GuardPositionLintTest
     // four R-5.25 split siblings
     // CDISC-SEND-0204-A / 0205-A / 0305-A / 0306-A read EX (and 0204-A / 0205-A CL, PM, MA) through
     // domain= calls only, as their pooled parents do. Re-derived from the run (184 measured).
+    // 184 -> 185 on 2026-10-17 (rule round 2026-10-15-b, batch 4, owner 2026-10-16): FDA-SD1143
+    // was turned to its PMDA twin's direction and now reaches SUPPAE only through its
+    // $suppae_aesosp_keys distinct(..., domain="SUPPAE") binding, as PMDA-SD1143 always has; its
+    // Child AE join is gone. Re-derived from the run (185 measured).
     // 184 -> 185 on 2026-10-17 (rule round 2026-10-15-b batch 7 #2): CDISC-SEND-0155 reads BW
     // through a distinct(BWDTC, domain="BW", ...) binding only (the excluded body weights of the
     // subject), no Check leaf on BW. Re-derived from the run (185 measured).
@@ -433,7 +444,8 @@ class GuardPositionLintTest
     // for these rules; the clone read 191 while lane edits-sdtm's uncommitted FDA-SD1143 edit sat
     // in it).
     // 2026-10-17 round merge (edits-send +2, mints-b +1, mints-a +6): 184 + 9 = 193.
-    private static final int DOMAIN_CALL_ONLY_RULES = 195; // round merge: + cat-a CG0407
+    private static final int DOMAIN_CALL_ONLY_RULES = 196; // round merge: + cat-a CG0407, send-obs
+                                                           // SEND-0155, edits-sdtm FDA-SD1143
 
     // ------------------------------------------------------------------
     // Corpus plumbing
@@ -1085,7 +1097,13 @@ class GuardPositionLintTest
         // read their Child parent qualified, var_exists("AE.AESMIE") and AE.AESMIE, so their
         // presence leaf is now a dotted foreign guard that reads AE elsewhere (it was the bare
         // var_exists("AESMIE") of the pre-merged column, never counted).
-        assertEquals(10, kept, "the predicate's leaf count moved");
+        // 10 -> 12 on 2026-10-17 (rule round 2026-10-15-b, batch 1 #3): FDA/PMDA-SD0079's in-Check
+        // var_exists("DM.ARM"), a dotted presence leaf that reads DM elsewhere (EXPECTED_DEFECTS).
+        // 12 -> 11 on 2026-10-17 (rule round 2026-10-15-b, batch 4): FDA-SD1143 was turned to its
+        // PMDA twin's AE-primary direction, so its var_exists("AE.AESMIE") leaf is gone;
+        // CDISC-CG0043
+        // keeps its own.
+        assertEquals(11, kept, "the predicate's leaf count moved");
         // 2026-08-26 (PLAN-retire-corpus-transforms phase 4): 127 → 128 — the same authored
         // `var_exists(ADSL.&VAR&)` leaf that moved `kept` 54 → 55 (see above) is a dotted
         // presence leaf under the naive reading too.
@@ -1131,7 +1149,10 @@ class GuardPositionLintTest
         // not ds_exists("TI") leaf. `kept` did NOT move: as with the four `-B` siblings above, the
         // rule reads TI nowhere else, so there is no foreign read for the leaf to guard. Measured:
         // with FDA-SD9751 removed the count is 73 again.
-        assertEquals(74, naive, "the naive reading's leaf count moved");
+        // 74 -> 76 on 2026-10-17 (rule round 2026-10-15-b, batch 1 #3), tracking kept 10 -> 12
+        // above: FDA/PMDA-SD0079's in-Check var_exists("DM.ARM"), dotted under the naive reading.
+        // 76 -> 75 the same day, tracking kept 12 -> 11 above: FDA-SD1143's AE.AESMIE leaf.
+        assertEquals(75, naive, "the naive reading's leaf count moved");
 
         Set<String> spurious = new TreeSet<>(naiveDefects);
         spurious.removeAll(EXPECTED_DEFECTS.keySet());

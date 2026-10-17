@@ -2,35 +2,33 @@ Core:
   Id: "FDA-SD1143"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when a SUPPAE record with QNAM equal to 'AESOSP' is present\
-  \ but the linked AE record does not have AESMIE equal to 'Y'."
+Description: "Raise a warning when an AE record has AESMIE equal to 'Y' but no SUPPAE\
+  \ record with QNAM equal to 'AESOSP' supplies the description of the Other Medically\
+  \ Important Serious Adverse Event for that record."
+Severity: "Warning"
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
-    - "SUPPAE"
+    - "AE"
 Requirements:
   Variables:
     All:
-    - "QNAM"
-    - "STUDYID"
-    - "USUBJID"
-    - "IDVAR"
-    - "IDVARVAL"
-Match_Datasets:
-- Child: true
-  Keys:
-  - "STUDYID"
-  - "USUBJID"
-  - "IDVAR"
-  - "IDVARVAL"
-  Name: "AE"
+    - "SUPPAE.QNAM"
+    - "AESMIE"
+Bindings:
+- name: "$suppae_aesosp_keys"
+  expression: "distinct([USUBJID, IDVARVAL], domain=\"SUPPAE\", filter=(upper(RDOMAIN)\
+    \ == \"AE\" and IDVAR == \"AESEQ\" and QNAM == \"AESOSP\"))"
 Check:
   expression: >-
-    QNAM == "AESOSP" and var_exists("AE.AESMIE") and AE.AESMIE != "Y"
+    AESMIE == "Y" and tuple(USUBJID, AESEQ) not in $suppae_aesosp_keys
 Outcome:
-  Message: "A SUPPAE record with QNAM equal to 'AESOSP' is present, but the linked\
-    \ AE record does not have AESMIE equal to 'Y'."
+  Message: "AESMIE equals 'Y', but no SUPPAE record with QNAM equal to 'AESOSP' provides\
+    \ the description for this AE record."
+  Output_Variables:
+  - "AESEQ"
+  - "$suppae_aesosp_keys"
 Source:
   FDA_Validator_Rule_Message: "No Details info for AESMIE Adverse Event in SUPPAE\
     \ domain"

@@ -1,0 +1,18 @@
+#!RuleTest
+#test FDA-CT2002 expect=violation domain=VS
+#note "SDTMIG grants no semicolon-combination licence: VSLAT = LEFT;RIGHT is not a term of the extensible LAT codelist and reports (Info-level, 'maybe an extension'); VSLAT = LEFT is a term and is silent. The SEND allow-list of CDISC-SEND-0049 lives only in the SEND split sibling FDA-CT2002-A since 2026-10-17 (rule round 2026-10-15-b, batch 1 #6, owner 2026-10-16), so FDA-CT2002 and PMDA-CT2002 agree on SDTMIG data. Under the pre-split FDA-CT2002 (allow-list on every standard) this row was silent."
+#library standard=sdtmig version=3-4
+#library variable-metadata VS VSLAT codelist=LAT codelist_extensible=true codelist_coded_values="[\"LEFT\",\"RIGHT\",\"BILATERAL\"]"
+#expectViolationCount 1
+#expectViolationAt variable_name=VSLAT variable_value=LEFT;RIGHT
+dataset VS class=FINDINGS label="Vital Signs"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col VSSEQ    type=Num  label="Sequence Number"
+col VSTESTCD type=Char label="Vital Signs Test Short Name"
+col VSLAT    type=Char label="Laterality"
+---
+S1 | VS | 001 | 1 | SYSBP | LEFT;RIGHT
+S1 | VS | 001 | 2 | DIABP | LEFT
+---

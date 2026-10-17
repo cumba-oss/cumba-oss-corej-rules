@@ -1,6 +1,6 @@
 #!RuleTest
 #test CDISC-CG0376 expect=noViolation domain=TD
-#note "FIRES LESS after the port - the opposite direction to the week case, and the direction the plan originally had backwards (it claimed the function was uniformly stricter). The retired regex's components were bare (\\d+), so any decimal was invalid; the function's are \\d+(?:[.,]\\d*)? and ISO 8601 permits a decimal fraction in the SMALLEST populated component, comma or dot. 'P1.5Y' and 'P1,5Y' are therefore valid and must not fire."
+#note "FIRES LESS after the port - the opposite direction to the week case, and the direction the plan originally had backwards (it claimed the function was uniformly stricter). The retired regex's components were bare (\\d+), so any decimal was invalid; the function's are \\d+(?:[.,]\\d*)? and ISO 8601 permits a decimal fraction in the SMALLEST populated component, comma or dot. 'P1.5Y' and 'P1,5Y' are therefore valid and must not fire. ⚑ 2026-10-17 (rule round 2026-10-15-b, batch 5 #6): row 1 was the literal '0', which the rule no longer accepts (not ISO 8601); it is now the IG's own zero offset P0D, silent."
 #library standard=sdtmig version=3-2
 dataset TD class="TRIAL DESIGN" label="Trial Disease Assessments"
 col STUDYID  type=Char label="Study Identifier"
@@ -9,7 +9,7 @@ col TDORDER  type=Num  label="Order of Assessment Schedule"
 col TDANCVAR type=Char label="Anchor Variable Name"
 col TDSTOFF  type=Char label="Offset from the Anchor"
 ---
-CDISCPILOT01 | TD | 1 | RSSTDTC | 0
+CDISCPILOT01 | TD | 1 | RSSTDTC | P0D
 CDISCPILOT01 | TD | 2 | RSSTDTC | P1.5Y
 CDISCPILOT01 | TD | 3 | RSSTDTC | P1,5Y
 ---

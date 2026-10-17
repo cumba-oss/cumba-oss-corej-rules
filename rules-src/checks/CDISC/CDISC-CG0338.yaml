@@ -2,13 +2,13 @@ Core:
   Id: "CDISC-CG0338"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when --SCAT is equal to the Dictionary-Derived Term (--DECOD)."
+Description: "Raise an error when, in an Events domain, a populated --SCAT is equal\
+  \ to the Dictionary-Derived Term (--DECOD), ignoring case."
 Executability: "Fully Executable"
 Scope:
   Classes:
     Include:
     - "EVENTS"
-    - "INTERVENTIONS"
 Requirements:
   Variables:
     All:
@@ -16,7 +16,7 @@ Requirements:
     - "--DECOD"
 Check:
   expression: >-
-    equalsIgnoreCase(--SCAT, --DECOD)
+    not empty(--SCAT) and equalsIgnoreCase(--SCAT, --DECOD)
 Outcome:
   Message: "--SCAT value is redundant with the dictionary-derived term (--DECOD)."
   Output_Variables:

@@ -1,0 +1,25 @@
+#!RuleTest
+#test CDISC-CG0221 expect=noViolation domain=AE
+#note "Round 2026-10-15-b batch 1 #10 (owner 2026-10-16): a join-key probe. Subject 002 has AE records but no DM record. Its AESTDTC is complete and AESTDY populated; with no DM row the merged view supplies no DM.RFSTDTC for it. Expected silent: a subject missing from DM is another rule's finding (FDA/PMDA-SD0064), not an incomplete reference date. Subject 001 (in DM, complete dates) is silent too."
+#library standard=sdtmig version=3-4
+dataset AE class=EVENTS label="Adverse Events"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col AESEQ    type=Num  label="Sequence Number"
+col AETERM   type=Char label="Reported Term for the Adverse Event"
+col AESTDTC type=Char label="Date/Time of Adverse Event"
+col AESTDY   type=Num  label="Study Day of Adverse Event"
+---
+STUDY1 | AE | 001 | 1 | HEADACHE | 2014-01-10 | 9
+STUDY1 | AE | 002 | 1 | NAUSEA   | 2014-01-12 | 11
+---
+
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col RFSTDTC type=Char label="Subject Reference Start Date/Time"
+---
+STUDY1 | DM | 001 | 2014-01-02
+---

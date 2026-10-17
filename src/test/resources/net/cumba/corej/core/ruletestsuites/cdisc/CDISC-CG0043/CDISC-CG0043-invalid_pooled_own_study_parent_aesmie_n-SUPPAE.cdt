@@ -1,0 +1,30 @@
+#!RuleTest
+#test CDISC-CG0043 expect=violation domain=SUPPAE
+#note "Round 2026-10-15-b batch 1 #5. Pooled two-study package, the mirror of valid_pooled_own_study_parent_aesmie_y: both studies carry an AE record (USUBJID 001, AESEQ 1); S1's has AESMIE=Y, S2's has AESMIE=N. The only SUPPAE AESOSP record is S2's. Child key [STUDYID, USUBJID, IDVAR, IDVARVAL] -> its parent is S2's own record (AE._matched_), AESMIE=N -> fires once. Taking S1's Y record as the parent would silence it (the cross-study false negative the STUDYID key closes)."
+#library standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=1 STUDYID=S2
+dataset SUPPAE label="Supplemental Qualifiers for AE"
+col STUDYID  type=Char
+col RDOMAIN  type=Char
+col USUBJID  type=Char
+col IDVAR    type=Char
+col IDVARVAL type=Char
+col QNAM     type=Char
+col QLABEL   type=Char
+col QVAL     type=Char
+---
+S2 | AE | 001 | AESEQ | 1 | AESOSP | Other Medically Important SAE | Description text
+---
+
+dataset AE label="Adverse Events"
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col AESEQ   type=Num
+col AETERM  type=Char
+col AESMIE  type=Char
+---
+S1 | AE | 001 | 1 | HEADACHE | Y
+S2 | AE | 001 | 1 | NAUSEA   | N
+---

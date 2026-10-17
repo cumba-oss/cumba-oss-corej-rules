@@ -1,6 +1,6 @@
 #!RuleTest
 #test CDISC-CG0143 expect=noViolation domain=DS
-#note "W5 phase 0, non-firing counterpart of the invalid sibling: P2 (consent row earliest, RFICDTC equal) and P3 (a RANDOMIZED row precedes the consent row, so the consent row is not the subject's earliest DSSTDTC and the Check does not reach the RFICDTC comparison). Non-vacuous: P3's RFICDTC differs from the consent date, so a min_date that ignored the RANDOMIZED row (or grouped over the wrong subject) would fire here."
+#note "W5 phase 0, non-firing counterpart of the invalid sibling: P2 (consent row earliest, RFICDTC equal) and P3 (a RANDOMIZED row precedes the consent row, so the consent row is not the subject's earliest DSSTDTC and the Check does not reach the RFICDTC comparison). Non-vacuous: P3's RFICDTC differs from the consent date, so a min_date that ignored the RANDOMIZED row (or grouped over the wrong subject) would fire here. ⚑ 2026-10-17 (rule round 2026-10-15-b, batch 5 #4, owner): the comparison now uses the earliest INFORMED-CONSENT record only, so P3's earlier RANDOMIZED row no longer exempts it; P3's RFICDTC is set to its consent date (2026-01-01) so the file stays a non-firing counterpart, and the 'earlier non-IC record' shape moved to invalid_earlier_non_ic_record-DS."
 #library standard=sdtmig version=3-4
 dataset DS label=Disposition
 col STUDYID type=Char label="Study Identifier"
@@ -23,5 +23,5 @@ col USUBJID type=Char label="Unique Subject Identifier"
 col RFICDTC type=Char label="Date/Time of Informed Consent"
 ---
 S1 | DM | P2 | 2026-01-01
-S1 | DM | P3 | 2026-03-15
+S1 | DM | P3 | 2026-01-01
 ---

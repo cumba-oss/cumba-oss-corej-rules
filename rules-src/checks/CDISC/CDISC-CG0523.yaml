@@ -3,8 +3,11 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise an error when a subject was not assigned to treatment (ARMNRS\
-  \ indicates Screen Failure or Not Assigned) but the Planned Arm Code (ARMCD) is\
-  \ populated; ARMCD must be empty for subjects who were not assigned to treatment."
+  \ indicates Screen Failure, Not Assigned or Screening Not Completed) but the Planned\
+  \ Arm Code (ARMCD) is populated; ARMCD must be empty for subjects who were not assigned\
+  \ to treatment. The ARMNRS reasons Assigned, Not Treated and Unplanned Treatment\
+  \ are judged only by CDISC-CG0524 (ACTARMCD): such a subject was assigned, so ARMCD\
+  \ is populated (DM assumption 4a.3)."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -16,10 +19,10 @@ Requirements:
     - "ARMNRS"
 Check:
   expression: >-
-    ARMNRS in ["SCREEN FAILURE", "NOT ASSIGNED"] and not empty(ARMCD)
+    ARMNRS in ["SCREEN FAILURE", "NOT ASSIGNED", "SCREENING NOT COMPLETED"] and not empty(ARMCD)
 Outcome:
   Message: "ARMCD is populated for a subject who was not assigned to treatment (ARMNRS\
-    \ indicates Screen Failure or Not Assigned)."
+    \ indicates Screen Failure, Not Assigned or Screening Not Completed)."
 Source:
   Class: "SPC"
   Domain: "DM"
