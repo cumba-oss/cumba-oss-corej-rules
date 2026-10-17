@@ -9,6 +9,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import net.cumba.cdisc.define.DefineDomIo;
 import net.cumba.corej.define.conformance.eval.DocumentContext;
@@ -242,6 +244,47 @@ class PmdaP4RulesTest
                 origins.findings().get(1).getXpath());
         assertEquals(List.of(), results.get("PMDA-DD0073-E").findings(),
                 "the SEND leg does not judge an SDTM / ADaM define file");
+    }
+
+
+    /**
+     * The Define-XML 2.0 StandardVersion legs {@code PMDA-DD0022-F..-J} take the Define-CT STDNAM
+     * spelling of the standard name ({@code SDTMIG}, {@code SENDIG}, {@code ADaMIG},
+     * {@code SENDIG-AR}, {@code SENDIG-GENETOX}, {@code SENDIG-DART}) as the 2.1 legs
+     * {@code PMDA-DD0022} / {@code -B..-E} do: each leg fires on its own invalid version only
+     * (MDV.1 / MDV.2 carry valid ones). Rule round 2026-10-15-b (last lane, the
+     * {@code PMDA-DD0073-E} precedent b7811f76): the legs knew only the hyphenated spellings and
+     * judged nothing here (0 findings each).
+     */
+    @Test
+    void dd0022Define20LegsJudgeTheCtSpelling()
+    {
+        Map<String, RuleResult> results = evaluateBatch(
+                context("pmda-p4-ct-spelling-20.xml", "2.0"));
+        Map<String, List<String>> expected = Map.of(//
+                "PMDA-DD0022-F", List.of("MDV.3"), //
+                "PMDA-DD0022-G", List.of("MDV.4"), //
+                "PMDA-DD0022-H", List.of("MDV.5"), //
+                "PMDA-DD0022-I", List.of("MDV.6", "MDV.7"), //
+                "PMDA-DD0022-J", List.of("MDV.8"));
+        Map<String, List<String>> actual = expected.keySet().stream()
+                .collect(Collectors.toMap(ruleId -> ruleId, ruleId ->
+                {
+                    RuleResult result = results.get(ruleId);
+                    assertEquals(ExecutionStatus.EXECUTED, result.status(), ruleId + " status");
+                    return result.findings().stream().map(PmdaP4RulesTest::metaDataVersionOid)
+                            .toList();
+                }));
+        assertEquals(expected, actual, "the MetaDataVersion each 2.0 leg fires on");
+    }
+
+    private static final Pattern MDV_OID = Pattern.compile("MetaDataVersion\\[@OID='([^']+)'\\]");
+
+    /** The OID of the MetaDataVersion a finding's XPath names, or the XPath itself. */
+    private static String metaDataVersionOid(ConformanceFinding aFinding)
+    {
+        Matcher matcher = MDV_OID.matcher(aFinding.getXpath());
+        return matcher.find() ? matcher.group(1) : aFinding.getXpath();
     }
 
 
