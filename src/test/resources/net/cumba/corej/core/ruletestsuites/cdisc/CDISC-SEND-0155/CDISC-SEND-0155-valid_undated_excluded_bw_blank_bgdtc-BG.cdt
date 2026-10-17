@@ -1,0 +1,34 @@
+#!RuleTest
+#test CDISC-SEND-0155 expect=noViolation domain=BG
+#note "Round-close review of rule round 2026-10-15-b (fold item 14) - a pin, not a fix: an excluded body weight without a date (BW row 2: BWEXCLFL Y, BWDTC blank) names no date a gain could be calculated from. The gain (BG row 1) has a blank BGDTC and an end date no excluded body weight carries -> no finding. The review expected the blank BWDTC to enter the excluded-dates list as a missing member that matches the blank BGDTC (D81); measured 2026-10-17 on the shipped rule, it does not (a blank Char cell is the empty string, and date() of a blank BGDTC is missing, which does not match it), so the rule needed no filter. The scenario keeps that answer pinned."
+#library standard=sendig version=3-1-1
+dataset BG class=FINDINGS label="Body Weight Gains"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col BGSEQ    type=Num  label="Sequence Number"
+col BGTESTCD type=Char label="Body Weight Gain Short Name"
+col BGORRES  type=Char label="Result or Finding in Original Units"
+col BGEXCLFL type=Char label="Exclusion Flag"
+col BGREASEX type=Char label="Reason for Exclusion"
+col BGDTC    type=Char label="Date/Time of Collection"
+col BGENDTC  type=Char label="End Date/Time of Observation"
+---
+S1 | BG | S1-001 | 1 | BWGAINA | 9 |   |                      |            | 2026-01-24
+---
+
+dataset BW class=FINDINGS label="Body Weight"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col BWSEQ    type=Num  label="Sequence Number"
+col BWTESTCD type=Char label="Test Short Name"
+col BWORRES  type=Char label="Result or Finding as Collected"
+col BWEXCLFL type=Char label="Exclusion Flag"
+col BWREASEX type=Char label="Reason for Exclusion"
+col BWDTC    type=Char label="Date/Time of Measurement"
+---
+S1 | BW | S1-001 | 1 | BW | 250 |   |                   | 2026-01-10
+S1 | BW | S1-001 | 2 | BW | 255 | Y | SCALE NOT TARED   |
+S1 | BW | S1-001 | 3 | BW | 259 |   |                   | 2026-01-24
+---
