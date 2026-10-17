@@ -82,8 +82,12 @@ class RequirementBoundaryLintTest
         // AD0166 / AD0170 / AD0245 / AD0246 / AD0250 / AD0352 and DRAFT-900026 / 900032 left the
         // shipped corpus with their `not var_exists` leaves; the and/or repair of CDISC/PMDA-AD0078
         // / AD0079 / AD0103 / AD0104 added one each. Measured, not adjusted by arithmetic.
-        assertTrue(absenceTests >= 598, "only " + absenceTests + " positive-firing absence"
-                + " test(s) read (598 on 2026-10-17, cat-b -13 and cat-c -98 together) — the presence-test reader went blind");
+        // 598 -> 607: re-measured at the rule round 2026-10-15-b close (2026-10-17, fold item 23),
+        // on the measured value of a run at the round's final head (598 was the cat-b / cat-c
+        // lanes' figure).
+        assertTrue(absenceTests >= 607, "only " + absenceTests + " positive-firing absence"
+                + " test(s) read (607 at the rule round 2026-10-15-b close, 2026-10-17) — the"
+                + " presence-test reader went blind");
         assertTrue(suffixed >= 3,
                 "only " + suffixed + " suffixed requirement entries (3 on" + " 2026-10-07)");
         assertEquals(List.of(), hits, "R-4.27: a rule requires what it reports — the gate skips"
