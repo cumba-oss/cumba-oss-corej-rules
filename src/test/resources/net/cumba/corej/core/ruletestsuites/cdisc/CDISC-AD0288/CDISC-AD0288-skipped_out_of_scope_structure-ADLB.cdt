@@ -1,0 +1,18 @@
+#!RuleTest
+#test CDISC-AD0288 expect=skipped domain=ADLB
+#note "Authority: ADaM Conformance Rules v5.0, CR288 (failure criteria: 'There is more than one value of AERELN for a given value of AEREL'); ADaMIG v1.0, Section 3, Item 9 (General Variable Naming Conventions): In general, if SDTM character variables are converted to numeric variables in ADaM datasets, then they should be named as they are in the SDTM with an 'N' suffix added. ... Scope.Data_Structures.Include is OCCURRENCE DATA STRUCTURE only. This ADLB is a BASIC DATA STRUCTURE carrying the same AEREL/AERELN collision as the invalid scenario -> the rule is out of scope and skips."
+#library standard=adamig version=1-0
+dataset ADLB class=BDS label="Laboratory Analysis Dataset"
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col PARAMCD type=Char label="Parameter Code"
+col PARAM   type=Char label="Parameter"
+col AVAL    type=Num  label="Analysis Value"
+col AERELN  type=Num  label="Causality (N)"
+col AEREL   type=Char label="Causality"
+---
+CDISCPILOT01 | 01-701-1015 | ALT | Alanine Aminotransferase (U/L) | 20 | 2 | PROBABLE
+CDISCPILOT01 | 01-701-1023 | ALT | Alanine Aminotransferase (U/L) | 21 | 1 | PROBABLE
+CDISCPILOT01 | 01-701-1028 | ALT | Alanine Aminotransferase (U/L) | 22 | 0 | NONE
+CDISCPILOT01 | 01-701-1033 | ALT | Alanine Aminotransferase (U/L) | 23 |  | PROBABLE
+---

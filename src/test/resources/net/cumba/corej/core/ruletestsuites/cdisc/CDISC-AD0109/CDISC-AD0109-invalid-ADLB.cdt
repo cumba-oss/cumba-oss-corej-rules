@@ -1,0 +1,20 @@
+#!RuleTest
+#test CDISC-AD0109 expect=violation domain=ADLB
+#note "Authority: ADaM Conformance Rules v5.0, CR109 (failure criteria: 'Within a given value of PARAMCD, there is more than one value of AVISITN for a given value of AVISIT'); ADaMIG v1.0, Section 3.2.3, Table 3.2.3.1: Within a parameter, there is a one-to-one mapping between AVISITN and AVISIT so that AVISITN has the same value for each distinct AVISIT. Rows 1-2: AVISIT=Week 2 carries two values of AVISITN (2, 3) -> both rows fire. Row 3 (PARAMCD=AST) carries AVISIT=Week 2 -> AVISITN=4: another parameter is another group, so it stays silent although it would collide with rows 1-2 without within=."
+#library standard=adamig version=1-0
+#expectViolationCount 2
+#expectViolationAt row=1 USUBJID=01-701-1015
+#expectViolationAt row=2 USUBJID=01-701-1023
+dataset ADLB class=BDS label="Laboratory Analysis Dataset"
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col PARAMCD type=Char label="Parameter Code"
+col PARAM   type=Char label="Parameter"
+col AVAL    type=Num  label="Analysis Value"
+col AVISITN type=Num  label="Analysis Visit (N)"
+col AVISIT  type=Char label="Analysis Visit"
+---
+CDISCPILOT01 | 01-701-1015 | ALT | Alanine Aminotransferase (U/L) | 20 | 2 | Week 2
+CDISCPILOT01 | 01-701-1023 | ALT | Alanine Aminotransferase (U/L) | 21 | 3 | Week 2
+CDISCPILOT01 | 01-701-1028 | AST | Aspartate Aminotransferase (U/L) | 22 | 4 | Week 2
+---

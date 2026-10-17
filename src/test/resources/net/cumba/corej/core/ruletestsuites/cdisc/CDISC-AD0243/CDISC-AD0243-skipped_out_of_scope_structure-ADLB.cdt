@@ -1,0 +1,18 @@
+#!RuleTest
+#test CDISC-AD0243 expect=skipped domain=ADLB
+#note "Authority: ADaM Conformance Rules v5.0, CR243 (failure criteria: 'There is more than one value of TRTxxA for a given value of TRTxxAN, where xx is an integer [01-99, zero-padded]'); ADaMIG v1.0, Section 3.1, Table 3.1.1: TRTxxAN: The numeric code variable for TRTxxA. One-to-one map to TRTxxA. Scope.Data_Structures.Include is SUBJECT LEVEL ANALYSIS DATASET only. This ADLB is a BASIC DATA STRUCTURE carrying the same TRT01AN/TRT01A collision as the invalid scenario -> the rule is out of scope and skips."
+#library standard=adamig version=1-0
+dataset ADLB class=BDS label="Laboratory Analysis Dataset"
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col PARAMCD type=Char label="Parameter Code"
+col PARAM   type=Char label="Parameter"
+col AVAL    type=Num  label="Analysis Value"
+col TRT01A  type=Char label="Actual Treatment for Period 01"
+col TRT01AN type=Num  label="Actual Treatment for Period 01 (N)"
+---
+CDISCPILOT01 | 01-701-1015 | ALT | Alanine Aminotransferase (U/L) | 20 | Placebo | 0
+CDISCPILOT01 | 01-701-1023 | ALT | Alanine Aminotransferase (U/L) | 21 | Xanomeline Low Dose | 0
+CDISCPILOT01 | 01-701-1028 | ALT | Alanine Aminotransferase (U/L) | 22 | Xanomeline High Dose | 81
+CDISCPILOT01 | 01-701-1033 | ALT | Alanine Aminotransferase (U/L) | 23 |  | 0
+---

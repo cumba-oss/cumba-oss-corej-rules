@@ -1,0 +1,18 @@
+#!RuleTest
+#test CDISC-AD0729 expect=skipped domain=ADAE
+#note "Authority: ADaM Conformance Rules v5.0, CR729 (failure criteria: 'Within a given value of PARAMCD, there is more than one value of ATPTN for a given value of ATPT, considering only those rows on which both variables are populated'); ADaMIG v1.1, Section 3.3.3, Table 3.3.3.1: Within the same parameter, there is a one-to-one mapping between ATPT and ATPTN. Scope.Data_Structures.Include is BASIC DATA STRUCTURE only. This ADAE is a OCCURRENCE DATA STRUCTURE carrying the same ATPT/ATPTN collision as the invalid scenario -> the rule is out of scope and skips."
+#library standard=adamig version=1-1
+dataset ADAE class=OCCDS label="Adverse Events Analysis Dataset"
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col AESEQ   type=Num  label="Sequence Number"
+col AETERM  type=Char label="Reported Term for the Adverse Event"
+col AEDECOD type=Char label="Dictionary-Derived Term"
+col ATPTN   type=Num  label="Analysis Timepoint (N)"
+col ATPT    type=Char label="Analysis Timepoint"
+---
+CDISCPILOT01 | 01-701-1015 | 1 | HEADACHE | Headache | 0 | PRE-DOSE
+CDISCPILOT01 | 01-701-1023 | 2 | NAUSEA | Nausea | 1 | PRE-DOSE
+CDISCPILOT01 | 01-701-1028 | 3 | DIZZINESS | Dizziness | 2 | PRE-DOSE
+CDISCPILOT01 | 01-701-1033 | 4 | RASH | Rash |  | PRE-DOSE
+---

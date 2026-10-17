@@ -1,0 +1,18 @@
+#!RuleTest
+#test CDISC-AD0786-A expect=noViolation domain=ADAE
+#note "Authority: ADaM Conformance Rules v5.0, CR786 (failure criteria: 'There is more than one value of TOXGGRyN for a given value of TOXGGRy, considering only those rows on which both variables are populated'); ADaMIG v1.3, Section 3.1.1, Item 6: In a pair of corresponding variables (e.g., TRTP and TRTPN), the primary or most commonly used variable does not have the suffix or extension (i.e., N for Numeric or C for Character). The relevant suffix is used only on the name of the secondary member of the variable pair. ... TOXGGR10=Grade 1-2 -> TOXGG10N=1 on both of its rows and TOXGGR10=Grade 3-4 -> TOXGG10N=2: one TOXGG10N per TOXGGR10 -> no violation. The row with TOXGG10N null is not considered."
+#library standard=adamig version=1-3
+dataset ADAE class=OCCDS label="Adverse Events Analysis Dataset"
+col STUDYID  type=Char label="Study Identifier"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col AESEQ    type=Num  label="Sequence Number"
+col AETERM   type=Char label="Reported Term for the Adverse Event"
+col AEDECOD  type=Char label="Dictionary-Derived Term"
+col TOXGG10N type=Num
+col TOXGGR10 type=Char
+---
+CDISCPILOT01 | 01-701-1015 | 1 | HEADACHE | Headache | 1 | Grade 1-2
+CDISCPILOT01 | 01-701-1023 | 2 | NAUSEA | Nausea | 1 | Grade 1-2
+CDISCPILOT01 | 01-701-1028 | 3 | DIZZINESS | Dizziness | 2 | Grade 3-4
+CDISCPILOT01 | 01-701-1033 | 4 | RASH | Rash |  | Grade 1-2
+---

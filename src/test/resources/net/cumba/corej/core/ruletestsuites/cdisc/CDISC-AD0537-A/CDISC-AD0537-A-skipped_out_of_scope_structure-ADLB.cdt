@@ -1,0 +1,17 @@
+#!RuleTest
+#test CDISC-AD0537-A expect=skipped domain=ADLB
+#note "Authority: ADaM Conformance Rules v5.0, CR537 (failure criteria: 'TOXGGRyN is present and TOXGGRy is not present'); ADaMIG v1.3, Section 3.1.1, Item 6: When a secondary variable is included in the dataset, then the primary variable must also be included. Scope.Data_Structures.Include is OCCURRENCE DATA STRUCTURE and MEDICAL DEVICE OCCURRENCE DATA STRUCTURE. This ADLB (BASIC DATA STRUCTURE) has the same variable layout as the invalid scenario -> the rule is out of scope and skips."
+#library standard=adamig version=1-3
+dataset ADLB class=BDS label="Laboratory Analysis Dataset"
+col STUDYID  type=Char label="Study Identifier"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col PARAMCD  type=Char label="Parameter Code"
+col PARAM    type=Char label="Parameter"
+col AVAL     type=Num  label="Analysis Value"
+col TOXGGR1  type=Char
+col TOXGGR1N type=Num
+col TOXGG10N type=Num
+---
+CDISCPILOT01 | 01-701-1015 | ALT | Alanine Aminotransferase (U/L) | 20 | Grade 1-2 | 1 | 2
+CDISCPILOT01 | 01-701-1023 | ALT | Alanine Aminotransferase (U/L) | 21 | Grade 1-2 | 1 | 2
+---

@@ -1,0 +1,18 @@
+#!RuleTest
+#test CDISC-AD0297 expect=skipped domain=ADLB
+#note "Authority: ADaM Conformance Rules v5.0, CR297 (failure criteria: 'There is more than one value of TOXGGRy for a given value of TOXGGRyN'); ADaMIG v1.0, Section 3, Item 9 (General Variable Naming Conventions): In general, if SDTM character variables are converted to numeric variables in ADaM datasets, then they should be named as they are in the SDTM with an 'N' suffix added. ... Scope.Data_Structures.Include is OCCURRENCE DATA STRUCTURE only. This ADLB is a BASIC DATA STRUCTURE carrying the same TOXGGR1N/TOXGGR1 collision as the invalid scenario -> the rule is out of scope and skips."
+#library standard=adamig version=1-0
+dataset ADLB class=BDS label="Laboratory Analysis Dataset"
+col STUDYID  type=Char label="Study Identifier"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col PARAMCD  type=Char label="Parameter Code"
+col PARAM    type=Char label="Parameter"
+col AVAL     type=Num  label="Analysis Value"
+col TOXGGR1  type=Char
+col TOXGGR1N type=Num
+---
+CDISCPILOT01 | 01-701-1015 | ALT | Alanine Aminotransferase (U/L) | 20 | Grade 1-2 | 1
+CDISCPILOT01 | 01-701-1023 | ALT | Alanine Aminotransferase (U/L) | 21 | Grade 3-4 | 1
+CDISCPILOT01 | 01-701-1028 | ALT | Alanine Aminotransferase (U/L) | 22 | Grade 3-4 | 2
+CDISCPILOT01 | 01-701-1033 | ALT | Alanine Aminotransferase (U/L) | 23 |  | 1
+---

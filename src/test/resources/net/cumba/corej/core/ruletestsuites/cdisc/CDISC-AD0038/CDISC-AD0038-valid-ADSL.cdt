@@ -1,0 +1,15 @@
+#!RuleTest
+#test CDISC-AD0038 expect=noViolation domain=ADSL
+#note "Authority: ADaM Conformance Rules v5.0, CR38 (failure criteria: 'There is more than one value of a variable which has a suffix of GRy for a given value of a variable with the same root name and suffix of GRyN'); ADaMIG v1.0, Section 3, Item 10 (General Variable Naming Conventions): If any combining of the SDTM character categories is done, the name of the derived ADaM character grouping variable should end in GRy and the name of its numeric equivalent should end in GRyN where y is an integer from 1-9 representing a grouping sc ... AGEGR1N=1 -> AGEGR1=<65 on both of its rows and AGEGR1N=3 -> AGEGR1=>80: one AGEGR1 per AGEGR1N -> no violation. The row with AGEGR1 null is not considered."
+#library standard=adamig version=1-0
+dataset ADSL class=ADSL label="Subject-Level Analysis Dataset"
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col AGEGR1  type=Char label="Pooled Age Group 1"
+col AGEGR1N type=Num  label="Pooled Age Group 1 (N)"
+---
+CDISCPILOT01 | 01-701-1015 | <65 | 1
+CDISCPILOT01 | 01-701-1023 | <65 | 1
+CDISCPILOT01 | 01-701-1028 | >80 | 3
+CDISCPILOT01 | 01-701-1033 |  | 1
+---

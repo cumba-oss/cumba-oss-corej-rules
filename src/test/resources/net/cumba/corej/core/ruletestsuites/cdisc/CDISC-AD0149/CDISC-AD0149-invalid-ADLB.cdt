@@ -1,0 +1,19 @@
+#!RuleTest
+#test CDISC-AD0149 expect=violation domain=ADLB
+#note "Authority: ADaM Conformance Rules v5.0, CR149 (failure criteria: 'Within a given value of PARAMCD, there is more than one value of AVALC for a given value of AVAL'); ADaMIG v1.0, Section 3.2.4, Table 3.2.4.1: AVALC can be a character string mapping to AVAL, but if so there must be a one-to-one map between AVAL and AVALC within a given PARAM. Rows 1-2: AVAL=0 carries two values of AVALC (NEGATIVE, NEG) -> both rows fire. Row 3 (PARAMCD=AST) carries AVAL=0 -> AVALC=TRACE: another parameter is another group, so it stays silent although it would collide with rows 1-2 without within=."
+#library standard=adamig version=1-0
+#expectViolationCount 2
+#expectViolationAt row=1 USUBJID=01-701-1015
+#expectViolationAt row=2 USUBJID=01-701-1023
+dataset ADLB class=BDS label="Laboratory Analysis Dataset"
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col PARAMCD type=Char label="Parameter Code"
+col PARAM   type=Char label="Parameter"
+col AVAL    type=Num  label="Analysis Value"
+col AVALC   type=Char label="Analysis Value (C)"
+---
+CDISCPILOT01 | 01-701-1015 | ALT | Alanine Aminotransferase (U/L) | 0 | NEGATIVE
+CDISCPILOT01 | 01-701-1023 | ALT | Alanine Aminotransferase (U/L) | 0 | NEG
+CDISCPILOT01 | 01-701-1028 | AST | Aspartate Aminotransferase (U/L) | 0 | TRACE
+---

@@ -1,0 +1,17 @@
+#!RuleTest
+#test CDISC-AD0110 expect=skipped domain=ADAE
+#note "Authority: ADaM Conformance Rules v5.0, CR110 (failure criteria: 'Within a given value of PARAMCD, there is more than one value of AVISIT for a given value of AVISITN'); ADaMIG v1.0, Section 3.2.3, Table 3.2.3.1: Within a parameter, there is a one-to-one mapping between AVISITN and AVISIT so that AVISITN has the same value for each distinct AVISIT. Scope.Data_Structures.Include is BASIC DATA STRUCTURE only. This ADAE is a OCCURRENCE DATA STRUCTURE carrying the same AVISITN/AVISIT collision as the invalid scenario -> the rule is out of scope and skips."
+#library standard=adamig version=1-0
+dataset ADAE class=OCCDS label="Adverse Events Analysis Dataset"
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col AESEQ   type=Num  label="Sequence Number"
+col AETERM  type=Char label="Reported Term for the Adverse Event"
+col AEDECOD type=Char label="Dictionary-Derived Term"
+col AVISIT  type=Char label="Analysis Visit"
+col AVISITN type=Num  label="Analysis Visit (N)"
+---
+CDISCPILOT01 | 01-701-1015 | 1 | HEADACHE | Headache | Week 2 | 2
+CDISCPILOT01 | 01-701-1023 | 2 | NAUSEA | Nausea | Week 3 | 2
+CDISCPILOT01 | 01-701-1028 | 3 | DIZZINESS | Dizziness | Week 4 | 2
+---

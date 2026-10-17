@@ -1,0 +1,18 @@
+#!RuleTest
+#test CDISC-AD0095 expect=skipped domain=ADAE
+#note "Authority: ADaM Conformance Rules v5.0, CR95 (failure criteria: 'There is more than one value of TRTAN for a given value of TRTA'); ADaMIG v1.0, Section 3.2.2, Table 3.2.2.1: The numeric code for TRTA. One-to-one map to TRTA. Scope.Data_Structures.Include is BASIC DATA STRUCTURE only. This ADAE is a OCCURRENCE DATA STRUCTURE carrying the same TRTA/TRTAN collision as the invalid scenario -> the rule is out of scope and skips."
+#library standard=adamig version=1-0
+dataset ADAE class=OCCDS label="Adverse Events Analysis Dataset"
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col AESEQ   type=Num  label="Sequence Number"
+col AETERM  type=Char label="Reported Term for the Adverse Event"
+col AEDECOD type=Char label="Dictionary-Derived Term"
+col TRTAN   type=Num  label="Actual Treatment (N)"
+col TRTA    type=Char label="Actual Treatment"
+---
+CDISCPILOT01 | 01-701-1015 | 1 | HEADACHE | Headache | 0 | Placebo
+CDISCPILOT01 | 01-701-1023 | 2 | NAUSEA | Nausea | 1 | Placebo
+CDISCPILOT01 | 01-701-1028 | 3 | DIZZINESS | Dizziness | 81 | Xanomeline High Dose
+CDISCPILOT01 | 01-701-1033 | 4 | RASH | Rash |  | Placebo
+---

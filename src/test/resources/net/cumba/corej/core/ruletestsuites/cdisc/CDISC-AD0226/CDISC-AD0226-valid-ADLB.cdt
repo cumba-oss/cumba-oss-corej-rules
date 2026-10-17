@@ -1,0 +1,18 @@
+#!RuleTest
+#test CDISC-AD0226 expect=noViolation domain=ADLB
+#note "Authority: ADaM Conformance Rules v5.0, CR226 (failure criteria: 'Within a given value of PARAMCD, there is more than one value of PCHGCATy for a given value of PCHG and y'); ADaMIG v1.0, Section 3.2.4, Table 3.2.4.1: A categorical representation of PCHG Within each PARAMCD one PCHG maps to one PCHGCAT1: ALT PCHG=12.5 -> PCHGCAT1=>=10% on both rows, AST -> PCHGCAT1=<0% (a group of its own; it would fire without within=) -> no violation. The row with PCHGCAT1 null is not considered."
+#library standard=adamig version=1-0
+dataset ADLB class=BDS label="Laboratory Analysis Dataset"
+col STUDYID  type=Char label="Study Identifier"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col PARAMCD  type=Char label="Parameter Code"
+col PARAM    type=Char label="Parameter"
+col AVAL     type=Num  label="Analysis Value"
+col PCHGCAT1 type=Char
+col PCHG     type=Num  label="Percent Change from Baseline"
+---
+CDISCPILOT01 | 01-701-1015 | ALT | Alanine Aminotransferase (U/L) | 20 | >=10% | 12.5
+CDISCPILOT01 | 01-701-1023 | ALT | Alanine Aminotransferase (U/L) | 21 | >=10% | 12.5
+CDISCPILOT01 | 01-701-1028 | AST | Aspartate Aminotransferase (U/L) | 22 | <0% | 12.5
+CDISCPILOT01 | 01-701-1033 | ALT | Alanine Aminotransferase (U/L) | 23 |  | 12.5
+---

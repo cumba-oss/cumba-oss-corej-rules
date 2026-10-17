@@ -1,0 +1,18 @@
+#!RuleTest
+#test CDISC-AD0238 expect=noViolation domain=ADLB
+#note "Authority: ADaM Conformance Rules v5.0, CR238 (failure criteria: 'There is more than one value of TRTPGyN for a given value of TRTPGy, where y is a single-digit integer [1-9]'); ADaMIG v1.0, Section 3.2.2, Table 3.2.2.1: TRTPGyN: The numeric code for TRTPGy. One-to-one map to TRTPGy. TRTPG1=Xanomeline -> TRTPG1N=1 on both of its rows and TRTPG1=Placebo -> TRTPG1N=0: one TRTPG1N per TRTPG1 -> no violation. The row with TRTPG1N null is not considered."
+#library standard=adamig version=1-0
+dataset ADLB class=BDS label="Laboratory Analysis Dataset"
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col PARAMCD type=Char label="Parameter Code"
+col PARAM   type=Char label="Parameter"
+col AVAL    type=Num  label="Analysis Value"
+col TRTPG1N type=Num
+col TRTPG1  type=Char
+---
+CDISCPILOT01 | 01-701-1015 | ALT | Alanine Aminotransferase (U/L) | 20 | 1 | Xanomeline
+CDISCPILOT01 | 01-701-1023 | ALT | Alanine Aminotransferase (U/L) | 21 | 1 | Xanomeline
+CDISCPILOT01 | 01-701-1028 | ALT | Alanine Aminotransferase (U/L) | 22 | 0 | Placebo
+CDISCPILOT01 | 01-701-1033 | ALT | Alanine Aminotransferase (U/L) | 23 |  | Xanomeline
+---

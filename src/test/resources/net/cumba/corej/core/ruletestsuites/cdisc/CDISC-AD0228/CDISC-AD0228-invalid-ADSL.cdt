@@ -1,0 +1,17 @@
+#!RuleTest
+#test CDISC-AD0228 expect=violation domain=ADSL
+#note "Authority: ADaM Conformance Rules v5.0, CR228 (failure criteria: 'There is more than one value of TRTSEQPN for a given value of TRTSEQP'); ADaMIG v1.0, Section 3.1, Table 3.1.1: One-to-one map to TRTSEQP Rows 1-2: TRTSEQP=Placebo-Xanomeline carries two values of TRTSEQPN (1, 2) -> both rows fire. Row 3 (TRTSEQP=Xanomeline-Placebo -> TRTSEQPN=2) is a consistent pair and stays silent."
+#library standard=adamig version=1-0
+#expectViolationCount 2
+#expectViolationAt row=1 USUBJID=01-701-1015
+#expectViolationAt row=2 USUBJID=01-701-1023
+dataset ADSL class=ADSL label="Subject-Level Analysis Dataset"
+col STUDYID  type=Char label="Study Identifier"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col TRTSEQPN type=Num  label="Planned Sequence of Treatments (N)"
+col TRTSEQP  type=Char label="Planned Sequence of Treatments"
+---
+CDISCPILOT01 | 01-701-1015 | 1 | Placebo-Xanomeline
+CDISCPILOT01 | 01-701-1023 | 2 | Placebo-Xanomeline
+CDISCPILOT01 | 01-701-1028 | 2 | Xanomeline-Placebo
+---

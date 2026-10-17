@@ -1,0 +1,17 @@
+#!RuleTest
+#test CDISC-AD0149 expect=skipped domain=ADAE
+#note "Authority: ADaM Conformance Rules v5.0, CR149 (failure criteria: 'Within a given value of PARAMCD, there is more than one value of AVALC for a given value of AVAL'); ADaMIG v1.0, Section 3.2.4, Table 3.2.4.1: AVALC can be a character string mapping to AVAL, but if so there must be a one-to-one map between AVAL and AVALC within a given PARAM. Scope.Data_Structures.Include is BASIC DATA STRUCTURE only. This ADAE is a OCCURRENCE DATA STRUCTURE carrying the same AVAL/AVALC collision as the invalid scenario -> the rule is out of scope and skips."
+#library standard=adamig version=1-0
+dataset ADAE class=OCCDS label="Adverse Events Analysis Dataset"
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col AESEQ   type=Num  label="Sequence Number"
+col AETERM  type=Char label="Reported Term for the Adverse Event"
+col AEDECOD type=Char label="Dictionary-Derived Term"
+col AVALC   type=Char label="Analysis Value (C)"
+col AVAL    type=Num  label="Analysis Value"
+---
+CDISCPILOT01 | 01-701-1015 | 1 | HEADACHE | Headache | NEGATIVE | 0
+CDISCPILOT01 | 01-701-1023 | 2 | NAUSEA | Nausea | NEG | 0
+CDISCPILOT01 | 01-701-1028 | 3 | DIZZINESS | Dizziness | TRACE | 0
+---

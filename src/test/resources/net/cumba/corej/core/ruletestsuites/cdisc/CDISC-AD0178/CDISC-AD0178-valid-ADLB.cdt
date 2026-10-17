@@ -1,0 +1,17 @@
+#!RuleTest
+#test CDISC-AD0178 expect=noViolation domain=ADLB
+#note "Authority: ADaM Conformance Rules v5.0, CR178 (failure criteria: 'ANLzzFL is not equal to Y or null where zz is a zero-padded two-digit integer [01-99]'); ADaMIG v1.0, Section 3.2.6, Table 3.2.6.1: Codelist/Controlled Terms: Y {Y,NULL} ANL01FL takes only allowed values (Y, null) -> no violation."
+#library standard=adamig version=1-0
+dataset ADLB class=BDS label="Laboratory Analysis Dataset"
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col PARAMCD type=Char label="Parameter Code"
+col PARAM   type=Char label="Parameter"
+col AVAL    type=Num  label="Analysis Value"
+col ANL01FL type=Char
+col CRIT1FL type=Char
+---
+CDISCPILOT01 | 01-701-1015 | ALT | Alanine Aminotransferase (U/L) | 20 | Y | N
+CDISCPILOT01 | 01-701-1023 | ALT | Alanine Aminotransferase (U/L) | 21 |  | N
+CDISCPILOT01 | 01-701-1028 | ALT | Alanine Aminotransferase (U/L) | 22 | Y | N
+---

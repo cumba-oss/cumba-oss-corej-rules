@@ -1,0 +1,18 @@
+#!RuleTest
+#test CDISC-AD0136 expect=skipped domain=ADAE
+#note "Authority: ADaM Conformance Rules v5.0, CR136 (failure criteria: 'Within a given value of PARAMCD, there is more than one value of SHIFTyN for a given value of SHIFTy'); ADaMIG v1.0, Section 3.2.4, Table 3.2.4.1: SHIFTN has a one-to-one mapping relationship with SHIFT. Scope.Data_Structures.Include is BASIC DATA STRUCTURE only. This ADAE is a OCCURRENCE DATA STRUCTURE carrying the same SHIFT1/SHIFT1N collision as the invalid scenario -> the rule is out of scope and skips."
+#library standard=adamig version=1-0
+dataset ADAE class=OCCDS label="Adverse Events Analysis Dataset"
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col AESEQ   type=Num  label="Sequence Number"
+col AETERM  type=Char label="Reported Term for the Adverse Event"
+col AEDECOD type=Char label="Dictionary-Derived Term"
+col SHIFT1N type=Num
+col SHIFT1  type=Char
+---
+CDISCPILOT01 | 01-701-1015 | 1 | HEADACHE | Headache | 1 | NORMAL to HIGH
+CDISCPILOT01 | 01-701-1023 | 2 | NAUSEA | Nausea | 2 | NORMAL to HIGH
+CDISCPILOT01 | 01-701-1028 | 3 | DIZZINESS | Dizziness | 3 | NORMAL to HIGH
+CDISCPILOT01 | 01-701-1033 | 4 | RASH | Rash |  | NORMAL to HIGH
+---

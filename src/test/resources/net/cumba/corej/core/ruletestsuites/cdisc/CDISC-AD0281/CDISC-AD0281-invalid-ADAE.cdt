@@ -1,0 +1,21 @@
+#!RuleTest
+#test CDISC-AD0281 expect=violation domain=ADAE
+#note "Authority: ADaM Conformance Rules v5.0, CR281 (failure criteria: 'There is more than one value of AESEVN for a given value of AESEV'); ADaMIG v1.0, Section 3, Item 9 (General Variable Naming Conventions): In general, if SDTM character variables are converted to numeric variables in ADaM datasets, then they should be named as they are in the SDTM with an 'N' suffix added. ... Rows 1-2: AESEV=MILD carries two values of AESEVN (1, 2) -> both rows fire. Row 3 (AESEV=SEVERE -> AESEVN=3) is a consistent pair and stays silent. Row 4 has AESEVN null: only rows with both variables populated are considered, so it is neither counted nor flagged."
+#library standard=adamig version=1-0
+#expectViolationCount 2
+#expectViolationAt row=1 USUBJID=01-701-1015
+#expectViolationAt row=2 USUBJID=01-701-1023
+dataset ADAE class=OCCDS label="Adverse Events Analysis Dataset"
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col AESEQ   type=Num  label="Sequence Number"
+col AETERM  type=Char label="Reported Term for the Adverse Event"
+col AEDECOD type=Char label="Dictionary-Derived Term"
+col AESEVN  type=Num  label="Severity/Intensity (N)"
+col AESEV   type=Char label="Severity/Intensity"
+---
+CDISCPILOT01 | 01-701-1015 | 1 | HEADACHE | Headache | 1 | MILD
+CDISCPILOT01 | 01-701-1023 | 2 | NAUSEA | Nausea | 2 | MILD
+CDISCPILOT01 | 01-701-1028 | 3 | DIZZINESS | Dizziness | 3 | SEVERE
+CDISCPILOT01 | 01-701-1033 | 4 | RASH | Rash |  | MILD
+---

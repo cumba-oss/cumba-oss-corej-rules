@@ -1,0 +1,18 @@
+#!RuleTest
+#test CDISC-AD0126 expect=noViolation domain=ADLB
+#note "Authority: ADaM Conformance Rules v5.0, CR126 (failure criteria: 'There is more than one value of PARCATyN for a given value of PARCATy'); ADaMIG v1.0, Section 3.2.4, Table 3.2.4.1: There should be a one to one relationship between PARCATy and PARCATyN. PARCAT1=CHEMISTRY -> PARCAT1N=1 on both of its rows and PARCAT1=HEMATOLOGY -> PARCAT1N=2: one PARCAT1N per PARCAT1 -> no violation. The row with PARCAT1N null is not considered."
+#library standard=adamig version=1-0
+dataset ADLB class=BDS label="Laboratory Analysis Dataset"
+col STUDYID  type=Char label="Study Identifier"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col PARAMCD  type=Char label="Parameter Code"
+col PARAM    type=Char label="Parameter"
+col AVAL     type=Num  label="Analysis Value"
+col PARCAT1N type=Num
+col PARCAT1  type=Char
+---
+CDISCPILOT01 | 01-701-1015 | ALT | Alanine Aminotransferase (U/L) | 20 | 1 | CHEMISTRY
+CDISCPILOT01 | 01-701-1023 | ALT | Alanine Aminotransferase (U/L) | 21 | 1 | CHEMISTRY
+CDISCPILOT01 | 01-701-1028 | ALT | Alanine Aminotransferase (U/L) | 22 | 2 | HEMATOLOGY
+CDISCPILOT01 | 01-701-1033 | ALT | Alanine Aminotransferase (U/L) | 23 |  | CHEMISTRY
+---

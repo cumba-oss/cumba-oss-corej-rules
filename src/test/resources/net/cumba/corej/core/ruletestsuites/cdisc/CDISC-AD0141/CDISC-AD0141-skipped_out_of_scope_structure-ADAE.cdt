@@ -1,0 +1,17 @@
+#!RuleTest
+#test CDISC-AD0141 expect=skipped domain=ADAE
+#note "Authority: ADaM Conformance Rules v5.0, CR141 (failure criteria: 'There is more than one value of PARAM for a given value of PARAMCD'); ADaMIG v1.0, Section 3.2.4, Table 3.2.4.1: There must be a one-to-one mapping with PARAM. Scope.Data_Structures.Include is BASIC DATA STRUCTURE only. This ADAE is a OCCURRENCE DATA STRUCTURE carrying the same PARAMCD/PARAM collision as the invalid scenario -> the rule is out of scope and skips."
+#library standard=adamig version=1-0
+dataset ADAE class=OCCDS label="Adverse Events Analysis Dataset"
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col AESEQ   type=Num  label="Sequence Number"
+col AETERM  type=Char label="Reported Term for the Adverse Event"
+col AEDECOD type=Char label="Dictionary-Derived Term"
+col PARAM   type=Char label="Parameter"
+col PARAMCD type=Char label="Parameter Code"
+---
+CDISCPILOT01 | 01-701-1015 | 1 | HEADACHE | Headache | Alanine Aminotransferase (U/L) | ALT
+CDISCPILOT01 | 01-701-1023 | 2 | NAUSEA | Nausea | Alanine Aminotransferase (IU/L) | ALT
+CDISCPILOT01 | 01-701-1028 | 3 | DIZZINESS | Dizziness | Aspartate Aminotransferase (U/L) | AST
+---

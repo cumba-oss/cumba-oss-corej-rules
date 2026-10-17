@@ -1,0 +1,18 @@
+#!RuleTest
+#test CDISC-AD0295 expect=noViolation domain=ADAE
+#note "Authority: ADaM Conformance Rules v5.0, CR295 (failure criteria: 'There is more than one value of ATOXGR for a given value of ATOXGRN'); ADaMIG v1.0, Section 3, Item 9 (General Variable Naming Conventions): In general, if SDTM character variables are converted to numeric variables in ADaM datasets, then they should be named as they are in the SDTM with an 'N' suffix added. ... ATOXGRN=1 -> ATOXGR=1 on both of its rows and ATOXGRN=3 -> ATOXGR=3: one ATOXGR per ATOXGRN -> no violation. The row with ATOXGR null is not considered."
+#library standard=adamig version=1-0
+dataset ADAE class=OCCDS label="Adverse Events Analysis Dataset"
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col AESEQ   type=Num  label="Sequence Number"
+col AETERM  type=Char label="Reported Term for the Adverse Event"
+col AEDECOD type=Char label="Dictionary-Derived Term"
+col ATOXGR  type=Char label="Analysis Toxicity Grade"
+col ATOXGRN type=Num  label="Analysis Toxicity Grade (N)"
+---
+CDISCPILOT01 | 01-701-1015 | 1 | HEADACHE | Headache | 1 | 1
+CDISCPILOT01 | 01-701-1023 | 2 | NAUSEA | Nausea | 1 | 1
+CDISCPILOT01 | 01-701-1028 | 3 | DIZZINESS | Dizziness | 3 | 3
+CDISCPILOT01 | 01-701-1033 | 4 | RASH | Rash |  | 1
+---

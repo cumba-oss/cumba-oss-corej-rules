@@ -1,0 +1,15 @@
+#!RuleTest
+#test CDISC-AD0229 expect=noViolation domain=ADSL
+#note "Authority: ADaM Conformance Rules v5.0, CR229 (failure criteria: 'There is more than one value of TRTSEQA for a given value of TRTSEQAN'); ADaMIG v1.0, Section 3.1, Table 3.1.1: One-to-one map to TRTSEQA TRTSEQAN=1 -> TRTSEQA=Placebo-Xanomeline on both of its rows and TRTSEQAN=2 -> TRTSEQA=Xanomeline-Placebo: one TRTSEQA per TRTSEQAN -> no violation. The row with TRTSEQA null is not considered."
+#library standard=adamig version=1-0
+dataset ADSL class=ADSL label="Subject-Level Analysis Dataset"
+col STUDYID  type=Char label="Study Identifier"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col TRTSEQA  type=Char label="Actual Sequence of Treatments"
+col TRTSEQAN type=Num  label="Actual Sequence of Treatments (N)"
+---
+CDISCPILOT01 | 01-701-1015 | Placebo-Xanomeline | 1
+CDISCPILOT01 | 01-701-1023 | Placebo-Xanomeline | 1
+CDISCPILOT01 | 01-701-1028 | Xanomeline-Placebo | 2
+CDISCPILOT01 | 01-701-1033 |  | 1
+---

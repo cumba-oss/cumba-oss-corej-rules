@@ -1,0 +1,21 @@
+#!RuleTest
+#test CDISC-AD0222 expect=violation domain=ADLB
+#note "Authority: ADaM Conformance Rules v5.0, CR222 (failure criteria: 'Within a given value of PARAMCD, there is more than one value of BASECATy for a given value of BASE and y'); ADaMIG v1.0, Section 3.2.4, Table 3.2.4.1: A categorical representation of BASE Rows 1-2: BASE=30 carries two values of BASECAT1 (Normal, High) -> both rows fire. Row 3 (PARAMCD=AST) carries BASE=30 -> BASECAT1=Low: another parameter is another group, so it stays silent although it would collide with rows 1-2 without within=. Row 4 has BASECAT1 null: only rows with both variables populated are considered, so it is neither counted nor flagged."
+#library standard=adamig version=1-0
+#expectViolationCount 2
+#expectViolationAt row=1 USUBJID=01-701-1015
+#expectViolationAt row=2 USUBJID=01-701-1023
+dataset ADLB class=BDS label="Laboratory Analysis Dataset"
+col STUDYID  type=Char label="Study Identifier"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col PARAMCD  type=Char label="Parameter Code"
+col PARAM    type=Char label="Parameter"
+col AVAL     type=Num  label="Analysis Value"
+col BASECAT1 type=Char
+col BASE     type=Num  label="Baseline Value"
+---
+CDISCPILOT01 | 01-701-1015 | ALT | Alanine Aminotransferase (U/L) | 20 | Normal | 30
+CDISCPILOT01 | 01-701-1023 | ALT | Alanine Aminotransferase (U/L) | 21 | High | 30
+CDISCPILOT01 | 01-701-1028 | AST | Aspartate Aminotransferase (U/L) | 22 | Low | 30
+CDISCPILOT01 | 01-701-1033 | ALT | Alanine Aminotransferase (U/L) | 23 |  | 30
+---

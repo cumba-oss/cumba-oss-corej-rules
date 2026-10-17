@@ -1,0 +1,15 @@
+#!RuleTest
+#test CDISC-AD0076 expect=noViolation domain=ADSL
+#note "Authority: ADaM Conformance Rules v5.0, CR76 (failure criteria: 'There is more than one value of TRTxxPN for a given value of TRTxxP'); ADaMIG v1.0, Section 3.1, Table 3.1.1: One-to-one map to TRTxxP TRT01P=Placebo -> TRT01PN=0 on both of its rows and TRT01P=Xanomeline High Dose -> TRT01PN=81: one TRT01PN per TRT01P -> no violation. The row with TRT01PN null is not considered."
+#library standard=adamig version=1-0
+dataset ADSL class=ADSL label="Subject-Level Analysis Dataset"
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col TRT01PN type=Num  label="Planned Treatment for Period 01 (N)"
+col TRT01P  type=Char label="Planned Treatment for Period 01"
+---
+CDISCPILOT01 | 01-701-1015 | 0 | Placebo
+CDISCPILOT01 | 01-701-1023 | 0 | Placebo
+CDISCPILOT01 | 01-701-1028 | 81 | Xanomeline High Dose
+CDISCPILOT01 | 01-701-1033 |  | Placebo
+---

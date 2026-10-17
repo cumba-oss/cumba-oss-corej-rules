@@ -1,0 +1,16 @@
+#!RuleTest
+#test CDISC-AD0149 expect=noViolation domain=ADLB
+#note "Authority: ADaM Conformance Rules v5.0, CR149 (failure criteria: 'Within a given value of PARAMCD, there is more than one value of AVALC for a given value of AVAL'); ADaMIG v1.0, Section 3.2.4, Table 3.2.4.1: AVALC can be a character string mapping to AVAL, but if so there must be a one-to-one map between AVAL and AVALC within a given PARAM. A character-valued parameter: AVAL is null on every UPROT row and AVALC carries NEGATIVE / TRACE / POSITIVE. AVALC does not map to AVAL here, so the 'if so' of the cited guidance does not apply; a null AVAL is no key -> no violation."
+#library standard=adamig version=1-0
+dataset ADLB class=BDS label="Laboratory Analysis Dataset"
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col PARAMCD type=Char label="Parameter Code"
+col PARAM   type=Char label="Parameter"
+col AVAL    type=Num  label="Analysis Value"
+col AVALC   type=Char label="Analysis Value (C)"
+---
+CDISCPILOT01 | 01-701-1015 | UPROT | Protein (Urine) |  | NEGATIVE
+CDISCPILOT01 | 01-701-1023 | UPROT | Protein (Urine) |  | TRACE
+CDISCPILOT01 | 01-701-1028 | UPROT | Protein (Urine) |  | POSITIVE
+---

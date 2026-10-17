@@ -1,0 +1,18 @@
+#!RuleTest
+#test CDISC-AD0129 expect=noViolation domain=ADLB
+#note "Authority: ADaM Conformance Rules v5.0, CR129 (failure criteria: 'Within a given value of PARAMCD for a subject, there is more than one value of BASE for a given value of BASEC'); ADaMIG v1.0, Section 3.2.4, Table 3.2.4.1: There must be a one-to-one map between BASE and BASEC within a given PARAM if both are populated. Within each USUBJID+PARAMCD one BASEC maps to one BASE: subject 1 BASEC=NEGATIVE -> BASE=0 on both rows, subject 2 -> BASE=1 (a group of its own; it would fire without within=) -> no violation. The row with BASE null is not considered."
+#library standard=adamig version=1-0
+dataset ADLB class=BDS label="Laboratory Analysis Dataset"
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col PARAMCD type=Char label="Parameter Code"
+col PARAM   type=Char label="Parameter"
+col AVAL    type=Num  label="Analysis Value"
+col BASE    type=Num  label="Baseline Value"
+col BASEC   type=Char label="Baseline Value (C)"
+---
+CDISCPILOT01 | 01-701-1015 | UPROT | Protein (Urine) | 20 | 0 | NEGATIVE
+CDISCPILOT01 | 01-701-1015 | UPROT | Protein (Urine) | 21 | 0 | NEGATIVE
+CDISCPILOT01 | 01-701-1023 | UPROT | Protein (Urine) | 22 | 1 | NEGATIVE
+CDISCPILOT01 | 01-701-1015 | UPROT | Protein (Urine) | 23 |  | NEGATIVE
+---

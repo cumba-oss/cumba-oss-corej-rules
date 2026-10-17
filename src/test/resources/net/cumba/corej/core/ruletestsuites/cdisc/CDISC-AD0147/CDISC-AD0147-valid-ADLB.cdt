@@ -1,0 +1,16 @@
+#!RuleTest
+#test CDISC-AD0147 expect=noViolation domain=ADLB
+#note "Authority: ADaM Conformance Rules v5.0, CR147 (failure criteria: 'Within a dataset, there is more than one value of PARAMN for a given value of PARAM'); ADaMIG v1.0, Section 3.2.4, Table 3.2.4.1: There must be a one-to-one mapping with PARAM. PARAM=Alanine Aminotransferase (U/L) -> PARAMN=1 on both of its rows and PARAM=Aspartate Aminotransferase (U/L) -> PARAMN=2: one PARAMN per PARAM -> no violation."
+#library standard=adamig version=1-0
+dataset ADLB class=BDS label="Laboratory Analysis Dataset"
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col PARAMCD type=Char label="Parameter Code"
+col PARAM   type=Char label="Parameter"
+col AVAL    type=Num  label="Analysis Value"
+col PARAMN  type=Num  label="Parameter (N)"
+---
+CDISCPILOT01 | 01-701-1015 | ALT | Alanine Aminotransferase (U/L) | 20 | 1
+CDISCPILOT01 | 01-701-1023 | ALT | Alanine Aminotransferase (U/L) | 21 | 1
+CDISCPILOT01 | 01-701-1028 | ALT | Aspartate Aminotransferase (U/L) | 22 | 2
+---

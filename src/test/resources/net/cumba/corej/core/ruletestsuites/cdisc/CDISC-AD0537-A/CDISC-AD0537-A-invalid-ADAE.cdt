@@ -1,0 +1,19 @@
+#!RuleTest
+#test CDISC-AD0537-A expect=violation domain=ADAE
+#note "Authority: ADaM Conformance Rules v5.0, CR537 (failure criteria: 'TOXGGRyN is present and TOXGGRy is not present'); ADaMIG v1.3, Section 3.1.1, Item 6: When a secondary variable is included in the dataset, then the primary variable must also be included. TOXGG10N (the abbreviated Gy form of TOXGGR10N, ADaMIG v1.3 3.1.5: 'Gy can be used as an abbreviated form of GRy when the use of GRy would create a variable name longer than 8 characters') is present without TOXGGR10 -> fires; the y=1 pair TOXGGR1/TOXGGR1N is outside y [10-99] and silent."
+#library standard=adamig version=1-3
+#expectViolationCount 1
+#expectViolationAt nameOnly=TOXGG10N
+dataset ADAE class=OCCDS label="Adverse Events Analysis Dataset"
+col STUDYID  type=Char label="Study Identifier"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col AESEQ    type=Num  label="Sequence Number"
+col AETERM   type=Char label="Reported Term for the Adverse Event"
+col AEDECOD  type=Char label="Dictionary-Derived Term"
+col TOXGGR1  type=Char
+col TOXGGR1N type=Num
+col TOXGG10N type=Num
+---
+CDISCPILOT01 | 01-701-1015 | 1 | HEADACHE | Headache | Grade 1-2 | 1 | 2
+CDISCPILOT01 | 01-701-1023 | 2 | NAUSEA | Nausea | Grade 1-2 | 1 | 2
+---

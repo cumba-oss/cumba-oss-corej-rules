@@ -1,0 +1,18 @@
+#!RuleTest
+#test CDISC-AD0226 expect=skipped domain=ADAE
+#note "Authority: ADaM Conformance Rules v5.0, CR226 (failure criteria: 'Within a given value of PARAMCD, there is more than one value of PCHGCATy for a given value of PCHG and y'); ADaMIG v1.0, Section 3.2.4, Table 3.2.4.1: A categorical representation of PCHG Scope.Data_Structures.Include is BASIC DATA STRUCTURE only. This ADAE is a OCCURRENCE DATA STRUCTURE carrying the same PCHG/PCHGCAT1 collision as the invalid scenario -> the rule is out of scope and skips."
+#library standard=adamig version=1-0
+dataset ADAE class=OCCDS label="Adverse Events Analysis Dataset"
+col STUDYID  type=Char label="Study Identifier"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col AESEQ    type=Num  label="Sequence Number"
+col AETERM   type=Char label="Reported Term for the Adverse Event"
+col AEDECOD  type=Char label="Dictionary-Derived Term"
+col PCHGCAT1 type=Char
+col PCHG     type=Num  label="Percent Change from Baseline"
+---
+CDISCPILOT01 | 01-701-1015 | 1 | HEADACHE | Headache | >=10% | 12.5
+CDISCPILOT01 | 01-701-1023 | 2 | NAUSEA | Nausea | <10% | 12.5
+CDISCPILOT01 | 01-701-1028 | 3 | DIZZINESS | Dizziness | <0% | 12.5
+CDISCPILOT01 | 01-701-1033 | 4 | RASH | Rash |  | 12.5
+---

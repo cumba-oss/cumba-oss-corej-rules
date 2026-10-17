@@ -1,0 +1,18 @@
+#!RuleTest
+#test CDISC-AD0106 expect=noViolation domain=ADLB
+#note "Authority: ADaM Conformance Rules v5.0, CR106 (failure criteria: 'There is more than one value of APERIOD for a given value of APERIODC'); ADaMIG v1.0, Section 3.2.3, Table 3.2.3.1: Text characterizing to which period the record belongs. One-to-one map to APERIOD. APERIODC=Period 01 -> APERIOD=1 on both of its rows and APERIODC=Period 02 -> APERIOD=2: one APERIOD per APERIODC -> no violation. The row with APERIOD null is not considered."
+#library standard=adamig version=1-0
+dataset ADLB class=BDS label="Laboratory Analysis Dataset"
+col STUDYID  type=Char label="Study Identifier"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col PARAMCD  type=Char label="Parameter Code"
+col PARAM    type=Char label="Parameter"
+col AVAL     type=Num  label="Analysis Value"
+col APERIOD  type=Num  label="Period"
+col APERIODC type=Char label="Period (C)"
+---
+CDISCPILOT01 | 01-701-1015 | ALT | Alanine Aminotransferase (U/L) | 20 | 1 | Period 01
+CDISCPILOT01 | 01-701-1023 | ALT | Alanine Aminotransferase (U/L) | 21 | 1 | Period 01
+CDISCPILOT01 | 01-701-1028 | ALT | Alanine Aminotransferase (U/L) | 22 | 2 | Period 02
+CDISCPILOT01 | 01-701-1033 | ALT | Alanine Aminotransferase (U/L) | 23 |  | Period 01
+---

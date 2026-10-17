@@ -1,0 +1,21 @@
+#!RuleTest
+#test CDISC-AD0096 expect=violation domain=ADLB
+#note "Authority: ADaM Conformance Rules v5.0, CR96 (failure criteria: 'There is more than one value of TRTA for a given value of TRTAN'); ADaMIG v1.0, Section 3.2.2, Table 3.2.2.1: The numeric code for TRTA. One-to-one map to TRTA. Rows 1-2: TRTAN=0 carries two values of TRTA (Placebo, Xanomeline Low Dose) -> both rows fire. Row 3 (TRTAN=81 -> TRTA=Xanomeline High Dose) is a consistent pair and stays silent. Row 4 has TRTA null: only rows with both variables populated are considered, so it is neither counted nor flagged."
+#library standard=adamig version=1-0
+#expectViolationCount 2
+#expectViolationAt row=1 USUBJID=01-701-1015
+#expectViolationAt row=2 USUBJID=01-701-1023
+dataset ADLB class=BDS label="Laboratory Analysis Dataset"
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col PARAMCD type=Char label="Parameter Code"
+col PARAM   type=Char label="Parameter"
+col AVAL    type=Num  label="Analysis Value"
+col TRTA    type=Char label="Actual Treatment"
+col TRTAN   type=Num  label="Actual Treatment (N)"
+---
+CDISCPILOT01 | 01-701-1015 | ALT | Alanine Aminotransferase (U/L) | 20 | Placebo | 0
+CDISCPILOT01 | 01-701-1023 | ALT | Alanine Aminotransferase (U/L) | 21 | Xanomeline Low Dose | 0
+CDISCPILOT01 | 01-701-1028 | ALT | Alanine Aminotransferase (U/L) | 22 | Xanomeline High Dose | 81
+CDISCPILOT01 | 01-701-1033 | ALT | Alanine Aminotransferase (U/L) | 23 |  | 0
+---

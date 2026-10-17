@@ -1,0 +1,17 @@
+#!RuleTest
+#test CDISC-AD0160 expect=violation domain=ADLB
+#note "Authority: ADaM Conformance Rules v5.0, CR160 (failure criteria: 'AWU is present and both AWLO and AWHI are not present'); ADaMIG v1.0, Section 3.2.5, Table 3.2.5.2: Unit used for AWLO and AWHI. AWU is present but neither AWLO nor AWHI is -> one dataset-level finding."
+#library standard=adamig version=1-0
+#expectViolationCount 1
+#expectViolationAt nameOnly=AWU
+dataset ADLB class=BDS label="Laboratory Analysis Dataset"
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col PARAMCD type=Char label="Parameter Code"
+col PARAM   type=Char label="Parameter"
+col AVAL    type=Num  label="Analysis Value"
+col AWU     type=Char label="Analysis Window Unit"
+---
+CDISCPILOT01 | 01-701-1015 | ALT | Alanine Aminotransferase (U/L) | 20 | DAYS
+CDISCPILOT01 | 01-701-1023 | ALT | Alanine Aminotransferase (U/L) | 21 | DAYS
+---

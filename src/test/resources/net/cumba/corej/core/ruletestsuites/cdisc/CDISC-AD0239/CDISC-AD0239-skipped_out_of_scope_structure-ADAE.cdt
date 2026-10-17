@@ -1,0 +1,17 @@
+#!RuleTest
+#test CDISC-AD0239 expect=skipped domain=ADAE
+#note "Authority: ADaM Conformance Rules v5.0, CR239 (failure criteria: 'TRTPGy is present and TRTA is present but TRTAGy is not present, where y is a single-digit integer [1-9]'); ADaMIG v1.0, Section 3.3.2, Table 3.2.2.1: TRTAGy: Actual pooled treatment y. 'y' represents an integer [1-9] corresponding to a particular pooling scheme. Required when TRTPGy is present and TRTA is present. May vary by record within a subject. Scope.Data_Structures.Include is BASIC DATA STRUCTURE. This ADAE (OCCURRENCE DATA STRUCTURE) has the same variable layout as the invalid scenario -> the rule is out of scope and skips."
+#library standard=adamig version=1-0
+dataset ADAE class=OCCDS label="Adverse Events Analysis Dataset"
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col AESEQ   type=Num  label="Sequence Number"
+col AETERM  type=Char label="Reported Term for the Adverse Event"
+col AEDECOD type=Char label="Dictionary-Derived Term"
+col TRTP    type=Char label="Planned Treatment"
+col TRTPG1  type=Char
+col TRTA    type=Char label="Actual Treatment"
+---
+CDISCPILOT01 | 01-701-1015 | 1 | HEADACHE | Headache | Xanomeline High Dose | Xanomeline | Xanomeline High Dose
+CDISCPILOT01 | 01-701-1023 | 2 | NAUSEA | Nausea | Xanomeline High Dose | Xanomeline | Xanomeline High Dose
+---

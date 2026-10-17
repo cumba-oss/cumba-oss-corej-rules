@@ -1,0 +1,18 @@
+#!RuleTest
+#test CDISC-AD0233 expect=skipped domain=ADLB
+#note "Authority: ADaM Conformance Rules v5.0, CR233 (failure criteria: 'There is more than one value of TRxxPGyN for a given value of TRxxPGy, where xx is an integer [01-99, zero-padded] and y is a single-digit integer [1-9]'); ADaMIG v1.0, Section 3.1, Table 3.1.1: TRxxPGyN: The numeric code for TRxxPGy. One-to-one map to TRxxPGy. Scope.Data_Structures.Include is SUBJECT LEVEL ANALYSIS DATASET only. This ADLB is a BASIC DATA STRUCTURE carrying the same TR01PG1/TR01PG1N collision as the invalid scenario -> the rule is out of scope and skips."
+#library standard=adamig version=1-0
+dataset ADLB class=BDS label="Laboratory Analysis Dataset"
+col STUDYID  type=Char label="Study Identifier"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col PARAMCD  type=Char label="Parameter Code"
+col PARAM    type=Char label="Parameter"
+col AVAL     type=Num  label="Analysis Value"
+col TR01PG1N type=Num
+col TR01PG1  type=Char
+---
+CDISCPILOT01 | 01-701-1015 | ALT | Alanine Aminotransferase (U/L) | 20 | 1 | Xanomeline
+CDISCPILOT01 | 01-701-1023 | ALT | Alanine Aminotransferase (U/L) | 21 | 2 | Xanomeline
+CDISCPILOT01 | 01-701-1028 | ALT | Alanine Aminotransferase (U/L) | 22 | 0 | Placebo
+CDISCPILOT01 | 01-701-1033 | ALT | Alanine Aminotransferase (U/L) | 23 |  | Xanomeline
+---

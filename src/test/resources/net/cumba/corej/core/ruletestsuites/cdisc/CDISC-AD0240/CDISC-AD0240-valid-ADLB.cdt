@@ -1,0 +1,18 @@
+#!RuleTest
+#test CDISC-AD0240 expect=noViolation domain=ADLB
+#note "Authority: ADaM Conformance Rules v5.0, CR240 (failure criteria: 'There is more than one value of TRTAGy for a given value of TRTAGyN, where y is a single-digit integer [1-9]'); ADaMIG v1.0, Section 3.2.2, Table 3.2.2.1: TRTAGyN: The numeric code for TRTAGy. One-to-one map to TRTAGy. TRTAG1N=1 -> TRTAG1=Xanomeline on both of its rows and TRTAG1N=0 -> TRTAG1=Placebo: one TRTAG1 per TRTAG1N -> no violation. The row with TRTAG1 null is not considered."
+#library standard=adamig version=1-0
+dataset ADLB class=BDS label="Laboratory Analysis Dataset"
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col PARAMCD type=Char label="Parameter Code"
+col PARAM   type=Char label="Parameter"
+col AVAL    type=Num  label="Analysis Value"
+col TRTAG1  type=Char
+col TRTAG1N type=Num
+---
+CDISCPILOT01 | 01-701-1015 | ALT | Alanine Aminotransferase (U/L) | 20 | Xanomeline | 1
+CDISCPILOT01 | 01-701-1023 | ALT | Alanine Aminotransferase (U/L) | 21 | Xanomeline | 1
+CDISCPILOT01 | 01-701-1028 | ALT | Alanine Aminotransferase (U/L) | 22 | Placebo | 0
+CDISCPILOT01 | 01-701-1033 | ALT | Alanine Aminotransferase (U/L) | 23 |  | 1
+---

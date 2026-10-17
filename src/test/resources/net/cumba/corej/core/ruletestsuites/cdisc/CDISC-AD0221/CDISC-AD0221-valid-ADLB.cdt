@@ -1,0 +1,17 @@
+#!RuleTest
+#test CDISC-AD0221 expect=noViolation domain=ADLB
+#note "Authority: ADaM Conformance Rules v5.0, CR221 (failure criteria: 'Within a given value of PARAMCD, there is more than one value of AVALCATy for a given value of AVAL'); ADaMIG v1.0, Section 3.2.4, Table 3.2.4.1: A categorical representation of AVAL and/or AVALC Within each PARAMCD one AVAL maps to one AVALCAT1: ALT AVAL=30 -> AVALCAT1=Normal on both rows, AST -> AVALCAT1=Low (a group of its own; it would fire without within=) -> no violation. The row with AVALCAT1 null is not considered."
+#library standard=adamig version=1-0
+dataset ADLB class=BDS label="Laboratory Analysis Dataset"
+col STUDYID  type=Char label="Study Identifier"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col PARAMCD  type=Char label="Parameter Code"
+col PARAM    type=Char label="Parameter"
+col AVAL     type=Num  label="Analysis Value"
+col AVALCAT1 type=Char
+---
+CDISCPILOT01 | 01-701-1015 | ALT | Alanine Aminotransferase (U/L) | 30 | Normal
+CDISCPILOT01 | 01-701-1023 | ALT | Alanine Aminotransferase (U/L) | 30 | Normal
+CDISCPILOT01 | 01-701-1028 | AST | Aspartate Aminotransferase (U/L) | 30 | Low
+CDISCPILOT01 | 01-701-1033 | ALT | Alanine Aminotransferase (U/L) | 30 |
+---

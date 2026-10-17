@@ -1,0 +1,21 @@
+#!RuleTest
+#test CDISC-AD0126 expect=violation domain=ADLB
+#note "Authority: ADaM Conformance Rules v5.0, CR126 (failure criteria: 'There is more than one value of PARCATyN for a given value of PARCATy'); ADaMIG v1.0, Section 3.2.4, Table 3.2.4.1: There should be a one to one relationship between PARCATy and PARCATyN. Rows 1-2: PARCAT1=CHEMISTRY carries two values of PARCAT1N (1, 3) -> both rows fire. Row 3 (PARCAT1=HEMATOLOGY -> PARCAT1N=2) is a consistent pair and stays silent. Row 4 has PARCAT1N null: only rows with both variables populated are considered, so it is neither counted nor flagged."
+#library standard=adamig version=1-0
+#expectViolationCount 2
+#expectViolationAt row=1 USUBJID=01-701-1015
+#expectViolationAt row=2 USUBJID=01-701-1023
+dataset ADLB class=BDS label="Laboratory Analysis Dataset"
+col STUDYID  type=Char label="Study Identifier"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col PARAMCD  type=Char label="Parameter Code"
+col PARAM    type=Char label="Parameter"
+col AVAL     type=Num  label="Analysis Value"
+col PARCAT1N type=Num
+col PARCAT1  type=Char
+---
+CDISCPILOT01 | 01-701-1015 | ALT | Alanine Aminotransferase (U/L) | 20 | 1 | CHEMISTRY
+CDISCPILOT01 | 01-701-1023 | ALT | Alanine Aminotransferase (U/L) | 21 | 3 | CHEMISTRY
+CDISCPILOT01 | 01-701-1028 | ALT | Alanine Aminotransferase (U/L) | 22 | 2 | HEMATOLOGY
+CDISCPILOT01 | 01-701-1033 | ALT | Alanine Aminotransferase (U/L) | 23 |  | CHEMISTRY
+---

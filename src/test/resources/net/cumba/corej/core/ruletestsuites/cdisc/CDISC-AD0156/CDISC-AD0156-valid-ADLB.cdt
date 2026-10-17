@@ -1,0 +1,18 @@
+#!RuleTest
+#test CDISC-AD0156 expect=noViolation domain=ADLB
+#note "Authority: ADaM Conformance Rules v5.0, CR156 (failure criteria: 'A variable with a prefix of CRIT, a suffix of FL and containing a one-digit number (CRITyFL) is present and a variable with the same root without a suffix of FL (CRITy) is not present'); ADaMIG v1.0, Section 3.2.6, Table 3.2.6.1: Character indicator of whether the criterion defined in CRITy was met. See also CRITy in Section 3.2.4. Required if CRITy exists. CRIT1/CRIT1FL and CRIT2/CRIT2FL are both complete pairs -> no violation."
+#library standard=adamig version=1-0
+dataset ADLB class=BDS label="Laboratory Analysis Dataset"
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col PARAMCD type=Char label="Parameter Code"
+col PARAM   type=Char label="Parameter"
+col AVAL    type=Num  label="Analysis Value"
+col CRIT1   type=Char
+col CRIT1FL type=Char
+col CRIT2   type=Char
+col CRIT2FL type=Char
+---
+CDISCPILOT01 | 01-701-1015 | ALT | Alanine Aminotransferase (U/L) | 20 | ALT > 3 x ULN | Y | AST > 3 x ULN | Y
+CDISCPILOT01 | 01-701-1023 | ALT | Alanine Aminotransferase (U/L) | 21 | ALT > 3 x ULN | Y | AST > 3 x ULN | Y
+---
