@@ -68,8 +68,9 @@ import org.junit.jupiter.params.provider.MethodSource;
  * <td>{@code [ALL]}</td>
  * </tr>
  * <tr>
- * <td>{@code PMDA-AD1024} / {@code AD1025} / {@code AD1026}</td>
- * <td>{@code ds_exists(ADSL) and ds_not_exists(DM/AE/EX)}</td>
+ * <td>{@code PMDA-AD1024} (its AE / EX siblings {@code AD1025} / {@code AD1026} parked 2026-10-17,
+ * rule round 2026-10-15-b batch 9 #23)</td>
+ * <td>{@code ds_exists(ADSL) and ds_not_exists(DM)}</td>
  * <td>{@code Data_Structures [SUBJECT LEVEL ANALYSIS DATASET]} — the ADaM spelling of the
  * {@code ADSL} anchor, see {@link #assertAnchorScope}</td>
  * <td>{@code [ALL]}</td>
@@ -200,10 +201,6 @@ class AnchoredPresenceScopeNeutralityTest
                         "TA", "EX", "DM", ALL, List.of("TS")),
                 new AnchoredRule("PMDA-AD1024", "rules-pmda-adamig-1-3.json", "adamig", "1-3",
                         "ADSL", "DM", "ADAE", ALL),
-                new AnchoredRule("PMDA-AD1025", "rules-pmda-adamig-1-3.json", "adamig", "1-3",
-                        "ADSL", "AE", "ADAE", ALL),
-                new AnchoredRule("PMDA-AD1026", "rules-pmda-adamig-1-3.json", "adamig", "1-3",
-                        "ADSL", "EX", "ADAE", ALL),
                 // The PP/PC family, narrowed [PC, PP] -> [PP] on 2026-07-31 (plan §8.1). Same
                 // shape, same argument — it just took a second pass to adopt the convention.
                 new AnchoredRule("CDISC-CG0318", "rules-cdisc-sdtmig-3-4.json", "sdtmig", "3-4",

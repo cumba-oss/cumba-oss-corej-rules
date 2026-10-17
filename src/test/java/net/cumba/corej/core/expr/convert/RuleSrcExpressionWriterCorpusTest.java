@@ -132,6 +132,10 @@ class RuleSrcExpressionWriterCorpusTest
     // 2026-10-17 round merge: lane cat-b parked 16 (catalog queue T12-T15 presence dependencies),
     // net with R4's two un-parks.
     // round merge: union of cat-b (+16) and cat-a (CG0552 for CG0626, + CG0568).
+    // ⭐ +2 on 2026-10-17 (rule round 2026-10-15-b batch 9 #23, lane fix9): PMDA-AD1025 / AD1026
+    // parked - a run prerequisite (ADSL present, AE / EX absent); the Requirements.Datasets gate
+    // the queue prescribed breaks R-4.27 / D-6, and the traceability rules that need AE / EX
+    // already skip themselves through their own Requirements.
     private static final Set<String> PARKED = Set.of("CDISC-AD0041", "CDISC-AD0042", "CDISC-AD0043",
             "CDISC-AD0086", "CDISC-AD0163", "CDISC-AD0166", "CDISC-AD0167", "CDISC-AD0352",
             "CDISC-AD0493", "CDISC-AD0494", "CDISC-AD0583", "CDISC-AD0587", "CDISC-AD0747",
@@ -145,7 +149,8 @@ class RuleSrcExpressionWriterCorpusTest
             "PMDA-AD0041", "PMDA-AD0042", "PMDA-AD0043", "PMDA-AD0112-A", "PMDA-AD0163",
             "PMDA-AD0164", "PMDA-AD0166", "PMDA-AD0170", "PMDA-AD0245", "PMDA-AD0246",
             "PMDA-AD0250", "PMDA-AD0283", "PMDA-AD0284", "PMDA-AD0289", "PMDA-AD0290",
-            "PMDA-AD0295", "PMDA-AD0296", "PMDA-AD0352", "PMDA-AD0366B", "PMDA-SD0063");
+            "PMDA-AD0295", "PMDA-AD0296", "PMDA-AD0352", "PMDA-AD0366B", "PMDA-AD1025",
+            "PMDA-AD1026", "PMDA-SD0063");
 
     /**
      * Ordinary authored-text pins for the three formerly-curated expressions. ⚠ These are, and
