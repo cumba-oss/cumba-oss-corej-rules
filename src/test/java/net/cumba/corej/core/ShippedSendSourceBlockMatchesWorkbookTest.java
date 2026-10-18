@@ -199,7 +199,15 @@ class ShippedSendSourceBlockMatchesWorkbookTest
      */
     private static final List<String> MINTED_WITHOUT_A_SHEET_ROW = List.of("CDISC-SEND-9423",
             "CDISC-SEND-9424", "CDISC-SEND-9425", "CDISC-SEND-9438", "CDISC-SEND-9443",
-            "CDISC-SEND-9444", "CDISC-SEND-9445");
+            "CDISC-SEND-9444", "CDISC-SEND-9445", "CDISC-SEND-9446", "CDISC-SEND-9447",
+            "CDISC-SEND-9448", "CDISC-SEND-9449", "CDISC-SEND-9450", "CDISC-SEND-9451");
+    // ⭐ Re-derived 2026-10-18, 7 -> 13 (PLAN-retire-data-symlink-paths phase 0, repairing a pin
+    // rule round 2026-10-15-b owed): RUN with -Dcdisc.docs.dir against the meta cdisc-docs
+    // checkout, red with exactly these six, each a rowless mint (Source_Proposed, no Source):
+    // CDISC-SEND-9446 / -9447 (160b672f, the dur-order rules, #340/#341), CDISC-SEND-9448 /
+    // -9449 / -9450 (9f24fff0, PC-to-dose time, extension case, define presence, #342-#344),
+    // CDISC-SEND-9451 (f13ae784, --ORRESU as a CDISC unit synonym, #355). The sheet's ids top out
+    // at SEND353.1; no 94xx row exists. The round's gates passed no flag, so this stayed silent.
     // ⭐ Re-derived 2026-10-12, 4 -> 7 (rule round 2026-10-12, batch C item 2), RUN with
     // -Dcdisc.docs.dir=/data/cdisc-docs: CDISC-SEND-9445 (the --EXCLFL sister, #292) is this
     // wave's mint. The run before the edit was already red with two owed entries: CDISC-SEND-9438,
