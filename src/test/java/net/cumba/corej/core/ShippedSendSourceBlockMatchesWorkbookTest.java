@@ -57,10 +57,9 @@ import org.opentest4j.TestAbortedException;
  * re-derived here from the sheet plus the check's own {@code Standards[].Standards[]} block — is
  * transcribed into {@code Source} byte-for-byte on all six guarded keys, modulo the one documented
  * exception (line breaks, below). Plus five structural pins: every rule resolves to a sheet row (or
- * is one of the eight minted rules that have none); the split-suffix lookup fallback fires for
- * nothing; no rule's primary row falls outside its declared versions; no {@code Source} key is
- * unguarded; and every SEND sheet id is claimed by a shipped rule or listed as knowingly
- * unimplemented.
+ * is one of the minted rules that have none); the split-suffix lookup fallback fires for nothing;
+ * no rule's primary row falls outside its declared versions; no {@code Source} key is unguarded;
+ * and every SEND sheet id is claimed by a shipped rule or listed as knowingly unimplemented.
  * </p>
  *
  * <h2>⚠⚠ Why it re-derives the row instead of asking the tool</h2>
@@ -225,8 +224,8 @@ class ShippedSendSourceBlockMatchesWorkbookTest
     // checkout, red with exactly these six, each a rowless mint (Source_Proposed, no Source):
     // CDISC-SEND-9446 / -9447 (160b672f, the dur-order rules, #340/#341), CDISC-SEND-9448 /
     // -9449 / -9450 (9f24fff0, PC-to-dose time, extension case, define presence, #342-#344),
-    // CDISC-SEND-9451 (f13ae784, --ORRESU as a CDISC unit synonym, #355). The sheet's ids top out
-    // at SEND353.1; no 94xx row exists. The round's gates passed no flag, so this stayed silent.
+    // CDISC-SEND-9451 (f13ae784, --ORRESU as a CDISC unit synonym, #355). The sheet's ids run
+    // to SEND422; no 94xx row exists. The round's gates passed no flag, so this stayed silent.
     // ⭐ Re-derived 2026-10-12, 4 -> 7 (rule round 2026-10-12, batch C item 2), RUN with
     // -Dcdisc.docs.dir: CDISC-SEND-9445 (the --EXCLFL sister, #292) is this
     // wave's mint. The run before the edit was already red with two owed entries: CDISC-SEND-9438,
@@ -417,8 +416,8 @@ class ShippedSendSourceBlockMatchesWorkbookTest
 
 
     /**
-     * Every {@code CDISC-SEND*} rule resolves to a sheet row, except the eight minted ones that
-     * have none. Pinned exactly, so a rule that stops resolving cannot hide.
+     * Every {@code CDISC-SEND*} rule resolves to a sheet row, except the minted ones that have
+     * none. Pinned exactly, so a rule that stops resolving cannot hide.
      */
     @Test
     void everySendRuleResolvesToASheetRowOrIsAKnownMintedRule() throws IOException
@@ -672,8 +671,8 @@ class ShippedSendSourceBlockMatchesWorkbookTest
                 + " at a directory holding " + WORKBOOK + ".";
         if (aRequired)
         {
-            throw new IllegalStateException(
-                    absent + " FAILING because -Dcdisc.docs.required=true was passed.");
+            throw new IllegalStateException(absent
+                    + " FAILING because -Dcdisc.docs.required=true is set (on the command line, or by the build).");
         }
         Assumptions.abort(absent + " SKIPPED rather than passed; pass -Dcdisc.docs.required=true"
                 + " to make this absence a build failure instead.");

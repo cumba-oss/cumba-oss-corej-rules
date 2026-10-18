@@ -572,8 +572,8 @@ class ShippedSourceBlockMatchesWorkbookTest
                 + " at a directory holding " + WORKBOOK + ".";
         if (aRequired)
         {
-            throw new IllegalStateException(
-                    absent + " FAILING because -Dcdisc.docs.required=true was passed.");
+            throw new IllegalStateException(absent
+                    + " FAILING because -Dcdisc.docs.required=true is set (on the command line, or by the build).");
         }
         // Reported skip, never a silent pass: drop -Dcdisc.docs.required=true to see it fail here.
         Assumptions.abort(absent + " SKIPPED rather than passed; pass -Dcdisc.docs.required=true"
