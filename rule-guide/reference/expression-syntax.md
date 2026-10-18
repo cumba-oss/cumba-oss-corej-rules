@@ -326,7 +326,10 @@ What *is* boolean, and can therefore stand on its own or be combined:
 | a boolean-valued [function](#functions) | `empty(AESEV)` · `var_exists("AESEV")` · `is_unique_value(USUBJID)` |
 | the [join-match flag](#3-a-join-match-flag) | `AE._matched_` |
 | a boolean [metadata accessor](#the-metadata-accessors-take-a-level) | `var_has_codelist` |
-| a boolean literal | `true` · `false` |
+| a `$`-binding whose expression is a condition — `$v`, `not $v` | `$v: (AETERM == "X")` … `not $v` |
+
+A boolean **literal** is not a condition on its own: `Check: expression: 'true'` and `not true` are
+load errors ("a literal is not a boolean condition"), as is a binding holding one.
 
 Because these are already boolean, you never write `== true`:
 

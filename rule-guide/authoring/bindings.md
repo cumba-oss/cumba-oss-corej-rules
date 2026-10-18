@@ -51,7 +51,7 @@ Bindings:
   expression: 'DM.AGE'
 - name: "$limit"                      # arithmetic over another binding
   expression: '$n - 1'
-- name: "$in_dm"                      # a condition — read it as `$in_dm == true` / `== false`
+- name: "$in_dm"                      # a condition — `$in_dm` and `not $in_dm` are conditions
   expression: 'USUBJID in distinct(USUBJID, domain="DM")'
 - name: "$allowed"                    # a list literal — read it with `in` / `not in`
   expression: '["MILD", "MODERATE", "SEVERE"]'
@@ -94,6 +94,20 @@ list there), and the sort keys of [`is_sorted_by`](../reference/functions.md#is_
 there, as everywhere,
 the expression the binding holds may be written in its place
 (`is_unique_set([USUBJID, natural_key_variables()])`).
+
+A binding whose expression is a **condition** — a comparison, `and` / `or` / `not`, a boolean
+function, the join-match flag — is a condition where it is read: `$in_dm`, `not $in_dm`,
+`$in_dm and AESEQ == 1` are the inline expression written there (`== true` / `== false` still works).
+A binding holding a **column** or a **literal** is not a condition (`$v: DTHFL`, `not $v` and `$v: true`,
+`not $v` fail to load exactly as `not DTHFL` / `not true` do): write the comparison.
+
+A binding that holds a **bare column** (`$x: AETERM`, a `--TERM` wildcard column, a dotted `DM.AGE`,
+through an alias) is accepted wherever the column itself is — the subject of
+[`has_mixed_emptiness_within_group`](../reference/functions.md#has_mixed_emptiness_within_group), the
+name / key / value operands of the group operators, the set operators' operands, every `group=` /
+`keys=` / `within=` / `by=` member and the uniqueness lists — because the loader writes the column in
+its place; a **string** binding (`$x: "AETERM"`) stays a string there and fails to load (a quoted name
+is never a column), a computed one (`$x: upper(AETERM)`) keeps its own refusal.
 
 A **list of column names** is its own binding form: `$keys: [STUDYID, USUBJID]` — bare column
 references, `--SEQ` and `DM.USUBJID` included, never mixed with a quoted literal — holds the
