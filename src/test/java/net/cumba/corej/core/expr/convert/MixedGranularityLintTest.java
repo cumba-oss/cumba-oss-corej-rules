@@ -126,6 +126,27 @@ class MixedGranularityLintTest
     // ------------------------------------------------------------------
 
 
+    /**
+     * {@code PLAN-set-operator-computed-operand} SO-X1: the contains family's per-row-tokens form —
+     * a required operand that reads the row — is judged per record by the engine, so an {@code or}
+     * with a per-record predicate is NOT mixed; the dataset-level form stays a broadcast leaf (the
+     * lint and the engine share {@code BroadcastFold}'s vocabulary).
+     */
+    @Test
+    void doesNotFlagThePerRowTokenFormOfContainsAll()
+    {
+        Expr perRow = net.cumba.corej.core.expr.CheckExpressionParser
+                .parse("empty(MILAT) or not contains_all($lat_terms, split_by(MILAT, \";\"))");
+        assertTrue(MixedGranularityLint.scan(perRow).isEmpty(),
+                "a per-row token check is a record predicate: "
+                        + MixedGranularityLint.scan(perRow));
+        Expr datasetLevel = net.cumba.corej.core.expr.CheckExpressionParser
+                .parse("empty(MILAT) or not contains_all($lat_terms, $required)");
+        assertEquals(1, MixedGranularityLint.scan(datasetLevel).size(),
+                "the dataset-level form stays a broadcast leaf");
+    }
+
+
     @Test
     void flagsBroadcastOrRecord()
     {

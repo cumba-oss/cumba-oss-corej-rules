@@ -423,7 +423,14 @@ final class MixedGranularityLint
         return switch (e)
         {
         case Expr.Call c -> BroadcastFold.isExistsCall(c)
-                || BroadcastFold.isWholeColumnVerdictCall(c)
+                // PLAN-set-operator-computed-operand SO-X1: the contains family's per-row-tokens
+                // form (a required operand that reads the row) is judged per record by the engine
+                // (DomainScan / RuleClassifier ask the same predicate), so it is a RECORD leaf here
+                // too. The lint sees no binding domains: a `$` holding a per-row list reads as a
+                // broadcast operand (NONE), which can only over-flag, never hide a mixed rule.
+                || (BroadcastFold.isWholeColumnVerdictCall(c)
+                        && !BroadcastFold.perRowRequiredOperand(c,
+                                net.cumba.corej.core.expr.eval.BindingDomains.NONE))
             // A broadcast column predicate (var_is_empty) is one dataset-wide fact about a
             // named column. ⚠ Wiring it here is NOT optional bookkeeping: the lint fires only
             // on `Or`, and every var_is_empty rule in the corpus is a conjunction, so leaving
