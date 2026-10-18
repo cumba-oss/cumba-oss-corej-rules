@@ -2,16 +2,19 @@ package net.cumba.corej.core;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -33,6 +36,8 @@ import org.apache.poi.ss.usermodel.WorkbookFactory;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.opentest4j.TestAbortedException;
 
 /**
  * Standing drift guard for the SEND {@code Source:} transcription — phase 2b of
@@ -100,8 +105,16 @@ import org.junit.jupiter.api.Test;
  * {@code -D}{@value #DOCS_DIR_PROPERTY} and has <b>no default</b>. Property unset, or no readable
  * workbook under it ⇒ a reported {@link Assumptions#abort} skip naming the property (and the
  * resolved path when there is one), never a silent pass; {@code -Dcdisc.docs.required=true}
- * promotes that one condition to a failure. Every other problem (missing sheet, missing column, too
- * few rows, a mismatched cell) is hard.
+ * promotes that one condition to a failure. A Git LFS pointer file in place of the workbook counts
+ * as "no readable workbook" and is named as such. Every other problem (missing sheet, missing
+ * column, too few rows, a mismatched cell) is hard.
+ * </p>
+ * <p>
+ * In a databrowser-meta checkout whose {@code cdisc-docs} submodule is checked out, the internal
+ * build's {@code cdisc-docs-sibling} pom profile sets both properties (the sibling directory, and
+ * {@code required=true}), so the guard runs in every gate there. Elsewhere — this repository's own
+ * CI, release and isolated clones, the OSS twin — neither is set and the guard skips as described;
+ * a clone gate that should run it passes both on the command line.
  * </p>
  *
  * <h2>Census — measured 2026-08-22, at the re-anchored corpus</h2>
@@ -148,6 +161,12 @@ class ShippedSendSourceBlockMatchesWorkbookTest
      * not something this repository may assume exists.
      */
     static final String DOCS_DIR_PROPERTY = "cdisc.docs.dir";
+
+    /** System property promoting the absent-workbook skip to a failure. */
+    static final String DOCS_REQUIRED_PROPERTY = "cdisc.docs.required";
+
+    /** The first line of a Git LFS pointer file (a checkout whose LFS objects were not pulled). */
+    private static final String LFS_POINTER_HEADER = "version https://git-lfs.github.com/spec/v1";
 
     /** The workbook under guard. Named in every failure and skip message on purpose. */
     static final String WORKBOOK = "SEND_Conformance_Rules_v5.0.xlsx";
@@ -209,7 +228,7 @@ class ShippedSendSourceBlockMatchesWorkbookTest
     // CDISC-SEND-9451 (f13ae784, --ORRESU as a CDISC unit synonym, #355). The sheet's ids top out
     // at SEND353.1; no 94xx row exists. The round's gates passed no flag, so this stayed silent.
     // ⭐ Re-derived 2026-10-12, 4 -> 7 (rule round 2026-10-12, batch C item 2), RUN with
-    // -Dcdisc.docs.dir=/data/cdisc-docs: CDISC-SEND-9445 (the --EXCLFL sister, #292) is this
+    // -Dcdisc.docs.dir: CDISC-SEND-9445 (the --EXCLFL sister, #292) is this
     // wave's mint. The run before the edit was already red with two owed entries: CDISC-SEND-9438,
     // the one absent-column sister KEPT on 2026-10-07 (the 9 -> 4 re-derivation below dropped it
     // with the five retired ones), and CDISC-SEND-9444 (#290, minted earlier in this round).
@@ -544,6 +563,31 @@ class ShippedSendSourceBlockMatchesWorkbookTest
                         + " untested transcription.");
     }
 
+
+    /**
+     * A Git LFS pointer in place of the workbook (a checkout that never ran {@code git lfs pull})
+     * is "readable", so it used to reach POI and fail with an opaque
+     * {@code NotOfficeXmlFileException}. It is named as what it is instead — a failure when the
+     * docs are required, a skip otherwise. Needs no documents: the pointer is planted.
+     */
+    @Test
+    void aGitLfsPointerInPlaceOfTheWorkbookIsNamedAsSuch(@TempDir Path aDir) throws IOException
+    {
+        Files.writeString(aDir.resolve(WORKBOOK), "version https://git-lfs.github.com/spec/v1\n"
+                + "oid sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+                + "size 269637\n", StandardCharsets.US_ASCII);
+
+        IllegalStateException failed = assertThrows(IllegalStateException.class,
+                () -> locate(aDir.toString(), true));
+        assertTrue(failed.getMessage().contains("Git LFS pointer, not the workbook"),
+                failed.getMessage());
+        assertTrue(failed.getMessage().contains("git lfs pull"), failed.getMessage());
+        TestAbortedException skipped = assertThrows(TestAbortedException.class,
+                () -> locate(aDir.toString(), false));
+        assertTrue(skipped.getMessage().contains("Git LFS pointer, not the workbook"),
+                skipped.getMessage());
+    }
+
     // ---- scan -------------------------------------------------------------
 
 
@@ -564,17 +608,8 @@ class ShippedSendSourceBlockMatchesWorkbookTest
      */
     private static Scan scan() throws IOException
     {
-        String configured = System.getProperty(DOCS_DIR_PROPERTY, "");
-        if (configured.isBlank())
-        {
-            unavailable("-D" + DOCS_DIR_PROPERTY + " is not set, so " + WORKBOOK
-                    + " cannot be located");
-        }
-        Path workbook = Path.of(configured).resolve(WORKBOOK);
-        if (!Files.isRegularFile(workbook))
-        {
-            unavailable("conformance workbook not found: " + workbook.toAbsolutePath());
-        }
+        Path workbook = locate(System.getProperty(DOCS_DIR_PROPERTY, ""),
+                Boolean.getBoolean(DOCS_REQUIRED_PROPERTY));
         Scan scan = cached;
         if (scan == null)
         {
@@ -586,17 +621,56 @@ class ShippedSendSourceBlockMatchesWorkbookTest
 
 
     /**
+     * The workbook under {@code aConfigured}, or the reason it cannot be read reported through
+     * {@link #unavailable}: a skip, or a failure when {@code aRequired}. Package-visible and free
+     * of global state so the Git-LFS-pointer arm is testable with a planted file.
+     */
+    static Path locate(String aConfigured, boolean aRequired) throws IOException
+    {
+        if (aConfigured.isBlank())
+        {
+            unavailable(
+                    "-D" + DOCS_DIR_PROPERTY + " is not set, so " + WORKBOOK + " cannot be located",
+                    aRequired);
+        }
+        Path workbook = Path.of(aConfigured).resolve(WORKBOOK);
+        if (!Files.isRegularFile(workbook))
+        {
+            unavailable("conformance workbook not found: " + workbook.toAbsolutePath(), aRequired);
+        }
+        if (isGitLfsPointer(workbook))
+        {
+            unavailable("Git LFS pointer, not the workbook: " + workbook.toAbsolutePath()
+                    + " holds the pointer text, not the bytes; run `git lfs pull` in the docs"
+                    + " checkout", aRequired);
+        }
+        return workbook;
+    }
+
+
+    /** Whether {@code aFile} starts with the Git LFS pointer header instead of workbook bytes. */
+    private static boolean isGitLfsPointer(Path aFile) throws IOException
+    {
+        byte[] header = LFS_POINTER_HEADER.getBytes(StandardCharsets.US_ASCII);
+        try (InputStream in = Files.newInputStream(aFile))
+        {
+            return Arrays.equals(header, in.readNBytes(header.length));
+        }
+    }
+
+
+    /**
      * The one skippable condition — no readable workbook — reported as a visible skip naming the
      * property to set, or promoted to a failure by {@code -Dcdisc.docs.required=true}. Never
      * returns normally.
      */
-    private static void unavailable(String aWhy)
+    private static void unavailable(String aWhy, boolean aRequired)
     {
         String absent = aWhy + " — the SEND Source-block drift guard cannot run. The conformance"
                 + " workbooks are a licensed external document set, not part of this repository"
                 + " and with no location inside it; point -D" + DOCS_DIR_PROPERTY
                 + " at a directory holding " + WORKBOOK + ".";
-        if (Boolean.getBoolean("cdisc.docs.required"))
+        if (aRequired)
         {
             throw new IllegalStateException(
                     absent + " FAILING because -Dcdisc.docs.required=true was passed.");
