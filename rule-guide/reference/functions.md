@@ -2669,15 +2669,28 @@ expression: 'not is_unique_value(USUBJID)'
 
 ### contains_all
 
-`contains_all(source, keys=[…])` → **boolean**
+`contains_all(source, required | keys=[…])` → **boolean**
 
-True when the source's distinct values include every value in `keys=`. A negated spelling `not_contains_all(source, keys=[…])` exists; prefer `not contains_all(source, keys=[…])`.
+True when the source's distinct values include every value in `required` / `keys=`. A negated spelling `not_contains_all(source, keys=[…])` exists; prefer `not contains_all(source, keys=[…])`.
 
 | parameter | type | required | description |
 |---|---|---|---|
 | `source` | any | yes | The column or list to look in |
 | `required` | any | no | The values that must all be present |
 | `keys` | list | no | The values that must all be present |
+
+**Operands.** `source` is a column (its distinct values), a `$`-binding, or any **dataset-level**
+expression written in place — `upper(get_column_order_from_dataset())`, `codelist_terms(…)`,
+`dataset_names()`, `distinct(X)`, `minus(…)`, a list literal: the same expression written inline and
+through a binding is judged alike. A per-row expression (one that reads the current record,
+`split_by(AETERM, ";")`) is a load error as the source, bound or inline; a per-variable expression
+(`upper(var_codelist_coded_values("LIBRARY"))`) is read once per variable. `required` is a list
+literal (`["Derived"]`), a `$`-list, a dataset-level list expression, a per-variable list accessor
+(`var_vlm_origin_types("DEFINE")`), or a per-row list producer (`split_by(--SPEC, "/")`): a per-row
+required operand is judged **per record** — the record fires when one of its tokens is outside the
+source — and every other shape against the source's distinct values. `keys=` lists values (a bare
+word or a quoted value is its text). A scalar operand at either slot (`upper("x")`, a number, a
+quoted name) is a load error.
 
 **Example**
 
@@ -2787,14 +2800,20 @@ numbers because every element is one. A year-only `SMSTDTC` sorts as the year am
 
 ### is_ordered_subset_of
 
-`is_ordered_subset_of(name, $b)` → **boolean**
+`is_ordered_subset_of(name, value)` → **boolean**
 
-True when the column's values appear in `$b` in the same order. A negated spelling `is_not_ordered_subset_of(name, $b)` exists; prefer `not is_ordered_subset_of(name, $b)`.
+True when the `name` list appears in the `value` list in the same order (gaps allowed). A negated spelling `is_not_ordered_subset_of(name, value)` exists; prefer `not is_ordered_subset_of(name, value)`.
 
 | parameter | type | required | description |
 |---|---|---|---|
 | `name` | any | yes | The column to read |
 | `value` | any | yes | The value to compare against |
+
+**Operands.** `name` and `value` are each a column, a `$`-binding, or any **dataset-level** list
+expression written in place (`minus(upper(get_column_order_from_dataset()), subtract=…)`,
+`upper($permitted_column_order)`, a list literal), judged alike bound and inline; a per-row
+expression is a load error for both spellings, a per-variable one is read once per variable; a scalar
+operand (`upper("x")`, a quoted name) is a load error. Either side unresolvable ⇒ no row fires.
 
 **Example**
 
@@ -4247,7 +4266,7 @@ expression: 'not empty(var_name("DEFINE")) and empty(var_origin_type("DEFINE")) 
 
 `var_vlm_origin_types([x,] "DEFINE")` → **value**
 
-The distinct origin types of the variable's value-level entries, as a list in value-list order — an entry without an origin (no `def:Origin` element and no v1.0 `@Origin` attribute), or whose value-level `ItemDef` does not resolve, contributes `""`. `[]` without a usable value list, and `[]` for a variable the define does not declare (a list cannot be missing — guard with `not empty(var_name("DEFINE"))`). One answer per variable; with `var_vlm_has_origin` it answers "every value-level origin is X". Compose it with `contains_all` against a `$`-bound list literal — the allowed values first (`contains_all` does not take a list literal as its first operand). `DEFINE` only.
+The distinct origin types of the variable's value-level entries, as a list in value-list order — an entry without an origin (no `def:Origin` element and no v1.0 `@Origin` attribute), or whose value-level `ItemDef` does not resolve, contributes `""`. `[]` without a usable value list, and `[]` for a variable the define does not declare (a list cannot be missing — guard with `not empty(var_name("DEFINE"))`). One answer per variable; with `var_vlm_has_origin` it answers "every value-level origin is X". Compose it with `contains_all` against a list literal or a `$`-bound list — the allowed values first (`contains_all($origin_ok, var_vlm_origin_types("DEFINE"))`, or the literal written in place). `DEFINE` only.
 
 | parameter | type | required | description |
 |---|---|---|---|
@@ -4271,7 +4290,7 @@ entry `Collected` / `CRF`, is conformant and stays silent (`CDISC-SEND-0111`).
 
 `var_vlm_origin_types_without_method([x,] "DEFINE")` → **value**
 
-`var_vlm_origin_types` restricted to the value-level entries without a method: the distinct origin types, as a list in value-list order, of the entries whose `ItemRef` carries no `MethodOID` — such an entry without an origin, or whose value-level `ItemDef` does not resolve, contributes `""`; an entry with a `MethodOID` contributes nothing (whether its `MethodDef` or `ItemDef` resolves is not checked). `[]` without a usable value list, when every entry has a method, and for a variable the define does not declare (a list cannot be missing — guard with `not empty(var_name("DEFINE"))`). One answer per variable. With `contains_all`, the accessor first and a `$`-bound list literal second, it answers "some entry of origin X has no method"; the other way round (`not contains_all($allowed, …)`) it answers "some entry without a method has an origin outside the allowed list" (an empty list never fires). `DEFINE` only.
+`var_vlm_origin_types` restricted to the value-level entries without a method: the distinct origin types, as a list in value-list order, of the entries whose `ItemRef` carries no `MethodOID` — such an entry without an origin, or whose value-level `ItemDef` does not resolve, contributes `""`; an entry with a `MethodOID` contributes nothing (whether its `MethodDef` or `ItemDef` resolves is not checked). `[]` without a usable value list, when every entry has a method, and for a variable the define does not declare (a list cannot be missing — guard with `not empty(var_name("DEFINE"))`). One answer per variable. With `contains_all`, the accessor first and a list literal (or a `$`-bound one) second, it answers "some entry of origin X has no method"; the other way round (`not contains_all($allowed, …)`) it answers "some entry without a method has an origin outside the allowed list" (an empty list never fires). `DEFINE` only.
 
 | parameter | type | required | description |
 |---|---|---|---|

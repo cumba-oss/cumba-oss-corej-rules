@@ -417,7 +417,9 @@ membership compares the members as written, so the list is folded too — `SVY O
 var_name("LIBRARY"))`, and for two lists a sibling binding per side —
 `$dataset_variables_upper: upper($dataset_variables)`, `$required_variables_upper:
 upper($required_variables)` — read by `contains_all` / `is_ordered_subset_of` /
-`shares_elements_with`; [`upper`](functions.md#upper) and [`lower`](functions.md#lower) fold a list
+`shares_elements_with` (or the same expressions written in place,
+`contains_all(upper($dataset_variables), upper($required_variables))`: a set operator takes any
+dataset-level expression at its operand slots, judged alike bound and inline); [`upper`](functions.md#upper) and [`lower`](functions.md#lower) fold a list
 element by element — a `$`-list, a per-row list, and the values of several columns read with
 [`values`](functions.md#values) (`upper(values([X, Y]))`; `upper([X, Y])` with bare names fails to
 load, since `[X, Y]` is a list of column *names*). So do the other scalar value functions:
@@ -651,11 +653,11 @@ the few read by keyword only or by position only that [Arguments](#arguments) li
 
 | function | returns | what it does |
 |---|---|---|
-| [`contains_all(source, keys=[…])`](functions.md#contains_all) | boolean | True when the source's distinct values include every value in `keys=`. A negated spelling `not_contains_all(source, keys=[…])` exists; prefer `not contains_all(source, keys=[…])`. |
+| [`contains_all(source, required | keys=[…])`](functions.md#contains_all) | boolean | True when the source's distinct values include every value in `required` / `keys=`. A negated spelling `not_contains_all(source, keys=[…])` exists; prefer `not contains_all(source, keys=[…])`. |
 | [`collapse_runs(list)`](functions.md#collapse_runs) | value (a list) | The list with adjacent duplicates collapsed |
 | [`has_next_corresponding_record(name, value, within=, by=, keep_missings=, relation=)`](functions.md#has_next_corresponding_record) | boolean | True when a following record in the group matches under `relation=`; authored under `not` |
 | [`is_increasing(list)`](functions.md#is_increasing) | boolean | True when every element is strictly greater than its predecessor — numerically when every element is a number, else as text; a missing element answers false |
-| [`is_ordered_subset_of(name, $b)`](functions.md#is_ordered_subset_of) | boolean | True when the column's values appear in `$b` in the same order. A negated spelling `is_not_ordered_subset_of(name, $b)` exists; prefer `not is_ordered_subset_of(name, $b)`. |
+| [`is_ordered_subset_of(name, value)`](functions.md#is_ordered_subset_of) | boolean | True when the `name` list appears in the `value` list in the same order (gaps allowed). A negated spelling `is_not_ordered_subset_of(name, value)` exists; prefer `not is_ordered_subset_of(name, value)`. |
 | [`is_prefix_of(a, b)`](functions.md#is_prefix_of) | boolean | True when `a`'s elements equal `b`'s first elements. A negated spelling `is_not_prefix_of(a, b)` exists; prefer `not is_prefix_of(a, b)`. |
 | [`is_sorted_by(target, by=[asc(col)[, nulls=]], within=)`](functions.md#is_sorted_by) | boolean | True when the target is sorted by `by=`; authored under `not`, it fires the whole unsorted group |
 | [`shares_elements_with($a, $b)`](functions.md#shares_elements_with) | boolean | True when the two lists have at least one member in common. A negated spelling `shares_no_elements_with($a, $b)` exists; prefer `not shares_elements_with($a, $b)`. |
