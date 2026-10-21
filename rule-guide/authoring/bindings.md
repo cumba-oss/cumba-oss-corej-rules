@@ -107,7 +107,8 @@ through an alias) is accepted wherever the column itself is — the subject of
 name / key / value operands of the group operators, the `contains_all` source, every `group=` /
 `keys=` / `within=` / `by=` member and the uniqueness lists — because the loader writes the column in
 its place; where the column itself fails to load, so does the binding (a column is no list at
-[`is_ordered_subset_of`](../reference/functions.md#is_ordered_subset_of)'s operands); a **string** binding (`$x: "AETERM"`) stays a string there and fails to load (a quoted name
+[`is_ordered_subset_of`](../reference/functions.md#is_ordered_subset_of)'s operands, and none as
+[`contains_all`](../reference/functions.md#contains_all)'s required list); a **string** binding (`$x: "AETERM"`) stays a string there and fails to load (a quoted name
 is never a column), a computed one (`$x: upper(AETERM)`) keeps its own refusal.
 
 A **list of column names** is its own binding form: `$keys: [STUDYID, USUBJID]` — bare column

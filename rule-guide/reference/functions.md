@@ -2688,7 +2688,9 @@ through a binding is judged alike. A per-row expression (one that reads the curr
 literal (`["Derived"]`), a `$`-list, a dataset-level list expression, a per-variable list accessor
 (`var_vlm_origin_types("DEFINE")`), or a per-row list producer (`split_by(--SPEC, "/")`): a per-row
 required operand is judged **per record** — the record fires when one of its tokens is outside the
-source — and every other shape against the source's distinct values. `keys=` lists values (a bare
+source — and every other shape against the source's distinct values. A `$`-binding that holds a bare
+column (`$x: AETERM`) is no list and fails to load as the required operand, naming
+`distinct(AETERM)` (the column's values) and `split_by(AETERM, …)` (each record's tokens). `keys=` lists values (a bare
 word or a quoted value is its text). A scalar operand at either slot (`upper("x")`, a number, a
 quoted name) is a load error.
 
