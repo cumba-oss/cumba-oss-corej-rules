@@ -100,7 +100,15 @@ Other parameters take a list in the same literal form: `is_unique_set([USUBJID, 
 it: the positive `is_sorted_by(…)` and `has_next_corresponding_record(…)` forms fail to load.
 A list of **values** is written quoted — `contains_all(source, keys=["PBO", "TRT"])`,
 `AETERM in ["A", "B"]`: a bare word names a column, never text, so a bare word where text is read
-fails to load, naming the quoted spelling.
+fails to load, naming the quoted spelling. A quoted value is never prefix-resolved, so a bare `--TERM`
+there is named by the column it stands for in the rule's one domain (`["AETERM"]` on an AE rule; in a
+rule of several domains the advice is to quote the full column name). A list that has no quoted
+spelling that loads — a bare word beside a number (`[A, 1]`) or a `$`, a wildcard such as `*FL` — is
+refused with the advice to quote each member, and so is a member that is no plain value: an engine
+value (`[variable_name]`) or a reference inside `upper(…)` or `date(…)` (`[upper(A)]`). Beside
+`varname()` a plain bare word (`varname() == AETERM`) fails to load, naming `varname() == "AETERM"`;
+a `--` name or a qualified name there (`varname() == --TERM`, `varname() == DM.ARMCD`) is a column,
+read per record.
 
 > ⚠ **The one-positional rule holds for the functions that read another dataset** — `distinct`,
 > `max`, `max_date`, `min_date` and `read_value` take their target as the only positional argument,
@@ -2693,13 +2701,13 @@ required operand is judged **per record** — the record fires when one of its t
 source — and every other shape against the source's distinct values. A bare word names a column, and
 a column is no list: as the required operand it fails to load written in place (`AETERM`, `--TERM`,
 `required=AETERM`) and held in a binding (`$x: AETERM`) alike, naming `distinct(AETERM)` (the
-column's values), `split_by(AETERM, …)` (each record's tokens) and a list literal (`["AETERM"]` for
-the text itself). `keys=` lists values, each quoted (`keys=["PBO"]`): a bare word names a column,
+column's values), `split_by(AETERM, …)` (each record's tokens) or a list literal of the values. `keys=` lists values, each quoted (`keys=["PBO"]`): a bare word names a column,
 never text, and fails to load (*"contains_all's keys= takes text, and a bare word names a column,
 never text: write keys=["PBO"]"*); a list of bare words as the required operand (`[A, B]`) fails to
 load too, naming `["A", "B"]` (the texts) and `values([A, B])` (each record's cells). A scalar operand
 at either slot (`upper("x")`, a number, a quoted name or value — `"Q"` as the required operand is
-written `["Q"]`) is a load error.
+written `["Q"]`, and a binding `$q: "Q"` read there names `["Q"]` as the binding's spelling) is a load
+error, in a `Match_Datasets` Filter too.
 
 **Example**
 
