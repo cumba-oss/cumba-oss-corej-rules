@@ -2806,14 +2806,16 @@ True when the `name` list appears in the `value` list in the same order (gaps al
 
 | parameter | type | required | description |
 |---|---|---|---|
-| `name` | any | yes | The column to read |
-| `value` | any | yes | The value to compare against |
+| `name` | any | yes | The list whose order is checked |
+| `value` | any | yes | The list it must appear in, in order |
 
-**Operands.** `name` and `value` are each a column, a `$`-binding, or any **dataset-level** list
-expression written in place (`minus(upper(get_column_order_from_dataset()), subtract=…)`,
+**Operands.** `name` and `value` are each a `$`-binding or any **dataset-level** list expression
+written in place (`minus(upper(get_column_order_from_dataset()), subtract=…)`,
 `upper($permitted_column_order)`, a list literal), judged alike bound and inline; a per-row
 expression is a load error for both spellings, a per-variable one is read once per variable; a scalar
-operand (`upper("x")`, a quoted name) is a load error. Either side unresolvable ⇒ no row fires.
+operand (`upper("x")`, a quoted name) is a load error, and so is a **column** — inline (`AETERM`) or
+through a binding that holds one (`$x: AETERM`): a column is no list (*"… name operand must be a
+list, not the column AETERM"*). Either side unresolvable (a `$`-binding with no list) ⇒ no row fires.
 
 **Example**
 

@@ -104,9 +104,10 @@ A binding holding a **column** or a **literal** is not a condition (`$v: DTHFL`,
 A binding that holds a **bare column** (`$x: AETERM`, a `--TERM` wildcard column, a dotted `DM.AGE`,
 through an alias) is accepted wherever the column itself is — the subject of
 [`has_mixed_emptiness_within_group`](../reference/functions.md#has_mixed_emptiness_within_group), the
-name / key / value operands of the group operators, the set operators' operands, every `group=` /
+name / key / value operands of the group operators, the `contains_all` source, every `group=` /
 `keys=` / `within=` / `by=` member and the uniqueness lists — because the loader writes the column in
-its place; a **string** binding (`$x: "AETERM"`) stays a string there and fails to load (a quoted name
+its place; where the column itself fails to load, so does the binding (a column is no list at
+[`is_ordered_subset_of`](../reference/functions.md#is_ordered_subset_of)'s operands); a **string** binding (`$x: "AETERM"`) stays a string there and fails to load (a quoted name
 is never a column), a computed one (`$x: upper(AETERM)`) keeps its own refusal.
 
 A **list of column names** is its own binding form: `$keys: [STUDYID, USUBJID]` — bare column
