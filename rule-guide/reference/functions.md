@@ -96,9 +96,11 @@ description; comparing the **pair** does not.
 > can never match.
 
 Other parameters take a list in the same literal form: `is_unique_set([USUBJID, --SEQ])`,
-`contains_all(source, keys=[ARMCD])`,
 `not is_sorted_by(target, by=[asc(VISITNUM)])` — written under `not`, as every shipped rule writes
 it: the positive `is_sorted_by(…)` and `has_next_corresponding_record(…)` forms fail to load.
+A list of **values** is written quoted — `contains_all(source, keys=["PBO", "TRT"])`,
+`AETERM in ["A", "B"]`: a bare word names a column, never text, so a bare word where text is read
+fails to load, naming the quoted spelling.
 
 > ⚠ **The one-positional rule holds for the functions that read another dataset** — `distinct`,
 > `max`, `max_date`, `min_date` and `read_value` take their target as the only positional argument,
@@ -2692,7 +2694,10 @@ source — and every other shape against the source's distinct values. A bare wo
 a column is no list: as the required operand it fails to load written in place (`AETERM`, `--TERM`,
 `required=AETERM`) and held in a binding (`$x: AETERM`) alike, naming `distinct(AETERM)` (the
 column's values), `split_by(AETERM, …)` (each record's tokens) and a list literal (`["AETERM"]` for
-the text itself). `keys=` lists values (a bare word or a quoted value is its text). A scalar operand
+the text itself). `keys=` lists values, each quoted (`keys=["PBO"]`): a bare word names a column,
+never text, and fails to load (*"contains_all's keys= takes text, and a bare word names a column,
+never text: write keys=["PBO"]"*); a list of bare words as the required operand (`[A, B]`) fails to
+load too, naming `["A", "B"]` (the texts) and `values([A, B])` (each record's cells). A scalar operand
 at either slot (`upper("x")`, a number, a quoted name or value — `"Q"` as the required operand is
 written `["Q"]`) is a load error.
 
@@ -2703,7 +2708,7 @@ Bindings:
 - name: "$study_arms"
   expression: 'distinct(ARMCD, domain="TA")'
 Check:
-  expression: 'not contains_all($study_arms, keys=[ARMCD])'
+  expression: 'not contains_all($study_arms, keys=["PBO"])'
 ```
 
 **Minimal — required parameters only**
@@ -2887,7 +2892,7 @@ True when the two lists have at least one member in common. A negated spelling `
 
 Each operand is a **dataset-level** set: a `$`-binding, or the expression such a binding holds,
 written in place
-(`shares_elements_with(distinct(USUBJID, domain="AE"), keys=[USUBJID])`), evaluated once over the
+(`shares_elements_with(distinct(USUBJID, domain="AE"), keys=["01-701-1015"])`), evaluated once over the
 rule's dataset exactly as the binding is; a scalar is the one-member set. A **per-row** operand — a
 bare column, `upper(AETERM)`, or a binding holding one — fails the rule's load, bound and inline
 alike (*"cannot read the per-row or per-variable operand"*).
@@ -2896,7 +2901,7 @@ alike (*"cannot read the per-row or per-variable operand"*).
 |---|---|---|---|
 | `name` | a dataset-level list or value: a `$`-binding, or the expression it holds | yes | The first set |
 | `value` | a dataset-level list or value, likewise | no | The second set — or write `keys=` |
-| `keys` | list | no | The second set as a written list of values |
+| `keys` | list | no | The second set as a written list of quoted values (`keys=["A", "B"]`); a bare word names a column, never text, and fails to load |
 
 **Example**
 
@@ -2905,7 +2910,7 @@ Bindings:
 - name: "$ae_subjects"
   expression: 'distinct(USUBJID, domain="AE")'
 Check:
-  expression: 'not shares_elements_with($ae_subjects, keys=[USUBJID])'
+  expression: 'not shares_elements_with($ae_subjects, keys=["01-701-1015"])'
 ```
 
 **Minimal — required parameters only**
@@ -3160,7 +3165,7 @@ Bindings:
 - name: "$study_datasets"
   expression: 'dataset_names()'
 Check:
-  expression: 'not shares_elements_with($study_datasets, keys=[SUPPAE]) or $aetrtem_count < 1'
+  expression: 'not shares_elements_with($study_datasets, keys=["SUPPAE"]) or $aetrtem_count < 1'
 ```
 
 The example above is the complete call.
