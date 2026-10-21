@@ -2676,7 +2676,7 @@ True when the source's distinct values include every value in `required` / `keys
 | parameter | type | required | description |
 |---|---|---|---|
 | `source` | any | yes | The column or list to look in |
-| `required` | any | no | The values that must all be present |
+| `required` | any | no | The list of values that must all be present |
 | `keys` | list | no | The values that must all be present |
 
 **Operands.** `source` is a column (its distinct values), a `$`-binding, or any **dataset-level**
@@ -2688,11 +2688,13 @@ through a binding is judged alike. A per-row expression (one that reads the curr
 literal (`["Derived"]`), a `$`-list, a dataset-level list expression, a per-variable list accessor
 (`var_vlm_origin_types("DEFINE")`), or a per-row list producer (`split_by(--SPEC, "/")`): a per-row
 required operand is judged **per record** — the record fires when one of its tokens is outside the
-source — and every other shape against the source's distinct values. A `$`-binding that holds a bare
-column (`$x: AETERM`) is no list and fails to load as the required operand, naming
-`distinct(AETERM)` (the column's values) and `split_by(AETERM, …)` (each record's tokens). `keys=` lists values (a bare
-word or a quoted value is its text). A scalar operand at either slot (`upper("x")`, a number, a
-quoted name) is a load error.
+source — and every other shape against the source's distinct values. A bare word names a column, and
+a column is no list: as the required operand it fails to load written in place (`AETERM`, `--TERM`,
+`required=AETERM`) and held in a binding (`$x: AETERM`) alike, naming `distinct(AETERM)` (the
+column's values), `split_by(AETERM, …)` (each record's tokens) and a list literal (`["AETERM"]` for
+the text itself). `keys=` lists values (a bare word or a quoted value is its text). A scalar operand
+at either slot (`upper("x")`, a number, a quoted name or value — `"Q"` as the required operand is
+written `["Q"]`) is a load error.
 
 **Example**
 
