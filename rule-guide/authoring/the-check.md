@@ -6,6 +6,9 @@
      (keys all/any/not/expression; "operator" rejected), RuleRunner:1287 (Precondition). -->
 
 The check is the rule. Everything else decides what it sees and what happens to what it finds.
+Every rule has one: a rule with neither `Check:` nor a [severity level](#the-severity-ladder)
+(`Check: {ERROR: …}`) fails to load (*"Check: the rule has no Check — a rule needs a Check"*),
+whatever its `Bindings` hold — bindings alone report nothing.
 
 ```yaml
 Check:
