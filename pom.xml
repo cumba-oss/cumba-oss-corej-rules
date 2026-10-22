@@ -1342,9 +1342,11 @@
             (FindingsSnapshot.TAG) and the `findings-snapshot` execution below runs ONLY that tag,
             after the default one, in a fresh fork.
 
-            Why a fork of its own: the default fork builds MockTable fixtures, and Mockito's inline
-            mock maker then taxes every real value in that JVM for the JVM's lifetime — a study run
-            is markedly slower there than in a fresh JVM.
+            Why a fork of its own: historically the default fork built Mockito-backed MockTable
+            fixtures, and Mockito's inline mock maker then taxed every real value in that JVM for
+            the JVM's lifetime — a study run was markedly slower there than in a fresh JVM
+            (PLAN-fast-gate-tests §1). MockTable is a real table since 2026-10
+            (PLAN-feature-mockito-free-mocktable); the fork stays for the reason below.
             Why ONE fork for all of them: FindingsSnapshot memoizes the census run per JVM, so the
             tagged classes share it only if they share the fork. Keep forkCount 1 / reuseForks true
             for this execution.
