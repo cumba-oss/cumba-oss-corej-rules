@@ -619,7 +619,8 @@ final class AbsentTrueLeafDetector
         case Expr.And a -> a.parts().stream().anyMatch(p -> rowLevel(p, x, bindings, seen));
         case Expr.Or o -> o.parts().stream().anyMatch(p -> rowLevel(p, x, bindings, seen));
         case Expr.Not n -> rowLevel(n.inner(), x, bindings, seen);
-        default -> false;
+        // what the guarded arms above leave: a scalar literal, and a reference of any other kind
+        case Expr.Ref _,Expr.Lit _ -> false;
         };
     }
 

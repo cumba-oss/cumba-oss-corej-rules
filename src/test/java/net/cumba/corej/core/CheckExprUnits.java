@@ -290,8 +290,6 @@ public final class CheckExprUnits
         case CheckConditionAny any -> new Expr.Or(
                 any.getConditions().stream().map(CheckExprUnits::toExpr).toList());
         case CheckConditionNot not -> new Expr.Not(toExpr(not.getCondition()));
-        default -> throw new IllegalStateException("Check shape " + condition.getClass()
-                + " has no expression form (phase 7 retired the operator-leaf model)");
         };
     }
 
@@ -587,8 +585,7 @@ public final class CheckExprUnits
         String negative = POSITIVE_TO_NEGATIVE.get(n);
         if (negative != null)
         {
-            Unit unit = functionUnit(c, negative, !negated, conjunctive, false, join(path, "not"));
-            return unit;
+            return functionUnit(c, negative, !negated, conjunctive, false, join(path, "not"));
         }
         if (SUBSTRING_PREDICATES.contains(n))
         {
