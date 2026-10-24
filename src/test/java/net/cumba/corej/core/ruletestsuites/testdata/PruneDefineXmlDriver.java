@@ -82,6 +82,9 @@ import org.w3c.dom.NodeList;
  * ordinary runs skip it even if the flag leaks.
  * </p>
  */
+// Deliberately not named *Test: a one-shot fixture generator that no gate may run - its name
+// matches no Surefire include, and it runs only on demand with -Dtest (see the class comment).
+@SuppressWarnings("PMD.ClassNamingConventions")
 @EnabledIfSystemProperty(named = "prune.defines", matches = "true")
 class PruneDefineXmlDriver // NOSONAR S3577 — Underscore-categorised name is the suite convention.
 {
