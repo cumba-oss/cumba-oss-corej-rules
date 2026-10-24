@@ -3,6 +3,7 @@ package net.cumba.corej.core.ruletestsuites.adam;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.net.URI;
 import java.nio.file.Path;
 import java.util.HashMap;
@@ -261,7 +262,7 @@ abstract class AbstractAdamRuleTest
         }
         catch (IOException e)
         {
-            throw new RuntimeException("Failed to load CDT resource: " + fullPath, e);
+            throw new UncheckedIOException("Failed to load CDT resource: " + fullPath, e);
         }
     }
 
