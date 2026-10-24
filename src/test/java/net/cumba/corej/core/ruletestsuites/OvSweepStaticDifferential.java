@@ -143,6 +143,12 @@ public final class OvSweepStaticDifferential
         }
     }
 
+    /**
+     * Command-line entry: {@code <manifest.tsv> [--plant i|iii]}. Runs the consistency check and
+     * the three arms and prints the figures. Exits 2 on a missing argument; otherwise 1 when any
+     * arm reports a difference, else 0 — with a plant, 1 when the planted rule is reported and 3
+     * when it is not.
+     */
     public static void main(String[] args) throws IOException
     {
         if (args.length < 1)

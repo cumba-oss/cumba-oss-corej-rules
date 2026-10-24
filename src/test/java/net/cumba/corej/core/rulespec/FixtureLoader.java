@@ -43,6 +43,13 @@ public final class FixtureLoader
     }
 
 
+    /**
+     * One in-memory table per inline spec dataset, keyed by dataset name in the spec's order; an
+     * absent or empty map gives an empty map.
+     *
+     * @throws UnsupportedOperationException
+     *             when a dataset is given by {@code $ref} instead of inline rows
+     */
     public static Map<String, IDataTable> build(Map<String, SpecSchema.SpecDataset> datasets)
     {
         if (datasets == null || datasets.isEmpty())

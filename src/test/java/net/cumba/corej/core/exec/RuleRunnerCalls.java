@@ -39,18 +39,27 @@ public final class RuleRunnerCalls
     }
 
 
+    /**
+     * Runs {@code rule} on {@code table} alone: no other dataset resolves, every later argument
+     * takes its default.
+     */
     public static RuleExecutionResult execute(Rule rule, IDataTable table)
     {
         return execute(rule, table, _ -> null);
     }
 
 
+    /**
+     * Runs {@code rule} on {@code table}, {@code resolver} serving every other dataset it reads; no
+     * domain prefix, the rest defaulted.
+     */
     public static RuleExecutionResult execute(Rule rule, IDataTable table, DatasetResolver resolver)
     {
         return execute(rule, table, resolver, null);
     }
 
 
+    /** Adds {@code domainPrefix}; no Library metadata provider, the rest defaulted. */
     public static RuleExecutionResult execute(Rule rule, IDataTable table, DatasetResolver resolver,
             @Nullable String domainPrefix)
     {
@@ -58,6 +67,7 @@ public final class RuleRunnerCalls
     }
 
 
+    /** Adds the Library metadata provider; no join cache, the rest defaulted. */
     public static RuleExecutionResult execute(Rule rule, IDataTable table, DatasetResolver resolver,
             @Nullable String domainPrefix, @Nullable MetadataProvider libraryProvider)
     {
@@ -65,6 +75,7 @@ public final class RuleRunnerCalls
     }
 
 
+    /** Adds the join cache; no Define-XML metadata provider, the rest defaulted. */
     public static RuleExecutionResult execute(Rule rule, IDataTable table, DatasetResolver resolver,
             @Nullable String domainPrefix, @Nullable MetadataProvider libraryProvider,
             @Nullable JoinCache joinCache)
@@ -73,6 +84,7 @@ public final class RuleRunnerCalls
     }
 
 
+    /** Adds the Define-XML metadata provider; unlimited findings per rule, the rest defaulted. */
     public static RuleExecutionResult execute(Rule rule, IDataTable table, DatasetResolver resolver,
             @Nullable String domainPrefix, @Nullable MetadataProvider libraryProvider,
             @Nullable JoinCache joinCache, @Nullable MetadataProvider defineProvider)
@@ -82,6 +94,7 @@ public final class RuleRunnerCalls
     }
 
 
+    /** Adds the per-rule findings cap; no expression-result cache, the rest defaulted. */
     public static RuleExecutionResult execute(Rule rule, IDataTable table, DatasetResolver resolver,
             @Nullable String domainPrefix, @Nullable MetadataProvider libraryProvider,
             @Nullable JoinCache joinCache, @Nullable MetadataProvider defineProvider,
@@ -92,6 +105,7 @@ public final class RuleRunnerCalls
     }
 
 
+    /** Adds the expression-result cache; no runtime dictionary provider, the rest defaulted. */
     public static RuleExecutionResult execute(Rule rule, IDataTable table, DatasetResolver resolver,
             @Nullable String domainPrefix, @Nullable MetadataProvider libraryProvider,
             @Nullable JoinCache joinCache, @Nullable MetadataProvider defineProvider,
@@ -113,6 +127,7 @@ public final class RuleRunnerCalls
     }
 
 
+    /** Adds the runtime dictionary provider; no VLM resolver, the rest defaulted. */
     public static RuleExecutionResult execute(Rule rule, IDataTable table, DatasetResolver resolver,
             @Nullable String domainPrefix, @Nullable MetadataProvider libraryProvider,
             @Nullable JoinCache joinCache, @Nullable MetadataProvider defineProvider,
@@ -124,6 +139,7 @@ public final class RuleRunnerCalls
     }
 
 
+    /** Adds the VLM resolver; no datasets reported as covered, the rest defaulted. */
     public static RuleExecutionResult execute(Rule rule, IDataTable table, DatasetResolver resolver,
             @Nullable String domainPrefix, @Nullable MetadataProvider libraryProvider,
             @Nullable JoinCache joinCache, @Nullable MetadataProvider defineProvider,
@@ -137,6 +153,7 @@ public final class RuleRunnerCalls
     }
 
 
+    /** Adds the datasets reported as covered; no cross-standard datasets, the rest defaulted. */
     public static RuleExecutionResult execute(Rule rule, IDataTable table, DatasetResolver resolver,
             @Nullable String domainPrefix, @Nullable MetadataProvider libraryProvider,
             @Nullable JoinCache joinCache, @Nullable MetadataProvider defineProvider,
@@ -150,6 +167,10 @@ public final class RuleRunnerCalls
     }
 
 
+    /**
+     * Adds the cross-standard datasets; the engine's default severity threshold
+     * ({@link EngineLimits#DEFAULT_SEVERITY_THRESHOLD}).
+     */
     public static RuleExecutionResult execute(Rule rule, IDataTable table, DatasetResolver resolver,
             @Nullable String domainPrefix, @Nullable MetadataProvider libraryProvider,
             @Nullable JoinCache joinCache, @Nullable MetadataProvider defineProvider,

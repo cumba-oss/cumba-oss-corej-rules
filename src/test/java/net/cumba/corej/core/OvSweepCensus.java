@@ -119,6 +119,12 @@ public final class OvSweepCensus
     {
     }
 
+    /**
+     * Command-line entry: {@code <manifest-out-dir> <contracts-dir>}. Runs the census over the
+     * generated corpus and the authored checks, writes the manifest into the first directory and
+     * the contract files into the second (both created if missing), and prints the summary. Exits 2
+     * on a wrong argument count.
+     */
     public static void main(String[] args) throws IOException
     {
         if (args.length != 2)
@@ -512,6 +518,10 @@ public final class OvSweepCensus
     }
 
 
+    /**
+     * Every domain entry {@code rule}'s scope includes, patterns such as {@code SUPP--} kept, with
+     * blank entries and {@code ALL} dropped; empty when the scope names no domains.
+     */
     public static List<String> pinnedDomains(Rule rule)
     {
         List<String> out = new ArrayList<>();

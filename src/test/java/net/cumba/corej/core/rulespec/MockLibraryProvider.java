@@ -26,6 +26,10 @@ public final class MockLibraryProvider implements MetadataProvider
 
     private final String standard;
 
+    /**
+     * A provider serving {@code mocks}, with the standard taken from {@code config}; {@code null}
+     * when the spec has no mocks, so the engine runs without Library access.
+     */
     public static MetadataProvider of(SpecSchema.SpecMocks mocks, SpecSchema.SpecConfig config)
     {
         if (mocks == null)

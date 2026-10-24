@@ -57,6 +57,7 @@ public record CanonicalViolation(String ruleId, String dataset, Map<String, Obje
                 : nameOnly.stream().sorted().toList();
     }
 
+    /** The per-violation status axis; {@link ViolationNormaliser} emits only {@code SUCCESS}. */
     public enum Status
     {
         SUCCESS, SKIPPED, ERROR

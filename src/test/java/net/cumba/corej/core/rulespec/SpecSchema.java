@@ -56,6 +56,10 @@ public record SpecSchema(String name, Kind kind, String description, String pyth
         PinnedFrom pinnedFrom)
 {
 
+    /**
+     * What a spec's {@code kind:} says it exercises: a whole rule, one check operator or an
+     * operation.
+     */
     public enum Kind
     {
         @JsonProperty("rule")

@@ -43,6 +43,9 @@ import org.jspecify.annotations.Nullable;
 public final class SpecRunner
 {
 
+    /**
+     * How {@link #run} treats a spec; only {@code ASSERT} is implemented (see the class comment).
+     */
     public enum Mode
     {
         ASSERT, CAPTURE, DIFF
@@ -137,6 +140,7 @@ public final class SpecRunner
         }
 
 
+        /** Whether all four channels match. */
         public boolean passed()
         {
             return violationsMatch() && statusMatches() && statusMessageMatches() && errorsMatch();
@@ -149,6 +153,10 @@ public final class SpecRunner
         }
 
 
+        /**
+         * A multi-line report of every channel that does not match, headed by the spec name and any
+         * non-executed engine status.
+         */
         public String formatDiff()
         {
             StringBuilder sb = new StringBuilder("Spec '").append(specName).append("' diff:");
@@ -201,6 +209,12 @@ public final class SpecRunner
     }
 
 
+    /**
+     * Loads {@code specFile} and runs it in {@code mode}.
+     *
+     * @throws UnsupportedOperationException
+     *             for any mode but {@link Mode#ASSERT}
+     */
     public static SpecResult run(Path specFile, Mode mode) throws IOException
     {
         if (mode != Mode.ASSERT)

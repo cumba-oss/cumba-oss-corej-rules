@@ -58,6 +58,11 @@ public final class ViolationNormaliser
     }
 
 
+    /**
+     * The engine's findings on {@code primary} as canonical violations, one per finding, each keyed
+     * by its row's {@code rowKeyColumns} values. Empty when the result is {@code null}, carries no
+     * violations, or did not execute.
+     */
     public static List<CanonicalViolation> normalise(RuleExecutionResult result, IDataTable primary,
             String primaryDomain, List<String> rowKeyColumns)
     {

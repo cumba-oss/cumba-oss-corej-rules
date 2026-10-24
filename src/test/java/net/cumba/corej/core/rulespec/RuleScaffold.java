@@ -88,6 +88,16 @@ public final class RuleScaffold
     }
 
 
+    /**
+     * The {@link Rule} a spec describes — its inline rule for {@code kind: rule}, a rule built
+     * around one check on {@code primaryDomain} for {@code kind: check_operator} — passed through
+     * the production load steps this lane would otherwise skip: the unknown-key and join-key
+     * checks, the {@code Join_Type} normalisation, the native expression install and the
+     * {@code Output_Variables} derivation.
+     *
+     * @throws UnsupportedOperationException
+     *             for {@code kind: operation}
+     */
     public static Rule build(SpecSchema spec, String primaryDomain) throws IOException
     {
         Rule rule = switch (spec.kind())

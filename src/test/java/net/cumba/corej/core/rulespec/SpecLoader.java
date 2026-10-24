@@ -78,6 +78,14 @@ public final class SpecLoader
     }
 
 
+    /**
+     * Reads a spec (JSON by file extension, otherwise YAML), resolves its references relative to
+     * the spec's directory, applies and checks the DM row-key default, validates its
+     * {@code define_xml} block and binds it.
+     *
+     * @throws IllegalArgumentException
+     *             when the root is not a mapping
+     */
     public static SpecSchema load(Path specFile) throws IOException
     {
         JsonNode root = readNode(specFile);

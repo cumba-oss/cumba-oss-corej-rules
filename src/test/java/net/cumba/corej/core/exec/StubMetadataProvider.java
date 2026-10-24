@@ -99,6 +99,10 @@ public final class StubMetadataProvider implements MetadataProvider
     }
 
 
+    /**
+     * Declares one variable of {@code domain} with the given attributes (a copy is kept), after any
+     * declared before it. Returns this provider for chaining.
+     */
     public StubMetadataProvider variable(String domain, Map<String, String> attrs)
     {
         domainVars.computeIfAbsent(domain, _ -> new ArrayList<>()).add(new LinkedHashMap<>(attrs));
