@@ -3310,6 +3310,34 @@ The dataset's ADaM data structure; `DEFINE` and `LIBRARY` only
 expression: 'ds_structure("DEFINE")'
 ```
 
+### ds_subclass
+
+`ds_subclass([x,] "DEFINE")` → **value (a list of strings)**
+
+The dataset's **own declared** Define-XML 2.1 `def:SubClass` names, in declaration order; `DEFINE`
+only. It is the define's statement and nothing else: no library fallback, and no structure
+precondition — a `TIME-TO-EVENT` declared on a dataset that is not a BDS dataset is still answered,
+which is exactly what `Scope.Subclasses` (the believed structure, which drops such a declaration)
+cannot do. The empty list for a dataset without a declared subclass, for a Define-XML 2.0 (it has
+no subclass element) and — as every list accessor — for a dataset the define does not declare.
+Compare it with `in` or count it; a level-less call fails to load, naming `DEFINE`.
+
+| parameter | type | required | description |
+|---|---|---|---|
+| `x` | string | no | The dataset's name as a string (`"ADTTE"`); a bare column fails to load; defaults to the dataset under evaluation |
+| `level` | level | yes | `DEFINE` — the only level that carries a declared subclass |
+
+**Example**
+
+```yaml
+# ADaMIG 1.3 §2.3.2: a TIME-TO-EVENT dataset is a BDS dataset — declared under another class it
+# escapes every BDS rule (COREJ-ADAM-0051)
+Check:
+  expression: >-
+    "TIME-TO-EVENT" in ds_subclass("DEFINE") and upper(ds_class("DEFINE"))
+    not in ["BASIC DATA STRUCTURE", "MEDICAL DEVICE BASIC DATA STRUCTURE"]
+```
+
 ### extract_metadata
 
 `extract_metadata(name)` → **value**
@@ -3471,7 +3499,7 @@ name list at `keys=` (`keys=$k`) it still reads this row's keys.
 
 ### referenced_key_is_unique
 
-`referenced_key_is_unique(dataset, key_variable=[, keys=])` → **value (boolean)**
+`referenced_key_is_unique(dataset, key_variable=[, keys=][, keep_missings=])` → **value (boolean)**
 
 Whether the dataset **named in a column value** has at most one record per (`keys`, the column
 `key_variable` names) — per row. The `keys` name columns of the **referenced** dataset, so they are
@@ -3484,8 +3512,9 @@ and the declaration is checked against that dataset.
 | `dataset` | value | yes | The dataset name, per row — a column (`RDOMAIN`) or a string naming one dataset |
 | `key_variable` | value or list of strings | yes | The column of the referenced dataset, as for `referenced_record_count` (a per-row name such as `IDVAR`, or candidate templates) |
 | `keys` | list of columns | no | The key columns the tuple starts with (`[USUBJID]`); a `$`-binding of names splices as in `group=` |
+| `keep_missings` | boolean | no | Whether a record whose key tuple has a blank component (`""` or a missing, in the pointer column or in a key) is judged. Default `true`: the blank is a real key component, as everywhere (`is_unique_set`'s policy). `false`: the record takes part in no relationship and is dropped before the uniqueness is judged — all-or-none, a blank `USUBJID` drops the record too. A boolean literal only |
 
-The policy is `is_unique_set`'s: `""` and a missing are real, distinct key components; a column the
+By default the policy is `is_unique_set`'s: `""` and a missing are real, distinct key components; a column the
 referenced dataset lacks is **dropped** from the tuple — a stated answer over the columns it has
 (with none present every record shares the empty key). A split family is judged as the **one
 domain** it is (SDTMIG: `--SEQ` is unique across a split domain's datasets): a key carried twice —
@@ -3494,19 +3523,29 @@ inside one member or by two members (`lbch` and `lbhe` both holding subject `A`'
 study dataset carries, answers **missing**. A boolean value, not a predicate: compare it
 (`== false`).
 
+**Every `RELTYPE` rule declares `keep_missings=false`.** The IG states a `RELTYPE = "ONE"`
+declaration over the records that *carry a value* of `IDVAR` (SDTMIG 3.4 §8.3, RELREC): a record
+whose link variable is blank takes part in no relationship, so two such records are no duplicate
+of each other. Under the default policy their two blank link ids would form one key and the ONE
+row would be reported — write `keep_missings=false` on every uniqueness verdict a RELREC
+declaration asks for. The drop is all-or-none: a pooled SEND record (blank `USUBJID`) takes part in
+no domain-to-domain relationship either (SENDIG 3.1.1 §8.3) and is dropped the same way.
+
 **Example**
 
 ```yaml
-# SDTMIG 3.3 §8.3: a dataset RELREC declares ONE for has at most one record per USUBJID and IDVAR
+# SDTMIG 3.4 §8.3: a dataset RELREC declares ONE for has at most one record per USUBJID and IDVAR,
+# over the records that carry a value of IDVAR (CDISC-CG9702)
 Scope: {Domains: {Include: [RELREC]}}
 Check:
-  expression: 'RELTYPE == "ONE" and referenced_key_is_unique(RDOMAIN, key_variable=IDVAR, keys=[USUBJID]) == false'
+  expression: 'RELTYPE == "ONE" and referenced_key_is_unique(RDOMAIN, key_variable=IDVAR, keys=[USUBJID], keep_missings=false) == false'
 ```
 
 The example above is the complete call.
 
 **Missing and empty** — a missing verdict never equals `false`, so the example is silent on an
-unknown dataset or a blank `IDVAR`.
+unknown dataset or a blank `IDVAR`. With `keep_missings=false` it is silent on the records without
+a link value too; with the default they are judged as one key.
 
 ### split_sibling_length_mismatch
 

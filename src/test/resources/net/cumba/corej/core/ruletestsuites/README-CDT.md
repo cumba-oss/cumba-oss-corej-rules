@@ -421,7 +421,7 @@ col DOMAIN  type=Char
 | `#expectViolationAt [row=<N>] [severity=<LEVEL>] [nameOnly=<COL> ...] [COL=value ...]` | no | assert one fired location, optionally the check level it fired at, and the columns it lists by name without a value; repeatable, exact-set match |
 | `#library <kind> ...` | no | inline CDISC-Library metadata (see below) |
 | `#library-include <file.yaml>` | no | pull Library metadata from a YAML sidecar |
-| `#library-ref standard=<id> version=<id> [ct=<pkg> ...] [substandard=<id>]` | no | run against **real** CDISC Library metadata, as held in our unified metadata store (see below); mutually exclusive with `#library` / `#library-include` |
+| `#library-ref standard=<id> version=<id> [ct=<pkg> ...] [substandard=<id>] [companion=none]` | no | run against **real** CDISC Library metadata, as held in our unified metadata store (see below); mutually exclusive with `#library` / `#library-include` |
 | `#define <kind> ...` | no | inline synthetic Define-XML metadata — same grammar and merge order as `#library` (see *Real Define-XML sidecar* below) |
 | `#define-include <file.yaml>` | no | pull synthetic Define-XML metadata from a YAML sidecar |
 | `#define-xml <file.xml>` | no | run against a **real** Define-XML sidecar (same directory); serves `define_*` AND `define_vlm_*` accessors; mutually exclusive with `#define` / `#define-include` |
@@ -1002,13 +1002,25 @@ CDISCPILOT01 | 01-701-1015 | 56
 Grammar (may span several `#library-ref` lines; `ct=` repeats and accumulates):
 
 ```
-#library-ref standard=<id> version=<id> [ct=<pkgId> ...] [substandard=<id>]
+#library-ref standard=<id> version=<id> [ct=<pkgId> ...] [substandard=<id>] [companion=none]
 ```
 
 - `standard` and `version` are **required**; `standard`, `version` and `ct` are
   the only inputs that reach the Library.
 - `substandard` is accepted but currently inert (forward-compat); the rule is
   selected by `coreId`, so it has no effect.
+- **An ADaM ref runs with the companion SDTM product its package declares** — exactly as a
+  validation run does (`PLAN-corej-engine-followups-0e` D11). The corpus hands the runner its
+  packaging (`rules-src/package-standards.json`, `companionByVersion`: ADaMIG 1-3 → SDTMIG 3-4,
+  …); the scenario's provider is built over the ADaM product **and** the companion, and the
+  companion is wrapped in through the same `CompanionSdtmDefaults.wrap` production uses
+  (`CompanionDomainsProvider`: `standard_domains` and the carried-over variable lookup answer from
+  the companion, everything else from the ADaM product). So a `standard_domains` rule or a
+  carried-over label rule (`COREJ-ADAM-0071`) is **evaluated** under `#library-ref
+  standard=adamig`, where it used to SKIP silently. A companion the store lacks is logged and not
+  wrapped, as in production. `companion=none` opts a scenario out — it then runs on the bare ADaM
+  product, the R10 no-companion SKIP path (the way to pin that path). The companion itself can
+  never be named in a scenario: it is packaging data, one source of truth.
 - `useCase` / `defineVersion` are **not** accepted — neither is a Library input.
 - **Mutually exclusive** with `#library` / `#library-include` (mixing is a parse
   error).

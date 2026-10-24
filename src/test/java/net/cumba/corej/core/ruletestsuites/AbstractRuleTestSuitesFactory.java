@@ -16,9 +16,12 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
+import net.cumba.corej.authoring.PackageStandardsMap;
 import net.cumba.corej.core.CorpusPaths;
 import net.cumba.corej.core.FindingValuesNullGuard;
 import net.cumba.corej.core.model.Rule;
+import net.cumba.corej.core.model.StandardRef;
+import net.cumba.corej.ruletest.cdt.ruletest.CompanionProducts;
 import net.cumba.corej.ruletest.cdt.ruletest.ExecutionObserver;
 import net.cumba.corej.ruletest.cdt.ruletest.ReportedAbsentCoverage;
 import net.cumba.corej.ruletest.cdt.ruletest.RuleTestCdt;
@@ -144,13 +147,31 @@ abstract class AbstractRuleTestSuitesFactory
             try
             {
                 return new RunEnvironment(ScenarioLibrarySupport.store(), DUMMY_DICTIONARIES_DIR,
-                        SidecarResolver.rootedAt(RESOURCE_BASE));
+                        SidecarResolver.rootedAt(RESOURCE_BASE), companions());
             }
             catch (IOException e)
             {
                 throw new UncheckedIOException(
                         "the suites tree is not a directory: " + RESOURCE_BASE, e);
             }
+        }
+
+
+        /**
+         * The packaging's companion products ({@code rules-src/package-standards.json},
+         * {@code companionByVersion}), as the generator writes them into every package and R7
+         * appends them to a run's effective products — so a {@code #library-ref} ADaM scenario runs
+         * with the companion SDTMIG its package declares ({@code PLAN-corej-engine-followups-0e}
+         * D11). One source of the mapping: the authoring module's {@code PackageStandardsMap}, read
+         * from this module's own {@code rules-src}; the ids are the slash-form library product
+         * tokens the file documents, so the {@code standards/} key is the token's prefix.
+         */
+        private static CompanionProducts companions() throws IOException
+        {
+            PackageStandardsMap map = PackageStandardsMap.load(CorpusPaths.moduleDir());
+            return (standard, version) -> map.forPackage(standard, version).stream()
+                    .filter(ref -> ref.role() == StandardRef.Role.COMPANION)
+                    .map(ref -> "standards/" + ref.id()).toList();
         }
     }
 

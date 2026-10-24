@@ -102,7 +102,7 @@ final class ScenarioLibrarySupport
     static MetadataProvider resolveOrSkip(RuleTestScenario aScenario)
     {
         ScenarioRunner.LibraryResolution resolution = ScenarioRunner.resolveLibrary(aScenario,
-                store());
+                store(), AbstractRuleTestSuitesFactory.environment().companions());
         ScenarioRunner.Stop stop = resolution.stop();
         if (stop != null)
         {

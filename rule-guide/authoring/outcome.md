@@ -173,7 +173,13 @@ every dataset-level finding). Without the key: 961 findings under `Message`.
   whose blankness makes the Check false (a `not empty(X)` guard) can never print it. The corpus
   generates and reviews its texts per rule (`scripts/gen-message-folded.py`,
   `registers/derivation/message-folded-review.tsv`); `MessageFoldedCoverageLintTest` demands the key
-  on every record-level rule the absent fold can decide or the collapse can report.
+  on every record-level rule the absent fold can decide or the collapse can report — and, in the
+  other direction, **reds a declared key the census proves unusable**: a Check that is false with
+  every one of its blank-test columns blank (the two blank tests on the two columns of one pair,
+  `empty(X) and not empty(Y) or not empty(X) and empty(Y)`) can never collapse, because the
+  collapse folds only when every live leaf is decided — such a key is dead and is removed, not
+  kept as a promise. The loader does not judge this (it refuses only a shape that can never fold
+  or collapse at all, below); the lint does.
 - A dataset with **no rows** never folds or collapses ([zero-row datasets](../semantics/zero-rows.md)).
 - `is_missing` is strictly a missing value: over a column of `""` it folds to *false* (no finding);
   over `""` mixed with missings it is row-dependent and does not fold.

@@ -43,10 +43,24 @@ import org.junit.jupiter.api.Test;
  * </p>
  *
  * <p>
+ * <b>Two directions</b> ({@code PLAN-corej-engine-followups-0e} EF4 (b), catalog Q159 / D14 / D18):
+ * demanded ⇒ declared ({@link #everyFoldableRecordRuleDeclaresMessageFolded}) <em>and</em> declared
+ * ⇒ usable ({@link #everyDeclaredMessageFoldedIsUsable}): a record-level rule that declares the key
+ * but whose census shows neither an absent-TRUE fold nor a collapse trigger carries a <b>dead
+ * key</b> — the loader accepts it ({@code FoldCapability.refusals} judges only shapes that can
+ * never fold), the collapse can never report it, and the generated folded message is a promise
+ * nothing keeps. The census is conservative in the demand direction (an uncertain fold counts as
+ * capable, a capped enumeration keeps its triggers), so the reverse direction flags only a key the
+ * census <em>proves</em> unusable — uncertainty never flags.
+ * </p>
+ *
+ * <p>
  * ⛔ <b>Non-vacuity.</b> The population is floored ({@link #MIN_POPULATION}: a loader that stops
  * installing native expressions, or a classifier that stops matching, would otherwise pass over an
- * empty roster), and {@link #theLintRedsARuleStrippedOfItsKey} is the planted control: a census
- * rule with its key removed in memory must appear in the offender roster.
+ * empty roster), and {@link #theLintRedsARuleStrippedOfItsKey} /
+ * {@link #theLintRedsADeadKeyPlantedOnAnUndemandedRule} are the planted controls: a census rule
+ * with its key removed in memory must appear in the offender roster, and an undemanded rule given
+ * the key in memory must appear in the dead-key roster.
  * </p>
  */
 class MessageFoldedCoverageLintTest
@@ -61,8 +75,10 @@ class MessageFoldedCoverageLintTest
     /**
      * The population floor: record-level rules the fold or the collapse can decide. Measured
      * 2026-10-07 (phase 2 of the plan, after the R-4.11c sisters were retired): 666 demanded of 3
-     * 396 shipped rules; a drop below the floor means the census stopped seeing a class (a trigger
-     * polarity, the absent arm, the Type 1 subtraction), not that the corpus shrank by that much.
+     * 396 shipped rules; 2026-10-24 ({@code PLAN-corej-engine-followups-0e} EF4 (b), the joint-fold
+     * gate on the triggers): 624 demanded of 3 439, 0 dead keys shipped. A drop below the floor
+     * means the census stopped seeing a class (a trigger polarity, the absent arm, the Type 1
+     * subtraction), not that the corpus shrank by that much.
      */
     static final int MIN_POPULATION = 600;
 
@@ -88,6 +104,18 @@ class MessageFoldedCoverageLintTest
         boolean demanded()
         {
             return record() && (capable || !blankTriggers.isEmpty());
+        }
+
+
+        /**
+         * EF4 (b): a declared key the census proves unusable — a record-level rule with the key
+         * that neither the absent fold can decide TRUE nor the collapse can report (no trigger).
+         * The census errs toward {@code capable} / toward keeping a trigger, so this is never an
+         * uncertain verdict.
+         */
+        boolean deadKey()
+        {
+            return record() && declaresKey && !demanded();
         }
     }
 
@@ -207,6 +235,21 @@ class MessageFoldedCoverageLintTest
     }
 
 
+    /** The dead-key roster (EF4 (b)): declared, record-level, neither foldable nor collapsible. */
+    static List<String> deadKeys(List<Row> rows)
+    {
+        List<String> out = new ArrayList<>();
+        for (Row r : rows)
+        {
+            if (r.deadKey())
+            {
+                out.add(r.id() + " (leaves:" + r.leaves() + ")");
+            }
+        }
+        return out;
+    }
+
+
     private static void writeCensus(List<Row> rows) throws IOException
     {
         Path out = CorpusPaths.moduleDir().resolve("target").resolve("fold-census.tsv");
@@ -214,7 +257,7 @@ class MessageFoldedCoverageLintTest
         StringBuilder sb = new StringBuilder(
                 "id\tfile\tsensitivity\tcollapsible\tmayAbsentFold\tabsentTrueCapable"
                         + "\tcollapsibleByAbsence\tabsentColumns\tenumerated\tcapped"
-                        + "\tdeclaresKey\tdemanded\tleaves\tresidual\tblankTriggers\n");
+                        + "\tdeclaresKey\tdemanded\tdeadKey\tleaves\tresidual\tblankTriggers\n");
         for (Row r : rows)
         {
             sb.append(r.id()).append('\t').append(r.file()).append('\t')
@@ -223,8 +266,9 @@ class MessageFoldedCoverageLintTest
                     .append('\t').append(r.capable()).append('\t').append(r.collapsibleByAbsence())
                     .append('\t').append(r.absentColumns()).append('\t').append(r.enumerated())
                     .append('\t').append(r.capped()).append('\t').append(r.declaresKey())
-                    .append('\t').append(r.demanded()).append('\t').append(r.leaves()).append('\t')
-                    .append(r.residual()).append('\t').append(r.blankTriggers()).append('\n');
+                    .append('\t').append(r.demanded()).append('\t').append(r.deadKey()).append('\t')
+                    .append(r.leaves()).append('\t').append(r.residual()).append('\t')
+                    .append(r.blankTriggers()).append('\n');
         }
         Files.writeString(out, sb.toString(), StandardCharsets.UTF_8);
     }
@@ -243,6 +287,49 @@ class MessageFoldedCoverageLintTest
                 "record-level rules the absent fold or the collapse can decide, without"
                         + " Outcome.Message_Folded — after Q6 they report PER ROW on an absent"
                         + " column, silently (" + offenders.size() + " of " + population + "): ");
+    }
+
+
+    /**
+     * EF4 (b), the reverse direction: every declared {@code Message_Folded} is usable — the census
+     * can fold or collapse the rule. A dead key (D14: the two blank tests on the two columns of one
+     * pair, FALSE with both blank) is removed from the rule, never kept as a promise.
+     */
+    @Test
+    void everyDeclaredMessageFoldedIsUsable() throws IOException
+    {
+        List<Row> rows = census();
+        List<String> dead = deadKeys(rows);
+        assertEquals(List.of(), dead,
+                "record-level rules declaring Outcome.Message_Folded that the census proves"
+                        + " neither the absent fold nor the collapse can ever report — the key is"
+                        + " dead; remove it (" + dead.size() + "): ");
+    }
+
+
+    /** The planted control of the reverse direction: a dead key given in memory is reported. */
+    @Test
+    void theLintRedsADeadKeyPlantedOnAnUndemandedRule() throws IOException
+    {
+        List<Row> rows = census();
+        Row victim = rows.stream().filter(r -> r.record() && !r.demanded() && !r.declaresKey())
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("no undemanded record rule without the key"));
+        List<Row> planted = new ArrayList<>();
+        for (Row r : rows)
+        {
+            planted.add(
+                    r == victim
+                            ? new Row(r.id(), r.file(), r.sensitivity(), r.collapsible(),
+                                    r.mayAbsentFold(), r.capable(), r.collapsibleByAbsence(),
+                                    r.absentColumns(), r.enumerated(), r.capped(), true, r.leaves(),
+                                    r.residual(), r.blankTriggers(), r.rule())
+                            : r);
+        }
+        List<String> dead = deadKeys(planted);
+        assertEquals(1, dead.size(), dead.toString());
+        assertTrue(dead.getFirst().startsWith(victim.id() + " "), dead.getFirst());
+        assertEquals(List.of(), deadKeys(rows), "the unplanted census is clean (control)");
     }
 
 
