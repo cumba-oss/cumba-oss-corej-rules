@@ -1,0 +1,19 @@
+#!RuleTest
+#test CDISC-SEND-9447 expect=noViolation domain=EX
+#note "PLAN-invalid-date-iso-forms IV5 (a), the SEND twin of CDISC-CG9709's scenario: a start or end that is a valid ISO 8601 value but cannot be placed on the calendar is not judged. SENDIG 3.1.1 section 4.4 p.29 prints the omitted-component rows: row 1 an unknown hour as the start, row 2 an unknown minute as the end, row 3 the unknown date as the start; row 4 is a start/duration interval (valid under IV4 (a) - one validity everywhere). Each row's EXDUR disagrees with every placement of the pair, so a guard that let the row through WOULD fire. Row 5 is the planted non-vacuity control: both instants placeable, EXDUR agreeing. Red first, measured 2026-10-24 at cumba-corej 59c7bdfc with the pre-IV5 guard: rows 1-4 fired; with the earliest_possible guards none does."
+#library standard=sendig version=3-1-1
+dataset EX class=INTERVENTIONS label="Exposure"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col EXSEQ    type=Num  label="Sequence Number"
+col EXTRT    type=Char label="Name of Actual Treatment"
+col EXSTDTC  type=Char label="Start Date/Time of Treatment"
+col EXENDTC  type=Char label="End Date/Time of Treatment"
+col EXDUR    type=Char label="Duration of Treatment"
+---
+S1 | EX | S1-001 | 1 | DRUG X | 2020-01-01T-:15          | 2020-01-01T10:00:00 | PT3H
+S1 | EX | S1-001 | 2 | DRUG X | 2020-01-01T08:00:00      | 2020-01-01T13:-:17  | PT3H
+S1 | EX | S1-001 | 3 | DRUG X | -----T07:15              | 2020-01-01T10:00:00 | PT3H
+S1 | EX | S1-001 | 4 | DRUG X | 2020-01-01T08:00:00/PT2H | 2020-01-01T10:00:00 | PT3H
+S1 | EX | S1-001 | 5 | DRUG X | 2020-01-01T08:00:00      | 2020-01-01T10:00:00 | PT2H

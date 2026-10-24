@@ -1,0 +1,44 @@
+#!RuleTest
+#test FDA-SD0003 expect=violation domain=LB
+#note "PLAN-invalid-date-iso-forms SENSITIVITY ARM - the one fixture that holds both value classes the plan moves (IV1/IV2: the IG-licensed forms; IV7: C13 out-of-range offsets, C14 a digitless decimal sign, EB1 a half-hour offset) and their combinations, so the rule's answer on every class is pinned in one place. VIOLATIONS (14): rows 1-5 are the near-misses of the single-hyphen rule (two hyphens for one component, a dropped delimiter, a delimiter with no component, a trailing placeholder where a right truncation is the spelling, no component at all); rows 6-8 are the rejected interval shapes (two durations, a bare duration - a --DUR value - and a signed duration half); rows 9-10 are C13 (offset minutes past 59; offset past 18 hours); row 11 is C14 (a decimal sign with no digit); rows 12-14 are the COMBINATIONS that must stay invalid: an IG form with an out-of-range offset, a duration interval whose date half carries an out-of-range offset, an IG form with a digitless decimal sign. VALID CONTROLS (silent): row 15 an IG form with a half-hour offset (IV2 x EB1), row 16 a duration interval whose date half carries a half-hour offset (IV1 x EB1), row 17 a complete date-time with a one-digit fraction. Red first in the engine, same leaf shape: IsoIgFormsInvalidDateRuleTest at cumba-corej 823cf922 reported the values of rows 9-11 and 14 as VALID (the old offset pattern took +01:60 / +18:01 and the old strip swallowed the bare sign) and the values of rows 15-16 as INVALID; at 59c7bdfc this scenario is green with exactly rows 1-14."
+#library standard=sdtmig version=3-4
+#expectViolationCount 14
+#expectViolationAt row=1 LBSEQ=1
+#expectViolationAt row=2 LBSEQ=2
+#expectViolationAt row=3 LBSEQ=3
+#expectViolationAt row=4 LBSEQ=4
+#expectViolationAt row=5 LBSEQ=5
+#expectViolationAt row=6 LBSEQ=6
+#expectViolationAt row=7 LBSEQ=7
+#expectViolationAt row=8 LBSEQ=8
+#expectViolationAt row=9 LBSEQ=9
+#expectViolationAt row=10 LBSEQ=10
+#expectViolationAt row=11 LBSEQ=11
+#expectViolationAt row=12 LBSEQ=12
+#expectViolationAt row=13 LBSEQ=13
+#expectViolationAt row=14 LBSEQ=14
+dataset LB class=FINDINGS label="Laboratory Test Results"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col LBSEQ    type=Num  label="Sequence Number"
+col LBTESTCD type=Char label="Lab Test or Examination Short Name"
+col LBDTC    type=Char label="Date/Time of Specimen Collection"
+---
+CDISCPILOT01 | LB | 01-701-1015 | 1  | ALB  | 2003-12-15T--:15
+CDISCPILOT01 | LB | 01-701-1015 | 2  | ALB  | 2003-12-15T-15
+CDISCPILOT01 | LB | 01-701-1015 | 3  | ALB  | 2003-12-15T:-:17
+CDISCPILOT01 | LB | 01-701-1015 | 4  | ALB  | 2003-12-15T13:-
+CDISCPILOT01 | LB | 01-701-1015 | 5  | ALB  | -----
+CDISCPILOT01 | LB | 01-701-1015 | 6  | GLUC | PT2H/PT2H
+CDISCPILOT01 | LB | 01-701-1015 | 7  | GLUC | PT2H
+CDISCPILOT01 | LB | 01-701-1015 | 8  | GLUC | 2003-12-15/-P1D
+CDISCPILOT01 | LB | 01-701-1015 | 9  | CREAT| 2003-12-15T10:30+01:60
+CDISCPILOT01 | LB | 01-701-1015 | 10 | CREAT| 2003-12-15T10:30+18:01
+CDISCPILOT01 | LB | 01-701-1015 | 11 | CREAT| 2003-12-15T10:30:45.
+CDISCPILOT01 | LB | 01-701-1015 | 12 | ALT  | 2003-12-15T-:15+01:60
+CDISCPILOT01 | LB | 01-701-1015 | 13 | ALT  | 2003-12-15T10:00+01:60/PT2H
+CDISCPILOT01 | LB | 01-701-1015 | 14 | ALT  | 2003-12-15T13:-:17.
+CDISCPILOT01 | LB | 01-701-1015 | 15 | AST  | 2003-12-15T-:15+05:30
+CDISCPILOT01 | LB | 01-701-1015 | 16 | AST  | 2003-12-15T10:00+05:30/PT2H
+CDISCPILOT01 | LB | 01-701-1015 | 17 | AST  | 2003-12-15T10:30:45.5

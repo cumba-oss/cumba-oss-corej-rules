@@ -9,11 +9,15 @@ Description: "Raise an error when the duration (--DUR) is definitely different f
 Executability: "Partially Executable - Possible Underreporting"
 ExecutabilityHint:
   Category: "partially executable"
-  Detail: "Only records whose --STDTC and --ENDTC both carry a time are judged. SDTMIG\
-    \ defines the duration as the difference of the two instants but does not say\
-    \ how a pair of date-only instants is to be read (whole days counted inclusively,\
-    \ as the SENDIG example behind the SEND twin CDISC-SEND-9447 does, or the ISO\
-    \ difference of the two days), so a date-only pair is not judged."
+  Detail: "Only records whose --STDTC and --ENDTC both carry a time and can both be\
+    \ placed on the calendar are judged. SDTMIG defines the duration as the difference\
+    \ of the two instants but does not say how a pair of date-only instants is to be\
+    \ read (whole days counted inclusively, as the SENDIG example behind the SEND twin\
+    \ CDISC-SEND-9447 does, or the ISO difference of the two days), so a date-only\
+    \ pair is not judged; nor is a valid value with no position on the calendar - an\
+    \ omitted hour, minute or date (2003-12-15T-:15, -----T07:15; SDTMIG 3.4 section\
+    \ 4.4.3) or an interval with a duration half (2003-12-15T10:00/PT2H; section\
+    \ 4.4.3.2)."
 Scope:
   Classes:
     Include:
@@ -27,9 +31,10 @@ Requirements:
     - "--DUR"
 Check:
   expression: >-
-    not empty(--DUR) and is_valid_duration(--DUR) and is_valid_date(--STDTC) and --STDTC =~ /T/ and
-    is_valid_date(--ENDTC) and --ENDTC =~ /T/ and duration(--DUR) != duration_between(--STDTC,
-    --ENDTC)
+    not empty(--DUR) and is_valid_duration(--DUR) and is_valid_date(--STDTC) and
+    not empty(earliest_possible(--STDTC)) and --STDTC =~ /T/ and is_valid_date(--ENDTC) and
+    not empty(earliest_possible(--ENDTC)) and --ENDTC =~ /T/ and
+    duration(--DUR) != duration_between(--STDTC, --ENDTC)
 Outcome:
   Message: "--DUR is not the time between --STDTC and --ENDTC."
 Source_Proposed:

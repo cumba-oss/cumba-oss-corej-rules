@@ -1,0 +1,18 @@
+#!RuleTest
+#test CDISC-SEND-0066 expect=noViolation domain=EX
+#note "PLAN-invalid-date-iso-forms carrier on a --STDTC / --ENDTC pair under SEND (IV4 (a), owner 2026-10-23: ONE definition of a valid ISO 8601 date everywhere). SENDIG 3.1.1 section 4.4 p.29 prints the same omitted-component rows as the SDTMIG: row 1 an unknown hour (EXSTDTC 2020-01-01T-:15), row 2 an unknown minute (EXENDTC 2020-01-01T13:-:17), row 3 the unknown date (-----T07:15). Row 4 is the duration interval of SDTMIG 3.4 section 4.4.3.2 - SENDIG prints no such form, and under IV4 (a) it is a legal ISO 8601 date here too; whether a SEND --STDTC SHOULD be an interval is another rule's question. Row 5 is the planted non-vacuity control of the same shape as the valid-DM scenario: a complete date-time and a masked year (--12-15), silent before and after. Red first in the engine, same leaf shape (invalid_date over a --DTC value): IsoIgFormsInvalidDateRuleTest at cumba-corej 823cf922 reported the values of rows 1-4 as invalid; this scenario is green at 59c7bdfc."
+#library standard=sendig version=3-1-1
+dataset EX class=INTERVENTIONS label="Exposure"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col EXSEQ    type=Num  label="Sequence Number"
+col EXTRT    type=Char label="Name of Actual Treatment"
+col EXSTDTC  type=Char label="Start Date/Time of Treatment"
+col EXENDTC  type=Char label="End Date/Time of Treatment"
+---
+S1 | EX | S1-001 | 1 | DRUG X | 2020-01-01T-:15        | 2020-01-01T11:45
+S1 | EX | S1-001 | 2 | DRUG X | 2020-01-01T08:00       | 2020-01-01T13:-:17
+S1 | EX | S1-001 | 3 | DRUG X | -----T07:15            | 2020-01-01T11:45
+S1 | EX | S1-001 | 4 | DRUG X | 2020-01-01T08:00/PT2H  | 2020-01-01T10:00
+S1 | EX | S1-001 | 5 | DRUG X | 2020-01-01T08:00:00    | --12-15

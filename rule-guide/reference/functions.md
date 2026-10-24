@@ -1579,7 +1579,7 @@ The earliest instant an incomplete value could denote
 expression: 'not empty(MHENDTC) and date(latest_possible(MHENDTC)) >= date(earliest_possible(DM.RFSTDTC))'
 ```
 
-**Missing and empty** — A missing input yields **that missing value**, identity kept (rulings register `D85c`). `""`, and a value that cannot be placed on the calendar, yield the plain missing (`MIS`) — never a sentinel date.
+**Missing and empty** — A missing input yields **that missing value**, identity kept (rulings register `D85c`). `""`, and a value that cannot be placed on the calendar — an invalid one, a year-masked date (`--12-15`), an omitted hour, minute or date (`2003-12-15T-:15`, `-----T07:15`) or an interval with a duration half (`2003-12-15T10:00/PT2H`), all of which [`is_valid_date`](#is_valid_date) accepts — yield the plain missing (`MIS`) — never a sentinel date.
 
 **Over a [`duration`](#duration)** — `earliest_possible(duration(X))` / `latest_possible(duration(X))` answer the
 shortest / longest duration `X` could denote, as point durations: `P1M` bounds as `P28D` and `P31D`,
@@ -1679,7 +1679,7 @@ expression: 'not is_complete_date_part(--ENDTC)'
 
 `is_partial_date(x)` → **boolean**
 
-True when the value is calendar-valid but has missing components. Also spelled `is_incomplete_date`.
+True when the value is calendar-valid but has missing components. Also spelled `is_incomplete_date`. Everything [`is_valid_date`](#is_valid_date) accepts that is not complete is partial: a right truncation, a masked or omitted component (`2003---15`, `2003-12-15T-:15`, `-----T07:15`) and an interval of either kind (`2003-01-01/2003-02-15`, `2003-12-15T10:00/PT2H`).
 
 | parameter | type | required | description |
 |---|---|---|---|
@@ -1705,6 +1705,20 @@ expression: 'is_partial_date(AESTDTC)'
 `is_valid_date(x)` → **boolean**
 
 True when the value is a calendar-valid ISO date at any precision. A negated spelling `invalid_date(x)` exists; prefer `not is_valid_date(x)`.
+
+**What is valid** — every form the SDTMIG / SENDIG print as correct ISO 8601, read as the IG states it rather than as its example table lists it:
+
+| form | example | authority |
+|---|---|---|
+| right-truncated date / date-time | `2003`, `2003-12`, `2003-12-15T13` | ISO 8601 "appropriate right truncations" |
+| an omitted component, a single hyphen with the delimiters kept | `2003-12-15T-:15` (unknown hour), `2003-12-15T13:-:17` (unknown minute), `-----T07:15` (unknown date), `2003---15`, `--12-15` | SDTMIG 3.4 §4.4.3 p. 40 — "only a single hyphen is to be used to indicate an omitted component" |
+| the interval of uncertainty, two date/times that run forward | `2003-12-15T10:00/2003-12-15T10:30` | SDTMIG 3.4 §4.4.2 |
+| the interval with a duration half | `2003-12-15T10:00/PT2H`, `PT2H/2003-12-15T10:00` | SDTMIG 3.4 §4.4.3.2 p. 41 — "the correct ISO 8601 usage" |
+| a UTC offset in range, a fraction of a second with at least one digit | `…T10:30+05:30`, `…T10:30:45.5Z` | ISO 8601 |
+
+Not valid: a calendar-impossible component (`2003-02-30`, `…T-:60`), the near-misses of the single-hyphen rule (`T--:15`, `T-15`, `T:-:17`, a trailing `-` where a right truncation is the spelling, `-----` alone), two durations (`PT2H/PT2H`), a bare duration (`PT2H` is a `--DUR` value), a signed duration half (`2003-12-15/-P1D`), a backwards interval, an out-of-range offset (`+01:60`, `+18:01`) and a decimal sign with no digit (`…:45.`).
+
+⚠ **Valid is not placeable.** A duration interval and a value with an omitted hour, minute or date have no position on the calendar: [`earliest_possible`](#earliest_possible) / [`latest_possible`](#latest_possible) answer missing for them, a date comparison against them is unbounded, and `is_partial_date` is true. A rule that needs both instants on the calendar guards with `not empty(earliest_possible(X))`, as `CDISC-CG9709` does.
 
 | parameter | type | required | description |
 |---|---|---|---|
