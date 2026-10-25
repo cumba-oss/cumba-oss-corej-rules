@@ -421,6 +421,21 @@ final class CompositeMetadataProvider implements MetadataProvider
     }
 
 
+    /**
+     * G-204 ({@code PLAN-corej-engine-gaps-send}): declared when either half declares it — a
+     * composite that inherited the {@code false} default would turn a declared, keyless dataset
+     * back into the {@code define_key_variables} SKIP on behalf of a half that knows better.
+     * Neither half is a Define today (as for {@code getKeyVariables}), so both answer {@code false}
+     * and the rulespec harness keeps its SKIP; the delegation is the decorator contract.
+     */
+    @Override
+    public boolean declaresDataset(String domain)
+    {
+        return (mock != null && mock.declaresDataset(domain))
+                || (stored != null && stored.declaresDataset(domain));
+    }
+
+
     @Override
     public List<String> getPublishedCtPackages()
     {
@@ -454,6 +469,28 @@ final class CompositeMetadataProvider implements MetadataProvider
     public List<String> getDeclaredSubClasses(String aDatasetName)
     {
         return firstNonEmptyList(p -> p.getDeclaredSubClasses(aDatasetName), mock, stored);
+    }
+
+
+    /**
+     * {@code PLAN-corej-engine-followups-0e} EF5 (a): the define's OWN subclass statement — the
+     * first half that knows the dataset answers ({@code null} is "does not know"), so the composite
+     * never substitutes the merged {@link #getDeclaredSubClasses} answer for a define fact. Neither
+     * half is a Define today, so both answer the interface default and the composite does too; the
+     * delegation is the decorator contract (classified by the gaps-send plan's phase 3).
+     */
+    @Override
+    public @Nullable List<String> getDefineDeclaredSubClasses(String aDatasetName)
+    {
+        if (mock != null)
+        {
+            List<String> own = mock.getDefineDeclaredSubClasses(aDatasetName);
+            if (own != null)
+            {
+                return own;
+            }
+        }
+        return stored != null ? stored.getDefineDeclaredSubClasses(aDatasetName) : null;
     }
 
 

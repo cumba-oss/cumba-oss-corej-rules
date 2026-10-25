@@ -48,6 +48,31 @@ class MetadataStoreFixtureTest
     }
 
 
+    /**
+     * {@code PLAN-corej-engine-gaps-send} G-33 (GS3 (a′)): the published roster the corpus store
+     * serves to {@code valid_codelist_dates} lists the TS examples' {@code sdtmct-2011-06-10},
+     * which the pickle corpus does not hold, beside a package it does hold. Red before the
+     * fixture's baseline manifest: the roster was the pickle enumeration alone (2014-09-26 on).
+     */
+    @Test
+    void publishedRosterListsTheTsExamplePackagesBesideTheSeededOnes()
+    {
+        assumeTrue(FACTORY != null, "no metadata store seeded (no pickle corpus resolved)");
+        MetadataProvider provider = FACTORY.forSdtm("sdtmig", "3-4", List.of()).orElseThrow();
+        List<String> published = provider.getPublishedCtPackages();
+        for (String id : MetadataStoreFixture.PUBLISHED_TS_EXAMPLE_PACKAGES)
+        {
+            assertTrue(published.contains(id),
+                    id + " published (unheld) in " + published.size() + " packages");
+        }
+        assertTrue(published.contains("sdtmct-2024-09-27"),
+                "a pickle-held package the TS scenarios cite is published too");
+        // A package nobody seeded or listed reads unpublished — the accepted consequence of GS3
+        // (a′).
+        assertFalse(published.contains("sdtmct-2011-12-09"));
+    }
+
+
     @Test
     void unknownStandardAnswersEmpty()
     {

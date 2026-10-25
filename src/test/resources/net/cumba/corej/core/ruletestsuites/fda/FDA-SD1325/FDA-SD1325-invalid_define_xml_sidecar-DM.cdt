@@ -1,0 +1,12 @@
+#!RuleTest
+#test FDA-SD1325 expect=violation domain=DM
+#note "G-203 (PLAN-corej-engine-gaps-send, 2026-10-24): the Define-XML is a parsed #define-xml SIDECAR, not the synthetic #define dataset-metadata double the sibling scenarios use. Until G-203 the direct ODM provider served a dataset's name and domain only, so ds_label(\"DEFINE\") read nothing through a sidecar (the harness wires no datatable fallback), not empty(...) was false and this scenario was SILENT on a mismatch. With G-203 the ItemGroupDef's Description ('Demographics') is served; the dataset label 'Demography' differs -> fires. The sensitivity row of the G-203 census: it reds on an engine that drops the dataset-level define keys again."
+#library standard=sdtmig version=3-4
+#expectViolationCount 1
+#define-xml FDA-SD1325-define.xml
+dataset DM label="Demography"
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col AGE     type=Num  label="Age"
+---
+CDISCPILOT01 | 01-701-1015 | 56

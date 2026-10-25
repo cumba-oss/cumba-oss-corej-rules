@@ -1,0 +1,14 @@
+#!RuleTest
+#test PMDA-SD1152 expect=noViolation domain=LB
+#note "G-204 (PLAN-corej-engine-gaps-send, 2026-10-24; until then PMDA-SD1152-skipped_no_keys-LB.cdt, expect=skipped): the sidecar declares LB with NO KeySequence on any ItemRef. define_key_variables() now answers the EMPTY list for a declared, keyless dataset (an undeclared dataset still SKIPs), and the rule declares its own exception: `not empty($define_key_variables) and not is_unique_set([STUDYID, $define_key_variables])` -- the guard is false on every row, so the rule EXECUTES and is silent. The control for a missed guard: rows 1 and 2 (S1|001|ALB) are duplicate on STUDYID alone, so an unguarded is_unique_set([STUDYID]) would flag every record (the M4 keyless flood) and this scenario would red with violations."
+#library standard=sdtmig version=3-4
+#define-xml PMDA-SD1152-nokeys-define.xml
+dataset LB
+col STUDYID  type=Char
+col USUBJID  type=Char
+col LBTESTCD type=Char
+col LBORRES  type=Char
+---
+S1 | 001 | ALB  | 3.5
+S1 | 001 | ALB  | 3.6
+S1 | 001 | GLUC | 5.0

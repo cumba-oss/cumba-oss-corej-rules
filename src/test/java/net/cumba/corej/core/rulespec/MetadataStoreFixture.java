@@ -4,8 +4,11 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Optional;
 import net.cumba.corej.core.metadata.pickle.LocalPickleSource;
+import net.cumba.corej.core.metadata.store.MetadataStore;
+import net.cumba.corej.core.metadata.store.MetadataStoreWriter;
 import net.cumba.corej.core.metadata.store.StoreMetadataProviderFactory;
 import net.cumba.corej.core.metadata.store.seed.PickleStoreSeeder;
 import net.cumba.corej.core.metadata.store.seed.StoreSeedOptions;
@@ -33,9 +36,29 @@ import org.jspecify.annotations.Nullable;
  * pickles, so only the first seed of a clean tree pays for the full corpus read. {@code mvn clean}
  * discards it.
  * </p>
+ *
+ * <p>
+ * ⭐ <b>The published CT roster carries the TS examples' versions</b>
+ * ({@code PLAN-corej-engine-gaps-send} G-33, owner ruling GS3 (a′) 2026-10-23: either seeder's
+ * enumeration IS the store's published roster, and a package the store was not seeded with reads
+ * unpublished). The pickle corpus starts at {@code sdtmct-2014-09-26}; the SDTMIG TS examples cite
+ * {@code 2011-06-10} (and {@code 2018-12-21}, which the corpus holds), so a rule on
+ * {@code valid_codelist_dates} — {@code CDISC-CG0289}, the landing's {@code COREJ-SDTM-1434} —
+ * would report the IG's own example against a store seeded from the pickles alone. A clean seed
+ * therefore starts from a baseline manifest that enumerates {@link #PUBLISHED_TS_EXAMPLE_PACKAGES}
+ * (holding nothing); the seeder unions the baseline's enumeration with the source's
+ * ({@code SeedRun.publishedUnion}) and records the id as published-but-absent. Package ids only —
+ * no CDISC content enters the fixture ({@code cdisc-library-access.md}).
+ * </p>
  */
 public final class MetadataStoreFixture
 {
+
+    /**
+     * CT package ids the TS examples of the IGs cite and the pickle corpus does not hold, listed in
+     * the seeded store's published roster (G-33). Ids only.
+     */
+    public static final List<String> PUBLISHED_TS_EXAMPLE_PACKAGES = List.of("sdtmct-2011-06-10");
 
     /** Seed target, relative to the module root (the surefire working directory). */
     private static final Path STORE_FILE = Path.of("target", "metadata-store", "store.zip")
@@ -49,6 +72,23 @@ public final class MetadataStoreFixture
 
     private MetadataStoreFixture()
     {
+    }
+
+
+    /**
+     * Whether the store's published roster already lists {@link #PUBLISHED_TS_EXAMPLE_PACKAGES}.
+     */
+    private static boolean enumeratesTsExamplePackages(Path aStore)
+    {
+        try (MetadataStore store = MetadataStore.open(aStore))
+        {
+            return store.publishedCtPackages().containsAll(PUBLISHED_TS_EXAMPLE_PACKAGES);
+        }
+        catch (IOException | RuntimeException e)
+        {
+            // Unreadable or old-format: let the seeder decide what to do with it, as before.
+            return true;
+        }
     }
 
 
@@ -94,6 +134,20 @@ public final class MetadataStoreFixture
         try
         {
             Files.createDirectories(STORE_FILE.getParent());
+            if (Files.isRegularFile(STORE_FILE) && !enumeratesTsExamplePackages(STORE_FILE))
+            {
+                // A store seeded before G-33 (a tree not cleaned since) lacks the ids, and an
+                // incremental re-seed only carries an enumeration forward — start over once.
+                Files.delete(STORE_FILE);
+            }
+            if (!Files.isRegularFile(STORE_FILE))
+            {
+                // G-33: a baseline that holds nothing and enumerates the TS examples' packages as
+                // published; the seed below unions it with the pickle corpus's enumeration. A
+                // re-seed over the previous store carries the enumeration forward by itself.
+                new MetadataStoreWriter().publishedCtPackages(PUBLISHED_TS_EXAMPLE_PACKAGES)
+                        .productCatalogue(List.of()).write(STORE_FILE);
+            }
             new PickleStoreSeeder(new LocalPickleSource(pickles.get()))
                     .seed(StoreSeedOptions.of(STORE_FILE));
             factory = StoreMetadataProviderFactory.open(STORE_FILE);

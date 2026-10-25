@@ -721,7 +721,7 @@ silence visit 1. Notice the last row: visit 1 "matches" an element that need not
 a quantifier ranges over **every** partner row, so restrict the condition to the rows that matter
 (`<element may be in progress> and EPOCH == SE.EPOCH`), as `CDISC-CG0218` does.
 
-Three things to know:
+Four things to know:
 
 - **A quantifier answers the same on every row of a record.** A Check that is only a quantifier
   fires on every evaluation row of a failing record — one finding per partner, all distinct by the
@@ -733,6 +733,21 @@ Three things to know:
   the domain — guard it with `J._matched_` inside the condition, as everywhere else. A rule whose
   entries expand nothing (one partner per record, `Cardinality: "n:1"`) sees one row per record, and
   `any(joined(c))` is simply `c`.
+- **A partner column read only inside the quantifier is still a reported value — exclude it to
+  report the record once.** The derived `Output_Variables` carry every joined column the Check
+  reads, and a finding is one per real row *and* per distinct set of reported values (the first
+  bullet of this page). So a pooled record whose members differ in that column is reported once
+  per member value, even though the quantifier answered the same on every copy: `CL` joined to
+  `POOLDEF` on `[POOLID]` and through it to `DM` on `[POOLDEF.USUBJID]`, with
+  `all(joined(is_complete_date_part(DM.RFSTDTC) and CLDY != dy(CLDTC, DM.RFSTDTC)))`, reports
+  a two-member pool twice when the members' `RFSTDTC` differ (and once when they agree). This is
+  the documented grain (owner, 2026-10-23: the engine does not carve the quantifier out — *"otherwise
+  this is the start to exceptions"*). The idiom: list the member column as an exclusion,
+  `Output_Variables: ["!DM.RFSTDTC"]` — the record is then one finding whatever its members
+  print, with an authored include list and with the derived one alike. Every rule that reads a
+  joined column **only** inside `any` / `all` / `none(joined(…))` authors the `!J.X` for it; one
+  that also reads the column outside the quantifier (`CDISC-CG0217` / `CG0218`, `SE.*` in the row
+  conjuncts) wants the per-copy finding and lists nothing.
 - **Where it is legal.** Only in a Check level expression (bare, or under `and` / `or` / `not`) —
   never in a binding, the Precondition, a comparison operand, a function argument or a `Filter`;
   `joined(…)` only as the quantifier's direct argument, with its condition written **bare** inside

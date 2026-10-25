@@ -200,8 +200,14 @@ Scope:
     Include: ["BASIC DATA STRUCTURE"]
 ```
 
-`Data_Structures` selects on the dataset's **detected** ADaM structure. The vocabulary is
-**closed** — exactly these eight tokens, plus the `ALL` sentinel in `Include`:
+`Data_Structures` selects on the dataset's **detected** ADaM structure — a declared
+`def:Class` first, else the columns: `PARAMCD` / `PARAM` / `AVAL` / `AVALC` make a BDS, a
+`…TERM` / `…TRT` / `…DECOD` column an OCCDS, the name `ADSL` the subject-level dataset, anything
+else `ADAM OTHER`; `SPDEVID` turns a BDS or OCCDS into its `MEDICAL DEVICE …` specialisation, and
+an `ADAM OTHER` dataset into `DEVICE LEVEL ANALYSIS DATASET` **only when the dataset is named
+`ADDL`** (ADaMIG MD 1.0 names exactly that one; its `ADDATES` example stays ADaM Other — owner
+ruling `Q355` (a), 2026-10-23). The vocabulary is **closed** — exactly these eight tokens, plus the
+`ALL` sentinel in `Include`:
 
 `SUBJECT LEVEL ANALYSIS DATASET` · `BASIC DATA STRUCTURE` · `OCCURRENCE DATA STRUCTURE` ·
 `MEDICAL DEVICE BASIC DATA STRUCTURE` · `MEDICAL DEVICE OCCURRENCE DATA STRUCTURE` ·

@@ -389,6 +389,24 @@ class MetadataProviderDecoratorDelegationGuardTest
             // the population from the interface so the next one cannot be forgotten.
             capability("getDeclaredDatasetClass(String)", STRING_OF_STRING),
             capability("getDeclaredSubClasses(String)", LIST_OF_STRING),
+            // PLAN-corej-engine-followups-0e EF5 (a) (2026-10-24): the define half of the subclass
+            // declaration, backing ds_subclass("DEFINE"). Its default forwards to
+            // getDeclaredSubClasses, so a decorator inheriting it answers the MERGED (library
+            // fallback) list where the accessor promises the define's own statement — and `null`
+            // ("the define does not know the dataset") can never be answered through the default.
+            // Classified by PLAN-corej-engine-gaps-send phase 3 (the pack's J3 lane): the EF5
+            // commit
+            // added the default without running this guard, which then red on an unclassified
+            // signature.
+            capability("getDefineDeclaredSubClasses(String)", LIST_OF_STRING),
+            // PLAN-corej-engine-gaps-send G-204 (2026-10-24): the define's dataset declaration.
+            // The default is `false` — "not declared" — and define_key_variables reads it to tell a
+            // declared, keyless dataset (the empty list, a real answer) from one the Define does
+            // not know (SKIP). A decorator inheriting it turns the former back into the latter on
+            // behalf of the Define it wraps, with nothing red: the PMDA-SD1152 silent_no_keys
+            // scenario would simply SKIP again.
+            capability("declaresDataset(String)",
+                    "(?<![\\w.])boolean\\s+%s\\s*\\(\\s*String\\s+(\\w+)\\s*\\)"),
             // Plan 2 R11 — the name-keyed SDTM carry-over lookup. A CAPABILITY, not an inheritable
             // default: the empty default means "this name is published nowhere", which the
             // carry-over rule reads as the NOT-APPLICABLE row and passes silently. A decorator that
@@ -499,10 +517,10 @@ class MetadataProviderDecoratorDelegationGuardTest
                             + "\\s*,\\s*String\\s+(\\w+)\\s*\\)"));
 
     /** Floor on the capability set itself, so an accidental deletion reds. */
-    private static final int MIN_CAPABILITIES = 26;
+    private static final int MIN_CAPABILITIES = 28;
 
     /** Floor on the interface's own default count, so a truncated parse cannot pass. */
-    private static final int MIN_INTERFACE_DEFAULTS = 26;
+    private static final int MIN_INTERFACE_DEFAULTS = 27;
 
     /** Why a {@code default} is allowed to be inherited by a decorator. */
     private enum Why

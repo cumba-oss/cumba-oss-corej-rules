@@ -1204,6 +1204,11 @@ expression: 'floor(ADY)'
 
 True when the value is a finite whole number. A negated spelling `is_not_integer(x)` exists; prefer `not is_integer(x)`.
 
+**What counts as a whole number** — a numeric cell whose value is whole; a text cell that parses as
+one (`3`, `3.0`, `-12`, `1e2`), with the same three exclusions as [`is_numeric`](#is_numeric)
+(owner ruling GS4 (b), 2026-10-23): surrounding blanks, an `f` / `d` suffix and a hexadecimal
+float are not numbers, so not whole numbers either.
+
 | parameter | type | required | description |
 |---|---|---|---|
 | `x` | any | yes | The value to read |
@@ -1229,7 +1234,17 @@ expression: 'not empty(PARAMN) and not is_integer(PARAMN)'
 
 `is_numeric(x)` → **boolean**
 
-True when the value is a decimal number; there is no `is_not_numeric` — write `not is_numeric(x)`
+True when the value is a number; there is no `is_not_numeric` — write `not is_numeric(x)`
+
+**What counts as a number** — a numeric cell always; a text cell when it parses as a finite
+decimal: a sign (`+5`, `-3`), an exponent (`1e5`, `1.2E-10`), a bare point (`1.`, `.5`) and
+leading zeros (`007`) all do (owner ruling 2026-09-14). ⚠ Three spellings only Java's literal
+grammar admits are **not** numbers (owner ruling GS4 (b), 2026-10-23): surrounding blanks
+(`" 150"`, `"150 "`), a type suffix (`5f`, `5d`) and a hexadecimal float (`0x1p3`). `is_integer`
+rejects the same three. This matters for a per-row list: `split_by("100; 150", ";")` keeps its
+second token as `" 150"`, so `all(is_numeric(split_by(QVAL, ";")))` is **false** for that cell —
+until 2026-10-24 it was true. A loaded cell is right-trimmed, so only a *leading* blank can reach
+the predicate from a dataset.
 
 | parameter | type | required | description |
 |---|---|---|---|
@@ -4232,6 +4247,32 @@ Whether the variable binds a codelist at all; `DEFINE` only
 expression: 'var_has_codelist("DEFINE") == true'
 ```
 
+### var_codelist_has_blank_value
+
+`var_codelist_has_blank_value([x,] "DEFINE")` → **value**
+
+Whether the variable's Define-XML codelist lists a **blank** `CodedValue` (a `CodeListItem` or
+`EnumeratedItem` whose `CodedValue` attribute is present and empty or whitespace); `DEFINE` only
+
+| parameter | type | required | description |
+|---|---|---|---|
+| `x` | string, or a per-row expression | no | The variable's name as a string (`"AETERM"`) or an expression whose value names it; a bare column fails to load; defaults to the variable being iterated |
+| `level` | level | yes | Which metadata to read — supported here: `DEFINE` |
+
+**Example**
+
+```yaml
+expression: 'var_has_codelist("DEFINE") == true and var_codelist_has_blank_value("DEFINE") == true'
+```
+
+**Why a separate flag** — the coded-value lists ([`var_codelist_coded_values`](#var_codelist_coded_values),
+[`var_codelist_extended_values`](#var_codelist_extended_values)) skip a blank item on purpose: a
+list member is a real value, never `""` standing for "no term". So `"" in
+var_codelist_coded_values("DEFINE")` is false by construction, and this boolean is the one read
+that sees the item (owner ruling GS2 (b), 2026-10-23). `false` when the variable binds no
+codelist, when the codelist is an `ExternalCodeList`, and when every item carries a value; an item
+*without* a `CodedValue` attribute names no term and is not a blank one.
+
 ### var_has_comment
 
 `var_has_comment([x,] "DEFINE")` → **value**
@@ -4593,12 +4634,28 @@ Bindings:
 - name: "$define_key_variables"
   expression: 'define_key_variables()'
 Check:
-  expression: 'not is_unique_set([STUDYID, $define_key_variables])'
+  expression: 'not empty($define_key_variables) and not is_unique_set([STUDYID, $define_key_variables])'
 ```
 
-The example above is the complete call.
+The example is `PMDA-SD1152`'s Check. The guard `not empty($define_key_variables)` is the rule's own
+exception, and it is **owed**: with no key declared the list is `[]`, and `is_unique_set([STUDYID])`
+alone would group the whole dataset by its constant anchor and flag every record (the *keyless
+flood*). The function does not hide the empty answer from you — the rule says what an empty key
+set means for it.
 
-**When there is nothing to answer** — ⚠ **the rule is SKIPPED**, an exception to the totality rule above: a Define-XML that declares no key variables for the domain leaves a uniqueness check with no key to test, so the answer is *Define-XML not available* (*"Rule skipped — Define-XML returned no data for define_key_variables"*) rather than an empty key set that would make `is_unique_set` vacuous.
+**When there is nothing to answer** — two different cases, two different answers:
+
+- the Define-XML **declares the dataset** (by `Name` or by `Domain`, so a split `LBCH` with
+  `Domain="LB"` counts for `LB`) but gives no `ItemRef` a `KeySequence` → **the empty list**, a
+  real answer: `empty($define_key_variables)` is true, `X in $define_key_variables` is false. A rule
+  that means "the Define declares no key for this dataset" writes exactly that:
+  `not empty(ds_name("DEFINE")) and empty($define_key_variables)`.
+- the Define-XML **does not declare the dataset**, or no Define-XML is bound → ⚠ **the rule is
+  SKIPPED** (*"Rule skipped — Define-XML returned no data for define_key_variables"*): there is
+  nothing to answer, not an empty answer.
+
+(Until 2026-10-24 the first case SKIPped too, so no rule could read "declared, keyless";
+`PLAN-corej-engine-gaps-send` G-204 separated the two.)
 
 
 ### codelist_decode
@@ -5203,6 +5260,14 @@ Check:
 
 **When there is nothing to answer** — **the empty set**. `X in $s` is then vacuously false; `X not in $s` is vacuously true and **fires**. A Library that publishes no CT package, or none of the applicable families, answers the empty set — so `TSVCDVER not in $valid_dates` **fires** on every populated version. Under the Define-XML fallback for an unreachable Library, an empty answer means the define could not answer and the rule is **SKIPPED** instead.
 
+**Where the roster comes from** — the metadata store's **published CT enumeration**, written when
+the store was seeded: from the web API's package list or from the pickle cache's package files
+(owner ruling GS3 (a′), 2026-10-23: either seeder's enumeration *is* the published roster). It is
+the store's seeded roster, not a live lookup: a package the store was never seeded with — a version
+older than the seed's corpus, say — reads as **unpublished**, and a rule on this function fires on
+it. Re-seed the store with that package to change the answer; the corpus harness's store lists the
+IG examples' `2011-06-10` for exactly this reason.
+
 
 ### valid_external_dictionary_code
 
@@ -5721,8 +5786,12 @@ expression: 'num(QVAL) > 8'
 
 **Missing and empty** — A missing input yields **that missing value**; text that is not a number,
 and `""`, yield the plain missing (`MIS`) — and so does text whose number does not fit
-(`"1e400"`, `"Infinity"`, `"NaN"`; owner ruling `SVY OQ3`, 2026-10-16), exactly the text
+(`"1e400"`, `"Infinity"`, `"NaN"`; owner ruling `SVY OQ3`, 2026-10-16), the text
 [`is_numeric`](#is_numeric) answers `false` for. A numeric cell is handed through as it is.
+⚠ One difference, deliberate: `num` is a **conversion**, not a judgement, and keeps the plain
+parse — `num(" 150")` is `150` although `is_numeric(" 150")` is `false` (GS4 (b), 2026-10-23,
+rejects the surrounding blank, the `f` / `d` suffix and the hex float in the predicates only).
+Guard the conversion with `is_numeric` where the spelling of the text is part of the question.
 
 **List form (element-wise)** — over a list at `x` — the cells of several columns ([`values`](#values): `num(values([X, Y]))`), a per-row list such as `split_by(…)`, or a `$`-list — the function answers **a list of the same length**, each element read as a number; `num(values([X, Y])) in [1, 2]` compares each element numerically, exactly as the scalar call answers it; a missing element answers as the scalar call answers a missing value, in its position, `[]` gives `[]` and a missing list stays that missing. The list is a per-row membership set on the right of `in`, and on the left of `in` it asks whether **any** element is a member; compared with a single value (`==`, `<`, …) it fails the rule's load when the list is known statically — over an unknown-typed `$` value it is the rule's run-time ERROR. `[X, Y]` with bare names is a list of column *names*: read the values with `values([X, Y])`.
 

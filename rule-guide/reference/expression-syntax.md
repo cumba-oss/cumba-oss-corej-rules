@@ -591,7 +591,7 @@ the few read by keyword only or by position only that [Arguments](#arguments) li
 | [`ceil(x)`](functions.md#ceil) | value | The smallest integer not less than `x` |
 | [`floor(x)`](functions.md#floor) | value | The largest integer not greater than `x` |
 | [`is_integer(x)`](functions.md#is_integer) | boolean | True when the value is a finite whole number. A negated spelling `is_not_integer(x)` exists; prefer `not is_integer(x)`. |
-| [`is_numeric(x)`](functions.md#is_numeric) | boolean | True when the value is a decimal number; there is no `is_not_numeric` — write `not is_numeric(x)` |
+| [`is_numeric(x)`](functions.md#is_numeric) | boolean | True when the value is a number — a numeric cell, or text parsing as a finite decimal (sign, exponent, bare point); surrounding blanks, an `f`/`d` suffix and a hex float are not numbers (GS4 (b)); there is no `is_not_numeric` — write `not is_numeric(x)` |
 | [`minus(value, subtract=)`](functions.md#minus) | value | The set difference of two dataset-level lists — the members of `value` not in `subtract`; a tuple member compares structurally |
 | [`union(first, second, …)`](functions.md#union) | value | The set union of two or more dataset-level lists, in order of first occurrence; lists only, one element shape |
 | [`round(x)`](functions.md#round) | value | The value rounded to the nearest integer, a half rounded up toward +∞ (`round(-2.5)` is `-2`) |
@@ -734,6 +734,7 @@ quantifier over a scalar predicate is that predicate (`any(p(X))` ≡ `p(X)`, `n
 | [`var_external_dictionary([x,] "DEFINE")`](functions.md#var_external_dictionary) | value | The external dictionary the variable is coded against; `DEFINE` only |
 | [`var_external_dictionary_version([x,] "DEFINE")`](functions.md#var_external_dictionary_version) | value | The version of that external dictionary; `DEFINE` only |
 | [`var_format([x,] [level])`](functions.md#var_format) | value | The variable's display format; `DATA` and `DEFINE` only |
+| [`var_codelist_has_blank_value([x,] "DEFINE")`](functions.md#var_codelist_has_blank_value) | value | Whether the variable's codelist lists a blank `CodedValue` (the lists skip it); `DEFINE` only |
 | [`var_has_codelist([x,] "DEFINE")`](functions.md#var_has_codelist) | value | Whether the variable binds a codelist at all; `DEFINE` only |
 | [`var_has_comment([x,] "DEFINE")`](functions.md#var_has_comment) | value | Whether Define-XML attaches a comment to the variable; `DEFINE` only |
 | [`var_has_method([x,] "DEFINE")`](functions.md#var_has_method) | value | Whether Define-XML attaches a derivation method to the variable; `DEFINE` only |
@@ -760,7 +761,7 @@ quantifier over a scalar predicate is that predicate (`any(p(X))` ≡ `p(X)`, `n
 | [`codelist_decode([x])`](functions.md#codelist_decode) | value | Per record, the decode the variable's Define-XML codelist gives the record's value; missing when there is none |
 | [`define_available()`](functions.md#define_available) | boolean | True when a Define-XML was supplied to the run (parsed or not); authorable, needs no define — the presence rule's `not define_available()` |
 | [`define_dataset_names()`](functions.md#define_dataset_names) | value | The dataset names the Define-XML declares, upper-cased, as a list; needs the Define-XML |
-| [`define_key_variables()`](functions.md#define_key_variables) | value | The Define-XML key variables of the domain, as a list; SKIPPED when it declares none |
+| [`define_key_variables()`](functions.md#define_key_variables) | value | The Define-XML key variables of the domain, as a list; `[]` for a dataset the Define declares without a `KeySequence`, SKIPPED when the Define does not declare the dataset |
 | [`define_variable_decode_matches([x])`](functions.md#define_variable_decode_matches) | value | Whether the record's code and decode agree at variable level, per the Define-XML |
 | [`define_variable_names()`](functions.md#define_variable_names) | value | The Define-XML ItemDef names of the domain, as a list; needs the Define-XML |
 | [`vlm_codelist_coded_codes(X)`](functions.md#vlm_codelist_coded_codes) | value | The codes of the codelist bound by the value-level match, as a list |

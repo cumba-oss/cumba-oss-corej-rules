@@ -117,7 +117,10 @@ doubled `!!X`, and `!` before a driver template (`!ADSL.PH${X}SDT`) — a driver
 derived, so there is nothing to exclude.
 
 Use an exclusion when the derived list would carry a column that is noise in the finding — not as
-a way to hand-write the whole list, which the derivation already does.
+a way to hand-write the whole list, which the derivation already does. One exclusion is **owed**
+rather than optional: a joined column the Check reads only inside `any` / `all` / `none(joined(…))`
+— without `!J.X` a record whose partners differ in that column is reported once per partner value
+([joins.md, "Some joined row"](joins.md#some-joined-row--any--all--none-over-joined)).
 
 ## `Message_Folded`
 
