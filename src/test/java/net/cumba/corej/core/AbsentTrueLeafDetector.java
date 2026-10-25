@@ -898,11 +898,13 @@ final class AbsentTrueLeafDetector
     }
 
 
+    /**
+     * The entry without its type tag, through the gate's own parser
+     * ({@code PLAN-bugfix-engine-leftovers} EB3: this was a copy that stripped any colon suffix).
+     */
     private static String stripSuffix(String entry)
     {
-        String e = entry.trim();
-        int colon = e.lastIndexOf(':');
-        return colon > 0 && e.indexOf('/') < 0 ? e.substring(0, colon) : e;
+        return net.cumba.corej.core.exec.ScopeVariableEntry.withoutTypeTag(entry.trim());
     }
 
 
