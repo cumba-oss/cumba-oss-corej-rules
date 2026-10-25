@@ -45,8 +45,10 @@ class UngatedProviderReachErrorReasonReachabilityTest
         EvalRun run = EvalRun.fullRange(EvaluationContext.builder().table(ts).build());
         List<Vector> args = Arrays.asList(ConstVector.of("R16CO5Y76E"), ConstVector.of("ASPIRIN"),
                 ConstVector.of("unii"), null);
+        // no levels: unii's pairs are not level-scoped (PLAN-meddra-code-term-pairs binds the
+        // levels for meddra only), and the missing provider is refused before any level is read
         UngatedProviderReachException ex = assertThrows(UngatedProviderReachException.class,
-                () -> DictionaryFunctions.codeTermPair(run, args));
+                () -> DictionaryFunctions.codeTermPair(run, args, null, null));
         assertTrue(ex.getMessage().contains("valid_external_dictionary_code_term_pair reached"),
                 () -> "not the tripwire this test constructed: " + ex.getMessage());
 

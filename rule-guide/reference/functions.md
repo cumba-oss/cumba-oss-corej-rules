@@ -5156,7 +5156,7 @@ Precondition:
 
 `dictionary_has_decode(name, external_dictionary_type=, case_sensitive=)` → **boolean**
 
-Decode presence against an external dictionary: `true` on a row whose code has **any** decode in the named dictionary (its code↔decode pairs or attribute tables). A blank or missing code has none (`false`). The code lookup is case-sensitive by default; `case_sensitive=false` folds it.
+Decode presence against an external dictionary: `true` on a row whose code has **any** decode in the named dictionary (its code↔decode pairs or attribute tables). A blank or missing code has none (`false`). The code lookup is case-sensitive by default; `case_sensitive=false` folds it. It does **not** cover MedDRA: a MedDRA code's name is read level-scoped by `valid_external_dictionary_code_term_pair` only, so `dictionary_has_decode(…, external_dictionary_type="meddra")` is `false` for every code.
 
 | parameter | type | required | description |
 |---|---|---|---|
@@ -5337,10 +5337,12 @@ Code↔decode pairing against an external dictionary: `true` on a row whose code
 |---|---|---|---|
 | `name` | column | yes | The code column (`TSVALCD`, `--STRESC`) |
 | `external_dictionary_term_variable` | column | yes | The decode / term column to pair with the code (`TSVAL`, `--RESCAT`) |
-| `external_dictionary_type` | string | yes | Which external dictionary to check against — a string literal (`"unii"`, `"snomed"`, `"medrt"`, `"neoplasm"`) |
+| `external_dictionary_type` | string | yes | Which external dictionary to check against — a string literal (`"unii"`, `"snomed"`, `"medrt"`, `"neoplasm"`, `"meddra"`) |
 | `case_sensitive` | boolean | no | Whether the comparison is case-sensitive; default `true` (compares verbatim). Only `false` folds case. Any **dataset-level** boolean — a literal, a `$`-binding or the same expression inline; a per-row value fails to load |
 
 Both column parameters are **column references**; a quoted name (`external_dictionary_term_variable="TSVAL"`) is a string literal and fails to load, and a call without the term column fails to load. The dictionary type must be a string literal: the function declares the dictionary it needs from it, so a rule whose dictionary is not loaded reports **SKIPPED** — never a finding, never a silent pass — before any row is read, and a run's provider forecast lists the type.
+
+**On MedDRA the level of each column decides the lookup.** `valid_external_dictionary_code_term_pair(--PTCD, --DECOD, external_dictionary_type="meddra")` is `true` when the code in `--PTCD` is a MedDRA **PT** code and `--DECOD` is that PT's name. The levels are derived from the two column names when the rule loads (`--PTCD` is the PT code level, `--DECOD` the PT, as for `valid_external_dictionary_hierarchy`), and the dictionary is read at the code column's level only — so an LLT code with that LLT's name (a mis-coded PT) is `false` even where the LLT name is also a PT name, and so is an HLT code with its HLT name. **Code↔term pairs are built at the PT level only** (`--PTCD` with `--DECOD`). **Any other pairing fails to load**: a column that names no MedDRA level (`--TERM`, `--BODSYS`, a `$`-binding or a computed operand), a code column that is not the term column's code level (`(--DECOD, --PTCD)`, `(--PTCD, --LLT)`, the same level twice), and a level no pair is built at (`(--LLTCD, --LLT)`, `(--HLTCD, --HLT)`, `(--SOCCD, --SOC)`). A numeric code column (an XPT or CSV numeric, a Dataset-JSON `integer`) is read as its integral text (`10019211`). **The MedDRA house file must be house format 2** (the dictionary converter writes the PT code → name map, `decodes.PTCD`). On a file installed by an earlier release the rule reports **SKIPPED** with the reason — *"external dictionary meddra cannot answer the PTCD ↔ PT code↔term pair: its house file has no decodes.PTCD section — it was converted before house format 2; re-install meddra to re-convert it"* — while the file's membership and hierarchy rules still answer, and the run's `Dictionary_Basis` names the file. Re-installing MedDRA re-converts it. ⚠ The level-scoped read, its load errors and the re-install SKIP are **MedDRA's only**: every other `external_dictionary_type` pairs code and term from that dictionary's code↔decode tables at any column, as before.
 
 **Example**
 
@@ -5360,6 +5362,16 @@ Bindings:
   expression: 'valid_external_dictionary_code_term_pair(TSVALCD, TSVAL, external_dictionary_type="unii")'
 Check:
   expression: 'TSPARMCD == "COMPTRT" and $comptrt_pair_valid == false'
+```
+
+**MedDRA — the PT code and its term**
+
+```yaml
+Bindings:
+- name: "$pt_pair"
+  expression: 'valid_external_dictionary_code_term_pair(--PTCD, --DECOD, external_dictionary_type="meddra")'
+Check:
+  expression: '$pt_pair == false'
 ```
 
 **When the dictionary is not loaded** — the rule **SKIPs** (the reason names the type and its state). The function has no silent default: reached without its dictionary it reports a rule ERROR, never `false`.

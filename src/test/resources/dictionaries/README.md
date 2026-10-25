@@ -18,6 +18,12 @@ supports to a map lookup.
 >
 > Real dictionary data belongs in a **separate, operator-controlled
 > directory** — see [Pointing the engine at real data](#4-pointing-the-engine-at-real-data).
+>
+> ⭐ **`meddra.json` is a copy of the engine's dummy** (`PLAN-meddra-code-term-pairs`, 2026-10-25):
+> the engine module's `dictionaries/meddra.json`, which is the `MedDraConverter` output of a synthetic
+> `MedAscii` set (house format 2, with `decodes.PTCD` for `valid_external_dictionary_code_term_pair`;
+> pinned there by `DummyMeddraFixtureTest`). Never hand-edit it: change the engine's synthetic set,
+> regenerate, and copy the file here.
 
 ---
 
