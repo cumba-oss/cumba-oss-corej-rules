@@ -1,0 +1,23 @@
+#!RuleTest
+#test CDISC-CG0409 expect=noViolation domain=AE
+#note "SVY OQ7 (owner 2026-10-16; PLAN-value-semantics-ruled-unbuilt VS2): distinct keeps a blank cell as the member \"\", as the tuple form does - a value is a value (D34 #1). AE row 2 has an empty STUDYID and DM carries an empty STUDYID too, so the AE value is a DM.STUDYID value -> silent (the emptiness is another rule's). Row 1 matches. Red before VS2: the value set dropped the blank, so row 2 fired."
+#library standard=sdtmig version=3-4
+dataset AE class=EVENTS label="Adverse Events"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col AESEQ   type=Num  label="Sequence Number"
+col AETERM  type=Char label="Reported Term for the Adverse Event"
+---
+CDISCPILOT01 | AE | 01-701-1015 | 1 | HEADACHE
+             | AE | 01-701-1023 | 1 | NAUSEA
+---
+
+dataset DM label="Demographics"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+---
+CDISCPILOT01 | DM | 01-701-1015
+             | DM | 01-701-1023
+---

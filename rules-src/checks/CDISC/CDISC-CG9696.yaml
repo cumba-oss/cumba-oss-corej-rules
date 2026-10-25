@@ -29,7 +29,7 @@ Bindings:
   expression: "union(distinct(upper(ARM), domain=\"TA\", filter=(len(ARM) >= 3)),\
     \ distinct(upper(ARMCD), domain=\"TA\", filter=(len(ARMCD) >= 3)))"
 - name: "$element_arms"
-  expression: "distinct(ARMCD, domain=\"TA\", group=[ETCD])"
+  expression: "distinct(ARMCD, domain=\"TA\", filter=(not empty(ARMCD)), group=[ETCD])"
 Check:
   expression: >-
     count($element_arms) > 1 and contains_any(upper(ELEMENT), $arms)

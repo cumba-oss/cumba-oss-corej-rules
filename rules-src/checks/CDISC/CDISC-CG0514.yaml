@@ -26,7 +26,8 @@ Bindings:
 - name: "$ta_branch_rows"
   expression: "record_count(domain=\"TA\", filter=(not empty(TABRANCH)))"
 - name: "$ta_branch_arms"
-  expression: "distinct(ARMCD, domain=\"TA\", filter=(not empty(TABRANCH)))"
+  expression: "distinct(ARMCD, domain=\"TA\", filter=(not empty(TABRANCH) and not\
+    \ empty(ARMCD)))"
 Check:
   expression: >-
     $ta_branch_rows <= count($ta_branch_arms) and not empty(ACTARM) and ACTARM not in $ta_arm

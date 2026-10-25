@@ -26,8 +26,12 @@ import org.junit.jupiter.api.Test;
  * {@code Requirements.Datasets} too;</li>
  * <li><b>R-7.8</b>'s {@code COREJ} clause (REQ-5, D2) — an OPERAND pair {@code X op DS.X} is gated
  * on BOTH sides in {@code Requirements.Variables.All}, and carries no {@code Check}-side
- * {@code var_exists("DS.X")}. This AST check also covers the plain column-vs-column pairs the
- * absent-true detector cannot fold (D39a);</li>
+ * {@code var_exists("DS.X")}. This AST check reads only a pair with a DOTTED side
+ * ({@code operandPair}); a plain column-vs-column leaf ({@code X op Y}, e.g. a generated
+ * {@code LBSTNRLO > LBSTNRHI}) is the absent-true detector's — since 2026-10-25 ({@code SVY OQ12},
+ * {@code PLAN-value-semantics-ruled-unbuilt} VS3) it folds each side with its column absent
+ * ({@code AbsentTrueLeafDetector.Shape.COLUMN_PAIR}). ⚠ Until then this sentence claimed the AST
+ * check covered the plain pairs the detector could not fold (D39a) — nothing did;</li>
  * <li><b>R-4.11</b> as a MUST (REQ-6, D2) — a column read only by POSITIVE leaves of the top-level
  * conjunction (FALSE on the absent column, the runner's own fold) is in {@code All}; KEYs, marker
  * templates and presence-tested names excluded;</li>

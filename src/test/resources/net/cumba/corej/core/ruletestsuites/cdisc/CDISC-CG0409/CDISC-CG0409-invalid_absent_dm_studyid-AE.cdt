@@ -1,0 +1,24 @@
+#!RuleTest
+#test CDISC-CG0409 expect=violation domain=AE
+#note "VS-Q2 (b) (owner 2026-10-24; PLAN-value-semantics-ruled-unbuilt VS2): distinct over an ABSENT target column answers the column's NVE default as its one member - \"\" for a character column (TR §E: an absent column is a constant column of its default), as the tuple form does. DM is present without STUDYID, so the DM.STUDYID set is [\"\"]: row 1's CDISCPILOT01 is not in it -> fires; row 2's empty STUDYID is -> silent. Red before VS2: the absent column answered the empty set, so both rows fired."
+#library standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=1 USUBJID=01-701-1015 STUDYID=CDISCPILOT01
+dataset AE class=EVENTS label="Adverse Events"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col AESEQ   type=Num  label="Sequence Number"
+col AETERM  type=Char label="Reported Term for the Adverse Event"
+---
+CDISCPILOT01 | AE | 01-701-1015 | 1 | HEADACHE
+             | AE | 01-701-1023 | 1 | NAUSEA
+---
+
+dataset DM label="Demographics"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+---
+DM | 01-701-1015
+DM | 01-701-1023
+---

@@ -245,6 +245,124 @@ class AbsentTrueLeafDetectorTest
     }
 
 
+    /**
+     * {@code SVY OQ12} / VS-Q6 ({@code PLAN-value-semantics-ruled-unbuilt} VS3): a column-vs-column
+     * comparison is attributed to each column whose absence makes it true for a populated value of
+     * the other — run through {@link RuleRunner} with the absent column missing from a two-row
+     * table and the other column populated on both rows, exactly one finding iff the leaf is
+     * absent-true for that column, and the detector must say the same. The expected column is
+     * written down from the rulings (VS-Q6: {@code !=} both sides, an order comparison its LOW
+     * side, {@code ==} neither), so engine and detector cannot agree by being wrong the same way.
+     *
+     * <p>
+     * ⚑ Measured 2026-10-25 (lane j7): the LOW-side clause holds where the absent column reads a
+     * {@code MissingValue} — a numeric expectation reads {@code MIS}, which orders below every
+     * value (D34 #5). A character column absent reads its NVE constant {@code ""} (TR §E), a
+     * present blank, and the {@code date} family never orders a blank: {@code date("") < date(Y)}
+     * is false on every row, so a date-family order comparison is absent-true on NEITHER side. The
+     * rows below pin the runner's answer, and the detector follows the runner.
+     * </p>
+     */
+    @ParameterizedTest(name = "{0}, {1} absent → absent-true {4}")
+    @CsvSource(delimiter = '|', value =
+    {
+            "LBORRES != LBSTRESC|LBORRES|LBSTRESC|X|true",
+            "LBSTRESC != LBORRES|LBORRES|LBSTRESC|X|true",
+            "LBORRES == LBSTRESC|LBORRES|LBSTRESC|X|false",
+            "LBSTRESC == LBORRES|LBORRES|LBSTRESC|X|false",
+            "LBSTNRLO > LBSTNRHI|LBSTNRHI|LBSTNRLO|5|true",
+            "LBSTNRLO > LBSTNRHI|LBSTNRLO|LBSTNRHI|5|false",
+            "LBSTNRLO <= LBSTNRHI|LBSTNRLO|LBSTNRHI|5|true",
+            "LBSTNRLO <= LBSTNRHI|LBSTNRHI|LBSTNRLO|5|false",
+            "date(LBDTC) < date(LBENDTC)|LBDTC|LBENDTC|2012-06-15|false",
+            "date(LBDTC) < date(LBENDTC)|LBENDTC|LBDTC|2012-06-15|false",
+            "date(LBDTC) >= LBENDTC|LBENDTC|LBDTC|2012-06-15|false",
+            "date(LBDTC) >= LBENDTC|LBDTC|LBENDTC|2012-06-15|false",
+            "date(latest_possible(LBDTC)) >= earliest_possible(LBENDTC)|LBENDTC|LBDTC|2012-06-15|true",
+            "date(latest_possible(LBDTC)) >= earliest_possible(LBENDTC)|LBDTC|LBENDTC|2012-06-15|false",
+    })
+    void aColumnPairLeafAgreesWithTheRunner(String leaf, String absent, String present,
+            String value, boolean expected)
+    {
+        String check = leaf + " and ZZROW == \"a\"";
+        Rule r = rule("T-ATL-PAIR", check, "", "");
+        MockTable table = MockTable.of().name("LB").col("ZZROW", "a", "b");
+        if ("5".equals(value))
+        {
+            table.colDouble(present, 5.0, 5.0);
+        }
+        else
+        {
+            table.col(present, value, value);
+        }
+        RuleExecutionResult result = RuleRunner.execute(r, table.build(), resolver(), "LB", null,
+                null, null, 50, null, null, null, Set.of(), Set.of(), Severity.INFO);
+        assertEquals(RuleExecutionStatus.EXECUTED, result.getStatus(),
+                () -> check + ": " + result.getStatusMessage());
+        boolean runnerFires = result.getViolationCount() == 1;
+        List<AbsentTrueLeafDetector.Pair> pairs = AbsentTrueLeafDetector.pairs(r,
+                body(check, "", ""));
+        boolean detectorSays = pairs.stream().anyMatch(p -> p.column().equals(absent)
+                && p.shape() == AbsentTrueLeafDetector.Shape.COLUMN_PAIR);
+        assertEquals(expected, runnerFires,
+                () -> check + ": the runner fired " + result.getViolationCount() + " time(s)");
+        assertEquals(runnerFires, detectorSays,
+                () -> check + ": runner " + runnerFires + " but detector " + pairs);
+    }
+
+
+    /**
+     * The column-pair controls besides the runner agreement: a pair is open unless its column is
+     * gated or guarded FOR THAT LEAF; a dotted side keeps its dotted name; a call over two columns
+     * and a glob side are not column pairs.
+     */
+    @Test
+    void columnPairsAreGatedGuardedAndScopedAsDefined()
+    {
+        assertPair("LBORRES != LBSTRESC and ZZROW == \"a\"", "", "", "LBSTRESC", false, false);
+        assertOpen("not empty(LBORRES) and LBORRES != LBSTRESC", "", "LBORRES", false);
+        assertOpen("not empty(LBORRES) and LBORRES != LBSTRESC", "", "LBSTRESC", true);
+        assertOpen("var_exists(\"LBSTRESC\") and LBORRES != LBSTRESC", "", "LBSTRESC", false);
+        assertOpen("(var_exists(\"LBSTRESC\") and ZZROW == \"a\") or LBORRES != LBSTRESC", "",
+                "LBSTRESC", true);
+        String gated = ",\"Requirements\":{\"Variables\":{\"All\":[\"LBSTRESC\"]}}";
+        List<AbsentTrueLeafDetector.Pair> g = AbsentTrueLeafDetector.pairs(
+                rule("T-ATL-PG", "LBORRES != LBSTRESC", gated, ""),
+                body("LBORRES != LBSTRESC", gated, ""));
+        assertTrue(
+                g.stream()
+                        .anyMatch(p -> p.column().equals("LBSTRESC") && p.gated()
+                                && p.shape() == AbsentTrueLeafDetector.Shape.COLUMN_PAIR),
+                g.toString());
+        assertTrue(g.stream().anyMatch(p -> p.column().equals("LBORRES") && p.open()),
+                g.toString());
+        String req = ",\"Requirements\":{\"Variables\":{\"All\":[\"USUBJID\"],"
+                + "\"All_Or_None\":[[\"USUBJID\",\"DM.USUBJID\"]]}},"
+                + "\"Match_Datasets\":[{\"Name\":\"DM\",\"Keys\":[\"USUBJID\"]}]";
+        assertPair("LBORRES != DM.RFSTDTC", req, "", "DM.RFSTDTC", true, false);
+        assertPair("LBORRES != DM.RFSTDTC", req, "", "LBORRES", false, false);
+        // a sibling conjunct its absence decides FALSE guards it as not empty(X) does
+        assertOpen("not empty(earliest_possible(LBENDTC)) and date(latest_possible(LBDTC)) >="
+                + " earliest_possible(LBENDTC) and ZZROW == \"a\"", "", "LBENDTC", false);
+        assertOpen("date(latest_possible(LBDTC)) >= earliest_possible(LBENDTC) and ZZROW == \"a\"",
+                "", "LBENDTC", true);
+        assertOpen(
+                "(not empty(earliest_possible(LBENDTC)) or ZZROW == \"b\") and"
+                        + " date(latest_possible(LBDTC)) >= earliest_possible(LBENDTC)",
+                "", "LBENDTC", true);
+        for (String notAPair : List.of("concat(LBORRES, LBSTRESC) != \"X\" and ZZROW == \"a\"",
+                "LBORRES == LBSTRESC and ZZROW == \"a\""))
+        {
+            List<AbsentTrueLeafDetector.Pair> pairs = AbsentTrueLeafDetector
+                    .pairs(rule("T-ATL-NP", notAPair, "", ""), body(notAPair, "", ""));
+            assertTrue(
+                    pairs.stream()
+                            .noneMatch(p -> p.shape() == AbsentTrueLeafDetector.Shape.COLUMN_PAIR),
+                    () -> notAPair + " → " + pairs);
+        }
+    }
+
+
     /** The exclusions: a gate, a {@code var_exists} guard, the {@code not empty(X)} opt-out. */
     @Test
     void gatedAndGuardedPairsAreMarked()

@@ -1931,16 +1931,20 @@ what it is for — `X not in $set`, `X in $set`, `tuple(A, B) not in $pairs`, `c
 | `group` | list of columns | no | Columns whose combined value defines a group — on the target dataset; the list is read per row of the evaluated dataset by the same columns (an absent group column partitions nothing, on both sides). **A column target only**: `group=` beside a list target is a load error (the retired operation ignored it silently). A member may be [qualified](#qualified-group-members) (`DM.RPATHCD`) with `domain`. A member may be a `$`-reference to a dataset-level **list of column names**, or the expression such a binding holds, written in place — spliced exactly as [`record_count`](#record_count)'s `group=` splices it (a dataset-level string is one name; a per-row binding or expression is a load error; a bare `group=$names` / `group=<expression>` is the one-member list); a spliced member is never qualified under `domain`. |
 | `keep_missings` | boolean | no | Whether a row with a missing group key stays in its group (default `true`: the blank key forms its own group). Requires `group=` |
 
-**What is a value.** A present, non-blank cell contributes its **text** — a numeric cell renders
-as it does in a report (`2`, never `2.0`) and the probe side compares as `==` does, so a numeric
-`VISITNUM` meets the text member `2`. A missing cell and a blank `""` are **not** members: the set
-of `[S1, "", missing]` is `[S1]`, and a missing probe is a member of nothing. A **tuple** keeps
-more: a present component as its text, a **missing component as that missing** (it is not `""`,
-not `"."`, not `0` — `(missing, "Day 0")` is not `(0, "Day 0")`), an absent column as its type's
-default (`""`; the missing for a column the rule expects numeric), and an `IDVARVAL` component as
-its SUPP-- / RELREC join token (`" 1"`, `"01"`, `"1.0"` and `"+1"` are the token `1`), so a
-`tuple(USUBJID, AESEQ)` probe meets it. Two tuples are equal component by component, never by
-their printed form.
+**What is a value.** Every value of the kept rows is a member, as in a tuple (rulings register
+`SVY OQ7`): a present cell contributes its **text** — a numeric cell renders as it does in a report
+(`2`, never `2.0`) and the probe side compares as `==` does, so a numeric `VISITNUM` meets the text
+member `2` — a blank cell is the member `""`, and a **missing cell is that missing** (not `""`, not
+`"."`, not `0`). The set of `[S1, "", missing]` is `[S1, "", missing]`, so a blank probe is in it
+and so is a missing one (membership is equality). An **absent target column** is a constant column
+of its type's default: its set is `[""]`, or `[missing]` for a column the rule expects numeric
+(`count(distinct(ABSENT))` is `1`). ⭐ A rule whose authority counts **values** says that a blank is
+none: `distinct(EPOCH, filter=(not empty(EPOCH)))` — the engine never decides it. A **tuple** keeps
+the same members per component, an absent column as its type's default (`""`; the missing for a
+column the rule expects numeric), and an `IDVARVAL` component as its SUPP-- / RELREC join token
+(`" 1"`, `"01"`, `"1.0"` and `"+1"` are the token `1`), so a `tuple(USUBJID, AESEQ)` probe meets it.
+`distinct(X)` and `distinct([X])` answer the same values. Two tuples are equal component by
+component, never by their printed form.
 
 **Example — a value set across datasets**
 
@@ -1982,9 +1986,10 @@ Check:
   expression: '$domain_is_custom == true and prefix(varname(), 2) not in $domain_list'
 ```
 
-**When there is nothing to answer** — **the empty list**: an absent `domain` dataset, an absent
-target column, a group no kept row reaches, a row of the evaluated dataset whose group the target
-dataset does not have. `X in $s` is then vacuously false; `X not in $s` is vacuously true and
+**When there is nothing to answer** — **the empty list**: an absent `domain` dataset, a group no
+kept row reaches, a row of the evaluated dataset whose group the target dataset does not have, a
+target expression the engine cannot evaluate. (An absent target **column** is not among them: it
+answers its default, above.) `X in $s` is then vacuously false; `X not in $s` is vacuously true and
 **fires** — the closed-world reading the operation always had.
 
 ⛔ **The group keys are type-checked even when there is nothing to collect.** A grouped call on
@@ -5696,8 +5701,10 @@ carrier. Written on either side of a comparison it makes the comparison a **dura
 `PT90M` and `PT1H30M` are the same point, `P2D` is
 longer than `PT5H`, and a **month or year** is a range (`P1M` is any length from 28 to 31 days), so
 `duration(--STINT) > duration(--ENINT)` fires only where the start offset is *definitely* later.
-Without the marker a comparison on duration text is a text comparison (`"PT9H" > "PT10H"` holds) —
-the marker is what selects the family; the engine never decides by the cell's content.
+Without the marker a comparison on duration text is **no** duration comparison: the order operators'
+unmarked route is numeric, so `"PT9H" > "PT10H"` never holds, and between two operands the rule
+already types as text it is a **load error** (rulings register `SVY OQ5`) — the marker is what
+selects the family; the engine never decides by the cell's content.
 
 A `duration(…)` operand is also what [`earliest_possible`](#earliest_possible) /
 [`latest_possible`](#latest_possible) read as a duration (the hull's ends as point durations), and

@@ -1,0 +1,34 @@
+#!RuleTest
+#test CDISC-CG0514 expect=noViolation domain=DM
+#note "PLAN-value-semantics-ruled-unbuilt VS-Q3 (owner 2026-10-24): distinct keeps a blank member since SVY OQ7, so the multi-stage proxy counts the arms of the branch records with filter=(not empty(TABRANCH) and not empty(ARMCD)) - an empty ARMCD (Req in TA; its emptiness is another rule's) is not an arm of its own. The single-stage TA of the negative control plus one branch record with an empty ARMCD: three branch records over two arms read as multi-stage, as before the plan -> silent. Without the filter the empty ARMCD counts as a third arm, the study reads single-stage and subject 002 fires."
+#library standard=sdtmig version=3-4
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col ARMCD    type=Char label="Planned Arm Code"
+col ARM      type=Char label="Description of Planned Arm"
+col ACTARMCD type=Char label="Actual Arm Code"
+col ACTARM   type=Char label="Description of Actual Arm"
+---
+XYZ | DM | 001 | A | Drug A | A | Drug A
+XYZ | DM | 002 | C | Drug C | C | Drug C
+---
+
+dataset TA class="TRIAL DESIGN" label="Trial Arms"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col ARMCD    type=Char label="Planned Arm Code"
+col ARM      type=Char label="Description of Planned Arm"
+col TAETORD  type=Num  label="Planned Order of Element within Arm"
+col ETCD     type=Char label="Element Code"
+col ELEMENT  type=Char label="Description of Element"
+col TABRANCH type=Char label="Branch"
+col EPOCH    type=Char label="Epoch"
+---
+XYZ | TA | A | Drug A | 1 | SCRN | Screen | Randomized to Drug A | SCREENING
+XYZ | TA | A | Drug A | 2 | DRGA | Drug A |  | TREATMENT
+XYZ | TA | B | Drug B | 1 | SCRN | Screen | Randomized to Drug B | SCREENING
+XYZ | TA | B | Drug B | 2 | DRGB | Drug B |  | TREATMENT
+XYZ | TA |   |        | 1 | SCRN | Screen | Randomized | SCREENING
+---

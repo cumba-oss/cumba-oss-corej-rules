@@ -73,9 +73,22 @@ import net.cumba.datatable.testkit.MockTable;
  * reference is renamed to a plain absent column of the same expected type (the rule's own reading
  * of the absent read, D76, which answers for a dotted name as for a plain one) and folded the same
  * way;</li>
- * <li>⛔ {@code X != OTHERVAR} is <b>out of reach</b>: a leaf reading two columns does not fold at
- * dataset level (D39a), so it is never single-column here — column-vs-column OPERAND pairs are the
- * AST check of {@code CorejFamilyRequirementsLintTest};</li>
+ * <li>⭐ a <b>column-vs-column</b> comparison {@code X op Y} ({@code SVY OQ12},
+ * {@code PLAN-value-semantics-ruled-unbuilt} VS3, VS-Q6): a leaf reading two columns does not fold
+ * at dataset level (D39a), so each side is folded with ITS column absent and the OTHER column
+ * replaced by a populated literal of the comparison's family ({@link #populated}) — the leaf is
+ * absent-true for a column when it is true for a populated value of the other one: {@code !=} on
+ * both sides, an order comparison on its LOW side only ({@code X > Y}: {@code Y} absent orders
+ * lowest, D34 #5), {@code ==} on neither. The pair is {@link Shape#COLUMN_PAIR}, attributed per
+ * column; it needs no row-level sibling (the other column is read per record by the leaf itself).
+ * Besides the per-leaf guards below, a column pair is guarded by a sibling conjunct that reads only
+ * its column and is FALSE on its absence ({@link #decidedFalseBySibling}: the hull rules'
+ * {@code not empty(earliest_possible(X))}). ⚑ Measured through the runner: a character column
+ * absent reads {@code ""}, which the {@code date} family never orders, so a
+ * {@code date(X) < date(Y)} is absent-true on neither side; the hull bounds of a blank are missing
+ * and order lowest. Until 2026-10-25 this shape was out of reach, and the
+ * {@code CorejFamilyRequirementsLintTest} operand check it was handed to covers only a pair with a
+ * dotted side;</li>
  * <li>a leaf over a {@code $}-binding is {@code ColumnTypedNumericReadLintTest}'s population (5d),
  * not this one: a binding is not a column read;</li>
  * <li>a column-status predicate ({@code var_is_empty}, {@code var_is_all_missing},
@@ -116,7 +129,12 @@ final class AbsentTrueLeafDetector
         /**
          * A call that is not an empty-family leaf — a negated function, {@code equalsIgnoreCase} …
          */
-        CALL
+        CALL,
+        /**
+         * A column-vs-column comparison {@code X op Y}, one pair per side it is absent-true for
+         * ({@code SVY OQ12}, VS-Q6).
+         */
+        COLUMN_PAIR
     }
 
 
@@ -307,9 +325,34 @@ final class AbsentTrueLeafDetector
             java.util.IdentityHashMap<Expr, Set<String>> guards = new java.util.IdentityHashMap<>();
             Map<String, Expr> bindingMap = bindings(spec);
             leafGuards(root, false, Set.of(), guards);
+            java.util.IdentityHashMap<Expr, List<Conjunct>> siblings = new java.util.IdentityHashMap<>();
+            siblingConjuncts(root, false, List.of(), siblings);
             for (Leaf leaf : leaves)
             {
                 Set<String> reads = FoldCapability.readColumnNames(leaf.expr());
+                if (reads.size() == 2)
+                {
+                    for (String x : columnPairSides(leaf, ctx, expectations))
+                    {
+                        String written = written(x, checkText);
+                        boolean dotted = x.indexOf('.') > 0;
+                        String upperX = x.toUpperCase(Locale.ROOT);
+                        Pair p = new Pair(rule.getCore() == null ? "?" : rule.getCore().getId(),
+                                written, Shape.COLUMN_PAIR, dotted,
+                                gates.contains(written.toUpperCase(Locale.ROOT)), false,
+                                guards.getOrDefault(leaf.expr(), Set.of()).contains(upperX)
+                                        || decidedFalseBySibling(
+                                                siblings.getOrDefault(leaf.expr(), List.of()), x,
+                                                ctx, expectations),
+                                declaresKey && !dotted && triggers.contains(upperX));
+                        Pair prior = out.get(written);
+                        if (prior == null || (prior.guarded() && !p.guarded()))
+                        {
+                            out.put(written, p);
+                        }
+                    }
+                    continue;
+                }
                 if (reads.size() != 1)
                 {
                     continue;
@@ -526,25 +569,204 @@ final class AbsentTrueLeafDetector
      */
     static Expr rename(Expr e, String x)
     {
+        return replace(e, x, new Expr.Ref(STAND_IN, OperandKind.COLUMN));
+    }
+
+
+    /**
+     * {@code e} with every reference to {@code x} — plain, {@code --}-templated, ADaM-marker or
+     * dotted — replaced by {@code with}.
+     */
+    static Expr replace(Expr e, String x, Expr with)
+    {
         return switch (e)
         {
         case Expr.Ref r when (r.kind() == OperandKind.DOTTED_REF
                 || r.kind() == OperandKind.WILDCARD_COLUMN || r.kind() == OperandKind.COLUMN)
-                && r.name().equals(x) -> new Expr.Ref(STAND_IN, OperandKind.COLUMN);
+                && r.name().equals(x) -> with;
         case Expr.Call c ->
         {
             List<Expr> args = new ArrayList<>();
-            c.args().forEach(a -> args.add(rename(a, x)));
+            c.args().forEach(a -> args.add(replace(a, x, with)));
             Map<String, Expr> kwargs = new LinkedHashMap<>();
-            c.kwargs().forEach((k, v) -> kwargs.put(k, rename(v, x)));
+            c.kwargs().forEach((k, v) -> kwargs.put(k, replace(v, x, with)));
             yield new Expr.Call(c.name(), args, kwargs);
         }
-        case Expr.Binary b -> new Expr.Binary(b.op(), rename(b.left(), x), rename(b.right(), x));
-        case Expr.And a -> new Expr.And(a.parts().stream().map(p -> rename(p, x)).toList());
-        case Expr.Or o -> new Expr.Or(o.parts().stream().map(p -> rename(p, x)).toList());
-        case Expr.Not n -> new Expr.Not(rename(n.inner(), x));
+        case Expr.Binary b -> new Expr.Binary(b.op(), replace(b.left(), x, with),
+                replace(b.right(), x, with));
+        case Expr.And a -> new Expr.And(a.parts().stream().map(p -> replace(p, x, with)).toList());
+        case Expr.Or o -> new Expr.Or(o.parts().stream().map(p -> replace(p, x, with)).toList());
+        case Expr.Not n -> new Expr.Not(replace(n.inner(), x, with));
         default -> e;
         };
+    }
+
+    /** The comparison operators a column-vs-column leaf is read under (VS3). */
+    private static final Set<Expr.BinOp> COMPARISONS = Set.of(Expr.BinOp.EQ, Expr.BinOp.NEQ,
+            Expr.BinOp.LT, Expr.BinOp.GT, Expr.BinOp.LE, Expr.BinOp.GE);
+
+    /**
+     * The columns a column-vs-column comparison {@code X op Y} is absent-true for (VS-Q6): each
+     * side's one column folded absent, the other side's column given a populated value
+     * ({@link #populated}). Empty for any other two-column leaf (a call over two columns, an
+     * arithmetic side), a side reading a glob, or a side reading no column or two.
+     *
+     * @param leaf
+     *            the leaf and its polarity
+     * @param ctx
+     *            the census context
+     * @param expectations
+     *            the rule's type expectations
+     * @return the absent-true columns, in operand order
+     */
+    static List<String> columnPairSides(Leaf leaf, EvaluationContext ctx,
+            TypeExpectations expectations)
+    {
+        if (!(leaf.expr() instanceof Expr.Binary b) || !COMPARISONS.contains(b.op()))
+        {
+            return List.of();
+        }
+        Set<String> left = FoldCapability.readColumnNames(b.left());
+        Set<String> right = FoldCapability.readColumnNames(b.right());
+        if (left.size() != 1 || right.size() != 1)
+        {
+            return List.of();
+        }
+        String l = left.iterator().next();
+        String r = right.iterator().next();
+        if (l.equals(r) || l.indexOf('*') >= 0 || r.indexOf('*') >= 0)
+        {
+            return List.of();
+        }
+        List<String> out = new ArrayList<>();
+        for (String[] side : List.of(new String[]
+        {
+                l, r
+        }, new String[]
+        {
+                r, l
+        }))
+        {
+            Expr withOther = replace(b, side[1], populated(b, side[1], expectations));
+            if (absentTrue(new Leaf(withOther, leaf.negated()), side[0], ctx, expectations))
+            {
+                out.add(side[0]);
+            }
+        }
+        return out;
+    }
+
+
+    /**
+     * A populated value for the column {@code other} of the comparison {@code b}, of the family the
+     * comparison routes by (its first side's marker, then the other's — the compiler's
+     * {@code family()} order): a calendar date for {@code date} / {@code date_part}, a time of day
+     * for {@code time} / {@code time_part}, an ISO duration for {@code duration} /
+     * {@code duration_between}, digit text under {@code num}; on the plain route a number where the
+     * rule reads {@code other} as one, else a word.
+     */
+    static Expr populated(Expr.Binary b, String other, TypeExpectations expectations)
+    {
+        String family = markerName(b.left());
+        if (family == null)
+        {
+            family = markerName(b.right());
+        }
+        String text = switch (family == null ? "" : family)
+        {
+        case "date", "date_part" -> "2012-06-15";
+        case "time", "time_part" -> "10:30";
+        case "duration", "duration_between" -> "P1D";
+        case "num" -> "5";
+        default -> null;
+        };
+        if (text != null)
+        {
+            return new Expr.Lit(Expr.LitKind.STRING, text);
+        }
+        return expectations.numericExpected(other) ? new Expr.Lit(Expr.LitKind.NUMBER, 5.0)
+                : new Expr.Lit(Expr.LitKind.STRING, "v");
+    }
+
+
+    /**
+     * Records, for every leaf, the conjuncts of its And-acting ancestors other than the branch the
+     * leaf sits in (an {@code And}, or an {@code Or} under an odd number of {@code not}s), each
+     * with its polarity. A disjunct is no sibling: a guard in another disjunct guards nothing.
+     */
+    static void siblingConjuncts(Expr e, boolean negated, List<Conjunct> inherited,
+            java.util.IdentityHashMap<Expr, List<Conjunct>> out)
+    {
+        switch (e)
+        {
+        case Expr.Not n -> siblingConjuncts(n.inner(), !negated, inherited, out);
+        case Expr.And a when !negated -> andActing(a.parts(), negated, inherited, out);
+        case Expr.Or o when negated -> andActing(o.parts(), negated, inherited, out);
+        case Expr.And a -> a.parts().forEach(p -> siblingConjuncts(p, negated, inherited, out));
+        case Expr.Or o -> o.parts().forEach(p -> siblingConjuncts(p, negated, inherited, out));
+        default -> out.put(e, inherited);
+        }
+    }
+
+
+    private static void andActing(List<Expr> parts, boolean negated, List<Conjunct> inherited,
+            java.util.IdentityHashMap<Expr, List<Conjunct>> out)
+    {
+        for (int i = 0; i < parts.size(); i++)
+        {
+            List<Conjunct> mine = new ArrayList<>(inherited);
+            for (int j = 0; j < parts.size(); j++)
+            {
+                if (j != i)
+                {
+                    mine.add(new Conjunct(parts.get(j), negated));
+                }
+            }
+            siblingConjuncts(parts.get(i), negated, mine, out);
+        }
+    }
+
+
+    /**
+     * Whether a sibling conjunct reading ONLY {@code x} is FALSE on its absence — the runner's own
+     * fold, so a column pair beside {@code not empty(earliest_possible(X))} (the hull rules'
+     * spelling, {@code CDISC-CG0078}'s INFO level) is guarded exactly as beside
+     * {@code not empty(X)}. A conjunct reading another column too is not folded: the census context
+     * holds every ungated column absent, and only {@code x} may be.
+     */
+    static boolean decidedFalseBySibling(List<Conjunct> siblings, String x, EvaluationContext ctx,
+            TypeExpectations expectations)
+    {
+        for (Conjunct c : siblings)
+        {
+            if (FoldCapability.readColumnNames(c.expr()).equals(Set.of(x))
+                    && absentVerdict(new Leaf(c.expr(), c.negated()), x, ctx,
+                            expectations) == BroadcastFold.Verdict.FALSE)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+
+    /** The routing marker a comparison side is written with, else {@code null}. */
+    private static @org.jspecify.annotations.Nullable String markerName(Expr side)
+    {
+        if (side instanceof Expr.Call c && c.kwargs().isEmpty())
+        {
+            if (c.args().size() == 1
+                    && Set.of("num", "date", "time", "duration", "date_part", "time_part")
+                            .contains(c.name()))
+            {
+                return c.name();
+            }
+            if (c.args().size() == 2 && "duration_between".equals(c.name()))
+            {
+                return c.name();
+            }
+        }
+        return null;
     }
 
 

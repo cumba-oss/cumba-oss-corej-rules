@@ -25,9 +25,9 @@ Requirements:
   - "TA"
 Bindings:
 - name: "$epochs"
-  expression: "distinct(upper(EPOCH), domain=\"TA\")"
+  expression: "distinct(upper(EPOCH), domain=\"TA\", filter=(not empty(EPOCH)))"
 - name: "$element_epochs"
-  expression: "distinct(EPOCH, domain=\"TA\", group=[ETCD])"
+  expression: "distinct(EPOCH, domain=\"TA\", filter=(not empty(EPOCH)), group=[ETCD])"
 Check:
   expression: >-
     count($element_epochs) > 1 and contains_any(upper(ELEMENT), $epochs)

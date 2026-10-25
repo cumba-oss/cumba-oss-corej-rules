@@ -1,0 +1,25 @@
+#!RuleTest
+#test CDISC-CG0225 expect=noViolation domain=SV
+#note "SVY OQ7 (owner 2026-10-16; PLAN-value-semantics-ruled-unbuilt VS2): distinct keeps a missing cell as its MissingMember, as the tuple form does (D11 / D34 #5-2: a missing is a member, never \"\"). SV row 1 has a missing VISITNUM and TV carries a missing VISITNUM too, so the value is a TV.VISITNUM value -> silent (the missing is another rule's). Row 2 matches. Red before VS2: the value set dropped the missing, so row 1 fired."
+#library standard=sdtmig version=3-4
+dataset SV label="Subject Visits"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col SVSEQ type=Num label="Sequence Number"
+col VISITNUM type=Num label="Visit Number" format=VISITNUM.
+col VISITDY type=Num label="Planned Study Day of Visit"
+---
+CDISCPILOT01 | SV | 01-701-1015 | 1 |   | 1
+CDISCPILOT01 | SV | 01-701-1015 | 2 | 2 | 14
+---
+
+dataset TV label="Trial Visits"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col VISITNUM type=Num label="Visit Number" format=VISITNUM.
+col VISITDY type=Num label="Planned Study Day of Visit"
+---
+CDISCPILOT01 | TV |   | 1
+CDISCPILOT01 | TV | 2 | 14
+---
