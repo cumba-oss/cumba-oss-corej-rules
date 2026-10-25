@@ -407,6 +407,11 @@ class MetadataProviderDecoratorDelegationGuardTest
             // scenario would simply SKIP again.
             capability("declaresDataset(String)",
                     "(?<![\\w.])boolean\\s+%s\\s*\\(\\s*String\\s+(\\w+)\\s*\\)"),
+            // PLAN-bugfix-engine-leftovers EB2 (EB-Q2 (c), 2026-10-24): the define's
+            // ItemGroupDef/@Domain for a dataset. Its null default means "not declared", and a
+            // zero-row / DOMAIN-less split member resolves through it; a decorator inheriting it
+            // hides the declaration of the Define it wraps.
+            capability("getDeclaredDatasetDomain(String)", STRING_OF_STRING),
             // Plan 2 R11 — the name-keyed SDTM carry-over lookup. A CAPABILITY, not an inheritable
             // default: the empty default means "this name is published nowhere", which the
             // carry-over rule reads as the NOT-APPLICABLE row and passes silently. A decorator that
@@ -517,7 +522,7 @@ class MetadataProviderDecoratorDelegationGuardTest
                             + "\\s*,\\s*String\\s+(\\w+)\\s*\\)"));
 
     /** Floor on the capability set itself, so an accidental deletion reds. */
-    private static final int MIN_CAPABILITIES = 28;
+    private static final int MIN_CAPABILITIES = 29;
 
     /** Floor on the interface's own default count, so a truncated parse cannot pass. */
     private static final int MIN_INTERFACE_DEFAULTS = 27;

@@ -459,6 +459,18 @@ final class CompositeMetadataProvider implements MetadataProvider
 
 
     /**
+     * {@code PLAN-bugfix-engine-leftovers} EB2: the Define-declared domain of a dataset, from
+     * whichever half declares it — the decorator contract (neither half is a Define today, so both
+     * answer {@code null}).
+     */
+    @Override
+    public @Nullable String getDeclaredDatasetDomain(String aDatasetName)
+    {
+        return firstNonNull(p -> p.getDeclaredDatasetDomain(aDatasetName), mock, stored);
+    }
+
+
+    /**
      * Phase 11 finding F6c — the {@code def:SubClass} half of the declared tier, which Fix #235
      * added the {@code def:Class} half of and left here. Same mock-wins precedence; first
      * <em>non-empty</em> rather than first non-null, because the contract's "declares nothing" is
