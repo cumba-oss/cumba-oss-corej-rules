@@ -1,0 +1,17 @@
+#!RuleTest
+#test CDISC-CG9709 expect=noViolation domain=EX
+#note "PLAN-invalid-date-iso-forms IV7 EB1, hull carrier (J-a fold R1 HIGH): an hour-precision start with a half-hour offset is the whole local hour. Row 1: EXSTDTC 2020-01-01T08+05:30 is the local hour 08:00-08:59 at +05:30, i.e. [02:30:00, 03:29:59]Z; EXENDTC 2020-01-01T09:30+05:30 is the minute [04:00:00, 04:00:59]Z; the duration between them is [PT30M1S, PT1H30M59S], which holds the recorded PT45M - no finding. Row 2: the same hour at the compact offset +0530 and a whole-hour duration PT1H, also inside the hull. Row 3: a whole-hour offset (unchanged behaviour): 08+05:00 is [03:00:00, 03:59:59]Z, the end 09:30+05:00 is 04:30Z, PT1H lies in [PT30M1S, PT1H30M59S]. Red first in the engine at cumba-corej d28b52ff: IsoDateBounds bounded the shifted value by the precision of its UTC rendering (2020-01-01T02:30, a minute) and gave the one-minute hull [02:30:00, 02:30:59], so the duration hull was [PT1H29M1S, PT1H30M59S] and rows 1-2 FIRED (measured: expected no violation but got 2); green at 3bc5ab54. The sensitivity twin is CDISC-CG9709-invalid-EX row 4 (PT2H on row 1's instants: outside the hull, fires before and after)."
+#library standard=sdtmig version=3-4
+dataset EX class=INTERVENTIONS label="Exposure"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col EXSEQ    type=Num  label="Sequence Number"
+col EXTRT    type=Char label="Name of Treatment"
+col EXSTDTC  type=Char label="Start Date/Time of Treatment"
+col EXENDTC  type=Char label="End Date/Time of Treatment"
+col EXDUR    type=Char label="Duration of Treatment"
+---
+S1 | EX | S1-001 | 1 | DRUG X | 2020-01-01T08+05:30 | 2020-01-01T09:30+05:30 | PT45M
+S1 | EX | S1-001 | 2 | DRUG X | 2020-01-01T08+0530  | 2020-01-01T09:30+0530  | PT1H
+S1 | EX | S1-001 | 3 | DRUG X | 2020-01-01T08+05:00 | 2020-01-01T09:30+05:00 | PT1H

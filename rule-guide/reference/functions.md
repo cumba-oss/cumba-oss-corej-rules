@@ -3529,9 +3529,12 @@ and the declaration is checked against that dataset.
 | `keys` | list of columns | no | The key columns the tuple starts with (`[USUBJID]`); a `$`-binding of names splices as in `group=` |
 | `keep_missings` | boolean | no | Whether a record whose key tuple has a blank component (`""` or a missing, in the pointer column or in a key) is judged. Default `true`: the blank is a real key component, as everywhere (`is_unique_set`'s policy). `false`: the record takes part in no relationship and is dropped before the uniqueness is judged — all-or-none, a blank `USUBJID` drops the record too. A boolean literal only |
 
-By default the policy is `is_unique_set`'s: `""` and a missing are real, distinct key components; a column the
-referenced dataset lacks is **dropped** from the tuple — a stated answer over the columns it has
-(with none present every record shares the empty key). A split family is judged as the **one
+By default the policy is `is_unique_set`'s: `""` and a missing are real, distinct key components. A
+pointer column the referenced dataset lacks (or a candidate list none of its columns matches) is the
+constant `""` on every record (an absent column reads `""`, D34 #3): under the default it is one real
+component every tuple shares, so the verdict is the one over the columns it has; under
+`keep_missings=false` every record carries a blank component and drops — nothing is judged, the
+answer is `true`. A split family is judged as the **one
 domain** it is (SDTMIG: `--SEQ` is unique across a split domain's datasets): a key carried twice —
 inside one member or by two members (`lbch` and `lbhe` both holding subject `A`'s `LBSEQ` 1) — is
 `false`, as `referenced_record_count` sums the members. A missing or blank `dataset` or column name, or a dataset no
