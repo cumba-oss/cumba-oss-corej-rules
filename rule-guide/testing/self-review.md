@@ -67,7 +67,8 @@ loud mistakes catch themselves.
       `name:` / `value:`. Both alternatives fail to load.
 - [ ] **No defensive `var_exists(X) and …`.** An absent column folds to a constant, so the guard
       buys nothing. A presence test belongs in a rule only when the source guidance states it.
-- [ ] **Positive names under `not`** — `not empty(x)`, not `non_empty(x)`.
+- [ ] **Positive names under `not`** — `not empty(x)`, `not is_valid_date(x)`; the negated twins
+      (`non_empty`, `invalid_date`, `ds_not_exists`, …) are retired and fail to load.
 - [ ] **A regex is anchored** if it means the whole value. `=~` is a *find*.
 - [ ] **A list target and its `tuple(…)` are in the same order.** Reversed, the membership would
       always be false — since 2026-09-21 the loader rejects that (a permutation of the same names,

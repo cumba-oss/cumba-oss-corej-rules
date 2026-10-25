@@ -38,7 +38,7 @@ only where a check reads it as one.
 | `X in [1, 2]` | the probe **numeric** (an all-numeric literal list) |
 | `X in ["A", "B"]` | the probe **character** (an all-string literal list) |
 | `abs` `round` `floor` `ceil` `between` | numeric operands |
-| `substring` `prefix` `suffix` `prefix_matches` `suffix_matches` `has_equal_length` | a numeric length or position |
+| `substring` `prefix` `suffix` | a numeric length or position |
 
 Everything else takes what it is given.
 

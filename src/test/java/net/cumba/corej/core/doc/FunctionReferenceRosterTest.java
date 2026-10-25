@@ -53,28 +53,12 @@ class FunctionReferenceRosterTest
      * The registered names documented inside ANOTHER function's section — alias → primary. Measured
      * 2026-09-30: 23, every one a negated or alternative spelling its primary's section names; 22
      * since 2026-10-05, when {@code is_missing} stopped being {@code empty}'s alias (register D50)
-     * and got its own section.
+     * and got its own section; EMPTY since {@code PLAN-language-retirements} (2026-10-25), which
+     * retired every alias and negated twin — the language has one spelling per function, so every
+     * registered name has its own section. The mechanism stays (and is held by the synthetic-page
+     * controls below), so a future alias is a deliberate entry here, never a silent mention.
      */
-    static final Map<String, String> ALIASES = Map.ofEntries(
-            Map.entry("does_not_contain", "contains"), Map.entry("ds_not_exists", "ds_exists"),
-            Map.entry("has_not_equal_length", "has_equal_length"),
-            Map.entry("invalid_date", "is_valid_date"),
-            Map.entry("invalid_duration", "is_valid_duration"),
-            Map.entry("is_incomplete_date", "is_partial_date"),
-            Map.entry("is_not_complete_date_part", "is_complete_date_part"),
-            Map.entry("is_not_integer", "is_integer"),
-            Map.entry("is_not_ordered_subset_of", "is_ordered_subset_of"),
-            // runbook W1b RO (PLAN-engine-gap-row-ordinal R2): the negated twin of is_prefix_of
-            Map.entry("is_not_prefix_of", "is_prefix_of"),
-            Map.entry("is_not_unique_relationship", "is_unique_relationship"),
-            Map.entry("is_not_unique_set", "is_unique_set"),
-            Map.entry("is_not_unique_value", "is_unique_value"), Map.entry("is_present", "empty"),
-            Map.entry("length", "len"), Map.entry("lowcase", "lower"),
-            Map.entry("non_empty", "empty"), Map.entry("not_contains_all", "contains_all"),
-            Map.entry("present", "empty"),
-            Map.entry("shares_no_elements_with", "shares_elements_with"),
-            Map.entry("size", "count"), Map.entry("upcase", "upper"),
-            Map.entry("var_not_exists", "var_exists"));
+    static final Map<String, String> ALIASES = Map.of();
 
     private static Path page()
     {
@@ -115,6 +99,13 @@ class FunctionReferenceRosterTest
 
     private static Set<String> undocumented(String doc, List<String> names)
     {
+        return undocumented(doc, names, ALIASES);
+    }
+
+
+    private static Set<String> undocumented(String doc, List<String> names,
+            Map<String, String> aliases)
+    {
         Map<String, String> sections = sections(doc);
         Set<String> missing = new TreeSet<>();
         for (String name : names)
@@ -123,7 +114,7 @@ class FunctionReferenceRosterTest
             {
                 continue;
             }
-            String primary = ALIASES.get(name);
+            String primary = aliases.get(name);
             String home = primary == null ? null : sections.get(primary);
             if (home == null
                     || !Pattern.compile("`" + Pattern.quote(name) + "(`|\\()").matcher(home).find())
@@ -168,6 +159,14 @@ class FunctionReferenceRosterTest
             assertTrue(sections.containsKey(primary),
                     alias + "'s primary has no section: " + primary);
         });
+        // PLAN-language-retirements: a retired name keeps no section (the page's "Retired
+        // spellings" table names it with its replacement); 30 retired names checked
+        Set<String> retired = net.cumba.corej.core.expr.RetiredSpellings.functions().keySet();
+        assertTrue(retired.size() >= 30, "the retired-name register lists " + retired.size());
+        assertEquals(Set.of(),
+                new TreeSet<>(retired).stream().filter(sections::containsKey)
+                        .collect(java.util.stream.Collectors.toCollection(TreeSet::new)),
+                "retired names with a ### section of their own in " + page());
     }
 
 
@@ -183,21 +182,23 @@ class FunctionReferenceRosterTest
         assertEquals(Set.of("lpad"), undocumented(withoutLpad, List.of("lpad", "printf")),
                 "removing lpad's heading must make it undocumented — a mention elsewhere does not"
                         + " count for a non-alias");
-        String withoutUpcase = doc.replace("`upcase`", "`removed`").replace("`upcase(",
-                "`removed(");
-        assertEquals(Set.of("upcase"), undocumented(withoutUpcase, List.of("upcase", "lower")),
-                "removing an alias's mention from its primary's section must report it");
-        // Section-scoped (review round 3): `length` is also named in other sections
-        // (has_equal_length, substring, …); removing it from its PRIMARY's section alone must
-        // report it — a mention elsewhere does not count for an alias.
-        Map<String, String> sections = sections(doc);
-        String lenSection = sections.get("len");
-        String withoutLengthInLen = doc.replace(lenSection,
-                lenSection.replace("`length`", "`removed`").replace("`length(", "`removed("));
-        assertTrue(doc.replace(lenSection, "").contains("`length`"),
-                "the control needs `length` named OUTSIDE len's section too");
-        assertEquals(Set.of("length"), undocumented(withoutLengthInLen, List.of("length", "len")),
+        // the alias mechanism, on a synthetic page (the real one has no alias left since
+        // PLAN-language-retirements): a listed alias counts only by a mention INSIDE its primary's
+        // section — removed there, or named only in another section, it is reported
+        Map<String, String> aliases = Map.of("zz_alias", "zz_primary");
+        String synthetic = "## Group\n\n### zz_primary\n\nAlso spelled `zz_alias`.\n\n"
+                + "### zz_other\n\nSee `zz_alias(x)`.\n";
+        assertEquals(Set.of(), undocumented(synthetic, List.of("zz_alias", "zz_primary"), aliases),
+                "a listed alias named in its primary's section is documented");
+        String withoutInPrimary = synthetic.replace("Also spelled `zz_alias`.", "Nothing here.");
+        assertTrue(withoutInPrimary.contains("`zz_alias(x)`"),
+                "the control needs the alias named OUTSIDE its primary's section too");
+        assertEquals(Set.of("zz_alias"),
+                undocumented(withoutInPrimary, List.of("zz_alias", "zz_primary"), aliases),
                 "an alias mentioned only outside its primary's section is undocumented");
+        assertEquals(Set.of("zz_alias"),
+                undocumented(synthetic, List.of("zz_alias", "zz_primary"), Map.of()),
+                "an unlisted name with no section of its own is undocumented, mention or not");
     }
 
 

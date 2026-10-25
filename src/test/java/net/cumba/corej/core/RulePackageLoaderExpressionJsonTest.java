@@ -81,7 +81,7 @@ import org.junit.jupiter.api.Test;
  * tag verdict-neutral. <b>No shipped rule changes the bare-vs-quoted spelling
  * {@link #expressionNotationRoundTrips} keys on</b>: the corpus writes a plain name QUOTED
  * ({@code var_exists("PARAMCD")}) and only a dotted reference bare, so the bare
- * {@code var_not_exists(ADSL)} authored here is a shape the corpus does not contain.
+ * {@code not var_exists(ADSL)} authored here is a shape the corpus does not contain.
  * </p>
  */
 class RulePackageLoaderExpressionJsonTest
@@ -114,8 +114,8 @@ class RulePackageLoaderExpressionJsonTest
         // so no shipped rule moved with this (see the class javadoc's 397-of-14 937 measurement).
         JsonNode node = expressionTree("""
                 {"Core":{"Id":"T-0001","Status":"Draft","Version":"1"},
-                 "Check":{"expression":"var_not_exists(ADSL)"}}""");
-        assertEquals("var_not_exists(ADSL)", node.get("Check").get("expression").asText());
+                 "Check":{"expression":"not var_exists(ADSL)"}}""");
+        assertEquals("not var_exists(ADSL)", node.get("Check").get("expression").asText());
     }
 
 
@@ -149,13 +149,13 @@ class RulePackageLoaderExpressionJsonTest
                 {"Core":{"Id":"T-0005","Status":"Draft","Version":"1"},
                  "Precondition":{"all":[{"expression":"DTHFL == \\"Y\\""},
                                         {"expression":"AGE > 18"}]},
-                 "Check":{"expression":"var_not_exists(ADSL)"}}""");
+                 "Check":{"expression":"not var_exists(ADSL)"}}""");
         assertFalse(node.get("Precondition").has("all"));
         assertEquals("DTHFL == \"Y\" and AGE > 18",
                 node.get("Precondition").get("expression").asText());
         // The Check is expression-form: kept verbatim since phase 7 — see
         // expressionNotationRoundTrips.
-        assertEquals("var_not_exists(ADSL)", node.get("Check").get("expression").asText());
+        assertEquals("not var_exists(ADSL)", node.get("Check").get("expression").asText());
     }
 
 
@@ -239,7 +239,7 @@ class RulePackageLoaderExpressionJsonTest
         JsonNode node = expressionTree("""
                 {"Core":{"Id":"T-0011","Status":"Draft","Version":"1"},
                  "Bindings":[{"name":"$VAR","expression":"distinct(--STDTC)"}],
-                 "Check":{"expression":"var_not_exists(ADSL)"}}""");
+                 "Check":{"expression":"not var_exists(ADSL)"}}""");
         JsonNode op = node.get("Bindings").get(0);
         assertEquals("distinct(--STDTC)", op.get("expression").asText());
         assertFalse(op.has("operator"));
@@ -253,7 +253,7 @@ class RulePackageLoaderExpressionJsonTest
                 """
                         {"Core":{"Id":"T-0013","Status":"Draft","Version":"1"},
                          "Bindings":[{"name":"$RC","expression":"record_count(filter=filter(TSPARMCD=\\"INDIC\\"))"}],
-                         "Check":{"expression":"var_not_exists(ADSL)"}}""");
+                         "Check":{"expression":"not var_exists(ADSL)"}}""");
         assertEquals("record_count(filter=filter(TSPARMCD=\"INDIC\"))",
                 node.get("Bindings").get(0).get("expression").asText());
     }
@@ -264,10 +264,10 @@ class RulePackageLoaderExpressionJsonTest
     {
         JsonNode node = expressionTree("""
                 {"Core":{"Id":"T-0014","Status":"Draft","Version":"1"},
-                 "Check":{"expression":"var_not_exists(ADSL)"}}""");
+                 "Check":{"expression":"not var_exists(ADSL)"}}""");
         assertTrue(node.get("Bindings") == null || node.get("Bindings").isNull());
         // Kept verbatim since phase 7 (see expressionNotationRoundTrips).
-        assertEquals("var_not_exists(ADSL)", node.get("Check").get("expression").asText());
+        assertEquals("not var_exists(ADSL)", node.get("Check").get("expression").asText());
     }
 
 }

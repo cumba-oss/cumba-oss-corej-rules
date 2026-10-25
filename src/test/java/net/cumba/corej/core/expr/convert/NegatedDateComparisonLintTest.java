@@ -77,13 +77,14 @@ import org.junit.jupiter.api.Test;
  * <li><b>A structural {@code not}</b> inverts every comparison beneath it; the native backend
  * compiles it to a genuine bit-flip. <b>This is the live &exist; over-report.</b></li>
  * <li><b>A {@code negative=} kwarg</b> is <em>not</em> a logical negation in coreJ. Its only
- * evaluator consumer is {@code invalid_duration}, where it means <em>allow a negative ISO-8601
- * duration</em> ({@code ScalarSemantics.isInvalidDuration(s, allowNegative)}). On <em>any</em>
- * other function the compiler declines, so the rule keeps {@code checkExpr == null} and
- * {@code RuleRunner} answers a per-rule {@code ERROR}. It is therefore a <b>different defect</b> —
- * a dead rule, not an over-firing one — and is reported with a different message. (The leaf-era
- * {@code negative:} field retired with the v1 model under D121; a binary comparison has no kwarg
- * carriage, so the on-a-date-comparison variant is unauthorable now.)</li>
+ * evaluator consumer is {@code is_valid_duration} (until {@code PLAN-language-retirements} F13 the
+ * retired {@code invalid_duration}), where it means <em>allow a negative ISO-8601 duration</em>
+ * ({@code ScalarSemantics.isInvalidDuration(s, allowNegative)}). On <em>any</em> other function the
+ * compiler declines, so the rule keeps {@code checkExpr == null} and {@code RuleRunner} answers a
+ * per-rule {@code ERROR}. It is therefore a <b>different defect</b> — a dead rule, not an
+ * over-firing one — and is reported with a different message. (The leaf-era {@code negative:} field
+ * retired with the v1 model under D121; a binary comparison has no kwarg carriage, so the
+ * on-a-date-comparison variant is unauthorable now.)</li>
  * </ol>
  *
  * <h2>Corpus views scanned — both, each named in its own count</h2>
@@ -149,7 +150,7 @@ class NegatedDateComparisonLintTest
      * proved by in-test fixtures rather than by the corpus.
      * </p>
      */
-    private static final String NEGATIVE_CONSUMING_OPERATOR = "invalid_duration";
+    private static final String NEGATIVE_CONSUMING_OPERATOR = "is_valid_duration";
 
     /** The value-function tag the six operators raise to in the {@link Expr} IR. */
     private static final String HULL_DATE_TAG = "date";
@@ -281,17 +282,18 @@ class NegatedDateComparisonLintTest
 
 
     /**
-     * ⚑ The load-bearing near-miss: {@code invalid_duration} is the <b>only</b> function that
-     * consumes {@code negative=}, and every one of the corpus's flags sits on it. If this control
-     * ever inverts, the lint reds on the 23 correct {@code rules-src} sites that carry one.
+     * ⚑ The load-bearing near-miss: {@code is_valid_duration} (the retired {@code invalid_duration}
+     * before it) is the <b>only</b> function that consumes {@code negative=}, and every one of the
+     * corpus's flags sits on it. If this control ever inverts, the lint reds on the 23 correct
+     * {@code rules-src} sites that carry one.
      */
     @Test
-    void negativeKwargOnInvalidDurationIsNotReported()
+    void negativeKwargOnIsValidDurationIsNotReported()
     {
-        Scan scan = scanExpr("invalid_duration(AEDUR, negative=true)");
+        Scan scan = scanExpr("not is_valid_duration(AEDUR, negative=true)");
 
         assertTrue(scan.deadNegativeFlag.isEmpty(),
-                "invalid_duration CONSUMES negative= — reporting it would red the lint on the "
+                "is_valid_duration CONSUMES negative= — reporting it would red the lint on the "
                         + "23 correct rules-src sites that carry it: " + scan.deadNegativeFlag);
     }
 
@@ -324,7 +326,7 @@ class NegatedDateComparisonLintTest
     {
         Scan scan = scanExpr("date(MHSTDTC) < date(RFSTDTC)" + " and not AESTDTC == \"X\""
                 + " and date(MHSTDTC) != date(RFSTDTC)" + " and not date_part(MHSTDTC) != RFSTDTC"
-                + " and invalid_duration(EXDUR, negative=true)");
+                + " and not is_valid_duration(EXDUR, negative=true)");
 
         assertTrue(scan.structuralNegation.isEmpty(),
                 "no near miss may be reported as a structural negation: " + scan.structuralNegation
@@ -332,7 +334,7 @@ class NegatedDateComparisonLintTest
                         + " date-inequality, and a negated date_part comparison are all"
                         + " legitimate)");
         assertTrue(scan.deadNegativeFlag.isEmpty(),
-                "negative= on invalid_duration is its documented modifier, not a finding: "
+                "negative= on is_valid_duration is its documented modifier, not a finding: "
                         + scan.deadNegativeFlag);
         assertEquals(2, scan.dateComparisonLeaves,
                 "exactly the two hull date comparisons must be recognised — date_part is out of"
@@ -502,7 +504,7 @@ class NegatedDateComparisonLintTest
         case Expr.Call call ->
         {
             // Job 2, in the surviving carriage: `negative=` is a kwarg now, and only
-            // invalid_duration consumes it — anywhere else the compiler declines and the rule
+            // is_valid_duration consumes it — anywhere else the compiler declines and the rule
             // ERRORs instead of validating anything, so the lint pre-warns at the corpus gate.
             if (call.kwargs().containsKey("negative")
                     && !NEGATIVE_CONSUMING_OPERATOR.equals(call.name()))

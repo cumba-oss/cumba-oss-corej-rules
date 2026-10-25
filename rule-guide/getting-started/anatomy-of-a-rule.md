@@ -89,7 +89,7 @@ Bindings:
   expression: "variable_count(\"--LNKID\")"
 Check:
   expression: >-
-    TSPARMCD == "AGEMAX" and not empty(TSVAL) and invalid_duration(TSVAL, negative=false)
+    TSPARMCD == "AGEMAX" and not empty(TSVAL) and not is_valid_duration(TSVAL, negative=false)
 Match_Datasets:
 - Name: "SUPPTS"
   Keys: ["STUDYID", "USUBJID"]

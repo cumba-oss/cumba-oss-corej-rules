@@ -114,13 +114,12 @@ is never a column), a computed one (`$x: upper(AETERM)`) keeps its own refusal.
 A **list of column names** is its own binding form: `$keys: [STUDYID, USUBJID]` — bare column
 references, `--SEQ` and `DM.USUBJID` included, never mixed with a quoted literal — holds the
 **names**, not the cells. It is read exactly where the written list of names is read: as the
-members of `is_unique_set($keys)` / `is_not_unique_set($keys)` (also as a member,
+members of `is_unique_set($keys)` / `not is_unique_set($keys)` (also as a member,
 `is_unique_set([STUDYID, $keys])`), as any `group=$keys` (`record_count`, `max` / `max_date` /
 `min_date`, `read_value`, `distinct`, `is_last_in_group`, `has_mixed_emptiness_within_group`), as a
 `keys=$keys` of column names (`is_unique_relationship`, `is_inconsistent_across_dataset`), and as the
-columns whose per-row values `values($keys)` lists. Their **positional** key is a column, never a
-binding: `is_unique_relationship(A, $keys)` (any `$` there) fails to load with the hint *"a binding
-of column names is spliced through keys=[$keys]"*.
+columns whose per-row values `values($keys)` lists. Those two readers take no positional key at all:
+`is_unique_relationship(A, $keys)` (or any column there) fails to load naming `keys=[…]`.
 Anywhere else — `X in $keys`, a comparison, a function's value argument, another binding,
 `Output_Variables` — it is a load error with the hint *"`$keys` holds column names: use it in a name
 slot (`group=$keys`) or read its values with `values($keys)`; to compare names as text, write a string
@@ -191,7 +190,7 @@ Check:
 
 A `$`-name answers **exactly as its expression written in its place** — wherever the expression is
 accepted, the binding is, and the other way round. That holds for a column name handed to
-[`var_exists`](../reference/functions.md#var_exists) / `var_not_exists` too:
+[`var_exists`](../reference/functions.md#var_exists) too:
 
 ```yaml
 Bindings:
@@ -205,7 +204,7 @@ Check:
 
 `var_exists($planned)` is `var_exists(ADSL.TRT01P)` — whether that column exists, not what its
 cells hold — and `var_exists($trt_p)` is `var_exists(concat(…))`, asked of each row's name. A
-computed name that comes out missing makes both `var_exists` and `var_not_exists` false on that
+computed name that comes out missing makes `var_exists` false on that
 row, so `not var_exists($trt_p)` alone would be true there: guard the name with
 `not empty($trt_p)`. A binding whose type cannot name a column (a number, a date, a list) handed
 to `var_exists` is a load error (`PARAMETER_TYPE`), as the same expression written inline is.

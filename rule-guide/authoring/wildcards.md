@@ -138,7 +138,7 @@ With no `TRTxxAN` the condition is false anyway, so the skip loses nothing; with
 the rule runs for `xx = 01` and asks about `TRT01A`. The positive test is the rule's **anchor**.
 
 > ⛔ **`WildcardUniversalAbsenceLintTest` fails the corpus build** on any rule whose presence
-> templates are **all** negated — through `not`, `var_not_exists` and `not (… or …)` alike.
+> templates are **all** negated — through `not` and `not (… or …)` alike.
 > `CDISC-AD0581`, which tests fourteen treatment variables for absence, spelled eight of them as
 > templates and was skipped on exactly the datasets it exists to report; it asks
 > `count(find_vars("TRTxxP")) == 0` and its siblings now.

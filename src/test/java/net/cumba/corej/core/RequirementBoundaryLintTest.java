@@ -20,8 +20,8 @@ import org.junit.jupiter.api.Test;
  * <ul>
  * <li><b>(a)</b> no name in {@code Requirements.Variables.All} / {@code Any} (a column) or
  * {@code Requirements.Datasets} (a dataset) that the {@code Check} tests for absence with a
- * positive-firing presence test — {@code not var_exists}, {@code var_not_exists},
- * {@code count(find_vars(T)) == 0}, {@code not ds_exists}, {@code ds_not_exists} — compared as
+ * positive-firing presence test — {@code not var_exists}, {@code count(find_vars(T)) == 0},
+ * {@code not ds_exists} (the negated twins are retired, PLAN-language-retirements) — compared as
  * written, ignoring case, a type suffix stripped, {@code --} on both sides. The gate would skip the
  * rule on exactly the dataset it exists to report (the {@code COREJ-SDTM-0002} defect, catalog
  * {@code Q88}, had the {@code empty} spelling of the same mistake — R-4.11b's half).</li>
@@ -105,8 +105,8 @@ class RequirementBoundaryLintTest
                 "(a) a gated column tested for absence (the C1 hoist)");
         assertEquals(1,
                 census(rule("{\"Any\":[\"AEDUR\",\"AEENDTC\"]}", "",
-                        "var_not_exists(\\\"AEDUR\\\") and AESER == \\\"Y\\\"")).hits().size(),
-                "(a) var_not_exists, an Any member");
+                        "not var_exists(\\\"AEDUR\\\") and AESER == \\\"Y\\\"")).hits().size(),
+                "(a) an Any member tested for absence");
         assertEquals(1,
                 census(rule("", ",\"Datasets\":[\"SV\"]",
                         "not ds_exists(\\\"SV\\\") and VISITNUM > 1")).hits().size(),

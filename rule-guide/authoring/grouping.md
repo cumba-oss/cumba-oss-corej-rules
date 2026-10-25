@@ -2,8 +2,8 @@
 
 <!-- Grounded: GroupingSpec.java — Variables (ordered, -- resolved at execution time),
      keep_missings (null = engine default = DROP at the rule-level surface; the intended
-     direction is true), the deliberate PascalCase/snake_case split, the flat
-     Grouping_Variables: alias and the load error when both shapes are declared;
+     direction is true), the deliberate PascalCase/snake_case split, the retired flat
+     Grouping_Variables: key (a load error, PLAN-language-retirements R1);
      RuleRunner.executeGroupedQualified + RulePackageLoader.checkQualifiedGroupMembers — a
      qualified member, PLAN-rprfdy-offset-tp-join C3. -->
 
@@ -55,8 +55,7 @@ Each evaluated row is grouped by the `RPATHCD` of **its own bound `DM` record** 
   a `left` one, a `Child: true` parent, a `RELREC` related domain or a `SUPP--` entry. The member
   reads that entry's column on the rule's one evaluation table (an unmatched `left` row reads the
   column's type default). A qualifier naming no entry is a **load error**, and so is a `--` or `&`
-  wildcard inside a qualified member. The flat `Grouping_Variables` form takes the same members
-  under the same rules.
+  wildcard inside a qualified member.
 - **It is a key component like any other.** [`keep_missings`](#keep_missings--rows-whose-key-is-missing)
   applies to it: by default a group whose key carries a blank or missing value — a blank
   `DM.RPATHCD` included — is dropped; with `keep_missings: true` it stays, and `""` and each
@@ -114,18 +113,12 @@ deliberate and follows the corpus convention: **structural keys are PascalCase**
 
 It is not a typo. Do not "correct" it.
 
-## The older flat form
+## The retired flat form
 
-```yaml
-Grouping_Variables: ["USUBJID"]
-```
-
-Still accepted, and equivalent to a `Grouping` block with only `Variables`. Prefer the block: it
-is the only form that can carry `keep_missings`, and a flat parameter beside a flat variable list
-allows a rule to set the parameter with no variables at all — meaningless, and silently so.
-
-> ⛔ **Declaring both shapes on one rule is a load error.** If you are converting a rule to the
-> block form, remove the flat key in the same edit.
+`Grouping_Variables: ["USUBJID"]` is retired (2026-10-25): it fails the rule's load naming the
+block — *"retired rule field 'Grouping_Variables': write the block Grouping: {Variables: […]} (the
+same grouping key)"*. The `Grouping` block is the one shape: it is the only form that can carry
+`keep_missings`.
 
 ## Comparing groups with each other
 

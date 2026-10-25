@@ -57,9 +57,11 @@ Output_Variables: ["RDOMAIN"]      # read by no condition, but it tells the read
 ```
 
 An entry may also be a [builtin operand](../reference/expression-syntax.md#builtin-operands). The 45
-metadata aliases (`dataset_name`, `variable_label`, `library_variable_label`, …) stay legal here as
-report columns, although each is a load error in an expression — a Check, a binding or a filter
-writes the accessor instead (`ds_name()`, `var_label()`, `var_label("LIBRARY")`).
+metadata aliases (`dataset_name`, `variable_label`, `library_variable_label`, …) and the 17 other
+bare operands retired in expressions (`variable_name`, `variable_value`, `variable_size`,
+`define_vlm_length`, `record_count`, …) stay legal here as report columns, although each is a load
+error in an expression — a Check, a binding or a filter writes the accessor instead (`ds_name()`,
+`var_label()`, `var_label("LIBRARY")`, `varname()`, `value()`, `vlm_length()`).
 
 The entries you author come first, in the order written, and the derived columns follow in the
 order in which the check reads them — with one exception: on a per-variable rule (and on one that
@@ -129,7 +131,7 @@ dataset-level finding** — and the opt-in for **both** folds: the present-but-e
 absent-column fold.
 
 A column that is **present but blank on every record** makes an `empty`-family leaf (`empty`,
-`is_missing`, `non_empty` / `not empty`, `present`, `is_present`) answer the same on every row: the
+`is_missing`, `not empty`) answer the same on every row: the
 rule's verdict is a fact about the dataset, not about a record. A rule that declares
 `Message_Folded` reports that fact **once**, under this message, instead of once per record; when
 no record fires it reports nothing. The row evaluation is unchanged — only the reporting collapses.
@@ -168,7 +170,7 @@ every dataset-level finding). Without the key: 961 findings under `Message`.
   leaf is decided that way; while one live leaf's column is still filled on some record, it reports
   per record (`FDA-SD0021` over an AE whose `AEENDTC` is filled on some records: per record; over an
   MH with no end column at all: once).
-- A dataset-constant verdict (a metadata-only Check, `var_not_exists(X)` alone) is not a fold of
+- A dataset-constant verdict (a metadata-only Check, `not var_exists(X)` alone) is not a fold of
   record findings: it reports under `Message`, with or without the key.
 - Only a **plain** column reference triggers the collapse: a joined `DM.X` or a SUPP-delivered
   qualifier is read per record and never folds.

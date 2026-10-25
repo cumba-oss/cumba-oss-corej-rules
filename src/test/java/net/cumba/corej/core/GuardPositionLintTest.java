@@ -880,7 +880,7 @@ class GuardPositionLintTest
                 - name: "$ta_epoch"
                   expression: 'distinct(EPOCH, domain=\"TA\")'
                 """;
-        String misplacedGuard = "(var_not_exists(DM.DTHFL) or DM.DTHFL == \"Y\")";
+        String misplacedGuard = "(not var_exists(DM.DTHFL) or DM.DTHFL == \"Y\")";
         String membership = "EPOCH not in $ta_epoch";
 
         // The mitigated shape: a top-level guard on the DANGEROUS dataset (TA), not on the
@@ -918,8 +918,8 @@ class GuardPositionLintTest
 
         // De Morgan: not var_not_exists(TA.EPOCH) in guard position IS a presence assertion.
         assertEquals(Map.of("DM", true),
-                mitigations(operations + check("not var_not_exists(TA.EPOCH) and " + misplacedGuard
-                        + " and " + membership)),
+                mitigations(operations + check(
+                        "var_exists(TA.EPOCH) and " + misplacedGuard + " and " + membership)),
                 "`not var_not_exists` implies presence, so it mitigates exactly as `exists` does");
     }
 
@@ -939,7 +939,7 @@ class GuardPositionLintTest
                   expression: 'distinct(EPOCH, domain=\"TA\")'
                 """;
         String flooding = check(
-                "(var_not_exists(DM.DTHFL) or DM.DTHFL == \"Y\") and EPOCH not in $ta_epoch");
+                "(not var_exists(DM.DTHFL) or DM.DTHFL == \"Y\") and EPOCH not in $ta_epoch");
 
         assertEquals(Map.of("DM", true), mitigations(operations + """
                 Requirements:
@@ -1225,7 +1225,7 @@ class GuardPositionLintTest
                     Include:
                     - "TS"
                 Check:
-                  expression: '(ds_not_exists("TT") or ds_not_exists("TP")) and not empty(TSVAL)'
+                  expression: '(not ds_exists("TT") or not ds_exists("TP")) and not empty(TSVAL)'
                 """;
 
         // The naive reading sees two foreign presence leaves below an `any` and calls both
@@ -1307,7 +1307,7 @@ class GuardPositionLintTest
                   Keys:
                   - "USUBJID"
                 Check:
-                  expression: '(var_not_exists(DM.DTHFL) or DM.DTHFL == "Y") and not empty(AETERM)'
+                  expression: '(not var_exists(DM.DTHFL) or DM.DTHFL == "Y") and not empty(AETERM)'
                 """));
         Set<String> withDefect = defectKeys(corpus);
         assertTrue(withDefect.contains("SYNTHETIC-NEW-DEFECT|DM"),
@@ -1477,7 +1477,7 @@ class GuardPositionLintTest
 
         assertEquals(Map.of("DM", GuardPositionAudit.Position.DISJUNCT),
                 positions(check(
-                        "(var_not_exists(DM.DTHFL) or is_numeric(DM.AGE)) and not empty(DM.AGE)")),
+                        "(not var_exists(DM.DTHFL) or is_numeric(DM.AGE)) and not empty(DM.AGE)")),
                 "a misplaced guard beside a raise-side predicate must still be flagged");
     }
 
@@ -1495,7 +1495,7 @@ class GuardPositionLintTest
                         Bindings:
                         - name: "$ta_epoch"
                           expression: 'distinct(EPOCH, domain=\"TA\")'
-                        """ + check("var_exists(TA.EPOCH) and (var_not_exists(DM.DTHFL) or"
+                        """ + check("var_exists(TA.EPOCH) and (not var_exists(DM.DTHFL) or"
                         + " is_numeric(DM.AGE)) and EPOCH not in $ta_epoch")),
                 "the TA guard and the vacuous $ta_epoch membership must derive mitigation");
     }

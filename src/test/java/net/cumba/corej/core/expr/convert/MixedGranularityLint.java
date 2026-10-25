@@ -292,31 +292,22 @@ final class MixedGranularityLint
 
     /**
      * The variable a branch asserts the <em>absence</em> of, or {@code null} when the branch is not
-     * a bare absence check. Both spellings are recognised: the negative call
-     * ({@code not_exists(X)}) and the negated positive ({@code Not(var_exists(X))}), because the
-     * corpus authors either depending on whether the rule type was known when it was written.
+     * a bare absence check: the negated positive ({@code Not(var_exists(X))}) — the one spelling
+     * since {@code PLAN-language-retirements} retired {@code var_not_exists}.
      *
      * <p>
-     * {@code ds_exists} / {@code ds_not_exists} name a <em>dataset</em>, not a variable, so they
-     * can never pair with a record assertion and are deliberately excluded.
+     * {@code ds_exists} names a <em>dataset</em>, not a variable, so it can never pair with a
+     * record assertion and is deliberately excluded.
      * </p>
      */
     private static @Nullable String presenceGuardTarget(Expr b)
     {
         return switch (b)
         {
-        case Expr.Call c when BroadcastFold.isExistsCall(c)
-                && isVariableAbsence(c.name()) -> argName(c);
         case Expr.Not n when n.inner() instanceof Expr.Call c && BroadcastFold.isExistsCall(c)
                 && isVariablePresence(c.name()) -> argName(c);
         default -> null;
         };
-    }
-
-
-    private static boolean isVariableAbsence(String call)
-    {
-        return "var_not_exists".equals(call);
     }
 
 

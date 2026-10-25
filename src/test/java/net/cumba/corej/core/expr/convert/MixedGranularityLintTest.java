@@ -299,8 +299,9 @@ class MixedGranularityLintTest
     @Test
     void doesNotFoldADatasetPresenceGuard()
     {
-        // ds_not_exists names a DATASET, not a variable, so it can never pair with a record leaf.
-        Expr dsGuard = new Expr.Or(List.of(call("ds_not_exists", ref("SUPPAE")), empty("SUPPAE")));
+        // not ds_exists names a DATASET, not a variable, so it can never pair with a record leaf.
+        Expr dsGuard = new Expr.Or(
+                List.of(new Expr.Not(call("ds_exists", ref("SUPPAE"))), empty("SUPPAE")));
         assertEquals(1, MixedGranularityLint.scan(dsGuard).size());
     }
 
@@ -446,7 +447,8 @@ class MixedGranularityLintTest
 
     private static Expr notExists(String name)
     {
-        return call("var_not_exists", ref(name));
+        // the retired var_not_exists(X) is spelled not var_exists(X) (PLAN-language-retirements F8)
+        return new Expr.Not(call("var_exists", ref(name)));
     }
 
 

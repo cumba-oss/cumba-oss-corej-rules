@@ -3,10 +3,12 @@ kind: check_operator
 description: |
   Empty-string parity (PLAN-empty-string-membership-parity, Category A.4).
   invalid_duration fires on an empty cell — "" is not a valid ISO 8601 duration.
-  Aligned: both engines flag the empty row. No baseline entry.
+  Aligned: both engines flag the empty row. No baseline entry. Spelled
+  not is_valid_duration(x, negative=true) since PLAN-language-retirements F13
+  (invalid_duration, default negative=true, is retired; the same answer).
 python_source: PLAN-empty-string-membership-parity.md (A.4)
 check:
-  expression: 'invalid_duration(AEDUR)'
+  expression: 'not is_valid_duration(AEDUR, negative=true)'
 datasets:
   AE:
     row_key: [STUDYID, USUBJID, AESEQ]

@@ -107,7 +107,7 @@ class AbsentColumnExposureReportTest
     /** Leaves the scan collects for a single unguarded {@code <op>(TSVAL)} Check. */
     private static int unguardedLeafCount(String operator)
     {
-        Expr expr = new Expr.And(List.of(CheckExpressionParser.parse("is_incomplete_date(TSVAL)")));
+        Expr expr = new Expr.And(List.of(CheckExpressionParser.parse("is_partial_date(TSVAL)")));
         // Swap the call name in place: the parser accepts any call spelling, and the point here
         // is the SCAN's name-keyed classification, not the grammar's.
         Expr probe = renameSingleCall(expr, operator);

@@ -41,7 +41,7 @@ class UniqueSetFlattenerTest
                     + "|not is_unique_set([--REPNUM, USUBJID, --TESTCD, $TIMING_VARIABLES], regex=\"^(.*)$\")",
             "not is_unique_set(USUBJID, keys=[USUBJID, SPDEVID])"
                     + "|not is_unique_set([USUBJID, USUBJID, SPDEVID])",
-            "is_not_unique_set(A, keys=[B, C])|is_not_unique_set([A, B, C])",
+            "not is_unique_set(A, keys=[B, C])|not is_unique_set([A, B, C])",
             "not is_unique_set([A, B])|not is_unique_set([A, B])",
     })
     void theFiveShapesFlattenInAuthoredOrderWithoutDedup(String authored, String expected)

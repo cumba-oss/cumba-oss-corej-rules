@@ -643,9 +643,9 @@ class RuleCanonicalizerTest
     @Test
     void renderShortExpressionIsAThreeLineFoldedBlock() throws IOException
     {
-        String rendered = RuleCanonicalizer.renderExpressionCheckBlock("ds_not_exists(\"ADSL\")");
-        assertEquals("Check:\n  expression: >-\n    ds_not_exists(\"ADSL\")\n", rendered);
-        assertEquals("ds_not_exists(\"ADSL\")",
+        String rendered = RuleCanonicalizer.renderExpressionCheckBlock("not ds_exists(\"ADSL\")");
+        assertEquals("Check:\n  expression: >-\n    not ds_exists(\"ADSL\")\n", rendered);
+        assertEquals("not ds_exists(\"ADSL\")",
                 YAML.readTree(rendered).path("Check").path("expression").asText(),
                 "YAML must reconstruct the expression exactly");
     }

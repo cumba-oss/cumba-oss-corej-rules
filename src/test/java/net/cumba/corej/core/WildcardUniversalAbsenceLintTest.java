@@ -78,15 +78,15 @@ import org.junit.jupiter.api.Test;
  * <p>
  * Every declared check level of every rule in the generated corpus ({@link CorpusPaths#rules()},
  * loaded through {@link RulePackageLoader}, so the tree is the one the engine runs) is walked with
- * a <b>polarity</b>: {@code and} / {@code or} keep it, {@code not} flips it, and a negative
- * spelling ({@code var_not_exists}) flips it once more, so
- * {@code not (var_exists(A) or var_exists(B))} negates both. A presence call ({@code var_exists},
- * {@code var_not_exists}, {@code ds_exists}, {@code ds_not_exists} — the name calls the expander
- * collects templates from) whose name operand is a template <b>by the expander's own
- * classification</b> ({@link WildcardExpander#hasRealWildcards}) is a site. A presence call reached
- * through any other node (a comparison, a function argument, a compiled binding) has UNKNOWN
- * polarity: it is never counted as negated, and the number of such sites is pinned, so a new one
- * reds and asks for a decision instead of being guessed at.
+ * a <b>polarity</b>: {@code and} / {@code or} keep it and {@code not} flips it (the negative
+ * spellings {@code var_not_exists} / {@code ds_not_exists} are retired, PLAN-language-retirements
+ * F7 / F8), so {@code not (var_exists(A) or var_exists(B))} negates both. A presence call
+ * ({@code var_exists}, {@code ds_exists} — the name calls the expander collects templates from)
+ * whose name operand is a template <b>by the expander's own classification</b>
+ * ({@link WildcardExpander#hasRealWildcards}) is a site. A presence call reached through any other
+ * node (a comparison, a function argument, a compiled binding) has UNKNOWN polarity: it is never
+ * counted as negated, and the number of such sites is pinned, so a new one reds and asks for a
+ * decision instead of being guessed at.
  * </p>
  *
  * <h2>Non-vacuity, every run</h2>
@@ -122,10 +122,7 @@ class WildcardUniversalAbsenceLintTest
      */
     private static final int EXPECTED_UNKNOWN_POLARITY_SITES = 0;
 
-    private static final Set<String> PRESENCE_CALLS = Set.of("var_exists", "var_not_exists",
-            "ds_exists", "ds_not_exists");
-
-    private static final Set<String> NEGATIVE_SPELLINGS = Set.of("var_not_exists", "ds_not_exists");
+    private static final Set<String> PRESENCE_CALLS = Set.of("var_exists", "ds_exists");
 
     private static final String STANDARDS = "\"standards\": [{\"id\": \"adam/adamig-1-3\","
             + " \"role\": \"primary\"}]";
@@ -241,10 +238,10 @@ class WildcardUniversalAbsenceLintTest
         assertEquals(Set.of("T-NOT-NOT"), doubleNot.templateRules);
         assertTrue(doubleNot.flagged.isEmpty(), doubleNot.flagged::toString);
 
-        // A negative spelling negates; a negated negative spelling anchors.
+        // A single negation negates; a doubly negated presence call anchors.
         assertEquals(Set.of("T-NOT-EXISTS"),
-                censusOfRule("T-NOT-EXISTS", "var_not_exists(\\\"TRTxxP\\\")").flagged.keySet());
-        assertTrue(censusOfRule("T-NOT-NOT-EXISTS", "not var_not_exists(\\\"TRTxxP\\\")").flagged
+                censusOfRule("T-NOT-EXISTS", "not var_exists(\\\"TRTxxP\\\")").flagged.keySet());
+        assertTrue(censusOfRule("T-NOT-NOT-EXISTS", "not (not var_exists(\\\"TRTxxP\\\"))").flagged
                 .isEmpty());
 
         // A presence call inside a comparison is UNKNOWN: counted, never flagged.
@@ -368,8 +365,7 @@ class WildcardUniversalAbsenceLintTest
                     : null;
             if (template != null)
             {
-                sites.add(new Site(template,
-                        NEGATIVE_SPELLINGS.contains(c.name()) ? polarity.flip() : polarity));
+                sites.add(new Site(template, polarity));
                 return;
             }
             c.args().forEach(a -> walk(a, Polarity.UNKNOWN, sites));

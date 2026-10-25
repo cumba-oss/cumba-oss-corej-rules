@@ -15,9 +15,9 @@ Scope:
     - "ALL"
 Check:
   expression: >-
-    not empty(value()) and (upper(varname()) =~ /(ELTM|EVLINT|STINT|ENINT)$/ and
-    invalid_duration(value(), negative=true) or upper(varname()) =~
-    /(DUR|TDSTOFF|TDTGTPAI|TDMINPAI|TDMAXPAI)$/ and invalid_duration(value(), negative=false))
+    not empty(value()) and (upper(varname()) =~ /(ELTM|EVLINT|STINT|ENINT)$/ and not
+    is_valid_duration(value(), negative=true) or upper(varname()) =~
+    /(DUR|TDSTOFF|TDTGTPAI|TDMINPAI|TDMAXPAI)$/ and not is_valid_duration(value(), negative=false))
 Outcome:
   Message: "Invalid ISO 8601 value for a Duration, Elapsed Time, or Interval variable."
 Source:

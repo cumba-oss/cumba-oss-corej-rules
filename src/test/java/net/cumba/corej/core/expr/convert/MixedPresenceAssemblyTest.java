@@ -81,9 +81,9 @@ class MixedPresenceAssemblyTest
         // instead"; the engine has executed it since Fix #255 (Record Data, {ROW}).
         Path src = corpus(aRoot, "CDISC-ZZ9001", """
                 Check:
-                  expression: 'ds_exists("TV") and non_empty(AETERM)'""");
+                  expression: 'ds_exists("TV") and not empty(AETERM)'""");
         ObjectNode canonical = assembleAll(src);
-        assertEquals("ds_exists(\"TV\") and non_empty(AETERM)",
+        assertEquals("ds_exists(\"TV\") and not empty(AETERM)",
                 canonical.get("rules").get("CDISC-ZZ9001").get("Check").get("expression").asText(),
                 "the authored Check must assemble unchanged: " + canonical);
     }
@@ -108,7 +108,7 @@ class MixedPresenceAssemblyTest
     {
         Path src = corpus(aRoot, "CDISC-ZZ9004", """
                 Check:
-                  expression: 'not var_exists("AESTDTC") and non_empty(AETERM)'""");
+                  expression: 'not var_exists("AESTDTC") and not empty(AETERM)'""");
         ObjectNode canonical = assembleAll(src);
         assertTrue(canonical.get("rules").has("CDISC-ZZ9004"),
                 "the writer-canonical presence shape must assemble: " + canonical);
@@ -125,7 +125,7 @@ class MixedPresenceAssemblyTest
         Path src = corpus(aRoot, "CDISC-ZZ9002", """
                 Check:
                   all:
-                    - expression: 'var_not_exists(AESTDTC)'
+                    - expression: 'not var_exists(AESTDTC)'
                     - name: AETERM
                       operator: non_empty""");
         ObjectNode canonical = assembleAll(src);
@@ -138,7 +138,7 @@ class MixedPresenceAssemblyTest
     {
         Path src = corpus(aRoot, "CDISC-ZZ9003", """
                 Check:
-                  expression: 'non_empty(AETERM) and AETERM != "ds_exists"'""");
+                  expression: 'not empty(AETERM) and AETERM != "ds_exists"'""");
         ObjectNode canonical = assembleAll(src);
         assertTrue(canonical.get("rules").has("CDISC-ZZ9003"),
                 "a presence-free expression Check must assemble unchanged: " + canonical);

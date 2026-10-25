@@ -98,8 +98,8 @@ class SetOperatorCarriersLoadTest
         // same classifier — here a quoted name as the contains source, the W8 R1 shape refusal
         // (`"AETERM"` is a string, never a column) that no admission of this plan removes. A
         // loading sibling proves the package itself loaded.
-        String json = "{\"rules\":{" + rule("PLANT-OK", "not contains_all(AETERM, keys=[\"A\"])")
-                + "," + rule("PLANT-QUOTED", "not contains_all(\"AETERM\", keys=[\"A\"])") + "}}";
+        String json = "{\"rules\":{" + rule("PLANT-OK", "not contains_all(AETERM, [\"A\"])") + ","
+                + rule("PLANT-QUOTED", "not contains_all(\"AETERM\", [\"A\"])") + "}}";
         RulePackage pkg = RulePackageLoader.loadFromString(json);
         assertEquals(List.of(), classify("PLANT-OK", pkg.getRules().get("PLANT-OK")));
         List<String> refused = classify("PLANT-QUOTED", pkg.getRules().get("PLANT-QUOTED"));

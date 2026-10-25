@@ -84,7 +84,7 @@ nothing rather than erroring.
 ```yaml
 Check:
   expression: >-
-    TSPARMCD == "AGEMIN" and not empty(TSVAL) and invalid_duration(TSVAL, negative=false)
+    TSPARMCD == "AGEMIN" and not empty(TSVAL) and not is_valid_duration(TSVAL, negative=false)
 ```
 
 Three conjuncts, in the order the requirement listed them:
@@ -93,7 +93,7 @@ Three conjuncts, in the order the requirement listed them:
   comparison runs per row.
 - `not empty(TSVAL)` — `empty` is true for both a missing value and an empty string `""`. This
   is the conjunct that honours "an empty value is allowed".
-- `invalid_duration(TSVAL, negative=false)` — true when the text is not a valid ISO 8601
+- `not is_valid_duration(TSVAL, negative=false)` — true when the text is not a valid ISO 8601
   duration. `negative=false` rejects negative durations, which are syntactically legal ISO but
   meaningless as an age.
 

@@ -90,27 +90,21 @@ expression: not empty(AESEV) and AESEV != "MILD"
 > **Every bare `!=` against a literal deserves a second look.** Ask what the rule should say
 > about a row that has no value at all, then write that down explicitly.
 
-## The five presence predicates
+## The presence predicates
 
-These are the only functions that treat an empty string as though it were missing. That is
-their whole purpose — and `is_missing`, listed here because it is so easily mistaken for one of
-them, is the one that does **not**.
+`empty` is the only function that treats an empty string as though it were missing. That is its
+whole purpose — and `is_missing`, listed here because it is so easily mistaken for it, does
+**not**.
 
-| write | true when the value is | alias of |
-|---|---|---|
-| `empty(x)` | missing **or** `""` | — |
-| `is_missing(x)` | missing **only** — `""` is present | — |
-| `non_empty(x)` | anything else | — |
-| `present(x)` | anything else | `non_empty` |
-| `is_present(x)` | anything else | `non_empty` |
+| write | true when the value is |
+|---|---|
+| `empty(x)` | missing **or** `""` |
+| `not empty(x)` | anything else |
+| `is_missing(x)` | missing **only** — `""` is present |
 
-The aliases are exact: `present(TSVAL)` and `non_empty(TSVAL)` are the same call.
-
-> **Prefer the positive name with `not`.** Write `not empty(AESEV)`, not `non_empty(AESEV)`. A
-> negated name forces the reader to hold a double negative whenever it appears under a `not` or
-> beside an `and not`, and the corpus reads more consistently when negation is spelled once, in
-> one place. The two are interchangeable, so this is a style rule with no behavioural catch —
-> `empty` and `not empty` are the pair to reach for.
+> **The negation is spelled `not empty(x)`.** The former positive spellings `non_empty`, `present`
+> and `is_present` are retired (2026-10-25): each fails the rule's load with the hint *"write not
+> empty(…) (same meaning)"*.
 
 > **`is_missing` means "missing" — and only that** (rulings register `D50`).
 > `is_missing("")` is false;

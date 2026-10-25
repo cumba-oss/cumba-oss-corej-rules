@@ -1,6 +1,6 @@
 # Scope
 
-<!-- Grounded: Scope.java (six axes; Use_Case is a single String, @JsonAlias "Data Structures";
+<!-- Grounded: Scope.java (six axes; Use_Case is a single String; the spaced "Data Structures" is retired, PLAN-language-retirements R2;
      Scope.Variables rejected by loader gate R1; unknown keys -> gate R2),
      DomainScope (Include/Exclude/include_split_datasets), ClassScope, DataStructureScope,
      SubclassScope, DatasetScope (no split re-test, no include_split_datasets),
@@ -233,8 +233,9 @@ precisely so a wrong token cannot slip through — an unrecognised entry can nev
 value, so it would silently disable the rule (in `Include`) or do nothing at all (in `Exclude`).
 The loader rejects it by name instead.
 
-⚠ The canonical key spelling is `Data_Structures`. The upstream `Data Structures`, with a space,
-is accepted as an alias — prefer the canonical one.
+⚠ The key is spelled `Data_Structures`. The upstream `Data Structures`, with a space, is retired
+(2026-10-25): it fails the rule's load — *"retired field 'Scope.Data Structures': rename it to
+'Scope.Data_Structures' (the same scope)"*.
 
 ### A specialisation matches its base
 

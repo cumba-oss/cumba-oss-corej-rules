@@ -17,11 +17,11 @@ import org.junit.jupiter.api.io.TempDir;
 
 /**
  * Focused unit tests for {@link RuleSrcExpressionWriter} on synthetic fixtures: the byte-surgical
- * property (only the {@code Check:} block moves), the retired generic-presence residue and the
- * negative-presence canonicalisation ({@link net.cumba.corej.core.expr.PresenceSpelling}), and the
- * parked-rule handling. Since {@code PLAN-retire-corpus-transforms.md} phase 1 the writer accepts
- * only the expression-form corpus the flip produced — a legacy operator-leaf {@code Check} no
- * longer raises and is reported as unraisable. The whole-corpus figures live in
+ * property (only the {@code Check:} block moves), the retired generic-presence residue and the (no
+ * negative-presence canonicalisation since PLAN-language-retirements F7 / F8), and the parked-rule
+ * handling. Since {@code PLAN-retire-corpus-transforms.md} phase 1 the writer accepts only the
+ * expression-form corpus the flip produced — a legacy operator-leaf {@code Check} no longer raises
+ * and is reported as unraisable. The whole-corpus figures live in
  * {@link RuleSrcExpressionWriterCorpusTest}.
  */
 class RuleSrcExpressionWriterTest
@@ -52,7 +52,7 @@ class RuleSrcExpressionWriterTest
      */
     private static final String AUTHORED_CHECK = """
             Check:
-              expression: 'var_not_exists("AESTDTC") or not empty(AETERM) and AESEV == "MILD"'
+              expression: 'not var_exists("AESTDTC") or not empty(AETERM) and AESEV == "MILD"'
             """;
 
     private static final String SUFFIX = """
@@ -138,32 +138,6 @@ class RuleSrcExpressionWriterTest
         assertFalse(RuleSrcExpressionWriter
                 .carriesGenericPresenceCall(net.cumba.corej.core.expr.CheckExpressionParser
                         .parse("var_exists(\"AETERM\") and not empty(AETERM)")));
-    }
-
-    // ---- the negative presence spelling (§5 correction, kept explicit) --------
-
-
-    /**
-     * An authored negative presence call must write the <em>shipped</em> spelling
-     * {@code not ds_exists(...)} / {@code not var_exists(...)} — the shipped corpus carries zero
-     * {@code ds_not_exists(}/{@code var_not_exists(} calls. This is
-     * {@link net.cumba.corej.core.expr.PresenceSpelling} applied in the writer's canonical
-     * rendering.
-     */
-    @Test
-    void anAuthoredNegativePresenceSpellingWritesTheCanonicalForm()
-    {
-        String expressionFixture = PREFIX + """
-                Check:
-                  expression: >-
-                    var_not_exists("AETERM") or ds_not_exists("ADSL") and not empty(AETERM)
-                """ + SUFFIX;
-        Conversion expression = RuleSrcExpressionWriter
-                .convertFile(Path.of("CDISC", "CDISC-ZZ0201.yaml"), expressionFixture);
-        assertEquals("not var_exists(\"AETERM\") or not ds_exists(\"ADSL\") and not empty(AETERM)",
-                expression.expression());
-        assertFalse(expression.divergentFromPlainRaise(),
-                "the plain raise is canonicalised the same way, so nothing diverges");
     }
 
     // ---- parked-rule handling ---------------------------------------------

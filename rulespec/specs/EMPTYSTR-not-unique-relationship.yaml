@@ -8,7 +8,8 @@ description: |
   ARMCD key maps to {1,2} but, being empty, is never added to the map nor flagged,
   so coreJ emits 0 violations — matching Python (dataframe_operators.py:1232-1357,
   which skips a ""/null key via `if key_val == "": continue` and excludes it from
-  the flagged set `v != "" and v is not None`).
+  the flagged set `v != "" and v is not None`). Spelled
+  not is_unique_relationship(X, keys=[Y]) since PLAN-language-retirements F4 / P4.
 
   J1 REVERSED the earlier D.12 "deliberate divergence" decision (coreJ used to flag
   the ""-key rows): coreJ now aligns with Python. The genuine "code present / decode
@@ -19,7 +20,7 @@ python_notes: |
   matches this (empty keys excluded). Aligned — no divergence.
 python_source: PLAN-empty-string-membership-parity.md (D.12); PLAN-java-parity-defect-fixes.md (J1)
 check:
-  expression: 'not is_unique_relationship(ARMCD, ARM)'
+  expression: 'not is_unique_relationship(ARMCD, keys=[ARM])'
 datasets:
   TA:
     row_key: [STUDYID, ARMCD, TAETORD]

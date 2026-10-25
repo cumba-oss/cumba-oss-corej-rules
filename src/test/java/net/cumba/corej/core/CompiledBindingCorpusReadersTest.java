@@ -66,7 +66,7 @@ class CompiledBindingCorpusReadersTest
     @Test
     void c5_aCompiledBindingIsAPresenceProbeOfTheDatasetItReads()
     {
-        Rule rule = rule("var_not_exists($d) or AESEV == \"X\"", binding("$d", "DM.RFSTDTC"));
+        Rule rule = rule("not var_exists($d) or AESEV == \"X\"", binding("$d", "DM.RFSTDTC"));
         List<GuardPositionAudit.PresenceLeaf> leaves = GuardPositionAudit
                 .presenceLeavesIgnoringReadsElsewhere(rule);
         assertEquals(1, leaves.size(), "the $-name resolves through the binding: " + leaves);

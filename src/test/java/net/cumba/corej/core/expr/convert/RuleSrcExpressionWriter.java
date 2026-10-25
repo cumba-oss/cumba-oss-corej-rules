@@ -23,7 +23,6 @@ import net.cumba.corej.authoring.RulePackageConverter;
 import net.cumba.corej.core.expr.CheckExpressionParser;
 import net.cumba.corej.core.expr.ExpressionException;
 import net.cumba.corej.core.expr.ExpressionPrinter;
-import net.cumba.corej.core.expr.PresenceSpelling;
 import net.cumba.corej.core.expr.ast.Expr;
 import net.cumba.corej.core.model.CheckCondition;
 import net.cumba.corej.core.model.Executability;
@@ -44,10 +43,10 @@ import org.jspecify.annotations.Nullable;
  * <li>raises each authored {@code Check} through the production path — type-free since phase 1 of
  * {@code PLAN-leaf-scope-domain-inference.md}: every presence leaf spells its own fact
  * ({@code ds_exists} / {@code var_exists}), the generic {@code exists} being rejected at load;</li>
- * <li><b>canonicalises the negative presence spelling</b> ({@link PresenceSpelling}):
- * {@code ds_not_exists(X)} is written {@code not ds_exists(X)} — the invariant the retired
- * assembler lowering used to produce as a by-product ({@code rules/} carries zero negative-spelling
- * calls), now kept explicitly here and policed by the corpus drift test;</li>
+ * <li>(the negative presence spelling {@code not ds_exists(X)} is the only one since the twins
+ * {@code ds_not_exists} / {@code var_not_exists} are load errors —
+ * {@code PLAN-language-retirements} F7 / F8 — so the writer's former {@code PresenceSpelling}
+ * rewrite is gone);</li>
  * <li>normalises via {@code print(parse(print(...)))} and verifies the result is a
  * {@code print ∘ parse} fixed point;</li>
  * <li>routes each Check through the production path
@@ -196,10 +195,10 @@ public final class RuleSrcExpressionWriter
     /**
      * {@link #run(Path, Path)} with a one-shot AST transform applied to every non-curated
      * expression between the parse and the canonical print — the hook a corpus <em>migration</em>
-     * uses (e.g. {@link UniqueSetFlattener}, Plan A Phase 2). The transform runs after
-     * {@link PresenceSpelling#canonical} and before the {@code print ∘ parse} fixed-point check, so
-     * whatever it produces must print canonically. A curated special whose text the transform would
-     * move is a stop-and-report finding (see {@link #convertFile}).
+     * uses (e.g. {@link UniqueSetFlattener}, Plan A Phase 2). The transform runs before the
+     * {@code print ∘ parse} fixed-point check, so whatever it produces must print canonically. A
+     * curated special whose text the transform would move is a stop-and-report finding (see
+     * {@link #convertFile}).
      *
      * @param transform
      *            the Expr → Expr rewrite; {@link UnaryOperator#identity()} for the plain writer
@@ -604,8 +603,7 @@ public final class RuleSrcExpressionWriter
     {
         try
         {
-            return ExpressionPrinter.print(
-                    PresenceSpelling.canonical(net.cumba.corej.core.CheckExprUnits.toExpr(check)));
+            return ExpressionPrinter.print(net.cumba.corej.core.CheckExprUnits.toExpr(check));
         }
         catch (ExpressionException | IllegalStateException _)
         {
@@ -695,13 +693,11 @@ public final class RuleSrcExpressionWriter
 
 
     /**
-     * {@link #reprint} after the {@link PresenceSpelling} rewrite and the caller's migration
-     * transform — the canonical text.
+     * {@link #reprint} after the caller's migration transform — the canonical text.
      */
     private static String canonicalise(String text, UnaryOperator<Expr> transform)
     {
-        return ExpressionPrinter.print(
-                transform.apply(PresenceSpelling.canonical(CheckExpressionParser.parse(text))));
+        return ExpressionPrinter.print(transform.apply(CheckExpressionParser.parse(text)));
     }
 
 

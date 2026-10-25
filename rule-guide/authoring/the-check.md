@@ -48,7 +48,7 @@ it lets an expression wrap without introducing escapes:
 Check:
   expression: >-
     TSPARMCD == "AGEMAX" and not empty(TSVAL)
-    and invalid_duration(TSVAL, negative=false)
+    and not is_valid_duration(TSVAL, negative=false)
 ```
 
 Everything the expression may contain — operators, functions, accessors, literals — is in
@@ -160,7 +160,7 @@ all.
 Precondition:
   expression: 'DOMAIN == "TS"'
 Check:
-  expression: 'invalid_duration(TSVAL, negative=false)'
+  expression: 'not is_valid_duration(TSVAL, negative=false)'
 ```
 
 It takes exactly the same forms as a check — `expression`, `all`, `any`, `not` — and it is

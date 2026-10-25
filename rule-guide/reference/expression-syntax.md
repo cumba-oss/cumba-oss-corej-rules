@@ -133,11 +133,12 @@ reserved.
 ### 4. A builtin
 
 ```yaml
-variable_value_length
+library_variable_label_values
 ```
 
 A value the engine supplies directly, without a call — see
-[Builtin operands](#builtin-operands).
+[Builtin operands](#builtin-operands). Almost every builtin operand is retired in expressions (write
+its accessor call); they remain `Output_Variables` report columns.
 
 ## Literals
 
@@ -323,7 +324,7 @@ What *is* boolean, and can therefore stand on its own or be combined:
 | | example |
 |---|---|
 | a comparison | `AESTDY < 1` |
-| a boolean-valued [function](#functions) | `empty(AESEV)` · `var_exists("AESEV")` · `is_unique_value(USUBJID)` |
+| a boolean-valued [function](#functions) | `empty(AESEV)` · `var_exists("AESEV")` · `is_unique_set([USUBJID])` |
 | the [join-match flag](#3-a-join-match-flag) | `AE._matched_` |
 | a boolean [metadata accessor](#the-metadata-accessors-take-a-level) | `var_has_codelist` |
 | a `$`-binding whose expression is a condition — `$v`, `not $v` | `$v: (AETERM == "X")` … `not $v` |
@@ -406,7 +407,7 @@ VISITNUM in [1, 2, 3]              # NUMERIC membership
 > because the *list* is all-numeric — a `$`-binding on the left changes nothing. What makes a
 > membership textual is a dynamic set on the **right**.
 
-`upper(X) in [...]` — or `upcase(X) in [...]`, its alias — folds the **probe only**: `upper` /
+`upper(X) in [...]` folds the **probe only**: `upper` /
 `lower` are plain functions, the members are matched as written, and a literal member not in the
 fold's case fails the rule's load (owner ruling `SVY OQ6`, 2026-10-16; until then the members were
 folded too). A case-insensitive membership folds both sides: `upper(X) in upper($list)`.
@@ -426,7 +427,7 @@ dataset-level expression at its operand slots, judged alike bound and inline); [
 element by element — a `$`-list, a per-row list, and the values of several columns read with
 [`values`](functions.md#values) (`upper(values([X, Y]))`; `upper([X, Y])` with bare names fails to
 load, since `[X, Y]` is a list of column *names*). So do the other scalar value functions:
-`len` / `length`, `trim`, `normalize_space`, `char`, `prefix`, `suffix`,
+`len`, `trim`, `normalize_space`, `char`, `prefix`, `suffix`,
 `substring`, `lpad`, `str`, `num`, `abs`, `ceil`, `floor`, `round`, `year`, `month`, `day`, `date`,
 `time`, `earliest_possible` and `latest_possible` each answer a list of the same length over a list
 at their first argument (`len(values([X, Y]))`, `trim(split_by(X, ","))`, `date($dates)`), every
@@ -443,7 +444,7 @@ member — by the date / time rule for `date(…)` / `time(…)`, numerically ag
 `num(…)` and every function whose answer is a number (`abs`, `round`, `len`, `year`, …: `abs($n)
 in [10]` over a list holding `-10` is a member, as `abs(-10) in [10]` is). A lifted number is a
 typed number in the list and renders as a dataset-level number does — `[10, 2.5]`, never
-`[10.0, 2.5]`. `count` / `size` stay a list's cardinality. The sixteen element-wise **predicates**
+`[10.0, 2.5]`. `count` stays a list's cardinality. The eleven element-wise **predicates**
 (`is_valid_date`, `is_numeric`, … — [`functions.md`](functions.md#quantifiers-over-joined-rows)) lift
 the same way and answer a list of booleans for `any` / `all` / `none`:
 `any(is_valid_date(values([--STDTC, --ENDTC])))`. A name **test** folds the name it tests: `ends_with(upper(varname()), "FL")`,
@@ -545,9 +546,9 @@ the few read by keyword only or by position only that [Arguments](#arguments) li
 |---|---|---|
 | [`available(op)`](functions.md#available) | boolean | True when the named binding produced a result at all |
 | [`coalesce(a, b[, c])`](functions.md#coalesce) | value | The first operand that is neither missing nor `""` |
-| [`ds_exists(x)`](functions.md#ds_exists) | boolean | True when the named dataset is present in the run. A negated spelling `ds_not_exists(x)` exists; prefer `not ds_exists(x)`. |
-| [`empty(x)`](functions.md#empty) | boolean | True when the value is missing or `""`. (`is_missing` is true only for a genuine missing.) The positive spellings `non_empty` / `present` / `is_present` exist; prefer `not empty(x)`. |
-| [`var_exists(x)`](functions.md#var_exists) | boolean | True when the named column exists; accepts a `--` wildcard, a dotted cross-dataset name, a SUPP QNAM pivot, a `${…}` substitution and a computed name (`var_exists(concat("ADSL.TRT", printf("%02d", APERIOD), "P"))` — per row; a missing name makes `var_exists` and `var_not_exists` both false, so `not var_exists(…)` is true there: guard it with `not empty(…)`). Through a `$`-binding it answers as the binding's expression written in place. A negated spelling `var_not_exists(x)` exists; for a written name prefer `not var_exists(x)`. |
+| [`ds_exists(x)`](functions.md#ds_exists) | boolean | True when the named dataset is present in the run. Its negation is written `not ds_exists(x)`. |
+| [`empty(x)`](functions.md#empty) | boolean | True when the value is missing or `""`. (`is_missing` is true only for a genuine missing.) Its negation is written `not empty(x)`. |
+| [`var_exists(x)`](functions.md#var_exists) | boolean | True when the named column exists; accepts a `--` wildcard, a dotted cross-dataset name, a SUPP QNAM pivot, a `${…}` substitution and a computed name (`var_exists(concat("ADSL.TRT", printf("%02d", APERIOD), "P"))` — per row; a missing name makes `var_exists` false, so `not var_exists(…)` is true there: guard it with `not empty(…)`). Through a `$`-binding it answers as the binding's expression written in place. Its negation is written `not var_exists(x)`. |
 | [`var_is_empty(x)`](functions.md#var_is_empty) | boolean | True when the column is absent, or present and blank (`""` or missing) on every record (renamed from `var_is_null`) |
 | [`var_is_single_value(x)`](functions.md#var_is_single_value) | boolean | True when every row holds the same value in the column, over at least one row |
 | [`var_is_all_missing(x)`](functions.md#var_is_all_missing) | boolean | True when every cell of the column is a missing value (`""` is not missing) |
@@ -557,30 +558,26 @@ the few read by keyword only or by position only that [Arguments](#arguments) li
 | function | returns | what it does |
 |---|---|---|
 | [`concat(a, b[, c])`](functions.md#concat) | value | Joins two or three values into one string; a missing operand makes the result that missing (`D36`) |
-| [`contains(x, needle)`](functions.md#contains) | boolean | True when `needle` occurs anywhere in `x`; `needle` may vary per row. A negated spelling `does_not_contain(x, needle)` exists; prefer `not contains(x, needle)`. `needle` is one value: a list there fails to load — write `contains_any(x, list)` (`starts_with` / `ends_with` have no list form). |
-| [`count(x)`](functions.md#count) | value | Number of elements in a list-valued operand — 1 for a present scalar, 0 for missing or `""`. Also spelled `size`. |
+| [`contains(x, needle)`](functions.md#contains) | boolean | True when `needle` occurs anywhere in `x`; `needle` may vary per row. Its negation is written `not contains(x, needle)`. `needle` is one value: a list there fails to load — write `contains_any(x, list)` (`starts_with` / `ends_with` have no list form). |
+| [`count(x)`](functions.md#count) | value | Number of elements in a list-valued operand — 1 for a present scalar, 0 for missing or `""`. |
 | [`does_not_equal_string_part(name, value, regex=)`](functions.md#does_not_equal_string_part) | boolean | True when `value` differs from capture-group 1 of `regex=` applied to `name` |
 | [`ends_with(x, needle)`](functions.md#ends_with) | boolean | True when `x` ends with `needle`; `needle` may vary per row |
 | [`equalsIgnoreCase(x, y)`](functions.md#equalsignorecase) | boolean | Case-insensitive string equality; two empties match |
 | [`has_alpha(x)`](functions.md#has_alpha) | boolean | True when `x` contains any ASCII letter |
 | [`has_digit(x)`](functions.md#has_digit) | boolean | True when `x` contains any ASCII digit |
-| [`has_equal_length(name, n)`](functions.md#has_equal_length) | boolean | True when the value's length equals `n`. A negated spelling `has_not_equal_length(name, n)` exists; prefer `not has_equal_length(name, n)`. `n` may be a number, numeric text or a per-row column. |
-| [`imatches(x, /re/)`](functions.md#imatches) | boolean | Case-insensitive unanchored regex search |
 | [`is_valid_name(x)`](functions.md#is_valid_name) | boolean | True when `x` is a valid uppercase SAS name of 1–8 characters |
 | [`is_valid_testcd(x)`](functions.md#is_valid_testcd) | boolean | True when `x` is 1–8 characters starting with a letter or underscore |
-| [`len(x[, unit=, encoding=])`](functions.md#len) | value | Length of the value in characters (Unicode code points); `len("") = 0`. Also spelled `length`. `unit="bytes"` counts the value encoded in `encoding=` (default: the table's own `Encoding`; none or `MIXED` ⇒ missing) |
-| [`lower(x)`](functions.md#lower) | value | The value lower-cased. Also spelled `lowcase`. |
+| [`len(x[, unit=, encoding=])`](functions.md#len) | value | Length of the value in characters (Unicode code points); `len("") = 0`. `unit="bytes"` counts the value encoded in `encoding=` (default: the table's own `Encoding`; none or `MIXED` ⇒ missing) |
+| [`lower(x)`](functions.md#lower) | value | The value lower-cased. |
 | [`max_value_length([name][, unit=, encoding=])`](functions.md#max_value_length) | value | The longest value stored in the column, across all rows — characters, or with `unit="bytes"` bytes once encoded (`encoding=`, default the table's own `Encoding`; none or `MIXED` ⇒ missing) |
 | [`normalize_space(x)`](functions.md#normalize_space) | value | Trims the value and collapses each run of internal whitespace to a single space |
 | [`prefix(x, n)`](functions.md#prefix) | value | The first `n` characters; a shorter value is returned whole |
-| [`prefix_matches(x, /re/[, n])`](functions.md#prefix_matches) | boolean | True when the first `n` characters match the regex, anchored; without `n`, the whole value |
 | [`split_by(x, "delimiter")`](functions.md#split_by) | value | Splits the value on a literal delimiter into a list of tokens |
 | [`starts_with(x, needle)`](functions.md#starts_with) | boolean | True when `x` begins with `needle` |
 | [`substring(x, start[, length])`](functions.md#substring) | value | The substring starting at `start` for `length` characters; 1-based, as in SAS |
 | [`suffix(x, n)`](functions.md#suffix) | value | The last `n` characters; a shorter value is returned whole |
-| [`suffix_matches(x, /re/[, n])`](functions.md#suffix_matches) | boolean | True when the last `n` characters match the regex, anchored; without `n`, the whole value |
 | [`trim(x)`](functions.md#trim) | value | The value with leading and trailing whitespace removed |
-| [`upper(x)`](functions.md#upper) | value | The value upper-cased. Also spelled `upcase`. |
+| [`upper(x)`](functions.md#upper) | value | The value upper-cased. |
 
 ### Numbers and arithmetic
 
@@ -590,7 +587,7 @@ the few read by keyword only or by position only that [Arguments](#arguments) li
 | [`between(x, lo, hi)`](functions.md#between) | boolean | True when `lo <= x <= hi`, inclusive |
 | [`ceil(x)`](functions.md#ceil) | value | The smallest integer not less than `x` |
 | [`floor(x)`](functions.md#floor) | value | The largest integer not greater than `x` |
-| [`is_integer(x)`](functions.md#is_integer) | boolean | True when the value is a finite whole number. A negated spelling `is_not_integer(x)` exists; prefer `not is_integer(x)`. |
+| [`is_integer(x)`](functions.md#is_integer) | boolean | True when the value is a finite whole number. Its negation is written `not is_integer(x)`. |
 | [`is_numeric(x)`](functions.md#is_numeric) | boolean | True when the value is a number — a numeric cell, or text parsing as a finite decimal (sign, exponent, bare point); surrounding blanks, an `f`/`d` suffix and a hex float are not numbers (GS4 (b)); there is no `is_not_numeric` — write `not is_numeric(x)` |
 | [`minus(value, subtract=)`](functions.md#minus) | value | The set difference of two dataset-level lists — the members of `value` not in `subtract`; a tuple member compares structurally |
 | [`union(first, second, …)`](functions.md#union) | value | The set union of two or more dataset-level lists, in order of first occurrence; lists only, one element shape |
@@ -610,10 +607,10 @@ the few read by keyword only or by position only that [Arguments](#arguments) li
 | [`earliest_possible(x)`](functions.md#earliest_possible) | value | The earliest instant an incomplete value could denote |
 | [`interval_uncertainty_precision_mismatch(name, delimiter=)`](functions.md#interval_uncertainty_precision_mismatch) | boolean | True when the two halves of an ISO `a/b` interval of uncertainty are stated at different precisions |
 | [`is_complete_date(x)`](functions.md#is_complete_date) | boolean | True when every date component is present |
-| [`is_complete_date_part(x)`](functions.md#is_complete_date_part) | boolean | True when the leading `YYYY-MM-DD` portion is complete, ignoring any time. A negated spelling `is_not_complete_date_part(x)` exists; prefer `not is_complete_date_part(x)`. |
-| [`is_partial_date(x)`](functions.md#is_partial_date) | boolean | True when the value is calendar-valid but has missing components. Also spelled `is_incomplete_date`. |
-| [`is_valid_date(x)`](functions.md#is_valid_date) | boolean | True when the value is a calendar-valid ISO date at any precision. A negated spelling `invalid_date(x)` exists; prefer `not is_valid_date(x)`. |
-| [`is_valid_duration(x)`](functions.md#is_valid_duration) | boolean | True when the value is a valid ISO-8601 duration. A negated spelling `invalid_duration(x[, negative=])` exists; prefer `not is_valid_duration(x)`. `negative=` decides whether a negative duration counts. |
+| [`is_complete_date_part(x)`](functions.md#is_complete_date_part) | boolean | True when the leading `YYYY-MM-DD` portion is complete, ignoring any time. Its negation is written `not is_complete_date_part(x)`. |
+| [`is_partial_date(x)`](functions.md#is_partial_date) | boolean | True when the value is calendar-valid but has missing components. |
+| [`is_valid_date(x)`](functions.md#is_valid_date) | boolean | True when the value is a calendar-valid ISO date at any precision. Its negation is written `not is_valid_date(x)` (it fires on a missing value and on `""`). |
+| [`is_valid_duration(x, negative=)`](functions.md#is_valid_duration) | boolean | True when the value is a valid ISO-8601 duration. `negative=` (default `false`) decides whether a negative duration counts. Its negation is written `not is_valid_duration(x, negative=B)`. |
 | [`latest_date(a, b)`](functions.md#latest_date) | value | The later of two dates, with `max_date`'s candidate and determinability rules; a missing or blank argument is skipped |
 | [`latest_possible(x)`](functions.md#latest_possible) | value | The latest instant an incomplete value could denote |
 | [`month(x)`](functions.md#month) | value | The month component of an ISO value, or missing |
@@ -647,23 +644,22 @@ the few read by keyword only or by position only that [Arguments](#arguments) li
 | [`has_same_values(name)`](functions.md#has_same_values) | boolean | True on every row when the column has at most one distinct value |
 | [`inconsistent_enumerated_columns(name)`](functions.md#inconsistent_enumerated_columns) | boolean | True when the numbered series `name`, `name1`, `name2` … has a gap |
 | [`is_inconsistent_across_dataset(name, keys=[…], include_empty=)`](functions.md#is_inconsistent_across_dataset) | boolean | True on the minority rows of a group that disagrees; blank targets excluded unless `include_empty=true` |
-| [`is_unique_relationship(a, b)`](functions.md#is_unique_relationship) | boolean | True when `a` and `b` are in a strict one-to-one relationship. A negated spelling `is_not_unique_relationship(a, b)` exists; prefer `not is_unique_relationship(a, b)`. A blank key or value is excluded. |
-| [`is_unique_set([V1, V2, …])`](functions.md#is_unique_set) | boolean | True when the tuple of the listed columns occurs exactly once. A negated spelling `is_not_unique_set([…])` exists; prefer `not is_unique_set([…])`. An absent member is dropped, `""` is a real component; a per-row expression member is a value key component, a `duration(X)` member keys by its hull. |
+| [`is_unique_relationship(a, keys=[b, …])`](functions.md#is_unique_relationship) | boolean | True when `a` and `b` are in a strict one-to-one relationship. Its negation is written `not is_unique_relationship(a, keys=[b])`. A blank key or value is excluded. |
+| [`is_unique_set([V1, V2, …])`](functions.md#is_unique_set) | boolean | True when the tuple of the listed columns occurs exactly once. Its negation is written `not is_unique_set([…])`. An absent member is dropped, `""` is a real component; a per-row expression member is a value key component, a `duration(X)` member keys by its hull. |
 | [`is_not_unique_member_set(members=[…], group=[…])`](functions.md#is_not_unique_member_set) | boolean | True on every row of a group whose set of distinct `members` tuples equals another group's — two pools with the same subjects, two taxonomies with the same pairs |
-| [`is_unique_value(name)`](functions.md#is_unique_value) | boolean | True when the value occurs exactly once in the column. A negated spelling `is_not_unique_value(name)` exists; prefer `not is_unique_value(name)`. |
 
 ### Sets and ordering
 
 | function | returns | what it does |
 |---|---|---|
-| [`contains_all(source, required | keys=[…])`](functions.md#contains_all) | boolean | True when the source's distinct values include every value in `required` / `keys=`. A negated spelling `not_contains_all(source, keys=[…])` exists; prefer `not contains_all(source, keys=[…])`. |
+| [`contains_all(source, required)`](functions.md#contains_all) | boolean | True when the source's distinct values include every value in `required`. Its negation is written `not contains_all(source, required)`. |
 | [`collapse_runs(list)`](functions.md#collapse_runs) | value (a list) | The list with adjacent duplicates collapsed |
 | [`has_next_corresponding_record(name, value, within=, by=, keep_missings=, relation=)`](functions.md#has_next_corresponding_record) | boolean | True when a following record in the group matches under `relation=`; authored under `not` |
 | [`is_increasing(list)`](functions.md#is_increasing) | boolean | True when every element is strictly greater than its predecessor — numerically when every element is a number, else as text; a missing element answers false |
-| [`is_ordered_subset_of(name, value)`](functions.md#is_ordered_subset_of) | boolean | True when the `name` list appears in the `value` list in the same order (gaps allowed). A negated spelling `is_not_ordered_subset_of(name, value)` exists; prefer `not is_ordered_subset_of(name, value)`. |
-| [`is_prefix_of(a, b)`](functions.md#is_prefix_of) | boolean | True when `a`'s elements equal `b`'s first elements. A negated spelling `is_not_prefix_of(a, b)` exists; prefer `not is_prefix_of(a, b)`. |
+| [`is_ordered_subset_of(name, value)`](functions.md#is_ordered_subset_of) | boolean | True when the `name` list appears in the `value` list in the same order (gaps allowed). Its negation is written `not is_ordered_subset_of(name, value)`. |
+| [`is_prefix_of(a, b)`](functions.md#is_prefix_of) | boolean | True when `a`'s elements equal `b`'s first elements. Its negation is written `not is_prefix_of(a, b)` (true on a missing list). |
 | [`is_sorted_by(target, by=[asc(col)[, nulls=]], within=)`](functions.md#is_sorted_by) | boolean | True when the target is sorted by `by=`; authored under `not`, it fires the whole unsorted group |
-| [`shares_elements_with($a, $b)`](functions.md#shares_elements_with) | boolean | True when the two lists have at least one member in common. A negated spelling `shares_no_elements_with($a, $b)` exists; prefer `not shares_elements_with($a, $b)`. |
+| [`shares_elements_with($a, $b)`](functions.md#shares_elements_with) | boolean | True when the two lists have at least one member in common. Its negation is written `not shares_elements_with($a, $b)`. |
 
 ### Quantifiers over joined rows
 
@@ -860,7 +856,7 @@ A builtin operand is a bare name you use where a value is expected, with **no ca
 arguments**:
 
 ```yaml
-expression: 'variable_value_length > define_vlm_length'
+Output_Variables: [variable_name, variable_value, define_vlm_length]
 ```
 
 **44 of the 65 are a [metadata accessor](#the-metadata-accessors-take-a-level) with the level
@@ -868,16 +864,22 @@ baked into the name** — `<level-prefix><scope>_<attribute>`, with no prefix fo
 for Define-XML and `library_` for the CDISC Library — and `library_variable_label_template` is
 `label_template("LIBRARY")` the same way. **These 45 are retired in expressions**:
 written in a Check, a binding or a `Match_Datasets` Filter, one fails the rule's load naming the
-accessor to write — *"retired operand 'dataset_name': the metadata aliases were retired in
+accessor to write — *"retired operand 'dataset_name': the bare metadata operands were retired in
 expressions — write ds_name() (same value); 'dataset_name' stays valid as an Output_Variables report
 column"*. Write the accessor call: `ds_name()`, `var_label()`, `var_codelist_coded_codes("DEFINE")`.
 They stay valid **`Output_Variables`** report columns, which is what their rows below are for.
 
-The other 20 are their own things: the `define_vlm_*` family (value-level metadata, a scope of its
-own), the per-row value accessors, the declared and stored lengths (`variable_size`,
-`variable_max_size`), two list variants, the `*_decode_matches` / `*_code_pair_matches` pair —
-which are also callable — plus `dataset_metadata` and `record_count`. They stay legal in
-expressions.
+**Seventeen of the other 20 are retired in expressions too** (2026-10-25): the current-variable
+anchor `variable_name` (write `varname()`), the row value `variable_value` (write `value()` — the
+bare operand read a missing value in an expression, on every row), the declared and stored lengths
+`variable_size` / `variable_max_size` (`var_length()` / `max_value_length()`), the `define_vlm_*`
+family and `variable_value_length` (`vlm_<attribute>()`), `record_count` (`record_count()`) and the
+`*_decode_matches` / `*_code_pair_matches` pair (the call of the same name). The load error names the
+call — *"retired operand 'variable_name': the bare metadata operands were retired in expressions —
+write varname() (same value); 'variable_name' stays valid as an Output_Variables report column"*.
+They stay valid `Output_Variables` report columns. Three stay legal in expressions:
+`dataset_metadata` and the two list variants `library_variable_label_values` /
+`library_variable_data_type_values`.
 
 | operand | type | what it is |
 |---|---|---|
@@ -896,7 +898,7 @@ expressions.
 | `define_variable_codelist_extended_values` | string | Retired in expressions — write `var_codelist_extended_values("DEFINE")`; an `Output_Variables` report column |
 | `define_variable_core` | string | Retired in expressions — write `var_core("DEFINE")`; an `Output_Variables` report column |
 | `define_variable_data_type` | value | Retired in expressions — write `var_type("DEFINE")`; an `Output_Variables` report column |
-| `define_variable_decode_matches` | value | Operand form of the §5 decode matcher |
+| `define_variable_decode_matches` | value | Retired in expressions — write `define_variable_decode_matches()`; an `Output_Variables` report column |
 | `define_variable_external_dictionary` | string | Retired in expressions — write `var_external_dictionary("DEFINE")`; an `Output_Variables` report column |
 | `define_variable_external_dictionary_version` | string | Retired in expressions — write `var_external_dictionary_version("DEFINE")`; an `Output_Variables` report column |
 | `define_variable_has_codelist` | boolean | Retired in expressions — write `var_has_codelist("DEFINE")`; an `Output_Variables` report column |
@@ -908,20 +910,20 @@ expressions.
 | `define_variable_ordinal` | number | Retired in expressions — write `var_ordinal("DEFINE")`; an `Output_Variables` report column |
 | `define_variable_origin_type` | string | Retired in expressions — write `var_origin_type("DEFINE")`; an `Output_Variables` report column |
 | `define_variable_role` | string | Retired in expressions — write `var_role("DEFINE")`; an `Output_Variables` report column |
-| `define_vlm_codelist_coded_codes` | value | The `vlm_codelist_coded_codes` value-level match, without a call |
-| `define_vlm_codelist_coded_values` | value | The `vlm_codelist_coded_values` value-level match, without a call |
-| `define_vlm_codelist_extensible` | value | The `vlm_codelist_extensible` value-level match, without a call |
-| `define_vlm_data_type` | value | Operand form of `vlm_data_type` (§7) |
-| `define_vlm_decode_matches` | value | The `vlm_decode_matches` value-level match, without a call |
-| `define_vlm_has_codelist` | value | The `vlm_has_codelist` value-level match, without a call |
-| `define_vlm_length` | value | The `vlm_length` value-level match, without a call |
-| `define_vlm_mandatory` | value | The `vlm_mandatory` value-level match, without a call |
-| `define_vlm_type_conforms` | value | The `vlm_type_conforms` value-level match, without a call |
+| `define_vlm_codelist_coded_codes` | value | Retired in expressions — write `vlm_codelist_coded_codes()`; an `Output_Variables` report column |
+| `define_vlm_codelist_coded_values` | value | Retired in expressions — write `vlm_codelist_coded_values()`; an `Output_Variables` report column |
+| `define_vlm_codelist_extensible` | value | Retired in expressions — write `vlm_codelist_extensible()`; an `Output_Variables` report column |
+| `define_vlm_data_type` | value | Retired in expressions — write `vlm_data_type()`; an `Output_Variables` report column |
+| `define_vlm_decode_matches` | value | Retired in expressions — write `vlm_decode_matches()`; an `Output_Variables` report column |
+| `define_vlm_has_codelist` | value | Retired in expressions — write `vlm_has_codelist()`; an `Output_Variables` report column |
+| `define_vlm_length` | value | Retired in expressions — write `vlm_length()`; an `Output_Variables` report column |
+| `define_vlm_mandatory` | value | Retired in expressions — write `vlm_mandatory()`; an `Output_Variables` report column |
+| `define_vlm_type_conforms` | value | Retired in expressions — write `vlm_type_conforms()`; an `Output_Variables` report column |
 | `library_dataset_class` | string | Retired in expressions — write `ds_class("LIBRARY")`; an `Output_Variables` report column |
 | `library_dataset_label` | string | Retired in expressions — write `ds_label("LIBRARY")`; an `Output_Variables` report column |
 | `library_dataset_name` | string | Retired in expressions — write `ds_name("LIBRARY")`; an `Output_Variables` report column |
 | `library_variable_ccode` | string | Retired in expressions — write `var_ccode("LIBRARY")`; an `Output_Variables` report column |
-| `library_variable_code_pair_matches` | value | Operand form of the §7 CT pair predicate |
+| `library_variable_code_pair_matches` | value | Retired in expressions — write `library_variable_code_pair_matches()`; an `Output_Variables` report column |
 | `library_variable_codelist` | string | Retired in expressions — write `var_codelist("LIBRARY")`; an `Output_Variables` report column |
 | `library_variable_codelist_coded_codes` | string | Retired in expressions — write `var_codelist_coded_codes("LIBRARY")`; an `Output_Variables` report column |
 | `library_variable_codelist_coded_values` | string | Retired in expressions — write `var_codelist_coded_values("LIBRARY")`; an `Output_Variables` report column |
@@ -936,16 +938,16 @@ expressions.
 | `library_variable_name` | string | Retired in expressions — write `var_name("LIBRARY")`; an `Output_Variables` report column |
 | `library_variable_ordinal` | number | Retired in expressions — write `var_ordinal("LIBRARY")`; an `Output_Variables` report column |
 | `library_variable_role` | string | Retired in expressions — write `var_role("LIBRARY")`; an `Output_Variables` report column |
-| `record_count` | number | The number of rows in the dataset, with no call |
+| `record_count` | number | Retired in expressions — write `record_count()`; an `Output_Variables` report column |
 | `variable_data_type` | value | Retired in expressions — write `var_type()`; an `Output_Variables` report column |
 | `variable_format` | string | Retired in expressions — write `var_format()`; an `Output_Variables` report column |
 | `variable_label` | string | Retired in expressions — write `var_label()`; an `Output_Variables` report column |
 | `variable_length` | number | Retired in expressions — write `var_length()`; an `Output_Variables` report column |
-| `variable_max_size` | value | The longest value stored in the current variable |
-| `variable_name` | string | The current variable's name — the operand form of `varname()` |
-| `variable_size` | value | The declared length of the current variable |
-| `variable_value` | value | The current variable's value for this row — the operand form of `value()` |
-| `variable_value_length` | value | The length of the current variable's value for this row |
+| `variable_max_size` | value | Retired in expressions — write `max_value_length()`; an `Output_Variables` report column |
+| `variable_name` | string | Retired in expressions — write `varname()`; an `Output_Variables` report column |
+| `variable_size` | value | Retired in expressions — write `var_length()`; an `Output_Variables` report column |
+| `variable_value` | value | Retired in expressions — write `value()`; an `Output_Variables` report column |
+| `variable_value_length` | value | Retired in expressions — write `vlm_value_length()`; an `Output_Variables` report column |
 
 ## Arguments
 
@@ -964,9 +966,10 @@ these exceptions, each enforced by a load error:
   `record_count` takes no positional argument at all.
 - **By position only.** The collecting functions `union`, `tuple` and `printf` take no named
   argument (*"'union' takes positional arguments only — …"*).
-- **A `$` key by keyword.** A positional `$`-binding of column names in `is_unique_relationship`,
-  `is_not_unique_relationship` or `is_inconsistent_across_dataset` fails to load — write
-  `keys=[$k]`.
+- **Keys by keyword.** `is_unique_relationship` and `is_inconsistent_across_dataset` take their
+  key columns in `keys=[…]` only: a positional key after the name fails to load (*"the positional
+  value of is_unique_relationship is retired — write is_unique_relationship(X, keys=[Y]) (same
+  meaning)"*); a `$`-binding of column names is spliced through `keys=[$k]`.
 
 ```yaml
 expression: 'substring(AETERM, 1, 3)'                  # all positional

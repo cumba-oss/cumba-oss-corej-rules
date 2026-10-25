@@ -453,7 +453,7 @@ class IntentAbsenceOptOutLintTest
                 - name: "$tx_species"
                   expression: 'read_value(TXVAL, domain=TX, mode=\"FIRST\")'
                 Check:
-                  expression: '(var_not_exists("SPECIES") or empty(SPECIES)) and
+                  expression: '(not var_exists("SPECIES") or empty(SPECIES)) and
                     empty($ts_species) and empty($tx_species)'
                 """)));
         assertNotNull(tolerant,
@@ -481,7 +481,7 @@ class IntentAbsenceOptOutLintTest
                 - name: "$ts_species"
                   expression: 'read_value(TSVAL, domain=TS, mode=\"FIRST\")'
                 Check:
-                  expression: '(var_not_exists("SPECIES") or empty(STRAIN)) and
+                  expression: '(not var_exists("SPECIES") or empty(STRAIN)) and
                     empty($ts_species)'
                 """))), "the arm must require the SAME name on both members of the disjunction");
     }

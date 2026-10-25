@@ -176,8 +176,9 @@ final class RequirementLintSupport
 
     /**
      * The presence test {@code leaf} is: {@code var_exists} / {@code ds_exists} (fires on absence
-     * under an odd number of {@code not}s), {@code var_not_exists} / {@code ds_not_exists} (under
-     * an even one), or {@code count(find_vars(T)) == 0} (a template family's absence).
+     * under an odd number of {@code not}s — the negated twins are retired,
+     * PLAN-language-retirements), or {@code count(find_vars(T)) == 0} (a template family's
+     * absence).
      *
      * @return the test, or {@code null} when the leaf is not one
      */
@@ -194,8 +195,6 @@ final class RequirementLintSupport
             {
             case "var_exists" -> new Presence(true, name, leaf.negated());
             case "ds_exists" -> new Presence(false, name, leaf.negated());
-            case "var_not_exists" -> new Presence(true, name, !leaf.negated());
-            case "ds_not_exists" -> new Presence(false, name, !leaf.negated());
             default -> null;
             };
         }

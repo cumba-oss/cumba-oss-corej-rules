@@ -15,7 +15,7 @@ The summary tables are in [Expression syntax](expression-syntax.md#functions).
 
 **1. `""` is a present value and is read literally.** `len("")` is `0`, `upper("")` is `""`. There
 is no "empty means missing" behaviour — with one deliberate family of exceptions, the emptiness
-predicate `empty` (and its positive spellings), whose whole purpose is to report `""` and a genuine
+predicate `empty`, whose whole purpose is to report `""` and a genuine
 missing alike. `is_missing` is **not** one of them: it is true only for a genuine missing. A section headed **Missing and empty** appears wherever a function departs from this.
 
 **2. A missing input propagates.** A genuine [missing value](../semantics/values-and-missing.md)
@@ -98,14 +98,14 @@ description; comparing the **pair** does not.
 Other parameters take a list in the same literal form: `is_unique_set([USUBJID, --SEQ])`,
 `not is_sorted_by(target, by=[asc(VISITNUM)])` — written under `not`, as every shipped rule writes
 it: the positive `is_sorted_by(…)` and `has_next_corresponding_record(…)` forms fail to load.
-A list of **values** is written quoted — `contains_all(source, keys=["PBO", "TRT"])`,
+A list of **values** is written quoted — `contains_all(source, ["PBO", "TRT"])`,
 `AETERM in ["A", "B"]`: a bare word names a column, never text, so a bare word where text is read
 fails to load, naming the quoted spelling. A quoted value is never prefix-resolved, so a bare `--TERM`
 there is named by the column it stands for in the rule's one domain (`["AETERM"]` on an AE rule; in a
 rule of several domains the advice is to quote the full column name). A list that has no quoted
 spelling that loads — a bare word beside a number (`[A, 1]`) or a `$`, a wildcard such as `*FL` — is
 refused with the advice to quote each member, and so is a member that is no plain value: an engine
-value (`[variable_name]`) or a reference inside `upper(…)` or `date(…)` (`[upper(A)]`). Beside
+value (`[library_variable_label_values]`) or a reference inside `upper(…)` or `date(…)` (`[upper(A)]`). Beside
 `varname()` a plain bare word (`varname() == AETERM`) fails to load, naming `varname() == "AETERM"`;
 a `--` name or a qualified name there (`varname() == --TERM`, `varname() == DM.ARMCD`) is a column,
 read per record.
@@ -275,8 +275,8 @@ True when the named dataset is present in the run — exactly under that name, a
 twin `SQAPMH` shipped as `SQAPMH1` + `SQAPMH2` (`RDOMAIN = APMH`). A family is read off each member's
 `RDOMAIN`, never guessed from its name: `SUPPLBCH` / `SUPPLBHE` / `SUPPLBUR` are `SUPPLB`. Every member
 name (`SUPPAE1`) and every other name resolves exactly. The same fact decides `Requirements.Datasets`
-and the absent-dataset skip, so a rule never skips on a family `ds_exists` answers true. A negated
-spelling `ds_not_exists(x)` exists; prefer `not ds_exists(x)`.
+and the absent-dataset skip, so a rule never skips on a family `ds_exists` answers true. Its
+negation is written `not ds_exists(x)`.
 
 | parameter | type | required | description |
 |---|---|---|---|
@@ -292,7 +292,7 @@ expression: 'ds_exists("SJ")'
 
 `empty(x)` → **boolean**
 
-True when the value is missing or `""`. The positive spellings `non_empty` / `present` / `is_present` exist; prefer `not empty(x)`. `is_missing(x)` is **not** a spelling of it: it is true only for a genuine missing (rulings register `D50`) — `is_missing("")` is false. Until 2026-10-05 `is_missing` was an alias of `empty`.
+True when the value is missing or `""`. Its negation is written `not empty(x)`. `is_missing(x)` is **not** a spelling of it: it is true only for a genuine missing (rulings register `D50`) — `is_missing("")` is false. Until 2026-10-05 `is_missing` was an alias of `empty`.
 
 | parameter | type | required | description |
 |---|---|---|---|
@@ -328,7 +328,7 @@ expression: 'is_missing(AGE)'
 
 `var_exists(x)` → **boolean**
 
-True when the named column exists; accepts a `--` wildcard, a dotted cross-dataset name, a SUPP QNAM pivot, a `${…}` substitution and a computed name (`var_exists(concat("ADSL.TRT", printf("%02d", APERIOD), "P"))`). The column part of a dotted string matches in any letter case (`var_exists("ADSL.trt01p")` finds `TRT01P`); the dataset qualifier is matched as written. A negated spelling `var_not_exists(x)` exists; for a written name prefer `not var_exists(x)` (a computed name needs a guard — see *Missing and empty* below).
+True when the named column exists; accepts a `--` wildcard, a dotted cross-dataset name, a SUPP QNAM pivot, a `${…}` substitution and a computed name (`var_exists(concat("ADSL.TRT", printf("%02d", APERIOD), "P"))`). The column part of a dotted string matches in any letter case (`var_exists("ADSL.trt01p")` finds `TRT01P`); the dataset qualifier is matched as written. Its negation is written `not var_exists(x)` (a computed name needs a guard — see *Missing and empty* below).
 
 A written name (a literal or a column reference) is one fact for the whole dataset. A **computed**
 name is tested **per row** — the rule runs at record level — and resolves exactly as the written
@@ -357,7 +357,7 @@ expression: 'var_exists("AWU")'
 
 **Missing and empty** — A computed name that is missing (a missing driver, or one `printf`
 cannot format: `printf("%02d", 1.5)` is missing) or a value that is not text names no column, and
-then **both** `var_exists(…)` and `var_not_exists(…)` are false on that row. `not var_exists(…)`
+then `var_exists(…)` is false on that row. `not var_exists(…)`
 is therefore **true** there — `not` flips the false — so a rule that reports an absent computed
 column guards the name: `not empty($n) and not var_exists($n)`. A guard on the driver alone
 (`not empty(APERIOD)`) does not cover a driver the name cannot be built from.
@@ -368,7 +368,7 @@ column guards the name: `not empty($n) and not var_exists($n)`. A guard on the d
 
 True when the column is absent, or present and blank — `""` or missing — on every record (the column's content status is `EMPTY` or `MISSING`)
 
-**Renamed from `var_is_null`** (2026-10-06): the old name contradicted the never-null doctrine (nothing is ever null — a cell is a value or a missing value). Same semantics; `var_is_null(…)` is now a **load error** with the hint *"var_is_null was renamed to var_is_empty"*, never an alias.
+**Renamed from `var_is_null`** (2026-10-06): the old name contradicted the never-null doctrine (nothing is ever null — a cell is a value or a missing value). Same semantics; `var_is_null(…)` is now a **load error** with the hint *"retired function 'var_is_null': renamed to var_is_empty (same semantics) — write var_is_empty(…)"*, never an alias.
 
 A qualified name (`var_is_empty(DM.DTHDTC)`, or the string `"DM.DTHDTC"`) reads the joined column through its `Match_Datasets` entry over every row of the evaluated dataset, exactly as the operand `DM.DTHDTC` reads it — an unmatched row reads the column's type default, and an absent column or an undeclared join the absent default. (Until 2026-10-01 the dotted text was looked up on the primary and the call answered `true`, silently.)
 
@@ -459,12 +459,12 @@ Check:
 
 `contains(x, needle)` → **boolean**
 
-True when `needle` occurs anywhere in `x`; `needle` may vary per row. A negated spelling `does_not_contain(x, needle)` exists; prefer `not contains(x, needle)`. To ask for any of several substrings, write `contains_any(x, list)`.
+True when `needle` occurs anywhere in `x`; `needle` may vary per row. Its negation is written `not contains(x, needle)`. To ask for any of several substrings, write `contains_any(x, list)`.
 
 | parameter | type | required | description |
 |---|---|---|---|
 | `x` | any | yes | The value to read |
-| `value` | any | yes | The value to compare against — **one** value per row. A list here fails to load with the hint *"use contains_any(x, list)"* (for `does_not_contain`: *"use not contains_any(x, list)"*), and when only the run knows the value is a list (an unknown-typed `$`), the rule ERRORs with the same sentence |
+| `value` | any | yes | The value to compare against — **one** value per row. A list here fails to load with the hint *"use contains_any(x, list)"* (under `not`: *"use not contains_any(x, list)"*), and when only the run knows the value is a list (an unknown-typed `$`), the rule ERRORs with the same sentence |
 
 **Example**
 
@@ -611,44 +611,6 @@ the values with `values([X, Y])`.
 expression: 'has_alpha(LBTOXGR) and has_digit(LBTOXGR)'
 ```
 
-### has_equal_length
-
-`has_equal_length(name, n)` → **boolean**
-
-True when the value's length equals `n`. A negated spelling `has_not_equal_length(name, n)` exists; prefer `not has_equal_length(name, n)`. `n` may be a number, numeric text or a per-row column.
-
-| parameter | type | required | description |
-|---|---|---|---|
-| `name` | any | yes | The column to read |
-| `length` | any | yes | How many characters to take |
-
-**Example**
-
-```yaml
-expression: 'has_equal_length(RDOMAIN, 8)'
-```
-
-⛔ **Type error on a character `n`.** The length operand must be numeric; a character column there raises a rule ERROR. Convert with `num(n)`.
-
-### imatches
-
-`imatches(x, /re/)` → **boolean**
-
-Case-insensitive unanchored regex search
-
-| parameter | type | required | description |
-|---|---|---|---|
-| `x` | any | yes | The value to read |
-| `pattern` | regex | yes | The regular expression to match |
-
-**Example**
-
-```yaml
-expression: 'imatches(ARM, /placebo/)'
-```
-
-**Missing and empty** — A missing value matches **no** pattern, including one that would match an empty string.
-
 ### is_valid_name
 
 `is_valid_name(x)` → **boolean**
@@ -727,7 +689,7 @@ expression: 'len(ETCD) > 8'
 
 `lower(x)` → **value**
 
-The value lower-cased. Also spelled `lowcase`.
+The value lower-cased.
 
 `lower(X) in [...]` compares the lower-cased value with the members **as written**, exactly as
 [`upper`](#upper) does; a member literal that is not lower-case can never match and fails the
@@ -798,7 +760,7 @@ Check:
   expression: 'max_value_length(AETERM) > var_length("DEFINE")'
 ```
 
-**Bytes** — `var_length() != max_value_length(variable_name, unit="bytes")` compares a variable's declared width with the longest value as stored, in bytes, which is what an XPT width means. With no usable table encoding (none declared, or `MIXED`) the byte count is missing; comparisons are total, so `!=` on it fires and the finding's `variable_max_size` prints the numeric default. A finding reports the length in the Check's own unit: `variable_max_size` is computed from the call the Check wrote (`unit=`, `encoding=` included), not from a plain character count.
+**Bytes** — `var_length() != max_value_length(varname(), unit="bytes")` compares a variable's declared width with the longest value as stored, in bytes, which is what an XPT width means. With no usable table encoding (none declared, or `MIXED`) the byte count is missing; comparisons are total, so `!=` on it fires and the finding's `variable_max_size` prints the numeric default. A finding reports the length in the Check's own unit: `variable_max_size` is computed from the call the Check wrote (`unit=`, `encoding=` included), not from a plain character count.
 
 **Minimal — required parameters only**
 
@@ -850,37 +812,6 @@ expression: 'prefix(TSVCDREF, 5) == "CDISC"'
 ⛔ **Type error on a character `n`.** The length operand must be numeric; a character column there raises a rule ERROR. Convert with `num(n)`.
 
 **List form (element-wise)** — over a list at `x` — the cells of several columns ([`values`](#values): `prefix(values([X, Y]), 2)`), a per-row list such as `split_by(…)`, or a `$`-list — the function answers **a list of the same length**, each element's first `n` characters, the row's `n` applied to every element, exactly as the scalar call answers it; a missing element answers as the scalar call answers a missing value, in its position, `[]` gives `[]` and a missing list stays that missing. The list is a per-row membership set on the right of `in`, and on the left of `in` it asks whether **any** element is a member; compared with a single value (`==`, `<`, …) it fails the rule's load when the list is known statically — over an unknown-typed `$` value it is the rule's run-time ERROR. `[X, Y]` with bare names is a list of column *names*: read the values with `values([X, Y])`.
-
-### prefix_matches
-
-`prefix_matches(x, /re/[, n])` → **boolean**
-
-True when the first `n` characters match the regex, anchored; without `n`, the whole value
-
-| parameter | type | required | description |
-|---|---|---|---|
-| `x` | any | yes | The value to read |
-| `pattern` | regex | yes | The regular expression to match |
-| `n` | number | no | A number of characters |
-
-**Example**
-
-```yaml
-Check:
-  expression: 'not prefix_matches(--TESTCD, /^[A-Z]+$/, 4)'
-```
-
-**Minimal — required parameters only**
-
-```yaml
-Check:
-  expression: 'not prefix_matches(USUBJID, /^[0-9]+$/)'
-```
-
-**Missing and empty** — A missing value matches **no** pattern, including one that would match an empty string.
-
-⛔ **Type error on a character `n`.** The length operand must be numeric; a character column there raises a rule ERROR. Convert with `num(n)`.
-
 
 ### split_by
 
@@ -974,37 +905,6 @@ expression: 'suffix(QNAM, 1) =~ /^[A-Z0-9]$/'
 
 **List form (element-wise)** — over a list at `x` — the cells of several columns ([`values`](#values): `suffix(values([X, Y]), 2)`), a per-row list such as `split_by(…)`, or a `$`-list — the function answers **a list of the same length**, each element's last `n` characters, the row's `n` applied to every element, exactly as the scalar call answers it; a missing element answers as the scalar call answers a missing value, in its position, `[]` gives `[]` and a missing list stays that missing. The list is a per-row membership set on the right of `in`, and on the left of `in` it asks whether **any** element is a member; compared with a single value (`==`, `<`, …) it fails the rule's load when the list is known statically — over an unknown-typed `$` value it is the rule's run-time ERROR. `[X, Y]` with bare names is a list of column *names*: read the values with `values([X, Y])`.
 
-### suffix_matches
-
-`suffix_matches(x, /re/[, n])` → **boolean**
-
-True when the last `n` characters match the regex, anchored; without `n`, the whole value
-
-| parameter | type | required | description |
-|---|---|---|---|
-| `x` | any | yes | The value to read |
-| `pattern` | regex | yes | The regular expression to match |
-| `n` | number | no | A number of characters |
-
-**Example**
-
-```yaml
-Check:
-  expression: 'not suffix_matches(--DTC, /^[0-9]{2}$/, 2)'
-```
-
-**Minimal — required parameters only**
-
-```yaml
-Check:
-  expression: 'not suffix_matches(VISIT, /^WEEK.*$/)'
-```
-
-**Missing and empty** — A missing value matches **no** pattern, including one that would match an empty string.
-
-⛔ **Type error on a character `n`.** The length operand must be numeric; a character column there raises a rule ERROR. Convert with `num(n)`.
-
-
 ### trim
 
 `trim(x)` → **value**
@@ -1029,7 +929,7 @@ expression: 'trim(QVAL) != QVAL'
 
 `upper(x)` → **value**
 
-The value upper-cased. Also spelled `upcase`.
+The value upper-cased.
 
 **Case-insensitive membership** — `upper` is a plain function in a membership too: `upper(X) in
 [...]` compares the upper-cased value with the members **as written**, so a rule that wants a
@@ -1202,7 +1102,7 @@ expression: 'floor(ADY)'
 
 `is_integer(x)` → **boolean**
 
-True when the value is a finite whole number. A negated spelling `is_not_integer(x)` exists; prefer `not is_integer(x)`.
+True when the value is a finite whole number. Its negation is written `not is_integer(x)` — over a list, `not all(is_integer(L))`.
 
 **What counts as a whole number** — a numeric cell whose value is whole; a text cell that parses as
 one (`3`, `3.0`, `-12`, `1e2`), with the same three exclusions as [`is_numeric`](#is_numeric)
@@ -1220,7 +1120,7 @@ float are not numbers, so not whole numbers either.
 Y]))`, then `all($ok)`); a missing element gets the predicate's own answer on a missing. Written as a
 condition on its own, compared, tested with `in`, passed to another function or reported, the list
 form fails the rule's load — quantify it. `[X, Y]` with bare names is a list of column *names*: read
-the values with `values([X, Y])`. `is_not_integer(x)` lifts the same way.
+the values with `values([X, Y])`.
 
 **Example**
 
@@ -1657,7 +1557,7 @@ True when every date component is present
 Y]))`, then `all($ok)`); a missing element gets the predicate's own answer on a missing. Written as a
 condition on its own, compared, tested with `in`, passed to another function or reported, the list
 form fails the rule's load — quantify it. `[X, Y]` with bare names is a list of column *names*: read
-the values with `values([X, Y])`. `is_incomplete_date(x)` lifts the same way.
+the values with `values([X, Y])`.
 
 **Example**
 
@@ -1669,7 +1569,7 @@ expression: 'is_complete_date(--DTC)'
 
 `is_complete_date_part(x)` → **boolean**
 
-True when the leading `YYYY-MM-DD` portion is complete, ignoring any time. A negated spelling `is_not_complete_date_part(x)` exists; prefer `not is_complete_date_part(x)`.
+True when the leading `YYYY-MM-DD` portion is complete, ignoring any time. Its negation is written `not is_complete_date_part(x)` — over a list, `not all(is_complete_date_part(L))`.
 
 | parameter | type | required | description |
 |---|---|---|---|
@@ -1682,7 +1582,7 @@ True when the leading `YYYY-MM-DD` portion is complete, ignoring any time. A neg
 Y]))`, then `all($ok)`); a missing element gets the predicate's own answer on a missing. Written as a
 condition on its own, compared, tested with `in`, passed to another function or reported, the list
 form fails the rule's load — quantify it. `[X, Y]` with bare names is a list of column *names*: read
-the values with `values([X, Y])`. `is_not_complete_date_part(x)` lifts the same way.
+the values with `values([X, Y])`.
 
 **Example**
 
@@ -1694,7 +1594,7 @@ expression: 'not is_complete_date_part(--ENDTC)'
 
 `is_partial_date(x)` → **boolean**
 
-True when the value is calendar-valid but has missing components. Also spelled `is_incomplete_date`. Everything [`is_valid_date`](#is_valid_date) accepts that is not complete is partial: a right truncation, a masked or omitted component (`2003---15`, `2003-12-15T-:15`, `-----T07:15`) and an interval of either kind (`2003-01-01/2003-02-15`, `2003-12-15T10:00/PT2H`).
+True when the value is calendar-valid but has missing components. Everything [`is_valid_date`](#is_valid_date) accepts that is not complete is partial: a right truncation, a masked or omitted component (`2003---15`, `2003-12-15T-:15`, `-----T07:15`) and an interval of either kind (`2003-01-01/2003-02-15`, `2003-12-15T10:00/PT2H`).
 
 | parameter | type | required | description |
 |---|---|---|---|
@@ -1707,7 +1607,7 @@ True when the value is calendar-valid but has missing components. Also spelled `
 Y]))`, then `all($ok)`); a missing element gets the predicate's own answer on a missing. Written as a
 condition on its own, compared, tested with `in`, passed to another function or reported, the list
 form fails the rule's load — quantify it. `[X, Y]` with bare names is a list of column *names*: read
-the values with `values([X, Y])`. `is_incomplete_date(x)` lifts the same way.
+the values with `values([X, Y])`.
 
 **Example**
 
@@ -1719,7 +1619,7 @@ expression: 'is_partial_date(AESTDTC)'
 
 `is_valid_date(x)` → **boolean**
 
-True when the value is a calendar-valid ISO date at any precision. A negated spelling `invalid_date(x)` exists; prefer `not is_valid_date(x)`.
+True when the value is a calendar-valid ISO date at any precision. Its negation is written `not is_valid_date(x)`, which fires on a missing value and on `""` (neither is a valid date).
 
 **What is valid** — every form the SDTMIG / SENDIG print as correct ISO 8601, read as the IG states it rather than as its example table lists it:
 
@@ -1746,7 +1646,7 @@ Not valid: a calendar-impossible component (`2003-02-30`, `…T-:60`), the near-
 Y]))`, then `all($ok)`); a missing element gets the predicate's own answer on a missing. Written as a
 condition on its own, compared, tested with `in`, passed to another function or reported, the list
 form fails the rule's load — quantify it. `[X, Y]` with bare names is a list of column *names*: read
-the values with `values([X, Y])`. `invalid_date(x)` lifts the same way.
+the values with `values([X, Y])`.
 
 **Example**
 
@@ -1754,17 +1654,18 @@ the values with `values([X, Y])`. `invalid_date(x)` lifts the same way.
 expression: 'not is_valid_date(--DTC)'
 ```
 
-**Missing and empty** — `""` is not a calendar-valid date, so this is **false** for it — and `invalid_date("")` fires.
+**Missing and empty** — `""` is not a calendar-valid date, so this is **false** for it — and `not is_valid_date("")` fires.
 
 ### is_valid_duration
 
-`is_valid_duration(x)` → **boolean**
+`is_valid_duration(x, negative=)` → **boolean**
 
-True when the value is a valid ISO-8601 duration. A negated spelling `invalid_duration(x[, negative=])` exists; prefer `not is_valid_duration(x)`. `negative=` decides whether a negative duration counts.
+True when the value is a valid ISO-8601 duration. `negative=` decides whether a negative (signed, `-P1D`) duration counts: `false` by default, `true` admits the signed grammar; a literal or a dataset-level condition written in place. Its negation is written `not is_valid_duration(x, negative=B)` — write `negative=` explicitly there: the retired `invalid_duration` defaulted to `negative=true`.
 
 | parameter | type | required | description |
 |---|---|---|---|
 | `x` | any | yes | The value to read |
+| `negative` | boolean | no | Whether a negative duration is valid (default `false`) |
 
 **List form (element-wise)** — over a list at `x` — the cells of several columns
 ([`values`](#values): `is_valid_duration(values([X, Y]))`), a per-row list such as `split_by(…)`, or a
@@ -1773,7 +1674,7 @@ True when the value is a valid ISO-8601 duration. A negated spelling `invalid_du
 Y]))`, then `all($ok)`); a missing element gets the predicate's own answer on a missing. Written as a
 condition on its own, compared, tested with `in`, passed to another function or reported, the list
 form fails the rule's load — quantify it. `[X, Y]` with bare names is a list of column *names*: read
-the values with `values([X, Y])`. `invalid_duration(x[, negative=])` lifts the same way (`negative=` applies to every element).
+the values with `values([X, Y])`. `negative=` applies to every element.
 
 **Example**
 
@@ -2590,7 +2491,6 @@ True on the minority rows of a group that disagrees; blank targets excluded unle
 | parameter | type | required | description |
 |---|---|---|---|
 | `name` | any | yes | The column to read |
-| `key` | any | no | The column whose value acts as the key. A `$`-binding here fails to load (*"argument 'key' of 'is_inconsistent_across_dataset' takes a column, not the binding $k — a binding of column names is spliced through keys=[$k]"*): a binding of column names goes in `keys=[$k]`. |
 | `keys` | list of columns | no | The values that must all be present. A member may be a `$`-reference to a dataset-level **list of column names**, or the expression such a binding holds, written in place — spliced exactly as [`record_count`](#record_count)'s `group=` splices it (a dataset-level string is one name; a bare `keys=$names` / `keys=<expression>` is the one-member list). A member may also be a **per-row expression** — or a `$`-binding holding one — as a **value key component**, as [`is_unique_set`](#is_unique_set)'s members are: `keys=[coalesce(--MODIFY, --TERM)]` keys on the coded term (`--MODIFY` where populated, else `--TERM`; an absent `--MODIFY` reads its absent-column default `""`, which `coalesce` skips). A per-row *list* is not a key component and fails to load; the `group=` slots of other functions still refuse a per-row member. |
 | `include_empty` | boolean | no | Whether a blank key or value takes part |
 | `keep_missings` | boolean | no | Whether a row with a missing key stays in its group |
@@ -2636,14 +2536,13 @@ Check:
 
 ### is_unique_relationship
 
-`is_unique_relationship(a, b)` → **boolean**
+`is_unique_relationship(a, keys=[b, …])` → **boolean**
 
-True when `a` and `b` are in a strict one-to-one relationship. A negated spelling `is_not_unique_relationship(a, b)` exists; prefer `not is_unique_relationship(a, b)`. A blank key or value is excluded.
+True when `a` and `b` are in a strict one-to-one relationship. Its negation is written `not is_unique_relationship(a, keys=[b])`. The comparator side is `keys=` only — the positional `b` is retired. A blank key or value is excluded.
 
 | parameter | type | required | description |
 |---|---|---|---|
 | `name` | any | yes | The column to read |
-| `value` | any | no | The column to compare against — a column, read per row. A `$`-binding here fails to load (*"argument 'value' of 'is_unique_relationship' takes a column, not the binding $k — a binding of column names is spliced through keys=[$k]"*): a binding of column names goes in `keys=[$k]`. |
 | `keys` | list of columns | no | The values that must all be present. A member may be a `$`-reference to a dataset-level **list of column names**, or the expression such a binding holds, written in place — spliced exactly as [`record_count`](#record_count)'s `group=` splices it (a dataset-level string is one name; a per-row binding or expression is a load error; a bare `keys=$names` / `keys=<expression>` is the one-member list). |
 
 **Example**
@@ -2657,7 +2556,7 @@ Check:
 
 ```yaml
 Check:
-  expression: 'not is_unique_relationship(ARMCD, ARM)'
+  expression: 'not is_unique_relationship(ARMCD, keys=[ARM])'
 ```
 
 **Missing and empty** — A blank key or value is **excluded** from the relationship.
@@ -2667,7 +2566,7 @@ Check:
 
 `is_unique_set([V1, V2, …])` → **boolean**
 
-True when the tuple of the listed columns occurs exactly once. A negated spelling `is_not_unique_set([…])` exists; prefer `not is_unique_set([…])`. An absent member is dropped, `""` is a real component. A member is a column of the dataset under evaluation, written bare. A `$` member — or the dataset-level expression such a binding holds, written as the member (`is_unique_set([USUBJID, --TESTCD, natural_key_variables()])`) — splices exactly as [`record_count`](#record_count)'s `group=` does: a list of names element by element, a single name as one member; one typed as a number fails the rule's load; a value that is neither a list of names nor a name makes the rule **ERROR** when it runs (until 2026-10-01 such a member was dropped silently as absent); a spliced **qualified** name is a member like an authored one — a column of the rule's evaluation table (`DM.RPATHCD` of the bound `DM` record). A **per-row** expression — `coalesce(PCDTC, PCELTM)`, `upper(AETERM)`, or a `$` binding holding one — is a **value** member: its per-row value is a key component with the identity a column cell has (`""` and each missing distinct), so `not is_unique_set([USUBJID, PCTESTCD, coalesce(PCDTC, PCELTM)])` keys on the observation time whichever column carries it (since 2026-10-08; before, a per-row member failed the rule's load). The **level** decides, never the value's content: a dataset-level `$` or expression splices names, a per-row one is a value. A `duration(X)` member keys by the duration's **hull** — `P1W` and `P7D` are one key, `P1M` (28–31 days) is not `P30D`; an unpositionable text keys by its text. A per-row **list** is not a key component (a load error), and `regex=` applies to column members only — beside a value member it is a load error: write the normalisation as the member (`substring(…)`, `prefix(…)`). The bare operand `is_unique_set($keys)` (or `is_unique_set(natural_key_variables())`) reads as the one-member list `is_unique_set([$keys])`; the list is the canonical spelling.
+True when the tuple of the listed columns occurs exactly once. Its negation is written `not is_unique_set([…])`. An absent member is dropped, `""` is a real component. A member is a column of the dataset under evaluation, written bare. A `$` member — or the dataset-level expression such a binding holds, written as the member (`is_unique_set([USUBJID, --TESTCD, natural_key_variables()])`) — splices exactly as [`record_count`](#record_count)'s `group=` does: a list of names element by element, a single name as one member; one typed as a number fails the rule's load; a value that is neither a list of names nor a name makes the rule **ERROR** when it runs (until 2026-10-01 such a member was dropped silently as absent); a spliced **qualified** name is a member like an authored one — a column of the rule's evaluation table (`DM.RPATHCD` of the bound `DM` record). A **per-row** expression — `coalesce(PCDTC, PCELTM)`, `upper(AETERM)`, or a `$` binding holding one — is a **value** member: its per-row value is a key component with the identity a column cell has (`""` and each missing distinct), so `not is_unique_set([USUBJID, PCTESTCD, coalesce(PCDTC, PCELTM)])` keys on the observation time whichever column carries it (since 2026-10-08; before, a per-row member failed the rule's load). The **level** decides, never the value's content: a dataset-level `$` or expression splices names, a per-row one is a value. A `duration(X)` member keys by the duration's **hull** — `P1W` and `P7D` are one key, `P1M` (28–31 days) is not `P30D`; an unpositionable text keys by its text. A per-row **list** is not a key component (a load error), and `regex=` applies to column members only — beside a value member it is a load error: write the normalisation as the member (`substring(…)`, `prefix(…)`). The bare operand `is_unique_set($keys)` (or `is_unique_set(natural_key_variables())`) reads as the one-member list `is_unique_set([$keys])`; the list is the canonical spelling.
 
 | parameter | type | required | description |
 |---|---|---|---|
@@ -2692,36 +2591,18 @@ Check:
 **Missing and empty** — `""` is a real component of the tuple; an absent member is dropped wherever it sits; a value member's `""` and missing keep the identity the cell has.
 
 
-### is_unique_value
-
-`is_unique_value(name)` → **boolean**
-
-True when the value occurs exactly once in the column. A negated spelling `is_not_unique_value(name)` exists; prefer `not is_unique_value(name)`.
-
-| parameter | type | required | description |
-|---|---|---|---|
-| `name` | any | yes | The column to read |
-
-**Example**
-
-```yaml
-expression: 'not is_unique_value(USUBJID)'
-```
-
-
 ## Sets and ordering
 
 ### contains_all
 
-`contains_all(source, required | keys=[…])` → **boolean**
+`contains_all(source, required)` → **boolean**
 
-True when the source's distinct values include every value in `required` / `keys=`. A negated spelling `not_contains_all(source, keys=[…])` exists; prefer `not contains_all(source, keys=[…])`.
+True when the source's distinct values include every value in `required`. Its negation is written `not contains_all(source, required)`.
 
 | parameter | type | required | description |
 |---|---|---|---|
 | `source` | any | yes | The column or list to look in |
-| `required` | any | no | The list of values that must all be present |
-| `keys` | list | no | The values that must all be present |
+| `required` | any | yes | The list of values that must all be present |
 
 **Operands.** `source` is a column (its distinct values), a `$`-binding, or any **dataset-level**
 expression written in place — `upper(get_column_order_from_dataset())`, `codelist_terms(…)`,
@@ -2735,9 +2616,9 @@ required operand is judged **per record** — the record fires when one of its t
 source — and every other shape against the source's distinct values. A bare word names a column, and
 a column is no list: as the required operand it fails to load written in place (`AETERM`, `--TERM`,
 `required=AETERM`) and held in a binding (`$x: AETERM`) alike, naming `distinct(AETERM)` (the
-column's values), `split_by(AETERM, …)` (each record's tokens) or a list literal of the values. `keys=` lists values, each quoted (`keys=["PBO"]`): a bare word names a column,
-never text, and fails to load (*"contains_all's keys= takes text, and a bare word names a column,
-never text: write keys=["PBO"]"*); a list of bare words as the required operand (`[A, B]`) fails to
+column's values), `split_by(AETERM, …)` (each record's tokens) or a list literal of the values.
+`keys=` is retired (*"keys= on contains_all is retired — write the values as the required operand
+or required=[…] (same meaning)"*); a list of bare words as the required operand (`[A, B]`) fails to
 load too, naming `["A", "B"]` (the texts) and `values([A, B])` (each record's cells). A scalar operand
 at either slot (`upper("x")`, a number, a quoted name or value — `"Q"` as the required operand is
 written `["Q"]`, and a binding `$q: "Q"` read there names `["Q"]` as the binding's spelling) is a load
@@ -2750,7 +2631,7 @@ Bindings:
 - name: "$study_arms"
   expression: 'distinct(ARMCD, domain="TA")'
 Check:
-  expression: 'not contains_all($study_arms, keys=["PBO"])'
+  expression: 'not contains_all($study_arms, ["PBO"])'
 ```
 
 **Minimal — required parameters only**
@@ -2760,7 +2641,7 @@ Bindings:
 - name: "$study_arms"
   expression: 'distinct(ARMCD, domain="TA")'
 Check:
-  expression: 'not contains_all($study_arms)'
+  expression: 'not contains_all($study_arms, ["PBO"])'
 ```
 
 
@@ -2853,7 +2734,7 @@ numbers because every element is one. A year-only `SMSTDTC` sorts as the year am
 
 `is_ordered_subset_of(name, value)` → **boolean**
 
-True when the `name` list appears in the `value` list in the same order (gaps allowed). A negated spelling `is_not_ordered_subset_of(name, value)` exists; prefer `not is_ordered_subset_of(name, value)`.
+True when the `name` list appears in the `value` list in the same order (gaps allowed). Its negation is written `not is_ordered_subset_of(name, value)`.
 
 | parameter | type | required | description |
 |---|---|---|---|
@@ -2881,7 +2762,7 @@ expression: 'not is_ordered_subset_of($column_order_from_dataset, $model_column_
 True when `a`'s elements equal `b`'s first `|a|` elements — `a` starts `b`. Element identity is the set operations' (text exact, a missing by
 its marker); the empty list is a prefix of every list, a list is its own prefix; a missing list on
 either side answers `false`. Over per-row lists ([`sequence`](#sequence)'s output) and dataset-level
-lists alike. A negated spelling `is_not_prefix_of(a, b)` exists; prefer `not is_prefix_of(a, b)`.
+lists alike. Its negation is written `not is_prefix_of(a, b)` — which is **true** on a missing list (the retired `is_not_prefix_of` answered `false` there).
 
 | parameter | type | required | description |
 |---|---|---|---|
@@ -2930,11 +2811,11 @@ Check:
 
 `shares_elements_with($a, $b)` → **boolean**
 
-True when the two lists have at least one member in common. A negated spelling `shares_no_elements_with($a, $b)` exists; prefer `not shares_elements_with($a, $b)`.
+True when the two lists have at least one member in common. Its negation is written `not shares_elements_with($a, $b)`.
 
 Each operand is a **dataset-level** set: a `$`-binding, or the expression such a binding holds,
 written in place
-(`shares_elements_with(distinct(USUBJID, domain="AE"), keys=["01-701-1015"])`), evaluated once over the
+(`shares_elements_with(distinct(USUBJID, domain="AE"), ["01-701-1015"])`), evaluated once over the
 rule's dataset exactly as the binding is; a scalar is the one-member set. A **per-row** operand — a
 bare column, `upper(AETERM)`, or a binding holding one — fails the rule's load, bound and inline
 alike (*"cannot read the per-row or per-variable operand"*).
@@ -2942,8 +2823,7 @@ alike (*"cannot read the per-row or per-variable operand"*).
 | parameter | type | required | description |
 |---|---|---|---|
 | `name` | a dataset-level list or value: a `$`-binding, or the expression it holds | yes | The first set |
-| `value` | a dataset-level list or value, likewise | no | The second set — or write `keys=` |
-| `keys` | list | no | The second set as a written list of quoted values (`keys=["A", "B"]`); a bare word names a column, never text, and fails to load |
+| `value` | a dataset-level list or value, likewise | yes | The second set — a written list holds quoted values (`["A", "B"]`; `keys=` is retired) |
 
 **Example**
 
@@ -2952,7 +2832,7 @@ Bindings:
 - name: "$ae_subjects"
   expression: 'distinct(USUBJID, domain="AE")'
 Check:
-  expression: 'not shares_elements_with($ae_subjects, keys=["01-701-1015"])'
+  expression: 'not shares_elements_with($ae_subjects, ["01-701-1015"])'
 ```
 
 **Minimal — required parameters only**
@@ -2962,7 +2842,7 @@ Bindings:
 - name: "$ae_subjects"
   expression: 'distinct(USUBJID, domain="AE")'
 Check:
-  expression: 'not shares_elements_with($ae_subjects)'
+  expression: 'not shares_elements_with($ae_subjects, ["01-701-1015"])'
 ```
 
 
@@ -2993,15 +2873,14 @@ two-valued: a condition is true or false on every row, there is no missing boole
 list of booleans a quantifier folds; the other is one of the **element-wise predicates** over a
 list: `is_valid_date(values([--STDTC, --ENDTC]))` answers, per row, one boolean per element — the
 predicate's own answer on each cell — and `any(is_valid_date(values([--STDTC, --ENDTC])))` is "at
-least one of the two is a valid date", `none(invalid_date(values([--STDTC, --ENDTC, --DTC])))` "no
+least one of the two is a valid date", `all(is_valid_date(values([--STDTC, --ENDTC, --DTC])))` "no
 invalid date among the three", written once instead of an `or` / `and` chain over sibling columns.
 The list may be the values of several columns ([`values`](#values)), a per-row list
 (`split_by(X, ",")`), or a `$`-list (`$l: ["2020-01-01", "x"]`, then quantified once for the
-dataset). The sixteen predicates that lift are marked **element-wise** in their sections:
-`is_valid_date`, `invalid_date`, `is_complete_date`, `is_incomplete_date`, `is_partial_date`,
-`is_complete_date_part`, `is_not_complete_date_part`, `is_valid_duration`, `invalid_duration`,
-`is_integer`, `is_not_integer`, `is_numeric`, `has_alpha`, `has_digit`, `is_valid_name`,
-`is_valid_testcd`. The list of booleans may also be **bound** and quantified later —
+dataset). The eleven predicates that lift are marked **element-wise** in their sections:
+`is_valid_date`, `is_complete_date`, `is_partial_date`, `is_complete_date_part`,
+`is_valid_duration`, `is_integer`, `is_numeric`, `has_alpha`, `has_digit`, `is_valid_name`,
+`is_valid_testcd`; a negation moves outside the quantifier (`not all(is_valid_date(L))`). The list of booleans may also be **bound** and quantified later —
 `$ok: is_numeric(values([--ORRES, --STRESC]))` then `all($ok)` — and a quantifier over a scalar
 predicate or a scalar binding is simply that predicate (`any(is_valid_date(X))` is
 `is_valid_date(X)`, `none(…)` its negation) — and so is a quantifier over a condition written inline,
@@ -3103,8 +2982,8 @@ Check:
 `none(list)` → **boolean**
 
 True when no element of the list is true — no evaluation row of the current record satisfies the
-condition, or no element satisfies the predicate (`none(invalid_date(values([--STDTC, --ENDTC])))`:
-no invalid date among the two). `none(L)` and `not any(L)` are the same condition; `none([])` is
+condition, or no element satisfies the predicate (`none(is_valid_date(values([--STDTC, --ENDTC])))`:
+no valid date among the two). `none(L)` and `not any(L)` are the same condition; `none([])` is
 true.
 
 | parameter | type | required | description |
@@ -3207,7 +3086,7 @@ Bindings:
 - name: "$study_datasets"
   expression: 'dataset_names()'
 Check:
-  expression: 'not shares_elements_with($study_datasets, keys=["SUPPAE"]) or $aetrtem_count < 1'
+  expression: 'not shares_elements_with($study_datasets, ["SUPPAE"]) or $aetrtem_count < 1'
 ```
 
 The example above is the complete call.
@@ -4692,17 +4571,18 @@ Whether the record's code and decode agree at variable level, per the Define-XML
 variable is the **code** variable, its ItemDef codelist supplies the coded-value → decode map, and
 the record's decode partner (the code name without its trailing `N`, `NUM` or `CD` — `AVISITN` →
 `AVISIT`, `VISITNUM` → `VISIT`, `PARAMCD` → `PARAM`) must hold the decode of the record's coded
-value. The variable-level twin of [`vlm_decode_matches`](#vlm_decode_matches). Written as the
-operand `define_variable_decode_matches` in a `Value Check against Define XML Variable` rule.
+value. The variable-level twin of [`vlm_decode_matches`](#vlm_decode_matches), read by a `Value
+Check against Define XML Variable` rule (the bare operand `define_variable_decode_matches` is
+retired in expressions; it stays an `Output_Variables` report column).
 
 | parameter | type | required | description |
 |---|---|---|---|
-| `name` | any | no | `variable_name` / `varname()`, or nothing — the variable currently being iterated |
+| `name` | any | no | `varname()`, or nothing — the variable currently being iterated |
 
 **Example**
 
 ```yaml
-expression: 'not empty(value()) and define_variable_decode_matches(variable_name) == false'
+expression: 'not empty(value()) and define_variable_decode_matches(varname()) == false'
 ```
 
 **When there is nothing to answer** — No decision, so the row does not fire: an empty code value, a
@@ -4746,7 +4626,7 @@ The codes of the codelist bound by the value-level match, as a list
 **Example**
 
 ```yaml
-expression: 'variable_value not in vlm_codelist_coded_codes(varname())'
+expression: 'value() not in vlm_codelist_coded_codes(varname())'
 ```
 
 **Minimal — required parameters only**
@@ -4770,7 +4650,7 @@ The submission values of the codelist bound by the value-level match, as a list
 **Example**
 
 ```yaml
-expression: 'value() not in vlm_codelist_coded_values(variable_name)'
+expression: 'value() not in vlm_codelist_coded_values(varname())'
 ```
 
 **Minimal — required parameters only**
@@ -4794,7 +4674,7 @@ Whether the codelist bound by the value-level match is extensible
 **Example**
 
 ```yaml
-expression: 'vlm_codelist_extensible(variable_name) == true'
+expression: 'vlm_codelist_extensible(varname()) == true'
 ```
 
 **Minimal — required parameters only**
@@ -4842,7 +4722,7 @@ Whether the record's code and decode agree at value level
 **Example**
 
 ```yaml
-expression: 'not empty(value()) and vlm_decode_matches(variable_name) == false'
+expression: 'not empty(value()) and vlm_decode_matches(varname()) == false'
 ```
 
 **Minimal — required parameters only**
@@ -4866,7 +4746,7 @@ Whether the value-level match binds a codelist
 **Example**
 
 ```yaml
-expression: 'vlm_has_codelist(variable_name) == true'
+expression: 'vlm_has_codelist(varname()) == true'
 ```
 
 **Minimal — required parameters only**
@@ -4890,7 +4770,7 @@ Whether the value-level `ItemDef` matched for the record carries a `def:CommentO
 **Example**
 
 ```yaml
-expression: 'vlm_has_comment(variable_name) == false'
+expression: 'vlm_has_comment(varname()) == false'
 ```
 
 **Missing versus false** — `== false` fires only on a **matched** entry without a comment; `!= true` fires also where no entry matches.
@@ -4926,7 +4806,7 @@ The `@Length` of the Define-XML item matched at value level
 **Example**
 
 ```yaml
-expression: 'not empty(value()) and vlm_value_length(variable_name) > vlm_length(variable_name)'
+expression: 'not empty(value()) and vlm_value_length(varname()) > vlm_length(varname())'
 ```
 
 **Minimal — required parameters only**
@@ -4950,7 +4830,7 @@ Whether the Define-XML item matched at value level is mandatory
 **Example**
 
 ```yaml
-expression: 'vlm_mandatory(variable_name) == "Yes" and empty(value())'
+expression: 'vlm_mandatory(varname()) == "Yes" and empty(value())'
 ```
 
 **Minimal — required parameters only**
@@ -4992,7 +4872,7 @@ Whether the record's value conforms to the matched `@DataType`
 **Example**
 
 ```yaml
-expression: 'not empty(value()) and vlm_type_conforms(variable_name) == false'
+expression: 'not empty(value()) and vlm_type_conforms(varname()) == false'
 ```
 
 **Minimal — required parameters only**
@@ -5020,7 +4900,7 @@ gives the plain missing — so `vlm_value_length(X) > vlm_length(X)` never fires
 **Example**
 
 ```yaml
-expression: 'not empty(value()) and vlm_value_length(variable_name) > vlm_length(variable_name)'
+expression: 'not empty(value()) and vlm_value_length(varname()) > vlm_length(varname())'
 ```
 
 **Minimal — required parameters only**
@@ -5232,17 +5112,18 @@ Takes no arguments.
 Whether the record's code and its paired decode map to the **same** CDISC CT term: the current
 variable is the code variable (e.g. `--TESTCD`), its decode partner follows the CDISC convention
 (drop the trailing `CD` — `--TEST`), and each value is mapped to its term's concept id (C-code)
-through its own variable's bound codelist; `true` when the two concept ids are equal. Written as the
-operand `library_variable_code_pair_matches` in a `Value Check against Library Metadata` rule.
+through its own variable's bound codelist; `true` when the two concept ids are equal. Read by a
+`Value Check against Library Metadata` rule (the bare operand `library_variable_code_pair_matches`
+is retired in expressions; it stays an `Output_Variables` report column).
 
 | parameter | type | required | description |
 |---|---|---|---|
-| `name` | any | no | `variable_name` / `varname()`, or nothing — the variable currently being iterated |
+| `name` | any | no | `varname()`, or nothing — the variable currently being iterated |
 
 **Example**
 
 ```yaml
-expression: 'not empty(value()) and library_variable_code_pair_matches(variable_name) == false'
+expression: 'not empty(value()) and library_variable_code_pair_matches(varname()) == false'
 ```
 
 **When there is nothing to answer** — No decision, so the row does not fire: an empty code value, a
@@ -5943,3 +5824,42 @@ expression: 'len(varname()) > 8'
 ```
 
 **Missing and empty** — Always present — it is the variable's name, never a data value.
+
+## Retired spellings
+
+These spellings were retired on 2026-10-25. Each one fails **that rule's** load — the other rules of
+the package still load — with a hint naming what to write instead. None is an alias any more.
+
+| retired | write instead |
+|---|---|
+| `not_contains_all(S, R)` | `not contains_all(S, R)` |
+| `shares_no_elements_with(A, B)` | `not shares_elements_with(A, B)` |
+| `is_not_ordered_subset_of(A, B)` | `not is_ordered_subset_of(A, B)` |
+| `is_not_unique_relationship(X, Y)` | `not is_unique_relationship(X, keys=[Y])` |
+| `is_not_unique_set([…])` | `not is_unique_set([…])` |
+| `is_not_unique_value(X)` / `is_unique_value(X)` | `not is_unique_set([X])` / `is_unique_set([X])` |
+| `ds_not_exists(X)` | `not ds_exists(X)` |
+| `var_not_exists(X)` | `not var_exists(X)` — over a computed or `${…}` name, guard it: `not empty(X) and not var_exists(X)` |
+| `does_not_contain(x, v)` | `not contains(x, v)` |
+| `is_not_integer(x)` | `not is_integer(x)`; over a list `not all(is_integer(L))` |
+| `is_not_complete_date_part(x)` | `not is_complete_date_part(x)`; over a list `not all(is_complete_date_part(L))` |
+| `invalid_date(x)` | `not is_valid_date(x)` — fires on a missing value and on `""`, as `invalid_date` did |
+| `invalid_duration(x, negative=B)` | `not is_valid_duration(x, negative=B)` — write `negative=` explicitly: `invalid_duration` defaulted to `true`, `is_valid_duration` defaults to `false` |
+| `is_not_prefix_of(a, b)` | no same-meaning spelling: it answered `false` on a missing list, `not is_prefix_of(a, b)` answers `true` there — write the missing case explicitly |
+| `has_equal_length(x, n)` / `has_not_equal_length(x, n)` | no same-meaning spelling: they read a missing value, and a missing, non-numeric or non-integral `n`, as `0` — write `len(x) == n` / `len(x) != n` and those cases explicitly |
+| `lowcase` / `upcase` / `length` / `size` | `lower` / `upper` / `len` / `count` |
+| `non_empty(x)` / `present(x)` / `is_present(x)` | `not empty(x)` |
+| `is_incomplete_date(x)` | `is_partial_date(x)` |
+| `imatches(x, /re/)` | `x =~ /(?i)re/` (a character `x`; `=~` refuses a numeric column) |
+| `prefix_matches(x, /re/, n)` / `suffix_matches(x, /re/, n)` | `prefix(x, n) =~ /^(?:re)$/` / `suffix(x, n) =~ /^(?:re)$/`; without `n`, `x =~ /^(?:re)$/` |
+| `var_is_null(X)` | `var_is_empty(X)` |
+| `has_different_values(X)` | `not has_same_values(X)` |
+| `contains_all(S, keys=[…])` | `contains_all(S, […])` or `required=[…]` |
+| `shares_elements_with(A, keys=[…])` | `shares_elements_with(A, […])` |
+| `is_inconsistent_across_dataset(N, K)` | `is_inconsistent_across_dataset(N, keys=[K])` |
+| `is_unique_relationship(X, Y)` | `is_unique_relationship(X, keys=[Y])` |
+| `is_last_in_group(K, …)` | `is_last_in_group(by=K, …)` |
+| `present_on_multiple_rows_within(…, min_count=n)` | remove the argument — the function fires on more than one occurrence |
+| the bare operands `variable_name`, `variable_value`, `variable_size`, `variable_max_size`, `record_count`, `define_vlm_*`, `variable_value_length`, `define_variable_decode_matches`, `library_variable_code_pair_matches` | `varname()`, `value()`, `var_length()`, `max_value_length()`, `record_count()`, `vlm_<attribute>()`, `vlm_value_length()`, the call of the same name — they stay `Output_Variables` report columns ([Builtin operands](expression-syntax.md#builtin-operands)) |
+| `Grouping_Variables: [...]` (rule file) | `Grouping: {Variables: [...]}` |
+| `Scope: {Data Structures: …}` (rule file) | `Scope: {Data_Structures: …}` |

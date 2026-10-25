@@ -389,7 +389,7 @@ class DerivedFieldEquivalenceTest
                   Id: "LANE-B-CLAUSE3-SYNTHETIC"
                 Description: "Synthetic clause-3 witness: no corpus rule has this shape."
                 Check:
-                  expression: 'ds_not_exists("AE") and not_exists("SUPPAE")'
+                  expression: 'not ds_exists("AE") and not_exists("SUPPAE")'
                 Outcome:
                   Message: "synthetic"
                 """;
@@ -401,13 +401,13 @@ class DerivedFieldEquivalenceTest
         assertNotNull(loaded.getLoadError(), "the generic not_exists must be rejected at load");
         assertTrue(loaded.getLoadError().contains("retired generic presence operator 'not_exists'"),
                 loaded.getLoadError());
-        assertTrue(loaded.getLoadError().contains("ds_not_exists(X)"), loaded.getLoadError());
+        assertTrue(loaded.getLoadError().contains("not ds_exists(X)"), loaded.getLoadError());
 
-        Rule dataset = YAML.readValue(witness.replace("and not_exists(", "and ds_not_exists("),
+        Rule dataset = YAML.readValue(witness.replace("and not_exists(", "and not ds_exists("),
                 Rule.class);
         assertEquals(Sensitivity.STUDY, RuleClassifier.deriveSensitivity(dataset).value(),
                 "two dataset-presence leaves read nothing from the dataset under evaluation");
-        Rule column = YAML.readValue(witness.replace("and not_exists(", "and var_not_exists("),
+        Rule column = YAML.readValue(witness.replace("and not_exists(", "and not var_exists("),
                 Rule.class);
         assertEquals(Sensitivity.DATASET, RuleClassifier.deriveSensitivity(column).value(),
                 "a column-presence leaf reads the dataset under evaluation");
