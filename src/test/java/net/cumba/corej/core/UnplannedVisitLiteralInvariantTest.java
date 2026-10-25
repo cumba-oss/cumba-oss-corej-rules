@@ -23,13 +23,15 @@ import org.junit.jupiter.api.Test;
  * the spelling.
  *
  * <p>
- * The canonical spelling is {@code contains(upper(VISIT), "UNSCHEDUL")} /
- * {@code contains(upper(VISIT), "UNPLAN")} — <b>without</b> an inner {@code upper()} on the
- * constant. ⚠ That is ruling <b>Q-C</b> (2026-09-18), which OVERRULED the plan's own recommendation
- * to keep the corpus's historical {@code upper("UNSCHEDUL")} spelling: {@code upper()} of a string
- * constant is the constant, so the inner call was noise. This test pins the <b>absence</b> of the
- * inner {@code upper()} — a lint written to the superseded recommendation would red the whole
- * corpus.
+ * The canonical spelling is {@code contains(VISIT, "UNSCHEDUL", case_sensitive=false)} /
+ * {@code contains(VISIT, "UNPLAN", case_sensitive=false)}
+ * ({@code PLAN-corej-case-insensitive-compare} CI-Q6 (a), 2026-10-25: until then
+ * {@code contains(upper(VISIT), "UNSCHEDUL")}, the same answer built from an upper-cased copy of
+ * every value) — <b>without</b> an inner {@code upper()} on the constant. ⚠ That is ruling
+ * <b>Q-C</b> (2026-09-18), which OVERRULED the plan's own recommendation to keep the corpus's
+ * historical {@code upper("UNSCHEDUL")} spelling: {@code upper()} of a string constant is the
+ * constant, so the inner call was noise. This test pins the <b>absence</b> of the inner
+ * {@code upper()} — a lint written to the superseded recommendation would red the whole corpus.
  * </p>
  *
  * <p>
@@ -56,9 +58,9 @@ class UnplannedVisitLiteralInvariantTest
 
     private static final ObjectMapper YAML = new ObjectMapper(new YAMLFactory());
 
-    private static final String CANON_UNSCHEDUL = "contains(upper(VISIT), \"UNSCHEDUL\")";
+    private static final String CANON_UNSCHEDUL = "contains(VISIT, \"UNSCHEDUL\", case_sensitive=false)";
 
-    private static final String CANON_UNPLAN = "contains(upper(VISIT), \"UNPLAN\")";
+    private static final String CANON_UNPLAN = "contains(VISIT, \"UNPLAN\", case_sensitive=false)";
 
     /**
      * ⭐⭐ THE SECOND CANONICAL SPELLING, for the <b>joined</b> form only
@@ -71,8 +73,8 @@ class UnplannedVisitLiteralInvariantTest
      *
      * <p>
      * ⭐ <b>Re-spelled per name on 2026-09-28</b> ({@code PLAN-case-fold-missing-d36}): the joined
-     * spelling is the bare call <em>plus</em> {@code contains(upper(SV.VISIT), …)} as the adjacent
-     * conjunct ({@link #PAIR_UNSCHEDUL}), never
+     * spelling is the bare call <em>plus</em> {@code contains(SV.VISIT, …, case_sensitive=false)}
+     * as the adjacent conjunct ({@link #PAIR_UNSCHEDUL}), never
      * {@code contains(upper(concat(VISIT, " ", SV.VISIT)), …)}. Under register D36 a missing
      * operand makes {@code concat} <b>missing</b> (identity kept, D86a), so the {@code concat}
      * spelling found no marker whenever either name was a genuine missing and reported the visit as
@@ -88,19 +90,19 @@ class UnplannedVisitLiteralInvariantTest
      * {@code VISIT} is already SV's own column and the joined spelling would be wrong there.
      * </p>
      */
-    private static final String CANON_UNSCHEDUL_JOINED = "contains(upper(SV.VISIT), \"UNSCHEDUL\")";
+    private static final String CANON_UNSCHEDUL_JOINED = "contains(SV.VISIT, \"UNSCHEDUL\", case_sensitive=false)";
 
     /** @see #CANON_UNSCHEDUL_JOINED */
-    private static final String CANON_UNPLAN_JOINED = "contains(upper(SV.VISIT), \"UNPLAN\")";
+    private static final String CANON_UNPLAN_JOINED = "contains(SV.VISIT, \"UNPLAN\", case_sensitive=false)";
 
     /**
      * ⭐ The <b>canonical joined unit</b>: the bare test and its {@code SV.VISIT} twin as ADJACENT
-     * conjuncts, in that order — {@code not contains(upper(VISIT), "<LIT>") and not
-     * contains(upper(SV.VISIT), "<LIT>")}. Matched against the stored expression as YAML reads it:
-     * the authored {@code >-} block is folded to ONE line with single spaces, so the unit is a
-     * plain substring. A joined carrier must spell every bare test of a literal inside this unit
-     * (unit count == bare count == {@code SV.VISIT} count, per literal) — see the pairing check for
-     * what that does and does not guarantee.
+     * conjuncts, in that order — {@code not contains(VISIT, "<LIT>", case_sensitive=false) and not
+     * contains(SV.VISIT, "<LIT>", case_sensitive=false)}. Matched against the stored expression as
+     * YAML reads it: the authored {@code >-} block is folded to ONE line with single spaces, so the
+     * unit is a plain substring. A joined carrier must spell every bare test of a literal inside
+     * this unit (unit count == bare count == {@code SV.VISIT} count, per literal) — see the pairing
+     * check for what that does and does not guarantee.
      */
     private static final String PAIR_UNSCHEDUL = "not " + CANON_UNSCHEDUL + " and not "
             + CANON_UNSCHEDUL_JOINED;
@@ -177,8 +179,8 @@ class UnplannedVisitLiteralInvariantTest
                 // divergent spelling (case-flip, whitespace, wrong column, inner upper, a
                 // Bindings-bound remnant re-inlined wrong, ...).
                 // ⚑ Strip the JOINED spellings first by convention only — the order is
-                // IRRELEVANT: the bare call `contains(upper(VISIT), "` is NOT a substring of the
-                // joined one, which spells `contains(upper(SV.VISIT), "` — so neither replace can
+                // IRRELEVANT: the bare call `contains(VISIT, "` is NOT a substring of the
+                // joined one, which spells `contains(SV.VISIT, "` — so neither replace can
                 // touch the other's occurrences and both orders leave an identical residue.
                 // (Re-verified 2026-09-28 when the joined spelling moved off concat; the same
                 // held for `contains(upper(concat(VISIT, " ", SV.VISIT)), "`.)

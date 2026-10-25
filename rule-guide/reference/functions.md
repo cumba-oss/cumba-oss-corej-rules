@@ -457,14 +457,15 @@ Check:
 
 ### contains
 
-`contains(x, needle)` → **boolean**
+`contains(x, needle, case_sensitive=)` → **boolean**
 
-True when `needle` occurs anywhere in `x`; `needle` may vary per row. Its negation is written `not contains(x, needle)`. To ask for any of several substrings, write `contains_any(x, list)`.
+True when `needle` occurs anywhere in `x`; `needle` may vary per row. Its negation is written `not contains(x, needle)`. To ask for any of several substrings, write `contains_any(x, list)`. A case-insensitive test is `case_sensitive=false` — `contains(VISIT, "UNSCHEDUL", case_sensitive=false)` rather than `contains(upper(VISIT), "UNSCHEDUL")`, which builds an upper-cased copy of every value.
 
 | parameter | type | required | description |
 |---|---|---|---|
 | `x` | any | yes | The value to read |
 | `value` | any | yes | The value to compare against — **one** value per row. A list here fails to load with the hint *"use contains_any(x, list)"* (under `not`: *"use not contains_any(x, list)"*), and when only the run knows the value is a list (an unknown-typed `$`), the rule ERRORs with the same sentence |
+| `case_sensitive` | boolean | no | `false` compares both sides under the `upper` fold — the answer `contains(upper(x), upper(value))` gives, without building an upper-cased copy of either side (`ß` folds to `SS`, so `contains("Straße", "SS", case_sensitive=false)` holds). Default `true`: compared as written. Any **dataset-level** boolean — a literal, a `$`-binding or a condition written in place; a per-row value fails to load |
 
 **Example**
 
@@ -474,7 +475,7 @@ expression: 'contains(--LAT, ";")'
 
 ### contains_any
 
-`contains_any(x, list)` → **boolean**
+`contains_any(x, list, case_sensitive=)` → **boolean**
 
 True when `x` contains **any** element of `list` as a substring — `contains(x, …)` asked once per element. Negate with `not contains_any(x, list)`.
 
@@ -482,14 +483,15 @@ True when `x` contains **any** element of `list` as a substring — `contains(x,
 |---|---|---|---|
 | `x` | string | yes | The value to read, per row. A list here fails to load (`contains_any` is never a membership test) |
 | `list` | list of strings | yes | The substrings to look for — a list literal (`["ACHE", "PAIN"]`), a `$`-binding holding a list, or a per-row list (`split_by(…)`). A scalar fails to load: write `contains(x, value)` |
+| `case_sensitive` | boolean | no | `false` compares both sides under the `upper` fold — the answer `contains_any(upper(x), upper(list))` gives, without building an upper-cased copy of either side (`ß` folds to `SS`, so `contains_any("Fuße", ["SSE"], case_sensitive=false)` holds). Default `true`: compared as written. Any **dataset-level** boolean — a literal, a `$`-binding or a condition written in place; a per-row value fails to load |
 
 **Example**
 
 ```yaml
-expression: 'contains_any(upper(TESTRL), $arms)'
+expression: 'contains_any(TESTRL, $arms, case_sensitive=false)'
 ```
 
-**Missing and empty** — As `contains`: a missing `x` or a missing `list` answers **false**; a missing element never matches and does not make the call false; `[]` answers **false**; an element `""` matches every present `x`, a blank `x` included (a blank is a present `""`). A numeric element probes its canonical text (`100.0` probes `"100"`). There is no case folding — write `upper()` on both sides (`contains_any(upper(X), upper($list))`).
+**Missing and empty** — As `contains`: a missing `x` or a missing `list` answers **false**; a missing element never matches and does not make the call false; `[]` answers **false**; an element `""` matches every present `x`, a blank `x` included (a blank is a present `""`). A numeric element probes its canonical text (`100.0` probes `"100"`). Case is compared as written unless `case_sensitive=false`.
 
 ### count
 
@@ -529,14 +531,15 @@ expression: 'does_not_equal_string_part(SUFFIX, USUBJID, regex="-([0-9]+)$")'
 
 ### ends_with
 
-`ends_with(x, needle)` → **boolean**
+`ends_with(x, needle, case_sensitive=)` → **boolean**
 
-True when `x` ends with `needle`; `needle` may vary per row
+True when `x` ends with `needle`; `needle` may vary per row. A name test ignoring case is `ends_with(varname(), "DTC", case_sensitive=false)`.
 
 | parameter | type | required | description |
 |---|---|---|---|
 | `x` | any | yes | The value to read |
 | `value` | any | yes | The value to compare against — **one** value per row. A list here fails to load (*"ends_with has no list form"*), or ERRORs the rule when only the run knows it is a list |
+| `case_sensitive` | boolean | no | `false` compares both sides under the `upper` fold — the answer `ends_with(upper(x), upper(value))` gives, without building an upper-cased copy of either side (`ß` folds to `SS`, so `ends_with("Fuß", "SS", case_sensitive=false)` holds). Default `true`: compared as written. Any **dataset-level** boolean — a literal, a `$`-binding or a condition written in place; a per-row value fails to load |
 
 **Example**
 
@@ -548,7 +551,7 @@ expression: 'ends_with(varname(), "DT")'
 
 `equalsIgnoreCase(x, y)` → **boolean**
 
-Case-insensitive string equality; two empties match
+Case-insensitive string equality; two empties match. The fold is `upper`'s, so `equalsIgnoreCase(a, b)` answers `upper(a) == upper(b)`: `straße` equals `STRASSE`, and `İ` / `i`, Kelvin `K` / `k`, `Ω` / `ω` are different (owner ruling `CI-Q2`, 2026-10-24 — until then it used Java's per-character fold, which disagreed with `upper` on exactly those non-ASCII pairs). Like `upper(a) == upper(b)` it builds no upper-cased copy.
 
 | parameter | type | required | description |
 |---|---|---|---|
@@ -783,7 +786,7 @@ Trims the value and collapses each run of internal whitespace to a single space
 **Example**
 
 ```yaml
-expression: 'upper(normalize_space(var_label())) not in library_variable_label_values'
+expression: 'upper(normalize_space(var_label())) not in upper(library_variable_label_values)'
 ```
 
 **Missing and empty** — A missing input yields **that missing value**, identity kept (rulings register `D36`). `""` is a present value and yields `""` (it used to yield missing).
@@ -834,7 +837,7 @@ expression: 'not contains_all(var_codelist_coded_values("LIBRARY"), split_by(val
 
 ### starts_with
 
-`starts_with(x, needle)` → **boolean**
+`starts_with(x, needle, case_sensitive=)` → **boolean**
 
 True when `x` begins with `needle`
 
@@ -842,6 +845,7 @@ True when `x` begins with `needle`
 |---|---|---|---|
 | `x` | any | yes | The value to read |
 | `value` | any | yes | The value to compare against — **one** value per row. A list here fails to load (*"starts_with has no list form"*), or ERRORs the rule when only the run knows it is a list |
+| `case_sensitive` | boolean | no | `false` compares both sides under the `upper` fold — the answer `starts_with(upper(x), upper(value))` gives, without building an upper-cased copy of either side (`ß` folds to `SS`, so `starts_with("straße", "STRAS", case_sensitive=false)` holds). Default `true`: compared as written. Any **dataset-level** boolean — a literal, a `$`-binding or a condition written in place; a per-row value fails to load |
 
 **Example**
 
@@ -942,6 +946,23 @@ the right-hand side goes through a `$` binding — `$v: var_codelist_coded_value
 Owner ruling `SVY OQ6`, 2026-10-16 — until then `upper(X) in [...]` was a surface of its own that
 folded the members as well.
 
+**Both sides, always** — the other side of a fold compared by `==`, `!=`, `in` or `not in` is a
+literal in the fold's case or **the same fold written out**: `upper(X) == upper(Y)`,
+`upper(X) in upper($list)`. Anything else fails the rule's load with the hint *"fold both sides"* — a
+`$` binding (even one whose expression is `upper(…)`), a column, an accessor, `concat(…)`, or the
+opposite fold (`upper(X) == lower(Y)` never matches cased text): written that way the comparison
+silently never holds under `==` / `in` and fires on every row under `!=` / `not in` (owner ruling
+`CI-Q7`, 2026-10-24: *"Should be upper on both sides."*). The one exception is the case test
+`X != upper(X)` — the same expression on both sides — which asks whether `X` is not upper-case
+(`CI-Q8`).
+
+**No folded copy** — those four comparisons (`upper(X) == "DM"`, `upper(X) == upper(Y)`,
+`upper(X) in ["A", "B"]`, `upper(X) in upper($list)`, `lower` alike) are compared value by value
+without building an upper-cased copy of `X`; the verdicts are exactly those of the folded values. For
+the substring tests write `case_sensitive=false` instead of folding the argument —
+`contains(X, "A", case_sensitive=false)`, `ends_with(varname(), "DTC", case_sensitive=false)`
+(`contains`, `contains_any`, `contains_all`, `starts_with`, `ends_with`).
+
 | parameter | type | required | description |
 |---|---|---|---|
 | `x` | any | yes | The value to read |
@@ -949,7 +970,7 @@ folded the members as well.
 **Example**
 
 ```yaml
-expression: 'not contains(upper(VISIT), upper("UNSCHEDUL"))'
+expression: 'upper(ARMCD) not in upper($study_arms)'
 ```
 
 **Missing and empty** — A missing input yields **that missing value**, identity kept (`.A` in, `.A` out — rulings register `D36`). `""` is a present value and yields `""`.
@@ -1000,7 +1021,7 @@ such as `TRTxxP` — verbatim and drops a template instance the dataset carries 
 scalar spellings are `upper(varname()) in upper($required_variables)` (both sides folded — the
 membership compares the members as written, `SVY OQ6`) and `equalsIgnoreCase(varname(),
 var_name("LIBRARY"))`; a name **test** is
-`ends_with(upper(varname()), "DTC")` / `upper(varname()) =~ /^ANL\d\dFL$/`. A `QNAM` / `IDVAR`
+`ends_with(varname(), "DTC", case_sensitive=false)` / `upper(varname()) =~ /^ANL\d\dFL$/`. A `QNAM` / `IDVAR`
 **cell** is a value and is not folded — it compares exactly, as every string does. The naming rules
 (`varname() =~ /.*[a-z]/`, `varname() !~ /^[A-Z0-9_]+$/` and kin) test the letter case of the name itself and are
 never folded; a template carve-out tests the **library** name instead, `var_name("LIBRARY") !~ /[a-z]/`, which
@@ -2595,7 +2616,7 @@ Check:
 
 ### contains_all
 
-`contains_all(source, required)` → **boolean**
+`contains_all(source, required, case_sensitive=)` → **boolean**
 
 True when the source's distinct values include every value in `required`. Its negation is written `not contains_all(source, required)`.
 
@@ -2603,6 +2624,7 @@ True when the source's distinct values include every value in `required`. Its ne
 |---|---|---|---|
 | `source` | any | yes | The column or list to look in |
 | `required` | any | yes | The list of values that must all be present |
+| `case_sensitive` | boolean | no | `false` compares both sets under the `upper` fold — `contains_all(upper(source), upper(required))`, a per-record token folded on its lookup; a missing member is still satisfied only by the same missing. Default `true`. Any **dataset-level** boolean; a per-row value fails to load |
 
 **Operands.** `source` is a column (its distinct values), a `$`-binding, or any **dataset-level**
 expression written in place — `upper(get_column_order_from_dataset())`, `codelist_terms(…)`,
@@ -3499,7 +3521,7 @@ The example above is the complete call.
 
 `study_domains()` → **value (a list)**
 
-The distinct data-driven SDTM domain codes across the study — the `DOMAIN` cell of each dataset, not its member name — as a list: a split `LB` (`lbch` / `lbhe`) contributes one `LB`, which is what an `RDOMAIN` of `LB` matches; the no-domain datasets (`SUPP--`, `RELREC`) contribute `""`. Each code is **upper-cased** and listed **once after upper-casing**: a `DOMAIN` cell spelled `lb` or `Lb` is the one `LB` in the list (dataset names match ignoring case). To compare a value that may itself be lower case, upper-case it too — `upper(RDOMAIN) not in $study_domains`.
+The distinct data-driven SDTM domain codes across the study — the `DOMAIN` cell of each dataset, not its member name — as a list: a split `LB` (`lbch` / `lbhe`) contributes one `LB`, which is what an `RDOMAIN` of `LB` matches; the no-domain datasets (`SUPP--`, `RELREC`) contribute `""`. Each code is **upper-cased** and listed **once after upper-casing**: a `DOMAIN` cell spelled `lb` or `Lb` is the one `LB` in the list (dataset names match ignoring case). To compare a value that may itself be lower case, upper-case it too — and fold both sides, `upper(RDOMAIN) not in upper($study_domains)` (a fold against an unfolded `$` fails to load, `CI-Q7`).
 
 A **registry function**. It takes **no column target** — the `name` / `names` rows of the retired operation are gone, and `study_domains(X)` fails to load. It is an **aggregate**: one list for the dataset, computed once per rule and dataset and read by every row. It reads the study inventory; a run whose dataset resolver cannot enumerate the study is a wiring defect and reports a rule **ERROR** (the retired operation answered the empty set there, silently).
 
@@ -3894,7 +3916,7 @@ expression: 'not empty(label_template("LIBRARY")) and not matches_label_template
 **The stem-selecting form.** `label_template("LIBRARY", stem="*DT")` answers the **named** stem's template when the column's name ends in that stem's suffix and the column is a stem case — no literal, index template or ADSL name claims it — and a **missing** otherwise (a library variable such as `ADT` or `TRTSDT` is governed by its own published label, never by the suffix convention). A nested column answers every stem it ends in: `RANDSDT` is `{Date}` for `stem="*DT"` and `{Start Date}` for `stem="*SDT"`, so each stem rule judges every column its suffix matches with its **own** phrase, and `RANDSDT` is judged by `CDISC-AD0503` and `AD0509` alike. The stem is a string literal rooted at `*` with at least one character after it; any other value, and `stem=` on any other accessor, is a load error. A finding of a rule whose `label_template` reads all name one stem reports **that** stem's template as `library_variable_label_template`; the plain form keeps the column's own template (the longest stem it ends in).
 
 ```yaml
-expression: 'ends_with(upper(varname()), "DT") and not empty(label_template("LIBRARY", stem="*DT")) and not matches_label_template(var_label(), label_template("LIBRARY", stem="*DT"))'
+expression: 'ends_with(varname(), "DT", case_sensitive=false) and not empty(label_template("LIBRARY", stem="*DT")) and not matches_label_template(var_label(), label_template("LIBRARY", stem="*DT"))'
 ```
 
 **An ADaMIG 1.1 run and ADAE.** ADaMIG 1.1 publishes no occurrence structure; the OCCDS product of the IG's own generation is added for the run (OCCDS 1.0 for ADaMIG 1.1, OCCDS 1.1 for 1.2 and 1.3) unless a product publishing one is declared with `-mp`, and the run log names it. Nothing is added for ADaMIG 1.0 or a TIG leg.

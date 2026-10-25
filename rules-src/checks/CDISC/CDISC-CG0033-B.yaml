@@ -21,8 +21,9 @@ Bindings:
   expression: "distinct(VISITNUM, domain=\"TV\")"
 Check:
   expression: >-
-    not ds_exists("SV") and not empty(VISITNUM) and not contains(upper(VISIT), "UNSCHEDUL") and not
-    contains(upper(VISIT), "UNPLAN") and VISITNUM not in $tv_visitnum
+    not ds_exists("SV") and not empty(VISITNUM) and not contains(VISIT, "UNSCHEDUL",
+    case_sensitive=false) and not contains(VISIT, "UNPLAN", case_sensitive=false) and VISITNUM not
+    in $tv_visitnum
 Outcome:
   Message: "The SV dataset is not present, so planned-ness is decided by the visit\
     \ name alone, and a VISITNUM value for a visit whose name does not mark it unscheduled\

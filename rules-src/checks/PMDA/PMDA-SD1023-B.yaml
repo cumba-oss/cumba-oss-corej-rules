@@ -22,9 +22,9 @@ Bindings:
   expression: "distinct([VISIT, VISITNUM], domain=\"TV\")"
 Check:
   expression: >-
-    not ds_exists("SV") and not empty(VISIT) and not empty(VISITNUM) and not contains(upper(VISIT),
-    "UNSCHEDUL") and not contains(upper(VISIT), "UNPLAN") and tuple(VISIT, VISITNUM) not in
-    $tv_visit_keys
+    not ds_exists("SV") and not empty(VISIT) and not empty(VISITNUM) and not contains(VISIT,
+    "UNSCHEDUL", case_sensitive=false) and not contains(VISIT, "UNPLAN", case_sensitive=false) and
+    tuple(VISIT, VISITNUM) not in $tv_visit_keys
 Outcome:
   Message: "The SV dataset is not present, so planned-ness is decided by the visit\
     \ name alone, and the (VISIT, VISITNUM) combination does not match any planned\

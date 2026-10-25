@@ -18,8 +18,8 @@ Requirements:
     - "USUBJID"
 Check:
   expression: >-
-    not empty(SRCSEQ) and not starts_with(upper(SRCDOM), "SUPP") and referenced_record_count(SRCDOM,
-    SRCSEQ, key_variable=["--SEQ", "ASEQ"], keys=[USUBJID]) == 0
+    not empty(SRCSEQ) and not starts_with(SRCDOM, "SUPP", case_sensitive=false) and
+    referenced_record_count(SRCDOM, SRCSEQ, key_variable=["--SEQ", "ASEQ"], keys=[USUBJID]) == 0
 Outcome:
   Message: "SRCSEQ does not identify a record of this subject in the dataset identified\
     \ by SRCDOM; SRCSEQ must hold the --SEQ or ASEQ value of the source record."

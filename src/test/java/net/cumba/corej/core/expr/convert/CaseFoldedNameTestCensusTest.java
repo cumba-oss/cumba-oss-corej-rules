@@ -243,6 +243,14 @@ class CaseFoldedNameTestCensusTest
     }
 
 
+    /** Whether a comparing function is written {@code case_sensitive=false} (CI-Q6 (a)). */
+    private static boolean caseInsensitive(Expr.Call c)
+    {
+        return c.kwargs().get("case_sensitive") instanceof Expr.Lit l
+                && l.kind() == Expr.LitKind.BOOL && Boolean.FALSE.equals(l.value());
+    }
+
+
     private static boolean isNameOrFolded(Expr e)
     {
         return isName(e) || foldOf(e) != null;
@@ -317,7 +325,13 @@ class CaseFoldedNameTestCensusTest
             {
                 if (PREDICATES.contains(c.name()))
                 {
-                    out.tests.add(new Site(foldOf(c.args().get(0)), c));
+                    // PLAN-corej-case-insensitive-compare CI-Q6 (a): the fold of a comparing
+                    // function is its case_sensitive=false — ends_with(varname(), "FL",
+                    // case_sensitive=false) is the folded name test ends_with(upper(varname()),
+                    // "FL") was
+                    String fold = foldOf(c.args().get(0));
+                    out.tests.add(
+                            new Site(fold != null ? fold : caseInsensitive(c) ? "upper" : null, c));
                 }
                 else if ("prefix".equals(c.name()) || "suffix".equals(c.name()))
                 {

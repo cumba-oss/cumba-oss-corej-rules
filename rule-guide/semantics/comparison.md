@@ -248,8 +248,8 @@ have no case.
 > version of a list of strings): `upper(varname()) in upper($x)` (the membership
 > compares the members as written, `SVY OQ6`), `equalsIgnoreCase(varname(), …)`, `upper($dataset_variables)`
 > against `upper($required_variables)`; and a name **test** folds the name it tests —
-> `ends_with(upper(varname()), "DTC")`, `upper(varname()) =~ /^ANL\d\dFL$/` — against a literal
-> or pattern authored in upper case. A `QNAM` / `IDVAR` / `DOMAIN` cell is left as it is; the
+> `ends_with(varname(), "DTC", case_sensitive=false)`, `upper(varname()) =~ /^ANL\d\dFL$/` — against
+> a literal or pattern authored in upper case. A `QNAM` / `IDVAR` / `DOMAIN` cell is left as it is; the
 > engine never treats a string specially because it holds a column name. Where such an exact cell
 > meets a folded name (or a folded name list), the rule compares **both spellings** —
 > `IDVAR not in $rdomain_variables and IDVAR not in $rdomain_variables_upper`, or

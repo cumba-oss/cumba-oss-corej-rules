@@ -12,9 +12,9 @@ Scope:
     - "ALL"
 Check:
   expression: >-
-    ends_with(upper(varname()), "EDTF") and not empty(label_template("LIBRARY", stem="*EDTF")) and
-    (var_label() !~ /Imput(\\.|ation) Flag/ or not contains(var_label(), "End") or not
-    contains(var_label(), "Date"))
+    ends_with(varname(), "EDTF", case_sensitive=false) and not empty(label_template("LIBRARY",
+    stem="*EDTF")) and (var_label() !~ /Imput(\\.|ation) Flag/ or not contains(var_label(), "End")
+    or not contains(var_label(), "Date"))
 Outcome:
   Message: "A variable ending in EDTF has a label that does not contain 'Imputation\
     \ Flag' (or 'Imput. Flag') or does not contain 'End' or does not contain 'Date'."

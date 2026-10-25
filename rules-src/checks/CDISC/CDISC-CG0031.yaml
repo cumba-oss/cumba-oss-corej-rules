@@ -40,9 +40,10 @@ Bindings:
 Check:
   expression: >-
     (SV._matched_ and SV.SVPRESP == "Y" or SV._matched_ and not var_exists(SV.SVPRESP) and
-    empty(SV.SVUPDES) and not contains(upper(VISIT), "UNSCHEDUL") and not contains(upper(VISIT),
-    "UNPLAN") or not SV._matched_ and not contains(upper(VISIT), "UNSCHEDUL") and not
-    contains(upper(VISIT), "UNPLAN")) and not empty(VISIT) and VISIT not in $tv_visit
+    empty(SV.SVUPDES) and not contains(VISIT, "UNSCHEDUL", case_sensitive=false) and not
+    contains(VISIT, "UNPLAN", case_sensitive=false) or not SV._matched_ and not contains(VISIT,
+    "UNSCHEDUL", case_sensitive=false) and not contains(VISIT, "UNPLAN", case_sensitive=false)) and
+    not empty(VISIT) and VISIT not in $tv_visit
 Outcome:
   Message: "VISIT value for a visit determined to be planned — SV.SVPRESP is \"Y\"\
     , or SV carries no SVPRESP column and the visit has no unplanned-visit description\

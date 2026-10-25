@@ -410,7 +410,10 @@ VISITNUM in [1, 2, 3]              # NUMERIC membership
 `upper(X) in [...]` folds the **probe only**: `upper` /
 `lower` are plain functions, the members are matched as written, and a literal member not in the
 fold's case fails the rule's load (owner ruling `SVY OQ6`, 2026-10-16; until then the members were
-folded too). A case-insensitive membership folds both sides: `upper(X) in upper($list)`.
+folded too). A case-insensitive membership folds both sides: `upper(X) in upper($list)` — against
+anything but a literal the other side must be the same fold written out, so `upper(X) in $list`
+fails to load with the hint *"fold both sides"* (owner ruling `CI-Q7`, 2026-10-24); the comparison
+itself builds no upper-cased copy of `X`.
 
 A **column name a rule handles as a value** — `varname()`, the list
 `get_column_order_from_dataset()` returns — is a string and compares exactly like one: a
@@ -447,7 +450,7 @@ typed number in the list and renders as a dataset-level number does — `[10, 2.
 `[10.0, 2.5]`. `count` stays a list's cardinality. The eleven element-wise **predicates**
 (`is_valid_date`, `is_numeric`, … — [`functions.md`](functions.md#quantifiers-over-joined-rows)) lift
 the same way and answer a list of booleans for `any` / `all` / `none`:
-`any(is_valid_date(values([--STDTC, --ENDTC])))`. A name **test** folds the name it tests: `ends_with(upper(varname()), "FL")`,
+`any(is_valid_date(values([--STDTC, --ENDTC])))`. A name **test** folds the name it tests: `ends_with(varname(), "FL", case_sensitive=false)`,
 `upper(varname()) =~ /^ANL\d\dFL$/`, `prefix(upper(varname()), 2)`, with the literal or pattern
 spelled in upper case. A `QNAM` / `IDVAR` **cell** is a value like any other and is compared
 exactly (`QNAM == "AESOSP"`); `IDVAR not in $rdomain_variables and IDVAR not in

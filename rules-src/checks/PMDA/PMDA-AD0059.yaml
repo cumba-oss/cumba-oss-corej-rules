@@ -23,8 +23,9 @@ Scope:
     - "MEDICAL DEVICE OCCURRENCE DATA STRUCTURE"
 Check:
   expression: >-
-    ends_with(upper(varname()), "TM") and not ends_with(upper(varname()), "DTM") and
-    (upper(varname()) !~ /^[A-Z]{2}ELTM$/ or upper(varname()) == "ARELTM") and var_type() != "Num"
+    ends_with(varname(), "TM", case_sensitive=false) and not ends_with(varname(), "DTM",
+    case_sensitive=false) and (upper(varname()) !~ /^[A-Z]{2}ELTM$/ or upper(varname()) == "ARELTM")
+    and var_type() != "Num"
 Outcome:
   Message: "A *TM time variable is not a numeric variable."
 Source:
