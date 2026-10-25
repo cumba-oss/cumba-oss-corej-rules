@@ -1,0 +1,29 @@
+#!RuleTest
+#test CDISC-SEND-0167 expect=noViolation domain=DD
+#note "Rule round PLAN-corpus-shipped-rule-defects item 17 (owner 2026-10-25: the 3.0 base keeps TERMINAL / INTERIM / RECOVERY SACRIFICE only). SENDIG 3.0 knows no NON-MORIBUND SACRIFICE term, and its CT definition ('An indication that a subject was euthanized due to factors not associated with the general health of the subject') does not make the disposition scheduled; the old list held it and fired on subject 001's DD record. Subject 002 (TERMINAL SACRIFICE) carries no DD record."
+#library standard=sendig version=3-0
+#expectViolationCount 0
+dataset DD label="Death Diagnosis"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col DDSEQ    type=Num  label="Sequence Number"
+col DDTESTCD type=Char label="Death Diagnosis Short Name"
+col DDTEST   type=Char label="Death Diagnosis Test Name"
+col DDORRES  type=Char label="Result or Finding in Original Units"
+---
+S1 | DD | 001 | 1 | DEATHD | Death Diagnosis | Fractured incisor, euthanized
+---
+
+dataset DS label="Disposition"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col DSSEQ   type=Num  label="Sequence Number"
+col DSTERM  type=Char label="Reported Term for the Disposition Event"
+col DSDECOD type=Char label="Standardized Disposition Term"
+col DSSTDTC type=Char label="Start Date/Time of Disposition Event"
+---
+S1 | DS | 001 | 1 | Euthanized, broken tooth | NON-MORIBUND SACRIFICE | 2020-02-11
+S1 | DS | 002 | 1 | Terminal sacrifice       | TERMINAL SACRIFICE     | 2020-03-30
+---

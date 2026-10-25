@@ -1,0 +1,32 @@
+#!RuleTest
+#test CDISC-SEND-0167-A expect=violation domain=DD
+#note "Rule round PLAN-corpus-shipped-rule-defects item 17 (owner 2026-10-25). Built on SENDIG 3.1 DS Example 2 rows 1-2 and DD Example 2 rows 1-2 (study 840516): xx-xx82 ACCIDENTAL DEATH with DSUSCHFL Y (an unscheduled disposition, 'The DSUSCHFL is Y because this is an unscheduled disposition') carries a DD record and is silent; xx-xx83 TERMINAL SACRIFICE with DSUSCHFL null (DSUSCHFL: 'If the subject's disposition was based upon a schedule defined in the protocol, this flag should be null') carries a DD record and fires (DD Assumption 3: 'This domain will not include findings of planned sacrifice or other scheduled reasons for termination'). The two IG examples are separate illustrations; combined, xx-xx83's DD record is the finding."
+#library standard=sendig version=3-1
+#expectViolationCount 1
+#expectViolationAt row=2 USUBJID=xx-xx83
+dataset DD label="Death Diagnosis"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col DDSEQ    type=Num  label="Sequence Number"
+col DDTESTCD type=Char label="Death Diagnosis Short Name"
+col DDTEST   type=Char label="Death Diagnosis Test Name"
+col DDORRES  type=Char label="Result or Finding in Original Units"
+---
+840516 | DD | xx-xx82 | 1 | DEATHD | Death Diagnosis | Spinal Column, Broken Neck
+840516 | DD | xx-xx83 | 1 | DEATHD | Death Diagnosis | Clonic Convulsions
+---
+
+dataset DS label="Disposition"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col DSSEQ    type=Num  label="Sequence Number"
+col DSTERM   type=Char label="Reported Term for the Disposition Event"
+col DSDECOD  type=Char label="Standardized Disposition Term"
+col DSUSCHFL type=Char label="Unscheduled Flag"
+col DSSTDTC  type=Char label="Date/Time of Disposition"
+---
+840516 | DS | xx-xx82 | 1 | Animal escaped/Found dead | ACCIDENTAL DEATH   | Y | 1996-03-01T08:10
+840516 | DS | xx-xx83 | 1 | Final Phase sacrifice     | TERMINAL SACRIFICE |   | 1996-03-02T17:40
+---

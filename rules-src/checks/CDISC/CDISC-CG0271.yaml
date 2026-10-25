@@ -2,8 +2,9 @@ Core:
   Id: "CDISC-CG0271"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when TSVAL is populated with a value other than 'Y' or\
-  \ 'N' for a record where TSPARMCD equals 'RANDOM' (Trial is Randomized)."
+Description: "Raise an error when TSVAL is populated with a value that is not a term\
+  \ of the (NY) codelist ('Y', 'N', 'U' or 'NA') for a record where TSPARMCD equals\
+  \ 'RANDOM' (Trial is Randomized)."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -16,10 +17,10 @@ Requirements:
     - "TSVAL"
 Check:
   expression: >-
-    TSPARMCD == "RANDOM" and not empty(TSVAL) and TSVAL not in ["Y", "N"]
+    TSPARMCD == "RANDOM" and not empty(TSVAL) and TSVAL not in ["Y", "N", "U", "NA"]
 Outcome:
-  Message: "Invalid TSVAL value for RANDOM: TSVAL must be 'Y' or 'N' when TSPARMCD\
-    \ equals 'RANDOM' (Trial is Randomized)."
+  Message: "Invalid TSVAL value for RANDOM: TSVAL must be 'Y', 'N', 'U' or 'NA' when\
+    \ TSPARMCD equals 'RANDOM' (Trial is Randomized)."
 Source:
   Class: "TDM"
   Domain: "TS"

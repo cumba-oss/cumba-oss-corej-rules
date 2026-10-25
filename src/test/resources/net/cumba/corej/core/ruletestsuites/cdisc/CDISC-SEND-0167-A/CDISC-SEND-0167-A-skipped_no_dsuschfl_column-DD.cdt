@@ -1,0 +1,27 @@
+#!RuleTest
+#test CDISC-SEND-0167-A expect=skipped domain=DD
+#note "Rule round PLAN-corpus-shipped-rule-defects item 17 (owner 2026-10-25), the gate. DS carries no DSUSCHFL column: read as all-null it would make every subject scheduled and every DD record (which exists for unscheduled deaths only) a finding. Gated on DS.DSUSCHFL (Requirements All) -> SKIPPED; the absent Expected column is reported by CDISC-SEND-0013."
+#library standard=sendig version=3-1
+dataset DD label="Death Diagnosis"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col DDSEQ    type=Num  label="Sequence Number"
+col DDTESTCD type=Char label="Death Diagnosis Short Name"
+col DDTEST   type=Char label="Death Diagnosis Test Name"
+col DDORRES  type=Char label="Result or Finding in Original Units"
+---
+S1 | DD | 001 | 1 | DEATHD | Death Diagnosis | Found dead, autolysis
+---
+
+dataset DS label="Disposition"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col DSSEQ   type=Num  label="Sequence Number"
+col DSTERM  type=Char label="Reported Term for the Disposition Event"
+col DSDECOD type=Char label="Standardized Disposition Term"
+col DSSTDTC type=Char label="Date/Time of Disposition"
+---
+S1 | DS | 001 | 1 | Found dead | FOUND DEAD | 2020-01-20
+---

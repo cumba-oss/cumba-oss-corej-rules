@@ -459,7 +459,10 @@ class GuardPositionLintTest
     // 203 -> 207 the same day (batch 11 #42 (b) extended by precedent): CDISC-SEND-0204-B /
     // 0205-B / 0305-B / 0306-B read their foreign datasets as their -A siblings do. Re-derived
     // from the run (207 measured).
-    private static final int DOMAIN_CALL_ONLY_RULES = 207; // + cat-c +3 // round merge: + cat-a
+    // 207 -> 208 on 2026-10-25 (rule round PLAN-corpus-shipped-rule-defects item 17): the split
+    // sibling CDISC-SEND-0167-A reads DS through a domain= call only, as its parent does.
+    // Re-derived from the run (208 measured).
+    private static final int DOMAIN_CALL_ONLY_RULES = 208; // + cat-c +3 // round merge: + cat-a
                                                            // CG0407, send-obs
                                                            // SEND-0155, edits-sdtm FDA-SD1143
 

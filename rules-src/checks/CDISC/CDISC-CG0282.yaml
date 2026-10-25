@@ -3,8 +3,8 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise an error when the Adaptive Design parameter (TSPARMCD equal to\
-  \ 'ADAPT') has a Parameter Value (TSVAL) that is populated with a value other than\
-  \ 'Y' or 'N'."
+  \ 'ADAPT') has a Parameter Value (TSVAL) that is populated with a value that is\
+  \ not a term of the (NY) codelist ('Y', 'N', 'U' or 'NA')."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -17,9 +17,9 @@ Requirements:
     - "TSVAL"
 Check:
   expression: >-
-    TSPARMCD == "ADAPT" and not empty(TSVAL) and TSVAL not in ["Y", "N"]
+    TSPARMCD == "ADAPT" and not empty(TSVAL) and TSVAL not in ["Y", "N", "U", "NA"]
 Outcome:
-  Message: "TSVAL is not 'Y' or 'N' when TSPARMCD equals 'ADAPT'."
+  Message: "TSVAL is not 'Y', 'N', 'U' or 'NA' when TSPARMCD equals 'ADAPT'."
 Source:
   Class: "TDM"
   Domain: "TS"

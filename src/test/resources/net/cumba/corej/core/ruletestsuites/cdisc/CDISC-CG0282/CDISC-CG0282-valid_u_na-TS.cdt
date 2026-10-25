@@ -1,0 +1,15 @@
+#!RuleTest
+#test CDISC-CG0282 expect=noViolation domain=TS
+#note "Rule round PLAN-corpus-shipped-rule-defects, the item 4 twins (owner 2026-10-25, as CDISC-SEND-0251). ADAPT binds TSVAL to the No Yes Response (NY) codelist (SDTMIG 3.2 Appendix C1), whose terms are N, NA, U, Y; SDTMIG 3.2 section 4.1.3.7 note: Permissible values for variables with controlled terms of Y or N may be extended to include U or NA if it is the sponsor's practice to explicitly collect or derive values indicating Unknown or Not Applicable for that variable. TSVAL U (row 1) and NA (row 2) are therefore silent; the old [Y, N] test fired on both."
+#library standard=sdtmig version=3-2
+#expectViolationCount 0
+dataset TS label="Trial Summary"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col TSSEQ    type=Num  label="Sequence Number"
+col TSPARMCD type=Char label="Trial Summary Parameter Short Name"
+col TSPARM   type=Char label="Trial Summary Parameter"
+col TSVAL    type=Char label="Parameter Value"
+---
+S1 | TS | 1 | ADAPT | Adaptive Design | U
+S2 | TS | 1 | ADAPT | Adaptive Design | NA
