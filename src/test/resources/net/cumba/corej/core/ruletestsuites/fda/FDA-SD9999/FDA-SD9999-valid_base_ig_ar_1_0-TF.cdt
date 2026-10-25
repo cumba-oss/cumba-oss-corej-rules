@@ -1,7 +1,8 @@
 #!RuleTest
 #test FDA-SD9999 expect=noViolation domain=TF
-#note "SENDIG-AR 1.0 prints no TF; the base-IG view (PLAN-send-base-ig-view, B-BASE) reads it from SENDIG v3.1. TF is a standard domain through the view, so $domain_is_custom is false and the rule executes without a Define-XML (before: a custom domain, SKIPPED for want of a Define class). No invalid twin: the view makes a carried domain never custom."
+#note "SENDIG-AR 1.0 prints no TF; the base-IG view (PLAN-send-base-ig-view, B-BASE) reads it from SENDIG v3.1. TF is a standard domain through the view, so $domain_is_custom is false and the rule executes (before the view: a custom domain, read for its Define class). The Define-XML declares TF's class: the rule reads the Define-level ds_class outside any define_available() guard, so without a Define it SKIPs on every dataset (PLAN-bugfix-engine-leftovers EB4, ruling EB-Q1 (c)) — until EB4 the dataset fold decided this standard-domain case first and it ran without one. No invalid twin: the view makes a carried domain never custom."
 #library-ref standard=sendig version=ar-1-0 ct=sendct-2026-03-27
+#define dataset-class TF FINDINGS
 dataset TF label="Tumor Findings"
 col STUDYID type=Char label="Study Identifier"
 col DOMAIN type=Char label="Domain Abbreviation"

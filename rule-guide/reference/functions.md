@@ -5102,7 +5102,13 @@ The example above is the complete call.
 
 `define_available()` → **boolean**
 
-True when a Define-XML was **supplied** to the run — the CLI's `-dxp`, the data browser's define, the REST request's `defineXmlFilename` — including one that could not be parsed (that failure is reported on its own: one study-level **ERROR** finding `CUMBA-DEFINE-PARSE` under `STUDY`, beside the report's `Define_Metadata_Basis` line); false otherwise. Authorable, unlike the three machine-emitted gates: its purpose is the presence rule `not define_available()` (study level, scope `ALL`, one finding per run). It needs no define itself, so that rule is never SKIPPED for the absence it reports; the define-reading rules keep SKIPPING without a define, as before.
+True when a Define-XML was **supplied** to the run — the CLI's `-dxp`, the data browser's define, the REST request's `defineXmlFilename` — including one that could not be parsed (that failure is reported on its own: one study-level **ERROR** finding `CUMBA-DEFINE-PARSE` under `STUDY`, beside the report's `Define_Metadata_Basis` line); false otherwise. Authorable, unlike the three machine-emitted gates: its purpose is the presence rule `not define_available()` (study level, scope `ALL`, one finding per run). It needs no define itself, so that rule is never SKIPPED for the absence it reports.
+
+It is also **the guard that lets a define-reading rule run without a define**. A Define read — a `var_*` / `ds_*` accessor at `"DEFINE"`, a `vlm_*` read, `codelist_decode`, a `define_*` list function, in the Check or in a binding the Check reads — that stands **after** `define_available()` in an `and`, or after `not define_available()` in an `or`, is never evaluated without a define, so it does not make the rule SKIP: the rule runs its no-define arm. That holds on every execution path alike — per record, per variable, per dataset — and the run's up-front "will be SKIPPED" line counts exactly the rules that do skip. Any other Define read SKIPs the rule without a define, with the reason `Rule skipped — no Define-XML metadata available`.
+
+- **The guard comes first.** `var_has_codelist("AESER", "DEFINE") == true and define_available()` reads the define *before* the guard: the rule SKIPs without one. Write the guard first, as in the example below.
+- A define that was supplied but could not be parsed leaves `define_available()` true with nothing to read: then every define-reading rule SKIPs, guarded or not.
+- The `Variable_Universe: Define` rows are the define's ItemDefs — no guard can stand in for them; such a rule always SKIPs without a define.
 
 Takes no arguments.
 
@@ -5111,6 +5117,15 @@ Takes no arguments.
 ```yaml
 Check:
   expression: 'not define_available()'
+```
+
+A rule with a no-define arm (the shape of `CDISC-CG0387`'s WARNING level): with no define, `U` / `NA` is reported as unverifiable; with one, only where no codelist declares the sponsor's value set.
+
+```yaml
+Check:
+  expression: >-
+    not empty(AESER) and AESER in ["U", "NA"] and (not define_available() or
+    var_has_codelist("AESER", "DEFINE") != true)
 ```
 
 ### dictionary_available
