@@ -3530,8 +3530,8 @@ and the declaration is checked against that dataset.
 | `keep_missings` | boolean | no | Whether a record whose key tuple has a blank component (`""` or a missing, in the pointer column or in a key) is judged. Default `true`: the blank is a real key component, as everywhere (`is_unique_set`'s policy). `false`: the record takes part in no relationship and is dropped before the uniqueness is judged — all-or-none, a blank `USUBJID` drops the record too. A boolean literal only |
 
 By default the policy is `is_unique_set`'s: `""` and a missing are real, distinct key components. A
-pointer column the referenced dataset lacks (or a candidate list none of its columns matches) is the
-constant `""` on every record (an absent column reads `""`, D34 #3): under the default it is one real
+pointer or key column the referenced dataset lacks (or a candidate list none of its columns matches) is
+the constant `""` on every record (an absent column reads `""`, D34 #3): under the default it is one real
 component every tuple shares, so the verdict is the one over the columns it has; under
 `keep_missings=false` every record carries a blank component and drops — nothing is judged, the
 answer is `true`. A split family is judged as the **one
