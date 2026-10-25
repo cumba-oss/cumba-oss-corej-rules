@@ -52,8 +52,18 @@ import org.jspecify.annotations.Nullable;
 final class MixedGranularityLint
 {
 
-    private MixedGranularityLint()
+    /**
+     * The domains of the scanned rule's bindings ({@code PLAN-bugfix-engine-leftovers} EB5 (3)):
+     * the engine's own view of a {@code $}-reference, so a binding holding a per-row value reads as
+     * a record operand here exactly as {@code DomainScan} / {@code RuleClassifier} read it. Until
+     * EB5 the lint passed {@link net.cumba.corej.core.expr.eval.BindingDomains#NONE} and called
+     * every {@code $}-reference broadcast, which could only over-flag a rule (OP-13).
+     */
+    private final net.cumba.corej.core.expr.eval.BindingDomains domains;
+
+    private MixedGranularityLint(net.cumba.corej.core.expr.eval.BindingDomains aDomains)
     {
+        domains = aDomains;
     }
 
     /** How a subtree contributes to the row mask. */
@@ -91,8 +101,26 @@ final class MixedGranularityLint
      */
     static List<Finding> scan(@Nullable Expr check)
     {
+        return scan(check, net.cumba.corej.core.expr.eval.BindingDomains.NONE);
+    }
+
+
+    /**
+     * {@link #scan(Expr)} with the rule's binding domains — what the corpus gate passes
+     * ({@code BindingDomains.forRule}), so a {@code $}-reference is judged by what its binding
+     * reads (EB5 (3)).
+     *
+     * @param check
+     *            the raised Check expression, or {@code null}
+     * @param domains
+     *            the domains of the rule's bindings
+     * @return the findings; empty means clean
+     */
+    static List<Finding> scan(@Nullable Expr check,
+            net.cumba.corej.core.expr.eval.BindingDomains domains)
+    {
         List<Finding> out = new ArrayList<>();
-        walk(check, false, false, out);
+        new MixedGranularityLint(domains).walk(check, false, false, out);
         return out;
     }
 
@@ -108,7 +136,7 @@ final class MixedGranularityLint
      *            whether an enclosing conjunction already supplies a record-level conjunct, which
      *            keeps the mask varying no matter what a nested disjunction does
      */
-    private static void walk(@Nullable Expr e, boolean negated, boolean gated, List<Finding> out)
+    private void walk(@Nullable Expr e, boolean negated, boolean gated, List<Finding> out)
     {
         switch (e)
         {
@@ -135,7 +163,7 @@ final class MixedGranularityLint
      *            {@code Or} read under a {@code Not}) — it gates rather than mixes; false when it
      *            acts as an OR, which is the shape &sect;1 forbids mixing in
      */
-    private static void visit(List<Expr> parts, boolean negated, boolean conjunction, boolean gated,
+    private void visit(List<Expr> parts, boolean negated, boolean conjunction, boolean gated,
             List<Finding> out)
     {
         if (!conjunction)
@@ -144,7 +172,7 @@ final class MixedGranularityLint
             int record = 0;
             for (Expr b : parts)
             {
-                switch (kind(b))
+                switch (kindOf(b))
                 {
                 case GLOBAL -> global++;
                 case RECORD -> record++;
@@ -178,7 +206,7 @@ final class MixedGranularityLint
      * whole mask — precisely the defect this lint exists to find.
      * </p>
      */
-    private static boolean hasRecordSibling(List<Expr> parts, int self)
+    private boolean hasRecordSibling(List<Expr> parts, int self)
     {
         for (int i = 0; i < parts.size(); i++)
         {
@@ -192,17 +220,16 @@ final class MixedGranularityLint
 
 
     /** Whether {@code e} varies per row on <em>every</em> path through it, not just on some. */
-    private static boolean isUnconditionallyRecord(@Nullable Expr e)
+    private boolean isUnconditionallyRecord(@Nullable Expr e)
     {
         return switch (e)
         {
         case null -> false;
         // A conjunction varies if ANY conjunct does — the others can only narrow the mask.
-        case Expr.And and -> and.parts().stream()
-                .anyMatch(MixedGranularityLint::isUnconditionallyRecord);
+        case Expr.And and -> and.parts().stream().anyMatch(this::isUnconditionallyRecord);
         // A disjunction varies only if EVERY branch does; one broadcast branch can saturate it.
-        case Expr.Or or -> !or.parts().isEmpty() && fold(or.parts()).stream()
-                .allMatch(MixedGranularityLint::isUnconditionallyRecord);
+        case Expr.Or or -> !or.parts().isEmpty()
+                && fold(or.parts()).stream().allMatch(this::isUnconditionallyRecord);
         case Expr.Not not -> isUnconditionallyRecord(not.inner());
         default -> !isGlobalLeaf(e);
         };
@@ -233,7 +260,7 @@ final class MixedGranularityLint
      * A non-recursive fold would still flag it.
      * </p>
      */
-    private static List<Expr> fold(List<Expr> branches)
+    private List<Expr> fold(List<Expr> branches)
     {
         List<Expr> kept = new ArrayList<>(branches.size());
         for (Expr b : branches)
@@ -249,11 +276,11 @@ final class MixedGranularityLint
 
 
     /** Whether some <em>other</em> branch is a record assertion about {@code target} alone. */
-    private static boolean isGuardedElsewhere(List<Expr> branches, Expr self, String target)
+    private boolean isGuardedElsewhere(List<Expr> branches, Expr self, String target)
     {
         for (Expr other : branches)
         {
-            if (other != self && kind(other) == Kind.RECORD
+            if (other != self && kindOf(other) == Kind.RECORD
                     && Set.of(target).equals(recordTargets(other)))
             {
                 return true;
@@ -312,7 +339,7 @@ final class MixedGranularityLint
 
 
     /** The column names every record-level leaf of {@code e} reads. */
-    private static Set<String> recordTargets(Expr e)
+    private Set<String> recordTargets(Expr e)
     {
         Set<String> out = new LinkedHashSet<>();
         collectRecordTargets(e, out);
@@ -320,7 +347,7 @@ final class MixedGranularityLint
     }
 
 
-    private static void collectRecordTargets(@Nullable Expr e, Set<String> out)
+    private void collectRecordTargets(@Nullable Expr e, Set<String> out)
     {
         switch (e)
         {
@@ -333,7 +360,7 @@ final class MixedGranularityLint
         case Expr.Not not -> collectRecordTargets(not.inner(), out);
         default ->
         {
-            if (kind(e) == Kind.RECORD)
+            if (kindOf(e) == Kind.RECORD)
             {
                 collectColumnRefs(e, out);
             }
@@ -383,23 +410,31 @@ final class MixedGranularityLint
      */
     static Kind kind(@Nullable Expr e)
     {
+        return new MixedGranularityLint(net.cumba.corej.core.expr.eval.BindingDomains.NONE)
+                .kindOf(e);
+    }
+
+
+    /** {@link #kind} under this scan's binding domains. */
+    Kind kindOf(@Nullable Expr e)
+    {
         return switch (e)
         {
         case null -> Kind.NONE;
         case Expr.And and -> combine(and.parts());
         case Expr.Or or -> combine(fold(or.parts()));
-        case Expr.Not not -> kind(not.inner());
+        case Expr.Not not -> kindOf(not.inner());
         default -> isGlobalLeaf(e) ? Kind.GLOBAL : Kind.RECORD;
         };
     }
 
 
-    private static Kind combine(List<Expr> parts)
+    private Kind combine(List<Expr> parts)
     {
         Kind acc = Kind.NONE;
         for (Expr p : parts)
         {
-            Kind k = kind(p);
+            Kind k = kindOf(p);
             if (k == Kind.RECORD)
             {
                 return Kind.RECORD;
@@ -418,7 +453,7 @@ final class MixedGranularityLint
      * {@link BroadcastFold} so the lint and {@code RuleClassifier} share one vocabulary (&sect;4.4)
      * — the only judgement made locally is the structural one about comparisons.
      */
-    private static boolean isGlobalLeaf(Expr e)
+    private boolean isGlobalLeaf(Expr e)
     {
         return switch (e)
         {
@@ -426,11 +461,10 @@ final class MixedGranularityLint
                 // PLAN-set-operator-computed-operand SO-X1: the contains family's per-row-tokens
                 // form (a required operand that reads the row) is judged per record by the engine
                 // (DomainScan / RuleClassifier ask the same predicate), so it is a RECORD leaf here
-                // too. The lint sees no binding domains: a `$` holding a per-row list reads as a
-                // broadcast operand (NONE), which can only over-flag, never hide a mixed rule.
+                // too — a `$` holding a per-row list included, judged by the rule's binding
+                // domains (EB5 (3); until then NONE, which read it as broadcast and over-flagged).
                 || (BroadcastFold.isWholeColumnVerdictCall(c)
-                        && !BroadcastFold.perRowRequiredOperand(c,
-                                net.cumba.corej.core.expr.eval.BindingDomains.NONE))
+                        && !BroadcastFold.perRowRequiredOperand(c, domains))
             // A broadcast column predicate (var_is_empty) is one dataset-wide fact about a
             // named column. ⚠ Wiring it here is NOT optional bookkeeping: the lint fires only
             // on `Or`, and every var_is_empty rule in the corpus is a conjunction, so leaving
@@ -442,9 +476,11 @@ final class MixedGranularityLint
         // A comparison is broadcast exactly when neither side reads a row.
         case Expr.Binary b -> BroadcastFold.isDatasetFactOperand(b.left())
                 && BroadcastFold.isDatasetFactOperand(b.right());
-        // A bare boolean reference is broadcast only as a $-operation result; a COLUMN / DOTTED /
-        // WILDCARD reference reads per-row data.
-        case Expr.Ref r -> r.kind() == OperandKind.OPERATION_REF;
+        // A bare boolean reference is broadcast only as a $-operation result whose binding reads
+        // no row (EB5 (3): a per-row binding is a record operand, as the engine routes it); a
+        // COLUMN / DOTTED / WILDCARD reference reads per-row data.
+        case Expr.Ref r -> r.kind() == OperandKind.OPERATION_REF
+                && !domains.domainOf(r.name()).rowCursor();
         case Expr.Lit _ -> true;
         default -> false;
         };

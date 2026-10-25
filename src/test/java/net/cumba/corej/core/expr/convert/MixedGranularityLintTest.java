@@ -77,7 +77,11 @@ class MixedGranularityLintTest
             {
                 raised++;
             }
-            for (MixedGranularityLint.Finding f : MixedGranularityLint.scan(check))
+            // EB5 (3): the rule's binding domains, so a `$` holding a per-row value is judged as
+            // the engine routes it (compiled here as the loader compiles it)
+            net.cumba.corej.core.RulePackageLoader.materialiseBindings(rule);
+            for (MixedGranularityLint.Finding f : MixedGranularityLint.scan(check,
+                    net.cumba.corej.core.expr.eval.BindingDomains.forRule(rule)))
             {
                 rows.add(id + '\t' + file.getParent().getFileName() + '\t' + f.globalBranches()
                         + '\t' + f.recordBranches());
@@ -124,6 +128,53 @@ class MixedGranularityLintTest
     // ------------------------------------------------------------------
     // Unit coverage — hand-built trees
     // ------------------------------------------------------------------
+
+
+    /**
+     * {@code PLAN-bugfix-engine-leftovers} EB5 (3) (OP-13): a {@code $}-reference is judged by what
+     * its binding reads. {@code $tokens} holds the per-row split of {@code MILAT}, so
+     * {@code contains_all($lat_terms, $tokens)} is a per-record verdict exactly as the inline
+     * {@code split_by(MILAT, ";")} form below, and an {@code or} with a record leaf is not mixed; a
+     * per-row boolean binding is a record leaf, so its {@code or} with a broadcast leaf IS mixed.
+     * Until EB5 the lint passed {@code BindingDomains.NONE} — every {@code $} broadcast — which
+     * flagged the first and hid the second.
+     */
+    @Test
+    void judgesABindingByWhatItReads() throws IOException
+    {
+        Rule tokens = loaded("empty(MILAT) or not contains_all($lat_terms, $tokens)",
+                "{\"name\":\"$tokens\",\"expression\":\"split_by(MILAT, \\\";\\\")\"},"
+                        + "{\"name\":\"$lat_terms\",\"expression\":\"[\\\"LEFT\\\"]\"}");
+        Expr tokensCheck = raise(tokens);
+        assertTrue(MixedGranularityLint
+                .scan(tokensCheck, net.cumba.corej.core.expr.eval.BindingDomains.forRule(tokens))
+                .isEmpty(), "a per-row token binding is a record operand");
+        assertEquals(1, MixedGranularityLint.scan(tokensCheck).size(),
+                "the planted control: with no binding domains the same check over-flags");
+        Rule flag = loaded("$serious or ds_exists(\\\"AE\\\")",
+                "{\"name\":\"$serious\",\"expression\":\"AESER == \\\"Y\\\"\"}");
+        Expr flagCheck = raise(flag);
+        assertEquals(1,
+                MixedGranularityLint.scan(flagCheck,
+                        net.cumba.corej.core.expr.eval.BindingDomains.forRule(flag)).size(),
+                "a per-row boolean binding beside a dataset fact is a mixed disjunction");
+        assertTrue(MixedGranularityLint.scan(flagCheck).isEmpty(),
+                "the planted control: with no binding domains it hides");
+    }
+
+
+    /** A loaded rule (bindings compiled by the loader) with the given Check and bindings. */
+    private static Rule loaded(String check, String bindings) throws IOException
+    {
+        String json = "{\"rules\":{\"MG-1\":{\"Core\":{\"Id\":\"MG-1\"},"
+                + "\"Sensitivity\":\"Record\",\"Scope\":{\"Domains\":{\"Include\":[\"AE\"]}},"
+                + "\"Bindings\":[" + bindings + "],\"Check\":{\"expression\":\"" + check
+                + "\"},\"Outcome\":{\"Message\":\"m\"}}}}";
+        Rule rule = net.cumba.corej.core.RulePackageLoader.loadFromString(json).getRules()
+                .get("MG-1");
+        org.junit.jupiter.api.Assertions.assertNotNull(rule);
+        return rule;
+    }
 
 
     /**
