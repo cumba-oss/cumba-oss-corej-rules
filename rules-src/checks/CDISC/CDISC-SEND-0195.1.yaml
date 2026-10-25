@@ -4,9 +4,9 @@ Core:
   Version: "1"
 Description: "Raise an error when more than one Pharmacokinetics Parameters (PP) record\
   \ exists for the same combination of subject or pool (USUBJID, POOLID), pharmacokinetic\
-  \ parameter (PPTESTCD), time-concentration profile (PPTPTREF, PPRFTDTC), and specimen\
-  \ (PPSPEC); the PP domain expects one record per pharmacokinetic parameter per time-concentration\
-  \ profile per specimen per subject or pool."
+  \ parameter (PPTESTCD) and analyte (PPCAT), time-concentration profile (PPTPTREF,\
+  \ PPRFTDTC), and specimen (PPSPEC); the PP domain expects one record per pharmacokinetic\
+  \ parameter per time-concentration profile per specimen per subject or pool."
 Executability: "Partially Executable - Possible Overreporting"
 Scope:
   Domains:
@@ -14,7 +14,7 @@ Scope:
     - "PP"
 Check:
   expression: >-
-    not is_unique_set([USUBJID, POOLID, PPTESTCD, PPTPTREF, PPRFTDTC, PPSPEC])
+    not is_unique_set([USUBJID, POOLID, PPTESTCD, PPCAT, PPTPTREF, PPRFTDTC, PPSPEC])
 Outcome:
   Message: "More than one PP record exists for the same pharmacokinetic parameter,\
     \ time-concentration profile, and specimen within a subject or pool."

@@ -138,20 +138,29 @@ class RuleSrcExpressionWriterCorpusTest
     // already skip themselves through their own Requirements.
     // ⭐ -2 the same day (batch 9 #31, lane fix9): CDISC-AD0493 / AD0494 UN-PARKED as multi-severity
     // flag rules in the Q25 (d) shape - Y and null pass, N at INFO, any other value at ERROR.
+    // ⭐ +2 on 2026-10-25 (rule round PLAN-corpus-shipped-rule-defects items 6 and 13):
+    // CDISC-SEND-0337 PARKED (its Condition "measurement is made over a planned assessment
+    // interval" is not in the data) and CDISC-CG0110 PARKED as the duplicate of CDISC-CG0111
+    // (D-18 tie-break). +1 the same day (item 7): CDISC-SEND-0258.1 PARKED - its Check selected
+    // the study comment SENDIG 3.1 / 3.1.1 permit, and nothing data-decidable is left. +2 (item
+    // 14): CDISC-CG0285-A / CG0286-A PARKED - a complete date no authority asks for; read as
+    // is_valid_date they equal CG0285 / CG0286.
     private static final Set<String> PARKED = Set.of("CDISC-AD0041", "CDISC-AD0042", "CDISC-AD0043",
             "CDISC-AD0086", "CDISC-AD0163", "CDISC-AD0166", "CDISC-AD0167", "CDISC-AD0352",
             "CDISC-AD0583", "CDISC-AD0587", "CDISC-AD0747", "CDISC-AD0748", "CDISC-AD0749",
-            "CDISC-AD0750", "CDISC-AD0751", "CDISC-CG0091", "CDISC-CG0117", "CDISC-CG0120",
-            "CDISC-CG0124", "CDISC-CG0126", "CDISC-CG0158", "CDISC-CG0254", "CDISC-CG0328",
-            "CDISC-CG0361", "CDISC-CG0552", "CDISC-CG0568", "CDISC-CG0622", "CDISC-CG0630",
-            "CDISC-CG0635", "CDISC-CG0636", "CDISC-CG0640", "CDISC-CG0642", "CDISC-CG0643",
-            "CDISC-CG0644", "CDISC-SEND-0256", "CDISC-SEND-0268", "CDISC-SEND-0364", "DRAFT-900026",
-            "DRAFT-900027", "DRAFT-900030", "DRAFT-900031", "DRAFT-900032", "DRAFT-900037",
-            "DRAFT-900038", "DRAFT-900041", "FDA-SD0063", "PMDA-AD0041", "PMDA-AD0042",
-            "PMDA-AD0043", "PMDA-AD0112-A", "PMDA-AD0163", "PMDA-AD0164", "PMDA-AD0166",
-            "PMDA-AD0170", "PMDA-AD0245", "PMDA-AD0246", "PMDA-AD0250", "PMDA-AD0283",
-            "PMDA-AD0284", "PMDA-AD0289", "PMDA-AD0290", "PMDA-AD0295", "PMDA-AD0296",
-            "PMDA-AD0352", "PMDA-AD0366B", "PMDA-AD1025", "PMDA-AD1026", "PMDA-SD0063");
+            "CDISC-AD0750", "CDISC-AD0751", "CDISC-CG0091", "CDISC-CG0110", "CDISC-CG0117",
+            "CDISC-CG0120", "CDISC-CG0124", "CDISC-CG0126", "CDISC-CG0158", "CDISC-CG0254",
+            "CDISC-CG0285-A", "CDISC-CG0286-A", "CDISC-CG0328", "CDISC-CG0361", "CDISC-CG0552",
+            "CDISC-CG0568", "CDISC-CG0622", "CDISC-CG0630", "CDISC-CG0635", "CDISC-CG0636",
+            "CDISC-CG0640", "CDISC-CG0642", "CDISC-CG0643", "CDISC-CG0644", "CDISC-SEND-0256",
+            "CDISC-SEND-0258.1", "CDISC-SEND-0268", "CDISC-SEND-0337", "CDISC-SEND-0364",
+            "DRAFT-900026", "DRAFT-900027", "DRAFT-900030", "DRAFT-900031", "DRAFT-900032",
+            "DRAFT-900037", "DRAFT-900038", "DRAFT-900041", "FDA-SD0063", "PMDA-AD0041",
+            "PMDA-AD0042", "PMDA-AD0043", "PMDA-AD0112-A", "PMDA-AD0163", "PMDA-AD0164",
+            "PMDA-AD0166", "PMDA-AD0170", "PMDA-AD0245", "PMDA-AD0246", "PMDA-AD0250",
+            "PMDA-AD0283", "PMDA-AD0284", "PMDA-AD0289", "PMDA-AD0290", "PMDA-AD0295",
+            "PMDA-AD0296", "PMDA-AD0352", "PMDA-AD0366B", "PMDA-AD1025", "PMDA-AD1026",
+            "PMDA-SD0063");
 
     /**
      * Ordinary authored-text pins for the three formerly-curated expressions. ⚠ These are, and

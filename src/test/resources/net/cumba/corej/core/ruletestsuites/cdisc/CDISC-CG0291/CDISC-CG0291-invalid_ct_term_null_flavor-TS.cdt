@@ -1,0 +1,21 @@
+#!RuleTest
+#test CDISC-CG0291 expect=violation domain=TS
+#note "Rule round PLAN-corpus-shipped-rule-defects item 11 (2026-10-25, board R-87; owner 2026-10-24 'agree as recommended'). SDTMIG 3.4 TS Assumption 11: some codelists used for TSVAL include terms which are also null flavors (the Pharmaceutical Dosage Form codelist includes UNKNOWN and NOT APPLICABLE); in such cases TSVAL should have the term from the codelist and TSVALNF should be null. Row 1 is that record (DOSFRM NOT APPLICABLE, TSVCDREF CDISC CT) and is silent - under the old rule it fired. Row 2's UNKNOWN names no CDISC code list in TSVCDREF and still fires. Row 3 (AGEMAX, TSVALNF PINF, the Assumption 10 example) keeps TSVALNF populated in the dataset, so the column is not collapsed."
+#library standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset TS class="TRIAL DESIGN" label="Trial Summary"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col TSSEQ    type=Num  label="Sequence Number"
+col TSPARMCD type=Char label="Trial Summary Parameter Short Name"
+col TSPARM   type=Char label="Trial Summary Parameter"
+col TSVAL    type=Char label="Parameter Value"
+col TSVALNF  type=Char label="Parameter Null Flavor"
+col TSVALCD  type=Char label="Parameter Value Code"
+col TSVCDREF type=Char label="Name of the Reference Terminology"
+col TSVCDVER type=Char label="Version of the Reference Terminology"
+---
+XYZ | TS | 1 | DOSFRM | Dose Form     | NOT APPLICABLE |  | C48660 | CDISC CT | 2011-06-10
+XYZ | TS | 1 | ROUTE  | Route of Administration | UNKNOWN |  |        |          |
+XYZ | TS | 1 | AGEMAX | Planned Maximum Age of Subjects |  | PINF |  |  |

@@ -16,10 +16,13 @@ Requirements:
     - "TSPARMCD"
 Check:
   expression: >-
-    TSPARMCD == "STSTDTC" and not is_complete_date_part(TSVAL)
+    TSPARMCD == "STSTDTC" and not is_complete_date_part(TSVAL) and (not empty(TSVAL) or
+    empty(TSVALNF))
 Outcome:
   Message: "TSVAL is an incomplete date for TSPARMCD equal to 'STSTDTC' (Study Start\
     \ Date); it must be in ISO 8601 format and include at least the full date."
+  Keep_Row_Findings:
+  - "TSVALNF"
 Source_Proposed:
   Sheet_Issue: "#107"
   FDA_Validator_Rule_Message: "TSVAL is an incomplete date for TSPARMCD equal to 'STSTDTC'\

@@ -1,0 +1,18 @@
+#!RuleTest
+#test FDA-SD0037 expect=violation domain=AE
+#note "Rule round PLAN-corpus-shipped-rule-defects item 10 (2026-10-25, board R-92). AEDECOD's CodeListRef points at an ExternalCodeList (MedDRA), as the IG requires; a dictionary reference is not a user-defined codelist and carries no coded values, so no AEDECOD term is judged (under the old rule all three rows fired). AESER's user-defined (NY) codelist is still judged: row 3's AESER 'YES' fires."
+#library standard=sdtmig version=3-4
+#define-xml FDA-SD0037-external-define.xml
+#expectViolationCount 1
+#expectViolationAt row=3 variable_name=AESER
+dataset AE class=EVENTS label="Adverse Events"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col AESEQ   type=Num  label="Sequence Number"
+col AEDECOD type=Char label="Dictionary-Derived Term"
+col AESER   type=Char label="Serious Event"
+---
+S1 | AE | 001 | 1 | HEADACHE | N
+S1 | AE | 001 | 2 | NAUSEA   | Y
+S1 | AE | 002 | 1 | VOMITING | YES

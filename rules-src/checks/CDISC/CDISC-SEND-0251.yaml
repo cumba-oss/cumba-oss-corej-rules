@@ -3,7 +3,8 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise an error when a Trial Summary (TS) record has TSPARMCD equal to\
-  \ 'SRANDOM' and a populated Parameter Value (TSVAL) that is not 'Y' or 'N'."
+  \ 'SRANDOM' and a populated Parameter Value (TSVAL) that is not a term of the (NY)\
+  \ codelist ('Y', 'N', 'U' or 'NA')."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -16,9 +17,9 @@ Requirements:
     - "TSVAL"
 Check:
   expression: >-
-    TSPARMCD == "SRANDOM" and not empty(TSVAL) and TSVAL not in ["Y", "N"]
+    TSPARMCD == "SRANDOM" and not empty(TSVAL) and TSVAL not in ["Y", "N", "U", "NA"]
 Outcome:
-  Message: "TSVAL is not 'Y' or 'N' for a record where TSPARMCD is 'SRANDOM'."
+  Message: "TSVAL is not 'Y', 'N', 'U' or 'NA' for a record where TSPARMCD is 'SRANDOM'."
 Source:
   Class: "TDM"
   Domain: "TS"

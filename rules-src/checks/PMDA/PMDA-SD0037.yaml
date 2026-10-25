@@ -3,7 +3,8 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise an error when a value is not a term in the user-defined codelist\
-  \ associated with the variable in the Define-XML."
+  \ associated with the variable in the Define-XML; a variable bound to an external\
+  \ dictionary (ExternalCodeList) is not judged."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -11,7 +12,8 @@ Scope:
     - "ALL"
 Check:
   expression: >-
-    not empty(value()) and var_has_codelist("DEFINE") == true and value() not in
+    not empty(value()) and var_has_codelist("DEFINE") == true and not
+    empty(var_codelist_coded_values("DEFINE")) and value() not in
     var_codelist_coded_values("DEFINE")
 Outcome:
   Message: "The value is not in the codelist associated with the variable in the Define-XML."

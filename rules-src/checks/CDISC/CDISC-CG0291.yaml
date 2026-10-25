@@ -3,7 +3,8 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise an error when TSVALNF is empty and TSVAL is populated with a value,\
-  \ or synonym of a value, from the ISO 21090 null flavor codelist."
+  \ or synonym of a value, from the ISO 21090 null flavor codelist; a term of a CDISC\
+  \ code list (TSVCDREF names CDISC) is exempt."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -19,13 +20,15 @@ Check:
     "PINF", "POSITIVE INFINITY", "NINF", "NEGATIVE INFINITY", "UNC", "UNENCODED", "DER", "DERIVED",
     "UNK", "UNKNOWN", "ASKU", "ASKED BUT UNKNOWN", "NAV", "TEMPORARILY UNAVAILABLE", "NASK",
     "NOT ASKED", "TRC", "TRACE", "MSK", "MASKED", "QS", "SUFFICIENT QUANTITY", "NA",
-    "NOT APPLICABLE", "NP", "NOT PRESENT"]
+    "NOT APPLICABLE", "NP", "NOT PRESENT"] and not starts_with(upper(TSVCDREF), "CDISC")
 Outcome:
   Message: "TSVAL is populated with a value from the ISO 21090 null flavor codelist\
     \ while TSVALNF is empty."
   Message_Folded: "TSVALNF not populated in any record of the dataset, and at least\
     \ one record meets the rest of the condition: TSVAL is populated with a value\
     \ from the ISO 21090 null flavor codelist while TSVALNF is empty."
+  Keep_Row_Findings:
+  - "TSVCDREF"
 Source:
   Class: "TDM"
   Domain: "TS"

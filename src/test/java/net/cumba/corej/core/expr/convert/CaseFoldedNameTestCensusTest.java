@@ -127,7 +127,11 @@ class CaseFoldedNameTestCensusTest
     // 218 -> 217 at the rule round 2026-10-15-b close (fold item 17): PMDA-AD0252-E drops its
     // `upper(varname()) =~ /^A([1-9]|[1-9][0-9])IND$/` arm (AyIND is no ADaMIG 1.0 name).
     // Measured by run.
-    private static final int EXPECTED_FOLDED_SITES = 217;
+    // 217 -> 219 at the rule round PLAN-corpus-shipped-rule-defects (2026-10-25, item 1):
+    // FDA-SD1011 / PMDA-SD1011 split their one `upper(varname()) =~` gate into two (the signed
+    // ELTM / EVLINT / STINT / ENINT leg and the unsigned DUR / TD leg), +1 site each; the rule
+    // count holds. Measured by run.
+    private static final int EXPECTED_FOLDED_SITES = 219;
 
     // 2026-10-16 (PLAN-ct-class-exemption-data-rules C9): +4 rules — FDA/PMDA-CT2001 / -CT2002
     // exempt RS clinical classifications by `upper(varname()) == "RSSTRESC" / "RSTESTCD" /

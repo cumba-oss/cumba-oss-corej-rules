@@ -1,7 +1,9 @@
 #!RuleTest
-#test CDISC-CG0110 expect=noViolation domain=CM
+#test CDISC-CG0111 expect=violation domain=CM
 # Rule:Description: Raise an error when --DOSE is populated and --DOSTXT is populated.
-#note "CMDOSE and CMDOSTXT are mutually exclusive per record -> never both populated, no violation"
+#note "Re-pointed from CDISC-CG0110 (parked 2026-10-25 as its duplicate, rule round item 13). CMDOSE and CMDOSTXT both populated on the same record -> violation"
+#expectViolationCount 1
+#expectViolationAt row=1 CMSEQ=1 USUBJID=01-701-1015
 dataset CM label="Concomitant Medications"
 col STUDYID type=Char label="Study Identifier"
 col DOMAIN type=Char label="Domain Abbreviation"
@@ -10,6 +12,6 @@ col CMSEQ type=Num label="Sequence Number"
 col CMDOSE type=Num label="Dose per Administration"
 col CMDOSTXT type=Char label="Dose Description"
 ---
-CDISCPILOT01 | CM | 01-701-1015 | 1 | 10 |
-CDISCPILOT01 | CM | 01-701-1015 | 2 |    | 10-20
+CDISCPILOT01 | CM | 01-701-1015 | 1 | 10 | 10-20
+CDISCPILOT01 | CM | 01-701-1015 | 2 | 1  |
 ---

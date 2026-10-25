@@ -1,0 +1,17 @@
+#!RuleTest
+#test FDA-SE2336 expect=violation domain=TS
+#note "Rule round PLAN-corpus-shipped-rule-defects item 8 (2026-10-25, board R-68; the T11 precedent). SENDIG 3.1 / 3.1.1 TS Assumption 8: when a should-include parameter cannot be populated, the TSPARMCD should still be present with an empty (NULL) TSVAL and TSVALNF populated with the appropriate null flavor. Row 1 (DOSENDTC, TSVAL null, TSVALNF NI) is that record and is silent; under the old rule it fired. Row 2 has neither a value nor a null flavor and still fires."
+#library standard=sendig version=3-1-1
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset TS class="TRIAL DESIGN" label="Trial Summary"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col TSSEQ    type=Num  label="Sequence Number"
+col TSPARMCD type=Char label="Trial Summary Parameter Short Name"
+col TSPARM   type=Char label="Trial Summary Parameter"
+col TSVAL    type=Char label="Parameter Value"
+col TSVALNF  type=Char label="Parameter Null Flavor"
+---
+S1 | TS | 1 | DOSENDTC | DOSENDTC |  | NI
+S2 | TS | 1 | DOSENDTC | DOSENDTC |  |

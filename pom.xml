@@ -351,6 +351,12 @@
              corej.corpus.dir (all families, so the drafts stay lint-scanned and executed); the
              assembly packs THIS one. See CorpusPaths.releaseRules(). -->
         <corej.release.corpus.dir>${project.build.directory}/rules-release</corej.release.corpus.dir>
+        <!-- The engine commit RuleCorpusGenerator must be assembled by (AuthoringProvenance:
+             a core / authoring jar from another commit, or from a dirty tree, refuses to start).
+             Empty = informational only (a blank value is a no-op). The exec below forks a JVM,
+             so MAVEN_OPTS never reaches it: pass -Dcorej.authoring.expectedCommit=<sha> on the
+             mvn command line (build_distribution.sh passes the cumba-corej commit it builds). -->
+        <corej.authoring.expectedCommit></corej.authoring.expectedCommit>
 
         <!--
             DO NOT DEPLOY THIS MODULE'S JAR (PLAN-rules-corpus-build-integration §5).
@@ -2429,6 +2435,7 @@
                         </goals>
                         <configuration>
                             <arguments>
+                                <argument>-Dcorej.authoring.expectedCommit=${corej.authoring.expectedCommit}</argument>
                                 <argument>-classpath</argument>
                                 <classpath />
                                 <argument>net.cumba.corej.core.expr.convert.RuleCorpusGenerator</argument>

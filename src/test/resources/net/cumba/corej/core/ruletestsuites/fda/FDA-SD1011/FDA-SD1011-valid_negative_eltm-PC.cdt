@@ -1,0 +1,14 @@
+#!RuleTest
+#test FDA-SD1011 expect=noViolation domain=PC
+#note "Inverted 2026-10-25 (rule round PLAN-corpus-shipped-rule-defects item 1): this scenario used to pin '-PT30M' as a violation. The IG's additional submission format admits a negative elapsed time (SENDIG 3.1.1 section 4.4.3: an additional format is allowed to represent negative intervals of time preceding a reference point, -PnYnMnDTnHnMnS; SDTMIG 3.4 section 4.4.10 prints LBELTM -PT15M for a pre-dose collection), so the --ELTM / --EVLINT / --STINT / --ENINT leg reads negative=true and row 2 is silent."
+#library standard=sendig version=3-1-1
+dataset PC class=FINDINGS label="Pharmacokinetics Concentrations"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col PCSEQ    type=Num  label="Sequence Number"
+col PCTESTCD type=Char label="Test Short Name"
+col PCELTM   type=Char label="Planned Elapsed Time from Time Point Ref"
+---
+STUDY01 | PC | 001 | 1 | DRUGX | PT30M
+STUDY01 | PC | 001 | 2 | DRUGX | -PT30M

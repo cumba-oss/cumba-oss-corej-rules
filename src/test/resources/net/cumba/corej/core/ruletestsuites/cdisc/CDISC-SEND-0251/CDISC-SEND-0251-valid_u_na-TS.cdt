@@ -1,0 +1,15 @@
+#!RuleTest
+#test CDISC-SEND-0251 expect=noViolation domain=TS
+#note "Rule round PLAN-corpus-shipped-rule-defects item 4 (2026-10-25, board R-72). SRANDOM binds TSVAL to the (NY) codelist (SENDIG 3.1 TS parameter table), whose terms are N, NA, U, Y; SENDIG 3.1 section 4.3.5 note: Permissible values for variables with controlled terms of Y or N may also be populated with U or NA if it is the sponsor's practice. TSVAL U (row 1) and NA (row 2) are therefore silent; the old [Y, N] test fired on both."
+#library standard=sendig version=3-1
+#expectViolationCount 0
+dataset TS class="TRIAL DESIGN" label="Trial Summary"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col TSSEQ    type=Num  label="Sequence Number"
+col TSPARMCD type=Char label="Trial Summary Parameter Short Name"
+col TSPARM   type=Char label="Trial Summary Parameter"
+col TSVAL    type=Char label="Parameter Value"
+---
+S1 | TS | 1 | SRANDOM | Study is Randomized | U
+S2 | TS | 1 | SRANDOM | Study is Randomized | NA
