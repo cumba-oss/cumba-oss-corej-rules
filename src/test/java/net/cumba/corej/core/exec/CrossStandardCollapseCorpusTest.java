@@ -381,28 +381,6 @@ class CrossStandardCollapseCorpusTest
         {
             return Set.of(name);
         }
-
-
-        /**
-         * ⛔ <b>Nothing, deliberately</b> (review finding 5, 2026-09-10).
-         * {@code ScopeVariableSource.resolveMetas} tries the exact name and then — for a
-         * <b>two-character</b> qualifier, i.e. every SDTM domain code — falls through to
-         * {@code tablesForDomain}, which compares each available table's {@code DOMAIN}
-         * <em>cell</em> against it. The inherited default would therefore resolve {@code DM.AGE}
-         * against the <b>ADSL probe table</b> the moment {@code CYCLES} grew a domain-shaped value
-         * ({@code "DM"}, {@code "AE"}, {@code "VS"}, …), breaching this record's "foreign datasets
-         * stay absent" premise with nobody having handed it an SDTM table. Today's cycles happen to
-         * hold no two-character value, which is a coincidence and not a design.
-         *
-         * @param domain
-         *            ignored
-         * @return always empty
-         */
-        @Override
-        public java.util.Collection<IDataTable> tablesForDomain(String domain)
-        {
-            return List.of();
-        }
     }
 
     private static Probe runPair(Rule rule, String tableName, List<String> cols, String[] cycle,
