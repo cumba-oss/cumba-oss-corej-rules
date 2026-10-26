@@ -1,0 +1,13 @@
+#!RuleTest
+#test PMDA-SD1152 expect=noViolation domain=LB
+#note "Probe of PACK J review RB3 #4: LB carries no STUDYID column while the define's key variables (USUBJID, LBTESTCD) are spliced in through $define_key_variables and are unique on every row. The absent STUDYID member is dropped from the key, the spliced columns are real reads, so nothing is a duplicate and the Message_Folded path ('STUDYID not present in the dataset: ...') must not report a fold either."
+#library standard=sdtmig version=3-4
+#define-xml PMDA-SD1152-define.xml
+dataset LB
+col USUBJID  type=Char
+col LBTESTCD type=Char
+col LBORRES  type=Char
+---
+001 | ALB  | 3.5
+001 | GLUC | 5.0
+002 | ALB  | 3.7
