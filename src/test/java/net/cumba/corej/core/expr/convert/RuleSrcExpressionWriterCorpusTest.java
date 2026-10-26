@@ -146,7 +146,8 @@ class RuleSrcExpressionWriterCorpusTest
     // 14): CDISC-CG0285-A / CG0286-A PARKED - a complete date no authority asks for; read as
     // is_valid_date they equal CG0285 / CG0286. +1 (owner 2026-10-25, Q-d): CDISC-SEND-0258
     // PARKED like -0258.1 - SENDIG 3.0 CO permits the study comment its Check selected. +1
-    // (Q-e): FDA-SD2248-A PARKED - read as is_valid_date it equals FDA-SD2248 (D-18).
+    // (Q-e): FDA-SD2248-A PARKED - read as is_valid_date it equals FDA-SD2248 (D-18). +1 (PACK J
+    // review RB5 #3, by precedent Q-e): FDA-SE2326-A PARKED, its SEND twin (equals FDA-SE2326).
     private static final Set<String> PARKED = Set.of("CDISC-AD0041", "CDISC-AD0042", "CDISC-AD0043",
             "CDISC-AD0086", "CDISC-AD0163", "CDISC-AD0166", "CDISC-AD0167", "CDISC-AD0352",
             "CDISC-AD0583", "CDISC-AD0587", "CDISC-AD0747", "CDISC-AD0748", "CDISC-AD0749",
@@ -158,11 +159,11 @@ class RuleSrcExpressionWriterCorpusTest
             "CDISC-SEND-0258", "CDISC-SEND-0258.1", "CDISC-SEND-0268", "CDISC-SEND-0337",
             "CDISC-SEND-0364", "DRAFT-900026", "DRAFT-900027", "DRAFT-900030", "DRAFT-900031",
             "DRAFT-900032", "DRAFT-900037", "DRAFT-900038", "DRAFT-900041", "FDA-SD0063",
-            "FDA-SD2248-A", "PMDA-AD0041", "PMDA-AD0042", "PMDA-AD0043", "PMDA-AD0112-A",
-            "PMDA-AD0163", "PMDA-AD0164", "PMDA-AD0166", "PMDA-AD0170", "PMDA-AD0245",
-            "PMDA-AD0246", "PMDA-AD0250", "PMDA-AD0283", "PMDA-AD0284", "PMDA-AD0289",
-            "PMDA-AD0290", "PMDA-AD0295", "PMDA-AD0296", "PMDA-AD0352", "PMDA-AD0366B",
-            "PMDA-AD1025", "PMDA-AD1026", "PMDA-SD0063");
+            "FDA-SD2248-A", "FDA-SE2326-A", "PMDA-AD0041", "PMDA-AD0042", "PMDA-AD0043",
+            "PMDA-AD0112-A", "PMDA-AD0163", "PMDA-AD0164", "PMDA-AD0166", "PMDA-AD0170",
+            "PMDA-AD0245", "PMDA-AD0246", "PMDA-AD0250", "PMDA-AD0283", "PMDA-AD0284",
+            "PMDA-AD0289", "PMDA-AD0290", "PMDA-AD0295", "PMDA-AD0296", "PMDA-AD0352",
+            "PMDA-AD0366B", "PMDA-AD1025", "PMDA-AD1026", "PMDA-SD0063");
 
     /**
      * Ordinary authored-text pins for the three formerly-curated expressions. ⚠ These are, and
