@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SDTM-1402 expect=violation domain=TS
+#note "INC-FOLD round 3 2026-10-26 (owner ruling Q178, REVIEW-INC-FOLD2 M1): TSVAL blank on every record, TSVALNF populated on 1 record and empty on 2 - TSVALNF is the EXEMPTION (Keep_Row_Findings), which neither triggers nor blocks the dataset fold, so the 2 records fold into ONE finding (Message_Folded); the pre-ruling rule, where the populated TSVALNF blocked the fold, reports 2 (SDTMIG 3.4 leg)"
+#library standard=sdtmig version=3-4
+#runLevel Info
+#expectViolationCount 1
+dataset TS label="Trial Summary"
+col STUDYID type=Char
+col DOMAIN type=Char
+col TSSEQ type=Num
+col TSGRPID type=Char
+col TSPARMCD type=Char
+col TSPARM type=Char
+col TSVAL type=Char
+col TSVALNF type=Char
+col TSVALCD type=Char
+col TSVCDREF type=Char
+col TSVCDVER type=Char
+---
+XYZ | TS | 1 |  | AGEMAX | Planned Maximum Age of Subjects |  | PINF |  |  |
+XYZ | TS | 1 |  | STOPRULE | Study Stop Rules |  |  |  |  |
+XYZ | TS | 1 |  | TRT | Investigational Therapy or Treatment |  |  |  |  |
+---

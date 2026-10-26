@@ -35,12 +35,15 @@ Source:
     \ Roles: TSVAL the SUBJECT (verdict 2-1, read ungated, Message folded); TSVALNF\
     \ the EXEMPTION (verdict 1, read ungated, Q178): the sentence is asymmetric —\
     \ TSVALNF is what excuses an empty TSVAL, so an absent TSVALNF column excuses\
-    \ no record and the empty TSVAL is the finding, reported per record (Keep row\
-    \ findings; the corpus CDISC-CG0273 / FDA-SE2325 rows). The one behaviour change:\
-    \ on a TS without a TSVALNF column (or with it blank everywhere) and k > 1 records\
-    \ with an empty TSVAL, the k findings are no longer folded into one dataset finding\
-    \ — they stay per record, as the EXEMPTION reading requires (AbsentColumnVerdictsLintTest\
-    \ refuses a Type 1 column that folds)."
+    \ no record and the empty TSVAL is the finding (Keep row findings; the corpus\
+    \ CDISC-CG0273 / FDA-SE2325 rows). The one behaviour change goes toward folding:\
+    \ a Keep row findings column neither triggers nor blocks the dataset fold (the\
+    \ engine's EmptyColumnCollapse), so on a TS whose TSVAL is absent or blank on\
+    \ every record, the records without a TSVALNF now fold into one dataset finding\
+    \ (Message folded) — before, a TSVALNF populated on some record blocked the fold\
+    \ and each record was reported. Every TS with a populated TSVAL somewhere is reported\
+    \ per record, as before (AbsentColumnVerdictsLintTest requires a Type 1 column\
+    \ to be a Keep row findings column)."
 Standards:
 - Organization: "COREJ"
   Standards:
