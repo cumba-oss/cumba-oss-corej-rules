@@ -1,0 +1,20 @@
+#!RuleTest
+#test FDA-SD1339-A expect=violation domain=DS
+#note "Rule round PLAN-corpus-shipped-rule-defects item 3 (2026-10-25); moved to the SDTMIG 3.1.2 / 3.1.3 / 3.2 split sibling FDA-SD1339-A by PACK J review RB5 #2 (CD-Q2 (a)). SDTMIG 3.2 DS assumption: EPOCH should not be populated when DSCAT = PROTOCOL MILESTONE, and the DS example reads EPOCH null on protocol-milestone rows; FDA-SD1105 / CDISC-CG0073 fire when it is populated. Row 1 (INFORMED CONSENT OBTAINED, a protocol milestone with DSSTDTC and no EPOCH) is therefore exempt - under the old rule it fired, so no DS milestone record could satisfy both rules. Row 2 is a disposition event with DSSTDTC and no EPOCH -> fires. Row 3 is a disposition event carrying EPOCH -> silent."
+#library standard=sdtmig version=3-2
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset DS class="SPECIAL PURPOSE" label="Disposition"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col DSSEQ    type=Num  label="Sequence Number"
+col DSTERM   type=Char label="Reported Term for the Disposition Event"
+col DSDECOD  type=Char label="Standardized Disposition Term"
+col DSCAT    type=Char label="Category for Disposition Event"
+col EPOCH    type=Char label="Epoch"
+col DSSTDTC  type=Char label="Start Date/Time of Disposition Event"
+---
+ABC | DS | ABC-123101 | 1 | INFORMED CONSENT OBTAINED | INFORMED CONSENT OBTAINED | PROTOCOL MILESTONE |           | 2003-09-21
+ABC | DS | ABC-123101 | 2 | COMPLETED                 | COMPLETED                 | DISPOSITION EVENT  |           | 2003-10-01
+ABC | DS | ABC-123101 | 3 | COMPLETED                 | COMPLETED                 | DISPOSITION EVENT  | TREATMENT | 2004-01-08

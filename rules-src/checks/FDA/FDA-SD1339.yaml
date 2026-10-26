@@ -3,7 +3,7 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise an error when EPOCH is empty even though a start date (--STDTC)\
-  \ or a collection date (--DTC) is populated, except on a DS protocol-milestone record."
+  \ or a collection date (--DTC) is populated."
 Executability: "Partially Executable - Possible Underreporting"
 Scope:
   Classes:
@@ -24,20 +24,13 @@ Requirements:
     - "EPOCH"
 Check:
   expression: >-
-    empty(EPOCH) and (not empty(--STDTC) or not empty(--DTC)) and not (DOMAIN == "DS" and DSCAT ==
-    "PROTOCOL MILESTONE")
+    empty(EPOCH) and (not empty(--STDTC) or not empty(--DTC))
 Outcome:
   Message: "EPOCH is empty when a start date (--STDTC) or collection date (--DTC)\
     \ is populated."
   Message_Folded: "EPOCH not populated in any record of the dataset, and at least\
     \ one record meets the rest of the condition: EPOCH is empty when a start date\
     \ (--STDTC) or collection date (--DTC) is populated."
-  Keep_Row_Findings:
-  - "DOMAIN"
-  - "DSCAT"
-  Output_Variables:
-  - "!DOMAIN"
-  - "!DSCAT"
 Source:
   FDA_Validator_Rule_Message: "Missing EPOCH value, when a start or observation date\
     \ is provided"
@@ -65,45 +58,6 @@ Standards:
       Version: "1.5"
   - Name: "SDTMIG"
     Version: "3.3"
-    References:
-    - Origin: "FDA Validator Rules"
-      Rule_Identifier:
-        Id: "SD1339"
-        Version: "1"
-      Version: "1.6"
-    - Origin: "FDA Business Rules"
-      Rule_Identifier:
-        Id: "FDAB022"
-        Version: "1"
-      Version: "1.5"
-  - Name: "SDTMIG"
-    Version: "3.2"
-    References:
-    - Origin: "FDA Validator Rules"
-      Rule_Identifier:
-        Id: "SD1339"
-        Version: "1"
-      Version: "1.6"
-    - Origin: "FDA Business Rules"
-      Rule_Identifier:
-        Id: "FDAB022"
-        Version: "1"
-      Version: "1.5"
-  - Name: "SDTMIG"
-    Version: "3.1.3"
-    References:
-    - Origin: "FDA Validator Rules"
-      Rule_Identifier:
-        Id: "SD1339"
-        Version: "1"
-      Version: "1.6"
-    - Origin: "FDA Business Rules"
-      Rule_Identifier:
-        Id: "FDAB022"
-        Version: "1"
-      Version: "1.5"
-  - Name: "SDTMIG"
-    Version: "3.1.2"
     References:
     - Origin: "FDA Validator Rules"
       Rule_Identifier:

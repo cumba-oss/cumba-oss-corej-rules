@@ -1,0 +1,100 @@
+Core:
+  Id: "FDA-SD1339-A"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EPOCH is empty even though a start date (--STDTC)\
+  \ or a collection date (--DTC) is populated, except on a DS protocol-milestone record."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Classes:
+    Include:
+    - "INTERVENTIONS"
+    - "EVENTS"
+    - "FINDINGS"
+    - "FINDINGS ABOUT"
+    - "SPECIAL PURPOSE"
+  Domains:
+    Exclude:
+    - "CO"
+    - "DM"
+    - "SV"
+Requirements:
+  Variables:
+    All:
+    - "EPOCH"
+Check:
+  expression: >-
+    empty(EPOCH) and (not empty(--STDTC) or not empty(--DTC)) and not (DOMAIN == "DS" and DSCAT ==
+    "PROTOCOL MILESTONE")
+Outcome:
+  Message: "EPOCH is empty when a start date (--STDTC) or collection date (--DTC)\
+    \ is populated."
+  Message_Folded: "EPOCH not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: EPOCH is empty when a start date\
+    \ (--STDTC) or collection date (--DTC) is populated."
+  Keep_Row_Findings:
+  - "DOMAIN"
+  - "DSCAT"
+  Output_Variables:
+  - "!DOMAIN"
+  - "!DSCAT"
+Source_Proposed:
+  Sheet_Issue: "#450"
+  FDA_Validator_Rule_Message: "Missing EPOCH value, when a start or observation date\
+    \ is provided"
+  FDA_Validator_Rule_Description: "The EPOCH variable is not populated, however either\
+    \ a start date or a collection date is provided, except on a DS record with DSCAT\
+    \ = 'PROTOCOL MILESTONE' (SDTMIG 3.1.2 / 3.1.3 / 3.2 DS: EPOCH should not be populated\
+    \ when DSCAT = PROTOCOL MILESTONE)."
+  Domains: "SE, SM, INTERVENTIONS, EVENTS, FINDINGS, FINDINGS ABOUT"
+Source:
+  FDA_Validator_Rule_Message: "Missing EPOCH value, when a start or observation date\
+    \ is provided"
+  FDA_Validator_Rule_Description: "The EPOCH variable is not populated, however either\
+    \ a start date or a collection date is provided. The presence of a start date\
+    \ or collection date for a record should allow for the EPOCH variable to be populated.\
+    \ Variables requested by the relevant regulatory agency in policy documents (e.g.,\
+    \ EPOCH) should be included in the dataset and populated."
+  Domains: "SE, SM, INTERVENTIONS, EVENTS, FINDINGS, FINDINGS ABOUT"
+Standards:
+- Organization: "FDA"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "FDA Validator Rules"
+      Rule_Identifier:
+        Id: "SD1339"
+        Version: "1"
+      Version: "1.6"
+    - Origin: "FDA Business Rules"
+      Rule_Identifier:
+        Id: "FDAB022"
+        Version: "1"
+      Version: "1.5"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "FDA Validator Rules"
+      Rule_Identifier:
+        Id: "SD1339"
+        Version: "1"
+      Version: "1.6"
+    - Origin: "FDA Business Rules"
+      Rule_Identifier:
+        Id: "FDAB022"
+        Version: "1"
+      Version: "1.5"
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "FDA Validator Rules"
+      Rule_Identifier:
+        Id: "SD1339"
+        Version: "1"
+      Version: "1.6"
+    - Origin: "FDA Business Rules"
+      Rule_Identifier:
+        Id: "FDAB022"
+        Version: "1"
+      Version: "1.5"

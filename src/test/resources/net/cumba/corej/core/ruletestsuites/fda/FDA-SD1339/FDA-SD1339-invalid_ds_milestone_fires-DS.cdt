@@ -1,10 +1,11 @@
 #!RuleTest
 #test FDA-SD1339 expect=violation domain=DS
-#note "Rule round PLAN-corpus-shipped-rule-defects item 3 (2026-10-25). SDTMIG 3.2 DS assumption: EPOCH should not be populated when DSCAT = PROTOCOL MILESTONE, and the DS example reads EPOCH null on protocol-milestone rows; FDA-SD1105 / CDISC-CG0073 fire when it is populated. Row 1 (INFORMED CONSENT OBTAINED, a protocol milestone with DSSTDTC and no EPOCH) is therefore exempt - under the old rule it fired, so no DS milestone record could satisfy both rules. Row 2 is a disposition event with DSSTDTC and no EPOCH -> fires. Row 3 is a disposition event carrying EPOCH -> silent."
-#library standard=sdtmig version=3-2
-#expectViolationCount 1
+#note "PACK J review RB5 #2 (CD-Q2 (a): the FDA text leads). From SDTMIG 3.3 the IG no longer says EPOCH should not be populated on a protocol milestone - its DS examples populate it ('The sponsor chose to include the EPOCH timing variable, to indicate the epoch during which each protocol milestone occurred'; 3.4 DS example: 'for randomization events, EPOCH = SCREENING') - and FDA SD1339 / FDAB022 asks for EPOCH on every dated record, so at 3.4 the milestone exemption does not apply: row 1 (INFORMED CONSENT OBTAINED, a protocol milestone with DSSTDTC and no EPOCH) fires, as does row 2 (a disposition event without EPOCH). Row 3 carries EPOCH -> silent. The exemption lives on the SDTMIG 3.1.2 / 3.1.3 / 3.2 sibling FDA-SD1339-A."
+#library standard=sdtmig version=3-4
+#expectViolationCount 2
+#expectViolationAt row=1
 #expectViolationAt row=2
-dataset DS class="SPECIAL PURPOSE" label="Disposition"
+dataset DS class=EVENTS label="Disposition"
 col STUDYID  type=Char label="Study Identifier"
 col DOMAIN   type=Char label="Domain Abbreviation"
 col USUBJID  type=Char label="Unique Subject Identifier"
