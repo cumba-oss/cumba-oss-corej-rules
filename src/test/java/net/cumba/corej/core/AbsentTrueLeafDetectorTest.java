@@ -422,4 +422,25 @@ class AbsentTrueLeafDetectorTest
         Files.createDirectories(out.getParent());
         Files.writeString(out, sb.toString(), StandardCharsets.UTF_8);
     }
+
+
+    /**
+     * PACK J review RB4 #5: the detector reads the compiler's marker roster instead of a
+     * transcribed list, and every marker of that roster has a family sample, so a marker the
+     * compiler gains cannot silently probe as the plain route. The roster must not be empty (a
+     * blinded accessor would pass the loop vacuously).
+     */
+    @Test
+    void everyCompilerMarkerHasAFamilySample()
+    {
+        Set<String> markers = net.cumba.corej.core.expr.eval.ExprCompiler.comparisonMarkers();
+        assertTrue(markers.containsAll(Set.of("num", "date", "time", "duration")),
+                markers.toString());
+        for (String marker : markers)
+        {
+            assertTrue(AbsentTrueLeafDetector.sampleFor(marker) != null,
+                    "marker " + marker + " has no populated sample in AbsentTrueLeafDetector");
+        }
+        assertEquals(null, AbsentTrueLeafDetector.sampleFor("upper"), "a non-marker routes plain");
+    }
 }

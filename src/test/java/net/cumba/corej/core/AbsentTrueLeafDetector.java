@@ -23,6 +23,7 @@ import net.cumba.corej.core.expr.OperandKind;
 import net.cumba.corej.core.expr.ast.Expr;
 import net.cumba.corej.core.expr.eval.BroadcastFold;
 import net.cumba.corej.core.expr.eval.EmptyColumnCollapse;
+import net.cumba.corej.core.expr.eval.ExprCompiler;
 import net.cumba.corej.core.expr.eval.FoldCapability;
 import net.cumba.corej.core.expr.typed.TypeExpectations;
 import net.cumba.corej.core.model.CheckCondition;
@@ -672,14 +673,7 @@ final class AbsentTrueLeafDetector
         {
             family = markerName(b.right());
         }
-        String text = switch (family == null ? "" : family)
-        {
-        case "date", "date_part" -> "2012-06-15";
-        case "time", "time_part" -> "10:30";
-        case "duration", "duration_between" -> "P1D";
-        case "num" -> "5";
-        default -> null;
-        };
+        String text = family == null ? null : sampleFor(family);
         if (text != null)
         {
             return new Expr.Lit(Expr.LitKind.STRING, text);
@@ -750,14 +744,35 @@ final class AbsentTrueLeafDetector
     }
 
 
-    /** The routing marker a comparison side is written with, else {@code null}. */
+    /**
+     * A populated text of the marker family {@code family}, else {@code null} (the plain route).
+     * {@code AbsentTrueLeafDetectorTest} asserts every {@link ExprCompiler#comparisonMarkers()}
+     * entry has one, so a marker the compiler gains cannot fall back to the plain route here.
+     */
+    static @org.jspecify.annotations.Nullable String sampleFor(String family)
+    {
+        return switch (family)
+        {
+        case "date", "date_part" -> "2012-06-15";
+        case "time", "time_part" -> "10:30";
+        case "duration", "duration_between" -> "P1D";
+        case "num" -> "5";
+        default -> null;
+        };
+    }
+
+
+    /**
+     * The routing marker a comparison side is written with, else {@code null}: a one-argument,
+     * keyword-free call named in the compiler's own roster {@link ExprCompiler#comparisonMarkers()}
+     * (its {@code tagOf} / {@code conversionOf} shape — PACK J review RB4 #5: this list was
+     * transcribed), or the two-argument {@code duration_between} hull operand.
+     */
     private static @org.jspecify.annotations.Nullable String markerName(Expr side)
     {
         if (side instanceof Expr.Call c && c.kwargs().isEmpty())
         {
-            if (c.args().size() == 1
-                    && Set.of("num", "date", "time", "duration", "date_part", "time_part")
-                            .contains(c.name()))
+            if (c.args().size() == 1 && ExprCompiler.comparisonMarkers().contains(c.name()))
             {
                 return c.name();
             }
