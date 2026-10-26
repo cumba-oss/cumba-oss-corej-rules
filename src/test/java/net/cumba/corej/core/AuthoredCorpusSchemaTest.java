@@ -14,6 +14,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
@@ -222,5 +224,63 @@ class AuthoredCorpusSchemaTest
             }
         }
         assertTrue(accepted.isEmpty(), "closed objects that accepted a planted key: " + accepted);
+    }
+
+    /**
+     * The authored-only root keys of a check file: the assembler turns {@code Standards} into the
+     * package's {@code Authorities} and keeps {@code Source} / {@code Source_Proposed} on the doc
+     * side, so no model property binds them.
+     */
+    private static final Set<String> AUTHORED_ONLY_ROOT_KEYS = Set.of("Standards", "Source",
+            "Source_Proposed");
+
+    /**
+     * The keys a schema declares for a rule object, read from the schema file itself.
+     *
+     * @param aSchemaFile
+     *            the schema file name
+     * @param aPointer
+     *            the JSON pointer of the rule object's {@code properties} block
+     * @return the declared keys, sorted
+     */
+    private static Set<String> declaredKeys(String aSchemaFile, String aPointer) throws Exception
+    {
+        JsonNode properties = new ObjectMapper().readTree(Files.readString(schemaFile(aSchemaFile)))
+                .at(aPointer);
+        Set<String> keys = new TreeSet<>();
+        properties.fieldNames().forEachRemaining(keys::add);
+        return keys;
+    }
+
+
+    /**
+     * ⭐ Both schemas may declare at the rule's root only what the model binds
+     * ({@link BoundRuleKeys#RULE}; the check schema also the three authored-only keys) — review RB6
+     * #1 (PACK J J-b): {@code PLAN-language-retirements} R1 made {@code Grouping_Variables} a load
+     * error, but both schemas still declared it, so the schema gates above accepted a rule the
+     * loader refuses and the rule editor, which completes keys from the schema, offered it. The
+     * retirement was invisible to every schema test because a schema is free to declare MORE than
+     * the corpus uses. The floors keep a walk of an empty block from passing.
+     */
+    @Test
+    void theSchemasDeclareOnlyRootKeysTheModelBinds() throws Exception
+    {
+        Set<String> boundOrAuthored = new TreeSet<>(BoundRuleKeys.RULE);
+        boundOrAuthored.addAll(AUTHORED_ONLY_ROOT_KEYS);
+        Set<String> check = declaredKeys("rule-check.schema.json", "/properties");
+        Set<String> assembled = declaredKeys("rule-format.schema.json", "/$defs/rule/properties");
+        assertTrue(check.size() >= 20 && check.contains("Check"),
+                "the check schema's root properties were not read: " + check);
+        assertTrue(assembled.size() >= 20 && assembled.contains("Check"),
+                "the package schema's rule properties were not read: " + assembled);
+
+        Set<String> unboundCheck = new TreeSet<>(check);
+        unboundCheck.removeAll(boundOrAuthored);
+        Set<String> unboundAssembled = new TreeSet<>(assembled);
+        unboundAssembled.removeAll(BoundRuleKeys.RULE);
+        assertTrue(unboundCheck.isEmpty(), "rule-check.schema.json declares root key(s) no model "
+                + "property binds (a load error, or a key the loader ignores): " + unboundCheck);
+        assertTrue(unboundAssembled.isEmpty(), "rule-format.schema.json declares rule key(s) no "
+                + "model property binds: " + unboundAssembled);
     }
 }

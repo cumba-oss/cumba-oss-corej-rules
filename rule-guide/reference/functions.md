@@ -958,7 +958,10 @@ silently never holds under `==` / `in` and fires on every row under `!=` / `not 
 
 **No folded copy** — those four comparisons (`upper(X) == "DM"`, `upper(X) == upper(Y)`,
 `upper(X) in ["A", "B"]`, `upper(X) in upper($list)`, `lower` alike) are compared value by value
-without building an upper-cased copy of `X`; the verdicts are exactly those of the folded values. For
+without building an upper-cased copy of `X` when `X` is a column or another statically scalar operand
+(a literal, arithmetic, a function with a scalar result); any other argument — a `$`-reference,
+`value()`, `coalesce(…)`, `colref(…)`, a list — still builds the folded copy first. Either way the
+verdicts are exactly those of the folded values. For
 the substring tests write `case_sensitive=false` instead of folding the argument —
 `contains(X, "A", case_sensitive=false)`, `ends_with(varname(), "DTC", case_sensitive=false)`
 (`contains`, `contains_any`, `contains_all`, `starts_with`, `ends_with`).
@@ -1640,7 +1643,7 @@ expression: 'is_partial_date(AESTDTC)'
 
 `is_valid_date(x)` → **boolean**
 
-True when the value is a calendar-valid ISO date at any precision. Its negation is written `not is_valid_date(x)`, which fires on a missing value and on `""` (neither is a valid date).
+True when the value is a calendar-valid ISO date at any precision. Its negation is written `not is_valid_date(x)`, which fires on a missing value and on `""` (neither is a valid date) — over a list, `not all(is_valid_date(L))`.
 
 **What is valid** — every form the SDTMIG / SENDIG print as correct ISO 8601, read as the IG states it rather than as its example table lists it:
 
@@ -1681,7 +1684,7 @@ expression: 'not is_valid_date(--DTC)'
 
 `is_valid_duration(x, negative=)` → **boolean**
 
-True when the value is a valid ISO-8601 duration. `negative=` decides whether a negative (signed, `-P1D`) duration counts: `false` by default, `true` admits the signed grammar; a literal or a dataset-level condition written in place. Its negation is written `not is_valid_duration(x, negative=B)` — write `negative=` explicitly there: the retired `invalid_duration` defaulted to `negative=true`.
+True when the value is a valid ISO-8601 duration. `negative=` decides whether a negative (signed, `-P1D`) duration counts: `false` by default, `true` admits the signed grammar; a literal or a dataset-level condition written in place. Its negation is written `not is_valid_duration(x, negative=B)` — write `negative=` explicitly there: the retired `invalid_duration` defaulted to `negative=true`; over a list, `not all(is_valid_duration(L, negative=B))`.
 
 | parameter | type | required | description |
 |---|---|---|---|
@@ -1998,7 +2001,7 @@ Check:
 
 | parameter | type | required | description |
 |---|---|---|---|
-| `by` | one column reference, or a one-element list `[asc(COL)]` / `[COL]` | yes | The column that orders the group (`SESEQ`), ascending. It orders by its **type**: a numeric column numerically, a character column as **text** — `"10"` < `"9"`, and `"5"` and `"5.0"` (or `"-0.0"` and `"0.0"`) are two values — even when its values look like numbers. A missing value ranks lowest (two missing markers by their value byte), then a blank `""`. The order is total, so the answer never depends on row order. ⚠ This differs from [`sequence`](#sequence) / [`is_sorted_by`](#is_sorted_by), which classify each key over its cells and order a character column whose every present cell is a number numerically; here such a column orders as text. `by` takes a plain column; a numeric order of a character column (`num(X)`) is not spellable here yet. Exactly one key (`by=SESEQ` or `by=[asc(SESEQ)]`), **required** (a call without it fails to load) — `desc(…)`, two keys or a `nulls=` placement fail to load (*"… is not supported for …"*). The retired spelling `ordering=` fails to load with the hint *"ordering= is retired — write by=…"*. A positional key is read as `by`: `is_last_in_group(AESEQ, [USUBJID])` reads as `by=AESEQ`. May be a `$`-reference to a dataset-level string or one-element list of column names, or the expression such a binding holds, written in place — spliced as [`record_count`](#record_count)'s `group=` splices it (a per-row binding or expression is a load error; two or more spliced names make the rule ERROR: the slot takes one column). |
+| `by` | one column reference, or a one-element list `[asc(COL)]` / `[COL]` | yes | The column that orders the group (`SESEQ`), ascending. It orders by its **type**: a numeric column numerically, a character column as **text** — `"10"` < `"9"`, and `"5"` and `"5.0"` (or `"-0.0"` and `"0.0"`) are two values — even when its values look like numbers. A missing value ranks lowest (two missing markers by their value byte), then a blank `""`. The order is total, so the answer never depends on row order. ⚠ This differs from [`sequence`](#sequence) / [`is_sorted_by`](#is_sorted_by), which classify each key over its cells and order a character column whose every present cell is a number numerically; here such a column orders as text. `by` takes a plain column; a numeric order of a character column (`num(X)`) is not spellable here yet. Exactly one key (`by=SESEQ` or `by=[asc(SESEQ)]`), **required** (a call without it fails to load) — `desc(…)`, two keys or a `nulls=` placement fail to load (*"… is not supported for …"*). The retired spelling `ordering=` fails to load with the hint *"ordering= is retired — write by=…"*. Written **by keyword only**, as its siblings — a positional key (`is_last_in_group(AESEQ, group=[USUBJID])`) fails to load with the hint *"is_last_in_group takes its sort key by keyword — write by=AESEQ"*. May be a `$`-reference to a dataset-level string or one-element list of column names, or the expression such a binding holds, written in place — spliced as [`record_count`](#record_count)'s `group=` splices it (a per-row binding or expression is a load error; two or more spliced names make the rule ERROR: the slot takes one column). |
 | `group` | list of columns | yes | Columns whose combined value defines a group (`USUBJID`); absent ones are dropped, all absent answers nothing. A member may be a `$`-reference to a dataset-level **list of column names**, or the expression such a binding holds, written in place — spliced exactly as [`record_count`](#record_count)'s `group=` splices it (a dataset-level string is one name; a per-row binding or expression is a load error; a bare `group=$names` / `group=<expression>` is the one-member list). |
 | `keep_missings` | boolean | no | Whether a group whose key is missing is kept as its own group or dropped (default `false`, the drop); requires a non-empty `group` |
 

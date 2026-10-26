@@ -119,15 +119,16 @@ class MixedPresenceAssemblyTest
     void aNegativeSpellingNestedInsideACompositeAssemblesVerbatim(@TempDir Path aRoot)
         throws IOException
     {
-        // The assembler no longer polices the negative spelling: the canonical `not var_exists`
-        // form is the WRITER's job (PresenceSpelling, policed by the corpus drift test), and the
-        // engine compiles either spelling to the same fact.
+        // The assembler does not police presence spellings: it copies the Check verbatim, a
+        // composite included. The negated twins (`var_not_exists`, `ds_not_exists`) and the
+        // writer's PresenceSpelling that produced them are retired (PLAN-language-retirements
+        // F7 / F8), so `not var_exists` is the only spelling; the loader, not the assembler,
+        // refuses a retired one.
         Path src = corpus(aRoot, "CDISC-ZZ9002", """
                 Check:
                   all:
                     - expression: 'not var_exists(AESTDTC)'
-                    - name: AETERM
-                      operator: non_empty""");
+                    - expression: 'not empty(AETERM)'""");
         ObjectNode canonical = assembleAll(src);
         assertTrue(canonical.get("rules").has("CDISC-ZZ9002"), canonical.toString());
     }

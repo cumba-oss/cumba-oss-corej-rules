@@ -176,14 +176,14 @@ public final class RuleCanonicalizer
      * {@code Standards}.
      *
      * <p>
-     * {@code Grouping_Variables} and {@code Grouping} sit adjacent and in that order because they
-     * are the flat and block spellings of one field ({@code Fix #180}); a rule declares exactly one
-     * of them (declaring both is a load error), so the pair never both appear in a file. Listing
-     * {@code Grouping} here is what keeps the block in the position the flat key used to hold —
-     * without it the block is an <em>unknown</em> key and every rule carrying one is relocated to
-     * just before {@code Source} with a drift warning. {@code Variable_Universe} (the VAR-cursor
-     * universe, {@code PLAN-leaf-scope-domain-inference.md} §3.7) follows it as the third
-     * cursor-configuring sibling.
+     * {@code Grouping} holds the position its retired flat spelling {@code Grouping_Variables} used
+     * to hold ({@code Fix #180}; the flat key is a load error since
+     * {@code PLAN-language-retirements} R1, so no file carries it). Listing {@code Grouping} here
+     * is what keeps the block in that position — without it the block is an <em>unknown</em> key
+     * and every rule carrying one is relocated to just before {@code Source} with a drift warning.
+     * {@code Variable_Universe} (the VAR-cursor universe,
+     * {@code PLAN-leaf-scope-domain-inference.md} §3.7) follows it as the next cursor-configuring
+     * sibling.
      * </p>
      *
      * <p>
@@ -199,7 +199,7 @@ public final class RuleCanonicalizer
      */
     static final List<String> TOP_ORDER = List.of("Core", "Description", "Severity", "Sensitivity",
             "Executability", "ExecutabilityHint", "Scope", "Requirements", "Match_Datasets",
-            "Grouping_Variables", "Grouping", "Variable_Universe", "Bindings", "Check", "Outcome",
+            "Grouping", "Variable_Universe", "Bindings", "Check", "Outcome",
             // Board finding L4 (filed 2026-08-24, landed 2026-08-25): "Expansion" was modelled
             // (Rule.getExpansion()) and authored by two rules, but absent here — so every run
             // relocated it to the unknown-key slot just before "Source" and warned. It heads the

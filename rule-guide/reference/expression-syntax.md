@@ -961,8 +961,8 @@ these exceptions, each enforced by a load error:
   (`has_multiple_values_for(A, B, USUBJID)` fails to load: *"`within` on has_multiple_values_for is
   read by keyword only — write within=USUBJID"*); `within=` on `present_on_multiple_rows_within`,
   `has_next_corresponding_record` and `is_sorted_by`; `by=` on `is_sorted_by`,
-  `empty_within_except_last_row` and `has_next_corresponding_record` (*"… takes its sort key by
-  keyword — write by=AESEQ"*). `is_last_in_group` alone reads a positional key as `by`.
+  `empty_within_except_last_row`, `has_next_corresponding_record` and `is_last_in_group` (*"… takes
+  its sort key by keyword — write by=AESEQ"*).
 - **One positional argument, the target.** `max`, `max_date`, `min_date`, `distinct`, `sequence`
   and `read_value` take only their target by position; every other parameter is a keyword
   (*"max takes one positional argument, its target; got 2 — write the others as keywords: …"*).
