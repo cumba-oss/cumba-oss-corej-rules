@@ -401,6 +401,88 @@ class AbsentTrueLeafDetectorTest
     }
 
 
+    /** The binding of the cross-domain filter controls: {@code distinct} over {@code DS}. */
+    private static String dsBinding(String filter)
+    {
+        return ",\"Bindings\":[{\"name\":\"$b\",\"expression\":\"distinct(USUBJID, domain=\\\"DS\\\","
+                + " filter=(" + esc(filter) + "))\"}]";
+    }
+
+
+    /**
+     * The cross-domain {@code filter=} half of the runner agreement (PACK J review RB5 #6): a
+     * {@code DS} without the leaf's column, read through {@code distinct(USUBJID, domain="DS",
+     * filter=(<leaf>))} by {@code USUBJID in $b} on a two-subject {@code DD} — the runner keeps
+     * every DS record (both DD records fire) exactly when the filter leaf is absent-true, and the
+     * detector's stand-in fold on the filter's own table must say the same. The expected column is
+     * written down from the rulings (R-5.22, D34 #3/#4, D76), as in the plain half.
+     */
+    @ParameterizedTest(name = "filter=({0}) → absent-true {1}")
+    @CsvSource(delimiter = '|', value =
+    {
+            "empty(DSUSCHFL)|true", "not empty(DSUSCHFL)|false", "DSUSCHFL != 'Y'|true",
+            "DSUSCHFL == 'Y'|false", "DSUSCHFL not in ['Y']|true", "DSSTRESN != 5|true",
+            "DSSTRESN > 5|false", "empty(DSUSCHFL) and DSDECOD == 'DEATH'|true",
+            "not empty(DSUSCHFL) and DSDECOD == 'DEATH'|false"
+    })
+    void aCrossDomainFilterLeafAgreesWithTheRunner(String leaf, boolean expected)
+    {
+        String bindings = dsBinding(leaf.replace('\'', '"'));
+        String check = "USUBJID in $b";
+        Rule r = rule("T-ATL-FILTER", check, bindings, "");
+        IDataTable dd = MockTable.of().name("DD").col("USUBJID", "S1", "S2").build();
+        IDataTable ds = MockTable.of().name("DS").col("USUBJID", "S1", "S2")
+                .col("DSDECOD", "DEATH", "DEATH").build();
+        RuleExecutionResult result = RuleRunner.execute(r, dd, n -> "DS".equals(n) ? ds : null,
+                "DD", null, null, null, 50, null, null, null, Set.of(), Set.of(), Severity.INFO);
+        assertEquals(RuleExecutionStatus.EXECUTED, result.getStatus(),
+                () -> leaf + ": " + result.getStatusMessage());
+        boolean runnerFloods = result.getViolationCount() == 2;
+        assertEquals(expected, runnerFloods,
+                () -> leaf + ": the runner fired " + result.getViolationCount() + " time(s)");
+        List<AbsentTrueLeafDetector.Pair> pairs = AbsentTrueLeafDetector.pairs(r,
+                body(check, bindings, ""));
+        boolean detectorSays = pairs.stream()
+                .anyMatch(p -> p.column().startsWith("DS.DS") && !p.column().equals("DS.DSDECOD"));
+        assertEquals(runnerFloods, detectorSays,
+                () -> leaf + ": runner " + runnerFloods + " but detector " + pairs);
+    }
+
+
+    /**
+     * ⭐ The planted control of the widening (PACK J review RB5 #6): {@code CDISC-SEND-0167-A}'s
+     * shape — a filter-ONLY absent-true leaf, the Check reading the binding per record — is a pair
+     * named {@code <domain>.<column>}, dotted, never mf-discharged, gated by a qualified
+     * {@code Requirements} entry; a guard inside the filter guards it; and a root decided once per
+     * dataset ({@code count($b) > 0}) is no flood. Red on the detector before the widening, which
+     * walked no binding expression.
+     */
+    @Test
+    void aCrossDomainFilterLeafIsAPair()
+    {
+        String bindings = dsBinding("empty(DSUSCHFL)");
+        assertPair("USUBJID in $b", bindings, "", "DS.DSUSCHFL", true, false);
+        assertPair("USUBJID in $b", bindings, ",\"Message_Folded\":\"f\"", "DS.DSUSCHFL", true,
+                false);
+        String gatedReq = bindings + ",\"Requirements\":{\"Variables\":{\"All\":[\"USUBJID\","
+                + "\"DS.DSUSCHFL\"]}}";
+        AbsentTrueLeafDetector.Pair gated = AbsentTrueLeafDetector
+                .pairs(rule("T-ATL-FG", "USUBJID in $b", gatedReq, ""),
+                        body("USUBJID in $b", gatedReq, ""))
+                .stream().filter(p -> p.column().equals("DS.DSUSCHFL")).findFirst()
+                .orElseThrow(() -> new AssertionError("the gated filter pair went unseen"));
+        assertTrue(gated.gated() && !gated.open(), gated.toString());
+        assertOpen("USUBJID in $b", dsBinding("not empty(DSUSCHFL) and DSUSCHFL != \"Y\""),
+                "DS.DSUSCHFL", false);
+        assertOpen("count($b) > 0", bindings, "DS.DSUSCHFL", false);
+        // the filter's own domain names the pair, whatever the primary reads
+        assertOpen("USUBJID in $b",
+                ",\"Bindings\":[{\"name\":\"$b\",\"expression\":"
+                        + "\"distinct(USUBJID, domain=\\\"EX\\\", filter=(EXDOSE != 0))\"}]",
+                "EX.EXDOSE", true);
+    }
+
+
     /** Writes the shipped corpus census to {@code target/atl-census.tsv} (auditable population). */
     @Test
     void theCensusIsWritten() throws IOException

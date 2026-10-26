@@ -90,8 +90,20 @@ import net.cumba.datatable.testkit.MockTable;
  * and order lowest. Until 2026-10-25 this shape was out of reach, and the
  * {@code CorejFamilyRequirementsLintTest} operand check it was handed to covers only a pair with a
  * dotted side;</li>
+ * <li>⭐ the {@code filter=} of a <b>cross-domain</b> call ({@code domain=}), inline or inside a
+ * {@code $}-binding the root reaches ({@code CDISC-SEND-0167-A}'s
+ * {@code distinct(USUBJID, domain="DS", filter=(empty(DSUSCHFL)))}, PACK J review RB5 #6,
+ * 2026-10-26): each single-column leaf of the filter is folded with its column absent on a stand-in
+ * table of the filter's domain, under the filter's own type expectations, and an absent-true one is
+ * the pair {@code <domain>.<column>} ({@link #foreignFilterPairs}) — no sibling asked of the
+ * filter, a per-record root asked of the Check. Until then the pair was out of reach and its row
+ * was argued by hand. ⚠ Still out of reach: an absent-FALSE filter leaf (the filter selects
+ * nothing, which floods only under a negative reading of the binding, {@code X not in $b}) and the
+ * call's TARGET column ({@code distinct(ETCD, domain="SE")} over an SE without ETCD) — both need
+ * the consumer's polarity, which a leaf fold does not have;</li>
  * <li>a leaf over a {@code $}-binding is {@code ColumnTypedNumericReadLintTest}'s population (5d),
- * not this one: a binding is not a column read;</li>
+ * not this one: a binding is not a column read (its cross-domain {@code filter=} leaves are,
+ * above);</li>
  * <li>a column-status predicate ({@code var_is_empty}, {@code var_is_all_missing},
  * {@code var_is_single_value}) tests a NAME, not a read — its absent verdict is the predicate's own
  * contract (D76). Decided per carrier 2026-10-07: the five rule files using one read it through a
@@ -386,8 +398,247 @@ final class AbsentTrueLeafDetector
                     out.put(written, p);
                 }
             }
+            // ⭐ the filter= of a cross-domain call (PACK J review RB5 #6): its leaves read THAT
+            // table's columns, which the leaf walk above does not reach as such
+            for (Pair p : foreignFilterPairs(rule, root, spec, gates, json))
+            {
+                Pair prior = out.get(p.column());
+                if (prior == null || (prior.guarded() && !p.guarded()))
+                {
+                    out.put(p.column(), p);
+                }
+            }
         }
         return new ArrayList<>(out.values());
+    }
+
+    /**
+     * A {@code filter=} of a call reading another table ({@code domain=}) and the table it filters.
+     *
+     * @param domain
+     *            the {@code domain=} dataset as written ({@code "DS"}, {@code SUPP--})
+     * @param filter
+     *            the filter, evaluated per record of that table
+     */
+    record ForeignFilter(String domain, Expr filter)
+    {
+    }
+
+    /**
+     * The absent-true pairs of the cross-domain filters {@code root} reaches (PACK J review RB5
+     * #6). A {@code filter=} under {@code domain=} is evaluated per record of THAT table, on its
+     * own context and under its own type expectations ({@code GroupedAggregate.tableContext}: no
+     * joins, no SUPP merge, {@code TypeExpectations.of(filter)}), so each of its single-column
+     * leaves is folded with its column absent on a stand-in table of the filter's domain. An
+     * absent-true leaf makes the filter keep every record its other conjuncts keep (a lone leaf:
+     * every record) — the filter's condition is erased by the absence, as an absent-true Check leaf
+     * erases the Check's. The pair is {@code <domain>.<column>}, the spelling the rule's
+     * {@code Requirements.Variables} gate it with ({@code DS.DSUSCHFL}), {@link Pair#dotted()}, and
+     * never a {@code Message_Folded} trigger (the trigger test reads the evaluated table only).
+     * Guards are the filter's own ({@link #leafGuards} over the filter). No sibling is asked of the
+     * filter (a lone leaf is the whole erasure), but the ROOT must read per record
+     * ({@link #rowLevel}): a root decided once per dataset ({@code record_count(domain="TS",
+     * filter=(…)) == 0}) reports a wrong selection once, never per record. The calls are the inline
+     * ones of the root and those of every {@code $}-binding it reaches, transitively.
+     * <p>
+     * ⚠ Out of reach by design: an absent-FALSE filter leaf ({@code DSDECOD == "DEATH"} on a DS
+     * without {@code DSDECOD}) selects NO record, which floods only where the Check reads the
+     * binding negatively ({@code USUBJID not in $deaths}) — that needs the consumer's polarity, not
+     * a leaf fold; the call's TARGET column (measured 2026-10-26: {@code FDA-SD1379} /
+     * {@code PMDA-SD1379}'s {@code ETCD not in $se_etcd},
+     * {@code $se_etcd = distinct(ETCD, domain="SE")}, fires on every TE record of a study whose SE
+     * lacks ETCD) has the same polarity problem; and a {@code filter=} without {@code domain=}
+     * reads the evaluated table and is the leaf walk's.
+     * </p>
+     */
+    static List<Pair> foreignFilterPairs(Rule rule, Expr root, Rule spec, Set<String> gates,
+            JsonNode json)
+    {
+        Map<String, Expr> bindingMap = bindings(spec);
+        if (!rowLevel(root, "", bindingMap, new HashSet<>()))
+        {
+            return List.of();
+        }
+        Map<String, Expr> raw = new LinkedHashMap<>();
+        for (CompiledBinding b : spec.bindingOrder())
+        {
+            raw.put(bindingName(b.name()), b.expression());
+        }
+        List<ForeignFilter> filters = new ArrayList<>();
+        foreignFilters(root, raw, new HashSet<>(), filters);
+        String text = json.path("Check").toString() + json.path("Bindings").toString();
+        String id = rule.getCore() == null ? "?" : rule.getCore().getId();
+        List<Pair> out = new ArrayList<>();
+        for (ForeignFilter f : filters)
+        {
+            Expr filter = f.filter();
+            TypeExpectations expectations = TypeExpectations.of(List.of(filter));
+            EvaluationContext ctx = filterContext(f.domain(), expectations);
+            List<Leaf> leaves = new ArrayList<>();
+            collect(filter, false, leaves);
+            java.util.IdentityHashMap<Expr, Set<String>> guards = new java.util.IdentityHashMap<>();
+            leafGuards(filter, false, Set.of(), guards);
+            for (Leaf leaf : leaves)
+            {
+                Set<String> reads = ownReads(leaf.expr());
+                if (reads.size() != 1)
+                {
+                    continue;
+                }
+                String x = reads.iterator().next();
+                if (x.indexOf('*') >= 0 || !absentTrue(leaf, x, ctx, expectations))
+                {
+                    continue;
+                }
+                String bare = unqualified(x, f.domain());
+                String column = f.domain() + "." + written(bare, text);
+                Set<String> guard = guards.getOrDefault(leaf.expr(), Set.of());
+                out.add(new Pair(id, column, shapeOf(leaf.expr()), true,
+                        gates.contains(column.toUpperCase(Locale.ROOT)), false,
+                        guard.contains(x.toUpperCase(Locale.ROOT))
+                                || guard.contains(bare.toUpperCase(Locale.ROOT)),
+                        false));
+            }
+        }
+        return out;
+    }
+
+
+    /**
+     * Every {@code filter=} of a call carrying {@code domain=} that {@code e} reaches: inline,
+     * nested (a nested call's filter is its own domain's), and through every {@code $}-binding
+     * read, transitively, each binding once.
+     */
+    static void foreignFilters(Expr e, Map<String, Expr> bindings, Set<String> seen,
+            List<ForeignFilter> out)
+    {
+        switch (e)
+        {
+        case Expr.Ref r when r.kind() == OperandKind.OPERATION_REF ->
+        {
+            String name = bindingName(r.name());
+            Expr b = bindings.get(name);
+            if (b != null && seen.add(name))
+            {
+                foreignFilters(b, bindings, seen, out);
+            }
+        }
+        case Expr.Call c ->
+        {
+            Expr domain = c.kwargs()
+                    .get(net.cumba.corej.core.exec.GroupedAggregate.DOMAIN_PARAMETER);
+            Expr filter = c.kwargs()
+                    .get(net.cumba.corej.core.exec.GroupedAggregate.FILTER_PARAMETER);
+            String name = domain == null ? null : datasetOf(domain);
+            if (name != null && filter != null)
+            {
+                out.add(new ForeignFilter(name, filter));
+            }
+            c.args().forEach(a -> foreignFilters(a, bindings, seen, out));
+            c.kwargs().values().forEach(a -> foreignFilters(a, bindings, seen, out));
+        }
+        case Expr.Binary b ->
+        {
+            foreignFilters(b.left(), bindings, seen, out);
+            foreignFilters(b.right(), bindings, seen, out);
+        }
+        case Expr.And a -> a.parts().forEach(p -> foreignFilters(p, bindings, seen, out));
+        case Expr.Or o -> o.parts().forEach(p -> foreignFilters(p, bindings, seen, out));
+        case Expr.Not n -> foreignFilters(n.inner(), bindings, seen, out);
+        case Expr.Lit lit when lit.value() instanceof List<?> members -> members
+                .forEach(m -> foreignFilters((Expr) m, bindings, seen, out));
+        case Expr.Ref _,Expr.Lit _ ->
+        {
+            // a column, a scalar literal: no call
+        }
+        }
+    }
+
+
+    /**
+     * The dataset a {@code domain=} argument names — a string literal or a bare name — else null.
+     */
+    private static @org.jspecify.annotations.Nullable String datasetOf(Expr domain)
+    {
+        return switch (domain)
+        {
+        case Expr.Lit lit when lit.value() instanceof String s -> s;
+        case Expr.Ref r when r.kind() == OperandKind.COLUMN -> r.name();
+        default -> null;
+        };
+    }
+
+
+    /**
+     * The columns {@code e} reads on ITS table: {@link FoldCapability#readColumnNames} without the
+     * arguments of a nested call that reads another table ({@code domain=}) — those are that
+     * table's (its {@code group=} members are read on both, and stay).
+     */
+    static Set<String> ownReads(Expr e)
+    {
+        Set<String> out = new LinkedHashSet<>();
+        ownReads(e, out);
+        return out;
+    }
+
+
+    private static void ownReads(Expr e, Set<String> out)
+    {
+        switch (e)
+        {
+        case Expr.Call c when c.kwargs()
+                .containsKey(net.cumba.corej.core.exec.GroupedAggregate.DOMAIN_PARAMETER) ->
+        {
+            Expr group = c.kwargs().get("group");
+            if (group != null)
+            {
+                out.addAll(FoldCapability.readColumnNames(group));
+            }
+        }
+        // the presence / column-status predicates name a column without reading it (the read
+        // census's own exclusion)
+        case Expr.Call c when BroadcastFold.isExistsCall(c)
+                || BroadcastFold.isBroadcastColumnPredicate(c) ->
+        {
+            // names, not reads
+        }
+        case Expr.Call c ->
+        {
+            c.args().forEach(a -> ownReads(a, out));
+            c.kwargs().values().forEach(a -> ownReads(a, out));
+        }
+        case Expr.Binary b ->
+        {
+            ownReads(b.left(), out);
+            ownReads(b.right(), out);
+        }
+        case Expr.And a -> a.parts().forEach(p -> ownReads(p, out));
+        case Expr.Or o -> o.parts().forEach(p -> ownReads(p, out));
+        case Expr.Not n -> ownReads(n.inner(), out);
+        default -> out.addAll(FoldCapability.readColumnNames(e));
+        }
+    }
+
+
+    /** {@code x} without a leading {@code <domain>.} qualifier (the engine strips it, D9). */
+    private static String unqualified(String x, String domain)
+    {
+        int dot = x.indexOf('.');
+        return dot > 0 && x.substring(0, dot).equalsIgnoreCase(domain) ? x.substring(dot + 1) : x;
+    }
+
+
+    /**
+     * The context a cross-domain filter is folded on: a stand-in table of the filter's domain (an
+     * anchor column only — every column the filter reads is absent), the filter's own type
+     * expectations, no joins, no SUPP merge, no variables (the engine's {@code tableContext}).
+     */
+    static EvaluationContext filterContext(String domain, TypeExpectations expectations)
+    {
+        return EvaluationContext.builder()
+                .table(MockTable.of().name(domain).col(ANCHOR, "v").build()).domainName(domain)
+                .numericExpectedColumns(expectations.numericDefaultColumns())
+                .numericExpectedDynamicSites(expectations.numericDynamicSites()).build();
     }
 
     /**
