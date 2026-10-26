@@ -1,0 +1,28 @@
+#!RuleTest
+#test COREJ-SEND-2423 expect=noViolation domain=MI
+#note "MIRESMOD carries other modifiers; another QNAM carries the MIDISTR value"
+#library-ref standard=sendig version=3-1
+#runLevel Info
+dataset MI
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col MISEQ   type=Num
+col MIDISTR type=Char
+---
+123 | MI | 123-01 | 1 | MULTIFOCAL
+---
+dataset SUPPMI
+col STUDYID  type=Char
+col RDOMAIN  type=Char
+col USUBJID  type=Char
+col IDVAR    type=Char
+col IDVARVAL type=Char
+col QNAM     type=Char
+col QLABEL   type=Char
+col QVAL     type=Char
+col QORIG    type=Char
+---
+123 | MI | 123-01 | MISEQ | 1 | MIRESMOD | Result Modifiers | Myofiber | COLLECTED
+123 | MI | 123-01 | MISEQ | 1 | MIXX | Other | MULTIFOCAL | CRF
+---

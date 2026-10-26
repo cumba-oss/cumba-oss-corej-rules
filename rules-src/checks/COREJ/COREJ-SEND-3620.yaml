@@ -1,0 +1,65 @@
+Core:
+  Id: "COREJ-SEND-3620"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when --TPT or --ELTM is populated and --TPTNUM is empty\
+  \ on the same record."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Requirements:
+  Variables:
+    Any:
+    - "--TPT"
+    - "--ELTM"
+Check:
+  expression: >-
+    (not empty(--TPT) or not empty(--ELTM)) and empty(--TPTNUM)
+Outcome:
+  Message: "A time point is populated (--TPT or --ELTM) but --TPTNUM is empty; it\
+    \ is anticipated that at least --TPTNUM will be included for a time point."
+  Message_Folded: "--TPTNUM absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: A time point is populated\
+    \ (--TPT or --ELTM) but --TPTNUM is empty; it is anticipated that at least --TPTNUM\
+    \ will be included for a time point."
+Source:
+  Domain: "ALL"
+  Variable: "--TPTNUM"
+  Plain_Text: "A record that populates a time point (--TPT or --ELTM) also populates\
+    \ --TPTNUM."
+  Severity: "Warning"
+  Rationale: "The time point is --TPT or --ELTM (the planned point); a reference point\
+    \ alone (--TPTREF, as PP's profile reference) is not a time point and does not\
+    \ reach the rule. No domain entry states it. The MISS row FDA-SD1250 (--TPT without\
+    \ --TPTNUM) is this entry; its converse FDA-SD1244 (--TPTNUM without --TPT) has\
+    \ only generally --TPT behind it and is a residual."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3620"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3620"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3620"
+        Version: "1"
+      Version: "1.0"

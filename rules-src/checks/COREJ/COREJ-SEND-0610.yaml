@@ -1,0 +1,82 @@
+Core:
+  Id: "COREJ-SEND-0610"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when RFXSTDTC is populated, the subject has EX records\
+  \ of its own or belongs to a pool with EX records, and RFXSTDTC does not equal the\
+  \ earliest EXSTDTC over those records."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "RFXSTDTC"
+    - "USUBJID"
+    - "EX.USUBJID"
+    - "EX.POOLID"
+    - "EX.EXSTDTC"
+    - "POOLDEF.POOLID"
+    - "POOLDEF.USUBJID"
+  Datasets:
+  - "EX"
+  - "POOLDEF"
+Bindings:
+- name: "$ex_usubjid"
+  expression: "distinct(USUBJID, domain=\"EX\")"
+- name: "$min_ex_exstdtc"
+  expression: "min_date(EXSTDTC, domain=\"EX\", group=[USUBJID], ties=\"precise\")"
+- name: "$pool_min_exstdtc"
+  expression: "min_date(min_date(EXSTDTC, domain=\"EX\", group=[POOLID], filter=(not\
+    \ empty(POOLID)), ties=\"precise\"), domain=\"POOLDEF\", group=[USUBJID], ties=\"\
+    precise\")"
+- name: "$pool_ex_rows"
+  expression: "max(record_count(domain=\"EX\", group=[POOLID], filter=(not empty(POOLID))),\
+    \ domain=\"POOLDEF\", group=[USUBJID])"
+- name: "$first_exstdtc"
+  expression: "earliest_date($min_ex_exstdtc, $pool_min_exstdtc, ties=\"precise\")"
+- name: "$ex_pooled_rows"
+  expression: "record_count(domain=\"EX\", filter=(not empty(POOLID)))"
+Check:
+  expression: >-
+    not empty(RFXSTDTC) and (USUBJID in $ex_usubjid or $pool_ex_rows > 0) and RFXSTDTC !=
+    $first_exstdtc and $ex_pooled_rows > 0
+Outcome:
+  Message: "RFXSTDTC is not the earliest EXSTDTC over this subject's own EX records\
+    \ and the EX records of its pools; the date/time of first study treatment is equal\
+    \ to the earliest value of EXSTDTC."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "RFXSTDTC"
+  Plain_Text: "Where EX records pools, a populated RFXSTDTC must equal the earliest\
+    \ EXSTDTC over the subject's own EX records and the EX records of every pool POOLDEF\
+    \ assigns the subject to."
+  Severity: "Error"
+  Rationale: "The pooled grain of COREJ-SEND-0609 (SEND rule 1): EX may record a dose\
+    \ per pool, and the pool's members were exposed by it, so the absolute first exposure\
+    \ is taken over both. The pool aggregates go through POOLDEF (min_date nested\
+    \ over group=[POOLID] and group=[USUBJID], the corpus's CDISC-SEND-0305 shape).\
+    \ Where the earliest of one source cannot be determined the earliest of the other\
+    \ is taken, so the rule may stay silent (under-reporting)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0610"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0610"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,92 @@
+Core:
+  Id: "COREJ-SEND-3627"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a dataset of the Interventions, Events or Findings\
+  \ class contains none of the timing variables."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "INTERVENTIONS"
+    - "EVENTS"
+    - "FINDINGS"
+Requirements:
+  Variables:
+    All:
+    - "DOMAIN"
+    None:
+    - "--DTC"
+    - "--STDTC"
+    - "--ENDTC"
+    - "--DY"
+    - "--STDY"
+    - "--ENDY"
+    - "--DUR"
+    - "--TPT"
+    - "--TPTNUM"
+    - "--ELTM"
+    - "--TPTREF"
+    - "--RFTDTC"
+    - "--NOMDY"
+    - "--NOMLBL"
+    - "--EVLINT"
+    - "--STINT"
+    - "--ENINT"
+    - "--STRF"
+    - "--ENRF"
+    - "--DETECT"
+    - "--USCHFL"
+    - "VISITDY"
+    - "VISITNUM"
+    - "VISIT"
+    - "EPOCH"
+    - "TAETORD"
+Check:
+  expression: >-
+    not empty(DOMAIN)
+Outcome:
+  Message: "This dataset carries no timing variable; all domains based on the general\
+    \ observation classes should have at least one timing variable."
+Source:
+  Class: "INTERVENTIONS, EVENTS, FINDINGS"
+  Domain: "ALL"
+  Variable: "DOMAIN"
+  Plain_Text: "A dataset of the Interventions, Events or Findings class carries at\
+    \ least one timing variable."
+  Severity: "Warning"
+  Rationale: "One finding per dataset (the gate is the absence of every timing column;\
+    \ DOMAIN is the record the finding hangs on). The roster is the timing variables\
+    \ §4.4 and the SEND domain tables use (the SDTM Timing role: date/times, study\
+    \ days, durations, time points, nominal days, relative timing, --DETECT, --USCHFL,\
+    \ the visit and epoch variables) — wide, so the rule never fires on a dataset\
+    \ that uses any of them. A silent case is expect=skipped (a dataset with a timing\
+    \ column withholds the rule)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3627"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3627"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3627"
+        Version: "1"
+      Version: "1.0"

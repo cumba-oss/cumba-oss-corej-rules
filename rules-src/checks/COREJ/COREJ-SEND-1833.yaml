@@ -1,0 +1,61 @@
+Core:
+  Id: "COREJ-SEND-1833"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when VSRFTDTC is populated and VSTPTREF is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "VS"
+Requirements:
+  Variables:
+    All:
+    - "VSRFTDTC"
+Check:
+  expression: >-
+    not empty(VSRFTDTC) and empty(VSTPTREF)
+Outcome:
+  Message: "VSRFTDTC is populated but VSTPTREF is empty; VSRFTDTC is relative to the\
+    \ reference that VSTPTREF names, so VSTPTREF must be populated wherever VSRFTDTC\
+    \ is."
+  Message_Folded: "VSTPTREF absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: VSRFTDTC is populated\
+    \ but VSTPTREF is empty; VSRFTDTC is relative to the reference that VSTPTREF names,\
+    \ so VSTPTREF must be populated wherever VSRFTDTC is."
+Source:
+  Class: "Findings"
+  Domain: "VS"
+  Variable: "VSTPTREF"
+  Plain_Text: "Where VSRFTDTC is populated, VSTPTREF must be populated."
+  Severity: "Error"
+  Rationale: "Q80: the date/time of the reference time point, VSTPTREF presupposes\
+    \ that reference. VSTPTREF is the SUBJECT, read ungated with Message folded; VSRFTDTC\
+    \ a gated TRIGGER."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1833"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1833"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1833"
+        Version: "1"
+      Version: "1.0"

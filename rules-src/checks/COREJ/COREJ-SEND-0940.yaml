@@ -1,0 +1,59 @@
+Core:
+  Id: "COREJ-SEND-0940"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when CLREASEX is populated and CLEXCLFL is empty, absent\
+  \ or not 'Y'."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CL"
+Requirements:
+  Variables:
+    All:
+    - "CLREASEX"
+Check:
+  expression: >-
+    not empty(CLREASEX) and (empty(CLEXCLFL) or CLEXCLFL != "Y")
+Outcome:
+  Message: "CLREASEX is populated but CLEXCLFL is not 'Y'; the reason for exclusion\
+    \ is used only when CLEXCLFL is Y."
+  Message_Folded: "CLEXCLFL absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: CLREASEX is populated\
+    \ but CLEXCLFL is not 'Y'; the reason for exclusion is used only when CLEXCLFL\
+    \ is Y."
+Source:
+  Class: "Findings"
+  Domain: "CL"
+  Variable: "CLREASEX, CLEXCLFL"
+  Plain_Text: "Where CLREASEX is populated, CLEXCLFL must be \"Y\"."
+  Severity: "Error"
+  Rationale: "As BW COREJ-SEND-0912."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0940"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0940"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0940"
+        Version: "1"
+      Version: "1.0"

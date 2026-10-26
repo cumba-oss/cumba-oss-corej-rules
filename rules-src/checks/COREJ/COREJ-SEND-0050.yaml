@@ -1,0 +1,61 @@
+Core:
+  Id: "COREJ-SEND-0050"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a date parameter (TSPARMCD equal to 'EXPSTDTC',\
+  \ 'EXPENDTC', 'STSTDTC', 'STENDTC', 'DOSSTDTC' or 'DOSENDTC') has a TSVAL that is\
+  \ not a valid ISO 8601 date or date/time."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TS"
+Requirements:
+  Variables:
+    All:
+    - "TSPARMCD:C"
+    - "TSVAL"
+Check:
+  expression: >-
+    TSPARMCD in ["EXPSTDTC", "EXPENDTC", "STSTDTC", "STENDTC", "DOSSTDTC", "DOSENDTC"] and not
+    empty(TSVAL) and not is_valid_date(TSVAL)
+Outcome:
+  Message: "TSVAL of this date parameter is not a valid ISO 8601 date; EXPSTDTC, EXPENDTC,\
+    \ STSTDTC, STENDTC, DOSSTDTC and DOSENDTC are given in ISO 8601 format."
+Source:
+  Class: "Trial Design"
+  Domain: "TS"
+  Variable: "TSVAL"
+  Plain_Text: "Where TSPARMCD is EXPSTDTC, EXPENDTC, STSTDTC, STENDTC, DOSSTDTC or\
+    \ DOSENDTC, a populated TSVAL must be an ISO 8601 date or date/time."
+  Severity: "Error"
+  Rationale: "The six rows carry the format ISO 8601 in every version and name dates\
+    \ (EXPSTDTC, EXPENDTC, STSTDTC and STENDTC by their format cell only — the Notes\
+    \ sentence of DOSSTDTC is quoted, lesson 14)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0050"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0050"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0050"
+        Version: "1"
+      Version: "1.0"

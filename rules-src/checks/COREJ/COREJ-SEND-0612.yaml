@@ -1,0 +1,88 @@
+Core:
+  Id: "COREJ-SEND-0612"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when RFXENDTC is populated, the subject has EX records\
+  \ of its own or belongs to a pool with EX records, and RFXENDTC equals neither the\
+  \ latest EXENDTC nor the latest EXSTDTC over those records."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "RFXENDTC"
+    - "USUBJID"
+    - "EX.USUBJID"
+    - "EX.POOLID"
+    - "EX.EXSTDTC"
+    - "EX.EXENDTC"
+    - "POOLDEF.POOLID"
+    - "POOLDEF.USUBJID"
+  Datasets:
+  - "EX"
+  - "POOLDEF"
+Bindings:
+- name: "$ex_usubjid"
+  expression: "distinct(USUBJID, domain=\"EX\")"
+- name: "$max_ex_exendtc"
+  expression: "max_date(EXENDTC, domain=\"EX\", group=[USUBJID], ties=\"precise\")"
+- name: "$max_ex_exstdtc"
+  expression: "max_date(EXSTDTC, domain=\"EX\", group=[USUBJID], ties=\"precise\")"
+- name: "$pool_max_exendtc"
+  expression: "max_date(max_date(EXENDTC, domain=\"EX\", group=[POOLID], filter=(not\
+    \ empty(POOLID)), ties=\"precise\"), domain=\"POOLDEF\", group=[USUBJID], ties=\"\
+    precise\")"
+- name: "$pool_max_exstdtc"
+  expression: "max_date(max_date(EXSTDTC, domain=\"EX\", group=[POOLID], filter=(not\
+    \ empty(POOLID)), ties=\"precise\"), domain=\"POOLDEF\", group=[USUBJID], ties=\"\
+    precise\")"
+- name: "$pool_ex_rows"
+  expression: "max(record_count(domain=\"EX\", group=[POOLID], filter=(not empty(POOLID))),\
+    \ domain=\"POOLDEF\", group=[USUBJID])"
+- name: "$last_exendtc"
+  expression: "latest_date($max_ex_exendtc, $pool_max_exendtc, ties=\"precise\")"
+- name: "$last_exstdtc"
+  expression: "latest_date($max_ex_exstdtc, $pool_max_exstdtc, ties=\"precise\")"
+- name: "$ex_pooled_rows"
+  expression: "record_count(domain=\"EX\", filter=(not empty(POOLID)))"
+Check:
+  expression: >-
+    not empty(RFXENDTC) and (USUBJID in $ex_usubjid or $pool_ex_rows > 0) and RFXENDTC !=
+    $last_exendtc and RFXENDTC != $last_exstdtc and $ex_pooled_rows > 0
+Outcome:
+  Message: "RFXENDTC is neither the latest EXENDTC nor the latest EXSTDTC over this\
+    \ subject's own EX records and the EX records of its pools; the date/time of last\
+    \ study treatment is equal to the latest EXENDTC, or the latest EXSTDTC if EXENDTC\
+    \ was not collected or is missing."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "RFXENDTC"
+  Plain_Text: "Where EX records pools, a populated RFXENDTC must equal the latest\
+    \ EXENDTC (or the latest EXSTDTC) over the subject's own EX records and the EX\
+    \ records of its pools."
+  Severity: "Error"
+  Rationale: "The pooled grain of COREJ-SEND-0611, in COREJ-SEND-0610's shape (max_date\
+    \ through POOLDEF). Lenient on the fallback as 0611."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0612"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0612"
+        Version: "1"
+      Version: "1.0"

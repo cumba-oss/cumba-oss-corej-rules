@@ -1,0 +1,58 @@
+Core:
+  Id: "COREJ-SEND-0010"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a TE element code (ETCD) does not occur in the SE\
+  \ dataset."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TE"
+Requirements:
+  Variables:
+    All:
+    - "ETCD"
+  Datasets:
+  - "SE"
+Bindings:
+- name: "$other_etcd"
+  expression: "distinct(ETCD, domain=\"SE\")"
+Check:
+  expression: >-
+    not empty(ETCD) and ETCD not in $other_etcd
+Outcome:
+  Message: "This ETCD of TE occurs in no SE record; ELEMENT and ETCD values in TE,\
+    \ SE and TA must coincide, so a planned element must be applied to a subject in\
+    \ SE."
+Source:
+  Class: "Trial Design"
+  Domain: "TE"
+  Variable: "ETCD"
+  Plain_Text: "Every ETCD of TE must occur in SE."
+  Severity: "Error"
+  Rationale: "Coincide is read as the two value sets being equal, so the sentence\
+    \ binds both directions; this entry is the TE → SE direction (the SE → TE direction\
+    \ belongs to the SE file). A lookup into one dataset, not a join (S3: skips without\
+    \ SE). The 3.0 leg is retired: SENDIG 3.0 TE assumptions (§7.2.1.1, pp. 178:35–\
+    179:20) carry no such sentence; 3.0 states only the TA → TE direction (TA ETCD\
+    \ row, p. 181:32–33) — Q70 (a), the 3.1 sentence confirmed by reading."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0010"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0010"
+        Version: "1"
+      Version: "1.0"

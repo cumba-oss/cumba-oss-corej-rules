@@ -1,0 +1,78 @@
+Core:
+  Id: "COREJ-SEND-1538"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EGDY is populated, the date portions of EGDTC and\
+  \ of the subject's RFSTDTC in DM are both complete, and EGDY differs from the study\
+  \ day derived from them."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EG"
+Requirements:
+  Variables:
+    All:
+    - "EGDY"
+    - "EGDTC"
+    - "USUBJID"
+    - "DM.RFSTDTC"
+    All_Or_None:
+    - - "USUBJID"
+      - "DM.USUBJID"
+  Datasets:
+  - "DM"
+Match_Datasets:
+- Name: "DM"
+  Keys:
+  - "USUBJID"
+Bindings:
+- name: "$value_dy_algorithm"
+  expression: "dy(EGDTC, DM.RFSTDTC)"
+Check:
+  expression: >-
+    not empty(EGDY) and is_complete_date_part(EGDTC) and is_complete_date_part(DM.RFSTDTC) and EGDY
+    != $value_dy_algorithm
+Outcome:
+  Message: "EGDY differs from the study day derived from EGDTC and the subject's RFSTDTC;\
+    \ the study day is the date portion of EGDTC minus the date portion of RFSTDTC,\
+    \ plus one when on or after RFSTDTC, with no day 0."
+Source:
+  Class: "Findings"
+  Domain: "EG"
+  Variable: "EGDY"
+  Plain_Text: "Where the date portions of EGDTC and of the subject's DM.RFSTDTC are\
+    \ both complete, a populated EGDY must equal the study day the IG's algorithm\
+    \ derives from them."
+  Severity: "Error"
+  Rationale: "The cell fixes the reference; §4.4.4 gives the formula, which dy() implements;\
+    \ as BW COREJ-SEND-0916 (3.0 prints ininteger). EG has no POOLID in any version,\
+    \ so no pooled grain is owed (SEND rule 1; the mixed-pool reading of 3.0 §4.4.4\
+    \ does not arise)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1538"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1538"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1538"
+        Version: "1"
+      Version: "1.0"

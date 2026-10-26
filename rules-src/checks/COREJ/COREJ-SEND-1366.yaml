@@ -1,0 +1,73 @@
+Core:
+  Id: "COREJ-SEND-1366"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a subject's PP record has PPRFTDTC populated, the\
+  \ subject has PC records with a reference date/time, and PPRFTDTC equals none of\
+  \ them."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "PP"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "PPRFTDTC"
+  Datasets:
+  - "PC"
+Bindings:
+- name: "$pc_rftdtcs"
+  expression: "distinct(PCRFTDTC, domain=\"PC\", group=[USUBJID])"
+Check:
+  expression: >-
+    not empty(USUBJID) and not empty(PPRFTDTC) and not empty($pc_rftdtcs) and PPRFTDTC not in
+    $pc_rftdtcs
+Outcome:
+  Message: "PPRFTDTC equals none of the reference date/times (PCRFTDTC) of this subject's\
+    \ PC records; the values in PPRFTDTC should be the same as that in PCRFTDTC for\
+    \ related records."
+Source:
+  Class: "Findings"
+  Domain: "PP"
+  Variable: "PPRFTDTC"
+  Plain_Text: "For a subject's PP record, PPRFTDTC should be the PCRFTDTC of the subject's\
+    \ related PC records — read here as one of the reference date/times the subject's\
+    \ PC records carry."
+  Severity: "Warning"
+  Rationale: "Which PC records are related is RELREC's to say (optional for PC/PP);\
+    \ without it, a PP profile computed from a subject's concentrations has that subject's\
+    \ reference date/time, so a PPRFTDTC that none of the subject's PC records carries\
+    \ cannot be the same as that of its related records. Subject records only: a pooled\
+    \ PP profile may pool other animals than PC's records (\"a new POOLID … is used\
+    \ in PP\", 3.0 §8.7 p. 238:36–37) and sparse pools leave PPRFTDTC empty (3.1.1\
+    \ p. 148:5–7). Roles: PPRFTDTC the SUBJECT, gated; USUBJID a KEY."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1366"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1366"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1366"
+        Version: "1"
+      Version: "1.0"

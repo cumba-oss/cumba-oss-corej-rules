@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SEND-2200 expect=violation domain=MA
+#note "row 2: MASTAT and MASTRESC both empty; row 1 a finding; row 3 NOT DONE"
+#library-ref standard=sendig version=3-0
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset MA
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col MATESTCD type=Char
+col MAORRES  type=Char
+col MASTRESC type=Char
+col MASTAT   type=Char
+col MASPEC   type=Char
+---
+123456 | MA | 123456-1001 | GROSPATH | Foci dark | Foci |  | LIVER
+123456 | MA | 123456-1001 | GROSPATH | Normal |  |  | LUNG
+123456 | MA | 123456-1002 | GROSPATH |  |  | NOT DONE | GLAND, PITUITARY
+---

@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SEND-0026 expect=violation domain=TX
+#note "words"
+#library standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=3
+dataset TX
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col SETCD    type=Char
+col SET      type=Char
+col TXSEQ    type=Num
+col TXPARMCD type=Char
+col TXPARM   type=Char
+col TXVAL    type=Char
+---
+EXP1 | TX | 1 | Control | 1 | LIGHT | Light Cycle | 12/12
+EXP1 | TX | 2 | Low | 2 | LIGHT | Light Cycle | 12 HOURS LIGHT / 12 HOURS DARK
+EXP1 | TX | 3 | High | 3 | LIGHT | Light Cycle | 12 /12
+---

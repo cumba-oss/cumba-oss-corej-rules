@@ -1,0 +1,69 @@
+Core:
+  Id: "COREJ-SEND-3628"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a Findings-class dataset contains neither --DTC\
+  \ nor --DY."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+  Domains:
+    Exclude:
+    - "PM"
+    - "PP"
+Requirements:
+  Variables:
+    All:
+    - "DOMAIN"
+    None:
+    - "--DTC"
+    - "--DY"
+Check:
+  expression: >-
+    not empty(DOMAIN)
+Outcome:
+  Message: "This Findings dataset carries neither --DTC nor --DY; in the Findings\
+    \ observation class either --DTC or --DY must be used."
+Source:
+  Class: "FINDINGS"
+  Domain: "ALL except PM, PP"
+  Variable: "--DTC, --DY"
+  Plain_Text: "A Findings-class dataset carries --DTC or --DY."
+  Severity: "Error"
+  Rationale: "Dataset level: the sentence is about the dataset using the variables,\
+    \ not about every record (a record-level reading would be stricter than the IG).\
+    \ PM carries its record-level instance (2458); excluded. PP is excluded: its own\
+    \ domain table (every version) defines neither PPDTC nor PPDY — PP results are\
+    \ derived per profile, timed by PPRFTDTC/PPTPTREF/PPNOMDY/PPSTINT/PPENINT, not\
+    \ collected on multiple study days — so the general sentence cannot bind a variable\
+    \ the domain specification does not define (not an IG example: the model). A silent\
+    \ case is expect=skipped (a dataset that carries either column withholds the rule)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3628"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3628"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3628"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,51 @@
+Core:
+  Id: "COREJ-SEND-1219"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when PCUSCHFL is populated with a value other than 'Y'."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PC"
+Requirements:
+  Variables:
+    All:
+    - "PCUSCHFL:C"
+Check:
+  expression: >-
+    not empty(PCUSCHFL) and PCUSCHFL != "Y"
+Outcome:
+  Message: "PCUSCHFL holds a value other than 'Y'; the expected values of the unscheduled\
+    \ flag are Y or empty."
+Source:
+  Class: "Findings"
+  Domain: "PC"
+  Variable: "PCUSCHFL"
+  Plain_Text: "PCUSCHFL, when populated, is expected to be \"Y\"."
+  Severity: "Warning"
+  Rationale: "The PCUSCHFL cell is new at 3.1.1; the 3.1 PC table has no PCUSCHFL\
+    \ row, but §4.2.9 governs any --USCHFL a 3.1 dataset carries, and the general\
+    \ COREJ-SEND-3332 excludes PC — so the 3.1 leg grounds on §4.2.9 (confirmation\
+    \ look S37; PC stays excluded from 3332, else 3.1.1 double-reports). 3.0 has no\
+    \ --USCHFL."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1219"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1219"
+        Version: "1"
+      Version: "1.0"

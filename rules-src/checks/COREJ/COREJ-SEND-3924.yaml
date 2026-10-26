@@ -1,0 +1,109 @@
+Core:
+  Id: "COREJ-SEND-3924"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a TF record's mass was first detected as a clinical\
+  \ sign (CL) and TFDETECT differs from the days from the subject's first dose to\
+  \ the mass's earliest CLDTC, plus one."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TF"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "TFSPID"
+    - "TFDETECT"
+    - "CL.USUBJID"
+    - "CL.CLSPID"
+    - "CL.CLDTC"
+    - "EX.USUBJID"
+    - "EX.EXSTDTC"
+    All_Or_None:
+    - - "PM.USUBJID"
+      - "PM.PMSPID"
+      - "PM.PMDTC"
+    - - "POOLDEF.POOLID"
+      - "POOLDEF.USUBJID"
+      - "EX.POOLID"
+Bindings:
+- name: "$own_masses"
+  expression: "distinct([USUBJID, CLSPID], domain=\"CL\", filter=(not empty(CLSPID)))"
+- name: "$other_masses"
+  expression: "distinct([USUBJID, PMSPID], domain=\"PM\", filter=(not empty(PMSPID)))"
+- name: "$own_date"
+  expression: "min_date(CLDTC, domain=\"CL\", group=[USUBJID, {left: TFSPID, right:\
+    \ CLSPID}], filter=(not empty(CLSPID)))"
+- name: "$other_date"
+  expression: "min_date(PMDTC, domain=\"PM\", group=[USUBJID, {left: TFSPID, right:\
+    \ PMSPID}], filter=(not empty(PMSPID)))"
+- name: "$own_first_dose"
+  expression: "min_date(EXSTDTC, domain=\"EX\", group=[USUBJID])"
+- name: "$pool_first_dose"
+  expression: "min_date(min_date(EXSTDTC, domain=\"EX\", group=[POOLID], filter=(not\
+    \ empty(POOLID))), domain=\"POOLDEF\", group=[USUBJID])"
+- name: "$first_dose"
+  expression: "earliest_date($own_first_dose, $pool_first_dose)"
+- name: "$days_to_detection"
+  expression: "date_diff_days($own_date, $first_dose) + 1"
+- name: "$other_minus_own"
+  expression: "date_diff_days($other_date, $own_date)"
+Check:
+  expression: >-
+    not empty(TFSPID) and not empty(TFDETECT) and tuple(USUBJID, TFSPID) in $own_masses and
+    is_complete_date_part(trim($own_date)) and (tuple(USUBJID, TFSPID) not in $other_masses or not
+    empty($other_minus_own) and $other_minus_own >= 0) and not empty($days_to_detection) and
+    TFDETECT != $days_to_detection
+Outcome:
+  Message: "TFDETECT differs from (CLDTC - EXSTDTC) + 1 for a tumor first detected\
+    \ in CL; TFDETECT is the number of days relative to the first day of treatment\
+    \ when the tumor was first detected."
+Source:
+  Class: "Findings"
+  Domain: "TF"
+  Variable: "TFDETECT"
+  Plain_Text: "Where the tumor's mass (TFSPID) was first detected in CL — it is in\
+    \ CL and not earlier in PM — TFDETECT equals (CLDTC − first EXSTDTC) + 1, on the\
+    \ mass's earliest CLDTC."
+  Severity: "Error"
+  Rationale: "Route a of the assumption. First detected: a mass seen in both CL and\
+    \ PM counts from the earlier date (a tie goes to CL, so one record has one route).\
+    \ The first day of treatment is the subject's earliest EXSTDTC over its own and\
+    \ its pools' EX records (SEND rule 1; the DM COREJ-SEND-0610 reading); without\
+    \ POOLDEF the pooled term is empty. A study that submits POOLDEF but whose EX\
+    \ has no POOLID column fails the All_Or_None group and is the sister COREJ-SEND-3932's\
+    \ (review W4-B H2); EX.POOLID without POOLDEF (an undefined pool, COREJ-SEND-0312's\
+    \ defect) is judged by neither. The route is read from the mass identifier: TF\
+    \ assumption 5 (3.0: 4) links in-life and pathology findings by --SPID, so a TF\
+    \ record without TFSPID is not judged. Port of the corpus family CDISC-SEND-0202…\
+    0205 (census HIT for L10's residual R-SEND-L8-1431) — the rule is a shape reference\
+    \ only."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3924"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3924"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3924"
+        Version: "1"
+      Version: "1.0"

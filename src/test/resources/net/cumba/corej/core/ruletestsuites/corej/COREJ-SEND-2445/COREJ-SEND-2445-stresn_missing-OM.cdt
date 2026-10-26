@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SEND-2445 expect=violation domain=OM
+#note "row 2 numeric OMSTRESC without OMSTRESN"
+#library-ref standard=sendig version=3-0
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset OM
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col OMSTRESC type=Char
+col OMSTRESN type=Num
+---
+MOCK | OM | SUB1 | 10.0 | 10
+MOCK | OM | SUB1 | 0.030 | 
+MOCK | OM | SUB1 |  | 
+---

@@ -1,0 +1,63 @@
+Core:
+  Id: "COREJ-SEND-3324"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a populated --CAT equals, ignoring letter case,\
+  \ the domain code or the dataset label on the same record."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Classes:
+    Include:
+    - "INTERVENTIONS"
+    - "EVENTS"
+    - "FINDINGS"
+Requirements:
+  Variables:
+    All:
+    - "--CAT"
+Check:
+  expression: >-
+    not empty(--CAT) and (upper(--CAT) == upper(DOMAIN) or not empty(ds_label()) and upper(--CAT) ==
+    upper(ds_label()))
+Outcome:
+  Message: "--CAT repeats the domain code or the dataset label of the record; values\
+    \ for --CAT and --SCAT should not be redundant with the domain or dictionary classification\
+    \ provided by --DECOD and --BODSYS."
+Source:
+  Class: "INTERVENTIONS, EVENTS, FINDINGS"
+  Domain: "ALL"
+  Variable: "--CAT"
+  Plain_Text: "A populated --CAT does not equal, ignoring case, the domain code or\
+    \ the dataset label."
+  Severity: "Warning"
+  Rationale: "The domain operand of §4.2.6's sentence: a category that names the domain\
+    \ itself — its code (DOMAIN) or its name (the dataset label) — classifies nothing\
+    \ within it. An empty dataset label matches nothing."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3324"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3324"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3324"
+        Version: "1"
+      Version: "1.0"

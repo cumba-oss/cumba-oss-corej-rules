@@ -1,0 +1,42 @@
+Core:
+  Id: "COREJ-SEND-0966"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when DDTEST is populated with a value other than 'Death\
+  \ Diagnosis'."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DD"
+Requirements:
+  Variables:
+    All:
+    - "DDTEST:C"
+Check:
+  expression: >-
+    not empty(DDTEST) and DDTEST != "Death Diagnosis"
+Outcome:
+  Message: "DDTEST is not 'Death Diagnosis'; in the DD domain the value should always\
+    \ be Death Diagnosis."
+Source:
+  Class: "Findings"
+  Domain: "DD"
+  Variable: "DDTEST"
+  Plain_Text: "DDTEST should always be \"Death Diagnosis\"."
+  Severity: "Warning"
+  Rationale: "A 3.0-only value rule; 3.1 deleted the sentence (3.1 change history\
+    \ p. 255:22). The IG prints the value in mixed case, and so does every DD example;\
+    \ the comparison is exact."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0966"
+        Version: "1"
+      Version: "1.0"

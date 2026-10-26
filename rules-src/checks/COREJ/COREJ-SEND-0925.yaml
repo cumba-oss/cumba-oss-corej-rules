@@ -1,0 +1,55 @@
+Core:
+  Id: "COREJ-SEND-0925"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when POOLID and USUBJID are both populated on a CL record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CL"
+Requirements:
+  Variables:
+    All:
+    - "POOLID"
+    - "USUBJID"
+Check:
+  expression: >-
+    not empty(POOLID) and not empty(USUBJID)
+Outcome:
+  Message: "POOLID and USUBJID are both populated on this CL record; if POOLID is\
+    \ entered, USUBJID must be empty."
+Source:
+  Class: "Findings"
+  Domain: "CL"
+  Variable: "USUBJID"
+  Plain_Text: "Where POOLID is populated, USUBJID must be empty."
+  Severity: "Error"
+  Rationale: "A record is about a subject or about a pool, never both."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0925"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0925"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0925"
+        Version: "1"
+      Version: "1.0"

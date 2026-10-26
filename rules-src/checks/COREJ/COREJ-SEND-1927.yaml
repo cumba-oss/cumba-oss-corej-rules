@@ -1,0 +1,50 @@
+Core:
+  Id: "COREJ-SEND-1927"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when REEVLINT and RETPTREF are both populated on an RE\
+  \ record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RE"
+Requirements:
+  Variables:
+    All:
+    - "REEVLINT"
+    - "RETPTREF"
+Check:
+  expression: >-
+    not empty(REEVLINT) and not empty(RETPTREF)
+Outcome:
+  Message: "REEVLINT is populated on a record with a RETPTREF; REEVLINT is used in\
+    \ place of RESTINT and REENINT when RETPTREF is not available."
+Source:
+  Class: "Findings"
+  Domain: "RE"
+  Variable: "REEVLINT, RETPTREF"
+  Plain_Text: "REEVLINT must not be populated on a record whose RETPTREF is populated."
+  Severity: "Error"
+  Rationale: "The cell gives REEVLINT one place — a record without a reference time\
+    \ point; with RETPTREF, the interval is RESTINT / REENINT (assumption 3, 1928).\
+    \ Both columns are read by positive leaves, both gated (R-4.11)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1927"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1927"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,28 @@
+#!RuleTest
+#test COREJ-SEND-0715 expect=violation domain=EX
+#note "3.0 leg: EXSTDY 0 on the reference day should be 1"
+#library-ref standard=sendig version=3-0
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset EX
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col EXSEQ   type=Num
+col EXSTDTC type=Char
+col EXSTDY  type=Num
+---
+ABC | EX | A1 | 1 | 2008-04-08 | 0
+ABC | EX | A1 | 2 | 2008-04-07 | -1
+---
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+ABC | DM | A1 | 2008-04-08
+ABC | DM | A2 | 2008-04-08
+ABC | DM | A3 | 2008-04-09
+---

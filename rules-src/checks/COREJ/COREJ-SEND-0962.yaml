@@ -1,0 +1,71 @@
+Core:
+  Id: "COREJ-SEND-0962"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a DD record belongs to a subject whose disposition\
+  \ record in DS has DSUSCHFL other than 'Y', that is, a disposition based upon the\
+  \ protocol schedule."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "DD"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "DS.DSDECOD"
+    - "DS.DSUSCHFL:C"
+    All_Or_None:
+    - - "USUBJID"
+      - "DS.USUBJID"
+  Datasets:
+  - "DS"
+Match_Datasets:
+- Name: "DS"
+  Keys:
+  - "USUBJID"
+Check:
+  expression: >-
+    not empty(DS.DSDECOD) and DS.DSUSCHFL != "Y"
+Outcome:
+  Message: "This subject has a DD record but its DS disposition is not flagged as\
+    \ unscheduled (DSUSCHFL is not 'Y'); DD should be utilized only for subjects with\
+    \ an unscheduled death and does not include planned sacrifices or other scheduled\
+    \ reasons for termination."
+Source:
+  Class: "Findings"
+  Domain: "DD"
+  Variable: "USUBJID"
+  Plain_Text: "A DD record should exist only for a subject whose disposition was unscheduled;\
+    \ a subject whose DS disposition followed the protocol schedule (DSUSCHFL empty)\
+    \ should have no DD record."
+  Severity: "Warning"
+  Rationale: "Two assumption sentences state one constraint; DS's own DSUSCHFL is\
+    \ the IG's marker of a scheduled disposition, so the check needs no disposition\
+    \ codelist. DS holds one record per subject (§3, p. 15:18), so the join matches\
+    \ once. An unscheduled disposition that is not a death (for example removed alive)\
+    \ is not seen (under-reporting). 3.0 has no DSUSCHFL: its leg is COREJ-SEND-0964,\
+    \ on the scheduled DSDECOD values 3.0 names itself (review M2). — withdrawn (review\
+    \ M3): 3.1.1's DS Example 2 is not DD Example 2's correlate; the pairing scenario\
+    \ is constructed, and its firing pin stands."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0962"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0962"
+        Version: "1"
+      Version: "1.0"

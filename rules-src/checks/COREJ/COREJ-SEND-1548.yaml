@@ -1,0 +1,60 @@
+Core:
+  Id: "COREJ-SEND-1548"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EGSTRESU is populated and EGSTRESC is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EG"
+Requirements:
+  Variables:
+    All:
+    - "EGSTRESU"
+Check:
+  expression: >-
+    not empty(EGSTRESU) and empty(EGSTRESC)
+Outcome:
+  Message: "EGSTRESU is populated but EGSTRESC is empty; EGSTRESU is the standardized\
+    \ unit of EGSTRESC and EGSTRESN, so a unit needs a standardized result."
+  Message_Folded: "EGSTRESC absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: EGSTRESU is populated\
+    \ but EGSTRESC is empty; EGSTRESU is the standardized unit of EGSTRESC and EGSTRESN,\
+    \ so a unit needs a standardized result."
+Source:
+  Class: "Findings"
+  Domain: "EG"
+  Variable: "EGSTRESC"
+  Plain_Text: "Where EGSTRESU is populated, EGSTRESC must be populated."
+  Severity: "Error"
+  Rationale: "EGSTRESC carries every standardized result (its own cell), so a standardized\
+    \ unit with no EGSTRESC has nothing to qualify; EGSTRESC the SUBJECT (folded).\
+    \ SDTM COREJ-SDTM-0849 is the same shape."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1548"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1548"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1548"
+        Version: "1"
+      Version: "1.0"

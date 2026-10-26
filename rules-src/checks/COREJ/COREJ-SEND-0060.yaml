@@ -1,0 +1,59 @@
+Core:
+  Id: "COREJ-SEND-0060"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the GLP type parameter (TSPARMCD equal to 'GLPTYP')\
+  \ has a TSVAL of 'Y', 'N', 'YES' or 'NO' (in any case)."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "TS"
+Requirements:
+  Variables:
+    All:
+    - "TSPARMCD:C"
+    - "TSVAL"
+Check:
+  expression: >-
+    TSPARMCD == "GLPTYP" and upper(TSVAL) in ["Y", "N", "YES", "NO"]
+Outcome:
+  Message: "TSVAL of the GLPTYP parameter is a yes/no answer; GLPTYP gives the type\
+    \ of regulation the study adheres to (for example FDA, OECD or NONE), not whether\
+    \ it does."
+Source:
+  Class: "Trial Design"
+  Domain: "TS"
+  Variable: "TSVAL"
+  Plain_Text: "Where TSPARMCD is GLPTYP, TSVAL must not be a yes/no answer."
+  Severity: "Error"
+  Rationale: "A yes/no value names no regulation type. 3.1 and 3.1.1 carry the yes/no\
+    \ fact in its own parameter, GLPFL (NY codelist, 3.1.1 p. 215:13–14); an exploratory\
+    \ study is NONE by the same GLPTYP row."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0060"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0060"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0060"
+        Version: "1"
+      Version: "1.0"

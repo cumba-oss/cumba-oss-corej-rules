@@ -1,0 +1,63 @@
+Core:
+  Id: "COREJ-SEND-0636"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ARMCD is populated in DM and is not an ARMCD value\
+  \ of the Trial Arms (TA) dataset."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "ARMCD"
+    - "TA.ARMCD"
+  Datasets:
+  - "TA"
+Bindings:
+- name: "$ta_armcd"
+  expression: "distinct(ARMCD, domain=\"TA\")"
+Check:
+  expression: >-
+    not empty(ARMCD) and ARMCD not in $ta_armcd
+Outcome:
+  Message: "ARMCD is not an arm code defined in TA; ARM and ARMCD values in DM and\
+    \ TA must coincide, the arms being defined in TA and applied to subjects in DM."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "ARMCD"
+  Plain_Text: "A populated DM ARMCD must be one of the ARMCD values of TA."
+  Severity: "Error"
+  Rationale: "The ARMCD operand; ARM: COREJ-SEND-0637, the pair: COREJ-SEND-0638.\
+    \ Without TA nothing is judged (S3). SEND has no reserved ARMCD values (unlike\
+    \ SDTM's SCRNFAIL / NOTASSGN), so none is exempted."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0636"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0636"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0636"
+        Version: "1"
+      Version: "1.0"

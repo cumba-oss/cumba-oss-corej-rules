@@ -1,0 +1,56 @@
+Core:
+  Id: "COREJ-SEND-0051"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the age parameter (TSPARMCD equal to 'AGE') has\
+  \ a TSVAL that is not an integer."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TS"
+Requirements:
+  Variables:
+    All:
+    - "TSPARMCD:C"
+    - "TSVAL"
+Check:
+  expression: >-
+    TSPARMCD == "AGE" and not empty(TSVAL) and not is_integer(TSVAL)
+Outcome:
+  Message: "TSVAL of the AGE parameter is not an integer; the planned age of the subjects\
+    \ is populated as an integer, and an age range belongs in the AGETXT parameter."
+Source:
+  Class: "Trial Design"
+  Domain: "TS"
+  Variable: "TSVAL"
+  Plain_Text: "Where TSPARMCD is AGE, a populated TSVAL must be a whole number."
+  Severity: "Error"
+  Rationale: "The row states the form; a range goes to AGETXT by the same row."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0051"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0051"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0051"
+        Version: "1"
+      Version: "1.0"

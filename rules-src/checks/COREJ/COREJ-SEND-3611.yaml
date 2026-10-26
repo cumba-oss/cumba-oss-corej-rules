@@ -1,0 +1,53 @@
+Core:
+  Id: "COREJ-SEND-3611"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --ENDY is populated and --DY is empty on the same\
+  \ Findings record."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+Requirements:
+  Variables:
+    All:
+    - "--ENDY"
+Check:
+  expression: >-
+    not empty(--ENDY) and empty(--DY)
+Outcome:
+  Message: "--ENDY is populated but --DY is empty; the --DY variable defines the start\
+    \ day of the interval that --ENDY ends."
+  Message_Folded: "--DY absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: --ENDY is populated but\
+    \ --DY is empty; the --DY variable defines the start day of the interval that\
+    \ --ENDY ends."
+Source:
+  Class: "FINDINGS"
+  Domain: "ALL"
+  Variable: "--ENDY, --DY"
+  Plain_Text: "A Findings record that populates --ENDY also populates --DY, the start\
+    \ day of the interval."
+  Severity: "Error"
+  Rationale: "The study-day operand of §4.4.7.1. No 3.0 leg: 3.0 §4.4.6 speaks of\
+    \ the date variables only (3610's 3.0 ground names no study day)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3611"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3611"
+        Version: "1"
+      Version: "1.0"

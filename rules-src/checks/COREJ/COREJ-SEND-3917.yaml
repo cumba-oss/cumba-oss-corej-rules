@@ -1,0 +1,61 @@
+Core:
+  Id: "COREJ-SEND-3917"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when records of one dataset carry different STUDYID\
+  \ values."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Requirements:
+  Variables:
+    All:
+    - "STUDYID"
+    - "DOMAIN"
+Check:
+  expression: >-
+    is_inconsistent_across_dataset(STUDYID, keys=[DOMAIN])
+Outcome:
+  Message: "STUDYID differs between records of this dataset; one study is submitted\
+    \ per dataset."
+Source:
+  Domain: "ALL"
+  Variable: "STUDYID"
+  Plain_Text: "All records of one SEND dataset carry the same STUDYID."
+  Severity: "Warning"
+  Rationale: "3.0 says it outright (One would not submit multiple studies in one dataset,\
+    \ the DM example's note). 3.1 and 3.1.1 dropped that example note; they keep the\
+    \ package-per-study frame (a data definition file accompanies each study, STUDYID\
+    \ identifies a study within the submission). Keyed by DOMAIN (a dataset without\
+    \ a DOMAIN column — SUPP--, RELREC, POOLDEF — is not judged). Every record of\
+    \ an inconsistent dataset is reported."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3917"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3917"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3917"
+        Version: "1"
+      Version: "1.0"

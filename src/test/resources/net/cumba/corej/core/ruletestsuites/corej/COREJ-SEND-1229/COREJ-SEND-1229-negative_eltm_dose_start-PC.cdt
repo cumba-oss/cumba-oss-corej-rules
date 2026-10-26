@@ -1,0 +1,30 @@
+#!RuleTest
+#test COREJ-SEND-1229 expect=violation domain=PC
+#note "a pre-dose PCELTM -PT15M (the 3.1 style) where PCRFTDTC is the dose start EXSTDTC -> 1 (assumption 6a: PT0H)"
+#library standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt PCSEQ=1
+dataset PC
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col PCSEQ    type=Num
+col PCELTM   type=Char
+col PCTPTREF type=Char
+col PCRFTDTC type=Char
+---
+S1 | PC | S1-1 | 1 | -PT15M | Day 1 Dose | 2018-01-01T08:00
+S1 | PC | S1-1 | 2 | PT1H30M | Day 1 Dose | 2018-01-01T08:00
+---
+
+dataset EX
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col EXSEQ    type=Num
+col EXSTDTC  type=Char
+col EXENDTC  type=Char
+---
+S1 | EX | S1-1 | 1 | 2018-01-01T08:00 | 2018-01-01T08:00
+---

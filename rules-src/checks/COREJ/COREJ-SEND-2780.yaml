@@ -1,0 +1,49 @@
+Core:
+  Id: "COREJ-SEND-2780"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when DSNOMDY is populated with a value that is not an\
+  \ integer."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DS"
+Requirements:
+  Variables:
+    All:
+    - "DSNOMDY"
+Check:
+  expression: >-
+    not empty(DSNOMDY) and not is_integer(DSNOMDY)
+Outcome:
+  Message: "DSNOMDY is not an integer; DSNOMDY is a number of days and should be an\
+    \ integer."
+Source:
+  Class: "Events"
+  Domain: "DS"
+  Variable: "DSNOMDY"
+  Plain_Text: "DSNOMDY, when populated, should be a whole number."
+  Severity: "Warning"
+  Rationale: "The DSNOMDY operand of the RSV-9018 sentence. No 3.0 leg (NOT-AT-3.0):\
+    \ DSNOMDY is not a 3.0 DS variable (SENDIG 3.0 §6.2.1 p. 59:41–46 ends with DSSTDY)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2780"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2780"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,50 @@
+Core:
+  Id: "COREJ-SEND-2409"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MISTRESC is 'NORMAL' (in any case)."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MI"
+Requirements:
+  Variables:
+    All:
+    - "MISTRESC"
+Check:
+  expression: >-
+    upper(MISTRESC) == "NORMAL"
+Outcome:
+  Message: "MISTRESC is NORMAL; if the examination was completed and there were no\
+    \ findings, the value must be UNREMARKABLE."
+Source:
+  Class: "Findings"
+  Domain: "MI"
+  Variable: "MISTRESC"
+  Plain_Text: "MISTRESC must not be NORMAL: a completed examination with no findings\
+    \ records UNREMARKABLE."
+  Severity: "Error"
+  Rationale: "NORMAL is the no-finding value (it names no pathological process), so\
+    \ a MISTRESC of NORMAL is a no-finding record with the wrong value. One operand\
+    \ per entry (R-4.11): the empty no-finding record is COREJ-SEND-2411. 3.0 requires\
+    \ NORMAL instead — COREJ-SEND-2410 (AMEND)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2409"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2409"
+        Version: "1"
+      Version: "1.0"

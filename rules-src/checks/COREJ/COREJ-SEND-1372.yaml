@@ -1,0 +1,56 @@
+Core:
+  Id: "COREJ-SEND-1372"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a subject's PP record has PPTESTCD 'AUCLST' and\
+  \ no PP record of the same subject, analyte, specimen and reference date/time has\
+  \ PPTESTCD 'TLST'."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "PP"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "PPTESTCD:C"
+    - "PPCAT"
+    - "PPSPEC"
+    - "PPRFTDTC"
+Bindings:
+- name: "$profile_tests"
+  expression: "distinct(PPTESTCD, group=[USUBJID, PPCAT, PPSPEC, PPRFTDTC])"
+Check:
+  expression: >-
+    not empty(USUBJID) and not empty(PPRFTDTC) and PPTESTCD == "AUCLST" and "TLST" not in
+    $profile_tests
+Outcome:
+  Message: "AUCLST is reported without TLST for this profile; if a parameter needs\
+    \ to be qualified by an additional parameter, records for both parameters should\
+    \ be included (for example AUCLST and TLST)."
+Source:
+  Class: "Findings"
+  Domain: "PP"
+  Variable: "PPTESTCD"
+  Plain_Text: "A subject's profile that reports AUCLST should also report TLST, the\
+    \ parameter that qualifies it."
+  Severity: "Warning"
+  Rationale: "Which parameters need a qualifier is a judgement; the pair the IG names\
+    \ is checkable (Example 1 rows 3, 7: \"This parameter was included because it\
+    \ qualifies the AUCLST\", p. 129:15). The profile is the analyte at one reference\
+    \ date/time of one subject; pooled records are not judged (a blank grouping key).\
+    \ New at 3.1.1 (RETIRE-ABSENT at 3.1). Roles: PPTESTCD the SUBJECT; the others\
+    \ KEYs (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1372"
+        Version: "1"
+      Version: "1.0"

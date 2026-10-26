@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-SEND-3622 expect=violation domain=RE
+#note "RESTINT PT1H after REENINT PT0H"
+#library standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+dataset RE class=FINDINGS
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col RESEQ   type=Num
+col RESTINT type=Char
+col REENINT type=Char
+---
+S1 | RE | S1-1 | 1 | PT1H | PT0H
+S1 | RE | S1-1 | 2 | PT0H | PT1H
+---

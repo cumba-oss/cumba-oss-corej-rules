@@ -1,0 +1,66 @@
+Core:
+  Id: "COREJ-SEND-3305"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable that the SENDIG version in force makes\
+  \ Required (Core 'Req') for the dataset is empty on a record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Bindings:
+- name: "$required_variables"
+  expression: "required_variables()"
+Check:
+  expression: >-
+    upper(varname()) in upper($required_variables) and empty(value()) and not (upper(ds_name()) ==
+    "DM" and upper(varname()) == "SETCD") and not (upper(ds_name()) == "EX" and upper(varname()) ==
+    "EXTRT") and not (upper(ds_name()) =~ /^SUPP/ and upper(varname()) == "QVAL") and not
+    (upper(ds_name()) == "TS" and upper(varname()) in ["TSSEQ", "TSVAL"])
+Outcome:
+  Message: "A Required variable is empty on this record; required variables cannot\
+    \ be empty for any record."
+Source:
+  Domain: "ALL"
+  Plain_Text: "A variable the SENDIG version in force gives Core Req for the dataset\
+    \ is populated on every record."
+  Severity: "Error"
+  Rationale: "The population half of §4.1.3's sentence; the presence half is COREJ-SEND-3304.\
+    \ One finding per empty cell. A Required identifier of the subject grain (USUBJID)\
+    \ is Exp, not Req, in the pooled domains of every version (the Library's Core),\
+    \ so a pooled record without USUBJID is not reported here — that is COREJ-SEND-3318's.\
+    \ The TF cells (TFDTHREL, TFDETECT) restate the obligation for two TF variables;\
+    \ they are carried from the retired TF 2734. Five Required variables keep a domain\
+    \ entry of their own, grounded on a sentence beyond the Core column (Q99): DM\
+    \ SETCD 0639, EX EXTRT 0707, SUPP-- QVAL 0321, TS TSSEQ 0041, TS TSVAL 0044 (3.0;\
+    \ TSVAL is Exp at 3.1 / 3.1.1, so the exclusion opens no gap there). They are\
+    \ excluded here by dataset and name, never by domain — a domain exclusion would\
+    \ leave the dataset's other Required variables unjudged."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3305"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3305"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3305"
+        Version: "1"
+      Version: "1.0"

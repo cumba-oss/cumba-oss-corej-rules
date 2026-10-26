@@ -1,0 +1,49 @@
+Core:
+  Id: "COREJ-SEND-1903"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when more than one RE record for a subject (USUBJID)\
+  \ has the same RESEQ value."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RE"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "RESEQ"
+Check:
+  expression: >-
+    not is_unique_set([USUBJID, RESEQ])
+Outcome:
+  Message: "RESEQ repeats for this subject within RE; RESEQ is the sequence number\
+    \ given to ensure uniqueness of subject records within a domain, so each (USUBJID,\
+    \ RESEQ) pair must occur once."
+Source:
+  Class: "Findings"
+  Domain: "RE"
+  Variable: "RESEQ"
+  Plain_Text: "The pair (USUBJID, RESEQ) must not repeat within the RE dataset."
+  Severity: "Error"
+  Rationale: "Uniqueness is the variable's stated purpose. RE has no POOLID."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1903"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1903"
+        Version: "1"
+      Version: "1.0"

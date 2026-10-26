@@ -1,0 +1,62 @@
+Core:
+  Id: "COREJ-SEND-0052"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when the TS dataset has neither an AGE nor an AGETXT\
+  \ parameter record."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TS"
+Requirements:
+  Variables:
+    All:
+    - "TSPARMCD:C"
+Bindings:
+- name: "$age_n"
+  expression: "record_count(filter=(TSPARMCD == \"AGE\" or TSPARMCD == \"AGETXT\"\
+    ))"
+Check:
+  expression: >-
+    $age_n == 0
+Outcome:
+  Message: "TS has neither an AGE nor an AGETXT record; either the AGE or the AGETXT\
+    \ parameter should be populated with the planned age of the subjects."
+Source:
+  Class: "Trial Design"
+  Domain: "TS"
+  Variable: "TSPARMCD"
+  Plain_Text: "TS should have an AGE or an AGETXT record."
+  Severity: "Warning"
+  Rationale: "AGE and AGETXT are See CDISC Notes in the Should Include column; the\
+    \ Notes make one of the two expected. Variable in the sentence means the parameter.\
+    \ Reported once for the dataset."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0052"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0052"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0052"
+        Version: "1"
+      Version: "1.0"

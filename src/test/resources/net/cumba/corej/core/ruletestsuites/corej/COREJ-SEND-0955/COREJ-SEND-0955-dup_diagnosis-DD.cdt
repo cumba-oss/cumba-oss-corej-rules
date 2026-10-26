@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SEND-0955 expect=violation domain=DD
+#note "one diagnosis twice for 123456-1001"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset DD
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col DDSEQ    type=Num
+col DDTESTCD type=Char
+col DDORRES  type=Char
+---
+123456 | DD | 123456-1001 | 1 | DEATHD | SYSTEMIC: Gastric reflux
+123456 | DD | 123456-1001 | 2 | DEATHD | SYSTEMIC: Gastric reflux
+123456 | DD | 123456-1002 | 1 | DEATHD | SYSTEMIC: Gastric reflux
+---

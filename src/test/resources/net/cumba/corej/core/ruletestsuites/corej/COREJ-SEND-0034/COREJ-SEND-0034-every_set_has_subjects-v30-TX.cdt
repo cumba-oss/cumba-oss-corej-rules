@@ -1,0 +1,30 @@
+#!RuleTest
+#test COREJ-SEND-0034 expect=noViolation domain=TX
+#note "every set has subjects"
+#library standard=sendig version=3-0
+#runLevel Info
+dataset TX
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col SETCD    type=Char
+col SET      type=Char
+col TXSEQ    type=Num
+col TXPARMCD type=Char
+col TXPARM   type=Char
+col TXVAL    type=Char
+---
+EXP1 | TX | 1 | Control | 1 | ARMCD | Arm Code | 1
+EXP1 | TX | 2 | Low | 2 | ARMCD | Arm Code | 2
+---
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col ARMCD   type=Char
+col ARM     type=Char
+col SETCD   type=Char
+---
+EXP1 | DM | EXP1-1-M01 | 1 | Control | 1
+EXP1 | DM | EXP1-2-M01 | 2 | 100 mg/kg | 2
+EXP1 | DM | EXP1-2-F01 | 2 | 100 mg/kg | 2
+---

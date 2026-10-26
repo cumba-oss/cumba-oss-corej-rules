@@ -1,0 +1,64 @@
+Core:
+  Id: "COREJ-SEND-1374"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PPSTINT is populated and PPENINT is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PP"
+Requirements:
+  Variables:
+    All:
+    - "PPSTINT"
+Check:
+  expression: >-
+    not empty(PPSTINT) and empty(PPENINT)
+Outcome:
+  Message: "PPSTINT is populated but PPENINT is empty; PPSTINT and PPENINT are the\
+    \ start and the end of one assessment interval relative to the time point reference,\
+    \ so the interval needs both."
+  Message_Folded: "PPENINT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: PPSTINT is populated but\
+    \ PPENINT is empty; PPSTINT and PPENINT are the start and the end of one assessment\
+    \ interval relative to the time point reference, so the interval needs both."
+Source:
+  Class: "Findings"
+  Domain: "PP"
+  Variable: "PPENINT"
+  Plain_Text: "Where PPSTINT is populated, PPENINT must be populated: an assessment\
+    \ interval has a start and an end."
+  Severity: "Error"
+  Rationale: "The two cells define the two bounds of one interval; a start with no\
+    \ end states no interval. Every IG PP example populates both or neither (3.1.1\
+    \ p. 129 rows 1, 4–5; 3.1 p. 129; 3.0 p. 134). PPENINT the SUBJECT (folded); PPSTINT\
+    \ a gated TRIGGER. Scoped to PP, the MISS key; the pair in other SEND domains\
+    \ is their lanes'."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1374"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1374"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1374"
+        Version: "1"
+      Version: "1.0"

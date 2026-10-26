@@ -1,0 +1,78 @@
+Core:
+  Id: "COREJ-SEND-1223"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PCDY is populated, the date portions of PCDTC and\
+  \ of the subject's RFSTDTC in DM are both complete, and PCDY differs from the study\
+  \ day derived from them."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PC"
+Requirements:
+  Variables:
+    All:
+    - "PCDY"
+    - "PCDTC"
+    - "USUBJID"
+    - "DM.RFSTDTC"
+    All_Or_None:
+    - - "USUBJID"
+      - "DM.USUBJID"
+  Datasets:
+  - "DM"
+Match_Datasets:
+- Name: "DM"
+  Keys:
+  - "USUBJID"
+Bindings:
+- name: "$value_dy_algorithm"
+  expression: "dy(PCDTC, DM.RFSTDTC)"
+Check:
+  expression: >-
+    not empty(PCDY) and is_complete_date_part(PCDTC) and is_complete_date_part(DM.RFSTDTC) and PCDY
+    != $value_dy_algorithm
+Outcome:
+  Message: "PCDY differs from the study day derived from PCDTC and the subject's RFSTDTC;\
+    \ the study day is the date portion of PCDTC minus the date portion of RFSTDTC,\
+    \ plus one when on or after RFSTDTC, with no day 0."
+Source:
+  Class: "Findings"
+  Domain: "PC"
+  Variable: "PCDY"
+  Plain_Text: "Where the date portions of PCDTC and of the subject's DM.RFSTDTC are\
+    \ both complete, a populated PCDY must equal the study day the IG's algorithm\
+    \ derives from them."
+  Severity: "Error"
+  Rationale: "As CL COREJ-SEND-0945. A pooled record matches no DM record and is not\
+    \ judged here: its grain is COREJ-SEND-1224. 3.0 and 3.1 Example 1 rows 3–6 print\
+    \ PCDY 1 for a PCDTC the day before the day-1 records' date — inconsistent with\
+    \ the algorithm the cell names."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1223"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1223"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1223"
+        Version: "1"
+      Version: "1.0"

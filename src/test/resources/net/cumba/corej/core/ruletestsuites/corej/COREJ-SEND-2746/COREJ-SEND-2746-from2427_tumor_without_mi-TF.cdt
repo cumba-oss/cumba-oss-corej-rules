@@ -1,0 +1,28 @@
+#!RuleTest
+#test COREJ-SEND-2746 expect=violation domain=TF
+#note "moved from COREJ-SEND-2427 (merged, fix pass 2026-10-23): row 1 UTERUS has its MI specimen; row 2 subject 123-02 has no MI record"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset TF
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col TFSEQ    type=Num
+col TFSPEC   type=Char
+col TFSTRESC type=Char
+---
+123 | TF | 123-01 | 1 | UTERUS | SARCOMA, MALIGNANT
+123 | TF | 123-02 | 2 | LIVER | CARCINOMA, HEPATOCELLULAR, MALIGNANT
+---
+dataset MI
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col MISEQ    type=Num
+col MISPEC   type=Char
+col MISTRESC type=Char
+---
+123 | MI | 123-01 | 9 | UTERUS | STROMAL SARCOMA, ENDOMETRIAL, MALIGNANT
+---

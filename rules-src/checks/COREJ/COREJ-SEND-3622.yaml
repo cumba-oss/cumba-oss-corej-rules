@@ -1,0 +1,52 @@
+Core:
+  Id: "COREJ-SEND-3622"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the planned start of the assessment interval (--STINT)\
+  \ is later than its planned end (--ENINT), compared as ISO 8601 durations."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+Requirements:
+  Variables:
+    All:
+    - "--STINT"
+    - "--ENINT"
+Check:
+  expression: >-
+    not empty(--STINT) and not empty(--ENINT) and duration(--STINT) > duration(--ENINT)
+Outcome:
+  Message: "--STINT is later than --ENINT; the planned start of the assessment interval\
+    \ must not be later than its planned end."
+Source:
+  Class: "FINDINGS"
+  Domain: "ALL"
+  Variable: "--STINT, --ENINT"
+  Plain_Text: "Where --STINT and --ENINT are both populated, the planned start of\
+    \ the assessment interval is not later than its planned end, compared as ISO 8601\
+    \ durations."
+  Severity: "Error"
+  Rationale: "Port of CDISC-SEND-9446 (shape kept: duration() compares the durations,\
+    \ so P2D vs PT5H and PT9H vs PT10H order correctly, G-8 closed). No domain entry\
+    \ states it. Not at 3.0 (no --STINT/--ENINT)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3622"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3622"
+        Version: "1"
+      Version: "1.0"

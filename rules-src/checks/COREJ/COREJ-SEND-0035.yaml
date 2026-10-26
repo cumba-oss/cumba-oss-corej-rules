@@ -1,0 +1,72 @@
+Core:
+  Id: "COREJ-SEND-0035"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a subject's trial set code (SETCD) in DM does not\
+  \ occur in the TX dataset."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "SETCD"
+    All_Or_None:
+    - - "SETCD"
+      - "TX.SETCD"
+  Datasets:
+  - "TX"
+Match_Datasets:
+- Name: "TX"
+  Keys:
+  - "SETCD"
+  Join_Type: "left"
+Check:
+  expression: >-
+    not empty(SETCD) and not TX._matched_
+Outcome:
+  Message: "This SETCD of DM is not a trial set of TX; each subject must be assigned\
+    \ to one and only one trial set, and the trial sets are those defined in TX."
+  Output_Variables:
+  - "USUBJID"
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "SETCD"
+  Plain_Text: "A populated SETCD of DM must be a trial set code of TX."
+  Severity: "Error"
+  Rationale: "DM holds one record per subject, so only one set is DM's structure;\
+    \ what data can show is that the one set is a real trial set — one TX defines.\
+    \ The join is declared (Match datasets, plan §2.3 SEND rule 2); an unmatched DM\
+    \ record has one joined row, a matched one is silent however many TX rows it meets.\
+    \ An empty SETCD is DM's own Req check, not this entry's. DM is per subject (pools\
+    \ are defined over DM subjects in POOLDEF), so no pooled grain applies."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0035"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0035"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0035"
+        Version: "1"
+      Version: "1.0"

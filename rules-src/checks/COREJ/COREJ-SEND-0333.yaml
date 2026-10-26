@@ -1,0 +1,77 @@
+Core:
+  Id: "COREJ-SEND-0333"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a record with USUBJID or POOLID, IDVAR and IDVARVAL\
+  \ populated matches no record of the parent dataset of the same subject or pool\
+  \ whose IDVAR variable holds the IDVARVAL value."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CO"
+    - "RELREC"
+    - "SUPP--"
+Requirements:
+  Variables:
+    All:
+    - "RDOMAIN"
+    - "IDVAR"
+    - "IDVARVAL"
+Check:
+  expression: >-
+    not empty(IDVAR) and not empty(IDVARVAL) and (not empty(USUBJID) and
+    referenced_record_count(RDOMAIN, IDVARVAL, key_variable=IDVAR, keys=[USUBJID]) == 0 or not
+    empty(POOLID) and referenced_record_count(RDOMAIN, IDVARVAL, key_variable=IDVAR, keys=[POOLID])
+    == 0)
+Outcome:
+  Message: "No record of the parent dataset for this subject or pool has the IDVARVAL\
+    \ value in the variable IDVAR names; IDVARVAL is the value of the identifying\
+    \ variable of the parent record(s)."
+  Output_Variables:
+  - "USUBJID"
+Source:
+  Domain: "CO, RELREC, SUPP--"
+  Variable: "IDVARVAL"
+  Plain_Text: "On a CO, RELREC or SUPP-- record with USUBJID or POOLID populated,\
+    \ the dataset RDOMAIN names has at least one record of that subject (or pool)\
+    \ whose variable named by IDVAR holds the IDVARVAL value."
+  Severity: "Error"
+  Rationale: "The value is a parent record's value; one that no parent record of the\
+    \ subject carries points at nothing. Subject records are matched on USUBJID and\
+    \ pooled records on POOLID (the parent of a pooled record is pooled, 3.1.1 RELREC\
+    \ Example 3, SUPP-- Example 2). A record with neither — a study comment, a SUPP--\
+    \ record that applies to all subjects with the same IDVAR and IDVARVAL (3.0 SUPP--\
+    \ Examples 3–4) — is not judged. A parent dataset the study lacks gives no count\
+    \ (COREJ-SEND-0301 reports it). The value compares numeric-canonically under a\
+    \ numeric column (IDVARVAL \"5\" matches CLSEQ 5), so a non-integer IDVARVAL for\
+    \ a --SEQ IDVAR is found here too. Roles: IDVARVAL the SUBJECT, IDVAR and RDOMAIN\
+    \ OPERANDs naming the parent column and dataset, all gated (positive leaves);\
+    \ USUBJID / POOLID KEYs."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0333"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0333"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0333"
+        Version: "1"
+      Version: "1.0"

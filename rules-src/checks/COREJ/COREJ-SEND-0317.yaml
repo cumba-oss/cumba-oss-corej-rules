@@ -1,0 +1,71 @@
+Core:
+  Id: "COREJ-SEND-0317"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when QNAM equals the name of a variable present in the\
+  \ parent dataset that RDOMAIN names, or of a variable of the parent domain's model."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "SUPP--"
+Requirements:
+  Variables:
+    All:
+    - "RDOMAIN"
+    - "QNAM"
+Bindings:
+- name: "$rdomain_variables"
+  expression: "referenced_dataset_variables(RDOMAIN)"
+- name: "$rdomain_variables_upper"
+  expression: "upper($rdomain_variables)"
+- name: "$parent_model_variables"
+  expression: "get_parent_model_column_order(RDOMAIN)"
+- name: "$parent_model_upper"
+  expression: "upper($parent_model_variables)"
+Check:
+  expression: >-
+    not empty(QNAM) and (upper(QNAM) in upper($rdomain_variables_upper) or upper(QNAM) in
+    upper($parent_model_upper))
+Outcome:
+  Message: "QNAM equals the name of a variable of the parent dataset or domain model\
+    \ named by RDOMAIN; the value in QNAM may not be the same as any variable name\
+    \ defined in another domain or the SDTM."
+Source:
+  Domain: "SUPP--"
+  Variable: "QNAM"
+  Plain_Text: "QNAM is not the name of a variable defined in another domain or the\
+    \ SDTM; in particular it is not the name of a column of the parent dataset nor\
+    \ of a variable of the parent domain's model."
+  Severity: "Error"
+  Rationale: "A qualifier named like a parent column collides with it in the merged\
+    \ domain view (the QNAM cell: used as a column name in a domain view with data\
+    \ from the parent domain). Roles: QNAM the SUBJECT, gated; RDOMAIN an OPERAND\
+    \ naming the parent (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0317"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0317"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0317"
+        Version: "1"
+      Version: "1.0"

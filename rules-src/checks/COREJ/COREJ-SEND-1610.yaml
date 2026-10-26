@@ -1,0 +1,53 @@
+Core:
+  Id: "COREJ-SEND-1610"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when CVREASEX is populated and CVEXCLFL is empty, absent\
+  \ or not 'Y'."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CV"
+Requirements:
+  Variables:
+    All:
+    - "CVREASEX"
+Check:
+  expression: >-
+    not empty(CVREASEX) and (empty(CVEXCLFL) or CVEXCLFL != "Y")
+Outcome:
+  Message: "CVREASEX is populated but CVEXCLFL is not 'Y'; the reason for exclusion\
+    \ is used only when CVEXCLFL is Y."
+  Message_Folded: "CVEXCLFL absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: CVREASEX is populated\
+    \ but CVEXCLFL is not 'Y'; the reason for exclusion is used only when CVEXCLFL\
+    \ is Y."
+Source:
+  Class: "Findings"
+  Domain: "CV"
+  Variable: "CVREASEX, CVEXCLFL"
+  Plain_Text: "Where CVREASEX is populated, CVEXCLFL must be \"Y\"."
+  Severity: "Error"
+  Rationale: "\"Used only when\" restricts the reason to excluded records. CVEXCLFL\
+    \ is the SUBJECT, read ungated (absent ⇒ one folded dataset finding); CVREASEX\
+    \ a gated TRIGGER. As BW COREJ-SEND-0912."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1610"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1610"
+        Version: "1"
+      Version: "1.0"

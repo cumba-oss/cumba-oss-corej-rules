@@ -1,0 +1,53 @@
+Core:
+  Id: "COREJ-SEND-1536"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EGSTINT is populated and EGTPTREF is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EG"
+Requirements:
+  Variables:
+    All:
+    - "EGSTINT"
+Check:
+  expression: >-
+    not empty(EGSTINT) and empty(EGTPTREF)
+Outcome:
+  Message: "EGSTINT is populated but EGTPTREF is empty; EGSTINT is relative to the\
+    \ time point reference EGTPTREF, so EGTPTREF must be populated wherever EGSTINT\
+    \ is."
+  Message_Folded: "EGTPTREF absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: EGSTINT is populated\
+    \ but EGTPTREF is empty; EGSTINT is relative to the time point reference EGTPTREF,\
+    \ so EGTPTREF must be populated wherever EGSTINT is."
+Source:
+  Class: "Findings"
+  Domain: "EG"
+  Variable: "EGTPTREF"
+  Plain_Text: "Where EGSTINT is populated, EGTPTREF must be populated."
+  Severity: "Error"
+  Rationale: "EGSTINT is defined relative to EGTPTREF (Q80, as CL COREJ-SEND-0949);\
+    \ EGTPTREF the SUBJECT (folded). One operand per entry (lesson 6). EGSTINT is\
+    \ absent at 3.0 (no leg)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1536"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1536"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SEND-0908 expect=violation domain=BW
+#note "row 2 has a reason but no status"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset BW
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col BWSEQ    type=Num
+col BWSTAT   type=Char
+col BWREASND type=Char
+---
+ABC | BW | ABC-001-001 | 1 | NOT DONE | TECHNICIAN OVERSIGHT
+ABC | BW | ABC-001-001 | 2 |  | BROKEN EQUIPMENT
+---

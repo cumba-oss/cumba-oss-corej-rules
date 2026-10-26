@@ -1,0 +1,30 @@
+#!RuleTest
+#test COREJ-SEND-0922 expect=violation domain=CL
+#note "pooled grain: CAGE1 rows 1-2 repeat one finding at one time"
+#library-ref standard=sendig version=3-1
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset CL
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col POOLID   type=Char
+col CLSEQ    type=Num
+col CLTESTCD type=Char
+col CLORRES  type=Char
+col CLDTC    type=Char
+---
+ABC1 | CL |  | CAGE1 | 1 | CS | Feces, Watery | 2003-01-28T15:44:42
+ABC1 | CL |  | CAGE1 | 2 | CS | Feces, Watery | 2003-01-28T15:44:42
+ABC1 | CL |  | CAGE2 | 1 | CS | Feces, Watery | 2003-01-28T15:44:42
+---
+dataset POOLDEF
+col STUDYID type=Char
+col POOLID  type=Char
+col USUBJID type=Char
+---
+ABC1 | CAGE1 | ABC1-1001
+ABC1 | CAGE1 | ABC1-1002
+---

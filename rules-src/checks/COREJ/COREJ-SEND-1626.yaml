@@ -1,0 +1,50 @@
+Core:
+  Id: "COREJ-SEND-1626"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when CVEVLINT and CVSTINT are both populated on a CV\
+  \ record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CV"
+Requirements:
+  Variables:
+    All:
+    - "CVEVLINT"
+    - "CVSTINT"
+Check:
+  expression: >-
+    not empty(CVEVLINT) and not empty(CVSTINT)
+Outcome:
+  Message: "CVEVLINT and CVSTINT are both populated; CVEVLINT is used in place of\
+    \ CVSTINT and CVENINT, not beside them."
+Source:
+  Class: "Findings"
+  Domain: "CV"
+  Variable: "CVEVLINT, CVSTINT"
+  Plain_Text: "CVEVLINT is used in place of CVSTINT: the two must not both be populated\
+    \ on one record."
+  Severity: "Error"
+  Rationale: "\"in place of\" makes the two representations exclusive; one operand\
+    \ per entry (lesson 6). CV is not a SENDIG 3.0 domain (no 3.0 leg; census RETIRE-GATE-AB)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1626"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1626"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,41 @@
+#!RuleTest
+#test COREJ-SEND-0334 expect=noViolation domain=RELREC
+#note "RELREC IDVARs that are parent columns"
+#library-ref standard=sendig version=3-0
+#runLevel Info
+dataset RELREC
+col STUDYID  type=Char
+col RDOMAIN  type=Char
+col USUBJID  type=Char
+col POOLID   type=Char
+col IDVAR    type=Char
+col IDVARVAL type=Char
+col RELTYPE  type=Char
+col RELID    type=Char
+---
+S1 | CL | S1-01 |  | CLSEQ | 5 |  | 1
+S1 | PM | S1-01 |  | PMSEQ | 11 |  | 1
+S1 | CL |  |  | CLSPID |  | ONE | A
+S1 | PM |  |  | PMSPID |  | ONE | A
+---
+dataset CL
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col POOLID  type=Char
+col CLSEQ   type=Num
+col CLGRPID type=Char
+col CLSPID  type=Char
+---
+S1 | CL | S1-01 |  | 5 | G1 | MASS 1
+S1 | CL |  | CAGE1 | 6 | FECES1 | 
+---
+dataset PM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col PMSEQ   type=Num
+col PMSPID  type=Char
+---
+S1 | PM | S1-01 | 11 | MASS 1
+---

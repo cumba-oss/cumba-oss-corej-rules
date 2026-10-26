@@ -1,0 +1,65 @@
+#!RuleTest
+#test COREJ-SEND-1816 expect=skipped domain=VS
+#note "IG-example stamp: scenarios/igex-bases/VS-SENDIG-3.0.body (sha256 ec2777f90373) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/igex-bases/VS-SENDIG-3.0.overrides.tsv): SENDIG 3.0 VS Examples print no VSEXCLFL (Perm); the Requirements withhold the rule. Firing and silent cases are hand-written (LANE-L07 scenarios).
+# SENDIG 3.0 §6.3.15.2 VS Examples 1-2, pp. 162-164 (13 + 8 rows, as printed; two-part tables joined row by row). Exp columns all present (VISITDY Exp at 3.0); no POOLID.
+#   Labels: every standard variable carries its SENDIG Library label (metadata-store product, by script; SEND fix pass FIX-D 2026-10-23, review W4-A M1) — the IG prints none.
+#   Example 2 (no VSDTC, planned days only) prints the same USUBJID as Example 1 with colliding VSSEQ: renamed ABC-001-002 here. DM chosen (RFSTDTC 1999-06-19) so Example 1's printed VSDY hold.
+#library-ref standard=sendig version=3-0
+#runLevel Info
+dataset VS
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col VSSEQ    type=Num label="Sequence Number"
+col VSTESTCD type=Char label="Vital Signs Test Short Name"
+col VSTEST   type=Char label="Vital Signs Test Name"
+col VSORRES  type=Char label="Result or Findings as Collected"
+col VSORRESU type=Char label="Unit of the Original Result"
+col VSSTRESC type=Char label="Standardized Result in Character Format"
+col VSSTRESN type=Num label="Standardized Result in Numeric Format"
+col VSSTRESU type=Char label="Unit of the Standardized Result"
+col VSSTAT   type=Char label="Completion Status"
+col VSREASND type=Char label="Reason Not Done"
+col VSLOC    type=Char label="Location of Vital Signs Measurement"
+col VSBLFL   type=Char label="Baseline Flag"
+col VSDRVFL  type=Char label="Derived Flag"
+col VISITDY  type=Num label="Planned Study Day of Collection"
+col VSDTC    type=Char label="Date/Time of Measurement"
+col VSDY     type=Num label="Study Day of Vital Signs Measurement"
+col VSTPT    type=Char label="Planned Time Point Name"
+col VSTPTNUM type=Num label="Planned Time Point Number"
+col VSELTM   type=Char label="Planned Elapsed Time from Time Point Ref"
+col VSTPTREF type=Char label="Time Point Reference"
+---
+ABC | VS | ABC-001-001 | 1 | SYSBP | Systolic Blood Pressure | 154 | mmHg | 154 | 154.0 | mmHg |  |  |  |  |  | 1 | 1999-06-19T08:45 | 1 |  |  |  | 
+ABC | VS | ABC-001-001 | 2 | SYSBP | Systolic Blood Pressure | 152 | mmHg | 152 | 152.0 | mmHg |  |  |  |  |  | 1 | 1999-06-19T09:00 | 1 |  |  |  | 
+ABC | VS | ABC-001-001 | 3 | SYSBP | Systolic Blood Pressure | 153 | mmHg | 153 | 153.0 | mmHg |  |  |  | Y | Y | 1 | 1999-06-19 | 1 |  |  |  | 
+ABC | VS | ABC-001-001 | 4 | DIABP | Diastolic Blood Pressure | 44 | mmHg | 44 | 44.0 | mmHg |  |  |  |  |  | 1 | 1999-06-19T08:45 | 1 |  |  |  | 
+ABC | VS | ABC-001-001 | 5 | DIABP | Diastolic Blood Pressure | 48 | mmHg | 48 | 48.0 | mmHg |  |  |  |  |  | 1 | 1999-06-19T09:00 | 1 |  |  |  | 
+ABC | VS | ABC-001-001 | 6 | DIABP | Diastolic Blood Pressure | 46 | mmHg | 46 | 46.0 | mmHg |  |  |  | Y | Y | 1 | 1999-06-19 | 1 |  |  |  | 
+ABC | VS | ABC-001-001 | 7 | PULSE | Pulse Rate | 72 | BEATS/MIN | 72 | 72.0 | BEATS/MIN |  |  |  | Y |  | 1 | 1999-06-19 | 1 |  |  |  | 
+ABC | VS | ABC-001-001 | 8 | TEMP | Temperature | 34.7 | C | 34.7 | 34.7 | C |  |  | RECTAL |  |  | 1 | 1999-06-19T08:45 | 1 |  |  |  | 
+ABC | VS | ABC-001-001 | 9 | TEMP | Temperature | 36.2 | C | 36.2 | 36.2 | C |  |  | RECTAL | Y |  | 1 | 1999-06-19T09:00 | 1 |  |  |  | 
+ABC | VS | ABC-001-001 | 12 | SYSBP | Systolic Blood Pressure | 95 | mmHg | 95 | 95.0 | mmHg |  |  |  |  |  | 33 | 1999-07-21 | 33 |  |  |  | 
+ABC | VS | ABC-001-001 | 13 | DIABP | Diastolic Blood Pressure | 44 | mmHg | 44 | 44.0 | mmHg |  |  |  |  |  | 33 | 1999-07-21 | 33 |  |  |  | 
+ABC | VS | ABC-001-001 | 14 | TEMP | Temperature | 97.2 | F | 36.2 | 36.2 | C |  |  |  |  |  | 33 | 1999-07-21 | 33 |  |  |  | 
+ABC | VS | ABC-001-001 | 15 | RESP | Respiratory Rate |  |  |  |  |  | NOT DONE | Equipment failure |  |  |  | 43 | 1999-07-31 | 43 |  |  |  | 
+ABC | VS | ABC-001-002 | 1 | TEMP | Temperature | 34.7 | C | 34.7 | 34.7 | C |  |  |  | Y |  | 1 |  |  | PREDOSE | 1 | PT0H | FIRST DOSE OF STUDY
+ABC | VS | ABC-001-002 | 2 | TEMP | Temperature | 36.2 | C | 36.2 | 36.2 | C |  |  |  |  |  | 1 |  |  | 30 MIN | 2 | PT0.5H | FIRST DOSE OF STUDY
+ABC | VS | ABC-001-002 | 3 | TEMP | Temperature | 37.1 | C | 37.1 | 37.1 | C |  |  |  |  |  | 1 |  |  | 1H | 3 | PT1H | FIRST DOSE OF STUDY
+ABC | VS | ABC-001-002 | 4 | TEMP | Temperature | 34.3 | C | 34.3 | 34.3 | C |  |  |  |  |  | 1 |  |  | 4H-6H | 4 | PT4H | FIRST DOSE OF STUDY
+ABC | VS | ABC-001-002 | 5 | TEMP | Temperature | 35.2 | C | 35.2 | 35.2 | C |  |  |  |  |  | 8 |  |  | PREDOSE | 1 | PT0H | SECOND DOSE OF STUDY
+ABC | VS | ABC-001-002 | 6 | TEMP | Temperature | 35.9 | C | 35.9 | 35.9 | C |  |  |  |  |  | 8 |  |  | 30 MIN | 2 | PT0.5H | SECOND DOSE OF STUDY
+ABC | VS | ABC-001-002 | 7 | TEMP | Temperature | 36.5 | C | 36.5 | 36.5 | C |  |  |  |  |  | 8 |  |  | 1H | 3 | PT1H | SECOND DOSE OF STUDY
+ABC | VS | ABC-001-002 | 8 | TEMP | Temperature | 34.9 | C | 34.9 | 34.9 | C |  |  |  |  |  | 8 |  |  | 4H-6H | 4 | PT4H | SECOND DOSE OF STUDY
+---
+dataset DM
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col RFSTDTC type=Char label="Subject Reference Start Date/Time"
+---
+ABC | DM | ABC-001-001 | 1999-06-19
+ABC | DM | ABC-001-002 | 2012-10-25
+---

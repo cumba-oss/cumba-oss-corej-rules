@@ -1,0 +1,34 @@
+#!RuleTest
+#test COREJ-SEND-0716 expect=noViolation domain=EX
+#note "EXSTDY 3 is the members' study day"
+#library-ref standard=sendig version=3-0
+#runLevel Info
+dataset EX
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col POOLID  type=Char
+col EXSEQ   type=Num
+col EXSTDTC type=Char
+col EXSTDY  type=Num
+---
+ABC | EX |  | P1 | 1 | 2008-04-10 | 3
+---
+dataset POOLDEF
+col STUDYID type=Char
+col POOLID  type=Char
+col USUBJID type=Char
+---
+ABC | P1 | A1
+ABC | P1 | A2
+---
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+ABC | DM | A1 | 2008-04-08
+ABC | DM | A2 | 2008-04-08
+ABC | DM | A3 | 2008-04-09
+---

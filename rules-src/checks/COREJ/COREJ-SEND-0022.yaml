@@ -1,0 +1,64 @@
+Core:
+  Id: "COREJ-SEND-0022"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the ARMCD parameter of a trial set (TXPARMCD equal\
+  \ to 'ARMCD') has a TXVAL that is not an arm code of the TA dataset."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TX"
+Requirements:
+  Variables:
+    All:
+    - "TXPARMCD:C"
+    - "TXVAL"
+  Datasets:
+  - "TA"
+Bindings:
+- name: "$ta_armcd"
+  expression: "distinct(ARMCD, domain=\"TA\")"
+Check:
+  expression: >-
+    TXPARMCD == "ARMCD" and not empty(TXVAL) and TXVAL not in $ta_armcd
+Outcome:
+  Message: "TXVAL of the ARMCD parameter is not an ARMCD of TA; the ARMCD parameter\
+    \ gives the arm code of the trial arm associated with this trial set, as defined\
+    \ in the Trial Arms dataset."
+Source:
+  Class: "Trial Design"
+  Domain: "TX"
+  Variable: "TXVAL"
+  Plain_Text: "Where TXPARMCD is ARMCD, a populated TXVAL must be an ARMCD of TA."
+  Severity: "Error"
+  Rationale: "The parameter's value is defined as a TA arm code; TX assumption 6 says\
+    \ the same (\"as defined in the Trial Arms (TA) table\", 3.1.1 p. 186:11–12).\
+    \ A lookup into TA (S3)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0022"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0022"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0022"
+        Version: "1"
+      Version: "1.0"

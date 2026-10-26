@@ -1,0 +1,56 @@
+Core:
+  Id: "COREJ-SEND-0038"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a Trial Design dataset (TE, TA, TX or TS) carries\
+  \ an added timing variable such as a date/time, a study day, a planned time point\
+  \ or a visit variable."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "TE"
+    - "TA"
+    - "TX"
+    - "TS"
+Check:
+  expression: >-
+    var_exists("--DTC") or var_exists("--STDTC") or var_exists("--ENDTC") or var_exists("--DY") or
+    var_exists("--STDY") or var_exists("--ENDY") or var_exists("--NOMDY") or var_exists("--TPT") or
+    var_exists("--TPTNUM") or var_exists("--ELTM") or var_exists("--TPTREF") or
+    var_exists("--RFTDTC") or var_exists("VISITNUM") or var_exists("VISIT") or var_exists("VISITDY")
+Outcome:
+  Message: "This Trial Design dataset carries an added timing variable; timing variables\
+    \ cannot be added to the Trial Design Model datasets."
+Source:
+  Class: "Trial Design"
+  Domain: "TE, TA, TX, TS"
+  Variable: "--DTC, VISITNUM"
+  Plain_Text: "TE, TA, TX and TS must not carry an added timing variable."
+  Severity: "Error"
+  Rationale: "An explicit prohibition. The model's own Timing-role variables (TA's\
+    \ TAETORD and EPOCH, TE's TEDUR) are not added, so the list leaves out --DUR and\
+    \ EPOCH and names the common timing variables of SDTM Table 2.2.5 that no Trial\
+    \ Design model carries (--DTC, --STDTC, --ENDTC, --DY, --STDY, --ENDY, --NOMDY,\
+    \ --TPT, --TPTNUM, --ELTM, --TPTREF, --RFTDTC, VISITNUM, VISIT, VISITDY). The\
+    \ 3.0 leg is retired: SENDIG 3.0 §4.1.1 (p. 21:7–11) bars timing variables from\
+    \ SUPP-- and RELREC only — Q70 (a), material new at 3.1."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0038"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0038"
+        Version: "1"
+      Version: "1.0"

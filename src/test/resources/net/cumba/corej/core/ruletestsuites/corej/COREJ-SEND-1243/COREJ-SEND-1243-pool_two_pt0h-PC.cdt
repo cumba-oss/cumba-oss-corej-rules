@@ -1,0 +1,28 @@
+#!RuleTest
+#test COREJ-SEND-1243 expect=violation domain=PC
+#note "pool P1: two PT0H records of one profile"
+#library standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 2
+dataset PC
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col POOLID   type=Char
+col PCSEQ    type=Num
+col PCTESTCD type=Char
+col PCSPEC   type=Char
+col PCNOMDY  type=Num
+col PCTPTREF type=Char
+col PCELTM   type=Char
+---
+S1 | PC |  | P1 | 1 | XYZ123 | PLASMA | 1 | Day 1 Dose | PT0H
+S1 | PC |  | P1 | 2 | XYZ123 | PLASMA | 1 | Day 1 Dose | PT0H
+---
+dataset POOLDEF
+col STUDYID type=Char
+col POOLID  type=Char
+col USUBJID type=Char
+---
+S1 | P1 | S1-1
+---

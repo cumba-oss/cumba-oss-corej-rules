@@ -1,0 +1,58 @@
+Core:
+  Id: "COREJ-SEND-1601"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when CVDTC is populated and more than one CV record of\
+  \ a subject has the same CVTESTCD and observation time or evaluation interval."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "CV"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "CVTESTCD"
+    - "CVDTC"
+Check:
+  expression: >-
+    not empty(CVDTC) and not is_unique_set([USUBJID, CVTESTCD, CVDTC, CVENDTC, CVTPTREF, CVELTM,
+    CVSTINT, CVENINT, CVEVLINT, CVDRVFL])
+Outcome:
+  Message: "More than one CV record for this subject has the same CVTESTCD and observation\
+    \ time or evaluation interval; CV holds one record per test per observation time\
+    \ or evaluation interval per subject."
+Source:
+  Class: "Findings"
+  Domain: "CV"
+  Variable: "CVTESTCD, CVDTC"
+  Plain_Text: "Among dated CV records, the combination (USUBJID, CVTESTCD, CVDTC,\
+    \ CVENDTC, CVTPTREF, CVELTM, CVSTINT, CVENINT, CVEVLINT, CVDRVFL) must not repeat."
+  Severity: "Error"
+  Rationale: "The structure line is the key. Observation time or evaluation interval\
+    \ is read as the actual timing (CVDTC, CVENDTC) with the planned timing that distinguishes\
+    \ intervals (CVTPTREF, CVELTM, CVSTINT, CVENINT, CVEVLINT): Example 2 (3.1.1 pp.\
+    \ 171–172) gives three intervals of one test one date-only CVDTC (2006-09-15),\
+    \ separated by CVSTINT/CVENINT only; Example 1 notes that \"CVDTC is part of the\
+    \ natural key\" (p. 171:4–5). An undated record is not judged. CV has no POOLID\
+    \ (SEND rule 1). CV is not a SENDIG 3.0 domain (no 3.0 leg; census RETIRE-GATE-AB)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1601"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1601"
+        Version: "1"
+      Version: "1.0"

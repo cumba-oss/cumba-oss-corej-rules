@@ -1,0 +1,59 @@
+Core:
+  Id: "COREJ-SEND-1812"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when VSORRES is populated and VSSTAT is populated on\
+  \ a VS record."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "VS"
+Requirements:
+  Variables:
+    All:
+    - "VSORRES"
+    - "VSSTAT"
+Check:
+  expression: >-
+    not empty(VSORRES) and not empty(VSSTAT)
+Outcome:
+  Message: "VSSTAT is populated on a record whose VSORRES holds a result; VSSTAT indicates\
+    \ that a test was not done or a result is missing, and should be empty if a result\
+    \ exists in VSORRES."
+Source:
+  Class: "Findings"
+  Domain: "VS"
+  Variable: "VSSTAT"
+  Plain_Text: "Where VSORRES is populated, VSSTAT should be empty."
+  Severity: "Warning"
+  Rationale: "A record marked not done that carries a result contradicts itself. Both\
+    \ columns are read by positive leaves, so both are gated (R-4.11)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1812"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1812"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1812"
+        Version: "1"
+      Version: "1.0"

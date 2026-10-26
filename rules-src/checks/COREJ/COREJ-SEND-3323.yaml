@@ -1,0 +1,64 @@
+Core:
+  Id: "COREJ-SEND-3323"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a populated --SCAT equals, ignoring letter case,\
+  \ --DECOD or --BODSYS on the same record."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Classes:
+    Include:
+    - "INTERVENTIONS"
+    - "EVENTS"
+    - "FINDINGS"
+Requirements:
+  Variables:
+    All:
+    - "--SCAT"
+Check:
+  expression: >-
+    not empty(--SCAT) and (not empty(--DECOD) and upper(--SCAT) == upper(--DECOD) or not
+    empty(--BODSYS) and upper(--SCAT) == upper(--BODSYS))
+Outcome:
+  Message: "--SCAT repeats --DECOD or --BODSYS of the record; values for --CAT and\
+    \ --SCAT should not be redundant with the domain or dictionary classification\
+    \ provided by --DECOD and --BODSYS."
+Source:
+  Class: "INTERVENTIONS, EVENTS, FINDINGS"
+  Domain: "ALL"
+  Variable: "--SCAT"
+  Plain_Text: "A populated --SCAT does not equal, ignoring case, the record's --DECOD\
+    \ or --BODSYS."
+  Severity: "Warning"
+  Rationale: "The dictionary operand of §4.2.6's sentence; --CAT and --SCAT are separate\
+    \ entries (R-4.11). Compared case-insensitively: a category that differs from\
+    \ --DECOD only in case is the same classification. An absent or empty --DECOD\
+    \ / --BODSYS matches nothing."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3323"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3323"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3323"
+        Version: "1"
+      Version: "1.0"

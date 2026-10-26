@@ -1,0 +1,62 @@
+Core:
+  Id: "COREJ-SEND-0929"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when one CLSPID value of a subject appears with more\
+  \ than one CLLOC value."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "CL"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "CLSPID"
+    - "CLLOC"
+Check:
+  expression: >-
+    not empty(USUBJID) and has_multiple_values_for(CLLOC, CLSPID, within=USUBJID)
+Outcome:
+  Message: "This CLSPID is used with more than one CLLOC for the subject; the mass\
+    \ identification should be unique within the subject, regardless of mass location."
+Source:
+  Class: "Findings"
+  Domain: "CL"
+  Variable: "CLSPID"
+  Plain_Text: "A mass identifier CLSPID should not be used for masses at different\
+    \ CLLOC within one subject."
+  Severity: "Warning"
+  Rationale: "The detectable half: an identifier reused for masses at two locations.\
+    \ Two masses at one location sharing an identifier are not distinguishable (under-reporting).\
+    \ Blank CLSPID / CLLOC excluded. The cell says within the subject: a pooled record\
+    \ has no mass of its own, so USUBJID is the grain."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0929"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0929"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0929"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,62 @@
+Core:
+  Id: "COREJ-SEND-2105"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when POOLID is populated on an FW record and no POOLDEF\
+  \ record has that POOLID."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "FW"
+Requirements:
+  Variables:
+    All:
+    - "POOLID"
+  Datasets:
+  - "POOLDEF"
+Bindings:
+- name: "$pooldef_poolids"
+  expression: "distinct(POOLID, domain=\"POOLDEF\")"
+Check:
+  expression: >-
+    not empty(POOLID) and POOLID not in $pooldef_poolids
+Outcome:
+  Message: "POOLID on this FW record has no POOLDEF records; if POOLID is entered,\
+    \ POOLDEF records must exist for each subject of the pool."
+Source:
+  Class: "Findings"
+  Domain: "FW"
+  Variable: "POOLID"
+  Plain_Text: "Every POOLID used in FW must have records in POOLDEF."
+  Severity: "Error"
+  Rationale: "The detectable half: a pool with no POOLDEF record at all (that POOLDEF\
+    \ lists each member is POOLDEF itself). Skips without POOLDEF. 3.0 as PC COREJ-SEND-1203's\
+    \ reading: §8.7 introduces FW's POOLID in conjunction with the POOLDEF domain."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2105"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2105"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2105"
+        Version: "1"
+      Version: "1.0"

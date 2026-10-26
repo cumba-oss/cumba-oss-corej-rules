@@ -1,0 +1,57 @@
+Core:
+  Id: "COREJ-SEND-0008"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when more than one TE record has the same ELEMENT value."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TE"
+Requirements:
+  Variables:
+    All:
+    - "ELEMENT"
+Check:
+  expression: >-
+    not is_unique_set([ELEMENT])
+Outcome:
+  Message: "ELEMENT repeats in TE; TE holds one record per planned element, and different\
+    \ elements must be represented by unique values of ELEMENT and ETCD."
+Source:
+  Class: "Trial Design"
+  Domain: "TE"
+  Variable: "ELEMENT"
+  Plain_Text: "No two TE records carry the same ELEMENT."
+  Severity: "Error"
+  Rationale: "TE holds \"One record per planned Element\" (structure line, 3.1.1 p.\
+    \ 180:27); a repeated ELEMENT is either one element entered twice or two elements\
+    \ sharing a value the assumption requires to be unique. One sentence, two operands:\
+    \ ETCD and ELEMENT are separate entries (R-4.11)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0008"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0008"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0008"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,58 @@
+Core:
+  Id: "COREJ-SEND-2136"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when the Define-XML defines LBNRIND in LB but gives\
+  \ it no comment."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "LB"
+Check:
+  expression: >-
+    upper(varname()) == "LBNRIND" and not empty(var_name("DEFINE")) and var_has_comment("DEFINE") ==
+    false
+Outcome:
+  Message: "The Define-XML gives LBNRIND no comment; sponsors should specify in the\
+    \ Comments column of the data definition file whether LBNRIND refers to the original\
+    \ or standard reference ranges and results."
+Source:
+  Class: "Findings"
+  Domain: "LB"
+  Variable: "LBNRIND"
+  Plain_Text: "The Define-XML entry for LBNRIND should carry a comment saying whether\
+    \ LBNRIND refers to the original or the standard reference range."
+  Severity: "Warning"
+  Rationale: "A Define-XML obligation read through the DEFINE provider (skips where\
+    \ no Define-XML is supplied; one finding per column, lesson 18). Whether a present\
+    \ comment says which range is not decidable, so the rule under-reports. The COREJ-SEND-0613\
+    \ shape."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2136"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2136"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2136"
+        Version: "1"
+      Version: "1.0"

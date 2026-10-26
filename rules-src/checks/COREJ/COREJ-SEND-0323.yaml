@@ -1,0 +1,59 @@
+Core:
+  Id: "COREJ-SEND-0323"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when two SUPP-- records have the same RDOMAIN, USUBJID,\
+  \ POOLID, IDVAR, IDVARVAL and QNAM."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SUPP--"
+Requirements:
+  Variables:
+    All:
+    - "RDOMAIN"
+    - "QNAM"
+Check:
+  expression: >-
+    not is_unique_set([RDOMAIN, USUBJID, POOLID, IDVAR, IDVARVAL, QNAM])
+Outcome:
+  Message: "This SUPP-- record repeats another with the same RDOMAIN, USUBJID, POOLID,\
+    \ IDVAR, IDVARVAL and QNAM; there should be one record per supplemental qualifier\
+    \ per related parent record."
+Source:
+  Domain: "SUPP--"
+  Variable: "QNAM"
+  Plain_Text: "The tuple (RDOMAIN, USUBJID, POOLID, IDVAR, IDVARVAL, QNAM) does not\
+    \ repeat within a SUPP-- dataset."
+  Severity: "Error"
+  Rationale: "The structure line is the key; POOLID stands beside USUBJID (a pooled\
+    \ parent, 3.1.1 Example 2). An absent POOLID column drops out of the tuple. Roles:\
+    \ every column a KEY; RDOMAIN and QNAM gated (Req)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0323"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0323"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0323"
+        Version: "1"
+      Version: "1.0"

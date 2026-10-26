@@ -1,0 +1,38 @@
+#!RuleTest
+#test COREJ-SEND-3925 expect=violation domain=TF
+#note "PM first sees M1 2020-01-15: day 15, TFDETECT 99; no CL in the study"
+#library standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+dataset TF
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col TFSEQ    type=Num
+col TFSPID   type=Char
+col TFTESTCD type=Char
+col TFDETECT type=Num
+---
+S1 | TF | D-1 | 1 | M1 | TUMEX | 99
+---
+dataset PM
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col PMSEQ    type=Num
+col PMSPID   type=Char
+col PMTESTCD type=Char
+col PMDTC    type=Char
+---
+S1 | PM | D-1 | 1 | M1 | LENGTH | 2020-01-15
+---
+dataset EX
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col EXSEQ   type=Num
+col EXTRT   type=Char
+col EXSTDTC type=Char
+---
+S1 | EX | D-1 | 1 | DRUG | 2020-01-01
+---

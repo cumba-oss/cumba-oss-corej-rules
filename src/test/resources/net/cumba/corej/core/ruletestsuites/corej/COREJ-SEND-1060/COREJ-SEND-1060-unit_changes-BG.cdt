@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SEND-1060 expect=violation domain=BG
+#note "BWGAIN in g (row 1) then kg (row 3); row 2 NOT DONE has no unit; BWGAINA g/day is its own test"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=3
+dataset BG
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col BGSEQ    type=Num
+col BGTESTCD type=Char
+col BGSTRESU type=Char
+---
+ABC | BG | ABC-001-001 | 1 | BWGAIN | g
+ABC | BG | ABC-001-001 | 2 | BWGAIN | 
+ABC | BG | ABC-001-001 | 3 | BWGAIN | kg
+ABC | BG | ABC-001-001 | 4 | BWGAINA | g/day
+---

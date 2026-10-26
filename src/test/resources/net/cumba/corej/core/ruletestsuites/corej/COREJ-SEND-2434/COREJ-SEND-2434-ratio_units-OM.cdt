@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SEND-2434 expect=violation domain=OM
+#note "row 2 a ratio in g/g, row 3 a ratio without unit; row 1 RATIO, row 4 a weight, row 5 NOT DONE"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=3
+dataset OM
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col OMTEST   type=Char
+col OMSTRESC type=Char
+col OMSTRESU type=Char
+---
+MOCK | OM | SUB1 | Organ to Body Weight Ratio | 0.030 | RATIO
+MOCK | OM | SUB1 | Organ to Brain Weight Ratio | 0.909 | g/g
+MOCK | OM | SUB1 | Organ to Heart Weight Ratio | 1.000 | 
+MOCK | OM | SUB1 | Weight | 10.0 | g
+MOCK | OM | SUB1 | Organ to Body Weight Ratio |  | 
+---

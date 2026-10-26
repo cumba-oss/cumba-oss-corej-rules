@@ -1,0 +1,64 @@
+Core:
+  Id: "COREJ-SEND-2101"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when FWDTC or FWENDTC is populated and more than one\
+  \ FW record of a subject or pool has the same FWTESTCD, FWDTC and FWENDTC."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "FW"
+Requirements:
+  Variables:
+    All:
+    - "FWTESTCD"
+    - "FWDTC"
+    - "FWENDTC"
+Check:
+  expression: >-
+    (not empty(FWDTC) or not empty(FWENDTC)) and not is_unique_set([USUBJID, POOLID, FWTESTCD,
+    FWDTC, FWENDTC])
+Outcome:
+  Message: "More than one FW record for this subject or pool has the same FWTESTCD,\
+    \ FWDTC and FWENDTC; FW holds one record per test per interval per subject or\
+    \ pool."
+Source:
+  Class: "Findings"
+  Domain: "FW"
+  Variable: "FWTESTCD, FWDTC, FWENDTC"
+  Plain_Text: "Among FW records with at least one interval date, (USUBJID, POOLID,\
+    \ FWTESTCD, FWDTC, FWENDTC) must not repeat."
+  Severity: "Error"
+  Rationale: "The structure line is the key. Subject or pool is the pair USUBJID /\
+    \ POOLID, never both populated (COREJ-SEND-2104), so both sit in the key. The\
+    \ interval is FWDTC / FWENDTC (the start and end of the observation). A record\
+    \ with neither date is not judged (sound, under-reporting). IG Example 1 repeats\
+    \ one interval for FC and WC of one pool, which the key admits."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2101"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2101"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2101"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,62 @@
+Core:
+  Id: "COREJ-SEND-0906"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when BWSTRESC holds a numeric value and BWSTRESN is\
+  \ empty or absent."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "BW"
+Requirements:
+  Variables:
+    All:
+    - "BWSTRESC"
+Check:
+  expression: >-
+    not empty(BWSTRESC) and is_numeric(BWSTRESC) and empty(BWSTRESN)
+Outcome:
+  Message: "BWSTRESC holds a numeric result but BWSTRESN is empty; numeric results\
+    \ should also be submitted in numeric format in BWSTRESN."
+  Message_Folded: "BWSTRESN absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: BWSTRESC holds a numeric\
+    \ result but BWSTRESN is empty; numeric results should also be submitted in numeric\
+    \ format in BWSTRESN."
+Source:
+  Class: "Findings"
+  Domain: "BW"
+  Variable: "BWSTRESN"
+  Plain_Text: "Where BWSTRESC holds a numeric value, BWSTRESN should be populated."
+  Severity: "Warning"
+  Rationale: "BWSTRESN is the SUBJECT (2-1), read ungated with Message folded; BWSTRESC\
+    \ a gated TRIGGER. is_numeric is a strict decimal scan, so a character result\
+    \ never triggers."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0906"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0906"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0906"
+        Version: "1"
+      Version: "1.0"

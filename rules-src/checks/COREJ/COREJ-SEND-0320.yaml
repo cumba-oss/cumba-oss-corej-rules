@@ -1,0 +1,54 @@
+Core:
+  Id: "COREJ-SEND-0320"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when QLABEL starts with a lower-case letter, or consists\
+  \ of several words with no lower-case letter."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "SUPP--"
+Requirements:
+  Variables:
+    All:
+    - "QLABEL:C"
+Check:
+  expression: >-
+    not empty(QLABEL) and (QLABEL =~ /^[a-z]/ or QLABEL =~ /^[^a-z]+ [^a-z]+$/)
+Outcome:
+  Message: "QLABEL is not in title case (it starts with a lower-case letter, or is\
+    \ several words in capitals only); the value in QLABEL should be in title case."
+Source:
+  Domain: "SUPP--"
+  Variable: "QLABEL"
+  Plain_Text: "QLABEL is in title case: it does not start with a lower-case letter,\
+    \ and a label of several words is not written without any lower-case letter."
+  Severity: "Warning"
+  Rationale: "Title case capitalises the words and allows minor words in lower case\
+    \ (the IG's own reserved labels: Numeric Interpretation for Calculations), so\
+    \ only the two shapes no title-case text takes are judged. A label of capitals\
+    \ only is accepted when it is one word (an acronym). No 3.0 leg (CARRY-ABSENT-AT-3.0,\
+    \ Q70 (a)): 3.0's QLABEL cell (p. 234:36–37) has no title-case sentence; the 3.1\
+    \ cite p. 224:40 is read and confirmed. Roles: QLABEL the SUBJECT, gated (regex\
+    \ leaves)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0320"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0320"
+        Version: "1"
+      Version: "1.0"

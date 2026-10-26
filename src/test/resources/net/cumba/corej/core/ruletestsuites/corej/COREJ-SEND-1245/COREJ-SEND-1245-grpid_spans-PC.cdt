@@ -1,0 +1,30 @@
+#!RuleTest
+#test COREJ-SEND-1245 expect=violation domain=PC
+#note "RELREC relates PC by PCGRPID; G1 covers two PCRFTDTC values for one subject"
+#library standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 2
+dataset PC
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col POOLID   type=Char
+col PCSEQ    type=Num
+col PCGRPID  type=Char
+col PCRFTDTC type=Char
+---
+S1 | PC | S1-1 |  | 1 | G1 | 2017-06-20T09:49
+S1 | PC | S1-1 |  | 2 | G1 | 2017-06-26T09:08
+---
+dataset RELREC
+col STUDYID  type=Char
+col RDOMAIN  type=Char
+col USUBJID  type=Char
+col IDVAR    type=Char
+col IDVARVAL type=Char
+col RELTYPE  type=Char
+col RELID    type=Char
+---
+S1 | PC |  | PCGRPID |  | MANY | A
+S1 | PP |  | PPGRPID |  | MANY | A
+---

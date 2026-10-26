@@ -1,0 +1,61 @@
+Core:
+  Id: "COREJ-SEND-0662"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when ETCD is populated with a value other than 'UNPLAN'\
+  \ that is not an ETCD value of the Trial Elements (TE) dataset."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SE"
+Requirements:
+  Variables:
+    All:
+    - "ETCD:C"
+    - "TE.ETCD"
+  Datasets:
+  - "TE"
+Bindings:
+- name: "$te_etcd"
+  expression: "distinct(ETCD, domain=\"TE\")"
+Check:
+  expression: >-
+    not empty(ETCD) and ETCD != "UNPLAN" and ETCD not in $te_etcd
+Outcome:
+  Message: "ETCD is not an element defined in TE; with the exception of unplanned\
+    \ elements, the values of ETCD in SE should match values for the same element\
+    \ in TE."
+Source:
+  Class: "Special-Purpose"
+  Domain: "SE"
+  Variable: "ETCD"
+  Plain_Text: "A populated ETCD other than \"UNPLAN\" should be one of the ETCD values\
+    \ of TE."
+  Severity: "Warning"
+  Rationale: "The SE assumption and TE Assumption 3 state the same constraint at two\
+    \ rungs; the SE sentence, which carries the UNPLAN exception, is the more specific\
+    \ and governs (Q20 (b)); the ELEMENT half of TE Assumption 3 is COREJ-SEND-0063.\
+    \ Without TE nothing is judged (S3). 3.0 has neither sentence (SE Assumptions\
+    \ 1–6, p. 47:4–18; 3.1's change history records Assumption 6 as added, p. 248:39),\
+    \ so the 3.0 leg is retired (Q70 (a))."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0662"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0662"
+        Version: "1"
+      Version: "1.0"

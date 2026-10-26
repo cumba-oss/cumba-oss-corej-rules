@@ -1,0 +1,59 @@
+Core:
+  Id: "COREJ-SEND-0342"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a COVALn column (n of 2 or more) is populated and\
+  \ the preceding COVAL column is empty."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CO"
+Check:
+  expression: >-
+    upper(varname()) =~ /^COVAL([2-9]|[1-9][0-9]+)$/ and not empty(value()) and
+    empty(colref(concat("COVAL", printf("%.0f", (num(substring(varname(), 6)) - 1)))))
+Outcome:
+  Message: "This COVALn column holds comment text but the preceding COVAL column is\
+    \ empty; the first 200 characters of the comment are in COVAL, the next 200 in\
+    \ COVAL1, and further text in COVAL2 to COVALn in order."
+Source:
+  Class: "Special-Purpose"
+  Domain: "CO"
+  Variable: "COVAL1–COVALn"
+  Plain_Text: "A comment's text runs from COVAL through COVAL1, COVAL2, … without\
+    \ a gap: a populated COVALn (n ≥ 2) has COVAL(n-1) populated."
+  Severity: "Warning"
+  Rationale: "The columns continue one text in order. COVAL itself is Req (its emptiness\
+    \ is the presence rule's), so the series is judged from COVAL2 on. A variable-cursor\
+    \ rule: one finding per out-of-order cell; whether each section holds exactly\
+    \ 200 characters is not judged. Roles: the COVALn columns the SUBJECT (the cursor);\
+    \ no column is gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0342"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0342"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0342"
+        Version: "1"
+      Version: "1.0"

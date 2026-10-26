@@ -465,7 +465,12 @@ class GuardPositionLintTest
     // 208 -> 246, COREJ landing (PLAN-corej-family-landing phase 1, 2026-10-26): the bucket-(c)
     // COREJ rows
     // (re-derived from the landing gate; no non-COREJ row moved).
-    private static final int DOMAIN_CALL_ONLY_RULES = 246; // + cat-c +3 // round merge: + cat-a
+    // 246 -> 296, SEND COREJ unit (PLAN-corej-send-family phase 1, 2026-10-26): +50 bucket-(c)
+    // rows, all COREJ-SEND (0009-0011, 0014, 0022, 0312, 0609-0612, 0621-0624, 0636-0638, 0662,
+    // 0705, 0926, 1069-1071, 1204, 1229, 1244, 1245, 1247, 1249, 1354, 1359, 1366, 1370, 1371,
+    // 2105, 2131, 2422-2424, 2746, 2772, 2773, 3916, 3918, 3924-3926, 3932-3934); no other row
+    // moved (re-derived from the SEND gate's guard-position.tsv).
+    private static final int DOMAIN_CALL_ONLY_RULES = 296; // + cat-c +3 // round merge: + cat-a
                                                            // CG0407, send-obs
                                                            // SEND-0155, edits-sdtm FDA-SD1143
 

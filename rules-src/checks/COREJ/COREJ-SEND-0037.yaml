@@ -1,0 +1,59 @@
+Core:
+  Id: "COREJ-SEND-0037"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a Trial Design dataset (TE, TA, TX or TS) has a\
+  \ USUBJID or POOLID column."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "TE"
+    - "TA"
+    - "TX"
+    - "TS"
+Check:
+  expression: >-
+    var_exists("USUBJID") or var_exists("POOLID")
+Outcome:
+  Message: "This Trial Design dataset has a USUBJID or POOLID column; Trial Design\
+    \ datasets contain information about the study design but do not contain subject\
+    \ data."
+Source:
+  Class: "Trial Design"
+  Domain: "TE, TA, TX, TS"
+  Variable: "USUBJID, POOLID"
+  Plain_Text: "TE, TA, TX and TS must not carry a USUBJID or POOLID column."
+  Severity: "Error"
+  Rationale: "Subject data is keyed by a subject (USUBJID) or a pool of subjects (POOLID,\
+    \ SENDIG §4.2.3); a Trial Design dataset with either key holds subject-level data.\
+    \ §7.1.1 restates it (\"Trial Design datasets contain study-level, rather than\
+    \ subject-level, information\", 3.1.1 p. 179:10, the H3 lead R-SEND-H3-0033).\
+    \ Reported once per dataset."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0037"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0037"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0037"
+        Version: "1"
+      Version: "1.0"

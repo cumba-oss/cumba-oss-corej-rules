@@ -1,0 +1,105 @@
+#!RuleTest
+#test COREJ-SEND-3910 expect=noViolation domain=EG
+#note "IG-example stamp: scenarios/igex-bases/EG-SENDIG-3.1.1.body (sha256 f8bee9b7f022) — tools/stamp-igex.py; edit the base, not this file"
+# SENDIG 3.1.1 §6.3.17.2 Examples 1, 2 and 4, pp. 163-167 (18 + 24 + 12 rows; read from the text layer, row by row). Every Exp column present (all twelve are printed). Example 3 is not included: its subject XYZ-001-001 has another reference date than in Example 2 (hand scenario COREJ-SEND-1501).
+#   Labels: every standard variable carries its SENDIG Library label (metadata-store product, by script; SEND fix pass FIX-D 2026-10-23, review W4-A M1) — the IG prints none.
+#   DM invented (keys + RFSTDTC only) so the printed EGDY / EGENDY hold: 1 -> 2008-11-11 (EGDY -14 on 2008-10-28), XYZ subjects -> 2009-04-15. Example 1 rows 14-15 print QTAG in the QTcF block (IG erratum, LANE-L06 FOUND-WRONG F2).
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+dataset EG
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col EGSEQ    type=Num label="Sequence Number"
+col EGTESTCD type=Char label="ECG Test Short Name"
+col EGTEST   type=Char label="ECG Test Name"
+col EGPOS    type=Char label="ECG Position of Subject"
+col EGORRES  type=Char label="Result or Findings as Collected"
+col EGORRESU type=Char label="Unit of the Original Result"
+col EGSTRESC type=Char label="Standardized Result in Character Format"
+col EGSTRESN type=Num label="Standardized Result in Numeric Format"
+col EGSTRESU type=Char label="Unit of the Standardized Result"
+col EGLEAD   type=Char label="Lead Used for Measurement"
+col EGMETHOD type=Char label="Method of ECG Test"
+col EGCSTATE type=Char label="Consciousness State"
+col EGBLFL   type=Char label="Baseline Flag"
+col EGDTC    type=Char label="Date/Time of ECG Collection"
+col EGDY     type=Num label="Study Day of ECG Collection"
+col EGENDTC  type=Char label="End Date/Time of ECG Collection"
+col EGENDY   type=Num label="Study Day of End of ECG Collection"
+col EGNOMDY  type=Num label="Nominal Study Day for Tabulations"
+col EGTPT    type=Char label="Planned Time Point Name"
+col EGTPTNUM type=Num label="Planned Time Point Number"
+col EGELTM   type=Char label="Planned Elapsed Time from Time Point Ref"
+col EGTPTREF type=Char label="Time Point Reference"
+col EGRFTDTC type=Char label="Date/Time of Reference Time Point"
+col EGSTINT  type=Char label="Planned Start of Assessment Interval"
+col EGENINT  type=Char label="Planned End of Assessment Interval"
+---
+TSA1397 | EG | 1 | 1 | EGHRMN | ECG Mean Heart Rate | SLING | 89 | beats/min | 89 | 89 | beats/min | LEAD II | 6 LEAD STANDARD | CONSCIOUS |  | 2008-10-28T07:46 | -14 |  |  | -14 | Pretest | 1 | -P14D | Day 1 Dose | 2008-11-11T08:54 |  | 
+TSA1397 | EG | 1 | 2 | EGHRMN | ECG Mean Heart Rate | SLING | 91 | beats/min | 91 | 91 | beats/min | LEAD II | 6 LEAD STANDARD | CONSCIOUS | Y | 2008-12-03T09:05 | 23 |  |  | 23 | Predose | 2 | -PT5M | Day 23 Dose | 2008-12-03T09:10 |  | 
+TSA1397 | EG | 1 | 3 | EGHRMN | ECG Mean Heart Rate | SLING | 116 | beats/min | 116 | 116 | beats/min | LEAD II | 6 LEAD STANDARD | CONSCIOUS |  | 2008-12-03T11:03 | 23 |  |  | 23 | 2 Hour Postdose | 3 | PT120M | Day 23 Dose | 2008-12-03T09:10 |  | 
+TSA1397 | EG | 1 | 4 | QRSAG | QRS Duration, Aggregate | SLING | 0.050 | sec | 50 | 50 | msec | LEAD II | 6 LEAD STANDARD | CONSCIOUS |  | 2008-10-28T07:46 | -14 |  |  | -14 | Pretest | 1 | -P14D | Day 1 Dose | 2008-11-11T08:54 |  | 
+TSA1397 | EG | 1 | 5 | QRSAG | QRS Duration, Aggregate | SLING | 0.038 | sec | 38 | 38 | msec | LEAD II | 6 LEAD STANDARD | CONSCIOUS | Y | 2008-12-03T09:05 | 23 |  |  | 23 | Predose | 2 | -PT5M | Day 23 Dose | 2008-12-03T09:10 |  | 
+TSA1397 | EG | 1 | 6 | QRSAG | QRS Duration, Aggregate | SLING | 0.039 | sec | 39 | 39 | msec | LEAD II | 6 LEAD STANDARD | CONSCIOUS |  | 2008-12-03T11:03 | 23 |  |  | 23 | 2 Hour Postdose | 3 | PT120M | Day 23 Dose | 2008-12-03T09:10 |  | 
+TSA1397 | EG | 1 | 7 | PPAG | PP Interval, Aggregate | SLING | 0.073 | sec | 73 | 73 | msec | LEAD II | 6 LEAD STANDARD | CONSCIOUS |  | 2008-10-28T07:46 | -14 |  |  | -14 | Pretest | 1 | -P14D | Day 1 Dose | 2008-11-11T08:54 |  | 
+TSA1397 | EG | 1 | 8 | PPAG | PP Interval, Aggregate | SLING | 0.083 | sec | 83 | 83 | msec | LEAD II | 6 LEAD STANDARD | CONSCIOUS | Y | 2008-12-03T09:05 | 23 |  |  | 23 | Predose | 2 | -PT5M | Day 23 Dose | 2008-12-03T09:10 |  | 
+TSA1397 | EG | 1 | 9 | PPAG | PP Interval, Aggregate | SLING | 0.076 | sec | 76 | 76 | msec | LEAD II | 6 LEAD STANDARD | CONSCIOUS |  | 2008-12-03T11:03 | 23 |  |  | 23 | 2 Hour Postdose | 3 | PT120M | Day 23 Dose | 2008-12-03T09:10 |  | 
+TSA1397 | EG | 1 | 10 | QTAG | QT Interval, Aggregate | SLING | 0.209 | sec | 209 | 209 | msec | LEAD II | 6 LEAD STANDARD | CONSCIOUS |  | 2008-10-28T07:46 | -14 |  |  | -14 | Pretest | 1 | -P14D | Day 1 Dose | 2008-11-11T08:54 |  | 
+TSA1397 | EG | 1 | 11 | QTAG | QT Interval, Aggregate | SLING | 0.222 | sec | 222 | 222 | msec | LEAD II | 6 LEAD STANDARD | CONSCIOUS | Y | 2008-12-03T09:05 | 23 |  |  | 23 | Predose | 2 | -PT5M | Day 23 Dose | 2008-12-03T09:10 |  | 
+TSA1397 | EG | 1 | 12 | QTAG | QT Interval, Aggregate | SLING | 0.192 | sec | 192 | 192 | msec | LEAD II | 6 LEAD STANDARD | CONSCIOUS |  | 2008-12-03T11:03 | 23 |  |  | 23 | 2 Hour Postdose | 3 | PT120M | Day 23 Dose | 2008-12-03T09:10 |  | 
+TSA1397 | EG | 1 | 13 | QTCFAG | QTcF Interval, Aggregate | SLING | 0.238 | sec | 238 | 238 | msec | LEAD II | 6 LEAD STANDARD | CONSCIOUS |  | 2008-10-28T07:46 | -14 |  |  | -14 | Pretest | 1 | -P14D | Day 1 Dose | 2008-11-11T08:54 |  | 
+TSA1397 | EG | 1 | 14 | QTAG | QT Interval, Aggregate | SLING | 0.255 | sec | 255 | 255 | msec | LEAD II | 6 LEAD STANDARD | CONSCIOUS | Y | 2008-12-03T09:05 | 23 |  |  | 23 | Predose | 2 | -PT5M | Day 23 Dose | 2008-12-03T09:10 |  | 
+TSA1397 | EG | 1 | 15 | QTAG | QT Interval, Aggregate | SLING | 0.240 | sec | 240 | 240 | msec | LEAD II | 6 LEAD STANDARD | CONSCIOUS |  | 2008-12-03T11:03 | 23 |  |  | 23 | 2 Hour Postdose | 3 | PT120M | Day 23 Dose | 2008-12-03T09:10 |  | 
+TSA1397 | EG | 1 | 16 | QTCVAG | QTcV Interval, Aggregate | SLING | 0.237 | sec | 237 | 237 | msec | LEAD II | 6 LEAD STANDARD | CONSCIOUS |  | 2008-10-28T07:46 | -14 |  |  | -14 | Pretest | 1 | -P14D | Day 1 Dose | 2008-11-11T08:54 |  | 
+TSA1397 | EG | 1 | 17 | QTCVAG | QTcV Interval, Aggregate | SLING | 0.252 | sec | 252 | 252 | msec | LEAD II | 6 LEAD STANDARD | CONSCIOUS | Y | 2008-12-03T09:05 | 23 |  |  | 23 | Predose | 2 | -PT5M | Day 23 Dose | 2008-12-03T09:10 |  | 
+TSA1397 | EG | 1 | 18 | QTCVAG | QTcV Interval, Aggregate | SLING | 0.234 | sec | 234 | 234 | msec | LEAD II | 6 LEAD STANDARD | CONSCIOUS |  | 2008-12-03T11:03 | 23 |  |  | 23 | 2 Hour Postdose | 3 | PT120M | Day 23 Dose | 2008-12-03T09:10 |  | 
+XYZ | EG | XYZ-001-001 | 1 | RRAG | RR Interval, Aggregate | UNCONSTRAINED | 248.11 | msec | 248.11 | 248.11 | msec | LEAD I | 12 LEAD STANDARD | CONSCIOUS | Y | 2009-04-15T05:12:15 | 1 | 2009-04-15T06:12:15 | 1 | 1 | Predose | 0 | PT0H | DAY 1 DOSING | 2009-04-15T06:15 | -PT1H | PT0H
+XYZ | EG | XYZ-001-001 | 2 | EGHR | ECG Mean Heart Rate | UNCONSTRAINED | 241.8 | beats/min | 241.8 | 241.8 | beats/min | LEAD I | 12 LEAD STANDARD | CONSCIOUS | Y | 2009-04-15T05:12:15 | 1 | 2009-04-15T06:12:15 | 1 | 1 | Predose | 0 | PT0H | DAY 1 DOSING | 2009-04-15T06:15 | -PT1H | PT0H
+XYZ | EG | XYZ-001-001 | 3 | QTAG | QT Interval, Aggregate | UNCONSTRAINED | 132.17 | msec | 132.17 | 132.17 | msec | LEAD I | 12 LEAD STANDARD | CONSCIOUS | Y | 2009-04-15T05:12:15 | 1 | 2009-04-15T06:12:15 | 1 | 1 | Predose | 0 | PT0H | DAY 1 DOSING | 2009-04-15T06:15 | -PT1H | PT0H
+XYZ | EG | XYZ-001-001 | 4 | QTCFAG | QTcF Interval, Aggregate | UNCONSTRAINED | 211.91 | msec | 211.91 | 211.91 | msec | LEAD I | 12 LEAD STANDARD | CONSCIOUS | Y | 2009-04-15T05:12:15 | 1 | 2009-04-15T06:12:15 | 1 | 1 | Predose | 0 | PT0H | DAY 1 DOSING | 2009-04-15T06:15 | -PT1H | PT0H
+XYZ | EG | XYZ-001-001 | 5 | RRAG | RR Interval, Aggregate | UNCONSTRAINED | 354.13 | msec | 354.13 | 354.13 | msec | LEAD I | 12 LEAD STANDARD | CONSCIOUS |  | 2009-04-15T06:12:15 | 1 | 2009-04-15T07:12:15 | 1 | 1 | 1h Postdose | 1 | PT1H | DAY 1 DOSING | 2009-04-15T06:15 | PT0H | PT1H
+XYZ | EG | XYZ-001-001 | 6 | EGHR | ECG Mean Heart Rate | UNCONSTRAINED | 169.4 | beats/min | 169.4 | 169.4 | beats/min | LEAD I | 12 LEAD STANDARD | CONSCIOUS |  | 2009-04-15T06:12:15 | 1 | 2009-04-15T07:12:15 | 1 | 1 | 1h Postdose | 1 | PT1H | DAY 1 DOSING | 2009-04-15T06:15 | PT0H | PT1H
+XYZ | EG | XYZ-001-001 | 7 | QTAG | QT Interval, Aggregate | UNCONSTRAINED | 150.19 | msec | 150.19 | 150.19 | msec | LEAD I | 12 LEAD STANDARD | CONSCIOUS |  | 2009-04-15T06:12:15 | 1 | 2009-04-15T07:12:15 | 1 | 1 | 1h Postdose | 1 | PT1H | DAY 1 DOSING | 2009-04-15T06:15 | PT0H | PT1H
+XYZ | EG | XYZ-001-001 | 8 | QTCFAG | QTcF Interval, Aggregate | UNCONSTRAINED | 213.34 | msec | 213.34 | 213.34 | msec | LEAD I | 12 LEAD STANDARD | CONSCIOUS |  | 2009-04-15T06:12:15 | 1 | 2009-04-15T07:12:15 | 1 | 1 | 1h Postdose | 1 | PT1H | DAY 1 DOSING | 2009-04-15T06:15 | PT0H | PT1H
+XYZ | EG | XYZ-001-001 | 9 | RRAG | RR Interval, Aggregate | UNCONSTRAINED | 363.43 | msec | 363.43 | 363.43 | msec | LEAD I | 12 LEAD STANDARD | CONSCIOUS |  | 2009-04-15T07:12:15 | 1 | 2009-04-15T08:12:15 | 1 | 1 | 2h Postdose | 2 | PT2H | DAY 1 DOSING | 2009-04-15T06:15 | PT1H | PT2H
+XYZ | EG | XYZ-001-001 | 10 | EGHR | ECG Mean Heart Rate | UNCONSTRAINED | 165.1 | beats/min | 165.1 | 165.1 | beats/min | LEAD I | 12 LEAD STANDARD | CONSCIOUS |  | 2009-04-15T07:12:15 | 1 | 2009-04-15T08:12:15 | 1 | 1 | 2h Postdose | 2 | PT2H | DAY 1 DOSING | 2009-04-15T06:15 | PT1H | PT2H
+XYZ | EG | XYZ-001-001 | 11 | QTAG | QT Interval, Aggregate | UNCONSTRAINED | 150.82 | msec | 150.82 | 150.82 | msec | LEAD I | 12 LEAD STANDARD | CONSCIOUS |  | 2009-04-15T07:12:15 | 1 | 2009-04-15T08:12:15 | 1 | 1 | 2h Postdose | 2 | PT2H | DAY 1 DOSING | 2009-04-15T06:15 | PT1H | PT2H
+XYZ | EG | XYZ-001-001 | 12 | QTCFAG | QTcF Interval, Aggregate | UNCONSTRAINED | 212.35 | msec | 212.35 | 212.35 | msec | LEAD I | 12 LEAD STANDARD | CONSCIOUS |  | 2009-04-15T07:12:15 | 1 | 2009-04-15T08:12:15 | 1 | 1 | 2h Postdose | 2 | PT2H | DAY 1 DOSING | 2009-04-15T06:15 | PT1H | PT2H
+XYZ | EG | XYZ-001-001 | 13 | RRAG | RR Interval, Aggregate | UNCONSTRAINED | 361.04 | msec | 361.04 | 361.04 | msec | LEAD I | 12 LEAD STANDARD | CONSCIOUS |  | 2009-04-15T08:12:15 | 1 | 2009-04-15T09:12:15 | 1 | 1 | 3h Postdose | 3 | PT3H | DAY 1 DOSING | 2009-04-15T06:15 | PT2H | PT3H
+XYZ | EG | XYZ-001-001 | 14 | EGHR | ECG Mean Heart Rate | UNCONSTRAINED | 166.2 | beats/min | 166.2 | 166.2 | beats/min | LEAD I | 12 LEAD STANDARD | CONSCIOUS |  | 2009-04-15T08:12:15 | 1 | 2009-04-15T09:12:15 | 1 | 1 | 3h Postdose | 3 | PT3H | DAY 1 DOSING | 2009-04-15T06:15 | PT2H | PT3H
+XYZ | EG | XYZ-001-001 | 15 | QTAG | QT Interval, Aggregate | UNCONSTRAINED | 149.01 | msec | 149.01 | 149.01 | msec | LEAD I | 12 LEAD STANDARD | CONSCIOUS |  | 2009-04-15T08:12:15 | 1 | 2009-04-15T09:12:15 | 1 | 1 | 3h Postdose | 3 | PT3H | DAY 1 DOSING | 2009-04-15T06:15 | PT2H | PT3H
+XYZ | EG | XYZ-001-001 | 16 | QTCFAG | QTcF Interval, Aggregate | UNCONSTRAINED | 210.76 | msec | 210.76 | 210.76 | msec | LEAD I | 12 LEAD STANDARD | CONSCIOUS |  | 2009-04-15T08:12:15 | 1 | 2009-04-15T09:12:15 | 1 | 1 | 3h Postdose | 3 | PT3H | DAY 1 DOSING | 2009-04-15T06:15 | PT2H | PT3H
+XYZ | EG | XYZ-001-001 | 17 | RRAG | RR Interval, Aggregate | UNCONSTRAINED | 360.23 | msec | 360.23 | 360.23 | msec | LEAD I | 12 LEAD STANDARD | CONSCIOUS |  | 2009-04-16T05:12:15 | 2 | 2009-04-16T06:12:15 | 2 | 1 | 24h Postdose | 4 | PT24H | DAY 1 DOSING | 2009-04-15T06:15 | PT23H | PT24H
+XYZ | EG | XYZ-001-001 | 18 | EGHR | ECG Mean Heart Rate | UNCONSTRAINED | 166.6 | beats/min | 166.6 | 166.6 | beats/min | LEAD I | 12 LEAD STANDARD | CONSCIOUS |  | 2009-04-16T05:12:15 | 2 | 2009-04-16T06:12:15 | 2 | 1 | 24h Postdose | 4 | PT24H | DAY 1 DOSING | 2009-04-15T06:15 | PT23H | PT24H
+XYZ | EG | XYZ-001-001 | 19 | QTAG | QT Interval, Aggregate | UNCONSTRAINED | 147.98 | msec | 147.98 | 147.98 | msec | LEAD I | 12 LEAD STANDARD | CONSCIOUS |  | 2009-04-16T05:12:15 | 2 | 2009-04-16T06:12:15 | 2 | 1 | 24h Postdose | 4 | PT24H | DAY 1 DOSING | 2009-04-15T06:15 | PT23H | PT24H
+XYZ | EG | XYZ-001-001 | 20 | QTCFAG | QTcF Interval, Aggregate | UNCONSTRAINED | 209.40 | msec | 209.40 | 209.40 | msec | LEAD I | 12 LEAD STANDARD | CONSCIOUS |  | 2009-04-16T05:12:15 | 2 | 2009-04-16T06:12:15 | 2 | 1 | 24h Postdose | 4 | PT24H | DAY 1 DOSING | 2009-04-15T06:15 | PT23H | PT24H
+XYZ | EG | XYZ-001-001 | 21 | RRAG | RR Interval, Aggregate | UNCONSTRAINED | 259.89 | msec | 259.89 | 259.89 | msec | LEAD I | 12 LEAD STANDARD | CONSCIOUS |  | 2009-04-17T05:12:15 | 3 | 2009-04-17T06:12:15 | 3 | 1 | 48h Postdose | 5 | PT48H | DAY 1 DOSING | 2009-04-15T06:15 | PT47H | PT48H
+XYZ | EG | XYZ-001-001 | 22 | EGHR | ECG Mean Heart Rate | UNCONSTRAINED | 230.9 | beats/min | 230.9 | 230.9 | beats/min | LEAD I | 12 LEAD STANDARD | CONSCIOUS |  | 2009-04-17T05:12:15 | 3 | 2009-04-17T06:12:15 | 3 | 1 | 48h Postdose | 5 | PT48H | DAY 1 DOSING | 2009-04-15T06:15 | PT47H | PT48H
+XYZ | EG | XYZ-001-001 | 23 | QTAG | QT Interval, Aggregate | UNCONSTRAINED | 133.67 | msec | 133.67 | 133.67 | msec | LEAD I | 12 LEAD STANDARD | CONSCIOUS |  | 2009-04-17T05:12:15 | 3 | 2009-04-17T06:12:15 | 3 | 1 | 48h Postdose | 5 | PT48H | DAY 1 DOSING | 2009-04-15T06:15 | PT47H | PT48H
+XYZ | EG | XYZ-001-001 | 24 | QTCFAG | QTcF Interval, Aggregate | UNCONSTRAINED | 210.99 | msec | 210.99 | 210.99 | msec | LEAD I | 12 LEAD STANDARD | CONSCIOUS |  | 2009-04-17T05:12:15 | 3 | 2009-04-17T06:12:15 | 3 | 1 | 48h Postdose | 5 | PT48H | DAY 1 DOSING | 2009-04-15T06:15 | PT47H | PT48H
+XYZ | EG | XYZ-101-101 | 1 | RRAG | RR Interval, Aggregate | UNCONSTRAINED | 248.105 | msec | 248.105 | 248.105 | msec | LEAD CV5RL | 6 LEAD STANDARD | CONSCIOUS |  | 2009-04-15T07:00 | 1 |  |  | 1 | 1H POSTDOSE | 1 | PT1H | Day 1 Dose | 2009-04-15T06:00 | PT0H | PT1H
+XYZ | EG | XYZ-101-101 | 2 | EGHRMN | ECG Mean Heart Rate | UNCONSTRAINED | 241.833 | beats/min | 241.833 | 241.833 | beats/min | LEAD CV5RL | 6 LEAD STANDARD | CONSCIOUS |  | 2009-04-15T07:00 | 1 |  |  | 1 | 1H POSTDOSE | 1 | PT1H | Day 1 Dose | 2009-04-15T06:00 | PT0H | PT1H
+XYZ | EG | XYZ-101-101 | 3 | QTAG | QT Interval, Aggregate | UNCONSTRAINED | 132.172 | msec | 132.172 | 132.172 | msec | LEAD CV5RL | 6 LEAD STANDARD | CONSCIOUS |  | 2009-04-15T07:00 | 1 |  |  | 1 | 1H POSTDOSE | 1 | PT1H | Day 1 Dose | 2009-04-15T06:00 | PT0H | PT1H
+XYZ | EG | XYZ-101-101 | 4 | QTCFAG | QTcF Interval, Aggregate | UNCONSTRAINED | 211.905 | msec | 211.905 | 211.905 | msec | LEAD CV5RL | 6 LEAD STANDARD | CONSCIOUS |  | 2009-04-15T07:00 | 1 |  |  | 1 | 1H POSTDOSE | 1 | PT1H | Day 1 Dose | 2009-04-15T06:00 | PT0H | PT1H
+XYZ | EG | XYZ-201-201 | 5 | RRAG | RR Interval, Aggregate | STANDING | 354.13 | msec | 354.13 | 354.13 | msec | LEAD II | 12 LEAD STANDARD | CONSCIOUS |  | 2009-04-15T07:00 | 1 |  |  | 1 | 1H POSTDOSE | 1 | PT1H | Day 1 Dose | 2009-04-15T06:00 | PT0H | PT1H
+XYZ | EG | XYZ-201-201 | 6 | EGHRMN | ECG Mean Heart Rate | STANDING | 169.429 | beats/min | 169.429 | 169.429 | beats/min | LEAD II | 12 LEAD STANDARD | CONSCIOUS |  | 2009-04-15T07:00 | 1 |  |  | 1 | 1H POSTDOSE | 1 | PT1H | Day 1 Dose | 2009-04-15T06:00 | PT0H | PT1H
+XYZ | EG | XYZ-201-201 | 7 | QTAG | QT Interval, Aggregate | STANDING | 150.19 | msec | 150.19 | 150.19 | msec | LEAD II | 12 LEAD STANDARD | CONSCIOUS |  | 2009-04-15T07:00 | 1 |  |  | 1 | 1H POSTDOSE | 1 | PT1H | Day 1 Dose | 2009-04-15T06:00 | PT0H | PT1H
+XYZ | EG | XYZ-201-201 | 8 | QTCFAG | QTcF Interval, Aggregate | STANDING | 213.335 | msec | 213.335 | 213.335 | msec | LEAD II | 12 LEAD STANDARD | CONSCIOUS |  | 2009-04-15T07:00 | 1 |  |  | 1 | 1H POSTDOSE | 1 | PT1H | Day 1 Dose | 2009-04-15T06:00 | PT0H | PT1H
+XYZ | EG | XYZ-301-301 | 9 | RRAG | RR Interval, Aggregate | UNCONSTRAINED | 363.428 | msec | 363.428 | 363.428 | msec | LEAD I | 12 LEAD STANDARD | CONSCIOUS |  | 2009-04-15T07:00 | 1 |  |  | 1 | 1H POSTDOSE | 1 | PT1H | Day 1 Dose | 2009-04-15T06:00 | PT0H | PT1H
+XYZ | EG | XYZ-301-301 | 10 | EGHRMN | ECG Mean Heart Rate | UNCONSTRAINED | 165.1 | beats/min | 165.1 | 165.1 | beats/min | LEAD I | 12 LEAD STANDARD | CONSCIOUS |  | 2009-04-15T07:00 | 1 |  |  | 1 | 1H POSTDOSE | 1 | PT1H | Day 1 Dose | 2009-04-15T06:00 | PT0H | PT1H
+XYZ | EG | XYZ-301-301 | 11 | QTAG | QT Interval, Aggregate | UNCONSTRAINED | 150.819 | msec | 150.819 | 150.819 | msec | LEAD I | 12 LEAD STANDARD | CONSCIOUS |  | 2009-04-15T07:00 | 1 |  |  | 1 | 1H POSTDOSE | 1 | PT1H | Day 1 Dose | 2009-04-15T06:00 | PT0H | PT1H
+XYZ | EG | XYZ-301-301 | 12 | QTCFAG | QTcF Interval, Aggregate | UNCONSTRAINED | 212.351 | msec | 212.351 | 212.351 | msec | LEAD I | 12 LEAD STANDARD | CONSCIOUS |  | 2009-04-15T07:00 | 1 |  |  | 1 | 1H POSTDOSE | 1 | PT1H | Day 1 Dose | 2009-04-15T06:00 | PT0H | PT1H
+---
+dataset DM
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col RFSTDTC type=Char label="Subject Reference Start Date/Time"
+---
+TSA1397 | DM | 1 | 2008-11-11
+XYZ | DM | XYZ-001-001 | 2009-04-15
+XYZ | DM | XYZ-101-101 | 2009-04-15
+XYZ | DM | XYZ-201-201 | 2009-04-15
+XYZ | DM | XYZ-301-301 | 2009-04-15
+---

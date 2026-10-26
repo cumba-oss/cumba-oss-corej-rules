@@ -1,0 +1,61 @@
+Core:
+  Id: "COREJ-SEND-1235"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PCDTC is populated and more than one PC record of\
+  \ a subject or pool has the same PCTESTCD, PCSPEC and PCDTC."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "PC"
+Requirements:
+  Variables:
+    All:
+    - "PCTESTCD"
+    - "PCSPEC"
+    - "PCDTC"
+Check:
+  expression: >-
+    not empty(PCDTC) and not is_unique_set([USUBJID, POOLID, PCTESTCD, PCSPEC, PCDTC])
+Outcome:
+  Message: "More than one PC record for this subject or pool has the same PCTESTCD,\
+    \ PCSPEC and PCDTC; PC holds one record per test per specimen per observation\
+    \ time per subject or pool."
+Source:
+  Class: "Findings"
+  Domain: "PC"
+  Variable: "PCTESTCD, PCSPEC, PCDTC"
+  Plain_Text: "Among dated PC records, (USUBJID, POOLID, PCTESTCD, PCSPEC, PCDTC)\
+    \ must not repeat."
+  Severity: "Error"
+  Rationale: "The structure line is the key. Observation time is PCDTC; an undated\
+    \ record (3.1.1 §6.3.13.2 carries nominal timing only) is not judged (sound, under-reporting).\
+    \ An absent POOLID column reads empty."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1235"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1235"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1235"
+        Version: "1"
+      Version: "1.0"

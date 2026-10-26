@@ -1,0 +1,37 @@
+#!RuleTest
+#test COREJ-SEND-3926 expect=violation domain=TF
+#note "mass only at pathology; DSSTDTC 2020-03-01, first dose 2020-01-01: day 61, TFDETECT 50"
+#library standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+dataset TF
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col TFSEQ    type=Num
+col TFSPID   type=Char
+col TFTESTCD type=Char
+col TFDETECT type=Num
+---
+S1 | TF | D-1 | 1 | M1 | TUMEX | 50
+---
+dataset DS
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col DSSEQ   type=Num
+col DSDECOD type=Char
+col DSSTDTC type=Char
+---
+S1 | DS | D-1 | 1 | TERMINAL SACRIFICE | 2020-03-01
+---
+dataset EX
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col EXSEQ   type=Num
+col EXTRT   type=Char
+col EXSTDTC type=Char
+---
+S1 | EX | D-1 | 1 | DRUG | 2020-01-01
+---

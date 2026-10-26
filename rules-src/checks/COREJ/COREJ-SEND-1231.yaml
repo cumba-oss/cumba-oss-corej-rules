@@ -1,0 +1,49 @@
+Core:
+  Id: "COREJ-SEND-1231"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PCTPTREF and PCRFTDTC are populated and the records\
+  \ of the same subject or pool with that PCTPTREF carry more than one PCRFTDTC."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PC"
+Requirements:
+  Variables:
+    All:
+    - "PCTPTREF"
+    - "PCRFTDTC"
+Check:
+  expression: >-
+    not empty(PCTPTREF) and not empty(PCRFTDTC) and has_multiple_values_for(PCRFTDTC, PCTPTREF,
+    keep_missings=false, within=[[USUBJID, POOLID]])
+Outcome:
+  Message: "PCTPTREF names more than one reference date/time (PCRFTDTC) within this\
+    \ subject or pool; PCTPTREF must identify a unique dose, and PCRFTDTC is the date/time\
+    \ of that reference time point."
+Source:
+  Class: "Findings"
+  Domain: "PC"
+  Variable: "PCRFTDTC"
+  Plain_Text: "Within one subject or pool, the records that share a PCTPTREF carry\
+    \ one PCRFTDTC."
+  Severity: "Error"
+  Rationale: "A reference that identifies a unique dose has one date/time; one PCTPTREF\
+    \ with two PCRFTDTC values within a subject or pool names two doses. Grouped by\
+    \ USUBJID and POOLID (exclusive, 1203), so pooled records are judged within their\
+    \ pool (SEND rule 1). Blank values are not judged (§6.3.13.3's sparse pools leave\
+    \ the reference date/time empty). 3.1 and 3.0 state no unique-dose sentence (their\
+    \ example \"Most Recent Dose\" names a different dose per profile), so no leg\
+    \ there. Roles: PCTPTREF a KEY, PCRFTDTC the SUBJECT, both gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1231"
+        Version: "1"
+      Version: "1.0"

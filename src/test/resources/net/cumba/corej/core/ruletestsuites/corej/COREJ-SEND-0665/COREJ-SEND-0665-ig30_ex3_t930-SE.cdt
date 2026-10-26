@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SEND-0665 expect=violation domain=SE
+#note "SENDIG 3.0 SE Example 3 rows 4-6 (p. 49:29-31): SEENDTC 2008-01-27T9:30 has a one-digit hour - IG format erratum, deliberate reporter (lesson 30)"
+#library-ref standard=sendig version=3-0
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset SE
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SESEQ type=Num
+col ETCD type=Char
+col ELEMENT type=Char
+col SESTDTC type=Char
+col SEENDTC type=Char
+---
+CDF2 | SE | CDF2-010 | 1 | PRETEST | Screen | 2008-01-08 | 2008-01-14T07:00
+CDF2 | SE | CDF2-010 | 2 | TREATB | 100 mg/kg Drug A | 2008-01-14T07:00 | 2008-01-27T9:30
+CDF2 | SE | CDF2-010 | 3 | RECOVERY | Rest | 2008-01-27T09:30 | 2008-02-02T07:00
+---

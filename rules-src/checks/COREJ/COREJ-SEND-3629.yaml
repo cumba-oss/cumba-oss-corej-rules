@@ -1,0 +1,42 @@
+Core:
+  Id: "COREJ-SEND-3629"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --STDTC is populated on a record of a Findings-class\
+  \ dataset."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+Requirements:
+  Variables:
+    All:
+    - "--STDTC"
+Check:
+  expression: >-
+    not empty(--STDTC)
+Outcome:
+  Message: "--STDTC is populated in a Findings domain; in a Findings domain --STDTC\
+    \ is not used for collection dates, which go into --DTC (and --ENDTC for an interval)."
+Source:
+  Class: "FINDINGS"
+  Domain: "ALL"
+  Variable: "--STDTC"
+  Plain_Text: "A Findings record does not populate --STDTC: a collection over an interval\
+    \ uses --DTC and --ENDTC, a single-point collection --DTC."
+  Severity: "Error"
+  Rationale: "SENDIG 3.0's wording of 3609 (lesson 5: a different scope and modal).\
+    \ The table it introduces marks --STDTC for neither collection type, so no Findings\
+    \ collection uses it."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3629"
+        Version: "1"
+      Version: "1.0"

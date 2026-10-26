@@ -1,0 +1,60 @@
+Core:
+  Id: "COREJ-SEND-1054"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when BG records with the same BGTESTCD carry different\
+  \ BGTEST values."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "BG"
+Requirements:
+  Variables:
+    All:
+    - "BGTESTCD"
+    - "BGTEST"
+Check:
+  expression: >-
+    is_inconsistent_across_dataset(BGTEST, keys=[BGTESTCD])
+Outcome:
+  Message: "BGTEST differs between BG records with the same BGTESTCD; BGTEST is the\
+    \ long name for BGTESTCD, so one short name has one long name."
+Source:
+  Class: "Findings"
+  Domain: "BG"
+  Variable: "BGTEST"
+  Plain_Text: "All BG records with the same BGTESTCD must carry the same BGTEST."
+  Severity: "Error"
+  Rationale: "The two cells name each other: BGTEST is the long name for BGTESTCD,\
+    \ BGTESTCD the short name of the test described in BGTEST. One direction per entry\
+    \ (R-4.11, lesson 6); COREJ-SEND-1055 is the other. Every record of an inconsistent\
+    \ group is reported; a blank BGTEST is not compared. LB / OM halves: lanes L08,\
+    \ L09."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1054"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1054"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1054"
+        Version: "1"
+      Version: "1.0"

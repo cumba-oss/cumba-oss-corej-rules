@@ -1,0 +1,66 @@
+Core:
+  Id: "COREJ-SEND-3902"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --ORRES is populated and --STRESC is empty on a\
+  \ Findings record."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+  Domains:
+    Exclude:
+    - "BG"
+    - "LB"
+    - "MI"
+    - "OM"
+Requirements:
+  Variables:
+    All:
+    - "--ORRES"
+Check:
+  expression: >-
+    not empty(--ORRES) and empty(--STRESC)
+Outcome:
+  Message: "--ORRES holds a result but --STRESC is empty; when --ORRES is populated,\
+    \ --STRESC must also be populated."
+  Message_Folded: "--STRESC absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: --ORRES holds a result\
+    \ but --STRESC is empty; when --ORRES is populated, --STRESC must also be populated."
+Source:
+  Class: "FINDINGS"
+  Domain: "ALL except BG, LB, MI, OM"
+  Variable: "--STRESC, --ORRES"
+  Plain_Text: "Where --ORRES is populated on a Findings record, --STRESC must be populated."
+  Severity: "Error"
+  Rationale: "An unhedged must, character and numeric alike. Roles: --ORRES the TRIGGER,\
+    \ gated; --STRESC the SUBJECT, ungated with Message folded (an absent --STRESC\
+    \ is one dataset finding), as LB COREJ-SEND-2168."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3902"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3902"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3902"
+        Version: "1"
+      Version: "1.0"

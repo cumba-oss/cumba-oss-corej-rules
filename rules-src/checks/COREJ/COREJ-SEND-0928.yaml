@@ -1,0 +1,41 @@
+Core:
+  Id: "COREJ-SEND-0928"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when USUBJID is populated and more than one CL record\
+  \ for that subject has the same CLSEQ value."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CL"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "CLSEQ"
+Check:
+  expression: >-
+    not empty(USUBJID) and not is_unique_set([USUBJID, CLSEQ])
+Outcome:
+  Message: "CLSEQ repeats for this subject within CL; CLSEQ is the sequence number\
+    \ given to ensure uniqueness of subject records within a domain."
+Source:
+  Class: "Findings"
+  Domain: "CL"
+  Variable: "CLSEQ"
+  Plain_Text: "Among subject records, the pair (USUBJID, CLSEQ) must not repeat."
+  Severity: "Error"
+  Rationale: "3.0 states uniqueness for subject records only; pooled records (USUBJID\
+    \ empty) are not judged, which 3.0 does not address."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0928"
+        Version: "1"
+      Version: "1.0"

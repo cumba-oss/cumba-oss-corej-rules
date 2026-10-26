@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SEND-0352 expect=violation domain=RELREC
+#note "SENDIG 3.0 RELREC Example 3 shape (p. 231:16-19): a pool record and two subject records share RELID 1, each alone within its USUBJID or POOLID - the example contradicts the 3.0 RELID rule, pinned reporter (Q6·B26)"
+#library-ref standard=sendig version=3-0
+#runLevel Info
+#expectViolationCount 3
+dataset RELREC
+col STUDYID  type=Char
+col RDOMAIN  type=Char
+col USUBJID  type=Char
+col POOLID   type=Char
+col IDVAR    type=Char
+col IDVARVAL type=Char
+col RELTYPE  type=Char
+col RELID    type=Char
+---
+S1 | CL |  | CAGE1 | CLGRPID | FECES1 |  | 1
+S1 | LB | B00001 |  | LBSEQ | 47 |  | 1
+S1 | LB | B00002 |  | LBSEQ | 48 |  | 1
+---

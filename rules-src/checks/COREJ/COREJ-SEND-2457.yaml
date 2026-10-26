@@ -1,0 +1,59 @@
+Core:
+  Id: "COREJ-SEND-2457"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when PMLOC is populated and PMSTRESC contains the PMLOC\
+  \ value (without regard to case)."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "PM"
+Requirements:
+  Variables:
+    All:
+    - "PMSTRESC"
+    - "PMLOC"
+Check:
+  expression: >-
+    not empty(PMLOC) and not empty(PMSTRESC) and contains(upper(PMSTRESC), upper(PMLOC))
+Outcome:
+  Message: "PMSTRESC contains the location given in PMLOC; PMSTRESC should contain\
+    \ the finding without the location specified in PMLOC."
+Source:
+  Class: "Findings"
+  Domain: "PM"
+  Variable: "PMSTRESC"
+  Plain_Text: "Where PMLOC is populated, PMSTRESC should not contain it."
+  Severity: "Warning"
+  Rationale: "IG Example 2 row 1 shows it: PMORRES carries Left Thoracic Region, PMSTRESC\
+    \ drops it and PMLOC holds it. Only the PMLOC text itself is seen; a location\
+    \ worded otherwise is not (under-reporting)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2457"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2457"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2457"
+        Version: "1"
+      Version: "1.0"

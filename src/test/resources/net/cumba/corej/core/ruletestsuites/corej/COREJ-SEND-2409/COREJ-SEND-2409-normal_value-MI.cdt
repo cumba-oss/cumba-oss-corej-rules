@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SEND-2409 expect=violation domain=MI
+#note "rows 1 and 3 record NORMAL (any case) as the no-finding value"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=3
+dataset MI
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col MISTRESC type=Char
+---
+123 | MI | 123-01 | NORMAL
+123 | MI | 123-01 | UNREMARKABLE
+123 | MI | 123-01 | Normal
+123 | MI | 123-01 | CYST
+---

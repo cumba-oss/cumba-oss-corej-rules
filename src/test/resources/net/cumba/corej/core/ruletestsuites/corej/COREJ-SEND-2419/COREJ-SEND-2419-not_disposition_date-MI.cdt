@@ -1,0 +1,28 @@
+#!RuleTest
+#test COREJ-SEND-2419 expect=violation domain=MI
+#note "row 1 a day before the disposition; row 2 same date with a time"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset MI
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col MIDTC   type=Char
+---
+123 | MI | 123-01 | 2015-10-26
+123 | MI | 123-02 | 2015-05-15T10:00
+---
+dataset DS
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col DSSEQ   type=Num
+col DSTERM  type=Char
+col DSDECOD type=Char
+col DSSTDTC type=Char
+---
+123 | DS | 123-01 | 1 | Terminal sacrifice | TERMINAL SACRIFICE | 2015-10-27
+123 | DS | 123-02 | 1 | Terminal sacrifice | TERMINAL SACRIFICE | 2015-05-15
+---

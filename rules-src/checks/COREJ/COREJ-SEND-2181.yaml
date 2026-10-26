@@ -1,0 +1,43 @@
+Core:
+  Id: "COREJ-SEND-2181"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MASPEC is 'ALL TISSUES' and MASTRESC is not 'NORMAL'."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MA"
+Requirements:
+  Variables:
+    All:
+    - "MASPEC:C"
+    - "MASTRESC:C"
+Check:
+  expression: >-
+    MASPEC == "ALL TISSUES" and (empty(MASTRESC) or MASTRESC != "NORMAL")
+Outcome:
+  Message: "MASPEC is 'ALL TISSUES' but MASTRESC is not 'NORMAL'; the ALL TISSUES\
+    \ record has the value NORMAL in MASTRESC."
+  Message_Folded: "MASTRESC not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: MASPEC is 'ALL TISSUES' but MASTRESC\
+    \ is not 'NORMAL'; the ALL TISSUES record has the value NORMAL in MASTRESC."
+Source:
+  Class: "Findings"
+  Domain: "MA"
+  Variable: "MASTRESC"
+  Plain_Text: "Where MASPEC is \"ALL TISSUES\", MASTRESC must be \"NORMAL\"."
+  Severity: "Error"
+  Rationale: "3.0's form (AMEND: another value); its MASTRESC cell says \"the value\
+    \ must be NORMAL\". The MAORRES operand is COREJ-SEND-2196."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2181"
+        Version: "1"
+      Version: "1.0"

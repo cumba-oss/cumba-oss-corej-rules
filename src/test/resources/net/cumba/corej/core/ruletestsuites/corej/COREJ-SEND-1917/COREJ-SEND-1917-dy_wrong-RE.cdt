@@ -1,0 +1,25 @@
+#!RuleTest
+#test COREJ-SEND-1917 expect=violation domain=RE
+#note "REDY 3 for REDTC on day 2; REDY -1 for the day before RFSTDTC holds"
+#library standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+dataset RE
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col RESEQ   type=Num
+col REDTC   type=Char
+col REDY    type=Num
+---
+S1 | RE | S1-1 | 1 | 2012-10-26T08:00 | 3
+S1 | RE | S1-1 | 2 | 2012-10-24 | -1
+---
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+S1 | DM | S1-1 | 2012-10-25
+---

@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SEND-1501 expect=violation domain=EG
+#note "Q300: two identical DIAGNOSIS records (same EGORRES / EGSTRESC) at one time -> 2; a third with another diagnosis -> silent"
+#library standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 2
+dataset EG
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col EGSEQ    type=Num
+col EGTESTCD type=Char
+col EGCAT    type=Char
+col EGORRES  type=Char
+col EGSTRESC type=Char
+col EGDRVFL  type=Char
+col EGDTC    type=Char
+---
+S1 | EG | S1-1 | 1 | INTP | DIAGNOSIS | PROLONGED QT | PROLONGED QT |  | 2009-01-15T06:00
+S1 | EG | S1-1 | 2 | INTP | DIAGNOSIS | PROLONGED QT | PROLONGED QT |  | 2009-01-15T06:00
+S1 | EG | S1-1 | 3 | INTP | DIAGNOSIS | JUNCTIONAL TACHYCARDIA | JUNCTIONAL TACHYCARDIA |  | 2009-01-15T06:00
+---

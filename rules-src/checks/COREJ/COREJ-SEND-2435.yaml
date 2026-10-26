@@ -1,0 +1,46 @@
+Core:
+  Id: "COREJ-SEND-2435"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when OMTEST contains the word RATIO, OMSTRESC is populated\
+  \ and OMSTRESU is populated with a value other than '%'."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "OM"
+Requirements:
+  Variables:
+    All:
+    - "OMTEST"
+    - "OMSTRESC"
+    - "OMSTRESU:C"
+Check:
+  expression: >-
+    not empty(OMSTRESC) and upper(OMTEST) =~ /RATIO/ and not empty(OMSTRESU) and OMSTRESU != "%"
+Outcome:
+  Message: "This organ measurement ratio carries a unit other than %; organ measurement\
+    \ ratios should be pure ratios with no units specified or percentages with unit\
+    \ %."
+Source:
+  Class: "Findings"
+  Domain: "OM"
+  Variable: "OMSTRESU"
+  Plain_Text: "Where OMTEST names a ratio and OMSTRESC holds a result, OMSTRESU should\
+    \ be empty (a pure ratio) or \"%\"."
+  Severity: "Warning"
+  Rationale: "3.0's form (AMEND; lesson 5); IG 3.0 Example 1 prints its ratios without\
+    \ units. The second sentence (\"strongly recommended that pure ratios and percentages\
+    \ should not be mixed\") is a study-level recommendation not authored here."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2435"
+        Version: "1"
+      Version: "1.0"

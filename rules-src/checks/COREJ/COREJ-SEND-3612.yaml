@@ -1,0 +1,62 @@
+Core:
+  Id: "COREJ-SEND-3612"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --DTC is definitely after --ENDTC on the same record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Exclude:
+    - "BG"
+    - "CV"
+    - "EG"
+    - "FW"
+    - "LB"
+    - "RE"
+    - "VS"
+Requirements:
+  Variables:
+    All:
+    - "--DTC"
+    - "--ENDTC"
+Check:
+  expression: >-
+    not empty(--DTC) and not empty(--ENDTC) and date(--DTC) > date(--ENDTC)
+Outcome:
+  Message: "--DTC is after --ENDTC; the two variables are the instants that bound\
+    \ one interval of time, the start not after the end."
+Source:
+  Domain: "ALL except BG, CV, EG, FW, LB, RE, VS"
+  Variable: "--DTC, --ENDTC"
+  Plain_Text: "Where --DTC and --ENDTC are both populated, --DTC is not after --ENDTC."
+  Severity: "Error"
+  Rationale: "date() compares partial dates as ranges (fires only on a definite inversion).\
+    \ Seven domains carry their own instance (1063, 1631, 1525, 2126, 2146, 1932,\
+    \ 1821); excluded. What remains: CL, PC and any dataset with the pair."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3612"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3612"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3612"
+        Version: "1"
+      Version: "1.0"

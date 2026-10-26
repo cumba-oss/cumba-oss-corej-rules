@@ -1,0 +1,65 @@
+Core:
+  Id: "COREJ-SEND-3618"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when --RFTDTC is populated and --TPTREF is empty on\
+  \ the same record."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Exclude:
+    - "CV"
+    - "EG"
+    - "LB"
+    - "RE"
+    - "VS"
+Requirements:
+  Variables:
+    All:
+    - "--RFTDTC"
+Check:
+  expression: >-
+    not empty(--RFTDTC) and empty(--TPTREF)
+Outcome:
+  Message: "--RFTDTC is populated but --TPTREF is empty; --RFTDTC is the date/time\
+    \ of the fixed reference point --TPTREF names, so --TPTREF should be provided\
+    \ whenever --RFTDTC is populated."
+  Message_Folded: "--TPTREF absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: --RFTDTC is populated\
+    \ but --TPTREF is empty; --RFTDTC is the date/time of the fixed reference point\
+    \ --TPTREF names, so --TPTREF should be provided whenever --RFTDTC is populated."
+Source:
+  Domain: "ALL except CV, EG, LB, RE, VS"
+  Variable: "--TPTREF, --RFTDTC"
+  Plain_Text: "A record with --RFTDTC populated also populates --TPTREF."
+  Severity: "Warning"
+  Rationale: "CV, EG, LB, RE and VS carry their own instance (1625, 1546, 2157, 1926,\
+    \ 1833); excluded. What remains: CL, EX, PC, PP (and BG at 3.0)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3618"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3618"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3618"
+        Version: "1"
+      Version: "1.0"

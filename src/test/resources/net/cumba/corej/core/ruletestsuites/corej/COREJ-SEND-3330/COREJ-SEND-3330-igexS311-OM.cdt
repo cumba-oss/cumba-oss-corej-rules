@@ -1,0 +1,56 @@
+#!RuleTest
+#test COREJ-SEND-3330 expect=noViolation domain=OM
+#note "IG-example stamp: scenarios/igex-bases/OM-SENDIG-3.1.1.body (sha256 a5d570b0a962) — tools/stamp-igex.py; edit the base, not this file"
+# SENDIG 3.1.1 §6.3.9.2 Example 1, p. 115 (18 rows, as printed). Exp columns all present; OMNOMDY (Exp) is not printed and is added empty. ⚠ Row 15 prints `OMSTAT` as the OMSTAT value beside a result (IG erratum; pinned).
+#   Labels: every standard variable carries its SENDIG Library label (metadata-store product, by script; SEND fix pass FIX-D 2026-10-23, review W4-A M1) — the IG prints none.
+#   DM chosen (RFSTDTC 2006-10-04 for SUB1-SUB3) so that the printed OMDY 5 holds (silent by construction, lesson 13).
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+dataset OM
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col OMSEQ    type=Num label="Sequence Number"
+col OMTESTCD type=Char label="Test Short Name"
+col OMTEST   type=Char label="Test Name"
+col OMORRES  type=Char label="Result or Findings as Collected"
+col OMORRESU type=Char label="Unit of the Original Result"
+col OMSTRESC type=Char label="Standardized Result in Character Format"
+col OMSTRESN type=Num label="Standardized Result in Numeric Format"
+col OMSTRESU type=Char label="Unit of the Standardized Result"
+col OMSTAT   type=Char label="Completion Status"
+col OMREASND type=Char label="Reason Not Done"
+col OMSPEC   type=Char label="Specimen Material Type"
+col OMDTC    type=Char label="Date/Time Organ Measured"
+col OMDY     type=Num label="Study Day of Measurement"
+col OMNOMDY  type=Num label="Nominal Study Day for Tabulations"
+---
+MOCK | OM | SUB1 | 1 | WEIGHT | Weight | 10.0 | g | 10.0 | 10.0 | g |  |  | LIVER | 2006-10-08 | 5 | 
+MOCK | OM | SUB2 | 2 | WEIGHT | Weight | 9.8 | g | 9.8 | 9.8 | g |  |  | LIVER | 2006-10-08 | 5 | 
+MOCK | OM | SUB3 | 3 | WEIGHT | Weight | 10.3 | g | 10.3 | 10.3 | g |  |  | LIVER | 2006-10-08 | 5 | 
+MOCK | OM | SUB1 | 4 | WEIGHT | Weight | 11.0 | g | 11.0 | 11.0 | g |  |  | BRAIN | 2006-10-08 | 5 | 
+MOCK | OM | SUB2 | 5 | WEIGHT | Weight | 10.2 | g | 10.2 | 10.2 | g |  |  | BRAIN | 2006-10-08 | 5 | 
+MOCK | OM | SUB3 | 6 | WEIGHT | Weight | 10.3 | g | 10.3 | 10.3 | g |  |  | BRAIN | 2006-10-08 | 5 | 
+MOCK | OM | SUB1 | 7 | WEIGHT | Weight | 10.0 | g | 10.0 | 10.0 | g |  |  | HEART | 2006-10-08 | 5 | 
+MOCK | OM | SUB2 | 8 | WEIGHT | Weight | 9.8 | g | 9.8 | 9.8 | g |  |  | HEART | 2006-10-08 | 5 | 
+MOCK | OM | SUB3 | 9 | WEIGHT | Weight | 10.3 | g | 10.3 | 10.3 | g |  |  | HEART | 2006-10-08 | 5 | 
+MOCK | OM | SUB1 | 10 | OWBW | Organ to Body Weight Ratio |  |  |  |  |  | NOT DONE | MISSING TERMINAL BODY WEIGHT | LIVER |  |  | 
+MOCK | OM | SUB2 | 11 | OWBW | Organ to Body Weight Ratio | 0.030 | RATIO | 0.030 | 0.03 | RATIO |  |  | LIVER | 2006-10-08 | 5 | 
+MOCK | OM | SUB3 | 12 | OWBW | Organ to Body Weight Ratio | 0.033 | RATIO | 0.033 | 0.033 | RATIO |  |  | LIVER | 2006-10-08 | 5 | 
+MOCK | OM | SUB1 | 16 | OWBR | Organ to Brain Weight Ratio | 0.909 | RATIO | 0.909 | 0.909 | RATIO |  |  | LIVER | 2006-10-08 | 5 | 
+MOCK | OM | SUB2 | 17 | OWBR | Organ to Brain Weight Ratio | 0.961 | RATIO | 0.961 | 0.961 | RATIO |  |  | LIVER | 2006-10-08 | 5 | 
+MOCK | OM | SUB3 | 18 | OWBR | Organ to Brain Weight Ratio | 1.000 | RATIO | 1.000 | 1 | RATIO | OMSTAT |  | LIVER | 2006-10-08 | 5 | 
+MOCK | OM | SUB1 | 13 | OWHT | Organ to Heart Weight Ratio | 1.000 | RATIO | 1.000 | 1 | RATIO |  |  | LIVER | 2006-10-08 | 5 | 
+MOCK | OM | SUB2 | 14 | OWHT | Organ to Heart Weight Ratio | 1.000 | RATIO | 1.000 | 1 | RATIO |  |  | LIVER | 2006-10-08 | 5 | 
+MOCK | OM | SUB3 | 15 | OWHT | Organ to Heart Weight Ratio | 1.000 | RATIO | 1.000 | 1 | RATIO |  |  | LIVER | 2006-10-08 | 5 | 
+---
+dataset DM
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col RFSTDTC type=Char label="Subject Reference Start Date/Time"
+---
+MOCK | DM | SUB1 | 2006-10-04
+MOCK | DM | SUB2 | 2006-10-04
+MOCK | DM | SUB3 | 2006-10-04
+---

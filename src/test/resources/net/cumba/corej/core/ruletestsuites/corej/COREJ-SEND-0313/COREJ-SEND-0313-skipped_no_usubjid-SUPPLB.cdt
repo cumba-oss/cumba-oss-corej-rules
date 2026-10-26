@@ -1,0 +1,35 @@
+#!RuleTest
+#test COREJ-SEND-0313 expect=skipped domain=SUPPLB
+#note "No USUBJID column (a pooled-only SUPPLB) -> Requirements Variables.All [USUBJID] skips the rule; the pre-change rule PASSED here silently (not empty(USUBJID) is false on the absent column) - no record can carry both identifiers, so SKIP and PASS differ only in visibility"
+# PIN (lane S-TRIAGE 2026-10-26, written before the run, from the Requirements and the Check).
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+dataset SUPPLB
+col STUDYID  type=Char
+col RDOMAIN  type=Char
+col POOLID   type=Char
+col IDVAR    type=Char
+col IDVARVAL type=Char
+col QNAM     type=Char
+col QLABEL   type=Char
+col QVAL     type=Char
+col QORIG    type=Char
+---
+ABC | LB | POOLS-01 | LBSEQ | 1 | BIOSIG | Biological Significance | N | DERIVED
+---
+dataset LB
+col STUDYID type=Char
+col DOMAIN  type=Char
+col POOLID  type=Char
+col LBSEQ   type=Num
+---
+ABC | LB | POOLS-01 | 1
+---
+dataset POOLDEF
+col STUDYID type=Char
+col POOLID  type=Char
+col USUBJID type=Char
+---
+ABC | POOLS-01 | ABC-1
+ABC | POOLS-01 | ABC-2
+---

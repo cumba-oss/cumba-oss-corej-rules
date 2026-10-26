@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SEND-0733 expect=violation domain=EX
+#note "SENDIG 3.0: A1 EXSEQ 1 twice; A2 EXSEQ 1 once"
+#library-ref standard=sendig version=3-0
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset EX
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col EXSEQ   type=Num
+col EXTRT   type=Char
+---
+ABC | EX | A1 | 1 | Drug A
+ABC | EX | A1 | 1 | Drug A
+ABC | EX | A2 | 1 | Drug A
+---

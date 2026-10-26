@@ -122,7 +122,14 @@ class JoinKeyDeclarationLintTest
     // 198 -> 200 on 2026-10-17 (rule round 2026-10-15-b, owner batch 11 #42 (b) by precedent):
     // CDISC-SEND-0204-B and 0205-B keep their -A siblings' DS join on [STUDYID, USUBJID] with its
     // declarations (one All_Or_None group per key, the first key bare in All).
-    private static final int EXPECTED_ORDINARY = 321; // 200 -> 321, COREJ landing 2026-10-25: 121
+    // 321 -> 383, SEND COREJ unit (PLAN-corej-send-family phase 1, 2026-10-26): +62 COREJ-SEND
+    // keyed Match_Datasets entries, each declares its key (the violation list stayed empty).
+    // Itemised from rules-src (REVIEW-SEND L3): 51 rules - 0034, 0035, 0062, 0063, 0345, 0346,
+    // 0715-0718, 0916, 0945, 0946, 0953, 0961-0964, 1065, 1066, 1223-1226, 1538, 1539, 1616,
+    // 1617, 1824, 1825, 1917, 1918, 2122-2125, 2147-2150, 2188, 2189, 2418, 2419, 2431, 2459,
+    // 2714, 2743, 2778, 3926, 3934 - one entry each, two in 0346, 0716, 0718, 0953, 0963, 1224,
+    // 1226, 2123, 2125, 2148, 2150.
+    private static final int EXPECTED_ORDINARY = 383; // 200 -> 321, COREJ landing 2026-10-25: 121
                                                       // COREJ keyed entries, each declares its key
 
     // 11 -> 10 on 2026-10-17 (rule round 2026-10-15-b, batch 4, owner 2026-10-16): FDA-SD1143 was

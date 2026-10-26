@@ -1,0 +1,47 @@
+Core:
+  Id: "COREJ-SEND-2773"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a subject (USUBJID) in DM has no record in the\
+  \ DS dataset."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+  Datasets:
+  - "DS"
+Bindings:
+- name: "$ds_subjects"
+  expression: "distinct(USUBJID, domain=\"DS\")"
+Check:
+  expression: >-
+    not empty(USUBJID) and USUBJID not in $ds_subjects
+Outcome:
+  Message: "This subject has no DS record; one disposition record will be created\
+    \ for each subject used in the study."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "USUBJID"
+  Plain_Text: "One DS record will be created for each subject used in the study, so\
+    \ every DM subject should have a DS record."
+  Severity: "Warning"
+  Rationale: "3.0's form of COREJ-SEND-2772: the sentence has no must (lesson 5).\
+    \ Gated on DS, as there."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2773"
+        Version: "1"
+      Version: "1.0"

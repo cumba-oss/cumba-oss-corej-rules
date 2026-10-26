@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SEND-0607 expect=violation domain=DM
+#note "RFXENDTC 2006-02-30 (row 1) and 2006/03/10 (row 2); a partial 2006-01 (row 3) and a datetime are valid"
+#library-ref standard=sendig version=3-1
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset DM
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col RFXENDTC type=Char
+---
+ABC | DM | A1 | 2006-02-30
+ABC | DM | A2 | 2006/03/10
+ABC | DM | A3 | 2006-01
+ABC | DM | A4 | 2006-01-01T08:00
+ABC | DM | A5 | 
+---

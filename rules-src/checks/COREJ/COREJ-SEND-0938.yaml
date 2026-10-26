@@ -1,0 +1,60 @@
+Core:
+  Id: "COREJ-SEND-0938"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when CLREASND is populated and CLSTAT is empty, absent\
+  \ or not 'NOT DONE'."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CL"
+Requirements:
+  Variables:
+    All:
+    - "CLREASND"
+Check:
+  expression: >-
+    not empty(CLREASND) and (empty(CLSTAT) or CLSTAT != "NOT DONE")
+Outcome:
+  Message: "CLREASND is populated but CLSTAT is not 'NOT DONE'; CLREASND describes\
+    \ why CLSTAT is NOT DONE, so CLSTAT must be 'NOT DONE' wherever CLREASND is populated."
+  Message_Folded: "CLSTAT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: CLREASND is populated but\
+    \ CLSTAT is not 'NOT DONE'; CLREASND describes why CLSTAT is NOT DONE, so CLSTAT\
+    \ must be 'NOT DONE' wherever CLREASND is populated."
+Source:
+  Class: "Findings"
+  Domain: "CL"
+  Variable: "CLSTAT, CLREASND"
+  Plain_Text: "Where CLREASND is populated, CLSTAT must be \"NOT DONE\"."
+  Severity: "Error"
+  Rationale: "As BW COREJ-SEND-0908: CLSTAT the SUBJECT, read ungated through an empty()\
+    \ arm."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0938"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0938"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0938"
+        Version: "1"
+      Version: "1.0"

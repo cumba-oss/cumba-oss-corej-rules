@@ -1,0 +1,84 @@
+Core:
+  Id: "COREJ-SEND-1071"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a BW record of the subject with BWEXCLFL = 'Y'\
+  \ is dated at the gain's BGDTC or BGENDTC and BGREASEX is empty, absent or not 'EXCLUDED\
+  \ BODY WEIGHT'."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "BG"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "BGDTC"
+    - "BGENDTC"
+    - "BW.USUBJID"
+    - "BW.BWDTC"
+    - "BW.BWEXCLFL"
+  Datasets:
+  - "BW"
+Bindings:
+- name: "$bw_excl_dtc"
+  expression: "distinct(BWDTC, domain=\"BW\", group=[USUBJID], filter=(not empty(BWDTC)\
+    \ and BWEXCLFL == \"Y\"))"
+Check:
+  expression: >-
+    (not empty(BGDTC) and BGDTC in $bw_excl_dtc or not empty(BGENDTC) and BGENDTC in $bw_excl_dtc)
+    and (empty(BGREASEX) or BGREASEX != "EXCLUDED BODY WEIGHT")
+Outcome:
+  Message: "A body weight this gain is calculated from is excluded (BWEXCLFL = 'Y'\
+    \ on the subject's BW record dated at BGDTC or BGENDTC) but BGREASEX is not 'EXCLUDED\
+    \ BODY WEIGHT'; the BGREASEX value should be 'EXCLUDED BODY WEIGHT'."
+  Message_Folded: "BGREASEX absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: A body weight this\
+    \ gain is calculated from is excluded (BWEXCLFL = 'Y' on the subject's BW record\
+    \ dated at BGDTC or BGENDTC) but BGREASEX is not 'EXCLUDED BODY WEIGHT'; the BGREASEX\
+    \ value should be 'EXCLUDED BODY WEIGHT'."
+Source:
+  Class: "Findings"
+  Domain: "BG"
+  Variable: "BGREASEX"
+  Plain_Text: "Where a BW record of the same subject dated at BGDTC or BGENDTC has\
+    \ BWEXCLFL = \"Y\", BGREASEX should be \"EXCLUDED BODY WEIGHT\"."
+  Severity: "Warning"
+  Rationale: "The two body weights of a gain are the BW records at the interval's\
+    \ start and end (assumptions 1 and 6); has an exclusion flag is BWEXCLFL = \"\
+    Y\" (the BW cell's only value). Dates are compared as text (a time on one side\
+    \ only is not seen: sound, under-reporting). The bases carry no BW, so every stamp\
+    \ skips. IG Example 1 rows 4–5 (two gains sharing the excluded weight's date)\
+    \ are the hand silent case. Firing on every BGEXCLFL = \"Y\" record without this\
+    \ reason would be stricter than the IG (a gain may be excluded for its own reason),\
+    \ so the trigger is the excluded weight (lesson 12). One sentence per entry: COREJ-SEND-1070\
+    \ is the BGEXCLFL sentence."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1071"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1071"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1071"
+        Version: "1"
+      Version: "1.0"

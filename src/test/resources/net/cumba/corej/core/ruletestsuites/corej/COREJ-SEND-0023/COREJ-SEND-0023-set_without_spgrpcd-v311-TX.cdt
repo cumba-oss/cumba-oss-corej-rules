@@ -1,0 +1,27 @@
+#!RuleTest
+#test COREJ-SEND-0023 expect=violation domain=TX
+#note "set without spgrpcd"
+#library standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=9
+dataset TX
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col SETCD    type=Char
+col SET      type=Char
+col TXSEQ    type=Num
+col TXPARMCD type=Char
+col TXPARM   type=Char
+col TXVAL    type=Char
+---
+EXP1 | TX | 1 | Control | 1 | ARMCD | ARMCD | x
+EXP1 | TX | 1 | Control | 2 | SPGRPCD | SPGRPCD | x
+EXP1 | TX | 1 | Control | 3 | GRPLBL | GRPLBL | x
+EXP1 | TX | 1 | Control | 4 | TRTDOS | TRTDOS | x
+EXP1 | TX | 1 | Control | 5 | TRTDOSU | TRTDOSU | x
+EXP1 | TX | 2 | Low | 6 | ARMCD | ARMCD | x
+EXP1 | TX | 2 | Low | 7 | GRPLBL | GRPLBL | x
+EXP1 | TX | 2 | Low | 8 | TRTDOS | TRTDOS | x
+EXP1 | TX | 2 | Low | 9 | TRTDOSU | TRTDOSU | x
+---

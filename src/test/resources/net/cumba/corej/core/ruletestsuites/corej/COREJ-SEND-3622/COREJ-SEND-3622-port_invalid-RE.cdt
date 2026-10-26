@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SEND-3622 expect=violation domain=RE
+#note "SENDIG 3.1.1 section 4.4.7.2.3: --STINT and --ENINT specify the start and end of the period over which the assessment was evaluated. Row 2 (PT2H to PT1H) and row 3 (P2D to PT5H) start after they end -> two findings; row 3 is the text-order trap (as text P2D sorts before PT5H, so a string comparison misses it). Row 1 (PT0H to PT1H, the IG's Example 1), row 4 (PT9H to PT10H - as text PT9H sorts after PT10H, so a string comparison would fire) and row 5 (-PT1H to PT0H, a negative pre-dose start) are in order."
+#library standard=sendig version=3-1-1
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=3
+dataset RE class=FINDINGS label="Respiratory System Findings"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col RESEQ    type=Num  label="Sequence Number"
+col RETESTCD type=Char label="Respiratory Test Short Name"
+col RETPTREF type=Char label="Time Point Reference"
+col RESTINT  type=Char label="Planned Start of Assessment Interval"
+col REENINT  type=Char label="Planned End of Assessment Interval"
+---
+S1 | RE | S1-001 | 1 | RESPRATE | DOSE | PT0H  | PT1H
+S1 | RE | S1-001 | 2 | RESPRATE | DOSE | PT2H  | PT1H
+S1 | RE | S1-001 | 3 | RESPRATE | DOSE | P2D   | PT5H
+S1 | RE | S1-001 | 4 | RESPRATE | DOSE | PT9H  | PT10H
+S1 | RE | S1-001 | 5 | RESPRATE | DOSE | -PT1H | PT0H

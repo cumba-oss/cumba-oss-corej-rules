@@ -1,0 +1,60 @@
+Core:
+  Id: "COREJ-SEND-2173"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when one MASPID value of a subject appears with more\
+  \ than one MASPEC value."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "MA"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "MASPID"
+    - "MASPEC"
+Check:
+  expression: >-
+    has_multiple_values_for(MASPEC, MASPID, within=USUBJID)
+Outcome:
+  Message: "This MASPID is used with more than one MASPEC for the subject; the mass\
+    \ identification should be unique within the subject, regardless of mass location."
+Source:
+  Class: "Findings"
+  Domain: "MA"
+  Variable: "MASPID"
+  Plain_Text: "A mass identifier MASPID should not be used for masses in different\
+    \ MASPEC within one subject."
+  Severity: "Warning"
+  Rationale: "As CL COREJ-SEND-0929, with MASPEC as the location: the detectable half,\
+    \ an identifier reused for masses in two specimens."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2173"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2173"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2173"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SEND-1202 expect=violation domain=PC
+#note "SENDIG 3.0: one PC record with neither USUBJID nor POOLID (the other has USUBJID) -> 1"
+# FIX-D PIN (derived from the Check and the IG before the run): violation 1
+#expectViolationCount 1
+#library standard=sendig version=3-0
+#runLevel Info
+dataset PC
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col POOLID type=Char
+col PCSEQ type=Num
+col PCTESTCD type=Char
+---
+S1 | PC | S1-001 |  | 1 | DRUGA
+S1 | PC |  |  | 2 | DRUGA
+---

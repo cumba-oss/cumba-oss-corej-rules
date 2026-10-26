@@ -1,0 +1,100 @@
+Core:
+  Id: "COREJ-SEND-3933"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a TF record's mass was first detected as a palpable\
+  \ mass (PM) and TFDETECT differs from the days from the subject's first dose to\
+  \ the mass's earliest PMDTC, plus one."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TF"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "TFSPID"
+    - "TFDETECT"
+    - "PM.USUBJID"
+    - "PM.PMSPID"
+    - "PM.PMDTC"
+    - "EX.USUBJID"
+    - "EX.EXSTDTC"
+    - "POOLDEF.POOLID"
+    None:
+    - "EX.POOLID"
+    All_Or_None:
+    - - "CL.USUBJID"
+      - "CL.CLSPID"
+      - "CL.CLDTC"
+Bindings:
+- name: "$own_masses"
+  expression: "distinct([USUBJID, PMSPID], domain=\"PM\", filter=(not empty(PMSPID)))"
+- name: "$other_masses"
+  expression: "distinct([USUBJID, CLSPID], domain=\"CL\", filter=(not empty(CLSPID)))"
+- name: "$own_date"
+  expression: "min_date(PMDTC, domain=\"PM\", group=[USUBJID, {left: TFSPID, right:\
+    \ PMSPID}], filter=(not empty(PMSPID)))"
+- name: "$other_date"
+  expression: "min_date(CLDTC, domain=\"CL\", group=[USUBJID, {left: TFSPID, right:\
+    \ CLSPID}], filter=(not empty(CLSPID)))"
+- name: "$own_first_dose"
+  expression: "min_date(EXSTDTC, domain=\"EX\", group=[USUBJID])"
+- name: "$days_to_detection"
+  expression: "date_diff_days($own_date, $own_first_dose) + 1"
+- name: "$other_minus_own"
+  expression: "date_diff_days($other_date, $own_date)"
+Check:
+  expression: >-
+    not empty(TFSPID) and not empty(TFDETECT) and tuple(USUBJID, TFSPID) in $own_masses and
+    is_complete_date_part(trim($own_date)) and (tuple(USUBJID, TFSPID) not in $other_masses or not
+    empty($other_minus_own) and $other_minus_own > 0) and not empty($days_to_detection) and TFDETECT
+    != $days_to_detection
+Outcome:
+  Message: "TFDETECT differs from (PMDTC - EXSTDTC) + 1 for a tumor first detected\
+    \ in PM; TFDETECT is the number of days relative to the first day of treatment\
+    \ when the tumor was first detected."
+Source:
+  Class: "Findings"
+  Domain: "TF"
+  Variable: "TFDETECT"
+  Plain_Text: "Where the tumor's mass (TFSPID) was first detected in PM — it is in\
+    \ PM and not earlier in CL — TFDETECT equals (PMDTC − first EXSTDTC) + 1, on the\
+    \ mass's earliest PMDTC."
+  Severity: "Error"
+  Rationale: "The sister of COREJ-SEND-3925 for a study that submits POOLDEF but whose\
+    \ EX has no POOLID column: no pooled exposure record exists, so the first day\
+    \ of treatment is the subject's own earliest EXSTDTC. 3925's All_Or_None group\
+    \ over POOLDEF and EX.POOLID skips such a study (review W4-B H2); the corpus splits\
+    \ it the same way (CDISC-SEND-0203-B, Variables.None: [EX.POOLID]). The two partition\
+    \ the studies with EX: no POOLDEF and no EX.POOLID, or both ⇒ 3925; POOLDEF without\
+    \ EX.POOLID ⇒ this entry. Route, first detection and the --SPID link (TF assumption\
+    \ 5; 3.0: 4) as 3925."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3933"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3933"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3933"
+        Version: "1"
+      Version: "1.0"

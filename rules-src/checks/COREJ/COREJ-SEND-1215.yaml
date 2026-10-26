@@ -1,0 +1,64 @@
+Core:
+  Id: "COREJ-SEND-1215"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when PCLLOQ is populated and PCSTRESU is empty or absent."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PC"
+Requirements:
+  Variables:
+    All:
+    - "PCLLOQ"
+Check:
+  expression: >-
+    not empty(PCLLOQ) and empty(PCSTRESU)
+Outcome:
+  Message: "PCLLOQ is populated but PCSTRESU is empty; the units of the lower limit\
+    \ of quantitation should be those used in PCSTRESU."
+  Message_Folded: "PCSTRESU absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: PCLLOQ is populated\
+    \ but PCSTRESU is empty; the units of the lower limit of quantitation should be\
+    \ those used in PCSTRESU."
+Source:
+  Class: "Findings"
+  Domain: "PC"
+  Variable: "PCSTRESU"
+  Plain_Text: "Where PCLLOQ is populated, PCSTRESU should be populated, since it carries\
+    \ the units of PCLLOQ."
+  Severity: "Warning"
+  Rationale: "PCLLOQ is a bare number; the only place its units are given is PCSTRESU,\
+    \ so a populated PCLLOQ beside an empty PCSTRESU has no stated units. 3.1.1 §\
+    6.3.13.2 rows 5 and 11 (p. 144:22) show PCSTRESU and PCLLOQ both populated even\
+    \ on a not-done record, which the rule accepts. PCSTRESU the SUBJECT (folded);\
+    \ PCLLOQ a gated TRIGGER."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1215"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1215"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1215"
+        Version: "1"
+      Version: "1.0"

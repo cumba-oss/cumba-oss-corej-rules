@@ -1,0 +1,63 @@
+Core:
+  Id: "COREJ-SEND-2196"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MASPEC is 'ALL TISSUES' and MAORRES is not 'NORMAL'."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MA"
+Requirements:
+  Variables:
+    All:
+    - "MASPEC:C"
+    - "MAORRES"
+Check:
+  expression: >-
+    MASPEC == "ALL TISSUES" and (empty(MAORRES) or upper(MAORRES) != "NORMAL")
+Outcome:
+  Message: "MASPEC is 'ALL TISSUES' but MAORRES is not 'NORMAL'; the ALL TISSUES record\
+    \ has the value NORMAL in MAORRES."
+  Message_Folded: "MAORRES not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: MASPEC is 'ALL TISSUES' but MAORRES\
+    \ is not 'NORMAL'; the ALL TISSUES record has the value NORMAL in MAORRES."
+Source:
+  Class: "Findings"
+  Domain: "MA"
+  Variable: "MAORRES"
+  Plain_Text: "Where MASPEC is \"ALL TISSUES\", MAORRES must be NORMAL."
+  Severity: "Error"
+  Rationale: "The MAORRES operand of assumption 5a (one operand per entry, lesson\
+    \ 6; the MASTRESC operand is COREJ-SEND-2180 / 2181). The value is the same in\
+    \ every version. MAORRES is collected text, so letter case is not judged (Q140).\
+    \ IG Example 1 row 8 (3.1.1 p. 101, 3.1 p. 99, 3.0 pp. 101–102) records No necropsy\
+    \ observations noted. in MAORRES of the ALL TISSUES record: the assumption governs\
+    \ (owner Q6·B26), and each version's stamp pins violation 1 as a deliberate reporter."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2196"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2196"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2196"
+        Version: "1"
+      Version: "1.0"

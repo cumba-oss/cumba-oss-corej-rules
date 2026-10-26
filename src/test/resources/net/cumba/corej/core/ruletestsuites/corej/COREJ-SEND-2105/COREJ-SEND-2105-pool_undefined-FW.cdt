@@ -1,0 +1,25 @@
+#!RuleTest
+#test COREJ-SEND-2105 expect=violation domain=FW
+#note "row 2 POOLID C9 has no POOLDEF records"
+#library-ref standard=sendig version=3-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset FW
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col POOLID   type=Char
+col FWTESTCD type=Char
+---
+13456 | FW |  | C1-101-102 | FC
+13456 | FW |  | C9 | FC
+---
+dataset POOLDEF
+col STUDYID type=Char
+col POOLID  type=Char
+col USUBJID type=Char
+---
+13456 | C1-101-102 | ABC1-101
+13456 | C1-101-102 | ABC1-102
+---

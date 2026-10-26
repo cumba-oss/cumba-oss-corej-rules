@@ -1,0 +1,59 @@
+Core:
+  Id: "COREJ-SEND-0053"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the TS dataset has an AGETXT parameter record beside\
+  \ an AGE parameter record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TS"
+Requirements:
+  Variables:
+    All:
+    - "TSPARMCD:C"
+Bindings:
+- name: "$age_n"
+  expression: "record_count(filter=(TSPARMCD == \"AGE\"))"
+Check:
+  expression: >-
+    TSPARMCD == "AGETXT" and $age_n > 0
+Outcome:
+  Message: "TS has an AGETXT record although an AGE record is present; if an age integer\
+    \ value is available, AGE is populated instead of AGETXT."
+Source:
+  Class: "Trial Design"
+  Domain: "TS"
+  Variable: "TSPARMCD"
+  Plain_Text: "Where TS has an AGE record, it must not also have an AGETXT record."
+  Severity: "Error"
+  Rationale: "Instead makes the two exclusive. The finding is on the AGETXT record.\
+    \ An imperative without a modal; in doubt the higher rung (Q134)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0053"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0053"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0053"
+        Version: "1"
+      Version: "1.0"

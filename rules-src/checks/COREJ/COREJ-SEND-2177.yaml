@@ -1,0 +1,60 @@
+Core:
+  Id: "COREJ-SEND-2177"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MA records with the same MATEST carry different\
+  \ MATESTCD values."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MA"
+Requirements:
+  Variables:
+    All:
+    - "MATESTCD"
+    - "MATEST"
+Check:
+  expression: >-
+    is_inconsistent_across_dataset(MATESTCD, keys=[MATEST])
+Outcome:
+  Message: "MATESTCD differs between MA records with the same MATEST; MATESTCD is\
+    \ the short name of the test described in MATEST, so one long name has one short\
+    \ name."
+Source:
+  Class: "Findings"
+  Domain: "MA"
+  Variable: "MATESTCD"
+  Plain_Text: "All MA records with the same MATEST must carry the same MATESTCD."
+  Severity: "Error"
+  Rationale: "The two cells name each other: MATEST is the long name for MATESTCD,\
+    \ MATESTCD the short name of the test described in MATEST. One direction per entry\
+    \ (R-4.11); the other is the sibling entry. Every record of an inconsistent group\
+    \ is reported."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2177"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2177"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2177"
+        Version: "1"
+      Version: "1.0"

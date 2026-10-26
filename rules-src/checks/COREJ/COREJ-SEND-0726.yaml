@@ -1,0 +1,56 @@
+Core:
+  Id: "COREJ-SEND-0726"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when the Define-XML defines EXDOSE in EX but gives it\
+  \ neither a comment nor a method."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "EX"
+Check:
+  expression: >-
+    upper(varname()) == "EXDOSE" and not empty(var_name("DEFINE")) and var_has_comment("DEFINE") ==
+    false and var_has_method("DEFINE") == false
+Outcome:
+  Message: "The Define-XML gives EXDOSE neither a comment nor a method; the sponsor's\
+    \ data definition file should indicate whether the values in EXDOSE represent\
+    \ intended or actual dose levels."
+Source:
+  Class: "Interventions"
+  Domain: "EX"
+  Variable: "EXDOSE"
+  Plain_Text: "The Define-XML entry for EXDOSE should carry a comment or a method\
+    \ saying whether its values are intended or actual dose levels."
+  Severity: "Warning"
+  Rationale: "As COREJ-SEND-0613: a Define entry with neither a comment nor a method\
+    \ cannot say it; what a present comment says is not decidable."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0726"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0726"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0726"
+        Version: "1"
+      Version: "1.0"

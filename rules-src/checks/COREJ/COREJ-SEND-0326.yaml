@@ -1,0 +1,64 @@
+Core:
+  Id: "COREJ-SEND-0326"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a SUPP-- record with RDOMAIN populated and other\
+  \ than 'DM' has IDVAR or IDVARVAL empty."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SUPP--"
+Requirements:
+  Variables:
+    All:
+    - "RDOMAIN:C"
+Check:
+  expression: >-
+    not empty(RDOMAIN) and RDOMAIN != "DM" and (empty(IDVAR) or empty(IDVARVAL))
+Outcome:
+  Message: "IDVAR or IDVARVAL is empty on this SUPP-- record of a domain other than\
+    \ DM; a SUPP-- record relates back to its parent record(s) via STUDYID, RDOMAIN,\
+    \ USUBJID (or POOLID), IDVAR and IDVARVAL, and only DM qualifiers leave IDVAR\
+    \ and IDVARVAL empty."
+  Message_Folded: "IDVAR and IDVARVAL absent or not populated in any record of the\
+    \ dataset, and at least one record meets the rest of the condition: IDVAR or IDVARVAL\
+    \ is empty on this SUPP-- record of a domain other than DM; a SUPP-- record relates\
+    \ back to its parent record(s) via STUDYID, RDOMAIN, USUBJID (or POOLID), IDVAR\
+    \ and IDVARVAL, and only DM qualifiers leave IDVAR and IDVARVAL empty."
+Source:
+  Domain: "SUPP--"
+  Variable: "IDVAR"
+  Plain_Text: "A SUPP-- record whose parent domain is not DM identifies its parent\
+    \ record(s) by IDVAR and IDVARVAL, both populated."
+  Severity: "Error"
+  Rationale: "The key includes IDVAR/IDVARVAL for every parent but DM; only DM has\
+    \ one record per subject. Roles: IDVAR, IDVARVAL the SUBJECT (2-1), ungated with\
+    \ Message folded; RDOMAIN a TRIGGER read by positive leaves (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0326"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0326"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0326"
+        Version: "1"
+      Version: "1.0"

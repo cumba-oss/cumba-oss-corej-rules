@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SEND-2196 expect=violation domain=MA
+#note "rows 2-3: ALL TISSUES with MAORRES empty / Unremarkable; row 1 NORMAL; row 4 a tissue"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=3
+dataset MA
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col MATESTCD type=Char
+col MAORRES  type=Char
+col MASTRESC type=Char
+col MASTAT   type=Char
+col MASPEC   type=Char
+---
+123456 | MA | 123456-1001 | GROSPATH | NORMAL | UNREMARKABLE |  | ALL TISSUES
+123456 | MA | 123456-1002 | GROSPATH |  | UNREMARKABLE |  | ALL TISSUES
+123456 | MA | 123456-1003 | GROSPATH | Unremarkable | UNREMARKABLE |  | ALL TISSUES
+123456 | MA | 123456-1004 | GROSPATH | Adhesion | Adhesion |  | LUNG
+---

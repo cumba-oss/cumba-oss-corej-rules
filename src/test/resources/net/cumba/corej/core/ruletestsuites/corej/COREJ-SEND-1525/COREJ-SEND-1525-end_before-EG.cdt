@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-SEND-1525 expect=violation domain=EG
+#note "ENDTC before DTC"
+#library standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+dataset EG
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col EGSEQ   type=Num
+col EGDTC   type=Char
+col EGENDTC type=Char
+---
+S1 | EG | S1-1 | 1 | 2009-04-15T06:12 | 2009-04-15T05:12
+S1 | EG | S1-1 | 2 | 2009-04-15T05:12 | 2009-04-15T06:12
+---

@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SEND-2163 expect=violation domain=LB
+#note "rows 1-2: Albumin under two short names"
+#library-ref standard=sendig version=3-0
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset LB
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col POOLID   type=Char
+col LBTESTCD type=Char
+col LBTEST   type=Char
+---
+ABC | LB | ABC-001-001 |  | ALB | Albumin
+ABC | LB | ABC-001-001 |  | ALBX | Albumin
+ABC | LB | ABC-001-001 |  | ALP | Alkaline Phosphatase
+---

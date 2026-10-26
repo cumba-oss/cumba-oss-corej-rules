@@ -1,0 +1,58 @@
+Core:
+  Id: "COREJ-SEND-1063"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when BGDTC and BGENDTC are both populated and BGDTC is\
+  \ definitely later than BGENDTC."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "BG"
+Requirements:
+  Variables:
+    All:
+    - "BGDTC"
+    - "BGENDTC"
+Check:
+  expression: >-
+    not empty(BGDTC) and not empty(BGENDTC) and date(BGDTC) > date(BGENDTC)
+Outcome:
+  Message: "BGENDTC is earlier than BGDTC; BGDTC is the start and BGENDTC the end\
+    \ of the weight interval, so the interval cannot end before it starts."
+Source:
+  Class: "Findings"
+  Domain: "BG"
+  Variable: "BGENDTC"
+  Plain_Text: "Where BGDTC and BGENDTC are both populated, BGENDTC must not be earlier\
+    \ than BGDTC."
+  Severity: "Error"
+  Rationale: "An interval that ends before it starts is not an interval. date() reads\
+    \ a partial date as a range and fires only when the order is definite (SDTM COREJ-SDTM-0251)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1063"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1063"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1063"
+        Version: "1"
+      Version: "1.0"

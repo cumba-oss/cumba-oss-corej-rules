@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SEND-0901 expect=violation domain=BW
+#note "rows 1-2 share BWTESTCD and BWDTC; rows 3-4 are undated and not judged"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset BW
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col BWSEQ    type=Num
+col BWTESTCD type=Char
+col BWDTC    type=Char
+---
+ABC | BW | ABC-001-001 | 1 | BW | 1999-06-19
+ABC | BW | ABC-001-001 | 2 | BW | 1999-06-19
+ABC | BW | ABC-001-001 | 3 | BW | 
+ABC | BW | ABC-001-001 | 4 | BW | 
+ABC | BW | ABC-001-001 | 5 | TERMBW | 1999-06-19
+---

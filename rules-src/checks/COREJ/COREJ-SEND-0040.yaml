@@ -1,0 +1,61 @@
+Core:
+  Id: "COREJ-SEND-0040"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when more than one TS record has the same parameter (TSPARMCD),\
+  \ the same group (TSGRPID) and the same populated value (TSVAL)."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "TS"
+Requirements:
+  Variables:
+    All:
+    - "TSPARMCD"
+    - "TSVAL"
+Check:
+  expression: >-
+    not empty(TSVAL) and not is_unique_set([TSPARMCD, TSGRPID, TSVAL])
+Outcome:
+  Message: "More than one TS record has this TSPARMCD and TSVAL; TS holds one record\
+    \ per trial summary parameter value."
+Source:
+  Class: "Trial Design"
+  Domain: "TS"
+  Variable: "TSPARMCD, TSVAL"
+  Plain_Text: "Among TS records with a populated TSVAL, the triple (TSPARMCD, TSGRPID,\
+    \ TSVAL) must not repeat."
+  Severity: "Error"
+  Rationale: "The structure line keys TS by parameter value; a parameter may repeat\
+    \ with different values (TS assumption 5, GLPTYP FDA and OECD). TSGRPID is kept\
+    \ in the key because TS assumption 6 lets related records be grouped (one value\
+    \ may legitimately recur in two groups); an absent TSGRPID drops out of the key.\
+    \ Records without a value (a TSVALNF code instead) are not compared (sound, under-reporting)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0040"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0040"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0040"
+        Version: "1"
+      Version: "1.0"

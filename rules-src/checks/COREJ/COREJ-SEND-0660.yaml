@@ -1,0 +1,60 @@
+Core:
+  Id: "COREJ-SEND-0660"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when ETCD is 'UNPLAN' and SEUPDES is empty or absent."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SE"
+Requirements:
+  Variables:
+    All:
+    - "ETCD:C"
+Check:
+  expression: >-
+    ETCD == "UNPLAN" and empty(SEUPDES)
+Outcome:
+  Message: "SEUPDES is empty on an unplanned element (ETCD 'UNPLAN'); SEUPDES should\
+    \ be populated with a description of the unplanned element."
+  Message_Folded: "SEUPDES absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: SEUPDES is empty on an\
+    \ unplanned element (ETCD 'UNPLAN'); SEUPDES should be populated with a description\
+    \ of the unplanned element."
+Source:
+  Class: "Special-Purpose"
+  Domain: "SE"
+  Variable: "SEUPDES"
+  Plain_Text: "Where ETCD is \"UNPLAN\", SEUPDES should be populated."
+  Severity: "Warning"
+  Rationale: "The SEUPDES operand. SEUPDES is the SUBJECT (2-1), ungated with Message\
+    \ folded; ETCD a gated TRIGGER."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0660"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0660"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0660"
+        Version: "1"
+      Version: "1.0"

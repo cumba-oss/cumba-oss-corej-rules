@@ -1,0 +1,65 @@
+Core:
+  Id: "COREJ-SEND-0036"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when two trial sets (distinct SETCD) have the same set\
+  \ of TXPARMCD, TXPARM and TXVAL entries and the same SET."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TX"
+Requirements:
+  Variables:
+    All:
+    - "SETCD"
+    - "SET"
+    - "TXPARMCD"
+    - "TXPARM"
+    - "TXVAL"
+Check:
+  expression: >-
+    is_not_unique_member_set(group=[SETCD], members=[TXPARMCD, TXPARM, TXVAL, SET])
+Outcome:
+  Message: "Another trial set has the same TXPARMCD, TXPARM and TXVAL entries and\
+    \ the same SET; when two trial sets have identical parameters, SET must contain\
+    \ information that distinguishes them."
+Source:
+  Class: "Trial Design"
+  Domain: "TX"
+  Variable: "SET"
+  Plain_Text: "Two trial sets whose (TXPARMCD, TXPARM, TXVAL) entries are identical\
+    \ must carry different SET values."
+  Severity: "Error"
+  Rationale: "Set against set: SET is added to each set's parameter tuples, so two\
+    \ sets collide exactly when their parameters are identical and their SET is the\
+    \ same; differing SET text is taken as distinguishing (what the text says is not\
+    \ judged). The census found CDISC-SEND-0238 (one SET for two SETCDs, whatever\
+    \ the parameters) OUT."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0036"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0036"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0036"
+        Version: "1"
+      Version: "1.0"

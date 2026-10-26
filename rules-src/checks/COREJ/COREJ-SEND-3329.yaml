@@ -1,0 +1,52 @@
+Core:
+  Id: "COREJ-SEND-3329"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a populated --RECID value occurs on more than one\
+  \ record of the dataset."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "INTERVENTIONS"
+    - "EVENTS"
+    - "FINDINGS"
+Requirements:
+  Variables:
+    All:
+    - "--RECID"
+Check:
+  expression: >-
+    not empty(--RECID) and not is_unique_set([--RECID])
+Outcome:
+  Message: "This --RECID value occurs on more than one record of the domain; --RECID\
+    \ is an identifier for a record that is unique within a domain for a study."
+Source:
+  Class: "INTERVENTIONS, EVENTS, FINDINGS"
+  Domain: "ALL"
+  Variable: "--RECID"
+  Plain_Text: "A populated --RECID value occurs on one record of the domain only."
+  Severity: "Error"
+  Rationale: "Unique across all records of the domain (\"whereas --RECID is unique\
+    \ across all records in a domain for the study\"), so no subject in the key. 3.0\
+    \ has no --RECID (Q70 (a): read 3.1 p. 23, absent at 3.0 ⇒ the 3.0 leg retires).\
+    \ Every record of a repeated value is reported."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3329"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3329"
+        Version: "1"
+      Version: "1.0"

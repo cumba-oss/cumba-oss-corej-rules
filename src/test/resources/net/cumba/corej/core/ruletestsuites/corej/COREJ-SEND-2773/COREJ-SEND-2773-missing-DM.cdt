@@ -1,0 +1,24 @@
+#!RuleTest
+#test COREJ-SEND-2773 expect=violation domain=DM
+#note "DM subject X-2 has no DS record"
+#library standard=sendig version=3-0
+#runLevel Info
+#expectViolationCount 1
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+S1 | DM | X-1 | 1996-07-02
+S1 | DM | X-2 | 1996-07-02
+---
+dataset DS
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col DSSEQ   type=Num
+col DSDECOD type=Char
+---
+S1 | DS | X-1 | 1 | TERMINAL SACRIFICE
+---

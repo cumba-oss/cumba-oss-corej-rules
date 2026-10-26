@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SEND-1251 expect=violation domain=PC
+#note "PCUSCHFL Y with PCRFTDTC populated -> 1; a scheduled record with PCRFTDTC -> silent"
+#library standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt PCSEQ=1
+dataset PC
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col PCSEQ    type=Num
+col PCUSCHFL type=Char
+col PCRFTDTC type=Char
+---
+S1 | PC | S1-1 | 1 | Y | 2017-06-20T09:49:39
+S1 | PC | S1-1 | 2 |  | 2017-06-20T09:49:39
+---

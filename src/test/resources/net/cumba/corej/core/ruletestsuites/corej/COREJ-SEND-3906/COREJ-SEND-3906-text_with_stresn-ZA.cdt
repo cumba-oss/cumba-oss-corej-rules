@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SEND-3906 expect=violation domain=ZA
+#note "TRACE with ZASTRESN 1; <4000 with ZASTRESN 4000"
+#library standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 2
+dataset ZA class=FINDINGS
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col ZASEQ    type=Num
+col ZASTRESC type=Char
+col ZASTRESN type=Num
+---
+S1 | ZA | D-1 | 1 | TRACE | 1
+S1 | ZA | D-1 | 2 | <4000 | 4000
+S1 | ZA | D-1 | 3 | 12 | 12
+---

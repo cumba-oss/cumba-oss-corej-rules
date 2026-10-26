@@ -1,0 +1,63 @@
+Core:
+  Id: "COREJ-SEND-2193"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MAORRES contains one of the words minimal, mild,\
+  \ moderate, marked or severe and MASEV is empty or absent."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "MA"
+Requirements:
+  Variables:
+    All:
+    - "MAORRES"
+Check:
+  expression: >-
+    not empty(MAORRES) and upper(MAORRES) =~ /(MINIMAL|MILD|MODERATE|MARKED|SEVERE)/ and
+    empty(MASEV)
+Outcome:
+  Message: "MAORRES records a severity but MASEV is empty; if a severity was received\
+    \ or collected, MASEV must be populated."
+  Message_Folded: "MASEV absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: MAORRES records a severity\
+    \ but MASEV is empty; if a severity was received or collected, MASEV must be populated."
+Source:
+  Class: "Findings"
+  Domain: "MA"
+  Variable: "MASEV"
+  Plain_Text: "Where MAORRES names a severity grade (minimal, mild, moderate, marked,\
+    \ severe), MASEV must be populated."
+  Severity: "Error"
+  Rationale: "Whether a severity was collected is in the data where the collected\
+    \ text names it: IG Example 1 row 3 (Congestion, left lobe moderate) copies it\
+    \ into MASEV. A severity collected in another field is not seen (under-reporting).\
+    \ MASEV the SUBJECT, folded."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2193"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2193"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2193"
+        Version: "1"
+      Version: "1.0"

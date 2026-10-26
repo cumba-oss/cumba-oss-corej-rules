@@ -1,0 +1,62 @@
+Core:
+  Id: "COREJ-SEND-0308"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when two RELREC records have the same RDOMAIN, USUBJID,\
+  \ POOLID, IDVAR, IDVARVAL and RELID."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RELREC"
+Requirements:
+  Variables:
+    All:
+    - "RDOMAIN"
+    - "IDVAR"
+    - "RELID"
+Check:
+  expression: >-
+    not is_unique_set([RDOMAIN, USUBJID, POOLID, IDVAR, IDVARVAL, RELID])
+Outcome:
+  Message: "This RELREC record repeats another with the same RDOMAIN, USUBJID, POOLID,\
+    \ IDVAR, IDVARVAL and RELID; RELREC holds one record per related record, related\
+    \ group of records or related dataset in a relationship."
+Source:
+  Class: "Relationship"
+  Domain: "RELREC"
+  Variable: "RELID"
+  Plain_Text: "The tuple (RDOMAIN, USUBJID, POOLID, IDVAR, IDVARVAL, RELID) does not\
+    \ repeat within RELREC."
+  Severity: "Error"
+  Rationale: "The structure line is the key; RELID belongs to it because one record\
+    \ may take part in several relationships (3.1.1 Example 1 rows 1 and 4 relate\
+    \ CLSEQ 5 under RELID 1 and 2). An absent POOLID column drops out of the tuple.\
+    \ Roles: every column a KEY; RDOMAIN, IDVAR, RELID gated (Req)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0308"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0308"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0308"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,16 @@
+#!RuleTest
+#test COREJ-SEND-3603 expect=noViolation domain=EX
+#note "SENDIG 3.1.1 EX Example 3 counts date-only dosing days inclusively (2013-08-20 to 2013-08-24 as 5 days; the IG prints PT5D). Row 1 is that example with the duration written validly (P5D); row 2 a date-only pair whose duration is far off (P30D) - neither is judged, because between date-only instants the IG's own convention disagrees with the ISO difference (ExecutabilityHint). Planted control: without the time guard row 1 fires (measured)."
+#library standard=sendig version=3-1-1
+dataset EX class=INTERVENTIONS label="Exposure"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col EXSEQ    type=Num  label="Sequence Number"
+col EXTRT    type=Char label="Name of Actual Treatment"
+col EXSTDTC  type=Char label="Start Date/Time of Treatment"
+col EXENDTC  type=Char label="End Date/Time of Treatment"
+col EXDUR    type=Char label="Duration of Treatment"
+---
+12345 | EX | 12345001 | 1 | RP187 | 2013-08-20 | 2013-08-24 | P5D
+12345 | EX | 12345001 | 2 | RP187 | 2013-08-20 | 2013-08-24 | P30D

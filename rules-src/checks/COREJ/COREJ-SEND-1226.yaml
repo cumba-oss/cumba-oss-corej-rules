@@ -1,0 +1,84 @@
+Core:
+  Id: "COREJ-SEND-1226"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when POOLID is populated, PCENDY is populated, the date\
+  \ portion of PCENDTC is complete, and PCENDY differs from the study day derived\
+  \ from PCENDTC and the RFSTDTC in DM of every member of the pool."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "PC"
+Requirements:
+  Variables:
+    All:
+    - "PCENDY"
+    - "PCENDTC"
+    - "POOLID"
+    - "POOLDEF.USUBJID"
+    - "DM.RFSTDTC"
+    All_Or_None:
+    - - "POOLID"
+      - "POOLDEF.POOLID"
+    - - "POOLDEF.USUBJID"
+      - "DM.USUBJID"
+  Datasets:
+  - "POOLDEF"
+  - "DM"
+Match_Datasets:
+- Name: "POOLDEF"
+  Keys:
+  - "POOLID"
+  Join_Type: "inner"
+- Name: "DM"
+  Keys:
+  - "POOLDEF.USUBJID"
+  Join_Type: "inner"
+Check:
+  expression: >-
+    not empty(POOLID) and not empty(PCENDY) and is_complete_date_part(PCENDTC) and
+    all(joined(is_complete_date_part(DM.RFSTDTC) and PCENDY != dy(PCENDTC, DM.RFSTDTC)))
+Outcome:
+  Message: "PCENDY on this pooled record matches the study day of no pool member;\
+    \ the study day must be relative to the sponsor-defined RFSTDTC in DM of the subjects\
+    \ that make up the pool."
+  Output_Variables:
+  - "!DM.RFSTDTC"
+Source:
+  Class: "Findings"
+  Domain: "PC"
+  Variable: "PCENDY"
+  Plain_Text: "On a pooled PC record, a populated PCENDY must equal the study day\
+    \ derived from PCENDTC and the RFSTDTC of at least one pool member."
+  Severity: "Error"
+  Rationale: "The pooled grain of 1225, in COREJ-SEND-0963's shape: fires only where\
+    \ PCENDY agrees with no member. No VISITDY exemption: 3.0's mixed-pool sentence\
+    \ (§4.4.4 p. 30:45–48) names --DY, and VISITDY plans the collection, not its end."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1226"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1226"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1226"
+        Version: "1"
+      Version: "1.0"

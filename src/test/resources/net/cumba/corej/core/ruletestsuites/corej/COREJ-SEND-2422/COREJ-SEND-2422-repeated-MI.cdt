@@ -1,0 +1,31 @@
+#!RuleTest
+#test COREJ-SEND-2422 expect=violation domain=MI
+#note "row 1: MIRESMOD QVAL repeats MISEV MILD; row 2 a different modifier"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset MI
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col MISEQ   type=Num
+col MISEV   type=Char
+---
+123 | MI | 123-01 | 1 | MILD
+123 | MI | 123-01 | 2 | MILD
+---
+dataset SUPPMI
+col STUDYID  type=Char
+col RDOMAIN  type=Char
+col USUBJID  type=Char
+col IDVAR    type=Char
+col IDVARVAL type=Char
+col QNAM     type=Char
+col QLABEL   type=Char
+col QVAL     type=Char
+col QORIG    type=Char
+---
+123 | MI | 123-01 | MISEQ | 1 | MIRESMOD | Result Modifiers | MILD | COLLECTED
+123 | MI | 123-01 | MISEQ | 2 | MIRESMOD | Result Modifiers | Hepatocellular | COLLECTED
+---

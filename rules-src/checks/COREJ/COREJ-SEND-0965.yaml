@@ -1,0 +1,40 @@
+Core:
+  Id: "COREJ-SEND-0965"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when DDTESTCD is populated with a value other than 'DEATHD'."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DD"
+Requirements:
+  Variables:
+    All:
+    - "DDTESTCD:C"
+Check:
+  expression: >-
+    not empty(DDTESTCD) and DDTESTCD != "DEATHD"
+Outcome:
+  Message: "DDTESTCD is not 'DEATHD'; in the DD domain the value should always be\
+    \ DEATHD."
+Source:
+  Class: "Findings"
+  Domain: "DD"
+  Variable: "DDTESTCD"
+  Plain_Text: "DDTESTCD should always be \"DEATHD\"."
+  Severity: "Warning"
+  Rationale: "A 3.0-only value rule; 3.1 deleted the sentence (3.1 change history\
+    \ p. 255:21), so no later leg."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0965"
+        Version: "1"
+      Version: "1.0"

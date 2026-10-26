@@ -1,0 +1,58 @@
+Core:
+  Id: "COREJ-SEND-3912"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when --DRVFL is populated with a value other than Y."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+  Domains:
+    Exclude:
+    - "CV"
+    - "EG"
+    - "LB"
+    - "PC"
+    - "RE"
+    - "VS"
+Requirements:
+  Variables:
+    All:
+    - "--DRVFL:C"
+Check:
+  expression: >-
+    not empty(--DRVFL) and --DRVFL != "Y"
+Outcome:
+  Message: "--DRVFL holds a value other than Y; a derived record has --DRVFL = Y and\
+    \ other records leave it empty."
+Source:
+  Class: "FINDINGS"
+  Domain: "ALL except CV, EG, LB, PC, RE, VS"
+  Variable: "--DRVFL"
+  Plain_Text: "A populated --DRVFL should be \"Y\"."
+  Severity: "Warning"
+  Rationale: "§4.5.5 names \"Y\" as the flag of a derived record. 3.0 retired (Q70\
+    \ (a)): SENDIG 3.0 has no Derived Records section (its §4.5.5 is Supplemental\
+    \ Reason Variables, p. 37:47) — the sentence is new at 3.1 (p. 40:45); 3.0's per-domain\
+    \ cells carry their own instances."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3912"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3912"
+        Version: "1"
+      Version: "1.0"

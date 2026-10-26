@@ -1,0 +1,60 @@
+Core:
+  Id: "COREJ-SEND-1218"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PCREASEX is populated and PCEXCLFL is empty, absent\
+  \ or not 'Y'."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PC"
+Requirements:
+  Variables:
+    All:
+    - "PCREASEX"
+Check:
+  expression: >-
+    not empty(PCREASEX) and (empty(PCEXCLFL) or PCEXCLFL != "Y")
+Outcome:
+  Message: "PCREASEX is populated but PCEXCLFL is not 'Y'; the reason for exclusion\
+    \ is used only when PCEXCLFL is Y."
+  Message_Folded: "PCEXCLFL absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: PCREASEX is populated\
+    \ but PCEXCLFL is not 'Y'; the reason for exclusion is used only when PCEXCLFL\
+    \ is Y."
+Source:
+  Class: "Findings"
+  Domain: "PC"
+  Variable: "PCREASEX, PCEXCLFL"
+  Plain_Text: "Where PCREASEX is populated, PCEXCLFL must be \"Y\"."
+  Severity: "Error"
+  Rationale: "As CL COREJ-SEND-0940: PCEXCLFL the SUBJECT, read ungated through an\
+    \ empty() arm (lesson 6)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1218"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1218"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1218"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,72 @@
+Core:
+  Id: "COREJ-SEND-3901"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when --ORRES is empty on a Findings record whose --STAT\
+  \ is not NOT DONE."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+  Domains:
+    Exclude:
+    - "CL"
+    - "PM"
+Requirements:
+  Variables:
+    All:
+    - "--ORRES"
+Check:
+  expression: >-
+    empty(--ORRES) and (empty(--STAT) or --STAT != "NOT DONE")
+Outcome:
+  Message: "--ORRES is empty but --STAT is not 'NOT DONE'; --ORRES should always be\
+    \ populated, except when --STAT is NOT DONE."
+  Message_Folded: "--ORRES not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: --ORRES is empty but --STAT is not\
+    \ 'NOT DONE'; --ORRES should always be populated, except when --STAT is NOT DONE."
+  Keep_Row_Findings:
+  - "--STAT"
+Source:
+  Class: "FINDINGS"
+  Domain: "ALL except CL, PM"
+  Variable: "--ORRES, --STAT"
+  Plain_Text: "On a Findings record --ORRES should be populated unless --STAT is \"\
+    NOT DONE\"."
+  Severity: "Warning"
+  Rationale: "The general-class sentence; its only exception is a NOT DONE record\
+    \ (SEND rule: an IG example never relaxes it, Q6·B26). Roles: --ORRES the SUBJECT,\
+    \ gated (an absent column is the Expected-presence entry's finding); --STAT an\
+    \ EXEMPTION (NOT DONE excuses the empty result), read ungated and kept per row\
+    \ — with no --STAT column no record is marked not done, so every empty --ORRES\
+    \ is its own finding (the duplicate CDISC-SEND-0085.1, owner 2026-10-12: --STAT\
+    \ an EXEMPTION, Type 1)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3901"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3901"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3901"
+        Version: "1"
+      Version: "1.0"

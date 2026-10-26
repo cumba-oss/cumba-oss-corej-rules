@@ -1,0 +1,27 @@
+#!RuleTest
+#test COREJ-SEND-0630 expect=violation domain=DM
+#note "TA present, ARMCD absent: one folded dataset finding"
+#library-ref standard=sendig version=3-0
+#runLevel Info
+#expectViolationCount 1
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col SETCD   type=Char
+---
+ABC | DM | A1 | 1
+---
+dataset TA
+col STUDYID type=Char
+col DOMAIN  type=Char
+col ARMCD   type=Char
+col ARM     type=Char
+col TAETORD type=Num
+col ETCD    type=Char
+col ELEMENT type=Char
+---
+ABC | TA | 1 | Control | 1 | GP1 | Control
+ABC | TA | 2 | Low | 1 | GP2 | Low dose
+ABC | TA | 3 | High | 1 | GP3 | High dose
+---

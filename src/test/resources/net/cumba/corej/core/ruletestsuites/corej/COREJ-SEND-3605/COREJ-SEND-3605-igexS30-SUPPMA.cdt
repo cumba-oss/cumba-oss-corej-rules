@@ -1,0 +1,32 @@
+#!RuleTest
+#test COREJ-SEND-3605 expect=noViolation domain=SUPPMA
+#note "IG-example stamp: scenarios/igex-bases/SUPPMA-SENDIG-3.0.body (sha256 58579468cead) — tools/stamp-igex.py; edit the base, not this file"
+# SENDIG 3.0 SUPP-- §8.5.1.1 Example 1 p. 235 (suppma.xpt, 2 rows as printed; Example 2 SUPPLB, pooled, is a hand scenario). Exp columns USUBJID, IDVAR, IDVARVAL present.
+#   Labels: every standard variable carries its SENDIG Library label (metadata-store product, by script; SEND fix pass FIX-D 2026-10-23, review W4-A M1) — the IG prints none.
+#   Parent dataset MA is MINIMAL and invented (the record with MASPID MASS A) so that the referential entries run on the stamp.
+#library-ref standard=sendig version=3-0
+#runLevel Info
+dataset SUPPMA class=RELATIONSHIP
+col STUDYID  type=Char label="Study Identifier"
+col RDOMAIN  type=Char label="Related Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col IDVAR    type=Char label="Identifying Variable"
+col IDVARVAL type=Char label="Identifying Variable Value"
+col QNAM     type=Char label="Qualifier Variable Name"
+col QLABEL   type=Char label="Qualifier Variable Label"
+col QVAL     type=Char label="Data Value"
+col QORIG    type=Char label="Origin"
+col QEVAL    type=Char label="Evaluator"
+---
+1996001 | MA | 199601-101 | MASPID | MASS A | MASSWDTH | Mass Width | 6 mm | COLLECTED | PATHOLOGIST
+1996001 | MA | 199601-101 | MASPID | MASS A | MASSLGTH | Mass Length | approximately 8 mm | COLLECTED | PATHOLOGIST
+---
+dataset MA
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col MASEQ   type=Num label="Sequence Number"
+col MASPID  type=Char label="Mass Identifier"
+---
+1996001 | MA | 199601-101 | 1 | MASS A
+---

@@ -1,0 +1,50 @@
+Core:
+  Id: "COREJ-SEND-0343"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a populated COVALn column's label is not Comment\
+  \ followed by the same number."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CO"
+Check:
+  expression: >-
+    upper(varname()) =~ /^COVAL[1-9][0-9]*$/ and not empty(value()) and upper(var_label(varname()))
+    != upper(concat("COMMENT", substring(varname(), 6)))
+Outcome:
+  Message: "The label of this COVALn column is not Comment followed by its number;\
+    \ when using COVAL1-COVALn, the variable label should match the corresponding\
+    \ variable name (e.g., Comment1, Comment2)."
+Source:
+  Class: "Special-Purpose"
+  Domain: "CO"
+  Variable: "COVAL1–COVALn"
+  Plain_Text: "A used continuation column COVALn carries the label Comment followed\
+    \ by the same number (COVAL1 Comment1)."
+  Severity: "Warning"
+  Rationale: "The IG's examples (Comment1, Comment2) fix the form: COVAL's label Comment\
+    \ and the column's number. Compared case-insensitively. Judged on populated cells\
+    \ (when using). No 3.0 leg (CARRY-ABSENT-AT-3.0, Q70 (a)): 3.0's assumption 4\
+    \ (p. 44:16–17) has no note; the 3.1 cite p. 47:18–19 is read and confirmed."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0343"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0343"
+        Version: "1"
+      Version: "1.0"

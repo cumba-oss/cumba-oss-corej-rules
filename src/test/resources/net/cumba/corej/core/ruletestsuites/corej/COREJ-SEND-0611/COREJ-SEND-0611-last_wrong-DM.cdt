@@ -1,0 +1,30 @@
+#!RuleTest
+#test COREJ-SEND-0611 expect=violation domain=DM
+#note "A2 RFXENDTC 2008-04-09 is neither latest EXENDTC nor EXSTDTC; A3 has no EXENDTC and takes the latest EXSTDTC"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset DM
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col RFXENDTC type=Char
+---
+ABC | DM | A1 | 2008-04-09T09:10
+ABC | DM | A2 | 2008-04-09
+ABC | DM | A3 | 2008-04-11T09:00
+---
+dataset EX
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col EXSEQ   type=Num
+col EXSTDTC type=Char
+col EXENDTC type=Char
+---
+ABC | EX | A1 | 1 | 2008-04-08T09:00 | 2008-04-08T09:10
+ABC | EX | A1 | 2 | 2008-04-09T09:00 | 2008-04-09T09:10
+ABC | EX | A2 | 1 | 2008-04-10T09:00 | 2008-04-10T09:10
+ABC | EX | A3 | 1 | 2008-04-11T09:00 | 
+---

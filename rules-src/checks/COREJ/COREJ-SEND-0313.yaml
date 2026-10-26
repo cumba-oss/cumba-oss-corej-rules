@@ -1,0 +1,61 @@
+Core:
+  Id: "COREJ-SEND-0313"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a RELREC or SUPP-- record has both POOLID and USUBJID\
+  \ populated."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RELREC"
+    - "SUPP--"
+Requirements:
+  Variables:
+    All:
+    - "POOLID"
+    - "USUBJID"
+Check:
+  expression: >-
+    not empty(POOLID) and not empty(USUBJID)
+Outcome:
+  Message: "Both POOLID and USUBJID are populated on this record; if POOLID is entered,\
+    \ USUBJID must be empty."
+Source:
+  Domain: "RELREC, SUPP--"
+  Variable: "USUBJID"
+  Plain_Text: "A RELREC or SUPP-- record with POOLID populated has USUBJID empty."
+  Severity: "Error"
+  Rationale: "The cell's second clause. 3.0's RELREC and SUPP-- POOLID cells (p. 230:20,\
+    \ 234:17) only name the identifier; the 3.0 leg rests on §8.7's pooling sentence\
+    \ (p. 238:8), which is not restricted to a domain and is read for every dataset\
+    \ that carries POOLID (the 3.0 RELREC and SUPP-- tables do), as PP COREJ-SEND-1353.\
+    \ Roles: USUBJID the SUBJECT read by not empty; POOLID a TRIGGER read by a positive\
+    \ leaf (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0313"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0313"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0313"
+        Version: "1"
+      Version: "1.0"

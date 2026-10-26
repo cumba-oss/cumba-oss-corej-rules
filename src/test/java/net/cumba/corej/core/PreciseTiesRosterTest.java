@@ -60,14 +60,31 @@ class PreciseTiesRosterTest
                     // "kept the check and its bindings") carry the same precise ties.
                     Map.entry("COREJ-SDTM-1323 $min_ex_exstdtc", 1),
                     Map.entry("COREJ-SDTM-1324 $max_ex_exendtc", 1),
-                    Map.entry("COREJ-SDTM-1324 $max_ex_exstdtc", 1)));
+                    Map.entry("COREJ-SDTM-1324 $max_ex_exstdtc", 1),
+                    // SEND COREJ unit (PLAN-corej-send-family phase 1, 2026-10-26): the EX
+                    // reference-date ports of CDISC-SEND-0305 / 0306 (catalog send/DM.md
+                    // Equivalences; first / earliest and last / latest dose bindings) carry the
+                    // same precise ties.
+                    Map.entry("COREJ-SEND-0609 $min_ex_exstdtc", 1),
+                    Map.entry("COREJ-SEND-0610 $first_exstdtc", 1),
+                    Map.entry("COREJ-SEND-0610 $min_ex_exstdtc", 1),
+                    Map.entry("COREJ-SEND-0610 $pool_min_exstdtc", 2),
+                    Map.entry("COREJ-SEND-0611 $max_ex_exendtc", 1),
+                    Map.entry("COREJ-SEND-0611 $max_ex_exstdtc", 1),
+                    Map.entry("COREJ-SEND-0612 $last_exendtc", 1),
+                    Map.entry("COREJ-SEND-0612 $last_exstdtc", 1),
+                    Map.entry("COREJ-SEND-0612 $max_ex_exendtc", 1),
+                    Map.entry("COREJ-SEND-0612 $max_ex_exstdtc", 1),
+                    Map.entry("COREJ-SEND-0612 $pool_max_exendtc", 2),
+                    Map.entry("COREJ-SEND-0612 $pool_max_exstdtc", 2)));
 
     /**
      * The twenty calls the plan's §4.2 names, plus three since 2026-10-17 and three COREJ calls
      * since 2026-10-25 (the DM ports 1323 / 1324): the -B arms CDISC-SEND-0305-B / 0306-B copy
      * their -A siblings' bindings (owner batch 11 #42 (b) by precedent).
      */
-    private static final int EXPECTED_PRECISE_CALLS = 26; // 23 -> 26, COREJ landing 2026-10-25
+    // 26 -> 41, SEND COREJ unit 2026-10-26: the 15 calls of COREJ-SEND-0609 - 0612 in the roster.
+    private static final int EXPECTED_PRECISE_CALLS = 41; // 23 -> 26, COREJ landing 2026-10-25
                                                           // (1323 / 1324)
 
     /**

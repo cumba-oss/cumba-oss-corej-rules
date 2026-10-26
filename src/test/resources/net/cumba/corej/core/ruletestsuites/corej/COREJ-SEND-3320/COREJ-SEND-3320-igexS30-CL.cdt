@@ -1,0 +1,29 @@
+#!RuleTest
+#test COREJ-SEND-3320 expect=skipped domain=CL
+#note "IG-example stamp: scenarios/igex-bases/CL-SENDIG-3.0.body (sha256 b8089d4d7732) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/igex-bases/CL-SENDIG-3.0.overrides.tsv): L12: the base binds no CT package and carries a codelist-bound variable; bound CT only, so the rule SKIPS (no self-selected package). Firing and silent cases are hand-written with a bound package.
+# SENDIG 3.0 §6.3.3.2 CL Example 1, p. 72 (6 rows, as printed; rendered; the CO record is not carried). Exp columns all present (USUBJID, CLORRES, CLSTRESC, CLLOC (empty), VISITDY, CLDTC); 3.0 prints VISITDY where 3.1 prints CLDY/CLNOMDY.
+#   Labels: every standard variable carries its SENDIG Library label (metadata-store product, by script; SEND fix pass FIX-D 2026-10-23, review W4-A M1) — the IG prints none.
+#library-ref standard=sendig version=3-0
+#runLevel Info
+dataset CL
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col CLSEQ    type=Num label="Sequence Number"
+col CLTESTCD type=Char label="Test Short Name"
+col CLTEST   type=Char label="Test Name"
+col CLCAT    type=Char label="Category for Clinical Observations"
+col CLORRES  type=Char label="Result or Findings as Collected"
+col CLSTRESC type=Char label="Standardized Result in Character Format"
+col CLLOC    type=Char label="Location of a Finding"
+col VISITDY  type=Num label="Planned Study Day of Collection"
+col CLDTC    type=Char label="Start Date/Time of Observation"
+---
+13456 | CL | 13456-01 | 1 | AG | Activity/Gait | CLINICAL SIGNS | Difficulty Walking | Difficulty Walking |  | 7 | 2003-01-20T15:44:42
+13456 | CL | 13456-01 | 2 | AC | Appearance and Condition | CLINICAL SIGNS | Pale | Pale |  | 7 | 2003-01-20T15:45:39
+13456 | CL | 13456-01 | 3 | EY | Eyes | CLINICAL SIGNS | Squinting | Squinting |  | 7 | 2003-01-20T15:45:55
+13456 | CL | 13456-02 | 1 | GO | General Observations | CLINICAL SIGNS | Salivation | Salivation |  | 15 | 2003-01-28T15:44:42
+13456 | CL | 13456-02 | 2 | GO | General Observations | CLINICAL SIGNS | Tremors; >10 mins | Tremors |  | 15 | 2003-01-28T15:44:42
+13456 | CL | 13456-03 | 1 | GO | General Observations | CLINICAL SIGNS | Normal | NORMAL |  | 15 | 2003-01-28T15:48:09
+---

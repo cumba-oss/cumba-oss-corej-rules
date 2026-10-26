@@ -1,0 +1,64 @@
+Core:
+  Id: "COREJ-SEND-2156"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when LBELTM is populated with a value that is not a valid\
+  \ ISO 8601 duration, a leading minus sign allowed."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "LB"
+Requirements:
+  Variables:
+    All:
+    - "LBELTM"
+Check:
+  expression: >-
+    not empty(LBELTM) and not is_valid_duration(LBELTM, negative=true)
+Outcome:
+  Message: "LBELTM is not a valid ISO 8601 duration; the planned elapsed time relative\
+    \ to LBTPTREF must be represented as an ISO 8601 duration, with a leading minus\
+    \ sign for a time before the reference (for example '-P15M')."
+Source:
+  Class: "Findings"
+  Domain: "LB"
+  Variable: "LBELTM"
+  Plain_Text: "LBELTM, when populated, must be a valid ISO 8601 duration; a leading\
+    \ minus sign is allowed."
+  Severity: "Error"
+  Rationale: "A format whose example is negative (\"- P15M\"): negative=true (CL COREJ-SEND-0948).\
+    \ The printed space after the sign is the layer's typography. The 3.1.1 example\
+    \ \"- P15M\" (15 months) beside its gloss 15 minutes is an IG erratum; the format\
+    \ is valid either way. IG Example 2 row 1 carries -P15M; its rows 2–3 print P8H\
+    \ / P16H — hours without the T designator, not ISO 8601 — which the rule reports.\
+    \ P8H is also the LBELTM cell's own second example (3.1.1 p. 94:17, 3.1 p. 91:22,\
+    \ 3.0 p. 92:57): the cell's \"Represented as an ISO 8601 duration\" governs its\
+    \ example (Q6·B26); the upstream C-row cites the cell."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2156"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2156"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2156"
+        Version: "1"
+      Version: "1.0"

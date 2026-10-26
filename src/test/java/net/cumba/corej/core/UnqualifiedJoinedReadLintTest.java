@@ -166,8 +166,13 @@ class UnqualifiedJoinedReadLintTest
     // ADaM 187 -> 251, SDTM 417 -> 649, COREJ landing 2026-10-25: the COREJ (rule, package) pairs
     // carrying
     // Match_Datasets (ADaM 64, SDTM 232); FLAGS stayed 0.
+    // SEND 186 -> 326, SEND COREJ unit (PLAN-corej-send-family phase 1, 2026-10-26): the
+    // COREJ-SEND (rule, package) pairs carrying Match_Datasets (+140); FLAGS stayed 0. Itemised
+    // from rules-src (REVIEW-SEND L3): exactly the 51 rules JoinKeyDeclarationLintTest's
+    // EXPECTED_ORDINARY names, each in its SENDIG packages: 3 each, 2 in 0062, 0063, 0946, 0962,
+    // 0963, 1616, 1617, 1917, 1918, 2188, 2419, 1 in 0964 (39 x 3 + 11 x 2 + 1 = 140).
     private static final Map<String, Integer> EXPECTED_REACH = Map.of("ADaM", 251, "SDTM", 649,
-            "SEND", 186);
+            "SEND", 326);
 
     // SEND 6 -> 9 -> 6 on 2026-09-30 (PLAN-rprfdy-offset-tp-join). Phase 4 gave CDISC-SEND-0401/
     // 0402/0403 read_value(RPRFDY, domain="TP", group=[DM.RPATHCD, RPHASE], mode="MAX"), and the
@@ -189,8 +194,12 @@ class UnqualifiedJoinedReadLintTest
     // SDTM 14 -> 22, COREJ landing 2026-10-25: 8 COREJ (rule, package, bare read) candidates; each
     // is
     // then cleared by the join / declaration tests below (FLAGS stay 0).
+    // SEND 2 -> 6, SEND COREJ unit (PLAN-corej-send-family phase 1, 2026-10-26): COREJ-SEND-0346
+    // (CO, its POOLDEF -> DM join) reads VISITDY bare in all three SENDIG packages and POOLID in
+    // sendig-3-0, which no scoped dataset defines - itemised by a probe print 2026-10-26; each is
+    // cleared by the join / declaration tests below (FLAGS stay 0).
     private static final Map<String, Integer> EXPECTED_CANDIDATES = Map.of("ADaM", 5, "SDTM", 22,
-            "SEND", 2);
+            "SEND", 6);
 
     private static final Map<String, Integer> EXPECTED_UNRESOLVED = Map.ofEntries(
             Map.entry("adam/adamig-1-0\t&DOM&", 1), Map.entry("adam/adamig-1-1\t&DOM&", 1),
@@ -232,7 +241,11 @@ class UnqualifiedJoinedReadLintTest
             // COREJ landing 2026-10-25: the SE ports of CDISC-CG0218 / CG0217 declare the same
             // reads
             // (catalog round 15, R-DECLARED), in the one package each ships in.
-            "COREJ-SDTM-0092\tEPOCH\tSE\tAll", 1, "COREJ-SDTM-0093\tTAETORD\tSE\tAll", 1);
+            "COREJ-SDTM-0092\tEPOCH\tSE\tAll", 1, "COREJ-SDTM-0093\tTAETORD\tSE\tAll", 1,
+            // SEND COREJ unit 2026-10-26: COREJ-SEND-0346 reads POOLID on CO, which the SENDIG 3.0
+            // CO table does not define; the POOLDEF join carries it and the rule declares it in
+            // Requirements.Variables.All (an absent CO.POOLID SKIPs), in sendig-3-0 only.
+            "COREJ-SEND-0346\tPOOLID\tPOOLDEF\tAll", 1);
 
     /**
      * One library dataset (SDTM/SEND) or data structure (ADaM) a rule's scope may select, or a join

@@ -1,0 +1,60 @@
+Core:
+  Id: "COREJ-SEND-1362"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PPREASND is populated and PPSTAT is empty, absent\
+  \ or not 'NOT DONE'."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PP"
+Requirements:
+  Variables:
+    All:
+    - "PPREASND"
+Check:
+  expression: >-
+    not empty(PPREASND) and (empty(PPSTAT) or PPSTAT != "NOT DONE")
+Outcome:
+  Message: "PPREASND is populated but PPSTAT is not 'NOT DONE'; PPREASND is used in\
+    \ conjunction with PPSTAT when its value is NOT DONE."
+  Message_Folded: "PPSTAT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: PPREASND is populated but\
+    \ PPSTAT is not 'NOT DONE'; PPREASND is used in conjunction with PPSTAT when its\
+    \ value is NOT DONE."
+Source:
+  Class: "Findings"
+  Domain: "PP"
+  Variable: "PPSTAT, PPREASND"
+  Plain_Text: "Where PPREASND is populated, PPSTAT must be \"NOT DONE\"."
+  Severity: "Error"
+  Rationale: "As CL COREJ-SEND-0938 (lesson 6): PPSTAT the SUBJECT, read ungated through\
+    \ an empty() arm and folded."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1362"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1362"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1362"
+        Version: "1"
+      Version: "1.0"

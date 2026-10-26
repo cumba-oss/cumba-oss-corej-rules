@@ -1,0 +1,58 @@
+Core:
+  Id: "COREJ-SEND-0017"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the TX records of one trial set code (SETCD) carry\
+  \ more than one set description (SET)."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TX"
+Requirements:
+  Variables:
+    All:
+    - "SETCD"
+    - "SET"
+Check:
+  expression: >-
+    has_multiple_values_for(SET, SETCD)
+Outcome:
+  Message: "This SETCD carries more than one SET in TX; each trial set must be identified\
+    \ by a SETCD that is unique within the trial."
+Source:
+  Class: "Trial Design"
+  Domain: "TX"
+  Variable: "SETCD, SET"
+  Plain_Text: "All TX records of one SETCD carry the same SET."
+  Severity: "Error"
+  Rationale: "A SETCD that names two set descriptions names two sets. The converse\
+    \ (two codes, one description) is allowed by the sentence and is the subject of\
+    \ TX assumption 8 (COREJ-SEND-0036)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0017"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0017"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0017"
+        Version: "1"
+      Version: "1.0"

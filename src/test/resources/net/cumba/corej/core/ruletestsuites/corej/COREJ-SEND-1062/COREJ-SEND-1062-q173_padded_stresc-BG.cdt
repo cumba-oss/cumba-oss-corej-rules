@@ -1,0 +1,16 @@
+#!RuleTest
+#test COREJ-SEND-1062 expect=noViolation domain=BG
+#note "Q173 / G-206: row 2 BGSTRESC with leading blanks (SAS-padded 12.5) is not numeric, so BGSTRESN is not required - silent; row 1 numeric with BGSTRESN"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+dataset BG
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col BGSEQ    type=Num
+col BGSTRESC type=Char
+col BGSTRESN type=Num
+---
+ABC | BG | ABC-001-001 | 1 | 58.3 | 58.3
+ABC | BG | ABC-001-001 | 2 | "  12.5" | 
+---

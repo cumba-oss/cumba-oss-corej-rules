@@ -1,0 +1,61 @@
+Core:
+  Id: "COREJ-SEND-3626"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --ENDY is populated on at least one record of a\
+  \ dataset that does not contain --ENDTC."
+Sensitivity: "Dataset"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Exclude:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "--ENDY"
+    None:
+    - "--ENDTC"
+Check:
+  expression: >-
+    not empty(--ENDY)
+Outcome:
+  Message: "--ENDY is populated but the dataset does not contain --ENDTC; a study\
+    \ day is determined from the date portion of its date/time variable, so a dataset\
+    \ that reports --ENDY must carry --ENDTC."
+Source:
+  Domain: "ALL except DM"
+  Variable: "--ENDTC, --ENDY"
+  Plain_Text: "A dataset in which --ENDY is populated on any record carries --ENDTC,\
+    \ from which that study day is determined."
+  Severity: "Error"
+  Rationale: "Port of FDA-SE9710 (shape kept: the dataset-level gate on the absent\
+    \ column, one finding per dataset; DM excluded as the source excludes it). The\
+    \ SDTM twin is COREJ-SDTM-1192."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3626"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3626"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3626"
+        Version: "1"
+      Version: "1.0"

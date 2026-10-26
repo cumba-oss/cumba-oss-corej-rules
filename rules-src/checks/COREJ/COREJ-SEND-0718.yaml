@@ -1,0 +1,82 @@
+Core:
+  Id: "COREJ-SEND-0718"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when POOLID is populated, EXENDY is populated, the date\
+  \ portion of EXENDTC is complete, and EXENDY differs from the study day derived\
+  \ from EXENDTC and the RFSTDTC in DM of every member of the pool."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "EX"
+Requirements:
+  Variables:
+    All:
+    - "EXENDY"
+    - "EXENDTC"
+    - "POOLID"
+    - "POOLDEF.USUBJID"
+    - "DM.RFSTDTC"
+    All_Or_None:
+    - - "POOLID"
+      - "POOLDEF.POOLID"
+    - - "POOLDEF.USUBJID"
+      - "DM.USUBJID"
+  Datasets:
+  - "POOLDEF"
+  - "DM"
+Match_Datasets:
+- Name: "POOLDEF"
+  Keys:
+  - "POOLID"
+  Join_Type: "inner"
+- Name: "DM"
+  Keys:
+  - "POOLDEF.USUBJID"
+  Join_Type: "inner"
+Check:
+  expression: >-
+    not empty(POOLID) and not empty(EXENDY) and is_complete_date_part(EXENDTC) and
+    all(joined(is_complete_date_part(DM.RFSTDTC) and EXENDY != dy(EXENDTC, DM.RFSTDTC)))
+Outcome:
+  Message: "EXENDY on this pooled record matches the study day of no pool member;\
+    \ the study day must be relative to the sponsor-defined RFSTDTC in DM of the subjects\
+    \ that make up the pool."
+  Output_Variables:
+  - "!DM.RFSTDTC"
+Source:
+  Class: "Interventions"
+  Domain: "EX"
+  Variable: "EXENDY"
+  Plain_Text: "On a pooled EX record, a populated EXENDY must equal the study day\
+    \ derived from EXENDTC and the RFSTDTC of at least one pool member."
+  Severity: "Error"
+  Rationale: "The pooled grain of COREJ-SEND-0717, in COREJ-SEND-0716's shape."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0718"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0718"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0718"
+        Version: "1"
+      Version: "1.0"

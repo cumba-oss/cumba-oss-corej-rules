@@ -1,0 +1,26 @@
+#!RuleTest
+#test COREJ-SEND-0036 expect=violation domain=TX
+#note "twins same set"
+#library standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 4
+#expectViolationAt row=1
+#expectViolationAt row=2
+#expectViolationAt row=3
+#expectViolationAt row=4
+dataset TX
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col SETCD    type=Char
+col SET      type=Char
+col TXSEQ    type=Num
+col TXPARMCD type=Char
+col TXPARM   type=Char
+col TXVAL    type=Char
+---
+EXP1 | TX | 1 | Control Group | 1 | ARMCD | Arm Code | 1
+EXP1 | TX | 1 | Control Group | 2 | TRTDOS | Dose Level | 0
+EXP1 | TX | 2 | Control Group | 3 | ARMCD | Arm Code | 1
+EXP1 | TX | 2 | Control Group | 4 | TRTDOS | Dose Level | 0
+EXP1 | TX | 3 | Low | 5 | ARMCD | Arm Code | 2
+---

@@ -1,0 +1,59 @@
+Core:
+  Id: "COREJ-SEND-2168"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when LBORRES is populated and LBSTRESC is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "LB"
+Requirements:
+  Variables:
+    All:
+    - "LBORRES"
+Check:
+  expression: >-
+    not empty(LBORRES) and empty(LBSTRESC)
+Outcome:
+  Message: "LBORRES holds a result but LBSTRESC is empty; LBSTRESC contains the result\
+    \ value for all findings, copied or derived from LBORRES."
+  Message_Folded: "LBSTRESC absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: LBORRES holds a result\
+    \ but LBSTRESC is empty; LBSTRESC contains the result value for all findings,\
+    \ copied or derived from LBORRES."
+Source:
+  Class: "Findings"
+  Domain: "LB"
+  Variable: "LBSTRESC"
+  Plain_Text: "Where LBORRES is populated, LBSTRESC must be populated."
+  Severity: "Error"
+  Rationale: "As BG COREJ-SEND-1061: an original result has a standard-format copy.\
+    \ LBSTRESC the SUBJECT (folded), LBORRES a gated TRIGGER."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2168"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2168"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2168"
+        Version: "1"
+      Version: "1.0"

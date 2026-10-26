@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SEND-2411 expect=violation domain=MI
+#note "row 2 is not NOT DONE and has no MISTRESC; row 3 is NOT DONE"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset MI
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col MISTAT   type=Char
+col MISTRESC type=Char
+---
+123 | MI | 123-01 |  | AMYLOID
+123 | MI | 123-01 |  | 
+123 | MI | 123-01 | NOT DONE | 
+---

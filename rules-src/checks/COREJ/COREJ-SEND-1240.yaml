@@ -1,0 +1,40 @@
+Core:
+  Id: "COREJ-SEND-1240"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PCUSCHFL is 'Y' and PCELTM is populated."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PC"
+Requirements:
+  Variables:
+    All:
+    - "PCUSCHFL:C"
+    - "PCELTM"
+Check:
+  expression: >-
+    PCUSCHFL == "Y" and not empty(PCELTM)
+Outcome:
+  Message: "PCELTM is populated on an unscheduled PC record (PCUSCHFL = Y); for unscheduled\
+    \ tests the planned fields are left empty."
+Source:
+  Class: "Findings"
+  Domain: "PC"
+  Variable: "PCELTM"
+  Plain_Text: "Where PCUSCHFL is \"Y\", PCELTM is empty."
+  Severity: "Error"
+  Rationale: "The PCELTM operand of 1238's sentence; Example 1 leaves it empty (p.\
+    \ 126:23)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1240"
+        Version: "1"
+      Version: "1.0"

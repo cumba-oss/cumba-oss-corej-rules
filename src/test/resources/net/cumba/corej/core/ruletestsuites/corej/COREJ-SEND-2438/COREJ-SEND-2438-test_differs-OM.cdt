@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SEND-2438 expect=violation domain=OM
+#note "rows 1-2: WEIGHT carries two long names"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset OM
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col OMTESTCD type=Char
+col OMTEST   type=Char
+---
+MOCK | OM | SUB1 | WEIGHT | Weight
+MOCK | OM | SUB1 | WEIGHT | Weight X
+MOCK | OM | SUB1 | OWBW | Organ to Body Weight Ratio
+---

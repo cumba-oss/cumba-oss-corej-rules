@@ -1,0 +1,61 @@
+Core:
+  Id: "COREJ-SEND-1837"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when VSSTRESU is populated and VSSTRESC is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "VS"
+Requirements:
+  Variables:
+    All:
+    - "VSSTRESU"
+Check:
+  expression: >-
+    not empty(VSSTRESU) and empty(VSSTRESC)
+Outcome:
+  Message: "VSSTRESU is populated but VSSTRESC is empty; VSSTRESU is the standardized\
+    \ unit used for VSSTRESC and VSSTRESN, so VSSTRESC must be populated wherever\
+    \ VSSTRESU is."
+  Message_Folded: "VSSTRESC absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: VSSTRESU is populated\
+    \ but VSSTRESC is empty; VSSTRESU is the standardized unit used for VSSTRESC and\
+    \ VSSTRESN, so VSSTRESC must be populated wherever VSSTRESU is."
+Source:
+  Class: "Findings"
+  Domain: "VS"
+  Variable: "VSSTRESC"
+  Plain_Text: "Where VSSTRESU is populated, VSSTRESC must be populated."
+  Severity: "Error"
+  Rationale: "Q80, SDTM COREJ-SDTM-0619: a standard unit with no standard result cannot\
+    \ be reconciled; VSSTRESC holds all results. VSSTRESC is the SUBJECT, ungated\
+    \ with Message folded; VSSTRESU a gated TRIGGER."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1837"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1837"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1837"
+        Version: "1"
+      Version: "1.0"

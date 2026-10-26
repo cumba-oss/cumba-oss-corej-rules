@@ -1,0 +1,48 @@
+#!RuleTest
+#test COREJ-SEND-0346 expect=noViolation domain=CO
+#note "members differ (84 / 83); CODY 83 agrees with one member"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+dataset CO
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col RDOMAIN  type=Char
+col USUBJID  type=Char
+col POOLID   type=Char
+col COSEQ    type=Num
+col IDVAR    type=Char
+col IDVARVAL type=Char
+col COVAL    type=Char
+col CODTC    type=Char
+col CODY     type=Num
+col VISITDY  type=Num
+---
+S1 | CO | CL |  | P1 | 1 | CLSEQ | 7 | note | 2006-07-19 | 83 | 
+---
+dataset CL
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col POOLID  type=Char
+col CLSEQ   type=Num
+---
+S1 | CL | S1-01 |  | 5
+S1 | CL |  | P1 | 7
+---
+dataset POOLDEF
+col STUDYID type=Char
+col POOLID  type=Char
+col USUBJID type=Char
+---
+S1 | P1 | S1-01
+S1 | P1 | S1-02
+---
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+S1 | DM | S1-01 | 2006-04-27
+S1 | DM | S1-02 | 2006-04-28
+---

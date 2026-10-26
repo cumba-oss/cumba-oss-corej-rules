@@ -1,0 +1,46 @@
+Core:
+  Id: "COREJ-SEND-1246"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when PCSTRESN and PCLLOQ are populated and PCSTRESN\
+  \ is below PCLLOQ."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "PC"
+Requirements:
+  Variables:
+    All:
+    - "PCSTRESN:N"
+    - "PCLLOQ:N"
+Check:
+  expression: >-
+    not empty(PCSTRESN) and not empty(PCLLOQ) and PCSTRESN < PCLLOQ
+Outcome:
+  Message: "PCSTRESN is below PCLLOQ; results beyond the limits of quantitation should\
+    \ be represented with BLQ in PCSTRESC, and PCSTRESN left empty."
+Source:
+  Class: "Findings"
+  Domain: "PC"
+  Variable: "PCSTRESC, PCSTRESN"
+  Plain_Text: "A standardized result below the lower limit of quantitation should\
+    \ be represented by \"BLQ\", not by a number in PCSTRESN."
+  Severity: "Warning"
+  Rationale: "PCLLOQ is stated in PCSTRESU's units (its cell), so a PCSTRESN below\
+    \ it is a result below the limit, which 3.1.1 represents with BLQ (and an empty\
+    \ PCSTRESN, 1209). Above the limit is not decidable: PC has no upper limit variable.\
+    \ 3.1 and 3.0 name no term (their cells show <2), so no leg there. Roles: both\
+    \ OPERANDs (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1246"
+        Version: "1"
+      Version: "1.0"

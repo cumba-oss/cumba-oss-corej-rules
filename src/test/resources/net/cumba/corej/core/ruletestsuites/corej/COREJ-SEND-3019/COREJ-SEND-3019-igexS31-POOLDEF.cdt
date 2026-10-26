@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SEND-3019 expect=violation domain=POOLDEF
+#note "IG-example stamp: scenarios/igex-bases/POOLDEF-SENDIG-3.1.body (sha256 d75a7f518ae9) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/igex-bases/POOLDEF-SENDIG-3.1.overrides.tsv): SENDIG 3.1 IG examples carry no Define-XML: the presence rule reports the missing data definition file once (deliberate reporter, LANE-L11)
+#expectViolationCount 1
+# SENDIG 3.1 POOLDEF §8.5.1.2 Example 1 p. 228 (rows as printed). POOLDEF has no Exp column.
+#   Labels: every standard variable carries its SENDIG Library label (metadata-store product, by script; SEND fix pass FIX-D 2026-10-23, review W4-A M1) — the IG prints none.
+#library-ref standard=sendig version=3-1
+#runLevel Info
+dataset POOLDEF
+col STUDYID type=Char label="Study Identifier"
+col POOLID  type=Char label="Pool Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+---
+ABC1 | CAGE1 P1 | ABC1-1001
+ABC1 | CAGE1 P1 | ABC1-1002
+ABC1 | CAGE1 P1 | ABC1-1003
+ABC1 | CAGE1 P2 | ABC1-1001
+ABC1 | CAGE1 P2 | ABC1-1003
+---

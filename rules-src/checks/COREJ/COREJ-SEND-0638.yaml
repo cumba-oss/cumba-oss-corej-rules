@@ -1,0 +1,68 @@
+Core:
+  Id: "COREJ-SEND-0638"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ARMCD and ARM are both populated in DM and the pair\
+  \ is not an ARMCD and ARM pair of the Trial Arms (TA) dataset."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "ARMCD"
+    - "ARM"
+    - "TA.ARMCD"
+    - "TA.ARM"
+  Datasets:
+  - "TA"
+Bindings:
+- name: "$ta_arms"
+  expression: "distinct([ARMCD, ARM], domain=\"TA\")"
+Check:
+  expression: >-
+    not empty(ARMCD) and not empty(ARM) and tuple(ARMCD, ARM) not in $ta_arms
+Outcome:
+  Message: "This ARMCD and ARM pair is not an arm defined in TA; ARM and ARMCD values\
+    \ in DM and TA must coincide, each subject's code and description naming the same\
+    \ planned arm."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "ARMCD, ARM"
+  Plain_Text: "A DM record's (ARMCD, ARM) pair must be one of the (ARMCD, ARM) pairs\
+    \ of TA."
+  Severity: "Error"
+  Rationale: "The planned arm is the pair (defined as the planned trial arms in TA):\
+    \ a code and a description each found in TA but belonging to different arms do\
+    \ not coincide with TA. Fires only where both are populated; each operand alone\
+    \ is 0636 / 0637."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0638"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0638"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0638"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,53 @@
+Core:
+  Id: "COREJ-SEND-1926"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when RERFTDTC is populated and RETPTREF is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RE"
+Requirements:
+  Variables:
+    All:
+    - "RERFTDTC"
+Check:
+  expression: >-
+    not empty(RERFTDTC) and empty(RETPTREF)
+Outcome:
+  Message: "RERFTDTC is populated but RETPTREF is empty; RERFTDTC is relative to the\
+    \ reference that RETPTREF names, so RETPTREF must be populated wherever RERFTDTC\
+    \ is."
+  Message_Folded: "RETPTREF absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: RERFTDTC is populated\
+    \ but RETPTREF is empty; RERFTDTC is relative to the reference that RETPTREF names,\
+    \ so RETPTREF must be populated wherever RERFTDTC is."
+Source:
+  Class: "Findings"
+  Domain: "RE"
+  Variable: "RETPTREF"
+  Plain_Text: "Where RERFTDTC is populated, RETPTREF must be populated."
+  Severity: "Error"
+  Rationale: "Q80: the date/time of the reference time point, RETPTREF presupposes\
+    \ that reference. RETPTREF is the SUBJECT, read ungated with Message folded; RERFTDTC\
+    \ a gated TRIGGER."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1926"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1926"
+        Version: "1"
+      Version: "1.0"

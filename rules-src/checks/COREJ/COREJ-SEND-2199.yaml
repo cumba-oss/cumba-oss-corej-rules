@@ -1,0 +1,44 @@
+Core:
+  Id: "COREJ-SEND-2199"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MASTRESC is 'UNREMARKABLE' (in any case) on a record\
+  \ whose MASPEC is not 'ALL TISSUES'."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MA"
+Requirements:
+  Variables:
+    All:
+    - "MASTRESC"
+Check:
+  expression: >-
+    upper(MASTRESC) == "UNREMARKABLE" and (empty(MASPEC) or MASPEC != "ALL TISSUES")
+Outcome:
+  Message: "MASTRESC is UNREMARKABLE; if the examination was completed and there were\
+    \ no findings, the value must be NORMAL."
+  Keep_Row_Findings:
+  - "MASPEC"
+Source:
+  Class: "Findings"
+  Domain: "MA"
+  Variable: "MASTRESC"
+  Plain_Text: "MASTRESC must not be UNREMARKABLE: a completed examination with no\
+    \ findings records NORMAL."
+  Severity: "Error"
+  Rationale: "3.0's form (AMEND: another value; lesson 5; the MI COREJ-SEND-2410 model).\
+    \ IG 3.0 Example 1 rows 8–9 record NORMAL. The ALL TISSUES record is COREJ-SEND-2181's\
+    \ and is excused here (MASPEC an EXEMPTION, Keep row findings)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2199"
+        Version: "1"
+      Version: "1.0"

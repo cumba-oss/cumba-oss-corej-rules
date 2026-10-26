@@ -1,0 +1,59 @@
+Core:
+  Id: "COREJ-SEND-2406"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MI records with the same MITESTCD carry different\
+  \ MITEST values."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MI"
+Requirements:
+  Variables:
+    All:
+    - "MITESTCD"
+    - "MITEST"
+Check:
+  expression: >-
+    is_inconsistent_across_dataset(MITEST, keys=[MITESTCD])
+Outcome:
+  Message: "MITEST differs between MI records with the same MITESTCD; MITEST is the\
+    \ long name for MITESTCD, so one short name has one long name."
+Source:
+  Class: "Findings"
+  Domain: "MI"
+  Variable: "MITEST"
+  Plain_Text: "All MI records with the same MITESTCD must carry the same MITEST."
+  Severity: "Error"
+  Rationale: "The two cells name each other: MITEST is the long name for MITESTCD,\
+    \ MITESTCD the short name of the test described in MITEST. One direction per entry\
+    \ (R-4.11); the other is the sibling entry. Every record of an inconsistent group\
+    \ is reported."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2406"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2406"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2406"
+        Version: "1"
+      Version: "1.0"

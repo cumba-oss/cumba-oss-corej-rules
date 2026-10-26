@@ -1,0 +1,36 @@
+#!RuleTest
+#test COREJ-SEND-1069 expect=violation domain=BG
+#note "BW 2008-06-22 has no result; the gain starting there (row 2) has no BGSTAT, the one ending there (row 1) is NOT DONE"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset BG
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col BGSEQ   type=Num
+col BGORRES type=Char
+col BGSTAT  type=Char
+col BGDTC   type=Char
+col BGENDTC type=Char
+---
+ABC | BG | ABC-001-001 | 1 |  | NOT DONE | 2008-06-15 | 2008-06-22
+ABC | BG | ABC-001-001 | 2 |  |  | 2008-06-22 | 2008-06-29
+ABC | BG | ABC-001-001 | 3 | 20 |  | 2008-06-29 | 2008-07-06
+---
+dataset BW
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col BWSEQ    type=Num
+col BWTESTCD type=Char
+col BWORRES  type=Char
+col BWDTC    type=Char
+col BWEXCLFL type=Char
+---
+ABC | BW | ABC-001-001 | 1 | BW | 300 | 2008-06-15 | 
+ABC | BW | ABC-001-001 | 2 | BW |  | 2008-06-22 | 
+ABC | BW | ABC-001-001 | 3 | BW | 320 | 2008-06-29 | 
+ABC | BW | ABC-001-001 | 4 | BW | 340 | 2008-07-06 | 
+---

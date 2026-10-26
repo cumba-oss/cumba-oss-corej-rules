@@ -1,0 +1,48 @@
+#!RuleTest
+#test COREJ-SEND-3032 expect=skipped domain=EX
+#note "IG-example stamp: scenarios/igex-bases/EX-SENDIG-3.1.body (sha256 05b97f0fc783) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/igex-bases/EX-SENDIG-3.1.overrides.tsv): SENDIG 3.1 IG examples carry no Define-XML; the Define-reading rule SKIPS. Firing and silent cases are hand-written with Define-XML fixtures (LANE-L11 scenarios).
+# SENDIG 3.1 §6.1.1.2 EX Example 1, p. 56 (4 rows, as printed; text layer, 3.1 printed in two table parts). Exp columns all present.
+#   Labels: every standard variable carries its SENDIG Library label (metadata-store product, by script; SEND fix pass FIX-D 2026-10-23, review W4-A M1) — the IG prints none.
+#   DM is not printed by the IG: RFSTDTC 2008-04-08 for the four subjects makes every printed EXSTDY / EXENDY hold (lesson 13: those study-day stamps are silent by construction).
+#library-ref standard=sendig version=3-1
+#runLevel Info
+dataset EX
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col EXSEQ    type=Num label="Sequence Number"
+col EXTRT    type=Char label="Name of Actual Treatment"
+col EXDOSE   type=Num label="Dose per Administration"
+col EXDOSU   type=Char label="Dose Units"
+col EXDOSFRM type=Char label="Dose Form"
+col EXDOSFRQ type=Char label="Dosing Frequency Per Interval"
+col EXROUTE  type=Char label="Route of Administration"
+col EXLOT    type=Char label="Lot Number"
+col EXLOC    type=Char label="Location of Dose Administration"
+col EXMETHOD type=Char label="Method of Administration"
+col EXTRTV   type=Char label="Treatment Vehicle"
+col EXVAMT   type=Num label="Amount Administered"
+col EXVAMTU  type=Char label="Amount Administered Units"
+col EXSTDTC  type=Char label="Start Date/Time of Treatment"
+col EXENDTC  type=Char label="End Date/Time of Treatment"
+col EXSTDY   type=Num label="Study Day of Start of Treatment"
+col EXENDY   type=Num label="Study Day of End of Treatment"
+col EXDUR    type=Char label="Duration of Treatment"
+---
+12345 | EX | 12345001 | 1 | CX2345 | 0 | mg/kg | SOLUTION | QD | INTRAVENOUS |  | Left forelimb | INFUSION | Saline | 5 | mL | 2008-04-08T09:00 | 2008-04-08T09:10 | 1 | 1 | PT10M
+12345 | EX | 12345002 | 2 | CX2345 | 20 | mg/kg | SOLUTION | QD | INTRAVENOUS | AB789.1 | Left forelimb | INFUSION | Saline | 5 | mL | 2008-04-09T09:00 | 2008-04-09T09:10 | 2 | 2 | PT10M
+12345 | EX | 12345003 | 3 | CX2345 | 40 | mg/kg | SOLUTION | QD | INTRAVENOUS | AB789.1 | Left forelimb | INFUSION | Saline | 5 | mL | 2008-04-10T09:00 | 2008-04-10T09:10 | 3 | 3 | PT10M
+12345 | EX | 12345004 | 4 | CX2345 | 120 | mg/kg | SOLUTION | QD | INTRAVENOUS | AB789.1 | Left forelimb | INFUSION | Saline | 5 | mL | 2008-04-11T09:00 | 2008-04-11T09:10 | 4 | 4 | PT10M
+---
+dataset DM
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col RFSTDTC type=Char label="Subject Reference Start Date/Time"
+---
+12345 | DM | 12345001 | 2008-04-08
+12345 | DM | 12345002 | 2008-04-08
+12345 | DM | 12345003 | 2008-04-08
+12345 | DM | 12345004 | 2008-04-08
+---

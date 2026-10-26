@@ -1,0 +1,60 @@
+Core:
+  Id: "COREJ-SEND-1546"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EGRFTDTC is populated and EGTPTREF is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EG"
+Requirements:
+  Variables:
+    All:
+    - "EGRFTDTC"
+Check:
+  expression: >-
+    not empty(EGRFTDTC) and empty(EGTPTREF)
+Outcome:
+  Message: "EGRFTDTC is populated but EGTPTREF is empty; EGRFTDTC is the date/time\
+    \ of the reference time point EGTPTREF, so EGTPTREF must be populated wherever\
+    \ EGRFTDTC is."
+  Message_Folded: "EGTPTREF absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: EGRFTDTC is populated\
+    \ but EGTPTREF is empty; EGRFTDTC is the date/time of the reference time point\
+    \ EGTPTREF, so EGTPTREF must be populated wherever EGRFTDTC is."
+Source:
+  Class: "Findings"
+  Domain: "EG"
+  Variable: "EGTPTREF"
+  Plain_Text: "Where EGRFTDTC is populated, EGTPTREF must be populated."
+  Severity: "Error"
+  Rationale: "EGRFTDTC is defined as the date/time of EGTPTREF; EGTPTREF the SUBJECT\
+    \ (folded). SDTM COREJ-SDTM-0865 is the same shape."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1546"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1546"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1546"
+        Version: "1"
+      Version: "1.0"

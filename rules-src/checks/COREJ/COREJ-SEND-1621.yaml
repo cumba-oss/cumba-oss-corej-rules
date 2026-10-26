@@ -1,0 +1,49 @@
+Core:
+  Id: "COREJ-SEND-1621"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when CVSTINT is populated with a value that is not a\
+  \ valid ISO 8601 duration, a leading minus sign allowed."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CV"
+Requirements:
+  Variables:
+    All:
+    - "CVSTINT"
+Check:
+  expression: >-
+    not empty(CVSTINT) and not is_valid_duration(CVSTINT, negative=true)
+Outcome:
+  Message: "CVSTINT is not a valid ISO 8601 duration; the planned start of the assessment\
+    \ interval is represented as an ISO 8601 duration (for example 'PT8H' or '-PT15M')."
+Source:
+  Class: "Findings"
+  Domain: "CV"
+  Variable: "CVSTINT"
+  Plain_Text: "CVSTINT, when populated, must be a valid ISO 8601 duration; a leading\
+    \ minus sign is allowed."
+  Severity: "Error"
+  Rationale: "A declared duration format; Example 2 prints -PT60M (a start before\
+    \ the dose), so negative=true."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1621"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1621"
+        Version: "1"
+      Version: "1.0"

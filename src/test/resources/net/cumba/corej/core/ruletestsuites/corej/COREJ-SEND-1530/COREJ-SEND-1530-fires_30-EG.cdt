@@ -1,0 +1,16 @@
+#!RuleTest
+#test COREJ-SEND-1530 expect=violation domain=EG
+#note "3.0: EGEVLINT 8H is neither a duration nor a date/time"
+#library standard=sendig version=3-0
+#runLevel Info
+#expectViolationCount 1
+dataset EG
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col EGSEQ    type=Num
+col EGEVLINT type=Char
+---
+S1 | EG | S1-1 | 1 | 8H
+S1 | EG | S1-1 | 2 | -PT30S
+---

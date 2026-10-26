@@ -1,0 +1,58 @@
+Core:
+  Id: "COREJ-SEND-2781"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when VISITDY is populated and DSUSCHFL is 'Y' on the\
+  \ same DS record."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "DS"
+Requirements:
+  Variables:
+    All:
+    - "VISITDY"
+    - "DSUSCHFL:C"
+Check:
+  expression: >-
+    not empty(VISITDY) and DSUSCHFL == "Y"
+Outcome:
+  Message: "VISITDY is populated on a disposition flagged unscheduled; VISITDY should\
+    \ be populated only when DSTERM represents a scheduled activity, and the unscheduled\
+    \ flag should be empty for a disposition based upon the protocol schedule."
+Source:
+  Class: "Events"
+  Domain: "DS"
+  Variable: "VISITDY, DSUSCHFL"
+  Plain_Text: "A disposition flagged unscheduled (DSUSCHFL = \"Y\") should not carry\
+    \ VISITDY, which is populated only for a scheduled activity; a populated VISITDY\
+    \ marks the disposition as scheduled, for which DSUSCHFL should be empty."
+  Severity: "Warning"
+  Rationale: "The MISS row's constraint (a scheduled disposition carries the unscheduled\
+    \ flag) read from the IG: 3.1 and 3.1.1 name no scheduled DSDECOD values (3.0\
+    \ assumption 3b does, COREJ-SEND-2782), so the in-data marker of a scheduled disposition\
+    \ is the record's own VISITDY. Whichever of the two is wrong, the record contradicts\
+    \ itself. A scheduled disposition without VISITDY is not seen (under-reporting).\
+    \ Example 2 row 1 (unscheduled, no VISITDY) is silent. No 3.0 leg: 3.0 has no\
+    \ DSUSCHFL."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2781"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2781"
+        Version: "1"
+      Version: "1.0"

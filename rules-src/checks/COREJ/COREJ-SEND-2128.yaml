@@ -1,0 +1,67 @@
+Core:
+  Id: "COREJ-SEND-2128"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when LBDTC is populated and more than one LB record of\
+  \ a subject or pool has the same test, specimen, observation time and derived flag."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "LB"
+Requirements:
+  Variables:
+    All:
+    - "LBTESTCD"
+    - "LBSPEC"
+    - "LBDTC"
+Check:
+  expression: >-
+    not empty(LBDTC) and not is_unique_set([USUBJID, POOLID, LBTESTCD, LBSPEC, LBANTREG, LBLOC,
+    LBLAT, LBDIR, LBPORTOT, LBMETHOD, LBDTC, LBENDTC, LBTPTNUM, LBELTM, LBDRVFL])
+Outcome:
+  Message: "More than one LB record for this subject or pool has the same LBTESTCD,\
+    \ specimen and observation time; LB holds one record per test per specimen per\
+    \ observation time per subject or pool."
+Source:
+  Class: "Findings"
+  Domain: "LB"
+  Variable: "LBTESTCD, LBSPEC, LBDTC"
+  Plain_Text: "Among dated LB records, (USUBJID, POOLID, LBTESTCD, the specimen, the\
+    \ observation time, LBDRVFL) must not repeat; the specimen is LBSPEC with LBANTREG,\
+    \ LBLOC, LBLAT, LBDIR, LBPORTOT and LBMETHOD, the time LBDTC with LBENDTC, LBTPTNUM\
+    \ and LBELTM."
+  Severity: "Error"
+  Rationale: "The structure line is the key. Subject or pool is USUBJID / POOLID (both\
+    \ in the key). The specimen and time qualifiers sit in the key so that no record\
+    \ the IG describes as distinct collides (sound, under-reporting). IG Example 1\
+    \ rows 2 and 4 share test, specimen and LBDTC: row 4 is the derived average (LBDRVFL\
+    \ Y), so LBDRVFL is in the key. Undated (legacy, LBNOMDY-only) records are not\
+    \ judged."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2128"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2128"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2128"
+        Version: "1"
+      Version: "1.0"

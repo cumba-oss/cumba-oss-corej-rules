@@ -1,0 +1,26 @@
+#!RuleTest
+#test COREJ-SEND-0715 expect=noViolation domain=EX
+#note "EXSTDY as derived; a partial date not judged"
+#library-ref standard=sendig version=3-1
+#runLevel Info
+dataset EX
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col EXSEQ   type=Num
+col EXSTDTC type=Char
+col EXSTDY  type=Num
+---
+ABC | EX | A1 | 1 | 2008-04-10 | 3
+ABC | EX | A1 | 2 | 2008-04 | 7
+---
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+ABC | DM | A1 | 2008-04-08
+ABC | DM | A2 | 2008-04-08
+ABC | DM | A3 | 2008-04-09
+---

@@ -1,0 +1,45 @@
+Core:
+  Id: "COREJ-SEND-0724"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EXTPT is populated and EXTPTREF is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EX"
+Requirements:
+  Variables:
+    All:
+    - "EXTPT"
+Check:
+  expression: >-
+    not empty(EXTPT) and empty(EXTPTREF)
+Outcome:
+  Message: "EXTPT is populated but EXTPTREF is empty; EXTPTREF names the fixed reference\
+    \ point referred to by EXTPT."
+  Message_Folded: "EXTPTREF absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: EXTPT is populated\
+    \ but EXTPTREF is empty; EXTPTREF names the fixed reference point referred to\
+    \ by EXTPT."
+Source:
+  Class: "Interventions"
+  Domain: "EX"
+  Variable: "EXTPTREF"
+  Plain_Text: "Where EXTPT is populated, EXTPTREF must be populated."
+  Severity: "Error"
+  Rationale: "3.0's cell names EXTPT as referring to EXTPTREF without the if used\
+    \ of 3.1 (lesson 5: a separate 3.0 entry). EXTPT's own cell agrees (may be represented\
+    \ as an elapsed time relative to a fixed reference point … See EXTPTNUM and EXTPTREF,\
+    \ p. 53:90–92)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0724"
+        Version: "1"
+      Version: "1.0"

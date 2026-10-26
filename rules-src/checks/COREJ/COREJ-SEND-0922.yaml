@@ -1,0 +1,63 @@
+Core:
+  Id: "COREJ-SEND-0922"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when CLDTC is populated and more than one CL record of\
+  \ a subject or pool has the same CLTESTCD, CLORRES and CLDTC."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "CL"
+Requirements:
+  Variables:
+    All:
+    - "CLTESTCD"
+    - "CLORRES"
+    - "CLDTC"
+Check:
+  expression: >-
+    not empty(CLDTC) and not is_unique_set([USUBJID, POOLID, CLTESTCD, CLORRES, CLDTC])
+Outcome:
+  Message: "More than one CL record for this subject or pool has the same CLTESTCD,\
+    \ CLORRES and CLDTC; CL holds one record per finding per observation time per\
+    \ subject or pool."
+Source:
+  Class: "Findings"
+  Domain: "CL"
+  Variable: "CLORRES, CLDTC"
+  Plain_Text: "Among dated CL records, (USUBJID, POOLID, CLTESTCD, CLORRES, CLDTC)\
+    \ must not repeat."
+  Severity: "Error"
+  Rationale: "The structure line is the key; subject or pool is the pair USUBJID /\
+    \ POOLID, never both populated (0925), so both sit in the key (an absent POOLID\
+    \ column reads empty). Finding is CLORRES, the complete description (Example 6\
+    \ rows 5–7 share test and time and differ only there). Undated records (legacy,\
+    \ CLNOMDY only) are not judged."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0922"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0922"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0922"
+        Version: "1"
+      Version: "1.0"

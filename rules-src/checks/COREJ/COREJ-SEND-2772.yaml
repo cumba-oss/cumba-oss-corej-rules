@@ -1,0 +1,56 @@
+Core:
+  Id: "COREJ-SEND-2772"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a subject (USUBJID) in DM has no record in the DS\
+  \ dataset."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+  Datasets:
+  - "DS"
+Bindings:
+- name: "$ds_subjects"
+  expression: "distinct(USUBJID, domain=\"DS\")"
+Check:
+  expression: >-
+    not empty(USUBJID) and USUBJID not in $ds_subjects
+Outcome:
+  Message: "This subject has no DS record; at study completion, a disposition record\
+    \ must exist for each subject in the study."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "USUBJID"
+  Plain_Text: "At study completion a DS record must exist for each subject in the\
+    \ study, so every DM subject must have a DS record."
+  Severity: "Error"
+  Rationale: "DM holds one record per subject of the study, so its USUBJIDs are the\
+    \ subjects the sentence names. Gated on DS (Datasets): a study without any DS\
+    \ dataset is not judged here (under-reporting). 3.0 says will be created: its\
+    \ leg is COREJ-SEND-2773 (lesson 5)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2772"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2772"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,58 @@
+Core:
+  Id: "COREJ-SEND-0964"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a DD record belongs to a subject whose DSDECOD\
+  \ in DS is, in any letter case, TERMINAL SACRIFICE, PLANNED INTERIM SACRIFICE, RECOVERY\
+  \ SACRIFICE or REMOVED FROM STUDY ALIVE."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "DD"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "DS.DSDECOD"
+    All_Or_None:
+    - - "USUBJID"
+      - "DS.USUBJID"
+  Datasets:
+  - "DS"
+Match_Datasets:
+- Name: "DS"
+  Keys:
+  - "USUBJID"
+Check:
+  expression: >-
+    upper(DS.DSDECOD) in ["TERMINAL SACRIFICE", "PLANNED INTERIM SACRIFICE", "RECOVERY SACRIFICE",
+    "REMOVED FROM STUDY ALIVE"]
+Outcome:
+  Message: "This subject has a DD record but its DS disposition is a scheduled one\
+    \ (terminal, planned interim or recovery sacrifice, or removed from study alive);\
+    \ DD should only be utilized for subjects with an unscheduled death."
+Source:
+  Class: "Findings"
+  Domain: "DD"
+  Variable: "USUBJID"
+  Plain_Text: "A subject whose DS disposition is one of 3.0's scheduled dispositions\
+    \ (terminal sacrifice, planned interim sacrifice, recovery sacrifice, removed\
+    \ from study alive) should have no DD record."
+  Severity: "Warning"
+  Rationale: "3.0's form of COREJ-SEND-0962 (3.0 has no DSUSCHFL). The four values\
+    \ are the IG's own list of scheduled dispositions, printed in mixed case, so the\
+    \ comparison is case-insensitive (upper). DS holds one record per subject (3.0\
+    \ p. 59:50–51). IG DD Example 2 with its DS part (p. 82:4–8) is silent."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0964"
+        Version: "1"
+      Version: "1.0"

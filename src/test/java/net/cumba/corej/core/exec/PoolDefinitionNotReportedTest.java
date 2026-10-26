@@ -70,7 +70,9 @@ class PoolDefinitionNotReportedTest
      * 3.1.1, sendig-ar 1.0, sendig-dart 1.1) and DRAFT 7 (one per SEND standard version). A new
      * SEND package moves this by one, with the reason in the same commit.
      */
-    private static final int EXPECTED_SEND_PACKAGES = 18;
+    // 18 -> 21, SEND COREJ unit (PLAN-corej-send-family phase 1, 2026-10-26): COREJ 3 (sendig
+    // 3.0 / 3.1 / 3.1.1).
+    private static final int EXPECTED_SEND_PACKAGES = 21;
 
     private static boolean isSend(RulePackageManifest.Entry entry)
     {

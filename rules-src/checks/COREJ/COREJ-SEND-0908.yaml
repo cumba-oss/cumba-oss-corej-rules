@@ -1,0 +1,63 @@
+Core:
+  Id: "COREJ-SEND-0908"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when BWREASND is populated and BWSTAT is empty, absent\
+  \ or not 'NOT DONE'."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "BW"
+Requirements:
+  Variables:
+    All:
+    - "BWREASND"
+Check:
+  expression: >-
+    not empty(BWREASND) and (empty(BWSTAT) or BWSTAT != "NOT DONE")
+Outcome:
+  Message: "BWREASND is populated but BWSTAT is not 'NOT DONE'; BWREASND describes\
+    \ why BWSTAT is NOT DONE, so BWSTAT must be 'NOT DONE' wherever BWREASND is populated."
+  Message_Folded: "BWSTAT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: BWREASND is populated but\
+    \ BWSTAT is not 'NOT DONE'; BWREASND describes why BWSTAT is NOT DONE, so BWSTAT\
+    \ must be 'NOT DONE' wherever BWREASND is populated."
+Source:
+  Class: "Findings"
+  Domain: "BW"
+  Variable: "BWSTAT, BWREASND"
+  Plain_Text: "Where BWREASND is populated, BWSTAT must be \"NOT DONE\"."
+  Severity: "Error"
+  Rationale: "The cell defines BWREASND as the reason for a NOT DONE status, so a\
+    \ reason beside any other status is contradictory. BWSTAT is the SUBJECT; it is\
+    \ read ungated through an explicit empty() arm so that an absent BWSTAT column\
+    \ beside a populated BWREASND folds to one dataset finding (no guarded sister\
+    \ is needed). BWREASND is a gated TRIGGER."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0908"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0908"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0908"
+        Version: "1"
+      Version: "1.0"

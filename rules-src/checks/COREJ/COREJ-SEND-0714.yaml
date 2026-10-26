@@ -1,0 +1,59 @@
+Core:
+  Id: "COREJ-SEND-0714"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when EXDOSE is 0 and EXLOT is populated."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EX"
+Requirements:
+  Variables:
+    All:
+    - "EXDOSE:N"
+    - "EXLOT"
+Check:
+  expression: >-
+    EXDOSE == 0 and not empty(EXLOT)
+Outcome:
+  Message: "EXLOT is populated although EXDOSE is 0; if no test article was administered,\
+    \ EXLOT should be empty."
+Source:
+  Class: "Interventions"
+  Domain: "EX"
+  Variable: "EXLOT"
+  Plain_Text: "Where the dose of test article is 0, EXLOT should be empty."
+  Severity: "Warning"
+  Rationale: "EXDOSE is the amount of test material (EXVAMT cell: EXDOSE refers to\
+    \ the amount of test material administered), so 0 says none was administered;\
+    \ Example 1's 0 mg/kg control leaves EXLOT blank. An empty EXDOSE says nothing\
+    \ (a dose in EXDOSTXT, or not recorded) and is not read as none."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0714"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0714"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0714"
+        Version: "1"
+      Version: "1.0"

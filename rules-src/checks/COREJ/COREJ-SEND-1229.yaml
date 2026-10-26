@@ -1,0 +1,68 @@
+Core:
+  Id: "COREJ-SEND-1229"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PCELTM holds a negative ISO 8601 duration on a subject's\
+  \ PC record whose PCRFTDTC, carrying a time, equals the start date/time of one of\
+  \ that subject's EX records."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "PC"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "PCELTM"
+    - "PCRFTDTC"
+  Datasets:
+  - "EX"
+Bindings:
+- name: "$ex_dose_dtcs"
+  expression: "distinct(EXSTDTC, domain=\"EX\", group=[USUBJID])"
+Check:
+  expression: >-
+    not empty(PCELTM) and is_valid_duration(PCELTM, negative=true) and not is_valid_duration(PCELTM,
+    negative=false) and not empty(USUBJID) and not empty(PCRFTDTC) and len(PCRFTDTC) > 10 and
+    PCRFTDTC in $ex_dose_dtcs
+Outcome:
+  Message: "PCELTM is a negative elapsed time from the start of a dose; when a pre-dose\
+    \ sample is collected as part of the profile analysis, PCELTM must be populated\
+    \ as 'PT0H', because a negative elapsed time would lead to an incorrect area under\
+    \ the curve."
+Source:
+  Class: "Findings"
+  Domain: "PC"
+  Variable: "PCELTM"
+  Plain_Text: "Where the reference time point is the start of a dose (PCRFTDTC, a\
+    \ date/time with a time part, equals the EXSTDTC of one of the subject's EX records),\
+    \ PCELTM must not be a negative duration: a pre-dose sample collected for the\
+    \ profile is represented as \"PT0H\"."
+  Severity: "Error"
+  Rationale: "A negative elapsed time from the dose that is the reference is a pre-dose\
+    \ value, which 3.1.1 represents as PT0H (assumption 6a's must; §6.3.13.2 rows\
+    \ 13, 20, p. 144:20–21, repeat it). The IG sanctions one negative PCELTM (review\
+    \ W1-B H1, Q140): in duration dosing referenced to the end of the dose, the start\
+    \ time point of a 1-hour infusion is -PT1H (§6.3.13.2, p. 144:16–17). So the check\
+    \ fires only where the reference is shown to be the dose's start: PCRFTDTC equals\
+    \ an EXSTDTC of the subject (the relationship COREJ-SEND-1247 reads, §6.3.13.1\
+    \ p. 141:16–17), compared exactly and only where PCRFTDTC carries a time — at\
+    \ date precision the start and the end of a same-day infusion cannot be told apart\
+    \ (§6.3.13.2 itself populates PCRFTDTC with the date only, p. 144:13–14). A reference\
+    \ equal to an EXENDTC (an end-referenced infusion), a date-only reference, a pooled\
+    \ record (USUBJID empty) and a subject without EX records are not judged. 3.1\
+    \ and 3.0 print -PT15M (cell and Example 1), so they get no leg (Q140). Roles:\
+    \ PCELTM the SUBJECT, gated; PCRFTDTC a TRIGGER and USUBJID a KEY, read by positive\
+    \ leaves (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1229"
+        Version: "1"
+      Version: "1.0"

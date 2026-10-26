@@ -1,0 +1,56 @@
+Core:
+  Id: "COREJ-SEND-1249"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PPNOMDY and PPTPTREF are populated and no PC record\
+  \ has the same combination of PCNOMDY and PCTPTREF."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "PP"
+Requirements:
+  Variables:
+    All:
+    - "PPNOMDY"
+    - "PPTPTREF"
+  Datasets:
+  - "PC"
+Bindings:
+- name: "$pc_nomdy_tptref"
+  expression: "distinct([PCNOMDY, PCTPTREF], domain=\"PC\")"
+Check:
+  expression: >-
+    not empty(PPNOMDY) and not empty(PPTPTREF) and tuple(PPNOMDY, PPTPTREF) not in $pc_nomdy_tptref
+Outcome:
+  Message: "The combination of PPNOMDY and PPTPTREF matches no combination of PCNOMDY\
+    \ and PCTPTREF in PC; the two combinations must be equivalent, so that the PP\
+    \ records group with their PC time series."
+Source:
+  Class: "Findings"
+  Domain: "PP"
+  Variable: "PPNOMDY, PPTPTREF"
+  Plain_Text: "The combination of PPNOMDY and PPTPTREF on a PP record must be a combination\
+    \ of PCNOMDY and PCTPTREF that PC carries."
+  Severity: "Error"
+  Rationale: "The section owner is PC (the sentence is PC's assumption), the records\
+    \ judged are PP's. The comparison is study-wide, not per subject: a pooled PP\
+    \ profile may carry a POOLID that no PC record has (\"a new POOLID composed of\
+    \ all the subjects is used in PP\", 3.0 §8.7 p. 238:36–37; 3.1.1 §6.3.13.3, individual\
+    \ PC with a pooled PP), so a per-subject key would fire on the IG's own sparse-sampling\
+    \ example. PP assumption 3 (p. 128:77–78) and §6.3.13.2 (\"how PPTPTREF relates\
+    \ back to the PCTPTREF\", p. 145:126) restate it. New at 3.1.1: 3.1 has no assumption\
+    \ 5 (its PP link is PPRFTDTC, COREJ-SEND-1366), 3.0 neither (CARRY-ABSENT-AT-3.0,\
+    \ the 3.1 lead read: no NOMDY/TPTREF sentence). Roles: PPNOMDY, PPTPTREF KEYs\
+    \ of the lookup (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1249"
+        Version: "1"
+      Version: "1.0"

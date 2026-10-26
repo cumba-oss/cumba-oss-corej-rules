@@ -1,0 +1,66 @@
+Core:
+  Id: "COREJ-SEND-1376"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PPSTINT is populated and both PPTPTREF and PPRFTDTC\
+  \ are empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PP"
+Requirements:
+  Variables:
+    All:
+    - "PPSTINT"
+Check:
+  expression: >-
+    not empty(PPSTINT) and empty(PPTPTREF) and empty(PPRFTDTC)
+Outcome:
+  Message: "PPSTINT is populated but neither PPTPTREF nor PPRFTDTC is; PPSTINT is\
+    \ the start of an assessment interval relative to the time point reference, so\
+    \ the reference must be named in PPTPTREF or its date/time given in PPRFTDTC."
+  Message_Folded: "PPTPTREF and PPRFTDTC absent or not populated in any record of\
+    \ the dataset, and at least one record meets the rest of the condition: PPSTINT\
+    \ is populated but neither PPTPTREF nor PPRFTDTC is; PPSTINT is the start of an\
+    \ assessment interval relative to the time point reference, so the reference must\
+    \ be named in PPTPTREF or its date/time given in PPRFTDTC."
+Source:
+  Class: "Findings"
+  Domain: "PP"
+  Variable: "PPTPTREF, PPRFTDTC"
+  Plain_Text: "A PP record whose PPSTINT is populated names the reference that start\
+    \ is relative to — in PPTPTREF, or by its date/time in PPRFTDTC."
+  Severity: "Error"
+  Rationale: "COREJ-SDTM-1197's shape (related). The IG's own PP examples name the\
+    \ reference by its date/time alone: 3.1 and 3.0 Example 1 carry PPSTINT with PPRFTDTC\
+    \ and no PPTPTREF column (p. 129:19–23, p. 134:5–9) — so PPRFTDTC satisfies the\
+    \ reference as well as PPTPTREF. Roles: PPTPTREF, PPRFTDTC the SUBJECTs, ungated\
+    \ and folded (2-1); PPSTINT a TRIGGER (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1376"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1376"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1376"
+        Version: "1"
+      Version: "1.0"

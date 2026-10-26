@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SEND-1051 expect=violation domain=BG
+#note "rows 1-2: same subject, test and interval twice"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset BG
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col BGSEQ    type=Num
+col BGTESTCD type=Char
+col BGDTC    type=Char
+col BGENDTC  type=Char
+---
+ABC | BG | ABC-001-001 | 1 | BWGAIN | 2008-04-27 | 2008-05-04
+ABC | BG | ABC-001-001 | 2 | BWGAIN | 2008-04-27 | 2008-05-04
+ABC | BG | ABC-001-001 | 3 | BWGAIN | 2008-05-04 | 2008-05-11
+---

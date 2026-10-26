@@ -1,0 +1,57 @@
+Core:
+  Id: "COREJ-SEND-0613"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the Define-XML defines RFSTDTC in DM but gives it\
+  \ neither a comment nor a method."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Check:
+  expression: >-
+    upper(varname()) == "RFSTDTC" and not empty(var_name("DEFINE")) and var_has_comment("DEFINE") ==
+    false and var_has_method("DEFINE") == false
+Outcome:
+  Message: "The Define-XML gives RFSTDTC neither a comment nor a method; the sponsor\
+    \ must define in the data definition file which collected date is used to populate\
+    \ RFSTDTC."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "RFSTDTC"
+  Plain_Text: "The Define-XML entry for RFSTDTC must carry a comment or a method stating\
+    \ which collected date populates it."
+  Severity: "Error"
+  Rationale: "A Define-XML obligation, read through the DEFINE provider (skips where\
+    \ no Define-XML is supplied). A Define entry with neither a comment nor a method\
+    \ cannot say which collected date was used; whether a present comment says it\
+    \ is not decidable, so the rule under-reports. The COREJ-SDTM-0476 shape."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0613"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0613"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0613"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,72 @@
+Core:
+  Id: "COREJ-SEND-2746"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a TF record has no MI record with the same USUBJID\
+  \ and with MISPEC equal to TFSPEC."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "TF"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "TFSPEC"
+  Datasets:
+  - "MI"
+Bindings:
+- name: "$mi_specimens"
+  expression: "distinct([USUBJID, MISPEC], domain=\"MI\")"
+Check:
+  expression: >-
+    not empty(USUBJID) and not empty(TFSPEC) and tuple(USUBJID, TFSPEC) not in $mi_specimens
+Outcome:
+  Message: "This TF record has no MI record of the same subject and specimen; the\
+    \ records in TF are a subset of the records in the Microscopic Findings (MI) domain."
+Source:
+  Class: "Findings"
+  Domain: "TF"
+  Variable: "TFSPEC"
+  Plain_Text: "TF records are a subset of MI records, so for every TF record the MI\
+    \ dataset must hold a record of the same subject (USUBJID) and specimen (MISPEC\
+    \ = TFSPEC)."
+  Severity: "Error"
+  Rationale: "The subset is judged on the grain both domains share by definition,\
+    \ the subject and the specimen examined (TFSPEC and MISPEC are both the specimen\
+    \ material type); the diagnosis is not compared, because MI may standardize the\
+    \ same neoplasm differently and the IG gives no correspondence key (under-reporting).\
+    \ Per owner Q6·B26 the rule is authored in full even where an example row looks\
+    \ sponsor-specific: Example 1 row 7 (SITE, UNCERTAIN PRIMARY) would be reported\
+    \ against an MI that lacks that specimen; the IG examples print no MI, so no stamp\
+    \ runs it. Skips without MI. MI's assumption says the same from the MI side (should\
+    \ have a record); COREJ-SEND-2427, which judged it on the subject alone (WARNING),\
+    \ is merged here: one grain, and the higher rung (Q134)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2746"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2746"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2746"
+        Version: "1"
+      Version: "1.0"

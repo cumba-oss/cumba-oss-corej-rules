@@ -1,0 +1,61 @@
+Core:
+  Id: "COREJ-SEND-0620"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AGEU is populated and neither AGE nor AGETXT is\
+  \ populated on the same DM record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "AGEU"
+Check:
+  expression: >-
+    not empty(AGEU) and empty(AGE) and empty(AGETXT)
+Outcome:
+  Message: "AGEU is populated but neither AGE nor AGETXT is; AGEU holds the units\
+    \ associated with AGE and AGETXT and refers to whichever of them is used."
+  Keep_Row_Findings:
+  - "AGE"
+  - "AGETXT"
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "AGEU"
+  Plain_Text: "AGEU must not be populated on a record where neither AGE nor AGETXT\
+    \ is populated."
+  Severity: "Error"
+  Rationale: "A unit refers to a value; with neither AGE nor AGETXT there is nothing\
+    \ it can be associated with. AGE and AGETXT (both Perm) are TRIGGERS whose absent\
+    \ reading is intended (an absent column is no age): ungated, Keep row findings."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0620"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0620"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0620"
+        Version: "1"
+      Version: "1.0"

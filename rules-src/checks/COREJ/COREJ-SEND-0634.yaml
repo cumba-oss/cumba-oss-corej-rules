@@ -1,0 +1,56 @@
+Core:
+  Id: "COREJ-SEND-0634"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when the Define-XML defines AGE in DM without a comment."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Check:
+  expression: >-
+    upper(varname()) == "AGE" and not empty(var_name("DEFINE")) and var_has_comment("DEFINE") ==
+    false
+Outcome:
+  Message: "The Define-XML gives AGE no comment; sponsors should indicate how AGE\
+    \ was populated in the define file comments."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "AGE"
+  Plain_Text: "The Define-XML entry for AGE should carry a comment stating how AGE\
+    \ was populated."
+  Severity: "Warning"
+  Rationale: "The sentence names the place (the define file comments), so a comment\
+    \ is required whatever the origin. Whether a present comment says how AGE was\
+    \ populated is not decidable (under-reporting). Skips without a Define-XML or\
+    \ where AGE is not defined in it."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0634"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0634"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0634"
+        Version: "1"
+      Version: "1.0"

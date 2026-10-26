@@ -1,0 +1,59 @@
+Core:
+  Id: "COREJ-SEND-0005"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when both TEENRL and TEDUR are empty on a TE record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TE"
+Check:
+  expression: >-
+    empty(TEENRL) and empty(TEDUR)
+Outcome:
+  Message: "Neither TEENRL nor TEDUR is populated for this element; either the rule\
+    \ for the end of the element (TEENRL) or its planned duration (TEDUR) must be\
+    \ present for each element."
+  Message_Folded: "TEENRL and TEDUR not populated in any record of the dataset: Neither\
+    \ TEENRL nor TEDUR is populated for this element; either the rule for the end\
+    \ of the element (TEENRL) or its planned duration (TEDUR) must be present for\
+    \ each element."
+Source:
+  Class: "Trial Design"
+  Domain: "TE"
+  Variable: "TEENRL, TEDUR"
+  Plain_Text: "Each TE record must carry a populated TEENRL or a populated TEDUR (both\
+    \ may be populated)."
+  Severity: "Error"
+  Rationale: "Both columns are Perm, but the row makes one of them obligatory per\
+    \ element; an absent column is an empty one, so a TE dataset with neither column\
+    \ is reported once (the fold). Present is read as populated — 3.0 assumption 12\
+    \ says so."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0005"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0005"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0005"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,55 @@
+Core:
+  Id: "COREJ-SEND-2198"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MASTRESC is 'NORMAL' (in any case) on a record whose\
+  \ MASPEC is not 'ALL TISSUES'."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MA"
+Requirements:
+  Variables:
+    All:
+    - "MASTRESC"
+Check:
+  expression: >-
+    upper(MASTRESC) == "NORMAL" and (empty(MASPEC) or MASPEC != "ALL TISSUES")
+Outcome:
+  Message: "MASTRESC is NORMAL; if the examination was completed and there were no\
+    \ findings, the value must be UNREMARKABLE."
+  Keep_Row_Findings:
+  - "MASPEC"
+Source:
+  Class: "Findings"
+  Domain: "MA"
+  Variable: "MASTRESC"
+  Plain_Text: "MASTRESC must not be NORMAL: a completed examination with no findings\
+    \ records UNREMARKABLE."
+  Severity: "Error"
+  Rationale: "The MI COREJ-SEND-2409 model on MA's own cell (review W2-B M4): NORMAL\
+    \ names no gross observation, so a MASTRESC of NORMAL is a no-finding record with\
+    \ the wrong value. The ALL TISSUES record is COREJ-SEND-2180's (it reports any\
+    \ value but UNREMARKABLE there), so it is excused here (MASPEC an EXEMPTION, Keep\
+    \ row findings) — one finding per defect. The empty no-finding record is COREJ-SEND-2200.\
+    \ 3.0 requires NORMAL instead — COREJ-SEND-2199 (AMEND)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2198"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2198"
+        Version: "1"
+      Version: "1.0"

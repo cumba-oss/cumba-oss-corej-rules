@@ -1,0 +1,58 @@
+Core:
+  Id: "COREJ-SEND-2146"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when LBDTC and LBENDTC are both populated and LBENDTC\
+  \ is before LBDTC."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "LB"
+Requirements:
+  Variables:
+    All:
+    - "LBDTC"
+    - "LBENDTC"
+Check:
+  expression: >-
+    not empty(LBDTC) and not empty(LBENDTC) and date(LBDTC) > date(LBENDTC)
+Outcome:
+  Message: "LBENDTC is before LBDTC; the end of a specimen collection cannot precede\
+    \ its start."
+Source:
+  Class: "Findings"
+  Domain: "LB"
+  Variable: "LBENDTC"
+  Plain_Text: "Where both are populated, LBENDTC must not be earlier than LBDTC."
+  Severity: "Error"
+  Rationale: "LBDTC / LBENDTC are the start and end of one collection (assumption\
+    \ 4b); an end before the start is impossible. Partial dates compare only where\
+    \ the order is definite."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2146"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2146"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2146"
+        Version: "1"
+      Version: "1.0"

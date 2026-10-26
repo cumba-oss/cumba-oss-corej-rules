@@ -1,0 +1,47 @@
+Core:
+  Id: "COREJ-SEND-1232"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PCTPTREF and PCNOMDY are populated and the records\
+  \ of the same subject or pool with that PCTPTREF carry more than one PCNOMDY."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PC"
+Requirements:
+  Variables:
+    All:
+    - "PCTPTREF"
+    - "PCNOMDY"
+Check:
+  expression: >-
+    not empty(PCTPTREF) and not empty(PCNOMDY) and has_multiple_values_for(PCNOMDY, PCTPTREF,
+    keep_missings=false, within=[[USUBJID, POOLID]])
+Outcome:
+  Message: "PCNOMDY has more than one value for this PCTPTREF within the subject or\
+    \ pool; PCTPTREF must identify a unique dose, and the nominal day of a profile\
+    \ is that dose's day."
+Source:
+  Class: "Findings"
+  Domain: "PC"
+  Variable: "PCNOMDY"
+  Plain_Text: "Within one subject or pool, the records that share a PCTPTREF carry\
+    \ one PCNOMDY."
+  Severity: "Error"
+  Rationale: "A profile is grouped by NOMDY and TPTREF (assumption 5), and 5a gives\
+    \ the nominal day as the dose's day even for a sample taken two days later; a\
+    \ reference that names one dose therefore has one nominal day. Grouped by USUBJID\
+    \ and POOLID (SEND rule 1). Roles: PCTPTREF a KEY, PCNOMDY the SUBJECT, gated\
+    \ (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1232"
+        Version: "1"
+      Version: "1.0"

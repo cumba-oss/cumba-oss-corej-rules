@@ -1,0 +1,60 @@
+Core:
+  Id: "COREJ-SEND-1202"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when neither USUBJID nor POOLID is populated on a PC\
+  \ record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PC"
+Check:
+  expression: >-
+    empty(USUBJID) and empty(POOLID)
+Outcome:
+  Message: "Neither USUBJID nor POOLID is populated on this PC record; either USUBJID\
+    \ or POOLID must be populated."
+  Message_Folded: "POOLID and USUBJID absent or not populated in any record of the\
+    \ dataset, and at least one record meets the rest of the condition: Neither USUBJID\
+    \ nor POOLID is populated on this PC record; either USUBJID or POOLID must be\
+    \ populated."
+Source:
+  Class: "Findings"
+  Domain: "PC"
+  Variable: "USUBJID, POOLID"
+  Plain_Text: "Each PC record must have USUBJID or POOLID populated."
+  Severity: "Error"
+  Rationale: "Both identifiers are SUBJECTs read ungated; with both columns absent\
+    \ every record folds into one dataset finding. 3.0 leg (confirmation look M2):\
+    \ 3.0's USUBJID and POOLID cells (p. 124:13–18) are silent, so the 3.0 leg grounds\
+    \ on the general §4.2.3 sentence (COREJ-SEND-3318's 3.0 ground), carried here\
+    \ because 3318 excludes PC at every version — else a 3.0 PC record with neither\
+    \ identifier is judged by no rule."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1202"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1202"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1202"
+        Version: "1"
+      Version: "1.0"

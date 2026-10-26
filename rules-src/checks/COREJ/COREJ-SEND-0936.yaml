@@ -1,0 +1,59 @@
+Core:
+  Id: "COREJ-SEND-0936"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when CLSTRESC holds the word NORMAL in a case other than\
+  \ upper case."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "CL"
+Requirements:
+  Variables:
+    All:
+    - "CLSTRESC:C"
+Check:
+  expression: >-
+    not empty(CLSTRESC) and upper(CLSTRESC) == "NORMAL" and CLSTRESC != "NORMAL"
+Outcome:
+  Message: "CLSTRESC records a normal finding in a non-standard case; if the examination\
+    \ was completed and there were no abnormal findings, the value must be NORMAL."
+Source:
+  Class: "Findings"
+  Domain: "CL"
+  Variable: "CLSTRESC"
+  Plain_Text: "A CLSTRESC that records a normal examination must be the exact value\
+    \ \"NORMAL\"."
+  Severity: "Error"
+  Rationale: "The antecedent (a completed examination with nothing abnormal) is not\
+    \ in the data; the detectable half is a normal result spelled otherwise (Normal).\
+    \ An unmapped synonym (NAD left in CLSTRESC) is not seen. Example 1 row 6 / Example\
+    \ 2 row 6 map Normal / NAD in CLORRES to NORMAL in CLSTRESC."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0936"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0936"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0936"
+        Version: "1"
+      Version: "1.0"

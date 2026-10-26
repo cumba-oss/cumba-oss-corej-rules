@@ -1,0 +1,64 @@
+Core:
+  Id: "COREJ-SEND-0609"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when RFXSTDTC is populated, the subject has EX records,\
+  \ EX records no pools, and RFXSTDTC does not equal the earliest EXSTDTC of the subject's\
+  \ EX records."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "RFXSTDTC"
+    - "USUBJID"
+    - "EX.USUBJID"
+    - "EX.EXSTDTC"
+Bindings:
+- name: "$ex_usubjid"
+  expression: "distinct(USUBJID, domain=\"EX\")"
+- name: "$min_ex_exstdtc"
+  expression: "min_date(EXSTDTC, domain=\"EX\", group=[USUBJID], ties=\"precise\")"
+- name: "$ex_pooled_rows"
+  expression: "record_count(domain=\"EX\", filter=(not empty(POOLID)))"
+Check:
+  expression: >-
+    not empty(RFXSTDTC) and USUBJID in $ex_usubjid and RFXSTDTC != $min_ex_exstdtc and
+    $ex_pooled_rows == 0
+Outcome:
+  Message: "RFXSTDTC is not the earliest EXSTDTC of this subject's EX records; the\
+    \ date/time of first study treatment is equal to the earliest value of EXSTDTC."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "RFXSTDTC"
+  Plain_Text: "Where no EX record carries a POOLID, a populated RFXSTDTC must equal\
+    \ the earliest EXSTDTC of the subject's EX records."
+  Severity: "Error"
+  Rationale: "A definition by equation. This is the subject grain (SEND rule 1): where\
+    \ no EX record carries a POOLID (the column absent, or present and empty) every\
+    \ exposure is on the subject's own records. The pooled grain is COREJ-SEND-0610.\
+    \ A subject without EX records is not judged here. Absent from 3.0 (Q70 (a), as\
+    \ COREJ-SEND-0606)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0609"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0609"
+        Version: "1"
+      Version: "1.0"

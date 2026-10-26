@@ -1,0 +1,26 @@
+#!RuleTest
+#test COREJ-SEND-2418 expect=violation domain=MI
+#note "MIDY 364 for day 365"
+#library-ref standard=sendig version=3-0
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset MI
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col MIDTC   type=Char
+col MIDY    type=Num
+---
+123 | MI | 123-01 | 2015-10-27 | 364
+123 | MI | 123-02 | 2015-10-27 | 365
+---
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+123 | DM | 123-01 | 2014-10-28
+123 | DM | 123-02 | 2014-10-28
+---

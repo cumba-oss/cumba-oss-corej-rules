@@ -1,0 +1,38 @@
+#!RuleTest
+#test COREJ-SEND-0964 expect=violation domain=DD
+#note "constructed on Example 2: a DD row for xx-xx84, whose DSDECOD is TERMINAL SACRIFICE (row 3)"
+#library-ref standard=sendig version=3-0
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=3
+dataset DD
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col DDSEQ    type=Num
+col DDTESTCD type=Char
+col DDTEST   type=Char
+col DDORRES  type=Char
+col DDSTRESC type=Char
+col DDRESCAT type=Char
+col DDEVAL   type=Char
+col DDDTC    type=Char
+---
+840516 | DD | xx-xx82 | 1 | DEATHD | Death Diagnosis | Broken Neck | Spinal Column, Severed | ACCIDENTAL | NECROPSY SUPERVISOR | 1996-02-06
+840516 | DD | xx-xx83 | 1 | DEATHD | Death Diagnosis | Clonic Convulsions | Clonic Convulsions | TREATMENT-RELATED | VETERINARIAN | 1996-03-05
+840516 | DD | xx-xx84 | 1 | DEATHD | Death Diagnosis | Inflammation | Inflammation |  |  | 1996-03-02
+---
+dataset DS
+col STUDYID type=Char
+col USUBJID type=Char
+col DOMAIN  type=Char
+col DSSEQ   type=Num
+col DSTERM  type=Char
+col DSDECOD type=Char
+col VISITDY type=Num
+col DSSTDTC type=Char
+---
+840516 | xx-xx82 | DS | 1 | Animal escaped/Found dead | FOUND DEAD |  | 1996-02-06T08:13:00
+840516 | xx-xx83 | DS | 1 | Sacrificed moribund | MORIBUND SACRIFICE |  | 1996-03-01T17:40:00
+840516 | xx-xx84 | DS | 1 | Final Phase sacrifice | TERMINAL SACRIFICE | 29 | 1996-03-02T08:13:00
+---

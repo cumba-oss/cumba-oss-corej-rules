@@ -1,0 +1,62 @@
+Core:
+  Id: "COREJ-SEND-3018"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --DOSU is populated on a record on which --DOSE\
+  \ is empty."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Classes:
+    Include:
+    - "INTERVENTIONS"
+Requirements:
+  Variables:
+    All:
+    - "--DOSU"
+    - "--DOSE"
+Check:
+  expression: >-
+    not empty(--DOSU) and empty(--DOSE)
+Outcome:
+  Message: "--DOSU is populated but --DOSE is empty; --DOSU is a variable qualifier\
+    \ of --DOSE and is only meaningful in the context of the variable it qualifies."
+  Message_Folded: "--DOSE not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: --DOSU is populated but --DOSE is\
+    \ empty; --DOSU is a variable qualifier of --DOSE and is only meaningful in the\
+    \ context of the variable it qualifies."
+Source:
+  Class: "INTERVENTIONS"
+  Domain: "ALL"
+  Variable: "--DOSU, --DOSE"
+  Plain_Text: "--DOSU must not be populated on a record whose --DOSE is empty."
+  Severity: "Error"
+  Rationale: "One entry per pair the sentence names (3015–3018): the general qualifier-to-variable\
+    \ map is not in the engine, so only the four named pairs are tested (the rest\
+    \ is underreporting, recorded). Both columns gated (R-4.11)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3018"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3018"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3018"
+        Version: "1"
+      Version: "1.0"

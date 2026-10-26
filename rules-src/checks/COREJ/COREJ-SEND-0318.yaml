@@ -1,0 +1,61 @@
+Core:
+  Id: "COREJ-SEND-0318"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when records of a SUPP-- dataset with the same QNAM\
+  \ carry different QLABEL values."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SUPP--"
+Requirements:
+  Variables:
+    All:
+    - "QNAM"
+    - "QLABEL"
+Check:
+  expression: >-
+    is_inconsistent_across_dataset(QLABEL, keys=[QNAM])
+Outcome:
+  Message: "This QNAM carries a QLABEL that differs from the QLABEL of other records\
+    \ with the same QNAM; the QNAM should uniquely correspond to a QLABEL within a\
+    \ single domain."
+Source:
+  Domain: "SUPP--"
+  Variable: "QLABEL"
+  Plain_Text: "Within a SUPP-- dataset (one parent domain), each QNAM value corresponds\
+    \ to one QLABEL value."
+  Severity: "Warning"
+  Rationale: "A SUPP-- dataset serves one domain (§8.2.4 a separate SUPP-- dataset\
+    \ for each domain), so the dataset is the scope. is_inconsistent_across_dataset\
+    \ reports the minority rows of a mixed QNAM group. Roles: QLABEL the SUBJECT,\
+    \ QNAM the KEY, both gated (Req)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0318"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0318"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0318"
+        Version: "1"
+      Version: "1.0"

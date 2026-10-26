@@ -1,0 +1,76 @@
+Core:
+  Id: "COREJ-SEND-3601"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a date/time timing variable (--DTC, --STDTC, --ENDTC\
+  \ or --RFTDTC; one finding per record and variable) is populated with a value that\
+  \ is not a valid ISO 8601 extended-format date/time, partial date/time or interval."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    upper(varname()) =~ /^[A-Z][A-Z](DTC|STDTC|ENDTC|RFTDTC)$/ and upper(varname()) not in ["BGDTC",
+    "BGENDTC", "BGRFTDTC", "BWDTC", "CLDTC", "CLENDTC", "CLRFTDTC", "CODTC", "CVDTC", "CVENDTC",
+    "CVRFTDTC", "DDDTC", "DSSTDTC", "EGDTC", "EGENDTC", "EGRFTDTC", "EXSTDTC", "EXENDTC",
+    "EXRFTDTC", "FWDTC", "FWENDTC", "MADTC", "OMDTC", "PCDTC", "PCENDTC", "PCRFTDTC", "PPRFTDTC",
+    "REDTC", "REENDTC", "RERFTDTC", "SCDTC", "SEENDTC", "SESTDTC", "TFDTC", "VSDTC", "VSENDTC",
+    "VSRFTDTC", "RFSTDTC", "RFENDTC"] and not empty(value()) and not is_valid_date(value())
+Outcome:
+  Message: "This date/time variable is not a valid ISO 8601 date/time; SEND dates\
+    \ and times are represented in the ISO 8601 extended format (YYYY-MM-DDThh:mm:ss,\
+    \ right-truncated or with single-hyphen omitted components), without spaces."
+Source:
+  Domain: "ALL"
+  Variable: "--DTC, --STDTC, --ENDTC, --RFTDTC"
+  Plain_Text: "A populated date/time timing variable (--DTC, --STDTC, --ENDTC, --RFTDTC)\
+    \ must be an ISO 8601 date/time, partial date/time or interval in the extended\
+    \ format §4.4 prescribes: hyphen and colon delimiters, no spaces, two-digit components\
+    \ (four-digit year) padded with a leading zero, no trailing T, a single hyphen\
+    \ per omitted intermediate component."
+  Severity: "Error"
+  Rationale: "One constraint stated as seven sentences per version: each sentence\
+    \ is a facet of the representation is_valid_date judges (the decoder is fixed-width\
+    \ with hyphen/colon delimiters, so spaces, the basic format, an unpadded component\
+    \ and a trailing T are all invalid; masked date components keep their delimiters).\
+    \ The varname() dispatch (the FDA-SD0003 shape, COREJ-SDTM-0317) reaches every\
+    \ timing date variable of any dataset and names its variable (R-5.25); the variables\
+    \ a domain entry already judges are excluded by name (no double report): 0921,\
+    \ 0915, 0943/0944/0950, 0344, 1612–1614, 0960, 2777, 1523/1524/1528, 0729–0731,\
+    \ 2120/2121, 2187, 2432, 1221/1222/1233, 1365, 1913–1915, 2713, 0664/0665, 2742,\
+    \ 1819/1820/1823, 1067/1068, DM 0604/0605 (the RFSTDTC/RFENDTC pair is matched\
+    \ by the dispatch pattern in DM). What remains: LB (LBDTC, LBENDTC, LBRFTDTC),\
+    \ MIDTC, PMDTC, DM DMDTC (3.0 §4.2.1) and any timing date a sponsor adds. The\
+    \ character-type sentence (R-SEND-L2-0246) is folded here: SENDIG states the type\
+    \ as a consequence of ISO 8601, and a numeric date value is not an ISO 8601 string,\
+    \ so it is reported on every populated record. 3.0 words the delimiter rule as\
+    \ require use of the ISO 8601 Extended format."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3601"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3601"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3601"
+        Version: "1"
+      Version: "1.0"

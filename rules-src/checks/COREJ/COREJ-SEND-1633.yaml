@@ -1,0 +1,50 @@
+Core:
+  Id: "COREJ-SEND-1633"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when more than one CV record for a subject (USUBJID)\
+  \ has the same CVSEQ value."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CV"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "CVSEQ"
+Check:
+  expression: >-
+    not is_unique_set([USUBJID, CVSEQ])
+Outcome:
+  Message: "CVSEQ repeats for this subject within CV; CVSEQ is the sequence number\
+    \ given to ensure uniqueness of subject records within a domain, so each (USUBJID,\
+    \ CVSEQ) pair must occur once."
+Source:
+  Class: "Findings"
+  Domain: "CV"
+  Variable: "CVSEQ"
+  Plain_Text: "The pair (USUBJID, CVSEQ) must not repeat within the CV dataset."
+  Severity: "Error"
+  Rationale: "Uniqueness is the variable's stated purpose. CV has no POOLID in any\
+    \ version, so the subject key is USUBJID alone (SEND rule 1 read: no pooled grain)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1633"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1633"
+        Version: "1"
+      Version: "1.0"

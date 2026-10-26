@@ -1,0 +1,26 @@
+#!RuleTest
+#test COREJ-SEND-0916 expect=violation domain=BW
+#note "SENDIG 3.0 leg: BWDY 0 on the reference day should be 1"
+#library-ref standard=sendig version=3-0
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset BW
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col BWSEQ   type=Num
+col BWDTC   type=Char
+col BWDY    type=Num
+---
+ABC | BW | ABC-001-001 | 1 | 1999-06-19 | 0
+ABC | BW | ABC-001-001 | 2 | 1999-06-18 | -1
+---
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+ABC | DM | ABC-001-001 | 1999-06-19
+---

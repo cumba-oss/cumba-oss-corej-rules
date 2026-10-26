@@ -1,0 +1,43 @@
+Core:
+  Id: "COREJ-SEND-0733"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when more than one EX record of the same subject (USUBJID)\
+  \ has the same EXSEQ value."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EX"
+Requirements:
+  Variables:
+    All:
+    - "EXSEQ"
+Check:
+  expression: >-
+    not empty(USUBJID) and not is_unique_set([USUBJID, EXSEQ])
+Outcome:
+  Message: "EXSEQ repeats for this subject within EX; the sequence number is given\
+    \ to ensure uniqueness of subject records within a domain."
+Source:
+  Class: "Interventions"
+  Domain: "EX"
+  Variable: "EXSEQ"
+  Plain_Text: "The pair (USUBJID, EXSEQ) must not repeat among the EX records of a\
+    \ subject."
+  Severity: "Error"
+  Rationale: "The 3.0 grain of COREJ-SEND-0706: 3.0's EXSEQ cell states uniqueness\
+    \ for subject records only (as PP COREJ-SEND-1356, CL COREJ-SEND-0928); pooled\
+    \ records (USUBJID empty) are not judged at 3.0. Roles: EXSEQ the SUBJECT (Req);\
+    \ USUBJID the KEY, gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0733"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,40 @@
+#!RuleTest
+#test COREJ-SEND-3021 expect=noViolation domain=SC
+#note "IG-example stamp: scenarios/igex-bases/SC-SENDIG-3.1.body (sha256 6a1020168dd2) — tools/stamp-igex.py; edit the base, not this file"
+# SENDIG 3.1 §6.3.13.2 Example, p. 144 (8 rows, as printed). Exp columns SCORRES, SCSTRESC present.
+#   Labels: every standard variable carries its SENDIG Library label (metadata-store product, by script; SEND fix pass FIX-D 2026-10-23, review W4-A M1) — the IG prints none.
+#   DM chosen (RFSTDTC 2008-01-19) so that the printed SCDY 1 holds; row 8 (SCDTC 2008-10-19, SCDY 1) is an IG erratum the study-day rule reports (Q6.B26).
+#library-ref standard=sendig version=3-1
+#runLevel Info
+dataset SC
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col SCSEQ    type=Num label="Sequence Number"
+col SCTESTCD type=Char label="Subject Characteristic Short Name"
+col SCTEST   type=Char label="Subject Characteristic"
+col SCORRES  type=Char label="Result or Findings as Collected"
+col SCSTRESC type=Char label="Standardized Result in Character Format"
+col SCDTC    type=Char label="Date/Time of Collection"
+col SCDY     type=Num label="Study Day of Collection"
+---
+DOG1 | SC | DOG1-001 | 1 | HAIRCOLR | Hair Coat Color | Bluetick | Bluetick | 2008-01-19 | 1
+DOG1 | SC | DOG1-001 | 2 | PHYMARK | Physical Marking | Neutered | Neutered | 2008-01-19 | 1
+DOG1 | SC | DOG1-002 | 1 | HAIRCOLR | Hair Coat Color | Tri-Color | Tri-Color | 2008-01-19 | 1
+DOG1 | SC | DOG1-002 | 2 | PHYMARK | Physical Marking | Non-USDA Tattoo # | Non-USDA Tattoo # | 2008-01-19 | 1
+DOG1 | SC | DOG1-003 | 1 | HAIRCOLR | Hair Coat Color | Redtick | Redtick | 2008-01-19 | 1
+DOG1 | SC | DOG1-003 | 2 | PHYMARK | Physical Marking | Undershot Bite | Undershot Bite | 2008-01-19 | 1
+DOG1 | SC | DOG1-004 | 1 | HAIRCOLR | Hair Coat Color | Orange/White | Orange/White | 2008-01-19 | 1
+DOG1 | SC | DOG1-004 | 2 | PHYMARK | Physical Marking | Tail Bobbed | Tail Bobbed | 2008-10-19 | 1
+---
+dataset DM
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col RFSTDTC type=Char label="Subject Reference Start Date/Time"
+---
+DOG1 | DM | DOG1-001 | 2008-01-19
+DOG1 | DM | DOG1-002 | 2008-01-19
+DOG1 | DM | DOG1-003 | 2008-01-19
+DOG1 | DM | DOG1-004 | 2008-01-19
+---

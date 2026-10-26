@@ -1,0 +1,56 @@
+Core:
+  Id: "COREJ-SEND-0635"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the Define-XML declares for RFSTDTC, RFENDTC or\
+  \ BRTHDTC in DM a role other than Record Qualifier."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Check:
+  expression: >-
+    upper(varname()) in ["RFSTDTC", "RFENDTC", "BRTHDTC"] and not empty(var_role("DEFINE")) and
+    upper(var_role("DEFINE")) != "RECORD QUALIFIER"
+Outcome:
+  Message: "The Define-XML gives this DM date/time variable a role other than Record\
+    \ Qualifier; RFSTDTC, RFENDTC and BRTHDTC have a Record Qualifier role in DM and\
+    \ are not timing variables."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "RFSTDTC, RFENDTC, BRTHDTC"
+  Plain_Text: "Where the Define-XML declares a role for RFSTDTC, RFENDTC or BRTHDTC\
+    \ in DM, it must be Record Qualifier."
+  Severity: "Error"
+  Rationale: "The role is metadata; in a submission it lives in the Define-XML ItemRef\
+    \ Role, read through the DEFINE provider (skips where none is supplied or no role\
+    \ is declared). One sentence over three variables, so one variable-cursor rule."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0635"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0635"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0635"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,58 @@
+Core:
+  Id: "COREJ-SEND-1901"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when more than one RE record for a subject has the same\
+  \ combination of RETESTCD, REDTC, REENDTC, RENOMDY, RETPTREF, RETPTNUM, RETPT, REELTM,\
+  \ RESTINT, REENINT, REEVLINT and REDRVFL, a variable absent from the dataset being\
+  \ left out of the combination."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "RE"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "RETESTCD"
+Check:
+  expression: >-
+    not is_unique_set([USUBJID, RETESTCD, REDTC, REENDTC, RENOMDY, RETPTREF, RETPTNUM, RETPT,
+    REELTM, RESTINT, REENINT, REEVLINT, REDRVFL])
+Outcome:
+  Message: "More than one RE record for this subject has the same RETESTCD and the\
+    \ same timing and interval variables; RE holds one record per test per observation\
+    \ time or evaluation interval per subject."
+Source:
+  Class: "Findings"
+  Domain: "RE"
+  Variable: "RETESTCD, REDTC, RETPTNUM, RESTINT"
+  Plain_Text: "Two RE records of one subject must not agree on test, date/times, nominal\
+    \ day, time point reference, time point, elapsed time, assessment interval, evaluation\
+    \ interval and derived flag."
+  Severity: "Error"
+  Rationale: "The structure line is the key; observation time or evaluation interval\
+    \ is read as every timing and interval variable (Example 1 dates every record\
+    \ 2005-12-15 and tells them apart by RETPTNUM / REELTM / RESTINT). An absent Perm\
+    \ member is dropped (COREJ-SDTM-0603's reading). RE has no POOLID. RE does not\
+    \ exist at 3.0 (3.0 has no RE domain; disposition RETIRE-GATE-AB)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1901"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1901"
+        Version: "1"
+      Version: "1.0"

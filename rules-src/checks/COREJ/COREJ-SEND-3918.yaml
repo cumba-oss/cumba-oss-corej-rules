@@ -1,0 +1,68 @@
+Core:
+  Id: "COREJ-SEND-3918"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when TAETORD is populated on a record and no TA record\
+  \ carries that TAETORD value."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Classes:
+    Include:
+    - "INTERVENTIONS"
+    - "EVENTS"
+    - "FINDINGS"
+    - "SPECIAL PURPOSE"
+Requirements:
+  Variables:
+    All:
+    - "TAETORD"
+  Datasets:
+  - "TA"
+Bindings:
+- name: "$ta_taetord"
+  expression: "distinct(TAETORD, domain=\"TA\")"
+Check:
+  expression: >-
+    not empty(TAETORD) and TAETORD not in $ta_taetord
+Outcome:
+  Message: "TAETORD holds a value that no TA record carries; TAETORD is the order\
+    \ of a planned Element within an Arm, and the planned Elements are the TA records."
+Source:
+  Class: "INTERVENTIONS, EVENTS, FINDINGS, SPECIAL PURPOSE"
+  Domain: "ALL"
+  Variable: "TAETORD"
+  Plain_Text: "A populated TAETORD outside TA names an order of a planned Element\
+    \ that TA defines."
+  Severity: "Error"
+  Rationale: "TA holds one record per planned Element per Arm and its TAETORD provides\
+    \ the order of the planned Element; a TAETORD elsewhere (CO lists it among its\
+    \ permissible timing variables, CO assumption 6) names one of those orders. Read\
+    \ against all of TA, not the subject's arm (that needs DM.ARMCD, a two-step join\
+    \ the engine lacks)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3918"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3918"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3918"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,58 @@
+Core:
+  Id: "COREJ-SEND-2143"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when the Define-XML defines LBTOXGR in LB but its external\
+  \ codelist does not name both the toxicity scale and its version."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "LB"
+Check:
+  expression: >-
+    upper(varname()) == "LBTOXGR" and not empty(var_name("DEFINE")) and
+    (empty(var_external_dictionary("DEFINE")) or empty(var_external_dictionary_version("DEFINE")))
+Outcome:
+  Message: "The Define-XML does not declare both the name and the version of the toxicity\
+    \ scale for LBTOXGR; the sponsor is expected to provide the name and version of\
+    \ the toxicity scale through the data definition file external codelist attributes."
+Source:
+  Class: "Findings"
+  Domain: "LB"
+  Variable: "LBTOXGR"
+  Plain_Text: "The Define-XML entry for LBTOXGR should declare the scale: an external\
+    \ codelist naming both the scale and its version."
+  Severity: "Warning"
+  Rationale: "Read through the DEFINE provider (skips where no Define-XML is supplied;\
+    \ one finding per column). Split by variable (the two cells, COREJ-SEND-0613 precedent).\
+    \ The cell asks for the name and version: both are read (var_external_dictionary_version,\
+    \ SDTM COREJ-SDTM-0249 CETOXGR precedent)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2143"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2143"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2143"
+        Version: "1"
+      Version: "1.0"

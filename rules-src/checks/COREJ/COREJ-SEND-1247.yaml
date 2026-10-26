@@ -1,0 +1,58 @@
+Core:
+  Id: "COREJ-SEND-1247"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an informational issue when PCRFTDTC of a subject's PC record\
+  \ matches the start date/time of none of that subject's EX records."
+Severity: "Info"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "PC"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "PCRFTDTC"
+  Datasets:
+  - "EX"
+Bindings:
+- name: "$ex_subjects"
+  expression: "distinct(USUBJID, domain=\"EX\")"
+- name: "$ex_dose_dtcs"
+  expression: "distinct(EXSTDTC, domain=\"EX\", group=[USUBJID])"
+Check:
+  expression: >-
+    not empty(USUBJID) and not empty(PCRFTDTC) and USUBJID in $ex_subjects and date(PCRFTDTC) not in
+    $ex_dose_dtcs
+Outcome:
+  Message: "PCRFTDTC matches the start date/time (EXSTDTC) of none of this subject's\
+    \ EX records; the reference time point of a concentration profile is the dose\
+    \ it refers to."
+Source:
+  Class: "Findings"
+  Domain: "PC"
+  Variable: "PCRFTDTC"
+  Plain_Text: "For an individually sampled subject with dosing records, PCRFTDTC is\
+    \ the start date/time (EXSTDTC) of one of the subject's doses, at the precision\
+    \ both carry."
+  Severity: "Info"
+  Rationale: "The cross-domain examples show the reference date/time as the dose's\
+    \ start; an example shows, it does not require, so the rung is the informational\
+    \ one the port source carries. Compared by date() at the coarser precision: §\
+    6.3.13.2 populates PCRFTDTC with the date only (p. 144:13–14). A subject with\
+    \ no EX record and a pooled record (USUBJID empty; §6.3.13.3, sparse pools are\
+    \ not linked by timestamp, p. 148:6–7) are not judged. 3.1 and 3.0 have no cross-domain\
+    \ examples (RETIRE-ABSENT)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1247"
+        Version: "1"
+      Version: "1.0"

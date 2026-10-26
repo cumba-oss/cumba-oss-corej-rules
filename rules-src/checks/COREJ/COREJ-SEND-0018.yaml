@@ -1,0 +1,58 @@
+Core:
+  Id: "COREJ-SEND-0018"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a TXPARMCD value is paired with more than one TXPARM\
+  \ value, or a TXPARM value with more than one TXPARMCD value."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TX"
+Requirements:
+  Variables:
+    All:
+    - "TXPARMCD"
+    - "TXPARM"
+Check:
+  expression: >-
+    not is_unique_relationship(TXPARMCD, keys=[TXPARM])
+Outcome:
+  Message: "TXPARMCD and TXPARM are not paired one to one in TX; TXPARMCD is the short\
+    \ value for the trial set parameter described in TXPARM."
+Source:
+  Class: "Trial Design"
+  Domain: "TX"
+  Variable: "TXPARMCD, TXPARM"
+  Plain_Text: "Within TX, each TXPARMCD goes with one TXPARM and each TXPARM with\
+    \ one TXPARMCD."
+  Severity: "Error"
+  Rationale: "The short name and the term name one parameter; the same code with two\
+    \ terms (or the reverse) leaves the parameter ambiguous."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0018"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0018"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0018"
+        Version: "1"
+      Version: "1.0"

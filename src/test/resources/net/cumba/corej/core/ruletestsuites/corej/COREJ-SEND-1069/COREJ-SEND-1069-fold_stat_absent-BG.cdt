@@ -1,0 +1,32 @@
+#!RuleTest
+#test COREJ-SEND-1069 expect=violation domain=BG
+#note "BGSTAT absent and a gain over the missing weight: one folded dataset finding"
+#library-ref standard=sendig version=3-1
+#runLevel Info
+#expectViolationCount 1
+dataset BG
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col BGSEQ   type=Num
+col BGORRES type=Char
+col BGDTC   type=Char
+col BGENDTC type=Char
+---
+ABC | BG | ABC-001-001 | 1 |  | 2008-06-15 | 2008-06-22
+ABC | BG | ABC-001-001 | 2 | 20 | 2008-06-29 | 2008-07-06
+---
+dataset BW
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col BWSEQ    type=Num
+col BWTESTCD type=Char
+col BWORRES  type=Char
+col BWDTC    type=Char
+col BWEXCLFL type=Char
+---
+ABC | BW | ABC-001-001 | 1 | BW | 300 | 2008-06-15 | 
+ABC | BW | ABC-001-001 | 2 | BW |  | 2008-06-22 | 
+ABC | BW | ABC-001-001 | 3 | BW | 320 | 2008-06-29 | 
+---

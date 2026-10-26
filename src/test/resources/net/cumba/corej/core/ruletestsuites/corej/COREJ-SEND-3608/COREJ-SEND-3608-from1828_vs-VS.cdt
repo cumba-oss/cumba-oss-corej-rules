@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SEND-3608 expect=violation domain=VS
+#note "VS lifted (1828 retired): VSNOMLBL populated, VSNOMDY empty on one record -> 1"
+# FIX-D PIN (derived from the Check and the IG before the run): violation 1
+#expectViolationCount 1
+#library standard=sendig version=3-1-1
+#runLevel Info
+dataset VS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col VSSEQ type=Num
+col VSTESTCD type=Char
+col VSTEST type=Char
+col VSORRES type=Char
+col VSNOMDY type=Num
+col VSNOMLBL type=Char
+---
+S1 | VS | S1-001 | 1 | TEMP | Temperature | 37 | 1 | Day 1
+S1 | VS | S1-001 | 2 | TEMP | Temperature | 37 |  | Week 2
+---

@@ -1,0 +1,46 @@
+#!RuleTest
+#test COREJ-SEND-3925 expect=skipped domain=TF
+#note "POOLDEF without an EX.POOLID column: the All_Or_None group fails, the shape is the sister 3933s"
+# FIX-D PIN (derived from the Check and the IG before the run): skipped
+#library standard=sendig version=3-1-1
+#runLevel Info
+dataset TF
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col TFSEQ type=Num
+col TFSPID type=Char
+col TFTESTCD type=Char
+col TFDETECT type=Num
+---
+S1 | TF | D-2 | 1 | M1 | TUMEX | 25
+---
+dataset PM
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col PMSEQ type=Num
+col PMSPID type=Char
+col PMTESTCD type=Char
+col PMDTC type=Char
+---
+S1 | PM | D-2 | 1 | M1 | LENGTH | 2020-01-20
+---
+dataset EX
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col EXSEQ type=Num
+col EXTRT type=Char
+col EXSTDTC type=Char
+---
+S1 | EX | D-2 | 1 | DRUG | 2020-01-01
+---
+dataset POOLDEF
+col STUDYID type=Char
+col POOLID type=Char
+col USUBJID type=Char
+---
+S1 | P1 | D-2
+S1 | P1 | D-3
+---

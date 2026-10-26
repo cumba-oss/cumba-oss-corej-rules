@@ -1,0 +1,50 @@
+Core:
+  Id: "COREJ-SEND-2144"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when LBTOXGR holds a value of the form 'Grade' followed\
+  \ by a number."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "LB"
+Requirements:
+  Variables:
+    All:
+    - "LBTOXGR:C"
+Check:
+  expression: >-
+    not empty(LBTOXGR) and LBTOXGR =~ /^ *[Gg][Rr][Aa][Dd][Ee] *[0-9]+ *$/
+Outcome:
+  Message: "LBTOXGR holds a grade written with the word Grade; if the value is from\
+    \ a numeric scale, represent only the number (e.g., 2, not Grade 2)."
+Source:
+  Class: "Findings"
+  Domain: "LB"
+  Variable: "LBTOXGR"
+  Plain_Text: "LBTOXGR must not carry a numeric grade with the word Grade (\"Grade\
+    \ 2\"); only the number is represented."
+  Severity: "Error"
+  Rationale: "The antecedent (a numeric scale) is not in the data; the IG's own counter-example,\
+    \ the word Grade before a number, is. Other non-numeric forms of a numeric grade\
+    \ are not seen (under-reporting). 3.0 states a stricter form — the sibling entry."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2144"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2144"
+        Version: "1"
+      Version: "1.0"

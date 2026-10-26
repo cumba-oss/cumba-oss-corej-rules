@@ -1,0 +1,39 @@
+#!RuleTest
+#test COREJ-SEND-3605 expect=noViolation domain=TE
+#note "IG-example stamp: scenarios/igex-bases/TE-SENDIG-3.1.1.body (sha256 b104a3019604) — tools/stamp-igex.py; edit the base, not this file"
+# SENDIG 3.1.1 TE §7.2.1.2 Example 1, p. 182:4-27, rendered from the text layer; TA is §7.3.1.2 Example 1, p. 184:20-40 (the same study EXP1). TE has no Exp column.
+#   Labels: every standard variable carries its SENDIG Library label (metadata-store product, by script; SEND fix pass FIX-D 2026-10-23, review W4-A M1) — the IG prints none.
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+dataset TE
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col ETCD    type=Char label="Element Code"
+col ELEMENT type=Char label="Description of Element"
+col TESTRL  type=Char label="Rule for Start of Element"
+col TEENRL  type=Char label="Rule for End of Element"
+col TEDUR   type=Char label="Planned Duration of Element"
+---
+EXP1 | TE | SCRN | Screen | Start of Pretreatment | 1 week after start of Element | P7D
+EXP1 | TE | TRT01 | Vehicle Control | First day of dosing with vehicle control | 28 days after start of Element | P28D
+EXP1 | TE | TRT02 | 100 mg/kg Drug A, once daily | First day of dosing with 100 mg/kg Drug A | 28 days after start of Element | P28D
+EXP1 | TE | TRT03 | 500 mg/kg Drug A, once daily | First day of dosing with 500 mg/kg Drug A | 28 days after start of Element | P28D
+---
+dataset TA
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col ARMCD    type=Char label="Planned Arm Code"
+col ARM      type=Char label="Description of Planned Arm"
+col TAETORD  type=Num label="Order of Element within Arm"
+col ETCD     type=Char label="Element Code"
+col ELEMENT  type=Char label="Description of Element"
+col TABRANCH type=Char label="Branch"
+col EPOCH    type=Char label="Trial Epoch"
+---
+EXP1 | TA | 1 | Control | 1 | SCRN | Screen | Randomized to Group 1 | Screen
+EXP1 | TA | 1 | Control | 2 | TRT01 | Vehicle Control |  | Treatment
+EXP1 | TA | 2 | 100 mg/kg | 1 | SCRN | Screen | Randomized to Group 2 | Screen
+EXP1 | TA | 2 | 100 mg/kg | 2 | TRT02 | 100 mg/kg Drug A |  | Treatment
+EXP1 | TA | 3 | 500 mg/kg | 1 | SCRN | Screen | Randomized to Group 3 | Screen
+EXP1 | TA | 3 | 500 mg/kg | 2 | TRT03 | 500 mg/kg Drug A |  | Treatment
+---

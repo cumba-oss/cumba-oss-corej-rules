@@ -1,0 +1,57 @@
+Core:
+  Id: "COREJ-SEND-3026"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when the Define-XML describes the dataset but declares\
+  \ no key variable for it."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Bindings:
+- name: "$define_key_variables"
+  expression: "define_key_variables()"
+Check:
+  expression: >-
+    define_available() and not empty(ds_name("DEFINE")) and empty($define_key_variables)
+Outcome:
+  Message: "The Define-XML describes this dataset but declares no key variables; sponsors\
+    \ should list all of the variables that comprise the natural key for each dataset."
+Source:
+  Domain: "ALL"
+  Plain_Text: "The Define-XML entry of a dataset should list the variables of its\
+    \ natural key."
+  Severity: "Warning"
+  Rationale: "Presence only: whether the list is all of the natural key is 3027's\
+    \ uniqueness test, not this entry's. Keys are the Define-XML KeySequence ItemRefs;\
+    \ a dataset the Define-XML does not describe is 3020's (gated, and define_key_variables\
+    \ SKIPS the rule for it)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3026"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3026"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3026"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,25 @@
+#!RuleTest
+#test COREJ-SEND-2743 expect=violation domain=TF
+#note "TFDY 4 for TFDTC 2008-03-08, RFSTDTC 2008-03-06 (day 3)"
+#library standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+dataset TF
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col TFSEQ   type=Num
+col TFDTC   type=Char
+col TFDY    type=Num
+---
+S1 | TF | A-1 | 1 | 2008-03-08 | 4
+S1 | TF | A-1 | 2 | 2008-03-07 | 2
+---
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+S1 | DM | A-1 | 2008-03-06
+---

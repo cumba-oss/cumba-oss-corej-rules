@@ -1,0 +1,56 @@
+Core:
+  Id: "COREJ-SEND-0331"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a SUPP-- dataset or RELREC contains a timing variable."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "RELREC"
+    - "SUPP--"
+Check:
+  expression: >-
+    upper(varname()) =~
+    /^(VISITNUM|VISIT|VISITDY|EPOCH|TAETORD|[A-Z]{2}(DTC|STDTC|ENDTC|DY|STDY|ENDY|DUR|TPT|TPTNUM|ELTM|TPTREF|RFTDTC|STRF|ENRF|EVLINT|STINT|ENINT|NOMDY|NOMLBL))$/
+Outcome:
+  Message: "This dataset contains a timing variable; timing variables cannot be added\
+    \ to SUPP-- datasets or to RELREC."
+Source:
+  Domain: "RELREC, SUPP--"
+  Variable: "VISITNUM, --DTC, --DY"
+  Plain_Text: "No timing variable (--DTC, --DY, VISITNUM, EPOCH, --TPT, …) is added\
+    \ to a SUPP-- dataset or to RELREC."
+  Severity: "Error"
+  Rationale: "The timing roster is the SDTM's Timing class (SDTM Table 2.2.5, which\
+    \ the passage cites): visit and epoch variables, and the -- timing fragments with\
+    \ a two-letter prefix. No SUPP-- or RELREC model variable matches it. A variable-cursor\
+    \ rule that reads no cell value: one finding per timing column of the dataset\
+    \ (run 1 measured it; the defect is the column, not a record)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0331"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0331"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0331"
+        Version: "1"
+      Version: "1.0"

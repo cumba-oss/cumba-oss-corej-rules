@@ -1,0 +1,57 @@
+Core:
+  Id: "COREJ-SEND-2129"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when neither USUBJID nor POOLID is populated on an LB\
+  \ record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "LB"
+Check:
+  expression: >-
+    empty(USUBJID) and empty(POOLID)
+Outcome:
+  Message: "Neither USUBJID nor POOLID is populated on this LB record; either USUBJID\
+    \ or POOLID must be populated."
+  Message_Folded: "POOLID and USUBJID absent or not populated in any record of the\
+    \ dataset, and at least one record meets the rest of the condition: Neither USUBJID\
+    \ nor POOLID is populated on this LB record; either USUBJID or POOLID must be\
+    \ populated."
+Source:
+  Class: "Findings"
+  Domain: "LB"
+  Variable: "USUBJID, POOLID"
+  Plain_Text: "Each LB record must have USUBJID or POOLID populated."
+  Severity: "Error"
+  Rationale: "Both identifiers are SUBJECTs read ungated (folded when both absent).\
+    \ 3.0 states it in LB's own POOLID cell (lesson 28). The exclusivity half is the\
+    \ sibling entry (R-4.11)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2129"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2129"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2129"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,61 @@
+Core:
+  Id: "COREJ-SEND-1208"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when PCSTRESC holds a numeric value and PCSTRESN is\
+  \ empty or absent."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PC"
+Requirements:
+  Variables:
+    All:
+    - "PCSTRESC"
+Check:
+  expression: >-
+    not empty(PCSTRESC) and is_numeric(PCSTRESC) and empty(PCSTRESN)
+Outcome:
+  Message: "PCSTRESC holds a numeric result but PCSTRESN is empty; numeric results\
+    \ should also be submitted in numeric format in PCSTRESN."
+  Message_Folded: "PCSTRESN absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: PCSTRESC holds a numeric\
+    \ result but PCSTRESN is empty; numeric results should also be submitted in numeric\
+    \ format in PCSTRESN."
+Source:
+  Class: "Findings"
+  Domain: "PC"
+  Variable: "PCSTRESN"
+  Plain_Text: "Where PCSTRESC holds a numeric value, PCSTRESN should be populated."
+  Severity: "Warning"
+  Rationale: "As BW COREJ-SEND-0906. A beyond-limit marker (BLQ, <2) is not numeric\
+    \ and is not judged. PCSTRESN is the SUBJECT, read ungated and folded."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1208"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1208"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1208"
+        Version: "1"
+      Version: "1.0"

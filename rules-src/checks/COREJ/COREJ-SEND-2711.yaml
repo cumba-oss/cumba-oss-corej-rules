@@ -1,0 +1,62 @@
+Core:
+  Id: "COREJ-SEND-2711"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when SCSTRESC holds a numeric value and SCSTRESN is\
+  \ empty or absent."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SC"
+Requirements:
+  Variables:
+    All:
+    - "SCSTRESC"
+Check:
+  expression: >-
+    not empty(SCSTRESC) and is_numeric(SCSTRESC) and empty(SCSTRESN)
+Outcome:
+  Message: "SCSTRESC holds a numeric result but SCSTRESN is empty; numeric results\
+    \ should also be stored in numeric format in SCSTRESN."
+  Message_Folded: "SCSTRESN absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: SCSTRESC holds a numeric\
+    \ result but SCSTRESN is empty; numeric results should also be stored in numeric\
+    \ format in SCSTRESN."
+Source:
+  Class: "Findings"
+  Domain: "SC"
+  Variable: "SCSTRESN"
+  Plain_Text: "Where SCSTRESC holds a numeric value, SCSTRESN should be populated."
+  Severity: "Warning"
+  Rationale: "As EG COREJ-SEND-1513: SCSTRESN the SUBJECT, read ungated and folded\
+    \ (SCSTRESN is Perm, so an absent column beside a numeric result is one dataset\
+    \ finding); is_numeric is a strict decimal scan."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2711"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2711"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2711"
+        Version: "1"
+      Version: "1.0"

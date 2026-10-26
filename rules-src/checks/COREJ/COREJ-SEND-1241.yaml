@@ -1,0 +1,40 @@
+Core:
+  Id: "COREJ-SEND-1241"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PCUSCHFL is 'Y' and PCEVLINT is populated."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PC"
+Requirements:
+  Variables:
+    All:
+    - "PCUSCHFL:C"
+    - "PCEVLINT"
+Check:
+  expression: >-
+    PCUSCHFL == "Y" and not empty(PCEVLINT)
+Outcome:
+  Message: "PCEVLINT is populated on an unscheduled PC record (PCUSCHFL = Y); for\
+    \ unscheduled tests the planned fields are left empty."
+Source:
+  Class: "Findings"
+  Domain: "PC"
+  Variable: "PCEVLINT"
+  Plain_Text: "Where PCUSCHFL is \"Y\", PCEVLINT is empty."
+  Severity: "Error"
+  Rationale: "The PCEVLINT operand of 1238's sentence; Example 1 does not print the\
+    \ column, so nothing contradicts it."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1241"
+        Version: "1"
+      Version: "1.0"

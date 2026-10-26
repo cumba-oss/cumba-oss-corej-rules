@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SEND-2200 expect=violation domain=MA
+#note "no MASTAT column: no record is marked NOT DONE, so the empty MASTRESC of row 2 is a finding of its own (MASTAT an ungated EXEMPTION in Keep_Row_Findings; before the S-TRIAGE fix the MASTAT gate SKIPPED the rule here)"
+# PIN (lane S-TRIAGE 2026-10-26, written before the run, from the Requirements, Keep_Row_Findings and the Check).
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset MA
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col MATESTCD type=Char
+col MAORRES  type=Char
+col MASTRESC type=Char
+col MASPEC   type=Char
+---
+123456 | MA | 123456-1001 | GROSPATH | Foci dark | Foci | LIVER
+123456 | MA | 123456-1001 | GROSPATH | Normal |  | LUNG
+---

@@ -1,0 +1,90 @@
+Core:
+  Id: "COREJ-SEND-2148"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when POOLID is populated, LBDY is populated and differs\
+  \ from VISITDY, the date portion of LBDTC is complete, and LBDY differs from the\
+  \ study day derived from LBDTC and the RFSTDTC in DM of every member of the pool."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "LB"
+Requirements:
+  Variables:
+    All:
+    - "LBDY"
+    - "LBDTC"
+    - "POOLID"
+    - "POOLDEF.USUBJID"
+    - "DM.RFSTDTC"
+    All_Or_None:
+    - - "POOLID"
+      - "POOLDEF.POOLID"
+    - - "POOLDEF.USUBJID"
+      - "DM.USUBJID"
+  Datasets:
+  - "POOLDEF"
+  - "DM"
+Match_Datasets:
+- Name: "POOLDEF"
+  Keys:
+  - "POOLID"
+  Join_Type: "inner"
+- Name: "DM"
+  Keys:
+  - "POOLDEF.USUBJID"
+  Join_Type: "inner"
+Check:
+  expression: >-
+    not empty(POOLID) and not empty(LBDY) and is_complete_date_part(LBDTC) and (empty(VISITDY) or
+    LBDY != VISITDY) and all(joined(is_complete_date_part(DM.RFSTDTC) and LBDY != dy(LBDTC,
+    DM.RFSTDTC)))
+Outcome:
+  Message: "LBDY on this pooled record matches the study day of no pool member and\
+    \ is not VISITDY; the study day must be relative to the sponsor-defined RFSTDTC\
+    \ in DM of the subjects that make up the pool."
+  Keep_Row_Findings:
+  - "VISITDY"
+  Output_Variables:
+  - "!DM.RFSTDTC"
+Source:
+  Class: "Findings"
+  Domain: "LB"
+  Variable: "LBDY"
+  Plain_Text: "On a pooled LB record, a populated LBDY that is not the record's VISITDY\
+    \ must equal the study day derived from LBDTC and the RFSTDTC of at least one\
+    \ pool member."
+  Severity: "Error"
+  Rationale: "The pooled grain of the subject entry (SEND rule 1), in COREJ-SEND-0953's\
+    \ shape: fires only where LBDY agrees with no member, so a mixed pool (3.0 §4.4.4)\
+    \ is judged only for a value relative to no member at all. A value equal to VISITDY\
+    \ is exempt (3.0's recommendation; at 3.1 / 3.1.1 it only under-reports); VISITDY\
+    \ is an EXEMPTION, ungated, kept per row."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2148"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2148"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2148"
+        Version: "1"
+      Version: "1.0"

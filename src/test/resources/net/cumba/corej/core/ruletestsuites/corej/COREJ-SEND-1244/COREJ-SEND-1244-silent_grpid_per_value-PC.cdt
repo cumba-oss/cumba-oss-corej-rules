@@ -1,0 +1,30 @@
+#!RuleTest
+#test COREJ-SEND-1244 expect=noViolation domain=PC
+#note "one PCGRPID per PCTESTCD; the same GRPID in another subject"
+#library standard=sendig version=3-1-1
+#runLevel Info
+dataset PC
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col POOLID   type=Char
+col PCSEQ    type=Num
+col PCGRPID  type=Char
+col PCTESTCD type=Char
+---
+S1 | PC | S1-1 |  | 1 | G1 | XYZ123
+S1 | PC | S1-1 |  | 2 | G2 | XYZ345
+S1 | PC | S1-2 |  | 1 | G1 | XYZ345
+---
+dataset RELREC
+col STUDYID  type=Char
+col RDOMAIN  type=Char
+col USUBJID  type=Char
+col IDVAR    type=Char
+col IDVARVAL type=Char
+col RELTYPE  type=Char
+col RELID    type=Char
+---
+S1 | PC |  | PCGRPID |  | MANY | A
+S1 | PP |  | PPGRPID |  | MANY | A
+---

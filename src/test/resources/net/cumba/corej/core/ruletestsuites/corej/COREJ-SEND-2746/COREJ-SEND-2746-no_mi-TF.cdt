@@ -1,0 +1,27 @@
+#!RuleTest
+#test COREJ-SEND-2746 expect=violation domain=TF
+#note "LIVER of A-1 not in MI; subject A-2 has no MI record"
+#library standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 2
+dataset TF
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col TFSEQ   type=Num
+col TFSPEC  type=Char
+---
+S1 | TF | A-1 | 1 | KIDNEY
+S1 | TF | A-1 | 2 | LIVER
+S1 | TF | A-2 | 1 | LUNG
+---
+dataset MI
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col MISEQ   type=Num
+col MISPEC  type=Char
+---
+S1 | MI | A-1 | 1 | KIDNEY
+S1 | MI | A-3 | 2 | LUNG
+---

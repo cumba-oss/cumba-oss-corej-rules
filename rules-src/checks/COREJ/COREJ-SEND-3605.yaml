@@ -1,0 +1,55 @@
+Core:
+  Id: "COREJ-SEND-3605"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a study day variable (--DY, --STDY or --ENDY; one\
+  \ finding per record and variable) is populated with a value that is not an integer."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    upper(varname()) =~ /^[A-Z][A-Z](DY|STDY|ENDY)$/ and upper(varname()) not in ["SCDY", "TFDY",
+    "EXSTDY", "EXENDY"] and not empty(value()) and not is_integer(value())
+Outcome:
+  Message: "This study day variable is not an integer; all study day values are integers."
+Source:
+  Domain: "ALL"
+  Variable: "--DY, --STDY, --ENDY"
+  Plain_Text: "A populated study day variable (--DY, --STDY, --ENDY) must be a whole\
+    \ number."
+  Severity: "Error"
+  Rationale: "The varname() dispatch reaches the three study day suffixes in every\
+    \ dataset. Excluded by name, judged by their domain entries: SCDY (2715), TFDY\
+    \ (2744), EXSTDY/EXENDY (0719/0720). The domain study-day algorithm entries judge\
+    \ the value only where both dates are complete; this entry judges the form on\
+    \ every populated record (the SC pattern, 2714 beside 2715)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3605"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3605"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3605"
+        Version: "1"
+      Version: "1.0"

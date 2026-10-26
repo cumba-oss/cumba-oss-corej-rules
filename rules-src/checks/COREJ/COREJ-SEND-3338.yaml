@@ -1,0 +1,53 @@
+Core:
+  Id: "COREJ-SEND-3338"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a slash-delimited --SPEC value is not itself a\
+  \ term and every tissue in it is a term of the codelist only when letter case is\
+  \ ignored, at least one tissue differing in case."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+Requirements:
+  Variables:
+    All:
+    - "--SPEC"
+Bindings:
+- name: "$coded_values"
+  expression: "var_codelist_coded_values(\"LIBRARY\")"
+Check:
+  expression: >-
+    not empty(--SPEC) and contains(--SPEC, "/") and not empty($coded_values) and --SPEC not in
+    $coded_values and not contains_all($coded_values, split_by(--SPEC, "/")) and
+    contains_all(upper($coded_values), upper(split_by(--SPEC, "/")))
+Outcome:
+  Message: "A tissue of this combined --SPEC value is a controlled term written in\
+    \ a different case; each contributing tissue should be included in its controlled\
+    \ terminology submission value format."
+Source:
+  Class: "FINDINGS"
+  Domain: "ALL"
+  Variable: "--SPEC"
+  Plain_Text: "In a --SPEC value that combines tissues with \"/\", a tissue that is\
+    \ a term of the SPEC codelist apart from letter case is written as that term."
+  Severity: "Warning"
+  Rationale: "Lesson 5: 3.0 states it for --SPEC only. The SPEC codelist is extensible\
+    \ (3.0 says so in the same section), so a tissue that is no term is not judged;\
+    \ same narrowing as COREJ-SEND-3337. Bound CT only (owner 2026-10-12): the codelist\
+    \ and its terms are read from the Library product and the CT package the run binds;\
+    \ a run that binds no CT package gets no coded values, and the not empty(...)\
+    \ guard leaves the rule inert (no finding, never a self-selected package)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3338"
+        Version: "1"
+      Version: "1.0"

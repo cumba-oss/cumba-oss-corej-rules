@@ -1,0 +1,29 @@
+#!RuleTest
+#test COREJ-SEND-1370 expect=noViolation domain=PP
+#note "one PPGRPID per PPCAT"
+#library standard=sendig version=3-1-1
+#runLevel Info
+dataset PP
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col POOLID  type=Char
+col PPSEQ   type=Num
+col PPGRPID type=Char
+col PPCAT   type=Char
+---
+S1 | PP | S1-1 |  | 1 | G1 | XYZ-123
+S1 | PP | S1-1 |  | 2 | G2 | XYZ-345
+---
+dataset RELREC
+col STUDYID  type=Char
+col RDOMAIN  type=Char
+col USUBJID  type=Char
+col IDVAR    type=Char
+col IDVARVAL type=Char
+col RELTYPE  type=Char
+col RELID    type=Char
+---
+S1 | PP |  | PPGRPID |  | MANY | A
+S1 | PC |  | PCGRPID |  | MANY | A
+---

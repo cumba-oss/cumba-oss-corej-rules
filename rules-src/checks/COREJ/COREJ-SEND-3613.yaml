@@ -1,0 +1,59 @@
+Core:
+  Id: "COREJ-SEND-3613"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --STDTC is definitely after --ENDTC on the same\
+  \ record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Requirements:
+  Variables:
+    All:
+    - "--STDTC"
+    - "--ENDTC"
+Check:
+  expression: >-
+    not empty(--STDTC) and not empty(--ENDTC) and date(--STDTC) > date(--ENDTC)
+Outcome:
+  Message: "--STDTC is after --ENDTC; the start and end date/times bound one interval\
+    \ of time, the start not after the end."
+Source:
+  Domain: "ALL"
+  Variable: "--STDTC, --ENDTC"
+  Plain_Text: "Where --STDTC and --ENDTC are both populated, --STDTC is not after\
+    \ --ENDTC."
+  Severity: "Error"
+  Rationale: "The MISS rows CORE-000718 / FDA-SD0013 (D2): the IG passage is §4.4.3's\
+    \ interval of two instants, which names --DTC/--ENDTC such as; §4.4.4 (3.1, 3.1.1)\
+    \ lists --STDTC as the start date/time variable beside them. No domain entry states\
+    \ it (EX and SE carry the pair). date() compares partial dates as ranges."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3613"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3613"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3613"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,61 @@
+Core:
+  Id: "COREJ-SEND-0030"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a planned number of subjects parameter (TXPARMCD\
+  \ equal to 'PLANFSUB', 'PLANMSUB' or 'SPLANSUB') has a TXVAL that is not numeric."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TX"
+Requirements:
+  Variables:
+    All:
+    - "TXPARMCD:C"
+    - "TXVAL"
+Check:
+  expression: >-
+    TXPARMCD in ["PLANFSUB", "PLANMSUB", "SPLANSUB"] and not empty(TXVAL) and not is_numeric(TXVAL)
+Outcome:
+  Message: "TXVAL of this planned number of subjects parameter is not numeric; PLANFSUB,\
+    \ PLANMSUB and SPLANSUB are defined as the planned number of subjects of the set\
+    \ and are numeric parameters."
+Source:
+  Class: "Trial Design"
+  Domain: "TX"
+  Variable: "TXVAL"
+  Plain_Text: "Where TXPARMCD is PLANFSUB, PLANMSUB or SPLANSUB, a populated TXVAL\
+    \ must be a number."
+  Severity: "Error"
+  Rationale: "The three rows carry Type Num in every version (3.1.1 pp. 188:63–75)\
+    \ and define the value as a number of subjects; TXVAL is Char, so the number is\
+    \ its text. The PLANMSUB and SPLANSUB rows state the same (3.1.1 p. 188:70–75).\
+    \ Numeric, not integer: the type cell says Num (Q140)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0030"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0030"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0030"
+        Version: "1"
+      Version: "1.0"

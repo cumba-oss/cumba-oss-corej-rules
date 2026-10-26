@@ -1,0 +1,59 @@
+Core:
+  Id: "COREJ-SEND-0666"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the SE dataset contains a timing variable (such\
+  \ as SESTDY, SEENDY, EPOCH, TAETORD or VISITNUM) that the SE domain model does not\
+  \ include."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "SE"
+Check:
+  expression: >-
+    upper(varname()) in ["SESTDY", "SEENDY", "SEDTC", "SEDY", "SEDUR", "SETPT", "SETPTNUM",
+    "SEELTM", "SETPTREF", "SERFTDTC", "SESTRF", "SEENRF", "SENOMDY", "SENOMLBL", "VISITNUM",
+    "VISIT", "VISITDY", "EPOCH", "TAETORD"]
+Outcome:
+  Message: "SE contains this timing variable; timing variables can be added to special-purpose\
+    \ domains only where the SENDIG domain model assumptions specify them, and the\
+    \ SE assumptions specify none."
+Source:
+  Class: "Special-Purpose"
+  Domain: "SE"
+  Variable: "SESTDY, SEENDY, EPOCH, TAETORD"
+  Plain_Text: "A timing variable must not be added to SE, whose assumptions specify\
+    \ none beyond SESTDTC and SEENDTC."
+  Severity: "Error"
+  Rationale: "As COREJ-SEND-0641: SE's model has SESTDTC and SEENDTC; its assumptions\
+    \ add none. The SDTM SE timing variables (SESTDY, SEENDY, TAETORD, EPOCH) and\
+    \ the other SE-prefixed timing names are listed; another added timing variable\
+    \ is not seen."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0666"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0666"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0666"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,31 @@
+#!RuleTest
+#test COREJ-SEND-0315 expect=violation domain=SUPPMA
+#note "QNAM 1MASS and MASS WDT"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 2
+dataset SUPPMA
+col STUDYID  type=Char
+col RDOMAIN  type=Char
+col USUBJID  type=Char
+col POOLID   type=Char
+col IDVAR    type=Char
+col IDVARVAL type=Char
+col QNAM     type=Char
+col QLABEL   type=Char
+col QVAL     type=Char
+col QORIG    type=Char
+---
+S1 | MA | S1-01 |  | MASPID | MASS A | 1MASS | Mass Width | 6 mm | COLLECTED
+S1 | MA | S1-01 |  | MASPID | MASS A | MASS WDT | Mass Width | 6 mm | COLLECTED
+S1 | MA | S1-01 |  | MASPID | MASS A | MASSWDTH | Mass Width | 6 mm | COLLECTED
+---
+dataset MA
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col MASEQ   type=Num
+col MASPID  type=Char
+---
+S1 | MA | S1-01 | 1 | MASS A
+---

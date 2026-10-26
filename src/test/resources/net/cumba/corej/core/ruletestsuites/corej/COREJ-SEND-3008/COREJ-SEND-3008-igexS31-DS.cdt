@@ -1,0 +1,47 @@
+#!RuleTest
+#test COREJ-SEND-3008 expect=noViolation domain=DS
+#note "IG-example stamp: scenarios/igex-bases/DS-SENDIG-3.1.body (sha256 9b625b041ed7) — tools/stamp-igex.py; edit the base, not this file"
+# SENDIG 3.1 DS §6.2.1.2 Examples 1-3, pp. 62-63 (3 + 3 + 3 rows, as printed). Exp columns DSUSCHFL, DSNOMDY present (empty where an example does not print them).
+#   Labels: every standard variable carries its SENDIG Library label (metadata-store product, by script; SEND fix pass FIX-D 2026-10-23, review W4-A M1) — the IG prints none.
+#   DM chosen per example study (840515 RFSTDTC 1996-07-02, 840516 1996-02-03, 840522 1996-01-10) so that every printed DSSTDY holds.
+#library-ref standard=sendig version=3-1
+#runLevel Info
+dataset DS
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col DSSEQ    type=Num label="Sequence Number"
+col DSTERM   type=Char label="Reported Term for the Disposition Event"
+col DSDECOD  type=Char label="Standardized Disposition Term"
+col DSUSCHFL type=Char label="Unscheduled Flag"
+col DSSTDTC  type=Char label="Date/Time of Disposition"
+col DSSTDY   type=Num label="Study Day of Disposition"
+col DSNOMDY  type=Num label="Nominal Study Day for Tabulations"
+col DSNOMLBL type=Char label="Label for Nominal Study Day"
+---
+840515 | DS | xx-xx75 | 1 | Exsanguinated | TERMINAL SACRIFICE |  | 1996-07-30T08:13:00 | 29 | 28 | 
+840515 | DS | xx-xx76 | 1 | Exsanguinated | TERMINAL SACRIFICE |  | 1996-07-30T08:40:00 | 29 | 28 | 
+840515 | DS | xx-xx77 | 1 | Exsanguinated | TERMINAL SACRIFICE |  | 1996-07-29T08:13:00 | 28 | 28 | 
+840516 | DS | xx-xx82 | 1 | Animal escaped/Found dead | ACCIDENTAL DEATH | Y | 1996-03-01T08:10 | 28 | 28 | Unscheduled Death
+840516 | DS | xx-xx83 | 1 | Final Phase sacrifice | TERMINAL SACRIFICE |  | 1996-03-02T17:40 | 29 | 28 | Terminal Sacrifice
+840516 | DS | xx-xx84 | 1 | Final Phase sacrifice | TERMINAL SACRIFICE |  | 1996-03-01T08:13 | 28 | 28 | Terminal Sacrifice
+840522 | DS | xx-xx90 | 1 | Final Phase sacrifice | TERMINAL SACRIFICE |  | 1996-02-06 | 28 | 28 | 
+840522 | DS | xx-xx91 | 2 | Final Phase sacrifice | TERMINAL SACRIFICE |  | 1996-02-06 | 28 | 28 | 
+840522 | DS | xx-xx92 | 3 | Removed for washout | REMOVED FROM STUDY ALIVE |  | 1996-02-06 | 28 | 28 | 
+---
+dataset DM
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col RFSTDTC type=Char label="Subject Reference Start Date/Time"
+---
+840515 | DM | xx-xx75 | 1996-07-02
+840515 | DM | xx-xx76 | 1996-07-02
+840515 | DM | xx-xx77 | 1996-07-02
+840516 | DM | xx-xx82 | 1996-02-03
+840516 | DM | xx-xx83 | 1996-02-03
+840516 | DM | xx-xx84 | 1996-02-03
+840522 | DM | xx-xx90 | 1996-01-10
+840522 | DM | xx-xx91 | 1996-01-10
+840522 | DM | xx-xx92 | 1996-01-10
+---

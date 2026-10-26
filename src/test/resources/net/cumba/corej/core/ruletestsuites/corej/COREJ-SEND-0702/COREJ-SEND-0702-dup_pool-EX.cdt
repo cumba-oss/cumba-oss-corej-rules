@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SEND-0702 expect=violation domain=EX
+#note "pool P1 two records over one interval"
+#library-ref standard=sendig version=3-0
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset EX
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col POOLID  type=Char
+col EXSEQ   type=Num
+col EXTRT   type=Char
+col EXSTDTC type=Char
+---
+ABC | EX |  | P1 | 1 | CX2345 | 2008-04-08
+ABC | EX |  | P1 | 2 | CX2345 | 2008-04-08
+ABC | EX | A1 |  | 1 | CX2345 | 2008-04-08
+---

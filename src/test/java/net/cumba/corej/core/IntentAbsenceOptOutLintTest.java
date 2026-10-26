@@ -35,8 +35,9 @@ import org.junit.jupiter.api.Test;
  * <em>intent</em> rather than a precondition. This test pins that derivation two ways:
  * </p>
  * <ol>
- * <li><b>the ratchet</b> — the corpus population is exactly the four
- * {@code CDISC-SEND-0105/-0105-1/-0106/-0106-1} rules, written to
+ * <li><b>the ratchet</b> — the corpus population is exactly the eight disjunctive-availability
+ * rules: the four {@code CDISC-SEND-0105/-0105-1/-0106/-0106-1} and their four COREJ ports
+ * {@code COREJ-SEND-0621..0624}, written to
  * {@code generated/derivation/intent-absence-opt-out.tsv}; and</li>
  * <li><b>the positive controls</b> — synthetic fixtures that fail the moment any single clause of
  * the predicate is neutered, plus corpus controls that fail the moment the sweep stops reading real
@@ -50,9 +51,10 @@ import org.junit.jupiter.api.Test;
  * lie:
  * </p>
  * <ul>
- * <li><b>Widening.</b> Relax any clause and the population silently grows from 4 to 8 or 21 — the
- * three readings the plan's own prose implied, every one of which <b>excludes all four rules it
- * claimed to return</b>. Those readings are kept live in
+ * <li><b>Widening.</b> Relax any clause and the population silently grows (from 4 to 8 or 21 when
+ * it was re-derived on 2026-08-10, before the COREJ ports joined it) — the three readings the
+ * plan's own prose implied, every one of which <b>excludes all four CDISC rules it claimed to
+ * return</b>. Those readings are kept live in
  * {@link #theRefutedNaiveReadingsStillMissAllFourIntentRules()}: they are not the predicate, they
  * are the proof that resolving a {@code $}-id's operation {@code domain:} is load-bearing rather
  * than decorative.</li>
@@ -90,7 +92,16 @@ class IntentAbsenceOptOutLintTest
      */
     private static final Map<String, List<String>> EXPECTED = Map.of("CDISC-SEND-0105",
             List.of("TS"), "CDISC-SEND-0105.1", List.of("TS", "TX"), "CDISC-SEND-0106",
-            List.of("TS"), "CDISC-SEND-0106.1", List.of("TS", "TX"));
+            List.of("TS"), "CDISC-SEND-0106.1", List.of("TS", "TX"),
+            // SEND COREJ unit (PLAN-corej-send-family phase 1, 2026-10-26): the COREJ ports of
+            // the four - 0621 / 0623 of -0105.1 / -0106.1 at SENDIG 3.1 / 3.1.1, 0622 / 0624 of
+            // -0105 / -0106 at 3.0 - have the same disjunctive-availability Check. Landed with
+            // Requirements.Datasets [TS(, TX)], which SKIPPED them on the very absence this
+            // population exists to report; the SEND review fold (REVIEW-SEND M4, S-TRIAGE SQ-1
+            // (b), 2026-10-26) dropped those gates, so like their sources they read an absent
+            // TS / TX as no value at that level and report (pins no_ts_tx / no_ts per rule).
+            "COREJ-SEND-0621", List.of("TS", "TX"), "COREJ-SEND-0622", List.of("TS"),
+            "COREJ-SEND-0623", List.of("TS", "TX"), "COREJ-SEND-0624", List.of("TS"));
 
     // ------------------------------------------------------------------
     // Corpus plumbing
@@ -152,7 +163,7 @@ class IntentAbsenceOptOutLintTest
      * happen silently.
      */
     @Test
-    void theIntentOptOutPopulationIsExactlyTheFourDisjunctiveAvailabilityRules() throws IOException
+    void theIntentOptOutPopulationIsExactlyTheDisjunctiveAvailabilityRules() throws IOException
     {
         List<Path> files = ruleFiles();
         // 3700 -> 3435 (PLAN-retire-core-family phase 6): CORE's 518 authored rules deleted.

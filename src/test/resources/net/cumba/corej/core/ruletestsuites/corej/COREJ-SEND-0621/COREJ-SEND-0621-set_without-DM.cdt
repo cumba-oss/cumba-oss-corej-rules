@@ -1,0 +1,41 @@
+#!RuleTest
+#test COREJ-SEND-0621 expect=violation domain=DM
+#note "SPECIES empty in DM; TX gives SPECIES for set 1 only, TS gives none: A2 (set 2) fires"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col SETCD   type=Char
+col SPECIES type=Char
+---
+ABC | DM | A1 | 1 | 
+ABC | DM | A2 | 2 | 
+ABC | DM | A3 | 2 | RAT
+---
+dataset TS
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col TSSEQ    type=Num
+col TSPARMCD type=Char
+col TSPARM   type=Char
+col TSVAL    type=Char
+---
+ABC | TS | 1 | SSTYP | Study Type | TOXICITY
+---
+dataset TX
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col SETCD    type=Char
+col SET      type=Char
+col TXSEQ    type=Num
+col TXPARMCD type=Char
+col TXPARM   type=Char
+col TXVAL    type=Char
+---
+ABC | TX | 1 | Control | 1 | SPECIES | Species | RAT
+ABC | TX | 2 | Treated | 1 | SPLRNAM | Supplier | ACME
+---

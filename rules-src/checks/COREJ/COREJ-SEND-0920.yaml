@@ -1,0 +1,47 @@
+Core:
+  Id: "COREJ-SEND-0920"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when BGELTM is populated and BGTPTREF is empty or absent\
+  \ on a BG record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "BG"
+Requirements:
+  Variables:
+    All:
+    - "BGELTM"
+Check:
+  expression: >-
+    not empty(BGELTM) and empty(BGTPTREF)
+Outcome:
+  Message: "BGELTM is populated but BGTPTREF is empty; BGELTM is the planned elapsed\
+    \ time relative to the fixed reference that BGTPTREF names, so BGTPTREF must be\
+    \ populated wherever BGELTM is."
+  Message_Folded: "BGTPTREF absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: BGELTM is populated\
+    \ but BGTPTREF is empty; BGELTM is the planned elapsed time relative to the fixed\
+    \ reference that BGTPTREF names, so BGTPTREF must be populated wherever BGELTM\
+    \ is."
+Source:
+  Class: "Findings"
+  Domain: "BG"
+  Variable: "BGTPTREF"
+  Plain_Text: "Where BGELTM is populated, BGTPTREF must be populated."
+  Severity: "Error"
+  Rationale: "Q80: an elapsed time relative to BGTPTREF presupposes it. BGTPTREF is\
+    \ the SUBJECT (2-1), read ungated with Message folded; BGELTM a gated TRIGGER.\
+    \ SDTM COREJ-SDTM-0864 is the same shape."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0920"
+        Version: "1"
+      Version: "1.0"

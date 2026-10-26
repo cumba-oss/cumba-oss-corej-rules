@@ -1,0 +1,66 @@
+Core:
+  Id: "COREJ-SEND-1370"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when RELREC relates PP records by PPGRPID and one PPGRPID\
+  \ of a subject or pool covers PP records of more than one PPCAT."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PP"
+Requirements:
+  Variables:
+    All:
+    - "PPGRPID"
+    - "PPCAT"
+  Datasets:
+  - "RELREC"
+Bindings:
+- name: "$relrec_pp_idvars"
+  expression: "distinct(IDVAR, domain=\"RELREC\", filter=(RDOMAIN == \"PP\"))"
+Check:
+  expression: >-
+    "PPGRPID" in $relrec_pp_idvars and not empty(PPGRPID) and has_multiple_values_for(PPCAT,
+    PPGRPID, keep_missings=false, within=[[USUBJID, POOLID]])
+Outcome:
+  Message: "This PPGRPID covers more than one analyte (PPCAT) within the subject or\
+    \ pool; when PPGRPID relates PP records to PC records, its values must take into\
+    \ account all combinations of analytes and reference time points."
+Source:
+  Class: "Findings"
+  Domain: "PP"
+  Variable: "PPGRPID"
+  Plain_Text: "Where RELREC relates PP records through PPGRPID, one PPGRPID of a subject\
+    \ or pool covers one analyte (PPCAT)."
+  Severity: "Error"
+  Rationale: "PP's half of PC COREJ-SEND-1244; the analyte is PPCAT (\"PCTESTCD, copied\
+    \ into PPCAT to indicate the analyte\", 3.1.1 p. 129:95). Runs only where RELREC\
+    \ names PPGRPID as a PP IDVAR."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1370"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1370"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1370"
+        Version: "1"
+      Version: "1.0"

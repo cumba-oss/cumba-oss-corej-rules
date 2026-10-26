@@ -1,0 +1,42 @@
+Core:
+  Id: "COREJ-SEND-0725"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EXTPTNUM is populated and EXTPTREF is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EX"
+Requirements:
+  Variables:
+    All:
+    - "EXTPTNUM"
+Check:
+  expression: >-
+    not empty(EXTPTNUM) and empty(EXTPTREF)
+Outcome:
+  Message: "EXTPTNUM is populated but EXTPTREF is empty; EXTPTREF names the fixed\
+    \ reference point referred to by EXTPTNUM."
+  Message_Folded: "EXTPTREF absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: EXTPTNUM is populated\
+    \ but EXTPTREF is empty; EXTPTREF names the fixed reference point referred to\
+    \ by EXTPTNUM."
+Source:
+  Class: "Interventions"
+  Domain: "EX"
+  Variable: "EXTPTREF"
+  Plain_Text: "Where EXTPTNUM is populated, EXTPTREF must be populated."
+  Severity: "Error"
+  Rationale: "The EXTPTNUM operand of COREJ-SEND-0724."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0725"
+        Version: "1"
+      Version: "1.0"

@@ -49,7 +49,10 @@ class BindingSubstitutabilityCorpusCensusTest
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
     /** The generated corpus has EXACTLY this many packages (as the sibling censuses pin). */
-    private static final int PACKAGE_COUNT = 52; // + the 5 COREJ packages (landing 2026-10-25)
+    // 47 -> 52, COREJ landing (2026-10-25): + the 5 COREJ packages (ADaMIG 1.2 / 1.3, SDTMIG
+    // 3.2 / 3.3 / 3.4). 52 -> 55, SEND COREJ unit (PLAN-corej-send-family phase 1, 2026-10-26):
+    // + rules-corej-sendig-3-0, -3-1 and -3-1-1.
+    private static final int PACKAGE_COUNT = 55;
 
     /** Floor of rules with bindings the census must have inlined — the corpus was walked. */
     private static final int BOUND_RULES_FLOOR = 500;

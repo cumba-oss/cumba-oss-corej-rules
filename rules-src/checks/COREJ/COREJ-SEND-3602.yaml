@@ -1,0 +1,55 @@
+Core:
+  Id: "COREJ-SEND-3602"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a duration-valued timing variable holds a valid\
+  \ ISO 8601 duration that is not zero and carries an element whose value is zero\
+  \ (e.g., PT1H0M30S)."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    upper(varname()) =~ /^[A-Z][A-Z](DUR|ELTM|EVLINT|STINT|ENINT)$/ and not empty(value()) and
+    is_valid_duration(value(), negative=true) and value() =~ /(^|[^0-9.,])0+([.,]0*)?[YMWDHS]/ and
+    value() =~ /[1-9]/
+Outcome:
+  Message: "This duration carries an element whose value is zero; date and time elements,\
+    \ including their designator, should be omitted if their value is zero (e.g.,\
+    \ PT1H30S, not PT1H0M30S); only a zero duration (PT0H) is written with a zero."
+Source:
+  Domain: "ALL"
+  Variable: "--DUR, --ELTM, --EVLINT, --STINT, --ENINT"
+  Plain_Text: "In a populated ISO 8601 duration (--DUR, --ELTM, --EVLINT, --STINT,\
+    \ --ENINT) other than a zero duration, no date or time element has the value zero."
+  Severity: "Warning"
+  Rationale: "A form rule on the duration string, beyond validity (is_valid_duration\
+    \ accepts PT1H0M30S), so it reaches every duration variable of every dataset with\
+    \ no exclusion: no domain entry judges it. The exception (zero time, e.g., PT0H)\
+    \ is the all-zero duration, excluded by requiring a non-zero digit; a fraction\
+    \ such as PT0.5H is not a zero element. An invalid duration is the format entries'\
+    \ finding, not this one. The 3.0 leg is retired (Q70 (a)): SENDIG 3.0 §4.4.3 has\
+    \ no zero-element sentence (its duration text ends with the leading-zero note,\
+    \ p. 30:17)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3602"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3602"
+        Version: "1"
+      Version: "1.0"

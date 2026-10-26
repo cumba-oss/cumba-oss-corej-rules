@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SEND-1203 expect=violation domain=PC
+#note "POOLID and USUBJID both populated"
+#library standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+dataset PC
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col POOLID  type=Char
+col PCSEQ   type=Num
+---
+S1 | PC | S1-1 | P1 | 1
+S1 | PC |  | P1 | 2
+---
+dataset POOLDEF
+col STUDYID type=Char
+col POOLID  type=Char
+col USUBJID type=Char
+---
+S1 | P1 | S1-1
+---

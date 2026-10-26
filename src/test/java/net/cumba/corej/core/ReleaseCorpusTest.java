@@ -75,10 +75,26 @@ class ReleaseCorpusTest
      * {@code Q142} (meta PLAN-corej-family-landing §2.3): the {@code COREJ} family ships — the
      * release tree is "all minus DRAFT", so nothing has to include it, and that is exactly why a
      * positive guard is owed: a family that silently stopped landing would leave every exclusion
-     * assertion above green. The landing set targets five standard versions (ADaMIG 1.2 / 1.3,
-     * SDTMIG 3.2 / 3.3 / 3.4), one package each; a release carrying fewer has lost a target.
+     * assertion above green. The family targets eight standard versions (ADaMIG 1.2 / 1.3, SDTMIG
+     * 3.2 / 3.3 / 3.4, SENDIG 3.0 / 3.1 / 3.1.1), one package each; a release carrying fewer has
+     * lost a target. The count alone is blind to a swap (one target lost, any other package
+     * gained), so {@link #REQUIRED_COREJ_PACKAGES} names the eight.
      */
-    private static final int MIN_COREJ_PACKAGES = 5;
+    // 5 -> 8, SEND COREJ unit (PLAN-corej-send-family §4.3, policy): + SENDIG 3.0 / 3.1 / 3.1.1,
+    // one package each.
+    private static final int MIN_COREJ_PACKAGES = 8;
+
+    /**
+     * The eight target packages by name, one per standard version the family targets (REVIEW-SEND
+     * L5, 2026-10-26): a release that lost {@code rules-corej-sendig-3-0} and gained any other
+     * {@code rules-corej-*} package keeps the count of {@link #MIN_COREJ_PACKAGES} and reds here.
+     * Policy, like the floor: a new target version is added here when its package lands.
+     */
+    private static final Set<String> REQUIRED_COREJ_PACKAGES = Set.of("rules-corej-adamig-1-2.json",
+            "rules-corej-adamig-1-3.json", "rules-corej-sdtmig-3-2.json",
+            "rules-corej-sdtmig-3-3.json", "rules-corej-sdtmig-3-4.json",
+            "rules-corej-sendig-3-0.json", "rules-corej-sendig-3-1.json",
+            "rules-corej-sendig-3-1-1.json");
 
     private static List<Path> packagesIn(Path aFolder) throws IOException
     {
@@ -273,6 +289,28 @@ class ReleaseCorpusTest
         List<String> idProblems = corejReleaseProblems(full, release);
         assertTrue(idProblems.stream().anyMatch(p -> p.contains("COREJ-PLANT-9999")),
                 "a COREJ id that reaches no released package must red: " + idProblems);
+
+        // The swap the count cannot see (REVIEW-SEND L5): one required target lost, another
+        // rules-corej-* package gained, so the count stays at the floor. Only the name set reds.
+        Path swapped = Files.createDirectory(aTemp.resolve("release-with-a-swapped-target"));
+        String lostTarget = "rules-corej-sendig-3-0.json";
+        for (Path p : packagesIn(release))
+        {
+            String n = p.getFileName().toString();
+            Files.copy(p,
+                    swapped.resolve(n.equals(lostTarget) ? corejFilePrefix() + "planted.json" : n));
+        }
+        Files.copy(release.resolve("packages.json"), swapped.resolve("packages.json"));
+        List<String> swapProblems = corejReleaseProblems(CorpusPaths.rules(), swapped);
+        assertTrue(swapProblems.stream().noneMatch(p -> p.contains("below the floor")),
+                "the swap must keep the count at or above the floor, else this control proves"
+                        + " nothing about the name set: " + swapProblems);
+        assertTrue(
+                swapProblems.stream()
+                        .anyMatch(p -> p.startsWith("the release tree lacks the required")
+                                && p.contains(lostTarget)),
+                "a release that swapped " + lostTarget + " for another package must red: "
+                        + swapProblems);
     }
 
 
@@ -284,9 +322,10 @@ class ReleaseCorpusTest
 
     /**
      * Every way {@code aRelease} fails to ship the {@code COREJ} family of {@code aFull}: fewer
-     * than {@link #MIN_COREJ_PACKAGES} {@code rules-corej-*} package files, a manifest that does
-     * not declare exactly those files as family {@code COREJ}, no {@code COREJ} id released, or a
-     * {@code COREJ} id of the full corpus that reaches no released package.
+     * than {@link #MIN_COREJ_PACKAGES} {@code rules-corej-*} package files, one of the
+     * {@link #REQUIRED_COREJ_PACKAGES} missing, a manifest that does not declare exactly those
+     * files as family {@code COREJ}, no {@code COREJ} id released, or a {@code COREJ} id of the
+     * full corpus that reaches no released package.
      */
     static List<String> corejReleaseProblems(Path aFull, Path aRelease) throws IOException
     {
@@ -306,6 +345,13 @@ class ReleaseCorpusTest
         {
             problems.add("the release tree carries " + onDisk.size() + " " + filePrefix
                     + "* packages, below the floor of " + MIN_COREJ_PACKAGES + ": " + onDisk);
+        }
+        Set<String> lacking = new TreeSet<>(REQUIRED_COREJ_PACKAGES);
+        lacking.removeAll(onDisk);
+        if (!lacking.isEmpty())
+        {
+            problems.add("the release tree lacks the required " + COREJ_FAMILY + " target"
+                    + " package(s) " + lacking + "; it carries " + onDisk);
         }
         if (!onDisk.equals(declared))
         {

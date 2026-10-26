@@ -1,0 +1,61 @@
+Core:
+  Id: "COREJ-SEND-3617"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when, among records without --TPTREF that share --DY,\
+  \ --CAT, --SCAT, --TESTCD and --METHOD, one --TPTNUM value carries more than one\
+  \ --TPT value or one --TPT value more than one --TPTNUM value."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Requirements:
+  Variables:
+    All:
+    - "--TPT"
+    - "--TPTNUM"
+    - "--DY"
+Check:
+  expression: >-
+    empty(--TPTREF) and not empty(--DY) and not empty(--TPT) and not empty(--TPTNUM) and
+    (is_inconsistent_across_dataset(--TPT, keys=[STUDYID, --TPTREF, --DY, --CAT, --SCAT, --TESTCD,
+    --METHOD, --TPTNUM]) or is_inconsistent_across_dataset(--TPTNUM, keys=[STUDYID, --TPTREF, --DY,
+    --CAT, --SCAT, --TESTCD, --METHOD, --TPT]))
+Outcome:
+  Message: "--TPT and --TPTNUM are not one-to-one within this study day; for each\
+    \ unique planned time point there must be a one-to-one relationship between the\
+    \ values of --TPT and --TPTNUM."
+  Keep_Row_Findings:
+  - "--TPTREF"
+Source:
+  Domain: "ALL"
+  Variable: "--TPT, --TPTNUM"
+  Plain_Text: "Among records without --TPTREF, within one study day (and category,\
+    \ subcategory, test and method), one --TPTNUM carries one --TPT and one --TPT\
+    \ one --TPTNUM."
+  Severity: "Error"
+  Rationale: "§4.4.7.2.1, the instances not scheduled … relative to a fixed reference\
+    \ point: the uniqueness is domain, study day, --CAT/--SCAT (plus --TESTCD/--METHOD,\
+    \ as 3616). --TPTREF is a key so records with a reference point never join a day\
+    \ group. A record with no --DY is not judged (the study day is the key). Exclusions\
+    \ as 3616."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3617"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3617"
+        Version: "1"
+      Version: "1.0"

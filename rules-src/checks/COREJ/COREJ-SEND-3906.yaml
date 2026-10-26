@@ -1,0 +1,67 @@
+Core:
+  Id: "COREJ-SEND-3906"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when --STRESN is populated and --STRESC holds a value\
+  \ that is not numeric on a Findings record."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+Requirements:
+  Variables:
+    All:
+    - "--STRESN"
+    - "--STRESC:C"
+Check:
+  expression: >-
+    not empty(--STRESN) and not empty(--STRESC) and not is_numeric(--STRESC) and not
+    (upper(ds_name()) == "PC" and (--STRESC in ["BLQ", "ALQ"] or starts_with(--STRESC, "<") or
+    starts_with(--STRESC, ">")))
+Outcome:
+  Message: "--STRESN is populated although --STRESC is not numeric; such values should\
+    \ have no result in --STRESN, because only numeric values can be represented in\
+    \ --STRESN."
+Source:
+  Class: "FINDINGS"
+  Domain: "ALL"
+  Variable: "--STRESN, --STRESC"
+  Plain_Text: "Where --STRESC holds a value that is not numeric, --STRESN should be\
+    \ empty."
+  Severity: "Warning"
+  Rationale: "The sentence's case is a value with a comparison sign (\"e.g., >10,000,\
+    \ <1\"); its reason (only numeric values can be represented in --STRESN) covers\
+    \ every non-numeric --STRESC (the IG example rows TRACE, 1+, BLQ print --STRESN\
+    \ empty). PC is judged here except on the limit-of-quantitation markers COREJ-SEND-1209\
+    \ reports (BLQ, ALQ, a value led by < or >), which the Check leaves out by 1209's\
+    \ own test, so a PC result such as TRACE is judged here and a BLQ once, by 1209\
+    \ (review W4-B M3; supersedes S27)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3906"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3906"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3906"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SEND-0906 expect=violation domain=BW
+#note "row 1 numeric BWSTRESC without BWSTRESN; row 2 character result"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset BW
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col BWSEQ    type=Num
+col BWSTRESC type=Char
+col BWSTRESN type=Num
+---
+ABC | BW | ABC-001-001 | 1 | 250 | 
+ABC | BW | ABC-001-001 | 2 | NOT RECORDED | 
+ABC | BW | ABC-001-001 | 3 | 240 | 240
+---

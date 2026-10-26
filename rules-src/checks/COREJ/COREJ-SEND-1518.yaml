@@ -1,0 +1,59 @@
+Core:
+  Id: "COREJ-SEND-1518"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when EGEVAL is populated on a record flagged EGDRVFL\
+  \ = 'Y'."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "EG"
+Requirements:
+  Variables:
+    All:
+    - "EGEVAL"
+    - "EGDRVFL:C"
+Check:
+  expression: >-
+    not empty(EGEVAL) and EGDRVFL == "Y"
+Outcome:
+  Message: "EGEVAL is populated on a derived record; the evaluator role should be\
+    \ empty on records that contain collected or derived data."
+Source:
+  Class: "Findings"
+  Domain: "EG"
+  Variable: "EGEVAL"
+  Plain_Text: "Where EGDRVFL is \"Y\", EGEVAL should be empty."
+  Severity: "Warning"
+  Rationale: "The derived half is in the data (EGDRVFL); which records hold collected\
+    \ data is not, so that half is not judged. Example 3's evaluators sit on interpretation\
+    \ and diagnosis records with no EGDRVFL. SDTM COREJ-SDTM-0018 is the same shape."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1518"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1518"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1518"
+        Version: "1"
+      Version: "1.0"

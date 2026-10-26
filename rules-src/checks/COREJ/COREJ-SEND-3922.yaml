@@ -1,0 +1,76 @@
+Core:
+  Id: "COREJ-SEND-3922"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when --ORRES is numeric and --ORRESU is empty although\
+  \ another record of the same test (same --TESTCD, --CAT, --SCAT, --SPEC and --METHOD)\
+  \ carries --ORRESU."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+  Domains:
+    Exclude:
+    - "VS"
+Requirements:
+  Variables:
+    All:
+    - "--ORRES"
+    - "--ORRESU"
+    - "--TESTCD"
+Bindings:
+- name: "$units_for_test"
+  expression: "record_count(group=[--TESTCD, --CAT, --SCAT, --SPEC, --METHOD], filter=(not\
+    \ empty(--ORRESU)))"
+Check:
+  expression: >-
+    not empty(--ORRES) and is_numeric(--ORRES) and empty(--ORRESU) and $units_for_test >= 1
+Outcome:
+  Message: "--ORRESU is empty although --ORRES holds a numeric result and the same\
+    \ test carries a unit in --ORRESU on another record; a numeric original result\
+    \ should carry its unit in --ORRESU."
+  Message_Folded: "--ORRESU absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: --ORRESU is empty although\
+    \ --ORRES holds a numeric result and the same test carries a unit in --ORRESU\
+    \ on another record; a numeric original result should carry its unit in --ORRESU."
+  Output_Variables:
+  - "--TESTCD"
+Source:
+  Class: "FINDINGS"
+  Domain: "ALL except VS"
+  Variable: "--ORRESU, --ORRES"
+  Plain_Text: "Where --ORRES holds a number and the same test carries an original\
+    \ unit on another record, --ORRESU should be populated."
+  Severity: "Warning"
+  Rationale: "The SDTM COREJ-SDTM-1195 shape for the original unit: narrowed to a\
+    \ test that carries --ORRESU elsewhere, so a dimensionless test (a score, a count)\
+    \ is never reported. VS keeps its own instance (COREJ-SEND-1836)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3922"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3922"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3922"
+        Version: "1"
+      Version: "1.0"

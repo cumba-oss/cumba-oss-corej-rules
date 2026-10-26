@@ -1,0 +1,64 @@
+Core:
+  Id: "COREJ-SEND-3916"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a populated USUBJID of a dataset other than DM has\
+  \ no record in DM."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Exclude:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+  Datasets:
+  - "DM"
+Bindings:
+- name: "$dm_usubjid"
+  expression: "distinct(USUBJID, domain=\"DM\")"
+Check:
+  expression: >-
+    not empty(USUBJID) and USUBJID not in $dm_usubjid
+Outcome:
+  Message: "This USUBJID has no record in DM; DM holds one record per subject, and\
+    \ USUBJID identifies the subject in all subject-related datasets."
+Source:
+  Domain: "ALL except DM"
+  Variable: "USUBJID"
+  Plain_Text: "Every subject identified by USUBJID in a SEND dataset has its record\
+    \ in DM."
+  Severity: "Error"
+  Rationale: "DM is one record per subject and the USUBJID assigned there is the one\
+    \ included in all subject-related datasets: a USUBJID that DM lacks names a subject\
+    \ without its demographic record. Skips without DM (that absence is another entry's\
+    \ finding). A pooled record (USUBJID empty) is not judged; POOLDEF's member USUBJIDs\
+    \ are (a pool groups subjects). Three MISS rows state it: one entry."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3916"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3916"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3916"
+        Version: "1"
+      Version: "1.0"

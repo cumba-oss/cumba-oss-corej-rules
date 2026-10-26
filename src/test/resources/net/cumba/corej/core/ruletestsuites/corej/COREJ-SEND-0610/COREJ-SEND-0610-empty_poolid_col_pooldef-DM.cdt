@@ -1,0 +1,37 @@
+#!RuleTest
+#test COREJ-SEND-0610 expect=noViolation domain=DM
+#note "EX carries an empty POOLID column, POOLDEF present; no pooled EX record, so the subject entry 0609 judges and 0610 stays silent; A2 RFXSTDTC 2008-04-10 but earliest EXSTDTC 2008-04-09T09:00; A3 has no EX record"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+dataset DM
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col RFXSTDTC type=Char
+---
+ABC | DM | A1 | 2008-04-08T09:00
+ABC | DM | A2 | 2008-04-10
+ABC | DM | A3 | 2008-04-08
+---
+dataset EX
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col POOLID  type=Char
+col EXSEQ   type=Num
+col EXSTDTC type=Char
+col EXENDTC type=Char
+---
+ABC | EX | A1 |  | 1 | 2008-04-08T09:00 | 2008-04-08T09:10
+ABC | EX | A1 |  | 2 | 2008-04-09T09:00 | 2008-04-09T09:10
+ABC | EX | A2 |  | 1 | 2008-04-10T09:00 | 2008-04-10T09:10
+ABC | EX | A2 |  | 2 | 2008-04-09T09:00 | 2008-04-09T09:10
+---
+
+dataset POOLDEF
+col STUDYID type=Char
+col POOLID  type=Char
+col USUBJID type=Char
+---
+ABC | P9 | A3
+---

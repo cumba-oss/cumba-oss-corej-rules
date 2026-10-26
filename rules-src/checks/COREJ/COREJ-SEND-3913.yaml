@@ -1,0 +1,70 @@
+Core:
+  Id: "COREJ-SEND-3913"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when both USUBJID and POOLID are populated on a record\
+  \ of an Interventions, Events or Findings dataset."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "INTERVENTIONS"
+    - "EVENTS"
+    - "FINDINGS"
+  Domains:
+    Exclude:
+    - "CL"
+    - "EX"
+    - "FW"
+    - "LB"
+    - "PC"
+    - "PP"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "POOLID"
+Check:
+  expression: >-
+    not empty(USUBJID) and not empty(POOLID)
+Outcome:
+  Message: "USUBJID and POOLID are both populated on this record; POOLID and USUBJID\
+    \ are mutually exclusive."
+Source:
+  Class: "INTERVENTIONS, EVENTS, FINDINGS"
+  Domain: "ALL except CL, EX, FW, LB, PC, PP"
+  Variable: "USUBJID, POOLID"
+  Plain_Text: "On a general-observation-class record, USUBJID and POOLID are mutually\
+    \ exclusive: at most one is populated."
+  Severity: "Error"
+  Rationale: "Both columns gated (a dataset without POOLID has no pooled record).\
+    \ SEND rule 1: the entry is the pooling text itself; its scenarios carry a pooled\
+    \ and a subject record. RELREC and SUPP-- carry their own instance (COREJ-SEND-0313);\
+    \ CO and POOLDEF are not general-class (POOLDEF defines a pool by its USUBJIDs)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3913"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3913"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3913"
+        Version: "1"
+      Version: "1.0"

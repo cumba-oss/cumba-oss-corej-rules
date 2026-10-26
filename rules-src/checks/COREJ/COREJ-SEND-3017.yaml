@@ -1,0 +1,62 @@
+Core:
+  Id: "COREJ-SEND-3017"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --ORNRLO is populated on a record on which --ORRES\
+  \ is empty."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+Requirements:
+  Variables:
+    All:
+    - "--ORNRLO"
+    - "--ORRES"
+Check:
+  expression: >-
+    not empty(--ORNRLO) and empty(--ORRES)
+Outcome:
+  Message: "--ORNRLO is populated but --ORRES is empty; --ORNRLO is a variable qualifier\
+    \ of --ORRES and is only meaningful in the context of the variable it qualifies."
+  Message_Folded: "--ORRES not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: --ORNRLO is populated but --ORRES\
+    \ is empty; --ORNRLO is a variable qualifier of --ORRES and is only meaningful\
+    \ in the context of the variable it qualifies."
+Source:
+  Class: "FINDINGS"
+  Domain: "ALL"
+  Variable: "--ORNRLO, --ORRES"
+  Plain_Text: "--ORNRLO must not be populated on a record whose --ORRES is empty."
+  Severity: "Error"
+  Rationale: "One entry per pair the sentence names (3015–3018): the general qualifier-to-variable\
+    \ map is not in the engine, so only the four named pairs are tested (the rest\
+    \ is underreporting, recorded). Both columns gated (R-4.11)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3017"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3017"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3017"
+        Version: "1"
+      Version: "1.0"

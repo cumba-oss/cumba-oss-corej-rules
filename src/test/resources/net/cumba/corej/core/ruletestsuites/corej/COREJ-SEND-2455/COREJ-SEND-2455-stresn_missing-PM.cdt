@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SEND-2455 expect=violation domain=PM
+#note "row 2 numeric PMSTRESC without PMSTRESN; row 3 text"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset PM
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col PMSTRESC type=Char
+col PMSTRESN type=Num
+---
+13456 | PM | 13456-01 | 2.0 | 2
+13456 | PM | 13456-01 | 1.8 | 
+13456 | PM | 13456-01 | ULCERATED | 
+---

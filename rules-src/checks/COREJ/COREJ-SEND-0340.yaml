@@ -1,0 +1,63 @@
+Core:
+  Id: "COREJ-SEND-0340"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a CO record has IDVAR populated and RDOMAIN empty."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CO"
+Requirements:
+  Variables:
+    All:
+    - "IDVAR"
+Check:
+  expression: >-
+    not empty(IDVAR) and empty(RDOMAIN)
+Outcome:
+  Message: "IDVAR is populated but RDOMAIN is empty; a comment related to specific\
+    \ parent records sets RDOMAIN to the DOMAIN code of the parent record(s)."
+  Message_Folded: "RDOMAIN absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: IDVAR is populated but\
+    \ RDOMAIN is empty; a comment related to specific parent records sets RDOMAIN\
+    \ to the DOMAIN code of the parent record(s)."
+Source:
+  Class: "Special-Purpose"
+  Domain: "CO"
+  Variable: "RDOMAIN"
+  Plain_Text: "A comment related to specific parent record(s) (IDVAR populated) carries\
+    \ the parent's domain code in RDOMAIN."
+  Severity: "Error"
+  Rationale: "Without RDOMAIN, IDVAR names a variable of no dataset. §8.4's first\
+    \ bullet (a subject-level comment has RDOMAIN, IDVAR and IDVARVAL empty) states\
+    \ the same pairing from the other side and is merged here. Roles: RDOMAIN the\
+    \ SUBJECT (2-1), ungated with Message folded; IDVAR a TRIGGER read by a positive\
+    \ leaf (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0340"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0340"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0340"
+        Version: "1"
+      Version: "1.0"

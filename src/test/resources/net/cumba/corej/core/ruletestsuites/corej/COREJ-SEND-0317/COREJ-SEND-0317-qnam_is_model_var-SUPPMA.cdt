@@ -1,0 +1,31 @@
+#!RuleTest
+#test COREJ-SEND-0317 expect=violation domain=SUPPMA
+#note "QNAM MALAT is a variable of the MA model the parent does not submit"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset SUPPMA class=RELATIONSHIP
+col STUDYID type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col POOLID type=Char
+col IDVAR type=Char
+col IDVARVAL type=Char
+col QNAM type=Char
+col QLABEL type=Char
+col QVAL type=Char
+col QORIG type=Char
+---
+S1 | MA | S1-01 |  | MASPID | MASS A | MALAT | Specimen Laterality within Subject | LEFT | COLLECTED
+S1 | MA | S1-01 |  | MASPID | MASS A | MASSWDTH | Mass Width | 6 mm | COLLECTED
+---
+dataset MA
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col MASEQ type=Num
+col MASPID type=Char
+---
+S1 | MA | S1-01 | 1 | MASS A
+---

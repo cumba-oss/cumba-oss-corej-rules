@@ -61,6 +61,9 @@ class CaseFoldedNameTestCensusTest
     private static final Set<String> UNFOLDED = Set.of(
             // naming rules: the subject IS the letter case / characters of the name
             "CDISC-AD0014", "CDISC-AD0015", "CDISC-SEND-0030", "PMDA-AD0013",
+            // SEND COREJ unit 2026-10-26: the COREJ twin of CDISC-SEND-0030 (SENDIG 4.2.1, variable
+            // names "must be represented in uppercase": varname() =~ /.*[a-z]/)
+            "COREJ-SEND-3310",
             // (CDISC-AD0018 / CDISC-AD0709 / PMDA-AD0018 left 2026-09-28: their carve-out tests
             // the LIBRARY name, var_name("LIBRARY") !~ /[a-z]/, which isName does not count)
             // no letter in the pattern: varname() !~ /[0-9]/
@@ -120,7 +123,10 @@ class CaseFoldedNameTestCensusTest
     // the INFO level (+1 site). Re-derived from a run.
     // 120 / 219 -> 121 / 221 on 2026-10-26 (owner ruling on PACK J review RB5 #1): the minted SEND
     // sibling FDA-SD1011-A carries SD1011's two upper(varname()) =~ gates.
-    private static final int EXPECTED_FOLDED_RULES = 148; // 121 -> 148, COREJ landing 2026-10-26:
+    // 148 -> 158, SEND COREJ unit (PLAN-corej-send-family phase 1, 2026-10-26): +10 COREJ-SEND
+    // rules, itemised by a print run (REVIEW-SEND L3): 0331, 0342, 0343, 3331, 3340, 3601, 3602,
+    // 3605, 3606, 3919 (no non-COREJ input changed).
+    private static final int EXPECTED_FOLDED_RULES = 158; // 121 -> 148, COREJ landing 2026-10-26:
                                                           // +27, all COREJ rules (121 holds
                                                           // without COREJ, gate at cf1f77c8)
 
@@ -135,7 +141,9 @@ class CaseFoldedNameTestCensusTest
     // FDA-SD1011 / PMDA-SD1011 split their one `upper(varname()) =~` gate into two (the signed
     // ELTM / EVLINT / STINT / ENINT leg and the unsigned DUR / TD leg), +1 site each; the rule
     // count holds. Measured by run.
-    private static final int EXPECTED_FOLDED_SITES = 267; // 221 -> 267, COREJ landing 2026-10-26:
+    // 267 -> 279, SEND COREJ unit (PLAN-corej-send-family phase 1, 2026-10-26): +12 sites, all
+    // COREJ-SEND - one in each rule named above, three in 3340 (itemised, REVIEW-SEND L3).
+    private static final int EXPECTED_FOLDED_SITES = 279; // 221 -> 267, COREJ landing 2026-10-26:
                                                           // +46 sites, all in COREJ rules
 
     // 2026-10-16 (PLAN-ct-class-exemption-data-rules C9): +4 rules — FDA/PMDA-CT2001 / -CT2002
@@ -161,7 +169,10 @@ class CaseFoldedNameTestCensusTest
     // 63 -> 64 rules / 159 -> 160 sites at the rule round 2026-10-15-b close (fold item 19):
     // PMDA-AD0059 judges ARELTM by `upper(varname()) == "ARELTM"` (one rule, one site). Measured
     // by run.
-    private static final int EXPECTED_FOLDED_MEMBERSHIP_RULES = 184; // 64 -> 184, COREJ landing
+    // 184 -> 204, SEND COREJ unit (PLAN-corej-send-family phase 1, 2026-10-26): +20
+    // COREJ-SEND rules, itemised by a print run (REVIEW-SEND L3): 0613, 0614, 0633, 0634, 0635,
+    // 0641, 0666, 0726, 0732, 2136, 2142, 2143, 3001, 3002, 3003, 3009, 3305, 3601, 3605, 3919.
+    private static final int EXPECTED_FOLDED_MEMBERSHIP_RULES = 204; // 64 -> 184, COREJ landing
                                                                      // 2026-10-25 (COREJ folds;
                                                                      // every literal in the fold's
                                                                      // case)
@@ -175,7 +186,10 @@ class CaseFoldedNameTestCensusTest
     // 2026-10-17 (rule round 2026-10-15-b, batch 1 #6): 144 -> 148 — FDA-CT2002-A's four RS
     // exemption sites (RSCAT / RSSTRESC / RSTESTCD / RSTEST), copied with the split.
     // 2026-10-17 (rule round 2026-10-15-b batch 2): 144 -> 149, the five ADaM anchors above.
-    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 296; // 160 -> 296, COREJ landing
+    // 296 -> 326, SEND COREJ unit (PLAN-corej-send-family phase 1, 2026-10-26): +30
+    // sites, all COREJ-SEND - one in each rule named above, three each in 3001 / 3002 / 3003,
+    // five in 3305 (itemised, REVIEW-SEND L3; folded literals checked: 279 + 326 = 605).
+    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 326; // 160 -> 296, COREJ landing
                                                                      // 2026-10-25 (COREJ folds;
                                                                      // every literal in the fold's
                                                                      // case)

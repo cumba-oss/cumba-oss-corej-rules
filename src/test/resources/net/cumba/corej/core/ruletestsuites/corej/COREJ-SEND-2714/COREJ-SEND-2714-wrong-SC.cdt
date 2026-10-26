@@ -1,0 +1,25 @@
+#!RuleTest
+#test COREJ-SEND-2714 expect=violation domain=SC
+#note "SCDY 3 for SCDTC 2008-01-20, RFSTDTC 2008-01-19 (day 2)"
+#library standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+dataset SC
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col SCSEQ   type=Num
+col SCDTC   type=Char
+col SCDY    type=Num
+---
+S1 | SC | D-1 | 1 | 2008-01-20 | 3
+S1 | SC | D-1 | 2 | 2008-01-19 | 1
+---
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+S1 | DM | D-1 | 2008-01-19
+---

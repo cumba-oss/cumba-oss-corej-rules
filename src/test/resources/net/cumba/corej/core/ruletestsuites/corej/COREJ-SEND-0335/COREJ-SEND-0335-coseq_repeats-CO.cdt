@@ -1,0 +1,32 @@
+#!RuleTest
+#test COREJ-SEND-0335 expect=violation domain=CO
+#note "COSEQ 1 twice for S1-01: both reported"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 2
+dataset CO
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col RDOMAIN  type=Char
+col USUBJID  type=Char
+col POOLID   type=Char
+col COSEQ    type=Num
+col IDVAR    type=Char
+col IDVARVAL type=Char
+col COVAL    type=Char
+col CODTC    type=Char
+col CODY     type=Num
+---
+S1 | CO | CL | S1-01 |  | 1 | CLSEQ | 5 | note |  | 
+S1 | CO | CL | S1-01 |  | 1 | CLSEQ | 5 | other |  | 
+---
+dataset CL
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col POOLID  type=Char
+col CLSEQ   type=Num
+---
+S1 | CL | S1-01 |  | 5
+S1 | CL |  | P1 | 7
+---

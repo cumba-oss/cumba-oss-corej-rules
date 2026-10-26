@@ -1,0 +1,30 @@
+#!RuleTest
+#test COREJ-SEND-0014 expect=violation domain=TA
+#note "arm without subject"
+#library standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=4
+dataset TA
+col STUDYID type=Char
+col DOMAIN  type=Char
+col ARMCD   type=Char
+col ARM     type=Char
+col TAETORD type=Num
+col ETCD    type=Char
+---
+EXP1 | TA | 1 | Control | 1 | SCRN
+EXP1 | TA | 1 | Control | 2 | TRT01
+EXP1 | TA | 2 | 100 mg/kg | 1 | SCRN
+EXP1 | TA | 2 | 100 mg/kg | 2 | TRT02
+---
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col ARMCD   type=Char
+col ARM     type=Char
+col SETCD   type=Char
+---
+EXP1 | DM | EXP1-1-M01 | 1 | Control | 1
+---

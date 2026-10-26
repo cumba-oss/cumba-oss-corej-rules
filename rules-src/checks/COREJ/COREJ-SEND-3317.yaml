@@ -1,0 +1,59 @@
+Core:
+  Id: "COREJ-SEND-3317"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a populated DOMAIN value is not two characters made\
+  \ of an uppercase letter followed by an uppercase letter or a digit."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Requirements:
+  Variables:
+    All:
+    - "DOMAIN:C"
+Check:
+  expression: >-
+    not empty(DOMAIN) and DOMAIN !~ /^[A-Z][A-Z0-9]$/
+Outcome:
+  Message: "The domain code is not two uppercase characters (a letter A-Z, then a\
+    \ letter A-Z or a digit 0-9); no special characters are allowed."
+Source:
+  Domain: "ALL"
+  Variable: "DOMAIN"
+  Plain_Text: "A populated DOMAIN is two characters: an uppercase letter, then an\
+    \ uppercase letter or a digit."
+  Severity: "Error"
+  Rationale: "3.1 and 3.1.1 print a to Z for the first character where 3.0 prints\
+    \ A to Z; the same sentence says the code is always represented in uppercase,\
+    \ so the first character is A–Z in every version. Read on DOMAIN, the variable\
+    \ that carries the code; a relationship dataset without DOMAIN is not reached\
+    \ (Requirements)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3317"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3317"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3317"
+        Version: "1"
+      Version: "1.0"

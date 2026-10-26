@@ -1,0 +1,61 @@
+Core:
+  Id: "COREJ-SEND-3309"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the DOMAIN value of a record differs from the name\
+  \ of the dataset that holds it (SUPP--, RELREC and POOLDEF excepted)."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Exclude:
+    - "BW"
+    - "CL"
+    - "CO"
+    - "DD"
+    - "DM"
+    - "EG"
+    - "EX"
+    - "FW"
+    - "MA"
+    - "MI"
+    - "PC"
+    - "PM"
+    - "PP"
+    - "SC"
+    - "SE"
+    - "TF"
+    - "VS"
+    - "SUPP--"
+    - "RELREC"
+    - "POOLDEF"
+Requirements:
+  Variables:
+    All:
+    - "DOMAIN"
+Check:
+  expression: >-
+    not empty(DOMAIN) and upper(ds_name()) != upper(DOMAIN)
+Outcome:
+  Message: "The DOMAIN value of this record is not the name of its dataset; SDTM datasets\
+    \ are normally named to be consistent with the domain code."
+Source:
+  Domain: "ALL except BW, CL, CO, DD, DM, EG, EX, FW, MA, MI, PC, PM, PP, SC, SE,\
+    \ TF, VS, SUPP--, RELREC, POOLDEF"
+  Variable: "DOMAIN"
+  Plain_Text: "The dataset name normally equals the domain code its records carry\
+    \ in DOMAIN (RELREC, SUPP-- and POOLDEF excepted)."
+  Severity: "Error"
+  Rationale: "3.0 hedges the naming with normally, a lower rung than 3.1's plain statement\
+    \ (Q20: a split rung is its own entry). Same check as COREJ-SEND-3308; the 3.0\
+    \ exceptions are RELREC §8.3, SUPP §8.5 and POOLDEF §8.7."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3309"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,59 @@
+Core:
+  Id: "COREJ-SEND-0907"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when BWORRES is populated and BWSTAT is populated on\
+  \ a BW record."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "BW"
+Requirements:
+  Variables:
+    All:
+    - "BWORRES"
+    - "BWSTAT"
+Check:
+  expression: >-
+    not empty(BWORRES) and not empty(BWSTAT)
+Outcome:
+  Message: "BWSTAT is populated on a record whose BWORRES holds a result; BWSTAT indicates\
+    \ that a test was not done or a result is missing, and should be empty if a result\
+    \ exists in BWORRES."
+Source:
+  Class: "Findings"
+  Domain: "BW"
+  Variable: "BWSTAT"
+  Plain_Text: "Where BWORRES is populated, BWSTAT should be empty."
+  Severity: "Warning"
+  Rationale: "A record marked not done that carries a result contradicts itself. Both\
+    \ columns are read by positive leaves, so both are gated (R-4.11)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0907"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0907"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0907"
+        Version: "1"
+      Version: "1.0"

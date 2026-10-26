@@ -1,0 +1,85 @@
+Core:
+  Id: "COREJ-SEND-2123"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when POOLID is populated, FWDY is populated, the date\
+  \ portion of FWDTC is complete, and FWDY differs from the study day derived from\
+  \ FWDTC and the RFSTDTC in DM of every member of the pool."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "FW"
+Requirements:
+  Variables:
+    All:
+    - "FWDY"
+    - "FWDTC"
+    - "POOLID"
+    - "POOLDEF.USUBJID"
+    - "DM.RFSTDTC"
+    All_Or_None:
+    - - "POOLID"
+      - "POOLDEF.POOLID"
+    - - "POOLDEF.USUBJID"
+      - "DM.USUBJID"
+  Datasets:
+  - "POOLDEF"
+  - "DM"
+Match_Datasets:
+- Name: "POOLDEF"
+  Keys:
+  - "POOLID"
+  Join_Type: "inner"
+- Name: "DM"
+  Keys:
+  - "POOLDEF.USUBJID"
+  Join_Type: "inner"
+Check:
+  expression: >-
+    not empty(POOLID) and not empty(FWDY) and is_complete_date_part(FWDTC) and
+    all(joined(is_complete_date_part(DM.RFSTDTC) and FWDY != dy(FWDTC, DM.RFSTDTC)))
+Outcome:
+  Message: "FWDY on this pooled record matches the study day of no pool member; the\
+    \ study day must be relative to the sponsor-defined RFSTDTC in DM of the subjects\
+    \ that make up the pool."
+  Output_Variables:
+  - "!DM.RFSTDTC"
+Source:
+  Class: "Findings"
+  Domain: "FW"
+  Variable: "FWDY"
+  Plain_Text: "On a pooled FW record, a populated FWDY must equal the study day derived\
+    \ from FWDTC and the RFSTDTC of at least one pool member."
+  Severity: "Error"
+  Rationale: "The pooled grain of the subject entry (SEND rule 1), in COREJ-SEND-0953's\
+    \ shape: fires only where FWDY agrees with no member, so a mixed pool (3.0 §4.4.4)\
+    \ is judged only for a value relative to no member at all. FW has no VISITDY variable,\
+    \ so no exemption is written."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2123"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2123"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2123"
+        Version: "1"
+      Version: "1.0"

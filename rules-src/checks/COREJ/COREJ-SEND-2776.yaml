@@ -1,0 +1,49 @@
+Core:
+  Id: "COREJ-SEND-2776"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when DSUSCHFL is populated with a value other than 'Y'."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DS"
+Requirements:
+  Variables:
+    All:
+    - "DSUSCHFL:C"
+Check:
+  expression: >-
+    not empty(DSUSCHFL) and DSUSCHFL != "Y"
+Outcome:
+  Message: "DSUSCHFL is populated with a value other than 'Y'; expected values are\
+    \ Y or empty."
+Source:
+  Class: "Events"
+  Domain: "DS"
+  Variable: "DSUSCHFL"
+  Plain_Text: "DSUSCHFL, when populated, should be \"Y\"."
+  Severity: "Warning"
+  Rationale: "The value list of the flag; the (NY) codelist binding is the SEND _GENERAL\
+    \ CT entry's. No 3.0 leg: DSUSCHFL is not a 3.0 DS variable (SENDIG 3.0 §6.2.1\
+    \ p. 59:31–37 goes from DSDECOD to VISITDY). As EG COREJ-SEND-1521."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2776"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2776"
+        Version: "1"
+      Version: "1.0"

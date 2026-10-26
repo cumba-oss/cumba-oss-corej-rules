@@ -1,0 +1,60 @@
+Core:
+  Id: "COREJ-SEND-2434"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when OMTEST contains the word RATIO, OMSTRESC is populated\
+  \ and OMSTRESU is empty or neither 'RATIO' nor '%'."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "OM"
+Requirements:
+  Variables:
+    All:
+    - "OMTEST"
+    - "OMSTRESC"
+    - "OMSTRESU:C"
+Check:
+  expression: >-
+    not empty(OMSTRESC) and upper(OMTEST) =~ /RATIO/ and (empty(OMSTRESU) or OMSTRESU not in
+    ["RATIO", "%"])
+Outcome:
+  Message: "This organ measurement ratio has a unit other than RATIO or %; organ measurement\
+    \ ratios should be pure ratios with the unit RATIO or percentages with the unit\
+    \ %."
+  Message_Folded: "OMSTRESU not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: This organ measurement ratio has\
+    \ a unit other than RATIO or %; organ measurement ratios should be pure ratios\
+    \ with the unit RATIO or percentages with the unit %."
+Source:
+  Class: "Findings"
+  Domain: "OM"
+  Variable: "OMSTRESU"
+  Plain_Text: "Where OMTEST names a ratio and OMSTRESC holds a result, OMSTRESU should\
+    \ be \"RATIO\" or \"%\"."
+  Severity: "Warning"
+  Rationale: "A ratio test is recognised by its name (IG Example 1: Organ to Body\
+    \ Weight Ratio and its siblings, OMSTRESU RATIO). A ratio test named otherwise\
+    \ is not seen (under-reporting). 3.0 specifies no unit for pure ratios — COREJ-SEND-2435\
+    \ (AMEND)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2434"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2434"
+        Version: "1"
+      Version: "1.0"

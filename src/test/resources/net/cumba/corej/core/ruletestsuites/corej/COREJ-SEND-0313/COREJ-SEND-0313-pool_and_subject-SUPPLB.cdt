@@ -1,0 +1,40 @@
+#!RuleTest
+#test COREJ-SEND-0313 expect=violation domain=SUPPLB
+#note "SUPPLB row with POOLID and USUBJID"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+dataset SUPPLB
+col STUDYID  type=Char
+col RDOMAIN  type=Char
+col USUBJID  type=Char
+col POOLID   type=Char
+col IDVAR    type=Char
+col IDVARVAL type=Char
+col QNAM     type=Char
+col QLABEL   type=Char
+col QVAL     type=Char
+col QORIG    type=Char
+---
+ABC | LB | ABC-1 | POOLS-01 | LBSEQ | 1 | BIOSIG | Biological Significance | N | DERIVED
+ABC | LB |  | POOLS-02 | LBSEQ | 6 | BIOSIG | Biological Significance | N | DERIVED
+---
+dataset LB
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col POOLID  type=Char
+col LBSEQ   type=Num
+---
+ABC | LB |  | POOLS-01 | 1
+ABC | LB |  | POOLS-02 | 6
+---
+dataset POOLDEF
+col STUDYID type=Char
+col POOLID  type=Char
+col USUBJID type=Char
+---
+ABC | POOLS-01 | ABC-1
+ABC | POOLS-01 | ABC-2
+ABC | POOLS-02 | ABC-3
+---

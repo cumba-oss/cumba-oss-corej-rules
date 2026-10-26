@@ -1,0 +1,61 @@
+Core:
+  Id: "COREJ-SEND-0623"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when STRAIN is empty or absent in DM and neither the\
+  \ subject's trial set in TX nor TS carries a STRAIN parameter value."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "SETCD"
+Bindings:
+- name: "$ts_strain"
+  expression: "read_value(TSVAL, domain=\"TS\", filter=(TSPARMCD == \"STRAIN\"), mode=\"\
+    FIRST\")"
+- name: "$tx_strain"
+  expression: "read_value(TXVAL, domain=\"TX\", filter=(TXPARMCD == \"STRAIN\"), mode=\"\
+    FIRST\", group=[SETCD])"
+Check:
+  expression: >-
+    empty(STRAIN) and empty($ts_strain) and empty($tx_strain)
+Outcome:
+  Message: "STRAIN is not given for this subject in DM, in TX for its trial set, or\
+    \ in TS; if STRAIN is excluded from DM, the information must be present at a higher\
+    \ level (Trial Sets or Trial Summary)."
+  Message_Folded: "STRAIN absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: STRAIN is not given for\
+    \ this subject in DM, in TX for its trial set, or in TS; if STRAIN is excluded\
+    \ from DM, the information must be present at a higher level (Trial Sets or Trial\
+    \ Summary)."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "STRAIN"
+  Plain_Text: "Where STRAIN is not given in DM, TX (for the subject's trial set) or\
+    \ TS must carry a STRAIN parameter."
+  Severity: "Error"
+  Rationale: "As COREJ-SEND-0621, for STRAIN."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0623"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0623"
+        Version: "1"
+      Version: "1.0"

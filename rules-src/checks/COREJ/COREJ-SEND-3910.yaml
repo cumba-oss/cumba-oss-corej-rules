@@ -1,0 +1,54 @@
+Core:
+  Id: "COREJ-SEND-3910"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a value of any variable is longer than 200 characters."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    len(value()) > 200
+Outcome:
+  Message: "This value is longer than 200 characters; the lengths of data values cannot\
+    \ exceed 200 characters (longer text is split into SUPP-- records, or for CO and\
+    \ TS into their own continuation variables)."
+Source:
+  Domain: "ALL"
+  Variable: "all variables"
+  Plain_Text: "No data value of a SEND dataset may be longer than 200 characters."
+  Severity: "Error"
+  Rationale: "The transport-format limit binds every data value; §4.5.2.2 tells how\
+    \ a longer text is carried (SUPP-- for the general classes, CO and TS by their\
+    \ own rules), so the limit itself has no exception. A value cursor: one finding\
+    \ per value. H3 R-SEND-H3-0021 (4.5.2, scored: CARRY 3.1 p. 38:57, CARRY 3.0 p.\
+    \ 36:6 — 3.0 numbers it §4.5.3) is merged here."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3910"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3910"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3910"
+        Version: "1"
+      Version: "1.0"

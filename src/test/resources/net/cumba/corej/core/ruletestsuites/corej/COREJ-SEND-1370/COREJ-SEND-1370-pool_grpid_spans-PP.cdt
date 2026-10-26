@@ -1,0 +1,37 @@
+#!RuleTest
+#test COREJ-SEND-1370 expect=violation domain=PP
+#note "3.0 leg; pool P1"
+#library standard=sendig version=3-0
+#runLevel Info
+#expectViolationCount 2
+dataset PP
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col POOLID  type=Char
+col PPSEQ   type=Num
+col PPGRPID type=Char
+col PPCAT   type=Char
+---
+S1 | PP |  | P1 | 1 | G1 | XYZ-123
+S1 | PP |  | P1 | 2 | G1 | XYZ-345
+---
+dataset RELREC
+col STUDYID  type=Char
+col RDOMAIN  type=Char
+col USUBJID  type=Char
+col IDVAR    type=Char
+col IDVARVAL type=Char
+col RELTYPE  type=Char
+col RELID    type=Char
+---
+S1 | PP |  | PPGRPID |  | MANY | A
+S1 | PC |  | PCGRPID |  | MANY | A
+---
+dataset POOLDEF
+col STUDYID type=Char
+col POOLID  type=Char
+col USUBJID type=Char
+---
+S1 | P1 | S1-1
+---

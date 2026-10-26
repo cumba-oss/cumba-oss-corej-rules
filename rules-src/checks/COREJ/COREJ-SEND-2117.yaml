@@ -1,0 +1,60 @@
+Core:
+  Id: "COREJ-SEND-2117"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when FWREASND is populated and FWSTAT is empty, absent\
+  \ or not 'NOT DONE'."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "FW"
+Requirements:
+  Variables:
+    All:
+    - "FWREASND"
+Check:
+  expression: >-
+    not empty(FWREASND) and (empty(FWSTAT) or FWSTAT != "NOT DONE")
+Outcome:
+  Message: "FWREASND is populated but FWSTAT is not 'NOT DONE'; FWREASND describes\
+    \ why FWSTAT is NOT DONE, so FWSTAT must be 'NOT DONE' wherever FWREASND is populated."
+  Message_Folded: "FWSTAT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: FWREASND is populated but\
+    \ FWSTAT is not 'NOT DONE'; FWREASND describes why FWSTAT is NOT DONE, so FWSTAT\
+    \ must be 'NOT DONE' wherever FWREASND is populated."
+Source:
+  Class: "Findings"
+  Domain: "FW"
+  Variable: "FWSTAT, FWREASND"
+  Plain_Text: "Where FWREASND is populated, FWSTAT must be \"NOT DONE\"."
+  Severity: "Error"
+  Rationale: "As BW COREJ-SEND-0908: FWSTAT the SUBJECT, read ungated through an empty()\
+    \ arm."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2117"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2117"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2117"
+        Version: "1"
+      Version: "1.0"

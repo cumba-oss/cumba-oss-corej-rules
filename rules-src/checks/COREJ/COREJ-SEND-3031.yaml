@@ -1,0 +1,56 @@
+Core:
+  Id: "COREJ-SEND-3031"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable's Role in the Define-XML is none of Identifier,\
+  \ Topic, Timing, Rule, Grouping Qualifier, Result Qualifier, Synonym Qualifier,\
+  \ Record Qualifier or Variable Qualifier (case-insensitive)."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    not empty(var_role("DEFINE")) and upper(var_role("DEFINE")) not in ["IDENTIFIER", "TOPIC",
+    "TIMING", "RULE", "GROUPING QUALIFIER", "RESULT QUALIFIER", "SYNONYM QUALIFIER",
+    "RECORD QUALIFIER", "VARIABLE QUALIFIER"]
+Outcome:
+  Message: "The Role declared for this variable is not one of the SENDIG roles (Identifier,\
+    \ Topic, Timing, Rule, or a Grouping, Result, Synonym, Record or Variable Qualifier)."
+Source:
+  Domain: "ALL"
+  Variable: "every variable the Define-XML describes"
+  Plain_Text: "A Role declared in the Define-XML must be one of the variable roles:\
+    \ Identifier, Topic, Timing, Rule, or one of the five qualifier subclasses."
+  Severity: "Error"
+  Rationale: "§2.4 lists the five roles and the five qualifier subclasses (nine role\
+    \ names; \"qualifier\" alone is a class of roles, not a role); §3.2.2 binds the\
+    \ Define-XML Role to them. Case-folded."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3031"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3031"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3031"
+        Version: "1"
+      Version: "1.0"

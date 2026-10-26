@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SEND-0702 expect=violation domain=EX
+#note "A1 two records of CX2345 over one interval with different doses; undated rows not judged"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset EX
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col EXSEQ   type=Num
+col EXTRT   type=Char
+col EXDOSE  type=Num
+col EXSTDTC type=Char
+col EXENDTC type=Char
+---
+ABC | EX | A1 | 1 | CX2345 | 20 | 2008-04-08T09:00 | 2008-04-08T09:10
+ABC | EX | A1 | 2 | CX2345 | 40 | 2008-04-08T09:00 | 2008-04-08T09:10
+ABC | EX | A1 | 3 | CX2345 | 20 |  | 
+ABC | EX | A1 | 4 | CX2345 | 20 |  | 
+---

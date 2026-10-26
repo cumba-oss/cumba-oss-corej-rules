@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SEND-0912 expect=violation domain=BW
+#note "row 2 has a reason for exclusion but BWEXCLFL empty"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset BW
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col BWSEQ    type=Num
+col BWEXCLFL type=Char
+col BWREASEX type=Char
+---
+ABC | BW | ABC-001-001 | 1 | Y | FAULTY EQUIPMENT
+ABC | BW | ABC-001-001 | 2 |  | FAULTY EQUIPMENT
+---

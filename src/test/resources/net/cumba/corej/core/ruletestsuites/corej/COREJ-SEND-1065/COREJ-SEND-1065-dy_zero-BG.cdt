@@ -1,0 +1,27 @@
+#!RuleTest
+#test COREJ-SEND-1065 expect=violation domain=BG
+#note "BGDY 0 on the reference day should be 1"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset BG
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col BGSEQ   type=Num
+col BGDTC   type=Char
+col BGDY    type=Num
+---
+ABC | BG | ABC-001-001 | 1 | 2008-04-27 | 0
+ABC | BG | ABC-001-001 | 2 | 2008-04-26 | -1
+ABC | BG | ABC-001-001 | 3 | 2008-05-04 | 8
+---
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+ABC | DM | ABC-001-001 | 2008-04-27
+---

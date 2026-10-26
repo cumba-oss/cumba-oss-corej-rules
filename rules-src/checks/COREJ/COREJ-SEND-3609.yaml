@@ -1,0 +1,52 @@
+Core:
+  Id: "COREJ-SEND-3609"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when --STDTC is populated on a record of a Findings-class\
+  \ dataset."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+Requirements:
+  Variables:
+    All:
+    - "--STDTC"
+Check:
+  expression: >-
+    not empty(--STDTC)
+Outcome:
+  Message: "--STDTC is populated in a Findings domain; the date/time of collection\
+    \ goes into --DTC (with --ENDTC for an interval) and --STDTC should not be used\
+    \ in a Findings domain."
+Source:
+  Class: "FINDINGS"
+  Domain: "ALL"
+  Variable: "--STDTC"
+  Plain_Text: "A Findings record does not populate --STDTC; the start of a collection\
+    \ interval is --DTC."
+  Severity: "Warning"
+  Rationale: "Record level (a column that is present but empty uses nothing). No domain\
+    \ entry states it. 3.0 words it as a description of the interval collection (is\
+    \ not used … so it is blank), a different scope: COREJ-SEND-3629 (lesson 5)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3609"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3609"
+        Version: "1"
+      Version: "1.0"

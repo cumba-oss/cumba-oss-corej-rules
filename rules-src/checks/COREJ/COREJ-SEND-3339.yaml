@@ -1,0 +1,59 @@
+Core:
+  Id: "COREJ-SEND-3339"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a semicolon-delimited value of a codelist-bound\
+  \ variable has a part that is not a term of a non-extensible codelist, or a part\
+  \ that is a term of an extensible codelist only when letter case is ignored."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Bindings:
+- name: "$coded_values"
+  expression: "var_codelist_coded_values(\"LIBRARY\")"
+Check:
+  expression: >-
+    not empty(value()) and contains(value(), ";") and not empty($coded_values) and value() not in
+    $coded_values and not contains_all($coded_values, split_by(value(), ";")) and
+    (var_codelist_extensible("LIBRARY") == false or contains_all(upper($coded_values),
+    upper(split_by(value(), ";"))))
+Outcome:
+  Message: "A part of this semicolon-delimited value is not written as a controlled\
+    \ terminology submission value; each contributing value must be included as its\
+    \ controlled terminology submission value."
+Source:
+  Domain: "ALL"
+  Plain_Text: "Where a codelist-bound variable holds several values delimited by \"\
+    ;\", each is a submission value of the codelist (for an extensible codelist: no\
+    \ part is a term written in another case)."
+  Severity: "Error"
+  Rationale: "Read with the extensibility carve-out (E22/Q37): over a non-extensible\
+    \ codelist every part must be a term; over an extensible one (LAT, DIR, PORTOT\
+    \ are) a part outside the codelist may be a sponsor term, so only a part that\
+    \ is a term apart from case is reported. 3.0 scopes the sentence to --LAT, --DIR\
+    \ and --PORTOT at should: COREJ-SEND-3340. Bound CT only (owner 2026-10-12): the\
+    \ codelist and its terms are read from the Library product and the CT package\
+    \ the run binds; a run that binds no CT package gets no coded values, and the\
+    \ not empty(...) guard leaves the rule inert (no finding, never a self-selected\
+    \ package)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3339"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3339"
+        Version: "1"
+      Version: "1.0"

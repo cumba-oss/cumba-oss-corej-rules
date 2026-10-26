@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SEND-0904 expect=violation domain=BW
+#note "G-201: a space in the body (row 1), a leading digit (row 2), 10 characters (row 3); rows 4-5 valid"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 3
+#expectViolationAt row=1
+#expectViolationAt row=2
+#expectViolationAt row=3
+dataset BW
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col BWSEQ    type=Num
+col BWTESTCD type=Char
+---
+ABC | BW | ABC-001-001 | 1 | BW 1
+ABC | BW | ABC-001-001 | 2 | 1BW
+ABC | BW | ABC-001-001 | 3 | BODYWEIGHT
+ABC | BW | ABC-001-001 | 4 | BW_A
+ABC | BW | ABC-001-001 | 5 | TERMBW
+---

@@ -1,0 +1,50 @@
+Core:
+  Id: "COREJ-SEND-2782"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when VISITDY is populated and DSDECOD is not, in any\
+  \ letter case, TERMINAL SACRIFICE, PLANNED INTERIM SACRIFICE, RECOVERY SACRIFICE\
+  \ or REMOVED FROM STUDY ALIVE."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DS"
+Requirements:
+  Variables:
+    All:
+    - "VISITDY"
+    - "DSDECOD"
+Check:
+  expression: >-
+    not empty(VISITDY) and upper(DSDECOD) not in ["TERMINAL SACRIFICE", "PLANNED INTERIM SACRIFICE",
+    "RECOVERY SACRIFICE", "REMOVED FROM STUDY ALIVE"]
+Outcome:
+  Message: "VISITDY is populated on a disposition that is not a scheduled one; VISITDY\
+    \ should only be populated when DSTERM maps to Terminal sacrifice, Planned interim\
+    \ sacrifice, Recovery sacrifice or Removed from study alive."
+Source:
+  Class: "Events"
+  Domain: "DS"
+  Variable: "VISITDY"
+  Plain_Text: "VISITDY should be populated only when DSDECOD is one of 3.0's scheduled\
+    \ dispositions: Terminal sacrifice, Planned interim sacrifice, RECOVERY SACRIFICE,\
+    \ Removed from study alive."
+  Severity: "Warning"
+  Rationale: "3.0's form of COREJ-SEND-2781 with the IG's own list (the list DD COREJ-SEND-0964\
+    \ reads for its 3.0 leg; this entry is DS-internal and does not duplicate it).\
+    \ The values are printed in mixed case, so the comparison is case-insensitive.\
+    \ 3.1 deleted assumption 3b. Examples 1–3 (3.0 pp. 60–61) are silent: the ACCIDENTAL\
+    \ DEATH record has no VISITDY."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2782"
+        Version: "1"
+      Version: "1.0"

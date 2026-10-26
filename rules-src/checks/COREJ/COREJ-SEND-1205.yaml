@@ -1,0 +1,58 @@
+Core:
+  Id: "COREJ-SEND-1205"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when more than one PC record of the same subject (USUBJID)\
+  \ or the same pool (POOLID) has the same PCSEQ value."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PC"
+Requirements:
+  Variables:
+    All:
+    - "PCSEQ"
+Check:
+  expression: >-
+    not is_unique_set([USUBJID, POOLID, PCSEQ])
+Outcome:
+  Message: "PCSEQ repeats within this subject or pool; the sequence number must be\
+    \ unique for each record within a USUBJID or POOLID, whichever applies for the\
+    \ record."
+Source:
+  Class: "Findings"
+  Domain: "PC"
+  Variable: "PCSEQ"
+  Plain_Text: "PCSEQ must not repeat within one USUBJID, nor within one POOLID."
+  Severity: "Error"
+  Rationale: "Whichever applies is the exclusivity of 1203, so the triple is the faithful\
+    \ key (an absent POOLID column reads empty). Unlike CL and PP, 3.0's PC cell already\
+    \ names POOLID, so one entry carries all three versions."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1205"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1205"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1205"
+        Version: "1"
+      Version: "1.0"

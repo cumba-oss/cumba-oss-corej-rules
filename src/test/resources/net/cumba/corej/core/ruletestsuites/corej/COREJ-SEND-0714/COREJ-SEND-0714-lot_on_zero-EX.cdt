@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SEND-0714 expect=violation domain=EX
+#note "EXDOSE 0 with a lot (row 1); an empty EXDOSE with a lot is not judged (row 3)"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset EX
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col EXSEQ   type=Num
+col EXDOSE  type=Num
+col EXLOT   type=Char
+---
+ABC | EX | A1 | 1 | 0 | AB789.1
+ABC | EX | A2 | 1 | 20 | AB789.1
+ABC | EX | A3 | 1 |  | AB789.1
+---

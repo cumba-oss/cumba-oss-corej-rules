@@ -1,0 +1,59 @@
+Core:
+  Id: "COREJ-SEND-1354"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when POOLID is populated on a PP record and no POOLDEF\
+  \ record has that POOLID."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "PP"
+Requirements:
+  Variables:
+    All:
+    - "POOLID"
+Bindings:
+- name: "$pooldef_poolids"
+  expression: "distinct(POOLID, domain=\"POOLDEF\")"
+Check:
+  expression: >-
+    not empty(POOLID) and POOLID not in $pooldef_poolids
+Outcome:
+  Message: "POOLID on this PP record has no POOLDEF records; if POOLID is entered,\
+    \ POOLDEF records must exist for each subject of the pool."
+Source:
+  Class: "Findings"
+  Domain: "PP"
+  Variable: "POOLID"
+  Plain_Text: "Every POOLID used in PP must have records in POOLDEF."
+  Severity: "Error"
+  Rationale: "As PC COREJ-SEND-1204 and COREJ-SEND-0312. Roles: POOLID the SUBJECT,\
+    \ gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1354"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1354"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1354"
+        Version: "1"
+      Version: "1.0"

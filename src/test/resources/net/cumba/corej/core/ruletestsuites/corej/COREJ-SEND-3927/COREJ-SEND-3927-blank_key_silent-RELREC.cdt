@@ -1,0 +1,41 @@
+#!RuleTest
+#test COREJ-SEND-3927 expect=noViolation domain=RELREC
+#note "IG-true (Q165/Q169): two MA records of D-1 with MASPID empty link nothing - silent; fails until the engine pack lands (held)"
+#library standard=sendig version=3-1-1
+#runLevel Info
+dataset RELREC class=RELATIONSHIP
+col STUDYID  type=Char
+col RDOMAIN  type=Char
+col USUBJID  type=Char
+col POOLID   type=Char
+col IDVAR    type=Char
+col IDVARVAL type=Char
+col RELTYPE  type=Char
+col RELID    type=Char
+---
+S1 | MA |  |  | MASPID |  | ONE | R1
+S1 | MI |  |  | MISPID |  | MANY | R1
+---
+dataset MA
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col MASEQ    type=Num
+col MASPID   type=Char
+col MATESTCD type=Char
+---
+S1 | MA | D-1 | 1 | M1 | GROSPATH
+S1 | MA | D-1 | 2 |  | GROSPATH
+S1 | MA | D-1 | 3 |  | GROSPATH
+---
+dataset MI
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col MISEQ    type=Char
+col MISPID   type=Char
+col MITESTCD type=Char
+---
+S1 | MI | D-1 | 1 | M1 | MICROPTH
+S1 | MI | D-1 | 2 | M1 | MICROPTH
+---

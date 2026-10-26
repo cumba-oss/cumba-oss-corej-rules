@@ -1,0 +1,57 @@
+Core:
+  Id: "COREJ-SEND-0349"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when two POOLDEF records have the same POOLID and USUBJID."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "POOLDEF"
+Requirements:
+  Variables:
+    All:
+    - "POOLID"
+    - "USUBJID"
+Check:
+  expression: >-
+    not is_unique_set([POOLID, USUBJID])
+Outcome:
+  Message: "This POOLDEF record repeats another with the same POOLID and USUBJID;\
+    \ POOLDEF holds one record per subject per pool."
+Source:
+  Class: "Relationship"
+  Domain: "POOLDEF"
+  Variable: "USUBJID"
+  Plain_Text: "The pair (POOLID, USUBJID) does not repeat within POOLDEF."
+  Severity: "Error"
+  Rationale: "The structure line is the key. A subject in several pools is allowed\
+    \ (§4.2.3: A subject can be in multiple pools; 3.1 Example 1 rows 1 and 4). Roles:\
+    \ both KEYs, gated (Req)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0349"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0349"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0349"
+        Version: "1"
+      Version: "1.0"

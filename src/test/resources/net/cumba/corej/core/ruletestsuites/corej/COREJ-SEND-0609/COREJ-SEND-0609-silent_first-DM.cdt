@@ -1,0 +1,26 @@
+#!RuleTest
+#test COREJ-SEND-0609 expect=noViolation domain=DM
+#note "RFXSTDTC is the earliest EXSTDTC of each subject"
+#library-ref standard=sendig version=3-1
+#runLevel Info
+dataset DM
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col RFXSTDTC type=Char
+---
+ABC | DM | A1 | 2008-04-08T09:00
+ABC | DM | A2 | 2008-04-09T09:00
+---
+dataset EX
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col EXSEQ   type=Num
+col EXSTDTC type=Char
+col EXENDTC type=Char
+---
+ABC | EX | A1 | 1 | 2008-04-08T09:00 | 2008-04-08T09:10
+ABC | EX | A2 | 1 | 2008-04-10T09:00 | 2008-04-10T09:10
+ABC | EX | A2 | 2 | 2008-04-09T09:00 | 2008-04-09T09:10
+---

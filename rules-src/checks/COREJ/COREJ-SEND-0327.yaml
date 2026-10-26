@@ -1,0 +1,67 @@
+Core:
+  Id: "COREJ-SEND-0327"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a QNAM of the form --CALCN, --BIOSIG, --REAS or\
+  \ --RESMOD carries a QLABEL other than its reserved label."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SUPP--"
+Requirements:
+  Variables:
+    All:
+    - "QNAM:C"
+    - "QLABEL"
+Check:
+  expression: >-
+    QNAM =~ /^[A-Z]{2}CALCN$/ and upper(QLABEL) != "NUMERIC INTERPRETATION FOR CALCULATIONS" or QNAM
+    =~ /^[A-Z]{2}BIOSIG$/ and upper(QLABEL) != "BIOLOGICAL SIGNIFICANCE" or QNAM =~ /^[A-Z]{2}REAS$/
+    and upper(QLABEL) != "REASON TEST OR EXAMINATION WAS PERFORMED" or QNAM =~ /^[A-Z]{2}RESMOD$/
+    and upper(QLABEL) != "RESULT MODIFIERS"
+Outcome:
+  Message: "This QNAM is reserved, but QLABEL is not its reserved label; --CALCN is\
+    \ labelled Numeric Interpretation for Calculations, --BIOSIG Biological Significance,\
+    \ --REAS Reason Test or Examination Was Performed, and --RESMOD Result Modifiers."
+Source:
+  Domain: "SUPP--"
+  Variable: "QLABEL"
+  Plain_Text: "A QNAM of the reserved forms --CALCN, --BIOSIG, --REAS, --RESMOD carries\
+    \ the reserved QLABEL Numeric Interpretation for Calculations, Biological Significance,\
+    \ Reason Test or Examination Was Performed, Result Modifiers, respectively."
+  Severity: "Error"
+  Rationale: "The reserved table pairs each QNAM form with its label; the sections\
+    \ it cites say the same (3.1.1 §4.5.1.1 p. 39:21–22 for --CALCN; MA assumption\
+    \ 5b, §6.3.7.1 p. 100:20–22, and the MI assumption 4e table, for --RESMOD). --\
+    \ is the two-letter domain prefix. The label is compared case-insensitively: 3.0\
+    \ prints was where 3.1 prints Was, and letter case is COREJ-SEND-0320's concern.\
+    \ 3.0's two further reserved names are COREJ-SEND-0328. Roles: QLABEL the SUBJECT,\
+    \ QNAM a TRIGGER (regex leaves), both gated (Req)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0327"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0327"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0327"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,69 @@
+Core:
+  Id: "COREJ-SEND-1244"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when RELREC relates PC records by PCGRPID and one PCGRPID\
+  \ of a subject or pool covers PC records of more than one PCTESTCD."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PC"
+Requirements:
+  Variables:
+    All:
+    - "PCGRPID"
+    - "PCTESTCD"
+  Datasets:
+  - "RELREC"
+Bindings:
+- name: "$relrec_pc_idvars"
+  expression: "distinct(IDVAR, domain=\"RELREC\", filter=(RDOMAIN == \"PC\"))"
+Check:
+  expression: >-
+    "PCGRPID" in $relrec_pc_idvars and not empty(PCGRPID) and has_multiple_values_for(PCTESTCD,
+    PCGRPID, keep_missings=false, within=[[USUBJID, POOLID]])
+Outcome:
+  Message: "This PCGRPID covers more than one analyte (PCTESTCD) within the subject\
+    \ or pool; when PCGRPID relates PC records to PP records, its values must take\
+    \ into account all combinations of analytes and reference time points."
+Source:
+  Class: "Findings"
+  Domain: "PC"
+  Variable: "PCGRPID"
+  Plain_Text: "Where RELREC relates PC records through PCGRPID, one PCGRPID of a subject\
+    \ or pool covers one analyte (PCTESTCD)."
+  Severity: "Error"
+  Rationale: "The sentence governs the GRPID that relates PC to PP, so the rule runs\
+    \ only where RELREC names PCGRPID as a PC IDVAR (RELREC is optional, §6.3.12.3's\
+    \ title). One sentence, two operands: the analyte here, the reference time point\
+    \ 1245 (lesson 6). The analyte is PCTESTCD (\"PCTESTCD, copied into PPCAT\", 3.1.1\
+    \ p. 129:95). Grouped by USUBJID and POOLID (SEND rule 1). Roles: PCGRPID a KEY,\
+    \ PCTESTCD the SUBJECT (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1244"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1244"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1244"
+        Version: "1"
+      Version: "1.0"

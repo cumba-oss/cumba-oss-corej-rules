@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-SEND-0721 expect=violation domain=EX
+#note "10M is not a duration; PT10M (Example 1) is"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset EX
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col EXSEQ   type=Num
+col EXDUR   type=Char
+---
+ABC | EX | A1 | 1 | 10M
+ABC | EX | A1 | 2 | PT10M
+---

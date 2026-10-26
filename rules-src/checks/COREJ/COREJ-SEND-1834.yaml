@@ -1,0 +1,60 @@
+Core:
+  Id: "COREJ-SEND-1834"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when VSSCAT is populated and VSCAT is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "VS"
+Requirements:
+  Variables:
+    All:
+    - "VSSCAT"
+Check:
+  expression: >-
+    not empty(VSSCAT) and empty(VSCAT)
+Outcome:
+  Message: "VSSCAT is populated but VSCAT is empty; VSSCAT is a further categorization\
+    \ below VSCAT, so VSCAT must be populated wherever VSSCAT is."
+  Message_Folded: "VSCAT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: VSSCAT is populated but\
+    \ VSCAT is empty; VSSCAT is a further categorization below VSCAT, so VSCAT must\
+    \ be populated wherever VSSCAT is."
+Source:
+  Class: "Findings"
+  Domain: "VS"
+  Variable: "VSCAT"
+  Plain_Text: "Where VSSCAT is populated, VSCAT must be populated."
+  Severity: "Error"
+  Rationale: "A further categorization subdivides a category; §4.2.6 (Grouping Variables\
+    \ and Categorization) places --SCAT under --CAT in its hierarchy in every version.\
+    \ VSCAT is the SUBJECT, ungated with Message folded; VSSCAT a gated TRIGGER (Q80)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1834"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1834"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1834"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,44 @@
+Core:
+  Id: "COREJ-SEND-1230"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when PCTPTREF is 'Most recent dose', letter case ignored."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "PC"
+Requirements:
+  Variables:
+    All:
+    - "PCTPTREF"
+Check:
+  expression: >-
+    upper(PCTPTREF) == "MOST RECENT DOSE"
+Outcome:
+  Message: "PCTPTREF is the ambiguous reference 'Most recent dose'; PCTPTREF must\
+    \ identify a unique dose, so ambiguous references such as 'Most recent dose' should\
+    \ be avoided (for example 'Day 1, Dose 1')."
+Source:
+  Class: "Findings"
+  Domain: "PC"
+  Variable: "PCTPTREF"
+  Plain_Text: "PCTPTREF should not be the ambiguous reference \"Most recent dose\"\
+    ."
+  Severity: "Warning"
+  Rationale: "Whether a reference is ambiguous is a judgement; the one value the IG\
+    \ names as ambiguous is checkable. 3.1 and 3.0 use exactly that value as their\
+    \ PCTPTREF example (\"Example: Most Recent Dose.\", 3.1 p. 123:7–8, 3.0 p. 126:57),\
+    \ so they get no leg (AMEND at both; Q140)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1230"
+        Version: "1"
+      Version: "1.0"

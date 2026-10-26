@@ -1,0 +1,60 @@
+Core:
+  Id: "COREJ-SEND-2441"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when OMREASND is populated and OMSTAT is empty, absent\
+  \ or not 'NOT DONE'."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "OM"
+Requirements:
+  Variables:
+    All:
+    - "OMREASND"
+Check:
+  expression: >-
+    not empty(OMREASND) and (empty(OMSTAT) or OMSTAT != "NOT DONE")
+Outcome:
+  Message: "OMREASND is populated but OMSTAT is not 'NOT DONE'; OMREASND describes\
+    \ why OMSTAT is NOT DONE, so OMSTAT must be 'NOT DONE' wherever OMREASND is populated."
+  Message_Folded: "OMSTAT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: OMREASND is populated but\
+    \ OMSTAT is not 'NOT DONE'; OMREASND describes why OMSTAT is NOT DONE, so OMSTAT\
+    \ must be 'NOT DONE' wherever OMREASND is populated."
+Source:
+  Class: "Findings"
+  Domain: "OM"
+  Variable: "OMSTAT, OMREASND"
+  Plain_Text: "Where OMREASND is populated, OMSTAT must be \"NOT DONE\"."
+  Severity: "Error"
+  Rationale: "As BW COREJ-SEND-0908: OMSTAT the SUBJECT, read ungated through an empty()\
+    \ arm."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2441"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2441"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2441"
+        Version: "1"
+      Version: "1.0"

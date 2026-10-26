@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-SEND-0721 expect=violation domain=EX
+#note "a treatment duration is not negative (Rationale; negative=false explicit): -PT10M reported, PT10M silent"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset EX
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col EXSEQ   type=Num
+col EXDUR   type=Char
+---
+ABC | EX | A1 | 1 | -PT10M
+ABC | EX | A1 | 2 | PT10M
+---

@@ -1,0 +1,43 @@
+Core:
+  Id: "COREJ-SEND-2155"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when LBDTC, LBDY and VISITDY are all empty or absent\
+  \ on an LB record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "LB"
+Check:
+  expression: >-
+    empty(LBDTC) and empty(LBDY) and empty(VISITDY)
+Outcome:
+  Message: "This LB record has no LBDTC, no LBDY and no VISITDY; where LBDTC and LBDY\
+    \ are not collected, VISITDY must be populated."
+  Message_Folded: "VISITDY absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: This LB record has no LBDTC,\
+    \ no LBDY and no VISITDY; where LBDTC and LBDY are not collected, VISITDY must\
+    \ be populated."
+  Keep_Row_Findings:
+  - "LBDTC"
+  - "LBDY"
+Source:
+  Class: "Findings"
+  Domain: "LB"
+  Variable: "VISITDY"
+  Plain_Text: "An LB record with neither LBDTC nor LBDY must carry VISITDY."
+  Severity: "Error"
+  Rationale: "3.0's form (AMEND: another variable, so a separate entry; model COREJ-SEND-0952).\
+    \ VISITDY is Exp at 3.0."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2155"
+        Version: "1"
+      Version: "1.0"

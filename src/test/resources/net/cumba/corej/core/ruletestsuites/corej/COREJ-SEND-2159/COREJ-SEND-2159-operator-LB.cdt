@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SEND-2159 expect=violation domain=LB
+#note "rows 1 and 3 carry < and >"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=3
+dataset LB
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col POOLID   type=Char
+col LBORNRHI type=Char
+---
+ABC | LB | ABC-001-001 |  | <200
+ABC | LB | ABC-001-001 |  | 199
+ABC | LB | ABC-001-001 |  | >5
+---

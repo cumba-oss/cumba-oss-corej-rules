@@ -1,0 +1,25 @@
+#!RuleTest
+#test COREJ-SEND-2198 expect=violation domain=MA
+#note "rows 1, 2, 5: MASTRESC NORMAL / normal on a tissue (row 5 MASPEC empty); row 3 ALL TISSUES is 2180s; row 4 UNREMARKABLE"
+#library-ref standard=sendig version=3-1
+#runLevel Info
+#expectViolationCount 3
+#expectViolationAt row=1
+#expectViolationAt row=2
+#expectViolationAt row=5
+dataset MA
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col MATESTCD type=Char
+col MAORRES  type=Char
+col MASTRESC type=Char
+col MASTAT   type=Char
+col MASPEC   type=Char
+---
+123456 | MA | 123456-1001 | GROSPATH | Normal | NORMAL |  | LUNG
+123456 | MA | 123456-1001 | GROSPATH | normal | normal |  | LIVER
+123456 | MA | 123456-1002 | GROSPATH | NORMAL | NORMAL |  | ALL TISSUES
+123456 | MA | 123456-1003 | GROSPATH | Normal | UNREMARKABLE |  | LUNG
+123456 | MA | 123456-1003 | GROSPATH | Normal | NORMAL |  | 
+---

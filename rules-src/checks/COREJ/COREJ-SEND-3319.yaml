@@ -1,0 +1,63 @@
+Core:
+  Id: "COREJ-SEND-3319"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a variable bound to an extensible SEND controlled\
+  \ terminology codelist holds a value that equals a term of that codelist only when\
+  \ letter case is ignored."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    var_codelist_extensible("LIBRARY") == true and not empty(var_codelist_coded_values("LIBRARY"))
+    and not empty(value()) and upper(value()) in upper(var_codelist_coded_values("LIBRARY")) and
+    value() not in var_codelist_coded_values("LIBRARY")
+Outcome:
+  Message: "The value matches a term of the variable's extensible SEND codelist only\
+    \ when letter case is ignored; controlled terminology should be submitted in the\
+    \ same text case used in the controlled terminology list."
+Source:
+  Domain: "ALL"
+  Plain_Text: "A value that equals a term of the extensible codelist bound to its\
+    \ variable only when letter case is ignored is written in the case of that term."
+  Severity: "Warning"
+  Rationale: "§4.2.4 and §4.3.2 state it twice (H3-0022 is §4.3.2's statement, merged).\
+    \ A non-extensible codelist is COREJ-SEND-3333's (any value outside it, case variants\
+    \ included, at ERROR); this entry reaches the extensible codelists, where membership\
+    \ is not asserted (E22/Q37). 3.0's §4.3.2 recommends upper case with exceptions;\
+    \ its §4.2.4 sentence is the same constraint as 3.1's and grounds the 3.0 leg.\
+    \ Bound CT only (owner 2026-10-12): the codelist and its terms are read from the\
+    \ Library product and the CT package the run binds; a run that binds no CT package\
+    \ gets no coded values, and the not empty(...) guard leaves the rule inert (no\
+    \ finding, never a self-selected package)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3319"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3319"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3319"
+        Version: "1"
+      Version: "1.0"

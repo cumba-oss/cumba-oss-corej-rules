@@ -1,0 +1,16 @@
+#!RuleTest
+#test COREJ-SEND-2454 expect=violation domain=PM
+#note "PMSTAT absent beside a record without result on row 2: PMSTAT is an EXEMPTION kept per row (S-TRIAGE 2026-10-26), so row 2 is a finding of its own - 1, located"
+#expectViolationAt row=2
+#library-ref standard=sendig version=3-0
+#runLevel Info
+#expectViolationCount 1
+dataset PM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col PMORRES type=Char
+---
+13456 | PM | 13456-01 | 2.0
+13456 | PM | 13456-01 | 
+---

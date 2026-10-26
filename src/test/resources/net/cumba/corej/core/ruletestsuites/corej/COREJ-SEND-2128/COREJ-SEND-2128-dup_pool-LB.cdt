@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SEND-2128 expect=violation domain=LB
+#note "rows 1-2: pool P1 GLUC in URINE twice at one time"
+#library-ref standard=sendig version=3-0
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset LB
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col POOLID   type=Char
+col LBTESTCD type=Char
+col LBSPEC   type=Char
+col LBDTC    type=Char
+---
+ABC | LB |  | P1 | GLUC | URINE | 2006-07-19
+ABC | LB |  | P1 | GLUC | URINE | 2006-07-19
+---

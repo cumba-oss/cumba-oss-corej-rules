@@ -1,0 +1,60 @@
+Core:
+  Id: "COREJ-SEND-1835"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when VSORRESU is populated and VSORRES is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "VS"
+Requirements:
+  Variables:
+    All:
+    - "VSORRESU"
+Check:
+  expression: >-
+    not empty(VSORRESU) and empty(VSORRES)
+Outcome:
+  Message: "VSORRESU is populated but VSORRES is empty; VSORRESU is the unit for the\
+    \ original result, so VSORRES must be populated wherever VSORRESU is."
+  Message_Folded: "VSORRES absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: VSORRESU is populated but\
+    \ VSORRES is empty; VSORRESU is the unit for the original result, so VSORRES must\
+    \ be populated wherever VSORRESU is."
+Source:
+  Class: "Findings"
+  Domain: "VS"
+  Variable: "VSORRES"
+  Plain_Text: "Where VSORRESU is populated, VSORRES must be populated."
+  Severity: "Error"
+  Rationale: "Q80, SDTM COREJ-SDTM-0617: a unit for the original result presupposes\
+    \ the result. VSORRES is the SUBJECT, ungated with Message folded; VSORRESU a\
+    \ gated TRIGGER. Example 1's NOT DONE record leaves both empty."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1835"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1835"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1835"
+        Version: "1"
+      Version: "1.0"

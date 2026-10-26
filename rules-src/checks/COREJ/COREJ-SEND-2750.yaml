@@ -1,0 +1,46 @@
+Core:
+  Id: "COREJ-SEND-2750"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when TFREASND is populated and TFSTAT is empty, absent\
+  \ or not 'NOT DONE'."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TF"
+Requirements:
+  Variables:
+    All:
+    - "TFREASND"
+Check:
+  expression: >-
+    not empty(TFREASND) and (empty(TFSTAT) or TFSTAT != "NOT DONE")
+Outcome:
+  Message: "TFREASND is populated but TFSTAT is not 'NOT DONE'; TFREASND describes\
+    \ why TFSTAT is NOT DONE, so TFSTAT must be 'NOT DONE' wherever TFREASND is populated."
+  Message_Folded: "TFSTAT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: TFREASND is populated but\
+    \ TFSTAT is not 'NOT DONE'; TFREASND describes why TFSTAT is NOT DONE, so TFSTAT\
+    \ must be 'NOT DONE' wherever TFREASND is populated."
+Source:
+  Class: "Findings"
+  Domain: "TF"
+  Variable: "TFSTAT, TFREASND"
+  Plain_Text: "Where TFREASND is populated, TFSTAT must be \"NOT DONE\"."
+  Severity: "Error"
+  Rationale: "3.0 only (TFREASND is absent from the 3.1 / 3.1.1 tables). TFSTAT is\
+    \ the SUBJECT, read ungated through an explicit empty() arm (an absent TFSTAT\
+    \ beside a populated TFREASND folds to one dataset finding, model 0908); TFREASND\
+    \ a gated TRIGGER. As EG COREJ-SEND-1515."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2750"
+        Version: "1"
+      Version: "1.0"

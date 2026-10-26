@@ -1,0 +1,48 @@
+Core:
+  Id: "COREJ-SEND-0043"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when both TSVAL and TSVALNF are empty on a TS record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TS"
+Check:
+  expression: >-
+    empty(TSVAL) and empty(TSVALNF)
+Outcome:
+  Message: "TSVAL is empty and TSVALNF is not populated; TSVAL can only be empty if\
+    \ TSVALNF gives the NULLFLAVOR code that explains why."
+  Message_Folded: "TSVAL and TSVALNF not populated in any record of the dataset: TSVAL\
+    \ is empty and TSVALNF is not populated; TSVAL can only be empty if TSVALNF gives\
+    \ the NULLFLAVOR code that explains why."
+Source:
+  Class: "Trial Design"
+  Domain: "TS"
+  Variable: "TSVAL, TSVALNF"
+  Plain_Text: "A TS record with an empty TSVAL must carry a populated TSVALNF."
+  Severity: "Error"
+  Rationale: "\"can only … if\" is a requirement (Q24 (a), S4 row 1). TSVALNF is Perm,\
+    \ so an absent TSVALNF is an empty one. SENDIG 3.0 has no TSVALNF and requires\
+    \ TSVAL on every record instead — a different constraint, COREJ-SEND-0044 (lesson\
+    \ 5)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0043"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0043"
+        Version: "1"
+      Version: "1.0"

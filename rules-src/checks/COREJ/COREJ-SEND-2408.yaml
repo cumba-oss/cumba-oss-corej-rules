@@ -1,0 +1,63 @@
+Core:
+  Id: "COREJ-SEND-2408"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MIORRES is populated and MISTRESC is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MI"
+Requirements:
+  Variables:
+    All:
+    - "MIORRES"
+Check:
+  expression: >-
+    not empty(MIORRES) and empty(MISTRESC)
+Outcome:
+  Message: "MIORRES is populated but MISTRESC is empty; when MIORRES is populated,\
+    \ there must be an entry in MISTRESC."
+  Message_Folded: "MISTRESC absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: MIORRES is populated\
+    \ but MISTRESC is empty; when MIORRES is populated, there must be an entry in\
+    \ MISTRESC."
+Source:
+  Class: "Findings"
+  Domain: "MI"
+  Variable: "MISTRESC"
+  Plain_Text: "Where MIORRES is populated, MISTRESC must be populated."
+  Severity: "Error"
+  Rationale: "MISTRESC the SUBJECT, read ungated with Message folded; MIORRES a gated\
+    \ TRIGGER (BG COREJ-SEND-1061 shape). 3.0's MI text (assumptions §6.3.8.1 p. 107:13–\
+    28, the MISTRESC cell p. 105:65–70) carries no such sentence, but 3.0's general\
+    \ §4.5.1.1 states it for every Findings domain: the 3.0 leg rests on that sentence\
+    \ (the ground of general COREJ-SEND-3902, which excludes MI because this entry\
+    \ carries the instance)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2408"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2408"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2408"
+        Version: "1"
+      Version: "1.0"

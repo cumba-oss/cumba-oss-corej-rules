@@ -1,0 +1,57 @@
+Core:
+  Id: "COREJ-SEND-0025"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the environmental temperature unit parameter (TSPARMCD\
+  \ equal to 'ENVTEMPU') has a TSVAL other than 'C' or 'F'."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TS"
+Requirements:
+  Variables:
+    All:
+    - "TSPARMCD:C"
+    - "TSVAL:C"
+Check:
+  expression: >-
+    TSPARMCD == "ENVTEMPU" and not empty(TSVAL) and TSVAL not in ["C", "F"]
+Outcome:
+  Message: "TSVAL of the ENVTEMPU parameter is neither 'C' nor 'F'; only 'C' or 'F'\
+    \ is acceptable as the unit of the environmental temperature."
+Source:
+  Class: "Trial Design"
+  Domain: "TS"
+  Variable: "TSVAL"
+  Plain_Text: "Where TSPARMCD is ENVTEMPU, a populated TSVAL must be C or F."
+  Severity: "Error"
+  Rationale: "The Notes cell narrows the UNIT codelist to two terms, so the restriction\
+    \ is the IG's own, not a CT binding (lesson 4)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0025"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0025"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0025"
+        Version: "1"
+      Version: "1.0"

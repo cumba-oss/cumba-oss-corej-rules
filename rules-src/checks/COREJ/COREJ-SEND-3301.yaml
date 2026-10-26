@@ -1,0 +1,84 @@
+Core:
+  Id: "COREJ-SEND-3301"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when the variables of a dataset that the SDTM model\
+  \ defines for its class do not appear in the order in which the SDTM tables list\
+  \ them."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Bindings:
+- name: "$model_order"
+  expression: "get_model_column_order()"
+- name: "$model_order_upper"
+  expression: "upper($model_order)"
+- name: "$column_order_from_dataset"
+  expression: "get_column_order_from_dataset()"
+- name: "$column_order_from_dataset_upper"
+  expression: "upper($column_order_from_dataset)"
+- name: "$not_in_model"
+  expression: "minus($column_order_from_dataset_upper, subtract=$model_order_upper)"
+- name: "$known_order"
+  expression: "minus($column_order_from_dataset_upper, subtract=$not_in_model)"
+Check:
+  expression: >-
+    not empty($model_order) and not is_ordered_subset_of($known_order, $model_order_upper)
+Outcome:
+  Message: "The variables of the dataset are not in the order of the SDTM model; variables\
+    \ should be ordered with identifiers first, followed by the topic, qualifier and\
+    \ timing variables, and within each role as the SDTM tables show them."
+  Output_Variables:
+  - "$column_order_from_dataset"
+  - "$model_order"
+  - "!$column_order_from_dataset_upper"
+  - "!$model_order_upper"
+  - "!$known_order"
+  - "!$not_in_model"
+Source:
+  Domain: "ALL"
+  Plain_Text: "The variables a dataset shares with the SDTM model of its class appear\
+    \ in the order the SDTM tables list them — identifiers, topic, qualifiers, timing,\
+    \ and within each role as the tables show them."
+  Severity: "Warning"
+  Rationale: "§4.1.2 asks two things: the role order (identifiers, topic, qualifiers,\
+    \ timing) and, within each role, the order as shown in the SDTM Tables 2.2.1–\
+    2.2.5. The SDTM model walk of the dataset's class (get_model_column_order(): the\
+    \ identifiers, the class's topic and qualifiers, the timing variables, the domain\
+    \ prefix substituted; for a special-purpose, trial-design or relationship dataset\
+    \ the model's own dataset table) is that order, so one ordered-subset test over\
+    \ the variables the model lists judges both. Not get_column_order_from_library():\
+    \ the Library order places each SENDIG-only variable (one the SDTM tables do not\
+    \ show) by role at the end of its block (MetadataLibraryProvider.mergeIgOverride,\
+    \ the qualifier block's end for a qualifier), an order §4.1.2 never states — it\
+    \ fired on the IG's own 3.0 EG, EX, FW, MA, MI and TF examples (review W4-A H2).\
+    \ Variables the SDTM tables do not show (SENDIG additions such as --EXCLFL at\
+    \ 3.0, sponsor variables) are left out of the comparison: §4.1.2 places them by\
+    \ role only, and no dataset-level reader of a variable's role exists (Possible\
+    \ Underreporting). 3.0 restricts the sentence to the three general observation\
+    \ classes: COREJ-SEND-3302. The IG's own EG examples print EGLEAD before EGMETHOD\
+    \ and EGDY before EGENDTC (3.1.1 p. 163:14, p. 164:52; 3.1 pp. 156–158), and MI\
+    \ Example 1 prints MIRESCAT after MIDISTR (3.1.1 p. 110:5; 3.1 p. 107:13), against\
+    \ the SDTM tables' order: those base stamps are pinned reporters (Q6·B26)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3301"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3301"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,63 @@
+Core:
+  Id: "COREJ-SEND-1204"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when POOLID is populated on a PC record and no POOLDEF\
+  \ record has that POOLID."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "PC"
+Requirements:
+  Variables:
+    All:
+    - "POOLID"
+Bindings:
+- name: "$pooldef_poolids"
+  expression: "distinct(POOLID, domain=\"POOLDEF\")"
+Check:
+  expression: >-
+    not empty(POOLID) and POOLID not in $pooldef_poolids
+Outcome:
+  Message: "POOLID on this PC record has no POOLDEF records; if POOLID is entered,\
+    \ POOLDEF records must exist for each subject of the pool."
+Source:
+  Class: "Findings"
+  Domain: "PC"
+  Variable: "POOLID"
+  Plain_Text: "Every POOLID used in PC must have records in POOLDEF."
+  Severity: "Error"
+  Rationale: "The detectable half: a pool with no POOLDEF record at all (that POOLDEF\
+    \ lists each member is POOLDEF itself). A study without POOLDEF leaves every POOLID\
+    \ undefined, so POOLDEF is not required (COREJ-SEND-0312's reading). 3.0 as 0312:\
+    \ POOLDEF is what identifies a pool's subjects, and §8.7 introduces PC's POOLID\
+    \ \"in conjunction with the POOLDEF\" domain (p. 238:6–7). Roles: POOLID the SUBJECT,\
+    \ gated (a membership leaf)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1204"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1204"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1204"
+        Version: "1"
+      Version: "1.0"

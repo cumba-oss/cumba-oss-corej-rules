@@ -1,0 +1,58 @@
+Core:
+  Id: "COREJ-SEND-3334"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a variable that the Define-XML describes, and that\
+  \ the SENDIG binds to a SEND codelist, has no codelist declared for it in the Define-XML."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    not empty(var_name("DEFINE")) and not empty(var_codelist("LIBRARY")) and
+    var_has_codelist("DEFINE") == false
+Outcome:
+  Message: "The Define-XML describes this variable but declares no codelist for it,\
+    \ although the SENDIG binds it to SEND controlled terminology; the controlled\
+    \ terminology or a link to it should be included in the data definition file wherever\
+    \ applicable."
+Source:
+  Domain: "ALL"
+  Plain_Text: "A variable the SENDIG binds to a SEND codelist has a codelist, or a\
+    \ reference to one, declared for it in the data definition file."
+  Severity: "Warning"
+  Rationale: "Wherever applicable is read as wherever the domain model binds a codelist\
+    \ (the Library binding, var_codelist(\"LIBRARY\")) — the SDTM COREJ-SDTM-0114\
+    \ reading. Guarded on the variable being described in the Define-XML at all (a\
+    \ variable the Define omits is a different defect). Reads the Library and the\
+    \ Define-XML; inert without either."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3334"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3334"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3334"
+        Version: "1"
+      Version: "1.0"

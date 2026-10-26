@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SEND-0722 expect=violation domain=EX
+#note "PT15 is not a duration; -PT15M and PT8H are"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset EX
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col EXSEQ    type=Num
+col EXELTM   type=Char
+col EXTPTREF type=Char
+---
+ABC | EX | A1 | 1 | PT15 | PREVIOUS DOSE
+ABC | EX | A1 | 2 | -PT15M | PREVIOUS DOSE
+ABC | EX | A1 | 3 | PT8H | PREVIOUS DOSE
+---

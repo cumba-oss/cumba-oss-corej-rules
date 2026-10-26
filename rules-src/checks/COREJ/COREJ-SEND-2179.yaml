@@ -1,0 +1,59 @@
+Core:
+  Id: "COREJ-SEND-2179"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MATESTCD is GROSPATH and MATEST is not Gross Pathological\
+  \ Examination, or MATESTCD is CLSFUP and MATEST is not Clinical Signs Follow-up."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MA"
+Requirements:
+  Variables:
+    All:
+    - "MATESTCD:C"
+    - "MATEST"
+Check:
+  expression: >-
+    MATESTCD == "GROSPATH" and upper(MATEST) != "GROSS PATHOLOGICAL EXAMINATION" or MATESTCD ==
+    "CLSFUP" and upper(MATEST) != "CLINICAL SIGNS FOLLOW-UP"
+Outcome:
+  Message: "MATEST does not go with MATESTCD; GROSPATH pairs with Gross Pathological\
+    \ Examination and CLSFUP with Clinical Signs Follow-up."
+Source:
+  Class: "Findings"
+  Domain: "MA"
+  Variable: "MATEST"
+  Plain_Text: "Where MATESTCD is \"GROSPATH\", MATEST must be Gross Pathological Examination;\
+    \ where it is \"CLSFUP\", Clinical Signs Follow-up (case not judged)."
+  Severity: "Error"
+  Rationale: "The pairing operand of assumption 2. Compared without regard to case\
+    \ (3.1.1 prints the names in lower case, the MATEST cell in title case)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2179"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2179"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2179"
+        Version: "1"
+      Version: "1.0"

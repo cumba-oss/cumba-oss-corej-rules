@@ -160,7 +160,18 @@ class CrossCorpusDerivationTest
             "COREJ-SDTM-0077", "COREJ-SDTM-0079", "COREJ-SDTM-0143", "COREJ-SDTM-0236",
             "COREJ-SDTM-0244", "COREJ-SDTM-0622", "COREJ-SDTM-0852", "COREJ-SDTM-1122",
             "COREJ-SDTM-1190", "COREJ-SDTM-1191", "COREJ-SDTM-1192", "COREJ-SDTM-1544",
-            "COREJ-SDTM-1545"
+            "COREJ-SDTM-1545",
+            // SEND COREJ unit (PLAN-corej-send-family phase 1, 2026-10-26), one dataset or study
+            // fact per rule: 0625 / 0626 (SPECIES / STRAIN submitted in DM although single-valued
+            // across the study - var_is_single_value is a whole-column verdict, the derivation
+            // reads Record from the not empty(X) leaf); 3019 (no Define-XML with the study: reads
+            // no column, the derivation ABSTAINS - authored Study, as its port source
+            // CDISC-SEND-9450); 3028
+            // (a dataset's declared Define key against its own column list - one fact per dataset,
+            // the derivation reads Study); 3625 / 3626 (the --STDY / --ENDY presence sisters, ports
+            // of FDA-SE9709 / SE9710, SEND twins of COREJ-SDTM-1191 / 1192).
+            "COREJ-SEND-0625", "COREJ-SEND-0626", "COREJ-SEND-3019", "COREJ-SEND-3028",
+            "COREJ-SEND-3625", "COREJ-SEND-3626"
     // 12 -> 15 on 2026-09-07 (R-4.11b, the --STRESU presence sisters): the finding is that
     // the --STRESU COLUMN is absent — one dataset-level fact — while the existential
     // witness is a per-record leaf, so the derivation reads `Record` and the per-record

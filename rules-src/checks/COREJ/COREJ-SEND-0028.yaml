@@ -1,0 +1,59 @@
+Core:
+  Id: "COREJ-SEND-0028"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the DOSSTDTC parameter of a trial set has a TXVAL\
+  \ that is not a valid ISO 8601 date or date/time."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TX"
+Requirements:
+  Variables:
+    All:
+    - "TXPARMCD:C"
+    - "TXVAL"
+Check:
+  expression: >-
+    TXPARMCD == "DOSSTDTC" and not empty(TXVAL) and not is_valid_date(TXVAL)
+Outcome:
+  Message: "TXVAL of the DOSSTDTC parameter is not a valid ISO 8601 date; the planned\
+    \ start date of the dosing interval must be given in ISO 8601 format."
+Source:
+  Class: "Trial Design"
+  Domain: "TX"
+  Variable: "TXVAL"
+  Plain_Text: "Where TXPARMCD is DOSSTDTC, a populated TXVAL must be an ISO 8601 date\
+    \ or date/time."
+  Severity: "Error"
+  Rationale: "The Notes cell and the format cell (ISO 8601) fix the form. The candidate's\
+    \ ordering arm (DOSENDTC not before DOSSTDTC) is not authored: no version states\
+    \ it (Q140)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0028"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0028"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0028"
+        Version: "1"
+      Version: "1.0"

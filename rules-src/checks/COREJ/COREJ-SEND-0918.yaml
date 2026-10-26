@@ -1,0 +1,58 @@
+Core:
+  Id: "COREJ-SEND-0918"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a BW record carries a body weight gain test code\
+  \ (BWGAIN, BWGAINA or BWGAINP) in BWTESTCD."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "BW"
+Requirements:
+  Variables:
+    All:
+    - "BWTESTCD:C"
+Check:
+  expression: >-
+    BWTESTCD in ["BWGAIN", "BWGAINA", "BWGAINP"]
+Outcome:
+  Message: "BWTESTCD names a body weight gain test; body weight gains are submitted\
+    \ in the Body Weight Gain (BG) domain, not in BW."
+Source:
+  Class: "Findings"
+  Domain: "BW"
+  Variable: "BWTESTCD"
+  Plain_Text: "A body weight gain must not be submitted as a BW record (gains belong\
+    \ in BG)."
+  Severity: "Error"
+  Rationale: "A placement rule. The gain test codes are the BG examples' own (BWGAIN,\
+    \ BWGAINA, BWGAINP: 3.1.1 §6.3.2.2 p. 72, 3.1 p. 68–69, 3.0 pp. 67–68); a gain\
+    \ carried under another code is not seen (under-reporting)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0918"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0918"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0918"
+        Version: "1"
+      Version: "1.0"

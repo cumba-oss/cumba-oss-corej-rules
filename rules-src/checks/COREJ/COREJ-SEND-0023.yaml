@@ -1,0 +1,80 @@
+Core:
+  Id: "COREJ-SEND-0023"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a trial set (SETCD) has no TX record for at least\
+  \ one of the parameters ARMCD, SPGRPCD, GRPLBL, TRTDOS and TRTDOSU, reported once\
+  \ per trial set."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TX"
+Requirements:
+  Variables:
+    All:
+    - "SETCD"
+    - "TXSEQ"
+Bindings:
+- name: "$n_armcd"
+  expression: "record_count(group=[SETCD], filter=(TXPARMCD == \"ARMCD\"))"
+- name: "$n_spgrpcd"
+  expression: "record_count(group=[SETCD], filter=(TXPARMCD == \"SPGRPCD\"))"
+- name: "$n_grplbl"
+  expression: "record_count(group=[SETCD], filter=(TXPARMCD == \"GRPLBL\"))"
+- name: "$n_trtdos"
+  expression: "record_count(group=[SETCD], filter=(TXPARMCD == \"TRTDOS\"))"
+- name: "$n_trtdosu"
+  expression: "record_count(group=[SETCD], filter=(TXPARMCD == \"TRTDOSU\"))"
+- name: "$last_txseq"
+  expression: "max(TXSEQ, group=[SETCD])"
+Check:
+  expression: >-
+    TXSEQ == $last_txseq and ($n_armcd == 0 or $n_spgrpcd == 0 or $n_grplbl == 0 or $n_trtdos == 0
+    or $n_trtdosu == 0)
+Outcome:
+  Message: "This trial set lacks at least one of the TX parameters ARMCD, SPGRPCD,\
+    \ GRPLBL, TRTDOS and TRTDOSU; the parameters marked Should Include relate the\
+    \ trial set to the protocol and the Trial Arms dataset and should be present for\
+    \ every trial set."
+Source:
+  Class: "Trial Design"
+  Domain: "TX"
+  Variable: "TXPARMCD"
+  Plain_Text: "Each trial set (SETCD) should have a TX record for each of ARMCD, SPGRPCD,\
+    \ GRPLBL, TRTDOS and TRTDOSU."
+  Severity: "Warning"
+  Rationale: "The five codes are the rows marked Yes in every version's Trial Set\
+    \ Codes table (3.1.1 pp. 187:67–85, 3.1 p. 184:26–40, 3.0 p. 188:11–27; TCNTRL\
+    \ is See CDISC Notes, COREJ-SEND-0033). Each is a per-set parameter, and TX assumptions\
+    \ 3 and 6 require SPGRPCD and ARMCD of each trial set, so the check reads the\
+    \ table per set. One finding per set, on its last record (TXSEQ maximum). The\
+    \ message names the five; the engine cannot name the missing one in the text."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0023"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0023"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0023"
+        Version: "1"
+      Version: "1.0"

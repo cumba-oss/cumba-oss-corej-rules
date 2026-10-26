@@ -1,0 +1,47 @@
+Core:
+  Id: "COREJ-SEND-3331"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable whose name ends in SEQ is not numeric."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    ends_with(upper(varname()), "SEQ") and empty(var_type("LIBRARY")) and var_type() != "Num"
+Outcome:
+  Message: "The --SEQ variable is not numeric; --SEQ is numeric."
+Source:
+  Domain: "ALL"
+  Plain_Text: "A --SEQ variable is of numeric type."
+  Severity: "Error"
+  Rationale: "Read on the column type, once per column (lesson 18). The name test\
+    \ is ends in SEQ: every SENDIG variable so named is a --SEQ (TSSEQ, TXSEQ, COSEQ,\
+    \ SESEQ included). 3.0 states the type only in each domain table's Type cell,\
+    \ not in a general sentence (the census cite p. 69:25 is CL's table) — the 3.0\
+    \ leg retires (Q70 (a)); the domain tables' Type is COREJ-SEND-3314-style Library\
+    \ metadata, not authored here. Merge lane 2026-10-23 (review W4-A): the type of\
+    \ a --SEQ the SENDIG Library types is COREJ-SEND-3011's (the Library type); this\
+    \ entry judges only a --SEQ the Library does not type (empty(var_type(\"LIBRARY\"\
+    ))), a sponsor-defined domain's."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3331"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3331"
+        Version: "1"
+      Version: "1.0"

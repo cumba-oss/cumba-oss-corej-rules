@@ -1,0 +1,50 @@
+#!RuleTest
+#test COREJ-SEND-3925 expect=noViolation domain=TF
+#note "TFDETECT 15; a CL/PM tie goes to CL, so the PM entry is silent on M2"
+#library standard=sendig version=3-0
+#runLevel Info
+dataset TF
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col TFSEQ    type=Num
+col TFSPID   type=Char
+col TFTESTCD type=Char
+col TFDETECT type=Num
+---
+S1 | TF | D-1 | 1 | M1 | TUMEX | 15
+S1 | TF | D-1 | 2 | M2 | TUMEX | 99
+---
+dataset PM
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col PMSEQ    type=Num
+col PMSPID   type=Char
+col PMTESTCD type=Char
+col PMDTC    type=Char
+---
+S1 | PM | D-1 | 1 | M1 | LENGTH | 2020-01-15
+S1 | PM | D-1 | 2 | M2 | LENGTH | 2020-01-10
+---
+dataset CL
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col CLSEQ    type=Num
+col CLSPID   type=Char
+col CLTESTCD type=Char
+col CLDTC    type=Char
+---
+S1 | CL | D-1 | 1 | M2 | MASS | 2020-01-10
+---
+dataset EX
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col EXSEQ   type=Num
+col EXTRT   type=Char
+col EXSTDTC type=Char
+---
+S1 | EX | D-1 | 1 | DRUG | 2020-01-01
+---

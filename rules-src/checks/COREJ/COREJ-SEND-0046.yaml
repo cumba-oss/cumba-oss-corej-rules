@@ -1,0 +1,53 @@
+Core:
+  Id: "COREJ-SEND-0046"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when TSVALNF is populated with a value that is not one\
+  \ of the NULLFLAVOR codes NI, INV, OTH, PINF, NINF, UNC, DER, UNK, ASKU, NAV, NASK,\
+  \ QS, TRC, MSK and NA."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TS"
+Requirements:
+  Variables:
+    All:
+    - "TSVALNF:C"
+Check:
+  expression: >-
+    not empty(TSVALNF) and TSVALNF not in ["NI", "INV", "OTH", "PINF", "NINF", "UNC", "DER", "UNK",
+    "ASKU", "NAV", "NASK", "QS", "TRC", "MSK", "NA"]
+Outcome:
+  Message: "TSVALNF is not one of the NULLFLAVOR codes NI, INV, OTH, PINF, NINF, UNC,\
+    \ DER, UNK, ASKU, NAV, NASK, QS, TRC, MSK and NA; TSVALNF takes its value from\
+    \ the NULLFLAVOR enumeration the IG prints."
+Source:
+  Class: "Trial Design"
+  Domain: "TS"
+  Variable: "TSVALNF"
+  Plain_Text: "A populated TSVALNF must be one of the 15 ISO 21090 NULLFLAVOR codes\
+    \ the IG lists."
+  Severity: "Error"
+  Rationale: "The IG prints the enumeration itself (3.1.1 pp. 219:27–220:15, 3.1 p.\
+    \ 215:20–42), so the value set is the IG's, not only a CT binding (lesson 10).\
+    \ The 3.0 leg is retired: 3.0 has no TSVALNF (R-SEND-L11-2022, RETIRE at 3.0)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0046"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0046"
+        Version: "1"
+      Version: "1.0"

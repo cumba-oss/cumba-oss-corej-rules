@@ -1,0 +1,57 @@
+Core:
+  Id: "COREJ-SEND-0710"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when both EXDOSE and EXDOSTXT are populated on an EX\
+  \ record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EX"
+Requirements:
+  Variables:
+    All:
+    - "EXDOSE"
+    - "EXDOSTXT"
+Check:
+  expression: >-
+    not empty(EXDOSE) and not empty(EXDOSTXT)
+Outcome:
+  Message: "Both EXDOSE and EXDOSTXT are populated; EXDOSTXT is used only if the amount\
+    \ of treatment administered cannot be represented as a number in EXDOSE."
+Source:
+  Class: "Interventions"
+  Domain: "EX"
+  Variable: "EXDOSTXT"
+  Plain_Text: "EXDOSTXT must not be populated on a record whose EXDOSE is populated."
+  Severity: "Error"
+  Rationale: "EXDOSTXT is the alternative to EXDOSE; a populated EXDOSE shows the\
+    \ amount could be represented as a number."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0710"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0710"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0710"
+        Version: "1"
+      Version: "1.0"

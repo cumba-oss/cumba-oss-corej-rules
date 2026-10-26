@@ -1,0 +1,50 @@
+#!RuleTest
+#test COREJ-SEND-3922 expect=noViolation domain=FW
+#note "IG-example stamp: scenarios/igex-bases/FW-SENDIG-3.0.body (sha256 78ca5c8b57d3) — tools/stamp-igex.py; edit the base, not this file"
+# SENDIG 3.0 §6.3.5.2 Example 1, p. 85 (4 rows, as printed; rendered; the FW table continues in a "(cont)" table). Exp columns all present (USUBJID (empty on every row, POOLID records), FWORRES, FWORRESU, FWSTRESC, FWSTRESN, FWSTRESU, FWDTC, FWENDTC; none added empty, the example prints them all); POOLID on every row, POOLDEF as printed.
+#   Labels: every standard variable carries its SENDIG Library label (metadata-store product, by script; SEND fix pass FIX-D 2026-10-23, review W4-A M1) — the IG prints none.
+#   DM chosen (RFSTDTC 2003-01-20 for all four pool members, the earliest FWDTC); the example prints no FWDY / FWENDY (Perm, not added), so no study day is asserted.
+#library-ref standard=sendig version=3-0
+#runLevel Info
+dataset FW
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col POOLID   type=Char label="Pool Identifier"
+col FWSEQ    type=Num label="Sequence Number"
+col FWTESTCD type=Char label="Food /Water Consumption Short Name"
+col FWTEST   type=Char label="Food /Water Consumption Name"
+col FWORRES  type=Char label="Result or Findings as Collected"
+col FWORRESU type=Char label="Unit of the Original Result"
+col FWSTRESC type=Char label="Standardized Result in Character Format"
+col FWSTRESN type=Num label="Standardized Result in Numeric Format"
+col FWSTRESU type=Char label="Unit of the Standardized Result"
+col FWDTC    type=Char label="Date/Time of Observation"
+col FWENDTC  type=Char label="End Date/Time of Observation"
+---
+13456 | FW |  | C1-101-102 | 1 | FC | Food Consumption | 400 | g | 28.6 | 28.6 | g/animal/day | 2003-01-20 | 2003-01-27
+13456 | FW |  | C1-201-202 | 2 | FC | Food Consumption | 300 | g | 21.4 | 21.4 | g/animal/day | 2003-01-20 | 2003-01-27
+13456 | FW |  | C1-101-102 | 3 | WC | Water Consumption | 210 | mL | 15.0 | 15.0 | mL/animal/day | 2003-01-20 | 2003-01-27
+13456 | FW |  | C1-201-202 | 4 | WC | Water Consumption | 276 | mL | 19.7 | 19.7 | mL/animal/day | 2003-01-23 | 2003-01-27
+---
+dataset POOLDEF
+col STUDYID type=Char label="Study Identifier"
+col POOLID  type=Char label="Pool Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+---
+13456 | C1-101-102 | ABC1-101
+13456 | C1-101-102 | ABC1-102
+13456 | C1-201-202 | ABC1-201
+13456 | C1-201-202 | ABC1-202
+---
+dataset DM
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col RFSTDTC type=Char label="Subject Reference Start Date/Time"
+---
+13456 | DM | ABC1-101 | 2003-01-20
+13456 | DM | ABC1-102 | 2003-01-20
+13456 | DM | ABC1-201 | 2003-01-20
+13456 | DM | ABC1-202 | 2003-01-20
+---

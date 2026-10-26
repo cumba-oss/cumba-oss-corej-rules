@@ -1,0 +1,44 @@
+Core:
+  Id: "COREJ-SEND-0624"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when STRAIN is empty or absent in DM and TS carries no\
+  \ STRAIN parameter value."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Bindings:
+- name: "$ts_strain"
+  expression: "read_value(TSVAL, domain=\"TS\", filter=(TSPARMCD == \"STRAIN\"), mode=\"\
+    FIRST\")"
+Check:
+  expression: >-
+    empty(STRAIN) and empty($ts_strain)
+Outcome:
+  Message: "STRAIN is not given for this subject in DM or in TS; if STRAIN is excluded\
+    \ from DM, the information must be present at a higher level (Trial Summary)."
+  Message_Folded: "STRAIN absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: STRAIN is not given for\
+    \ this subject in DM or in TS; if STRAIN is excluded from DM, the information\
+    \ must be present at a higher level (Trial Summary)."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "STRAIN"
+  Plain_Text: "Where STRAIN is not given in DM, TS must carry a STRAIN parameter."
+  Severity: "Error"
+  Rationale: "As COREJ-SEND-0622, for STRAIN (a study without TS reports, as the port\
+    \ source CDISC-SEND-0106)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0624"
+        Version: "1"
+      Version: "1.0"

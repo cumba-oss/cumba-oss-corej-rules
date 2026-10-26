@@ -1,0 +1,36 @@
+#!RuleTest
+#test COREJ-SEND-3026 expect=noViolation domain=TF
+#note "IG-example stamp: scenarios/igex-bases/TF-SENDIG-3.1.1.body (sha256 5dedbd549214) — tools/stamp-igex.py; edit the base, not this file"
+# SENDIG 3.1.1 §6.3.15.2 Examples 1-3, pp. 154-155 (7 + 1 + 1 TF rows, as printed; SUPPTF and RELREC parts omitted). Exp columns TFSPID, TFORRES, TFSTRESC present.
+#   Labels: every standard variable carries its SENDIG Library label (metadata-store product, by script; SEND fix pass FIX-D 2026-10-23, review W4-A M1) — the IG prints none.
+#   Columns an example does not print are empty on its rows (Ex 2 no TFGRPID/TFANTREG, Ex 3 no TFGRPID/TFANTREG/TFLAT).
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+dataset TF
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col TFSEQ    type=Num label="Sequence Number"
+col TFGRPID  type=Char label="Group Identifier"
+col TFSPID   type=Char label="Mass Identifier"
+col TFTESTCD type=Char label="Tumor Examination Short Name"
+col TFTEST   type=Char label="Tumor Examination Name"
+col TFORRES  type=Char label="Result or Findings as Collected"
+col TFSTRESC type=Char label="Standardized Result in Character Format"
+col TFRESCAT type=Char label="Tumor Malignancy Status"
+col TFSPEC   type=Char label="Specimen Material Type"
+col TFANTREG type=Char label="Anatomical Region of Specimen"
+col TFLAT    type=Char label="Specimen Laterality within Subject"
+col TFDTHREL type=Char label="Relationship to Death"
+col TFDETECT type=Num label="Time in Days to Detection of Tumor"
+---
+ABC | TF | ABC-113 | 1 |  | MASS A | TUMEX | Tumor Examination | ACINAR CELL ADENOMA, PRIMARY | ADENOMA, ACINAR CELL, BENIGN | BENIGN | PANCREAS |  |  | N | 699
+ABC | TF | ABC-113 | 2 | 1 | MASS B | TUMEX | Tumor Examination | HISTIOCYTIC SARCOMA, PRIMARY | SARCOMA, HISTIOCYTIC, MALIGNANT | MALIGNANT | KIDNEY |  | LEFT | N | 699
+ABC | TF | ABC-113 | 3 |  | MASS C | TUMEX | Tumor Examination | FIBROSARCOMA, PRIMARY | FIBROSARCOMA, MALIGNANT | MALIGNANT | SKIN | SUBCUTIS |  | U | 699
+ABC | TF | ABC-113 | 4 | 1 | MASS D | TUMEX | Tumor Examination | HISTIOCYTIC SARCOMA, SECONDARY | SARCOMA, HISTIOCYTIC, MALIGNANT | METASTATIC | OVARY |  | BILATERAL | N | 699
+ABC | TF | ABC-113 | 5 | 2 | MASS E | TUMEX | Tumor Examination | LYMPHOMA, MALIGNANT, MULTICENTRIC | LYMPHOMA, MALIGNANT | METASTATIC | LIVER | PORTAL TRIAD |  | Y | 673
+ABC | TF | ABC-113 | 6 | 2 | MASS F | TUMEX | Tumor Examination | LYMPHOMA, MALIGNANT, MULTICENTRIC | LYMPHOMA, MALIGNANT | METASTATIC | SPLEEN |  |  | Y | 673
+ABC | TF | ABC-113 | 7 | 2 | MASS G | TUMEX | Tumor Examination | LYMPHOMA, MALIGNANT, MULTICENTRIC | LYMPHOMA, MALIGNANT | MALIGNANT | SITE, UNCERTAIN PRIMARY |  |  | Y | 673
+ABC | TF | ABC-101 | 1 |  | MASS A | TUMEX | Tumor Examination | BRONCHIOLO-ALVEOLAR CARCINOMA | CARCINOMA, BRONCHIOLOALVEOLAR, MALIGNANT | MALIGNANT | LUNG |  | LEFT | N | 702
+ABC | TF | ABC-245 | 45 |  | MASS 4 | TUMEX | Tumor Examination | HISTIOCYTIC SARCOMA | SARCOMA, HISTIOCYTIC, MALIGNANT | MALIGNANT | BONE, FEMUR |  |  | Y | 653
+---

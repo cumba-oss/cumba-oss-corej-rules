@@ -120,7 +120,13 @@ class QualifiedScopeVariableLintTest
             "CDISC-SEND-0202-B|POOLDEF.POOLID", "CDISC-SEND-0203-B|POOLDEF.POOLID",
             // the same -B arm of the other pool-read carriers (batch 11 #42 (b) by precedent)
             "CDISC-SEND-0204-B|POOLDEF.POOLID", "CDISC-SEND-0205-B|POOLDEF.POOLID",
-            "CDISC-SEND-0305-B|POOLDEF.POOLID", "CDISC-SEND-0306-B|POOLDEF.POOLID");
+            "CDISC-SEND-0305-B|POOLDEF.POOLID", "CDISC-SEND-0306-B|POOLDEF.POOLID",
+            // SEND COREJ unit (PLAN-corej-send-family phase 1, 2026-10-26): the COREJ ports of the
+            // -B TFDETECT arm (COREJ-SEND-3932 / 3933 / 3934 of CDISC-SEND-0202-B / 0203-B /
+            // 0204-B + 0205-B) carry the same gate - POOLDEF.POOLID in
+            // Requirements.Variables.All with None [EX.POOLID] - and never read POOLDEF
+            "COREJ-SEND-3932|POOLDEF.POOLID", "COREJ-SEND-3933|POOLDEF.POOLID",
+            "COREJ-SEND-3934|POOLDEF.POOLID");
 
     @Test
     void qualifiedScopeVariableEntriesAreWellFormed() throws Exception

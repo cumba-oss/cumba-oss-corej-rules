@@ -1,0 +1,31 @@
+#!RuleTest
+#test COREJ-SEND-0330 expect=violation domain=SUPPTF
+#note "SENDIG 3.1.1 §4.5.2.2 example (p. 43:9-11): TFORRES1 labelled ...Collected1 - the example contradicts p. 42:28-29, pinned reporter (Q6·B26); row 2 the plain label"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset SUPPTF
+col STUDYID  type=Char
+col RDOMAIN  type=Char
+col USUBJID  type=Char
+col POOLID   type=Char
+col IDVAR    type=Char
+col IDVARVAL type=Char
+col QNAM     type=Char
+col QLABEL   type=Char
+col QVAL     type=Char
+col QORIG    type=Char
+---
+ABC | TF | ABC-560 |  | TFSEQ | 88530 | TFORRES1 | Original Result or Finding as Collected1 | text | COLLECTED
+ABC | TF | ABC-560 |  | TFSEQ | 88530 | TFORRES2 | Original Result or Finding as Collected | text | COLLECTED
+---
+dataset TF
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col TFSEQ   type=Num
+col TFORRES type=Char label="Original Result or Finding as Collected"
+---
+ABC | TF | ABC-560 | 88530 | x
+---

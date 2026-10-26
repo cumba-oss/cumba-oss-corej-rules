@@ -1,0 +1,30 @@
+#!RuleTest
+#test COREJ-SEND-0946 expect=violation domain=CL
+#note "CLENDY 9 on 2003-01-21 should be 8"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset CL
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col CLSEQ   type=Num
+col CLDTC   type=Char
+col CLDY    type=Num
+col CLENDTC type=Char
+col CLENDY  type=Num
+---
+ABC1 | CL | A1 | 1 | 2003-01-20 | 7 | 2003-01-21 | 9
+ABC1 | CL | A1 | 2 | 2003-01-20 | 7 | 2003-01-22 | 9
+---
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+ABC1 | DM | ABC1-1001 | 2003-01-14
+ABC1 | DM | ABC1-1002 | 2003-01-14
+ABC1 | DM | A1 | 2003-01-14
+---

@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SEND-3935 expect=noViolation domain=EX
+#note "pooled EXSEQ 1, 2 in P1 and 1 in P2, a subject record EXSEQ 1: unique per pool -> 0"
+# FIX-D PIN (derived from the Check and the IG before the run): noViolation
+#library standard=sendig version=3-0
+#runLevel Info
+dataset EX
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col POOLID type=Char
+col EXSEQ type=Num
+col EXTRT type=Char
+col EXSTDTC type=Char
+---
+S1 | EX |  | P1 | 1 | DRUG | 2020-01-01
+S1 | EX |  | P1 | 2 | DRUG | 2020-01-02
+S1 | EX |  | P2 | 1 | DRUG | 2020-01-01
+S1 | EX | S1-001 |  | 1 | DRUG | 2020-01-01
+---

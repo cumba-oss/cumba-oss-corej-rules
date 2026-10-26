@@ -1,0 +1,75 @@
+Core:
+  Id: "COREJ-SEND-3303"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when the variables of a dataset that the Define-XML\
+  \ describes are listed there in an order other than their order in the dataset."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Bindings:
+- name: "$define_variables"
+  expression: "define_variable_names()"
+- name: "$define_variables_upper"
+  expression: "upper($define_variables)"
+- name: "$dataset_variables"
+  expression: "get_column_order_from_dataset()"
+- name: "$dataset_variables_upper"
+  expression: "upper($dataset_variables)"
+- name: "$not_in_define"
+  expression: "minus($dataset_variables_upper, subtract=$define_variables_upper)"
+- name: "$shared_order"
+  expression: "minus($dataset_variables_upper, subtract=$not_in_define)"
+Check:
+  expression: >-
+    define_available() and not empty($define_variables) and not is_ordered_subset_of($shared_order,
+    $define_variables_upper)
+Outcome:
+  Message: "The Define-XML lists the variables of this dataset in an order other than\
+    \ the dataset's; the order of variables in the data definition file should reflect\
+    \ the order of variables in the dataset."
+  Output_Variables:
+  - "$dataset_variables"
+  - "$define_variables"
+  - "!$dataset_variables_upper"
+  - "!$define_variables_upper"
+  - "!$not_in_define"
+  - "!$shared_order"
+Source:
+  Domain: "ALL"
+  Plain_Text: "The order of a dataset's variables in the data definition file reflects\
+    \ their order in the dataset."
+  Severity: "Warning"
+  Rationale: "Compared on the variables both carry: a variable the Define-XML omits\
+    \ is a different defect. Reads the Define-XML provider; inert where no Define-XML\
+    \ is supplied (define_available())."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3303"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3303"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3303"
+        Version: "1"
+      Version: "1.0"

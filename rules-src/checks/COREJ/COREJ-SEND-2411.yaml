@@ -1,0 +1,69 @@
+Core:
+  Id: "COREJ-SEND-2411"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MISTAT and MISTRESC are both empty on an MI record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MI"
+Requirements:
+  Variables:
+    All:
+    - "MISTRESC"
+Check:
+  expression: >-
+    empty(MISTAT) and empty(MISTRESC)
+Outcome:
+  Message: "MISTAT is not NOT DONE but MISTRESC is empty; if the examination was completed\
+    \ and there were no findings, the value must be UNREMARKABLE (NORMAL at SENDIG\
+    \ 3.0)."
+  Message_Folded: "MISTRESC not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: MISTAT is not NOT DONE but MISTRESC\
+    \ is empty; if the examination was completed and there were no findings, the value\
+    \ must be UNREMARKABLE (NORMAL at SENDIG 3.0)."
+  Keep_Row_Findings:
+  - "MISTAT"
+Source:
+  Class: "Findings"
+  Domain: "MI"
+  Variable: "MISTRESC"
+  Plain_Text: "Where MISTAT is empty (the examination was done), MISTRESC must be\
+    \ populated: with the finding, or with the no-finding value."
+  Severity: "Error"
+  Rationale: "A completed examination either has findings (a base process in MISTRESC)\
+    \ or has none (the no-finding value), so an empty MISTRESC on a record not marked\
+    \ NOT DONE breaks one of the two. Roles: MISTRESC the SUBJECT, gated (Exp in MI:\
+    \ an absent column is the Expected-presence entry's finding, COREJ-SEND-3306);\
+    \ MISTAT an EXEMPTION, read ungated and kept per row — where MISTAT is not submitted\
+    \ no record is marked not done, so every empty MISTRESC is its own finding (owner\
+    \ 2026-10-12 on CDISC-SEND-0085.1: --STAT an EXEMPTION, Type 1, ungated). IG Example\
+    \ 1 row 4 (NOT DONE) is not judged."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2411"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2411"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2411"
+        Version: "1"
+      Version: "1.0"

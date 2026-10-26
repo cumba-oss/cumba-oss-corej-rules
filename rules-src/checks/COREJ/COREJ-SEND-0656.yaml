@@ -1,0 +1,58 @@
+Core:
+  Id: "COREJ-SEND-0656"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when SEENDTC is populated and is after the SESTDTC of\
+  \ the subject's next element in start order."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "SE"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "SESTDTC"
+    - "SEENDTC"
+Check:
+  expression: >-
+    not empty(SEENDTC) and not has_next_corresponding_record(SEENDTC, SESTDTC, by=SESTDTC,
+    relation="<=", within=USUBJID)
+Outcome:
+  Message: "SEENDTC is after the start of this subject's next element; there are no\
+    \ gaps or overlaps between elements and a subject must be in only one element\
+    \ at a time, so SEENDTC is immediately before or the same as the next element's\
+    \ SESTDTC."
+Source:
+  Class: "Special-Purpose"
+  Domain: "SE"
+  Variable: "SEENDTC"
+  Plain_Text: "A subject's SEENDTC must be at or before the SESTDTC of the subject's\
+    \ next element."
+  Severity: "Error"
+  Rationale: "Immediately before has no measure at the IG's precisions (Example 1\
+    \ ends an element on 2008-01-14 and starts the next on 2008-01-15), so the decidable\
+    \ part is the overlap: an end after the next start puts the subject in two elements\
+    \ at once. The next element is the next by SESTDTC (Assumption 7: SESTDTC gives\
+    \ the chronological order). The last element of a subject has no next and is not\
+    \ judged; an empty SEENDTC is not judged. 3.0's the same as is COREJ-SEND-0657."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0656"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0656"
+        Version: "1"
+      Version: "1.0"

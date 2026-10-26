@@ -1,0 +1,66 @@
+Core:
+  Id: "COREJ-SEND-3028"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the Define-XML declares, for a dataset, a key variable\
+  \ that is neither a column of the dataset nor written as QNAM.<name>."
+Sensitivity: "Dataset"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Bindings:
+- name: "$define_key_variables"
+  expression: "define_key_variables()"
+- name: "$dataset_variables"
+  expression: "get_column_order_from_dataset()"
+- name: "$absent_keys"
+  expression: "minus($define_key_variables, subtract=$dataset_variables)"
+- name: "$absent_prefixes"
+  expression: "prefix($absent_keys, 5)"
+- name: "$bare_prefixes"
+  expression: "minus($absent_prefixes, subtract=[\"QNAM.\"])"
+Check:
+  expression: >-
+    not empty($absent_keys) and count($bare_prefixes) > 0
+Outcome:
+  Message: "A declared key variable is neither a column of the dataset nor written\
+    \ as QNAM.<name>; a supplemental qualifier variable in the natural key is referenced\
+    \ by a 2-part name whose first part is QNAM."
+Source:
+  Domain: "ALL"
+  Variable: "the declared key variables"
+  Plain_Text: "A declared key variable that is not a column of the dataset (a supplemental\
+    \ qualifier) must be written with the 2-part name QNAM.<QNAM value>."
+  Severity: "Error"
+  Rationale: "A key that names a column of the dataset is an ordinary key; one that\
+    \ does not can only be a supplemental qualifier, and then the 2-part name is required.\
+    \ The check reads the declared key list against the dataset's columns."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3028"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3028"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3028"
+        Version: "1"
+      Version: "1.0"

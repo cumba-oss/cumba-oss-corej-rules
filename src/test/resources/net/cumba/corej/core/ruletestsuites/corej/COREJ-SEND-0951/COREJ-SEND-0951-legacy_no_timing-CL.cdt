@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SEND-0951 expect=violation domain=CL
+#note "row 2 carries no CLDTC, CLDY or CLNOMDY"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset CL
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col CLSEQ   type=Num
+col CLDTC   type=Char
+col CLDY    type=Num
+col CLNOMDY type=Num
+---
+ABC1 | CL | A1 | 1 | 2003-01-20 | 7 | 7
+ABC1 | CL | A1 | 2 |  |  | 
+ABC1 | CL | A1 | 3 |  |  | 15
+---

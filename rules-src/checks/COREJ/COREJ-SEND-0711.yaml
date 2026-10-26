@@ -1,0 +1,59 @@
+Core:
+  Id: "COREJ-SEND-0711"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EXDOSE is populated and EXDOSU is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EX"
+Requirements:
+  Variables:
+    All:
+    - "EXDOSE"
+Check:
+  expression: >-
+    not empty(EXDOSE) and empty(EXDOSU)
+Outcome:
+  Message: "EXDOSE is populated but EXDOSU is empty; EXDOSU holds the units for EXDOSE."
+  Message_Folded: "EXDOSU absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: EXDOSE is populated but\
+    \ EXDOSU is empty; EXDOSU holds the units for EXDOSE."
+Source:
+  Class: "Interventions"
+  Domain: "EX"
+  Variable: "EXDOSU"
+  Plain_Text: "Where EXDOSE is populated, EXDOSU must be populated."
+  Severity: "Error"
+  Rationale: "A dose amount without its unit is uninterpretable; every IG example,\
+    \ the 0 mg/kg control included, carries EXDOSU. EXDOSU (Exp) is the SUBJECT, ungated\
+    \ with Message folded. The SDTM COREJ-SDTM-0864 / pilot COREJ-SEND-0920 presupposition\
+    \ shape."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0711"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0711"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0711"
+        Version: "1"
+      Version: "1.0"

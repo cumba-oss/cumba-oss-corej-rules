@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SEND-3616 expect=violation domain=CL
+#note "1H carries CLTPTNUM 2 and 3 for DAY 7 DOSE"
+#library standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 2
+dataset CL class=FINDINGS
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col CLSEQ    type=Num
+col CLTPTREF type=Char
+col CLTPT    type=Char
+col CLTPTNUM type=Num
+---
+S1 | CL | S1-1 | 1 | DAY 7 DOSE | PREDOSE | 1
+S1 | CL | S1-1 | 2 | DAY 7 DOSE | 1H | 2
+S1 | CL | S1-2 | 1 | DAY 7 DOSE | 1H | 3
+---

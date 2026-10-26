@@ -1,0 +1,84 @@
+Core:
+  Id: "COREJ-SEND-1069"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a BW record of the subject without a result is\
+  \ dated at the gain's BGDTC or BGENDTC and BGSTAT is empty, absent or not 'NOT DONE'."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "BG"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "BGDTC"
+    - "BGENDTC"
+    - "BW.USUBJID"
+    - "BW.BWDTC"
+    - "BW.BWORRES"
+  Datasets:
+  - "BW"
+Bindings:
+- name: "$bw_missing_dtc"
+  expression: "distinct(BWDTC, domain=\"BW\", group=[USUBJID], filter=(not empty(BWDTC)\
+    \ and empty(BWORRES)))"
+Check:
+  expression: >-
+    (not empty(BGDTC) and BGDTC in $bw_missing_dtc or not empty(BGENDTC) and BGENDTC in
+    $bw_missing_dtc) and (empty(BGSTAT) or BGSTAT != "NOT DONE")
+Outcome:
+  Message: "A body weight this gain is calculated from is missing (a BW record of\
+    \ the subject without a result, dated at BGDTC or BGENDTC) but BGSTAT is not 'NOT\
+    \ DONE'; if one of the two body weights needed for the calculation is missing,\
+    \ BGSTAT should be 'NOT DONE'."
+  Message_Folded: "BGSTAT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: A body weight this gain\
+    \ is calculated from is missing (a BW record of the subject without a result,\
+    \ dated at BGDTC or BGENDTC) but BGSTAT is not 'NOT DONE'; if one of the two body\
+    \ weights needed for the calculation is missing, BGSTAT should be 'NOT DONE'."
+Source:
+  Class: "Findings"
+  Domain: "BG"
+  Variable: "BGSTAT"
+  Plain_Text: "Where a BW record of the same subject dated at BGDTC or BGENDTC has\
+    \ no result (BWORRES empty), BGSTAT should be \"NOT DONE\"."
+  Severity: "Warning"
+  Rationale: "The two body weights of a gain are the BW records at the interval's\
+    \ start and end (assumption 1: the difference between two body weight measurements;\
+    \ assumption 6: BGDTC / BGENDTC are the start and end of the period). A BW record\
+    \ without a result is a missing weight (the BW BWSTAT cell: a test is not done\
+    \ or result is missing). Dates are compared as text: a BW record whose BWDTC carries\
+    \ a time while BGDTC does not, or a missing weight with no BW record or no date,\
+    \ is not seen (sound, under-reporting). The BGREASND half is could — a permission,\
+    \ not authored. BGSTAT is the SUBJECT (absent ⇒ folded). The bases carry no BW,\
+    \ so every stamp skips."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1069"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1069"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1069"
+        Version: "1"
+      Version: "1.0"

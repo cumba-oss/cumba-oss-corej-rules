@@ -1,0 +1,35 @@
+#!RuleTest
+#test COREJ-SEND-1249 expect=noViolation domain=PP
+#note "6.3.13.3 shape: pooled PP profile Day 42 from individually sampled PC records"
+#library standard=sendig version=3-1-1
+#runLevel Info
+dataset PP
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col POOLID   type=Char
+col PPSEQ    type=Num
+col PPNOMDY  type=Num
+col PPTPTREF type=Char
+---
+S1 | PP |  | POOL1 | 1 | 42 | Day 42
+---
+dataset PC
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col PCSEQ    type=Num
+col PCNOMDY  type=Num
+col PCTPTREF type=Char
+---
+S1 | PC | S1-1 | 1 | 42 | Day 42
+S1 | PC | S1-2 | 2 | 42 | Day 42
+---
+dataset POOLDEF
+col STUDYID type=Char
+col POOLID  type=Char
+col USUBJID type=Char
+---
+S1 | POOL1 | S1-1
+S1 | POOL1 | S1-2
+---

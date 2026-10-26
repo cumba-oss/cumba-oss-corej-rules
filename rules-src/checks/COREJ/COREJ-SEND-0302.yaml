@@ -1,0 +1,65 @@
+Core:
+  Id: "COREJ-SEND-0302"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a RELREC record with RELTYPE empty has neither USUBJID\
+  \ nor POOLID populated."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RELREC"
+Check:
+  expression: >-
+    empty(USUBJID) and empty(POOLID) and empty(RELTYPE)
+Outcome:
+  Message: "This record-to-record RELREC row has neither USUBJID nor POOLID; either\
+    \ USUBJID or POOLID must be populated except on a domain-to-domain row (RELTYPE\
+    \ populated)."
+  Message_Folded: "USUBJID and POOLID absent or not populated in any record of the\
+    \ dataset, and at least one record meets the rest of the condition: This record-to-record\
+    \ RELREC row has neither USUBJID nor POOLID; either USUBJID or POOLID must be\
+    \ populated except on a domain-to-domain row (RELTYPE populated)."
+  Keep_Row_Findings:
+  - "RELTYPE"
+Source:
+  Class: "Relationship"
+  Domain: "RELREC"
+  Variable: "USUBJID"
+  Plain_Text: "A RELREC row that is not a domain-to-domain row (RELTYPE empty) identifies\
+    \ its parent record(s) by USUBJID or by POOLID."
+  Severity: "Error"
+  Rationale: "The exception the cell names is the domain-to-domain row, which carries\
+    \ RELTYPE (3.1.1 assumption 4; 3.0 RELTYPE cell p. 230:30–31: values are only\
+    \ necessary when identifying a relationship between datasets), so a row with RELTYPE\
+    \ empty must identify its subject or pool. Roles: USUBJID and POOLID the SUBJECT\
+    \ (2-1), read ungated with Message folded; RELTYPE a TRIGGER whose absent reading\
+    \ is intended (no RELTYPE column ⇒ every row is record-to-record), Type 1, kept\
+    \ per row."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0302"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0302"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0302"
+        Version: "1"
+      Version: "1.0"

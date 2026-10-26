@@ -1,0 +1,33 @@
+#!RuleTest
+#test COREJ-SEND-0034 expect=violation domain=TX
+#note "set without subject"
+#library standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=4
+dataset TX
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col SETCD    type=Char
+col SET      type=Char
+col TXSEQ    type=Num
+col TXPARMCD type=Char
+col TXPARM   type=Char
+col TXVAL    type=Char
+---
+EXP1 | TX | 1 | Control | 1 | ARMCD | Arm Code | 1
+EXP1 | TX | 1 | Control | 2 | SPGRPCD | Sponsor-Defined Group Code | 1
+EXP1 | TX | 2 | Low | 3 | SPGRPCD | Sponsor-Defined Group Code | 2
+EXP1 | TX | 2 | Low | 4 | ARMCD | Arm Code | 2
+---
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col ARMCD   type=Char
+col ARM     type=Char
+col SETCD   type=Char
+---
+EXP1 | DM | EXP1-1-M01 | 1 | Control | 1
+EXP1 | DM | EXP1-1-F01 | 1 | Control | 1
+---

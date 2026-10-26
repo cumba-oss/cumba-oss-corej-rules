@@ -1,0 +1,69 @@
+Core:
+  Id: "COREJ-SEND-0611"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when RFXENDTC is populated, the subject has EX records,\
+  \ EX records no pools, and RFXENDTC equals neither the latest EXENDTC nor the latest\
+  \ EXSTDTC of the subject's EX records."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "RFXENDTC"
+    - "USUBJID"
+    - "EX.USUBJID"
+    - "EX.EXSTDTC"
+    - "EX.EXENDTC"
+Bindings:
+- name: "$ex_usubjid"
+  expression: "distinct(USUBJID, domain=\"EX\")"
+- name: "$max_ex_exendtc"
+  expression: "max_date(EXENDTC, domain=\"EX\", group=[USUBJID], ties=\"precise\")"
+- name: "$max_ex_exstdtc"
+  expression: "max_date(EXSTDTC, domain=\"EX\", group=[USUBJID], ties=\"precise\")"
+- name: "$ex_pooled_rows"
+  expression: "record_count(domain=\"EX\", filter=(not empty(POOLID)))"
+Check:
+  expression: >-
+    not empty(RFXENDTC) and USUBJID in $ex_usubjid and RFXENDTC != $max_ex_exendtc and RFXENDTC !=
+    $max_ex_exstdtc and $ex_pooled_rows == 0
+Outcome:
+  Message: "RFXENDTC is neither the latest EXENDTC nor the latest EXSTDTC of this\
+    \ subject's EX records; the date/time of last study treatment is equal to the\
+    \ latest EXENDTC, or the latest EXSTDTC if EXENDTC was not collected or is missing."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "RFXENDTC"
+  Plain_Text: "Where no EX record carries a POOLID, a populated RFXENDTC must equal\
+    \ the latest EXENDTC of the subject's EX records, or the latest EXSTDTC where\
+    \ EXENDTC was not collected or is missing."
+  Severity: "Error"
+  Rationale: "The subject grain (pooled: COREJ-SEND-0612). The fallback's trigger\
+    \ (was not collected or is missing) is per study or per record and the IG does\
+    \ not say which, so a RFXENDTC equal to either latest value is accepted (sound,\
+    \ under-reporting). A study whose EX has no EXENDTC column is not judged (Variables.All),\
+    \ because the aggregate needs the column. Absent from 3.0 (Q70 (a))."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0611"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0611"
+        Version: "1"
+      Version: "1.0"

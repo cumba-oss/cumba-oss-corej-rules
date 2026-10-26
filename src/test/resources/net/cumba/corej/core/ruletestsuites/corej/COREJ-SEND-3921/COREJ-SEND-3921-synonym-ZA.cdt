@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SEND-3921 expect=violation domain=ZA
+#note "ZAORRESU Kilogram, the CT synonym of kg; mg/dL a term (CT fixture)"
+#library standard=sendig version=3-1-1
+#runLevel Info
+#library codelist-terms UNIT kg mg/dL g
+#library codelist-term-synonyms UNIT kg Kilogram
+#library codelist-term-synonyms UNIT g Gram g
+#expectViolationCount 1
+dataset ZA class=FINDINGS
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col ZASEQ    type=Num
+col ZAORRESU type=Char
+---
+S1 | ZA | D-1 | 1 | Kilogram
+S1 | ZA | D-1 | 2 | mg/dL
+---

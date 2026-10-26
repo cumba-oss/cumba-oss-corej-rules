@@ -1,0 +1,44 @@
+Core:
+  Id: "COREJ-SEND-0305"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a RELREC record has RELTYPE populated and USUBJID\
+  \ or IDVARVAL populated."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RELREC"
+Requirements:
+  Variables:
+    All:
+    - "RELTYPE"
+Check:
+  expression: >-
+    not empty(RELTYPE) and (not empty(USUBJID) or not empty(IDVARVAL))
+Outcome:
+  Message: "This RELREC row has RELTYPE populated (a relationship between datasets)\
+    \ but also USUBJID or IDVARVAL; a dataset-relationship row holds a single record\
+    \ per dataset with USUBJID and IDVARVAL empty."
+Source:
+  Class: "Relationship"
+  Domain: "RELREC"
+  Variable: "RELTYPE"
+  Plain_Text: "A RELREC row with RELTYPE populated identifies a dataset of a relationship\
+    \ between datasets: USUBJID and IDVARVAL are empty on it."
+  Severity: "Error"
+  Rationale: "3.0 defines a dataset relationship by one record per dataset (§8.4)\
+    \ and says why its USUBJID and IDVARVAL are empty; RELTYPE marks such rows (RELTYPE\
+    \ cell p. 230:30–31). 3.0 does not say POOLID is empty (3.1 adds it), so POOLID\
+    \ is not judged here. Roles as COREJ-SEND-0304."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0305"
+        Version: "1"
+      Version: "1.0"

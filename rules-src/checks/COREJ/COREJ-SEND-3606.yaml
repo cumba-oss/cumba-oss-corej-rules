@@ -1,0 +1,53 @@
+Core:
+  Id: "COREJ-SEND-3606"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a study day variable (--DY, --STDY or --ENDY; one\
+  \ finding per record and variable) is 0."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    upper(varname()) =~ /^[A-Z][A-Z](DY|STDY|ENDY)$/ and not empty(value()) and value() == 0
+Outcome:
+  Message: "This study day variable is 0; RFSTDTC is study day 1 and the day before\
+    \ it is study day -1, so there is no study day 0."
+Source:
+  Domain: "ALL"
+  Variable: "--DY, --STDY, --ENDY"
+  Plain_Text: "A populated study day variable (--DY, --STDY, --ENDY) is never 0."
+  Severity: "Error"
+  Rationale: "Judged on the value alone, every dataset, no exclusion: no domain entry\
+    \ states it, and a domain algorithm entry reaches a 0 only where both dates are\
+    \ complete (a distinct constraint, the SC pattern). VISITDY and --NOMDY are planned/nominal\
+    \ days, not the study day variables §4.4.4 names, and are not reached."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3606"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3606"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3606"
+        Version: "1"
+      Version: "1.0"

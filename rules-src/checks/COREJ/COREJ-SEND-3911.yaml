@@ -1,0 +1,80 @@
+Core:
+  Id: "COREJ-SEND-3911"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --TEST is longer than 40 characters on a Findings\
+  \ record."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+  Domains:
+    Exclude:
+    - "BG"
+    - "BW"
+    - "CL"
+    - "CV"
+    - "DD"
+    - "EG"
+    - "FW"
+    - "LB"
+    - "MA"
+    - "MI"
+    - "OM"
+    - "PC"
+    - "PM"
+    - "PP"
+    - "RE"
+    - "SC"
+    - "TF"
+    - "VS"
+Requirements:
+  Variables:
+    All:
+    - "--TEST"
+Check:
+  expression: >-
+    len(--TEST) > 40
+Outcome:
+  Message: "--TEST is longer than 40 characters; because --TEST values may become\
+    \ column labels upon transformation, they are restricted to 40 characters."
+Source:
+  Class: "FINDINGS"
+  Domain: "ALL except BG, BW, CL, CV, DD, EG, FW, LB, MA, MI, OM, PC, PM, PP, RE,\
+    \ SC, TF, VS"
+  Variable: "--TEST"
+  Plain_Text: "--TEST must not be longer than 40 characters."
+  Severity: "Error"
+  Rationale: "For the Findings domains without an instance of their own (sponsor-defined\
+    \ Findings domains included). §4.5.2.1 (\"normally limited to 40 characters\"\
+    , H3 R-SEND-H3-0008, scored: CARRY 3.1 p. 39:8, CARRY 3.0 p. 36:13 as §4.5.3.1)\
+    \ tells how a longer name is carried (Define-XML origin or a PDF), never that\
+    \ it may stay longer: merged here."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3911"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3911"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3911"
+        Version: "1"
+      Version: "1.0"

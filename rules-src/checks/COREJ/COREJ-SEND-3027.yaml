@@ -1,0 +1,60 @@
+Core:
+  Id: "COREJ-SEND-3027"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when more than one record of a dataset has the same\
+  \ values of the key variables the Define-XML declares for it."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Bindings:
+- name: "$define_key_variables"
+  expression: "define_key_variables()"
+Check:
+  expression: >-
+    not empty($define_key_variables) and not is_unique_set([STUDYID, $define_key_variables])
+Outcome:
+  Message: "Another record has the same values of the key variables declared in the\
+    \ Define-XML; the declared key should define uniqueness for records within the\
+    \ dataset."
+  Message_Folded: "STUDYID absent from the dataset: Another record has the same values\
+    \ of the key variables declared in the Define-XML; the declared key should define\
+    \ uniqueness for records within the dataset."
+Source:
+  Domain: "ALL"
+  Variable: "the declared key variables"
+  Plain_Text: "No two records of a dataset should share the values of the key variables\
+    \ its Define-XML declares."
+  Severity: "Warning"
+  Rationale: "The spec's own form for the declared key (§10 define_key_variables).\
+    \ Every record of a duplicated key tuple reports."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3027"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3027"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3027"
+        Version: "1"
+      Version: "1.0"

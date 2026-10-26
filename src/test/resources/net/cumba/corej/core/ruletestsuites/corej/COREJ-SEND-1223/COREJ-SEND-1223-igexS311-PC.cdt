@@ -1,0 +1,47 @@
+#!RuleTest
+#test COREJ-SEND-1223 expect=noViolation domain=PC
+#note "IG-example stamp: scenarios/igex-bases/PC-SENDIG-3.1.1.body (sha256 7f87a6132ad9) — tools/stamp-igex.py; edit the base, not this file"
+# SENDIG 3.1.1 §6.3.11.2 PC Example 1, p. 126 (1 row, an unscheduled sample; rendered layout read from the text layer). Exp columns all present; no POOLID.
+#   Labels: every standard variable carries its SENDIG Library label (metadata-store product, by script; SEND fix pass FIX-D 2026-10-23, review W4-A M1) — the IG prints none.
+#   DM chosen (RFSTDTC 2017-06-13: dosed days 1 and 8, PCRFTDTC 2017-06-20 is day 8) so that the printed PCDY 11 holds. PCNOMLBL as the layer reads it.
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+dataset PC
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col PCSEQ    type=Num label="Sequence Number"
+col PCTESTCD type=Char label="Test Short Name"
+col PCTEST   type=Char label="Test Name"
+col PCCAT    type=Char label="Test Category"
+col PCSCAT   type=Char label="Test Subcategory"
+col PCORRES  type=Char label="Result or Findings as Collected"
+col PCORRESU type=Char label="Unit of the Original Result"
+col PCSTRESC type=Char label="Standardized Result in Character Format"
+col PCSTRESN type=Num label="Standardized Result in Numeric Format"
+col PCSTRESU type=Char label="Unit of the Standardized Result"
+col PCNAM    type=Char label="Laboratory Name"
+col PCSPEC   type=Char label="Specimen Material Type"
+col PCMETHOD type=Char label="Method of Test or Examination"
+col PCLLOQ   type=Num label="Lower Limit of Quantitation"
+col PCUSCHFL type=Char label="Unscheduled Flag"
+col PCDTC    type=Char label="Date/Time of Specimen Collection"
+col PCDY     type=Num label="Study Day of Specimen Collection"
+col PCNOMDY  type=Num label="Nominal Study Day for Tabulations"
+col PCNOMLBL type=Char label="Label for Nominal Study Day"
+col PCTPT    type=Char label="Planned Time Point Name"
+col PCTPTNUM type=Num label="Planned Time Point Number"
+col PCELTM   type=Char label="Planned Elapsed Time from Time Point Ref"
+col PCTPTREF type=Char label="Time Point Reference"
+col PCRFTDTC type=Char label="Date/Time of Reference Point"
+---
+ABC-123 | PC | ABC-123-1002 | 1 | XYZ123 | XYZ-123 | ANALYTE | PARENT | 458.07 | ng/mL | 458.07 | 458.07 | ng/mL | LAB X | PLASMA | LC/MS/MS | 0.6 | Y | 2017-06-23T10:49:00 | 11 | 11 | Day 11 Unscheduled |  |  |  | Day 8 Dose | 2017-06-20T09:49:39
+---
+dataset DM
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col RFSTDTC type=Char label="Subject Reference Start Date/Time"
+---
+ABC-123 | DM | ABC-123-1002 | 2017-06-13
+---

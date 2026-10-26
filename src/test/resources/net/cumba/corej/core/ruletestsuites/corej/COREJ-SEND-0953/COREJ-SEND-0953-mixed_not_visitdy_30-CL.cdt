@@ -1,0 +1,36 @@
+#!RuleTest
+#test COREJ-SEND-0953 expect=violation domain=CL
+#note "SENDIG 3.0 mixed pool: CLDY 9 is neither VISITDY 8 nor any member day (7 / 6)"
+#library-ref standard=sendig version=3-0
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset CL
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col POOLID  type=Char
+col CLSEQ   type=Num
+col VISITDY type=Num
+col CLDTC   type=Char
+col CLDY    type=Num
+---
+ABC1 | CL |  | CAGE1 | 1 | 8 | 2003-01-20T15:44:42 | 9
+---
+dataset POOLDEF
+col STUDYID type=Char
+col POOLID  type=Char
+col USUBJID type=Char
+---
+ABC1 | CAGE1 | ABC1-1001
+ABC1 | CAGE1 | ABC1-1002
+---
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+ABC1 | DM | ABC1-1001 | 2003-01-14
+ABC1 | DM | ABC1-1002 | 2003-01-15
+---

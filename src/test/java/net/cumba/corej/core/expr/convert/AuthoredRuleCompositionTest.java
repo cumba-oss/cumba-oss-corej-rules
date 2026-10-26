@@ -71,8 +71,11 @@ class AuthoredRuleCompositionTest
     // COREJ 2_500 added 2026-10-26 (meta PLAN-corej-family-landing §2.4, phase 1): the landed
     // COREJ family's rule×package entries over its five rules-corej-* packages, rounded down to
     // the hundred like the other families' floors.
+    // COREJ 2_500 -> 4_600 on 2026-10-26 (meta PLAN-corej-send-family §4.3 "re-derive upward",
+    // REVIEW-SEND L4): + the three rules-corej-sendig-* packages, 4 656 COREJ entries measured,
+    // rounded down to the hundred - so the SEND unit vanishing from this walk reds the floor.
     private static final Map<String, Integer> MIN_PER_FAMILY = Map.of("CDISC", 4_800, "FDA", 4_400,
-            "PMDA", 3_286, "DRAFT", 75, "COREJ", 2_500);
+            "PMDA", 3_286, "DRAFT", 75, "COREJ", 4_600);
 
     @Test
     void everyRuleComposesToItsPackagedNodeInEveryPackage() throws IOException

@@ -1,0 +1,64 @@
+Core:
+  Id: "COREJ-SEND-2716"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when SCTESTCD is, in any letter case, SEX, SPECIES,\
+  \ STRAIN, SBSTRAIN, AGE, AGETXT, AGEU or BRTHDTC."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "SC"
+Requirements:
+  Variables:
+    All:
+    - "SCTESTCD"
+Check:
+  expression: >-
+    upper(SCTESTCD) in ["SEX", "SPECIES", "STRAIN", "SBSTRAIN", "AGE", "AGETXT", "AGEU", "BRTHDTC"]
+Outcome:
+  Message: "This SC record holds a characteristic that a DM variable carries (SCTESTCD\
+    \ names a DM variable); data that can be submitted in the DM variables should\
+    \ not be submitted in SC."
+Source:
+  Class: "Findings"
+  Domain: "SC"
+  Variable: "SCTESTCD"
+  Plain_Text: "Data that can be submitted in a DM variable should not be submitted\
+    \ in SC; an SC record whose SCTESTCD names a DM subject-characteristic variable\
+    \ (SEX, SPECIES, STRAIN, SBSTRAIN, AGE, AGETXT, AGEU, BRTHDTC) is such data."
+  Severity: "Warning"
+  Rationale: "Whether a characteristic can be submitted in DM is decidable from the\
+    \ data only where the test names a DM variable itself; the eight names are the\
+    \ DM table's subject-characteristic variables in every version (3.1.1 pp. 45:63–\
+    46:30, 3.1 pp. 42:62–43:29, 3.0 p. 38:46–62). A characteristic recorded under\
+    \ another code is not seen (under-reporting). The IG example (HAIRCOLR, PHYMARK)\
+    \ is silent."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2716"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2716"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2716"
+        Version: "1"
+      Version: "1.0"

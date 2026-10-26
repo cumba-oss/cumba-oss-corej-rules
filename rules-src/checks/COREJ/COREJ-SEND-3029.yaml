@@ -1,0 +1,54 @@
+Core:
+  Id: "COREJ-SEND-3029"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable described in the Define-XML has no Origin,\
+  \ neither for the variable nor for every value-level entry."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    not empty(var_name("DEFINE")) and empty(var_origin_type("DEFINE")) and
+    var_vlm_has_origin("DEFINE") != true
+Outcome:
+  Message: "This variable is described in the Define-XML without an Origin; the variable-level\
+    \ metadata includes the origin of each variable."
+Source:
+  Domain: "ALL"
+  Variable: "every variable the Define-XML describes"
+  Plain_Text: "The Define-XML should declare the origin of each variable it describes,\
+    \ at variable or value level."
+  Severity: "Error"
+  Rationale: "A variable whose origin varies by value declares it at value level (§\
+    3.2.3), so a variable with no variable-level origin passes when every value-level\
+    \ entry has one."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3029"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3029"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3029"
+        Version: "1"
+      Version: "1.0"

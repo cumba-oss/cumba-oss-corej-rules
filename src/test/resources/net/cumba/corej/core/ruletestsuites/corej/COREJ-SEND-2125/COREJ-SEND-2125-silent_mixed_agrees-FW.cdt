@@ -1,0 +1,32 @@
+#!RuleTest
+#test COREJ-SEND-2125 expect=noViolation domain=FW
+#note "mixed pool (RFSTDTC differ by one day): the value agrees with the later member"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+dataset FW
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col POOLID  type=Char
+col FWENDTC type=Char
+col FWENDY  type=Num
+---
+13456 | FW |  | C1-101-102 | 2003-01-27 | 7
+---
+dataset POOLDEF
+col STUDYID type=Char
+col POOLID  type=Char
+col USUBJID type=Char
+---
+13456 | C1-101-102 | ABC1-101
+13456 | C1-101-102 | ABC1-102
+---
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+13456 | DM | ABC1-101 | 2003-01-20
+13456 | DM | ABC1-102 | 2003-01-21
+---

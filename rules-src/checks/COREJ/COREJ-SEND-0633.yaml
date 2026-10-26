@@ -1,0 +1,56 @@
+Core:
+  Id: "COREJ-SEND-0633"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when the Define-XML declares the origin of BRTHDTC in\
+  \ DM as Derived."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Check:
+  expression: >-
+    upper(varname()) == "BRTHDTC" and upper(var_origin_type("DEFINE")) == "DERIVED"
+Outcome:
+  Message: "The Define-XML declares BRTHDTC as derived; data in BRTHDTC should never\
+    \ be derived from another variable — either it is collected or BRTHDTC is left\
+    \ blank."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "BRTHDTC"
+  Plain_Text: "The Define-XML origin of BRTHDTC should not be Derived."
+  Severity: "Warning"
+  Rationale: "Derivation is a process; the data show it only through the Define-XML\
+    \ origin. A Derived origin is a statement that the value was derived: reported.\
+    \ Any other origin is not judged (CDISC-SEND-0111 reports every non-collected\
+    \ origin, which reads more into 4c than never derived). Skips without a Define-XML."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0633"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0633"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0633"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,56 @@
+Core:
+  Id: "COREJ-SEND-2135"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when LBSTNRLO and LBSTNRHI are both populated and LBSTNRLO\
+  \ is greater than LBSTNRHI."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "LB"
+Requirements:
+  Variables:
+    All:
+    - "LBSTNRLO:N"
+    - "LBSTNRHI:N"
+Check:
+  expression: >-
+    not empty(LBSTNRLO) and not empty(LBSTNRHI) and LBSTNRLO > LBSTNRHI
+Outcome:
+  Message: "LBSTNRLO is greater than LBSTNRHI; the lower end of the reference range\
+    \ cannot exceed its upper end."
+Source:
+  Class: "Findings"
+  Domain: "LB"
+  Variable: "LBSTNRLO, LBSTNRHI"
+  Plain_Text: "Where both are populated, LBSTNRLO must not exceed LBSTNRHI."
+  Severity: "Error"
+  Rationale: "As COREJ-SEND-2134 for the numeric pair; equal limits are not reported."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2135"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2135"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2135"
+        Version: "1"
+      Version: "1.0"

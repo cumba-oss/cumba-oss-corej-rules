@@ -1,0 +1,53 @@
+Core:
+  Id: "COREJ-SEND-1242"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PCTPTREF is populated, PCELTM is empty or absent,\
+  \ and the record is not flagged unscheduled (PCUSCHFL not 'Y')."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "PC"
+Requirements:
+  Variables:
+    All:
+    - "PCTPTREF"
+Check:
+  expression: >-
+    not empty(PCTPTREF) and empty(PCELTM) and (empty(PCUSCHFL) or PCUSCHFL != "Y")
+Outcome:
+  Message: "PCTPTREF is populated but PCELTM is empty on this scheduled PC record;\
+    \ PCELTM must be populated with the nominal time from the reference (dose) in\
+    \ order to construct the concentration profile."
+  Message_Folded: "PCELTM absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: PCTPTREF is populated but\
+    \ PCELTM is empty on this scheduled PC record; PCELTM must be populated with the\
+    \ nominal time from the reference (dose) in order to construct the concentration\
+    \ profile."
+  Keep_Row_Findings:
+  - "PCUSCHFL"
+Source:
+  Class: "Findings"
+  Domain: "PC"
+  Variable: "PCELTM"
+  Plain_Text: "A scheduled PC record with PCTPTREF populated must carry PCELTM."
+  Severity: "Error"
+  Rationale: "A record that names its reference (PCTPTREF) is a time point of a profile,\
+    \ and its nominal time from that reference is PCELTM. The unscheduled record is\
+    \ EXEMPT: 3.1.1 Example 1 (p. 126:26–37) carries PCTPTREF with PCELTM empty \"\
+    because this was unscheduled\" (p. 126:23). PCELTM the SUBJECT (folded); PCTPTREF\
+    \ a gated TRIGGER; PCUSCHFL an EXEMPTION (Type 1, kept per row). New at 3.1.1;\
+    \ 3.1 / 3.0 make PCTPTREF the reference of PCELTM, never the converse (CL COREJ-SEND-0949's\
+    \ direction)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1242"
+        Version: "1"
+      Version: "1.0"

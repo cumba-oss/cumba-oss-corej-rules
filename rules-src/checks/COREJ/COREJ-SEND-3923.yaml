@@ -1,0 +1,64 @@
+Core:
+  Id: "COREJ-SEND-3923"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --ORRESU equals --STRESU, --ORRES and --STRESC are\
+  \ numeric, and their numeric values differ."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+Requirements:
+  Variables:
+    All:
+    - "--ORRES"
+    - "--STRESC"
+    - "--ORRESU"
+    - "--STRESU"
+Check:
+  expression: >-
+    not empty(--ORRESU) and --ORRESU == --STRESU and is_numeric(--ORRES) and is_numeric(--STRESC)
+    and num(--ORRES) != num(--STRESC)
+Outcome:
+  Message: "--STRESC differs from --ORRES although both carry the same unit; --STRESC\
+    \ is derived by converting --ORRES to the standard unit or by assigning the value\
+    \ of --ORRES."
+Source:
+  Class: "FINDINGS"
+  Domain: "ALL"
+  Variable: "--STRESC, --ORRES"
+  Plain_Text: "Where --ORRESU and --STRESU are the same unit and --ORRES and --STRESC\
+    \ are numeric, the two values should be equal as numbers."
+  Severity: "Error"
+  Rationale: "With the original unit already the standard one there is no conversion,\
+    \ so --STRESC is the value of --ORRES (§4.5.1.5 row 1: no conversion calculation\
+    \ is necessary). Compared as numbers (num()), so 1.0 and 1 agree; empty units\
+    \ are not compared."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3923"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3923"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3923"
+        Version: "1"
+      Version: "1.0"

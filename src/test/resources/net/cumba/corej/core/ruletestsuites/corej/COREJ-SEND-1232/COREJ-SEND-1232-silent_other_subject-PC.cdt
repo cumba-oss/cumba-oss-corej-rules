@@ -1,0 +1,26 @@
+#!RuleTest
+#test COREJ-SEND-1232 expect=noViolation domain=PC
+#note "the same PCTPTREF with another PCNOMDY belongs to another subject or pool"
+#library standard=sendig version=3-1-1
+#runLevel Info
+dataset PC
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col POOLID   type=Char
+col PCSEQ    type=Num
+col PCTPTREF type=Char
+col PCNOMDY  type=Num
+---
+S1 | PC | S1-1 |  | 1 | Day 1 Dose | 1
+S1 | PC | S1-2 |  | 1 | Day 1 Dose | 2
+S1 | PC |  | P1 | 1 | Day 1 Dose | 2
+S1 | PC | S1-1 |  | 2 | Day 1 Dose | 1
+---
+dataset POOLDEF
+col STUDYID type=Char
+col POOLID  type=Char
+col USUBJID type=Char
+---
+S1 | P1 | S1-3
+---

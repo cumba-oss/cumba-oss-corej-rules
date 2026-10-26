@@ -1,0 +1,50 @@
+Core:
+  Id: "COREJ-SEND-2428"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MISTRESC is 'UNREMARKABLE' and MIRESCAT is populated."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MI"
+Requirements:
+  Variables:
+    All:
+    - "MISTRESC:C"
+    - "MIRESCAT"
+Check:
+  expression: >-
+    MISTRESC == "UNREMARKABLE" and not empty(MIRESCAT)
+Outcome:
+  Message: "MIRESCAT is populated on an UNREMARKABLE record; there is no MIRESCAT\
+    \ for UNREMARKABLE, as there is no finding."
+Source:
+  Class: "Findings"
+  Domain: "MI"
+  Variable: "MIRESCAT"
+  Plain_Text: "Where MISTRESC is \"UNREMARKABLE\", MIRESCAT must be empty."
+  Severity: "Error"
+  Rationale: "The example note states it and the MIRESCAT cell agrees: MIRESCAT categorizes\
+    \ a finding, and UNREMARKABLE is none. No 3.0 leg (CARRY-ABSENT-AT-3.0, Q70 (a)):\
+    \ the 3.0 note to row 5 (§6.3.8.2 p. 108:16–17) does not say it, and no 3.0 rule\
+    \ does — its Example 1 row 5 prints NON-NEOPLASTIC beside NORMAL (p. 109:49)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2428"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2428"
+        Version: "1"
+      Version: "1.0"

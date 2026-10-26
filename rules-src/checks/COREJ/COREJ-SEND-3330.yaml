@@ -1,0 +1,84 @@
+Core:
+  Id: "COREJ-SEND-3330"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when more than one record of the same subject or pool\
+  \ in a general-observation-class dataset has the same --SEQ value."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "INTERVENTIONS"
+    - "EVENTS"
+    - "FINDINGS"
+  Domains:
+    Exclude:
+    - "BW"
+    - "CL"
+    - "CV"
+    - "DD"
+    - "EG"
+    - "EX"
+    - "FW"
+    - "LB"
+    - "MA"
+    - "MI"
+    - "PC"
+    - "PM"
+    - "PP"
+    - "RE"
+    - "SC"
+    - "TF"
+    - "VS"
+Requirements:
+  Variables:
+    All:
+    - "--SEQ"
+Check:
+  expression: >-
+    (not empty(USUBJID) or not empty(POOLID)) and not is_unique_set([USUBJID, POOLID, --SEQ])
+Outcome:
+  Message: "More than one record of this subject or pool has the same --SEQ value;\
+    \ --SEQ is unique within a subject and a domain."
+Source:
+  Class: "INTERVENTIONS, EVENTS, FINDINGS"
+  Domain: "ALL except BW, CL, CV, DD, EG, EX, FW, LB, MA, MI, PC, PM, PP, RE, SC,\
+    \ TF, VS"
+  Variable: "--SEQ"
+  Plain_Text: "Within a general-observation-class dataset, (USUBJID, POOLID, --SEQ)\
+    \ does not repeat among records that identify a subject or a pool."
+  Severity: "Error"
+  Rationale: "The routed --SEQ uniqueness for every SEND general-observation-class\
+    \ domain without an instance of its own (BG, DS, MI, OM, PM, SC, TF and sponsor-defined\
+    \ domains); the thirteen domains with one are excluded; SE, CO and the trial-design\
+    \ datasets carry theirs (COREJ-SEND-0652, 0335, 0021, 0039). SEND rule 1: the\
+    \ grain is a subject or a pool, so POOLID sits in the key (absent ⇒ the subject\
+    \ key); a record with neither is COREJ-SEND-3318's. 3.0 states the key in §3.2.1.1\
+    \ (STUDYID, USUBJID or POOLID, DOMAIN, and --SEQ); 3.1 / 3.1.1 in §4.2.8."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3330"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3330"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3330"
+        Version: "1"
+      Version: "1.0"

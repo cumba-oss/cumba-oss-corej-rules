@@ -1,0 +1,58 @@
+Core:
+  Id: "COREJ-SEND-0601"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when more than one DM record has the same USUBJID."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+Check:
+  expression: >-
+    not is_unique_set([USUBJID])
+Outcome:
+  Message: "More than one DM record has this USUBJID; DM holds one record per subject,\
+    \ and no more than one animal may have the same USUBJID within a submission."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "USUBJID"
+  Plain_Text: "USUBJID must not repeat within the DM dataset."
+  Severity: "Error"
+  Rationale: "The structure line is the dataset's key; §4.2.3 states the same from\
+    \ the identifier's side (two animals sharing a USUBJID show in DM as two records\
+    \ with one USUBJID). Within one study's DM both sentences reduce to the same test,\
+    \ so the H3 lead and the §4.2.3 candidate are merged here. DM has no POOLID: the\
+    \ subject key is USUBJID alone."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0601"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0601"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0601"
+        Version: "1"
+      Version: "1.0"

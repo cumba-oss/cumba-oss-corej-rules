@@ -1,0 +1,69 @@
+Core:
+  Id: "COREJ-SEND-1801"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when more than one VS record for a subject has the same\
+  \ combination of VSTESTCD, VSDTC, VISITDY, VSNOMDY, VSTPTREF, VSTPTNUM, VSTPT, VSELTM\
+  \ and VSDRVFL, a variable absent from the dataset being left out of the combination."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "VS"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "VSTESTCD"
+Check:
+  expression: >-
+    not is_unique_set([USUBJID, VSTESTCD, VSDTC, VISITDY, VSNOMDY, VSTPTREF, VSTPTNUM, VSTPT,
+    VSELTM, VSDRVFL])
+Outcome:
+  Message: "More than one VS record for this subject has the same VSTESTCD and the\
+    \ same timing (VSDTC, VISITDY, VSNOMDY, VSTPTREF, VSTPTNUM, VSTPT, VSELTM) and\
+    \ VSDRVFL; VS holds one record per measurement per observation time per subject."
+Source:
+  Class: "Findings"
+  Domain: "VS"
+  Variable: "VSTESTCD, VSDTC, VSTPTNUM"
+  Plain_Text: "Two VS records of one subject must not agree on test, date/time, planned\
+    \ study day, nominal day, time point reference, time point, elapsed time and derived\
+    \ flag."
+  Severity: "Error"
+  Rationale: "The structure line is the dataset's key. Observation time is the actual\
+    \ date/time where collected (VSDTC) and the planned time otherwise — 3.0 Example\
+    \ 2 has no VSDTC and tells its records apart only by VISITDY, VSTPTREF and VSTPTNUM;\
+    \ 3.1 / 3.1.1 Example 2 has a date without a time and tells them apart by the\
+    \ time point. So every timing variable is a member, and VSDRVFL is one because\
+    \ a derived record sits beside its sources at the same time (3.0 Example 1 rows\
+    \ 3, 6). An absent Perm member is dropped and the key regroups on the rest (COREJ-SDTM-0603's\
+    \ reading). VSPOS / VSLOC are not members (the SDTM Q115 question). VS has no\
+    \ POOLID in any version, so the key is the subject's."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1801"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1801"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1801"
+        Version: "1"
+      Version: "1.0"

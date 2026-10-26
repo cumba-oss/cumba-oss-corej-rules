@@ -1,0 +1,75 @@
+Core:
+  Id: "COREJ-SEND-3927"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when RELREC declares RELTYPE ONE for a dataset and that\
+  \ dataset has more than one record with the same USUBJID and the same populated\
+  \ value of the variable IDVAR names."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RELREC"
+Requirements:
+  Variables:
+    All:
+    - "RDOMAIN"
+    - "IDVAR"
+    - "RELTYPE:C"
+Check:
+  expression: >-
+    RELTYPE == "ONE" and referenced_key_is_unique(RDOMAIN, keep_missings=false, key_variable=IDVAR,
+    keys=[USUBJID]) == false
+Outcome:
+  Message: "RELREC declares RELTYPE 'ONE' for the dataset in RDOMAIN, but that dataset\
+    \ has more than one record with the same USUBJID and value of the variable in\
+    \ IDVAR; a dataset on the ONE side holds only one record per IDVAR value within\
+    \ a subject."
+  Output_Variables:
+  - "RELID"
+Source:
+  Class: "Relationship"
+  Domain: "RELREC"
+  Variable: "RELTYPE"
+  Plain_Text: "When RELREC relates datasets and declares RELTYPE = \"ONE\" for one\
+    \ of them, that dataset holds at most one record within USUBJID for each populated\
+    \ value of the variable IDVAR names."
+  Severity: "Warning"
+  Rationale: "The SEND twin of COREJ-SDTM-1153. In both combinations that involve\
+    \ it the ONE side is defined by one record per IDVAR value within a subject, and\
+    \ the declaration defines how a merge/join would be written. Only rows declaring\
+    \ RELTYPE = \"ONE\" are judged; the dataset RDOMAIN names and its IDVAR column\
+    \ are read (a dataset not submitted decides nothing). A record whose IDVAR value\
+    \ is blank links nothing (owner Q169) and is never counted (Q165: keep_missings=false).\
+    \ A pooled record takes no part in a domain-to-domain relationship (RELREC assumption\
+    \ 4b, 3.1.1 / 3.1): records of two pools that share an IDVAR value are silent\
+    \ (review W4-B M2). SENDIG 3.0 says nothing of pools in RELREC. Roles: RELTYPE\
+    \ a TRIGGER, RDOMAIN / IDVAR OPERANDS, all gated (R-4.11)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3927"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3927"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3927"
+        Version: "1"
+      Version: "1.0"

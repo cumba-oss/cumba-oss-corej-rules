@@ -1,0 +1,63 @@
+Core:
+  Id: "COREJ-SEND-2419"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the date portions of MIDTC and of the subject's\
+  \ DSSTDTC in DS are both complete and differ."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MI"
+Requirements:
+  Variables:
+    All:
+    - "MIDTC"
+    - "USUBJID"
+    - "DS.DSSTDTC"
+    All_Or_None:
+    - - "USUBJID"
+      - "DS.USUBJID"
+  Datasets:
+  - "DS"
+Match_Datasets:
+- Name: "DS"
+  Keys:
+  - "USUBJID"
+Check:
+  expression: >-
+    is_complete_date_part(MIDTC) and is_complete_date_part(DS.DSSTDTC) and date(MIDTC) !=
+    date(DS.DSSTDTC)
+Outcome:
+  Message: "MIDTC is not the date of the subject's disposition in DS; the date/time\
+    \ of the subject disposition in DS is used to populate MIDTC."
+Source:
+  Class: "Findings"
+  Domain: "MI"
+  Variable: "MIDTC"
+  Plain_Text: "Where the date portions of MIDTC and of the subject's DS.DSSTDTC are\
+    \ both complete, they must be the same date."
+  Severity: "Error"
+  Rationale: "As MA COREJ-SEND-2188: assumption 2 states it without condition; DS\
+    \ holds one record per subject, so the join is one-to-one; dates are compared,\
+    \ not times. No 3.0 leg (AMEND, lesson 5): 3.0 assumption 2 reads \"MIDTC is used\
+    \ for the date/time of the collection of the specimen\" (§6.3.8.1 p. 107:12)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2419"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2419"
+        Version: "1"
+      Version: "1.0"

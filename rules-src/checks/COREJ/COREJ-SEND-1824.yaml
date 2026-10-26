@@ -1,0 +1,78 @@
+Core:
+  Id: "COREJ-SEND-1824"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when VSDY is populated, the date portions of VSDTC and\
+  \ of the subject's RFSTDTC in DM are both complete, and VSDY differs from the study\
+  \ day derived from them."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "VS"
+Requirements:
+  Variables:
+    All:
+    - "VSDY"
+    - "VSDTC"
+    - "USUBJID"
+    - "DM.RFSTDTC"
+    All_Or_None:
+    - - "USUBJID"
+      - "DM.USUBJID"
+  Datasets:
+  - "DM"
+Match_Datasets:
+- Name: "DM"
+  Keys:
+  - "USUBJID"
+Bindings:
+- name: "$value_dy_algorithm"
+  expression: "dy(VSDTC, DM.RFSTDTC)"
+Check:
+  expression: >-
+    not empty(VSDY) and is_complete_date_part(VSDTC) and is_complete_date_part(DM.RFSTDTC) and VSDY
+    != $value_dy_algorithm
+Outcome:
+  Message: "VSDY differs from the study day derived from VSDTC and the subject's RFSTDTC;\
+    \ the study day is the date portion of VSDTC minus the date portion of RFSTDTC,\
+    \ plus one when on or after RFSTDTC, with no day 0."
+Source:
+  Class: "Findings"
+  Domain: "VS"
+  Variable: "VSDY"
+  Plain_Text: "Where the date portions of VSDTC and of the subject's DM.RFSTDTC are\
+    \ both complete, a populated VSDY must equal the study day the IG's algorithm\
+    \ derives from them."
+  Severity: "Error"
+  Rationale: "The cell fixes the reference; §4.4.4 gives the formula, which dy() implements.\
+    \ Keyed to DM on USUBJID; skips without DM. The date-portion gates judge only\
+    \ what the algorithm reads. VS has no POOLID in any version, so no pooled grain\
+    \ is owed (SEND rule 1)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1824"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1824"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1824"
+        Version: "1"
+      Version: "1.0"

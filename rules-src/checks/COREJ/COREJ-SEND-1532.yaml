@@ -1,0 +1,50 @@
+Core:
+  Id: "COREJ-SEND-1532"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EGENINT is populated with a value that is not a\
+  \ valid ISO 8601 duration, a leading minus sign allowed."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EG"
+Requirements:
+  Variables:
+    All:
+    - "EGENINT"
+Check:
+  expression: >-
+    not empty(EGENINT) and not is_valid_duration(EGENINT, negative=true)
+Outcome:
+  Message: "EGENINT is not a valid ISO 8601 duration; the planned end of the assessment\
+    \ interval is represented as an ISO 8601 duration (for example 'PT8H' or '-PT15M')."
+Source:
+  Class: "Findings"
+  Domain: "EG"
+  Variable: "EGENINT"
+  Plain_Text: "EGENINT, when populated, must be a valid ISO 8601 duration; a leading\
+    \ minus sign is allowed."
+  Severity: "Error"
+  Rationale: "A declared duration format relative to EGTPTREF; Example 2 prints -PT1H\
+    \ (a start before the dose), so negative=true. EGENINT is absent from the 3.0\
+    \ table."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1532"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1532"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,52 @@
+Core:
+  Id: "COREJ-SEND-2154"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when LBDTC, LBDY and LBNOMDY are all empty or absent\
+  \ on an LB record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "LB"
+Check:
+  expression: >-
+    empty(LBDTC) and empty(LBDY) and empty(LBNOMDY)
+Outcome:
+  Message: "This LB record has no LBDTC, no LBDY and no LBNOMDY; where LBDTC and LBDY\
+    \ are not collected, LBNOMDY must be populated."
+  Message_Folded: "LBNOMDY absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: This LB record has no LBDTC,\
+    \ no LBDY and no LBNOMDY; where LBDTC and LBDY are not collected, LBNOMDY must\
+    \ be populated."
+  Keep_Row_Findings:
+  - "LBDTC"
+  - "LBDY"
+Source:
+  Class: "Findings"
+  Domain: "LB"
+  Variable: "LBNOMDY"
+  Plain_Text: "An LB record with neither LBDTC nor LBDY must carry LBNOMDY."
+  Severity: "Error"
+  Rationale: "As CL COREJ-SEND-0951: LBNOMDY the SUBJECT (folded when absent); LBDTC\
+    \ and LBDY TRIGGERs whose absent reading is intended. 3.0 names VISITDY: the sibling\
+    \ entry."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2154"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2154"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,29 @@
+#!RuleTest
+#test COREJ-SEND-0964 expect=violation domain=DD
+#note "the IG prints the values in mixed case: DSDECOD Planned interim sacrifice"
+#library-ref standard=sendig version=3-0
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset DD
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col DDSEQ    type=Num
+col DDTESTCD type=Char
+col DDORRES  type=Char
+---
+123456 | DD | S1 | 1 | DEATHD | Inflammation
+---
+dataset DS
+col STUDYID type=Char
+col USUBJID type=Char
+col DOMAIN  type=Char
+col DSSEQ   type=Num
+col DSTERM  type=Char
+col DSDECOD type=Char
+col VISITDY type=Num
+col DSSTDTC type=Char
+---
+123456 | S1 | DS | 1 | Interim sacrifice | Planned interim sacrifice | 14 | 1996-01-10
+---

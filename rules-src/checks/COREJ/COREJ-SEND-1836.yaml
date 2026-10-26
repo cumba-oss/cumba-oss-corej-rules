@@ -1,0 +1,62 @@
+Core:
+  Id: "COREJ-SEND-1836"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when VSORRES holds a numeric value and VSORRESU is empty\
+  \ or absent."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "VS"
+Requirements:
+  Variables:
+    All:
+    - "VSORRES"
+Check:
+  expression: >-
+    not empty(VSORRES) and is_numeric(VSORRES) and empty(VSORRESU)
+Outcome:
+  Message: "VSORRESU is empty although VSORRES holds a numeric value; a numeric VSORRES\
+    \ should carry its unit in VSORRESU."
+  Message_Folded: "VSORRESU absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: VSORRESU is empty although\
+    \ VSORRES holds a numeric value; a numeric VSORRES should carry its unit in VSORRESU."
+Source:
+  Class: "Findings"
+  Domain: "VS"
+  Variable: "VSORRESU"
+  Plain_Text: "Where VSORRES holds a numeric value, VSORRESU should be populated."
+  Severity: "Warning"
+  Rationale: "A numeric vital sign without a unit cannot be compared or converted;\
+    \ the IG defines VSORRESU as the unit for the original result and prints a unit\
+    \ beside every numeric result. VSORRESU is the SUBJECT, ungated with Message folded;\
+    \ VSORRES a gated TRIGGER. SDTM COREJ-SDTM-0616 is the same shape."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1836"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1836"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1836"
+        Version: "1"
+      Version: "1.0"

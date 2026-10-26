@@ -1,0 +1,56 @@
+Core:
+  Id: "COREJ-SEND-1373"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PPTPTREF and PPRFTDTC are populated and the PP records\
+  \ of the same subject or pool with that PPTPTREF carry more than one PPRFTDTC."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PP"
+Requirements:
+  Variables:
+    All:
+    - "PPTPTREF"
+    - "PPRFTDTC"
+Check:
+  expression: >-
+    not empty(PPTPTREF) and not empty(PPRFTDTC) and has_multiple_values_for(PPRFTDTC, PPTPTREF,
+    keep_missings=false, within=[[USUBJID, POOLID]])
+Outcome:
+  Message: "PPTPTREF names more than one reference date/time (PPRFTDTC) within this\
+    \ subject or pool; PPTPTREF must identify a unique dose, and PPRFTDTC is the date/time\
+    \ of that reference time point."
+Source:
+  Class: "Findings"
+  Domain: "PP"
+  Variable: "PPRFTDTC"
+  Plain_Text: "Within one subject or pool, the PP records that share a PPTPTREF carry\
+    \ one PPRFTDTC."
+  Severity: "Error"
+  Rationale: "A reference that identifies a unique dose has one date/time; one PPTPTREF\
+    \ with two PPRFTDTC values within a subject or pool names two doses. The unique-dose\
+    \ sentence is the PC assumption 5b's, written for --TPTREF, and assumption 5 (p.\
+    \ 125:48–50) makes PPNOMDY + PPTPTREF the same grouping as PCNOMDY + PCTPTREF,\
+    \ so it binds PPTPTREF too — the twin of PC COREJ-SEND-1231 (review W1-B M2, DEFECTS\
+    \ S13). No 3.1 / 3.0 leg, as for 1231: the PPRFTDTC / PPTPTREF cells alone (3.1\
+    \ p. 128:19–23, 3.0 p. 132:46–50) define the date/time of the named point and\
+    \ do not make the name unique across profiles, and the PP values \"should be the\
+    \ same as that in PCRFTDTC for related records\" — where 3.1 / 3.0 name PCTPTREF\
+    \ \"Most Recent Dose\" (3.1 p. 123:7–8, 3.0 p. 126:57), a different dose per profile;\
+    \ the unique-dose sentence is new at 3.1.1 (Q70 (a)). 3.1.1 §6.3.13.3 (p. 148:5–\
+    7) and PP assumption 4 allow PPRFTDTC to be empty or a date only for sparse pools;\
+    \ blanks are not judged. Grouped by USUBJID and POOLID (SEND rule 1). Roles: PPTPTREF\
+    \ a KEY, PPRFTDTC the SUBJECT (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1373"
+        Version: "1"
+      Version: "1.0"

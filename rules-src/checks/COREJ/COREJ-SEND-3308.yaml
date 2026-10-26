@@ -1,0 +1,73 @@
+Core:
+  Id: "COREJ-SEND-3308"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the DOMAIN value of a record differs from the name\
+  \ of the dataset that holds it (SUPP--, RELREC and POOLDEF excepted)."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Exclude:
+    - "BW"
+    - "CL"
+    - "CO"
+    - "CV"
+    - "DD"
+    - "DM"
+    - "EG"
+    - "EX"
+    - "FW"
+    - "MA"
+    - "MI"
+    - "PC"
+    - "PM"
+    - "PP"
+    - "RE"
+    - "SC"
+    - "SE"
+    - "TF"
+    - "VS"
+    - "SUPP--"
+    - "RELREC"
+    - "POOLDEF"
+Requirements:
+  Variables:
+    All:
+    - "DOMAIN"
+Check:
+  expression: >-
+    not empty(DOMAIN) and upper(ds_name()) != upper(DOMAIN)
+Outcome:
+  Message: "The DOMAIN value of this record is not the name of its dataset; SEND datasets\
+    \ are named to be consistent with the domain code."
+Source:
+  Domain: "ALL except BW, CL, CO, CV, DD, DM, EG, EX, FW, MA, MI, PC, PM, PP, RE,\
+    \ SC, SE, TF, VS, SUPP--, RELREC, POOLDEF"
+  Variable: "DOMAIN"
+  Plain_Text: "The dataset name equals the domain code its records carry in DOMAIN\
+    \ (RELREC, SUPP-- and POOLDEF excepted)."
+  Severity: "Error"
+  Rationale: "\"the Demographics (DM) dataset is named dm.xpt\": the file name is\
+    \ the domain code. The exceptions §4.1.4 names (RELREC §8.2, SUPP-- §8.3, POOLDEF\
+    \ §8.5) are excluded by scope; none of them carries DOMAIN. SENDIG defines no\
+    \ split datasets, so the whole name is compared, case-insensitively (the file\
+    \ name is lower case). 3.0 says normally: COREJ-SEND-3309."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3308"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3308"
+        Version: "1"
+      Version: "1.0"

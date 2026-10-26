@@ -1,0 +1,57 @@
+Core:
+  Id: "COREJ-SEND-3030"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable's Origin in the Define-XML is none of\
+  \ COLLECTED, DERIVED, OTHER or NOT AVAILABLE (case-insensitive)."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    not empty(var_origin_type("DEFINE")) and upper(var_origin_type("DEFINE")) not in ["COLLECTED",
+    "DERIVED", "OTHER", "NOT AVAILABLE"]
+Outcome:
+  Message: "The Origin declared for this variable is not one of the SENDIG origin\
+    \ terms COLLECTED, DERIVED, OTHER and NOT AVAILABLE."
+Source:
+  Domain: "ALL"
+  Variable: "every variable the Define-XML describes"
+  Plain_Text: "A variable-level Origin must be one of COLLECTED, DERIVED, OTHER and\
+    \ NOT AVAILABLE."
+  Severity: "Error"
+  Rationale: "The four terms of §3.2.2.1, compared case-folded (Define-XML 2.1 writes\
+    \ Collected, Not Available). Define-XML 2.1's Assigned, Protocol and Predecessor\
+    \ (and 2.0's CRF, eDT) are not SENDIG terms and are reported — the IG states its\
+    \ own list beside \"The Define-XML specification lists allowable values\"; the\
+    \ conflict is drafted upstream, the rule follows the IG (Q140 caps at the IG,\
+    \ not below it)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3030"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3030"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3030"
+        Version: "1"
+      Version: "1.0"

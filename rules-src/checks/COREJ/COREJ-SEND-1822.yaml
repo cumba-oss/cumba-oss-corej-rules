@@ -1,0 +1,58 @@
+Core:
+  Id: "COREJ-SEND-1822"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when VSELTM is populated with a value that is not an\
+  \ ISO 8601 duration."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "VS"
+Requirements:
+  Variables:
+    All:
+    - "VSELTM"
+Check:
+  expression: >-
+    not empty(VSELTM) and not is_valid_duration(VSELTM, negative=true)
+Outcome:
+  Message: "VSELTM is not an ISO 8601 duration; the IG represents VSELTM as an ISO\
+    \ 8601 duration."
+Source:
+  Class: "Findings"
+  Domain: "VS"
+  Variable: "VSELTM"
+  Plain_Text: "VSELTM, when populated, must be an ISO 8601 duration (a leading minus\
+    \ sign allowed)."
+  Severity: "Error"
+  Rationale: "A declared format whose example is negative (-PT15M): negative=true.\
+    \ Example 2 prints PT0.5H (a decimal fraction on the lowest-order component, which\
+    \ ISO 8601 allows); the stamp pins it silent."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1822"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1822"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1822"
+        Version: "1"
+      Version: "1.0"

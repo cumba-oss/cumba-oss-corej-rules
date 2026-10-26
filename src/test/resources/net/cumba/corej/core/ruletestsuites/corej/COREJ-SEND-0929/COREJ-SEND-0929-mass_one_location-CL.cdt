@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SEND-0929 expect=noViolation domain=CL
+#note "MASS 1 seen twice at one location, MASS 2 elsewhere; another subject reuses MASS 1"
+#library-ref standard=sendig version=3-1
+#runLevel Info
+#expectViolationCount 0
+dataset CL
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col POOLID   type=Char
+col CLSEQ    type=Num
+col CLSPID   type=Char
+col CLTESTCD type=Char
+col CLLOC    type=Char
+---
+ABC1 | CL | ABC1-1001 |  | 1 | MASS 1 | CS | Flank, Left
+ABC1 | CL | ABC1-1001 |  | 2 | MASS 1 | CS | Flank, Left
+ABC1 | CL | ABC1-1001 |  | 3 | MASS 2 | CS | Neck
+ABC1 | CL | ABC1-1002 |  | 1 | MASS 1 | CS | Neck
+---

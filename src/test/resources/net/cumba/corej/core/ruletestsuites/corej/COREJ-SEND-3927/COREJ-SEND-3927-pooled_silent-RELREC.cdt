@@ -1,0 +1,42 @@
+#!RuleTest
+#test COREJ-SEND-3927 expect=noViolation domain=RELREC
+#note "IG-true (RELREC 4b, 3.1.1 p. 225:6): PC records of pools P1 and P2 share PCGRPID G1; pooled records take no part in a domain-to-domain relationship - silent; fails until the engine pack lands (held, EF1)"
+# FIX-D PIN (derived from the Check and the IG before the run): noViolation
+#library standard=sendig version=3-1-1
+#runLevel Info
+dataset RELREC class=RELATIONSHIP
+col STUDYID type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col POOLID type=Char
+col IDVAR type=Char
+col IDVARVAL type=Char
+col RELTYPE type=Char
+col RELID type=Char
+---
+S1 | PC |  |  | PCGRPID |  | ONE | R1
+S1 | PP |  |  | PPGRPID |  | MANY | R1
+---
+dataset PC
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col POOLID type=Char
+col PCSEQ type=Num
+col PCGRPID type=Char
+col PCTESTCD type=Char
+---
+S1 | PC |  | P1 | 1 | G1 | DRUGA
+S1 | PC |  | P2 | 2 | G1 | DRUGA
+---
+dataset PP
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col POOLID type=Char
+col PPSEQ type=Num
+col PPGRPID type=Char
+col PPTESTCD type=Char
+---
+S1 | PP |  | P1 | 1 | G1 | AUCLST
+---

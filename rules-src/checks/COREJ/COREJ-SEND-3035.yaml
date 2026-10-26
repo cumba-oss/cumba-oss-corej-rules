@@ -1,0 +1,54 @@
+Core:
+  Id: "COREJ-SEND-3035"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable's label differs from the label declared\
+  \ for it in the Define-XML."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    not empty(var_name("DEFINE")) and not empty(var_label()) and var_label("DEFINE") != var_label()
+Outcome:
+  Message: "This variable's label differs from the label declared for it in the Define-XML;\
+    \ the variable-level metadata describes the variables used in the dataset, their\
+    \ label included."
+Source:
+  Domain: "ALL"
+  Variable: "every variable the Define-XML describes"
+  Plain_Text: "The label of a dataset variable must be the label its Define-XML description\
+    \ declares."
+  Severity: "Error"
+  Rationale: "Merges FDA-SD1324 (the same constraint, from the dataset side). An unlabelled\
+    \ column is not tested (guard; the empty label is not a disagreement the metadata\
+    \ can resolve)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3035"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3035"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3035"
+        Version: "1"
+      Version: "1.0"

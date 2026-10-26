@@ -1,0 +1,60 @@
+Core:
+  Id: "COREJ-SEND-1064"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when BGDY and BGENDY are both populated and BGDY is greater\
+  \ than BGENDY."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "BG"
+Requirements:
+  Variables:
+    All:
+    - "BGDY:N"
+    - "BGENDY:N"
+Check:
+  expression: >-
+    not empty(BGDY) and not empty(BGENDY) and BGDY > BGENDY
+Outcome:
+  Message: "BGENDY is less than BGDY; BGDY is the study day of the start and BGENDY\
+    \ of the end of the weight interval, so the end cannot precede the start."
+Source:
+  Class: "Findings"
+  Domain: "BG"
+  Variable: "BGENDY"
+  Plain_Text: "Where BGDY and BGENDY are both populated, BGENDY must not be less than\
+    \ BGDY."
+  Severity: "Error"
+  Rationale: "The study days of one interval keep its order (the study-day algorithm\
+    \ is monotonic, with no day 0). The census's 3.0 cite (§6.3.2.2 p. 67:71) is the\
+    \ 3.1 page:line; the 3.0 cells are p. 66:19 and 66:25. 3.0 Example 1 prints neither\
+    \ column, so the 3.0 stamp skips."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1064"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1064"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1064"
+        Version: "1"
+      Version: "1.0"

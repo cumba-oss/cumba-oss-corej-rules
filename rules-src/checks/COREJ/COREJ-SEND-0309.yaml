@@ -1,0 +1,59 @@
+Core:
+  Id: "COREJ-SEND-0309"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a RELREC record has RELTYPE populated and IDVAR\
+  \ names a --SEQ variable."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RELREC"
+Requirements:
+  Variables:
+    All:
+    - "RELTYPE"
+    - "IDVAR:C"
+Check:
+  expression: >-
+    not empty(RELTYPE) and IDVAR =~ /^[A-Z]{2}SEQ$/
+Outcome:
+  Message: "IDVAR names a --SEQ variable on a domain-to-domain RELREC row (RELTYPE\
+    \ populated); --SEQ cannot be used there, because it has meaning only within a\
+    \ subject within a domain."
+Source:
+  Class: "Relationship"
+  Domain: "RELREC"
+  Variable: "IDVAR"
+  Plain_Text: "On a RELREC row with RELTYPE populated, IDVAR is not a --SEQ variable."
+  Severity: "Error"
+  Rationale: "A --SEQ IDVAR is two letters of domain prefix and SEQ. Roles: IDVAR\
+    \ the SUBJECT, gated (a regex leaf; Req); RELTYPE a TRIGGER read by a positive\
+    \ leaf (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0309"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0309"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0309"
+        Version: "1"
+      Version: "1.0"

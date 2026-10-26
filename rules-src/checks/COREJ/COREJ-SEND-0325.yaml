@@ -1,0 +1,57 @@
+Core:
+  Id: "COREJ-SEND-0325"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a SUPP-- record with RDOMAIN 'DM' has IDVAR or\
+  \ IDVARVAL populated."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SUPP--"
+Requirements:
+  Variables:
+    All:
+    - "RDOMAIN:C"
+Check:
+  expression: >-
+    RDOMAIN == "DM" and (not empty(IDVAR) or not empty(IDVARVAL))
+Outcome:
+  Message: "This SUPP-- record relates to DM but has IDVAR or IDVARVAL populated;\
+    \ DM has one record per subject, so IDVAR and IDVARVAL will be empty on a DM qualifier."
+Source:
+  Domain: "SUPP--"
+  Variable: "IDVAR"
+  Plain_Text: "A SUPP-- record related to Demographics (RDOMAIN = \"DM\") has IDVAR\
+    \ and IDVARVAL empty."
+  Severity: "Warning"
+  Rationale: "Roles: RDOMAIN a TRIGGER read by a positive leaf (2-2); IDVAR, IDVARVAL\
+    \ SUBJECTs read by not empty."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0325"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0325"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0325"
+        Version: "1"
+      Version: "1.0"

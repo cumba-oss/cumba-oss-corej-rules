@@ -1,0 +1,60 @@
+Core:
+  Id: "COREJ-SEND-0933"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when CLRESCAT is populated and equals CLTEST on the\
+  \ same CL record."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "CL"
+Requirements:
+  Variables:
+    All:
+    - "CLRESCAT"
+    - "CLTEST"
+Check:
+  expression: >-
+    not empty(CLRESCAT) and CLRESCAT == CLTEST
+Outcome:
+  Message: "CLRESCAT duplicates CLTEST on this record; CLRESCAT is a post-collection\
+    \ categorization of results and should not be a duplication of CLTEST, which is\
+    \ a category at the time of collection."
+Source:
+  Class: "Findings"
+  Domain: "CL"
+  Variable: "CLRESCAT"
+  Plain_Text: "CLRESCAT should not carry the same value as CLTEST on the same record."
+  Severity: "Warning"
+  Rationale: "One sentence, two operands: split from 0934 so that each operand is\
+    \ gated (R-4.11) and an absent CLSCAT does not withhold the CLTEST arm. Only literal\
+    \ duplication is detectable."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0933"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0933"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0933"
+        Version: "1"
+      Version: "1.0"

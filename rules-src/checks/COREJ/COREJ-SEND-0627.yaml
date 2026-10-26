@@ -1,0 +1,61 @@
+Core:
+  Id: "COREJ-SEND-0627"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the DM records of one trial set (SETCD) carry more\
+  \ than one SPECIES value."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "SPECIES"
+    - "SETCD"
+Check:
+  expression: >-
+    is_inconsistent_across_dataset(SPECIES, keys=[SETCD])
+Outcome:
+  Message: "SPECIES differs among the subjects of this trial set (SETCD); a trial\
+    \ set is a collection of subjects with a common set of parameters, including inherent\
+    \ characteristics."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "SPECIES"
+  Plain_Text: "All DM records with the same SETCD must carry the same SPECIES."
+  Severity: "Error"
+  Rationale: "3.1.1 / 3.1 add (Assumption 6, p. 47:18–19) TX can have multiple species\
+    \ and/or strains if they are different by set, i.e. species and strain are set\
+    \ parameters. The minority records of a mixed set are reported; empty SPECIES\
+    \ is not judged. The census gave the MISS 3.1 and 3.1.1 legs; 3.0 states the trial-set\
+    \ definition in the same words, so its leg is grounded too."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0627"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0627"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0627"
+        Version: "1"
+      Version: "1.0"

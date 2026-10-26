@@ -1,0 +1,52 @@
+Core:
+  Id: "COREJ-SEND-1623"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when CVSTINT is populated and CVTPTREF is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CV"
+Requirements:
+  Variables:
+    All:
+    - "CVSTINT"
+Check:
+  expression: >-
+    not empty(CVSTINT) and empty(CVTPTREF)
+Outcome:
+  Message: "CVSTINT is populated but CVTPTREF is empty; CVSTINT is relative to the\
+    \ time point reference CVTPTREF, so CVTPTREF must be populated wherever CVSTINT\
+    \ is."
+  Message_Folded: "CVTPTREF absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: CVSTINT is populated\
+    \ but CVTPTREF is empty; CVSTINT is relative to the time point reference CVTPTREF,\
+    \ so CVTPTREF must be populated wherever CVSTINT is."
+Source:
+  Class: "Findings"
+  Domain: "CV"
+  Variable: "CVTPTREF"
+  Plain_Text: "Where CVSTINT is populated, CVTPTREF must be populated."
+  Severity: "Error"
+  Rationale: "CVSTINT is defined relative to CVTPTREF (Q80, as CL COREJ-SEND-0949);\
+    \ CVTPTREF the SUBJECT (folded). One operand per entry (lesson 6)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1623"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1623"
+        Version: "1"
+      Version: "1.0"

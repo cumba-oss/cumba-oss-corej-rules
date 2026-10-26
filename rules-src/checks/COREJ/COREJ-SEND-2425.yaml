@@ -1,0 +1,49 @@
+Core:
+  Id: "COREJ-SEND-2425"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when FOCID is populated with a value made only of digits."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "MI"
+Requirements:
+  Variables:
+    All:
+    - "FOCID:C"
+Check:
+  expression: >-
+    not empty(FOCID) and FOCID =~ /^[0-9]+$/
+Outcome:
+  Message: "FOCID is a bare number; the value in FOCID should have semantic value\
+    \ — \"1\" is not considered adequate, \"Injection site 1\" is acceptable."
+Source:
+  Class: "Findings"
+  Domain: "MI"
+  Variable: "FOCID"
+  Plain_Text: "FOCID, when populated, should not consist of digits only."
+  Severity: "Warning"
+  Rationale: "The assumption names the inadequate shape itself (\"1\"); a value of\
+    \ digits only has no semantic value. Other values without meaning are not decidable\
+    \ (under-reporting). 3.0 MI has no FOCID (RETIRE-GATE-AB)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2425"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2425"
+        Version: "1"
+      Version: "1.0"

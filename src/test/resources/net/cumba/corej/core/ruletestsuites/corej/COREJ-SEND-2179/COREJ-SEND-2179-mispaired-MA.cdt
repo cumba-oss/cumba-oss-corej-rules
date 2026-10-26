@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SEND-2179 expect=violation domain=MA
+#note "rows 2 and 4 pair a code with the other name"
+#library-ref standard=sendig version=3-1
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=4
+dataset MA
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col MATESTCD type=Char
+col MATEST   type=Char
+---
+123456 | MA | 123456-1001 | GROSPATH | Gross Pathological Examination
+123456 | MA | 123456-1001 | GROSPATH | Clinical Signs Follow-up
+123456 | MA | 123456-1001 | CLSFUP | Clinical Signs Follow-up
+123456 | MA | 123456-1001 | CLSFUP | gross pathological examination
+---

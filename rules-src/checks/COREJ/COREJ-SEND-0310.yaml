@@ -1,0 +1,68 @@
+Core:
+  Id: "COREJ-SEND-0310"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when RELREC records with RELTYPE populated and the same\
+  \ RELID name IDVAR variables with different roots."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RELREC"
+Requirements:
+  Variables:
+    All:
+    - "RELID"
+    - "IDVAR"
+    - "RELTYPE"
+Bindings:
+- name: "$idvar_root_runs"
+  expression: "collapse_runs(substring(sequence(IDVAR, group=[RELID], filter=(not\
+    \ empty(RELTYPE) and not empty(IDVAR))), 3))"
+Check:
+  expression: >-
+    not empty(RELTYPE) and not empty(IDVAR) and count($idvar_root_runs) > 1
+Outcome:
+  Message: "The IDVAR values of this domain-to-domain RELID have different roots;\
+    \ the root values for IDVAR are the same for all records with the same RELID."
+Source:
+  Class: "Relationship"
+  Domain: "RELREC"
+  Variable: "IDVAR"
+  Plain_Text: "All RELREC rows with RELTYPE populated and the same RELID name IDVARs\
+    \ with the same root (the name without its two-letter domain prefix)."
+  Severity: "Error"
+  Rationale: "The merge/join key is the root; two roots under one RELID give no join.\
+    \ The domain-to-domain rows of a RELID (RELTYPE and IDVAR populated) are read\
+    \ as one list (sequence(…, group=[RELID])), each IDVAR's root taken element-wise\
+    \ (substring(…, 3) drops the two-letter domain prefix) and equal neighbours collapsed\
+    \ (collapse_runs): more than one run means more than one root. Every domain-to-domain\
+    \ record of such a RELID is reported. Roles: IDVAR the SUBJECT, gated (Req); RELTYPE\
+    \ a TRIGGER read by a positive leaf (2-2); RELID the KEY (Req)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0310"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0310"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0310"
+        Version: "1"
+      Version: "1.0"

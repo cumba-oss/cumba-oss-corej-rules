@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SEND-2402 expect=violation domain=MI
+#note "rows 1-2: one finding in LIVER twice"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset MI
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col MITESTCD type=Char
+col MISPEC   type=Char
+col MIORRES  type=Char
+col MISTRESC type=Char
+---
+123 | MI | 123-01 | MIEXAM | LIVER | Necrosis, grade 2 | NECROSIS
+123 | MI | 123-01 | MIEXAM | LIVER | Necrosis, grade 2 | NECROSIS
+123 | MI | 123-01 | MIEXAM | LIVER | Necrosis, grade 3 | NECROSIS
+---

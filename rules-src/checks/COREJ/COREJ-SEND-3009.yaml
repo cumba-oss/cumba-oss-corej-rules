@@ -1,0 +1,56 @@
+Core:
+  Id: "COREJ-SEND-3009"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a variable's populated label is also the label\
+  \ of another variable in the same dataset."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Bindings:
+- name: "$dup_labels"
+  expression: "duplicate_label_variables()"
+Check:
+  expression: >-
+    not empty(var_label()) and upper(varname()) in upper($dup_labels)
+Outcome:
+  Message: "Another variable of this dataset carries the same label; a variable label\
+    \ should be unique for each variable in the dataset."
+Source:
+  Domain: "ALL"
+  Variable: "every variable"
+  Plain_Text: "Two variables of one dataset should not carry the same label."
+  Severity: "Warning"
+  Rationale: "Each column of a duplicated label reports. An empty label is not tested\
+    \ (guard): two unlabelled columns share no label to be read, and a missing label\
+    \ is not this sentence's defect."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3009"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3009"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3009"
+        Version: "1"
+      Version: "1.0"

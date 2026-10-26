@@ -1,0 +1,40 @@
+#!RuleTest
+#test COREJ-SEND-1377 expect=noViolation domain=PP
+#note "IG-example stamp: scenarios/igex-bases/PP-SENDIG-3.1.1.body (sha256 f6124cf2e524) — tools/stamp-igex.py; edit the base, not this file"
+# SENDIG 3.1.1 §6.3.12.2 PP Example 1, p. 129 (7 rows, as printed; rendered). The IG prints a PPNOMLBL column holding 1 / 28 and no PPNOMDY:
+#   Labels: every standard variable carries its SENDIG Library label (metadata-store product, by script; SEND fix pass FIX-D 2026-10-23, review W4-A M1) — the IG prints none.
+#   PPNOMLBL carried as printed, PPNOMDY (Exp) added empty, at its SDTM-model position before PPNOMLBL (SEND fix pass 2026-10-23: it stood after PPNOMLBL, a base artefact `COREJ-SEND-3301` reported). No PC table in this example (the PP-PC entries are walked in hand scenarios from §6.3.13.1).
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+dataset PP
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col PPSEQ    type=Num label="Sequence Number"
+col PPTESTCD type=Char label="Parameter Short Name"
+col PPTEST   type=Char label="Parameter Name"
+col PPCAT    type=Char label="Parameter Category"
+col PPSCAT   type=Char label="Parameter Subcategory"
+col PPORRES  type=Char label="Result or Findings as Collected"
+col PPORRESU type=Char label="Unit of the Original Result"
+col PPSTRESC type=Char label="Standardized Result in Character Format"
+col PPSTRESN type=Num label="Standardized Result in Numeric Format"
+col PPSTRESU type=Char label="Unit of the Standardized Result"
+col PPSTAT   type=Char label="Completion Status"
+col PPREASND type=Char label="Reason Not Done"
+col PPSPEC   type=Char label="Specimen Material Type"
+col PPNOMDY  type=Num label="Nominal Study Day for Tabulations"
+col PPNOMLBL type=Char label="Label for Nominal Study Day"
+col PPTPTREF type=Char label="Time Point Reference"
+col PPRFTDTC type=Char label="Date/Time of Reference Point"
+col PPSTINT  type=Char label="Start of Assessment Interval"
+col PPENINT  type=Char label="End of Assessment Interval"
+---
+ABC-123 | PP | ABC-123-1001 | 1 | AUCINT | AUC from T1 to T2 | XYZ-123 |  | 271 | h*ng/mL | 271 | 271 | h*ng/mL |  |  | PLASMA |  | 1 | Day 1 Dose | 2018-01-01T09:50:36 | PT0H | PT24H
+ABC-123 | PP | ABC-123-1001 | 2 | AUCLST | AUC to Last Nonzero Conc | XYZ-123 |  | 271 | h*ng/mL | 271 | 271 | h*ng/mL |  |  | PLASMA |  | 1 | Day 1 Dose | 2018-01-01T09:50:36 |  | 
+ABC-123 | PP | ABC-123-1001 | 3 | TLST | Time of Last Nonzero Conc | XYZ-123 |  | 24 | h | 24 | 24 | h |  |  | PLASMA |  | 1 | Day 1 Dose | 2018-01-01T09:50:36 |  | 
+ABC-123 | PP | ABC-123-1001 | 4 | AUCINT | AUC from T1 to T2 | XYZ-123 |  | 270 | h*ng/mL | 270 | 270 | h*ng/mL |  |  | PLASMA |  | 28 | Day 28 Dose | 2018-01-28T09:55:14 | PT0H | PT24H
+ABC-123 | PP | ABC-123-1001 | 5 | AUCINT | AUC from T1 to T2 | XYZ-123 |  | 324 | h*ng/mL | 324 | 324 | h*ng/mL |  |  | PLASMA |  | 28 | Day 28 Dose | 2018-01-28T09:55:14 | PT0H | PT72H
+ABC-123 | PP | ABC-123-1001 | 6 | AUCLST | AUC to Last Nonzero Conc | XYZ-123 |  | 324 | h*ng/mL | 324 | 324 | h*ng/mL |  |  | PLASMA |  | 28 | Day 28 Dose | 2018-01-28T09:55:14 |  | 
+ABC-123 | PP | ABC-123-1001 | 7 | TLST | Time of Last Nonzero Conc | XYZ-123 |  | 72 | h | 72 | 72 | h |  |  | PLASMA |  | 28 | Day 28 Dose | 2018-01-28T09:55:14 |  | 
+---

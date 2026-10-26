@@ -1,0 +1,60 @@
+Core:
+  Id: "COREJ-SEND-0026"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the light cycle parameter (TXPARMCD equal to 'LIGHT')\
+  \ has a TXVAL that is not two numbers separated by a slash, written nn/nn or nn\
+  \ / nn."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TX"
+Requirements:
+  Variables:
+    All:
+    - "TXPARMCD:C"
+    - "TXVAL:C"
+Check:
+  expression: >-
+    TXPARMCD == "LIGHT" and not empty(TXVAL) and TXVAL !~ /^[0-9]+( \\x2F |\\x2F)[0-9]+$/
+Outcome:
+  Message: "TXVAL of the LIGHT parameter is not in the format nn/nn or nn / nn; the\
+    \ light cycle is a text entry of light hours and dark hours separated by a slash\
+    \ (for example 12/12)."
+Source:
+  Class: "Trial Design"
+  Domain: "TX"
+  Variable: "TXVAL"
+  Plain_Text: "Where TXPARMCD is LIGHT, a populated TXVAL must be two numbers separated\
+    \ by / or  / ."
+  Severity: "Error"
+  Rationale: "The Notes cell fixes the format; n = number is read as one or more digits\
+    \ (the examples use two, 12 / 12), so no digit count is imposed (Q140)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0026"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0026"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0026"
+        Version: "1"
+      Version: "1.0"

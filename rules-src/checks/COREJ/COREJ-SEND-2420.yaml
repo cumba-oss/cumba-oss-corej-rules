@@ -1,0 +1,54 @@
+Core:
+  Id: "COREJ-SEND-2420"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when MILAT is populated with a value other than 'LEFT',\
+  \ 'RIGHT' or 'BILATERAL'."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "MI"
+Requirements:
+  Variables:
+    All:
+    - "MILAT:C"
+Check:
+  expression: >-
+    not empty(MILAT) and MILAT not in ["LEFT", "RIGHT", "BILATERAL"]
+Outcome:
+  Message: "MILAT holds a value other than LEFT, RIGHT or BILATERAL; for a paired\
+    \ organ, the organ used for the specimen should be specified as left, right, or\
+    \ bilateral."
+Source:
+  Class: "Findings"
+  Domain: "MI"
+  Variable: "MILAT"
+  Plain_Text: "MILAT, when populated, should be \"LEFT\", \"RIGHT\" or \"BILATERAL\"\
+    ."
+  Severity: "Warning"
+  Rationale: "MILAT is defined for paired specimens (its cell), so a populated MILAT\
+    \ marks a paired organ, and the assumption names its three values. Which unlateralised\
+    \ specimens are paired organs is not in the data (an empty MILAT is not judged;\
+    \ under-reporting). No 3.0 leg (lesson 5): 3.0 has no specimen-definition assumption,\
+    \ and its MILAT cell (p. 106:54–55) lists the values as Examples."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2420"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2420"
+        Version: "1"
+      Version: "1.0"

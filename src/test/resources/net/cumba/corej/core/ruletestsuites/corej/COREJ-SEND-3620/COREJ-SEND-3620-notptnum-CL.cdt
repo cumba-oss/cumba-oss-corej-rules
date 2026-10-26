@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SEND-3620 expect=violation domain=CL
+#note "CLTPT without CLTPTNUM; CLELTM without CLTPTNUM"
+#library standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 2
+dataset CL class=FINDINGS
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col CLSEQ    type=Num
+col CLTPT    type=Char
+col CLTPTNUM type=Num
+col CLELTM   type=Char
+---
+S1 | CL | S1-1 | 1 | AM |  | 
+S1 | CL | S1-1 | 2 | PM | 2 | 
+S1 | CL | S1-1 | 3 |  |  | PT1H
+---

@@ -1,0 +1,48 @@
+Core:
+  Id: "COREJ-SEND-1554"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the EG dataset has no EGCAT column, EGDTC is populated,\
+  \ and more than one EG record of a subject has the same EGTESTCD, EGDRVFL and observation\
+  \ time."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "EG"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "EGTESTCD"
+    - "EGDTC"
+Check:
+  expression: >-
+    not var_exists("EGCAT") and not empty(EGDTC) and not is_unique_set([USUBJID, EGTESTCD, EGDTC,
+    EGENDTC, EGTPTREF, EGELTM, EGEVLINT, EGDRVFL])
+Outcome:
+  Message: "More than one EG record for this subject has the same EGTESTCD and observation\
+    \ time; EG holds one record per test per observation time per subject."
+Source:
+  Class: "Findings"
+  Domain: "EG"
+  Variable: "EGTESTCD, EGDTC"
+  Plain_Text: "In an EG dataset without an EGCAT column, among dated records the combination\
+    \ (USUBJID, EGTESTCD, EGDTC, EGENDTC, EGTPTREF, EGELTM, EGEVLINT, EGDRVFL) must\
+    \ not repeat."
+  Severity: "Error"
+  Rationale: "The sister of COREJ-SEND-1503 for a dataset without EGCAT (the split\
+    \ Q300 needs, as 1502 is 1501's): without EGCAT no record is identifiable as a\
+    \ diagnosis, so Q300's wider key has no record to apply to. Observation time read\
+    \ as in 1503; an undated record is not judged."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1554"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,65 @@
+Core:
+  Id: "COREJ-SEND-3905"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --STRESN is populated, --STRESC is numeric, and\
+  \ --STRESN differs from the numeric value of --STRESC."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+  Domains:
+    Exclude:
+    - "EG"
+    - "FW"
+    - "PM"
+    - "SC"
+    - "VS"
+Requirements:
+  Variables:
+    All:
+    - "--STRESN:N"
+    - "--STRESC"
+Check:
+  expression: >-
+    not empty(--STRESN) and is_numeric(--STRESC) and --STRESN != num(--STRESC)
+Outcome:
+  Message: "--STRESN differs from the numeric value of --STRESC; numeric values of\
+    \ --STRESC are converted to numeric type and written to --STRESN."
+Source:
+  Class: "FINDINGS"
+  Domain: "ALL except EG, FW, PM, SC, VS"
+  Variable: "--STRESN, --STRESC"
+  Plain_Text: "Where --STRESN is populated beside a numeric --STRESC, it must equal\
+    \ the numeric value of --STRESC."
+  Severity: "Error"
+  Rationale: "The value half: what is written to --STRESN is the conversion of --STRESC.\
+    \ Compared as numbers (num()), so \"12.0\" and 12 agree. Model SC COREJ-SEND-2712."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3905"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3905"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3905"
+        Version: "1"
+      Version: "1.0"

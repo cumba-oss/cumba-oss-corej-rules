@@ -1,0 +1,86 @@
+#!RuleTest
+#test COREJ-SEND-3007 expect=noViolation domain=CO
+#note "IG-example stamp: scenarios/igex-bases/CO-SENDIG-3.0.body (sha256 81cb6fa76b51) — tools/stamp-igex.py; edit the base, not this file"
+# SENDIG 3.0 CO §5.2.1.2 Example 1 pp. 44–45 (no CODY column printed) (10 rows as printed; row 7 COVAL/COVAL1/COVAL2 split as the TF example of §4.5.2.2 splits the same text). Exp columns RDOMAIN, USUBJID, IDVAR, IDVARVAL, CODTC present.
+#   Labels: every standard variable carries its SENDIG Library label (metadata-store product, by script; SEND fix pass FIX-D 2026-10-23, review W4-A M1) — the IG prints none.
+#   Parent datasets BW, LB, CL, FW, TF and DM are MINIMAL and invented (keys only; COVAL1/COVAL2 labelled Comment1/Comment2 as assumption 4 says); DM RFSTDTC 2006-04-27 makes the printed CODY 84 hold (rows 8-9 carry no USUBJID, so CODY is unjudged on the stamp).
+#library-ref standard=sendig version=3-0
+#runLevel Info
+dataset CO
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col RDOMAIN  type=Char label="Related Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col COSEQ    type=Num label="Sequence Number"
+col IDVAR    type=Char label="Identifying Variable"
+col IDVARVAL type=Char label="Identifying Variable Value"
+col COREF    type=Char label="Comment Reference"
+col COVAL    type=Char label="Comment"
+col COVAL1   type=Char label="Comment1"
+col COVAL2   type=Char label="Comment2"
+col COEVAL   type=Char label="Evaluator"
+col CODTC    type=Char label="Date/Time of Comment"
+---
+ABC123 | CO | BW | ABC123-1001 | 1 | BWSEQ | 1 |  | animal reweighed |  |  | TECH | 
+ABC123 | CO | LB | ABC123-1001 | 3 | LBSEQ | 2516 |  | sample taken peri-mortem |  |  |  | 
+ABC123 | CO | CL | ABC123-1001 | 4 | CLSEQ | 5642 |  | during mortality check |  |  |  | 
+ABC123 | CO | CL | ABC123-1003 | 5 | CLSEQ | 7541 |  | fur wet pre-rx |  |  |  | 
+ABC123 | CO | FW | ABC123-1001 | 6 | FWSEQ | 6542 |  | 100g warm water add to 400g of pmi certified 5007 |  |  |  | 
+ABC123 | CO | FW | ABC123-1002 | 7 | FWSEQ | 5621 |  | food supplement |  |  |  | 
+ABC123 | CO | TF | ABC123-1002 | 8 | TFSEQ | 88530 |  | Interstitial fibrosis and inflammatory infiltrates and dilated tubules filled with protein casts. Pigment and mineralization is seen in tubular epithelial cells. The glomerulus shows an increased | mesangial proliferation with basement membrane thickening and adhesions are present between the glomerular tuft and capsular wall. There is a slight increase in the size and number of parietal cells | in Bowman's capsule. |  | 
+ABC123 | CO |  |  | 11 |  |  |  | HVAC failure so the animals didn't have cooling |  |  | TECH | 2006-07-19T08:30
+ABC123 | CO |  |  | 12 |  |  | Logbook page 650 | Comment for logbook. |  |  | STUDY DIRECTOR | 2006-07-19
+ABC123 | CO | BW |  | 13 |  |  |  | The scale was not calibrated as scheduled in week 2 |  |  | TECH | 2007-05-11
+---
+dataset BW
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col BWSEQ   type=Num label="Sequence Number"
+---
+ABC123 | BW | ABC123-1001 | 1
+---
+dataset LB
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col LBSEQ   type=Num label="Sequence Number"
+---
+ABC123 | LB | ABC123-1001 | 2516
+---
+dataset CL
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col CLSEQ   type=Num label="Sequence Number"
+---
+ABC123 | CL | ABC123-1001 | 5642
+ABC123 | CL | ABC123-1003 | 7541
+---
+dataset FW
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col FWSEQ   type=Num label="Sequence Number"
+---
+ABC123 | FW | ABC123-1001 | 6542
+ABC123 | FW | ABC123-1002 | 5621
+---
+dataset TF
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col TFSEQ   type=Num label="Sequence Number"
+---
+ABC123 | TF | ABC123-1002 | 88530
+---
+dataset DM
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col RFSTDTC type=Char label="Subject Reference Start Date/Time"
+---
+ABC123 | DM | ABC123-1001 | 2006-04-27
+ABC123 | DM | ABC123-1002 | 2006-04-27
+ABC123 | DM | ABC123-1003 | 2006-04-27
+---

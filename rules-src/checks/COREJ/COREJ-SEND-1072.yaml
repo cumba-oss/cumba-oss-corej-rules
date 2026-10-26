@@ -1,0 +1,46 @@
+Core:
+  Id: "COREJ-SEND-1072"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when BGTESTCD is 'BWGAINA' and BGDTC is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "BG"
+Requirements:
+  Variables:
+    All:
+    - "BGTESTCD:C"
+Check:
+  expression: >-
+    BGTESTCD == "BWGAINA" and empty(BGDTC)
+Outcome:
+  Message: "BGTESTCD is 'BWGAINA' but BGDTC is empty; an average gain is per day of\
+    \ the interval, and BGDTC must be populated when BGTESTCD is BWGAINA."
+  Message_Folded: "BGDTC absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: BGTESTCD is 'BWGAINA' but\
+    \ BGDTC is empty; an average gain is per day of the interval, and BGDTC must be\
+    \ populated when BGTESTCD is BWGAINA."
+Source:
+  Class: "Findings"
+  Domain: "BG"
+  Variable: "BGDTC"
+  Plain_Text: "Where BGTESTCD is \"BWGAINA\", BGDTC must be populated."
+  Severity: "Error"
+  Rationale: "An unhedged must. The sentence is 3.0-only: the 3.1 BGDTC cell (p. 67:61)\
+    \ and the 3.1.1 cell (p. 70:87) keep only the format sentence, so there is no\
+    \ 3.1 / 3.1.1 leg (lane-found, DECISIONS-0b1 D5 shape). BGDTC is the SUBJECT (absent\
+    \ ⇒ folded). 3.0 Example 2 row 2 (BWGAINA, both dates populated) is the hand silent\
+    \ case; Example 1 carries BWGAIN only."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1072"
+        Version: "1"
+      Version: "1.0"

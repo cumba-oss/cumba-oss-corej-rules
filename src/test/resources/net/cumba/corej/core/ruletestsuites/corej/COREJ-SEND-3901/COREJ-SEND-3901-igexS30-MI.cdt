@@ -1,0 +1,49 @@
+#!RuleTest
+#test COREJ-SEND-3901 expect=noViolation domain=MI
+#note "IG-example stamp: scenarios/igex-bases/MI-SENDIG-3.0.body (sha256 d5d86064b223) — tools/stamp-igex.py; edit the base, not this file"
+# SENDIG 3.0 §6.3.8.2 Example 1, pp. 109–110 (17 rows, as printed; MITESTCD read for the header's misprinted MISTESTCD). Exp columns all present (MIORRES, MISTRESC, MISPCCND, MISPCUFL, MISEV). The example prints MIDY 365 and no MIDTC, so no DM is added.
+#   Labels: every standard variable carries its SENDIG Library label (metadata-store product, by script; SEND fix pass FIX-D 2026-10-23, review W4-A M1) — the IG prints none.
+#library-ref standard=sendig version=3-0
+#runLevel Info
+dataset MI
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col MISEQ    type=Num label="Sequence Number"
+col MIGRPID  type=Char label="Group Identifier"
+col MISPID   type=Char label="Mass Identifier"
+col MITESTCD type=Char label="Microscopic Examination Short Name"
+col MITEST   type=Char label="Microscopic Examination Name"
+col MIORRES  type=Char label="Result or Findings as Collected"
+col MISTRESC type=Char label="Standardized Result in Character Format"
+col MIRESCAT type=Char label="Result Category"
+col MISTAT   type=Char label="Completion Status"
+col MIREASND type=Char label="Reason Not Done"
+col MISPEC   type=Char label="Specimen Material Type"
+col MIANTREG type=Char label="Anatomical Region of Specimen"
+col MISPCCND type=Char label="Specimen Condition"
+col MISPCUFL type=Char label="Specimen Usability for the Test"
+col MILAT    type=Char label="Specimen Laterality within Subject"
+col MIDIR    type=Char label="Specimen Directionality within Subject"
+col MISEV    type=Char label="Severity"
+col MIDTHREL type=Char label="Relationship to Death"
+col MIDY     type=Num label="Study Day of Specimen Collection"
+---
+123 | MI | 123-01 | 1 |  |  | MIEXAM | Microscopic Examination | Amyloidosis | Amyloidosis | NON-NEOPLASTIC |  |  | TESTIS/EPIDIDYMIS |  |  |  |  |  | MILD |  | 365
+123 | MI | 123-01 | 2 |  |  | MIEXAM | Microscopic Examination | Inflammation, acute | Inflammation, acute | NON-NEOPLASTIC |  |  | TESTIS/EPIDIDYMIS |  |  |  |  |  | MILD |  | 365
+123 | MI | 123-01 | 3 |  |  | MIEXAM | Microscopic Examination | Degeneration/regeneration epithelial | Degeneration/regeneration epithelial | NON-NEOPLASTIC |  |  | TESTIS/EPIDIDYMIS |  |  |  |  |  | MARKED |  | 365
+123 | MI | 123-01 | 4 |  |  | MIEXAM | Microscopic Examination |  |  |  | NOT DONE | Tissue not present for histologic examination no glandular tissue in section | GLAND, MAMMARY |  |  |  |  |  |  |  | 365
+123 | MI | 123-01 | 5 |  |  | MIEXAM | Microscopic Examination | Normal | NORMAL | NON-NEOPLASTIC |  |  | GLAND, PARATHYROID |  |  |  |  |  |  |  | 365
+123 | MI | 123-02 | 6 |  |  | MIEXAM | Microscopic Examination | Inflammation | Inflammation | NON-NEOPLASTIC |  |  | MUSCLE, SKELETAL |  |  |  |  |  | SEVERE | Y | 365
+123 | MI | 123-03 | 7 |  |  | MIEXAM | Microscopic Examination | Hyperplasia, endometrial cystic | Hyperplasia | NON-NEOPLASTIC |  |  | UTERUS |  |  |  |  |  | MODERATE |  | 365
+123 | MI | 123-03 | 8 |  | MASS 1 | MIEXAM | Microscopic Examination | Adenoma: tubulostromal (benign neoplasm) | ADENOMA, TUBULOSTROMAL, BENIGN | BENIGN |  |  | OVARY |  |  |  | LEFT |  |  | N | 365
+123 | MI | 123-03 | 9 | 1 | MASS 2 | MIEXAM | Microscopic Examination | Sarcoma: endometrial stromal (malignant neoplasm) | STROMAL SARCOMA, ENDOMETRIAL, MALIGNANT | MALIGNANT |  |  | UTERUS |  |  |  |  |  |  | N | 365
+123 | MI | 123-03 | 10 | 2 |  | MIEXAM | Microscopic Examination | Lymphoma: metastasis | LYMPHOMA, MALIGNANT | METASTATIC |  |  | UTERUS |  |  |  |  |  |  | U | 365
+123 | MI | 123-03 | 11 | 1 | MASS 3 | MIEXAM | Microscopic Examination | Sarcoma: metastasis (site of primary neoplasm: UTERUS) | SARCOMA, MALIGNANT | METASTATIC |  |  | VAGINA |  |  |  |  |  |  | N | 365
+123 | MI | 123-03 | 12 | 2 |  | MIEXAM | Microscopic Examination | Lymphoma: metastasis | LYMPHOMA, MALIGNANT | METASTATIC |  |  | VAGINA |  |  |  |  |  |  | U | 365
+123 | MI | 123-03 | 13 | 2 |  | MIEXAM | Microscopic Examination | Lymphoma | LYMPHOMA, MALIGNANT | MALIGNANT |  |  | SITE, UNCERTAIN PRIMARY |  |  |  |  |  |  | U | 365
+123 | MI | 123-04 | 14 |  |  | MIEXAM | Microscopic Examination | Infiltrate, mononuclear cell, grade 1 | Infiltrate, mononuclear cell | NON-NEOPLASTIC |  |  | MENINGES |  |  |  |  |  | MINIMAL |  | 365
+123 | MI | 123-04 | 15 |  |  | MIEXAM | Microscopic Examination | Atrophy, multifocal, grade 2 | Atrophy | NON-NEOPLASTIC |  |  | TESTIS |  |  |  |  |  | MILD |  | 365
+123 | MI | 123-04 | 16 |  |  | MIEXAM | Microscopic Examination | Intra-alveolar hemorrhage, grade 2 | Hemorrhage | NON-NEOPLASTIC |  |  | LUNG | CRANIAL LOBE |  |  | RIGHT |  | MILD |  | 365
+123 | MI | 123-04 | 17 |  |  | MIEXAM | Microscopic Examination | Cyst | Cyst | NON-NEOPLASTIC |  |  | KIDNEY |  |  |  | RIGHT | ANTERIOR |  |  | 365
+---

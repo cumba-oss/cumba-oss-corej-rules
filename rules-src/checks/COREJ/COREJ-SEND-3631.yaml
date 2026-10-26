@@ -1,0 +1,50 @@
+Core:
+  Id: "COREJ-SEND-3631"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when, among records sharing VISITDY, --TPTREF, --CAT,\
+  \ --SCAT, --TESTCD and --METHOD, one --TPTNUM value carries more than one --TPT\
+  \ value or one --TPT value more than one --TPTNUM value."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Requirements:
+  Variables:
+    All:
+    - "--TPT"
+    - "--TPTNUM"
+Check:
+  expression: >-
+    not empty(--TPT) and not empty(--TPTNUM) and (is_inconsistent_across_dataset(--TPT,
+    keys=[STUDYID, VISITDY, --TPTREF, --CAT, --SCAT, --TESTCD, --METHOD, --TPTNUM]) or
+    is_inconsistent_across_dataset(--TPTNUM, keys=[STUDYID, VISITDY, --TPTREF, --CAT, --SCAT,
+    --TESTCD, --METHOD, --TPT]))
+Outcome:
+  Message: "--TPT and --TPTNUM are not one-to-one within this time point context;\
+    \ within the context that defines uniqueness for a time point there must be a\
+    \ one-to-one relationship between values of --TPT and --TPTNUM."
+Source:
+  Domain: "ALL"
+  Variable: "--TPT, --TPTNUM"
+  Plain_Text: "Within one planned study day (VISITDY) and reference time point (and\
+    \ category, subcategory, test and method), one --TPTNUM carries one --TPT and\
+    \ one --TPT one --TPTNUM."
+  Severity: "Error"
+  Rationale: "SENDIG 3.0's wording of 3616/3617 (lesson 5): one sentence, the context\
+    \ may include domain, VISITDY and the reference time point — all three are keys,\
+    \ with --CAT/--SCAT/--TESTCD/--METHOD (a context that may include more never fires,\
+    \ Q140). The EG and VS 3.0 instances (1543/1544, 1830/1831) are folded here (fix\
+    \ pass 2026-10-23)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3631"
+        Version: "1"
+      Version: "1.0"
