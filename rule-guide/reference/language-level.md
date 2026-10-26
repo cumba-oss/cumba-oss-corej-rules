@@ -1,7 +1,8 @@
 # Changing the rule language
 
-<!-- Grounded: RuleLanguage.java (LEVEL, surface(), language-surface.txt), RuleLanguageSurfaceTest
-     (cumba-corej-core), rules-src/LANGUAGE-LEVEL + RuleLanguageLevelTest (cumba-corej-rules). -->
+<!-- Grounded: RuleLanguage.java (LEVEL, RELEASED_LEVEL, surface(), language-surface.txt,
+     language-surface-released.txt), RuleLanguageSurfaceTest (cumba-corej-core),
+     rules-src/LANGUAGE-LEVEL + RuleLanguageLevelTest (cumba-corej-rules). -->
 
 The rule language has a **level**: one integer that says which language a corpus was written for.
 An authoring tool compares it to the engine it runs on and can then say *"this branch was gated
@@ -17,6 +18,7 @@ a rule does not say which level it needs, and the engine does not read the level
 | side | what | pinned by |
 |---|---|---|
 | engine (`cumba-corej-core`) | `RuleLanguage.LEVEL` and the golden `language-surface.txt`: the level, then a canonical listing of the **language surface** — every registered function with its parameters; the metadata accessors with their scope, levels, result type, default level and keywords; the operators, the keywords (read in any letter case) and the literal forms; the comparison markers; the built-in operands; the retired call names, and the metadata aliases retired in expressions with their accessor spellings; the literal-only parameters with their vocabularies and the enumerated parameter values; the sort-key descriptors (`asc` / `desc`, a bare column's direction, `nulls=`) and which readers take one key or read it by keyword only; the keyed result types; the bound keys of the rule model; the authored enum values | `RuleLanguageSurfaceTest` — the header must equal `LEVEL` **and** the listing must equal the live surface |
+| engine (`cumba-corej-core`) | `RuleLanguage.RELEASED_LEVEL` and `language-surface-released.txt`: the level and the listing **as last released** (level 6: OSS engine `v0.7.0`, corpus `v0.6.0`, 2026-10-18) — only a release commit changes them | `RuleLanguageSurfaceTest` — `LEVEL` must be `RELEASED_LEVEL` while the live listing equals the released one, and `RELEASED_LEVEL + 1` once it differs |
 | corpus (`cumba-corej-rules`) | `rules-src/LANGUAGE-LEVEL` | `RuleLanguageLevelTest` — must equal the engine's `LEVEL` |
 
 ## Why not just compare two numbers
@@ -25,29 +27,46 @@ An equality test alone catches bumping one side only. The likely failure is the 
 function or a key is added and **neither** side is bumped — the numbers still agree, and the
 corpus silently claims a language it was never gated against. So the engine ties its level to the
 measured surface: a surface change makes the golden comparison red, and the regenerator
-**refuses** to rewrite a changed listing unless the level in code is above the level in the file.
+**refuses** to write a listing unless the level is the one the release binding below demands.
 "Regenerate the golden" cannot be the way to make a surface change green.
+
+## The level is bound to releases
+
+The first change to the surface after a released level N raises the level to **N + 1**, and it
+**stays** there until the next release (owner, 2026-10-26) — one raise per release, however many
+changes the cycle makes. The engine records N as `RuleLanguage.RELEASED_LEVEL` and the released
+listing as `language-surface-released.txt`, and the guard derives the one level the live surface
+allows:
+
+| live listing | required `LEVEL` |
+|---|---|
+| equals the released one | `RELEASED_LEVEL` |
+| differs from it | `RELEASED_LEVEL + 1` |
+
+So a surface change left at the released level is red, a second raise inside one cycle is red, and
+a raise without a change is red too.
 
 ## When you change the language
 
 1. Change the engine — anything the listing shows (a function, a parameter, an accessor, an
    operator or keyword, a built-in operand, a retired name, a parameter's vocabulary, a sort-key
    rule, a bound key, an authored enum value).
-2. Raise `RuleLanguage.LEVEL` by one.
+2. If `RuleLanguage.LEVEL` still equals `RELEASED_LEVEL`, raise it by one — and raise
+   `rules-src/LANGUAGE-LEVEL` to the same number in **both** corpus twins, in the same round,
+   together with the rules that use the new feature. If it is already `RELEASED_LEVEL + 1`, the
+   cycle has raised it; leave both numbers alone.
 3. Regenerate the golden: `-Dcorej.languageSurface.regenerate=true` on `RuleLanguageSurfaceTest`.
-   The regenerator writes the file only because the level went up; review the diff of the listing.
-4. Raise `rules-src/LANGUAGE-LEVEL` to the same number — in **both** corpus twins — in the same
-   round, together with the rules that use the new feature.
+   The regenerator refuses while the level breaks the binding, and its message names the level
+   to set; review the diff of the listing.
 
 A rename or a removal is a surface change too. A change that does not move the listing — a bug fix
-inside a function, a message, a lint — is not, and needs no bump.
+inside a function, a message, a lint — is not, and needs no raise.
 
-**One raise per release.** Steps 2 and 4 apply when the current level has already been released.
-While it has not — no released engine or corpus carries it yet — a further surface change keeps
-the level: set the golden's header line back to the last released level, then regenerate; the
-regenerator, seeing `LEVEL` above that header, writes the current level and the new listing, and
-`rules-src/LANGUAGE-LEVEL` stays as it is. The test then holds the header to `LEVEL` and the listing
-to the live surface exactly as before.
+## At a release
+
+The release commit sets `RELEASED_LEVEL = LEVEL` and copies `language-surface.txt` over
+`language-surface-released.txt` (both engine twins). From then on the guard holds `LEVEL` at the
+released number until the next surface change raises it by one.
 
 ---
 

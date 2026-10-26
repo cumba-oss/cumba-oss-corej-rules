@@ -15,10 +15,11 @@ import org.junit.jupiter.api.Test;
  *
  * <p>
  * The engine side ties its level to the measured language surface ({@code language-surface.txt} in
- * {@code cumba-corej-core}'s tests, with a regenerator that refuses a surface change without a
- * bump); this side only has to say which level the corpus was gated against, so an editor can tell
- * an author <em>"this branch was gated against engine language level N; this instance runs level
- * M"</em>. A mismatch here means one side was bumped without the other.
+ * {@code cumba-corej-core}'s tests) and binds it to releases: {@code RuleLanguage.RELEASED_LEVEL}
+ * while the surface equals the released one, one above it once it differs, and no further raise
+ * until the next release. This side only has to say which level the corpus was gated against, so an
+ * editor can tell an author <em>"this branch was gated against engine language level N; this
+ * instance runs level M"</em>. A mismatch here means one side was raised without the other.
  * </p>
  */
 class RuleLanguageLevelTest
