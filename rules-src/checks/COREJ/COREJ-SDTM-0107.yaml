@@ -1,0 +1,66 @@
+Core:
+  Id: "COREJ-SDTM-0107"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when the Define-XML declares MedDRA as the external\
+  \ dictionary of AEDECOD and the AE dataset does not contain every one of AELLT,\
+  \ AELLTCD, AEHLT, AEHLTCD, AEHLGT and AEHLGTCD."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+Check:
+  expression: >-
+    upper(varname()) == "AEDECOD" and upper(var_external_dictionary("DEFINE")) == "MEDDRA" and (not
+    var_exists("AELLT") or not var_exists("AELLTCD") or not var_exists("AEHLT") or not
+    var_exists("AEHLTCD") or not var_exists("AEHLGT") or not var_exists("AEHLGTCD"))
+Outcome:
+  Message: "AEDECOD is declared as MedDRA-coded but AE does not carry every intermediate\
+    \ hierarchy level (AELLT, AELLTCD, AEHLT, AEHLTCD, AEHLGT, AEHLGTCD); when MedDRA\
+    \ is used to code events, the intermediate levels of the hierarchy should also\
+    \ be represented in the dataset."
+Source:
+  Class: "Events"
+  Domain: "AE"
+  Variable: "AELLT, AELLTCD, AEHLT, AEHLTCD, AEHLGT, AEHLGTCD"
+  Plain_Text: "Where the Define-XML declares MedDRA as the dictionary of AEDECOD,\
+    \ the AE dataset should carry the intermediate hierarchy levels — AELLT, AELLTCD,\
+    \ AEHLT, AEHLTCD, AEHLGT and AEHLGTCD."
+  Severity: "Warning"
+  Rationale: "The condition — MedDRA used — is read from the Define-XML's dictionary\
+    \ declaration on AEDECOD (COREJ-SDTM-0057's obligation), and the obligation is\
+    \ the presence of the six intermediate-level columns. A rule that reports a column's\
+    \ absence is not gated on that column (REQ-1a). The Core Exp reporter COREJ-SDTM-0115\
+    \ reports the same columns absent for any study with the Library present (the\
+    \ Library's Core column carries no MedDRA condition); this entry adds the IG's\
+    \ reason and its MedDRA condition, and is the Define-conditioned reading in a\
+    \ Library-free run. Reads the DEFINE provider; skips without Define-XML."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0107"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0107"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0107"
+        Version: "1"
+      Version: "1.0"

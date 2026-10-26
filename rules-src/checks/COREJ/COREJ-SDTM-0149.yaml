@@ -1,0 +1,77 @@
+Core:
+  Id: "COREJ-SDTM-0149"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MHPRESP is 'Y' and MHOCCUR is empty or absent and\
+  \ MHSTAT is not 'NOT DONE' on an MH record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MH"
+Requirements:
+  Variables:
+    All:
+    - "MHPRESP:C"
+Check:
+  expression: >-
+    MHPRESP == "Y" and empty(MHOCCUR) and MHSTAT != "NOT DONE"
+Outcome:
+  Message: "This prespecified record (MHPRESP = 'Y') has neither an MHOCCUR response\
+    \ nor MHSTAT = 'NOT DONE'; a prespecified medical history event either occurred\
+    \ (MHOCCUR 'Y'), did not occur (MHOCCUR 'N') or has no response (MHSTAT 'NOT DONE')."
+  Message_Folded: "MHOCCUR absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: This prespecified record\
+    \ (MHPRESP = 'Y') has neither an MHOCCUR response nor MHSTAT = 'NOT DONE'; a prespecified\
+    \ medical history event either occurred (MHOCCUR 'Y'), did not occur (MHOCCUR\
+    \ 'N') or has no response (MHSTAT 'NOT DONE')."
+  Keep_Row_Findings:
+  - "MHSTAT"
+Source:
+  Class: "Events"
+  Domain: "MH"
+  Variable: "MHPRESP, MHOCCUR, MHSTAT"
+  Plain_Text: "A record with MHPRESP = \"Y\" must carry either a populated MHOCCUR\
+    \ or MHSTAT = \"NOT DONE\"."
+  Severity: "Error"
+  Rationale: "The situation table is exhaustive over MHPRESP = \"Y\": every prespecified\
+    \ row carries an MHOCCUR answer or MHSTAT = \"NOT DONE\", and Assumption 4d lets\
+    \ MHSTAT be omitted only if all prespecified conditions had responses in MHOCCUR.\
+    \ A prespecified record with neither records that a question was asked and then\
+    \ loses the answer. Roles: MHPRESP a TRIGGER read by a positive leaf (2-2, gated,\
+    \ :C); MHOCCUR the SUBJECT, its leaf empty(MHOCCUR) a live fold trigger — read\
+    \ ungated with Message folded (verdict 2-1, R-4.11c), so an MH with prespecified\
+    \ records and no MHOCCUR column is reported once per dataset; MHSTAT an EXEMPTION\
+    \ (\"NOT DONE\" excuses the record) whose absent reading is intended — MHSTAT\
+    \ may be omitted only when every prespecified condition has an MHOCCUR response,\
+    \ which is the case the rule reports otherwise — verdict 1, ungated and in Keep\
+    \ row findings (every verdict-1 column of a Message folded rule is listed). The\
+    \ absent-MHSTAT form the corpus ships separately (CDISC-CG0404) is therefore this\
+    \ rule's own per-record finding."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0149"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0149"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0149"
+        Version: "1"
+      Version: "1.0"

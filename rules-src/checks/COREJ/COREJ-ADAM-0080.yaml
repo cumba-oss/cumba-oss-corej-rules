@@ -1,0 +1,47 @@
+Core:
+  Id: "COREJ-ADAM-0080"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a numeric variable whose name ends in DT, TM or\
+  \ DTM, other than ARELTM, has no display format."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    var_type() == "Num" and upper(varname()) =~ /(DT|TM)$/ and upper(varname()) != "ARELTM" and
+    empty(var_format())
+Outcome:
+  Message: "This numeric date, time or datetime variable has no display format; numeric\
+    \ date, time and datetime variables should be formatted to be human-readable with\
+    \ no loss of precision."
+Source:
+  Class: "ALL"
+  Variable_or_Item: "numeric *DT, *TM, *DTM (ARELTM excepted)"
+  Plain_Text: "A numeric date, time or datetime variable should be given a display\
+    \ format."
+  Severity: "Warning"
+  Rationale: "An unformatted numeric date displays as a day count since 1960; the\
+    \ reviewer sees a number, not a date."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0080"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0080"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SDTM-0483 expect=violation domain=EX
+# P22 PIN (lane P22, written before the run): start after end, by date (row 1) and by time on one day (row 2) -> 2.
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset EX
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col EXSEQ   type=Num
+col EXTRT   type=Char
+col EXSTDTC type=Char
+col EXENDTC type=Char
+---
+S1 | EX | S1-001 | 1 | DRUG A | 2020-01-08 | 2020-01-07
+S1 | EX | S1-001 | 2 | DRUG A | 2020-01-05T10:00 | 2020-01-05T09:00
+---

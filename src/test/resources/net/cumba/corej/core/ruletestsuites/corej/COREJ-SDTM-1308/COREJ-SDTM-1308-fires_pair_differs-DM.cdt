@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-1308 expect=violation domain=DM
+#note "Rows 3 and 5 differ with a reserved code on one side; NOTTRT (row 4) is an actual-arm code only."
+#library-ref standard=sdtmig version=3-2
+#expectViolationCount 2
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col ARMCD type=Char
+col ACTARMCD type=Char
+---
+ABC | DM | 001 | SCRNFAIL | SCRNFAIL
+ABC | DM | 002 | NOTASSGN | NOTASSGN
+ABC | DM | 003 | SCRNFAIL | NOTASSGN
+ABC | DM | 004 | A | NOTTRT
+ABC | DM | 005 | NOTASSGN | A
+ABC | DM | 006 | A | A
+---

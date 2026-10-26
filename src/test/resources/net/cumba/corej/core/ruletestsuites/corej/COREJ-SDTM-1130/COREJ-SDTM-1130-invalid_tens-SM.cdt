@@ -1,0 +1,33 @@
+#!RuleTest
+#test COREJ-SDTM-1130 expect=violation domain=SM
+#note "Trailing-number boundary: subject 001 numbers HYPO10, HYPO11 (no instance 1; 11 ends in 1 but is not 1) -> both fire; subject 002 HYPO1, HYPO10 and subject 003 HYPO001, HYPO002 start at 1 -> silent."
+# PIN (lane P01-TDM, written before the run): only subject 001's two records fire.
+#library standard=sdtmig version=3-4
+#expectViolationCount 2
+#expectViolationAt USUBJID=001 MIDS=HYPO10
+#expectViolationAt USUBJID=001 MIDS=HYPO11
+dataset SM label="Subject Disease Milestones"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col SMSEQ    type=Num  label="Sequence Number"
+col MIDS     type=Char label="Disease Milestone Instance Name"
+col MIDSTYPE type=Char label="Disease Milestone Type"
+---
+XYZ | SM | 001 | 1 | HYPO10  | HYPOGLYCEMIC EVENT
+XYZ | SM | 001 | 2 | HYPO11  | HYPOGLYCEMIC EVENT
+XYZ | SM | 002 | 1 | HYPO1   | HYPOGLYCEMIC EVENT
+XYZ | SM | 002 | 2 | HYPO10  | HYPOGLYCEMIC EVENT
+XYZ | SM | 003 | 1 | HYPO001 | HYPOGLYCEMIC EVENT
+XYZ | SM | 003 | 2 | HYPO002 | HYPOGLYCEMIC EVENT
+---
+
+dataset TM label="Trial Disease Milestones"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col MIDSTYPE type=Char label="Disease Milestone Type"
+col TMRPT    type=Char label="Disease Milestone Repetition Indicator"
+---
+XYZ | TM | DIAGNOSIS          | N
+XYZ | TM | HYPOGLYCEMIC EVENT | Y
+---

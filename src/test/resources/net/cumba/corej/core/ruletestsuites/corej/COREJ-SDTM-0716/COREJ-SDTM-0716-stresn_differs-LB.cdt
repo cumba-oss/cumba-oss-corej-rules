@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-0716 expect=violation domain=LB
+#note "Row 1 LBSTRESC 5.9 vs LBSTRESN 6.9 -> fires; 3.0 vs 3 equal numerically; NEGATIVE not numeric"
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset LB
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col LBSEQ    type=Num
+col LBTESTCD type=Char
+col LBSTRESC type=Char
+col LBSTRESN type=Num
+---
+S1 | LB | S1-001 | 1 | WBC | 5.9 | 6.9
+S1 | LB | S1-001 | 2 | ALB | 3.0 | 3
+S1 | LB | S1-001 | 3 | HCG | NEGATIVE | 
+---

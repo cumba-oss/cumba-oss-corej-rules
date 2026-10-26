@@ -1,0 +1,69 @@
+Core:
+  Id: "COREJ-SDTM-0836"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable of the EG dataset is neither in the SDTM\
+  \ model's variable list for the Findings class (identifiers, timing variables and\
+  \ Findings qualifiers) nor in the SDTMIG EG specification table."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "EG"
+Bindings:
+- name: "$model_variables"
+  expression: "get_model_column_order()"
+- name: "$ig_variables"
+  expression: "get_dataset_filtered_variables()"
+Check:
+  expression: >-
+    upper(varname()) not in upper($model_variables) and upper(varname()) not in upper($ig_variables)
+Outcome:
+  Message: "This EG variable is neither an SDTM model variable of the Findings class\
+    \ nor an EG specification variable; a sponsor variable belongs in SUPPEG, and\
+    \ only identifiers, timing variables and Findings-class qualifiers may be added\
+    \ to EG."
+Source:
+  Class: "Findings"
+  Domain: "EG"
+  Plain_Text: "A column of the EG dataset must be an SDTM Identifier, an SDTM Timing\
+    \ variable, or a qualifier of the SDTM Findings general observation class, as\
+    \ the model and the EG specification list them."
+  Severity: "Error"
+  Rationale: "The EG table alone is the wrong whitelist: Assumption 8 names EGNRIND,\
+    \ EGORNRLO and EGORNRHI, which no version's table carries, and PR Example 2's\
+    \ eg.xpt ships EGLNKID and EGENDTC (3.4 p. 128, 3.3 p. 126, 3.2 p. 117), a model\
+    \ identifier and a model timing variable. The closed set is the model class list\
+    \ plus the IG table, the counterpart's two bindings, read per version (the Library's\
+    \ model at that version). It also reports an EGCLSIG column at 3.2/3.3, where\
+    \ SDTM 1.4 and 1.7 carry no --CLSIG and the versions route clinical significance\
+    \ to SUPPEG (COREJ-SDTM-0878). §2.7's never-use lists are COREJ-SDTM-0837–0839,\
+    \ not this entry. Both lists are read from the CDISC Library, so the rule SKIPS\
+    \ in a run without it (Q95)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0836"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0836"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0836"
+        Version: "1"
+      Version: "1.0"

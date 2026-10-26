@@ -1,0 +1,51 @@
+Core:
+  Id: "COREJ-ADAM-0111"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a date imputation flag *DTF is populated on a record,\
+  \ a date *DT or datetime *DTM of the same root is present in the dataset, and both\
+  \ are empty on that record."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    not empty(*DTF) and (var_exists(*DT) or var_exists(*DTM)) and empty(*DT) and empty(*DTM)
+Outcome:
+  Message: "The date imputation flag *DTF is populated but neither *DT nor *DTM holds\
+    \ a date on this record; a date imputation flag states the level of imputation\
+    \ of a date, so the date it describes must be populated."
+  Message_Folded: "*DT and *DTM absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: The date imputation\
+    \ flag *DTF is populated but neither *DT nor *DTM holds a date on this record;\
+    \ a date imputation flag states the level of imputation of a date, so the date\
+    \ it describes must be populated."
+Source:
+  Class: "ALL"
+  Variable_or_Item: "*DTF with *DT / *DTM"
+  Plain_Text: "On a record where a date imputation flag *DTF is populated, its *DT\
+    \ or *DTM of the same root must be populated."
+  Severity: "Error"
+  Rationale: "A flag of Y, M or D says part of a date was imputed; with no date there\
+    \ is nothing it describes."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0111"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0111"
+        Version: "1"
+      Version: "1.0"

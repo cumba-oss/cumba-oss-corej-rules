@@ -1,0 +1,76 @@
+Core:
+  Id: "COREJ-SDTM-1528"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --OCCUR is populated and --STAT is 'NOT DONE' on\
+  \ the same record."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "EVENTS"
+    - "INTERVENTIONS"
+  Domains:
+    Exclude:
+    - "AE"
+    - "DS"
+    - "DV"
+    - "EX"
+    - "AG"
+    - "CE"
+    - "CM"
+    - "EC"
+    - "MH"
+    - "PR"
+    - "SU"
+Requirements:
+  Variables:
+    All:
+    - "--OCCUR"
+    - "--STAT:C"
+Check:
+  expression: >-
+    not empty(--OCCUR) and --STAT == "NOT DONE"
+Outcome:
+  Message: "--OCCUR is populated although --STAT is 'NOT DONE' on this record; a prespecified\
+    \ question either has a response in --OCCUR or has no response (--STAT 'NOT DONE'),\
+    \ never both."
+Source:
+  Class: "EVENTS, INTERVENTIONS"
+  Domain: "ALL except AE, DS, DV, EX, AG, CE, CM, EC, MH, PR, SU"
+  Variable: "--OCCUR, --STAT"
+  Plain_Text: "A record with --STAT = \"NOT DONE\" carries no --OCCUR answer."
+  Severity: "Error"
+  Rationale: "No row of the situation table populates both, and a record asserting\
+    \ an answer and no answer contradicts itself. The per-domain instances COREJ-SDTM-1091,\
+    \ COREJ-SDTM-0241, COREJ-SDTM-0393, COREJ-SDTM-0150, COREJ-SDTM-1012, COREJ-SDTM-0917\
+    \ keep their own rules and are related, not retired (each states the constraint\
+    \ for its domain with its own cell); their domains are excluded here. Roles: both\
+    \ columns read by positive leaves, both gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1528"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1528"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1528"
+        Version: "1"
+      Version: "1.0"

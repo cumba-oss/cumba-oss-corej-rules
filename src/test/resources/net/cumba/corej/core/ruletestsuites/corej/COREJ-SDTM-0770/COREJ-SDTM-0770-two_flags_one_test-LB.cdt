@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-0770 expect=violation domain=LB
+#note "Two LBLOBXFL = Y records of ALB/SERUM for one subject (rows 1-2) -> both fire; ALB/URINE (row 3) is another key"
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset LB
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col LBSEQ    type=Num
+col LBTESTCD type=Char
+col LBSPEC   type=Char
+col LBLOBXFL type=Char
+---
+S1 | LB | S1-001 | 1 | ALB | SERUM | Y
+S1 | LB | S1-001 | 2 | ALB | SERUM | Y
+S1 | LB | S1-001 | 3 | ALB | URINE | Y
+S1 | LB | S1-001 | 4 | ALB | SERUM | 
+---

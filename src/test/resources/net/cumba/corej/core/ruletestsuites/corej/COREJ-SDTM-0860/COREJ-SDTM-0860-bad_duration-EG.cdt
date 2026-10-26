@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-0860 expect=violation domain=EG
+#note "EGELTM 15 MIN (row 3) is not an ISO 8601 duration; -PT15M, PT8H, PT1H30M are valid"
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=3
+dataset EG
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col EGSEQ    type=Num
+col EGTESTCD type=Char
+col EGELTM   type=Char
+col EGTPTREF type=Char
+---
+S1 | EG | S1-001 | 1 | QTAG | -PT15M | DOSE
+S1 | EG | S1-001 | 2 | QTAG | PT8H | DOSE
+S1 | EG | S1-001 | 3 | QTAG | 15 MIN | DOSE
+S1 | EG | S1-001 | 4 | QTAG | PT1H30M | DOSE
+---

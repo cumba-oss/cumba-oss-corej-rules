@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SDTM-0856 expect=violation domain=EG
+#note "two EGLOBXFL Y numeric QTAG records for one subject and position (rows 1, 2) fire; a different EGPOS, subject or test is silent"
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset EG
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col EGSEQ    type=Num
+col EGTESTCD type=Char
+col EGPOS    type=Char
+col EGLOBXFL type=Char
+col EGSTRESN type=Num
+---
+S1 | EG | S1-001 | 1 | QTAG | SUPINE | Y | 400
+S1 | EG | S1-001 | 2 | QTAG | SUPINE | Y | 410
+S1 | EG | S1-001 | 3 | QTAG | STANDING | Y | 405
+S1 | EG | S1-002 | 4 | QTAG | SUPINE | Y | 400
+S1 | EG | S1-001 | 5 | PRAG | SUPINE |  | 150
+---

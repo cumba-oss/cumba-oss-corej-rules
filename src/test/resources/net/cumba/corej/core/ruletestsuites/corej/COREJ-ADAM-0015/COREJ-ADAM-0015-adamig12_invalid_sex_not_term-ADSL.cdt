@@ -1,0 +1,16 @@
+#!RuleTest
+#test COREJ-ADAM-0015 expect=violation domain=ADSL
+# FILL-A12a 2026-10-23: ADaMIG 1.2 leg (E21, Q170) of COREJ-ADAM-0015-invalid_sex_not_term-ADSL.cdt; pin derived before the run = the original pin: the 1.2 Check is the 1.3 Check and the 1.2 Ground sentence states the same obligation
+#note "SEX is bound to a non-extensible codelist (synthetic Library); row 2 X is no term, row 3 empty is not checked"
+#expectViolationCount 1
+#library standard=adamig version=1-2
+#library variable-metadata ADSL SEX codelist=SEX codelist_extensible=false codelist_coded_values="[\"F\",\"M\",\"U\",\"INTERSEX\"]"
+dataset ADSL
+col STUDYID type=Char
+col USUBJID type=Char
+col SEX type=Char label="Sex"
+---
+S1 | S1-001 | F
+S1 | S1-002 | X
+S1 | S1-003 | 
+---

@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-1193 expect=noViolation domain=EX
+#note "SDTMIG 3.4 4.4.3 duration forms, each --DUR equal to the time between its instants: row 1 fractional lowest-order component PT1.5H for 10:00-11:30; row 2 weeks P2W for 14 days; row 3 P1D for 24 hours; row 4 PT30S at second precision; row 5 an IG-valid start with an unknown hour (2003-12-15T-:15, 4.4.2) cannot be placed, so the pair is not judged (IV5 guard question, FOUND-WRONG)."
+#library standard=sdtmig version=3-4
+dataset EX class=INTERVENTIONS label="Exposure"
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col EXSEQ    type=Num
+col EXTRT    type=Char
+col EXSTDTC  type=Char
+col EXENDTC  type=Char
+col EXDUR    type=Char
+---
+S1 | EX | S1-001 | 1 | DRUG X | 2003-12-15T10:00 | 2003-12-15T11:30 | PT1.5H
+S1 | EX | S1-001 | 2 | DRUG X | 2003-12-01T08:00 | 2003-12-15T08:00 | P2W
+S1 | EX | S1-001 | 3 | DRUG X | 2003-12-15T08:00 | 2003-12-16T08:00 | P1D
+S1 | EX | S1-001 | 4 | DRUG X | 2003-12-15T10:00:30 | 2003-12-15T10:01:00 | PT30S
+S1 | EX | S1-001 | 5 | DRUG X | 2003-12-15T-:15 | 2003-12-15T20:00 | PT5H
+---

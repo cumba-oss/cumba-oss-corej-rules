@@ -1,0 +1,28 @@
+#!RuleTest
+#test COREJ-ADAM-0013 expect=violation domain=ADSL
+# FILL-A12a 2026-10-23: ADaMIG 1.2 leg (E21, Q170) of COREJ-ADAM-0013-invalid_age_changed-ADSL.cdt; pin derived before the run = the original pin: the 1.2 Check is the 1.3 Check and the 1.2 Ground sentence states the same obligation
+#library-ref standard=adamig version=1-2
+# Lane V round 4 (Q89). Shared with DM: STUDYID, AGE, SEX (USUBJID is the join key). ACTARM only in DM (ADSL lacks
+# it) -> never compared. SAFFL only in ADSL -> never compared. AGE differs for S1-002 -> exactly one finding, naming AGE.
+#expectViolationCount 1
+dataset ADSL
+col STUDYID type=Char
+col USUBJID type=Char
+col AGE     type=Num
+col SEX     type=Char
+col SAFFL   type=Char
+---
+S1 | S1-001 | 63 | F | Y
+S1 | S1-002 | 70 | M | Y
+---
+
+dataset DM
+col STUDYID type=Char
+col USUBJID type=Char
+col AGE     type=Num
+col SEX     type=Char
+col ACTARM  type=Char
+---
+S1 | S1-001 | 63 | F | Drug A
+S1 | S1-002 | 71 | M | Drug B
+---

@@ -1,0 +1,26 @@
+#!RuleTest
+#test COREJ-SDTM-0653 expect=violation domain=VS
+#note "VSDTC 1999-07-21 lies strictly inside the TREATMENT element (1999-06-19 to 1999-08-01) but EPOCH says SCREENING (SDTMIG 3.4 EPOCH: epoch of the assessment)."
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset VS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col VSSEQ type=Num
+col VSTESTCD type=Char
+col VSDTC type=Char
+col EPOCH type=Char
+---
+ABC | VS | ABC-001-001 | 1 | SYSBP | 1999-07-21 | SCREENING
+---
+
+dataset SE
+col USUBJID type=Char
+col EPOCH type=Char
+col SESTDTC type=Char
+col SEENDTC type=Char
+---
+ABC-001-001 | SCREENING | 1999-06-01 | 1999-06-19
+ABC-001-001 | TREATMENT | 1999-06-19 | 1999-08-01
+---

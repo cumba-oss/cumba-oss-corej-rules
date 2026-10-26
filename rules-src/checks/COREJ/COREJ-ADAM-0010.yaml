@@ -1,0 +1,49 @@
+Core:
+  Id: "COREJ-ADAM-0010"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ADSL contains a numeric companion variable (a variable\
+  \ whose name ends in N, other than one ending in FN) but not the coded variable\
+  \ of the same name without the final N."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "SUBJECT LEVEL ANALYSIS DATASET"
+Check:
+  expression: >-
+    var_exists(*N) and not var_exists(*)
+Outcome:
+  Message: "The numeric companion *N is present in ADSL but its coded variable * is\
+    \ absent; a numeric companion may be included only together with the coded variable\
+    \ it represents."
+wildcardExclude:
+- "*FN"
+Source:
+  Class: "SUBJECT LEVEL ANALYSIS DATASET"
+  Variable_or_Item: "every ADSL coded variable and its N companion — the 19 pairs\
+    \ of COREJ-ADAM-0009 and any other"
+  Plain_Text: "An ADSL N companion variable must not be present unless the coded variable\
+    \ it represents is present."
+  Severity: "Error"
+  Rationale: "A code with no label is uninterpretable; the guide states it per pair\
+    \ rather than leaving it to the convention."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0010"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0010"
+        Version: "1"
+      Version: "1.0"

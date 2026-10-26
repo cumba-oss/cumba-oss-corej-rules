@@ -1,0 +1,61 @@
+Core:
+  Id: "COREJ-SDTM-0740"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when LBDTC and LBENDTC are both populated and the start\
+  \ of the collection is definitely after its end, comparing at the precision both\
+  \ share."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "LB"
+Requirements:
+  Variables:
+    All:
+    - "LBDTC"
+    - "LBENDTC"
+Check:
+  expression: >-
+    not empty(LBDTC) and not empty(LBENDTC) and date(LBDTC) > date(LBENDTC)
+Outcome:
+  Message: "LBDTC is after LBENDTC; for a specimen collected over time LBDTC is the\
+    \ start and LBENDTC the end of the collection, so the end cannot precede the start."
+Source:
+  Class: "Findings"
+  Domain: "LB"
+  Variable: "LBDTC, LBENDTC"
+  Plain_Text: "Where both are populated, LBENDTC must not be earlier than LBDTC."
+  Severity: "Error"
+  Rationale: "In a Findings domain LBDTC and LBENDTC bound the collection interval,\
+    \ so an end before the start is not an interval (sweep RM-4). The engine's date()\
+    \ comparison reads a partial date as a range and fires only when the order is\
+    \ definite, so unequal precisions never produce a false finding (the AE 0081 reading).\
+    \ LB Example 2 ships three conforming intervals."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0740"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0740"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0740"
+        Version: "1"
+      Version: "1.0"

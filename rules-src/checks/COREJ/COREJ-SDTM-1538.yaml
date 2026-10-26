@@ -1,0 +1,63 @@
+Core:
+  Id: "COREJ-SDTM-1538"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --DOSE and --DOSTXT are both populated on a record."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "INTERVENTIONS"
+  Domains:
+    Exclude:
+    - "AG"
+    - "CM"
+    - "EC"
+    - "EX"
+    - "PR"
+    - "SU"
+Requirements:
+  Variables:
+    All:
+    - "--DOSE"
+    - "--DOSTXT"
+Check:
+  expression: >-
+    not empty(--DOSE) and not empty(--DOSTXT)
+Outcome:
+  Message: "--DOSE and --DOSTXT are both populated on this record; --DOSE is not populated\
+    \ when --DOSTXT is, and --DOSTXT is not populated when --DOSE is, so the dose\
+    \ is recorded in one of them only."
+Source:
+  Class: "INTERVENTIONS"
+  Domain: "ALL except AG, CM, EC, EX, PR, SU"
+  Variable: "--DOSE, --DOSTXT"
+  Plain_Text: "An Interventions record holds its dose in --DOSE or in --DOSTXT, never\
+    \ both."
+  Severity: "Error"
+  Rationale: "Stated twice, once from each side — the IG's way of marking a hard exclusivity.\
+    \ SDTMIG 3.2 has no Interventions domain outside the instanced ones (Meal Data\
+    \ is new in 3.3), so no 3.2 rule is generated. The per-domain instances COREJ-SDTM-0394,\
+    \ COREJ-SDTM-0558, COREJ-SDTM-0478, COREJ-SDTM-1013, COREJ-SDTM-0919 keep their\
+    \ own rules and are related, not retired (each states the constraint for its domain\
+    \ with its own cell); their domains are excluded here. Roles: both columns read\
+    \ by positive leaves, gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1538"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1538"
+        Version: "1"
+      Version: "1.0"

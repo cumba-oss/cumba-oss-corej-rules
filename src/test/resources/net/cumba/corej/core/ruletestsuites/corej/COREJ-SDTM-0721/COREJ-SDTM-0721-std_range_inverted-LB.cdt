@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-0721 expect=violation domain=LB
+#note "Row 1 LBSTNRLO 10 > LBSTNRHI 5 -> fires; equal limits (row 2) and normal order are silent"
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset LB
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col LBSEQ    type=Num
+col LBTESTCD type=Char
+col LBSTNRLO type=Num
+col LBSTNRHI type=Num
+---
+S1 | LB | S1-001 | 1 | ALB | 10 | 5
+S1 | LB | S1-001 | 2 | ALB | 5 | 5
+S1 | LB | S1-001 | 3 | ALP | 40 | 160
+---

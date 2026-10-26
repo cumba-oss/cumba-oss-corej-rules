@@ -1,0 +1,62 @@
+Core:
+  Id: "COREJ-SDTM-0501"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EXSCAT is populated and EXCAT is empty or absent\
+  \ on an EX record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EX"
+Requirements:
+  Variables:
+    All:
+    - "EXSCAT"
+Check:
+  expression: >-
+    not empty(EXSCAT) and empty(EXCAT)
+Outcome:
+  Message: "EXSCAT is populated but EXCAT is empty; EXSCAT is a further categorization\
+    \ of EXCAT values, so EXCAT must be populated wherever EXSCAT is."
+  Message_Folded: "EXCAT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: EXSCAT is populated but\
+    \ EXCAT is empty; EXSCAT is a further categorization of EXCAT values, so EXCAT\
+    \ must be populated wherever EXSCAT is."
+Source:
+  Class: "Interventions"
+  Domain: "EX"
+  Variable: "EXSCAT, EXCAT"
+  Plain_Text: "Where EXSCAT is populated, EXCAT must be populated."
+  Severity: "Error"
+  Rationale: "EX's cell names the parent outright (of EXCAT values), more explicitly\
+    \ than AE's (of adverse event). EXCAT is the SUBJECT, read ungated with Message\
+    \ folded (2-1), which also reports the counterpart's column-presence form (CG0430),\
+    \ so no sister is minted (R-4.11c)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0501"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0501"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0501"
+        Version: "1"
+      Version: "1.0"

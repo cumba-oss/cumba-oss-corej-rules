@@ -1,0 +1,49 @@
+Core:
+  Id: "COREJ-ADAM-0084"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a dataset contains a time variable *TM and the datetime\
+  \ *DTM of the same root, *DTM is populated on a record, and *TM is empty or differs\
+  \ from the time part of *DTM."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    var_exists(*TM) and not empty(*DTM) and (empty(*TM) or time_part(date(*DTM)) != time(*TM))
+Outcome:
+  Message: "On this record *TM is empty or differs from the time part of the populated\
+    \ *DTM; where *DTM is populated, *TM must hold its time part."
+  Message_Folded: "*TM absent or not populated in any record of the dataset, and at\
+    \ least one record meets the rest of the condition: On this record *TM is empty\
+    \ or differs from the time part of the populated *DTM; where *DTM is populated,\
+    \ *TM must hold its time part."
+Source:
+  Class: "ALL"
+  Variable_or_Item: "*TM with its *DTM"
+  Plain_Text: "Where a *DTM and its *TM both exist, *TM must equal the time part of\
+    \ *DTM on every record on which *DTM is populated."
+  Severity: "Error"
+  Rationale: "Two variables of one root carry one fact; when they disagree, two analyses\
+    \ of the same event use different times."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0084"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0084"
+        Version: "1"
+      Version: "1.0"

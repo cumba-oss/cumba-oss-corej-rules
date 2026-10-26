@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-0156 expect=noViolation domain=MH
+#note "SDTMIG 3.4 §4.4.2/§4.4.3.1 (pp. 39-40) forms in MHSTDTC: full, fractional seconds, reduced precision, start/end intervals"
+# PIN (lane S05-EVENTS, written before the run): every value is a valid ISO 8601 date/time or interval as the IG writes them -> silent.
+#expectViolationCount 0
+dataset MH
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col MHSEQ type=Num
+col MHTERM type=Char
+col MHSTDTC type=Char
+---
+S1 | MH | S1-001 | 1 | EVENT 1 | 2003-12-15T13:14:17.123
+S1 | MH | S1-001 | 2 | EVENT 2 | 2003-12-15T13:14
+S1 | MH | S1-001 | 3 | EVENT 3 | 2003-12-15T13
+S1 | MH | S1-001 | 4 | EVENT 4 | 2003-12
+S1 | MH | S1-001 | 5 | EVENT 5 | 2003
+S1 | MH | S1-001 | 6 | EVENT 6 | 2003-12-15T10:00/2003-12-15T10:30
+S1 | MH | S1-001 | 7 | EVENT 7 | 2003-01-01/2003-02-15
+---

@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-0774 expect=violation domain=LB
+#note "GLUC carries mmol/L on row 1; row 2 LBSTRESN 0.61 without LBSTRESU -> fires; PH 7.5 without a unit anywhere silent"
+# Q148 rung pin (FX-RULE, 2026-10-23): no #runLevel, so the rule runs at the default threshold (Warning); at the old INFO rung it would answer skipped here.
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset LB
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col LBSEQ    type=Num
+col LBTESTCD type=Char
+col LBSTRESC type=Char
+col LBSTRESN type=Num
+col LBSTRESU type=Char
+---
+S1 | LB | S1-001 | 1 | GLUC | 0.39 | 0.39 | mmol/L
+S1 | LB | S1-001 | 2 | GLUC | 0.61 | 0.61 | 
+S1 | LB | S1-001 | 3 | PH | 7.5 | 7.5 | 
+---

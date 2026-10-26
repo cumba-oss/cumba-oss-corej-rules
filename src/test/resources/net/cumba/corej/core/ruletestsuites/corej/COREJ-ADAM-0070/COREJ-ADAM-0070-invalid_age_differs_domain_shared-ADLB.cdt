@@ -1,0 +1,25 @@
+#!RuleTest
+#test COREJ-ADAM-0070 expect=violation domain=ADLB
+# R6 probe. ADLB shares STUDYID, DOMAIN, AGE, SEX with DM. AGE differs (fires); DOMAIN differs (LB vs DM) but must be EXCLUDED by "&VAR&" != "DOMAIN"; SEX equal.
+#expectViolationCount 1
+dataset ADLB
+col STUDYID type=Char
+col USUBJID type=Char
+col DOMAIN  type=Char
+col PARAMCD type=Char
+col AVAL    type=Num
+col AGE     type=Num
+col SEX     type=Char
+---
+S1 | S1-001 | LB | ALT | 10 | 64 | F
+---
+
+dataset DM
+col STUDYID type=Char
+col USUBJID type=Char
+col DOMAIN  type=Char
+col AGE     type=Num
+col SEX     type=Char
+---
+S1 | S1-001 | DM | 63 | F
+---

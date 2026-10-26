@@ -1,0 +1,65 @@
+Core:
+  Id: "COREJ-SDTM-0773"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when LBORRESU is populated and LBORRES is empty or absent\
+  \ on an LB record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "LB"
+Requirements:
+  Variables:
+    All:
+    - "LBORRESU"
+Check:
+  expression: >-
+    not empty(LBORRESU) and empty(LBORRES)
+Outcome:
+  Message: "LBORRESU is populated but LBORRES is empty; LBORRESU is the unit for LBORRES,\
+    \ so LBORRES must be populated wherever LBORRESU is."
+  Message_Folded: "LBORRES absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: LBORRESU is populated but\
+    \ LBORRES is empty; LBORRESU is the unit for LBORRES, so LBORRES must be populated\
+    \ wherever LBORRESU is."
+Source:
+  Class: "Findings"
+  Domain: "LB"
+  Variable: "LBORRES"
+  Plain_Text: "Where LBORRESU is populated, LBORRES must be populated."
+  Severity: "Error"
+  Rationale: "Q80: LBORRESU is defined as the unit for LBORRES, so it presupposes\
+    \ LBORRES — a unit qualifying nothing usually means the result was dropped in\
+    \ mapping while its unit survived. A derived record or a collected summary leaves\
+    \ LBORRES empty and, having no original result, has no original unit either (3.4\
+    \ Example 1 rows 4–5: LBSTRESU only), so neither is exempted. LBORRES is the SUBJECT,\
+    \ read ungated with Message folded (2-1, R-4.11c); it is Core Exp (COREJ-SDTM-0754,\
+    \ 0115). LBORRESU is a TRIGGER read positively, gated. The VS sibling is COREJ-SDTM-0617."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0773"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0773"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0773"
+        Version: "1"
+      Version: "1.0"

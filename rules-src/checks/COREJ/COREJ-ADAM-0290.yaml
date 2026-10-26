@@ -1,0 +1,47 @@
+Core:
+  Id: "COREJ-ADAM-0290"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a BDS dataset declared as a time-to-event dataset\
+  \ does not contain CNSR."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+  Subclasses:
+    Include:
+    - "TIME-TO-EVENT"
+Check:
+  expression: >-
+    not var_exists("CNSR")
+Outcome:
+  Message: "CNSR is absent from this time-to-event dataset; CNSR, the censoring indicator,\
+    \ is required for time-to-event parameters."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Subclass: "TIME-TO-EVENT"
+  Variable_or_Item: "CNSR"
+  Plain_Text: "A BDS dataset of the time-to-event subclass must contain CNSR."
+  Severity: "Error"
+  Rationale: "Without CNSR an event observed at time t and a censoring at time t are\
+    \ the same AVAL; no survival estimate can be computed from the dataset."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0290"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0290"
+        Version: "1"
+      Version: "1.0"

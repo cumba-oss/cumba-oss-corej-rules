@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-1210 expect=violation domain=CE
+#note "Sponsor-added CEPTCD/CESOCCD (Events-class model variables): row 1 CEPTCD 10019211 (Headache) carries CESOCCD 10017947 (Gastrointestinal disorders), off its primary path (dummy MedDRA: 10029205) -> 1; row 2 Nausea under its primary SOC code -> silent"
+# PIN (0e fix pass FX-SDTM-A, review batch 1 M1, written before the run, from the Check and the IG).
+#dictionaries dummy
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset CE
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CESEQ type=Num
+col CETERM type=Char
+col CEDECOD type=Char
+col CEPTCD type=Num
+col CESOCCD type=Num
+---
+S1 | CE | S1-001 | 1 | HEADACHE | Headache | 10019211 | 10017947
+S1 | CE | S1-001 | 2 | NAUSEA | Nausea | 10028813 | 10017947
+---

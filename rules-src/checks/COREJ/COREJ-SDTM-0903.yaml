@@ -1,0 +1,55 @@
+Core:
+  Id: "COREJ-SDTM-0903"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable of the SU dataset is one of SUUSCHFL,\
+  \ SUDETECT, SUNOMDY, SUNOMLBL or FETUSID."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SU"
+Check:
+  expression: >-
+    upper(varname()) in ["SUUSCHFL", "SUDETECT", "SUNOMDY", "SUNOMLBL", "FETUSID"]
+Outcome:
+  Message: "This variable is one of SUUSCHFL, SUDETECT, SUNOMDY, SUNOMLBL and FETUSID;\
+    \ these SDTM variables are defined for nonclinical (SEND) studies and must never\
+    \ be used in SDTM-based data for human clinical trials, so the column must be\
+    \ removed."
+Source:
+  Class: "Interventions"
+  Domain: "SU"
+  Variable: "SUUSCHFL, SUDETECT, SUNOMDY, SUNOMLBL, FETUSID"
+  Plain_Text: "The SU dataset must not contain SUUSCHFL, SUDETECT, SUNOMDY, SUNOMLBL\
+    \ or FETUSID — the §2.7 never-use variables an Interventions domain can reach\
+    \ in both SDTMIG 3.3 and 3.4."
+  Severity: "Error"
+  Rationale: "§2.5's closed set (COREJ-SDTM-0902) is the model list minus §2.7's prohibitions;\
+    \ without this arm every SEND-only variable passes the closed-list rule while\
+    \ appearing covered. SU Assumption 5's \"Any additional qualifiers from the Interventions\
+    \ class may be added\" does not reach a variable §2.7 forbids outright. The three\
+    \ Interventions names and seven reproductive-phase names 3.4 adds are COREJ-SDTM-0904\
+    \ (a separate intent, introduced in 3.4); 3.3's own treatment of --METHOD is 0905.\
+    \ SDTMIG 3.2 gets no item: its §2.7 (p. 17:8–13) lists four Findings-class variables\
+    \ only, so SU reaches none of them. One finding per present variable (R-5.25 reason\
+    \ 2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0903"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0903"
+        Version: "1"
+      Version: "1.0"

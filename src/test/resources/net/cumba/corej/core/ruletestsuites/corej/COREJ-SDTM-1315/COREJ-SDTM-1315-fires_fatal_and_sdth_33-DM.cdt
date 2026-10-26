@@ -1,0 +1,30 @@
+#!RuleTest
+#test COREJ-SDTM-1315 expect=violation domain=DM
+#note "Subject 001 (two differing fatal AEs) once, subject 002 by AESDTH; 003 silent. (SDTMIG 3.3 leg; FIXL-S D33 M5, pin carried from the 3.4 case: the Check reads no version-dependent list here)"
+#library-ref standard=sdtmig version=3-3
+#expectViolationCount 2
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col DTHFL type=Char
+---
+S1 | DM | 001 | 
+S1 | DM | 002 | N
+S1 | DM | 003 | 
+---
+
+dataset AE label="Adverse Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Char
+col AETERM type=Char
+col AEOUT type=Char
+col AESDTH type=Char
+---
+S1 | AE | 001 | 1 | MYOCARDIAL INFARCTION | FATAL | Y
+S1 | AE | 001 | 2 | CARDIAC ARREST | FATAL | 
+S1 | AE | 002 | 1 | SEPSIS |  | Y
+S1 | AE | 003 | 1 | HEADACHE | RECOVERED/RESOLVED | N
+---

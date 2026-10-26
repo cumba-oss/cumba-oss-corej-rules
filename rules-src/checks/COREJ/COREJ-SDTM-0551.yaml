@@ -1,0 +1,70 @@
+Core:
+  Id: "COREJ-SDTM-0551"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when ECOCCUR is populated and ECPRESP is not 'Y', including\
+  \ when ECPRESP is empty."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EC"
+Requirements:
+  Variables:
+    All:
+    - "ECOCCUR"
+    - "ECPRESP:C"
+Check:
+  expression: >-
+    not empty(ECOCCUR) and ECPRESP != "Y"
+Outcome:
+  Message: "ECOCCUR is populated but ECPRESP is not 'Y'; ECOCCUR indicates whether\
+    \ a treatment occurred when its occurrence was solicited, and should be empty\
+    \ for an intervention that was not prespecified."
+Source:
+  Class: "Interventions"
+  Domain: "EC"
+  Variable: "ECOCCUR, ECPRESP"
+  Plain_Text: "Where ECOCCUR is populated, ECPRESP should be \"Y\": an occurrence\
+    \ is answered only for a prespecified intervention."
+  Severity: "Warning"
+  Rationale: "An answer with no question. EC's ECOCCUR cell, unlike CE's, CM's and\
+    \ AG's, does not say \"Values are null for …\" (sweep R-EC-008); the emptiness\
+    \ on a non-prespecified record is stated only by §4.5.7's general should, which\
+    \ therefore sets the rung. Roles: ECOCCUR is a TRIGGER read by a positive leaf,\
+    \ gated (R-4.11); ECPRESP is gated with verdict 2-1′: its absence beside a present\
+    \ ECOCCUR is reported once per dataset by COREJ-SDTM-0552 (EC carries ECPRESP\
+    \ wherever it carries ECOCCUR), released into the same SDTMIG 3.2–3.4 packages\
+    \ over the same EC scope, and the remaining condition (a populated ECOCCUR) implies\
+    \ that reporter's trigger. The counterparts' fire-when-absent form reports the\
+    \ absent column once per record, the flood the doctrine removes. Walked: every\
+    \ example record with ECOCCUR populated has ECPRESP = \"Y\" (Examples 1, 2, 3,\
+    \ 5, 6, 7, 8, all versions) — no finding."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0551"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0551"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0551"
+        Version: "1"
+      Version: "1.0"

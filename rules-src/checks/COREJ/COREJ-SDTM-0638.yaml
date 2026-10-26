@@ -1,0 +1,59 @@
+Core:
+  Id: "COREJ-SDTM-0638"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when the Define-XML describes VSLOINC and its external\
+  \ codelist element does not name both the dictionary and its version."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "VS"
+Check:
+  expression: >-
+    upper(varname()) == "VSLOINC" and not empty(var_name("DEFINE")) and
+    (empty(var_external_dictionary("DEFINE")) or empty(var_external_dictionary_version("DEFINE")))
+Outcome:
+  Message: "The Define-XML does not declare both the name and the version of the dictionary\
+    \ used for VSLOINC; sponsors are expected to provide them through the external\
+    \ codelist element in the Define-XML document."
+Source:
+  Class: "Findings"
+  Domain: "VS"
+  Variable: "VSLOINC"
+  Plain_Text: "Where the Define-XML describes VSLOINC, its external codelist element\
+    \ should name the dictionary and its version."
+  Severity: "Warning"
+  Rationale: "LOINC codes are added and deprecated between releases; without the version\
+    \ a code cannot be resolved reproducibly. As COREJ-SDTM-0635: guarded on the variable\
+    \ being described in the Define-XML; variable-level path, SKIPS without a Define-XML,\
+    \ exactly; one rule. Separate from 0635 because the grounds and versions differ\
+    \ (LOINC in every version; the toxicity variables at 3.4 only)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0638"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0638"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0638"
+        Version: "1"
+      Version: "1.0"

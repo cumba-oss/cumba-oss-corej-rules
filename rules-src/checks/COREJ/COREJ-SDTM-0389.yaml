@@ -1,0 +1,69 @@
+Core:
+  Id: "COREJ-SDTM-0389"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when CMOCCUR is populated on a CM record whose CMPRESP\
+  \ is not 'Y', including when CMPRESP is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CM"
+Requirements:
+  Variables:
+    All:
+    - "CMOCCUR"
+Check:
+  expression: >-
+    not empty(CMOCCUR) and CMPRESP != "Y"
+Outcome:
+  Message: "CMOCCUR is populated on a record that is not prespecified (CMPRESP is\
+    \ not 'Y'); CMOCCUR answers a solicited question about the use of a specific medication,\
+    \ so for a medication that was not prespecified it should be empty."
+Source:
+  Class: "Interventions"
+  Domain: "CM"
+  Variable: "CMOCCUR, CMPRESP"
+  Plain_Text: "CMOCCUR should be empty on a record that was not prespecified (CMPRESP\
+    \ not \"Y\"), i.e. on a medication recorded as free text."
+  Severity: "Error"
+  Rationale: "CMOCCUR answers a solicited question; where nothing was solicited there\
+    \ is no question to answer, and a was not used without a recorded solicitation\
+    \ asserts an absence nobody asked about — the comparison Assumption 3a says CMPRESP\
+    \ exists to make. Roles (guidelines §4.4 at 3f0f86eb): CMOCCUR is the SUBJECT,\
+    \ read by a positive leaf, so gated (an absent CMOCCUR cannot violate); CMPRESP\
+    \ is a TRIGGER whose absent reading is intended — Assumption 3c lets CMPRESP and\
+    \ CMOCCUR be omitted \"if all medications were collected as free text\", so with\
+    \ no CMPRESP column no record was prespecified and every populated CMOCCUR is\
+    \ the violation: verdict 1, read ungated. Its leaf is !=, so nothing folds. The\
+    \ column-presence form of the counterparts (CDISC-CG0088: CMOCCUR present, CMPRESP\
+    \ absent) is therefore this rule's own per-record finding wherever CMOCCUR holds\
+    \ a value; an all-empty CMOCCUR column without CMPRESP is not reported (it answers\
+    \ nothing)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0389"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0389"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0389"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,61 @@
+Core:
+  Id: "COREJ-ADAM-0247"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PBCHG is populated and AVAL or BASE is empty, AVAL\
+  \ is zero, or PBCHG differs from ((BASE minus AVAL) divided by AVAL) times 100 by\
+  \ more than 0.1 % of that value."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "PBCHG:N"
+    - "AVAL:N"
+    - "BASE:N"
+Check:
+  expression: >-
+    not empty(PBCHG) and (empty(AVAL) or empty(BASE) or AVAL == 0 or abs((PBCHG - (((BASE - AVAL) /
+    AVAL) * 100))) > (0.001 * abs((((BASE - AVAL) / AVAL) * 100))))
+Outcome:
+  Message: "PBCHG differs from ((BASE - AVAL) / AVAL) * 100 by more than 0.1 % of\
+    \ that value on this record (or AVAL or BASE is empty, or AVAL is zero); a populated\
+    \ PBCHG must equal ((BASE - AVAL) / AVAL) * 100 to three significant digits and\
+    \ is populated only when calculable."
+  Message_Folded: "AVAL and BASE not populated in any record of the dataset, and at\
+    \ least one record meets the rest of the condition: PBCHG differs from ((BASE\
+    \ - AVAL) / AVAL) * 100 by more than 0.1 % of that value on this record (or AVAL\
+    \ or BASE is empty, or AVAL is zero); a populated PBCHG must equal ((BASE - AVAL)\
+    \ / AVAL) * 100 to three significant digits and is populated only when calculable."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "PBCHG, AVAL, BASE"
+  Plain_Text: "A populated PBCHG must equal ((BASE − AVAL) / AVAL) × 100 to three\
+    \ significant digits (it may differ from it by at most 0.1 % of its value), and\
+    \ so cannot be populated where AVAL is zero."
+  Severity: "Error"
+  Rationale: "The denominator is AVAL, not BASE — the value changed from — and it\
+    \ is not a misprint; a check that \"corrects\" it is the error. The zero guard\
+    \ therefore sits on AVAL."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0247"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0247"
+        Version: "1"
+      Version: "1.0"

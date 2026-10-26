@@ -1,0 +1,60 @@
+Core:
+  Id: "COREJ-SDTM-1431"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the study type is 'INTERVENTIONAL', the intervention\
+  \ type (TSPARMCD equal to 'INTTYPE') is 'DRUG' and TS has no PCLAS record."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "TS"
+Requirements:
+  Variables:
+    All:
+    - "TSPARMCD:C"
+    - "TSVAL:C"
+Bindings:
+- name: "$interventional_n"
+  expression: "record_count(filter=(TSPARMCD == \"STYPE\" and TSVAL == \"INTERVENTIONAL\"\
+    ))"
+- name: "$pclas_n"
+  expression: "record_count(filter=(TSPARMCD == \"PCLAS\"))"
+Check:
+  expression: >-
+    TSPARMCD == "INTTYPE" and TSVAL == "DRUG" and $interventional_n > 0 and $pclas_n == 0
+Outcome:
+  Message: "STYPE is INTERVENTIONAL and INTTYPE is DRUG but TS has no PCLAS record;\
+    \ the pharmacological class (PCLAS) is required in an interventional study whose\
+    \ intervention type has one."
+Source:
+  Class: "Trial Design"
+  Domain: "TS"
+  Variable: "TSPARMCD"
+  Plain_Text: "Where STYPE is \"INTERVENTIONAL\" and INTTYPE is \"DRUG\", TS has a\
+    \ PCLAS record."
+  Severity: "Error"
+  Rationale: "The IG does not list the intervention types for which pharmacological\
+    \ class is applicable; DRUG is the one no reading excludes (Example 1: INTTYPE\
+    \ DRUG with PCLAS), so only it is judged. The finding is on the INTTYPE record.\
+    \ SDTMIG 3.4 leaves which parameters to include to the recipients (Assumption\
+    \ 2, p. 418:52–53), so the entry binds 3.2 and 3.3."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1431"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1431"
+        Version: "1"
+      Version: "1.0"

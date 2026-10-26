@@ -283,8 +283,12 @@ class IntentAbsenceOptOutLintTest
         // PMDA-SD1030, PMDA-SD1031. ⭐ The invariant this control guards is untouched — none of
         // the four intent rules is returned by any reading, and that is asserted rule by rule
         // below, so the control still controls. Re-measured, not derived.
-        expectedCounts.put("empty/non_empty", 6);
-        expectedCounts.put("+is_missing", 6);
+        // 6/6/7 -> 7/7/8, COREJ landing 2026-10-25: COREJ-SDTM-0162 (`not empty(MHENRF) and
+        // empty(DM.RFSTDTC)`), a flat all of
+        // emptiness leaves, matches under all three readings; none of the four intent rules is
+        // returned.
+        expectedCounts.put("empty/non_empty", 7);
+        expectedCounts.put("+is_missing", 7);
         // 21 → 8 at the flip (re-measured): the writer spells absence as `not var_exists(...)`,
         // which the model keeps as a structural `not`, so the all-flat-leaves shape this naive
         // reading keys on no longer matches the former exists-family carriers. The reading is a
@@ -294,7 +298,7 @@ class IntentAbsenceOptOutLintTest
         // `not empty(&DOM&SEQ) and var_exists(&DOM&.&DOM&SEQ) and empty(&DOM&.&DOM&SEQ)`, a flat
         // all of emptiness / existence leaves, so this reading now returns it too (measured: the
         // old AD0898 restored gives 6 again). None of the four intent rules is returned.
-        expectedCounts.put("+var_exists/var_not_exists", 7);
+        expectedCounts.put("+var_exists/var_not_exists", 8);
 
         Map<Set<String>, String> readings = new LinkedHashMap<>();
         readings.put(Set.of("empty", "non_empty"), "empty/non_empty");

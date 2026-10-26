@@ -1,0 +1,61 @@
+Core:
+  Id: "COREJ-SDTM-0932"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when exactly one of SUENRTPT and SUENTPT is populated\
+  \ on an SU record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SU"
+Requirements:
+  Variables:
+    All:
+    - "SUENRTPT"
+    - "SUENTPT"
+Check:
+  expression: >-
+    not empty(SUENRTPT) and empty(SUENTPT) or not empty(SUENTPT) and empty(SUENRTPT)
+Outcome:
+  Message: "SUENRTPT and SUENTPT are not populated together; SUENRTPT places the end\
+    \ of the substance use relative to the time point SUENTPT describes, so a relative\
+    \ position needs its anchor and an anchor needs its position."
+Source:
+  Class: "Interventions"
+  Domain: "SU"
+  Variable: "SUENRTPT, SUENTPT"
+  Plain_Text: "On a record, SUENRTPT and SUENTPT must both be populated or both be\
+    \ empty."
+  Severity: "Error"
+  Rationale: "As COREJ-SDTM-0930, for the end pair. SU Example 1 sets both halves\
+    \ together on row 1 (\"SUENTTP = \"2006-01-01\", SUENRTPT = \"ONGOING\"\" — the\
+    \ narrative misspells SUENTPT, upstream C-35) and neither on row 3, whose end\
+    \ date is in SUENDTC instead. The end value set is COREJ-SDTM-0117's."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0932"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0932"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0932"
+        Version: "1"
+      Version: "1.0"

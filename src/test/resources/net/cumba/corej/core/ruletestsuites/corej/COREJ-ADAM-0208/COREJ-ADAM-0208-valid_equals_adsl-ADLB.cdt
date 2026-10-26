@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-ADAM-0208 expect=noViolation domain=ADLB
+# PHSDTM equals PH1SDTM/PH2SDTM; empty PHSDTM exempt.
+dataset ADLB
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL type=Num
+col APHASEN type=Num
+col PHSDTM type=DateTime
+---
+S1 | S1-001 | ALT | 1 | 1 | 2020-01-10T08:00:00
+S1 | S1-001 | ALT | 2 | 2 | 2020-02-10T09:00:00
+S1 | S1-001 | ALT | 3 | 2 | 
+---
+dataset ADSL
+col STUDYID type=Char
+col USUBJID type=Char
+col PH1SDTM type=DateTime
+col PH2SDTM type=DateTime
+---
+S1 | S1-001 | 2020-01-10T08:00:00 | 2020-02-10T09:00:00
+---

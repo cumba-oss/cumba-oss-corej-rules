@@ -1,0 +1,29 @@
+#!RuleTest
+#test COREJ-ADAM-0146 expect=noViolation domain=ADLB
+# One row per arm: TRT01A, TRTSEQA, TR01AG1, TSEQAG1, ACTARM each matched alone; empty TRTA not reported (Inference).
+dataset ADLB
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL type=Num
+col TRTA type=Char
+---
+S1 | S1-001 | ALT | 0 | A1
+S1 | S1-001 | ALT | 1 | SEQA
+S1 | S1-001 | ALT | 2 | AG
+S1 | S1-001 | ALT | 3 | SAG
+S1 | S1-001 | ALT | 4 | ACT X
+S1 | S1-001 | ALT | 5 | 
+---
+dataset ADSL
+col STUDYID type=Char
+col USUBJID type=Char
+col TRT01A type=Char
+col TRTSEQA type=Char
+col TR01AG1 type=Char
+col TSEQAG1 type=Char
+col ACTARM type=Char
+---
+S1 | S1-001 | A1 | SEQA | AG | SAG | ACT X
+S1 | S1-002 | Drug C | SEQA | AG | SAG | ACT X
+---

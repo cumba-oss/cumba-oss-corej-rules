@@ -1,0 +1,81 @@
+Core:
+  Id: "COREJ-SDTM-0914"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when SUOCCUR is populated on an SU record whose SUPRESP\
+  \ is not 'Y', including when SUPRESP is empty."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SU"
+Requirements:
+  Variables:
+    All:
+    - "SUOCCUR"
+    - "SUPRESP:C"
+Check:
+  expression: >-
+    not empty(SUOCCUR) and SUPRESP != "Y"
+Outcome:
+  Message: "SUOCCUR is populated on a record that is not prespecified (SUPRESP is\
+    \ not 'Y'); SUOCCUR indicates whether a particular prespecified substance was\
+    \ used, and its values are empty for substances not specifically solicited."
+Source:
+  Class: "Interventions"
+  Domain: "SU"
+  Variable: "SUOCCUR, SUPRESP"
+  Plain_Text: "SUOCCUR must be empty on a record whose substance was not specifically\
+    \ solicited (SUPRESP not \"Y\")."
+  Severity: "Error"
+  Rationale: "SUOCCUR answers a solicited question; on a record whose substance was\
+    \ not solicited there is no question to answer, and a was not used without a recorded\
+    \ solicitation asserts an absence nobody asked about. Assumption 1b (3.4 p. 131:24)\
+    \ confirms that both populations coexist in one SU, so the distinction carries\
+    \ information. A different rung from CM's 0389: CM's own Assumption 3c restates\
+    \ the rule with should, so CM resolved two CM statements to WARNING; SU has no\
+    \ assumption about SUOCCUR, and its only domain statement is the cell — the more\
+    \ specific statement over §4.5.7's class-wide should (Q20 (b)), as CE 0239 reads\
+    \ its cell. Roles (guidelines §4.4): SUOCCUR the SUBJECT, read by a positive leaf,\
+    \ so gated (an absent SUOCCUR cannot violate); 2026-10-22 lane F4 (review R11a\
+    \ H1): SUPRESP a TRIGGER whose absent reading is not intended in SU — verdict\
+    \ 2-2, gated (:C, R-4.31). SU's own conforming data carries SUOCCUR without SUPRESP:\
+    \ Example 1's Not shown paragraph lets a never-smoker have a row with SUOCCUR\
+    \ = \"N\", its dosing and timing fields left empty, of which the interpretation\
+    \ would be the same (3.4 p. 132:18–19; 3.3 p. 130:42–43; 3.2 p. 123:20–21), beside\
+    \ a table with no SUPRESP column whose substances are prespecified (3.4 p. 132:16–\
+    17; 3.3 p. 130:41; 3.2 p. 123:6–7). SUPRESP is permissible and should only be\
+    \ used when the topic variable values come from a prespecified list (§4.5.7, 3.4\
+    \ p. 57:57): permitted there, required nowhere. Read ungated, this rule fired\
+    \ ERROR on that row; gated, it judges only a dataset that records solicitation,\
+    \ where a response on a record not marked \"Y\" is the contradiction the cell\
+    \ names. The column-presence form (CDISC-CG0088) is therefore not carried for\
+    \ SU. A divergence from CM 0389, MH 0147 and AG 1087, whose domains print no such\
+    \ row."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0914"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0914"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0914"
+        Version: "1"
+      Version: "1.0"

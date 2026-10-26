@@ -1,0 +1,74 @@
+Core:
+  Id: "COREJ-SDTM-1544"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when SUPPAE has no QNAM column although at least one\
+  \ record's QLABEL contains the phrase 'other medically important' (in any letter\
+  \ case)."
+Severity: "Warning"
+Sensitivity: "Dataset"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "SUPPAE"
+Requirements:
+  Variables:
+    All:
+    - "QLABEL"
+    None:
+    - "QNAM"
+Check:
+  expression: >-
+    upper(QLABEL) =~ /OTHER MEDICALLY IMPORTANT/
+Outcome:
+  Message: "SUPPAE has no QNAM column although a record's QLABEL describes the Other\
+    \ Medically Important Serious Adverse Event category; QNAM is Required in a SUPP--\
+    \ dataset, and sponsors should place that description under the standard supplemental\
+    \ qualifier name code AESOSP."
+Source:
+  Domain: "SUPPAE"
+  Variable: "QLABEL"
+  Plain_Text: "Where a SUPPAE record's label describes the \"Other Medically Important\
+    \ Serious Adverse Events\" category, SUPPAE must carry the QNAM column, under\
+    \ which that description takes the standard name code AESOSP."
+  Severity: "Warning"
+  Rationale: "The guarded 2-1 sister of COREJ-SDTM-0070 (OQ-3 (a), coordinator 2026-10-25,\
+    \ by the precedent of Q109 (b), Q88 and Q91 D1; owner N1, R-4.11b (e)): QNAM is\
+    \ the parent's SUBJECT, read by a != leaf the fold cannot reach, so the parent\
+    \ stays gated on QNAM and this rule reports the case the gate skips — a SUPPAE\
+    \ that describes the category but has no QNAM column — once per dataset. The column's\
+    \ presence is grounded on the SUPP-- structure, where QNAM is Req; the trigger\
+    \ is the parent's own (the QLABEL label test), so this rule fires only where the\
+    \ parent would have read QNAM. With a QNAM column present the parent decides and\
+    \ this rule cannot fire (Variables.None). The shape is COREJ-SDTM-1122's (the\
+    \ sister of 0068). Roles: QNAM the SUBJECT whose absence is the finding (Variables.None);\
+    \ QLABEL the TRIGGER, gated (a regex leaf is no fold trigger, and QLABEL is Req\
+    \ in SUPP--, so its absence is the presence rules' finding)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1544"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1544"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1544"
+        Version: "1"
+      Version: "1.0"

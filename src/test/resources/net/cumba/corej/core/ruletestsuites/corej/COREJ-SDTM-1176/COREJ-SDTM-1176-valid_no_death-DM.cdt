@@ -1,0 +1,25 @@
+#!RuleTest
+#test COREJ-SDTM-1176 expect=noViolation domain=DM
+#note "Re-id: no CE DEATH term, DTHFL empty -> silent."
+#library standard=sdtmig version=3-4
+dataset DM label=Demographics
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col DTHFL type=Char label="Subject Death Flag" format=$Y_BLANK.
+---
+CDISCPILOT01 | DM | 01-701-1015 |
+CDISCPILOT01 | DM | 01-701-1023 |
+---
+
+dataset CE label="Clinical Events"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col CESEQ type=Num label="Sequence Number"
+col CETERM type=Char label="Reported Term for the Clinical Event"
+col CEDECOD type=Char label="Dictionary-Derived Term"
+---
+CDISCPILOT01 | CE | 01-701-1015 | 1 | HEADACHE | HEADACHE
+CDISCPILOT01 | CE | 01-701-1023 | 1 | FEVER    | PYREXIA
+---

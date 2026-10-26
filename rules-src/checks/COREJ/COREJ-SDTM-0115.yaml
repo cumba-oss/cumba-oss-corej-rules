@@ -1,0 +1,84 @@
+Core:
+  Id: "COREJ-SDTM-0115"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a dataset does not contain a variable the SDTMIG\
+  \ version in force makes Expected (Core 'Exp') for that dataset."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Bindings:
+- name: "$expected_variables"
+  expression: "expected_variables()"
+- name: "$expected_variables_upper"
+  expression: "upper($expected_variables)"
+- name: "$dataset_variables"
+  expression: "get_column_order_from_dataset()"
+- name: "$dataset_variables_upper"
+  expression: "upper($dataset_variables)"
+- name: "$expected_variables_absent_upper"
+  expression: "minus($expected_variables, subtract=$dataset_variables_upper)"
+- name: "$missing_expected_variables"
+  expression: "minus($expected_variables_absent_upper, subtract=$dataset_variables)"
+Check:
+  expression: >-
+    not contains_all($dataset_variables_upper, $expected_variables_upper)
+Outcome:
+  Message: "An Expected variable is absent from the dataset; when the study does not\
+    \ include the data item for an expected variable, a column for it must still be\
+    \ included in the dataset, with a Define-XML comment stating that the study does\
+    \ not include the data item."
+  Output_Variables:
+  - "!$dataset_variables_upper"
+  - "!$expected_variables_upper"
+  - "!$expected_variables_absent_upper"
+Source:
+  Domain: "ALL"
+  Plain_Text: "Every dataset carries, as a column, each variable the IG version in\
+    \ force gives Core Exp for that dataset — populated or not."
+  Severity: "Error"
+  Rationale: "The Core Exp reporter Q102 (b) ordered before scaling. Every AE entry\
+    \ gated on an Exp subject column (COREJ-SDTM-0039, 0055, 0080, …) passes silently\
+    \ when that column is absent; REQ-9 allows that gate (2-1′) only if a reporter\
+    \ exists in every package (R5 M8), and until now none did in COREJ. The corpus's\
+    \ CDISC-CG0016 is exactly this test and is ported here under Q99 (coverage in\
+    \ COREJ alone). One finding per dataset, listing the absent Exp variables through\
+    \ the output bindings. Two limits, both recorded. (1) Library-only: the Exp list\
+    \ is the Library's, so the engine gates the rule on library_available() and a\
+    \ Library-free run (Q95, supported) is not served — the per-domain, Library-free\
+    \ double is the domain file's (COREJ-SDTM-0116 for AE; the Q95 precedent 0331/0213).\
+    \ (2) The Library's Core column carries no condition, so the ten MedDRA hierarchy\
+    \ variables AE Assumption 12 makes \"not expected for non-MedDRA coding\" are\
+    \ reported absent on a non-MedDRA AE — the counterpart over-reports the same way;\
+    \ a Define-conditioned reading is COREJ-SDTM-0107's, for the six intermediate\
+    \ levels. The Req counterpart is COREJ-SDTM-0023 (authored 2026-10-25 by FIX-GEN:\
+    \ every Req column of a standard dataset, Q143); Req population is CG0014-B's."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0115"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0115"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0115"
+        Version: "1"
+      Version: "1.0"

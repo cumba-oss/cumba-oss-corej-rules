@@ -1,0 +1,86 @@
+Core:
+  Id: "COREJ-SDTM-1527"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --PRESP is 'Y', --OCCUR is empty or absent, and\
+  \ --STAT is not 'NOT DONE'."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "EVENTS"
+    - "INTERVENTIONS"
+  Domains:
+    Exclude:
+    - "AE"
+    - "DS"
+    - "DV"
+    - "EX"
+    - "AG"
+    - "CE"
+    - "CM"
+    - "EC"
+    - "MH"
+    - "PR"
+    - "SU"
+Requirements:
+  Variables:
+    All:
+    - "--PRESP:C"
+Check:
+  expression: >-
+    --PRESP == "Y" and empty(--OCCUR) and --STAT != "NOT DONE"
+Outcome:
+  Message: "This prespecified record (--PRESP = 'Y') has neither an --OCCUR response\
+    \ nor --STAT = 'NOT DONE'; a prespecified intervention or event either occurred\
+    \ (--OCCUR 'Y'), did not occur (--OCCUR 'N') or has no response (--STAT 'NOT DONE')."
+  Message_Folded: "--OCCUR absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: This prespecified record\
+    \ (--PRESP = 'Y') has neither an --OCCUR response nor --STAT = 'NOT DONE'; a prespecified\
+    \ intervention or event either occurred (--OCCUR 'Y'), did not occur (--OCCUR\
+    \ 'N') or has no response (--STAT 'NOT DONE')."
+  Keep_Row_Findings:
+  - "--STAT"
+Source:
+  Class: "EVENTS, INTERVENTIONS"
+  Domain: "ALL except AE, DS, DV, EX, AG, CE, CM, EC, MH, PR, SU"
+  Variable: "--OCCUR, --STAT"
+  Plain_Text: "A record with --PRESP = \"Y\" carries an answer in --OCCUR or --STAT\
+    \ = \"NOT DONE\"."
+  Severity: "Error"
+  Rationale: "The situation table is exhaustive over --PRESP = \"Y\": every prespecified\
+    \ row carries an --OCCUR answer or NOT DONE. The per-domain instances COREJ-SDTM-1088,\
+    \ COREJ-SDTM-0238, COREJ-SDTM-0390, COREJ-SDTM-0553, COREJ-SDTM-0149, COREJ-SDTM-1008,\
+    \ COREJ-SDTM-0915 keep their own rules and are related, not retired (each states\
+    \ the constraint for its domain with its own cell); their domains are excluded\
+    \ here. Roles: --PRESP a TRIGGER (2-2, gated, :C); --OCCUR the SUBJECT, ungated\
+    \ with Message folded (a dataset without it is reported once — the source CG0404's\
+    \ absent---STAT row is the Keep row findings side); --STAT an EXEMPTION whose\
+    \ absent reading is intended (Type 1)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1527"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1527"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1527"
+        Version: "1"
+      Version: "1.0"

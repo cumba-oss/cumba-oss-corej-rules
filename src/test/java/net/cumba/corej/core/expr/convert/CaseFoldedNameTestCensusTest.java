@@ -120,7 +120,9 @@ class CaseFoldedNameTestCensusTest
     // the INFO level (+1 site). Re-derived from a run.
     // 120 / 219 -> 121 / 221 on 2026-10-26 (owner ruling on PACK J review RB5 #1): the minted SEND
     // sibling FDA-SD1011-A carries SD1011's two upper(varname()) =~ gates.
-    private static final int EXPECTED_FOLDED_RULES = 121;
+    private static final int EXPECTED_FOLDED_RULES = 148; // 121 -> 148, COREJ landing 2026-10-26:
+                                                          // +27, all COREJ rules (121 holds
+                                                          // without COREJ, gate at cf1f77c8)
 
     // 2026-10-17 (rule round 2026-10-15-b, lane cat-c): name-test sites 193 -> 200, rules unchanged
     // at 115 - the Q25 (d) INFO levels repeat their rule's `upper(varname()) =~` name test
@@ -133,7 +135,8 @@ class CaseFoldedNameTestCensusTest
     // FDA-SD1011 / PMDA-SD1011 split their one `upper(varname()) =~` gate into two (the signed
     // ELTM / EVLINT / STINT / ENINT leg and the unsigned DUR / TD leg), +1 site each; the rule
     // count holds. Measured by run.
-    private static final int EXPECTED_FOLDED_SITES = 221;
+    private static final int EXPECTED_FOLDED_SITES = 267; // 221 -> 267, COREJ landing 2026-10-26:
+                                                          // +46 sites, all in COREJ rules
 
     // 2026-10-16 (PLAN-ct-class-exemption-data-rules C9): +4 rules — FDA/PMDA-CT2001 / -CT2002
     // exempt RS clinical classifications by `upper(varname()) == "RSSTRESC" / "RSTESTCD" /
@@ -158,7 +161,10 @@ class CaseFoldedNameTestCensusTest
     // 63 -> 64 rules / 159 -> 160 sites at the rule round 2026-10-15-b close (fold item 19):
     // PMDA-AD0059 judges ARELTM by `upper(varname()) == "ARELTM"` (one rule, one site). Measured
     // by run.
-    private static final int EXPECTED_FOLDED_MEMBERSHIP_RULES = 64;
+    private static final int EXPECTED_FOLDED_MEMBERSHIP_RULES = 184; // 64 -> 184, COREJ landing
+                                                                     // 2026-10-25 (COREJ folds;
+                                                                     // every literal in the fold's
+                                                                     // case)
 
     // 2026-10-15 (rule round 2026-10-15, FDA/PMDA-SD1076): membership sites 124 -> 128, rules
     // unchanged. Each SD1076 now tests `upper(varname()) not in` the three core-filtered IG lists
@@ -169,7 +175,10 @@ class CaseFoldedNameTestCensusTest
     // 2026-10-17 (rule round 2026-10-15-b, batch 1 #6): 144 -> 148 — FDA-CT2002-A's four RS
     // exemption sites (RSCAT / RSSTRESC / RSTESTCD / RSTEST), copied with the split.
     // 2026-10-17 (rule round 2026-10-15-b batch 2): 144 -> 149, the five ADaM anchors above.
-    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 160;
+    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 296; // 160 -> 296, COREJ landing
+                                                                     // 2026-10-25 (COREJ folds;
+                                                                     // every literal in the fold's
+                                                                     // case)
 
     private static final Set<String> PREDICATES = Set.of("ends_with", "starts_with", "contains",
             "does_not_contain", "prefix_matches", "suffix_matches");

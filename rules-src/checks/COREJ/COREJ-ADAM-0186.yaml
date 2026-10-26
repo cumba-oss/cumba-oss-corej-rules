@@ -1,0 +1,62 @@
+Core:
+  Id: "COREJ-ADAM-0186"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ASPER is populated on a BDS record and ADSL contains\
+  \ no PxxSw variable, for any period, whose subperiod index equals it."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "ASPER"
+    All_Or_None:
+    - - "USUBJID"
+      - "ADSL.USUBJID"
+  Datasets:
+  - "ADSL"
+Match_Datasets:
+- Name: "ADSL"
+  Keys:
+  - "USUBJID"
+Bindings:
+- name: "$p_s"
+  expression: "concat(\"ADSL.PxxS\", printf(\"%d\", ASPER))"
+Check:
+  expression: >-
+    not empty(ASPER) and not empty($p_s) and count(find_vars($p_s)) == 0
+Outcome:
+  Message: "ADSL contains no PxxSw variable whose subperiod index equals the value\
+    \ of ASPER; a populated ASPER must be one of the subperiod indexes of the PxxSw\
+    \ variables in ADSL."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "ASPER, ADSL PxxSw"
+  Plain_Text: "A populated ASPER must be the subperiod index of at least one PxxSw\
+    \ variable that ADSL carries."
+  Severity: "Error"
+  Rationale: "The subperiod numbering is ADSL's; a record-level subperiod ADSL never\
+    \ describes has no description and no dates."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0186"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0186"
+        Version: "1"
+      Version: "1.0"

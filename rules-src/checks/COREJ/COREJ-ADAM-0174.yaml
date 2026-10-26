@@ -1,0 +1,61 @@
+Core:
+  Id: "COREJ-ADAM-0174"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when APHASEN is populated on a BDS record and ADSL contains\
+  \ no APHASEw variable whose index equals it."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "APHASEN"
+    All_Or_None:
+    - - "USUBJID"
+      - "ADSL.USUBJID"
+  Datasets:
+  - "ADSL"
+Match_Datasets:
+- Name: "ADSL"
+  Keys:
+  - "USUBJID"
+Bindings:
+- name: "$aphase_name"
+  expression: "concat(\"ADSL.APHASE\", printf(\"%d\", APHASEN))"
+Check:
+  expression: >-
+    not empty(APHASEN) and not empty($aphase_name) and not var_exists($aphase_name)
+Outcome:
+  Message: "ADSL contains no APHASEw variable whose index equals the value of APHASEN;\
+    \ a populated APHASEN must be the index of one of the APHASEw variables in ADSL."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "APHASEN, ADSL APHASEw"
+  Plain_Text: "A populated APHASEN must be the index of an APHASEw variable that ADSL\
+    \ carries."
+  Severity: "Error"
+  Rationale: "A data value constrained by another dataset's column names: APHASEN\
+    \ = 2 is legal only because ADSL has a column APHASE2."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0174"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0174"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-0053 expect=violation domain=CE
+#note "0e fix pass (FX-FOLLOW, D21 twin scope): sponsor-added CESOC (an Events-class model variable; SDTMIG 3.4 section 4.3.5 'For events such as adverse events and medical history ... Populate --SOC with the dictionary-derived primary SOC'). Row 1: CEDECOD Headache with CESOC Gastrointestinal disorders, off its primary path (dummy MedDRA: Nervous system disorders) -> 1. Row 2: Nausea under Gastrointestinal disorders -> silent."
+# PIN (written before the run, from the Check and the IG).
+#dictionaries dummy
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset CE
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CESEQ type=Num
+col CETERM type=Char
+col CEDECOD type=Char
+col CESOC type=Char
+---
+S1 | CE | S1-001 | 1 | HEADACHE | Headache | Gastrointestinal disorders
+S1 | CE | S1-001 | 2 | NAUSEA | Nausea | Gastrointestinal disorders
+---

@@ -1,0 +1,36 @@
+Core:
+  Id: "COREJ-SDTM-1328"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable of the DM dataset is RPATHCD."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Check:
+  expression: >-
+    upper(varname()) == "RPATHCD"
+Outcome:
+  Message: "This variable is RPATHCD; RPATHCD is defined for nonclinical (SEND) studies\
+    \ and must never be used in the Demographics domain for human clinical trials,\
+    \ so the column must be removed."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "RPATHCD"
+  Plain_Text: "The DM dataset does not contain RPATHCD."
+  Severity: "Error"
+  Rationale: "The variable SDTMIG 3.4 adds to the §2.7 DM list (p. 16:17). 3.3's list\
+    \ stops at SBSTRAIN (p. 16:10–12), so the entry binds 3.4 alone."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1328"
+        Version: "1"
+      Version: "1.0"

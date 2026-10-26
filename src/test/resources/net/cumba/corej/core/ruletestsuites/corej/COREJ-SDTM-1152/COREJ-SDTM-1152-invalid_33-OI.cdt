@@ -1,0 +1,29 @@
+#!RuleTest
+#test COREJ-SDTM-1152 expect=violation domain=OI
+#note "OI at 3.3: HCVA and HCVB carry the same pair set (HCVB lists it in another order and repeats one pair) -> all 5 records fire; HCVS (subset) and HCVX (same OIVAL under another OIPARMCD) -> silent."
+# PIN (lane P02-SPECIAL, written before the run): 5 findings, rows 1-5.
+#library standard=sdtmig version=3-3
+#expectViolationCount 5
+#expectViolationAt row=1 NHOID=HCVA
+#expectViolationAt row=2 NHOID=HCVA
+#expectViolationAt row=3 NHOID=HCVB
+#expectViolationAt row=4 NHOID=HCVB
+#expectViolationAt row=5 NHOID=HCVB
+dataset OI label="Non-host Organism Identifiers"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col NHOID    type=Char label="Non-host Organism Identifier"
+col OISEQ    type=Num  label="Sequence Number"
+col OIPARMCD type=Char label="Non-host Organism ID Element Short Name"
+col OIPARM   type=Char label="Non-host Organism ID Element Name"
+col OIVAL    type=Char label="Non-host Organism ID Element Value"
+---
+S1 | OI | HCVA | 1 | SPCIES | Species  | HCV
+S1 | OI | HCVA | 2 | GENTYP | Genotype | 1
+S1 | OI | HCVB | 1 | GENTYP | Genotype | 1
+S1 | OI | HCVB | 2 | SPCIES | Species  | HCV
+S1 | OI | HCVB | 3 | SPCIES | Species  | HCV
+S1 | OI | HCVS | 1 | SPCIES | Species  | HCV
+S1 | OI | HCVX | 1 | SPCIES | Species  | HCV
+S1 | OI | HCVX | 2 | SUBTYP | Subtype  | 1
+---

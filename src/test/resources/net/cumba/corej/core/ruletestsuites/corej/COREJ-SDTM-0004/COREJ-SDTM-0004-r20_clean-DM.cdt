@@ -1,0 +1,48 @@
+#!RuleTest
+#test COREJ-SDTM-0004 expect=noViolation domain=DM
+# P20 PIN (lane P20, written before the run): every subject's SE elements open its actual arm's TA sequence -> clean.
+dataset DM
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col ARMCD    type=Char
+col ACTARMCD type=Char
+---
+S1 | DM | S1-001 | A | A
+S1 | DM | S1-002 | B | B
+S1 | DM | S1-004 | A | A
+---
+
+dataset SE
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col SESEQ   type=Num
+col ETCD    type=Char
+col SESTDTC type=Char
+---
+S1 | SE | S1-001 | 1 | SCRN | 2020-01-01
+S1 | SE | S1-001 | 2 | TRTA | 2020-01-10
+S1 | SE | S1-002 | 1 | SCRN | 2020-01-02
+S1 | SE | S1-002 | 2 | TRTB | 2020-01-11
+S1 | SE | S1-004 | 1 | SCRN | 2020-01-03
+S1 | SE | S1-004 | 3 | TRTA | 2020-01-15
+S1 | SE | S1-004 | 2 | UNPLAN | 2020-01-08
+---
+
+dataset TA
+col STUDYID type=Char
+col DOMAIN  type=Char
+col ARMCD   type=Char
+col ARM     type=Char
+col TAETORD type=Num
+col ETCD    type=Char
+col EPOCH   type=Char
+---
+S1 | TA | A | Drug A | 1 | SCRN | SCREENING
+S1 | TA | A | Drug A | 2 | TRTA | TREATMENT
+S1 | TA | A | Drug A | 3 | FU | FOLLOW-UP
+S1 | TA | B | Drug B | 1 | SCRN | SCREENING
+S1 | TA | B | Drug B | 2 | TRTB | TREATMENT
+S1 | TA | B | Drug B | 3 | FU | FOLLOW-UP
+---

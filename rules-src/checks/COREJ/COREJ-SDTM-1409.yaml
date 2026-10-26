@@ -1,0 +1,59 @@
+Core:
+  Id: "COREJ-SDTM-1409"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a TSPARMCD value is paired with more than one TSPARM\
+  \ value, or a TSPARM value with more than one TSPARMCD value."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TS"
+Requirements:
+  Variables:
+    All:
+    - "TSPARMCD"
+    - "TSPARM"
+Check:
+  expression: >-
+    not is_unique_relationship(TSPARMCD, keys=[TSPARM])
+Outcome:
+  Message: "TSPARMCD and TSPARM are not paired one to one in TS; TSPARMCD is the companion\
+    \ short name of the parameter named in TSPARM."
+Source:
+  Class: "Trial Design"
+  Domain: "TS"
+  Variable: "TSPARMCD, TSPARM"
+  Plain_Text: "Within TS, each TSPARMCD goes with one TSPARM and each TSPARM with\
+    \ one TSPARMCD."
+  Severity: "Error"
+  Rationale: "The short name is the companion to the parameter name: the two name\
+    \ one parameter. Walked: every IG example is consistent within itself (3.4 Example\
+    \ 2 prints TITLE as Trial Type, but carries no TTYPE, so the pairing holds there)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1409"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1409"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1409"
+        Version: "1"
+      Version: "1.0"

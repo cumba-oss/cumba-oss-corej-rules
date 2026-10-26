@@ -1,0 +1,56 @@
+Core:
+  Id: "COREJ-ADAM-0309"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a BDS dataset contains BASE, BTOXGR, BNRIND, BTOXGRL\
+  \ or BTOXGRH but not ABLFL."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    Any:
+    - "BASE"
+    - "BTOXGR"
+    - "BNRIND"
+    - "BTOXGRL"
+    - "BTOXGRH"
+Check:
+  expression: >-
+    not var_exists("ABLFL")
+Outcome:
+  Message: "ABLFL is absent although BASE, BTOXGR, BNRIND, BTOXGRL or BTOXGRH is present;\
+    \ ABLFL is required if BASE is present, and each baseline toxicity grade or range\
+    \ indicator is defined as the value of the baseline record identified by ABLFL,\
+    \ so ABLFL must be present wherever any of them is."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "ABLFL; BASE, BTOXGR, BNRIND, BTOXGRL, BTOXGRH"
+  Plain_Text: "A BDS dataset that contains BASE, or any of BTOXGR, BNRIND, BTOXGRL\
+    \ and BTOXGRH, must contain ABLFL."
+  Severity: "Error"
+  Rationale: "BASE is the analysis value of the baseline record; without the flag\
+    \ nothing says which record that was. A baseline grade or indicator is the value\
+    \ of the record ABLFL marks; without ABLFL a reviewer cannot re-derive or verify\
+    \ it."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0309"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0309"
+        Version: "1"
+      Version: "1.0"

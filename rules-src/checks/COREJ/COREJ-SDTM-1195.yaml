@@ -1,0 +1,91 @@
+Core:
+  Id: "COREJ-SDTM-1195"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when --STRESC holds a numeric value and --STRESU is\
+  \ empty although --ORRESU is populated on the record or another record of the same\
+  \ test (same --TESTCD, --OBJ, --TSTDTL, --CAT, --SCAT, --SPEC and --METHOD) carries\
+  \ --STRESU."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+  Domains:
+    Exclude:
+    - "LB"
+    - "VS"
+    - "EG"
+Requirements:
+  Variables:
+    All:
+    - "--STRESC:C"
+    - "--STRESU"
+    - "--TESTCD"
+Bindings:
+- name: "$units_for_test"
+  expression: "record_count(group=[--TESTCD, --OBJ, --TSTDTL, --CAT, --SCAT, --SPEC,\
+    \ --METHOD], filter=(not empty(--STRESU)))"
+Check:
+  expression: >-
+    not empty(--STRESC) and --STRESC =~ /^-?[0-9]+(\\.[0-9]+)?$/ and empty(--STRESU) and (not
+    empty(--ORRESU) or $units_for_test >= 1)
+Outcome:
+  Message: "--STRESU is empty although --STRESC holds a numeric result and the record\
+    \ carries an original unit in --ORRESU or the same test carries a unit in --STRESU\
+    \ on another record; a numeric standardized result should carry its unit in --STRESU."
+  Message_Folded: "--STRESU not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: --STRESU is empty although --STRESC\
+    \ holds a numeric result and the record carries an original unit in --ORRESU or\
+    \ the same test carries a unit in --STRESU on another record; a numeric standardized\
+    \ result should carry its unit in --STRESU."
+  Output_Variables:
+  - "--TESTCD"
+Source:
+  Class: "FINDINGS"
+  Domain: "ALL except LB, VS, EG"
+  Variable: "--STRESU, --STRESC"
+  Plain_Text: "Where --STRESC holds a number and either the record's original result\
+    \ carries a unit in --ORRESU or the same test carries a standard unit on another\
+    \ record, --STRESU should be populated."
+  Severity: "Warning"
+  Rationale: "COREJ-SDTM-0774 (LB), 0618 (VS) and 0128 (EG) for the remaining Findings\
+    \ domains: a standardized result without its unit cannot be pooled. Narrowed,\
+    \ as 0774, to a record whose original result carries a unit in --ORRESU or whose\
+    \ test carries --STRESU on another record, so a dimensionless test (a score, a\
+    \ ratio), which carries no original unit either, is never reported — widened 2026-10-23\
+    \ with 0774 (CG0425's --ORRESU trigger: the narrowing's only IG reason, the dimensionless\
+    \ test, carries no original unit). The trigger is a numeric --STRESC rather than\
+    \ --STRESN — the source's form, and the one that also reaches a domain whose numeric\
+    \ copy the sponsor left out. Roles: --STRESU the SUBJECT, gated with Message folded\
+    \ (as 0774: an all-empty --STRESU fires only through the --ORRESU arm); --STRESC\
+    \ a TRIGGER and --TESTCD a KEY (2-2, in Variables.All); --ORRESU a TRIGGER read\
+    \ ungated (an absent one makes its arm false, never true)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1195"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1195"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1195"
+        Version: "1"
+      Version: "1.0"

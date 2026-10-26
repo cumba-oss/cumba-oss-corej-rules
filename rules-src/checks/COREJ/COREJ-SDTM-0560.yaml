@@ -1,0 +1,65 @@
+Core:
+  Id: "COREJ-SDTM-0560"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ECLOC is empty or absent on an EC record whose ECLAT,\
+  \ ECDIR or ECPORTOT is populated."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EC"
+Check:
+  expression: >-
+    empty(ECLOC) and (not empty(ECLAT) or not empty(ECDIR) or not empty(ECPORTOT))
+Outcome:
+  Message: "ECLOC is empty although ECLAT, ECDIR or ECPORTOT is populated; these qualifiers\
+    \ further detail the anatomical location in ECLOC, so the location must be given\
+    \ wherever they are."
+  Message_Folded: "ECLOC absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: ECLOC is empty although\
+    \ ECLAT, ECDIR or ECPORTOT is populated; these qualifiers further detail the anatomical\
+    \ location in ECLOC, so the location must be given wherever they are."
+Source:
+  Class: "Interventions"
+  Domain: "EC"
+  Variable: "ECLOC"
+  Plain_Text: "Where ECLAT, ECDIR or ECPORTOT is populated, ECLOC must be populated:\
+    \ the three further detail the location of administration."
+  Severity: "Error"
+  Rationale: "Each of the three is defined as a qualifier for anatomical location\
+    \ — the location ECLOC holds; \"LEFT\" with no location qualifies nothing. One\
+    \ rule for the three cells: the finding is about the one SUBJECT, ECLOC (R-5.25),\
+    \ and the triggers are read under an or, never gated (R-4.29). Roles: ECLOC the\
+    \ SUBJECT, verdict 2-1, its leaf empty(ECLOC) a live fold trigger — read ungated\
+    \ with Message folded (R-4.11c), which also reports what the corpus's presence\
+    \ rules (CG0095, CG0115, CG0116) report, narrowed to a dataset where a qualifier\
+    \ is populated. Walked: Example 2 populates ECLAT (LEFT, CENTER, RIGHT) beside\
+    \ ECLOC (ABDOMINAL CAVITY in 3.4, ABDOMEN in 3.3/3.2) on all three rows — no finding."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0560"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0560"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0560"
+        Version: "1"
+      Version: "1.0"

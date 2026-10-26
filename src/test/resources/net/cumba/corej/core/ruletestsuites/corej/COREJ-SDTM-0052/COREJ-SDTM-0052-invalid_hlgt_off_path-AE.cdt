@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-0052 expect=violation domain=AE
+#note "Dummy MedDRA: HLGT Gastrointestinal signs and symptoms lies under Gastrointestinal disorders (row 1 silent), not Nervous system disorders (row 2) -> 1"
+# PIN (lane X01-AE, written before the run, from the Check and the IG).
+#dictionaries dummy
+#expectViolationCount 1
+dataset AE
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEDECOD type=Char
+col AEHLGT type=Char
+col AESOC type=Char
+---
+S1 | AE | S1-001 | 1 | NAUSEA | Nausea | Gastrointestinal signs and symptoms | Gastrointestinal disorders
+S1 | AE | S1-001 | 2 | NAUSEA | Nausea | Gastrointestinal signs and symptoms | Nervous system disorders
+---

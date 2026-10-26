@@ -1,0 +1,86 @@
+Core:
+  Id: "COREJ-SDTM-1176"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when the subject has a Clinical Events (CE) record whose\
+  \ CETERM or CEDECOD is 'DEATH' and whose CEOCCUR is not 'N', and DTHFL is not 'Y',\
+  \ including when DTHFL is empty."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "DTHFL:C"
+    - "USUBJID"
+    - "CE.USUBJID"
+    - "CE.CETERM"
+  Datasets:
+  - "CE"
+Bindings:
+- name: "$ce_death_subjects"
+  expression: "distinct(USUBJID, domain=\"CE\", filter=((CETERM == \"DEATH\" or CEDECOD\
+    \ == \"DEATH\") and CEOCCUR != \"N\"))"
+Check:
+  expression: >-
+    USUBJID in $ce_death_subjects and DTHFL != "Y"
+Outcome:
+  Message: "The subject has a CE record with CETERM or CEDECOD 'DEATH' that is not\
+    \ recorded as not occurred (CEOCCUR not 'N') but DTHFL is not 'Y'; DTHFL indicates\
+    \ that the subject died and should be 'Y' for a subject whose clinical events\
+    \ record a death, even when the death date is unknown."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "DTHFL"
+  Plain_Text: "Where a subject has a CE record whose reported or dictionary-derived\
+    \ term is DEATH and that is not recorded as not having occurred (CEOCCUR not \"\
+    N\"), the subject's DTHFL in DM should be \"Y\"."
+  Severity: "Warning"
+  Rationale: "The CE counterpart of COREJ-SDTM-0326 (DS): DTHFL is the flag that says\
+    \ the subject died, and a subject whose clinical events record DEATH but whose\
+    \ DTHFL is not \"Y\" is missed by everything that filters on it. Scoped to DM,\
+    \ where the finding's subject lives; the subjects with a death event are read\
+    \ from CE as one set ($ce_death_subjects, no merge), so a subject with several\
+    \ CE death records is reported once on its DM record; skips without CE (S3). CEDECOD\
+    \ is Perm in CE and is read without a gate: an absent CEDECOD reads as missing\
+    \ and its arm is false, so a CE without it is judged on CETERM alone. A prespecified\
+    \ DEATH the subject did not experience (CEPRESP Y, CEOCCUR N, CE Assumption 2)\
+    \ is no death: CEOCCUR != \"N\" in the set's filter exempts it, read ungated as\
+    \ EC COREJ-SDTM-0568 reads ECOCCUR — an absent CEOCCUR (Perm) exempts nothing.\
+    \ Roles: DTHFL the SUBJECT, gated — its leaf (!= \"Y\") is not a live Message_Folded\
+    \ trigger, and DTHFL is Core Exp in DM in every version, so its absence is reported\
+    \ once per dataset by COREJ-SDTM-0115 (verdict 2-1′, the reasoning and caveat\
+    \ of COREJ-SDTM-0326's row); CE.CETERM a TRIGGER read by a positive leaf (2-2),\
+    \ CE.USUBJID the KEY of the set (2-2, in Variables.All, as TV.VISITNUM in COREJ-SDTM-0817);\
+    \ CE.CEOCCUR an EXEMPTION read ungated (absent ⇒ no exemption, verdict 1)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1176"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1176"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1176"
+        Version: "1"
+      Version: "1.0"

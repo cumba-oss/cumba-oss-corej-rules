@@ -1,0 +1,62 @@
+Core:
+  Id: "COREJ-SDTM-0150"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MHOCCUR is populated and MHSTAT is 'NOT DONE' on\
+  \ the same MH record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MH"
+Requirements:
+  Variables:
+    All:
+    - "MHOCCUR"
+    - "MHSTAT:C"
+Check:
+  expression: >-
+    not empty(MHOCCUR) and MHSTAT == "NOT DONE"
+Outcome:
+  Message: "MHOCCUR is populated although MHSTAT is 'NOT DONE' on this record; a prespecified\
+    \ question either has a response in MHOCCUR or was not asked or answered (MHSTAT\
+    \ 'NOT DONE'), never both."
+Source:
+  Class: "Events"
+  Domain: "MH"
+  Variable: "MHOCCUR, MHSTAT"
+  Plain_Text: "A record must not carry both a populated MHOCCUR and MHSTAT = \"NOT\
+    \ DONE\"."
+  Severity: "Error"
+  Rationale: "A record asserting both the condition occurred (or did not) and the\
+    \ question was not asked contradicts itself, and a consumer has no rule for which\
+    \ half to believe. The table never populates both and the IG's own Example 3 spells\
+    \ the exclusion out. Both columns are read by positive leaves, so both are gated\
+    \ (2-2): without either column there is nothing to contradict."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0150"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0150"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0150"
+        Version: "1"
+      Version: "1.0"

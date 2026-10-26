@@ -1,0 +1,62 @@
+Core:
+  Id: "COREJ-SDTM-0645"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when VSELTM is populated and VSTPTREF is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "VS"
+Requirements:
+  Variables:
+    All:
+    - "VSELTM"
+Check:
+  expression: >-
+    not empty(VSELTM) and empty(VSTPTREF)
+Outcome:
+  Message: "VSELTM is populated but VSTPTREF is empty; VSELTM is the planned elapsed\
+    \ time relative to the fixed reference that VSTPTREF names, so VSTPTREF must be\
+    \ populated wherever VSELTM is."
+  Message_Folded: "VSTPTREF absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: VSELTM is populated\
+    \ but VSTPTREF is empty; VSELTM is the planned elapsed time relative to the fixed\
+    \ reference that VSTPTREF names, so VSTPTREF must be populated wherever VSELTM\
+    \ is."
+Source:
+  Class: "Findings"
+  Domain: "VS"
+  Variable: "VSTPTREF"
+  Plain_Text: "Where VSELTM is populated, VSTPTREF must be populated."
+  Severity: "Error"
+  Rationale: "Q80: an elapsed time relative to VSTPTREF presupposes it — \"-PT15M\"\
+    \ with no reference identifies nothing. VSTPTREF is the SUBJECT, read ungated\
+    \ with Message folded; VSELTM a gated TRIGGER."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0645"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0645"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0645"
+        Version: "1"
+      Version: "1.0"

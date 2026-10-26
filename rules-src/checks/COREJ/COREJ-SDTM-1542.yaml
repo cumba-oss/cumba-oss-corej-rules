@@ -1,0 +1,82 @@
+Core:
+  Id: "COREJ-SDTM-1542"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the variables of an Interventions, Events or Findings\
+  \ dataset that the SDTM model lists do not appear in the model's order."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Classes:
+    Include:
+    - "INTERVENTIONS"
+    - "EVENTS"
+    - "FINDINGS"
+  Domains:
+    Exclude:
+    - "AE"
+Bindings:
+- name: "$model_column_order"
+  expression: "get_model_column_order()"
+- name: "$model_column_order_upper"
+  expression: "upper($model_column_order)"
+- name: "$column_order_from_dataset"
+  expression: "get_column_order_from_dataset()"
+- name: "$column_order_from_dataset_upper"
+  expression: "upper($column_order_from_dataset)"
+- name: "$not_in_model"
+  expression: "minus($column_order_from_dataset_upper, subtract=$model_column_order_upper)"
+- name: "$known_order"
+  expression: "minus($column_order_from_dataset_upper, subtract=$not_in_model)"
+Check:
+  expression: >-
+    not empty($model_column_order) and not is_ordered_subset_of($known_order,
+    $model_column_order_upper)
+Outcome:
+  Message: "The dataset's variables are not in the order the SDTM model gives them;\
+    \ variables must be ordered with Identifiers first, followed by Topic, Qualifier\
+    \ and Timing variables, and within each role as the model's class tables show."
+Source:
+  Class: "INTERVENTIONS, EVENTS, FINDINGS"
+  Domain: "ALL except AE"
+  Variable: "every variable of the dataset"
+  Plain_Text: "The variables of an Interventions, Events or Findings dataset that\
+    \ the SDTM model knows appear in the model's order: identifiers, topic, qualifiers,\
+    \ timing, and within each role as the model's class tables list them."
+  Severity: "Error"
+  Rationale: "The source's shape, as AE COREJ-SDTM-0106: the dataset's columns that\
+    \ the model knows, in dataset order, must be a subsequence of the model's order;\
+    \ added sponsor variables are ignored. Seven IG example tables print their columns\
+    \ out of the model order (SDTMIG 3.4 CE, CM, MH and SU; PE 3.2 and 3.4; LB 3.3\
+    \ — MH 3.4 prints MHDY and MHEVLINT before MHENRF, CM prints CMEVLINT before CMDTC):\
+    \ §4.1.4's \"must be ordered\" is an explicit rule of the same version, so it\
+    \ governs and the examples are pinned reporters (Q6·B26, Q71; D31), never a reason\
+    \ to narrow. The per-domain instance COREJ-SDTM-0106 (AE) keeps its own rule and\
+    \ is related, not retired; AE is excluded here. Roles: the dataset's column list\
+    \ the SUBJECT (dataset level)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1542"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1542"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1542"
+        Version: "1"
+      Version: "1.0"

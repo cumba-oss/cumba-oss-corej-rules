@@ -1,0 +1,66 @@
+Core:
+  Id: "COREJ-SDTM-0848"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EGORRESU is populated and EGORRES is empty or absent\
+  \ on an EG record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EG"
+Requirements:
+  Variables:
+    All:
+    - "EGORRESU"
+Check:
+  expression: >-
+    not empty(EGORRESU) and empty(EGORRES)
+Outcome:
+  Message: "EGORRESU is populated but EGORRES is empty; EGORRESU is the unit for EGORRES,\
+    \ so EGORRES must be populated wherever EGORRESU is."
+  Message_Folded: "EGORRES absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: EGORRESU is populated but\
+    \ EGORRES is empty; EGORRESU is the unit for EGORRES, so EGORRES must be populated\
+    \ wherever EGORRESU is."
+Source:
+  Class: "Findings"
+  Domain: "EG"
+  Variable: "EGORRES"
+  Plain_Text: "Where EGORRESU is populated, EGORRES must be populated."
+  Severity: "Error"
+  Rationale: "Q80: EGORRESU is defined as the unit for EGORRES, so it presupposes\
+    \ EGORRES; a unit qualifying nothing usually means the result was dropped in mapping\
+    \ while its unit survived. A derived record (EGDRVFL \"Y\"), which may leave EGORRES\
+    \ empty, has no original unit either (Example 1 rows 5–6 leave EGORRESU empty),\
+    \ so it is not exempted. Roles: EGORRES the SUBJECT, read ungated with Message\
+    \ folded (2-1; it is Core Exp, also COREJ-SDTM-0876/0877's); EGORRESU a TRIGGER\
+    \ read by a positive leaf, gated. VS COREJ-SDTM-0617, LB 0773 and PE 0831 are\
+    \ the same shape."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0848"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0848"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0848"
+        Version: "1"
+      Version: "1.0"

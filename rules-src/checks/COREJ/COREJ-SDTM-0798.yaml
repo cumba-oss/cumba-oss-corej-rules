@@ -1,0 +1,60 @@
+Core:
+  Id: "COREJ-SDTM-0798"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when PESCAT is populated with a value equal, ignoring\
+  \ letter case, to 'PE', to 'PHYSICAL EXAMINATION' or to PEBODSYS."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PE"
+Requirements:
+  Variables:
+    All:
+    - "PESCAT"
+Check:
+  expression: >-
+    not empty(PESCAT) and (upper(PESCAT) in ["PE", "PHYSICAL EXAMINATION"] or upper(PESCAT) ==
+    upper(PEBODSYS))
+Outcome:
+  Message: "PESCAT merely restates the domain or PEBODSYS; values for PESCAT should\
+    \ not be redundant with the domain name or the dictionary classification provided\
+    \ by PEBODSYS."
+Source:
+  Class: "Findings"
+  Domain: "PE"
+  Variable: "PESCAT"
+  Plain_Text: "PESCAT should not equal the domain code PE, the domain's name Physical\
+    \ Examination, or the body system in PEBODSYS."
+  Severity: "Warning"
+  Rationale: "The PESCAT half of COREJ-SDTM-0797, split by subject column (R-5.25);\
+    \ the same reading."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0798"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0798"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0798"
+        Version: "1"
+      Version: "1.0"

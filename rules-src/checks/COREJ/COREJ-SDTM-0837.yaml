@@ -1,0 +1,60 @@
+Core:
+  Id: "COREJ-SDTM-0837"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable of the EG dataset is one of EGDTHREL,\
+  \ EGEXCLFL, EGREASEX or EGDETECT."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EG"
+Check:
+  expression: >-
+    upper(varname()) in ["EGDTHREL", "EGEXCLFL", "EGREASEX", "EGDETECT"]
+Outcome:
+  Message: "This variable is one of EGDTHREL, EGEXCLFL, EGREASEX and EGDETECT; these\
+    \ SDTM variables are defined for nonclinical (SEND) studies and must never be\
+    \ used in SDTM-based data for human clinical trials, so the column must be removed."
+Source:
+  Class: "Findings"
+  Domain: "EG"
+  Variable: "EGDTHREL, EGEXCLFL, EGREASEX, EGDETECT"
+  Plain_Text: "The EG dataset must not contain EGDTHREL, EGEXCLFL, EGREASEX or EGDETECT\
+    \ — the §2.7 never-use variables all three versions list that a Findings domain\
+    \ can reach."
+  Severity: "Error"
+  Rationale: "§2.5's closed set (COREJ-SDTM-0836) is the model list minus §2.7's prohibitions;\
+    \ without this arm a SEND-only variable passes the closed-list rule while appearing\
+    \ covered. The list differs per version (3.2: 4 names; 3.3: 9; 3.4: 19), so it\
+    \ is three entries split by the versions that state each name, as VS 0605–0607\
+    \ split it. One finding per present variable (R-5.25 reason 2). --METHOD is prohibited\
+    \ for the Interventions class only; EGMETHOD is a legitimate Findings qualifier\
+    \ and is not here."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0837"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0837"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0837"
+        Version: "1"
+      Version: "1.0"

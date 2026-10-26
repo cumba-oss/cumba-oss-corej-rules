@@ -1,0 +1,58 @@
+Core:
+  Id: "COREJ-SDTM-1152"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when two different NHOID values carry the same set of\
+  \ OIPARMCD/OIVAL pairs."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "OI"
+Requirements:
+  Variables:
+    All:
+    - "NHOID"
+    - "OIPARMCD"
+    - "OIVAL"
+Check:
+  expression: >-
+    is_not_unique_member_set(group=[NHOID], members=[OIPARMCD, OIVAL])
+Outcome:
+  Message: "Another NHOID carries the same set of OIPARMCD/OIVAL pairs as this NHOID;\
+    \ a unique NHOID must represent a unique organism identity, so one identity is\
+    \ one NHOID."
+Source:
+  Class: "Study Reference"
+  Domain: "OI"
+  Variable: "NHOID"
+  Plain_Text: "Each NHOID represents one organism identity, given by its whole set\
+    \ of OIPARMCD/OIVAL pairs: two different NHOIDs never carry the same set."
+  Severity: "Error"
+  Rationale: "The identity is the combination of pairs, so two NHOIDs whose combinations\
+    \ are equal name one identity twice — the assumption's unique NHOID per identity\
+    \ is broken. The comparison is set against set: the order of the records (OISEQ)\
+    \ and a repeated pair do not matter, and an NHOID identified one level further\
+    \ is a different set (the assumption's second sentence; OI Example 1's HIV1MC\
+    \ / HIV1MB differ in SUBTYP and stay silent). Every record of both NHOIDs is reported.\
+    \ Roles: NHOID the KEY, OIPARMCD and OIVAL the SUBJECT, all gated: no leaf is\
+    \ a fold trigger, and the OI table makes all three Req (verdict 2-1′)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1152"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1152"
+        Version: "1"
+      Version: "1.0"

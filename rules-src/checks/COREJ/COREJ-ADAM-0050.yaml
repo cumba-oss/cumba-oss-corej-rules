@@ -1,0 +1,54 @@
+Core:
+  Id: "COREJ-ADAM-0050"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when define.xml declares a class for a dataset that is\
+  \ not an ADaM dataset class (SUBJECT LEVEL ANALYSIS DATASET, BASIC DATA STRUCTURE,\
+  \ OCCURRENCE DATA STRUCTURE, ADAM OTHER, or an ADaM medical-device or reference-data\
+  \ class)."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    not empty(ds_class("DEFINE")) and upper(ds_class("DEFINE")) not in
+    ["SUBJECT LEVEL ANALYSIS DATASET", "BASIC DATA STRUCTURE", "OCCURRENCE DATA STRUCTURE",
+    "ADAM OTHER", "MEDICAL DEVICE BASIC DATA STRUCTURE", "MEDICAL DEVICE OCCURRENCE DATA STRUCTURE",
+    "DEVICE LEVEL ANALYSIS DATASET", "REFERENCE DATA STRUCTURE"]
+Outcome:
+  Message: "The class declared for this dataset in define.xml is not an ADaM class;\
+    \ an ADaM dataset's class must be SUBJECT LEVEL ANALYSIS DATASET, BASIC DATA STRUCTURE,\
+    \ OCCURRENCE DATA STRUCTURE or ADAM OTHER (or an ADaM medical-device or reference-data\
+    \ class)."
+Source:
+  Class: "ALL"
+  Variable_or_Item: "(dataset metadata: Class)"
+  Plain_Text: "A Class that define.xml declares for a dataset must be one of the ADaM\
+    \ dataset classes: SUBJECT LEVEL ANALYSIS DATASET, BASIC DATA STRUCTURE, OCCURRENCE\
+    \ DATA STRUCTURE or ADAM OTHER, or a medical-device or reference-data class of\
+    \ the ADaM model."
+  Severity: "Error"
+  Rationale: "Every ADaM rule is selected by structure; a class outside the vocabulary\
+    \ leaves the dataset unclassified, and the engine then ignores the declaration\
+    \ and guesses from columns."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0050"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0050"
+        Version: "1"
+      Version: "1.0"

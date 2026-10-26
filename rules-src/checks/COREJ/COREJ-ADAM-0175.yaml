@@ -1,0 +1,53 @@
+Core:
+  Id: "COREJ-ADAM-0175"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a BDS dataset contains APHASE and APHASEN and, among\
+  \ the records on which both are populated, one value of APHASE corresponds to more\
+  \ than one value of APHASEN or one value of APHASEN to more than one value of APHASE."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "APHASE"
+    - "APHASEN"
+Check:
+  expression: >-
+    has_multiple_values_for(APHASEN, APHASE) or has_multiple_values_for(APHASE, APHASEN)
+Outcome:
+  Message: "APHASE and APHASEN are not one-to-one: among the records where both are\
+    \ populated, this record's value of one corresponds to more than one value of\
+    \ the other; each value of APHASE must map to exactly one value of APHASEN within\
+    \ the study, and each value of APHASEN to exactly one value of APHASE."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "APHASEN, APHASE"
+  Plain_Text: "Where a BDS dataset carries APHASE and APHASEN, each value of either\
+    \ must correspond to exactly one value of the other across the dataset, over the\
+    \ records on which both are populated."
+  Severity: "Error"
+  Rationale: "APHASEN is the numeric representation of APHASE; a value with two representations\
+    \ makes every table sorted or modelled by one of them disagree with the other."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0175"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0175"
+        Version: "1"
+      Version: "1.0"

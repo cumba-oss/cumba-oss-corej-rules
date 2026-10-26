@@ -1,0 +1,66 @@
+Core:
+  Id: "COREJ-SDTM-0239"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when CEOCCUR is populated and CEPRESP is not 'Y', including\
+  \ when CEPRESP is empty."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CE"
+Requirements:
+  Variables:
+    All:
+    - "CEOCCUR"
+    - "CEPRESP:C"
+Check:
+  expression: >-
+    not empty(CEOCCUR) and CEPRESP != "Y"
+Outcome:
+  Message: "CEOCCUR is populated but CEPRESP is not 'Y'; CEOCCUR holds the response\
+    \ to a probing question about a prespecified event and is empty for a spontaneously\
+    \ reported event, so a populated CEOCCUR requires CEPRESP 'Y'."
+Source:
+  Class: "Events"
+  Domain: "CE"
+  Variable: "CEPRESP, CEOCCUR"
+  Plain_Text: "Where CEOCCUR is populated, CEPRESP must be \"Y\"."
+  Severity: "Error"
+  Rationale: "An answer with no question: CEOCCUR is the response to a probing question,\
+    \ and CE Example 2 ships the licensed converse — a write-in event with both empty\
+    \ (3.4 p. 152:51–52, 152:60). Roles: CEOCCUR is a TRIGGER read by a positive leaf,\
+    \ gated (R-4.11); CEPRESP is the SUBJECT, gated with verdict 2-1′: its absence\
+    \ beside a populated CEOCCUR is reported once per dataset by COREJ-SDTM-0242 (CE\
+    \ carries CEPRESP wherever it carries CEOCCUR), released into the same SDTMIG\
+    \ 3.2–3.4 packages over the same CE scope, and the remaining condition (a populated\
+    \ CEOCCUR) implies that reporter's trigger. The counterparts' fire-when-absent\
+    \ form (not var_exists(\"--PRESP\") or --PRESP != \"Y\") reports the absent column\
+    \ once per record, the flood the doctrine removes."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0239"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0239"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0239"
+        Version: "1"
+      Version: "1.0"

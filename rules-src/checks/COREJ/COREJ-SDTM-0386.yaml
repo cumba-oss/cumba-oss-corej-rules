@@ -1,0 +1,65 @@
+Core:
+  Id: "COREJ-SDTM-0386"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when records of the CM dataset that share a populated\
+  \ CMCLASCD value carry different populated CMCLAS values."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CM"
+Requirements:
+  Variables:
+    All:
+    - "CMCLAS"
+    - "CMCLASCD"
+Check:
+  expression: >-
+    has_multiple_values_for(CMCLAS, CMCLASCD)
+Outcome:
+  Message: "This CMCLASCD value carries more than one CMCLAS value across CM; CMCLASCD\
+    \ is the class code corresponding to CMCLAS, so one class code must always correspond\
+    \ to the same class."
+Source:
+  Class: "Interventions"
+  Domain: "CM"
+  Variable: "CMCLAS, CMCLASCD"
+  Plain_Text: "Within CM, every record carrying a given CMCLASCD value must carry\
+    \ the same CMCLAS value."
+  Severity: "Error"
+  Rationale: "A code that corresponds to a class is the code of that class: two different\
+    \ classes under one code mean two dictionary versions, or a hand edit, reached\
+    \ the dataset — a defect the record-level COREJ-SDTM-0385 cannot see. One direction\
+    \ only. The counterpart tests the relationship both ways (not is_unique_relationship(--CLAS,\
+    \ --CLASCD)); the converse — one class text, one code — follows only if the dictionary's\
+    \ class texts are unique within its classification, a property of the dictionary\
+    \ the IG does not assert, so it is not carried. MULTIPLE in both columns (COREJ-SDTM-0387)\
+    \ is one code with one class and does not fire."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0386"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0386"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0386"
+        Version: "1"
+      Version: "1.0"

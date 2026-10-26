@@ -1,0 +1,54 @@
+Core:
+  Id: "COREJ-SDTM-1335"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ARMNRS is 'SCREEN FAILURE', 'NOT ASSIGNED', 'ASSIGNED,\
+  \ NOT TREATED' or 'UNPLANNED TREATMENT' and ACTARMCD is populated."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "ARMNRS:C"
+    - "ACTARMCD"
+Check:
+  expression: >-
+    ARMNRS in ["SCREEN FAILURE", "NOT ASSIGNED", "ASSIGNED, NOT TREATED", "UNPLANNED TREATMENT"] and
+    not empty(ACTARMCD)
+Outcome:
+  Message: "ACTARMCD is populated although ARMNRS records that the subject was not\
+    \ assigned, not treated or treated outside the planned arms; ACTARMCD is then\
+    \ empty, with the reason in ARMNRS."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "ACTARMCD"
+  Plain_Text: "Where ARMNRS is SCREEN FAILURE, NOT ASSIGNED, ASSIGNED, NOT TREATED\
+    \ or UNPLANNED TREATMENT, ACTARMCD is empty."
+  Severity: "Error"
+  Rationale: "Each of the ARMNRS cell's four reasons is a subject with no actual arm:\
+    \ not assigned (the first two), assigned but given no treatment, or treated outside\
+    \ every planned arm. Roles: ACTARMCD the SUBJECT, ARMNRS a TRIGGER, both read\
+    \ by positive leaves (2-2, gated)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1335"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1335"
+        Version: "1"
+      Version: "1.0"

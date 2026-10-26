@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SDTM-0859 expect=noViolation domain=EG
+#note "SDTMIG 3.4 §4.4.3.2 (p. 41) gives start/duration (YYYY-MM-DDThh:mm:ss/PnYnMnDTnHnMnS) and duration/end as the correct ISO 8601 interval forms; EGDTC licenses an interval -> silent"
+# PIN (lane S02-EG, written before the run): FAILS at run 3 (finding, see PILOT-EG/FOUND-WRONG.md F1): invalid_date rejects every interval with a duration component; the pin follows the IG, not the engine.
+#runLevel Info
+#expectViolationCount 0
+dataset EG
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col EGSEQ    type=Num
+col EGTESTCD type=Char
+col EGDTC    type=Char
+col EGRFTDTC type=Char
+---
+S1 | EG | S1-001 | 1 | EGHRMEAN | 2011-01-01T08:00:00/PT24H | 2011-01-01T08:00
+S1 | EG | S1-001 | 2 | EGHRMAX | PT2H/2003-12-15T10:00 | 2003-12-15T10:00:00/PT30M
+---

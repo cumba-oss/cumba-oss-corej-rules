@@ -1,0 +1,65 @@
+Core:
+  Id: "COREJ-SDTM-1405"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a TS record has a populated continuation column\
+  \ TSVALn while an earlier column of the TSVAL, TSVAL1 to TSVALn series is empty."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TS"
+Requirements:
+  Variables:
+    All:
+    - "TSVAL"
+Check:
+  expression: >-
+    inconsistent_enumerated_columns(TSVAL)
+Outcome:
+  Message: "A TSVALn continuation column is populated while an earlier column of the\
+    \ TSVAL, TSVAL1 to TSVALn series is empty; each further 200 characters of the\
+    \ parameter value go in the next continuation column, without a gap."
+Source:
+  Class: "Trial Design"
+  Domain: "TS"
+  Variable: "TSVAL, TSVAL1–TSVALn"
+  Plain_Text: "On a TS record, a populated continuation column TSVALn has every earlier\
+    \ column of the series populated."
+  Severity: "Warning"
+  Rationale: "As COREJ-SDTM-1404, along the whole series: each further 200 characters\
+    \ go in the next of TSVAL1 to TSVALn, so an empty column followed by a populated\
+    \ one breaks the split. Walked: no IG example prints a continuation column. The\
+    \ series is walked by name from its stem, and the stem is gated (R-4.11, a MUST\
+    \ for COREJ): with no TSVAL column the rule skips visibly. TSVAL is Core Exp in\
+    \ TS in every version (3.4 p. 417:78, 3.3 p. 392:19, 3.2 p. 352:56), so its absence\
+    \ is COREJ-SDTM-0115's finding, not this rule's (as COREJ-SDTM-1404 gates on TSVAL1);\
+    \ a gap among TSVAL1 to TSVALn in a TS without TSVAL is judged once TSVAL is supplied."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1405"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1405"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1405"
+        Version: "1"
+      Version: "1.0"

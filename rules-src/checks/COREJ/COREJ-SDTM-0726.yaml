@@ -1,0 +1,66 @@
+Core:
+  Id: "COREJ-SDTM-0726"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when LBORRES is empty or absent on an LB record whose\
+  \ LBSTAT is not 'NOT DONE', whose LBDRVFL is not 'Y' and whose LBCOLSRT is empty,\
+  \ including when LBSTAT, LBDRVFL or LBCOLSRT is absent."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "LB"
+Check:
+  expression: >-
+    empty(LBORRES) and LBSTAT != "NOT DONE" and LBDRVFL != "Y" and empty(LBCOLSRT)
+Outcome:
+  Message: "LBORRES is empty on a record that is not marked NOT DONE in LBSTAT, not\
+    \ derived (LBDRVFL = 'Y') and not a collected summary result (LBCOLSRT); a record\
+    \ for data that was not collected should not be created unless the test is recorded\
+    \ as not done."
+  Message_Folded: "LBORRES absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: LBORRES is empty on a record\
+    \ that is not marked NOT DONE in LBSTAT, not derived (LBDRVFL = 'Y') and not a\
+    \ collected summary result (LBCOLSRT); a record for data that was not collected\
+    \ should not be created unless the test is recorded as not done."
+  Keep_Row_Findings:
+  - "LBSTAT"
+  - "LBDRVFL"
+  - "LBCOLSRT"
+Source:
+  Class: "Findings"
+  Domain: "LB"
+  Variable: "LBORRES, LBSTAT, LBDRVFL, LBCOLSRT"
+  Plain_Text: "A record whose LBORRES is empty should carry LBSTAT = \"NOT DONE\"\
+    , unless it is a derived record (LBDRVFL = \"Y\") or a collected summary result\
+    \ (LBCOLSRT populated)."
+  Severity: "Warning"
+  Rationale: "The sweep's correction of the general fragment (R-LB-022, extraction\
+    \ LB-i1): LB Example 1 row 4 (3.4 p. 247:35–45) ships LBORRES, LBSTAT and LBDRVFL\
+    \ all empty, and the narrative says why — \"LBDRVFL is missing because the mean\
+    \ result was provided by the vendor\" (p. 246:24) — so a vendor summary marked\
+    \ only by LBCOLSRT must be exempt, and the counterpart (CDISC-CG0348, every Findings\
+    \ domain) fires on it. A resultless, statusless, underived, unsummarized record\
+    \ is otherwise indistinguishable from a transfer loss. Roles: LBORRES the SUBJECT,\
+    \ its leaf empty(LBORRES) a live fold trigger, read ungated with Message folded\
+    \ (2-1); LBSTAT, LBDRVFL and LBCOLSRT EXEMPTIONS whose absent reading is intended\
+    \ (no column, no excuse), verdict 1, ungated and in Keep row findings. 3.2/3.3\
+    \ have no LBCOLSRT, so their rule is COREJ-SDTM-0727 (an exemption list that differs\
+    \ per version, and a Keep row findings name must be read by the Check). The IG's\
+    \ §4.5.1.3 Example 1 fails it (3.4 p. 53:23, render read): row 7 (MCHC, a derived\
+    \ result whose narrative says \"so LBDRVFL = \"Y\"\") has no LBORRES and its Y\
+    \ sits in a column headed LBLOBXFL — the table has no LBDRVFL column. Read literally\
+    \ the rule reports row 7; 3.2's printing of the same table (p. 51:51, p. 52:6)\
+    \ heads that column LBDRVFL."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0726"
+        Version: "1"
+      Version: "1.0"

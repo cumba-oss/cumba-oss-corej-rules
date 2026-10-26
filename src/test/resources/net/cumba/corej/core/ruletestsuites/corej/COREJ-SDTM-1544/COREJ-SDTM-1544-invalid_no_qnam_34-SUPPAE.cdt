@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-1544 expect=violation domain=SUPPAE
+#note "SUPPAE has no QNAM column; two records' QLABEL describe the Other Medically Important category (one in mixed case) -> ONE finding for the dataset (Sensitivity Dataset); SDTMIG 3.4"
+# PIN (lane FIX-0F 2026-10-25, written before the run, from the Requirements, the Check and the IG).
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 1
+dataset SUPPAE
+col STUDYID type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col IDVAR type=Char
+col IDVARVAL type=Char
+col QLABEL type=Char
+col QVAL type=Char
+---
+S1 | AE | S1-001 | AESEQ | 1 | Other Medically Important Serious Event | SEIZURE
+S1 | AE | S1-002 | AESEQ | 3 | other medically important SAE | SYNCOPE
+S1 | AE | S1-001 | AESEQ | 2 | Treatment Emergent Flag | Y
+---

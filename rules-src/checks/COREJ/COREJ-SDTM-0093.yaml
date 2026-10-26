@@ -1,0 +1,78 @@
+Core:
+  Id: "COREJ-SDTM-0093"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when TAETORD is populated and AESTDTC has a complete\
+  \ date portion strictly inside the date range (SESTDTC to SEENDTC) of one of the\
+  \ subject's Subject Elements (SE) records whose TAETORD differs from the AE record's\
+  \ TAETORD."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+Requirements:
+  Variables:
+    All:
+    - "TAETORD"
+    - "AESTDTC"
+    - "USUBJID"
+    - "SE.TAETORD"
+    - "SE.SESTDTC"
+    - "SE.SEENDTC"
+    All_Or_None:
+    - - "USUBJID"
+      - "SE.USUBJID"
+  Datasets:
+  - "SE"
+Match_Datasets:
+- Name: "SE"
+  Keys:
+  - "USUBJID"
+Check:
+  expression: >-
+    not empty(TAETORD) and is_complete_date_part(AESTDTC) and not empty(SE.SESTDTC) and not
+    empty(SE.SEENDTC) and date(AESTDTC) > date(SE.SESTDTC) and date(AESTDTC) < date(SE.SEENDTC) and
+    TAETORD != SE.TAETORD
+Outcome:
+  Message: "TAETORD differs from the TAETORD of the subject's element in SE whose\
+    \ dates contain AESTDTC; when TAETORD is included in AE it should be the value\
+    \ for the start of the adverse event."
+Source:
+  Class: "Events"
+  Domain: "AE"
+  Variable: "TAETORD, AESTDTC, USUBJID, SE.TAETORD, SE.SESTDTC, SE.SEENDTC"
+  Plain_Text: "Where TAETORD is populated, it must be the TAETORD of the subject's\
+    \ element whose SE date range contains AESTDTC."
+  Severity: "Warning"
+  Rationale: "The second half of Assumption 8, which a one-variable reading drops.\
+    \ Same resolution and the same boundary rule as COREJ-SDTM-0092; the corpus has\
+    \ the SV analogue (CDISC-CG0217)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0093"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0093"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0093"
+        Version: "1"
+      Version: "1.0"

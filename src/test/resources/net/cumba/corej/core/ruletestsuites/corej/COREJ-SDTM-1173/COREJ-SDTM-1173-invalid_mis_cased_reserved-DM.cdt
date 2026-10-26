@@ -1,0 +1,16 @@
+#!RuleTest
+#test COREJ-SDTM-1173 expect=violation domain=DM
+#note "Re-id of the source rule's corpus case. Row 1 'Screen Failure' is the IG spelling -> silent; rows 2-3 match only ignoring case -> 2 findings; row 4 ordinary arm -> silent."
+#library standard=sdtmig version=3-2
+#expectViolationCount 2
+dataset DM label="Demographics"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col ARM   type=Char label="Description of Planned Arm"
+---
+CDISCPILOT01 | DM | 01-001 | Screen Failure
+CDISCPILOT01 | DM | 01-002 | SCREEN FAILURE
+CDISCPILOT01 | DM | 01-003 | Screen failure
+CDISCPILOT01 | DM | 01-004 | Placebo
+---

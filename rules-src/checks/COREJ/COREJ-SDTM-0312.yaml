@@ -1,0 +1,64 @@
+Core:
+  Id: "COREJ-SDTM-0312"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when DSCAT is 'DISPOSITION EVENT', DSTERM is 'COMPLETED'\
+  \ (in any letter case) and DSDECOD is populated with a value other than 'COMPLETED'."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DS"
+Requirements:
+  Variables:
+    All:
+    - "DSCAT:C"
+    - "DSTERM"
+    - "DSDECOD:C"
+Check:
+  expression: >-
+    DSCAT == "DISPOSITION EVENT" and upper(DSTERM) == "COMPLETED" and not empty(DSDECOD) and DSDECOD
+    != "COMPLETED"
+Outcome:
+  Message: "DSTERM is 'COMPLETED' but DSDECOD is not 'COMPLETED' on this disposition\
+    \ event; when DSTERM is 'COMPLETED', DSDECOD is the term 'COMPLETED' from the\
+    \ NCOMPLT codelist."
+Source:
+  Class: "Events"
+  Domain: "DS"
+  Variable: "DSDECOD"
+  Plain_Text: "On a disposition event, where DSTERM is \"COMPLETED\", DSDECOD must\
+    \ be \"COMPLETED\"."
+  Severity: "Error"
+  Rationale: "A completed epoch coded as anything else inverts the subject's disposition.\
+    \ DSTERM is verbatim text, so the trigger ignores letter case (DS Example 4 ships\
+    \ a mixed-case DSTERM); DSDECOD is a CDISC term and is compared exactly. Guarded\
+    \ on a populated DSDECOD: an empty DSDECOD is a Req-population defect (DSDECOD\
+    \ is Core Req), not this rule's finding."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0312"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0312"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0312"
+        Version: "1"
+      Version: "1.0"

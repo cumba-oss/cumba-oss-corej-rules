@@ -1,0 +1,47 @@
+Core:
+  Id: "COREJ-ADAM-0192"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a BDS dataset contains ARELTM but does not contain\
+  \ ARELTMU."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "ARELTM"
+Check:
+  expression: >-
+    not var_exists("ARELTMU")
+Outcome:
+  Message: "ARELTM is present but ARELTMU is absent; ARELTMU, the unit of ARELTM,\
+    \ is required whenever ARELTM is present."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "ARELTMU, ARELTM"
+  Plain_Text: "A BDS dataset that contains ARELTM must contain ARELTMU."
+  Severity: "Error"
+  Rationale: "A relative time without its unit is uninterpretable — 30 could be minutes\
+    \ or hours. Both are Perm, so the Core column alone would never surface the dependency."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0192"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0192"
+        Version: "1"
+      Version: "1.0"

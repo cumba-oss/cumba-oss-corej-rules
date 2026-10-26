@@ -1,0 +1,57 @@
+Core:
+  Id: "COREJ-SDTM-0017"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EGTESTCD is 'QTCFAG' or 'QTCBAG', EGORRES is empty,\
+  \ and EGDRVFL is not 'Y', including when EGDRVFL is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EG"
+Requirements:
+  Variables:
+    All:
+    - "EGTESTCD:C"
+Check:
+  expression: >-
+    EGTESTCD in ["QTCFAG", "QTCBAG"] and empty(EGORRES) and EGDRVFL != "Y"
+Outcome:
+  Message: "The aggregate QT-corrected result (EGTESTCD 'QTCFAG' or 'QTCBAG') has\
+    \ an empty EGORRES and EGDRVFL is not 'Y'; such a result should either be collected\
+    \ in EGORRES or, when the sponsor derived it, carry EGDRVFL = 'Y'."
+  Message_Folded: "EGORRES absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: The aggregate QT-corrected\
+    \ result (EGTESTCD 'QTCFAG' or 'QTCBAG') has an empty EGORRES and EGDRVFL is not\
+    \ 'Y'; such a result should either be collected in EGORRES or, when the sponsor\
+    \ derived it, carry EGDRVFL = 'Y'."
+  Keep_Row_Findings:
+  - "EGDRVFL"
+Source:
+  Class: "Findings"
+  Domain: "EG"
+  Variable: "EGORRES, EGDRVFL, EGTESTCD"
+  Plain_Text: "For a QT-correction test, either EGORRES is populated, or EGDRVFL =\
+    \ \"Y\"."
+  Severity: "Error"
+  Rationale: "A QT-corrected value that is neither collected nor flagged as derived\
+    \ has no stated provenance at all."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0017"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0017"
+        Version: "1"
+      Version: "1.0"

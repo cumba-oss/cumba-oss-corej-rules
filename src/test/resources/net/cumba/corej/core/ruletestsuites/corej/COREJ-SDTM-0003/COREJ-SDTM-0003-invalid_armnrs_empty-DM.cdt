@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-SDTM-0003 expect=violation domain=DM
+#note "The 'including when ARMNRS is empty' arm: row 2 has ACTARMUD populated and ARMNRS empty -> fires; row 1 (UNPLANNED TREATMENT, described) and row 3 (both empty) are silent."
+#library standard=sdtmig version=3-3
+#expectViolationCount 1
+#expectViolationAt row=2 USUBJID=S1-002
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col ARMNRS type=Char
+col ACTARMUD type=Char
+---
+S1 | DM | S1-001 | UNPLANNED TREATMENT | Drug B dispensed in error
+S1 | DM | S1-002 |                     | Drug B dispensed in error
+S1 | DM | S1-003 |                     |
+---

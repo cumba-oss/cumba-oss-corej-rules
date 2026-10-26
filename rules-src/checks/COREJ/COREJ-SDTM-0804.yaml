@@ -1,0 +1,44 @@
+Core:
+  Id: "COREJ-SDTM-0804"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when PESTAT is populated and PEORRES is populated on\
+  \ a PE record."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PE"
+Requirements:
+  Variables:
+    All:
+    - "PESTAT"
+    - "PEORRES"
+Check:
+  expression: >-
+    not empty(PESTAT) and not empty(PEORRES)
+Outcome:
+  Message: "PESTAT is populated although a result exists in PEORRES; PESTAT indicates\
+    \ an exam not done and should be empty if a result exists in PEORRES."
+Source:
+  Class: "Findings"
+  Domain: "PE"
+  Variable: "PESTAT"
+  Plain_Text: "Where PEORRES is populated, PESTAT should be empty."
+  Severity: "Warning"
+  Rationale: "COREJ-SDTM-0803's constraint as SDTMIG 3.2 words it: one rung lower,\
+    \ and over PEORRES alone — 3.2 names no PESTRESC arm, and COREJ-SDTM-0801 already\
+    \ makes a PESTRESC without a PEORRES a finding. Both columns are TRIGGER/SUBJECT\
+    \ read by positive leaves, gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0804"
+        Version: "1"
+      Version: "1.0"

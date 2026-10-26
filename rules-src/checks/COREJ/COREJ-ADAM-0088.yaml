@@ -1,0 +1,45 @@
+Core:
+  Id: "COREJ-ADAM-0088"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable whose name ends in DY, a relative day\
+  \ variable, holds the value 0."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    ends_with(upper(varname()), "DY") and value() == 0
+Outcome:
+  Message: "This relative day variable (name ending in DY) holds 0; there is no day\
+    \ 0, so a relative day that includes day 0 must be stored in a variable whose\
+    \ name does not end in DY."
+Source:
+  Class: "ALL"
+  Variable_or_Item: "*DY (e.g. ADY, ASTDY, and SDTM --DY copies)"
+  Plain_Text: "A variable whose name ends in DY must not hold the value 0; a relative\
+    \ day that includes day 0 must be named otherwise."
+  Severity: "Error"
+  Rationale: "A *DY is read as the SDTM day count (day 1 follows day −1); a 0 in it\
+    \ shifts every later day by one against the SDTM."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0088"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0088"
+        Version: "1"
+      Version: "1.0"

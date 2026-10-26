@@ -1,0 +1,58 @@
+Core:
+  Id: "COREJ-SDTM-1337"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ARM equals 'Screen Failure', 'Not Assigned', 'Not\
+  \ Treated' or 'Unplanned Treatment' in any letter case."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "ARM"
+Check:
+  expression: >-
+    upper(ARM) in ["SCREEN FAILURE", "NOT ASSIGNED", "NOT TREATED", "UNPLANNED TREATMENT"]
+Outcome:
+  Message: "ARM carries a reserved non-arm value ('Screen Failure', 'Not Assigned',\
+    \ 'Not Treated' or 'Unplanned Treatment'); a subject not assigned to an arm has\
+    \ ARM empty and the reason in ARMNRS."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "ARM"
+  Plain_Text: "ARM holds none of Screen Failure, Not Assigned, Not Treated and Unplanned\
+    \ Treatment, in any letter case: in SDTMIG 3.3 and 3.4 a subject outside the planned\
+    \ arms has ARM empty and the reason in ARMNRS."
+  Severity: "Error"
+  Rationale: "The four strings are SDTMIG 3.2's reserved values (COREJ-SDTM-1173);\
+    \ 3.3 replaced them by an empty ARM with ARMNRS, so in 3.3/3.4 such a value is\
+    \ a 3.2 convention carried forward, and no planned arm. Why a new entry and not\
+    \ a widening of COREJ-SDTM-1173: 1173 checks the IG's spelling of values 3.2 reserves;\
+    \ 3.3/3.4 reserve none and spell none, so there is nothing to spell-check, and\
+    \ the constraint they do ground is a different one — the value must not be used\
+    \ at all. Reported in any spelling; the same value is also reported as no TA arm\
+    \ by COREJ-SDTM-1305 outside a multistage study, a double accepted (this message\
+    \ names the remedy). Roles: ARM the SUBJECT, read by a positive leaf (2-2, gated)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1337"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1337"
+        Version: "1"
+      Version: "1.0"

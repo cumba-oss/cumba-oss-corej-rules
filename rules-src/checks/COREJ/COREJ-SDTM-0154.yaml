@@ -1,0 +1,52 @@
+Core:
+  Id: "COREJ-SDTM-0154"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MHREASND is populated and MHSTAT is not 'NOT DONE'\
+  \ on the MH record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MH"
+Requirements:
+  Variables:
+    All:
+    - "MHREASND"
+Check:
+  expression: >-
+    not empty(MHREASND) and MHSTAT != "NOT DONE"
+Outcome:
+  Message: "MHREASND is populated but MHSTAT is not 'NOT DONE'; MHREASND describes\
+    \ why data for a prespecified condition was not collected and is used in conjunction\
+    \ with MHSTAT when its value is 'NOT DONE'."
+Source:
+  Class: "Events"
+  Domain: "MH"
+  Variable: "MHREASND, MHSTAT, MHOCCUR"
+  Plain_Text: "A populated MHREASND must accompany MHSTAT = \"NOT DONE\" — and, in\
+    \ SDTMIG 3.2, may instead accompany MHOCCUR = \"N\"."
+  Severity: "Error"
+  Rationale: "A constraint keyed on a specific value, written by the IG in exactly\
+    \ that form: a reason without the negation it explains is either a mis-keyed field\
+    \ or a hidden data-quality note. The version difference is real and the counterparts\
+    \ miss it: 3.2's cell (and label) admit a reason beside --OCCUR = \"N\", so a\
+    \ 3.2 MH with MHOCCUR = \"N\" and a populated MHREASND conforms, and CDISC-CG0094/FDA-SD0023\
+    \ — which bind 3.2 and test --STAT alone — fire on it. The converse (MHSTAT =\
+    \ \"NOT DONE\" requires a reason) is not a rule: Example 3 offers the reason as\
+    \ a contingency (\"In this case, a reason … was collected\") and Assumption 4d\
+    \ makes both variables permissible. Roles: MHREASND the SUBJECT, read by a positive\
+    \ leaf and gated; MHSTAT (and, at 3.2, MHOCCUR) the condition, whose absent reading\
+    \ is intended — a reason with no negation column to explain is the violation —\
+    \ verdict 1, ungated; the leaves are !=, so nothing folds."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0151"
+        Version: "1"
+      Version: "1.0"

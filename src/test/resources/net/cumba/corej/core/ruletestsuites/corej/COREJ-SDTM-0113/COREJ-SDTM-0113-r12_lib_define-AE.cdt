@@ -1,0 +1,24 @@
+#!RuleTest
+#test COREJ-SDTM-0113 expect=violation domain=AE
+# R12 probe, Library + Define. AESEV=VERY (row 0) and AEOUT=FATAL (row 1, outside the declared OUT subset) -> expect 2; AEDECOD/AEBODSYS ExternalCodeList MedDRA -> no flood; AEACN has no declared codelist -> silent
+#library-ref standard=sdtmig version=3-4 ct=sdtmct-2025-09-26
+#define-xml r12-ae-define.xml
+# COUNT PIN 2026-10-22 0e fix pass FX-SDTM-A (recurring LOW), derived from the Check before the run: the note derives 2 (AESEV VERY, AEOUT FATAL).
+#expectViolationCount 2
+dataset AE
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col AESEQ    type=Num
+col AETERM   type=Char
+col AEDECOD  type=Char
+col AEBODSYS type=Char
+col AESEV    type=Char
+col AESER    type=Char
+col AEACN    type=Char
+col AEOUT    type=Char
+---
+S1 | AE | S1-001 | 1 | HEADACHE | Headache | Nervous system disorders   | VERY     | N | DOSE NOT CHANGED | RECOVERED/RESOLVED
+S1 | AE | S1-001 | 2 | NAUSEA   | Nausea   | Gastrointestinal disorders | MILD     | Y | DRUG WITHDRAWN   | FATAL
+S1 | AE | S1-002 | 1 | RASH     | Rash     | Skin and subcutaneous tissue disorders | MODERATE | N | NOT APPLICABLE | NOT RECOVERED/NOT RESOLVED
+---

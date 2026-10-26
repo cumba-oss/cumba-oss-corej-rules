@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-SDTM-0143 expect=violation domain=MH
+# S05-EVENTS re-pin 2026-10-22: Sensitivity: Dataset (entry, as CG0077) reports one finding per dataset, as the sister seed r20_generic_label_dataset_unit pins; the per-record count 3 was stale.
+# P20 PIN (lane P20, written before the run): True violation: MHCAT 'MEDICAL HISTORY' on every record -> every record fires. Pinned 3.
+#expectViolationCount 1
+dataset MH
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col MHSEQ   type=Num
+col MHTERM  type=Char
+col MHCAT   type=Char
+---
+S1 | MH | S1-001 | 1 | TERM1 | MEDICAL HISTORY
+S1 | MH | S1-001 | 2 | TERM2 | MEDICAL HISTORY
+S1 | MH | S1-002 | 3 | TERM3 | MEDICAL HISTORY
+---

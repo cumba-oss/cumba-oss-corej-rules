@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-SDTM-1150 expect=violation domain=TI
+#note "INCL02 exactly 200 characters -> silent; INCL03 201 -> 1 finding. Ported from the CDISC-CG9690 suite."
+#library standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=3 IETESTCD=INCL03
+dataset TI class="TRIAL DESIGN" label="Trial Inclusion/Exclusion Criteria"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col IETESTCD type=Char label="Incl/Excl Criterion Short Name"
+col IETEST   type=Char label="Inclusion/Exclusion Criterion"
+col IECAT    type=Char label="Inclusion/Exclusion Category"
+---
+XYZ | TI | INCL01 | Has disease under study | INCLUSION
+XYZ | TI | INCL02 | Subject has a documented history of the condition under study confirmed by the investigator Subject has a documented history of the condition under study confirmed by the investigator Subject has a do | INCLUSION
+XYZ | TI | INCL03 | Subject has a documented history of the condition under study confirmed by the investigator Subject has a documented history of the condition under study confirmed by the investigator Subject has a doc | INCLUSION
+---

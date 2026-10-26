@@ -1,0 +1,62 @@
+Core:
+  Id: "COREJ-SDTM-0496"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EXRFTDTC is populated and EXTPTREF is empty or absent\
+  \ on an EX record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EX"
+Requirements:
+  Variables:
+    All:
+    - "EXRFTDTC"
+Check:
+  expression: >-
+    not empty(EXRFTDTC) and empty(EXTPTREF)
+Outcome:
+  Message: "EXRFTDTC is populated but EXTPTREF is empty; EXRFTDTC is the date/time\
+    \ of the fixed reference time point that EXTPTREF names, so EXTPTREF must be populated\
+    \ wherever EXRFTDTC is."
+  Message_Folded: "EXTPTREF absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: EXRFTDTC is populated\
+    \ but EXTPTREF is empty; EXRFTDTC is the date/time of the fixed reference time\
+    \ point that EXTPTREF names, so EXTPTREF must be populated wherever EXRFTDTC is."
+Source:
+  Class: "Interventions"
+  Domain: "EX"
+  Variable: "EXTPTREF"
+  Plain_Text: "Where EXRFTDTC is populated, EXTPTREF must be populated."
+  Severity: "Error"
+  Rationale: "Q80: EXRFTDTC dates the point EXTPTREF names; without the name it dates\
+    \ nothing. EXTPTREF is the SUBJECT, read ungated with Message folded. Not the\
+    \ converse (RM-11): a named reference with no date is not a defect."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0496"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0496"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0496"
+        Version: "1"
+      Version: "1.0"

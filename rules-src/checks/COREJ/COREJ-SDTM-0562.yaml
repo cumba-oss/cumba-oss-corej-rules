@@ -1,0 +1,63 @@
+Core:
+  Id: "COREJ-SDTM-0562"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ECSTDTC, ECENDTC or ECRFTDTC (one finding per record\
+  \ and variable) is populated with a value that is not a valid ISO 8601 date/time\
+  \ or interval."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EC"
+Check:
+  expression: >-
+    upper(varname()) in ["ECSTDTC", "ECENDTC", "ECRFTDTC"] and not empty(value()) and not
+    is_valid_date(value())
+Outcome:
+  Message: "This date/time variable (ECSTDTC, ECENDTC or ECRFTDTC) is not a valid\
+    \ ISO 8601 date/time; the start, end and reference date/times of an exposure-as-collected\
+    \ record must be represented in ISO 8601 format."
+Source:
+  Class: "Interventions"
+  Domain: "EC"
+  Variable: "ECSTDTC, ECENDTC, ECRFTDTC"
+  Plain_Text: "ECSTDTC, ECENDTC and ECRFTDTC, when populated, must be valid ISO 8601\
+    \ date/time values or intervals."
+  Severity: "Error"
+  Rationale: "The Controlled Terms column names a format, which is a validity rule.\
+    \ The varname() dispatch gives each variable its own finding (R-5.25); the engine's\
+    \ invalid_date accepts an ISO interval a/b whose halves are valid and run forward\
+    \ (CalendarDates.isValidDate at cumba-corej in the 10-09 work tree, read in source),\
+    \ which the cells' or interval requires. ECRFTDTC goes beyond the candidate's\
+    \ two variables on its own cell (sweep R-EC-032's note). ECSTDTC and ECENDTC are\
+    \ Core Exp (their absence is COREJ-SDTM-0584's); an empty value is not tested.\
+    \ Walked: every example date/time (2011-01-14, 2009-02-13T10:00, 2002-07-01T07:30,\
+    \ …) is valid, all versions — no finding."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0562"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0562"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0562"
+        Version: "1"
+      Version: "1.0"

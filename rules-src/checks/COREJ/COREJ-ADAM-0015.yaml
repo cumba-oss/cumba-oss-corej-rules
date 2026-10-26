@@ -1,0 +1,48 @@
+Core:
+  Id: "COREJ-ADAM-0015"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a populated ADSL variable whose codelist, as the\
+  \ CDISC Library defines it, is non-extensible holds a value that is not a term of\
+  \ that codelist."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "SUBJECT LEVEL ANALYSIS DATASET"
+Check:
+  expression: >-
+    var_codelist_extensible("LIBRARY") == false and not empty(var_codelist_coded_values("LIBRARY"))
+    and not empty(value()) and value() not in var_codelist_coded_values("LIBRARY")
+Outcome:
+  Message: "The value of this variable is not a term of its non-extensible CDISC codelist;\
+    \ a populated value must be one of that codelist's terms."
+Source:
+  Class: "SUBJECT LEVEL ANALYSIS DATASET"
+  Variable_or_Item: "AGEU, SEX, RACE; the DATEFL and TIMEFL imputation flags; EOSSTT,\
+    \ EOTSTT, EOTxxSTT, EOPxxSTT"
+  Plain_Text: "A populated value of an ADSL variable whose Codelist column names a\
+    \ non-extensible CDISC codelist must be a term of that codelist."
+  Severity: "Error"
+  Rationale: "The terms come from the CT release, never from the guide's examples\
+    \ (p. 21:29), which is why the check reads the Library's codelist and not a hand-written\
+    \ list."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0015"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0015"
+        Version: "1"
+      Version: "1.0"

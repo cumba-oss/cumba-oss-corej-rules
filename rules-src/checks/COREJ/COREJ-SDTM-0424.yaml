@@ -1,0 +1,87 @@
+Core:
+  Id: "COREJ-SDTM-0424"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when CMTRT holds a placeholder for no medications or\
+  \ a term for the whole domain rather than a medication or a prespecified group (such\
+  \ as 'NONE', 'NO CONCOMITANT MEDICATIONS', 'NOT APPLICABLE' or 'CONCOMITANT MEDICATIONS',\
+  \ in any letter case)."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "CM"
+Requirements:
+  Variables:
+    All:
+    - "CMTRT"
+Check:
+  expression: >-
+    not empty(CMTRT) and upper(CMTRT) in ["NONE", "NIL", "NO CONCOMITANT MEDICATIONS",
+    "NO CONCOMITANT MEDICATION", "NO PRIOR MEDICATIONS", "NO PRIOR OR CONCOMITANT MEDICATIONS",
+    "NO MEDICATIONS", "NO MEDICATION", "NO CONMEDS", "NOT APPLICABLE", "NA", "N/A",
+    "CONCOMITANT MEDICATIONS", "CONCOMITANT MEDICATION", "ANY CONCOMITANT MEDICATIONS",
+    "ANY MEDICATIONS", "PRIOR AND CONCOMITANT MEDICATIONS", "CONCOMITANT/PRIOR MEDICATIONS"]
+Outcome:
+  Message: "CMTRT records whether the subject had any medications at all ('NONE',\
+    \ 'NO CONCOMITANT MEDICATIONS', 'CONCOMITANT MEDICATIONS' or the like); a question\
+    \ such as 'Did the subject have any concomitant medications?' should not have\
+    \ records in CM, so remove the record and keep only the medications or prespecified\
+    \ groups the subject was asked about."
+Source:
+  Class: "Interventions"
+  Domain: "CM"
+  Variable: "CMTRT"
+  Plain_Text: "The CM dataset should not contain a record for a question such as \"\
+    Did the subject have any concomitant medications?\" — neither its answer as a\
+    \ CMTRT value nor a placeholder saying the subject had none."
+  Severity: "Error"
+  Rationale: "The CM half of the §4.5.7 sentence, which names CMTRT itself; a coverage\
+    \ gap under Q99 that no CM candidate and no _GENERAL entry reached, found by review\
+    \ R9a L4 and authored in fix pass 2 with MH COREJ-SDTM-0136 as the exemplar. Such\
+    \ a record either answers the domain-wide question as a CMTRT value (CMTRT = \"\
+    CONCOMITANT MEDICATIONS\", CMOCCUR = \"N\") or carries a free-text placeholder\
+    \ (CMTRT = \"NONE\"); both are records \"whose sole purpose is to indicate whether\
+    \ or not a subject had records\", and the sentence calls the first kind of value\
+    \ not valid for CMTRT. The purpose is not observable, so the term list is our\
+    \ proxy (Inference). Unlike MH 0136, no --PRESP guard: MH's sentence (Assumption\
+    \ 4e) is scoped to free-text collection, while §4.5.7 is not — the prespecified\
+    \ form of the domain-wide question is exactly the record it forbids. Bounded by\
+    \ COREJ-SDTM-0419: §4.5.7 itself licenses a prespecified group of treatments in\
+    \ CMTRT (\"the group value should be represented in --TRT\", 3.4 p. 58:21–23;\
+    \ Example 5's PRIOR RA MEDICATIONS, PRIOR DMARDS), so the list holds only terms\
+    \ for the whole domain and placeholders for none, never a narrower group. No CM\
+    \ sentence of any version states it for CM alone (searched in the CM sections\
+    \ of all three, both layers), so the general sentence is the only ground and sets\
+    \ the rung. Roles: CMTRT the SUBJECT, read by a positive leaf and gated (Core\
+    \ Req, its absence the Req reporter's); no leaf is true on an absent column, so\
+    \ no verdict row is owed. Walked: every CMTRT cell of every CM table in the three\
+    \ guides (62 distinct cells: the CM sections, AG Example 2's cm.xpt, §4.2.7.3,\
+    \ §8.1.1) — none is on the list; no finding."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0424"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0424"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0424"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,65 @@
+Core:
+  Id: "COREJ-SDTM-0155"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when MHEVDTYP is populated and both MHSTDTC and MHENDTC\
+  \ are empty or absent on the MH record."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MH"
+Requirements:
+  Variables:
+    All:
+    - "MHEVDTYP"
+Check:
+  expression: >-
+    not empty(MHEVDTYP) and empty(MHSTDTC) and empty(MHENDTC)
+Outcome:
+  Message: "MHEVDTYP is populated but neither MHSTDTC nor MHENDTC is; MHEVDTYP specifies\
+    \ the aspect of the event by which the start or end date is defined, so where\
+    \ no such date is populated it should be empty."
+  Keep_Row_Findings:
+  - "MHSTDTC"
+  - "MHENDTC"
+Source:
+  Class: "Events"
+  Domain: "MH"
+  Variable: "MHEVDTYP, MHSTDTC, MHENDTC"
+  Plain_Text: "A populated MHEVDTYP should be accompanied by a populated MHSTDTC or\
+    \ MHENDTC: it names the aspect of the event by which those dates are defined,\
+    \ and with neither date it qualifies nothing."
+  Severity: "Warning"
+  Rationale: "MHEVDTYP is a Variable Qualifier of the start and end dates: it says\
+    \ which aspect of the event (diagnosis, symptom onset …) a date records. A populated\
+    \ MHEVDTYP with neither date populated qualifies nothing, and the IG's own Example\
+    \ 4 blanks the variable for exactly that reason. The converse is not a rule: a\
+    \ date with no MHEVDTYP is explicitly correct (\"If a start date and/or end date\
+    \ is collected without further specification … then MHEVDTYP is not needed\").\
+    \ Roles: MHEVDTYP the SUBJECT, read by a positive leaf and gated; MHSTDTC and\
+    \ MHENDTC the condition, whose absent reading is intended (no date columns at\
+    \ all ⇒ MHEVDTYP qualifies nothing) — verdict 1, ungated, and listed in Keep row\
+    \ findings alone (no Message folded): their empty leaves are the rule's only fold\
+    \ triggers, and folding them would turn genuine per-record findings into one dataset\
+    \ finding (the COREJ-ADAM-0305 shape). SDTMIG 3.2 has no MHEVDTYP."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0155"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0155"
+        Version: "1"
+      Version: "1.0"

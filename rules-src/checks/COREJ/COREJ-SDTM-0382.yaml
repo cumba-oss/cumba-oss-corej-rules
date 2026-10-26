@@ -1,0 +1,103 @@
+Core:
+  Id: "COREJ-SDTM-0382"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when the reported term CMTRT has a decode value in the\
+  \ WHO Drug dictionary and CMDECOD is empty or absent."
+Severity: "Warning"
+Executability: "Partially Executable"
+Scope:
+  Domains:
+    Include:
+    - "CM"
+Requirements:
+  Variables:
+    All:
+    - "CMTRT"
+Bindings:
+- name: "$cmtrt_has_decode"
+  expression: "dictionary_has_decode(CMTRT, external_dictionary_type=\"whodrug\")"
+Check:
+  expression: >-
+    $cmtrt_has_decode == true and empty(CMDECOD)
+Outcome:
+  Message: "CMDECOD is empty although the reported term CMTRT has a decode value in\
+    \ the WHO Drug dictionary; the reported term is expected to be coded, and CMDECOD\
+    \ is left blank only for a term with no decode value in the dictionary."
+  Message_Folded: "CMDECOD absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: CMDECOD is empty although\
+    \ the reported term CMTRT has a decode value in the WHO Drug dictionary; the reported\
+    \ term is expected to be coded, and CMDECOD is left blank only for a term with\
+    \ no decode value in the dictionary."
+Source:
+  Class: "Interventions"
+  Domain: "CM"
+  Variable: "CMDECOD, CMTRT"
+  Plain_Text: "Where the reported term CMTRT has a decode value in the WHO Drug dictionary,\
+    \ CMDECOD should be populated; it is left blank only for a term without one."
+  Severity: "Warning"
+  Rationale: "The IG states the population of CMDECOD from both sides: it is expected\
+    \ that the term is coded, and CMDECOD will be left blank only where the term has\
+    \ no decode value in the dictionary — so a term with a decode value and an empty\
+    \ CMDECOD is the case the cell excludes. The counterpart tests exactly that, and\
+    \ the candidate's unconditional sketch, not empty(CMTRT) and empty(CMDECOD), would\
+    \ fire on every term the cell allows to stay blank. The engine's lookup is a decode\
+    \ of the verbatim reported term in the installed WHO Drug release (WhoDrugConverter\
+    \ keys pairs.whodrug by every drug name, preferred or not), and the rule SKIPS\
+    \ where no WHO Drug dictionary is installed. Roles: CMDECOD is the SUBJECT; it\
+    \ is gated (verdict 2-2, the counterpart's gate kept), because its absence is\
+    \ the study that did not code CM at all — CMDECOD is Perm, every example in the\
+    \ CM section of all three guides carries no CMDECOD column ( fix pass 2, review\
+    \ R9a L2: §8.1.1's --GRPID example does carry it, populated on every row — 3.4\
+    \ p. 428, 3.3 p. 401, 3.2 p. 364 — so the rule reads no empty CMDECOD there and\
+    \ is silent; its values are placeholders, Generic Med B, which no WHO Drug release\
+    \ decodes), and \"will be left blank\" speaks of the values of a coded dataset,\
+    \ not of whether one exists. Reading it ungated would report each CM-section example\
+    \ dataset once WHO Drug is installed (3.4 Examples 1–5, 3.3 Examples 1–4, 3.2\
+    \ Examples 1–3, AG Example 2's cm.xpt and §4.2.7.3's fragment: their CMTRT values\
+    \ — ASPIRIN, PAXIL, IBUPROFEN, METHOTREXATE … — decode). Fix pass 2 (lane F2,\
+    \ 2026-10-09; gate item 3): the 2-2 verdict is kept, and the call recorded. Against\
+    \ it: D1's SUBJECT default is 2-1, the authority prints no \"present in dataset\"\
+    \ clause (so aSubjectGatedAloneCitesItsAuthority stays red on this pair until\
+    \ Q111/G-27 is settled), and Assumption 2c's \"It is expected that the reported\
+    \ term … will be coded\" does name an uncoded CM — the case Inference (3) leaves\
+    \ unreported. For it: 2-1 would fire on the dozen IG example datasets above, which\
+    \ is Q119's question (is an example an excerpt?) asked of a Perm column, and Q119\
+    \ is open. Q119 (a) (an IG example is an excerpt, not a dataset; scenarios built\
+    \ from one carry the domain's Exp columns and, for CM, CMDECOD) discharged the\
+    \ wait recorded above, and the authority clause is Assumption 2c's \"It is expected\
+    \ that the reported term … will be coded\" (Q122-L). CMDECOD is now read ungated:\
+    \ an empty CMDECOD is still reported per record, and a CM with no CMDECOD column\
+    \ — or none populated — where a reported term decodes is reported once per dataset\
+    \ at WARNING through Message folded. The CM-section examples listed above fire\
+    \ once each when WHO Drug is installed, as Q119 accepts. This rests on the \"\
+    if used\" reading Q111 (open) recommends for four ADaM SUBJECTs; it is listed\
+    \ under Depends on an open ruling in the lane report. CMTRT is a TRIGGER read\
+    \ through the binding, gated (Core Req)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0382"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0382"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0382"
+        Version: "1"
+      Version: "1.0"

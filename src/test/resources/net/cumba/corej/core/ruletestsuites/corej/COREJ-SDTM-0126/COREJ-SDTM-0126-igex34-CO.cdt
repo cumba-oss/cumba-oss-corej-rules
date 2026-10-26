@@ -1,0 +1,82 @@
+#!RuleTest
+#test COREJ-SDTM-0126 expect=skipped domain=CO
+#note "IG-example stamp: scenarios/igex-bases/CO-3.4.body (sha256 10d44d254740) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/igex-bases/CO-3.4.overrides.tsv): general scope (FIX-TS 2026-10-25, review R-S-TDM-SPEC M4): a CT rule (var_codelist_* over the LIBRARY binding); the CO example binds a codelist variable but the scenario binds no CT package, so the engine reports the rule not executable (Bound CT only). Not walked against the CT terms here (no package bound); RELSUB (SREL) is extensible, so 0125/0126 do not read it and 3.3's TWIN, DIZOGOTIC matches no term even ignoring case (1194 silent by reading).
+# SDTMIG 3.4 CO Example 1 (§5.1 pp. 61-62, 8 rows as printed; the split comment text of rows 3-4 kept as printed in COVAL / COVAL1 / COVAL2). Built by lane S-TDM-SPEC 2026-10-25 (coverage increment arm S, Q119 (a)). Parent datasets AE, EX, VS, SV and PE are MINIMAL and INVENTED (keys only, from the CO rows): the membership / parent-record stamps (COREJ-SDTM-2128, -2129, -2130) are true by construction and count as no evidence (brief lesson 5).
+#   Labels: every standard variable of the IG-printed dataset(s) carries its SDTMIG Library label (metadata-store product, by script; fix lane FIX-TS 2026-10-25, review R-S-TDM-SPEC M4 - the 3.2 label rule COREJ-SDTM-2252 reads them) - the IG prints none.
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+dataset CO label="Comments"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col RDOMAIN type=Char label="Related Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col COSEQ type=Num label="Sequence Number"
+col IDVAR type=Char label="Identifying Variable"
+col IDVARVAL type=Char label="Identifying Variable Value"
+col COREF type=Char label="Comment Reference"
+col COVAL type=Char label="Comment"
+col COVAL1 type=Char
+col COVAL2 type=Char
+col COEVAL type=Char label="Evaluator"
+col VISITNUM type=Num label="Visit Number"
+col CODTC type=Char label="Date/Time of Comment"
+---
+1234 | CO |  | AB-99 | 1 |  |  |  | Comment text |  |  | PRINCIPAL INVESTIGATOR |  | 2003-11-08
+1234 | CO | PE | AB-99 | 2 |  |  | VISIT 7 | Comment text |  |  | PRINCIPAL INVESTIGATOR |  | 2004-01-14
+1234 | CO | AE | AB-99 | 3 | AESEQ | 7 | PAGE 650 | First 200 characters | Next 200 characters | Remaining text | PRINCIPAL INVESTIGATOR |  | 
+1234 | CO | EX | AB-99 | 4 | EXGRPID | COMBO1 | PAGE 320-355 | First 200 characters | Remaining text |  | PRINCIPAL INVESTIGATOR |  | 
+1234 | CO | VS | AB-99 | 5 | VSGRPID | VS2 |  | Comment text |  |  | PRINCIPAL INVESTIGATOR |  | 
+1234 | CO | SV | AB-99 | 6 | VISITNUM | 4 |  | Comment Text |  |  | PRINCIPAL INVESTIGATOR |  | 
+1234 | CO |  | AB-99 | 7 |  |  | VISIT 4 | Comment Text |  |  | PRINCIPAL INVESTIGATOR |  | 
+1234 | CO |  | AB-99 | 8 |  |  |  | Comment Text |  |  | PRINCIPAL INVESTIGATOR | 4 | 
+---
+dataset AE label="Adverse Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+---
+1234 | AE | AB-99 | 7 | HEADACHE
+---
+dataset EX label="Exposure"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col EXSEQ type=Num
+col EXGRPID type=Char
+col EXTRT type=Char
+---
+1234 | EX | AB-99 | 1 | COMBO1 | DRUG A
+1234 | EX | AB-99 | 2 | COMBO1 | DRUG B
+---
+dataset VS label="Vital Signs"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col VSSEQ type=Num
+col VSGRPID type=Char
+col VSTESTCD type=Char
+---
+1234 | VS | AB-99 | 1 | VS2 | SYSBP
+1234 | VS | AB-99 | 2 | VS2 | DIABP
+---
+dataset SV label="Subject Visits"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col VISITNUM type=Num
+col VISIT type=Char
+---
+1234 | SV | AB-99 | 4 | VISIT 4
+---
+dataset PE label="Physical Examination"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col PESEQ type=Num
+col PETESTCD type=Char
+---
+1234 | PE | AB-99 | 1 | GEN
+---

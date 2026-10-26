@@ -1,0 +1,37 @@
+#!RuleTest
+#test COREJ-SDTM-1018 expect=skipped domain=PR
+#note "IG-example stamp: scenarios/igex-bases/PR-3.4.body (sha256 9b2c6ec4bbb0) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/igex-bases/PR-3.4.overrides.tsv): SDTMIG 3.4 PR Examples 1-3 carry no PRSTDY or DM.RFSTDTC column; Requirements.Variables.All withholds the rule; (and no DM). Firing and silent cases are hand-written (or carried from the twin).
+# SDTMIG 3.4 §6.1.5 (PR) Examples 1-3 (p. 128), the three pr.xpt tables in one PR dataset; built by lane S08-SU-PR 2026-10-22 (method/SCENARIOS.md, Q119 (a)).
+# Exp columns of 3.4 PR: PRSTDTC only, printed by every example. Merge check (lesson 4): the columns one example adds (Ex 2 PRLNKID/PRDECOD/PRPRESP/PROCCUR,
+#   Ex 3 PRDOSE/PRDOSU/PRLOC/PRLAT) are blank on the other examples' rows, and no PR rule reads a blank of those as a finding; USUBJIDs are disjoint.
+#   Ex 2's eg.xpt and relrec.xpt are not PR data and are not carried.
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+dataset PR
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col PRSEQ    type=Num
+col PRLNKID  type=Char
+col PRTRT    type=Char
+col PRDECOD  type=Char
+col PRPRESP  type=Char
+col PROCCUR  type=Char
+col PRDOSE   type=Num
+col PRDOSU   type=Char
+col PRLOC    type=Char
+col PRLAT    type=Char
+col PRSTDTC  type=Char
+col PRENDTC  type=Char
+---
+XYZ | PR | XYZ789-002 | 1 |  | Wisdom Teeth Extraction |  |  |  |  |  |  |  | 2010-06-08 | 2010-06-08
+XYZ | PR | XYZ789-002 | 2 |  | Reset Broken Arm |  |  |  |  |  |  |  | 2010-08-06 | 2010-08-06
+XYZ | PR | XYZ789-002 | 3 |  | Prostate Examination |  |  |  |  |  |  |  | 2010-12-12 | 2010-12-12
+XYZ | PR | XYZ789-002 | 4 |  | Endoscopy |  |  |  |  |  |  |  | 2010-12-12 | 2010-12-12
+XYZ | PR | XYZ789-002 | 5 |  | Heart Transplant |  |  |  |  |  |  |  | 2011-08-29 | 2011-08-29
+ABC123 | PR | ABC123-001 | 1 | 20110101_20110102 | 24-HOUR HOLTER MONITOR | HOLTER CONTINUOUS ECG RECORDING | Y | Y |  |  |  |  | 2011-01-01T08:00 | 2011-01-02T09:45
+ABC123 | PR | ABC123-1001 | 1 |  | External beam radiation therapy |  |  |  | 70 | Gy | BREAST | RIGHT | 2011-06-01 | 2011-06-25
+ABC123 | PR | ABC123-2002 | 1 |  | Brachytherapy |  |  |  | 25 | Gy | PROSTATE |  | 2011-07-15 | 2011-07-15
+ABC123 | PR | ABC123-3003 | 1 |  | Radiotherapy |  |  |  | 300 | cGy | BONE |  | 2011-08-19 | 2011-08-22
+---

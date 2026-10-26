@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-ADAM-0317 expect=violation domain=ADLB
+# R6 probe (keep_missings=true, record_count; BASETYPE absent). S1 LVOTFL=Y twice (rows 0,1 fire); S2 LVOTFL=Y with AVAL/AVALC empty (row 2 fires); S3 single Y with AVAL (silent).
+#expectViolationCount 3
+dataset ADLB
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL    type=Num
+col AVALC   type=Char
+col LVOTFL  type=Char
+---
+S1 | S1-001 | ALT | 10 |   | Y
+S1 | S1-001 | ALT | 11 |   | Y
+S1 | S1-002 | ALT |    |   | Y
+S1 | S1-003 | ALT | 12 |   | Y
+---

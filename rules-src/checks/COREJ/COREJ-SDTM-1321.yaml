@@ -1,0 +1,55 @@
+Core:
+  Id: "COREJ-SDTM-1321"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when ACTARMCD is 'SCRNFAIL', 'NOTASSGN' or 'NOTTRT'\
+  \ and RFSTDTC is populated, in a study where RFSTDTC equals RFXSTDTC for every subject\
+  \ with a first study-treatment date."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Overreporting"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "ACTARMCD:C"
+    - "RFSTDTC"
+    - "RFXSTDTC"
+Bindings:
+- name: "$rfx_treated"
+  expression: "record_count(filter=(not empty(RFXSTDTC)))"
+- name: "$rfx_offset"
+  expression: "record_count(filter=(not empty(RFXSTDTC) and RFSTDTC != RFXSTDTC))"
+Check:
+  expression: >-
+    ACTARMCD in ["SCRNFAIL", "NOTASSGN", "NOTTRT"] and not empty(RFSTDTC) and $rfx_treated > 0 and
+    $rfx_offset == 0
+Outcome:
+  Message: "RFSTDTC is populated for a subject who was not treated (ACTARMCD 'SCRNFAIL',\
+    \ 'NOTASSGN' or 'NOTTRT') in a study whose RFSTDTC is the first study-treatment\
+    \ date; RFSTDTC should then be empty."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "RFSTDTC"
+  Plain_Text: "In a study whose RFSTDTC is the first exposure to study treatment,\
+    \ a subject with ACTARMCD SCRNFAIL, NOTASSGN or NOTTRT has RFSTDTC empty."
+  Severity: "Warning"
+  Rationale: "Where RFSTDTC is the first dose, a subject who received none cannot\
+    \ have it; the IG names the three groups and the 3.2 codes that identify them\
+    \ (ACTARMCD carries all three: a screen failure has SCRNFAIL there too). Roles:\
+    \ RFSTDTC the SUBJECT and an OPERAND of the witness, ACTARMCD a TRIGGER, RFXSTDTC\
+    \ an OPERAND (all 2-2, gated)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1321"
+        Version: "1"
+      Version: "1.0"

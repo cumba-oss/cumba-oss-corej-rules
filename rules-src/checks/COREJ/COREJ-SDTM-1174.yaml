@@ -1,0 +1,48 @@
+Core:
+  Id: "COREJ-SDTM-1174"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when ACTARMCD equals 'SCRNFAIL', 'NOTASSGN', 'NOTTRT'\
+  \ or 'UNPLAN' only when letter case is ignored."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "ACTARMCD:C"
+Check:
+  expression: >-
+    upper(ACTARMCD) in ["SCRNFAIL", "NOTASSGN", "NOTTRT", "UNPLAN"] and ACTARMCD not in ["SCRNFAIL",
+    "NOTASSGN", "NOTTRT", "UNPLAN"]
+Outcome:
+  Message: "ACTARMCD carries a reserved code ('SCRNFAIL', 'NOTASSGN', 'NOTTRT' or\
+    \ 'UNPLAN') in a letter case other than the SDTMIG's; ACTARMCD should spell the\
+    \ reserved code exactly as the SDTMIG does."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "ACTARMCD"
+  Plain_Text: "Where ACTARMCD carries one of the codes SDTMIG 3.2 reserves for subjects\
+    \ outside the planned arms, it carries it in the IG's spelling: SCRNFAIL, NOTASSGN,\
+    \ NOTTRT or UNPLAN."
+  Severity: "Warning"
+  Rationale: "The code half of COREJ-SDTM-1172: the four reserved ACTARMCD codes are\
+    \ fixed strings, and a code that matches one only when case is ignored is that\
+    \ code misspelled (and is read as an unknown arm by the TA-membership checks).\
+    \ 3.3 and 3.4 reserve no code, so the entry binds 3.2 alone. Roles: ACTARMCD the\
+    \ SUBJECT, read in a character position by positive leaves only (2-2, gated)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1174"
+        Version: "1"
+      Version: "1.0"

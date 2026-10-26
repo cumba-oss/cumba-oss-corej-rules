@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SDTM-0717 expect=violation domain=LB
+#note "Row 1 LBORNRLO populated with LBORRES POSITIVE (not continuous) -> fires; numeric, <200 and > 5 results and a text result without a range are silent"
+# PIN (lane S03-LB, written before the run): the regex licenses an optional <, >, "< ", "> " prefix and a signed decimal; rows 2-5 match it.
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset LB
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col LBSEQ    type=Num
+col LBTESTCD type=Char
+col LBORRES  type=Char
+col LBORNRLO type=Char
+---
+S1 | LB | S1-001 | 1 | HCG | POSITIVE | 0
+S1 | LB | S1-001 | 2 | CHOL | 229 | 0
+S1 | LB | S1-001 | 3 | CHOL | <200 | 0
+S1 | LB | S1-001 | 4 | CRP | > 5 | 0
+S1 | LB | S1-001 | 5 | CRP | -0.5 | 0
+S1 | LB | S1-001 | 6 | HCG | NEGATIVE | 
+---

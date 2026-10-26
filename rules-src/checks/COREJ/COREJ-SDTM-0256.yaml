@@ -1,0 +1,78 @@
+Core:
+  Id: "COREJ-SDTM-0256"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when CESTDY is populated although the date portion of\
+  \ CESTDTC or of the subject's RFSTDTC in DM is empty, invalid or incomplete."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CE"
+Requirements:
+  Variables:
+    All:
+    - "CESTDY"
+    - "USUBJID"
+    - "DM.RFSTDTC"
+    All_Or_None:
+    - - "USUBJID"
+      - "DM.USUBJID"
+  Datasets:
+  - "DM"
+Match_Datasets:
+- Name: "DM"
+  Keys:
+  - "USUBJID"
+Check:
+  expression: >-
+    not empty(CESTDY) and (not is_complete_date_part(CESTDTC) or not
+    is_complete_date_part(DM.RFSTDTC))
+Outcome:
+  Message: "CESTDY is populated although CESTDTC or the subject's RFSTDTC has no complete\
+    \ date portion; the study day is determined by comparing the two date portions,\
+    \ so CESTDY should be empty where either date portion is incomplete."
+  Keep_Row_Findings:
+  - "CESTDTC"
+Source:
+  Class: "Events"
+  Domain: "CE"
+  Variable: "CESTDY, USUBJID, DM.RFSTDTC"
+  Plain_Text: "CESTDY must not be populated where the date portion of CESTDTC or of\
+    \ the subject's DM.RFSTDTC is not a complete date."
+  Severity: "Error"
+  Rationale: "As COREJ-SDTM-0255, for the start date; DM.RFSTDTC is a gated TRIGGER,\
+    \ 2-2. Fix pass 2 (lane F2, 2026-10-09; lane S-CM FOUND-WRONG CM-F5, brief item\
+    \ 20): the var_exists(\"CESTDTC\") guard is dropped, as fix pass F1 dropped MH\
+    \ COREJ-SDTM-0159's (R8a M1). With the guard, a CE carrying CESTDY and no CESTDTC\
+    \ column reported nothing — and CESTDTC is Perm in every version (3.4 p. 149,\
+    \ 3.3 p. 141, 3.2 p. 135; read in the tables), so no Exp reporter covers its absence.\
+    \ The Check was. Walked: no CE example in any version carries CESTDY (table headers\
+    \ searched in all three guides), so the change moves no example."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0256"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0256"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0256"
+        Version: "1"
+      Version: "1.0"

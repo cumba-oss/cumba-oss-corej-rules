@@ -1,0 +1,25 @@
+#!RuleTest
+#test COREJ-ADAM-0146 expect=violation domain=ADLB
+# Per subject: S1-002's value does not count for S1-001.
+#expectViolationCount 1
+dataset ADLB
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL type=Num
+col TRTA type=Char
+---
+S1 | S1-001 | ALT | 10 | Drug C
+---
+dataset ADSL
+col STUDYID type=Char
+col USUBJID type=Char
+col TRT01A type=Char
+col TRTSEQA type=Char
+col TR01AG1 type=Char
+col TSEQAG1 type=Char
+col ACTARM type=Char
+---
+S1 | S1-001 | A1 | SEQA | AG | SAG | ACT X
+S1 | S1-002 | Drug C | SEQA | AG | SAG | ACT X
+---

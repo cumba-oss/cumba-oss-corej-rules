@@ -1,0 +1,61 @@
+Core:
+  Id: "COREJ-SDTM-0246"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when the Define-XML external codelist element for CEDECOD\
+  \ does not name both the dictionary and its version."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CE"
+Check:
+  expression: >-
+    upper(varname()) == "CEDECOD" and (empty(var_external_dictionary("DEFINE")) or
+    empty(var_external_dictionary_version("DEFINE")))
+Outcome:
+  Message: "The Define-XML does not declare both the dictionary name and the dictionary\
+    \ version used to map CEDECOD; the sponsor should provide both through the external\
+    \ codelist element for CEDECOD."
+Source:
+  Class: "Events"
+  Domain: "CE"
+  Variable: "CEDECOD"
+  Plain_Text: "The Define-XML external codelist for CEDECOD must name the dictionary\
+    \ and its version."
+  Severity: "Warning"
+  Rationale: "Without the name and version no dictionary-based reading of CEDECOD\
+    \ can be trusted. CEDECOD's Controlled Terms cell is *, which forbids a CDISC-codelist\
+    \ membership check but does not release the variable from the external-dictionary\
+    \ obligation its note states (REF-14 item 2, sweep anti-rule A6). Reads the DEFINE\
+    \ provider; skips where no Define-XML is supplied. A Define-level defect, so no\
+    \ per-record trigger (R5 M5): the finding is per variable. Written in the corpus's\
+    \ function form (R10-5), the COREJ-SDTM-0057 shape."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0246"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0246"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0246"
+        Version: "1"
+      Version: "1.0"

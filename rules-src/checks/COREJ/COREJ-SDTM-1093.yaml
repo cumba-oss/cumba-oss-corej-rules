@@ -1,0 +1,49 @@
+Core:
+  Id: "COREJ-SDTM-1093"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AGSTDTC or AGENDTC (one finding per record and variable)\
+  \ is populated with a value that is not a valid ISO 8601 date/time or interval."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AG"
+Check:
+  expression: >-
+    upper(varname()) in ["AGSTDTC", "AGENDTC"] and not empty(value()) and not is_valid_date(value())
+Outcome:
+  Message: "This date/time variable (AGSTDTC or AGENDTC) is not a valid ISO 8601 date/time;\
+    \ the start and end date/times of the agent administration must be represented\
+    \ in ISO 8601 format."
+Source:
+  Class: "Interventions"
+  Domain: "AG"
+  Variable: "AGSTDTC, AGENDTC"
+  Plain_Text: "AGSTDTC and AGENDTC, when populated, must be valid ISO 8601 date/time\
+    \ values or intervals."
+  Severity: "Error"
+  Rationale: "The Controlled Terms column names a format, which is a validity rule.\
+    \ The source's varname() dispatch is kept (R-5.25 reason 2: each variable's finding\
+    \ names its variable); an empty value is not tested, and a variable the dataset\
+    \ lacks is not visited. That invalid_date accepts an ISO 8601 interval is read\
+    \ from the counterpart's own description and not measured here."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1093"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1093"
+        Version: "1"
+      Version: "1.0"

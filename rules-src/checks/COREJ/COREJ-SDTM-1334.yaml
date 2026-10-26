@@ -1,0 +1,50 @@
+Core:
+  Id: "COREJ-SDTM-1334"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ARMNRS is 'SCREEN FAILURE' or 'NOT ASSIGNED' and\
+  \ ARMCD is populated."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "ARMNRS:C"
+    - "ARMCD"
+Check:
+  expression: >-
+    ARMNRS in ["SCREEN FAILURE", "NOT ASSIGNED"] and not empty(ARMCD)
+Outcome:
+  Message: "ARMCD is populated although ARMNRS is 'SCREEN FAILURE' or 'NOT ASSIGNED';\
+    \ a subject not assigned to an arm has ARMCD empty and the reason in ARMNRS."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "ARMCD"
+  Plain_Text: "Where ARMNRS is SCREEN FAILURE or NOT ASSIGNED, ARMCD is empty."
+  Severity: "Error"
+  Rationale: "The ARMCD cell defines the state of an unassigned subject; the two ARMNRS\
+    \ values are the ARMNRS cell's own examples of being unassigned. Roles: ARMCD\
+    \ the SUBJECT, ARMNRS a TRIGGER, both read by positive leaves (2-2, gated)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1334"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1334"
+        Version: "1"
+      Version: "1.0"

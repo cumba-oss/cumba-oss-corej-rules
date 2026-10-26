@@ -49,7 +49,7 @@ class BindingSubstitutabilityCorpusCensusTest
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
     /** The generated corpus has EXACTLY this many packages (as the sibling censuses pin). */
-    private static final int PACKAGE_COUNT = 47;
+    private static final int PACKAGE_COUNT = 52; // + the 5 COREJ packages (landing 2026-10-25)
 
     /** Floor of rules with bindings the census must have inlined — the corpus was walked. */
     private static final int BOUND_RULES_FLOOR = 500;
@@ -97,7 +97,9 @@ class BindingSubstitutabilityCorpusCensusTest
             "CDISC-AD0035 | cross_dataset_variable_metadata answers one value per variable and is read only through a binding: that binding is the rule's variable cursor",
             "CDISC-AD0085 | cross_dataset_variable_metadata answers one value per variable and is read only through a binding: that binding is the rule's variable cursor",
             "CDISC-AD0199 | cross_dataset_variable_metadata answers one value per variable and is read only through a binding: that binding is the rule's variable cursor",
-            "CDISC-AD0590 | cross_dataset_variable_metadata answers one value per variable and is read only through a binding: that binding is the rule's variable cursor"));
+            "CDISC-AD0590 | cross_dataset_variable_metadata answers one value per variable and is read only through a binding: that binding is the rule's variable cursor",
+            // COREJ landing: the same C15 cursor binding as CDISC-AD0002
+            "COREJ-ADAM-0006 | cross_dataset_variable_metadata answers one value per variable and is read only through a binding: that binding is the rule's variable cursor"));
 
     @Test
     void everyShippedRuleLoadsAlikeWithItsBindingsInlined() throws Exception

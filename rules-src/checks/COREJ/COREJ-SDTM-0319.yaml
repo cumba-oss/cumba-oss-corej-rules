@@ -1,0 +1,58 @@
+Core:
+  Id: "COREJ-SDTM-0319"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when DSENDTC or DSENDY (one finding per record and variable)\
+  \ is populated on a DS record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DS"
+Check:
+  expression: >-
+    upper(varname()) in ["DSENDTC", "DSENDY"] and not empty(value())
+Outcome:
+  Message: "This end-timing variable (DSENDTC or DSENDY) is populated on a DS record;\
+    \ events represented in the DS domain do not have end dates, so no end date/time\
+    \ or end study day may be recorded."
+Source:
+  Class: "Events"
+  Domain: "DS"
+  Variable: "DSENDTC, DSENDY"
+  Plain_Text: "DSENDTC and DSENDY must not be populated on a DS record."
+  Severity: "Error"
+  Rationale: "A flat declarative about the whole domain, and DSENDTC is correspondingly\
+    \ absent from the DS table in every version. An end date on a disposition record\
+    \ means the sponsor modelled a period — usually the epoch itself — as a disposition.\
+    \ Population, not presence, is the violation: Assumption 6 lets a sponsor add\
+    \ \"any … timing variables\" (3.3/3.4), so an all-empty DSENDTC column is not\
+    \ reported (the sweep's WARNING arm for a present empty column is not authored).\
+    \ One finding per variable (R-5.25)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0319"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0319"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0319"
+        Version: "1"
+      Version: "1.0"

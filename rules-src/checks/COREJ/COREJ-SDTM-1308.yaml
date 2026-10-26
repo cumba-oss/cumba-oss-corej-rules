@@ -1,0 +1,49 @@
+Core:
+  Id: "COREJ-SDTM-1308"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when ARMCD or ACTARMCD is 'SCRNFAIL' or 'NOTASSGN' and\
+  \ ARMCD and ACTARMCD differ."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "ARMCD:C"
+    - "ACTARMCD:C"
+Check:
+  expression: >-
+    (ARMCD in ["SCRNFAIL", "NOTASSGN"] or ACTARMCD in ["SCRNFAIL", "NOTASSGN"]) and ARMCD !=
+    ACTARMCD
+Outcome:
+  Message: "ARMCD and ACTARMCD differ although one of them is 'SCRNFAIL' or 'NOTASSGN';\
+    \ a screen failure or a subject not assigned to an arm should carry the same reserved\
+    \ code in both ARMCD and ACTARMCD."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "ARMCD, ACTARMCD"
+  Plain_Text: "Where ARMCD or ACTARMCD is SCRNFAIL or NOTASSGN, the two hold the same\
+    \ value: a screen failure, or a subject never assigned, has that code as both\
+    \ planned and actual arm."
+  Severity: "Warning"
+  Rationale: "SDTMIG 3.2 gives a screen failure, and a subject withdrawn before assignment,\
+    \ one reserved code each, in ARMCD (Assumption 4) and in ACTARMCD (its CDISC Notes).\
+    \ Being a screen failure or unassigned is a fact about the subject, so the planned\
+    \ and the actual code cannot disagree on it. Roles: ARMCD and ACTARMCD both TRIGGER\
+    \ and OPERAND (2-2, gated)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1308"
+        Version: "1"
+      Version: "1.0"

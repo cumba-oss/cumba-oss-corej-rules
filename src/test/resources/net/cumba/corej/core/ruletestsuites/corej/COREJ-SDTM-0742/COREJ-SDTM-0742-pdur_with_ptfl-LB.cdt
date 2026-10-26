@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-0742 expect=violation domain=LB
+#note "Row 1 LBPTFL Y with LBPDUR PT24H -> fires; row 2 is SDTMIG 3.4 Example 1 row 9 (LBPTFL empty, PT24H)"
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset LB
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col LBSEQ    type=Num
+col LBTESTCD type=Char
+col LBPTFL   type=Char
+col LBPDUR   type=Char
+---
+S1 | LB | S1-001 | 1 | PROT | Y | PT24H
+S1 | LB | S1-001 | 2 | PROT |  | PT24H
+S1 | LB | S1-001 | 3 | ALB | Y | 
+---

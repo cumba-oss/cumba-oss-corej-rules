@@ -1,0 +1,62 @@
+Core:
+  Id: "COREJ-SDTM-0392"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when CMREASND is populated and CMSTAT is not 'NOT DONE'\
+  \ on the CM record, including when CMSTAT is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CM"
+Requirements:
+  Variables:
+    All:
+    - "CMREASND"
+Check:
+  expression: >-
+    not empty(CMREASND) and CMSTAT != "NOT DONE"
+Outcome:
+  Message: "CMREASND is populated but CMSTAT is not 'NOT DONE'; CMREASND gives the\
+    \ reason the medication question was not answered and is used in conjunction with\
+    \ CMSTAT when its value is 'NOT DONE'."
+Source:
+  Class: "Interventions"
+  Domain: "CM"
+  Variable: "CMREASND, CMSTAT"
+  Plain_Text: "Where CMREASND is populated, CMSTAT must be \"NOT DONE\"."
+  Severity: "Error"
+  Rationale: "\"Used in conjunction with CMSTAT when value is \"NOT DONE\"\" pins\
+    \ the dependency: a reason not done on a record that was done is a within-row\
+    \ contradiction. CM Example 3 row 3 carries the pair. The converse (NOT DONE requires\
+    \ a reason) is not a rule: Assumption 3c says CMREASND could be used. Roles: CMREASND\
+    \ a TRIGGER read by a positive leaf, gated; CMSTAT the condition, whose absent\
+    \ reading is intended — a reason with no CMSTAT column to explain is the violation\
+    \ — verdict 1, read ungated; its leaf is !=, so nothing folds."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0392"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0392"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0392"
+        Version: "1"
+      Version: "1.0"

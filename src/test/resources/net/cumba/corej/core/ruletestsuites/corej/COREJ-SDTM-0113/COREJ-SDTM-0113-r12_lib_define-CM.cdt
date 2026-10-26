@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-0113 expect=violation domain=CM
+# R12 probe, Library + Define. CMOCCUR=MAYBE (row 0), CMROUTE=TOPICAL (row 1) and SPONSOR ROUTE X (row 2) outside the declared ROUTE subset -> expect 3; CMDECOD ExternalCodeList WHODrug -> no flood
+#library-ref standard=sdtmig version=3-4 ct=sdtmct-2025-09-26
+#define-xml r12-cm-define.xml
+# COUNT PIN 2026-10-22 0e fix pass FX-SDTM-A (recurring LOW), derived from the Check before the run: the note derives 3 (CMOCCUR MAYBE, CMROUTE TOPICAL, SPONSOR ROUTE X).
+#expectViolationCount 3
+dataset CM
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col CMSEQ    type=Num
+col CMTRT    type=Char
+col CMDECOD  type=Char
+col CMOCCUR  type=Char
+col CMROUTE  type=Char
+col CMDOSFRQ type=Char
+---
+S1 | CM | S1-001 | 1 | ASPIRIN     | ACETYLSALICYLIC ACID | MAYBE | ORAL              | QD
+S1 | CM | S1-001 | 2 | PARACETAMOL | PARACETAMOL          | Y     | TOPICAL           | BID
+S1 | CM | S1-002 | 1 | IBUPROFEN   | IBUPROFEN            | N     | SPONSOR ROUTE X   | QD
+---

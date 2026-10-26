@@ -1,0 +1,59 @@
+Core:
+  Id: "COREJ-ADAM-0242"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when R2AyLO is populated and AVAL or AyLO is empty, AyLO\
+  \ is zero, or R2AyLO differs from AVAL divided by AyLO by more than 0.1 % of that\
+  \ value."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "R2AyLO"
+    - "AVAL"
+    - "AyLO"
+Check:
+  expression: >-
+    not empty(R2AyLO) and (empty(AVAL) or empty(AyLO) or AyLO == 0 or abs((R2AyLO - (AVAL / AyLO)))
+    > (0.001 * abs((AVAL / AyLO))))
+Outcome:
+  Message: "R2AyLO differs from AVAL / AyLO by more than 0.1 % of that value on this\
+    \ record (or AVAL or AyLO is empty, or AyLO is zero); a populated R2AyLO must\
+    \ equal AVAL / AyLO to three significant digits."
+  Message_Folded: "AVAL and AyLO not populated in any record of the dataset, and at\
+    \ least one record meets the rest of the condition: R2AyLO differs from AVAL /\
+    \ AyLO by more than 0.1 % of that value on this record (or AVAL or AyLO is empty,\
+    \ or AyLO is zero); a populated R2AyLO must equal AVAL / AyLO to three significant\
+    \ digits."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "R2AyLO, AVAL, AyLO"
+  Plain_Text: "A populated R2AyLO must equal AVAL divided by the AyLO of the same\
+    \ index, to three significant digits (it may differ from it by at most 0.1 % of\
+    \ its value)."
+  Severity: "Error"
+  Rationale: "As COREJ-ADAM-0241. The two templates share one index, so R2A1LO is\
+    \ compared with A1LO and never with A2LO — the engine binds both to the same y."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0242"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0242"
+        Version: "1"
+      Version: "1.0"

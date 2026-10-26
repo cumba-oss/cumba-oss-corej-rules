@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-0398 expect=violation domain=CM
+# P22 PIN (lane P22, written before the run): CMSTDTC invalid on rows 2 and 3, CMENDTC invalid on row 3 -> one finding per variable -> 2.
+# RE-PIN (lane S07-CM-AG, 0e, 2026-10-22): the rule's Description reads 'one finding per record and variable' (the P22 pin read an older
+#   'per variable' wording; its own follow-up r22_per_record_unit pins the per-record unit) -> (2,STDTC) (3,STDTC) (3,ENDTC) -> 3.
+#expectViolationCount 3
+dataset CM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col CMSEQ   type=Num
+col CMTRT   type=Char
+col CMSTDTC type=Char
+col CMENDTC type=Char
+---
+S1 | CM | S1-001 | 1 | A | 2020-01-05 | 2020-01-07
+S1 | CM | S1-001 | 2 | B | 2020-13-01 | 
+S1 | CM | S1-001 | 3 | C | 05JAN2020 | 2020/01/07
+---

@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-0740 expect=violation domain=LB
+#note "Row 1 LBENDTC 1999-06-19T04:00 is before LBDTC 1999-06-19T08:00 -> fires; a partial LBDTC overlapping the end (row 2) and equal instants (row 3) silent"
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset LB
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col LBSEQ    type=Num
+col LBTESTCD type=Char
+col LBDTC    type=Char
+col LBENDTC  type=Char
+---
+S1 | LB | S1-001 | 1 | GLUC | 1999-06-19T08:00 | 1999-06-19T04:00
+S1 | LB | S1-001 | 2 | GLUC | 1999-06 | 1999-06-19
+S1 | LB | S1-001 | 3 | GLUC | 1999-06-19T08:00 | 1999-06-19T08:00
+---

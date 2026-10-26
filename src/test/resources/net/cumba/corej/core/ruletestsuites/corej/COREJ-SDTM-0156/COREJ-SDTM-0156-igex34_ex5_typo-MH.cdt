@@ -1,0 +1,26 @@
+#!RuleTest
+#test COREJ-SDTM-0156 expect=violation domain=MH
+#note "SDTMIG 3.4 §6.2.6 MH Example 5 row 1 (p. 178) prints MHDTC 2019-011-02 (render-checked)"
+# PIN (lane S05-EVENTS, written before the run): a three-digit month is not ISO 8601: the rule rightly reports the IG typo -> 1 at row 1 (MH-3.4.body reads 2019-11-02).
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset MH
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col MHSEQ type=Num
+col MHTERM type=Char
+col MHCAT type=Char
+col MHPRESP type=Char
+col MHOCCUR type=Char
+col MHDTC type=Char
+col MHENDTC type=Char
+col MHDY type=Num
+col MHEVLINT type=Char
+col MHENRTPT type=Char
+col MHENTPT type=Char
+---
+XYZ234 | MH | 203 | 1 | RESPIRATORY INFECTIONS | RESPIRATORY INFECTIONS | Y | N | 2019-011-02 |  | -2 | -P6M |  |
+XYZ234 | MH | 204 | 1 | RESPIRATORY INFECTIONS | RESPIRATORY INFECTIONS | Y | Y | 2019-12-08 |  | -1 | -P6M |  |
+---

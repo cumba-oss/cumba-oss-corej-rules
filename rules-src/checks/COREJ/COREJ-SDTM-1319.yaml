@@ -1,0 +1,54 @@
+Core:
+  Id: "COREJ-SDTM-1319"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ARMCD is populated and is not 'SCRNFAIL' or 'NOTASSGN',\
+  \ ACTARMCD is not 'NOTTRT', and RFSTDTC is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "ARMCD:C"
+Check:
+  expression: >-
+    not empty(ARMCD) and ARMCD not in ["SCRNFAIL", "NOTASSGN"] and ACTARMCD != "NOTTRT" and
+    empty(RFSTDTC)
+Outcome:
+  Message: "RFSTDTC is empty for a randomized subject (ARMCD names an arm, ACTARMCD\
+    \ is not 'NOTTRT'); RFSTDTC is required for all randomized subjects."
+  Message_Folded: "RFSTDTC absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: RFSTDTC is empty for a\
+    \ randomized subject (ARMCD names an arm, ACTARMCD is not 'NOTTRT'); RFSTDTC is\
+    \ required for all randomized subjects."
+  Keep_Row_Findings:
+  - "ACTARMCD"
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "RFSTDTC"
+  Plain_Text: "Where ARMCD names an arm (populated, not SCRNFAIL or NOTASSGN) and\
+    \ the subject was treated (ACTARMCD not NOTTRT), RFSTDTC is populated."
+  Severity: "Error"
+  Rationale: "SDTMIG 3.2 makes RFSTDTC required for randomized subjects. Assumption\
+    \ 10 is more specific for one group — randomized but not treated (NOTTRT) in a\
+    \ study whose reference start is the first dose — so NOTTRT is exempt whatever\
+    \ the milestone (Q20 (b); the other direction is COREJ-SDTM-1321). 3.3/3.4 dropped\
+    \ the Required sentence (COREJ-SDTM-1320). Roles: RFSTDTC the SUBJECT, read ungated\
+    \ (2-1, folded); ARMCD a TRIGGER read by positive leaves (2-2, gated); ACTARMCD\
+    \ an EXEMPTION (NOTTRT), read ungated (verdict 1, Keep row findings: an absent\
+    \ ACTARMCD exempts nothing)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1319"
+        Version: "1"
+      Version: "1.0"

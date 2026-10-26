@@ -1,0 +1,72 @@
+Core:
+  Id: "COREJ-SDTM-1005"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when PRPRESP is populated with a value other than 'Y',\
+  \ unless the value is 'N', 'U' or 'NA' and the Define-XML declares it among the\
+  \ values of PRPRESP's codelist."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PR"
+Requirements:
+  Variables:
+    All:
+    - "PRPRESP:C"
+Check:
+  expression: >-
+    not empty(PRPRESP) and PRPRESP != "Y" and (not define_available() or PRPRESP not in ["N", "U",
+    "NA"] or define_available() and (empty(var_codelist_coded_values("PRPRESP", "DEFINE")) or
+    PRPRESP not in var_codelist_coded_values("PRPRESP", "DEFINE")))
+Outcome:
+  Message: "PRPRESP holds a value other than 'Y' that the Define-XML does not declare\
+    \ for it; PRPRESP should be 'Y' for a procedure prespecified on the CRF and empty\
+    \ otherwise, and another No Yes Response value ('N', 'U' or 'NA') is allowed only\
+    \ where the Define-XML declares it for PRPRESP."
+Source:
+  Class: "Interventions"
+  Domain: "PR"
+  Variable: "PRPRESP"
+  Plain_Text: "PRPRESP, when populated, should be \"Y\", or another value of the (NY)\
+    \ codelist (\"N\", \"U\", \"NA\") that the Define-XML declares for PRPRESP."
+  Severity: "Warning"
+  Rationale: "The (NY) codelist carries four values and the IG narrows --PRESP to\
+    \ \"Y\" — a narrowing a codelist membership check cannot see (COREJ-SDTM-0112).\
+    \ The standing ruling Q21 (c) — \"The (NY) extension reaches --PRESP where Define-XML\
+    \ declares it\" — reads Q1 (e) onto it: a declared \"N\", \"U\" or \"NA\" is accepted,\
+    \ anything else is reported, and a Define-XML that binds PRPRESP to no codelist\
+    \ declares nothing (the empty(var_codelist_coded_values(…)) arm). One rule, no\
+    \ Define-free twin (coordinator relay 1, 2026-10-09; brief lesson 4 withdrawn):\
+    \ Execution path: the per-record path (PRPRESP is read on each row), which RUNS\
+    \ without a Define-XML (lane P20, G-30) — the DEFINE accessor then answers from\
+    \ an empty Define, the declared-set arm is true, and every value other than \"\
+    Y\" is reported, which is the Define-free reading of the IG."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1005"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1005"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1005"
+        Version: "1"
+      Version: "1.0"

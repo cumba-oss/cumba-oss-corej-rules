@@ -1,0 +1,47 @@
+Core:
+  Id: "COREJ-ADAM-0011"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ADSL contains both a coded variable and its numeric\
+  \ companion (the same name with a final N) and, on a record, one of the two is populated\
+  \ while the other is empty."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "SUBJECT LEVEL ANALYSIS DATASET"
+Check:
+  expression: >-
+    var_exists(*) and (not empty(*) and empty(*N) or empty(*) and not empty(*N))
+Outcome:
+  Message: "On this record only one of the coded variable (*) and its numeric companion\
+    \ (*N) is populated; when both variables are present they must be populated together\
+    \ or both left empty."
+Source:
+  Class: "SUBJECT LEVEL ANALYSIS DATASET"
+  Variable_or_Item: "every ADSL coded variable and its N companion — the 19 pairs\
+    \ of COREJ-ADAM-0009 and any other"
+  Plain_Text: "Where an ADSL coded variable and its N companion are both present,\
+    \ on each record both must be populated or both empty."
+  Severity: "Error"
+  Rationale: "A populated code with an empty label, or the reverse, is one half of\
+    \ a fact."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0011"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0011"
+        Version: "1"
+      Version: "1.0"

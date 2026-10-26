@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SDTM-0559 expect=violation domain=EC
+# P22 PIN (lane P22, written before the run): an amount without ECDOSU (rows 2-4; ECDOSU populated on row 1) -> 3.
+#expectViolationCount 3
+#expectViolationAt row=2
+#expectViolationAt row=3
+#expectViolationAt row=4
+dataset EC
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col ECSEQ    type=Num
+col ECTRT    type=Char
+col ECDOSE   type=Num
+col ECDOSTXT type=Char
+col ECDOSU   type=Char
+col ECDOSTOT type=Num
+---
+S1 | EC | S1-001 | 1 | KIT 1 | 1 |  | TABLET | 
+S1 | EC | S1-001 | 2 | KIT 1 | 1 |  |  | 
+S1 | EC | S1-001 | 3 | KIT 1 |  | 1-2 |  | 
+S1 | EC | S1-001 | 4 | KIT 1 |  |  |  | 3
+---

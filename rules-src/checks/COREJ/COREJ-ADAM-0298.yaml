@@ -1,0 +1,50 @@
+Core:
+  Id: "COREJ-ADAM-0298"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a BDS dataset contains both an analysis flag ANLzzFL\
+  \ and its numeric version ANLzzFN and, on a record, one of the two is populated\
+  \ while the other is empty."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "ANLzzFL"
+    - "ANLzzFN"
+Check:
+  expression: >-
+    not empty(ANLzzFL) and empty(ANLzzFN) or empty(ANLzzFL) and not empty(ANLzzFN)
+Outcome:
+  Message: "On this record only one of ANLzzFL and ANLzzFN is populated; when both\
+    \ are present they must be populated together or both left empty."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "ANLzzFL, ANLzzFN"
+  Plain_Text: "Where an analysis flag and its numeric version are both present, on\
+    \ each record both must be populated or both empty."
+  Severity: "Error"
+  Rationale: "The template sibling of COREJ-ADAM-0297, kept separate so that each\
+    \ rule expands over what it names."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0298"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0298"
+        Version: "1"
+      Version: "1.0"

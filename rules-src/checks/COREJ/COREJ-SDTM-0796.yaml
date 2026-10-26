@@ -1,0 +1,64 @@
+Core:
+  Id: "COREJ-SDTM-0796"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PESCAT is populated and PECAT is empty or absent\
+  \ on a PE record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PE"
+Requirements:
+  Variables:
+    All:
+    - "PESCAT"
+Check:
+  expression: >-
+    not empty(PESCAT) and empty(PECAT)
+Outcome:
+  Message: "PESCAT is populated but PECAT is empty; PESCAT is a further categorization\
+    \ of the category in PECAT, so PECAT must be populated wherever PESCAT is."
+  Message_Folded: "PECAT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: PESCAT is populated but\
+    \ PECAT is empty; PESCAT is a further categorization of the category in PECAT,\
+    \ so PECAT must be populated wherever PESCAT is."
+Source:
+  Class: "Findings"
+  Domain: "PE"
+  Variable: "PECAT, PESCAT"
+  Plain_Text: "Where PESCAT is populated, PECAT must be populated."
+  Severity: "Error"
+  Rationale: "A subcategory with nothing to subdivide is an orphan; 3.2's cell names\
+    \ PECAT outright (further detail to PECAT). Roles: PESCAT a TRIGGER read by a\
+    \ positive leaf, gated; PECAT the SUBJECT, verdict 2-1 (Q91 D1), its leaf empty(PECAT)\
+    \ a live fold trigger — read ungated with Message folded (R-4.11c), which also\
+    \ reports the counterpart's column-presence case. No 2-1 sister is minted (R-4.11b\
+    \ (e)). The COREJ-SDTM-0059/0413/0501 shape."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0796"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0796"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0796"
+        Version: "1"
+      Version: "1.0"

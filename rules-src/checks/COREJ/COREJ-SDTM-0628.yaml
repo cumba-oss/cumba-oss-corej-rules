@@ -1,0 +1,63 @@
+Core:
+  Id: "COREJ-SDTM-0628"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when VSDRVFL is 'Y' and VSSTRESC is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "VS"
+Requirements:
+  Variables:
+    All:
+    - "VSDRVFL:C"
+Check:
+  expression: >-
+    VSDRVFL == "Y" and empty(VSSTRESC)
+Outcome:
+  Message: "VSDRVFL is 'Y' but VSSTRESC is empty; a derived record may leave VSORRES\
+    \ empty only with VSSTRESC holding the derived value."
+  Message_Folded: "VSSTRESC absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: VSDRVFL is 'Y' but\
+    \ VSSTRESC is empty; a derived record may leave VSORRES empty only with VSSTRESC\
+    \ holding the derived value."
+Source:
+  Class: "Findings"
+  Domain: "VS"
+  Variable: "VSSTRESC"
+  Plain_Text: "Where VSDRVFL is \"Y\", VSSTRESC must be populated."
+  Severity: "Error"
+  Rationale: "The sentence licenses an empty VSORRES on condition that the derived\
+    \ value is in VSSTRESC, the variable that holds all findings; a derived record\
+    \ empty in both has no result at all, and COREJ-SDTM-0623 exempts it. The numeric\
+    \ half of the same sentence (VSSTRESN) is COREJ-SDTM-0614, which applies to every\
+    \ record. VSSTRESC is the SUBJECT, read ungated with Message folded; VSDRVFL a\
+    \ gated TRIGGER."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0628"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0628"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0628"
+        Version: "1"
+      Version: "1.0"

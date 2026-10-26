@@ -1,0 +1,71 @@
+#!RuleTest
+#test COREJ-SDTM-0122 expect=skipped domain=RELREC
+#note "IG-example stamp: scenarios/igex-bases/RELREC-3.3.body (sha256 f17f30ce3a91) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/igex-bases/RELREC-3.3.overrides.tsv): general scope (FIX-TS 2026-10-25, review R-S-TDM-SPEC M4): the RELREC example carries no --STRTPT / --ENRTPT column (the stamp tool cannot resolve the -- prefix of a relationship dataset); Requirements withhold the rule.
+# SDTMIG 3.3 RELREC Example 1 (§8.2.2 / §8.3.1 pp. 402-403, 6 rows as printed) plus the dataset-relationship Example 1 (TU/TR, 2 rows as printed). Built by lane S-TDM-SPEC 2026-10-25 (coverage increment arm S, Q119 (a)). Parent datasets AE, CM, LB, TU, TR are MINIMAL and INVENTED (keys only): the parent-record stamps are true by construction and count as no evidence (brief lesson 5).
+#   Labels: every standard variable of the IG-printed dataset(s) carries its SDTMIG Library label (metadata-store product, by script; fix lane FIX-TS 2026-10-25, review R-S-TDM-SPEC M4 - the 3.2 label rule COREJ-SDTM-2252 reads them) - the IG prints none.
+#library-ref standard=sdtmig version=3-3
+#runLevel Info
+dataset RELREC label="Related Records"
+col STUDYID type=Char label="Study Identifier"
+col RDOMAIN type=Char label="Related Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col IDVAR type=Char label="Identifying Variable"
+col IDVARVAL type=Char label="Identifying Variable Value"
+col RELTYPE type=Char label="Relationship Type"
+col RELID type=Char label="Relationship Identifier"
+---
+EFC1234 | AE | 123456 | AESEQ | 5 |  | 1
+EFC1234 | CM | 123456 | CMSEQ | 11 |  | 1
+EFC1234 | CM | 123456 | CMSEQ | 12 |  | 1
+EFC1234 | AE | 123456 | AESEQ | 5 |  | 2
+EFC1234 | LB | 123456 | LBSEQ | 47 |  | 2
+EFC1234 | LB | 123456 | LBSEQ | 48 |  | 2
+EFC1234 | TU |  | TULNKID |  | ONE | 1
+EFC1234 | TR |  | TRLNKID |  | MANY | 1
+---
+dataset AE label="Adverse Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+---
+EFC1234 | AE | 123456 | 5
+---
+dataset CM label="Concomitant Medications"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CMSEQ type=Num
+---
+EFC1234 | CM | 123456 | 11
+EFC1234 | CM | 123456 | 12
+---
+dataset LB label="Laboratory Test Results"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col LBSEQ type=Num
+---
+EFC1234 | LB | 123456 | 47
+EFC1234 | LB | 123456 | 48
+---
+dataset TU label="Tumor/Lesion Identification"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col TUSEQ type=Num
+col TULNKID type=Char
+---
+EFC1234 | TU | 123456 | 1 | T01
+---
+dataset TR label="Tumor/Lesion Results"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col TRSEQ type=Num
+col TRLNKID type=Char
+---
+EFC1234 | TR | 123456 | 1 | T01
+EFC1234 | TR | 123456 | 2 | T01
+---

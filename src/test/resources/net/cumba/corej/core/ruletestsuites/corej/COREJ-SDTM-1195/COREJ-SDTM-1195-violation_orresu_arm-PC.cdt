@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-1195 expect=violation domain=PC
+#note "D30 widened arm (CG0425 trigger): DRGA_PAR carries PCORRESU ng/mL and a numeric PCSTRESC but no PCSTRESU on any record -> row 1 fires; PH (no unit anywhere) silent"
+# PIN (lane FIXL-S, 2026-10-23): derived from the Check and the IG before the run.
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 1
+dataset PC class=FINDINGS label="Pharmacokinetics Concentrations"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col PCSEQ type=Num
+col PCTESTCD type=Char
+col PCSPEC type=Char
+col PCORRES type=Char
+col PCORRESU type=Char
+col PCSTRESC type=Char
+col PCSTRESU type=Char
+---
+S1 | PC | 001 | 1 | DRGA_PAR | PLASMA | 5.5 | ng/mL | 5.5 | 
+S1 | PC | 001 | 2 | PH | URINE | 6.5 |  | 6.5 | 
+---

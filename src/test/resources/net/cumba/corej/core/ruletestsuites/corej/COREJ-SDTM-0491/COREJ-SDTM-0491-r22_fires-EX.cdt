@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-SDTM-0491 expect=violation domain=EX
+# P22 PIN (lane P22, written before the run): '30 MIN' is not ISO 8601 (row 2); the leading minus is allowed -> 1.
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset EX
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col EXSEQ   type=Num
+col EXTRT   type=Char
+col EXELTM  type=Char
+---
+S1 | EX | S1-001 | 1 | DRUG A | -PT30M
+S1 | EX | S1-001 | 2 | DRUG A | 30 MIN
+S1 | EX | S1-001 | 3 | DRUG A | PT1H
+---

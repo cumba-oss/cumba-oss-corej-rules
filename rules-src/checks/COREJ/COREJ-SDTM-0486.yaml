@@ -1,0 +1,75 @@
+Core:
+  Id: "COREJ-SDTM-0486"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EXENDY is populated, the date portions of EXENDTC\
+  \ and of the subject's RFSTDTC in DM are both complete, and EXENDY differs from\
+  \ the study day the SDTM study-day algorithm derives from them."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EX"
+Requirements:
+  Variables:
+    All:
+    - "EXENDY"
+    - "EXENDTC"
+    - "USUBJID"
+    - "DM.RFSTDTC"
+    All_Or_None:
+    - - "USUBJID"
+      - "DM.USUBJID"
+  Datasets:
+  - "DM"
+Match_Datasets:
+- Name: "DM"
+  Keys:
+  - "USUBJID"
+Bindings:
+- name: "$value_endy_algorithm"
+  expression: "dy(EXENDTC, DM.RFSTDTC)"
+Check:
+  expression: >-
+    not empty(EXENDY) and is_complete_date_part(EXENDTC) and is_complete_date_part(DM.RFSTDTC) and
+    EXENDY != $value_endy_algorithm
+Outcome:
+  Message: "EXENDY differs from the study day derived from EXENDTC and the subject's\
+    \ RFSTDTC; the study day of the end of treatment should follow the SDTM study-day\
+    \ algorithm, with no day 0."
+Source:
+  Class: "Interventions"
+  Domain: "EX"
+  Variable: "EXENDY"
+  Plain_Text: "Where EXENDTC and the subject's DM.RFSTDTC are both complete dates,\
+    \ a populated EXENDY must equal the study day the IG's algorithm derives from\
+    \ them."
+  Severity: "Error"
+  Rationale: "As COREJ-SDTM-0485, for the end date; each --DY pairs with its own date."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0486"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0486"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0486"
+        Version: "1"
+      Version: "1.0"

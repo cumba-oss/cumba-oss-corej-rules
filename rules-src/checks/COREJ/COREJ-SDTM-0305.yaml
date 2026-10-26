@@ -1,0 +1,71 @@
+Core:
+  Id: "COREJ-SDTM-0305"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an informational issue when a variable of the DS dataset is one\
+  \ of the 24 qualifiers DS Assumption 6 says would generally not be used (DSPRESP,\
+  \ DSOCCUR, DSSTAT, DSREASND, DSBODSYS, DSLOC, DSSEV, DSSER, DSACN, DSACNOTH, DSREL,\
+  \ DSRELNST, DSPATT, DSOUT, DSSCAN, DSSCONG, DSSDISAB, DSSDTH, DSSHOSP, DSSLIFE,\
+  \ DSSOD, DSSMIE, DSCONTRT or DSTOXGR)."
+Severity: "Info"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DS"
+Check:
+  expression: >-
+    upper(varname()) in ["DSPRESP", "DSOCCUR", "DSSTAT", "DSREASND", "DSBODSYS", "DSLOC", "DSSEV",
+    "DSSER", "DSACN", "DSACNOTH", "DSREL", "DSRELNST", "DSPATT", "DSOUT", "DSSCAN", "DSSCONG",
+    "DSSDISAB", "DSSDTH", "DSSHOSP", "DSSLIFE", "DSSOD", "DSSMIE", "DSCONTRT", "DSTOXGR"]
+Outcome:
+  Message: "This DS variable is one of the qualifiers the SDTMIG says would generally\
+    \ not be used in DS; it is not prohibited, but it should be included only where\
+    \ the study collected that information for disposition records."
+Source:
+  Class: "Events"
+  Domain: "DS"
+  Variable: "DSPRESP, DSOCCUR, DSSTAT, DSREASND, DSBODSYS, DSLOC, DSSEV, DSSER, DSACN,\
+    \ DSACNOTH, DSREL, DSRELNST, DSPATT, DSOUT, DSSCAN, DSSCONG, DSSDISAB, DSSDTH,\
+    \ DSSHOSP, DSSLIFE, DSSOD, DSSMIE, DSCONTRT, DSTOXGR"
+  Plain_Text: "The 24 Events-class qualifiers DS Assumption 6 names would generally\
+    \ not be used in DS; a DS dataset carrying one of them is surfaced for review,\
+    \ not rejected."
+  Severity: "Info"
+  Rationale: "The IG's own enumeration of qualifiers that do not fit a disposition\
+    \ record (seriousness, severity, causality, outcome, toxicity): a DS dataset carrying\
+    \ one usually means AE content leaked into DS. The list is a selection, not the\
+    \ complement of the DS table — 52 Events qualifiers are absent from the table\
+    \ and remain permissible under COREJ-SDTM-0302 (sweep R-DS-004); and it is not\
+    \ a prohibition (§4.1.5), unlike AE's \"not permitted\" (COREJ-SDTM-0036) — the\
+    \ two must not share a rung (sweep anti-rule A13). One finding per present variable\
+    \ (R-5.25 reason 2). The sweep shipped this one rung higher; Q19 (2026-09-04)\
+    \ gives the wording the informational rung, as the EG instance COREJ-SDTM-0006\
+    \ has it on the same words."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0305"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0305"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0305"
+        Version: "1"
+      Version: "1.0"

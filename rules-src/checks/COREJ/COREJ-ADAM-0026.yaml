@@ -1,0 +1,45 @@
+Core:
+  Id: "COREJ-ADAM-0026"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ADSL contains the actual treatment variable TRTxxA\
+  \ but not the planned treatment variable TRTxxP for the same period."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "SUBJECT LEVEL ANALYSIS DATASET"
+Check:
+  expression: >-
+    var_exists("TRTxxA") and not var_exists("TRTxxP")
+Outcome:
+  Message: "TRTxxA is present but TRTxxP is absent; ADSL must contain the planned\
+    \ treatment variable TRTxxP for every period that has TRTxxA."
+Source:
+  Class: "SUBJECT LEVEL ANALYSIS DATASET"
+  Variable_or_Item: "TRTxxA, TRTxxP"
+  Plain_Text: "Where ADSL carries TRTxxA for a period xx, it must carry TRTxxP for\
+    \ that period."
+  Severity: "Error"
+  Rationale: "TRTxxA is defined by contrast with the plan (\"does not match planned\"\
+    ); an actual treatment for a period with no planned treatment has nothing to differ\
+    \ from."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0026"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0026"
+        Version: "1"
+      Version: "1.0"

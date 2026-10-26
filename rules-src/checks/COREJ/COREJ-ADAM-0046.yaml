@@ -1,0 +1,50 @@
+Core:
+  Id: "COREJ-ADAM-0046"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ADSL contains LSTALVDT and LSTALVDT is empty for\
+  \ a subject."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "SUBJECT LEVEL ANALYSIS DATASET"
+Requirements:
+  Variables:
+    All:
+    - "LSTALVDT"
+Check:
+  expression: >-
+    empty(LSTALVDT)
+Outcome:
+  Message: "LSTALVDT is empty for this subject; when LSTALVDT is included in ADSL\
+    \ it should be populated for every subject."
+  Message_Folded: "LSTALVDT not populated in any record of the dataset: LSTALVDT is\
+    \ empty for this subject; when LSTALVDT is included in ADSL it should be populated\
+    \ for every subject."
+Source:
+  Class: "SUBJECT LEVEL ANALYSIS DATASET"
+  Variable_or_Item: "LSTALVDT"
+  Plain_Text: "Where ADSL carries LSTALVDT, it should be populated on every record."
+  Severity: "Error"
+  Rationale: "Survival analyses censor on the last-known-alive date; a subject without\
+    \ one is silently dropped or censored at an arbitrary point."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0046"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0046"
+        Version: "1"
+      Version: "1.0"

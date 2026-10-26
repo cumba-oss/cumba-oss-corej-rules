@@ -1,0 +1,65 @@
+Core:
+  Id: "COREJ-SDTM-1011"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PRSTAT is populated with a value other than 'NOT\
+  \ DONE'."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PR"
+Requirements:
+  Variables:
+    All:
+    - "PRSTAT:C"
+Check:
+  expression: >-
+    not empty(PRSTAT) and PRSTAT != "NOT DONE"
+Outcome:
+  Message: "PRSTAT holds a value other than 'NOT DONE'; for a prespecified procedure\
+    \ with no response, --STAT has the controlled terminology NOT DONE, so PRSTAT\
+    \ is 'NOT DONE' or empty."
+Source:
+  Class: "Interventions"
+  Domain: "PR"
+  Variable: "PRSTAT"
+  Plain_Text: "PRSTAT, when populated, must be \"NOT DONE\"."
+  Severity: "Error"
+  Rationale: "Not _GENERAL's, because _GENERAL cannot reach it: COREJ-SDTM-0112 tests\
+    \ a value against the codelist the Library binds to the variable, and the Library\
+    \ binds nothing to PRSTAT — PRSTAT is not a PR table row in any version, so var_codelist(\"\
+    LIBRARY\") is empty there and 0112 is silent on it (COREJ-SDTM-0113 reaches it\
+    \ only where a Define-XML declares a codelist). PR's Assumption 2 makes PRSTAT\
+    \ a PR variable, and §4.5.7 states its one value; without this entry a PRSTAT\
+    \ = \"DONE\" would be reported by nothing. Where the _GENERAL lane later carves\
+    \ --STAT out of 0112 (Q124), its entry should reach model-added --STAT columns\
+    \ too, at which point this one is subsumed (Q93.a). Roles: PRSTAT the SUBJECT,\
+    \ read by a positive leaf, gated (exact)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1011"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1011"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1011"
+        Version: "1"
+      Version: "1.0"

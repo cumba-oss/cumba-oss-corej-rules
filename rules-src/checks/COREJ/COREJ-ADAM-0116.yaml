@@ -1,0 +1,46 @@
+Core:
+  Id: "COREJ-ADAM-0116"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a relative start day *SDY and the relative end\
+  \ day *EDY of the same root are both populated on a record and *SDY is greater than\
+  \ *EDY."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    not empty(*SDY) and not empty(*EDY) and *SDY > *EDY
+Outcome:
+  Message: "*SDY is greater than *EDY on this record; a relative start day should\
+    \ not be later than the relative end day of the same root."
+Source:
+  Class: "ALL"
+  Variable_or_Item: "*SDY with *EDY"
+  Plain_Text: "Where a relative start day *SDY and the relative end day *EDY of the\
+    \ same root are both populated, the start must not be later than the end."
+  Severity: "Warning"
+  Rationale: "Relative days of one root count from one anchor; their order is the\
+    \ dates' order."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0116"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0116"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-ADAM-0268 expect=violation domain=ADLB
+# S1-002 is FASFL=N in ADSL but its record is FASRFL=Y.
+#expectViolationCount 1
+dataset ADLB
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL type=Num
+col FASRFL type=Char
+---
+S1 | S1-001 | ALT | 1 | Y
+S1 | S1-002 | ALT | 2 | Y
+---
+dataset ADSL
+col STUDYID type=Char
+col USUBJID type=Char
+col FASFL type=Char
+---
+S1 | S1-001 | Y
+S1 | S1-002 | N
+---

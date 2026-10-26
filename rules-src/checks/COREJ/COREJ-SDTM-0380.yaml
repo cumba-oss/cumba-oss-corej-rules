@@ -1,0 +1,58 @@
+Core:
+  Id: "COREJ-SDTM-0380"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when CMTRT contains a dose amount with its unit (a number\
+  \ followed by a unit such as 'MG', 'ML', 'IU' or '%') or contains, as a separate\
+  \ word, the dose form recorded in CMDOSFRM."
+Executability: "Partially Executable"
+Scope:
+  Domains:
+    Include:
+    - "CM"
+Requirements:
+  Variables:
+    All:
+    - "CMTRT"
+Check:
+  expression: >-
+    not empty(CMTRT) and (upper(CMTRT) =~ /[0-9]\\s*(MG|MCG|UG|G|KG|ML|L|IU|MEQ|MMOL|%)(\\s|\/|$)/
+    or not empty(CMDOSFRM) and contains(concat(" ", upper(CMTRT), " "), concat(" ", upper(CMDOSFRM),
+    " ")))
+Outcome:
+  Message: "CMTRT carries dosage or formulation information (a dose amount with its\
+    \ unit, or the dose form held in CMDOSFRM); CMTRT should only include the medication\
+    \ or therapy name, with the dose, its unit and the dose form represented in CMDOSE,\
+    \ CMDOSU and CMDOSFRM."
+Source:
+  Class: "Interventions"
+  Domain: "CM"
+  Variable: "CMTRT, CMDOSFRM"
+  Plain_Text: "CMTRT should hold only the medication or therapy name: no dosage, unit\
+    \ or formulation — those belong in CMDOSE, CMDOSU and CMDOSFRM."
+  Severity: "Error"
+  Rationale: "As COREJ-SDTM-0379, at the rung these two guides give the sentence.\
+    \ Neither 3.3 nor 3.2 carries 3.4's group-description licence; the check never\
+    \ fires on a group description anyway (it carries no unit and no dose form), so\
+    \ nothing turns on its absence. Fix pass 2 (lane F2, 2026-10-09; gate item 1,\
+    \ G-31): the regular expression is respelled \\\\s in its canonical form, as COREJ-SDTM-0379\
+    \ records; the matched pattern is unchanged."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0380"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0380"
+        Version: "1"
+      Version: "1.0"

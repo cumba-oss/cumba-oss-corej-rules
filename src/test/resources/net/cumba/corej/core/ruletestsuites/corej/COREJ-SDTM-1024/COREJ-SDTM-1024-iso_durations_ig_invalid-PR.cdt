@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-1024 expect=violation domain=PR
+#note "SDTMIG 3.4 §4.4.3.1 (p. 41): weeks mixed with days, no leading zero, decimal not in the lowest-order component"
+# PIN (lane S08-SU-PR, written before the run): row 1 P1W2D, row 2 -PT.5H, row 3 P1.5DT2H -> 3; row 4 -P2D valid.
+#expectViolationCount 3
+#expectViolationAt row=1
+#expectViolationAt row=2
+#expectViolationAt row=3
+dataset PR
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col PRSEQ    type=Num
+col PRTRT    type=Char
+col PRTPTREF type=Char
+col PRELTM   type=Char
+---
+XYZ | PR | XYZ789-002 | 1 | A | DOSE | P1W2D
+XYZ | PR | XYZ789-002 | 2 | B | DOSE | -PT.5H
+XYZ | PR | XYZ789-002 | 3 | C | DOSE | P1.5DT2H
+XYZ | PR | XYZ789-002 | 4 | D | DOSE | -P2D
+---

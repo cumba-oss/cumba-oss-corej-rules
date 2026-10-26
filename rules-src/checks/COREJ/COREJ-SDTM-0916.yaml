@@ -1,0 +1,67 @@
+Core:
+  Id: "COREJ-SDTM-0916"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when SUREASND is populated and SUSTAT is not 'NOT DONE'\
+  \ on the SU record, including when SUSTAT is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SU"
+Requirements:
+  Variables:
+    All:
+    - "SUREASND"
+Check:
+  expression: >-
+    not empty(SUREASND) and SUSTAT != "NOT DONE"
+Outcome:
+  Message: "SUREASND is populated but SUSTAT is not 'NOT DONE'; SUREASND describes\
+    \ the reason substance use was not collected and is used in conjunction with SUSTAT\
+    \ when the value of SUSTAT is 'NOT DONE'."
+Source:
+  Class: "Interventions"
+  Domain: "SU"
+  Variable: "SUREASND, SUSTAT"
+  Plain_Text: "Where SUREASND is populated, SUSTAT must be \"NOT DONE\"."
+  Severity: "Error"
+  Rationale: "\"Used in conjunction with SUSTAT when value of SUSTAT is \"NOT DONE\"\
+    \" pins the dependency: a reason not collected on a record that was collected\
+    \ is a within-row contradiction. SU Example 1 rows 6–7 carry the pair (SUSTAT\
+    \ = \"NOT DONE\", Subject left office before CRF was completed). The converse\
+    \ (NOT DONE requires a reason) is not a rule: no SU sentence requires a reason.\
+    \ Roles: SUREASND a TRIGGER read by a positive leaf, gated; SUSTAT the condition,\
+    \ whose absent reading is intended — a reason with no SUSTAT column to explain\
+    \ is the violation — verdict 1, read ungated (the CM 0392, MH 0151, LB 0724, PE\
+    \ 0805 reading); its leaf is !=, so nothing folds. Depends on Q127 (open): VS\
+    \ 0621/0622 and CE 0243/0244 read the same sentence with --STAT as a gated SUBJECT\
+    \ and a Sensitivity: Dataset sister; this entry applies the current precedent\
+    \ of the Interventions files (CM 0392), and moves with the ruling."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0916"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0916"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0916"
+        Version: "1"
+      Version: "1.0"

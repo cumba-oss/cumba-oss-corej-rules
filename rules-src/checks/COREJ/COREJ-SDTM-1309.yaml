@@ -1,0 +1,45 @@
+Core:
+  Id: "COREJ-SDTM-1309"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when ARM or ACTARM is 'Screen Failure' or 'Not Assigned'\
+  \ and ARM and ACTARM differ."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "ARM:C"
+    - "ACTARM:C"
+Check:
+  expression: >-
+    (ARM in ["Screen Failure", "Not Assigned"] or ACTARM in ["Screen Failure", "Not Assigned"]) and
+    ARM != ACTARM
+Outcome:
+  Message: "ARM and ACTARM differ although one of them is 'Screen Failure' or 'Not\
+    \ Assigned'; a screen failure or a subject not assigned to an arm should carry\
+    \ the same reserved description in both ARM and ACTARM."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "ARM, ACTARM"
+  Plain_Text: "Where ARM or ACTARM is Screen Failure or Not Assigned, the two hold\
+    \ the same value."
+  Severity: "Warning"
+  Rationale: "The description half of COREJ-SDTM-1308. Roles: ARM and ACTARM both\
+    \ TRIGGER and OPERAND (2-2, gated)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1309"
+        Version: "1"
+      Version: "1.0"

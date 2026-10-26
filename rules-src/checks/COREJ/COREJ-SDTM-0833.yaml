@@ -1,0 +1,58 @@
+Core:
+  Id: "COREJ-SDTM-0833"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PEDY is populated with a value that is not an integer."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PE"
+Requirements:
+  Variables:
+    All:
+    - "PEDY"
+Check:
+  expression: >-
+    not empty(PEDY) and not is_integer(PEDY)
+Outcome:
+  Message: "PEDY is not an integer; the study day of a physical exam is measured as\
+    \ integer days."
+Source:
+  Class: "Findings"
+  Domain: "PE"
+  Variable: "PEDY"
+  Plain_Text: "PEDY, when populated, must be a whole number of days."
+  Severity: "Error"
+  Rationale: "The half of the study-day constraint that needs no DM. A fractional\
+    \ study day is wrong whatever the reference, and COREJ-SDTM-0814 cannot run where\
+    \ DM is absent or a date is partial. It is R-PE-027's own first clause (\"PEDY\
+    \ is an integer\"), which the S-PE ports (0814, 0815) did not carry. VS COREJ-SDTM-0644's\
+    \ shape (R10c L5: \"The study-day-is-integer rule is VS only\")."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0833"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0833"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0833"
+        Version: "1"
+      Version: "1.0"

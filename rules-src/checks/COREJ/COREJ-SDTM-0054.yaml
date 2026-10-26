@@ -1,0 +1,68 @@
+Core:
+  Id: "COREJ-SDTM-0054"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when AESOC, AEBODSYS, AESOCCD and AEBDSYCD are all populated\
+  \ and either AESOC equals AEBODSYS while AESOCCD differs from AEBDSYCD, or AESOCCD\
+  \ equals AEBDSYCD while AESOC differs from AEBODSYS."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+Requirements:
+  Variables:
+    All:
+    - "AESOC"
+    - "AEBODSYS"
+    - "AESOCCD"
+    - "AEBDSYCD"
+Check:
+  expression: >-
+    not empty(AESOC) and not empty(AEBODSYS) and not empty(AESOCCD) and not empty(AEBDSYCD) and
+    (AESOC == AEBODSYS and AESOCCD != AEBDSYCD or AESOC != AEBODSYS and AESOCCD == AEBDSYCD)
+Outcome:
+  Message: "The text pair AESOC/AEBODSYS and the code pair AESOCCD/AEBDSYCD disagree\
+    \ on whether the primary SOC was used for analysis; when AESOC equals AEBODSYS,\
+    \ AESOCCD should equal AEBDSYCD, and vice versa."
+Source:
+  Class: "Events"
+  Domain: "AE"
+  Variable: "AESOC, AEBODSYS, AESOCCD, AEBDSYCD"
+  Plain_Text: "On a record with all four populated, AESOC equals AEBODSYS if and only\
+    \ if AESOCCD equals AEBDSYCD."
+  Severity: "Warning"
+  Rationale: "The condition \"the primary SOC was used for analysis\" is not observable,\
+    \ so neither equality can be tested alone (anti-rule A4; CDISC-CG0037/CG0039 test\
+    \ it unconditionally and over-report, R-89). But the IG states the same condition\
+    \ for the text pair and the code pair, which makes the biconditional between the\
+    \ two pairs observable without knowing the condition — the enforceable residue\
+    \ of two conditionals."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0054"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0054"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0054"
+        Version: "1"
+      Version: "1.0"

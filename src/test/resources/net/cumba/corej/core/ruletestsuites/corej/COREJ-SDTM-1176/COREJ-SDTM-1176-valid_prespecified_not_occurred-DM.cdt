@@ -1,0 +1,26 @@
+#!RuleTest
+#test COREJ-SDTM-1176 expect=noViolation domain=DM
+#note "SDTMIG 3.4 CE Assumption 2 (p. 150): a prespecified event that did not occur has CEPRESP Y, CEOCCUR N. CETERM/CEDECOD DEATH asked and not occurred, DTHFL empty -> the subject did not die -> silent"
+# PIN (0e fix pass FX-SDTM-A, review batch 4 M1, written before the run, from the Check and the IG).
+#library standard=sdtmig version=3-4
+dataset DM label=Demographics
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col DTHFL type=Char label="Subject Death Flag" format=$Y_BLANK.
+---
+CDISCPILOT01 | DM | 01-701-1015 |
+---
+
+dataset CE label="Clinical Events"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col CESEQ type=Num label="Sequence Number"
+col CETERM type=Char label="Reported Term for the Clinical Event"
+col CEDECOD type=Char label="Dictionary-Derived Term"
+col CEPRESP type=Char label="Clinical Event Pre-specified"
+col CEOCCUR type=Char label="Clinical Event Occurrence"
+---
+CDISCPILOT01 | CE | 01-701-1015 | 1 | DEATH | DEATH | Y | N
+---

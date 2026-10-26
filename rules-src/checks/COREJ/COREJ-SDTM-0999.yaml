@@ -1,0 +1,66 @@
+Core:
+  Id: "COREJ-SDTM-0999"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when the Define-XML describes PRDECOD, declares no codelist\
+  \ values for it, and its external codelist element does not name both the dictionary\
+  \ and its version."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PR"
+Check:
+  expression: >-
+    upper(varname()) == "PRDECOD" and not empty(var_name("DEFINE")) and
+    empty(var_codelist_coded_values("DEFINE")) and (empty(var_external_dictionary("DEFINE")) or
+    empty(var_external_dictionary_version("DEFINE")))
+Outcome:
+  Message: "The Define-XML binds PRDECOD to no codelist values and does not declare\
+    \ both the dictionary name and the dictionary version used to map it; the sponsor\
+    \ should provide both through the external codelist element for PRDECOD."
+Source:
+  Class: "Interventions"
+  Domain: "PR"
+  Variable: "PRDECOD"
+  Plain_Text: "Where PR carries PRDECOD and the Define-XML declares no coded values\
+    \ for it (no enumerated codelist), the Define-XML external codelist for PRDECOD\
+    \ must name the dictionary and its version."
+  Severity: "Warning"
+  Rationale: "The 3.2/3.3 form of COREJ-SDTM-0998's obligation, unconditional (the\
+    \ 3.3 sweep's R-PR-001 AMENDED): neither version binds PRDECOD to a CDISC codelist\
+    \ — the Controlled Terms cell is * (§4.3.1: CDISC controlled terminology not available\
+    \ at the time), the string PROCEDUR occurs nowhere in either document, the Library\
+    \ binds no codelist to 3.2/3.3 PRDECOD, and 3.4's change log (p. 455:34–35) records\
+    \ the codelist as new. So there is no \"not used\" branch to state, and one Check\
+    \ over the three versions cannot express both the condition and its absence (Q20:\
+    \ the rung is the same, the condition is not, hence two entries). Execution path,\
+    \ the not empty(var_name(\"DEFINE\")) guard and the dropped populated trigger\
+    \ as 0998. 2026-10-22 lane F4 (review R11b L5): one reading with 0998. The 2026-10-10\
+    \ Check fired at 3.2/3.3 on a Define-XML that binds PRDECOD to a sponsor's enumerated\
+    \ codelist with no ExternalCodeList, where 0998 is silent at 3.4 on the same Define-XML.\
+    \ The cell's dictionary name and version used to map the terms presupposes a dictionary;\
+    \ a sponsor list declared with its coded values is a standardized list, not a\
+    \ dictionary mapping, in every version — so both entries now owe the declaration\
+    \ only where no coded values are declared. A sponsor who enumerates dictionary\
+    \ terms as coded values and omits the dictionary is not reported (Inference)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0999"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0999"
+        Version: "1"
+      Version: "1.0"

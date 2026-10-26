@@ -1,0 +1,31 @@
+#!RuleTest
+#test COREJ-SDTM-0326 expect=violation domain=DM
+#note "SDTMIG 3.4 §6.2.4 DS Example 4 (p. 160) with DM.DTHFL left empty"
+# PIN (lane S05-EVENTS, written before the run): DS DEATH and DTHFL not Y -> 1 at DM row 1.
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset DM
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+col DTHDTC type=Char
+col DTHFL type=Char
+---
+ABC123 | DM | 123102 |  | 2003-09-29 |
+---
+dataset DS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col DSSEQ type=Num
+col DSTERM type=Char
+col DSDECOD type=Char
+col DSCAT type=Char
+col EPOCH type=Char
+col DSDTC type=Char
+col DSSTDTC type=Char
+---
+ABC123 | DS | 123102 | 1 | Heart Failure | DEATH | DISPOSITION EVENT | TREATMENT | 2003-09-29 | 2003-09-29
+---

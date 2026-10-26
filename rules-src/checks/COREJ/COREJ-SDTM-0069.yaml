@@ -1,0 +1,47 @@
+Core:
+  Id: "COREJ-SDTM-0069"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AEUNANT is populated and AESER is not 'Y', including\
+  \ when AESER is empty."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+Requirements:
+  Variables:
+    All:
+    - "AEUNANT"
+    - "AESER:C"
+Check:
+  expression: >-
+    not empty(AEUNANT) and AESER != "Y"
+Outcome:
+  Message: "AEUNANT is populated on an adverse event whose AESER is not 'Y'; AEUNANT\
+    \ (unanticipated adverse device effect) applies only to serious adverse events."
+Source:
+  Class: "Events"
+  Domain: "AE"
+  Variable: "AEUNANT, AESER"
+  Plain_Text: "Where AEUNANT is populated, AESER should be \"Y\"."
+  Severity: "Error"
+  Rationale: "Applies only to serious AEs is a scope restriction with no modal. The\
+    \ IG's own Example 5 row 1 (p. 142:23–35) ships AEUNANT = \"Y\" with AESER = \"\
+    N\" — the IG contradicts its own cell (sweep AE-2, filed upstream). Q71 makes\
+    \ the example illustrative rather than obligating and Q6·B26 ruled that an IG\
+    \ example contradicting its own rule is a defect of the example, never an argument\
+    \ for relaxing the rule — so the cell governs and the example is the finding.\
+    \ AEUNANT does not exist in SDTMIG 3.3 or 3.2 (0 occurrences), so no earlier version\
+    \ applies. The should hold collected data half is COREJ-SDTM-0097."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0069"
+        Version: "1"
+      Version: "1.0"

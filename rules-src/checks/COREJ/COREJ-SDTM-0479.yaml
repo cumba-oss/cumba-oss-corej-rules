@@ -1,0 +1,70 @@
+Core:
+  Id: "COREJ-SDTM-0479"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EXDOSE, EXDOSTXT or EXDOSTOT is populated and EXDOSU\
+  \ is empty or absent on an EX record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EX"
+Requirements:
+  Variables:
+    Any:
+    - "EXDOSE"
+    - "EXDOSTXT"
+    - "EXDOSTOT"
+Check:
+  expression: >-
+    empty(EXDOSU) and (not empty(EXDOSE) or not empty(EXDOSTXT) or not empty(EXDOSTOT))
+Outcome:
+  Message: "A dose amount (EXDOSE, EXDOSTXT or EXDOSTOT) is populated but EXDOSU is\
+    \ empty; EXDOSU holds the units for these amounts in the protocol-specified unit,\
+    \ so it must be populated wherever a dose amount is."
+  Message_Folded: "EXDOSU absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: A dose amount (EXDOSE,\
+    \ EXDOSTXT or EXDOSTOT) is populated but EXDOSU is empty; EXDOSU holds the units\
+    \ for these amounts in the protocol-specified unit, so it must be populated wherever\
+    \ a dose amount is."
+Source:
+  Class: "Interventions"
+  Domain: "EX"
+  Variable: "EXDOSU"
+  Plain_Text: "Where EXDOSE, EXDOSTXT or EXDOSTOT is populated, EXDOSU must be populated."
+  Severity: "Error"
+  Rationale: "EX's purpose is the dose in the protocol-specified unit, and EXDOSU\
+    \ is the variable that carries it; an amount without its unit cannot be compared\
+    \ with the protocol. EXDOSU is the SUBJECT and its leaf empty(EXDOSU) is a live\
+    \ fold trigger, so it is read ungated and Message folded reports its absence,\
+    \ or its blankness on every record, once per dataset (2-1, R-4.11c). The three\
+    \ amounts are alternative TRIGGERs read positively, so they gate as one Any group\
+    \ (R-4.11). EXDOSTOT is named by the cell though not in the EX table (sweep FOUND-WRONG\
+    \ item 4); it is kept because the cell names it."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0479"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0479"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0479"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,75 @@
+Core:
+  Id: "COREJ-SDTM-0254"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when CEENDY is populated, the date portions of CEENDTC\
+  \ and of the subject's RFSTDTC in DM are both complete, and CEENDY differs from\
+  \ the study day the SDTM study-day algorithm derives from them."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CE"
+Requirements:
+  Variables:
+    All:
+    - "CEENDY"
+    - "CEENDTC"
+    - "USUBJID"
+    - "DM.RFSTDTC"
+    All_Or_None:
+    - - "USUBJID"
+      - "DM.USUBJID"
+  Datasets:
+  - "DM"
+Match_Datasets:
+- Name: "DM"
+  Keys:
+  - "USUBJID"
+Bindings:
+- name: "$value_endy_algorithm"
+  expression: "dy(CEENDTC, DM.RFSTDTC)"
+Check:
+  expression: >-
+    not empty(CEENDY) and is_complete_date_part(CEENDTC) and is_complete_date_part(DM.RFSTDTC) and
+    CEENDY != $value_endy_algorithm
+Outcome:
+  Message: "CEENDY differs from the study day derived from CEENDTC and the subject's\
+    \ RFSTDTC; the study day of the end of the clinical event should follow the SDTM\
+    \ study-day algorithm, with no day 0."
+Source:
+  Class: "Events"
+  Domain: "CE"
+  Variable: "CEENDY, CEENDTC, USUBJID, DM.RFSTDTC"
+  Plain_Text: "Where CEENDTC and the subject's DM.RFSTDTC are both complete dates,\
+    \ a populated CEENDY must equal the study day the IG's algorithm derives from\
+    \ them."
+  Severity: "Error"
+  Rationale: "As COREJ-SDTM-0252, for the end date (COREJ-SDTM-0083's shape)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0254"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0254"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0254"
+        Version: "1"
+      Version: "1.0"

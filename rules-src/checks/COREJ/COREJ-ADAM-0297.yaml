@@ -1,0 +1,64 @@
+Core:
+  Id: "COREJ-ADAM-0297"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a BDS dataset contains both members of one of the\
+  \ pairs ATOXGR/ATOXGRN, BTOXGR/BTOXGRN, ATOXGRL/ATOXGRLN, ATOXGRH/ATOXGRHN, BTOXGRL/BTOXGRLN,\
+  \ BTOXGRH/BTOXGRHN, ABLFL/ABLFN, ONTRTFL/ONTRTFN or LVOTFL/LVOTFN and, on a record,\
+  \ one member of the pair is populated while the other is empty."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Check:
+  expression: >-
+    var_exists("ATOXGR") and var_exists("ATOXGRN") and (not empty(ATOXGR) and empty(ATOXGRN) or
+    empty(ATOXGR) and not empty(ATOXGRN)) or var_exists("BTOXGR") and var_exists("BTOXGRN") and (not
+    empty(BTOXGR) and empty(BTOXGRN) or empty(BTOXGR) and not empty(BTOXGRN)) or
+    var_exists("ATOXGRL") and var_exists("ATOXGRLN") and (not empty(ATOXGRL) and empty(ATOXGRLN) or
+    empty(ATOXGRL) and not empty(ATOXGRLN)) or var_exists("ATOXGRH") and var_exists("ATOXGRHN") and
+    (not empty(ATOXGRH) and empty(ATOXGRHN) or empty(ATOXGRH) and not empty(ATOXGRHN)) or
+    var_exists("BTOXGRL") and var_exists("BTOXGRLN") and (not empty(BTOXGRL) and empty(BTOXGRLN) or
+    empty(BTOXGRL) and not empty(BTOXGRLN)) or var_exists("BTOXGRH") and var_exists("BTOXGRHN") and
+    (not empty(BTOXGRH) and empty(BTOXGRHN) or empty(BTOXGRH) and not empty(BTOXGRHN)) or
+    var_exists("ABLFL") and var_exists("ABLFN") and (not empty(ABLFL) and empty(ABLFN) or
+    empty(ABLFL) and not empty(ABLFN)) or var_exists("ONTRTFL") and var_exists("ONTRTFN") and (not
+    empty(ONTRTFL) and empty(ONTRTFN) or empty(ONTRTFL) and not empty(ONTRTFN)) or
+    var_exists("LVOTFL") and var_exists("LVOTFN") and (not empty(LVOTFL) and empty(LVOTFN) or
+    empty(LVOTFL) and not empty(LVOTFN))
+Outcome:
+  Message: "On this record only one of a variable and its numeric companion is populated\
+    \ (ATOXGR/ATOXGRN, BTOXGR/BTOXGRN, ATOXGRL/ATOXGRLN, ATOXGRH/ATOXGRHN, BTOXGRL/BTOXGRLN,\
+    \ BTOXGRH/BTOXGRHN, ABLFL/ABLFN, ONTRTFL/ONTRTFN or LVOTFL/LVOTFN); when both\
+    \ variables of a pair are present they must be populated together or both left\
+    \ empty."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "ATOXGR/ATOXGRN, BTOXGR/BTOXGRN, ATOXGRL/ATOXGRLN, ATOXGRH/ATOXGRHN,\
+    \ BTOXGRL/BTOXGRLN, BTOXGRH/BTOXGRHN, ABLFL/ABLFN, ONTRTFL/ONTRTFN, LVOTFL/LVOTFN"
+  Plain_Text: "Where both are present, on each record each of these nine variables\
+    \ and its numeric companion must be both populated or both empty."
+  Severity: "Error"
+  Rationale: "A record with the grade and no number, or the reverse, is read as graded\
+    \ by one consumer and ungraded by another, and no summary using only one of the\
+    \ two shows the difference."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0297"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0297"
+        Version: "1"
+      Version: "1.0"

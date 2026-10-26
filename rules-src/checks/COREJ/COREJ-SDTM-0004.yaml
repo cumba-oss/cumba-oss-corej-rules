@@ -1,0 +1,70 @@
+Core:
+  Id: "COREJ-SDTM-0004"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a subject's ACTARMCD is populated and is not SCRNFAIL,\
+  \ NOTASSGN, NOTTRT or UNPLAN, and the elements recorded for that subject in the\
+  \ Subject Elements (SE) dataset, in start-date order and leaving out unplanned elements,\
+  \ are not the opening elements, in order, of the element sequence the Trial Arms\
+  \ (TA) dataset defines for that arm."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "ACTARMCD:C"
+    - "SE.ETCD"
+    - "TA.ETCD"
+  Datasets:
+  - "SE"
+  - "TA"
+Bindings:
+- name: "$se"
+  expression: "sequence(ETCD, by=[asc(SESTDTC)], domain=\"SE\", filter=(ETCD != \"\
+    UNPLAN\"), group=[USUBJID])"
+- name: "$ta"
+  expression: "sequence(ETCD, by=[asc(TAETORD)], domain=\"TA\", group=[{left: ACTARMCD,\
+    \ right: ARMCD}])"
+Check:
+  expression: >-
+    not empty(ACTARMCD) and ACTARMCD not in ["SCRNFAIL", "NOTASSGN", "NOTTRT", "UNPLAN"] and
+    count($ta) > 0 and not is_prefix_of($se, $ta)
+Outcome:
+  Message: "The elements recorded for this subject in SE, in start-date order and\
+    \ leaving out unplanned elements, are not the opening elements of the TA element\
+    \ sequence of the arm ACTARMCD names; ACTARMCD should name the arm whose TA element\
+    \ sequence begins with the elements the subject passed through."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "ACTARMCD, SE.ETCD, TA.ETCD"
+  Plain_Text: "A subject's elements as SE records them, in start order and without\
+    \ unplanned elements, must be the opening elements, in order, of the TA element\
+    \ sequence of the arm its ACTARMCD names."
+  Severity: "Error"
+  Rationale: "The one rule that closes the DM↔SE↔TA triangle. ACTARMCD is defined\
+    \ as a function of the SE element sequence, so the two can be checked against\
+    \ each other; the IG devotes three worked examples to exactly this comparison.\
+    \ Without it, ACTARMCD is an unverified sponsor assertion."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0004"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0004"
+        Version: "1"
+      Version: "1.0"

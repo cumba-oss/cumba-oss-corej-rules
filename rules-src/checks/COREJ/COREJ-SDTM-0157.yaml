@@ -1,0 +1,61 @@
+Core:
+  Id: "COREJ-SDTM-0157"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MHSTDTC and MHENDTC are both populated and the start\
+  \ date/time is definitely after the end date/time, comparing at the precision both\
+  \ share."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MH"
+Requirements:
+  Variables:
+    All:
+    - "MHSTDTC"
+    - "MHENDTC"
+Check:
+  expression: >-
+    not empty(MHSTDTC) and not empty(MHENDTC) and date(MHSTDTC) > date(MHENDTC)
+Outcome:
+  Message: "MHSTDTC is after MHENDTC; the start and end of a medical history event\
+    \ bound an interval of time, so the end date/time cannot precede the start."
+Source:
+  Class: "Events"
+  Domain: "MH"
+  Variable: "MHSTDTC, MHENDTC"
+  Plain_Text: "Where both are populated, MHENDTC must not be earlier than MHSTDTC."
+  Severity: "Error"
+  Rationale: "An event that ends before it starts is not an interval. The MH section\
+    \ states no ordering rule of its own; the general section's definition of the\
+    \ pair funds it, as for AE (COREJ-SDTM-0081). The engine's date() comparison reads\
+    \ a partial date as a range and fires only when the order is definite, so unequal\
+    \ precisions never produce a false finding."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0157"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0157"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0157"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,31 @@
+#!RuleTest
+#test COREJ-SDTM-1132 expect=noViolation domain=TA
+#note "SDTMIG 3.4 §7.2.1 Example Trial 7 (pp. 401-402), both arms: each epoch is one consecutive run in TAETORD order -> silent."
+# PIN (lane P01-TDM, written before the run): every arm's EPOCH values are consecutive -> no finding.
+#library standard=sdtmig version=3-4
+dataset TA class="TRIAL DESIGN" label="Trial Arms"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col ARMCD   type=Char label="Planned Arm Code"
+col ARM     type=Char label="Description of Planned Arm"
+col TAETORD type=Num  label="Planned Order of Element within Arm"
+col ETCD    type=Char label="Element Code"
+col ELEMENT type=Char label="Description of Element"
+col EPOCH   type=Char label="Epoch"
+---
+EX7 | TA | 1 | CR | 1 | SCRN | Screen | SCREENING
+EX7 | TA | 1 | CR | 2 | ICR | Initial Chemo + RT | INDUCTION TREATMENT
+EX7 | TA | 1 | CR | 3 | CRNS | Chemo+RT (non-Surgery) | INDUCTION TREATMENT
+EX7 | TA | 1 | CR | 4 | C | Chemo | CONTINUATION TREATMENT
+EX7 | TA | 1 | CR | 5 | C | Chemo | CONTINUATION TREATMENT
+EX7 | TA | 1 | CR | 6 | FU | Off Treatment Follow-up | FOLLOW-UP
+EX7 | TA | 2 | CRS | 1 | SCRN | Screen | SCREENING
+EX7 | TA | 2 | CRS | 2 | ICR | Initial Chemo + RT | INDUCTION TREATMENT
+EX7 | TA | 2 | CRS | 3 | CRS | Chemo+RT (Surgery) | INDUCTION TREATMENT
+EX7 | TA | 2 | CRS | 4 | R3 | 3-5 week rest | CONTINUATION TREATMENT
+EX7 | TA | 2 | CRS | 5 | SURG | Surgery | CONTINUATION TREATMENT
+EX7 | TA | 2 | CRS | 6 | R4 | 4-6 week rest | CONTINUATION TREATMENT
+EX7 | TA | 2 | CRS | 7 | C | Chemo | CONTINUATION TREATMENT
+EX7 | TA | 2 | CRS | 8 | C | Chemo | CONTINUATION TREATMENT
+EX7 | TA | 2 | CRS | 9 | FU | Off Treatment Follow-up | FOLLOW-UP
+---

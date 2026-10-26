@@ -1,0 +1,25 @@
+#!RuleTest
+#test COREJ-SDTM-0084 expect=violation domain=AE
+#expectViolationCount 1
+# X01-AE re-pin 2026-10-22: STALE pin moved by Q134 (REVET README): 0084 is ERROR now, so it runs at runLevel ERROR; row 2 (AESTDTC 2020-01, partial, AESTDY 20) is reported. Original note below.
+# R13 PIN (written before the run): runLevel ERROR: a WARNING rule is below the threshold -> SKIPPED (it was ERROR in round 12 and would have run)
+#runLevel ERROR
+dataset AE
+col STUDYID type=Char
+col USUBJID type=Char
+col AESEQ   type=Num
+col AETERM  type=Char
+col AESTDTC type=Char
+col AESTDY  type=Num
+---
+S1 | S1-001 | 1 | HEADACHE | 2020-01-15 | 15
+S1 | S1-001 | 2 | NAUSEA   | 2020-01 | 20
+---
+
+dataset DM
+col STUDYID type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+S1 | S1-001 | 2020-01-01
+---

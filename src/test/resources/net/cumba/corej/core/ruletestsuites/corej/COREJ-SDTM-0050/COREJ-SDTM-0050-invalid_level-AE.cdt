@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-0050 expect=violation domain=AE
+#note "Dummy MedDRA: row 1 AESOCCD=10029205 is a valid SOC code; row 2 AESOCCD=10019211 is not a valid SOC code (a PT code is the wrong level); row 3 AESOCCD empty is not judged -> 1 (row 2)"
+# PIN (lane X01-AE, written before the run, from the Check and the IG).
+#dictionaries dummy
+#expectViolationCount 1
+dataset AE
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEDECOD type=Char
+col AESOCCD type=Num
+---
+S1 | AE | S1-001 | 1 | HEADACHE | Headache | 10029205
+S1 | AE | S1-001 | 2 | HEADACHE | Headache | 10019211
+S1 | AE | S1-001 | 3 | NAUSEA | Nausea | 
+---

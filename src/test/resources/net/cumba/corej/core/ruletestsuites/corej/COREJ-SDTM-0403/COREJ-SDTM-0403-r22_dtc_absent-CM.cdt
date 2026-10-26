@@ -1,0 +1,28 @@
+#!RuleTest
+#test COREJ-SDTM-0403 expect=violation domain=CM
+# P22 PIN (lane P22, written before the run): CMENDTC absent from the dataset, CMENDY populated on 2 records -> per record (Keep_Row_Findings) -> 2.
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset CM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col CMSEQ   type=Num
+col CMTRT   type=Char
+col CMENDY  type=Num
+---
+S1 | CM | S1-001 | 1 | A | -5
+S1 | CM | S1-001 | 2 | B | 3
+S1 | CM | S1-001 | 3 | C | 
+---
+
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+S1 | DM | S1-001 | 2020-01-10
+S1 | DM | S1-002 | 
+---

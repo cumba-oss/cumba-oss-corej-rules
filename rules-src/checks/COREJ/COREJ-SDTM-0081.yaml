@@ -1,0 +1,61 @@
+Core:
+  Id: "COREJ-SDTM-0081"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AESTDTC and AEENDTC are both populated and the start\
+  \ date/time is definitely after the end date/time, comparing at the precision both\
+  \ share."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+Requirements:
+  Variables:
+    All:
+    - "AESTDTC"
+    - "AEENDTC"
+Check:
+  expression: >-
+    not empty(AESTDTC) and not empty(AEENDTC) and date(AESTDTC) > date(AEENDTC)
+Outcome:
+  Message: "AESTDTC is after AEENDTC; the start and end of an adverse event bound\
+    \ an interval of time, so the end date/time cannot precede the start."
+Source:
+  Class: "Events"
+  Domain: "AE"
+  Variable: "AESTDTC, AEENDTC"
+  Plain_Text: "Where both are populated, AEENDTC must not be earlier than AESTDTC."
+  Severity: "Error"
+  Rationale: "An event that ends before it starts is not an interval. Two rows of\
+    \ the IG's own AE examples violate this through year typos (Example 5 row 1, Example\
+    \ 6 row 2 — sweep AE-3), which is the argument that the check earns its place.\
+    \ The engine's date() comparison reads a partial date as a range and fires only\
+    \ when the order is definite, so unequal precisions never produce a false finding."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0081"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0081"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0081"
+        Version: "1"
+      Version: "1.0"

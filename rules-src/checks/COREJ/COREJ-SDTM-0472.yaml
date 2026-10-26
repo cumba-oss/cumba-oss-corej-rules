@@ -1,0 +1,74 @@
+Core:
+  Id: "COREJ-SDTM-0472"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the study has no EX dataset although at least one\
+  \ Demographics (DM) record has a populated RFXSTDTC."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "RFXSTDTC"
+Bindings:
+- name: "$dm_rfxstdtc_records"
+  expression: "record_count(filter=(not empty(RFXSTDTC)))"
+Check:
+  expression: >-
+    ds_exists("DM") and not ds_exists("EX") and $dm_rfxstdtc_records > 0
+Outcome:
+  Message: "The study has no EX dataset although DM records a first study-treatment\
+    \ date (RFXSTDTC) for at least one subject; the EX domain is required for all\
+    \ studies that include protocol-specified study treatment, and RFXSTDTC is defined\
+    \ as the earliest EXSTDTC."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "RFXSTDTC"
+  Plain_Text: "Where any DM record carries a populated RFXSTDTC — the date/time of\
+    \ first exposure to protocol-specified study treatment — the study must submit\
+    \ an EX dataset."
+  Severity: "Error"
+  Rationale: "A populated RFXSTDTC is the IG's own condition observed in the data\
+    \ — the parent domain stating that the study had protocol-specified treatment\
+    \ — and it is self-contradictory without EX, since its definition names the column\
+    \ it is derived from. It is therefore not a proxy (sweep R-EX-002 correction X2).\
+    \ The masked-study exception (\"the EX domain is not expected to be populated\"\
+    , Assumption 1c(v)) does not reach this case: a study that cannot yet populate\
+    \ EX has no EXSTDTC to derive RFXSTDTC from. Scoped to DM, where the trigger lives,\
+    \ and dataset-level through a record count, so the finding is once per study;\
+    \ ds_exists(\"EX\") is the rule's subject (the fire-when-absent half), not an\
+    \ S3 guard. RFXSTDTC is a TRIGGER read positively, gated (R-4.11); it is Core\
+    \ Exp in DM. Never the counterpart CDISC-CG9668 (EX absent at Scope: ALL), which\
+    \ fires on a study with no protocol-specified treatment — stricter than the IG\
+    \ (J3 FOUND-WRONG). Never the converse (EX ⟹ EC). The EC witness is COREJ-SDTM-0473."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0472"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0472"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0472"
+        Version: "1"
+      Version: "1.0"

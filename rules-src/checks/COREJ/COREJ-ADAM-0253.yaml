@@ -1,0 +1,67 @@
+Core:
+  Id: "COREJ-ADAM-0253"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a BDS dataset contains both a variable and its numeric\
+  \ companion (PARCATy and PARCATyN, AVALCATy and AVALCAyN, BASECATy and BASECAyN,\
+  \ CHGCATy and CHGCATyN, PCHGCATy and PCHGCAyN, SHIFTy and SHIFTyN, BCHGCATy and\
+  \ BCHGCAyN, PBCHGCAy and PBCHGCyN, CRITyFL and CRITyFN, or MCRITyML and MCRITyMN)\
+  \ and, on a record, one of the two is populated while the other is empty."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Check:
+  expression: >-
+    var_exists("PARCATy") and var_exists("PARCATyN") and (not empty(PARCATy) and empty(PARCATyN) or
+    empty(PARCATy) and not empty(PARCATyN)) or var_exists("AVALCATy") and var_exists("AVALCAyN") and
+    (not empty(AVALCATy) and empty(AVALCAyN) or empty(AVALCATy) and not empty(AVALCAyN)) or
+    var_exists("BASECATy") and var_exists("BASECAyN") and (not empty(BASECATy) and empty(BASECAyN)
+    or empty(BASECATy) and not empty(BASECAyN)) or var_exists("CHGCATy") and var_exists("CHGCATyN")
+    and (not empty(CHGCATy) and empty(CHGCATyN) or empty(CHGCATy) and not empty(CHGCATyN)) or
+    var_exists("PCHGCATy") and var_exists("PCHGCAyN") and (not empty(PCHGCATy) and empty(PCHGCAyN)
+    or empty(PCHGCATy) and not empty(PCHGCAyN)) or var_exists("SHIFTy") and var_exists("SHIFTyN")
+    and (not empty(SHIFTy) and empty(SHIFTyN) or empty(SHIFTy) and not empty(SHIFTyN)) or
+    var_exists("BCHGCATy") and var_exists("BCHGCAyN") and (not empty(BCHGCATy) and empty(BCHGCAyN)
+    or empty(BCHGCATy) and not empty(BCHGCAyN)) or var_exists("PBCHGCAy") and var_exists("PBCHGCyN")
+    and (not empty(PBCHGCAy) and empty(PBCHGCyN) or empty(PBCHGCAy) and not empty(PBCHGCyN)) or
+    var_exists("CRITyFL") and var_exists("CRITyFN") and (not empty(CRITyFL) and empty(CRITyFN) or
+    empty(CRITyFL) and not empty(CRITyFN)) or var_exists("MCRITyML") and var_exists("MCRITyMN") and
+    (not empty(MCRITyML) and empty(MCRITyMN) or empty(MCRITyML) and not empty(MCRITyMN))
+Outcome:
+  Message: "On this record only one of a variable and its numeric companion (PARCATy/PARCATyN,\
+    \ AVALCATy/AVALCAyN, BASECATy/BASECAyN, CHGCATy/CHGCATyN, PCHGCATy/PCHGCAyN, SHIFTy/SHIFTyN,\
+    \ BCHGCATy/BCHGCAyN, PBCHGCAy/PBCHGCyN, CRITyFL/CRITyFN or MCRITyML/MCRITyMN)\
+    \ is populated; when both are present they must be populated together or both\
+    \ left empty."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "PARCATy/PARCATyN, AVALCATy/AVALCAyN, BASECATy/BASECAyN, CHGCATy/CHGCATyN,\
+    \ PCHGCATy/PCHGCAyN, SHIFTy/SHIFTyN, BCHGCATy/BCHGCAyN, PBCHGCAy/PBCHGCyN, CRITyFL/CRITyFN,\
+    \ MCRITyML/MCRITyMN"
+  Plain_Text: "Where a BDS dataset contains both members of one of these ten pairs,\
+    \ on each record both must be populated or both empty."
+  Severity: "Error"
+  Rationale: "The per-record half of COREJ-ADAM-0252: a category with no code drops\
+    \ out of every numerically ordered display; a code with no category is a bare\
+    \ integer."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0253"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0253"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-1195 expect=violation domain=PC
+#note "Retargeted from the source's LB case to PC (LB is outside this entry's scope). GLUC in SERUM carries PCSTRESU mmol/L on row 1, so units apply to this test, and row 2 (same test, same specimen) is numeric with PCSTRESU empty -> fires on row 2 only. PH never carries a unit, so row 3 is clean."
+# Q148 rung pin (FX-RULE, 2026-10-23): no #runLevel, so the rule runs at the default threshold (Warning); at the old INFO rung it would answer skipped here.
+#library standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset PC class=FINDINGS label="Pharmacokinetics Concentrations"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col PCSEQ    type=Num label="Sequence Number"
+col PCTESTCD type=Char label="Pharmacokinetic Test Short Name"
+col PCSPEC   type=Char label="Specimen Type"
+col PCSTRESC type=Char label="Character Result/Finding in Std Format"
+col PCSTRESU type=Char label="Standard Units"
+---
+S1 | PC | 001 | 1 | GLUC | SERUM | 5.5 | mmol/L
+S1 | PC | 002 | 1 | GLUC | SERUM | 6.1 |
+S1 | PC | 001 | 2 | PH   | URINE | 6.5 |
+---

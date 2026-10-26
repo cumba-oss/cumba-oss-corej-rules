@@ -1,0 +1,30 @@
+#!RuleTest
+#test COREJ-SDTM-0412 expect=violation domain=CM
+# P22 PIN (lane P22, written before the run): 3.3/3.4: TAETORD populated and CMSTDTC before RFICDTC 2020-01-05 (row 1); row 3 has no TAETORD;
+#   S1-002 has no RFICDTC -> 1.
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset CM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col CMSEQ   type=Num
+col CMTRT   type=Char
+col TAETORD type=Num
+col CMSTDTC type=Char
+---
+S1 | CM | S1-001 | 1 | A | 1 | 2020-01-01
+S1 | CM | S1-001 | 2 | B | 1 | 2020-01-06
+S1 | CM | S1-001 | 3 | C |  | 2020-01-01
+S1 | CM | S1-002 | 1 | D | 1 | 2019-01-01
+---
+
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col RFICDTC type=Char
+---
+S1 | DM | S1-001 | 2020-01-05
+S1 | DM | S1-002 | 
+---

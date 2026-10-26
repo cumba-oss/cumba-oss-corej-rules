@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-0797 expect=violation domain=PE
+#note "PECAT PE (domain code), physical examination (dataset label, case-insensitive), Skin equal to PEBODSYS SKIN -> 3 (every OR arm)"
+# PIN (lane S04-PE, written before the run, from the Check and the IG).
+#runLevel Info
+#expectViolationCount 3
+dataset PE
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col PESEQ    type=Num
+col PETESTCD type=Char
+col PETEST   type=Char
+col PECAT    type=Char
+col PEBODSYS type=Char
+---
+ABC | PE | ABC-001-001 | 1 | HEAD | Head | PE | 
+ABC | PE | ABC-001-001 | 2 | ENT | Ear/Nose/Throat | physical examination | 
+ABC | PE | ABC-001-001 | 3 | SKIN | Skin | Skin | SKIN
+ABC | PE | ABC-001-001 | 4 | NECK | Neck | GENERAL | 
+---

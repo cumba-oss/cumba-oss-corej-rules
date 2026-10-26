@@ -1,0 +1,62 @@
+Core:
+  Id: "COREJ-SDTM-0720"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when LBSTNRHI is populated and LBSTRESC is populated\
+  \ with a value that is not a number (optionally preceded by a less-than or greater-than\
+  \ sign)."
+Severity: "Warning"
+Executability: "Partially Executable"
+Scope:
+  Domains:
+    Include:
+    - "LB"
+Requirements:
+  Variables:
+    All:
+    - "LBSTNRHI"
+    - "LBSTRESC:C"
+Check:
+  expression: >-
+    not empty(LBSTNRHI) and not empty(LBSTRESC) and LBSTRESC !~ /^(<|>|< |>
+    )?(-?((\\d+(\\.\\d+)?)|(\\.\\d+)))$/
+Outcome:
+  Message: "LBSTNRHI is populated although LBSTRESC is not a continuous numeric result;\
+    \ the upper reference range limit in standardized units should be populated only\
+    \ for continuous results, and a non-continuous test's normal range belongs in\
+    \ LBSTNRC."
+Source:
+  Class: "Findings"
+  Domain: "LB"
+  Variable: "LBSTNRHI"
+  Plain_Text: "LBSTNRHI should be populated only where the standardized result is\
+    \ a continuous measurement."
+  Severity: "Warning"
+  Rationale: "As COREJ-SDTM-0719, for the upper limit."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0720"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0720"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0720"
+        Version: "1"
+      Version: "1.0"

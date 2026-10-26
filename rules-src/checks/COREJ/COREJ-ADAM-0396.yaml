@@ -1,0 +1,48 @@
+Core:
+  Id: "COREJ-ADAM-0396"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a BDS dataset contains ADY but does not contain\
+  \ ADT."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "ADY"
+Check:
+  expression: >-
+    not var_exists("ADT")
+Outcome:
+  Message: "ADY is present but ADT is absent; ADY is defined as the number of days\
+    \ from an anchor date to ADT, so ADT must be present wherever ADY is."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "ADY, ADT"
+  Plain_Text: "A BDS dataset that contains ADY must contain ADT."
+  Severity: "Error"
+  Rationale: "ADY is a difference whose second operand is ADT; without ADT the day\
+    \ count cannot be re-derived or checked (COREJ-ADAM-0171's shape for ADT/ADTM).\
+    \ The corpus already ships this check as a draft (DRAFT-900032)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0396"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0396"
+        Version: "1"
+      Version: "1.0"

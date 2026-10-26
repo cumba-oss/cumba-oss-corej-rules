@@ -1,0 +1,64 @@
+Core:
+  Id: "COREJ-SDTM-1535"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --LOBXFL is 'Y' and --STRESC is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+  Domains:
+    Exclude:
+    - "EG"
+    - "LB"
+    - "PE"
+    - "VS"
+Requirements:
+  Variables:
+    All:
+    - "--LOBXFL:C"
+Check:
+  expression: >-
+    --LOBXFL == "Y" and empty(--STRESC)
+Outcome:
+  Message: "--LOBXFL is 'Y' but --STRESC is empty; --LOBXFL identifies the last non-missing\
+    \ value prior to RFXSTDTC, so the flagged record must carry a result in --STRESC."
+  Message_Folded: "--STRESC absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: --LOBXFL is 'Y' but\
+    \ --STRESC is empty; --LOBXFL identifies the last non-missing value prior to RFXSTDTC,\
+    \ so the flagged record must carry a result in --STRESC."
+Source:
+  Class: "FINDINGS"
+  Domain: "ALL except EG, LB, PE, VS"
+  Variable: "--STRESC"
+  Plain_Text: "A Findings record flagged as the last observation before exposure carries\
+    \ a standardized result."
+  Severity: "Error"
+  Rationale: "The flag is defined as the last non-missing value; a flagged record\
+    \ with no value contradicts the definition. --STRESC rather than --ORRES, because\
+    \ a derived record may leave --ORRES empty and a derived value can be the flagged\
+    \ one (COREJ-SDTM-1536 takes the non-derived record). The per-domain instances\
+    \ COREJ-SDTM-0855, COREJ-SDTM-0769, COREJ-SDTM-0829, COREJ-SDTM-0627 keep their\
+    \ own rules and are related, not retired (each states the constraint for its domain\
+    \ with its own cell); their domains are excluded here. Roles: --STRESC the SUBJECT,\
+    \ 2-1, ungated with Message folded; --LOBXFL a TRIGGER (2-2, :C)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1535"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1535"
+        Version: "1"
+      Version: "1.0"

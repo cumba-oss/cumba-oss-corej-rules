@@ -1,0 +1,59 @@
+Core:
+  Id: "COREJ-SDTM-0078"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when SPDEVID is populated on an AE record with a value\
+  \ that is not an SPDEVID value of the Device Identifiers (DI) dataset."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+Requirements:
+  Variables:
+    All:
+    - "SPDEVID"
+  Datasets:
+  - "DI"
+Bindings:
+- name: "$di_spdevid"
+  expression: "distinct(SPDEVID, domain=\"DI\")"
+Check:
+  expression: >-
+    not empty(SPDEVID) and SPDEVID not in $di_spdevid
+Outcome:
+  Message: "SPDEVID is not defined in the Device Identifiers (DI) dataset; SPDEVID\
+    \ values are defined in DI, so every device an AE record names must have a DI\
+    \ record."
+Source:
+  Class: "Events"
+  Domain: "AE"
+  Variable: "SPDEVID"
+  Plain_Text: "Every populated SPDEVID in AE must appear as an SPDEVID value in the\
+    \ DI dataset."
+  Severity: "Error"
+  Rationale: "Are defined in makes DI the registry, as TV is for planned visits; an\
+    \ unresolvable device identifier points at nothing. SPDEVID is not a row of 3.3's\
+    \ or 3.2's AE table; 3.3 states §9.1's sentence (so 3.3 applies, as for 0079),\
+    \ 3.2 does not (it uses SPDEVID and DI only in MO Example 2, pp. 208–209, with\
+    \ no defining sentence). Skips when DI is absent (S3); the companion that asserts\
+    \ DI's presence is COREJ-SDTM-0079."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0078"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0078"
+        Version: "1"
+      Version: "1.0"

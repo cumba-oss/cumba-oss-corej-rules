@@ -1,0 +1,72 @@
+Core:
+  Id: "COREJ-SDTM-1097"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AGSTDY is populated although the date portion of\
+  \ AGSTDTC or of the subject's RFSTDTC in DM is empty, invalid or incomplete, including\
+  \ when AGSTDTC is absent from the dataset."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AG"
+Requirements:
+  Variables:
+    All:
+    - "AGSTDY"
+    - "USUBJID"
+    - "DM.RFSTDTC"
+    All_Or_None:
+    - - "USUBJID"
+      - "DM.USUBJID"
+  Datasets:
+  - "DM"
+Match_Datasets:
+- Name: "DM"
+  Keys:
+  - "USUBJID"
+Check:
+  expression: >-
+    not empty(AGSTDY) and (not is_complete_date_part(AGSTDTC) or not
+    is_complete_date_part(DM.RFSTDTC))
+Outcome:
+  Message: "AGSTDY is populated although AGSTDTC (or the AGSTDTC column) or the subject's\
+    \ RFSTDTC has no complete date portion; the study day is determined by comparing\
+    \ the two date portions, so AGSTDY should be empty where either date portion is\
+    \ incomplete."
+  Keep_Row_Findings:
+  - "AGSTDTC"
+Source:
+  Class: "Interventions"
+  Domain: "AG"
+  Variable: "AGSTDY, USUBJID, DM.RFSTDTC"
+  Plain_Text: "AGSTDY must not be populated where the date portion of AGSTDTC or of\
+    \ the subject's DM.RFSTDTC is not a complete date."
+  Severity: "Error"
+  Rationale: "The IG defines the study day as a comparison of two date portions; with\
+    \ either incomplete there is nothing to compare, so a populated value is a sponsor\
+    \ imputation the algorithm does not license. Roles: AGSTDY the gated SUBJECT;\
+    \ DM.RFSTDTC a gated TRIGGER (2-2); AGSTDTC a TRIGGER whose absent reading is\
+    \ intended — AGSTDTC is Perm in AG, no Exp reporter covers its absence, and with\
+    \ no AGSTDTC column no record has a start date, so every populated AGSTDY is undetermined:\
+    \ verdict 1, read ungated and listed in Keep row findings. The COREJ-SDTM-0402\
+    \ shape."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1097"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1097"
+        Version: "1"
+      Version: "1.0"

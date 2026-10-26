@@ -1,0 +1,63 @@
+Core:
+  Id: "COREJ-SDTM-0563"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ECSTDTC and ECENDTC are both populated and the start\
+  \ date/time is definitely after the end date/time, comparing at the precision both\
+  \ share."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EC"
+Requirements:
+  Variables:
+    All:
+    - "ECSTDTC"
+    - "ECENDTC"
+Check:
+  expression: >-
+    not empty(ECSTDTC) and not empty(ECENDTC) and date(ECSTDTC) > date(ECENDTC)
+Outcome:
+  Message: "ECSTDTC is after ECENDTC; the start and end of an administration bound\
+    \ an interval of time, so the end date/time cannot precede the start."
+Source:
+  Class: "Interventions"
+  Domain: "EC"
+  Variable: "ECSTDTC, ECENDTC"
+  Plain_Text: "Where both are populated, ECENDTC must not be earlier than ECSTDTC."
+  Severity: "Error"
+  Rationale: "An administration that ends before it starts is not an interval. The\
+    \ engine's date() comparison reads a partial date as a range and fires only when\
+    \ the order is definite, so unequal precisions never produce a false finding (the\
+    \ candidate's equal-precision guard is unnecessary). Example 8 overlaps EC records\
+    \ deliberately (its row 1 spans the doses rows 2–3 except, p. 119:57–59) — overlap\
+    \ between records is not this rule's question. Walked: every example start precedes\
+    \ or equals its end, all versions — no finding."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0563"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0563"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0563"
+        Version: "1"
+      Version: "1.0"

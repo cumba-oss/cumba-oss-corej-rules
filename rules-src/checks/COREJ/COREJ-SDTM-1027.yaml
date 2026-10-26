@@ -1,0 +1,54 @@
+Core:
+  Id: "COREJ-SDTM-1027"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when PRTPT is populated and PRTPTNUM is empty or absent\
+  \ on the same PR record."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PR"
+Requirements:
+  Variables:
+    All:
+    - "PRTPT"
+Check:
+  expression: >-
+    not empty(PRTPT) and empty(PRTPTNUM)
+Outcome:
+  Message: "PRTPT is populated but PRTPTNUM is empty; when time points are used, the\
+    \ time point number PRTPTNUM is expected beside the time point name PRTPT."
+  Message_Folded: "PRTPTNUM absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: PRTPT is populated\
+    \ but PRTPTNUM is empty; when time points are used, the time point number PRTPTNUM\
+    \ is expected beside the time point name PRTPT."
+Source:
+  Class: "Interventions"
+  Domain: "PR"
+  Variable: "PRTPTNUM"
+  Plain_Text: "When time points are used, PRTPTNUM is expected beside PRTPT: a populated\
+    \ PRTPT should have a populated PRTPTNUM."
+  Severity: "Warning"
+  Rationale: "The 3.2/3.3 statement of COREJ-SDTM-1026's pairing, at the is expected\
+    \ rung (Q101 (a)); the PR instance of EX 0511 / EC 0574. Roles as 1026."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1027"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1027"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,66 @@
+Core:
+  Id: "COREJ-SDTM-1190"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --DY is populated on at least one record of a dataset\
+  \ that does not contain --DTC."
+Sensitivity: "Dataset"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Requirements:
+  Variables:
+    All:
+    - "--DY"
+    None:
+    - "--DTC"
+Check:
+  expression: >-
+    not empty(--DY)
+Outcome:
+  Message: "--DY is populated but the dataset does not contain --DTC; a study day\
+    \ is determined from the date portion of --DTC, so a dataset that reports --DY\
+    \ must carry --DTC."
+Source:
+  Domain: "ALL"
+  Variable: "--DTC, --DY"
+  Plain_Text: "A dataset in which the study day of collection (--DY) is populated\
+    \ on any record carries the date/time of collection (--DTC) from which that study\
+    \ day is determined."
+  Severity: "Error"
+  Rationale: "A study day is a derived value: the IG defines it by the date portion\
+    \ of its own date/time variable, so a populated --DY in a dataset that has no\
+    \ --DTC column is a value nobody can trace or re-derive. The per-domain entries\
+    \ that keep --DY empty where its date is incomplete read the date column and so\
+    \ never reach the dataset that lacks it; this entry is that case, reported once\
+    \ per dataset. Roles: --DTC the SUBJECT — its absence is the violation, read through\
+    \ Variables.None; --DY a TRIGGER read by a positive leaf (2-2, in Variables.All)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1190"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1190"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1190"
+        Version: "1"
+      Version: "1.0"

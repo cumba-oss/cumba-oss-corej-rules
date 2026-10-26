@@ -1,0 +1,67 @@
+Core:
+  Id: "COREJ-SDTM-0306"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when DSCAT is populated with a value other than 'DISPOSITION\
+  \ EVENT', 'PROTOCOL MILESTONE' or 'OTHER EVENT'."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DS"
+Requirements:
+  Variables:
+    All:
+    - "DSCAT:C"
+Check:
+  expression: >-
+    not empty(DSCAT) and DSCAT not in ["DISPOSITION EVENT", "PROTOCOL MILESTONE", "OTHER EVENT"]
+Outcome:
+  Message: "DSCAT holds a value outside its controlled terminology; DSCAT distinguishes\
+    \ disposition events, protocol milestones and other events, and must be 'DISPOSITION\
+    \ EVENT', 'PROTOCOL MILESTONE' or 'OTHER EVENT'."
+Source:
+  Class: "Events"
+  Domain: "DS"
+  Variable: "DSCAT"
+  Plain_Text: "A populated DSCAT must be \"DISPOSITION EVENT\", \"PROTOCOL MILESTONE\"\
+    \ or \"OTHER EVENT\"."
+  Severity: "Error"
+  Rationale: "DS states its category's value set in its own words in every version,\
+    \ so the set is a Library-free statement of the IG; DSCAT is the switch that selects\
+    \ DSDECOD's codelist (COREJ-SDTM-0307…0310), and an out-of-set value silently\
+    \ disables them. The Library-driven non-extensible-codelist rule COREJ-SDTM-0112\
+    \ reaches the same values only with the Library (C74558 is non-extensible, 3 terms)\
+    \ and SKIPS without it; Q95 supports a Library-free run and rules that a statement\
+    \ the IG makes Library-free is never folded into a Library-reading rule — so this\
+    \ entry is a recorded double of 0112, not a re-authored per-domain CT entry (Q102\
+    \ (a) folds the three generic CT tests, which this is not). DSCAT is gated (Exp):\
+    \ an absent column is reported by COREJ-SDTM-0331 (Library-free) and COREJ-SDTM-0115\
+    \ (Library) — and the leaf is guarded by not empty(DSCAT) in any case."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0306"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0306"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0306"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,67 @@
+Core:
+  Id: "COREJ-SDTM-1336"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when RACE is 'MULTIPLE' and the Supplemental Qualifiers\
+  \ dataset for DM (SUPPDM) holds fewer than two records whose QNAM begins with 'RACE'\
+  \ for the subject."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "RACE:C"
+    - "USUBJID"
+Bindings:
+- name: "$suppdm_race_count"
+  expression: "record_count(domain=\"SUPPDM\", group=[USUBJID], filter=(starts_with(QNAM,\
+    \ \"RACE\")))"
+Check:
+  expression: >-
+    RACE == "MULTIPLE" and $suppdm_race_count < 2
+Outcome:
+  Message: "RACE is 'MULTIPLE' but SUPPDM holds fewer than two race records for the\
+    \ subject; when multiple races are collected, RACE should be 'MULTIPLE' and the\
+    \ races are included in SUPPDM."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "RACE"
+  Plain_Text: "Where RACE is MULTIPLE, SUPPDM holds at least two race records (QNAM\
+    \ beginning RACE) for the subject."
+  Severity: "Warning"
+  Rationale: "MULTIPLE says that more than one race was collected and points to SUPPDM\
+    \ for them; a MULTIPLE with fewer than two race records there leaves the races\
+    \ unstated. A study with no SUPPDM at all counts zero. Roles: RACE a TRIGGER read\
+    \ by a positive leaf (2-2, gated); USUBJID the KEY."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1336"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1336"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1336"
+        Version: "1"
+      Version: "1.0"

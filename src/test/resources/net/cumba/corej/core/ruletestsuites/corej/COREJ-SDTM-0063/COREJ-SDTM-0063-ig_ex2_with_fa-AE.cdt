@@ -1,0 +1,39 @@
+#!RuleTest
+#test COREJ-SDTM-0063 expect=noViolation domain=AE
+#note "SDTMIG 3.4 AE Example 2 (p. 141): NAUSEA and VOMITING prespecified (AEPRESP Y), the FA OCCUR records for both objects exist (the example narrative); HEADACHE not prespecified -> silent"
+# PIN (lane X01-AE, written before the run, from the Check and the IG).
+dataset AE
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEDECOD type=Char
+col AEPRESP type=Char
+col AEBODSYS type=Char
+col AESEV type=Char
+col AESER type=Char
+col AEACN type=Char
+col AEREL type=Char
+col AEOUT type=Char
+col EPOCH type=Char
+col AESTDTC type=Char
+col AEENDTC type=Char
+col AESTDY type=Num
+col AEENDY type=Num
+---
+ABC123 | AE | 123101 | 1 | NAUSEA | Nausea | Y | Gastrointestinal disorders | SEVERE | N | DOSE REDUCED | RELATED | RECOVERED/RESOLVED | TREATMENT | 2005-10-12 | 2005-10-13 | 2 | 3
+ABC123 | AE | 123101 | 2 | VOMITING | Vomiting | Y | Gastrointestinal disorders | MODERATE | N | DOSE REDUCED | RELATED | RECOVERED/RESOLVED | TREATMENT | 2005-10-13T13:00 | 2005-10-13T19:00 | 3 | 3
+ABC123 | AE | 123101 | 3 | HEADACHE | Headache |  | Nervous system disorders | MILD | N | DOSE NOT CHANGED | POSSIBLY RELATED | RECOVERED/RESOLVED | TREATMENT | 2005-10-21 | 2005-10-21 | 11 | 11
+---
+
+dataset FA
+col STUDYID type=Char
+col USUBJID type=Char
+col FATESTCD type=Char
+col FAOBJ type=Char
+---
+ABC123 | 123101 | OCCUR | NAUSEA
+ABC123 | 123101 | OCCUR | VOMITING
+ABC123 | 123101 | OCCUR | DIARRHEA
+---

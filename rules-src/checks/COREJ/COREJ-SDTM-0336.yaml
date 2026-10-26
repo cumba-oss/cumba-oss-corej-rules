@@ -1,0 +1,58 @@
+Core:
+  Id: "COREJ-SDTM-0336"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when DSCAT is 'DISPOSITION EVENT', EPOCH is empty or\
+  \ absent, and the subject (USUBJID) has more than one disposition event with the\
+  \ same DSSCAT."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "DS"
+Requirements:
+  Variables:
+    All:
+    - "DSCAT:C"
+Check:
+  expression: >-
+    DSCAT == "DISPOSITION EVENT" and empty(EPOCH) and not is_unique_set([USUBJID, DSSCAT, DSCAT])
+Outcome:
+  Message: "EPOCH is empty on a disposition event of a subject who has more than one\
+    \ disposition event in the same subcategory; when disposition is collected for\
+    \ each epoch, EPOCH should be included in the DS dataset and name the epoch each\
+    \ disposition event closes."
+  Message_Folded: "EPOCH absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: EPOCH is empty on a disposition\
+    \ event of a subject who has more than one disposition event in the same subcategory;\
+    \ when disposition is collected for each epoch, EPOCH should be included in the\
+    \ DS dataset and name the epoch each disposition event closes."
+Source:
+  Class: "Events"
+  Domain: "DS"
+  Variable: "EPOCH, DSCAT"
+  Plain_Text: "Where a subject has more than one disposition event in one subcategory\
+    \ — disposition collected for each epoch — the DS dataset should include EPOCH,\
+    \ populated on those records."
+  Severity: "Warning"
+  Rationale: "The case COREJ-SDTM-0315 used to report at ERROR by regrouping without\
+    \ EPOCH, at the rung 3.2 gives it (review R8b M2). A disposition event per epoch\
+    \ is the observable trace of disposition collected for each Epoch: a subject with\
+    \ two disposition events in one subcategory (DSSCAT, absent ⇒ dropped) has had\
+    \ disposition collected more than once (Inference). The finding is about EPOCH\
+    \ — the SUBJECT, read ungated (2-1): its absence, or its blankness on every disposition\
+    \ event, is reported once per dataset by Message folded; an EPOCH empty on some\
+    \ records only is reported per record. Not 3.3 or 3.4: \"EPOCH may be included\
+    \ as a timing variable\" (3.4 p. 157:31; 3.3 p. 146:38) is a permission."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0336"
+        Version: "1"
+      Version: "1.0"

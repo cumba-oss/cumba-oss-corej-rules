@@ -1,0 +1,16 @@
+#!RuleTest
+#test COREJ-SDTM-0317 expect=noViolation domain=DS
+#note "SDTMIG 3.4 §4.4.3.2 (p. 41): start/duration and duration/end intervals"
+# PIN (lane S05-EVENTS, written before the run): valid per the IG -> silent. Expected to FAIL (DEFECTS D1: invalid_date rejects every interval with a duration); the pin follows the IG.
+#expectViolationCount 0
+dataset DS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col DSSEQ type=Num
+col DSTERM type=Char
+col DSDTC type=Char
+---
+S1 | DS | S1-001 | 1 | EVENT 1 | 2003-12-15T10:00/PT30M
+S1 | DS | S1-001 | 2 | EVENT 2 | PT2H/2003-12-15T10:00
+---

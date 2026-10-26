@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-SDTM-0064 expect=violation domain=AE
+#note "AETERM NO ADVERSE EVENTS (row 1) and none (row 2, case-folded) are placeholder records; row 3 a real event -> 2"
+# PIN (lane X01-AE, written before the run, from the Check and the IG).
+#expectViolationCount 2
+dataset AE
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEDECOD type=Char
+---
+S1 | AE | S1-001 | 1 | NO ADVERSE EVENTS | 
+S1 | AE | S1-001 | 2 | none | 
+S1 | AE | S1-001 | 3 | HEADACHE | Headache
+---

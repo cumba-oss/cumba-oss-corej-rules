@@ -1,0 +1,52 @@
+Core:
+  Id: "COREJ-ADAM-0251"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when, within a BDS dataset and considering only records\
+  \ on which both are populated, a value of PARCATy occurs with more than one value\
+  \ of PARCATyN or a value of PARCATyN with more than one value of PARCATy."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "PARCATy"
+    - "PARCATyN"
+Check:
+  expression: >-
+    not is_unique_relationship(PARCATy, keys=[PARCATyN])
+Outcome:
+  Message: "PARCATy and PARCATyN are not one-to-one: this record's PARCATy or PARCATyN\
+    \ value is paired with more than one value of the other within the dataset; PARCATy\
+    \ and PARCATyN must correspond one-to-one."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "PARCATy, PARCATyN"
+  Plain_Text: "Within a BDS dataset, over the records on which both are populated,\
+    \ PARCATy and PARCATyN must be one-to-one."
+  Severity: "Error"
+  Rationale: "Kept apart from COREJ-ADAM-0250 because the scope differs: PARCATy categorises\
+    \ parameters, so its code means one thing across the dataset; folding it into\
+    \ the per-parameter rule would loosen it."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0251"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0251"
+        Version: "1"
+      Version: "1.0"

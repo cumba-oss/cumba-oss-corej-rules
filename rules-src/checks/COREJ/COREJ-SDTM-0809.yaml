@@ -1,0 +1,62 @@
+Core:
+  Id: "COREJ-SDTM-0809"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PEBODSYS is populated and PESTRESC is empty or absent\
+  \ on a PE record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PE"
+Requirements:
+  Variables:
+    All:
+    - "PEBODSYS"
+Check:
+  expression: >-
+    not empty(PEBODSYS) and empty(PESTRESC)
+Outcome:
+  Message: "PEBODSYS is populated but PESTRESC is empty; PEBODSYS is the body system\
+    \ or organ class from the standard hierarchy for dictionary-coded results, so\
+    \ it cannot exist on a record without a coded result in PESTRESC."
+  Message_Folded: "PESTRESC absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: PEBODSYS is populated\
+    \ but PESTRESC is empty; PEBODSYS is the body system or organ class from the standard\
+    \ hierarchy for dictionary-coded results, so it cannot exist on a record without\
+    \ a coded result in PESTRESC."
+Source:
+  Class: "Findings"
+  Domain: "PE"
+  Variable: "PESTRESC"
+  Plain_Text: "Where PEBODSYS is populated, PESTRESC must be populated."
+  Severity: "Error"
+  Rationale: "PEBODSYS is a property of a coded result, and Assumption 2 puts the\
+    \ coded value in PESTRESC; a body system with no coded result belongs to nothing.\
+    \ Example 1 is the worked case: rows 3–5 carry both, rows 1, 2 and 6 neither.\
+    \ Roles: PEBODSYS a TRIGGER read by a positive leaf, gated; PESTRESC the SUBJECT,\
+    \ ungated with Message folded (2-1). The converse is not authored — PEBODSYS is\
+    \ Perm and a coded finding need not carry its SOC (the sweep's anti-rule 9). The\
+    \ candidate's second arm (PEBODSYS with PESTAT = \"NOT DONE\") is implied by this\
+    \ rule with COREJ-SDTM-0803 and is not authored separately. SDTMIG 3.2 gets no\
+    \ item: its cell ties PEBODSYS to \"a measurement\" (p. 235:21–22), not to a dictionary-coded\
+    \ result."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0809"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0809"
+        Version: "1"
+      Version: "1.0"

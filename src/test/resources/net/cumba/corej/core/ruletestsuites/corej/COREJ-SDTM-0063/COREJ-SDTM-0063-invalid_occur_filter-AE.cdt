@@ -1,0 +1,27 @@
+#!RuleTest
+#test COREJ-SDTM-0063 expect=violation domain=AE
+# R11 probe (OCCUR filter). S1-001 has an OCCUR record for HEADACHE and only a SEV record for NAUSEA: NAUSEA (row 1) fires.
+# S1-002 has no OCCUR record at all: its prespecified AE (row 2) is silent (subject not in the FA OCCUR population).
+#expectViolationCount 1
+dataset AE
+col STUDYID type=Char
+col USUBJID type=Char
+col AESEQ   type=Num
+col AETERM  type=Char
+col AEPRESP type=Char
+---
+S1 | S1-001 | 1 | HEADACHE | Y
+S1 | S1-001 | 2 | NAUSEA   | Y
+S1 | S1-002 | 1 | RASH     | Y
+---
+
+dataset FA
+col STUDYID  type=Char
+col USUBJID  type=Char
+col FATESTCD type=Char
+col FAOBJ    type=Char
+---
+S1 | S1-001 | OCCUR | HEADACHE
+S1 | S1-001 | SEV   | NAUSEA
+S1 | S1-002 | SEV   | RASH
+---

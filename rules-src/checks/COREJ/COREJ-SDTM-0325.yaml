@@ -1,0 +1,64 @@
+Core:
+  Id: "COREJ-SDTM-0325"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EPOCH is populated on a DS record with a value that\
+  \ is not an EPOCH value of the Trial Arms (TA) dataset."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DS"
+Requirements:
+  Variables:
+    All:
+    - "EPOCH"
+  Datasets:
+  - "TA"
+Bindings:
+- name: "$ta_epoch"
+  expression: "distinct(EPOCH, domain=\"TA\")"
+Check:
+  expression: >-
+    not empty(EPOCH) and EPOCH not in $ta_epoch
+Outcome:
+  Message: "EPOCH is not an EPOCH value of the Trial Arms (TA) dataset; the values\
+    \ of EPOCH in DS are drawn from TA."
+Source:
+  Class: "Events"
+  Domain: "DS"
+  Variable: "EPOCH"
+  Plain_Text: "A populated EPOCH in DS must be one of the EPOCH values of the TA dataset."
+  Severity: "Error"
+  Rationale: "A stronger and different obligation than codelist membership: EPOCH\
+    \ (C99079) is extensible, so a CT check can only test the Define-declared set\
+    \ (COREJ-SDTM-0113, into which R-DS-022 is folded); DS names TA as the authority,\
+    \ and TA is a submitted dataset — every sponsor epoch (\"TREATMENT 1\", \"TREATMENT\
+    \ 2\") is resolvable there. Skips without TA (S3, R-4.28 (a))."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0325"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0325"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0325"
+        Version: "1"
+      Version: "1.0"

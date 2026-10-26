@@ -1,0 +1,60 @@
+Core:
+  Id: "COREJ-SDTM-0005"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an informational issue when the DM dataset contains INVID and\
+  \ INVID equals SITEID on every DM record."
+Severity: "Info"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "INVID"
+    - "SITEID"
+Check:
+  expression: >-
+    var_exists("INVID") and record_count(filter=(INVID != SITEID)) == 0
+Outcome:
+  Message: "INVID equals SITEID on every DM record, so INVID adds nothing to SITEID;\
+    \ INVID is not needed when it is equivalent to SITEID and may be omitted from\
+    \ DM."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "INVID, SITEID"
+  Plain_Text: "INVID must not be submitted where its value equals SITEID on every\
+    \ record."
+  Severity: "Info"
+  Rationale: "A redundant column that says nothing. This is a submission-hygiene rule,\
+    \ not a data-correctness one — it fires on data that is entirely valid."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0005"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0005"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0005"
+        Version: "1"
+      Version: "1.0"

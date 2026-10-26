@@ -1,0 +1,27 @@
+#!RuleTest
+#test COREJ-SDTM-1176 expect=violation domain=DM
+#note "CE without CEDECOD (Perm): the rule still runs on CETERM; CETERM DEATH with DTHFL empty -> 1 finding."
+#library standard=sdtmig version=3-2
+#expectViolationCount 1
+#expectViolationAt row=2 USUBJID=S1-002
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col DTHFL type=Char
+---
+S1 | DM | S1-001 | Y
+S1 | DM | S1-002 |
+---
+
+dataset CE label="Clinical Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CESEQ type=Num
+col CETERM type=Char
+---
+S1 | CE | S1-001 | 1 | DEATH
+S1 | CE | S1-002 | 1 | DEATH
+---
+

@@ -1,0 +1,15 @@
+#!RuleTest
+#test COREJ-SDTM-1004 expect=noViolation domain=PR
+#note "PRDECOD column absent (an ungated operand): a populated PRSCAT that is not the domain code or name is silent"
+# PIN (lane S08-SU-PR, written before the run): upper(PRSCAT) == upper(PRDECOD) is false against an absent column -> 0.
+#expectViolationCount 0
+dataset PR
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col PRSEQ    type=Num
+col PRTRT    type=Char
+col PRSCAT   type=Char
+---
+XYZ | PR | XYZ789-002 | 1 | Biopsy of skin | SURGERY
+---

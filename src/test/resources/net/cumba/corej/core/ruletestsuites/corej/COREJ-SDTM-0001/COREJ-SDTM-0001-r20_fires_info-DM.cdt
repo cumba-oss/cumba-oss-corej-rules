@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-0001 expect=violation domain=DM
+# P20 PIN (lane P20, written before the run): #runLevel Info (0001 is INFO): AGE 40 vs year difference 50 (row 1) fires; 49 (row 2) within 2; partial BRTHDTC (row 3)
+#   and AGEU MONTHS (row 4) out of scope. Pinned 1.
+#expectViolationCount 1
+#expectViolationAt row=1
+#runLevel Info
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col AGE     type=Num
+col AGEU    type=Char
+col BRTHDTC type=Char
+col RFSTDTC type=Char
+---
+S1 | DM | S1-001 | 40 | YEARS | 1970-05-01 | 2020-01-10
+S1 | DM | S1-002 | 49 | YEARS | 1970-05-01 | 2020-01-10
+S1 | DM | S1-003 | 40 | YEARS | 1970-05 | 2020-01-10
+S1 | DM | S1-004 | 30 | MONTHS | 1970-05-01 | 2020-01-10
+---

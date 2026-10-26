@@ -1,0 +1,70 @@
+Core:
+  Id: "COREJ-SDTM-1534"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --STRESU is populated and --STRESC is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+  Domains:
+    Exclude:
+    - "EG"
+    - "LB"
+    - "VS"
+Requirements:
+  Variables:
+    All:
+    - "--STRESU"
+Check:
+  expression: >-
+    not empty(--STRESU) and empty(--STRESC)
+Outcome:
+  Message: "--STRESU is populated but --STRESC is empty; --STRESU is the standardized\
+    \ unit used for --STRESC and --STRESN, so --STRESC must be populated wherever\
+    \ --STRESU is."
+  Message_Folded: "--STRESC absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: --STRESU is populated\
+    \ but --STRESC is empty; --STRESU is the standardized unit used for --STRESC and\
+    \ --STRESN, so --STRESC must be populated wherever --STRESU is."
+Source:
+  Class: "FINDINGS"
+  Domain: "ALL except EG, LB, VS"
+  Variable: "--STRESC"
+  Plain_Text: "A Findings record carrying a standardized unit in --STRESU carries\
+    \ the standardized result in --STRESC."
+  Severity: "Error"
+  Rationale: "Q80: a unit defined as the unit used for --STRESC presupposes the result\
+    \ it qualifies; a standard unit with no standard result cannot be reconciled.\
+    \ The per-domain instances COREJ-SDTM-0849, COREJ-SDTM-0775, COREJ-SDTM-0619 keep\
+    \ their own rules and are related, not retired (each states the constraint for\
+    \ its domain with its own cell); their domains are excluded here. Roles: --STRESC\
+    \ the SUBJECT, 2-1, ungated with Message folded; --STRESU a TRIGGER (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1534"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1534"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1534"
+        Version: "1"
+      Version: "1.0"

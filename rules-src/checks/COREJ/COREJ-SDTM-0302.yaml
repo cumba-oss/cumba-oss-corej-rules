@@ -1,0 +1,64 @@
+Core:
+  Id: "COREJ-SDTM-0302"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable of the DS dataset is neither in the SDTM\
+  \ model's variable list for the Events class (identifiers, timing variables and\
+  \ Events qualifiers) nor in the SDTMIG DS specification table."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "DS"
+Bindings:
+- name: "$model_variables"
+  expression: "get_model_column_order()"
+- name: "$ig_variables"
+  expression: "get_dataset_filtered_variables()"
+Check:
+  expression: >-
+    upper(varname()) not in upper($model_variables) and upper(varname()) not in upper($ig_variables)
+Outcome:
+  Message: "This DS variable is neither an SDTM model variable of the Events class\
+    \ nor a DS specification variable; a sponsor variable belongs in SUPPDS, and only\
+    \ identifiers, timing variables and Events-class qualifiers may be added to DS."
+Source:
+  Class: "Events"
+  Domain: "DS"
+  Plain_Text: "A column of the DS dataset must be an SDTM Identifier, an SDTM Timing\
+    \ variable, or a qualifier of the SDTM Events general observation class, as the\
+    \ model and the DS specification list them."
+  Severity: "Error"
+  Rationale: "The DS specification table alone is the wrong whitelist: the IG's own\
+    \ Example 11 (3.4 p. 167:16) ships TAETORD in ds.xpt, a Timing variable absent\
+    \ from the 16-row table, exactly as Assumption 6 licenses (sweep anti-rule A1).\
+    \ The closed set is the model class list plus the IG table — which is exactly\
+    \ the counterpart's two bindings. §2.7's never-use list is COREJ-SDTM-0303/0304,\
+    \ not this entry."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0302"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0302"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0302"
+        Version: "1"
+      Version: "1.0"

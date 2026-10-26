@@ -1,0 +1,63 @@
+Core:
+  Id: "COREJ-SDTM-0075"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when AECONTRT is 'Y' and no RELREC record relates this\
+  \ AE record by its AESEQ (RDOMAIN 'AE', IDVAR 'AESEQ', IDVARVAL equal to AESEQ)\
+  \ to another record."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Overreporting"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+Requirements:
+  Variables:
+    All:
+    - "AECONTRT:C"
+    - "USUBJID"
+    - "AESEQ"
+  Datasets:
+  - "RELREC"
+Bindings:
+- name: "$relrec_ae_keys"
+  expression: "distinct([USUBJID, IDVARVAL], domain=\"RELREC\", filter=(RDOMAIN ==\
+    \ \"AE\" and IDVAR == \"AESEQ\"))"
+Check:
+  expression: >-
+    AECONTRT == "Y" and tuple(USUBJID, AESEQ) not in $relrec_ae_keys
+Outcome:
+  Message: "AECONTRT is 'Y' but no RELREC record links this AE record to the treatment\
+    \ given; when the non-study treatment is collected it should be represented in\
+    \ CM or PR and linked to the AE record with RELREC."
+Source:
+  Class: "Events"
+  Domain: "AE"
+  Variable: "AECONTRT, USUBJID, AESEQ"
+  Plain_Text: "Where AECONTRT = \"Y\" and the submission carries RELREC, the AE record\
+    \ should be related through RELREC to the Interventions record (CM or PR) that\
+    \ holds the treatment."
+  Severity: "Warning"
+  Rationale: "A flagged concomitant treatment with nothing to point at leaves an assertion\
+    \ and no data; the IG names the target domains and the linking mechanism. Assumption\
+    \ 6a is new in 3.4: neither 3.3 nor 3.2 has an AE assumption on AECONTRT (0 occurrences\
+    \ of the sentence; §8 only says RELREC should be used for such relationships,\
+    \ naming neither AECONTRT nor a target), so no earlier version applies. The condition\
+    \ if the non-study treatment is collected is a CRF fact, and the rule resolves\
+    \ only links keyed by AESEQ: a RELREC relationship keyed by AEGRPID, AESPID or\
+    \ AELNKID (§8.2's own example links by --GRPID, p. 430:38–39) or the dataset-to-dataset\
+    \ form (empty USUBJID/IDVARVAL) is not seen and would be a false finding (R5 M7).\
+    \ A dynamic key (colref(IDVAR)) is readable only on the RELREC row, not from an\
+    \ AE-scoped binding, so the limit is stated and the rung lowered rather than the\
+    \ shape changed. Skips when RELREC is absent (S3)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0075"
+        Version: "1"
+      Version: "1.0"

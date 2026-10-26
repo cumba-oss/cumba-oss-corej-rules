@@ -1,0 +1,32 @@
+#!RuleTest
+#test COREJ-SDTM-0630 expect=violation domain=VS
+#note "RFXSTDTC 1999-06-19T09:30. Y records: next day (row 1), the same minute (row 2), later the same day (row 3) and a partial date wholly after (row 4) fire; the date-only same day (row 5), an overlapping partial date (row 6) and an unflagged later record (row 7) do not."
+#expectViolationCount 4
+#expectViolationAt row=1
+#expectViolationAt row=2
+#expectViolationAt row=3
+#expectViolationAt row=4
+dataset VS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col VSSEQ type=Num
+col VSTESTCD type=Char
+col VSLOBXFL type=Char
+col VSDTC type=Char
+---
+ABC | VS | ABC-001-001 | 1 | SYSBP | Y | 1999-06-20
+ABC | VS | ABC-001-001 | 2 | SYSBP | Y | 1999-06-19T09:30
+ABC | VS | ABC-001-001 | 3 | SYSBP | Y | 1999-06-19T10:30
+ABC | VS | ABC-001-001 | 4 | SYSBP | Y | 1999-07
+ABC | VS | ABC-001-001 | 5 | SYSBP | Y | 1999-06-19
+ABC | VS | ABC-001-001 | 6 | SYSBP | Y | 1999-06
+ABC | VS | ABC-001-001 | 7 | SYSBP |  | 1999-06-21
+---
+
+dataset DM
+col USUBJID type=Char
+col RFXSTDTC type=Char
+---
+ABC-001-001 | 1999-06-19T09:30
+---

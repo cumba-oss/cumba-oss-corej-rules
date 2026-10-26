@@ -1,0 +1,64 @@
+Core:
+  Id: "COREJ-SDTM-0137"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when MHMODIFY is populated with exactly the same value\
+  \ as MHTERM."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MH"
+Requirements:
+  Variables:
+    All:
+    - "MHMODIFY"
+    - "MHTERM"
+Check:
+  expression: >-
+    not empty(MHMODIFY) and MHMODIFY == MHTERM
+Outcome:
+  Message: "MHMODIFY is identical to MHTERM on this record; MHMODIFY is meant for\
+    \ the modified text when MHTERM was modified to facilitate coding, and may be\
+    \ left empty when the verbatim term was not modified."
+Source:
+  Class: "Events"
+  Domain: "MH"
+  Variable: "MHMODIFY, MHTERM"
+  Plain_Text: "A populated MHMODIFY should hold the text MHTERM was modified to, so\
+    \ it should not be identical to MHTERM."
+  Severity: "Warning"
+  Rationale: "The cell defines MHMODIFY as the modified text; a value identical to\
+    \ MHTERM records no modification and defeats the variable's purpose — tracing\
+    \ which verbatim terms the sponsor altered before coding. Assumption 2b's permission\
+    \ to leave MHMODIFY empty is the IG's own statement of what an unmodified term\
+    \ looks like. Exact equality only: a modification that changes only letter case\
+    \ is still a modification, so the comparison is case-sensitive."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0137"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0137"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0137"
+        Version: "1"
+      Version: "1.0"

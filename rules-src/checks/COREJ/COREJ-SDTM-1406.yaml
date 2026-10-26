@@ -1,0 +1,61 @@
+Core:
+  Id: "COREJ-SDTM-1406"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when, among the TS records with both TSVAL and TSVALCD\
+  \ populated, a TSVAL value goes with more than one TSVALCD value or a TSVALCD value\
+  \ with more than one TSVAL value."
+Executability: "Partially Executable - Possible Overreporting"
+Scope:
+  Domains:
+    Include:
+    - "TS"
+Requirements:
+  Variables:
+    All:
+    - "TSVAL"
+    - "TSVALCD"
+Check:
+  expression: >-
+    not empty(TSVAL) and not empty(TSVALCD) and not is_unique_relationship(TSVAL, keys=[TSVALCD])
+Outcome:
+  Message: "TSVAL and TSVALCD are not paired one to one in TS; TSVALCD is the code\
+    \ of the term in TSVAL, so one term carries one code and one code one term."
+Source:
+  Class: "Trial Design"
+  Domain: "TS"
+  Variable: "TSVAL, TSVALCD"
+  Plain_Text: "Within TS, a coded term (TSVAL) carries one code (TSVALCD) and a code\
+    \ one term."
+  Severity: "Error"
+  Rationale: "The code of the term is a function of the term, and a code identifies\
+    \ its term. Walked: 3.4/3.3/3.2 Example 1 and 3.4 Examples 2 and 4: Y is C49488\
+    \ and N C49487 wherever they occur; every other coded term occurs once. Roles:\
+    \ both columns Exp, gated (the pairing is judged only where both are populated)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1406"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1406"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1406"
+        Version: "1"
+      Version: "1.0"

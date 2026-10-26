@@ -86,7 +86,7 @@ class AuthoredGuardTaxonomyGateTest
      * (the inventory's scope), but a parked candidate carries the same hazard and the arms report
      * nothing on it today, so narrowing the population would only buy blindness.
      */
-    private static final List<String> FAMILIES = List.of("CDISC", "DRAFT", "FDA", "PMDA");
+    private static final List<String> FAMILIES = List.of("CDISC", "COREJ", "DRAFT", "FDA", "PMDA");
 
     /**
      * Operators whose positive unit establishes that a column is present (the retired lint's
@@ -591,9 +591,11 @@ class AuthoredGuardTaxonomyGateTest
         for (String family : FAMILIES)
         {
             Path dir = SRC_CHECKS.resolve(family);
+            // A family the gate names must be there: a missing directory would take its whole
+            // population out of the scan while MIN_RULES, a floor over all families, stays met.
             if (!Files.isDirectory(dir))
             {
-                continue;
+                throw new IllegalStateException("no authored family directory " + dir);
             }
             try (Stream<Path> files = Files.list(dir))
             {

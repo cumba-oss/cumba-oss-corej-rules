@@ -1,0 +1,27 @@
+#!RuleTest
+#test COREJ-SDTM-0402 expect=violation domain=CM
+#note "the DM arm: CMSTDY populated beside a complete CMSTDTC while the subject RFSTDTC is only a year-month"
+# PIN (lane S07-CM-AG, written before the run): S1-002 RFSTDTC 2020-01 (partial) -> row 2 fires; S1-001 complete on both sides -> no -> 1.
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset CM
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col CMSEQ    type=Num
+col CMTRT    type=Char
+col CMSTDTC  type=Char
+col CMSTDY   type=Num
+---
+S1 | CM | S1-001 | 1 | A | 2020-01-05 | -5
+S1 | CM | S1-002 | 1 | B | 2020-01-15 | 5
+---
+dataset DM
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col RFSTDTC  type=Char
+---
+S1 | DM | S1-001 | 2020-01-10
+S1 | DM | S1-002 | 2020-01
+---

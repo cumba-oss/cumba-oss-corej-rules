@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-ADAM-0303 expect=violation domain=ADLB
+# R6 probe (keep_missings=true, max binding; ANRIND/ATOXGRL/ATOXGRH and BASETYPE ABSENT). S1 BTOXGR=1 matches baseline ATOXGR=1; S2 BTOXGR=2 vs baseline 0 (row 3 fires).
+#expectViolationCount 1
+dataset ADLB
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL    type=Num
+col ABLFL   type=Char
+col ATOXGR  type=Char
+col BTOXGR  type=Char
+---
+S1 | S1-001 | ALT | 10 | Y | 1 |
+S1 | S1-001 | ALT | 30 |   | 3 | 1
+S1 | S1-002 | ALT | 12 | Y | 0 |
+S1 | S1-002 | ALT | 40 |   | 3 | 2
+---

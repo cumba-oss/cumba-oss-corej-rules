@@ -1,0 +1,64 @@
+Core:
+  Id: "COREJ-SDTM-0049"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AESOC is populated with a value that is not a System\
+  \ Organ Class in the MedDRA dictionary."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+Requirements:
+  Variables:
+    All:
+    - "AESOC"
+Bindings:
+- name: "$aesoc_valid"
+  expression: "valid_external_dictionary_value(AESOC, external_dictionary_type=\"\
+    meddra\", dictionary_term_type=\"SOC\", case_sensitive=false)"
+Check:
+  expression: >-
+    not empty(AESOC) and $aesoc_valid == false
+Outcome:
+  Message: "AESOC is not a System Organ Class in the MedDRA dictionary; AESOC is the\
+    \ dictionary-derived primary system organ class and must hold a MedDRA primary\
+    \ system organ class of the version declared for the study."
+Source:
+  Class: "Events"
+  Domain: "AE"
+  Variable: "AESOC"
+  Plain_Text: "A populated AESOC must be a System Organ Class of the MedDRA dictionary."
+  Severity: "Error"
+  Rationale: "The Controlled Terms column names an external dictionary and the cell\
+    \ names the hierarchy level, so the value must be valid in that dictionary at\
+    \ that level. Assumption 12 (3.4 p. 140:24–25) confirms the ten MedDRA variables\
+    \ apply to MedDRA-coded submissions only. Runs only where the MedDRA dictionary\
+    \ is loaded (gated on dictionary_available; skips otherwise)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0049"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0049"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0049"
+        Version: "1"
+      Version: "1.0"

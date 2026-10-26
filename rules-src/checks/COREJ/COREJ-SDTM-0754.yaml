@@ -1,0 +1,79 @@
+Core:
+  Id: "COREJ-SDTM-0754"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the LB dataset does not contain one or more of LBCAT,\
+  \ LBORRES, LBORRESU, LBORNRLO, LBORNRHI, LBSTRESC, LBSTRESN, LBSTRESU, LBSTNRLO,\
+  \ LBSTNRHI, LBNRIND, VISITNUM and LBDTC."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "LB"
+Bindings:
+- name: "$dataset_variables"
+  expression: "get_column_order_from_dataset()"
+- name: "$dataset_variables_upper"
+  expression: "upper($dataset_variables)"
+- name: "$missing_expected_variables"
+  expression: "minus([\"LBCAT\", \"LBORRES\", \"LBORRESU\", \"LBORNRLO\", \"LBORNRHI\"\
+    , \"LBSTRESC\", \"LBSTRESN\", \"LBSTRESU\", \"LBSTNRLO\", \"LBSTNRHI\", \"LBNRIND\"\
+    , \"VISITNUM\", \"LBDTC\"], subtract=$dataset_variables_upper)"
+Check:
+  expression: >-
+    ds_exists("LB") and not empty($missing_expected_variables)
+Outcome:
+  Message: "LB lacks the Expected variable(s) this finding lists, out of LBCAT, LBORRES,\
+    \ LBORRESU, LBORNRLO, LBORNRHI, LBSTRESC, LBSTRESN, LBSTRESU, LBSTNRLO, LBSTNRHI,\
+    \ LBNRIND, VISITNUM and LBDTC; a column for an expected variable must still be\
+    \ included in the dataset when the study does not include the data item."
+  Output_Variables:
+  - "!$dataset_variables_upper"
+Source:
+  Class: "Findings"
+  Domain: "LB"
+  Variable: "LBCAT, LBORRES, LBORRESU, LBORNRLO, LBORNRHI, LBSTRESC, LBSTRESN, LBSTRESU,\
+    \ LBSTNRLO, LBSTNRHI, LBNRIND, VISITNUM, LBDTC"
+  Plain_Text: "The LB dataset must carry, as columns, LBCAT, LBORRES, LBORRESU, LBORNRLO,\
+    \ LBORNRHI, LBSTRESC, LBSTRESN, LBSTRESU, LBSTNRLO, LBSTNRHI, LBNRIND, VISITNUM\
+    \ and LBDTC — the thirteen variables the LB table gives Core Exp in SDTMIG 3.2,\
+    \ 3.3 and 3.4 — populated or not."
+  Severity: "Error"
+  Rationale: "The LB table's Exp designations are a statement the IG makes Library-free.\
+    \ A presence assertion, so no Requirements gate on the reported columns (S3, REQ-1a);\
+    \ one finding per dataset naming the absent columns through $missing_expected_variables.\
+    \ Shape COREJ-SDTM-0116's (the ds_exists anchor so the rule derives Dataset).\
+    \ The Exp subjects this reporter covers Library-free: LBSTRESC (0714), LBSTRESN\
+    \ (0715), LBCAT (0711), VISITNUM (0752) are also read ungated with Message folded;\
+    \ LBORRES (0726/0727) likewise. It fires on IG example tables that omit an Exp\
+    \ column (Q119, open): 3.4 Examples 4 and 5 (no LBORNRLO/LBORNRHI/LBSTNRLO/LBSTNRHI/LBNRIND),\
+    \ the §4.5.1.3 and §4.4.5 fragments of every version, and — read literally — Example\
+    \ 3 of every version, whose header prints LBSTRNHI for LBSTNRHI (sweep LB-i8;\
+    \ 3.4 p. 247:235, 3.3 p. 199:57, 3.2 p. 187:41)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0754"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0754"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0754"
+        Version: "1"
+      Version: "1.0"

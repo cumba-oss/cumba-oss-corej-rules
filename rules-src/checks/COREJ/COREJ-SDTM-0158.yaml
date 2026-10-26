@@ -1,0 +1,80 @@
+Core:
+  Id: "COREJ-SDTM-0158"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MHDY is populated, the date portions of MHDTC and\
+  \ of the subject's RFSTDTC in DM are both complete, and MHDY differs from the study\
+  \ day the SDTM study-day algorithm derives from them."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MH"
+Requirements:
+  Variables:
+    All:
+    - "MHDY"
+    - "MHDTC"
+    - "USUBJID"
+    - "DM.RFSTDTC"
+    All_Or_None:
+    - - "USUBJID"
+      - "DM.USUBJID"
+  Datasets:
+  - "DM"
+Match_Datasets:
+- Name: "DM"
+  Keys:
+  - "USUBJID"
+Bindings:
+- name: "$value_dy_algorithm"
+  expression: "dy(MHDTC, DM.RFSTDTC)"
+Check:
+  expression: >-
+    not empty(MHDY) and is_complete_date_part(MHDTC) and is_complete_date_part(DM.RFSTDTC) and MHDY
+    != $value_dy_algorithm
+Outcome:
+  Message: "MHDY differs from the study day derived from MHDTC and the subject's RFSTDTC;\
+    \ the study day of medical history collection should be the date portion of MHDTC\
+    \ minus the date portion of RFSTDTC, plus one when on or after RFSTDTC, with no\
+    \ day 0."
+Source:
+  Class: "Events"
+  Domain: "MH"
+  Variable: "MHDY, MHDTC, USUBJID, DM.RFSTDTC"
+  Plain_Text: "Where MHDTC and the subject's DM.RFSTDTC are both complete dates, a\
+    \ populated MHDY must equal the study day the IG's algorithm derives from them\
+    \ — a non-zero integer."
+  Severity: "Error"
+  Rationale: "The cell fixes the anchor (RFSTDTC) and §4.4.4 the formula; the engine's\
+    \ dy() is that formula, so zero and non-integer values fail it as a consequence.\
+    \ The IG's own Example 3 is consistent with it (MHDTC = 2006-04-22, MHDY = -5).\
+    \ Keyed to DM on USUBJID (REQ-4, the CG0220 shape); skips without DM (S3) or without\
+    \ DM.RFSTDTC (REQ-5)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0158"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0158"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0158"
+        Version: "1"
+      Version: "1.0"

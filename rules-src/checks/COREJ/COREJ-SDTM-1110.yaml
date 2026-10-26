@@ -1,0 +1,60 @@
+Core:
+  Id: "COREJ-SDTM-1110"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when AGCAT is populated with a value equal, ignoring\
+  \ letter case, to 'AG', to the domain's name ('PROCEDURE AGENTS') or to AGDECOD."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AG"
+Requirements:
+  Variables:
+    All:
+    - "AGCAT"
+Check:
+  expression: >-
+    not empty(AGCAT) and (upper(AGCAT) in ["AG", "PROCEDURE AGENTS"] or upper(AGCAT) ==
+    upper(AGDECOD))
+Outcome:
+  Message: "AGCAT merely restates the domain or AGDECOD; values for AGCAT should not\
+    \ be redundant with the domain name or the dictionary classification provided\
+    \ by AGDECOD."
+Source:
+  Class: "Interventions"
+  Domain: "AG"
+  Variable: "AGCAT"
+  Plain_Text: "AGCAT should not equal the domain code AG, the domain's name, or the\
+    \ dictionary term in AGDECOD."
+  Severity: "Warning"
+  Rationale: "Literal equality is the one observable form of redundant. The domain's\
+    \ name is printed one way in both versions — Procedure Agents (3.4 section title\
+    \ p. 92:8 and dataset label p. 92:13; 3.3 section title p. 86:34 and dataset label\
+    \ p. 86:39) — and the code AG as well (COREJ-SDTM-0058 reads AE's domain code\
+    \ the same way). AG has no --BODSYS, so that arm has nothing to compare. AGDECOD\
+    \ is an OPERAND, ungated: on an absent column it reads empty and the equality\
+    \ is false for a populated AGCAT, so no absent-column verdict is owed. No AGTRT\
+    \ arm (the extraction's R-AG-040 note): §4.2.6 names no --TRT, and the IG ships\
+    \ --TRT == --CAT on purpose for a group question (CM Example 5; AG Example 2's\
+    \ cm.xpt, 3.4 p. 96:21). The AGSCAT half is COREJ-SDTM-1111 (R-5.25)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1110"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1110"
+        Version: "1"
+      Version: "1.0"

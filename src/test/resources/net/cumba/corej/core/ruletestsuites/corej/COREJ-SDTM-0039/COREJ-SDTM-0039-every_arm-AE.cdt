@@ -1,0 +1,37 @@
+#!RuleTest
+#test COREJ-SDTM-0039 expect=violation domain=AE
+#note "Every OR arm: row k populates exactly one member of one of the six text/code pairs (both directions of all six); rows other than 3-4 keep AEDECOD/AEPTCD populated together -> 12, one per row"
+# PIN (lane X01-AE, written before the run, from the Check and the IG).
+#expectViolationCount 12
+dataset AE
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AELLT type=Char
+col AELLTCD type=Num
+col AEDECOD type=Char
+col AEPTCD type=Num
+col AEHLT type=Char
+col AEHLTCD type=Num
+col AEHLGT type=Char
+col AEHLGTCD type=Num
+col AEBODSYS type=Char
+col AEBDSYCD type=Num
+col AESOC type=Char
+col AESOCCD type=Num
+---
+S1 | AE | S1-001 | 1 | HEADACHE | Headache |  | Headache | 10019211 |  |  |  |  |  |  |  | 
+S1 | AE | S1-001 | 2 | HEADACHE |  | 10019211 | Headache | 10019211 |  |  |  |  |  |  |  | 
+S1 | AE | S1-001 | 3 | HEADACHE |  |  | Headache |  |  |  |  |  |  |  |  | 
+S1 | AE | S1-001 | 4 | HEADACHE |  |  |  | 10019211 |  |  |  |  |  |  |  | 
+S1 | AE | S1-001 | 5 | HEADACHE |  |  | Headache | 10019211 | Headaches NEC |  |  |  |  |  |  | 
+S1 | AE | S1-001 | 6 | HEADACHE |  |  | Headache | 10019211 |  | 10019231 |  |  |  |  |  | 
+S1 | AE | S1-001 | 7 | HEADACHE |  |  | Headache | 10019211 |  |  | Headaches |  |  |  |  | 
+S1 | AE | S1-001 | 8 | HEADACHE |  |  | Headache | 10019211 |  |  |  | 10019233 |  |  |  | 
+S1 | AE | S1-001 | 9 | HEADACHE |  |  | Headache | 10019211 |  |  |  |  | Nervous system disorders |  |  | 
+S1 | AE | S1-001 | 10 | HEADACHE |  |  | Headache | 10019211 |  |  |  |  |  | 10029205 |  | 
+S1 | AE | S1-001 | 11 | HEADACHE |  |  | Headache | 10019211 |  |  |  |  |  |  | Nervous system disorders | 
+S1 | AE | S1-001 | 12 | HEADACHE |  |  | Headache | 10019211 |  |  |  |  |  |  |  | 10029205
+---

@@ -1,0 +1,48 @@
+#!RuleTest
+#test COREJ-SDTM-0004 expect=noViolation domain=DM
+#note "Exemption arms: ACTARMCD NOTASSGN, NOTTRT, UNPLAN name no TA arm, so without the exemption each subject's SE elements (SCRN, RI) would fail the prefix test; TA is SDTMIG 3.4 §7.2.1 Example Trial 1 -> silent. Row 4 (arm A, SCRN, RI) is a true prefix."
+#library standard=sdtmig version=3-4
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col ACTARMCD type=Char
+---
+ABC | DM | 001 | NOTASSGN
+ABC | DM | 002 | NOTTRT
+ABC | DM | 003 | UNPLAN
+ABC | DM | 004 | A
+---
+
+dataset SE label="Subject Elements"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SESEQ type=Num
+col ETCD type=Char
+col SESTDTC type=Char
+---
+ABC | SE | 001 | 1 | SCRN | 2006-05-14
+ABC | SE | 001 | 2 | RI   | 2006-05-21
+ABC | SE | 002 | 1 | SCRN | 2006-05-14
+ABC | SE | 002 | 2 | RI   | 2006-05-21
+ABC | SE | 003 | 1 | SCRN | 2006-05-14
+ABC | SE | 003 | 2 | RI   | 2006-05-21
+ABC | SE | 004 | 1 | SCRN | 2006-05-14
+ABC | SE | 004 | 2 | RI   | 2006-05-21
+---
+
+dataset TA label="Trial Arms"
+col STUDYID type=Char
+col DOMAIN type=Char
+col ARMCD type=Char
+col TAETORD type=Num
+col ETCD type=Char
+---
+ABC | TA | A | 1 | SCRN
+ABC | TA | A | 2 | RI
+ABC | TA | A | 3 | A
+ABC | TA | B | 1 | SCRN
+ABC | TA | B | 2 | RI
+ABC | TA | B | 3 | B
+---

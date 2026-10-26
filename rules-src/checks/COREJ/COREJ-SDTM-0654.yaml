@@ -1,0 +1,72 @@
+Core:
+  Id: "COREJ-SDTM-0654"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when VS records of one subject (USUBJID) with the same\
+  \ VISITNUM do not all carry the same VISITDY."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "VS"
+Requirements:
+  Variables:
+    All:
+    - "VISITDY"
+    - "VISITNUM"
+    - "USUBJID"
+Check:
+  expression: >-
+    not empty(VISITNUM) and is_inconsistent_across_dataset(VISITDY, keys=[USUBJID, VISITNUM])
+Outcome:
+  Message: "VISITDY differs between this subject's VS records that share the same\
+    \ VISITNUM; VISITDY is the planned study day of the visit, so one visit of a subject\
+    \ has one planned study day."
+Source:
+  Class: "Findings"
+  Domain: "VS"
+  Variable: "VISITDY"
+  Plain_Text: "A subject's VS records that share VISITNUM must carry the same VISITDY."
+  Severity: "Error"
+  Rationale: "VISITDY is the planned day of the visit: a property of the visit, not\
+    \ of the record. Two planned days for one visit number mean the schedule was mapped\
+    \ inconsistently. Not checked against VSDTC — the actual day is VSDY's (COREJ-SDTM-0642).\
+    \ An empty VISITDY is excluded (an unplanned visit has none, CDISC-CG0225); the\
+    \ row guard keeps empty visit numbers out of one pooled group. Fix pass 3A (lane\
+    \ F3A, 2026-10-09; review R10c H2): the planned day of a visit may differ by arm.\
+    \ TV's structure is \"One Record per Planned Visit per Arm\", and for trials whose\
+    \ visits differ by arm \"ARMCD and ARM should be populated for all records\" (TV\
+    \ Assumption 1, 3.4 p. 408:48–55). Keyed on VISITNUM alone, two subjects of different\
+    \ arms at one visit made the minority arm fire on conforming data. The key is\
+    \ now [USUBJID, VISITNUM]: one subject has one planned arm, so within a subject\
+    \ one visit has one planned day whatever the design. The cost is the cross-subject\
+    \ inconsistency within one arm, which this entry no longer sees (Engine gap).\
+    \ The study-wide form against TV is CDISC-CG0032's, PE COREJ-SDTM-0817's, and\
+    \ a _GENERAL port's. The Check was."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0654"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0654"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0654"
+        Version: "1"
+      Version: "1.0"

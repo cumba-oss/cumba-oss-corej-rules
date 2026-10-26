@@ -1,0 +1,77 @@
+Core:
+  Id: "COREJ-SDTM-0908"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when SU records with the same populated SUTRT and the\
+  \ same SUMODIFY (or, where SUMODIFY is absent, the same SUTRT) do not all carry\
+  \ the same populated SUDECOD."
+Executability: "Partially Executable - Possible Overreporting"
+Scope:
+  Domains:
+    Include:
+    - "SU"
+Requirements:
+  Variables:
+    All:
+    - "SUTRT"
+    - "SUDECOD"
+Check:
+  expression: >-
+    not empty(SUTRT) and (var_exists("SUMODIFY") and is_inconsistent_across_dataset(SUDECOD,
+    keep_missings=true, keys=[SUTRT, SUMODIFY]) or not var_exists("SUMODIFY") and
+    is_inconsistent_across_dataset(SUDECOD, keys=[SUTRT]))
+Outcome:
+  Message: "SUDECOD differs between SU records that share the same SUTRT and SUMODIFY;\
+    \ SUDECOD is the standardized or dictionary-derived text description of SUTRT\
+    \ or SUMODIFY, so records with the same coding input must code to the same standardized\
+    \ substance name."
+Source:
+  Class: "Interventions"
+  Domain: "SU"
+  Variable: "SUTRT, SUDECOD"
+  Plain_Text: "SU records that share the same populated SUTRT and the same SUMODIFY\
+    \ (both empty counts as the same) must carry the same SUDECOD; where SU has no\
+    \ SUMODIFY column, records sharing SUTRT must."
+  Severity: "Error"
+  Rationale: "\"Standardized or dictionary-derived … of X\" and \"derived … from the\
+    \ coding dictionary\" make SUDECOD a function of its coding input, and the input\
+    \ is the modified term where one exists (Q3: the coding key is coalesce(--MODIFY,\
+    \ --TERM)). Keying on SUTRT alone flags the exact case SUMODIFY exists for (R-89).\
+    \ The check groups on the pair (SUTRT, SUMODIFY) because the engine's grouping\
+    \ keys are columns (E-UNIQUE-COMPUTED, as COREJ-SDTM-0037/0381); keep_missings=true\
+    \ keeps the unmodified rows, the commonest shape, in the comparison. Row guard\
+    \ on SUTRT (brief lesson 14, review R9b M1): keep_missings applies to every key\
+    \ member, so without not empty(SUTRT) every record with an empty SUTRT would pool\
+    \ into one group; an empty SUTRT is COREJ-SDTM-0907's finding, not a coding inconsistency.\
+    \ An empty SUDECOD is not compared (the engine excludes blank targets): coding\
+    \ is optional in SU (\"if the sponsor chooses to code\"), so an uncoded record\
+    \ is no defect. Roles: SUDECOD the SUBJECT and SUTRT the KEY, both gated (the\
+    \ rule speaks only of a coded SU); SUMODIFY a KEY whose absence selects the second\
+    \ branch."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0908"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0908"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0908"
+        Version: "1"
+      Version: "1.0"

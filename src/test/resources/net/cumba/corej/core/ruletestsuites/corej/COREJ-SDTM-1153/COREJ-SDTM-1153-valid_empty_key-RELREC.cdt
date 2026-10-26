@@ -1,0 +1,41 @@
+#!RuleTest
+#test COREJ-SDTM-1153 expect=noViolation domain=RELREC
+#note "AE declared ONE: AELNKID A1 once for subject 001; two other AE records of 001 carry no AELNKID and take part in no relationship -> silent (IG: records with the same value of IDVAR)."
+# PIN (lane P02-SPECIAL, written before the run, from the IG): no finding.
+#library standard=sdtmig version=3-4
+dataset RELREC label="Related Records"
+col STUDYID  type=Char label="Study Identifier"
+col RDOMAIN  type=Char label="Related Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col IDVAR    type=Char label="Identifying Variable"
+col IDVARVAL type=Char label="Identifying Variable Value"
+col RELTYPE  type=Char label="Relationship Type"
+col RELID    type=Char label="Relationship Identifier"
+---
+S1 | AE |  | AELNKID  |  | ONE  | R1
+S1 | FA |  | FALNKGRP |  | MANY | R1
+---
+
+dataset AE label="Adverse Events"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col AESEQ   type=Num  label="Sequence Number"
+col AETERM  type=Char label="Reported Term for the Adverse Event"
+col AELNKID type=Char label="Link ID"
+---
+S1 | AE | 001 | 1 | RASH     | A1
+S1 | AE | 001 | 2 | HEADACHE |
+S1 | AE | 001 | 3 | NAUSEA   |
+---
+
+dataset FA label="Findings About"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col FASEQ    type=Num  label="Sequence Number"
+col FALNKGRP type=Char label="Link Group ID"
+---
+S1 | FA | 001 | 1 | A1
+S1 | FA | 001 | 2 | A1
+---

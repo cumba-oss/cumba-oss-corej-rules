@@ -1,0 +1,29 @@
+#!RuleTest
+#test COREJ-SDTM-1154 expect=noViolation domain=SUPPPR
+#note "SDTMIG 3.4 §4.5.3.2 Example 3: PRREAS1 continues the supplemental qualifier PRREAS (label Reason) -> silent (PRREAS is no PR variable: not judged)."
+# PIN (lane P02-SPECIAL, written before the run): no finding.
+#library standard=sdtmig version=3-4
+dataset SUPPPR label="Supplemental Qualifiers for PR"
+col STUDYID  type=Char label="Study Identifier"
+col RDOMAIN  type=Char label="Related Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col IDVAR    type=Char label="Identifying Variable"
+col IDVARVAL type=Char label="Identifying Variable Value"
+col QNAM     type=Char label="Qualifier Variable Name"
+col QLABEL   type=Char label="Qualifier Variable Label"
+col QVAL     type=Char label="Data Value"
+col QORIG    type=Char label="Origin"
+---
+12345 | PR | 99-123 | PRSEQ | 4 | PRREAS  | Reason | 1st ~200 characters of text, split between words | CRF
+12345 | PR | 99-123 | PRSEQ | 4 | PRREAS1 | Reason | remaining characters of text | CRF
+---
+
+dataset PR label="Procedures"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col PRSEQ   type=Num  label="Sequence Number"
+col PRTRT   type=Char label="Reported Name of Procedure"
+---
+12345 | PR | 99-123 | 4 | KIDNEY TRANSPLANT
+---

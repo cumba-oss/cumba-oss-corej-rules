@@ -1,0 +1,24 @@
+#!RuleTest
+#test COREJ-SDTM-0737 expect=violation domain=LB
+#note "SDTMIG 3.3: LBLOBXFL N, LBBLFL N and LBDRVFL U -> one finding per record and variable (3)"
+#library-ref standard=sdtmig version=3-3 ct=sdtmct-2025-09-26
+#runLevel Info
+#expectViolationCount 3
+#expectViolationAt row=1
+#expectViolationAt row=2
+#expectViolationAt row=3
+dataset LB
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col LBSEQ    type=Num
+col LBTESTCD type=Char
+col LBLOBXFL type=Char
+col LBBLFL   type=Char
+col LBDRVFL  type=Char
+---
+S1 | LB | S1-001 | 1 | ALB | N |  | 
+S1 | LB | S1-001 | 2 | ALP |  | N | 
+S1 | LB | S1-001 | 3 | CRP |  |  | U
+S1 | LB | S1-001 | 4 | WBC | Y | Y | Y
+---

@@ -1,0 +1,65 @@
+Core:
+  Id: "COREJ-SDTM-0033"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable of the AE dataset is neither in the SDTM\
+  \ model's variable list for the Events class (identifiers, timing variables and\
+  \ Events qualifiers) nor in the SDTMIG AE specification table."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+Bindings:
+- name: "$model_variables"
+  expression: "get_model_column_order()"
+- name: "$ig_variables"
+  expression: "get_dataset_filtered_variables()"
+Check:
+  expression: >-
+    upper(varname()) not in upper($model_variables) and upper(varname()) not in upper($ig_variables)
+Outcome:
+  Message: "This AE variable is neither an SDTM model variable of the Events class\
+    \ nor an AE specification variable; a sponsor variable belongs in SUPPAE, and\
+    \ only identifiers, timing variables and Events-class qualifiers may be added\
+    \ to AE."
+Source:
+  Class: "Events"
+  Domain: "AE"
+  Plain_Text: "A column of the AE dataset must be an SDTM Identifier, an SDTM Timing\
+    \ variable, or a qualifier of the SDTM Events general observation class, as the\
+    \ model and the AE specification list them."
+  Severity: "Error"
+  Rationale: "The AE specification table alone is the wrong whitelist: the IG's own\
+    \ Example 5 (p. 142:22) ships AELAT, an Events-class qualifier absent from the\
+    \ 60-row table. The closed set is the model class list plus the IG table — which\
+    \ is exactly the counterpart's two bindings. Assumption 10's \"They are the only\
+    \ qualifiers from the SDTM Events class not in the AE domain\" is false (14 are\
+    \ absent, sweep finding AE-1), so the table cannot be read as exhaustive."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0033"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0033"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0033"
+        Version: "1"
+      Version: "1.0"

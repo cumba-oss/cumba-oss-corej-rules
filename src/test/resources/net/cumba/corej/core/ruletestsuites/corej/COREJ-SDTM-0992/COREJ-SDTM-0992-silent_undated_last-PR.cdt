@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-SDTM-0992 expect=noViolation domain=PR
+#note "SDTMIG 3.2 Example 3 shape: PRSEQ 1 dated, PRSEQ 2 undated (nulls placed last)"
+# PIN (lane S08-SU-PR, written before the run): nulls="last" puts the undated PRSEQ 2 after the dated PRSEQ 1 -> sorted -> 0.
+#library-ref standard=sdtmig version=3-3
+#expectViolationCount 0
+dataset PR
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col PRSEQ    type=Num
+col PRTRT    type=Char
+col PRSTDTC  type=Char
+---
+XYZ | PR | XYZ789-002 | 1 | Endoscopy | 2010-12-12
+XYZ | PR | XYZ789-002 | 2 | Walk test | 
+---

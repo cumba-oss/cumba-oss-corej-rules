@@ -1,0 +1,35 @@
+#!RuleTest
+#test COREJ-SDTM-0874 expect=violation domain=EG
+#note "EGDTC 2003-12-10 lies inside the TREATMENT element but EPOCH is SCREENING (row 2) -> fires; matching epochs and the element-boundary date are silent"
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset EG
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col EGSEQ    type=Num
+col EGTESTCD type=Char
+col EGDTC    type=Char
+col EPOCH    type=Char
+---
+S1 | EG | S1-001 | 1 | QTAG | 2003-11-15 | SCREENING
+S1 | EG | S1-001 | 2 | QTAG | 2003-12-10 | SCREENING
+S1 | EG | S1-001 | 3 | QTAG | 2003-12-12 | TREATMENT
+S1 | EG | S1-001 | 4 | QTAG | 2003-11-28 | TREATMENT
+---
+dataset SE
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col SESEQ   type=Num
+col ETCD    type=Char
+col ELEMENT type=Char
+col SESTDTC type=Char
+col SEENDTC type=Char
+col EPOCH   type=Char
+col TAETORD type=Num
+---
+S1 | SE | S1-001 | 1 | SCRN | Screening | 2003-11-01 | 2003-11-28 | SCREENING | 1
+S1 | SE | S1-001 | 2 | TRT | Treatment | 2003-11-28 | 2003-12-31 | TREATMENT | 2
+---

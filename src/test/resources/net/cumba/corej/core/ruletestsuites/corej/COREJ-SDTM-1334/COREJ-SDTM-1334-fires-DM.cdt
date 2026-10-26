@@ -1,0 +1,16 @@
+#!RuleTest
+#test COREJ-SDTM-1334 expect=violation domain=DM
+#note "Row 1 fires; row 3 was assigned."
+#library standard=sdtmig version=3-4
+#expectViolationCount 1
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col ARMCD type=Char
+col ARMNRS type=Char
+---
+ABC | DM | 001 | A | SCREEN FAILURE
+ABC | DM | 002 |  | NOT ASSIGNED
+ABC | DM | 003 | A | ASSIGNED, NOT TREATED
+---

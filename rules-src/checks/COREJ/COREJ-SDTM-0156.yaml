@@ -1,0 +1,60 @@
+Core:
+  Id: "COREJ-SDTM-0156"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MHDTC, MHSTDTC or MHENDTC (one finding per record\
+  \ and variable) is populated with a value that is not a valid ISO 8601 date/time\
+  \ or interval."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MH"
+Check:
+  expression: >-
+    upper(varname()) in ["MHDTC", "MHSTDTC", "MHENDTC"] and not empty(value()) and not
+    is_valid_date(value())
+Outcome:
+  Message: "This date/time variable (MHDTC, MHSTDTC or MHENDTC) is not a valid ISO\
+    \ 8601 date/time; the collection, start and end date/times of a medical history\
+    \ event must be represented in ISO 8601 character format."
+Source:
+  Class: "Events"
+  Domain: "MH"
+  Variable: "MHDTC, MHSTDTC, MHENDTC"
+  Plain_Text: "MHDTC, MHSTDTC and MHENDTC, when populated, must be valid ISO 8601\
+    \ date/time values or intervals."
+  Severity: "Error"
+  Rationale: "The Controlled Terms column names a format, which is a validity rule.\
+    \ The IG's own Example 5 violates it — row 1 carries MHDTC = \"2019-011-02\" (3.4\
+    \ p. 178:13–14), a three-digit month — which is the argument that the check earns\
+    \ its place. The source's varname() dispatch is kept (R-5.25: each variable's\
+    \ finding names its variable); an empty value is not tested, and a variable the\
+    \ dataset lacks is not visited."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0156"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0156"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0156"
+        Version: "1"
+      Version: "1.0"

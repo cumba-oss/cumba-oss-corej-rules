@@ -1,0 +1,68 @@
+Core:
+  Id: "COREJ-SDTM-0561"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ECPSTRG is populated and ECPSTRGU is empty or absent\
+  \ on the same EC record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EC"
+Requirements:
+  Variables:
+    All:
+    - "ECPSTRG"
+Check:
+  expression: >-
+    not empty(ECPSTRG) and empty(ECPSTRGU)
+Outcome:
+  Message: "ECPSTRG is populated but ECPSTRGU is empty; ECPSTRGU is the unit for ECPSTRG,\
+    \ so a pharmaceutical strength must be given with its unit."
+  Message_Folded: "ECPSTRGU absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: ECPSTRG is populated\
+    \ but ECPSTRGU is empty; ECPSTRGU is the unit for ECPSTRG, so a pharmaceutical\
+    \ strength must be given with its unit."
+Source:
+  Class: "Interventions"
+  Domain: "EC"
+  Variable: "ECPSTRGU"
+  Plain_Text: "Where ECPSTRG is populated, ECPSTRGU must be populated."
+  Severity: "Error"
+  Rationale: "A strength \"per dosage unit, per unit of volume, or per unit of weight\"\
+    \ is meaningless without the unit, and EC Example 7 derives the EX dose from it\
+    \ (99 mL × 5.5 mg/mL, 3.4 p. 117:65). The converse is not stated and not authored.\
+    \ The sweep (R-EC-021, anti-rule 8) says Example 7 row 6 ships ECPSTRGU with ECPSTRG\
+    \ empty; the render of 3.4 p. 118 shows row 6 carries ECPSTRG = 4.12 (both text\
+    \ layers agree), so that observation is wrong and nothing in the examples tests\
+    \ the converse. Roles: ECPSTRG a TRIGGER read by a positive leaf, gated (R-4.11);\
+    \ ECPSTRGU the SUBJECT, verdict 2-1, its leaf empty(ECPSTRGU) a live fold trigger\
+    \ — read ungated with Message folded (R-4.11c). Walked: Example 7 rows 2, 4, 6\
+    \ (5.5/4.12/4.12 with mg/mL), all three versions — no finding."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0561"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0561"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0561"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-ADAM-0250 expect=violation domain=ADLB
+# R6 probe (multi-family, y). AVALCAT1/AVALCA1N one-to-one within PARAMCD; CRIT2FL Y -> 1 and 0 (rows 0,1) AND, reverse, CRIT2FN 0 -> Y and N (rows 1,2): rows 0-2 fire, 3 findings (FX-ADAM 2026-10-22: the count added; the note named one direction only). Other families absent.
+#expectViolationCount 3
+dataset ADLB
+col STUDYID  type=Char
+col USUBJID  type=Char
+col PARAMCD  type=Char
+col AVAL     type=Num
+col AVALCAT1 type=Char
+col AVALCA1N type=Num
+col CRIT2FL  type=Char
+col CRIT2FN  type=Num
+---
+S1 | S1-001 | ALT | 10 | Low  | 1 | Y | 1
+S1 | S1-002 | ALT | 50 | High | 2 | Y | 0
+S1 | S1-003 | ALT | 12 | Low  | 1 | N | 0
+---

@@ -1,0 +1,36 @@
+#!RuleTest
+#test COREJ-ADAM-0145 expect=noViolation domain=ADLB
+# ADaMIG 1.3 §4.1 Example 5, Table 4.1.5 rows 1-6 (BDS) with Table 4.1.4 (ADSL); STUDYID/PARAMCD/AVAL added (not printed)
+# TRTP = TRT01P/TRT02P of the subject; empty on the pre-period rows.
+dataset ADLB
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL type=Num
+col APERIOD type=Num
+col ADT type=Date
+col TRTP type=Char
+col TRT01P type=Char
+col TRT02P type=Char
+---
+S1 | 1001 | P1 |  |  | 2007-08-10 |  | Drug X 5 mg | Drug X 5 mg
+S1 | 1001 | P1 |  | 1 | 2007-08-14 | Drug X 5 mg | Drug X 5 mg | Drug X 5 mg
+S1 | 1001 | P1 |  | 2 | 2007-09-21 | Drug X 5 mg | Drug X 5 mg | Drug X 5 mg
+S1 | 1002 | P1 |  |  | 2007-07-01 |  | Placebo | Drug X 5 mg
+S1 | 1002 | P1 |  | 1 | 2007-07-05 | Placebo | Placebo | Drug X 5 mg
+S1 | 1002 | P1 |  | 2 | 2007-08-17 | Drug X 5 mg | Placebo | Drug X 5 mg
+---
+dataset ADSL
+col STUDYID type=Char
+col USUBJID type=Char
+col TRTSEQP type=Char
+col TRT01P type=Char
+col TRT02P type=Char
+col TR01SDT type=Date
+col TR01EDT type=Date
+col TR02SDT type=Date
+col TR02EDT type=Date
+---
+S1 | 1001 | Drug X 5 mg - Drug X 5 mg | Drug X 5 mg | Drug X 5 mg | 2007-08-14 | 2007-09-20 | 2007-09-21 | 2008-03-15
+S1 | 1002 | Placebo - Drug X 5 mg | Placebo | Drug X 5 mg | 2007-07-05 | 2007-08-15 | 2007-08-17 | 2008-02-04
+---

@@ -1,0 +1,86 @@
+Core:
+  Id: "COREJ-SDTM-0772"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when LBORRES holds a numeric value and LBORRESU is empty\
+  \ although another LB record of the same LBTESTCD carries LBORRESU."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "LB"
+Requirements:
+  Variables:
+    All:
+    - "LBORRES"
+    - "LBORRESU"
+    - "LBTESTCD"
+Bindings:
+- name: "$units_for_test"
+  expression: "record_count(group=[LBTESTCD], filter=(not empty(LBORRESU)))"
+Check:
+  expression: >-
+    not empty(LBORRES) and is_numeric(LBORRES) and empty(LBORRESU) and $units_for_test >= 1
+Outcome:
+  Message: "LBORRESU is empty although LBORRES holds a numeric value and the same\
+    \ test (LBTESTCD) carries a unit in LBORRESU on another record; a numeric LBORRES\
+    \ should carry its unit in LBORRESU."
+  Message_Folded: "LBORRESU not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: LBORRESU is empty although LBORRES\
+    \ holds a numeric value and the same test (LBTESTCD) carries a unit in LBORRESU\
+    \ on another record; a numeric LBORRES should carry its unit in LBORRESU."
+Source:
+  Class: "Findings"
+  Domain: "LB"
+  Variable: "LBORRESU, LBORRES"
+  Plain_Text: "Where LBORRES is numeric and the same test carries an original unit\
+    \ on another record, LBORRESU should be populated."
+  Severity: "Warning"
+  Rationale: "A numeric lab result without a unit cannot be compared or converted.\
+    \ As VS COREJ-SDTM-0616 and EG COREJ-SDTM-0012: the cell defines the unit and\
+    \ states no dependency, so the entry takes their rung (Q172, 2026-10-23). But\
+    \ not their Check. VS's not empty(VSORRES) and is_numeric(VSORRES) and empty(VSORRESU)\
+    \ reports the IG's own conforming LB data: the urine pH record (3.4 Example 1\
+    \ row 14, 3.3/3.2 Example 1 row 8) carries LBORRES = \"7.5\" and no unit, because\
+    \ pH has none — and lab panels hold other dimensionless numeric tests (specific\
+    \ gravity, ratios). So the trigger is narrowed to a test that has a unit: another\
+    \ record of the same LBTESTCD carries LBORRESU (the counterpart CDISC-CG9684's\
+    \ condition). A dimensionless test never has one and is never reported; a unit\
+    \ dropped from one record of a test that carries it elsewhere is. Roles: LBORRES\
+    \ a TRIGGER read by positive leaves (is_numeric, no typed position), gated; LBTESTCD\
+    \ a KEY of the record count, gated (Core Req); LBORRESU the SUBJECT, gated — verdict\
+    \ 2-1′: with no LBORRESU column no test can carry a unit, so the rule cannot speak,\
+    \ and the absence is reported by COREJ-SDTM-0754 (Library-free, every version\
+    \ this rule ships into) and 0115; Message folded reports the column present and\
+    \ blank on every record (which, by the same reasoning, never prints: the rest\
+    \ of the condition needs a unit somewhere). The verdict depends on Q119 as EC\
+    \ 0571's does: under Q119 (b) 0754 would be held and only the Library-backed 0115\
+    \ would report the absence."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0772"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0772"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0772"
+        Version: "1"
+      Version: "1.0"

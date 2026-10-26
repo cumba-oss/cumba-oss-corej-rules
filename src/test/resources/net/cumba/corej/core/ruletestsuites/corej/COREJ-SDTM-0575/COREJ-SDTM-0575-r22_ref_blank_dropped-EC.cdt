@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SDTM-0575 expect=violation domain=EC
+# S06 RE-PIN (lane S06-EXPOSURE, 2026-10-22): fix pass 3 (lane F3B, catalog EC.md 0575 Rationale) added keep_missings=true BECAUSE of this P22-2 measurement: a blank ECTPTREF now keys a group of its own, so ECTPTNUM 1 => MORNING, MORNING, EVENING is inconsistent and the minority row 3 fires -> 1. The P22 pin below recorded the pre-fix under-report.
+#expectViolationCount 1
+#expectViolationAt row=3
+# P22 PIN (lane P22, written before the run): the same inconsistency on rows whose ECTPTREF is blank (ECTPTREF populated on row 4) -> the blank key drops their group
+#   (no keep_missings, DROP_MISSING_KEYS) -> clean (an under-report, contrast EX 0493's keep_missings=true).
+dataset EC
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col ECSEQ    type=Num
+col ECTRT    type=Char
+col ECTPT    type=Char
+col ECTPTNUM type=Num
+col ECELTM   type=Char
+col ECTPTREF type=Char
+---
+S1 | EC | S1-001 | 1 | KIT 1 | MORNING | 1 |  | 
+S1 | EC | S1-002 | 1 | KIT 1 | MORNING | 1 |  | 
+S1 | EC | S1-003 | 1 | KIT 1 | EVENING | 1 |  | 
+S1 | EC | S1-001 | 2 | KIT 1 | EVENING | 2 |  | WAKE
+---

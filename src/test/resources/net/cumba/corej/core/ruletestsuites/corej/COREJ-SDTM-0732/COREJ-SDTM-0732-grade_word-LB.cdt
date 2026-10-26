@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-0732 expect=violation domain=LB
+#note "Row 1 LBTOXGR GRADE 2 and row 2 grade 3 (case-folded) -> 2; the number alone (row 3) silent"
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset LB
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col LBSEQ    type=Num
+col LBTESTCD type=Char
+col LBTOX    type=Char
+col LBTOXGR  type=Char
+---
+S1 | LB | S1-001 | 1 | CA | HYPERCALCEMIA | GRADE 2
+S1 | LB | S1-001 | 2 | CA | HYPERCALCEMIA | grade 3
+S1 | LB | S1-001 | 3 | CA | HYPERCALCEMIA | 2
+---

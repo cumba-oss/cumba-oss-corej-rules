@@ -1,0 +1,65 @@
+Core:
+  Id: "COREJ-SDTM-0055"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when AEBODSYS is empty on an AE record."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+Requirements:
+  Variables:
+    All:
+    - "AEBODSYS"
+Check:
+  expression: >-
+    empty(AEBODSYS)
+Outcome:
+  Message: "AEBODSYS is empty on this AE record; the body system or organ class from\
+    \ the coding dictionary should be populated for every adverse event, as the IG\
+    \ expects."
+  Message_Folded: "AEBODSYS not populated in any record of the dataset: AEBODSYS is\
+    \ empty on this AE record; the body system or organ class from the coding dictionary\
+    \ should be populated for every adverse event, as the IG expects."
+Source:
+  Class: "Events"
+  Domain: "AE"
+  Variable: "AEBODSYS"
+  Plain_Text: "AEBODSYS is expected to be populated on every AE record."
+  Severity: "Warning"
+  Rationale: "A population expectation on values, stated over and above the Core Exp\
+    \ designation (which governs the column's presence). The counterpart demands all\
+    \ twelve MedDRA variables populated whenever AETERM is, which the IG does not\
+    \ state (the other eleven are Core Exp columns, not per-record obligations); only\
+    \ the AEBODSYS leg is IG-backed. Gated on the column: an absent AEBODSYS is the\
+    \ Core Exp reporter's finding (COREJ-SDTM-0115; Library-free 0116), not this rule's\
+    \ — REQ-9's 2-1′."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0055"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0055"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0055"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,75 @@
+Core:
+  Id: "COREJ-SDTM-1134"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an element appears in more than one arm of the Trial\
+  \ Arms (TA) dataset and its description (ELEMENT) contains the name or code of an\
+  \ arm, names and codes of fewer than three characters not being probed."
+Executability: "Partially Executable - Possible Overreporting"
+Scope:
+  Domains:
+    Include:
+    - "TE"
+Requirements:
+  Variables:
+    All:
+    - "ETCD"
+    - "ELEMENT"
+  Datasets:
+  - "TA"
+Bindings:
+- name: "$arms"
+  expression: "union(distinct(upper(ARM), domain=\"TA\", filter=(len(ARM) >= 3)),\
+    \ distinct(upper(ARMCD), domain=\"TA\", filter=(len(ARMCD) >= 3)))"
+- name: "$element_arms"
+  expression: "distinct(ARMCD, domain=\"TA\", group=[ETCD], filter=(not empty(ARMCD)))"
+Check:
+  expression: >-
+    count($element_arms) > 1 and contains_any(upper(ELEMENT), $arms)
+Outcome:
+  Message: "The element (ETCD) appears in more than one arm of TA and ELEMENT names\
+    \ an arm (its ARM or ARMCD); the description of an element shared by several arms\
+    \ must not refer to any arm."
+  Output_Variables:
+  - "ETCD"
+Source:
+  Class: "Trial Design"
+  Domain: "TE"
+  Variable: "ELEMENT"
+  Plain_Text: "An element that appears in more than one arm of TA has a description\
+    \ (ELEMENT) that refers to no arm; an element of one arm only may be named after\
+    \ it."
+  Severity: "Error"
+  Rationale: "The condition — the element appears in more than one arm — is read from\
+    \ TA (the distinct ARMCD values of TA's records with this ETCD), so the rule needs\
+    \ TA (S3). An element of one arm only may be named after it: TE Example 1's Placebo\
+    \ element belongs to the arm Placebo alone and is no finding. ELEMENT and ETCD\
+    \ are Req in TE (verdict 2-1′, gated). Roles: ELEMENT the SUBJECT, ETCD the KEY\
+    \ into TA."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1134"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1134"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1134"
+        Version: "1"
+      Version: "1.0"

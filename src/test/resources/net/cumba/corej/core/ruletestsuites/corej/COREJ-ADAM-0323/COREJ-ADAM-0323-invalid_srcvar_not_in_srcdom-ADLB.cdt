@@ -1,0 +1,25 @@
+#!RuleTest
+#test COREJ-ADAM-0323 expect=violation domain=ADLB
+# R6 probe. LB loaded (no SUPPLB). Row 0 SRCDOM=LB SRCVAR=LBORRES ok; row 1 SRCVAR=LBXXX fires; row 2 SRCDOM=AE (not loaded) silent.
+#expectViolationCount 1
+dataset ADLB
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL    type=Num
+col SRCDOM  type=Char
+col SRCVAR  type=Char
+---
+S1 | S1-001 | ALT | 10 | LB | LBORRES
+S1 | S1-001 | AST | 11 | LB | LBXXX
+S1 | S1-001 | HR  | 70 | AE | AETERM
+---
+
+dataset LB
+col STUDYID type=Char
+col USUBJID type=Char
+col LBTESTCD type=Char
+col LBORRES type=Char
+---
+S1 | S1-001 | ALT | 10
+---

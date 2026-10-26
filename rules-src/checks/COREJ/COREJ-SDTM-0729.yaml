@@ -1,0 +1,64 @@
+Core:
+  Id: "COREJ-SDTM-0729"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when LBLOINC is populated with a value that is not a\
+  \ valid code in the LOINC dictionary."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "LB"
+Requirements:
+  Variables:
+    All:
+    - "LBLOINC"
+Bindings:
+- name: "$lbloinc_valid"
+  expression: "valid_external_dictionary_code(LBLOINC, external_dictionary_type=\"\
+    loinc\", dictionary_term_type=\"LOINC\")"
+Check:
+  expression: >-
+    not empty(LBLOINC) and $lbloinc_valid == false
+Outcome:
+  Message: "LBLOINC is not a valid LOINC code; LBLOINC holds the code for the lab\
+    \ test from the LOINC code system, so its value must be a LOINC code of the version\
+    \ declared for the study."
+Source:
+  Class: "Findings"
+  Domain: "LB"
+  Variable: "LBLOINC"
+  Plain_Text: "A populated LBLOINC must be a code of the LOINC code system."
+  Severity: "Error"
+  Rationale: "The cell names the code system, so a value outside it identifies no\
+    \ test. Runs only where a LOINC dictionary is loaded: the engine gates valid_external_dictionary_code\
+    \ on dictionary_available, so without it the rule SKIPS rather than passes. LBLOINC\
+    \ is bound to LOINC in LB only (sweep LB-REF-1: MBLOINC and MSLOINC carry no binding),\
+    \ so this entry is not generalised to --LOINC."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0729"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0729"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0729"
+        Version: "1"
+      Version: "1.0"

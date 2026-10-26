@@ -1,0 +1,53 @@
+Core:
+  Id: "COREJ-ADAM-0161"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a BDS dataset contains TRTA and the planned pooled\
+  \ treatment TRTPGy but not the actual pooled treatment TRTAGy for the same pooling\
+  \ scheme."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "TRTA"
+Check:
+  expression: >-
+    var_exists("TRTPGy") and not var_exists("TRTAGy")
+Outcome:
+  Message: "TRTPGy and TRTA are present but TRTAGy is absent; TRTAGy is required when\
+    \ TRTPGy and TRTA are both present."
+wildcards:
+  "y":
+    min: 1
+    max: 99
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "TRTAGy, TRTPGy, TRTA"
+  Plain_Text: "Where a BDS dataset carries TRTPGy and TRTA, it must carry TRTAGy for\
+    \ the same pooling scheme."
+  Severity: "Error"
+  Rationale: "A pooled analysis by actual treatment needs the actual pooling once\
+    \ both inputs exist; the record-level twin of COREJ-ADAM-0030."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0161"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0161"
+        Version: "1"
+      Version: "1.0"

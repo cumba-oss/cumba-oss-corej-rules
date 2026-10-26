@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-0553 expect=violation domain=EC
+# P22 PIN (lane P22, written before the run): Row 3: PERFORMED, ECPRESP Y, ECOCCUR empty, ECSTAT empty -> 1. Not: row 2 (SCHEDULED, the F2 exemption), row 4 (ECSTAT NOT DONE),
+#   row 1 (ECOCCUR Y). ECOCCUR is populated on row 1, so no collapse.
+#expectViolationCount 1
+#expectViolationAt row=3
+dataset EC
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col ECSEQ   type=Num
+col ECTRT   type=Char
+col ECMOOD  type=Char
+col ECPRESP type=Char
+col ECOCCUR type=Char
+col ECSTAT  type=Char
+---
+S1 | EC | S1-001 | 1 | DRUG W | PERFORMED | Y | Y | 
+S1 | EC | S1-001 | 2 | DRUG W | SCHEDULED | Y |  | 
+S1 | EC | S1-001 | 3 | DRUG W | PERFORMED | Y |  | 
+S1 | EC | S1-001 | 4 | DRUG W | PERFORMED | Y |  | NOT DONE
+---

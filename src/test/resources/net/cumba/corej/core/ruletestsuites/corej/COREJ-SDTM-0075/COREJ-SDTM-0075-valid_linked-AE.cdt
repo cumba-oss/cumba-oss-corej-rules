@@ -1,0 +1,28 @@
+#!RuleTest
+#test COREJ-SDTM-0075 expect=noViolation domain=AE
+#note "AECONTRT Y on AESEQ 1 has its RELREC AESEQ link; AESEQ 2 AECONTRT N needs none -> silent"
+# PIN (lane X01-AE, written before the run, from the Check and the IG).
+dataset AE
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AECONTRT type=Char
+---
+S1 | AE | S1-001 | 1 | HEADACHE | Y
+S1 | AE | S1-001 | 2 | NAUSEA | N
+---
+
+dataset RELREC
+col STUDYID type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col IDVAR type=Char
+col IDVARVAL type=Char
+col RELTYPE type=Char
+col RELID type=Char
+---
+S1 | AE | S1-001 | AESEQ | 1 |  | R1
+S1 | CM | S1-001 | CMSEQ | 1 |  | R1
+---

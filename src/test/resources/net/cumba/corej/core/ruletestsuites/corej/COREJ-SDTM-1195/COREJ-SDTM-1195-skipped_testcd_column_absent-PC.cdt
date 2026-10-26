@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-SDTM-1195 expect=skipped domain=PC
+#note "Retargeted from the source's LB case to PC (LB is outside this entry's scope). PCTESTCD column absent: Requirements.Variables.All [--STRESC, --STRESU, --TESTCD] skips the rule with the reason named, since without the test code there is no test to group by. Discriminating: without the gate the absent PCTESTCD reads as one constant value, both rows fall into one group (same PCSPEC), PCSTRESU is populated on row 1, and row 2 (numeric PCSTRESC, PCSTRESU empty) would be reported."
+#runLevel Info
+#library standard=sdtmig version=3-4
+dataset PC class=FINDINGS label="Pharmacokinetics Concentrations"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col PCSEQ    type=Num label="Sequence Number"
+col PCSPEC   type=Char label="Specimen Type"
+col PCSTRESC type=Char label="Character Result/Finding in Std Format"
+col PCSTRESU type=Char label="Standard Units"
+---
+S1 | PC | 001 | 1 | SERUM | 5.5 | mmol/L
+S1 | PC | 002 | 1 | SERUM | 6.1 |
+---

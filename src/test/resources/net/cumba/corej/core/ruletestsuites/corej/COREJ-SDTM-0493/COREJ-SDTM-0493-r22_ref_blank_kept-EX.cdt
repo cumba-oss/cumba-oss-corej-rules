@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-0493 expect=violation domain=EX
+# P22 PIN (lane P22, written before the run): Follow-up, the EX mirror of EC 0575/ref_blank_dropped: EXTPTREF blank on the three rows, EXTPTNUM 1 carries MORNING, MORNING,
+#   EVENING -> keep_missings=true keeps the blank-keyed group -> the minority row 3 -> 1.
+#expectViolationCount 1
+#expectViolationAt row=3
+dataset EX
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col EXSEQ    type=Num
+col EXTRT    type=Char
+col EXTPT    type=Char
+col EXTPTNUM type=Num
+col EXTPTREF type=Char
+---
+S1 | EX | S1-001 | 1 | DRUG A | MORNING | 1 | 
+S1 | EX | S1-002 | 1 | DRUG A | MORNING | 1 | 
+S1 | EX | S1-003 | 1 | DRUG A | EVENING | 1 | 
+S1 | EX | S1-001 | 2 | DRUG A | EVENING | 2 | WAKE
+---

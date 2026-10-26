@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-0118 expect=violation domain=AE
+# R12 probe at SDTMIG 3-2 (inline #library selects the package). --STRF/--ENRF over BEFORE/U, UNKNOWN/ONGOING, COINCIDENT/AFTER, PRIOR/NOT DONE, DURING/DURING-AFTER -> expect 2.
+#library standard=sdtmig version=3-2
+#expectViolationCount 2
+dataset AE
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AESTRF type=Char
+col AEENRF type=Char
+---
+S1 | AE | S1-001 | 1 | BEFORE | U
+S1 | AE | S1-001 | 2 | UNKNOWN | ONGOING
+S1 | AE | S1-001 | 3 | COINCIDENT | AFTER
+S1 | AE | S1-001 | 4 | PRIOR | NOT DONE
+S1 | AE | S1-001 | 5 | DURING | DURING/AFTER
+---

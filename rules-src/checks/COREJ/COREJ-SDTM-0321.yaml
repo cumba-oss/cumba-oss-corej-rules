@@ -1,0 +1,76 @@
+Core:
+  Id: "COREJ-SDTM-0321"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when DSDY is populated, the date portions of DSDTC and\
+  \ of the subject's RFSTDTC in DM are both complete, and DSDY differs from the study\
+  \ day the SDTM study-day algorithm derives from them."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DS"
+Requirements:
+  Variables:
+    All:
+    - "DSDY"
+    - "DSDTC"
+    - "USUBJID"
+    - "DM.RFSTDTC"
+    All_Or_None:
+    - - "USUBJID"
+      - "DM.USUBJID"
+  Datasets:
+  - "DM"
+Match_Datasets:
+- Name: "DM"
+  Keys:
+  - "USUBJID"
+Bindings:
+- name: "$value_dy_algorithm"
+  expression: "dy(DSDTC, DM.RFSTDTC)"
+Check:
+  expression: >-
+    not empty(DSDY) and is_complete_date_part(DSDTC) and is_complete_date_part(DM.RFSTDTC) and DSDY
+    != $value_dy_algorithm
+Outcome:
+  Message: "DSDY differs from the study day derived from DSDTC and the subject's RFSTDTC;\
+    \ the study day of collection should follow the SDTM study-day algorithm, with\
+    \ no day 0."
+Source:
+  Class: "Events"
+  Domain: "DS"
+  Variable: "DSDY"
+  Plain_Text: "Where the date portions of DSDTC and of the subject's DM.RFSTDTC are\
+    \ both complete, a populated DSDY must equal the study day the IG's algorithm\
+    \ derives from them."
+  Severity: "Error"
+  Rationale: "As COREJ-SDTM-0320, for the collection day against DSDTC; each --DY\
+    \ pairs with its own date. Skips without DM (S3)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0321"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0321"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0321"
+        Version: "1"
+      Version: "1.0"

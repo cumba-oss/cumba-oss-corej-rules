@@ -1,0 +1,52 @@
+Core:
+  Id: "COREJ-SDTM-0310"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when DSCAT is 'PROTOCOL MILESTONE' and DSDECOD is a term\
+  \ of the other event codelist (OTHEVENT) that is not a term of the protocol milestone\
+  \ codelist (PROTMLST)."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "DS"
+Requirements:
+  Variables:
+    All:
+    - "DSCAT:C"
+    - "DSDECOD"
+Bindings:
+- name: "$protmlst_terms"
+  expression: "codelist_terms(codelists=[\"PROTMLST\"], level=\"term\", returntype=\"\
+    value\")"
+- name: "$othevent_terms"
+  expression: "codelist_terms(codelists=[\"OTHEVENT\"], level=\"term\", returntype=\"\
+    value\")"
+Check:
+  expression: >-
+    DSCAT == "PROTOCOL MILESTONE" and not empty(DSDECOD) and DSDECOD in $othevent_terms and DSDECOD
+    not in $protmlst_terms
+Outcome:
+  Message: "DSDECOD on this protocol milestone is an other-event term (OTHEVENT),\
+    \ not a protocol milestone term; the codelist for DSDECOD depends on DSCAT, and\
+    \ PROTMLST should be used for protocol milestones."
+Source:
+  Class: "Events"
+  Domain: "DS"
+  Variable: "DSDECOD"
+  Plain_Text: "On a record with DSCAT = \"PROTOCOL MILESTONE\", DSDECOD must not be\
+    \ a term of the OTHEVENT codelist that the PROTMLST codelist does not also hold."
+  Severity: "Error"
+  Rationale: "The protocol-milestone counterpart of COREJ-SDTM-0309; 3.4 only, for\
+    \ the same reason. Library CT, as 0307."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0310"
+        Version: "1"
+      Version: "1.0"

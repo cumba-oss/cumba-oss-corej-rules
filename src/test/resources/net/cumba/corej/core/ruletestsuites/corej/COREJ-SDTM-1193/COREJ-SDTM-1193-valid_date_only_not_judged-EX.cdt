@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-SDTM-1193 expect=noViolation domain=EX
+#note "Date-only instants are not judged (owner ruling 2026-10-17, batch 8 #4: time-carrying instants only, as the SEND twin CDISC-SEND-9447): SDTMIG does not say whether 2020-01-01 to 2020-01-05 is 4 days (the ISO difference) or 5 (days counted inclusively). Row 1 writes P5D, row 2 P30D - neither is judged. Planted control: without the =~ /T/ time guards both fire."
+#library standard=sdtmig version=3-4
+dataset EX class=INTERVENTIONS label="Exposure"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col EXSEQ    type=Num  label="Sequence Number"
+col EXTRT    type=Char label="Name of Treatment"
+col EXSTDTC  type=Char label="Start Date/Time of Treatment"
+col EXENDTC  type=Char label="End Date/Time of Treatment"
+col EXDUR    type=Char label="Duration of Treatment"
+---
+S1 | EX | S1-001 | 1 | DRUG X | 2020-01-01 | 2020-01-05 | P5D
+S1 | EX | S1-001 | 2 | DRUG X | 2020-01-01 | 2020-01-05 | P30D
+---

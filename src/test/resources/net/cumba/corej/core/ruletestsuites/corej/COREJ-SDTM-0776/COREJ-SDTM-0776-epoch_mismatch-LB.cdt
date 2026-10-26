@@ -1,0 +1,33 @@
+#!RuleTest
+#test COREJ-SDTM-0776 expect=violation domain=LB
+#note "LBDTC 1999-06-25 lies inside the TREATMENT element (1999-06-21 to 1999-07-21) but EPOCH is SCREENING -> row 1; row 2 right; row 3 on the element boundary (not judged)"
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset LB
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col LBSEQ    type=Num
+col LBTESTCD type=Char
+col LBDTC    type=Char
+col EPOCH    type=Char
+---
+S1 | LB | S1-001 | 1 | ALB | 1999-06-25 | SCREENING
+S1 | LB | S1-001 | 2 | ALB | 1999-06-10 | SCREENING
+S1 | LB | S1-001 | 3 | ALB | 1999-06-21 | SCREENING
+---
+dataset SE
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col SESEQ   type=Char
+col ETCD    type=Char
+col ELEMENT type=Char
+col EPOCH   type=Char
+col SESTDTC type=Char
+col SEENDTC type=Char
+---
+S1 | SE | S1-001 | 1 | SCRN | Screen | SCREENING | 1999-06-01 | 1999-06-21
+S1 | SE | S1-001 | 2 | TRT | Treatment | TREATMENT | 1999-06-21 | 1999-07-21
+---

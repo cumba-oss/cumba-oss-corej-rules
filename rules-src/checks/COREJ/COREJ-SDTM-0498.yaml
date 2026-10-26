@@ -1,0 +1,70 @@
+Core:
+  Id: "COREJ-SDTM-0498"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an informational issue when VISIT or VISITDY is populated and\
+  \ VISITNUM is empty or absent on an EX record."
+Severity: "Info"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EX"
+Requirements:
+  Variables:
+    Any:
+    - "VISIT"
+    - "VISITDY"
+Check:
+  expression: >-
+    (not empty(VISIT) or not empty(VISITDY)) and empty(VISITNUM)
+Outcome:
+  Message: "VISIT or VISITDY is populated but VISITNUM is empty; in EX, VISITNUM may\
+    \ be added as a timing variable when exposure occurs within a clinical encounter,\
+    \ and VISIT and VISITDY are then permissible beside it."
+  Message_Folded: "VISITNUM absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: VISIT or VISITDY is\
+    \ populated but VISITNUM is empty; in EX, VISITNUM may be added as a timing variable\
+    \ when exposure occurs within a clinical encounter, and VISIT and VISITDY are\
+    \ then permissible beside it."
+Source:
+  Class: "Interventions"
+  Domain: "EX"
+  Variable: "VISITNUM"
+  Plain_Text: "VISIT and VISITDY are permissible in EX only as companions of VISITNUM;\
+    \ where VISIT or VISITDY is populated, VISITNUM should be populated."
+  Severity: "Info"
+  Rationale: "None of VISITNUM, VISIT or VISITDY is in the EX table; Assumption 4a\
+    \ admits them conditionally and in order — VISITNUM first, VISIT/VISITDY then.\
+    \ VISITNUM is the SUBJECT, read ungated with Message folded (which also reports\
+    \ the column-presence form: VISIT carried without a VISITNUM column); VISIT and\
+    \ VISITDY are alternative TRIGGERs, gated as one Any group. The sweep shipped\
+    \ this two rungs higher, reading the conditional as a precondition — a shape S4\
+    \ and Q24 do not rung; recorded in the lane's report."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0498"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0498"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0498"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,51 @@
+Core:
+  Id: "COREJ-SDTM-1414"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the randomization quotient parameter (TSPARMCD equal\
+  \ to 'RANDQT') has a TSVAL that is not a number, or is below 0 or above 1."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TS"
+Requirements:
+  Variables:
+    All:
+    - "TSPARMCD:C"
+    - "TSVAL"
+Check:
+  expression: >-
+    TSPARMCD == "RANDQT" and not empty(TSVAL) and (not is_numeric(TSVAL) or num(TSVAL) < 0 or
+    num(TSVAL) > 1)
+Outcome:
+  Message: "TSVAL of the RANDQT parameter is not a number between 0 and 1; the randomization\
+    \ quotient is always a number between 0 and 1, and may be 1."
+Source:
+  Class: "Trial Design"
+  Domain: "TS"
+  Variable: "TSVAL"
+  Plain_Text: "Where TSPARMCD is RANDQT, a populated TSVAL is a number from 0 to 1."
+  Severity: "Error"
+  Rationale: "The row bounds the value and names 1 as reachable. Whether 0 is between\
+    \ 0 and 1 the IG leaves open, so 0 is not reported (the counterpart reports it).\
+    \ Walked: 0.67 (Example 1), 0.5 (3.4 Example 4); no finding."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1414"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1414"
+        Version: "1"
+      Version: "1.0"

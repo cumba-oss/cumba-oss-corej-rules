@@ -1,0 +1,47 @@
+Core:
+  Id: "COREJ-ADAM-0042"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when at least one subject in ADSL has RANDFL equal to\
+  \ 'Y', indicating a randomized trial, and ADSL does not contain RANDDT."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "SUBJECT LEVEL ANALYSIS DATASET"
+Requirements:
+  Variables:
+    All:
+    - "RANDFL:C"
+Check:
+  expression: >-
+    record_count(filter=(RANDFL == "Y")) > 0 and not var_exists("RANDDT")
+Outcome:
+  Message: "RANDDT is absent although at least one subject has RANDFL equal to 'Y';\
+    \ RANDDT is required in a randomized trial."
+Source:
+  Class: "SUBJECT LEVEL ANALYSIS DATASET"
+  Variable_or_Item: "RANDDT, RANDFL"
+  Plain_Text: "In a randomized trial, ADSL must carry RANDDT."
+  Severity: "Error"
+  Rationale: "We derived nothing from this cell (E18): the only candidate naming RANDDT\
+    \ is about the y index of RANDyDT (COREJ-ADAM-0045)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0042"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0042"
+        Version: "1"
+      Version: "1.0"

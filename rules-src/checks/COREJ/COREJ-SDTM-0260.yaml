@@ -1,0 +1,60 @@
+Core:
+  Id: "COREJ-SDTM-0260"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when exactly one of CEENRTPT and CEENTPT is populated\
+  \ on a CE record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CE"
+Requirements:
+  Variables:
+    All:
+    - "CEENRTPT"
+    - "CEENTPT"
+Check:
+  expression: >-
+    not empty(CEENRTPT) and empty(CEENTPT) or not empty(CEENTPT) and empty(CEENRTPT)
+Outcome:
+  Message: "CEENRTPT and CEENTPT are not populated together; CEENRTPT places the end\
+    \ of the event relative to the time point CEENTPT describes, so a relative position\
+    \ needs its anchor and an anchor needs its position."
+Source:
+  Class: "Events"
+  Domain: "CE"
+  Variable: "CEENRTPT, CEENTPT"
+  Plain_Text: "On a record, CEENRTPT and CEENTPT must both be populated or both be\
+    \ empty."
+  Severity: "Error"
+  Rationale: "As COREJ-SDTM-0258, for the end pair (COREJ-SDTM-0090 exactly, for CE);\
+    \ the presence half is COREJ-SDTM-0261 (2-1′ for both gates); the end value set\
+    \ is COREJ-SDTM-0117's and the conditional AFTER rider R-GEN-134's."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0260"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0260"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0260"
+        Version: "1"
+      Version: "1.0"

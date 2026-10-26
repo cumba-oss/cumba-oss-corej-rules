@@ -1,0 +1,57 @@
+Core:
+  Id: "COREJ-SDTM-1422"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a CURTRT, COMPTRT or TRT record has a populated\
+  \ TSVALCD that is not a Unique Ingredient Identifier (UNII)."
+Executability: "Partially Executable - Possible Overreporting"
+Scope:
+  Domains:
+    Include:
+    - "TS"
+Requirements:
+  Variables:
+    All:
+    - "TSPARMCD:C"
+    - "TSVALCD"
+Bindings:
+- name: "$unii_code_valid"
+  expression: "valid_external_dictionary_code(TSVALCD, external_dictionary_type=\"\
+    unii\", dictionary_term_type=\"UNII\")"
+Check:
+  expression: >-
+    TSPARMCD in ["CURTRT", "COMPTRT", "TRT"] and not empty(TSVALCD) and $unii_code_valid == false
+Outcome:
+  Message: "TSVALCD of this CURTRT, COMPTRT or TRT record is not a Unique Ingredient\
+    \ Identifier (UNII); Appendix C1 takes the value of this parameter from that dictionary."
+Source:
+  Class: "Trial Design"
+  Domain: "TS"
+  Variable: "TSVALCD"
+  Plain_Text: "Where TSPARMCD is CURTRT, COMPTRT or TRT, a populated TSVALCD is a\
+    \ Unique Ingredient Identifier (UNII)."
+  Severity: "Error"
+  Rationale: "TRT names UNII; the SRS substance names of CURTRT and COMPTRT are coded\
+    \ by the SRS's identifier, the UNII (Example 1: CURTRT Phenytoin 6158TKW0C5, TRT\
+    \ Gabapentin 6CW7F3G59X). Runs only where the dictionary is loaded: the engine\
+    \ gates valid_external_dictionary_* on dictionary_available, so without it the\
+    \ rule does not run (never a pass)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1422"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1422"
+        Version: "1"
+      Version: "1.0"

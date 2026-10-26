@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SDTM-0739 expect=noViolation domain=LB
+#note "SDTMIG 3.4 §4.4.2 (p. 40) omitted-component table row 2: unknown hour with known minutes is 2003-12-15T-:15 -> valid -> silent"
+# PIN (lane S03-LB, written before the run): IG-true; expected to FAIL on engine defect D1 (invalid_date rejects the unknown-hour form) -> FOUND-WRONG.
+#runLevel Info
+#expectViolationCount 0
+dataset LB
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col LBSEQ    type=Num
+col LBTESTCD type=Char
+col LBDTC    type=Char
+col LBENDTC  type=Char
+col LBRFTDTC type=Char
+---
+S1 | LB | S1-001 | 1 | ALB | 2003-12-15T-:15 |  | 
+---

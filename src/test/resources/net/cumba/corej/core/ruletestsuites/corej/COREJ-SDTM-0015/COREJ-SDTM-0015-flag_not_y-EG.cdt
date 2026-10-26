@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SDTM-0015 expect=violation domain=EG
+#note "EGLOBXFL=N (row 1) and EGDRVFL=YES (row 3) fire; Y and empty are silent"
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=3
+dataset EG
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col EGSEQ    type=Num
+col EGTESTCD type=Char
+col EGORRES  type=Char
+col EGLOBXFL type=Char
+col EGBLFL   type=Char
+col EGDRVFL  type=Char
+---
+S1 | EG | S1-001 | 1 | QTAG | 400 | N |  | 
+S1 | EG | S1-001 | 2 | QTAG | 410 |  | Y | 
+S1 | EG | S1-001 | 3 | QTCFAG |  |  |  | YES
+S1 | EG | S1-001 | 4 | QTAG | 405 | Y | Y | Y
+---

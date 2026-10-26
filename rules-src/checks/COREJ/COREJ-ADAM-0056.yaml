@@ -1,0 +1,47 @@
+Core:
+  Id: "COREJ-ADAM-0056"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the study's ADaM datasets are present but the SDTM\
+  \ Demographics dataset DM is not."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    not ds_exists("DM")
+Outcome:
+  Message: "The submission contains ADaM datasets but no SDTM DM dataset; a CDISC-conformant\
+    \ submission includes the SDTM datasets the ADaM datasets are derived from, DM\
+    \ among them."
+Source:
+  Class: "ALL"
+  Variable_or_Item: "(dataset DM)"
+  Plain_Text: "A CDISC-conformant submission that carries ADaM datasets must also\
+    \ carry its SDTM datasets; the SDTM DM dataset is read as their evidence."
+  Severity: "Error"
+  Rationale: "ADaM traceability runs back to SDTM (p. 10:28–31); ADaM data without\
+    \ the SDTM it was derived from cannot be traced. ADSL's identifiers and demographics\
+    \ are copies of DM (Table 3.2.1, p. 22), so DM is the one SDTM dataset every ADaM\
+    \ submission must have."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0056"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0056"
+        Version: "1"
+      Version: "1.0"

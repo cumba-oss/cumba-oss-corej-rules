@@ -1,0 +1,62 @@
+Core:
+  Id: "COREJ-SDTM-0064"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AETERM holds a placeholder term indicating that\
+  \ there were no adverse events, such as 'NO ADVERSE EVENTS', 'NONE', 'NO AE' or\
+  \ 'NOT APPLICABLE' (in any letter case)."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+Requirements:
+  Variables:
+    All:
+    - "AETERM"
+Check:
+  expression: >-
+    not empty(AETERM) and upper(AETERM) in ["NO ADVERSE EVENTS", "NO ADVERSE EVENT", "NONE",
+    "NO AE", "NO AES", "NO EVENTS", "NOT APPLICABLE", "NA", "N/A"]
+Outcome:
+  Message: "AETERM holds a placeholder stating that no adverse event occurred; the\
+    \ AE dataset holds records only for adverse events that actually occurred, so\
+    \ a no-event record must not be included."
+Source:
+  Class: "Events"
+  Domain: "AE"
+  Variable: "AETERM"
+  Plain_Text: "The AE dataset must not contain a record whose purpose is to record\
+    \ that a subject had no adverse events."
+  Severity: "Error"
+  Rationale: "A phantom event inflates every incidence table. The IG constrains the\
+    \ record's purpose, which is not observable; the term list is our proxy for the\
+    \ common spellings of that purpose (Inference), so the rule can only flag a suspicious\
+    \ pattern."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0064"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0064"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0064"
+        Version: "1"
+      Version: "1.0"

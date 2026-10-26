@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-0137 expect=violation domain=MH
+# S05-EVENTS re-pin 2026-10-22: severity pin dropped (a single-level rule's violation carries no level, lesson 6; see r20_runlevel_info_count). The rule is WARNING now (Q134 resolves Q114's severity arm upward; generated Severity Warning) - the INFO level pin was stale; the record is unchanged.
+# P20 PIN (lane P20, written before the run): #runLevel Info: MHMODIFY identical to MHTERM (row 1) fires at INFO; a real modification (row 2) and an empty MHMODIFY
+#   (row 3, Assumption 2b) are clean. Pinned 1.
+#expectViolationCount 1
+#expectViolationAt row=1
+#runLevel Info
+dataset MH
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col MHSEQ    type=Num
+col MHTERM   type=Char
+col MHMODIFY type=Char
+col MHDECOD  type=Char
+---
+S1 | MH | S1-001 | 1 | HEADACHES | HEADACHES | Headache
+S1 | MH | S1-001 | 2 | HIGH BP | HYPERTENSION | Hypertension
+S1 | MH | S1-002 | 1 | ASTHMA |  | Asthma
+---

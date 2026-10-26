@@ -1,0 +1,67 @@
+Core:
+  Id: "COREJ-SDTM-0719"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when LBSTNRLO is populated and LBSTRESC is populated\
+  \ with a value that is not a number (optionally preceded by a less-than or greater-than\
+  \ sign)."
+Severity: "Warning"
+Executability: "Partially Executable"
+Scope:
+  Domains:
+    Include:
+    - "LB"
+Requirements:
+  Variables:
+    All:
+    - "LBSTNRLO"
+    - "LBSTRESC:C"
+Check:
+  expression: >-
+    not empty(LBSTNRLO) and not empty(LBSTRESC) and LBSTRESC !~ /^(<|>|< |>
+    )?(-?((\\d+(\\.\\d+)?)|(\\.\\d+)))$/
+Outcome:
+  Message: "LBSTNRLO is populated although LBSTRESC is not a continuous numeric result;\
+    \ the lower reference range limit in standardized units should be populated only\
+    \ for continuous results, and a non-continuous test's normal range belongs in\
+    \ LBSTNRC."
+Source:
+  Class: "Findings"
+  Domain: "LB"
+  Variable: "LBSTNRLO"
+  Plain_Text: "LBSTNRLO should be populated only where the standardized result is\
+    \ a continuous measurement."
+  Severity: "Warning"
+  Rationale: "As COREJ-SDTM-0717, keyed on the standardized result: the cell names\
+    \ LBSTRESC/LBSTRESN as the result this limit belongs to. A departure from the\
+    \ counterpart, which keys the standard-unit limits on LBORRES behind a not empty(LBORRES)\
+    \ guard: a derived or vendor-summarized record with no LBORRES (LB Example 1 rows\
+    \ 4–5, which carry LBSTNRLO with LBSTRESC 374/398) is then never judged; keyed\
+    \ on LBSTRESC it is."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0719"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0719"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0719"
+        Version: "1"
+      Version: "1.0"

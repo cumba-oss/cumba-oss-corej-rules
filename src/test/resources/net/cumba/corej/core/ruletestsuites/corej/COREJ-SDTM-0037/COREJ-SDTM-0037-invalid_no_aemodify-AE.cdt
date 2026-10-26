@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-SDTM-0037 expect=violation domain=AE
+#note "No AEMODIFY column: the AETERM-only arm. AETERM HEADACHE is coded Headache (row 1) and Migraine (row 2) -> both records of the inconsistent group; row 3 consistent"
+# PIN (lane X01-AE, written before the run, from the Check and the IG).
+#expectViolationCount 2
+dataset AE
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEDECOD type=Char
+---
+S1 | AE | S1-001 | 1 | HEADACHE | Headache
+S1 | AE | S1-001 | 2 | HEADACHE | Migraine
+S1 | AE | S1-001 | 3 | NAUSEA | Nausea
+---

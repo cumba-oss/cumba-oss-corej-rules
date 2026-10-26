@@ -1,0 +1,65 @@
+Core:
+  Id: "COREJ-SDTM-0939"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when SUSCAT is populated and SUCAT is empty or absent\
+  \ on an SU record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SU"
+Requirements:
+  Variables:
+    All:
+    - "SUSCAT"
+Check:
+  expression: >-
+    not empty(SUSCAT) and empty(SUCAT)
+Outcome:
+  Message: "SUSCAT is populated but SUCAT is empty; SUSCAT is a further categorization\
+    \ of substance use within the category in SUCAT, so SUCAT must be populated wherever\
+    \ SUSCAT is."
+  Message_Folded: "SUCAT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: SUSCAT is populated but\
+    \ SUCAT is empty; SUSCAT is a further categorization of substance use within the\
+    \ category in SUCAT, so SUCAT must be populated wherever SUSCAT is."
+Source:
+  Class: "Interventions"
+  Domain: "SU"
+  Variable: "SUSCAT, SUCAT"
+  Plain_Text: "Where SUSCAT is populated, SUCAT must be populated."
+  Severity: "Error"
+  Rationale: "A subcategory with nothing to subdivide is an orphan. Roles: SUSCAT\
+    \ a TRIGGER read by a positive leaf, gated; SUCAT the SUBJECT, verdict 2-1 (Q91\
+    \ D1), its leaf empty(SUCAT) a live fold trigger — read ungated with Message folded\
+    \ (R-4.11c). No 2-1 sister is minted (R-4.11b (e)); AE's sister COREJ-SDTM-0060\
+    \ stands until Q110 rules — listed under Depends on an open ruling. The COREJ-SDTM-0247/0413\
+    \ shape. The examples are illustrative and bind no codelist (Q71; anti-rule 8)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0939"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0939"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0939"
+        Version: "1"
+      Version: "1.0"

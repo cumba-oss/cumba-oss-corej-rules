@@ -1,0 +1,61 @@
+Core:
+  Id: "COREJ-SDTM-0110"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when AESCAT is populated with a value equal, ignoring\
+  \ letter case, to 'AE', to AEDECOD or to AEBODSYS."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+Requirements:
+  Variables:
+    All:
+    - "AESCAT"
+Check:
+  expression: >-
+    not empty(AESCAT) and (upper(AESCAT) == "AE" or upper(AESCAT) == upper(AEDECOD) or upper(AESCAT)
+    == upper(AEBODSYS))
+Outcome:
+  Message: "AESCAT merely restates the domain code, AEDECOD or AEBODSYS; a subcategory\
+    \ should provide a different means of classifying AE records than the domain code\
+    \ and the dictionary classification already give."
+Source:
+  Class: "Events"
+  Domain: "AE"
+  Variable: "AESCAT"
+  Plain_Text: "AESCAT must not equal the domain code AE, the dictionary term in AEDECOD\
+    \ or the body system in AEBODSYS."
+  Severity: "Warning"
+  Rationale: "The AESCAT half of COREJ-SDTM-0058, split by subject column (R-5.25,\
+    \ R5 H4); the same reading — literal equality is the one observable form of redundant,\
+    \ and a category may resemble a dictionary branch (anti-rule A9)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0110"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0110"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0110"
+        Version: "1"
+      Version: "1.0"

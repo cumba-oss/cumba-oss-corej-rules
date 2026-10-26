@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-1027 expect=violation domain=PR
+# S08 PIN (lane S08-SU-PR, written before the run): PR twin of VS COREJ-SDTM-0649-fire_tpt_without_tptnum-VS.cdt (the 3.2/3.3 rule; 0648 is the 3.4 one); Check, Requirements and fold keys are the VS rule's with the PR prefix (compared on gen-0e2), so the pin carries over, re-read for PR.
+#note "Row 2: PRTPT BASELINE 2 with PRTPTNUM empty (SDTMIG 3.4 PRTPT: see PRTPTNUM); warning (3.2, 3.3)."
+#library-ref standard=sdtmig version=3-2
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset PR
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col PRSEQ type=Num
+col PRTRT    type=Char
+col PRTPT type=Char
+col PRTPTNUM type=Num
+---
+ABC | PR | ABC-001-001 | 1 | SYSBP | BASELINE 1 | 1
+ABC | PR | ABC-001-001 | 2 | SYSBP | BASELINE 2 | 
+---

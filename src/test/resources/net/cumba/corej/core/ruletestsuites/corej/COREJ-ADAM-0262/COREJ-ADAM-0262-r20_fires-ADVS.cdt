@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-ADAM-0262 expect=violation domain=ADVS
+# P20 PIN (lane P20, written before the run): UNHOLD: DTYPE 'WOCF' (row 2) has no decode in DTYPE's Define codelist and no AVAL/AVALC VLM method -> 1; 'LOCF' (row 1) is
+#   decoded; an empty DTYPE is clean. Pinned 1.
+#expectViolationCount 1
+#expectViolationAt row=2
+#define-xml r20-adam-0262-fires.xml
+dataset ADVS
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL    type=Num
+col DTYPE   type=Char
+---
+S1 | S1-001 | SYSBP | 120 | LOCF
+S1 | S1-001 | SYSBP | 121 | WOCF
+S1 | S1-002 | SYSBP | 130 | 
+---

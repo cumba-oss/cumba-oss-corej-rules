@@ -1,0 +1,65 @@
+Core:
+  Id: "COREJ-SDTM-1322"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when ARMNRS is populated with a reason other than 'UNPLANNED\
+  \ TREATMENT' and RFSTDTC is populated, in a study where RFSTDTC equals RFXSTDTC\
+  \ for every subject with a first study-treatment date."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Overreporting"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "ARMNRS:C"
+    - "RFSTDTC"
+    - "RFXSTDTC"
+Bindings:
+- name: "$rfx_treated"
+  expression: "record_count(filter=(not empty(RFXSTDTC)))"
+- name: "$rfx_offset"
+  expression: "record_count(filter=(not empty(RFXSTDTC) and RFSTDTC != RFXSTDTC))"
+Check:
+  expression: >-
+    not empty(ARMNRS) and ARMNRS != "UNPLANNED TREATMENT" and not empty(RFSTDTC) and $rfx_treated >
+    0 and $rfx_offset == 0
+Outcome:
+  Message: "RFSTDTC is populated for a subject who was not treated (ARMNRS populated,\
+    \ not 'UNPLANNED TREATMENT') in a study whose RFSTDTC is the first study-treatment\
+    \ date; RFSTDTC should then be empty."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "RFSTDTC"
+  Plain_Text: "In a study whose RFSTDTC is the first exposure to study treatment,\
+    \ a subject whose ARMNRS gives a reason other than UNPLANNED TREATMENT has RFSTDTC\
+    \ empty."
+  Severity: "Warning"
+  Rationale: "COREJ-SDTM-1321 in the 3.3/3.4 vocabulary. Every ARMNRS reason marks\
+    \ a subject outside the planned treatment; only UNPLANNED TREATMENT is a treated\
+    \ subject. The IG writes the not-treated reason NOT TREATED here and ASSIGNED,\
+    \ NOT TREATED in the ARMNRS cell; reading any reason but unplanned treatment takes\
+    \ both. Roles: RFSTDTC the SUBJECT and an OPERAND, ARMNRS a TRIGGER, RFXSTDTC\
+    \ an OPERAND (2-2, gated)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1322"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1322"
+        Version: "1"
+      Version: "1.0"

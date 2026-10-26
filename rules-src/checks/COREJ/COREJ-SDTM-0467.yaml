@@ -1,0 +1,41 @@
+Core:
+  Id: "COREJ-SDTM-0467"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an informational issue when the EX dataset contains EXMOOD, which\
+  \ the SDTMIG says would generally not be used in EX."
+Severity: "Info"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EX"
+Check:
+  expression: >-
+    upper(varname()) == "EXMOOD"
+Outcome:
+  Message: "EXMOOD is present in EX; EX includes only treatments received, so the\
+    \ mood distinction between scheduled and performed administrations belongs in\
+    \ EC and EXMOOD would generally not be used."
+Source:
+  Class: "Interventions"
+  Domain: "EX"
+  Variable: "EXMOOD"
+  Plain_Text: "EXMOOD would generally not be used in EX, because EX includes only\
+    \ treatments received; an EX dataset carrying it is surfaced for review, not rejected."
+  Severity: "Info"
+  Rationale: "--MOOD separates intended from performed; every EX record is performed\
+    \ by construction. 3.4 only: 3.3's Assumption 6a (p. 101:18–19) and 3.2's (p.\
+    \ 94:17–18) carry no --MOOD sentence. Not a prohibition (§4.1.5). The sweep shipped\
+    \ this one rung higher; Q19 gives the wording the informational rung."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0467"
+        Version: "1"
+      Version: "1.0"

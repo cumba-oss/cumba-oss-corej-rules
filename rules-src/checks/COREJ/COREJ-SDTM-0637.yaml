@@ -1,0 +1,63 @@
+Core:
+  Id: "COREJ-SDTM-0637"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when VSLOINC is populated with a value that is not a\
+  \ valid code in the LOINC dictionary."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "VS"
+Requirements:
+  Variables:
+    All:
+    - "VSLOINC"
+Bindings:
+- name: "$loinc_code_valid"
+  expression: "valid_external_dictionary_code(VSLOINC, external_dictionary_type=\"\
+    loinc\", dictionary_term_type=\"LOINC\")"
+Check:
+  expression: >-
+    not empty(VSLOINC) and $loinc_code_valid == false
+Outcome:
+  Message: "VSLOINC is not a valid LOINC code; where the LOINC dictionary is used\
+    \ for vital sign tests, VSLOINC holds the LOINC code of the test."
+Source:
+  Class: "Findings"
+  Domain: "VS"
+  Variable: "VSLOINC"
+  Plain_Text: "VSLOINC, when populated, must be a valid code of the LOINC dictionary."
+  Severity: "Error"
+  Rationale: "The assumption licenses VSLOINC exactly for the LOINC dictionary's codes,\
+    \ so a value that is not one carries no information. The validity test reads the\
+    \ dictionary; the engine injects its availability gate and the rule SKIPS without\
+    \ a LOINC dictionary. A row guard keeps an empty VSLOINC out of the dictionary\
+    \ lookup."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0637"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0637"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0637"
+        Version: "1"
+      Version: "1.0"

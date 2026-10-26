@@ -1,0 +1,62 @@
+Core:
+  Id: "COREJ-SDTM-0473"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the study has an EC dataset with at least one record\
+  \ and no EX dataset."
+Executability: "Partially Executable - Possible Overreporting"
+Scope:
+  Domains:
+    Include:
+    - "EC"
+Check:
+  expression: >-
+    ds_exists("EC") and not ds_exists("EX") and record_count() > 0
+Outcome:
+  Message: "EC holds collected administrations of protocol-specified study treatment\
+    \ but the study has no EX dataset; the EX domain is required for all studies that\
+    \ include protocol-specified study treatment, except that a still-masked study\
+    \ is not expected to populate EX."
+Source:
+  Class: "Interventions"
+  Domain: "EC"
+  Plain_Text: "Where the study submits an EC dataset holding at least one record —\
+    \ exposure to protocol-specified study treatment, as collected — the study should\
+    \ also submit an EX dataset."
+  Severity: "Error"
+  Rationale: "EC by definition holds protocol-specified study treatment administrations,\
+    \ so a populated EC is a witness of Assumption 1c's condition. But the same assumption\
+    \ excuses a masked study from populating EX, and masking is not observable — so\
+    \ a conforming masked interim submission with EC and no EX is reported. That is\
+    \ why this witness is separate from COREJ-SDTM-0472 (whose trigger the exception\
+    \ cannot reach) and sits at the exception's rung. A 0-record EC is not a witness\
+    \ (record_count() > 0). Never the converse: EX without EC is normal (EX Example\
+    \ 4, \"No EC dataset was needed\"). Cross-domain EX/EC — named in the lane's report\
+    \ for the coordinator."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0473"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0473"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0473"
+        Version: "1"
+      Version: "1.0"

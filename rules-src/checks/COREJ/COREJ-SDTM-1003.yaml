@@ -1,0 +1,67 @@
+Core:
+  Id: "COREJ-SDTM-1003"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when PRCAT is populated with a value equal, ignoring\
+  \ letter case, to 'PR', to the domain's name ('PROCEDURES') or to PRDECOD."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PR"
+Requirements:
+  Variables:
+    All:
+    - "PRCAT"
+Check:
+  expression: >-
+    not empty(PRCAT) and (upper(PRCAT) in ["PR", "PROCEDURES"] or upper(PRCAT) == upper(PRDECOD))
+Outcome:
+  Message: "PRCAT merely restates the domain or PRDECOD; values for PRCAT should not\
+    \ be redundant with the domain name or the dictionary classification provided\
+    \ by PRDECOD."
+Source:
+  Class: "Interventions"
+  Domain: "PR"
+  Variable: "PRCAT"
+  Plain_Text: "PRCAT should not equal the domain code PR, the domain's name, or the\
+    \ standardized procedure name in PRDECOD."
+  Severity: "Warning"
+  Rationale: "Literal equality is the one observable form of redundant. The domain's\
+    \ name is Procedures in every version (3.4 §6.1.5 Procedures (PR), p. 125:4; 3.3\
+    \ Procedures, p. 123:4; 3.2 Procedures (PR), p. 113:5; the dataset label Procedures\
+    \ at p. 125:8 / 123:9 / 113:9) — one list serves all three. PRDECOD is an OPERAND,\
+    \ ungated: on an absent column it reads empty and the equality is false for a\
+    \ populated PRCAT, so no absent-column verdict is owed (the COREJ-SDTM-0058 reading).\
+    \ PR has no --BODSYS, so that arm has nothing to compare. No PRTRT arm: §4.2.6\
+    \ names no --TRT, the PRCAT != PRTRT extension is SU's alone (the extraction's\
+    \ anti-rule 12, CM-REF-3), and CM Example 5 shows the general form is wrong. The\
+    \ PRSCAT half is COREJ-SDTM-1004 (R-5.25)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1003"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1003"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1003"
+        Version: "1"
+      Version: "1.0"

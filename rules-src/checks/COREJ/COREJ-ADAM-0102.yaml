@@ -1,0 +1,46 @@
+Core:
+  Id: "COREJ-ADAM-0102"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when one of the subject-level numeric population flags\
+  \ FASFN, SAFFN, ITTFN, PPROTFN, COMPLFN, RANDFN or ENRLFN is empty on a record."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    upper(varname()) in ["FASFN", "SAFFN", "ITTFN", "PPROTFN", "COMPLFN", "RANDFN", "ENRLFN"] and
+    empty(value())
+Outcome:
+  Message: "This subject-level numeric population flag (FASFN, SAFFN, ITTFN, PPROTFN,\
+    \ COMPLFN, RANDFN or ENRLFN) is empty; it must be 1 (in the population) or 0 (not\
+    \ in it) for every subject, never empty."
+Source:
+  Class: "ALL"
+  Variable_or_Item: "FASFN, SAFFN, ITTFN, PPROTFN, COMPLFN, RANDFN, ENRLFN"
+  Plain_Text: "A Table 3.2.3 subject-level numeric population flag must be 0 or 1\
+    \ on every record; it is never empty."
+  Severity: "Error"
+  Rationale: "The numeric flag is what counts and models are built from; an empty\
+    \ value drops the subject from both the population and its complement."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0102"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0102"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,79 @@
+Core:
+  Id: "COREJ-SDTM-0053"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --SOC is populated, --DECOD is a valid MedDRA Preferred\
+  \ Term, and --SOC is not the MedDRA primary system organ class on the primary hierarchy\
+  \ path of that preferred term."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+    - "CE"
+    - "MH"
+Requirements:
+  Variables:
+    All:
+    - "--SOC"
+    - "--DECOD"
+Bindings:
+- name: "$decod_valid"
+  expression: "valid_external_dictionary_value(--DECOD, external_dictionary_type=\"\
+    meddra\", dictionary_term_type=\"PT\", case_sensitive=false)"
+- name: "$soc_primary"
+  expression: "valid_external_dictionary_hierarchy(--DECOD, --SOC, external_dictionary_type=\"\
+    meddra\", case_sensitive=false)"
+Check:
+  expression: >-
+    not empty(--SOC) and not empty(--DECOD) and $decod_valid == true and $soc_primary == false
+Outcome:
+  Message: "--SOC is not the primary system organ class MedDRA assigns to the preferred\
+    \ term in --DECOD; --SOC must hold the dictionary-derived primary SOC of the coded\
+    \ term, whatever SOC the sponsor chose for analysis in --BODSYS."
+Source:
+  Class: "Events"
+  Domain: "AE, CE, MH"
+  Variable: "--SOC"
+  Plain_Text: "A populated --SOC must be the MedDRA primary system organ class of\
+    \ the preferred term in --DECOD."
+  Severity: "Error"
+  Rationale: "AESOC is the one AE variable that carries the primary-SOC obligation;\
+    \ AEBODSYS deliberately may not (anti-rule A3). The counterpart tests only that\
+    \ AESOC is some valid SOC, while its own Source.Rule promises the primary-SOC\
+    \ test (R-90) — this entry is that test. AESOCCD is reached through its one-to-one\
+    \ agreement with AESOC (COREJ-SDTM-0040), not tested against the dictionary's\
+    \ primary SOC code here. Runs only where MedDRA is loaded. CE and MH: §4.3.5 states\
+    \ the obligation for --SOC, in a bullet about events generally (\"events such\
+    \ as adverse events and medical history\"); --SOC is an Events-class variable\
+    \ of the SDTM model a sponsor may add to any Events domain, while the IG's CE\
+    \ and MH tables list --DECOD but not --SOC — so in those domains the rule runs\
+    \ only where the sponsor added --SOC, and the Variables.All gate keeps it inert\
+    \ otherwise (the COREJ-SDTM-1210 reading, review batch 1 M1)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0053"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0053"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0053"
+        Version: "1"
+      Version: "1.0"

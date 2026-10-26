@@ -1,0 +1,100 @@
+Core:
+  Id: "COREJ-SDTM-0039"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when, for a MedDRA text/code pair present in AE (AELLT/AELLTCD,\
+  \ AEDECOD/AEPTCD, AEHLT/AEHLTCD, AEHLGT/AEHLGTCD, AEBODSYS/AEBDSYCD or AESOC/AESOCCD),\
+  \ exactly one member of the pair is populated on a record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+Check:
+  expression: >-
+    var_exists("AELLT") and var_exists("AELLTCD") and (empty(AELLT) and not empty(AELLTCD) or not
+    empty(AELLT) and empty(AELLTCD)) or var_exists("AEDECOD") and var_exists("AEPTCD") and
+    (empty(AEDECOD) and not empty(AEPTCD) or not empty(AEDECOD) and empty(AEPTCD)) or
+    var_exists("AEHLT") and var_exists("AEHLTCD") and (empty(AEHLT) and not empty(AEHLTCD) or not
+    empty(AEHLT) and empty(AEHLTCD)) or var_exists("AEHLGT") and var_exists("AEHLGTCD") and
+    (empty(AEHLGT) and not empty(AEHLGTCD) or not empty(AEHLGT) and empty(AEHLGTCD)) or
+    var_exists("AEBODSYS") and var_exists("AEBDSYCD") and (empty(AEBODSYS) and not empty(AEBDSYCD)
+    or not empty(AEBODSYS) and empty(AEBDSYCD)) or var_exists("AESOC") and var_exists("AESOCCD") and
+    (empty(AESOC) and not empty(AESOCCD) or not empty(AESOC) and empty(AESOCCD))
+Outcome:
+  Message: "A MedDRA text variable and its code variable (AELLT/AELLTCD, AEDECOD/AEPTCD,\
+    \ AEHLT/AEHLTCD, AEHLGT/AEHLGTCD, AEBODSYS/AEBDSYCD or AESOC/AESOCCD) are not\
+    \ populated together on this record; both members of a pair come from one dictionary\
+    \ lookup, so either both are populated or neither is."
+Source:
+  Class: "Events"
+  Domain: "AE"
+  Variable: "AELLT, AELLTCD, AEDECOD, AEPTCD, AEHLT, AEHLTCD, AEHLGT, AEHLGTCD, AEBODSYS,\
+    \ AEBDSYCD, AESOC, AESOCCD"
+  Plain_Text: "For each MedDRA level pair present in AE — (AELLT, AELLTCD), (AEDECOD,\
+    \ AEPTCD), (AEHLT, AEHLTCD), (AEHLGT, AEHLGTCD), (AEBODSYS, AEBDSYCD), (AESOC,\
+    \ AESOCCD) — a record must populate both members or neither."
+  Severity: "Error"
+  Rationale: "Both halves come from the same dictionary lookup; one without the other\
+    \ means the lookup was partial. Both directions are violations, so one entry carries\
+    \ both (the sentence is symmetric). Gated per pair: a pair whose two columns are\
+    \ absent is simply not in the dataset (the Check's var_exists guards gate each\
+    \ pair on its own; the one flat Any group only skips an AE that carries none of\
+    \ the twelve columns —: the nested groups were read by the engine as every group\
+    \ present, so one absent pair skipped the rule for all the others, D16); a pair\
+    \ with one column present and the other absent is reported by no record-level\
+    \ rule here (a dataset-level presence defect, the Core Exp reporter's — COREJ-SDTM-0115,\
+    \ and Library-free 0116 — which makes the gate REQ-9's 2-1′). Qualified in fix\
+    \ pass 3 (R6 M2): 2-1′ holds for every Exp member only WITH the Library (Exp added\
+    \ in fix pass 4: the eleven members other than AEDECOD). 0115 reports any absent\
+    \ Exp member; in a Library-free run (Q95) 0116 reports only AEBODSYS (the one\
+    \ member among its six unconditional Exp columns), COREJ-SDTM-0107 reports the\
+    \ six intermediate-level columns (AELLT/AELLTCD, AEHLT/AEHLTCD, AEHLGT/AEHLGTCD)\
+    \ only where the Define-XML declares MedDRA, and AEPTCD, AEBDSYCD, AESOC and AESOCCD\
+    \ are reported by nothing — so a Library-free AE with AEDECOD but no AEPTCD (or\
+    \ AEBODSYS without AEBDSYCD, or either half of AESOC/AESOCCD without the other)\
+    \ is silent. Q105 (a), ruled 2026-10-08 (fix pass 4): COREJ-SDTM-0127 is the Library-free\
+    \ reporter for the three code members and AESOC — it reports AEPTCD, AEBDSYCD,\
+    \ AESOC and AESOCCD absent wherever the Define-XML declares MedDRA for AEDECOD,\
+    \ the gate 0107 uses — and the ruling's stated consequence is that no 2-1 sisters\
+    \ are minted for the three pairs. That is recorded as the ruling's consequence,\
+    \ not as a doctrine claim: the Requirements doctrine moved on 2026-10-07 (guidelines\
+    \ §4.4 at cumba-corej-rules@3f0f86eb: a 2-1 subject is now read ungated under\
+    \ Outcome.Message_Folded, R-4.11c, a sister only where the fold cannot reach),\
+    \ and this entry's gates are not re-derived under it in fix pass 4 (F48). What\
+    \ reports an absent member, as a fact: in a Library-free run with a Define-XML\
+    \ declaring MedDRA, 0116 reports AEBODSYS, 0107 the six intermediate levels, 0127\
+    \ the four code/SOC columns; where no Define-XML is supplied either, the ten MedDRA-conditioned\
+    \ members are reported by nothing (both conditioned reporters skip, and nothing\
+    \ Library-free can know the study was coded in MedDRA). And one member was never\
+    \ covered (fix pass 4, F42): AEDECOD is Core Req, not Exp, so neither 0115 nor\
+    \ 0116 reports it absent, 0105 is gated on it, and COREJ-SDTM-0023 (the Req reporter)\
+    \ is blocked — an AE with AEPTCD but no AEDECOD is silent here with or without\
+    \ the Library. That gap is a Req-presence reporter's."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0039"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0039"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0039"
+        Version: "1"
+      Version: "1.0"

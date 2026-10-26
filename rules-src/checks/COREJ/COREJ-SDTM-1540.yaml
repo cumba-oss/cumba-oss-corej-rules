@@ -1,0 +1,75 @@
+Core:
+  Id: "COREJ-SDTM-1540"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --PORTOT is populated and --LOC is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "INTERVENTIONS"
+    - "EVENTS"
+    - "FINDINGS"
+  Domains:
+    Exclude:
+    - "EC"
+    - "PR"
+Requirements:
+  Variables:
+    All:
+    - "--PORTOT"
+Check:
+  expression: >-
+    not empty(--PORTOT) and empty(--LOC) and empty(--SPEC)
+Outcome:
+  Message: "--PORTOT is populated but --LOC is empty; --PORTOT is a qualifier for\
+    \ the anatomical location in --LOC, so the location must be given wherever --PORTOT\
+    \ is."
+  Message_Folded: "--LOC absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: --PORTOT is populated but\
+    \ --LOC is empty; --PORTOT is a qualifier for the anatomical location in --LOC,\
+    \ so the location must be given wherever --PORTOT is."
+  Keep_Row_Findings:
+  - "--SPEC"
+Source:
+  Class: "INTERVENTIONS, EVENTS, FINDINGS"
+  Domain: "ALL except EC, PR"
+  Variable: "--LOC"
+  Plain_Text: "A record whose portion or totality --PORTOT is populated names the\
+    \ anatomical location --LOC it qualifies."
+  Severity: "Error"
+  Rationale: "Defined as a qualifier for anatomical location — the location --LOC\
+    \ holds; a portion of nothing qualifies nothing. The cell says location or specimen:\
+    \ where the qualified thing is the specimen (--SPEC), --LOC may legitimately be\
+    \ empty, so a record that names a specimen is not reported. The per-domain instances\
+    \ COREJ-SDTM-0560, COREJ-SDTM-1015 keep their own rules and are related, not retired\
+    \ (each states the constraint for its domain with its own cell); their domains\
+    \ are excluded here. Roles: --LOC the SUBJECT, 2-1, ungated with Message folded;\
+    \ --PORTOT a TRIGGER (2-2); --SPEC an EXEMPTION (Type 1)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1540"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1540"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1540"
+        Version: "1"
+      Version: "1.0"

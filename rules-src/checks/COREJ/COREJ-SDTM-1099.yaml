@@ -1,0 +1,53 @@
+Core:
+  Id: "COREJ-SDTM-1099"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AGDUR is populated with a value that is not a valid\
+  \ ISO 8601 duration or that carries a negative sign."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AG"
+Requirements:
+  Variables:
+    All:
+    - "AGDUR"
+Check:
+  expression: >-
+    not empty(AGDUR) and not is_valid_duration(AGDUR, negative=false)
+Outcome:
+  Message: "AGDUR is not a valid non-negative ISO 8601 duration; the collected duration\
+    \ of an agent episode must follow the ISO 8601 duration format, such as 'PT20M',\
+    \ with each component a positive number or zero."
+Source:
+  Class: "Interventions"
+  Domain: "AG"
+  Variable: "AGDUR"
+  Plain_Text: "AGDUR, when populated, must be a valid ISO 8601 duration with no negative\
+    \ component."
+  Severity: "Error"
+  Rationale: "A format named in the Controlled Terms column, with non-negativity stated\
+    \ by the format's own definition ([n] … a positive number or zero). --DUR is non-negative;\
+    \ --ELTM admits negatives (R-82) — so this rule is AGDUR alone. The candidate's\
+    \ third fragment (no week designator beside other designators) is part of what\
+    \ is_valid_duration already refuses, not a separate sentence."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1099"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1099"
+        Version: "1"
+      Version: "1.0"

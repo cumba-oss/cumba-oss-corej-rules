@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-1434 expect=violation domain=TS
+#note "TSVCDREF CDISC; TSVCDVER 2011-06-11 (a day off a published package) is no published package -> 1 finding"
+#library standard=sdtmig version=3-2
+#runLevel Info
+#library published-ct-packages sdtmct-2011-06-10 sdtmct-2023-10-26 sdtmct-2023-12-13
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset TS label="Trial Summary"
+col STUDYID type=Char
+col DOMAIN type=Char
+col TSSEQ type=Num
+col TSPARMCD type=Char
+col TSPARM type=Char
+col TSVAL type=Char
+col TSVALCD type=Char
+col TSVCDREF type=Char
+col TSVCDVER type=Char
+---
+XYZ | TS | 1 | SEXPOP | Sex of Participants | BOTH | C49636 | CDISC | 2011-06-11
+---

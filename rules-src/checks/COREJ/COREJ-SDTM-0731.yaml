@@ -1,0 +1,66 @@
+Core:
+  Id: "COREJ-SDTM-0731"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when LBTOX is populated and LBTOXGR is empty or absent\
+  \ on an LB record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "LB"
+Requirements:
+  Variables:
+    All:
+    - "LBTOX"
+Check:
+  expression: >-
+    not empty(LBTOX) and empty(LBTOXGR)
+Outcome:
+  Message: "LBTOX is populated but LBTOXGR is empty; LBTOX is the description of the\
+    \ toxicity quantified by LBTOXGR, so LBTOXGR must be populated wherever LBTOX\
+    \ is."
+  Message_Folded: "LBTOXGR absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: LBTOX is populated but\
+    \ LBTOXGR is empty; LBTOX is the description of the toxicity quantified by LBTOXGR,\
+    \ so LBTOXGR must be populated wherever LBTOX is."
+Source:
+  Class: "Findings"
+  Domain: "LB"
+  Variable: "LBTOXGR"
+  Plain_Text: "Where LBTOX is populated, LBTOXGR must be populated."
+  Severity: "Error"
+  Rationale: "Q80: a description quantified by LBTOXGR presupposes the grade. LBTOXGR\
+    \ is the SUBJECT, read ungated with Message folded (2-1), which also reports the\
+    \ counterpart CDISC-CG0084's column-presence form (LBTOX without LBTOXGR). The\
+    \ reverse (a grade requires a description, the sweep's WARNING half of R-LB-025)\
+    \ is not stated — the LBTOXGR cell does not define the grade through LBTOX — so\
+    \ it is declined (Q103); FDA-SD1037, which reports it, is stricter than the IG\
+    \ and not ported (Q99)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0731"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0731"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0731"
+        Version: "1"
+      Version: "1.0"

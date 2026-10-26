@@ -1,0 +1,65 @@
+Core:
+  Id: "COREJ-SDTM-1407"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when TSVCDVER is populated on a TS record whose TSVCDREF\
+  \ is empty."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TS"
+Requirements:
+  Variables:
+    All:
+    - "TSVCDVER"
+Check:
+  expression: >-
+    not empty(TSVCDVER) and empty(TSVCDREF)
+Outcome:
+  Message: "TSVCDVER is populated but TSVCDREF is empty; TSVCDVER is the version of\
+    \ the reference terminology that TSVCDREF names, so TSVCDREF must name it."
+  Message_Folded: "TSVCDREF absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: TSVCDVER is populated\
+    \ but TSVCDREF is empty; TSVCDVER is the version of the reference terminology\
+    \ that TSVCDREF names, so TSVCDREF must name it."
+Source:
+  Class: "Trial Design"
+  Domain: "TS"
+  Variable: "TSVCDREF, TSVCDVER"
+  Plain_Text: "A TS record with a populated TSVCDVER names the reference terminology\
+    \ in TSVCDREF."
+  Severity: "Error"
+  Rationale: "TSVCDVER versions the reference terminology — the one TSVCDREF names\
+    \ — so a version beside no named terminology versions nothing. The converse does\
+    \ not hold: \"if applicable\" lets a named terminology go unversioned (3.4 Example\
+    \ 1: ISO 8601, UNII, MED-RT, D-U-N-S rows with TSVCDVER empty). Roles: TSVCDREF\
+    \ the SUBJECT, read ungated (Message folded); TSVCDVER a TRIGGER read by a positive\
+    \ leaf, gated. Walked: every IG example row with a TSVCDVER names its terminology."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1407"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1407"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1407"
+        Version: "1"
+      Version: "1.0"

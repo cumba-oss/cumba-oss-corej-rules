@@ -1,0 +1,31 @@
+#!RuleTest
+#test COREJ-SDTM-1154 expect=violation domain=SUPPMH
+#note "3.2 leg: MHTERM1 keeps the MHTERM label (silent); MHTERM2 carries a reworded label -> 1 finding on row 2."
+# PIN (lane P02-SPECIAL, written before the run): exactly one finding, row 2.
+#library standard=sdtmig version=3-2
+#expectViolationCount 1
+#expectViolationAt row=2 QNAM=MHTERM2
+dataset SUPPMH label="Supplemental Qualifiers for MH"
+col STUDYID  type=Char label="Study Identifier"
+col RDOMAIN  type=Char label="Related Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col IDVAR    type=Char label="Identifying Variable"
+col IDVARVAL type=Char label="Identifying Variable Value"
+col QNAM     type=Char label="Qualifier Variable Name"
+col QLABEL   type=Char label="Qualifier Variable Label"
+col QVAL     type=Char label="Data Value"
+col QORIG    type=Char label="Origin"
+---
+12345 | MH | 99-123 | MHSEQ | 6 | MHTERM1 | Reported Term for the Medical History | 2nd 200 chars of text | CRF
+12345 | MH | 99-123 | MHSEQ | 6 | MHTERM2 | Medical History Term (continued) | last part of text | CRF
+---
+
+dataset MH label="Medical History"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col MHSEQ   type=Num  label="Sequence Number"
+col MHTERM  type=Char label="Reported Term for the Medical History"
+---
+12345 | MH | 99-123 | 6 | 1st ~200 chars of text, split between words
+---

@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-1195 expect=violation domain=XF
+#note "Class scope (D9, 0e fix pass): the entry is scoped Classes: [FINDINGS] minus LB, VS, EG, so a sponsor-defined Findings domain is judged (the former 25-domain list never reached XF). Row 1: GLUC 5.5 with XFSTRESU mmol/L -> the test carries a unit. Row 2: GLUC 6.1, XFSTRESU empty -> finding. Row 3: SCORE 3, a test with no unit on any record -> silent."
+#runLevel Info
+#library standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset XF class=FINDINGS label="Sponsor Findings"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col XFSEQ    type=Num  label="Sequence Number"
+col XFTESTCD type=Char label="Short Name of Test"
+col XFSTRESC type=Char label="Character Result/Finding in Std Format"
+col XFSTRESU type=Char label="Standard Units"
+---
+S1 | XF | S1-001 | 1 | GLUC  | 5.5 | mmol/L
+S1 | XF | S1-002 | 1 | GLUC  | 6.1 |
+S1 | XF | S1-002 | 2 | SCORE | 3   |
+---

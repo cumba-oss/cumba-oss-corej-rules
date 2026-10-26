@@ -1,0 +1,79 @@
+Core:
+  Id: "COREJ-SDTM-0603"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when more than one VS record for a subject (USUBJID)\
+  \ has the same combination of VSTESTCD, VISITNUM, VSTPTREF, VSTPTNUM, VSTPT, VSREPNUM\
+  \ and VSDRVFL, a variable absent from the dataset being left out of the combination\
+  \ and an empty value matching only an empty value of the same kind (a missing value\
+  \ another missing value, an empty string another empty string)."
+Executability: "Partially Executable - Possible Overreporting"
+Scope:
+  Domains:
+    Include:
+    - "VS"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "VSTESTCD"
+    - "VISITNUM"
+Check:
+  expression: >-
+    not is_unique_set([USUBJID, VSTESTCD, VISITNUM, VSTPTREF, VSTPTNUM, VSTPT, VSREPNUM, VSDRVFL])
+Outcome:
+  Message: "More than one VS record for this subject has the same VSTESTCD, VISITNUM,\
+    \ VSTPTREF, VSTPTNUM, VSTPT, VSREPNUM and VSDRVFL; VS holds one record per vital\
+    \ sign measurement per time point per visit per subject, so repeated measurements\
+    \ should be told apart by the time point variables or by VSREPNUM."
+Source:
+  Class: "Findings"
+  Domain: "VS"
+  Variable: "VSTESTCD, VISITNUM, VSTPTNUM"
+  Plain_Text: "Two VS records for one subject must not agree on test, visit, time\
+    \ point reference, time point, repetition number and derived flag."
+  Severity: "Error"
+  Rationale: "The structure statement is the dataset's granularity, and §4.4.10 names\
+    \ what separates repeated time points: VISITNUM, --TPTREF and --TPTNUM (with --TPT\
+    \ naming the same point, the EG COREJ-SDTM-0008 reading), or --REPNUM for repeats\
+    \ with no scheduled timing. VSDRVFL is a member because a derived record sits\
+    \ beside the records it is derived from — the IG's own §4.5.1.3 Example 3 row\
+    \ 6 is \"a third measurement for VSTESTCD = \"SYSBP\" at visit 1\" flagged derived,\
+    \ and the 3.2 VS example's rows 3 and 6 are derived baseline records at the same\
+    \ visit. USUBJID, VSTESTCD (both Req) and VISITNUM (Exp) are gated (REQ-8): without\
+    \ VISITNUM every multi-visit subject's records would collide. Brief lesson 2:\
+    \ an absent Perm member (VSTPTREF, VSTPTNUM, VSTPT, VSREPNUM, VSDRVFL) is dropped\
+    \ and the key regroups on the rest — which is the point, since a dataset that\
+    \ keeps two measurements per visit with no time point and no repetition number\
+    \ has nothing that tells them apart (§4.4.10). VSPOS, VSLOC and VSLAT are not\
+    \ members — the current EG precedent (COREJ-SDTM-0008 as shipped) leaves the record\
+    \ qualifiers of a measurement out, and Q115 (open) asks whether they belong; a\
+    \ study that measures blood pressure supine and standing at one time point is\
+    \ reported until it rules."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0603"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0603"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0603"
+        Version: "1"
+      Version: "1.0"

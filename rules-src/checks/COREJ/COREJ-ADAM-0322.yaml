@@ -1,0 +1,50 @@
+Core:
+  Id: "COREJ-ADAM-0322"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when SRCDOM is populated with a value beginning with\
+  \ SUPP, the name of a supplemental-qualifier dataset."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "SRCDOM"
+Check:
+  expression: >-
+    not empty(SRCDOM) and starts_with(upper(SRCDOM), "SUPP")
+Outcome:
+  Message: "SRCDOM holds a supplemental-qualifier dataset name; when the source data\
+    \ is a supplemental qualifier, SRCDOM must contain the value of RDOMAIN (the parent\
+    \ domain), not the SUPP-- or SUPPQUAL name."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "SRCDOM"
+  Plain_Text: "SRCDOM must never hold the name of a SUPP-- or SUPPQUAL dataset; for\
+    \ a supplemental qualifier it holds the parent domain."
+  Severity: "Error"
+  Rationale: "A pointer at SUPPAE aims at a dataset whose sequence numbering is not\
+    \ the one SRCSEQ carries; the convention is checkable inside the ADaM dataset\
+    \ alone."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0322"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0322"
+        Version: "1"
+      Version: "1.0"

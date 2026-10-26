@@ -1,0 +1,62 @@
+Core:
+  Id: "COREJ-SDTM-0581"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when ECCAT is populated with a value equal, ignoring\
+  \ letter case, to 'EC' or to 'EXPOSURE AS COLLECTED'."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EC"
+Requirements:
+  Variables:
+    All:
+    - "ECCAT"
+Check:
+  expression: >-
+    not empty(ECCAT) and (upper(ECCAT) == "EC" or upper(ECCAT) == "EXPOSURE AS COLLECTED")
+Outcome:
+  Message: "ECCAT merely restates the domain; a category should group EC records in\
+    \ a way the domain itself does not."
+Source:
+  Class: "Interventions"
+  Domain: "EC"
+  Variable: "ECCAT"
+  Plain_Text: "ECCAT should not equal the domain's code EC or its name Exposure as\
+    \ Collected."
+  Severity: "Warning"
+  Rationale: "Literal equality is the one observable form of redundant. EC has no\
+    \ --DECOD and no --BODSYS, so the sentence's dictionary half cannot apply. Domain\
+    \ name is tested both as the code (EC, what AE's own assumption calls the domain\
+    \ code) and as the name (Exposure as Collected, the label CDISC-CG0336 reads from\
+    \ the Library). The ECSCAT half is COREJ-SDTM-0582 (R-5.25). Walked: Example 8's\
+    \ FIRST TO LAST DOSE INTERVAL and EXCEPTION DOSE — no finding."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0581"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0581"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0581"
+        Version: "1"
+      Version: "1.0"

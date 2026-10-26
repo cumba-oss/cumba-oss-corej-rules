@@ -1,0 +1,16 @@
+#!RuleTest
+#test COREJ-SDTM-1501 expect=violation domain=QS
+#note "Subject S1-01 carries QSSEQ 1 twice; S1-02 reuses 1 legitimately (SDTMIG 3.2 leg)"
+#library-ref standard=sdtmig version=3-2
+#expectViolationCount 2
+dataset QS class="FINDINGS" label="Questionnaires"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col QSSEQ type=Num
+col QSTESTCD type=Char
+---
+S1 | QS | S1-01 | 1 | CGI0201
+S1 | QS | S1-01 | 1 | CGI0202
+S1 | QS | S1-02 | 1 | CGI0201
+---

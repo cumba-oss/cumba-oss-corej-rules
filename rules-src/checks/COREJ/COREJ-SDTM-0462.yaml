@@ -1,0 +1,64 @@
+Core:
+  Id: "COREJ-SDTM-0462"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable of the EX dataset is neither in the SDTM\
+  \ model's variable list for the Interventions class (identifiers, timing variables\
+  \ and Interventions qualifiers) nor in the SDTMIG EX specification table."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "EX"
+Bindings:
+- name: "$model_variables"
+  expression: "get_model_column_order()"
+- name: "$ig_variables"
+  expression: "get_dataset_filtered_variables()"
+Check:
+  expression: >-
+    upper(varname()) not in upper($model_variables) and upper(varname()) not in upper($ig_variables)
+Outcome:
+  Message: "This EX variable is neither an SDTM model variable of the Interventions\
+    \ class nor an EX specification variable; a sponsor variable belongs in SUPPEX,\
+    \ and only identifiers, timing variables and Interventions-class qualifiers may\
+    \ be added to EX."
+Source:
+  Class: "Interventions"
+  Domain: "EX"
+  Plain_Text: "A column of the EX dataset must be an SDTM Identifier, an SDTM Timing\
+    \ variable, or a qualifier of the SDTM Interventions general observation class,\
+    \ as the model and the EX specification list them."
+  Severity: "Error"
+  Rationale: "The EX specification table alone is the wrong whitelist: EX's own assumptions\
+    \ name five variables the table omits (VISITNUM, VISIT, VISITDY in Assumption\
+    \ 4a; EXDOSTOT in 6b; EXVAMT/EXVAMTU in 6c), and the IG's Examples 2 and 7 ship\
+    \ VISITNUM/VISIT in ex.xpt. The closed set is the model class list plus the IG\
+    \ table — exactly the counterpart's two bindings."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0462"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0462"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0462"
+        Version: "1"
+      Version: "1.0"

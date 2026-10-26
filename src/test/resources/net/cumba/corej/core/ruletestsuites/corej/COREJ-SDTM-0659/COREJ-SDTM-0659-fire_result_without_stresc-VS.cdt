@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-0659 expect=violation domain=VS
+#note "Row 2: VSORRES 152 with VSSTRESC empty; row 4: VSSTRESN 160 with VSSTRESC empty (SDTMIG 3.4 VSSTRESC Exp: all findings); row 3 has nothing."
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=4
+dataset VS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col VSSEQ type=Num
+col VSTESTCD type=Char
+col VSORRES type=Char
+col VSSTRESC type=Char
+col VSSTRESN type=Num
+---
+ABC | VS | ABC-001-001 | 1 | SYSBP | 154 | 154 | 154
+ABC | VS | ABC-001-001 | 2 | SYSBP | 152 |  | 
+ABC | VS | ABC-001-001 | 3 | SYSBP |  |  | 
+ABC | VS | ABC-001-001 | 4 | SYSBP |  |  | 160
+---

@@ -1,0 +1,63 @@
+Core:
+  Id: "COREJ-SDTM-0636"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when VSORNRLO and VSORNRHI both hold numeric values and\
+  \ VSORNRLO is greater than VSORNRHI."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "VS"
+Requirements:
+  Variables:
+    All:
+    - "VSORNRLO"
+    - "VSORNRHI"
+Check:
+  expression: >-
+    is_numeric(VSORNRLO) and is_numeric(VSORNRHI) and num(VSORNRLO) > num(VSORNRHI)
+Outcome:
+  Message: "VSORNRLO is greater than VSORNRHI; VSORNRLO and VSORNRHI represent the\
+    \ low and high limits of the reference range, so the low limit should not exceed\
+    \ the high limit."
+Source:
+  Class: "Findings"
+  Domain: "VS"
+  Variable: "VSORNRLO, VSORNRHI"
+  Plain_Text: "Where both are numeric, VSORNRLO should not be greater than VSORNRHI."
+  Severity: "Error"
+  Rationale: "The assumption gives the pair the roles of the low and high limits of\
+    \ one range; an inverted range contradicts that, and every membership test against\
+    \ it classifies every result as out of range. Equal limits are not reported: a\
+    \ degenerate range is not a contradiction the IG names (FDA-SD9746 reports it,\
+    \ which J3 calls an over-reach). Non-numeric limits are excluded, not flagged.\
+    \ Both columns are TRIGGERs read positively, gated. Only the range's own order\
+    \ is authored: VSNRIND against the range is declined (R-VS-033/034/035, Q86 (c))."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0636"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0636"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0636"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,81 @@
+Core:
+  Id: "COREJ-SDTM-1008"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when PRPRESP is 'Y', PROCCUR is empty or absent, and\
+  \ PRSTAT is not 'NOT DONE' on a PR record."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PR"
+Requirements:
+  Variables:
+    All:
+    - "PRPRESP:C"
+Check:
+  expression: >-
+    PRPRESP == "Y" and empty(PROCCUR) and PRSTAT != "NOT DONE"
+Outcome:
+  Message: "This prespecified procedure (PRPRESP 'Y') has no response in PROCCUR and\
+    \ no PRSTAT of 'NOT DONE'; the occurrence of a prespecified procedure should be\
+    \ recorded as PROCCUR 'Y' or 'N', or marked not done in PRSTAT."
+  Message_Folded: "PROCCUR absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: This prespecified procedure\
+    \ (PRPRESP 'Y') has no response in PROCCUR and no PRSTAT of 'NOT DONE'; the occurrence\
+    \ of a prespecified procedure should be recorded as PROCCUR 'Y' or 'N', or marked\
+    \ not done in PRSTAT."
+  Keep_Row_Findings:
+  - "PRSTAT"
+Source:
+  Class: "Interventions"
+  Domain: "PR"
+  Variable: "PROCCUR, PRPRESP"
+  Plain_Text: "A record with PRPRESP = \"Y\" should carry a response in PROCCUR, or\
+    \ PRSTAT = \"NOT DONE\" where the sponsor uses PRSTAT."
+  Severity: "Warning"
+  Rationale: "The residual arm of R-PR-010's four-state check: a prespecified record\
+    \ with neither an answer nor a not-done status records a question asked and then\
+    \ loses the answer. Its other states are COREJ-SDTM-1005 (PRPRESP's value), 1006\
+    \ (an answer needs a prespecified question), 1009 (NOT DONE needs a prespecified\
+    \ question) and 1012 (NOT DONE excludes an answer). PRSTAT is not a PR table row\
+    \ in any version (the Library publishes none), but PR's own Assumption 2 names\
+    \ it beside PROCCUR and PRREASND as an indicator a PR record carries — direct\
+    \ evidence that the column may legitimately be present (the extraction's REF-01\
+    \ point, and COREJ-SDTM-0993: --STAT is an SDTM Interventions qualifier). So PRSTAT\
+    \ is an EXEMPTION (verdict 1): a sponsor who uses PRSTAT = \"NOT DONE\" is excused,\
+    \ one who does not (the common PR dataset) is held to a PROCCUR answer — ungated\
+    \ and listed in Keep row findings, so its absence never collapses the rule. PR's\
+    \ case is the stronger one, because PR's own assumption names the column. Roles:\
+    \ PRPRESP a TRIGGER read by a positive leaf, gated :C (R-4.11); PROCCUR the SUBJECT,\
+    \ its leaf empty(PROCCUR) a live fold trigger — read ungated with Message folded\
+    \ (verdict 2-1, R-4.11c), so a PR with prespecified records and no PROCCUR reports\
+    \ once per dataset."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1008"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1008"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1008"
+        Version: "1"
+      Version: "1.0"

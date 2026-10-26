@@ -1,0 +1,65 @@
+Core:
+  Id: "COREJ-SDTM-0616"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when VSORRES holds a numeric value and VSORRESU is empty\
+  \ or absent."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "VS"
+Requirements:
+  Variables:
+    All:
+    - "VSORRES"
+Check:
+  expression: >-
+    not empty(VSORRES) and is_numeric(VSORRES) and empty(VSORRESU)
+Outcome:
+  Message: "VSORRESU is empty although VSORRES holds a numeric value; a numeric VSORRES\
+    \ should carry its unit in VSORRESU."
+  Message_Folded: "VSORRESU absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: VSORRESU is empty although\
+    \ VSORRES holds a numeric value; a numeric VSORRES should carry its unit in VSORRESU."
+Source:
+  Class: "Findings"
+  Domain: "VS"
+  Variable: "VSORRESU, VSORRES"
+  Plain_Text: "Where VSORRES is numeric, VSORRESU should be populated."
+  Severity: "Warning"
+  Rationale: "A numeric vital sign without a unit cannot be compared or converted.\
+    \ The IG defines VSORRESU as the unit for VSORRES and shows units beside every\
+    \ numeric result, but states no dependency — the EG precedent for exactly this\
+    \ shape, COREJ-SDTM-0012, ships at the same rung, and this entry takes it (since\
+    \ Q172, 2026-10-23, the rung of the standard-unit twin COREJ-SDTM-0618). VSORRESU\
+    \ is the SUBJECT, verdict 2-1, read ungated with Message folded; VSORRES is a\
+    \ gated TRIGGER."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0616"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0616"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0616"
+        Version: "1"
+      Version: "1.0"

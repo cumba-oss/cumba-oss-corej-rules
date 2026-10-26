@@ -1,0 +1,66 @@
+Core:
+  Id: "COREJ-SDTM-1150"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when IETEST in IE or TI is longer than 200 characters."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "IE"
+    - "TI"
+Requirements:
+  Variables:
+    All:
+    - "IETEST"
+Check:
+  expression: >-
+    len(IETEST) > 200
+Outcome:
+  Message: "IETEST is longer than 200 characters; put meaningful text of at most 200\
+    \ characters in IETEST and describe the full criterion text in the study metadata."
+  Output_Variables:
+  - "IETESTCD"
+Source:
+  Class: "Findings, Trial Design"
+  Domain: "IE, TI"
+  Variable: "IETEST"
+  Plain_Text: "IETEST in IE and in TI holds at most 200 characters; a criterion text\
+    \ longer than that is shortened to meaningful text in IETEST and described in\
+    \ full in the study metadata."
+  Severity: "Error"
+  Rationale: "The IG raises IETEST's cap from the general 40 characters of --TEST\
+    \ to 200 and names both datasets that carry it; a longer value is text that should\
+    \ have been shortened (IE Assumption 3 and TI Assumption 5 say what to do instead).\
+    \ A 200-byte transport column cannot hold more, so the rule fires on data built\
+    \ outside XPT (Dataset-JSON, an in-memory load). len counts characters and len(\"\
+    \") = 0, so an empty IETEST is not judged here. Roles: IETEST the SUBJECT, gated:\
+    \ its leaf is a length comparison, not a fold trigger, and both tables make IETEST\
+    \ Req, so its absence is the presence rules' finding (verdict 2-1′)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1150"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1150"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1150"
+        Version: "1"
+      Version: "1.0"

@@ -163,7 +163,10 @@ class UnqualifiedJoinedReadLintTest
     // SEND 174 -> 186 on 2026-10-17 (rule round 2026-10-15-b, owner batch 11 #42 (b) by
     // precedent): CDISC-SEND-0204-B and 0205-B join DS like their -A siblings and are examined in
     // the same six SEND packages (2 x 6); each reads no bare joined column (FLAGS stayed 0).
-    private static final Map<String, Integer> EXPECTED_REACH = Map.of("ADaM", 187, "SDTM", 417,
+    // ADaM 187 -> 251, SDTM 417 -> 649, COREJ landing 2026-10-25: the COREJ (rule, package) pairs
+    // carrying
+    // Match_Datasets (ADaM 64, SDTM 232); FLAGS stayed 0.
+    private static final Map<String, Integer> EXPECTED_REACH = Map.of("ADaM", 251, "SDTM", 649,
             "SEND", 186);
 
     // SEND 6 -> 9 -> 6 on 2026-09-30 (PLAN-rprfdy-offset-tp-join). Phase 4 gave CDISC-SEND-0401/
@@ -183,7 +186,10 @@ class UnqualifiedJoinedReadLintTest
     // sendig/ar-1-0 provider SENDIG 3.1's RELREC, TA and TE, so FDA-SD0077 [IDVARVAL, IDVAR,
     // RDOMAIN] and FDA-SD1012 [ETCD] now find their reads defined by a scoped dataset; FDA-SD1023
     // [VISIT, VISITNUM] stays (SV is in no SENDIG product). FLAGS stayed 0.
-    private static final Map<String, Integer> EXPECTED_CANDIDATES = Map.of("ADaM", 5, "SDTM", 14,
+    // SDTM 14 -> 22, COREJ landing 2026-10-25: 8 COREJ (rule, package, bare read) candidates; each
+    // is
+    // then cleared by the join / declaration tests below (FLAGS stay 0).
+    private static final Map<String, Integer> EXPECTED_CANDIDATES = Map.of("ADaM", 5, "SDTM", 22,
             "SEND", 2);
 
     private static final Map<String, Integer> EXPECTED_UNRESOLVED = Map.ofEntries(
@@ -208,8 +214,11 @@ class UnqualifiedJoinedReadLintTest
     // (package, rule) pairs now select a library dataset and their reads are examined.
     private static final Set<String> EXPECTED_EMPTY = Set.of();
 
+    // + three COREJ rows, landing 2026-10-25: COREJ-ADAM-0005 / 0013 / 0070 carry the AD0591 shape
+    // (an `&VAR&` Expansion over shared_variables with DM, `&VAR& != DM.&VAR&`), 2 packages each.
     private static final Map<String, Integer> EXPECTED_CAPTURES = Map.of("CDISC-AD0591\t&VAR&", 2,
-            "CDISC-AD0898\t&DOM&SEQ", 4);
+            "CDISC-AD0898\t&DOM&SEQ", 4, "COREJ-ADAM-0005\t&VAR&", 2, "COREJ-ADAM-0013\t&VAR&", 2,
+            "COREJ-ADAM-0070\t&VAR&", 2);
 
     // W4 of PLAN-merged-evaluation-table: the bare AESMIE reads (CG0043 x3, SD1143 x4) were
     // respelled AE.AESMIE (MQ1) and the carve-out that excluded them is gone; R-CHILD now counts
@@ -219,7 +228,11 @@ class UnqualifiedJoinedReadLintTest
 
     private static final Map<String, Integer> EXPECTED_DECLARED = Map.of(
             "CDISC-AD0899\tRFSTDTC\tDM\tAll", 4, "CDISC-CG0217\tTAETORD\tSE\tAll", 3,
-            "CDISC-CG0218\tEPOCH\tSE\tAll", 3, "PMDA-AD0367\tACTARM\tDM\tAll", 1);
+            "CDISC-CG0218\tEPOCH\tSE\tAll", 3, "PMDA-AD0367\tACTARM\tDM\tAll", 1,
+            // COREJ landing 2026-10-25: the SE ports of CDISC-CG0218 / CG0217 declare the same
+            // reads
+            // (catalog round 15, R-DECLARED), in the one package each ships in.
+            "COREJ-SDTM-0092\tEPOCH\tSE\tAll", 1, "COREJ-SDTM-0093\tTAETORD\tSE\tAll", 1);
 
     /**
      * One library dataset (SDTM/SEND) or data structure (ADaM) a rule's scope may select, or a join

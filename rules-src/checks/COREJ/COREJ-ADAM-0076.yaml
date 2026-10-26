@@ -1,0 +1,46 @@
+Core:
+  Id: "COREJ-ADAM-0076"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable whose name ends in FL is populated with\
+  \ a value other than 'Y' or 'N'."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    ends_with(upper(varname()), "FL") and not empty(value()) and value() not in ["Y", "N"]
+Outcome:
+  Message: "This flag variable (name ending in FL) holds a value other than 'Y' or\
+    \ 'N'; a character flag may hold only 'Y' or 'N', or be empty where its definition\
+    \ allows."
+Source:
+  Class: "ALL"
+  Variable_or_Item: "every variable whose name ends in FL (including *PFL, *RFL and\
+    \ producer-defined flags)"
+  Plain_Text: "A populated value of a variable whose name ends in FL must be Y or\
+    \ N."
+  Severity: "Error"
+  Rationale: "Every == \"Y\" subset depends on the value set; a y or Yes silently\
+    \ drops the record from the population it flags."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0076"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0076"
+        Version: "1"
+      Version: "1.0"

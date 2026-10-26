@@ -1,0 +1,65 @@
+Core:
+  Id: "COREJ-SDTM-0909"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when the Define-XML external codelist element for SUDECOD\
+  \ does not name both the dictionary and its version."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SU"
+Check:
+  expression: >-
+    upper(varname()) == "SUDECOD" and (empty(var_external_dictionary("DEFINE")) or
+    empty(var_external_dictionary_version("DEFINE")))
+Outcome:
+  Message: "The Define-XML does not declare both the dictionary name and the dictionary\
+    \ version used to map SUDECOD; the sponsor should provide both through the external\
+    \ codelist element for SUDECOD."
+Source:
+  Class: "Interventions"
+  Domain: "SU"
+  Variable: "SUDECOD"
+  Plain_Text: "Where SU carries SUDECOD, the Define-XML external codelist for SUDECOD\
+    \ must name the dictionary and its version."
+  Severity: "Warning"
+  Rationale: "Without the name and version no dictionary check downstream can be trusted.\
+    \ Read from the DEFINE provider. Execution path: the variable-level path — a varname()\
+    \ dispatch — which SKIPS when no Define-XML is supplied (lane P20, read in source\
+    \ at cumba-corej@d63744d0; G-30), so without a Define-XML this declaration goes\
+    \ unchecked; that is the intended reading, since a study with no Define-XML has\
+    \ nowhere to declare a dictionary, and no Define-free twin is minted (brief lesson\
+    \ 4). A Define-level defect, so no per-record trigger: the finding is per variable,\
+    \ once on the SUDECOD column (the COREJ-SDTM-0057/0383 shape). The candidate's\
+    \ sketch fired only where SUDECOD is populated somewhere; the cell has no such\
+    \ condition, and a declared-but-empty SUDECOD still needs its dictionary declared\
+    \ (the R5 M5 precedent)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0909"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0909"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0909"
+        Version: "1"
+      Version: "1.0"

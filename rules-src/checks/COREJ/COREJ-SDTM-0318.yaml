@@ -1,0 +1,65 @@
+Core:
+  Id: "COREJ-SDTM-0318"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when DSSTDTC is populated with an ISO 8601 interval (a\
+  \ value containing '/')."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DS"
+Requirements:
+  Variables:
+    All:
+    - "DSSTDTC:C"
+Check:
+  expression: >-
+    not empty(DSSTDTC) and DSSTDTC =~ /.*\//
+Outcome:
+  Message: "DSSTDTC holds an interval; disposition events do not span an interval\
+    \ but occur at a single date/time, so DSSTDTC must be one date/time."
+Source:
+  Class: "Events"
+  Domain: "DS"
+  Variable: "DSSTDTC"
+  Plain_Text: "A populated DSSTDTC must hold a single date/time, never an interval\
+    \ (no /)."
+  Severity: "Error"
+  Rationale: "The assumption says twice in one sentence that a disposition event has\
+    \ no extent. 3.4 contradicts itself: its DSSTDTC cell's Controlled Terms entry\
+    \ (\"ISO 8601 datetime or interval\") licenses the interval form. Q20 (b) decides\
+    \ it: the assumption is the more specific statement — it addresses whether this\
+    \ variable may hold an interval, while the cell's entry is the generic format\
+    \ value the 3.4 tables print on every --DTC/--STDTC row — so the assumption governs\
+    \ and the rung is its own. In 3.3 and 3.2 the cells say ISO 8601 and nothing contradicts\
+    \ the assumption. The sweep shipped WARNING \"because the IG contradicts itself\"\
+    ; Q20 is the ruled way to resolve two statements of one constraint, and it gives\
+    \ the assumption's rung, not a compromise."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0318"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0318"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0318"
+        Version: "1"
+      Version: "1.0"

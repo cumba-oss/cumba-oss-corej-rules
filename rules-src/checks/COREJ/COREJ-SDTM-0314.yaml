@@ -1,0 +1,69 @@
+Core:
+  Id: "COREJ-SDTM-0314"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when DS records with the same DSTERM and the same DSCAT\
+  \ (and the same DSMODIFY, where DS carries it) do not all carry the same DSDECOD."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DS"
+Requirements:
+  Variables:
+    All:
+    - "DSTERM"
+    - "DSDECOD"
+Check:
+  expression: >-
+    var_exists("DSMODIFY") and is_inconsistent_across_dataset(DSDECOD, keep_missings=true,
+    keys=[DSTERM, DSMODIFY, DSCAT]) or not var_exists("DSMODIFY") and
+    is_inconsistent_across_dataset(DSDECOD, keep_missings=true, keys=[DSTERM, DSCAT])
+Outcome:
+  Message: "DSDECOD differs between DS records that share the same DSTERM and DSCAT;\
+    \ DSTERM maps to the controlled term in DSDECOD, so records with the same verbatim\
+    \ term in the same category should code to the same term."
+Source:
+  Class: "Events"
+  Domain: "DS"
+  Variable: "DSDECOD"
+  Plain_Text: "DS records that share the same DSTERM, the same DSCAT and — where DS\
+    \ carries DSMODIFY — the same DSMODIFY should carry the same DSDECOD."
+  Severity: "Warning"
+  Rationale: "\"Will map to\" makes DSDECOD the coded value of DSTERM; one verbatim\
+    \ term coded two ways is a coding defect. The key includes DSCAT, because the\
+    \ target codelist changes with it (COREJ-SDTM-0307); and DSMODIFY where present,\
+    \ because a modified verbatim is the coding input (Q3, the AE shape COREJ-SDTM-0037;\
+    \ DS's table has no DSMODIFY row but Assumption 6 admits Events qualifiers). keep_missings=true\
+    \ keeps the groups whose DSCAT or DSMODIFY is empty — 3.2 lets DSCAT be empty\
+    \ when DS holds only disposition events — which the engine's default key policy\
+    \ would drop. The key is exact text: two spellings of one verbatim are two groups\
+    \ (sound, not complete)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0314"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0314"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0314"
+        Version: "1"
+      Version: "1.0"

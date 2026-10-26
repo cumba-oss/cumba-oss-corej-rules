@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SDTM-0555 expect=violation domain=EC
+# P22 PIN (lane P22, written before the run): ECDOSE zero: row 1 DRUG W PERFORMED -> fires; row 2 PLACEBO not taken (ECOCCUR N) -> fires (the CG0101 case);
+#   row 3 PLACEBO taken -> exempt (F2 item 12); row 4 SCHEDULED -> exempt; row 5 non-zero -> no. Pinned 2.
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset EC
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col ECSEQ   type=Num
+col ECTRT   type=Char
+col ECMOOD  type=Char
+col ECOCCUR type=Char
+col ECDOSE  type=Num
+---
+S1 | EC | S1-001 | 1 | DRUG W | PERFORMED | Y | 0
+S1 | EC | S1-001 | 2 | PLACEBO | PERFORMED | N | 0
+S1 | EC | S1-001 | 3 | PLACEBO | PERFORMED | Y | 0
+S1 | EC | S1-001 | 4 | DRUG W | SCHEDULED |  | 0
+S1 | EC | S1-001 | 5 | DRUG W | PERFORMED | Y | 5
+---

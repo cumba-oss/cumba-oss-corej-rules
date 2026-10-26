@@ -1,0 +1,76 @@
+Core:
+  Id: "COREJ-SDTM-1324"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the subject has Exposure (EX) records and RFXENDTC\
+  \ equals neither the latest EXENDTC nor the latest EXSTDTC of those records."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "RFXENDTC"
+    - "USUBJID"
+    - "EX.USUBJID"
+    - "EX.EXSTDTC"
+  Datasets:
+  - "EX"
+Bindings:
+- name: "$ex_subjects"
+  expression: "distinct(USUBJID, domain=\"EX\")"
+- name: "$max_ex_exstdtc"
+  expression: "max_date(EXSTDTC, domain=\"EX\", group=[USUBJID], ties=\"precise\")"
+- name: "$max_ex_exendtc"
+  expression: "max_date(EXENDTC, domain=\"EX\", missing_values=\"indeterminate\",\
+    \ group=[USUBJID], ties=\"precise\")"
+Check:
+  expression: >-
+    USUBJID in $ex_subjects and RFXENDTC != $max_ex_exstdtc and RFXENDTC != $max_ex_exendtc
+Outcome:
+  Message: "RFXENDTC equals neither the latest EXENDTC nor the latest EXSTDTC of the\
+    \ subject's EX records; RFXENDTC is the last date/time of exposure to study treatment,\
+    \ equal to the latest EXENDTC (or the latest EXSTDTC if EXENDTC was not collected\
+    \ or is missing)."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "RFXENDTC"
+  Plain_Text: "For a subject with EX records, RFXENDTC equals the latest EXENDTC among\
+    \ them, or — where EXENDTC was not collected or is missing — the latest EXSTDTC."
+  Severity: "Error"
+  Rationale: "The end-of-exposure counterpart of COREJ-SDTM-1323. Accepting either\
+    \ maximum is the IG's own fallback: it does not say whether missing is judged\
+    \ per record or per subject, so a value equal to either latest date is not reported.\
+    \ EXENDTC is Exp in EX and read without a gate. Roles: RFXENDTC the SUBJECT, gated\
+    \ (2-1′, reporter COREJ-SDTM-0115); EX.USUBJID the KEY, EX.EXSTDTC an OPERAND\
+    \ (2-2); EX.EXENDTC an OPERAND read ungated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1324"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1324"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1324"
+        Version: "1"
+      Version: "1.0"

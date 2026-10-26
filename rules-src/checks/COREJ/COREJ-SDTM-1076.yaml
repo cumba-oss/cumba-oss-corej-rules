@@ -1,0 +1,51 @@
+Core:
+  Id: "COREJ-SDTM-1076"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an informational issue when a variable of the AG dataset is AGINDC."
+Severity: "Info"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AG"
+Check:
+  expression: >-
+    upper(varname()) == "AGINDC"
+Outcome:
+  Message: "This variable is AGINDC, a qualifier the SDTMIG says would not generally\
+    \ be used in AG; procedure agents are given as part of a testing procedure rather\
+    \ than with therapeutic intent, so check whether an indication belongs on this\
+    \ record or the agent belongs in CM."
+Source:
+  Class: "Interventions"
+  Domain: "AG"
+  Variable: "AGINDC"
+  Plain_Text: "The AG dataset would generally not contain AGINDC."
+  Severity: "Info"
+  Rationale: "--INDC records why an intervention was given, and an AG agent is by\
+    \ definition not given for an indication. The IG hedges twice — \"although allowed\"\
+    , \"would not generally be used\" — and §4.1.5 says \"Domain assumptions that\
+    \ say a Permissible variable is \"generally not used\" do not prohibit use of\
+    \ the variable.\" (3.4 p. 23:16–17; 3.3 p. 24:17–18), so the rule only surfaces\
+    \ the column. Split from COREJ-SDTM-1077 because Assumption 5 states the two exceptions\
+    \ in two sentences with two reasons."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1076"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1076"
+        Version: "1"
+      Version: "1.0"

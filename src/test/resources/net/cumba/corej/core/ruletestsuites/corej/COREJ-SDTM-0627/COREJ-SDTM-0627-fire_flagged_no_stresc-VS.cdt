@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SDTM-0627 expect=violation domain=VS
+#note "Row 2: VSLOBXFL = Y with VSSTRESC empty (the flagged record is the last non-missing value)."
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset VS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col VSSEQ type=Num
+col VSTESTCD type=Char
+col VSLOBXFL type=Char
+col VSSTRESC type=Char
+---
+ABC | VS | ABC-001-001 | 1 | SYSBP | Y | 154
+ABC | VS | ABC-001-001 | 2 | SYSBP | Y | 
+ABC | VS | ABC-001-001 | 3 | SYSBP |  | 
+---

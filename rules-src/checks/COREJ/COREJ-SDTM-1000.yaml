@@ -1,0 +1,68 @@
+Core:
+  Id: "COREJ-SDTM-1000"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PR records with the same populated PRTRT do not\
+  \ all carry the same populated PRDECOD."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PR"
+Requirements:
+  Variables:
+    All:
+    - "PRTRT"
+    - "PRDECOD"
+Check:
+  expression: >-
+    not empty(PRTRT) and is_inconsistent_across_dataset(PRDECOD, keys=[PRTRT])
+Outcome:
+  Message: "PRDECOD differs between PR records that share the same PRTRT; PRDECOD\
+    \ is the standardized or dictionary-derived name of PRTRT, so records with the\
+    \ same reported procedure name must carry the same standardized name."
+Source:
+  Class: "Interventions"
+  Domain: "PR"
+  Variable: "PRDECOD"
+  Plain_Text: "PR records that share the same PRTRT must carry the same populated\
+    \ PRDECOD."
+  Severity: "Error"
+  Rationale: "\"… name of PRTRT\" makes PRDECOD a function of its coding input. The\
+    \ input is PRTRT alone: PR specifies no PRMODIFY in any version (the extraction's\
+    \ anti-rule 6), so Q3's coalesce(--MODIFY, --TERM) key reduces to PRTRT, and inventing\
+    \ a PRMODIFY key would be wrong. Unlike CM's WHO Drug (Q120), neither PROCEDUR\
+    \ nor the IG names a coding input beyond the verbatim name (lesson 23: the IG\
+    \ tells PR records' coding apart by PRTRT only). An empty PRDECOD is not compared\
+    \ — \"If an intervention term does not have a decode value, then PRDECOD will\
+    \ be null\" (COREJ-SDTM-1001) — and the engine excludes blank targets. Roles:\
+    \ PRDECOD the SUBJECT, gated (an absent column has nothing to compare); PRTRT\
+    \ the KEY (Req), gated and row-guarded not empty(PRTRT) so that blank keys do\
+    \ not pool into one group (brief lesson 14)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1000"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1000"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1000"
+        Version: "1"
+      Version: "1.0"

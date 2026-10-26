@@ -1,0 +1,70 @@
+Core:
+  Id: "COREJ-SDTM-0421"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when TAETORD is populated and CMSTDTC has a complete\
+  \ date portion strictly inside the date range (SESTDTC to SEENDTC) of one of the\
+  \ subject's Subject Elements (SE) records whose TAETORD differs from the CM record's\
+  \ TAETORD."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "CM"
+Requirements:
+  Variables:
+    All:
+    - "TAETORD"
+    - "CMSTDTC"
+    - "USUBJID"
+    - "SE.TAETORD"
+    - "SE.SESTDTC"
+    - "SE.SEENDTC"
+    All_Or_None:
+    - - "USUBJID"
+      - "SE.USUBJID"
+  Datasets:
+  - "SE"
+Match_Datasets:
+- Name: "SE"
+  Keys:
+  - "USUBJID"
+Check:
+  expression: >-
+    not empty(TAETORD) and is_complete_date_part(CMSTDTC) and not empty(SE.SESTDTC) and not
+    empty(SE.SEENDTC) and date(CMSTDTC) > date(SE.SESTDTC) and date(CMSTDTC) < date(SE.SEENDTC) and
+    TAETORD != SE.TAETORD
+Outcome:
+  Message: "TAETORD differs from the TAETORD of the subject's element in SE whose\
+    \ dates contain CMSTDTC; TAETORD in CM gives the planned order of the element\
+    \ in which the medication administration started."
+Source:
+  Class: "Interventions"
+  Domain: "CM"
+  Variable: "TAETORD, CMSTDTC, USUBJID, SE.TAETORD, SE.SESTDTC, SE.SEENDTC"
+  Plain_Text: "Where TAETORD is populated, it must be the planned order of the subject's\
+    \ element whose SE date range contains CMSTDTC."
+  Severity: "Error"
+  Rationale: "Unlike MH's TAETORD (anchored on the assessment, COREJ-SDTM-0164), CM's\
+    \ cell anchors TAETORD on the same instant as EPOCH — the administration's start\
+    \ — so both resolve against CMSTDTC. Strict containment and the SE join as COREJ-SDTM-0420;\
+    \ skips without SE (S3). SDTMIG 3.2's CM table has no TAETORD row."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0421"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0421"
+        Version: "1"
+      Version: "1.0"

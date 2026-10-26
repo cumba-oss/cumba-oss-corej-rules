@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-0477 expect=violation domain=EX
+# P22 PIN (lane P22, written before the run): PLACEBO with EXDOSE 5 (row 2) and empty (row 3) -> 2.
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=3
+dataset EX
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col EXSEQ   type=Num
+col EXTRT   type=Char
+col EXDOSE  type=Num
+---
+S1 | EX | S1-001 | 1 | PLACEBO | 0
+S1 | EX | S1-001 | 2 | PLACEBO | 5
+S1 | EX | S1-001 | 3 | PLACEBO | 
+S1 | EX | S1-001 | 4 | DRUG A | 20
+---

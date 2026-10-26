@@ -1,0 +1,52 @@
+Core:
+  Id: "COREJ-ADAM-0295"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a BDS dataset contains one of the numeric toxicity\
+  \ grades ATOXGRN, BTOXGRN, ATOXGRLN, ATOXGRHN, BTOXGRLN or BTOXGRHN but not the\
+  \ character grade of the same name without the final N."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Check:
+  expression: >-
+    var_exists("ATOXGRN") and not var_exists("ATOXGR") or var_exists("BTOXGRN") and not
+    var_exists("BTOXGR") or var_exists("ATOXGRLN") and not var_exists("ATOXGRL") or
+    var_exists("ATOXGRHN") and not var_exists("ATOXGRH") or var_exists("BTOXGRLN") and not
+    var_exists("BTOXGRL") or var_exists("BTOXGRHN") and not var_exists("BTOXGRH")
+Outcome:
+  Message: "A numeric toxicity grade (ATOXGRN, BTOXGRN, ATOXGRLN, ATOXGRHN, BTOXGRLN\
+    \ or BTOXGRHN) is present without its character grade (the same name without the\
+    \ final N); the numeric grade cannot be present unless the character grade is\
+    \ also present."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "ATOXGRN/ATOXGR, BTOXGRN/BTOXGR, ATOXGRLN/ATOXGRL, ATOXGRHN/ATOXGRH,\
+    \ BTOXGRLN/BTOXGRL, BTOXGRHN/BTOXGRH"
+  Plain_Text: "None of ATOXGRN, BTOXGRN, ATOXGRLN, ATOXGRHN, BTOXGRLN, BTOXGRHN may\
+    \ be present unless its character grade is present."
+  Severity: "Error"
+  Rationale: "The numeric grade is defined as the \"Numeric representation of\" the\
+    \ character grade; present alone it is an integer column whose meaning lives in\
+    \ a variable that is missing."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0295"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0295"
+        Version: "1"
+      Version: "1.0"

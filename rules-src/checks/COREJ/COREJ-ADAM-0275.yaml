@@ -1,0 +1,67 @@
+Core:
+  Id: "COREJ-ADAM-0275"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a BDS dataset contains none of ABLFL, BASE, BTOXGR,\
+  \ BNRIND, BTOXGRL, BTOXGRH or any baseline analysis-range indicator ByIND, although\
+  \ BASEC is populated on at least one record."
+Sensitivity: "Dataset"
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "BASEC"
+    None:
+    - "ABLFL"
+    - "BASE"
+    - "BTOXGR"
+    - "BNRIND"
+    - "BTOXGRL"
+    - "BTOXGRH"
+Check:
+  expression: >-
+    not empty(BASEC) and count(find_vars("ByIND")) == 0
+Outcome:
+  Message: "ABLFL is absent although BASEC is populated on at least one record; BASEC\
+    \ is copied from the record flagged ABLFL = 'Y', so ABLFL must be present."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "ABLFL, BASEC"
+  Plain_Text: "A BDS dataset that populates BASEC and carries no BASE must contain\
+    \ ABLFL."
+  Severity: "Error"
+  Rationale: "The 2-1 sister of COREJ-ADAM-0233 (Q91 D1; COREJ-SDTM-0029's shape).\
+    \ COREJ-ADAM-0233 is gated on ABLFL; where BASE is present, COREJ-ADAM-0309 (\"\
+    ABLFL is required if BASE is present in the dataset\", p. 47:45–46) reports the\
+    \ absence, and this rule covers the remaining case — a character-only baseline\
+    \ — once per dataset. BASE is in None so the two never report one absence twice.\
+    \ (Reference resolved 2026-10-05, R1 LOW.) 0309's trigger group now also names\
+    \ BTOXGR, BNRIND, BTOXGRL and BTOXGRH (Q93.b/Q93.d): (F2, 2026-10-05, R4 M4: the\
+    \ reason did not hold — in exactly the cases a wider None silences, 0309 reports\
+    \ the same absence.) None now lists all five of 0309's triggers, and the Check\
+    \ leaves a dataset carrying any ByIND to COREJ-ADAM-0392, so each ABLFL absence\
+    \ is reported once: by 0309 where one of its triggers is present, else by 0392\
+    \ where a ByIND is, else here."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0275"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0275"
+        Version: "1"
+      Version: "1.0"

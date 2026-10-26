@@ -1,0 +1,42 @@
+Core:
+  Id: "COREJ-SDTM-0839"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable of the EG dataset is one of EGRSTIND,\
+  \ EGRSTMOD, EGRESLOC, RPHASE, RPPLDY, RPPLSTDY, RPPLENDY, EGRPDY, EGRPSTDY or EGRPENDY."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EG"
+Check:
+  expression: >-
+    upper(varname()) in ["EGRSTIND", "EGRSTMOD", "EGRESLOC", "RPHASE", "RPPLDY", "RPPLSTDY",
+    "RPPLENDY", "EGRPDY", "EGRPSTDY", "EGRPENDY"]
+Outcome:
+  Message: "This variable is one of EGRSTIND, EGRSTMOD, EGRESLOC, RPHASE, RPPLDY,\
+    \ RPPLSTDY, RPPLENDY, EGRPDY, EGRPSTDY and EGRPENDY; these SDTM variables are\
+    \ defined for nonclinical (SEND) studies and must never be used in SDTM-based\
+    \ data for human clinical trials, so the column must be removed."
+Source:
+  Class: "Findings"
+  Domain: "EG"
+  Variable: "EGRSTIND, EGRSTMOD, EGRESLOC, RPHASE, RPPLDY, RPPLSTDY, RPPLENDY, EGRPDY,\
+    \ EGRPSTDY, EGRPENDY"
+  Plain_Text: "The EG dataset must not contain EGRSTIND, EGRSTMOD, EGRESLOC, RPHASE,\
+    \ RPPLDY, RPPLSTDY, RPPLENDY, EGRPDY, EGRPSTDY or EGRPENDY."
+  Severity: "Error"
+  Rationale: "As COREJ-SDTM-0837, for the names only 3.4 lists. 3.3's never-use list\
+    \ carries none of the ten (p. 15:27–16:6, read here in both layers), so one list\
+    \ over both versions would assert in 3.3 a prohibition 3.3 does not state."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0839"
+        Version: "1"
+      Version: "1.0"

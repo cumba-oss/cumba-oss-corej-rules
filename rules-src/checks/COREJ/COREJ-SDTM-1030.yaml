@@ -1,0 +1,66 @@
+Core:
+  Id: "COREJ-SDTM-1030"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PR records with the same PRTPT (and the same PRTPTREF\
+  \ and VISITNUM, where PR carries them) do not all carry the same PRELTM."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PR"
+Requirements:
+  Variables:
+    All:
+    - "PRELTM"
+    - "PRTPT"
+Check:
+  expression: >-
+    not empty(PRTPT) and is_inconsistent_across_dataset(PRELTM, keep_missings=true, keys=[PRTPT,
+    PRTPTREF, VISITNUM])
+Outcome:
+  Message: "PRELTM differs between PR records that share the same PRTPT, PRTPTREF\
+    \ and VISITNUM; PRELTM is the planned elapsed time of the planned time point relative\
+    \ to its reference, so one planned time point has one planned elapsed time."
+Source:
+  Class: "Interventions"
+  Domain: "PR"
+  Variable: "PRELTM"
+  Plain_Text: "PR records that share PRTPT (and, where PR carries them, PRTPTREF and\
+    \ VISITNUM) must carry the same PRELTM."
+  Severity: "Error"
+  Rationale: "A planned elapsed time belongs to the planned time point, not to the\
+    \ record; two planned offsets for one planned point contradict each other. Key\
+    \ as the counterpart's (PRTPT, PRTPTREF, VISITNUM), absent members dropped as\
+    \ in COREJ-SDTM-1028; PRTPT gated and row-guarded (R9b M1). An empty PRELTM is\
+    \ excluded (blank targets are not compared; §4.4.10: --ELTM need not be populated\
+    \ for every time point). The sweep shipped this one rung lower on RM-11's argument\
+    \ that PRELTM may be empty; that is handled by excluding empty values, not by\
+    \ the rung. The EX 0495 shape."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1030"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1030"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1030"
+        Version: "1"
+      Version: "1.0"

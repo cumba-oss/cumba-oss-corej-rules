@@ -1,0 +1,52 @@
+Core:
+  Id: "COREJ-SDTM-0019"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EGEVALID is populated and EGEVAL is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EG"
+Requirements:
+  Variables:
+    All:
+    - "EGEVALID"
+Check:
+  expression: >-
+    not empty(EGEVALID) and empty(EGEVAL)
+Outcome:
+  Message: "EGEVALID is populated but EGEVAL is empty; EGEVALID distinguishes evaluators\
+    \ within the role recorded in EGEVAL, so EGEVAL must be populated whenever EGEVALID\
+    \ is."
+  Message_Folded: "EGEVAL absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: EGEVALID is populated but\
+    \ EGEVAL is empty; EGEVALID distinguishes evaluators within the role recorded\
+    \ in EGEVAL, so EGEVAL must be populated whenever EGEVALID is."
+Source:
+  Class: "Findings"
+  Domain: "EG"
+  Variable: "EGEVAL, EGEVALID"
+  Plain_Text: "EGEVALID must not be populated where EGEVAL is empty."
+  Severity: "Error"
+  Rationale: "A Variable Qualifier with no parent value is a dangling reference —\
+    \ it distinguishes evaluators of a role that was never recorded."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0019"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0019"
+        Version: "1"
+      Version: "1.0"

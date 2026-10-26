@@ -1,0 +1,84 @@
+Core:
+  Id: "COREJ-SDTM-0920"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when SUDOSE, SUDOSTXT or SUDOSTOT is populated and SUDOSU\
+  \ is empty or absent on an SU record."
+Executability: "Partially Executable - Possible Overreporting"
+Scope:
+  Domains:
+    Include:
+    - "SU"
+Requirements:
+  Variables:
+    Any:
+    - "SUDOSE"
+    - "SUDOSTXT"
+    - "SUDOSTOT"
+Check:
+  expression: >-
+    empty(SUDOSU) and (not empty(SUDOSE) or not empty(SUDOSTXT) or not empty(SUDOSTOT))
+Outcome:
+  Message: "SUDOSE, SUDOSTXT or SUDOSTOT is populated but SUDOSU is empty; SUDOSU\
+    \ holds the units for SUDOSE, SUDOSTOT and SUDOSTXT, and the total daily consumption\
+    \ is expressed in the units in SUDOSU, so a consumption amount must carry its\
+    \ unit."
+  Message_Folded: "SUDOSU absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: SUDOSE, SUDOSTXT or SUDOSTOT\
+    \ is populated but SUDOSU is empty; SUDOSU holds the units for SUDOSE, SUDOSTOT\
+    \ and SUDOSTXT, and the total daily consumption is expressed in the units in SUDOSU,\
+    \ so a consumption amount must carry its unit."
+Source:
+  Class: "Interventions"
+  Domain: "SU"
+  Variable: "SUDOSU, SUDOSE, SUDOSTXT, SUDOSTOT"
+  Plain_Text: "Where SUDOSE, SUDOSTXT or SUDOSTOT is populated, SUDOSU must be populated."
+  Severity: "Error"
+  Rationale: "SUDOSTOT's cell names SUDOSU as the place of its unit (Q80: a definition\
+    \ that presupposes another variable carries a requirement on it), and SUDOSU's\
+    \ cell names SUDOSE's and SUDOSTXT's unit there too; an amount with no unit —\
+    \ 2 of what, a pack, a cigarette, a gram — cannot be summed or compared. SUDOSTXT\
+    \ is carried, unlike in CM: CM's 0395 drops the --DOSTXT arm because CM's own\
+    \ CMDOSTXT cell says \"Units may be stored in CMDOSU\", a permission; SU's SUDOSTXT\
+    \ cell (3.4 p. 130:14–15; 3.3 p. 128:73–75; 3.2 p. 120:60–61) has no such sentence,\
+    \ and SU's SUDOSU cell names SUDOSTXT among the variables whose units it holds\
+    \ — the same definitional reading that funds the SUDOSE arm. Roles: SUDOSE/SUDOSTXT/SUDOSTOT\
+    \ are TRIGGERs, each read by a positive leaf in one branch, so they form one Any\
+    \ group (R-4.29); SUDOSU is the SUBJECT, verdict 2-1 (Q91 D1), its leaf empty(SUDOSU)\
+    \ a live fold trigger — read ungated, Message folded reports its absence once\
+    \ per dataset (R-4.11c). The branches stay one rule (R-5.25 reason 1): a record\
+    \ with two amounts and no unit is one defect. 2026-10-22 lane F4 (review R11a\
+    \ M2): the reading recorded. SUDOSTXT holds consumption amounts or a range of\
+    \ consumption information collected in text form (3.4 p. 130:14–15): an amount\
+    \ or a range is a quantity, and SUDOSU's cell names SUDOSTXT among the variables\
+    \ whose unit it holds, so a text amount carries a unit. A text with no quantity\
+    \ in it (the review's \"SOCIAL\", \"OCCASIONAL\"; no IG example carries SUDOSTXT)\
+    \ is not an amount the cell describes, but the Check cannot tell it from one,\
+    \ so it is reported: the arm is kept, with Executability naming the overreport."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0920"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0920"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0920"
+        Version: "1"
+      Version: "1.0"

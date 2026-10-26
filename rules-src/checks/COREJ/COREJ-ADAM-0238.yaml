@@ -1,0 +1,53 @@
+Core:
+  Id: "COREJ-ADAM-0238"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when BASETYPE is empty on a record on which BASE or BASEC\
+  \ is populated while BASETYPE is populated on another such record of the same parameter\
+  \ (PARAMCD)."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "BASETYPE"
+    - "PARAMCD"
+Bindings:
+- name: "$basetype_mixed"
+  expression: "has_mixed_emptiness_within_group(BASETYPE, group=[PARAMCD], qualifying_any_populated=[BASE,\
+    \ BASEC])"
+Check:
+  expression: >-
+    $basetype_mixed == true and empty(BASETYPE) and (not empty(BASE) or not empty(BASEC))
+Outcome:
+  Message: "BASETYPE is empty on this record although BASE or BASEC is populated and\
+    \ other records of this parameter carry BASETYPE; once BASETYPE is used for a\
+    \ parameter it must be populated on every record of that parameter where BASE\
+    \ or BASEC is populated."
+  Message_Folded: "BASETYPE not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: BASETYPE is empty on this record\
+    \ although BASE or BASEC is populated and other records of this parameter carry\
+    \ BASETYPE; once BASETYPE is used for a parameter it must be populated on every\
+    \ record of that parameter where BASE or BASEC is populated."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "BASETYPE, BASE, BASEC, PARAMCD"
+  Plain_Text: "If BASETYPE is populated for any record of a parameter, it must be\
+    \ populated on every record of that parameter on which BASE or BASEC is populated."
+  Severity: "Error"
+  Rationale: "A baseline value with no baseline type, in a parameter that distinguishes\
+    \ types, belongs to no definition and cannot be attributed to either analysis."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0238"
+        Version: "1"
+      Version: "1.0"

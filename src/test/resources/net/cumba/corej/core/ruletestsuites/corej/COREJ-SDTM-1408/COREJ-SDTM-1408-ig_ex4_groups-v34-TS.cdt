@@ -1,0 +1,26 @@
+#!RuleTest
+#test COREJ-SDTM-1408 expect=violation domain=TS
+#note "SDTMIG 3.4 TS Example 4 (p. 422) rows 7, 18, 30, 34, 17, 29: three parameters each carry TSSEQ 1 in two TSGRPID groups -> all 6 records reported. Pinned reporter: Example 4 breaks Assumption 12 (p. 419:9-10), which governs (Q6·B26, D33 M3)"
+#expectViolationCount 6
+#library standard=sdtmig version=3-4
+#runLevel Info
+dataset TS label="Trial Summary"
+col STUDYID type=Char
+col DOMAIN type=Char
+col TSSEQ type=Num
+col TSGRPID type=Char
+col TSPARMCD type=Char
+col TSPARM type=Char
+col TSVAL type=Char
+col TSVALNF type=Char
+col TSVALCD type=Char
+col TSVCDREF type=Char
+col TSVCDVER type=Char
+---
+XYZ | TS | 1 | PHASE 1B | TPHASE | Trial Phase Classification | PHASE IB TRIAL |  |  |  |
+XYZ | TS | 1 | PHASE 3 | TPHASE | Trial Phase Classification | PHASE III TRIAL |  | C15602 | CDISC CT | 2018-12-21
+XYZ | TS | 1 | DRUG X | DOSE | Dose per Administration | 200 |  |  |  |
+XYZ | TS | 1 | DRUG Z | DOSE | Dose per Administration | 10000 |  |  |  |
+XYZ | TS | 1 | PHASE 1B | COMPTRT | Comparative Treatment |  | NA |  |  |
+XYZ | TS | 1 | PHASE 3 | COMPTRT | Comparative Treatment | DRUG X |  |  |  |
+---

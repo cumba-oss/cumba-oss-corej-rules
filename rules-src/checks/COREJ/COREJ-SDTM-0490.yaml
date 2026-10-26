@@ -1,0 +1,63 @@
+Core:
+  Id: "COREJ-SDTM-0490"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EXDUR is populated on a record whose EXSTDTC and\
+  \ EXENDTC are both complete dates."
+Executability: "Partially Executable - Possible Overreporting"
+Scope:
+  Domains:
+    Include:
+    - "EX"
+Requirements:
+  Variables:
+    All:
+    - "EXDUR"
+    - "EXSTDTC"
+    - "EXENDTC"
+Check:
+  expression: >-
+    not empty(EXDUR) and is_complete_date(EXSTDTC) and is_complete_date(EXENDTC)
+Outcome:
+  Message: "EXDUR is populated although EXSTDTC and EXENDTC are both complete; EXDUR\
+    \ is used only when the duration was collected on the CRF and not derived from\
+    \ the start and end date/times, which can be calculated from the two dates and\
+    \ need not be submitted."
+Source:
+  Class: "Interventions"
+  Domain: "EX"
+  Variable: "EXDUR, EXSTDTC, EXENDTC"
+  Plain_Text: "EXDUR should be populated only where the duration was collected on\
+    \ the CRF and not derived from EXSTDTC and EXENDTC."
+  Severity: "Error"
+  Rationale: "Used only if restricts, but its condition — what the CRF collected —\
+    \ is not in the data; complete start and end dates are the observable proxy for\
+    \ derived (Inference). This is the one only if site of the EX section in every\
+    \ version (the Q24 census, file header); it is used only if, not can … only if."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0490"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0490"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0490"
+        Version: "1"
+      Version: "1.0"

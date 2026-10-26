@@ -1,0 +1,91 @@
+Core:
+  Id: "COREJ-SDTM-0238"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when CEPRESP is 'Y' on a CE record and both CEOCCUR and\
+  \ CESTAT are empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CE"
+Requirements:
+  Variables:
+    All:
+    - "CEPRESP:C"
+Check:
+  expression: >-
+    CEPRESP == "Y" and empty(CEOCCUR) and empty(CESTAT)
+Outcome:
+  Message: "This prespecified clinical event (CEPRESP 'Y') has neither a response\
+    \ in CEOCCUR nor a CESTAT of 'NOT DONE'; a prespecified event either occurred\
+    \ (CEOCCUR 'Y'), did not occur (CEOCCUR 'N') or has no response, which CESTAT\
+    \ must record as 'NOT DONE'."
+  Message_Folded: "CEOCCUR and CESTAT absent or not populated in any record of the\
+    \ dataset, and at least one record meets the rest of the condition: This prespecified\
+    \ clinical event (CEPRESP 'Y') has neither a response in CEOCCUR nor a CESTAT\
+    \ of 'NOT DONE'; a prespecified event either occurred (CEOCCUR 'Y'), did not occur\
+    \ (CEOCCUR 'N') or has no response, which CESTAT must record as 'NOT DONE'."
+Source:
+  Class: "Events"
+  Domain: "CE"
+  Variable: "CEOCCUR, CESTAT, CEPRESP"
+  Plain_Text: "A CE record with CEPRESP = \"Y\" must carry either a response in CEOCCUR\
+    \ or CESTAT = \"NOT DONE\"."
+  Severity: "Error"
+  Rationale: "CE's own Assumption 2 enumerates every legal (CEPRESP, CEOCCUR, CESTAT)\
+    \ combination, and a prespecified record with neither an answer nor a not-done\
+    \ status is in none of the four rows. The enumeration is decomposed into one rule\
+    \ per subject (R-5.25): this entry is the residual row the candidate's four-state\
+    \ check carried and no single-case rule reaches; COREJ-SDTM-0237 (CEPRESP's value),\
+    \ 0239 (an answer needs a prespecified question), 0240 and 0241 (a not-done status\
+    \ needs a prespecified question and no answer) are the others, and the CEOCCUR/CESTAT\
+    \ value sets are _GENERAL's (COREJ-SDTM-0112/0113). The candidate's fourth arm\
+    \ — a declared \"U\"/\"NA\" in CEOCCUR (REF-19, §4.3.7) — needs no rule here:\
+    \ a populated CEOCCUR never fires this entry, and the declared set is 0113's.\
+    \ CESTAT is tested for emptiness, not for != \"NOT DONE\": a value outside (ND)\
+    \ is the non-extensible codelist rule's (0112), and the empty leaf lets the absence\
+    \ of both answer columns be reported once (below). Roles: CEPRESP is a TRIGGER\
+    \ read by a positive leaf, gated (R-4.11); CEOCCUR and CESTAT are the SUBJECTs,\
+    \ verdict 2-1 (Q91 D1), read ungated and discharged by Message folded (R-4.11c):\
+    \ with both columns absent, or blank on every record, and some prespecified record,\
+    \ the rule reports once per dataset. R-CE-014 is not authored (no rule): its only\
+    \ grounds are two example narratives — 3.4 Example 1 Row 4, p. 151:32 (\"Because\
+    \ there was no event, there is no start date.\"), and Example 2 Row 3, p. 152:48\
+    \ (\"Because there was no event, severity and start and end dates are null.\"\
+    ). Searched: every did not occur / no event site of the three guides, both layers\
+    \ — 3.3 and 3.2 carry neither sentence (their Example 1 has no non-occurrence\
+    \ record) and no general section states that a non-occurring event's timing or\
+    \ severity must be empty (§4.5.7 is silent on it). Under Q71 (a) a worked example\
+    \ is illustrative, not part of the obligation — the reading AE fix pass 3 gave\
+    \ the same-shaped \"These adverse events were not serious, so the seriousness\
+    \ criteria variables are null\" (COREJ-SDTM-0100) — and Q103 (a) authors no rule\
+    \ the IG does not state. The corpus's CDISC-CG0420/CG0421 (--OCCUR = \"N\" ⇒ --STRF/--ENRF\
+    \ empty) cite no IG sentence either."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0238"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0238"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0238"
+        Version: "1"
+      Version: "1.0"

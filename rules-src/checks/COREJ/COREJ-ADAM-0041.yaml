@@ -1,0 +1,46 @@
+Core:
+  Id: "COREJ-ADAM-0041"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EOSSTT is 'COMPLETED' and DCSREAS is populated."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "SUBJECT LEVEL ANALYSIS DATASET"
+Requirements:
+  Variables:
+    All:
+    - "EOSSTT:C"
+    - "DCSREAS"
+Check:
+  expression: >-
+    EOSSTT == "COMPLETED" and not empty(DCSREAS)
+Outcome:
+  Message: "DCSREAS is populated for a subject whose EOSSTT is 'COMPLETED'; DCSREAS\
+    \ must be empty for a subject who completed the study."
+Source:
+  Class: "SUBJECT LEVEL ANALYSIS DATASET"
+  Variable_or_Item: "DCSREAS, EOSSTT"
+  Plain_Text: "For a subject who completed the study, DCSREAS must be empty."
+  Severity: "Error"
+  Rationale: "A discontinuation reason on a completer contradicts the completion."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0041"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0041"
+        Version: "1"
+      Version: "1.0"

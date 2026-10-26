@@ -1,0 +1,77 @@
+Core:
+  Id: "COREJ-SDTM-1015"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PRLOC is empty or absent on a PR record whose PRLAT,\
+  \ PRDIR or PRPORTOT is populated."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PR"
+Requirements:
+  Variables:
+    Any:
+    - "PRLAT"
+    - "PRDIR"
+    - "PRPORTOT"
+Check:
+  expression: >-
+    empty(PRLOC) and (not empty(PRLAT) or not empty(PRDIR) or not empty(PRPORTOT))
+Outcome:
+  Message: "PRLOC is empty although PRLAT, PRDIR or PRPORTOT is populated; these qualifiers\
+    \ further detail the anatomical location in PRLOC, so the location must be given\
+    \ wherever they are."
+  Message_Folded: "PRLOC absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: PRLOC is empty although\
+    \ PRLAT, PRDIR or PRPORTOT is populated; these qualifiers further detail the anatomical\
+    \ location in PRLOC, so the location must be given wherever they are."
+Source:
+  Class: "Interventions"
+  Domain: "PR"
+  Variable: "PRLOC"
+  Plain_Text: "Where PRLAT, PRDIR or PRPORTOT is populated, PRLOC must be populated:\
+    \ the three further detail the anatomical location of the procedure."
+  Severity: "Error"
+  Rationale: "Each of the three is defined as a qualifier for anatomical location\
+    \ — the location PRLOC holds (\"Anatomical location of a procedure\"); \"RIGHT\"\
+    \ with no location qualifies nothing. The cells' \"or specimen\" half is unreachable\
+    \ in PR, so no specimen exemption is authored (contrast PE 0810's PESPEC and VS\
+    \ 0631's VSSPEC, Q129): --SPEC is a Findings-class variable in every SDTM model\
+    \ version (v1.4, v1.7, v2.0; standards_models.pkl), and §2.6 forbids adding another\
+    \ class's variables, so a PR record can never carry a specimen for the qualifier\
+    \ to detail. One rule for the three cells: the finding is about the one SUBJECT,\
+    \ PRLOC (R-5.25; the EC 0560 form). Roles: PRLOC the SUBJECT, verdict 2-1, its\
+    \ leaf empty(PRLOC) a live fold trigger — read ungated with Message folded (R-4.11c),\
+    \ which also reports what the corpus's presence rules (CG0095, CG0115, CG0116)\
+    \ report, narrowed to a dataset where a qualifier is populated; the three qualifiers\
+    \ are alternative TRIGGERs, one Any group (R-4.29). The reverse is not a defect:\
+    \ Example 3 rows 2–3 carry PRLOC alone. The sweep's lower rung rested on the inference,\
+    \ which Q101 (a) withdrew."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1015"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1015"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1015"
+        Version: "1"
+      Version: "1.0"

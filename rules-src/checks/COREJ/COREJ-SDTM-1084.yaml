@@ -1,0 +1,57 @@
+Core:
+  Id: "COREJ-SDTM-1084"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when records of the AG dataset that share a populated\
+  \ AGCLASCD value carry different populated AGCLAS values."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AG"
+Requirements:
+  Variables:
+    All:
+    - "AGCLAS"
+    - "AGCLASCD"
+Check:
+  expression: >-
+    has_multiple_values_for(AGCLAS, AGCLASCD)
+Outcome:
+  Message: "This AGCLASCD value carries more than one AGCLAS value across AG; AGCLASCD\
+    \ is the class code corresponding to AGCLAS, so one class code must always correspond\
+    \ to the same class."
+Source:
+  Class: "Interventions"
+  Domain: "AG"
+  Variable: "AGCLAS, AGCLASCD"
+  Plain_Text: "Within AG, every record carrying a given AGCLASCD value must carry\
+    \ the same AGCLAS value."
+  Severity: "Error"
+  Rationale: "A code that corresponds to a class is the code of that class: two different\
+    \ classes under one code mean two dictionary versions, or a hand edit, reached\
+    \ the dataset — a defect the record-level COREJ-SDTM-1083 cannot see. One direction\
+    \ only. The counterpart tests the relationship both ways (not is_unique_relationship(--CLAS,\
+    \ --CLASCD)); the converse — one class text, one code — follows only if the dictionary's\
+    \ class texts are unique within its classification, a property the IG does not\
+    \ assert, so it is not carried. MULTIPLE in both columns (COREJ-SDTM-1085) is\
+    \ one code with one class and does not fire."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1084"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1084"
+        Version: "1"
+      Version: "1.0"

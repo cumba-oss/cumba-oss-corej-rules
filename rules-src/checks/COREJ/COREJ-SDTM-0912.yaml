@@ -1,0 +1,75 @@
+Core:
+  Id: "COREJ-SDTM-0912"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when SUCLAS is 'MULTIPLE' and the subject has no supplemental\
+  \ qualifier record for SU in SUPPSU (or the submission has no SUPPSU dataset)."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "SU"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "SUCLAS:C"
+Bindings:
+- name: "$suppsu_su_subjects"
+  expression: "distinct(USUBJID, domain=\"SUPPSU\", filter=(RDOMAIN == \"SU\"))"
+Check:
+  expression: >-
+    SUCLAS == "MULTIPLE" and USUBJID not in $suppsu_su_subjects
+Outcome:
+  Message: "SUCLAS is 'MULTIPLE' but the subject has no SUPPSU record to hold the\
+    \ individual class values; when a substance is coded to multiple classes, the\
+    \ value 'MULTIPLE' is used and the individual responses should be stored in SUPPSU."
+Source:
+  Class: "Interventions"
+  Domain: "SU"
+  Variable: "SUCLAS"
+  Plain_Text: "Where SUCLAS is \"MULTIPLE\" because the substance was coded to several\
+    \ classes, the individual classes should be stored in SUPPSU."
+  Severity: "Warning"
+  Rationale: "\"MULTIPLE\" stands in for values stored elsewhere; with no SUPPSU record\
+    \ the classes it stands for are lost. Subject-level, deliberately. §4.2.8.3 only\
+    \ recommends that the SUPP-- QNAM reference the variable with an appended number\
+    \ or letter, and a SUPPSU record may point at its parent through any IDVAR, so\
+    \ neither is a sound key; the rule fires only when the subject has no SUPPSU record\
+    \ for SU at all — sound, and underreporting a subject whose other SUPPSU records\
+    \ exist (COREJ-SDTM-0387's reading). With no SUPPSU dataset the binding is the\
+    \ empty set, so the rule reports there too; SUPPSU is therefore not declared in\
+    \ Requirements.Datasets (R-4.28 (c)). The \"or omit SUCLAS\" alternative is a\
+    \ column that is not there, which never fires. SUCLAS only: unlike CM's, SU's\
+    \ SUCLASCD cell (\"Code corresponding to SUCLAS. May be obtained from coding.\"\
+    ) does not route multiple classes to §4.2.8.3 in any version, so a SUCLASCD of\
+    \ \"MULTIPLE\" is not read here. SUCLAS is the TRIGGER, read by a positive leaf,\
+    \ gated (:C); USUBJID the KEY."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0912"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0912"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0912"
+        Version: "1"
+      Version: "1.0"

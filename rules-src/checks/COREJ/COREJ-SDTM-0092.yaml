@@ -1,0 +1,81 @@
+Core:
+  Id: "COREJ-SDTM-0092"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when EPOCH is populated and AESTDTC has a complete date\
+  \ portion strictly inside the date range (SESTDTC to SEENDTC) of one of the subject's\
+  \ Subject Elements (SE) records whose EPOCH differs from the AE record's EPOCH."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+Requirements:
+  Variables:
+    All:
+    - "EPOCH"
+    - "AESTDTC"
+    - "USUBJID"
+    - "SE.EPOCH"
+    - "SE.SESTDTC"
+    - "SE.SEENDTC"
+    All_Or_None:
+    - - "USUBJID"
+      - "SE.USUBJID"
+  Datasets:
+  - "SE"
+Match_Datasets:
+- Name: "SE"
+  Keys:
+  - "USUBJID"
+Check:
+  expression: >-
+    not empty(EPOCH) and is_complete_date_part(AESTDTC) and not empty(SE.SESTDTC) and not
+    empty(SE.SEENDTC) and date(AESTDTC) > date(SE.SESTDTC) and date(AESTDTC) < date(SE.SEENDTC) and
+    EPOCH != SE.EPOCH
+Outcome:
+  Message: "EPOCH differs from the EPOCH of the subject's element in SE whose dates\
+    \ contain AESTDTC; when EPOCH is included in AE it should be the epoch of the\
+    \ start of the adverse event, based on AESTDTC."
+Source:
+  Class: "Events"
+  Domain: "AE"
+  Variable: "EPOCH, AESTDTC, USUBJID, SE.EPOCH, SE.SESTDTC, SE.SEENDTC"
+  Plain_Text: "Where EPOCH is populated, it must be the epoch of the subject's element\
+    \ whose SE date range contains AESTDTC — the epoch of the start of the adverse\
+    \ event, not of its end."
+  Severity: "Warning"
+  Rationale: "Stated twice, and the trigger the IG names is AESTDTC. Resolution is\
+    \ through SE, as the corpus does for SV (CDISC-CG0218). The assumption itself\
+    \ flags the same-day boundary as ambiguous (p. 140:13–15), so the check fires\
+    \ only when AESTDTC lies strictly inside an element's range — no verdict at a\
+    \ boundary, and an element with no end date is not consulted. Skips without SE\
+    \ (S3). Under-reports by design."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0092"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0092"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0092"
+        Version: "1"
+      Version: "1.0"

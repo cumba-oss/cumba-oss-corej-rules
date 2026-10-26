@@ -1,0 +1,63 @@
+Core:
+  Id: "COREJ-SDTM-0058"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when AECAT is populated with a value equal, ignoring\
+  \ letter case, to 'AE', to AEDECOD or to AEBODSYS."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+Requirements:
+  Variables:
+    All:
+    - "AECAT"
+Check:
+  expression: >-
+    not empty(AECAT) and (upper(AECAT) == "AE" or upper(AECAT) == upper(AEDECOD) or upper(AECAT) ==
+    upper(AEBODSYS))
+Outcome:
+  Message: "AECAT merely restates the domain code, AEDECOD or AEBODSYS; a category\
+    \ should provide a different means of classifying AE records than the domain code\
+    \ and the dictionary classification already give."
+Source:
+  Class: "Events"
+  Domain: "AE"
+  Variable: "AECAT"
+  Plain_Text: "AECAT must not equal the domain code AE, the dictionary term in AEDECOD\
+    \ or the body system in AEBODSYS."
+  Severity: "Warning"
+  Rationale: "Literal equality is the one observable form of redundant, and the common\
+    \ one (a mapping that copies the SOC into AECAT). Only equality may be flagged:\
+    \ the IG permits a category to resemble a dictionary branch (p. 138:10–12, anti-rule\
+    \ A9). The AESCAT half is COREJ-SDTM-0110 (R-5.25: the two columns are two subjects).\
+    \ AEDECOD and AEBODSYS are Core Req/Exp and compare as empty where absent."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0058"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0058"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0058"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,29 @@
+#!RuleTest
+#test COREJ-SDTM-0387 expect=violation domain=CM
+# P22 PIN (lane P22, written before the run): CMCLAS 'MULTIPLE' for S1-002, who has no SUPPCM record (S1-001 has one) -> row 2 -> 1.
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset CM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col CMSEQ   type=Num
+col CMTRT   type=Char
+col CMCLAS  type=Char
+---
+S1 | CM | S1-001 | 1 | COMBO A | MULTIPLE
+S1 | CM | S1-002 | 1 | COMBO B | MULTIPLE
+---
+
+dataset SUPPCM
+col STUDYID  type=Char
+col RDOMAIN  type=Char
+col USUBJID  type=Char
+col IDVAR    type=Char
+col IDVARVAL type=Char
+col QNAM     type=Char
+col QLABEL   type=Char
+col QVAL     type=Char
+---
+S1 | CM | S1-001 | CMSEQ | 1 | CMCLAS1 | Class 1 | ANALGESICS
+---

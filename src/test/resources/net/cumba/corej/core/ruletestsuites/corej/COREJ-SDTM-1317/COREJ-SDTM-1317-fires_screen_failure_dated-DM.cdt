@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-SDTM-1317 expect=violation domain=DM
+#note "Row 2 fires; row 4 was randomized and keeps its date."
+#library standard=sdtmig version=3-4
+#expectViolationCount 1
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col ARMNRS type=Char
+col RFENDTC type=Char
+---
+ABC | DM | 001 |  | 2006-03-10
+ABC | DM | 002 | SCREEN FAILURE | 2006-01-08
+ABC | DM | 003 | NOT ASSIGNED | 
+ABC | DM | 004 | ASSIGNED, NOT TREATED | 2006-02-01
+---

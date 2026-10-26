@@ -1,0 +1,57 @@
+Core:
+  Id: "COREJ-SDTM-0855"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EGLOBXFL is 'Y' and EGSTRESC is empty or absent\
+  \ on an EG record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EG"
+Requirements:
+  Variables:
+    All:
+    - "EGLOBXFL:C"
+Check:
+  expression: >-
+    EGLOBXFL == "Y" and empty(EGSTRESC)
+Outcome:
+  Message: "EGLOBXFL is 'Y' but EGSTRESC is empty; EGLOBXFL identifies the last non-missing\
+    \ value prior to RFXSTDTC, so the flagged record must carry a result in EGSTRESC."
+  Message_Folded: "EGSTRESC absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: EGLOBXFL is 'Y' but\
+    \ EGSTRESC is empty; EGLOBXFL identifies the last non-missing value prior to RFXSTDTC,\
+    \ so the flagged record must carry a result in EGSTRESC."
+Source:
+  Class: "Findings"
+  Domain: "EG"
+  Variable: "EGSTRESC"
+  Plain_Text: "Where EGLOBXFL is \"Y\", EGSTRESC must be populated."
+  Severity: "Error"
+  Rationale: "The flag is defined as the last non-missing value; a flagged record\
+    \ with no value contradicts the definition. EGSTRESC rather than EGORRES because\
+    \ a derived record may leave EGORRES empty (the EGDRVFL cell), and a derived pre-exposure\
+    \ value can be the flagged one. Roles: EGSTRESC the SUBJECT, read ungated with\
+    \ Message folded (2-1, R-4.11c; Core Exp); EGLOBXFL a TRIGGER read by a positive\
+    \ leaf, gated :C. SDTMIG 3.2's table has no EGLOBXFL. VS COREJ-SDTM-0627, LB 0769\
+    \ and PE 0829 are the same shape."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0855"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0855"
+        Version: "1"
+      Version: "1.0"

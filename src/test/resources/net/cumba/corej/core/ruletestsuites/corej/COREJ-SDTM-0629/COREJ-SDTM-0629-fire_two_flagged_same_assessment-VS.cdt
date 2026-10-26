@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-0629 expect=violation domain=VS
+#note "Rows 1-2: two Y records for one subject, test and position; row 3 is unflagged (SDTMIG 3.4 VSLOBXFL: THE last non-missing value)."
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset VS
+col STUDYID type=Char
+col DOMAIN type=Char
+col VSSEQ type=Num
+col USUBJID type=Char
+col VSTESTCD type=Char
+col VSLOBXFL type=Char
+col VSPOS type=Char
+---
+ABC | VS | 1 | ABC-001-001 | SYSBP | Y | SITTING
+ABC | VS | 2 | ABC-001-001 | SYSBP | Y | SITTING
+ABC | VS | 3 | ABC-001-001 | SYSBP |  | SITTING
+---

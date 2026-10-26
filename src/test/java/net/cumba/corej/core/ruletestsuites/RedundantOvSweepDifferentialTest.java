@@ -52,7 +52,7 @@ import org.opentest4j.TestAbortedException;
 
 /**
  * The run-time verdict instrument of {@code PLAN-redundant-output-variables-sweep} (§7.2 H1): every
- * scenario of every stripped rule, in all four families, and the whole {@code testdata/study} run,
+ * scenario of every stripped rule, in all five families, and the whole {@code testdata/study} run,
  * are executed against the <b>base</b> packages (the corpus before the strip) and the
  * <b>current</b> packages (after it), and the <b>whole finding rows</b> are compared — row,
  * reported variable names and values <em>in the order the engine emits them</em>, a {@code null}
@@ -157,10 +157,14 @@ class RedundantOvSweepDifferentialTest
     private static final Path CONTRACT_DIR = PROJECT_DIR.resolve("src/test/resources/ovsweep");
 
     private static final List<AbstractRuleTestSuitesFactory> FACTORIES = List.of(
-            new RuleTestSuitesCdiscFactoryTest(), new RuleTestSuitesDraftFactoryTest(),
-            new RuleTestSuitesFdaFactoryTest(), new RuleTestSuitesPmdaFactoryTest());
+            new RuleTestSuitesCdiscFactoryTest(), new RuleTestSuitesCorejFactoryTest(),
+            new RuleTestSuitesDraftFactoryTest(), new RuleTestSuitesFdaFactoryTest(),
+            new RuleTestSuitesPmdaFactoryTest());
 
     /** The study run's packages — the snapshot's selection ({@code FindingsSnapshot}). */
+    // No corej-sdtmig-3-4 (review of the COREJ landing, L3): the base is generated from the
+    // pre-strip P1 HEAD, which predates the COREJ family, so the package would be missing there;
+    // FindingsSnapshot carries COREJ for the same study.
     private static final List<String> STUDY_PACKAGES = List.of("cdisc-sdtmig-3-4",
             "draft-sdtmig-3-4", "fda-sdtmig-3-4", "pmda-sdtmig-3-4");
 

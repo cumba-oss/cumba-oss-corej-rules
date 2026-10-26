@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-ADAM-0304 expect=violation domain=ADLB
+# R6 probe (keep_missings=true, max over the AyIND template in a binding). A1IND/B1IND: S1 consistent; S2 B1IND=N vs baseline A1IND=H (row 3 fires).
+#expectViolationCount 1
+dataset ADLB
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL    type=Num
+col ABLFL   type=Char
+col A1IND   type=Char
+col B1IND   type=Char
+---
+S1 | S1-001 | ALT | 10 | Y | N |
+S1 | S1-001 | ALT | 30 |   | H | N
+S1 | S1-002 | ALT | 12 | Y | H |
+S1 | S1-002 | ALT | 40 |   | H | N
+---

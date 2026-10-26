@@ -1,0 +1,48 @@
+Core:
+  Id: "COREJ-ADAM-0085"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a dataset contains a date variable *DT and the datetime\
+  \ *DTM of the same root, *DTM is populated on a record, and *DT is empty or differs\
+  \ from the date part of *DTM."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    var_exists(*DT) and not empty(*DTM) and (empty(*DT) or date_part(date(*DTM)) != date(*DT))
+Outcome:
+  Message: "On this record *DT is empty or differs from the date part of the populated\
+    \ *DTM; where *DTM is populated, *DT must hold its date part."
+  Message_Folded: "*DT absent or not populated in any record of the dataset, and at\
+    \ least one record meets the rest of the condition: On this record *DT is empty\
+    \ or differs from the date part of the populated *DTM; where *DTM is populated,\
+    \ *DT must hold its date part."
+Source:
+  Class: "ALL"
+  Variable_or_Item: "*DT with its *DTM"
+  Plain_Text: "Where a *DTM and its *DT both exist, *DT must equal the date part of\
+    \ *DTM on every record on which *DTM is populated."
+  Severity: "Error"
+  Rationale: "As COREJ-ADAM-0084, for the date."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0085"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0085"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,78 @@
+Core:
+  Id: "COREJ-SDTM-1014"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PRDOSE, PRDOSTXT or PRDOSTOT is populated and PRDOSU\
+  \ is empty or absent on a PR record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PR"
+Requirements:
+  Variables:
+    Any:
+    - "PRDOSE"
+    - "PRDOSTXT"
+    - "PRDOSTOT"
+Check:
+  expression: >-
+    empty(PRDOSU) and (not empty(PRDOSE) or not empty(PRDOSTXT) or not empty(PRDOSTOT))
+Outcome:
+  Message: "A dose amount (PRDOSE, PRDOSTXT or PRDOSTOT) is populated but PRDOSU is\
+    \ empty; PRDOSU holds the units for PRDOSE, PRDOSTOT and PRDOSTXT, so a dose amount\
+    \ must carry its unit."
+  Message_Folded: "PRDOSU absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: A dose amount (PRDOSE,\
+    \ PRDOSTXT or PRDOSTOT) is populated but PRDOSU is empty; PRDOSU holds the units\
+    \ for PRDOSE, PRDOSTOT and PRDOSTXT, so a dose amount must carry its unit."
+Source:
+  Class: "Interventions"
+  Domain: "PR"
+  Variable: "PRDOSU"
+  Plain_Text: "Where PRDOSE, PRDOSTXT or PRDOSTOT is populated, PRDOSU must be populated."
+  Severity: "Error"
+  Rationale: "PRDOSU is defined as the unit of the three amounts (Q80); a dose without\
+    \ its unit cannot be read — 3.4 Example 3 records 70 Gy, 25 Gy and 300 cGy, and\
+    \ the Gy/cGy distinction is exactly what a unitless dose would lose. PRDOSTXT\
+    \ is kept, unlike CM 0395: CM's CMDOSTXT cell licenses a unit inside the text\
+    \ (\"Units may be stored in CMDOSU\"), PR's PRDOSTXT cell carries no such permission,\
+    \ so the PRDOSU cell's own list governs (the EX 0479 reading). PRDOSTOT is named\
+    \ by the cell though not a PR table row in any version (the extraction's FOUND-WRONG\
+    \ item 4; the Library publishes none): kept because the cell names it and --DOSTOT\
+    \ is an SDTM Interventions qualifier a sponsor may add (COREJ-SDTM-0993); its\
+    \ leaf not empty(PRDOSTOT) is false on an absent column, so it costs nothing where\
+    \ the column is missing. Roles: the three amounts are alternative TRIGGERs, each\
+    \ read by a positive leaf in one branch, so they form one Any group (R-4.29);\
+    \ PRDOSU is the SUBJECT, verdict 2-1 (Q91 D1), its leaf empty(PRDOSU) a live fold\
+    \ trigger — read ungated, Message folded reports its absence once per dataset\
+    \ (R-4.11c). The branches stay one rule (R-5.25 reason 1). The candidate's lower\
+    \ rung (\"derived from the definition\") is a severity argued from the inference,\
+    \ which Q101 (a) forbids, so it is not carried."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1014"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1014"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1014"
+        Version: "1"
+      Version: "1.0"

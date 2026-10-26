@@ -1,0 +1,59 @@
+Core:
+  Id: "COREJ-SDTM-0558"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ECDOSE and ECDOSTXT are both populated on an EC\
+  \ record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EC"
+Requirements:
+  Variables:
+    All:
+    - "ECDOSE"
+    - "ECDOSTXT"
+Check:
+  expression: >-
+    not empty(ECDOSE) and not empty(ECDOSTXT)
+Outcome:
+  Message: "ECDOSE and ECDOSTXT are both populated; ECDOSE holds a numeric amount\
+    \ and ECDOSTXT a non-numeric one, and each is not populated when the other is."
+Source:
+  Class: "Interventions"
+  Domain: "EC"
+  Variable: "ECDOSE, ECDOSTXT"
+  Plain_Text: "A record must not carry both ECDOSE and ECDOSTXT."
+  Severity: "Error"
+  Rationale: "Stated from each side, one symmetric statement, so one rule and one\
+    \ finding per record (the corpus ships it twice, CG0110 and CG0111, with byte-identical\
+    \ checks). Both columns are read by positive leaves and gated (R-4.11, D-1). Walked:\
+    \ no example carries ECDOSTXT — no finding."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0558"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0558"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0558"
+        Version: "1"
+      Version: "1.0"

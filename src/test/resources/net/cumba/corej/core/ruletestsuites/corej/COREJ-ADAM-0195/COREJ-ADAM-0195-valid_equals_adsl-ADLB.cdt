@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-ADAM-0195 expect=noViolation domain=ADLB
+# APERSTM equals AP01STM/AP02STM; empty APERSTM exempt.
+dataset ADLB
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL type=Num
+col APERIOD type=Num
+col APERSTM type=Time
+---
+S1 | S1-001 | ALT | 1 | 1 | 08:00:00
+S1 | S1-001 | ALT | 2 | 2 | 09:00:00
+S1 | S1-001 | ALT | 3 | 2 | 
+---
+dataset ADSL
+col STUDYID type=Char
+col USUBJID type=Char
+col AP01STM type=Time
+col AP02STM type=Time
+---
+S1 | S1-001 | 08:00:00 | 09:00:00
+---

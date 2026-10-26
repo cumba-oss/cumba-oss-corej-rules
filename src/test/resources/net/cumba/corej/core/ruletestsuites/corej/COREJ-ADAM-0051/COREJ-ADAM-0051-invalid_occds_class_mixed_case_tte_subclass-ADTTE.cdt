@@ -1,0 +1,16 @@
+#!RuleTest
+#test COREJ-ADAM-0051 expect=violation domain=ADTTE
+# Mixed case (JA-R, review of 8765f379): def:Class OCCURRENCE DATA STRUCTURE + def:SubClass declared "Time-to-Event" -> upper(ds_subclass("DEFINE")) holds TIME-TO-EVENT, the class is not BDS: one dataset-level finding (the class half already folds case; an exact subclass test was silent here).
+#expectViolationCount 1
+#define standard=adamig version=1-3
+#define dataset-metadata ADTTE className="OCCURRENCE DATA STRUCTURE"
+dataset ADTTE structure=OCCDS subclass=Time-to-Event
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL type=Num
+col CNSR type=Num
+---
+S1 | S1-001 | OS | 100 | 0
+S1 | S1-002 | OS | 120 | 1
+---

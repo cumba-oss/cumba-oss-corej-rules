@@ -1,0 +1,68 @@
+Core:
+  Id: "COREJ-SDTM-0499"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when VISITNUM is populated and the date portions of\
+  \ EXSTDTC and EXENDTC are complete and fall on different days."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Overreporting"
+Scope:
+  Domains:
+    Include:
+    - "EX"
+Requirements:
+  Variables:
+    All:
+    - "VISITNUM"
+    - "EXSTDTC"
+    - "EXENDTC"
+Check:
+  expression: >-
+    not empty(VISITNUM) and is_complete_date(EXSTDTC) and is_complete_date(EXENDTC) and
+    substring(EXSTDTC, 1, 10) != substring(EXENDTC, 1, 10)
+Outcome:
+  Message: "VISITNUM is populated on an EX record whose dosing interval spans more\
+    \ than one day; EX records the timing of exposure, not of dispensing, so VISITNUM\
+    \ should not be used to indicate that treatment began at a visit and continued\
+    \ for a period of time."
+Source:
+  Class: "Interventions"
+  Domain: "EX"
+  Variable: "VISITNUM"
+  Plain_Text: "VISITNUM should not be used to indicate that treatment began at a visit\
+    \ and continued for a period of time; a record whose dosing interval extends beyond\
+    \ the encounter should not carry VISITNUM."
+  Severity: "Warning"
+  Rationale: "The IG says why: EX times exposure, not dispensing. Confined within\
+    \ a clinical encounter is not observable; a dosing interval whose start and end\
+    \ fall on different days is the proxy (Inference) — an inpatient encounter can\
+    \ span days, so it over-reports (Executability). Same-day intervals (an infusion\
+    \ of 45 minutes) are compared by date portion and never reported. All three columns\
+    \ are TRIGGERs read positively, gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0499"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0499"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0499"
+        Version: "1"
+      Version: "1.0"

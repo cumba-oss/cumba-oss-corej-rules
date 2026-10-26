@@ -1,0 +1,29 @@
+#!RuleTest
+#test COREJ-SDTM-1154 expect=noViolation domain=SUPPAE
+#note "SDTMIG 3.4 §4.5.3.2 Example 2: AEACNOT1 continues the 8-character AEACNOTH with label Other Action Taken -> silent (stem AEACNOT names no AE variable: not judged)."
+# PIN (lane P02-SPECIAL, written before the run): no finding.
+#library standard=sdtmig version=3-4
+dataset SUPPAE label="Supplemental Qualifiers for AE"
+col STUDYID  type=Char label="Study Identifier"
+col RDOMAIN  type=Char label="Related Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col IDVAR    type=Char label="Identifying Variable"
+col IDVARVAL type=Char label="Identifying Variable Value"
+col QNAM     type=Char label="Qualifier Variable Name"
+col QLABEL   type=Char label="Qualifier Variable Label"
+col QVAL     type=Char label="Data Value"
+col QORIG    type=Char label="Origin"
+---
+12345 | AE | 99-123 | AESEQ | 4 | AEACNOT1 | Other Action Taken | remaining characters of text | CRF
+---
+
+dataset AE label="Adverse Events"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col AESEQ    type=Num  label="Sequence Number"
+col AETERM   type=Char label="Reported Term for the Adverse Event"
+col AEACNOTH type=Char label="Other Action Taken"
+---
+12345 | AE | 99-123 | 4 | HEART FAILURE | 1st ~200 characters of text, split between words
+---

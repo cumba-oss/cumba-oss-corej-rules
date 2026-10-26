@@ -1,0 +1,66 @@
+Core:
+  Id: "COREJ-SDTM-0056"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when one of the MedDRA hierarchy variables AELLT, AELLTCD,\
+  \ AEPTCD, AEHLT, AEHLTCD, AEHLGT, AEHLGTCD, AEBDSYCD, AESOC or AESOCCD is present\
+  \ in AE and the Define-XML declares an external dictionary for it whose name is\
+  \ not MedDRA."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+Check:
+  expression: >-
+    upper(varname()) in ["AELLT", "AELLTCD", "AEPTCD", "AEHLT", "AEHLTCD", "AEHLGT", "AEHLGTCD",
+    "AEBDSYCD", "AESOC", "AESOCCD"] and not empty(var_external_dictionary("DEFINE")) and
+    upper(var_external_dictionary("DEFINE")) != "MEDDRA"
+Outcome:
+  Message: "This MedDRA hierarchy variable is declared in the Define-XML against a\
+    \ dictionary other than MedDRA; AELLT, AELLTCD, AEPTCD, AEHLT, AEHLTCD, AEHLGT,\
+    \ AEHLGTCD, AEBDSYCD, AESOC and AESOCCD apply to submissions coded in MedDRA only."
+Source:
+  Class: "Events"
+  Domain: "AE"
+  Variable: "AELLT, AELLTCD, AEPTCD, AEHLT, AEHLTCD, AEHLGT, AEHLGTCD, AEBDSYCD, AESOC,\
+    \ AESOCCD"
+  Plain_Text: "Where AE includes any of AELLT, AELLTCD, AEPTCD, AEHLT, AEHLTCD, AEHLGT,\
+    \ AEHLGTCD, AEBDSYCD, AESOC, AESOCCD, the coding dictionary the Define-XML declares\
+    \ for that variable must be MedDRA."
+  Severity: "Warning"
+  Rationale: "The IG names all ten variables; which dictionary was used is knowable\
+    \ only from the Define-XML's external codelist declaration, so the check reads\
+    \ that metadata per variable (the DEFINE provider; the rule skips where no Define-XML\
+    \ is supplied). A hierarchy variable with no declared dictionary at all is COREJ-SDTM-0057's\
+    \ territory for AEDECOD and otherwise unreported here. Written in the corpus's\
+    \ function form var_external_dictionary(\"DEFINE\") (R10-5: the bare operand is\
+    \ spec-authorable but two corpus lints read it as a column)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0056"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0056"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0056"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,63 @@
+Core:
+  Id: "COREJ-SDTM-1196"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --STINT and --ENINT are both populated and the duration\
+  \ in --STINT is definitely longer than the duration in --ENINT."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Requirements:
+  Variables:
+    All:
+    - "--STINT"
+    - "--ENINT"
+Check:
+  expression: >-
+    not empty(--STINT) and not empty(--ENINT) and duration(--STINT) > duration(--ENINT)
+Outcome:
+  Message: "--STINT is later than --ENINT; --STINT and --ENINT are the start and the\
+    \ end of one planned assessment interval relative to the same time point reference,\
+    \ so --STINT must not be later than --ENINT."
+Source:
+  Domain: "ALL"
+  Variable: "--STINT, --ENINT"
+  Plain_Text: "Where both are populated, the planned start of the assessment interval\
+    \ (--STINT) is not later than its planned end (--ENINT); both are durations from\
+    \ the same time point reference."
+  Severity: "Error"
+  Rationale: "The two cells define the two ends of one interval measured from one\
+    \ reference, so an interval whose start lies after its end is not an interval.\
+    \ The cells are PP's; the SDTM model defines the timing pair for every general-observation\
+    \ class, so the entry runs wherever the pair is present. Definitely longer: the\
+    \ comparison is of the two durations' lengths; a value that is not a valid duration\
+    \ is not judged. Roles: --STINT and --ENINT are OPERANDs (2-2, in Variables.All)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1196"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1196"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1196"
+        Version: "1"
+      Version: "1.0"

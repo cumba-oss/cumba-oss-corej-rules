@@ -1,0 +1,53 @@
+Core:
+  Id: "COREJ-SDTM-1331"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ARMCD is empty and ARMNRS is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "ARMCD"
+Check:
+  expression: >-
+    empty(ARMCD) and empty(ARMNRS)
+Outcome:
+  Message: "ARMNRS is empty although ARMCD is empty; when ARMCD is empty, ARMNRS must\
+    \ be populated with the reason ARMCD is empty."
+  Message_Folded: "ARMCD not populated and ARMNRS absent or not populated in any record\
+    \ of the dataset: ARMNRS is empty although ARMCD is empty; when ARMCD is empty,\
+    \ ARMNRS must be populated with the reason ARMCD is empty."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "ARMNRS"
+  Plain_Text: "Where ARMCD is empty, ARMNRS is populated with the reason."
+  Severity: "Error"
+  Rationale: "Stated in so many words. ARMCD is gated: a DM without it is reported\
+    \ once by COREJ-SDTM-0115 rather than on every record. Roles: ARMNRS the SUBJECT,\
+    \ read ungated (2-1, with Message folded: — corrected 2026-10-25, MessageFoldedCoverageLintTest\
+    \ on main demands the key: the collapse decides the rule when ARMCD and ARMNRS\
+    \ are blank on every record); ARMCD a TRIGGER whose empty reading is gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1331"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1331"
+        Version: "1"
+      Version: "1.0"

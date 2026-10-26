@@ -1,0 +1,71 @@
+Core:
+  Id: "COREJ-SDTM-1532"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --ORRES is populated and --STRESC is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+  Domains:
+    Exclude:
+    - "EG"
+    - "LB"
+    - "PE"
+    - "VS"
+Requirements:
+  Variables:
+    All:
+    - "--ORRES"
+Check:
+  expression: >-
+    not empty(--ORRES) and empty(--STRESC)
+Outcome:
+  Message: "--ORRES is populated but --STRESC is empty; when --ORRES is populated,\
+    \ --STRESC must also be populated, whether the result is character or numeric."
+  Message_Folded: "--STRESC absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: --ORRES is populated\
+    \ but --STRESC is empty; when --ORRES is populated, --STRESC must also be populated,\
+    \ whether the result is character or numeric."
+Source:
+  Class: "FINDINGS"
+  Domain: "ALL except EG, LB, PE, VS"
+  Variable: "--STRESC"
+  Plain_Text: "A Findings record with a result in --ORRES carries the standardized\
+    \ result in --STRESC."
+  Severity: "Error"
+  Rationale: "Stated outright for every Findings domain. The source's second trigger,\
+    \ a derived record (--DRVFL = \"Y\") without --STRESC, is not taken: §4.5.1.1\
+    \ exempts a derived record from --ORRES but states no --STRESC obligation for\
+    \ it. The per-domain instances COREJ-SDTM-0845, COREJ-SDTM-0714, COREJ-SDTM-0799\
+    \ keep their own rules and are related, not retired (each states the constraint\
+    \ for its domain with its own cell); their domains are excluded here. Roles: --STRESC\
+    \ the SUBJECT, 2-1, ungated with Message folded; --ORRES a TRIGGER (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1532"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1532"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1532"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,89 @@
+Core:
+  Id: "COREJ-SDTM-1039"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when VISITDY is populated, VISITNUM matches a VISITNUM\
+  \ value in the Trial Visits (TV) dataset (the visit is planned), and VISITDY equals\
+  \ the VISITDY of none of TV's records for that visit."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "PR"
+Requirements:
+  Variables:
+    All:
+    - "VISITNUM"
+    - "VISITDY"
+    - "TV.VISITNUM"
+    - "TV.VISITDY"
+  Datasets:
+  - "TV"
+Bindings:
+- name: "$tv_visitnum"
+  expression: "distinct(VISITNUM, domain=\"TV\")"
+- name: "$tv_visitdy"
+  expression: "distinct(VISITDY, domain=\"TV\", group=[VISITNUM])"
+Check:
+  expression: >-
+    not empty(VISITDY) and VISITNUM in $tv_visitnum and VISITDY not in $tv_visitdy
+Outcome:
+  Message: "VISITDY matches the VISITDY of no Trial Visits (TV) record for this VISITNUM;\
+    \ for planned visits, values of VISIT, VISITNUM and VISITDY must be those defined\
+    \ in the Trial Visits dataset."
+Source:
+  Class: "Interventions"
+  Domain: "PR"
+  Variable: "VISITNUM, VISITDY, TV.VISITNUM, TV.VISITDY"
+  Plain_Text: "On a PR record whose VISITNUM is a planned visit in the Trial Visits\
+    \ (TV) dataset, a populated VISITDY must equal TV's VISITDY for that visit in\
+    \ at least one of TV's records for it (one per arm where the schedule differs\
+    \ by arm)."
+  Severity: "Error"
+  Rationale: "A planned visit's day is a design fact recorded once, in TV; a PR record\
+    \ that disagrees with it puts the procedure at a different planned day than the\
+    \ protocol. Planned is read as VISITNUM present in TV (the counterpart's reading).\
+    \ Arm-safe (brief lesson 23, review R10c H2): TV holds one record per planned\
+    \ visit per arm where the schedule differs by arm, so the join on VISITNUM is\
+    \ n:m and the counterpart's per-row VISITDY != TV.VISITDY fires on every conforming\
+    \ record whose arm is not the joined row's; the Check asks instead whether some\
+    \ TV record of the visit carries the record's day — VISITDY not in $tv_visitdy,\
+    \ the visit's TV day set read per record through distinct(VISITDY, domain=\"TV\"\
+    , group=[VISITNUM]) (spec, distinct row: group= ⇒ each record its group's set),\
+    \ never the per-row != that fires on every other arm's row. 0e fix pass (D17):\
+    \ the earlier none(joined(VISITDY == TV.VISITDY)) over Match datasets: TV on [VISITNUM]\
+    \ decided once per record but emitted one finding per joined TV row (two on a\
+    \ two-arm visit), because the engine's finding identity keys on the merged TV\
+    \ cells (FindingIdentity, by design, review batch 2); the grouped distinct reads\
+    \ TV without merging it, so one record yields one finding. The VISITDY arm alone\
+    \ is authored: the sentence's VISIT arm and §4.4.5's VISIT ↔ VISITNUM one-to-one\
+    \ bullet are the same constraint over every visit-bearing domain, counterparts\
+    \ CDISC-CG0031, FDA-SD1023, FDA-SD0051/0052, for a _GENERAL port (fix pass 3A's\
+    \ correction on PE 0817). Skips without TV (S3)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1039"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1039"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1039"
+        Version: "1"
+      Version: "1.0"

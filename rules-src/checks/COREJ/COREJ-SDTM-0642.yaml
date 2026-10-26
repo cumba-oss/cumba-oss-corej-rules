@@ -1,0 +1,79 @@
+Core:
+  Id: "COREJ-SDTM-0642"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when VSDY is populated, the date portions of VSDTC and\
+  \ of the subject's RFSTDTC in DM are both complete, and VSDY differs from the study\
+  \ day the SDTM study-day algorithm derives from them."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "VS"
+Requirements:
+  Variables:
+    All:
+    - "VSDY"
+    - "VSDTC"
+    - "USUBJID"
+    - "DM.RFSTDTC"
+    All_Or_None:
+    - - "USUBJID"
+      - "DM.USUBJID"
+  Datasets:
+  - "DM"
+Match_Datasets:
+- Name: "DM"
+  Keys:
+  - "USUBJID"
+Bindings:
+- name: "$value_dy_algorithm"
+  expression: "dy(VSDTC, DM.RFSTDTC)"
+Check:
+  expression: >-
+    not empty(VSDY) and is_complete_date_part(VSDTC) and is_complete_date_part(DM.RFSTDTC) and VSDY
+    != $value_dy_algorithm
+Outcome:
+  Message: "VSDY differs from the study day derived from VSDTC and the subject's RFSTDTC;\
+    \ the study day should be the date portion of VSDTC minus the date portion of\
+    \ RFSTDTC, plus one when on or after RFSTDTC, with no day 0."
+Source:
+  Class: "Findings"
+  Domain: "VS"
+  Variable: "VSDY"
+  Plain_Text: "Where the date portions of VSDTC and the subject's DM.RFSTDTC are complete,\
+    \ a populated VSDY must equal the study day the IG's algorithm derives from them\
+    \ — a non-zero integer."
+  Severity: "Error"
+  Rationale: "The IG states the algorithm as an equality with a worked formula, and\
+    \ VS's cell names the reference (RFSTDTC in Demographics); the engine's dy() is\
+    \ that formula, so zero and non-integer values fail as a consequence. Keyed to\
+    \ DM on USUBJID (REQ-4); skips without DM (S3). is_complete_date_part judges the\
+    \ date portion, so a VSDTC with a time compares on its date."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0642"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0642"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0642"
+        Version: "1"
+      Version: "1.0"

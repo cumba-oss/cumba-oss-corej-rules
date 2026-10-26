@@ -1,0 +1,63 @@
+Core:
+  Id: "COREJ-SDTM-0991"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when more than one PR record for a subject (USUBJID)\
+  \ has the same PRSEQ value."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PR"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "PRSEQ"
+Check:
+  expression: >-
+    not is_unique_set([USUBJID, PRSEQ])
+Outcome:
+  Message: "PRSEQ repeats for this subject within PR; PRSEQ is the sequence number\
+    \ that ensures uniqueness of subject records within the domain, so each (USUBJID,\
+    \ PRSEQ) pair must occur once."
+Source:
+  Class: "Interventions"
+  Domain: "PR"
+  Variable: "USUBJID, PRSEQ"
+  Plain_Text: "The pair (USUBJID, PRSEQ) must not repeat within the PR dataset."
+  Severity: "Error"
+  Rationale: "The cell states uniqueness as the variable's reason for existing. A\
+    \ duplicate breaks every IDVAR = \"PRSEQ\" join from SUPPPR (the IG's own §4.5.3.2\
+    \ Example 3 keys a SUPPPR record on PRSEQ) and RELREC. 3.4's change log (p. 455:31–\
+    33) records the cell's rewording to subject records within a domain; the uniqueness\
+    \ test is the same under both wordings. Uniqueness is of the sequence number only:\
+    \ 3.4 Example 1 rows 3–4 carry two procedures on one date for one subject, and\
+    \ they differ in PRSEQ."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0991"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0991"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0991"
+        Version: "1"
+      Version: "1.0"

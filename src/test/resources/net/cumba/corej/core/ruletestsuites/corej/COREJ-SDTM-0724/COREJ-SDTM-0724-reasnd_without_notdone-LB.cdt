@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-0724 expect=violation domain=LB
+#note "Row 1 LBREASND populated with LBSTAT empty -> fires; row 2 with NOT DONE (SDTMIG 3.4 LB Example 3 row 2) silent"
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset LB
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col LBSEQ    type=Num
+col LBTESTCD type=Char
+col LBORRES  type=Char
+col LBSTAT   type=Char
+col LBREASND type=Char
+---
+S1 | LB | S1-001 | 1 | HCG |  |  | NOT APPLICABLE (SUBJECT MALE)
+S1 | LB | S1-001 | 2 | HCG |  | NOT DONE | NOT APPLICABLE (SUBJECT MALE)
+---

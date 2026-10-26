@@ -1,0 +1,50 @@
+Core:
+  Id: "COREJ-SDTM-0335"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when DSCAT is 'PROTOCOL MILESTONE', DSTERM and DSDECOD\
+  \ are both populated, and DSTERM differs from DSDECOD."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DS"
+Requirements:
+  Variables:
+    All:
+    - "DSCAT:C"
+    - "DSTERM"
+    - "DSDECOD"
+Check:
+  expression: >-
+    DSCAT == "PROTOCOL MILESTONE" and not empty(DSTERM) and not empty(DSDECOD) and DSTERM != DSDECOD
+Outcome:
+  Message: "DSTERM differs from DSDECOD on a protocol milestone record; in SDTMIG\
+    \ 3.2 DSTERM and DSDECOD of a protocol milestone contain the same value, drawn\
+    \ from the sponsor's controlled terminology."
+Source:
+  Class: "Events"
+  Domain: "DS"
+  Variable: "DSTERM, DSDECOD"
+  Plain_Text: "On a record with DSCAT = \"PROTOCOL MILESTONE\", DSTERM and DSDECOD\
+    \ should hold the same value."
+  Severity: "Warning"
+  Rationale: "3.2 codes a milestone by naming it, so its reported and decoded terms\
+    \ are one value. Not 3.3 or 3.4: both let DSTERM carry the verbatim text — \"\
+    When DSCAT = \"PROTOCOL MILESTONE\", DSTERM contains the verbatim (as collected)\
+    \ and/or standardized text, DSDECOD will use the extensible Controlled Terminology\
+    \ codelist PROTMLST.\" (3.4 p. 157:13–14; 3.3 p. 146:18–19) — so a differing DSTERM\
+    \ conforms there. Both columns are Req; an empty one is that defect, not this\
+    \ rule's, hence the guards. Exact comparison: the sentence says the same value."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0335"
+        Version: "1"
+      Version: "1.0"

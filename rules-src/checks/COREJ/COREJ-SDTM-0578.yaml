@@ -1,0 +1,66 @@
+Core:
+  Id: "COREJ-SDTM-0578"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ECRFTDTC is populated and ECTPTREF is empty or absent\
+  \ on the same EC record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EC"
+Requirements:
+  Variables:
+    All:
+    - "ECRFTDTC"
+Check:
+  expression: >-
+    not empty(ECRFTDTC) and empty(ECTPTREF)
+Outcome:
+  Message: "ECRFTDTC is populated but ECTPTREF is empty; ECRFTDTC is the date/time\
+    \ of the fixed reference time point defined by ECTPTREF, so ECTPTREF must be populated\
+    \ wherever ECRFTDTC is."
+  Message_Folded: "ECTPTREF absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: ECRFTDTC is populated\
+    \ but ECTPTREF is empty; ECRFTDTC is the date/time of the fixed reference time\
+    \ point defined by ECTPTREF, so ECTPTREF must be populated wherever ECRFTDTC is."
+Source:
+  Class: "Interventions"
+  Domain: "EC"
+  Variable: "ECTPTREF"
+  Plain_Text: "Where ECRFTDTC is populated, ECTPTREF must be populated: ECRFTDTC dates\
+    \ the reference point ECTPTREF names."
+  Severity: "Error"
+  Rationale: "A date for a reference nobody named. The converse is not a rule: §4.4.10\
+    \ (\"Time points may or may not have an associated --TPTREF\") and Example 6 (ECTPTREF\
+    \ = \"STD BREAKFAST\", no ECRFTDTC) license a reference without its date. Roles:\
+    \ ECRFTDTC a TRIGGER read by a positive leaf, gated (R-4.11); ECTPTREF the SUBJECT,\
+    \ verdict 2-1, ungated with Message folded (R-4.11c), which also carries the presence\
+    \ report of CDISC-CG0090. Walked: no example carries ECRFTDTC — no finding."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0578"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0578"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0578"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,65 @@
+Core:
+  Id: "COREJ-SDTM-0494"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EX records with the same EXTPT (and the same EXTPTREF\
+  \ and VISITNUM, where EX carries them) do not all carry the same EXTPTNUM."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EX"
+Requirements:
+  Variables:
+    All:
+    - "EXTPTNUM"
+    - "EXTPT"
+Check:
+  expression: >-
+    not empty(EXTPT) and is_inconsistent_across_dataset(EXTPTNUM, keep_missings=true, keys=[EXTPT,
+    EXTPTREF, VISITNUM])
+Outcome:
+  Message: "EXTPTNUM differs between EX records that share the same EXTPT, EXTPTREF\
+    \ and VISITNUM; EXTPTNUM is the numerical version of EXTPT, so one planned time\
+    \ point has one number."
+Source:
+  Class: "Interventions"
+  Domain: "EX"
+  Variable: "EXTPTNUM"
+  Plain_Text: "EX records that share EXTPT (and, where EX carries them, EXTPTREF and\
+    \ VISITNUM) must carry the same EXTPTNUM."
+  Severity: "Error"
+  Rationale: "The other direction of COREJ-SDTM-0493 (two subjects, R-5.25): one name\
+    \ with two numbers sorts twice. Key handling as 0493, with EXTPT gated. Fix pass\
+    \ 2 (lane F2, 2026-10-09; review R9b M1): row guard not empty(EXTPT), as 0493's\
+    \ — without it every record with an empty EXTPT pooled into one group, so a populated\
+    \ EXTPTNUM with no EXTPT, which COREJ-SDTM-0492 already reports, was reported\
+    \ again here whenever two such records carried different numbers. Walked as 0493:\
+    \ silent."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0494"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0494"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0494"
+        Version: "1"
+      Version: "1.0"

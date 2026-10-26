@@ -1,0 +1,66 @@
+Core:
+  Id: "COREJ-SDTM-0923"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when SUSTDTC and SUENDTC are both populated and the start\
+  \ date/time is definitely after the end date/time, comparing at the precision both\
+  \ share."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SU"
+Requirements:
+  Variables:
+    All:
+    - "SUSTDTC"
+    - "SUENDTC"
+Check:
+  expression: >-
+    not empty(SUSTDTC) and not empty(SUENDTC) and date(SUSTDTC) > date(SUENDTC)
+Outcome:
+  Message: "SUSTDTC is after SUENDTC; the start and end of a substance use bound an\
+    \ interval of time, so the end date/time cannot precede the start."
+Source:
+  Class: "Interventions"
+  Domain: "SU"
+  Variable: "SUSTDTC, SUENDTC"
+  Plain_Text: "Where both are populated, SUENDTC must not be earlier than SUSTDTC."
+  Severity: "Error"
+  Rationale: "A substance use that ends before it starts is not an interval. The SU\
+    \ section states no ordering rule of its own; the general section's definition\
+    \ of the pair funds it, as for AE (COREJ-SDTM-0081) and CM (0399). The comparison\
+    \ is strict and uses the engine's date() marker, which reads a partial date as\
+    \ the range it denotes and fires only when the order is definite; so the candidate's\
+    \ equal-precision guard — which would skip SU's commonest shape, a bare-year start\
+    \ against a day-precision end (the extraction's Things found wrong 6) — is unnecessary:\
+    \ a reversed pair (SUSTDTC = \"2010\", SUENDTC = \"2006-03-15\") fires, an imprecise\
+    \ one does not. Under the measured same-day semantics a date-only start and a\
+    \ timed end on the same day compare equal, and > is then false — the safe direction."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0923"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0923"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0923"
+        Version: "1"
+      Version: "1.0"

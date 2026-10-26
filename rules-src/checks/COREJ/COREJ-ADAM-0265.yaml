@@ -1,0 +1,56 @@
+Core:
+  Id: "COREJ-ADAM-0265"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a record has ABLFL equal to 'Y', BASETYPE is empty,\
+  \ BASE or BASEC is populated, and the subject has more than one record with ABLFL\
+  \ equal to 'Y' for the same parameter (PARAMCD)."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+    Exclude:
+    - "MEDICAL DEVICE BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "ABLFL:C"
+    - "BASETYPE"
+    - "USUBJID"
+    - "PARAMCD"
+Bindings:
+- name: "$ablfl_n"
+  expression: "record_count(group=[USUBJID, PARAMCD], filter=(ABLFL == \"Y\"))"
+Check:
+  expression: >-
+    ABLFL == "Y" and empty(BASETYPE) and (not empty(BASE) or not empty(BASEC)) and $ablfl_n > 1
+Outcome:
+  Message: "BASETYPE is empty on this baseline record although the subject has more\
+    \ than one record flagged ABLFL = 'Y' for this parameter; where there is more\
+    \ than one definition of baseline, BASETYPE must be populated."
+  Message_Folded: "BASETYPE not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: BASETYPE is empty on this baseline\
+    \ record although the subject has more than one record flagged ABLFL = 'Y' for\
+    \ this parameter; where there is more than one definition of baseline, BASETYPE\
+    \ must be populated."
+Source:
+  Class: "BASIC DATA STRUCTURE except MEDICAL DEVICE BASIC DATA STRUCTURE"
+  Variable_or_Item: "BASETYPE, ABLFL, BASE, BASEC"
+  Plain_Text: "For a parameter with more than one definition of baseline, BASETYPE\
+    \ must be populated on each baseline record whose BASE or BASEC is populated."
+  Severity: "Error"
+  Rationale: "Each flagged baseline of a multi-definition parameter belongs to one\
+    \ definition, and BASETYPE is how the data says which; an untyped flagged record\
+    \ cannot be paired with its BASE."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0265"
+        Version: "1"
+      Version: "1.0"

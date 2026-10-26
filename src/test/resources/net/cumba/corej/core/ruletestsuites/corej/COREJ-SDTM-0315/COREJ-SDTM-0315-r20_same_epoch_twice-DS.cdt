@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-0315 expect=violation domain=DS
+# P20 PIN (lane P20, written before the run): True violation: two STUDY PARTICIPATION disposition events for one subject in the FOLLOW-UP epoch -> both fire (rows 1, 2). Pinned 2.
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset DS
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col DSSEQ   type=Num
+col DSTERM  type=Char
+col DSDECOD type=Char
+col DSCAT   type=Char
+col DSSCAT  type=Char
+col EPOCH   type=Char
+col DSSTDTC type=Char
+---
+S1 | DS | S1-003 | 1 | LOST TO FOLLOW-UP | LOST TO FOLLOW-UP | DISPOSITION EVENT | STUDY PARTICIPATION | FOLLOW-UP | 2020-03-01
+S1 | DS | S1-003 | 2 | COMPLETED | COMPLETED | DISPOSITION EVENT | STUDY PARTICIPATION | FOLLOW-UP | 2020-04-01
+S1 | DS | S1-003 | 3 | COMPLETED | COMPLETED | DISPOSITION EVENT | STUDY TREATMENT | TREATMENT | 2020-02-01
+---

@@ -1,0 +1,65 @@
+Core:
+  Id: "COREJ-ADAM-0268"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a record's ITTRFL, PPROTRFL, SAFRFL, FASRFL or COMPLRFL\
+  \ is 'Y' while the subject's corresponding subject-level flag in ADSL (ITTFL, PPROTFL,\
+  \ SAFFL, FASFL or COMPLFL) is 'N'."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "ADSL.USUBJID"
+    All_Or_None:
+    - - "USUBJID"
+      - "ADSL.USUBJID"
+  Datasets:
+  - "ADSL"
+Match_Datasets:
+- Name: "ADSL"
+  Keys:
+  - "USUBJID"
+Check:
+  expression: >-
+    ADSL.ITTFL == "N" and ITTRFL == "Y" or ADSL.PPROTFL == "N" and PPROTRFL == "Y" or ADSL.SAFFL ==
+    "N" and SAFRFL == "Y" or ADSL.FASFL == "N" and FASRFL == "Y" or ADSL.COMPLFL == "N" and COMPLRFL
+    == "Y"
+Outcome:
+  Message: "A record-level population flag (ITTRFL, PPROTRFL, SAFRFL, FASRFL or COMPLRFL)\
+    \ is 'Y' on this record although the subject's corresponding ADSL flag (ITTFL,\
+    \ PPROTFL, SAFFL, FASFL or COMPLFL) is 'N'; a subject excluded from a subject-level\
+    \ population must have no records in the corresponding record-level population."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "ITTRFL, PPROTRFL, SAFRFL, FASRFL, COMPLRFL; ADSL.ITTFL, ADSL.PPROTFL,\
+    \ ADSL.SAFFL, ADSL.FASFL, ADSL.COMPLFL"
+  Plain_Text: "For a subject whose subject-level population flag is N, the corresponding\
+    \ record-level population flag must not be Y on any of that subject's records."
+  Severity: "Error"
+  Rationale: "The two levels are a hierarchy: a record flagged into a population its\
+    \ subject is not in cannot be analysed under any reading of the plan. Nothing\
+    \ else in the guide ties the pair."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0268"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0268"
+        Version: "1"
+      Version: "1.0"

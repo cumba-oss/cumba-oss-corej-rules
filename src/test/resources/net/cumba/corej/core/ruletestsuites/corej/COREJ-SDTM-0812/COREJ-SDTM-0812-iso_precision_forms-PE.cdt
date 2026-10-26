@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-0812 expect=noViolation domain=PE
+#note "SDTMIG 3.4 4.4.2 forms: full datetime, to the minute, to the hour, year-month, year, unknown month 2003---15 -> silent"
+# PIN (lane S04-PE, written before the run, from the Check and the IG).
+#runLevel Info
+#expectViolationCount 0
+dataset PE
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col PESEQ    type=Num
+col PETESTCD type=Char
+col PETEST   type=Char
+col PEDTC    type=Char
+---
+ABC | PE | ABC-001-001 | 1 | HEAD | Head | 2003-12-15T13:15:17
+ABC | PE | ABC-001-001 | 2 | HEAD | Head | 2003-12-15T13:15
+ABC | PE | ABC-001-001 | 3 | HEAD | Head | 2003-12-15T13
+ABC | PE | ABC-001-001 | 4 | HEAD | Head | 2003-12
+ABC | PE | ABC-001-001 | 5 | HEAD | Head | 2003
+ABC | PE | ABC-001-001 | 6 | HEAD | Head | 2003---15
+---

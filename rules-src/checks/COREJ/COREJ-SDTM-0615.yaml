@@ -1,0 +1,60 @@
+Core:
+  Id: "COREJ-SDTM-0615"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when VSSTRESN is populated, VSSTRESC holds a numeric\
+  \ value, and VSSTRESN does not equal the numeric value of VSSTRESC."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "VS"
+Requirements:
+  Variables:
+    All:
+    - "VSSTRESN:N"
+    - "VSSTRESC"
+Check:
+  expression: >-
+    not empty(VSSTRESN) and is_numeric(VSSTRESC) and VSSTRESN != num(VSSTRESC)
+Outcome:
+  Message: "VSSTRESN does not equal the numeric value of VSSTRESC; VSSTRESN is copied\
+    \ in numeric format from VSSTRESC, so the two must agree."
+Source:
+  Class: "Findings"
+  Domain: "VS"
+  Variable: "VSSTRESN"
+  Plain_Text: "Where VSSTRESN is populated and VSSTRESC holds a numeric value, VSSTRESN\
+    \ must equal that value."
+  Severity: "Error"
+  Rationale: "\"Copied … from\" states an equality: two standard-result columns that\
+    \ disagree give two answers to one measurement. num(VSSTRESC) reads the text as\
+    \ a number, so \"36.2\" and 36.2 compare equal. Both columns are read by positive\
+    \ leaves and gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0615"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0615"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0615"
+        Version: "1"
+      Version: "1.0"

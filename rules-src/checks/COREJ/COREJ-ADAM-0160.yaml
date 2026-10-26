@@ -1,0 +1,55 @@
+Core:
+  Id: "COREJ-ADAM-0160"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when, among a subject's records in a BDS dataset that\
+  \ share the same populated TRTP, the planned pooled treatment TRTPGy of one pooling\
+  \ scheme takes more than one populated value."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "TRTP"
+Check:
+  expression: >-
+    has_multiple_values_for(TRTPGy, TRTP, within=USUBJID)
+Outcome:
+  Message: "TRTPGy takes more than one value among this subject's records with this\
+    \ TRTP value; each value of TRTP must be pooled into at most one value of TRTPGy."
+wildcards:
+  "y":
+    min: 1
+    max: 99
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "TRTPGy, TRTP"
+  Plain_Text: "Within a subject, each value of TRTP must map to at most one value\
+    \ of TRTPGy of a given pooling scheme."
+  Severity: "Error"
+  Rationale: "Pooling merges treatments; a treatment pooled into two groups is counted\
+    \ in both. The relationship is many-to-one, which is why it is a functional dependency\
+    \ and not a one-to-one test."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0160"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0160"
+        Version: "1"
+      Version: "1.0"

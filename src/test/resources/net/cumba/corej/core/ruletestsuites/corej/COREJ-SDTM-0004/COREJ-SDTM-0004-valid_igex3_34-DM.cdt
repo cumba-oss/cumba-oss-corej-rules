@@ -1,0 +1,58 @@
+#!RuleTest
+#test COREJ-SDTM-0004 expect=noViolation domain=DM
+#note "SDTMIG 3.4 §5.2 DM Example 3 (dm.xpt + se.xpt) with §7.2.1 TA Example Trial 3. Row 2: multistage subject with the truncated ACTARMCD A (Assumption 4b; the example calls it the exception) whose SE elements SCRN, DBA open arms AA and AR -> IG-true silent."
+#library standard=sdtmig version=3-4
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col ARMCD type=Char
+col ACTARMCD type=Char
+---
+DEF | DM | 001 | AA | AA
+DEF | DM | 002 | A  | A
+DEF | DM | 003 | AR | BR
+---
+
+dataset SE label="Subject Elements"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SESEQ type=Num
+col ETCD type=Char
+col SESTDTC type=Char
+col SEENDTC type=Char
+---
+DEF | SE | 001 | 1 | SCRN | 2006-01-07 | 2006-01-12
+DEF | SE | 001 | 2 | DBA  | 2006-01-12 | 2006-04-10
+DEF | SE | 001 | 3 | OA   | 2006-04-10 | 2006-07-05
+DEF | SE | 002 | 1 | SCRN | 2006-02-03 | 2006-02-10
+DEF | SE | 002 | 2 | DBA  | 2006-02-10 | 2006-03-24
+DEF | SE | 003 | 1 | SCRN | 2006-02-22 | 2006-03-01
+DEF | SE | 003 | 2 | DBB  | 2006-03-01 | 2006-06-27
+DEF | SE | 003 | 3 | RSC  | 2006-06-27 | 2006-09-24
+---
+
+dataset TA label="Trial Arms"
+col STUDYID type=Char
+col DOMAIN type=Char
+col ARMCD type=Char
+col ARM type=Char
+col TAETORD type=Num
+col ETCD type=Char
+col EPOCH type=Char
+---
+DEF | TA | AA | A-Open A | 1 | SCRN | SCREENING
+DEF | TA | AA | A-Open A | 2 | DBA | BLINDED TREATMENT
+DEF | TA | AA | A-Open A | 3 | OA | OPEN LABEL TREATMENT
+DEF | TA | AR | A-Rescue | 1 | SCRN | SCREENING
+DEF | TA | AR | A-Rescue | 2 | DBA | BLINDED TREATMENT
+DEF | TA | AR | A-Rescue | 3 | RSC | OPEN LABEL TREATMENT
+DEF | TA | BA | B-Open A | 1 | SCRN | SCREENING
+DEF | TA | BA | B-Open A | 2 | DBB | BLINDED TREATMENT
+DEF | TA | BA | B-Open A | 3 | OA | OPEN LABEL TREATMENT
+DEF | TA | BR | B-Rescue | 1 | SCRN | SCREENING
+DEF | TA | BR | B-Rescue | 2 | DBB | BLINDED TREATMENT
+DEF | TA | BR | B-Rescue | 3 | RSC | OPEN LABEL TREATMENT
+---
+

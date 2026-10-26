@@ -1,0 +1,62 @@
+Core:
+  Id: "COREJ-SDTM-0701"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when more than one LB record for a subject (USUBJID)\
+  \ has the same LBSEQ value."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "LB"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "LBSEQ"
+Check:
+  expression: >-
+    not is_unique_set([USUBJID, LBSEQ])
+Outcome:
+  Message: "LBSEQ repeats for this subject within LB; LBSEQ is the sequence number\
+    \ given to ensure uniqueness of subject records within a domain, so each (USUBJID,\
+    \ LBSEQ) pair must occur once."
+Source:
+  Class: "Findings"
+  Domain: "LB"
+  Variable: "LBSEQ"
+  Plain_Text: "The pair (USUBJID, LBSEQ) must not repeat within the LB dataset."
+  Severity: "Error"
+  Rationale: "The cell states uniqueness as the variable's reason for existing; a\
+    \ duplicate breaks every IDVAR = \"LBSEQ\" join from SUPPLB and RELREC (the RELREC\
+    \ examples of §8 link lab findings by LBSEQ, 3.4 p. 430). Both members are gated\
+    \ (REQ-8): dropping an absent LBSEQ from the key would make every subject's rows\
+    \ duplicates. Uniqueness is the only constraint: the cell's \"May be any valid\
+    \ number\" licenses decimals and any start value (sweep anti-rule LB-a1)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0701"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0701"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0701"
+        Version: "1"
+      Version: "1.0"

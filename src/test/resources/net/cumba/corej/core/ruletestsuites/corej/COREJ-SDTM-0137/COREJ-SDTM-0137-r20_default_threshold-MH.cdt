@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-0137 expect=violation domain=MH
+# S05-EVENTS re-pin 2026-10-22: Q134 raised the rule to WARNING, which the default threshold evaluates - the skipped pin was the INFO-era contract.
+# P20 PIN (lane P20, written before the run): F1 item 7 moved 0137 to INFO; the engine default run threshold is Warning -> an INFO-only rule is SKIPPED at default.
+# 0e fix pass (FX-SDTM-B, D23 / review batch 2 L4; pinned from the Check before the run): MHMODIFY == MHTERM only on row 1 (HEADACHES) -> 1.
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset MH
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col MHSEQ    type=Num
+col MHTERM   type=Char
+col MHMODIFY type=Char
+col MHDECOD  type=Char
+---
+S1 | MH | S1-001 | 1 | HEADACHES | HEADACHES | Headache
+S1 | MH | S1-001 | 2 | HIGH BP | HYPERTENSION | Hypertension
+S1 | MH | S1-002 | 1 | ASTHMA |  | Asthma
+---

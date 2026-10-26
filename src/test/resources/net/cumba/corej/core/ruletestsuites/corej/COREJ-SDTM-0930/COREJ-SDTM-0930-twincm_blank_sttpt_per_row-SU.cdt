@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-0930 expect=violation domain=SU
+# S08 PIN (lane S08-SU-PR, written before the run): SU twin of CM COREJ-SDTM-0406-blank_sttpt_per_row-CM.cdt; the SU rule's Check, Requirements, Bindings, Match_Datasets and fold keys are the CM rule's with the SU prefix (compared on gen-0e2), so the pin below carries over, re-read for SU.
+#note "SUSTTPT present but blank on every record while SUSTRTPT is populated -> no collapse while the partner is populated: per row"
+# PIN (lane S07-SU-AG, written before the run): SUSTTPT blank everywhere, SUSTRTPT on rows 1-2 -> ONE dataset finding (per-row would be 2).
+# RE-PIN (lane S07-SU-AG, after run 1, pin was wrong): the collapse fires only when EVERY live empty-family leaf is decided (CORE-RULES-AUTHORING-GUIDELINES "The trigger", owner 2026-10-07); empty(SUSTRTPT) is live and SUSTRTPT is populated on rows 1-2, so the rule stays per row -> rows 1, 2 -> 2. The fold/collapse branch of this rule is unreachable (FOUND-WRONG L1).
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset SU
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col SUSEQ    type=Num
+col SUTRT    type=Char
+col SUSTRTPT type=Char
+col SUSTTPT  type=Char
+---
+S1 | SU | S1-001 | 1 | A | BEFORE | 
+S1 | SU | S1-001 | 2 | B | AFTER | 
+S1 | SU | S1-001 | 3 | C |  | 
+---

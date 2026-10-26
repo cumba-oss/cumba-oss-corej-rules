@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-0146 expect=violation domain=MH
+# S05-EVENTS re-pin 2026-10-22: Q117 (a) (owner 2026-10-21): the rule runs without a Define-XML (no Define-free twin); with no codelist every non-Y value reports - N, U and MAYBE: 3.
+#expectViolationCount 3
+# P20 PIN (lane P20, written before the run): Q21 (c): no Define-XML -> SKIPPED (var_codelist_coded_values(..., "DEFINE") is a whole-rule provider need; F1 W4).
+dataset MH
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col MHSEQ   type=Num
+col MHTERM  type=Char
+col MHPRESP type=Char
+col MHOCCUR type=Char
+---
+S1 | MH | S1-001 | 1 | ASTHMA | Y | Y
+S1 | MH | S1-001 | 2 | DIABETES | N | N
+S1 | MH | S1-001 | 3 | HYPERTENSION |  | 
+S1 | MH | S1-001 | 4 | MIGRAINE | U | U
+S1 | MH | S1-001 | 5 | GOUT | MAYBE | Y
+---

@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-0549 expect=violation domain=EC
+# P22 PIN (lane P22, written before the run): No Define-XML: per-record path RUNS (entry); every non-Y value reported: rows 2, 4, 5 -> 3.
+#expectViolationCount 3
+#expectViolationAt row=2
+#expectViolationAt row=4
+#expectViolationAt row=5
+dataset EC
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col ECSEQ   type=Num
+col ECTRT   type=Char
+col ECPRESP type=Char
+col ECOCCUR type=Char
+---
+S1 | EC | S1-001 | 1 | DRUG W | Y | Y
+S1 | EC | S1-001 | 2 | DRUG W | N | 
+S1 | EC | S1-001 | 3 | DRUG W |  | 
+S1 | EC | S1-001 | 4 | DRUG W | NA | 
+S1 | EC | S1-001 | 5 | DRUG W | YES | 
+---

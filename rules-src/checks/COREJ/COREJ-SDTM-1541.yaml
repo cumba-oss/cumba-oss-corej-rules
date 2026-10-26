@@ -1,0 +1,77 @@
+Core:
+  Id: "COREJ-SDTM-1541"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when VISITNUM is a visit of the Trial Visits dataset\
+  \ and VISITDY matches the VISITDY of no Trial Visits record for that VISITNUM."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Exclude:
+    - "TV"
+    - "AG"
+    - "PE"
+    - "PR"
+Requirements:
+  Variables:
+    All:
+    - "VISITNUM"
+    - "VISITDY"
+    - "TV.VISITNUM"
+    - "TV.VISITDY"
+  Datasets:
+  - "TV"
+Bindings:
+- name: "$tv_visitnum"
+  expression: "distinct(VISITNUM, domain=\"TV\")"
+- name: "$tv_visitdy"
+  expression: "distinct(VISITDY, domain=\"TV\", group=[VISITNUM])"
+Check:
+  expression: >-
+    not empty(VISITDY) and VISITNUM in $tv_visitnum and VISITDY not in $tv_visitdy
+Outcome:
+  Message: "VISITDY matches the VISITDY of no Trial Visits (TV) record for this VISITNUM;\
+    \ for planned visits, values of VISIT, VISITNUM and VISITDY must be those defined\
+    \ in the Trial Visits dataset."
+Source:
+  Domain: "ALL except TV, AG, PE, PR"
+  Variable: "VISITDY"
+  Plain_Text: "Where a record's VISITNUM is a planned visit of the Trial Visits dataset,\
+    \ its VISITDY is one of the planned days TV gives that visit."
+  Severity: "Error"
+  Rationale: "A planned visit's day is a design fact recorded once, in TV. Planned\
+    \ is read as VISITNUM present in TV (the source's reading). TV may give one visit\
+    \ different days per arm, so the record's day is tested against the set of the\
+    \ visit's planned days — the source's per-row != would fire on a conforming arm-specific\
+    \ day. EG and VS keep their own visit-day entries (COREJ-SDTM-0873, 0654, a different\
+    \ test) and are reached here. The per-domain instances COREJ-SDTM-1108, COREJ-SDTM-0817,\
+    \ COREJ-SDTM-1039 keep their own rules and are related, not retired (each states\
+    \ the constraint for its domain with its own cell); their domains are excluded\
+    \ here. Roles: VISITDY the SUBJECT; VISITNUM a KEY; TV's columns OPERANDs (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1541"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1541"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1541"
+        Version: "1"
+      Version: "1.0"

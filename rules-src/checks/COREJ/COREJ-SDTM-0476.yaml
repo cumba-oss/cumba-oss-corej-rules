@@ -1,0 +1,63 @@
+Core:
+  Id: "COREJ-SDTM-0476"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the Define-XML describes an EX variable with origin\
+  \ type Derived and gives it neither a computational method nor a comment."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "EX"
+Check:
+  expression: >-
+    not empty(var_name("DEFINE")) and upper(var_origin_type("DEFINE")) == "DERIVED" and
+    var_has_method("DEFINE") == false and var_has_comment("DEFINE") == false
+Outcome:
+  Message: "The Define-XML declares this EX variable Derived but describes no derivation\
+    \ for it (no computational method and no comment); EX derivations must be described\
+    \ in the Define-XML."
+Source:
+  Class: "Interventions"
+  Domain: "EX"
+  Plain_Text: "EX derivations must be described in the Define-XML: an EX variable\
+    \ whose Define-XML origin is Derived must carry a computational method or a comment."
+  Severity: "Error"
+  Rationale: "Q93.f's coarse form: whether a description is adequate is not decidable;\
+    \ whether a Derived variable has any description is. The origin type is the Define-XML's\
+    \ own statement that a variable is derived, so the rule fires only where the sponsor\
+    \ has said so — a derivation recorded under another origin type, or only in a\
+    \ dataset-level comment, is not reached. Guarded on the variable being described\
+    \ in the Define at all (the COREJ-SDTM-0114 guard). Execution path (relay 1, 2026-10-09):\
+    \ the Check reads no data column — only cursor-form var_*(\"DEFINE\") accessors\
+    \ of the current variable — so it runs on the variable-level path, which SKIPS\
+    \ without a Define-XML. That skip is exact: with no Define-XML there is no derivation\
+    \ description to test, and the obligation itself is about the Define. One rule;\
+    \ no Define-free twin (relay 1 withdraws the brief's item 4)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0476"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0476"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0476"
+        Version: "1"
+      Version: "1.0"

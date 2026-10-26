@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-1000 expect=violation domain=PR
+#note "PRTRT Holter monitor coded A, A, B (PR has no PRMODIFY: the key is PRTRT alone)"
+# PIN (lane S08-SU-PR, written before the run): PRTRT key: A, A, B -> minority row 3 -> 1; row 4 blank PRDECOD not compared.
+#expectViolationCount 1
+#expectViolationAt row=3
+dataset PR
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col PRSEQ    type=Num
+col PRTRT    type=Char
+col PRDECOD  type=Char
+---
+XYZ | PR | XYZ789-002 | 1 | 24-HOUR HOLTER MONITOR | HOLTER CONTINUOUS ECG RECORDING
+XYZ | PR | XYZ789-003 | 1 | 24-HOUR HOLTER MONITOR | HOLTER CONTINUOUS ECG RECORDING
+XYZ | PR | XYZ789-004 | 1 | 24-HOUR HOLTER MONITOR | ELECTROCARDIOGRAM
+XYZ | PR | XYZ789-005 | 1 | 24-HOUR HOLTER MONITOR | 
+---

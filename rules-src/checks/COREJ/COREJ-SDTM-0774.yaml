@@ -1,0 +1,85 @@
+Core:
+  Id: "COREJ-SDTM-0774"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when LBSTRESN is populated and LBSTRESU is empty although\
+  \ LBORRESU is populated on the record or another LB record of the same LBTESTCD\
+  \ carries LBSTRESU."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "LB"
+Requirements:
+  Variables:
+    All:
+    - "LBSTRESN"
+    - "LBSTRESU"
+    - "LBTESTCD"
+Bindings:
+- name: "$std_units_for_test"
+  expression: "record_count(group=[LBTESTCD], filter=(not empty(LBSTRESU)))"
+Check:
+  expression: >-
+    not empty(LBSTRESN) and empty(LBSTRESU) and (not empty(LBORRESU) or $std_units_for_test >= 1)
+Outcome:
+  Message: "LBSTRESU is empty although LBSTRESN is populated and the test has a unit\
+    \ (LBORRESU on this record, or LBSTRESU on another record of the same LBTESTCD);\
+    \ a populated LBSTRESN should carry its unit in LBSTRESU."
+  Message_Folded: "LBSTRESU not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: LBSTRESU is empty although LBSTRESN\
+    \ is populated and the test has a unit (LBORRESU on this record, or LBSTRESU on\
+    \ another record of the same LBTESTCD); a populated LBSTRESN should carry its\
+    \ unit in LBSTRESU."
+Source:
+  Class: "Findings"
+  Domain: "LB"
+  Variable: "LBSTRESU, LBSTRESN"
+  Plain_Text: "Where LBSTRESN is populated and the same test carries a standard unit\
+    \ on another record, LBSTRESU should be populated."
+  Severity: "Warning"
+  Rationale: "A standardized result without a unit cannot be pooled across sites that\
+    \ collected in different units — the purpose of the standard columns. As VS COREJ-SDTM-0618\
+    \ and EG COREJ-SDTM-0128 for the rung, and as COREJ-SDTM-0772 for the narrowing:\
+    \ the urine pH record is dimensionless, and COREJ-SDTM-0715 asks for its LBSTRESN\
+    \ (7.5) to be populated, which VS's not empty(VSSTRESN) and empty(VSSTRESU) would\
+    \ then report — two rules of one catalog demanding and condemning the same conforming\
+    \ value. Narrowed to a test that carries LBSTRESU on another record, the pair\
+    \ agrees. Re-read 2026-10-23 (comparison run: CG0425 reported 105 LB records of\
+    \ the MSG study with LBORRESU % and an empty LBSTRESU that this entry missed):\
+    \ the narrowing's only IG reason is the dimensionless test, and a dimensionless\
+    \ test carries no original unit either (the pH record has no LBORRESU) — so an\
+    \ original unit on the record is evidence of a dimension that the IG gives no\
+    \ reason to excuse, and the trigger is widened to it: a record with LBORRESU populated\
+    \ is judged whether or not its test carries LBSTRESU elsewhere. LBORRESU is a\
+    \ TRIGGER under an or, read ungated (R-4.29). Roles: LBSTRESN a TRIGGER read positively,\
+    \ gated; LBTESTCD a KEY of the count, gated; LBSTRESU the SUBJECT, gated, verdict\
+    \ 2-1′ with COREJ-SDTM-0754 / 0115 as the reporters (Q119, as 0772)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0774"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0774"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0774"
+        Version: "1"
+      Version: "1.0"

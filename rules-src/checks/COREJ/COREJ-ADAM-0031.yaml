@@ -1,0 +1,44 @@
+Core:
+  Id: "COREJ-ADAM-0031"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ADSL contains the planned pooled treatment sequence\
+  \ TSEQPGy and the actual treatment sequence TRTSEQA but not the actual pooled treatment\
+  \ sequence TSEQAGy of the same pooling."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "SUBJECT LEVEL ANALYSIS DATASET"
+Check:
+  expression: >-
+    var_exists("TSEQPGy") and var_exists("TRTSEQA") and not var_exists("TSEQAGy")
+Outcome:
+  Message: "TSEQPGy and TRTSEQA are present but TSEQAGy is absent; TSEQAGy is required\
+    \ when TSEQPGy and TRTSEQA are both present."
+Source:
+  Class: "SUBJECT LEVEL ANALYSIS DATASET"
+  Variable_or_Item: "TSEQAGy, TSEQPGy, TRTSEQA"
+  Plain_Text: "Where ADSL carries TSEQPGy and TRTSEQA, it must carry TSEQAGy for the\
+    \ same y."
+  Severity: "Error"
+  Rationale: "The sequence-level twin of COREJ-ADAM-0030."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0031"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0031"
+        Version: "1"
+      Version: "1.0"

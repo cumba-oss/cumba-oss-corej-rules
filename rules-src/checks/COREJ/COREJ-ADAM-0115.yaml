@@ -1,0 +1,47 @@
+Core:
+  Id: "COREJ-ADAM-0115"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when the start date *SDT and end date *EDT of the same\
+  \ root hold the same date on a record and the start time *STM is later than the\
+  \ end time *ETM, all four being populated."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    not empty(*SDT) and not empty(*EDT) and *SDT == *EDT and not empty(*STM) and not empty(*ETM) and
+    *STM > *ETM
+Outcome:
+  Message: "*STM is later than *ETM on a record whose *SDT and *EDT are the same date;\
+    \ on a single day the start time should be on or before the end time."
+Source:
+  Class: "ALL"
+  Variable_or_Item: "*STM with *ETM, read with *SDT/*EDT"
+  Plain_Text: "Where the start date *SDT and end date *EDT of a root are the same\
+    \ date, its start time *STM must not be later than its end time *ETM."
+  Severity: "Warning"
+  Rationale: "A time of day orders events only within one day; across days the dates\
+    \ decide."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0115"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0115"
+        Version: "1"
+      Version: "1.0"

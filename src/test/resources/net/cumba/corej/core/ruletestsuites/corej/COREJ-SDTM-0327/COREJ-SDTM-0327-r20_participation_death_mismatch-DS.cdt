@@ -1,0 +1,34 @@
+#!RuleTest
+#test COREJ-SDTM-0327 expect=violation domain=DS
+# P20 PIN (lane P20, written before the run): True violation: a STUDY PARTICIPATION death (row 1) and a death with DSSCAT empty (row 2, in scope by F1's
+#   empty(DSSCAT) arm) dated off DTHDTC -> 2; a treatment-level mismatch (row 3) stays out. Pinned 2.
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset DS
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col DSSEQ   type=Num
+col DSTERM  type=Char
+col DSDECOD type=Char
+col DSCAT   type=Char
+col DSSCAT  type=Char
+col EPOCH   type=Char
+col DSSTDTC type=Char
+---
+S1 | DS | S1-001 | 1 | DEATH | DEATH | DISPOSITION EVENT | STUDY PARTICIPATION | FOLLOW-UP | 2020-03-12
+S1 | DS | S1-002 | 1 | DEATH | DEATH | DISPOSITION EVENT |  | FOLLOW-UP | 2020-04-01
+S1 | DS | S1-002 | 2 | DEATH | DEATH | DISPOSITION EVENT | STUDY TREATMENT | TREATMENT | 2020-03-20
+---
+
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col DTHDTC  type=Char
+col DTHFL   type=Char
+---
+S1 | DM | S1-001 | 2020-03-15 | Y
+S1 | DM | S1-002 | 2020-04-03 | Y
+---

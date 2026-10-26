@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-0053 expect=violation domain=MH
+#note "0e fix pass (FX-FOLLOW, D21 twin scope): sponsor-added MHSOC (section 4.3.5 names medical history). Row 1: MHDECOD Nausea with MHSOC Nervous system disorders, off its primary path (dummy MedDRA: Gastrointestinal disorders) -> 1. Row 2: Headache under Nervous system disorders -> silent."
+# PIN (written before the run, from the Check and the IG).
+#dictionaries dummy
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset MH
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col MHSEQ type=Num
+col MHTERM type=Char
+col MHDECOD type=Char
+col MHSOC type=Char
+---
+S1 | MH | S1-001 | 1 | NAUSEA | Nausea | Nervous system disorders
+S1 | MH | S1-001 | 2 | HEADACHE | Headache | Nervous system disorders
+---

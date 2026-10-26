@@ -1,0 +1,57 @@
+Core:
+  Id: "COREJ-SDTM-0029"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when DM does not contain ACTARMUD although ARMNRS is\
+  \ 'UNPLANNED TREATMENT' for at least one subject."
+Severity: "Warning"
+Sensitivity: "Dataset"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "ARMNRS:C"
+    None:
+    - "ACTARMUD"
+Check:
+  expression: >-
+    ARMNRS == "UNPLANNED TREATMENT"
+Outcome:
+  Message: "ACTARMUD is absent from DM although ARMNRS is 'UNPLANNED TREATMENT' for\
+    \ at least one subject; ACTARMUD should be present to describe each unplanned\
+    \ treatment."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "ARMNRS"
+  Plain_Text: "Where any subject's ARMNRS is \"UNPLANNED TREATMENT\", DM must carry\
+    \ ACTARMUD."
+  Severity: "Warning"
+  Rationale: "The 2-1 sister of COREJ-SDTM-0002 (Q88, Q91 D1, corpus guidelines §\
+    4.4: \"gate-with-sister is the remedy\"). 2026-10-08, lane DC: COREJ-SDTM-0002\
+    \ now reads ACTARMUD ungated and reports its absence itself through Message folded\
+    \ (R-4.11c; the doctrine plan's PR2), so this rule is the retired form — kept\
+    \ until its retirement is ruled (it reverses Q88's consequence)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0029"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0029"
+        Version: "1"
+      Version: "1.0"

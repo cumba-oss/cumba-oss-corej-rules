@@ -1,0 +1,48 @@
+Core:
+  Id: "COREJ-ADAM-0049"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a dataset whose class is SUBJECT LEVEL ANALYSIS\
+  \ DATASET is not named ADSL."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "SUBJECT LEVEL ANALYSIS DATASET"
+Check:
+  expression: >-
+    ds_name() != "ADSL"
+Outcome:
+  Message: "This dataset is of class SUBJECT LEVEL ANALYSIS DATASET but is not named\
+    \ ADSL; the one subject-level analysis dataset of a study must be named ADSL."
+Source:
+  Class: "SUBJECT LEVEL ANALYSIS DATASET"
+  Variable_or_Item: "(dataset name)"
+  Plain_Text: "A dataset of class SUBJECT LEVEL ANALYSIS DATASET must be named ADSL,\
+    \ so a study holds at most one dataset of that class."
+  Severity: "Error"
+  Rationale: "The class is how define.xml names the subject-level spine every other\
+    \ ADaM dataset merges onto; a dataset declared in that class under another name\
+    \ leaves two candidates for that merge. The engine takes a dataset's structure\
+    \ from define.xml's declared Class before its own name-based detection, so the\
+    \ rule fires exactly where the producer declares the class on a dataset not named\
+    \ ADSL."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0049"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0049"
+        Version: "1"
+      Version: "1.0"

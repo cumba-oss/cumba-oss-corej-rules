@@ -1,0 +1,67 @@
+Core:
+  Id: "COREJ-SDTM-1531"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --TEST is longer than 40 characters."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+  Domains:
+    Exclude:
+    - "IE"
+    - "EG"
+    - "LB"
+    - "PE"
+    - "VS"
+Requirements:
+  Variables:
+    All:
+    - "--TEST"
+Check:
+  expression: >-
+    len(--TEST) > 40
+Outcome:
+  Message: "--TEST is longer than 40 characters; --TEST serves as the label of --TESTCD\
+    \ when a Findings dataset is transposed, so its length is limited to 40 characters."
+Source:
+  Class: "FINDINGS"
+  Domain: "ALL except IE, EG, LB, PE, VS"
+  Variable: "--TEST"
+  Plain_Text: "--TEST holds at most 40 characters (IETEST excepted, which may hold\
+    \ 200)."
+  Severity: "Error"
+  Rationale: "An explicit bound with its reason (the transposed label, SAS V5 transport).\
+    \ IE is excluded as the section excepts IETEST (COREJ-SDTM-1150 holds it to 200).\
+    \ The per-domain instances COREJ-SDTM-0842, COREJ-SDTM-0708, COREJ-SDTM-0790,\
+    \ COREJ-SDTM-0611 keep their own rules and are related, not retired (each states\
+    \ the constraint for its domain with its own cell); their domains are excluded\
+    \ here. Roles: --TEST the SUBJECT (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1531"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1531"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1531"
+        Version: "1"
+      Version: "1.0"

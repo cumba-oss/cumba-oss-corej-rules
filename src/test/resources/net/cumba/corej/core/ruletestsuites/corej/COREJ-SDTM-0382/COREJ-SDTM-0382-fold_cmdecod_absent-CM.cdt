@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-SDTM-0382 expect=violation domain=CM
+#note "CMDECOD absent; two reported terms have a WHO Drug decode in the dummy dictionary -> the absent-column fold reports once per dataset (Q122 (b))"
+# PIN (lane S07-CM-AG, written before the run): Message folded on CMDECOD: absent column, rows 1-2 decodable (dummy pairs ASPIRIN TABLETS, PANADOL EXTRA), row 3 not -> ONE dataset finding.
+#dictionaries dummy
+#expectViolationCount 1
+dataset CM
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col CMSEQ    type=Num
+col CMTRT    type=Char
+---
+S1 | CM | S1-001 | 1 | ASPIRIN TABLETS
+S1 | CM | S1-001 | 2 | PANADOL EXTRA
+S1 | CM | S1-001 | 3 | HOMEMADE TEA
+---

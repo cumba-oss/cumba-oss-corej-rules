@@ -1,0 +1,47 @@
+Core:
+  Id: "COREJ-SDTM-1175"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when ARMCD equals 'SCRNFAIL' or 'NOTASSGN' only when\
+  \ letter case is ignored."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "ARMCD:C"
+Check:
+  expression: >-
+    upper(ARMCD) in ["SCRNFAIL", "NOTASSGN"] and ARMCD not in ["SCRNFAIL", "NOTASSGN"]
+Outcome:
+  Message: "ARMCD carries a reserved code ('SCRNFAIL' or 'NOTASSGN') in a letter case\
+    \ other than the SDTMIG's; ARMCD should spell the reserved code exactly as the\
+    \ SDTMIG does."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "ARMCD"
+  Plain_Text: "Where ARMCD carries one of the codes SDTMIG 3.2 reserves for subjects\
+    \ not assigned to a planned arm, it carries it in the IG's spelling: SCRNFAIL\
+    \ or NOTASSGN."
+  Severity: "Warning"
+  Rationale: "The planned-arm code half of COREJ-SDTM-1174. The IG reserves two ARMCD\
+    \ codes (NOTTRT and UNPLAN are actual-arm codes), and the source keeps exactly\
+    \ those two. 3.3 and 3.4 reserve no code, so the entry binds 3.2 alone. Roles:\
+    \ ARMCD the SUBJECT, read in a character position by positive leaves only (2-2,\
+    \ gated)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1175"
+        Version: "1"
+      Version: "1.0"

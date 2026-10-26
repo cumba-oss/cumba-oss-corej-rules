@@ -1,0 +1,88 @@
+Core:
+  Id: "COREJ-SDTM-1522"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable of an Interventions, Events or Findings\
+  \ dataset is neither an SDTM model variable of its class nor a variable of the dataset's\
+  \ IG specification."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Classes:
+    Include:
+    - "INTERVENTIONS"
+    - "EVENTS"
+    - "FINDINGS"
+  Domains:
+    Exclude:
+    - "AE"
+    - "AG"
+    - "CE"
+    - "CM"
+    - "DS"
+    - "EC"
+    - "EG"
+    - "EX"
+    - "LB"
+    - "MH"
+    - "PE"
+    - "PR"
+    - "SU"
+    - "VS"
+Bindings:
+- name: "$model_variables"
+  expression: "get_model_column_order()"
+- name: "$ig_variables"
+  expression: "get_dataset_filtered_variables()"
+Check:
+  expression: >-
+    upper(varname()) not in upper($model_variables) and upper(varname()) not in upper($ig_variables)
+Outcome:
+  Message: "This variable is neither an SDTM model variable of the dataset's class\
+    \ nor a variable of its IG specification; a sponsor variable belongs in the supplemental\
+    \ qualifiers dataset, and only identifiers, timing variables and qualifiers of\
+    \ the same class may be added."
+Source:
+  Class: "INTERVENTIONS, EVENTS, FINDINGS"
+  Domain: "ALL except AE, AG, CE, CM, DS, EC, EG, EX, LB, MH, PE, PR, SU, VS"
+  Variable: "every variable of the dataset"
+  Plain_Text: "A dataset of the Interventions, Events or Findings class carries only\
+    \ variables the SDTM model lists for its class (identifiers, timing variables,\
+    \ the class's qualifiers) or the IG lists for the dataset."
+  Severity: "Error"
+  Rationale: "The closed set is the model's class list plus the IG table — the source's\
+    \ two bindings: the specification table alone is too narrow (the IG's own examples\
+    \ ship class qualifiers their tables omit). The per-domain instances COREJ-SDTM-0033,\
+    \ COREJ-SDTM-1072, COREJ-SDTM-0232, COREJ-SDTM-0373, COREJ-SDTM-0302, COREJ-SDTM-0542,\
+    \ COREJ-SDTM-0836, COREJ-SDTM-0462, COREJ-SDTM-0702, COREJ-SDTM-0131, COREJ-SDTM-0782,\
+    \ COREJ-SDTM-0993, COREJ-SDTM-0902, COREJ-SDTM-0604 keep their own rules and are\
+    \ related, not retired (each states the constraint for its domain with its own\
+    \ cell); their domains are excluded here. §2.7's never-use names are the model's\
+    \ and pass here; they are COREJ-SDTM-1512…1518. Roles: the variable cursor (each\
+    \ column) the SUBJECT."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1522"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1522"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1522"
+        Version: "1"
+      Version: "1.0"

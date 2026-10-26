@@ -1,0 +1,103 @@
+#!RuleTest
+#test COREJ-SDTM-0874 expect=skipped domain=EG
+#note "IG-example stamp: scenarios/igex-bases/EG-3.4.body (sha256 f191b3fb9b14) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/igex-bases/EG-3.4.overrides.tsv): SDTMIG 3.4 EG Examples 1-4 carry no EPOCH column (Perm) and no SE dataset; Requirements withhold the rule. Firing and silent cases are hand-written.
+# SDTMIG 3.4 §6.3.3 (EG), Examples 1, 3 and 4 (pp. 190-192), one EG table; built by lane S02-EG 2026-10-22, Example 2 moved out by lane PF-VS-EG
+#   (pilot lesson 4: merged, Example 2 gained an EGREFID column it does not print and COREJ-SDTM-0020 reported 3 rows instead of its fold finding;
+#   Example 2 is now scenarios/igex-bases/EG-3.4-ex2.body, carried by hand scenarios <ID>-ig34ex2-EG.cdt). EGGRPID and EGEVAL (printed by Example 2
+#   only) are dropped. Merging Examples 1, 3, 4 changes no verdict (checked per rule: every column one of them lacks is blank on its rows and decides
+#   nothing there). Exp columns of 3.4 (EGORRES, EGSTRESC, EGLOBXFL, VISITNUM, EGDTC) are printed by every example.
+#   Synthetic: Example 3 EGREFID, VISITDY,
+#   EGTPTNUM, EGTPTREF, EGRFTDTC (the IG says these were omitted, marked by ellipses); Example 4 EGSEQ renumbered 25-32 (same USUBJID as Example 3);
+#   DM (RFSTDTC/RFXSTDTC) chosen so that the printed EGDY and VISITDY values hold.
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+dataset EG
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col EGSEQ    type=Num
+col EGREFID  type=Char
+col EGBEATNO type=Num
+col EGTESTCD type=Char
+col EGTEST   type=Char
+col EGCAT    type=Char
+col EGPOS    type=Char
+col EGORRES  type=Char
+col EGORRESU type=Char
+col EGSTRESC type=Char
+col EGSTRESN type=Num
+col EGSTRESU type=Char
+col EGXFN    type=Char
+col EGNAM    type=Char
+col EGMETHOD type=Char
+col EGLEAD   type=Char
+col EGLOBXFL type=Char
+col EGDRVFL  type=Char
+col EGCLSIG  type=Char
+col EGREPNUM type=Num
+col VISITNUM type=Num
+col VISIT    type=Char
+col VISITDY  type=Num
+col EGDTC    type=Char
+col EGDY     type=Num
+col EGTPT    type=Char
+col EGTPTNUM type=Num
+col EGTPTREF type=Char
+col EGRFTDTC type=Char
+---
+XYZ | EG | XYZ-US-701-002 | 1 | 334PT89 |  | EGHRMN | ECG Mean Heart Rate | MEASUREMENT | SUPINE | 62 | beats/min | 62 | 62 | beats/min | PQW436789-07.xml | Test Lab |  |  |  |  | N |  | 1 | Screening 1 |  | 2003-04-15T11:58 | -36 |  |  |  | 
+XYZ | EG | XYZ-US-701-002 | 2 | 334PT89 |  | PRAG | PR Interval, Aggregate | INTERVAL | SUPINE | 0.15 | sec | 150 | 150 | msec | PQW436789-07.xml | Test Lab |  |  |  |  | Y |  | 1 | Screening 1 |  | 2003-04-15T11:58 | -36 |  |  |  | 
+XYZ | EG | XYZ-US-701-002 | 3 | 334PT89 |  | QRSAG | QRS Duration, Aggregate | INTERVAL | SUPINE | 0.103 | sec | 103 | 103 | msec | PQW436789-07.xml | Test Lab |  |  |  |  |  |  | 1 | Screening 1 |  | 2003-04-15T11:58 | -36 |  |  |  | 
+XYZ | EG | XYZ-US-701-002 | 4 | 334PT89 |  | QTAG | QT Interval, Aggregate | INTERVAL | SUPINE | 0.406 | sec | 406 | 406 | msec | PQW436789-07.xml | Test Lab |  |  |  |  |  |  | 1 | Screening 1 |  | 2003-04-15T11:58 | -36 |  |  |  | 
+XYZ | EG | XYZ-US-701-002 | 5 | 334PT89 |  | QTCBAG | QTcB Interval, Aggregate | INTERVAL | SUPINE |  |  | 469 | 469 | msec | PQW436789-07.xml | Test Lab |  |  |  | Y |  |  | 1 | Screening 1 |  | 2003-04-15T11:58 | -36 |  |  |  | 
+XYZ | EG | XYZ-US-701-002 | 6 | 334PT89 |  | QTCFAG | QTcF Interval, Aggregate | INTERVAL | SUPINE |  |  | 446 | 446 | msec | PQW436789-07.xml | Test Lab |  |  |  | Y |  |  | 1 | Screening 1 |  | 2003-04-15T11:58 | -36 |  |  |  | 
+XYZ | EG | XYZ-US-701-002 | 7 | 334PT89 |  | SPRTARRY | Supraventricular Tachyarrhythmias | FINDING | SUPINE | ATRIAL FIBRILLATION |  | ATRIAL FIBRILLATION |  |  | PQW436789-07.xml | Test Lab |  |  |  |  |  |  | 1 | Screening 1 |  | 2003-04-15T11:58 | -36 |  |  |  | 
+XYZ | EG | XYZ-US-701-002 | 8 | 334PT89 |  | SPRTARRY | Supraventricular Tachyarrhythmias | FINDING | SUPINE | ATRIAL FLUTTER |  | ATRIAL FLUTTER |  |  | PQW436789-07.xml | Test Lab |  |  |  |  |  |  | 1 | Screening 1 |  | 2003-04-15T11:58 | -36 |  |  |  | 
+XYZ | EG | XYZ-US-701-002 | 9 | 334PT89 |  | STSTWUW | ST Segment, T wave, and U wave | FINDING | SUPINE | PROLONGED QT |  | PROLONGED QT |  |  | PQW436789-07.xml | Test Lab |  |  |  |  |  |  | 1 | Screening 1 |  | 2003-04-15T11:58 | -36 |  |  |  | 
+XYZ | EG | XYZ-US-701-002 | 10 | 334PT89 |  | CHYPTENL | Chamber Hypertrophy or Enlargement | FINDING | SUPINE | LEFT VENTRICULAR HYPERTROPHY |  | LEFT VENTRICULAR HYPERTROPHY |  |  | PQW436789-07.xml | Test Lab |  |  |  |  |  |  | 1 | Screening 1 |  | 2003-04-15T11:58 | -36 |  |  |  | 
+XYZ | EG | XYZ-US-701-002 | 11 | 334PT89 |  | TECHQUAL | Technical Quality |  | SUPINE | OTHER INCORRECT ELECTRODE PLACEMENT |  | OTHER INCORRECT ELECTRODE PLACEMENT |  |  | PQW436789-07.xml | Test Lab |  |  |  |  |  |  | 1 | Screening 1 |  | 2003-04-15T11:58 | -36 |  |  |  | 
+XYZ | EG | XYZ-US-701-002 | 12 | 334PT89 |  | INTP | Interpretation |  | SUPINE | ABNORMAL |  | ABNORMAL |  |  |  |  |  |  |  |  |  |  | 1 | Screening 1 |  | 2003-04-15T11:58 | -36 |  |  |  | 
+STUDY01 | EG | 2324-P0001 | 1 | ECG-V2-01 |  | PRAG | PR Interval, Aggregate | INTERVAL | SUPINE | 176 | msec | 176 | 176 | msec |  |  | 12 LEAD STANDARD | LEAD II |  |  |  | 1 | 2 | VISIT 2 | 33 | 2014-03-22T10:00:21 |  | 1 HR | 1 | DOSE | 2014-03-22T09:00
+STUDY01 | EG | 2324-P0001 | 2 | ECG-V2-01 |  | RRAG | RR Interval, Aggregate | INTERVAL | SUPINE | 658 | msec | 658 | 658 | msec |  |  | 12 LEAD STANDARD | LEAD II |  |  |  | 1 | 2 | VISIT 2 | 33 | 2014-03-22T10:00:21 |  | 1 HR | 1 | DOSE | 2014-03-22T09:00
+STUDY01 | EG | 2324-P0001 | 3 | ECG-V2-01 |  | QRSAG | QRS Duration, Aggregate | INTERVAL | SUPINE | 97 | msec | 97 | 97 | msec |  |  | 12 LEAD STANDARD | LEAD II |  |  |  | 1 | 2 | VISIT 2 | 33 | 2014-03-22T10:00:21 |  | 1 HR | 1 | DOSE | 2014-03-22T09:00
+STUDY01 | EG | 2324-P0001 | 4 | ECG-V2-01 |  | QTAG | QT Interval, Aggregate | INTERVAL | SUPINE | 440 | msec | 440 | 440 | msec |  |  | 12 LEAD STANDARD | LEAD II |  |  |  | 1 | 2 | VISIT 2 | 33 | 2014-03-22T10:00:21 |  | 1 HR | 1 | DOSE | 2014-03-22T09:00
+STUDY01 | EG | 2324-P0001 | 5 | ECG-V2-02 |  | PRAG | PR Interval, Aggregate | INTERVAL | SUPINE | 176 | msec | 176 | 176 | msec |  |  | 12 LEAD STANDARD | LEAD II |  |  |  | 2 | 2 | VISIT 2 | 33 | 2014-03-22T10:01:35 |  | 1 HR | 1 | DOSE | 2014-03-22T09:00
+STUDY01 | EG | 2324-P0001 | 6 | ECG-V2-02 |  | RRAG | RR Interval, Aggregate | INTERVAL | SUPINE | 679 | msec | 679 | 679 | msec |  |  | 12 LEAD STANDARD | LEAD II |  |  |  | 2 | 2 | VISIT 2 | 33 | 2014-03-22T10:01:35 |  | 1 HR | 1 | DOSE | 2014-03-22T09:00
+STUDY01 | EG | 2324-P0001 | 7 | ECG-V2-02 |  | QRSAG | QRS Duration, Aggregate | INTERVAL | SUPINE | 95 | msec | 95 | 95 | msec |  |  | 12 LEAD STANDARD | LEAD II |  |  |  | 2 | 2 | VISIT 2 | 33 | 2014-03-22T10:01:35 |  | 1 HR | 1 | DOSE | 2014-03-22T09:00
+STUDY01 | EG | 2324-P0001 | 8 | ECG-V2-02 |  | QTAG | QT Interval, Aggregate | INTERVAL | SUPINE | 389 | msec | 389 | 389 | msec |  |  | 12 LEAD STANDARD | LEAD II |  |  |  | 2 | 2 | VISIT 2 | 33 | 2014-03-22T10:01:35 |  | 1 HR | 1 | DOSE | 2014-03-22T09:00
+STUDY01 | EG | 2324-P0001 | 9 | ECG-V2-03 |  | PRAG | PR Interval, Aggregate | INTERVAL | SUPINE | 169 | msec | 169 | 169 | msec |  |  | 12 LEAD STANDARD | LEAD II |  |  |  | 3 | 2 | VISIT 2 | 33 | 2014-03-22T10:02:14 |  | 1 HR | 1 | DOSE | 2014-03-22T09:00
+STUDY01 | EG | 2324-P0001 | 10 | ECG-V2-03 |  | RRAG | RR Interval, Aggregate | INTERVAL | SUPINE | 661 | msec | 661 | 661 | msec |  |  | 12 LEAD STANDARD | LEAD II |  |  |  | 3 | 2 | VISIT 2 | 33 | 2014-03-22T10:02:14 |  | 1 HR | 1 | DOSE | 2014-03-22T09:00
+STUDY01 | EG | 2324-P0001 | 11 | ECG-V2-03 |  | QRSAG | QRS Duration, Aggregate | INTERVAL | SUPINE | 90 | msec | 90 | 90 | msec |  |  | 12 LEAD STANDARD | LEAD II |  |  |  | 3 | 2 | VISIT 2 | 33 | 2014-03-22T10:02:14 |  | 1 HR | 1 | DOSE | 2014-03-22T09:00
+STUDY01 | EG | 2324-P0001 | 12 | ECG-V2-03 |  | QTAG | QT Interval, Aggregate | INTERVAL | SUPINE | 377 | msec | 377 | 377 | msec |  |  | 12 LEAD STANDARD | LEAD II |  |  |  | 3 | 2 | VISIT 2 | 33 | 2014-03-22T10:02:14 |  | 1 HR | 1 | DOSE | 2014-03-22T09:00
+STUDY01 | EG | 2324-P0001 | 13 | ECG-V2-04 |  | PRAG | PR Interval, Aggregate | INTERVAL | SUPINE | 176 | msec | 176 | 176 | msec |  |  | 12 LEAD STANDARD | LEAD II |  |  |  | 1 | 2 | VISIT 2 | 33 | 2014-03-22T11:00:21 |  | 2 HR | 2 | DOSE | 2014-03-22T09:00
+STUDY01 | EG | 2324-P0001 | 14 | ECG-V2-04 |  | RRAG | RR Interval, Aggregate | INTERVAL | SUPINE | 771 | msec | 771 | 771 | msec |  |  | 12 LEAD STANDARD | LEAD II |  |  |  | 1 | 2 | VISIT 2 | 33 | 2014-03-22T11:00:21 |  | 2 HR | 2 | DOSE | 2014-03-22T09:00
+STUDY01 | EG | 2324-P0001 | 15 | ECG-V2-04 |  | QRSAG | QRS Duration, Aggregate | INTERVAL | SUPINE | 100 | msec | 100 | 100 | msec |  |  | 12 LEAD STANDARD | LEAD II |  |  |  | 1 | 2 | VISIT 2 | 33 | 2014-03-22T11:00:21 |  | 2 HR | 2 | DOSE | 2014-03-22T09:00
+STUDY01 | EG | 2324-P0001 | 16 | ECG-V2-04 |  | QTAG | QT Interval, Aggregate | INTERVAL | SUPINE | 379 | msec | 379 | 379 | msec |  |  | 12 LEAD STANDARD | LEAD II |  |  |  | 1 | 2 | VISIT 2 | 33 | 2014-03-22T11:00:21 |  | 2 HR | 2 | DOSE | 2014-03-22T09:00
+STUDY01 | EG | 2324-P0001 | 17 | ECG-V2-05 |  | PRAG | PR Interval, Aggregate | INTERVAL | SUPINE | 179 | msec | 179 | 179 | msec |  |  | 12 LEAD STANDARD | LEAD II |  |  |  | 2 | 2 | VISIT 2 | 33 | 2014-03-22T11:01:31 |  | 2 HR | 2 | DOSE | 2014-03-22T09:00
+STUDY01 | EG | 2324-P0001 | 18 | ECG-V2-05 |  | RRAG | RR Interval, Aggregate | INTERVAL | SUPINE | 749 | msec | 749 | 749 | msec |  |  | 12 LEAD STANDARD | LEAD II |  |  |  | 2 | 2 | VISIT 2 | 33 | 2014-03-22T11:01:31 |  | 2 HR | 2 | DOSE | 2014-03-22T09:00
+STUDY01 | EG | 2324-P0001 | 19 | ECG-V2-05 |  | QRSAG | QRS Duration, Aggregate | INTERVAL | SUPINE | 103 | msec | 103 | 103 | msec |  |  | 12 LEAD STANDARD | LEAD II |  |  |  | 2 | 2 | VISIT 2 | 33 | 2014-03-22T11:01:31 |  | 2 HR | 2 | DOSE | 2014-03-22T09:00
+STUDY01 | EG | 2324-P0001 | 20 | ECG-V2-05 |  | QTAG | QT Interval, Aggregate | INTERVAL | SUPINE | 402 | msec | 402 | 402 | msec |  |  | 12 LEAD STANDARD | LEAD II |  |  |  | 2 | 2 | VISIT 2 | 33 | 2014-03-22T11:01:31 |  | 2 HR | 2 | DOSE | 2014-03-22T09:00
+STUDY01 | EG | 2324-P0001 | 21 | ECG-V2-06 |  | PRAG | PR Interval, Aggregate | INTERVAL | SUPINE | 175 | msec | 175 | 175 | msec |  |  | 12 LEAD STANDARD | LEAD II |  |  |  | 3 | 2 | VISIT 2 | 33 | 2014-03-22T11:02:40 |  | 2 HR | 2 | DOSE | 2014-03-22T09:00
+STUDY01 | EG | 2324-P0001 | 22 | ECG-V2-06 |  | RRAG | RR Interval, Aggregate | INTERVAL | SUPINE | 771 | msec | 771 | 771 | msec |  |  | 12 LEAD STANDARD | LEAD II |  |  |  | 3 | 2 | VISIT 2 | 33 | 2014-03-22T11:02:40 |  | 2 HR | 2 | DOSE | 2014-03-22T09:00
+STUDY01 | EG | 2324-P0001 | 23 | ECG-V2-06 |  | QRSAG | QRS Duration, Aggregate | INTERVAL | SUPINE | 98 | msec | 98 | 98 | msec |  |  | 12 LEAD STANDARD | LEAD II |  |  |  | 3 | 2 | VISIT 2 | 33 | 2014-03-22T11:02:40 |  | 2 HR | 2 | DOSE | 2014-03-22T09:00
+STUDY01 | EG | 2324-P0001 | 24 | ECG-V2-06 |  | QTAG | QT Interval, Aggregate | INTERVAL | SUPINE | 356 | msec | 356 | 356 | msec |  |  | 12 LEAD STANDARD | LEAD II |  |  |  | 3 | 2 | VISIT 2 | 33 | 2014-03-22T11:02:40 |  | 2 HR | 2 | DOSE | 2014-03-22T09:00
+STUDY01 | EG | 2324-P0001 | 25 |  | 1 | PRSB | PR Interval, Single Beat | INTERVAL | SUPINE | 176 | msec | 176 | 176 | msec |  |  | 12 LEAD STANDARD | LEAD II |  |  |  |  | 1 | SCREENING | -7 | 2014-02-11T14:32:12.3 |  |  |  |  | 
+STUDY01 | EG | 2324-P0001 | 26 |  | 1 | QRSSB | QRS Duration, Single Beat | INTERVAL | SUPINE | 97 | msec | 97 | 97 | msec |  |  | 12 LEAD STANDARD | LEAD II |  |  |  |  | 1 | SCREENING | -7 | 2014-02-11T14:32:12.3 |  |  |  |  | 
+STUDY01 | EG | 2324-P0001 | 27 |  | 2 | PRSB | PR Interval, Single Beat | INTERVAL | SUPINE | 176 | msec | 176 | 176 | msec |  |  | 12 LEAD STANDARD | LEAD II |  |  |  |  | 1 | SCREENING | -7 | 2014-02-11T14:32:13.3 |  |  |  |  | 
+STUDY01 | EG | 2324-P0001 | 28 |  | 2 | RRSM | RR Interval, Single Measurement | INTERVAL | SUPINE | 679 | msec | 679 | 679 | msec |  |  | 12 LEAD STANDARD | LEAD II |  |  |  |  | 1 | SCREENING | -7 | 2014-02-11T14:32:13.3 |  |  |  |  | 
+STUDY01 | EG | 2324-P0001 | 29 |  | 2 | QRSSB | QRS Duration, Single Beat | INTERVAL | SUPINE | 95 | msec | 95 | 95 | msec |  |  | 12 LEAD STANDARD | LEAD II |  |  |  |  | 1 | SCREENING | -7 | 2014-02-11T14:32:13.3 |  |  |  |  | 
+STUDY01 | EG | 2324-P0001 | 30 |  | 3 | PRSB | PR Interval, Single Beat | INTERVAL | SUPINE | 169 | msec | 169 | 169 | msec |  |  | 12 LEAD STANDARD | LEAD II |  |  |  |  | 1 | SCREENING | -7 | 2014-02-11T15:32:14.2 |  |  |  |  | 
+STUDY01 | EG | 2324-P0001 | 31 |  | 3 | RRSM | RR Interval, Single Measurement | INTERVAL | SUPINE | 661 | msec | 661 | 661 | msec |  |  | 12 LEAD STANDARD | LEAD II |  |  |  |  | 1 | SCREENING | -7 | 2014-02-11T15:32:14.2 |  |  |  |  | 
+STUDY01 | EG | 2324-P0001 | 32 |  | 3 | QRSSB | QRS Duration, Single Beat | INTERVAL | SUPINE | 90 | msec | 90 | 90 | msec |  |  | 12 LEAD STANDARD | LEAD II |  |  |  |  | 1 | SCREENING | -7 | 2014-02-11T15:32:14.2 |  |  |  |  | 
+---
+dataset DM
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col RFSTDTC  type=Char
+col RFXSTDTC type=Char
+---
+XYZ | DM | XYZ-US-701-002 | 2003-05-21 | 2003-05-21
+STUDY01 | DM | 2324-P0001 | 2014-02-18 | 2014-02-18
+---

@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-0014 expect=violation domain=EG
+#note "EGSTAT DONE (row 3) fires; NOT DONE and empty are silent"
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=3
+dataset EG
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col EGSEQ    type=Num
+col EGTESTCD type=Char
+col EGORRES  type=Char
+col EGSTAT   type=Char
+---
+S1 | EG | S1-001 | 1 | QTAG |  | NOT DONE
+S1 | EG | S1-001 | 2 | QTAG | 400 | 
+S1 | EG | S1-001 | 3 | PRAG | 150 | DONE
+---

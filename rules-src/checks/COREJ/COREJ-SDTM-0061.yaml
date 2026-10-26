@@ -1,0 +1,61 @@
+Core:
+  Id: "COREJ-SDTM-0061"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when AECAT holds a value containing the phrase 'clinically\
+  \ significant' (in any letter case), the after-the-fact categorisation the IG names."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+Requirements:
+  Variables:
+    All:
+    - "AECAT"
+Check:
+  expression: >-
+    not empty(AECAT) and upper(AECAT) =~ /CLINICALLY SIGNIFICAN/
+Outcome:
+  Message: "AECAT holds 'clinically significant', an after-the-fact categorisation;\
+    \ AECAT and AESCAT are intended for categorisations defined in advance and should\
+    \ not carry assessments made after data collection."
+Source:
+  Class: "Events"
+  Domain: "AE"
+  Variable: "AECAT"
+  Plain_Text: "AECAT must not be used for after-the-fact categorisations such as clinically\
+    \ significant."
+  Severity: "Warning"
+  Rationale: "Defined in advance is a CRF fact no check can see (catalogued as COREJ-SDTM-0098);\
+    \ the one named example is testable as a term pattern, which is all this check\
+    \ does. A heuristic: it flags the named phrase only, so the obligation is reached\
+    \ partly (Inference). The AESCAT half is COREJ-SDTM-0111 (R-5.25)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0061"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0061"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0061"
+        Version: "1"
+      Version: "1.0"

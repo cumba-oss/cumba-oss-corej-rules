@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-SDTM-0626 expect=violation domain=VS
+#note "Row 2: VSDRVFL = N (SDTMIG 3.4: the derived flag should be Y or null)."
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset VS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col VSSEQ type=Num
+col VSTESTCD type=Char
+col VSDRVFL type=Char
+---
+ABC | VS | ABC-001-001 | 1 | SYSBP | Y
+ABC | VS | ABC-001-001 | 2 | SYSBP | N
+ABC | VS | ABC-001-001 | 3 | SYSBP | 
+---

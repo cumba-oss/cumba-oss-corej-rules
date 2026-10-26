@@ -1,0 +1,62 @@
+Core:
+  Id: "COREJ-ADAM-0146"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when TRTA is populated on a BDS record and equals none\
+  \ of the subject's ADSL values of TRTxxA, TRTSEQA, TRxxAGy, TSEQAGy or ACTARM."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "TRTA"
+    All_Or_None:
+    - - "USUBJID"
+      - "ADSL.USUBJID"
+  Datasets:
+  - "ADSL"
+Match_Datasets:
+- Name: "ADSL"
+  Keys:
+  - "USUBJID"
+Check:
+  expression: >-
+    not empty(TRTA) and TRTA not in colref(find_vars("ADSL.TRTxxA")) and TRTA not in
+    colref(find_vars("ADSL.TRTSEQA")) and TRTA not in colref(find_vars("ADSL.TRxxAGy")) and TRTA not
+    in colref(find_vars("ADSL.TSEQAGy")) and TRTA not in colref(find_vars("ADSL.ACTARM"))
+Outcome:
+  Message: "The value of TRTA matches no character actual treatment variable of this\
+    \ subject in ADSL (TRTxxA, TRTSEQA, TRxxAGy, TSEQAGy or ACTARM); a populated TRTA\
+    \ must equal at least one of them."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "TRTA, ADSL TRTxxA, TRTSEQA, TRxxAGy, TSEQAGy, ACTARM"
+  Plain_Text: "A populated TRTA must equal the value of at least one character actual\
+    \ treatment variable in the subject's ADSL record."
+  Severity: "Error"
+  Rationale: "TRTA is a record-level re-expression of the ADSL actual treatments;\
+    \ a value found nowhere in ADSL is a treatment the subject-level data does not\
+    \ know."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0146"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0146"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,71 @@
+Core:
+  Id: "COREJ-SDTM-0993"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable of the PR dataset is neither in the SDTM\
+  \ model's variable list for the Interventions class (identifiers, timing variables\
+  \ and Interventions qualifiers) nor in the SDTMIG PR specification table."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "PR"
+Bindings:
+- name: "$model_variables"
+  expression: "get_model_column_order()"
+- name: "$ig_variables"
+  expression: "get_dataset_filtered_variables()"
+Check:
+  expression: >-
+    upper(varname()) not in upper($model_variables) and upper(varname()) not in upper($ig_variables)
+Outcome:
+  Message: "This PR variable is neither an SDTM model variable of the Interventions\
+    \ class nor a PR specification variable; a sponsor variable belongs in SUPPPR,\
+    \ and only identifiers, timing variables and Interventions-class qualifiers may\
+    \ be added to PR."
+Source:
+  Class: "Interventions"
+  Domain: "PR"
+  Plain_Text: "A column of the PR dataset must be an SDTM Identifier, an SDTM Timing\
+    \ variable, or a qualifier of the SDTM Interventions general observation class,\
+    \ as the model and the PR specification list them."
+  Severity: "Error"
+  Rationale: "The PR specification table alone is the wrong whitelist, and PR proves\
+    \ it twice over: Assumption 2 names PRSTAT and PRREASND as PR indicators though\
+    \ neither is a table row (3.4 p. 127:23), and the IG's own examples ship table-external\
+    \ columns — PRDTC (the CE fracture example, 3.4 p. 154), FOCID, SPDEVID and PRREASOC\
+    \ (OE Example 3, 3.4 pp. 303–304; FOCID/SPDEVID in 3.3 p. 253 too). Each is a\
+    \ model variable of the version (SDTM v2.0 / v1.7: FOCID, SPDEVID, --DTC general-observation\
+    \ identifiers or timing variables; --REASOC, --STAT, --REASND Interventions qualifiers\
+    \ in v2.0; standards_models.pkl). The closed set is the model class list plus\
+    \ the IG table — the counterpart's two bindings. --SPEC is a Findings-class variable\
+    \ at every model version, so PR can never carry PRSPEC (§2.6: \"Variables belonging\
+    \ to other general observation classes must not be added\"), which COREJ-SDTM-1015\
+    \ relies on."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0993"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0993"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0993"
+        Version: "1"
+      Version: "1.0"

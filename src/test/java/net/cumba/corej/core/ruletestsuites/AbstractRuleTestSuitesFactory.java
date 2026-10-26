@@ -186,7 +186,7 @@ abstract class AbstractRuleTestSuitesFactory
     /**
      * The family key — simultaneously the resource-subtree name under the suites scenario root and
      * the assembled-package prefix ({@code rules-<family>-*.json}): {@code "cdisc"},
-     * {@code "draft"}, {@code "fda"} or {@code "pmda"}.
+     * {@code "corej"}, {@code "draft"}, {@code "fda"} or {@code "pmda"}.
      *
      * <p>
      * ⚠ The rule-id prefix does <b>not</b> name the family: the CDISC-SEND rules are

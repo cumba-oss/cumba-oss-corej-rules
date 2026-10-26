@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-0610 expect=violation domain=VS
+#note "VSTESTCD rules (SDTMIG 3.4 2.2.1): 1SYSBP starts with a digit (row 2), TOOLONGCD has 9 characters (row 3), SYS-BP has a hyphen (row 4); an empty value (row 5) is not this rule."
+#expectViolationCount 3
+#expectViolationAt row=2
+#expectViolationAt row=3
+#expectViolationAt row=4
+dataset VS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col VSSEQ type=Num
+col VSTESTCD type=Char
+---
+ABC | VS | ABC-001-001 | 1 | SYSBP
+ABC | VS | ABC-001-001 | 2 | 1SYSBP
+ABC | VS | ABC-001-001 | 3 | TOOLONGCD
+ABC | VS | ABC-001-001 | 4 | SYS-BP
+ABC | VS | ABC-001-001 | 5 | 
+---

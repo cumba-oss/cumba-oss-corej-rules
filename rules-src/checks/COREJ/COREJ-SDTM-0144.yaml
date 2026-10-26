@@ -1,0 +1,67 @@
+Core:
+  Id: "COREJ-SDTM-0144"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when MHCAT is 'GENERAL MEDICAL HISTORY' (in any letter\
+  \ case) and no other populated MHCAT value occurs in the MH dataset."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MH"
+Requirements:
+  Variables:
+    All:
+    - "MHCAT"
+Bindings:
+- name: "$mhcat_values"
+  expression: "distinct(MHCAT, filter=(not empty(MHCAT)))"
+Check:
+  expression: >-
+    upper(MHCAT) == "GENERAL MEDICAL HISTORY" and count($mhcat_values) == 1
+Outcome:
+  Message: "MHCAT is 'GENERAL MEDICAL HISTORY' but MH carries no other MHCAT value;\
+    \ where General Medical History is an MHCAT value there should be other MHCAT\
+    \ values, or MHCAT adds nothing to the domain code."
+Source:
+  Class: "Events"
+  Domain: "MH"
+  Variable: "MHCAT"
+  Plain_Text: "Where an MH record carries the MHCAT value General Medical History,\
+    \ the MH dataset should also carry other MHCAT values."
+  Severity: "Warning"
+  Rationale: "The value-specific form the IG writes out beside the general one (COREJ-SDTM-0143),\
+    \ and strictly stronger on its value: a dataset where some records say General\
+    \ Medical History and the rest leave MHCAT empty has no other MHCAT value, which\
+    \ 0143's all-records test does not see. The value is matched case-insensitively\
+    \ — the assumption writes it in title case, the IG's Example 1 stores GENERAL\
+    \ MEDICAL HISTORY (p. 175:20). The other values are the dataset's distinct populated\
+    \ MHCAT values."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0144"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0144"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0144"
+        Version: "1"
+      Version: "1.0"

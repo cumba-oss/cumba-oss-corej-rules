@@ -1,0 +1,71 @@
+Core:
+  Id: "COREJ-SDTM-0504"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the EX dataset does not contain one or more of EXDOSE,\
+  \ EXDOSU, EXDOSFRM, EXSTDTC and EXENDTC."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EX"
+Bindings:
+- name: "$dataset_variables"
+  expression: "get_column_order_from_dataset()"
+- name: "$dataset_variables_upper"
+  expression: "upper($dataset_variables)"
+- name: "$missing_expected_variables"
+  expression: "minus([\"EXDOSE\", \"EXDOSU\", \"EXDOSFRM\", \"EXSTDTC\", \"EXENDTC\"\
+    ], subtract=$dataset_variables_upper)"
+Check:
+  expression: >-
+    ds_exists("EX") and not empty($missing_expected_variables)
+Outcome:
+  Message: "EX lacks the Expected variable(s) this finding lists, out of EXDOSE, EXDOSU,\
+    \ EXDOSFRM, EXSTDTC and EXENDTC; a column for an expected variable must still\
+    \ be included in the dataset when the study does not include the data item."
+  Output_Variables:
+  - "!$dataset_variables_upper"
+Source:
+  Class: "Interventions"
+  Domain: "EX"
+  Variable: "EXDOSE, EXDOSU, EXDOSFRM, EXSTDTC, EXENDTC"
+  Plain_Text: "The EX dataset must carry, as columns, EXDOSE, EXDOSU, EXDOSFRM, EXSTDTC\
+    \ and EXENDTC — the five variables the EX table gives Core Exp in SDTMIG 3.2,\
+    \ 3.3 and 3.4 — populated or not."
+  Severity: "Error"
+  Rationale: "The EX table's Exp designations are a statement the IG makes Library-free,\
+    \ identical in the three versions, so one check serves 3.2–3.4. A presence assertion,\
+    \ so no Requirements gate on the reported columns (S3, REQ-1a); one finding per\
+    \ dataset naming the absent columns through $missing_expected_variables. Shape\
+    \ COREJ-SDTM-0116's (the ds_exists anchor so the rule derives Dataset). The Exp\
+    \ subjects this reporter makes 2-1′ legitimate for, Library-free: COREJ-SDTM-0477\
+    \ (EXDOSE). EXDOSU, EXENDTC are read ungated with Message folded where they are\
+    \ subjects (0479, 0484); EXDOSFRM is a gated trigger of 0470."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0504"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0504"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0504"
+        Version: "1"
+      Version: "1.0"

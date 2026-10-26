@@ -1,0 +1,56 @@
+#!RuleTest
+#test COREJ-SDTM-0004 expect=skipped domain=DM
+# PIN (FIX-JB G 2026-10-26, written before the run): ported from the corpus scenario CDISC-CG9693-skipped_no_ta_etcd_column-DM.cdt (PACK J J-b fold lane fdet) with the id changed; the data are unchanged.
+#note "PACK J review RB5 #6 (fold lane fdet), the TA side of the same OPERAND pair: TA carries no ETCD column (Required, SDTMIG 3.4 / 3.3 section 7.2.1). Read absent, every planned element is blank, so no SE sequence is a prefix of it and every DM record whose ACTARMCD names a TA arm would be a finding (measured: 3 of 3 here). Gated on TA.ETCD (Requirements All) -> SKIPPED; the absent Required ETCD is reported by COREJ-SDTM-0023 (the corpus twin CDISC-CG0014 reports it for CDISC-CG9693)."
+#library standard=sdtmig version=3-4
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col ARMCD    type=Char label="Planned Arm Code"
+col ACTARMCD type=Char label="Actual Arm Code"
+---
+S1 | DM | 789 | IO | IO
+S1 | DM | 790 | OI | OI
+S1 | DM | 794 | IO | IO
+---
+
+dataset SE class="SPECIAL PURPOSE" label="Subject Elements"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col SESEQ   type=Num  label="Sequence Number"
+col ETCD    type=Char label="Element Code"
+col SESTDTC type=Char label="Start Date/Time of Element"
+col SEENDTC type=Char label="End Date/Time of Element"
+---
+S1 | SE | 789 | 1 | SCREEN   | 2006-06-01       | 2006-06-03T10:32
+S1 | SE | 789 | 2 | IV       | 2006-06-03T10:32 | 2006-06-10T09:47
+S1 | SE | 789 | 3 | ORAL     | 2006-06-10T09:47 | 2006-06-17
+S1 | SE | 789 | 4 | FOLLOWUP | 2006-06-17       | 2006-06-17
+S1 | SE | 790 | 1 | SCREEN   | 2006-06-01       | 2006-06-03T10:14
+S1 | SE | 790 | 2 | IV       | 2006-06-03T10:14 | 2006-06-10T10:32
+S1 | SE | 790 | 3 | ORAL     | 2006-06-10T10:32 | 2006-06-17
+S1 | SE | 790 | 4 | FOLLOWUP | 2006-06-17       | 2006-06-17
+S1 | SE | 794 | 2 | ORAL     | 2006-06-03       | 2006-06-10
+S1 | SE | 794 | 1 | SCREEN   | 2006-06-01       | 2006-06-03
+---
+
+dataset TA class="TRIAL DESIGN" label="Trial Arms"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col ARMCD   type=Char label="Planned Arm Code"
+col ARM     type=Char label="Description of Planned Arm"
+col TAETORD type=Num  label="Planned Order of Element within Arm"
+col ELEMENT type=Char label="Description of Element"
+col EPOCH   type=Char label="Epoch"
+---
+S1 | TA | IO | IV-ORAL | 1 | Screen | SCREENING
+S1 | TA | IO | IV-ORAL | 2 | IV | TREATMENT 1
+S1 | TA | IO | IV-ORAL | 3 | Oral | TREATMENT 2
+S1 | TA | IO | IV-ORAL | 4 | Follow-up | FOLLOW-UP
+S1 | TA | OI | ORAL-IV | 1 | Screen | SCREENING
+S1 | TA | OI | ORAL-IV | 2 | Oral | TREATMENT 1
+S1 | TA | OI | ORAL-IV | 3 | IV | TREATMENT 2
+S1 | TA | OI | ORAL-IV | 4 | Follow-up | FOLLOW-UP
+---

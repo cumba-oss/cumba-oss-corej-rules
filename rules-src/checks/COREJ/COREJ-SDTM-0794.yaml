@@ -1,0 +1,55 @@
+Core:
+  Id: "COREJ-SDTM-0794"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when PETEST is 'Physical Examination' (ignoring letter\
+  \ case) and PETESTCD is populated with a value other than 'PHYSEXAM'."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PE"
+Requirements:
+  Variables:
+    All:
+    - "PETEST"
+    - "PETESTCD:C"
+Check:
+  expression: >-
+    upper(PETEST) == "PHYSICAL EXAMINATION" and not empty(PETESTCD) and PETESTCD != "PHYSEXAM"
+Outcome:
+  Message: "PETEST is 'Physical Examination' but PETESTCD is not 'PHYSEXAM'; when\
+    \ the results of the entire physical examination are represented in one record,\
+    \ PETESTCD should be 'PHYSEXAM'."
+Source:
+  Class: "Findings"
+  Domain: "PE"
+  Variable: "PETESTCD"
+  Plain_Text: "Where PETEST is \"Physical Examination\" — the name the IG gives the\
+    \ record representing the entire physical examination — PETESTCD should be \"\
+    PHYSEXAM\"."
+  Severity: "Warning"
+  Rationale: "The other direction of COREJ-SDTM-0793 (R-5.25: the subject is PETESTCD\
+    \ here); \"Physical Examination\" read as the IG's name for the whole-examination\
+    \ record. A whole-exam record coded \"PE\" or \"GENERAL\" is invisible to a consumer\
+    \ filtering for \"PHYSEXAM\". No 3.2 item (COREJ-SDTM-0793)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0794"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0794"
+        Version: "1"
+      Version: "1.0"

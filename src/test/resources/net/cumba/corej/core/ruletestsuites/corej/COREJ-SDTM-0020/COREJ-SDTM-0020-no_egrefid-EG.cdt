@@ -1,0 +1,25 @@
+#!RuleTest
+#test COREJ-SDTM-0020 expect=violation domain=EG
+#note "an aggregate QTAG (row 2) and an INTP without EGGRPID (row 6) lack EGREFID -> fire; a beat record, an INTP grouped by EGGRPID and a NOT DONE record are excused"
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=6
+dataset EG
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col EGSEQ    type=Num
+col EGREFID  type=Char
+col EGBEATNO type=Num
+col EGTESTCD type=Char
+col EGGRPID  type=Char
+col EGSTAT   type=Char
+---
+S1 | EG | S1-001 | 1 | ECG1 |  | QTAG |  | 
+S1 | EG | S1-001 | 2 |  |  | QTAG |  | 
+S1 | EG | S1-001 | 3 |  | 2 | RRSM |  | 
+S1 | EG | S1-001 | 4 |  |  | INTP | G1 | 
+S1 | EG | S1-001 | 5 |  |  | QTAG |  | NOT DONE
+S1 | EG | S1-001 | 6 |  |  | INTP |  | 
+---

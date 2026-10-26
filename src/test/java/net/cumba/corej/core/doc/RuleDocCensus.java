@@ -93,7 +93,7 @@ public final class RuleDocCensus
      * The package whose numbers the specification's prose means when it says "in SDTMIG 3.4".
      *
      * <p>
-     * There are four SDTMIG 3.4 packages (CDISC / DRAFT / FDA / PMDA families) and their
+     * There are five SDTMIG 3.4 packages (CDISC / COREJ / DRAFT / FDA / PMDA families) and their
      * distributions differ widely, so "SDTMIG 3.4" on its own does not identify a number. One
      * package has to be named, and it is the <b>CDISC</b> one: it is the primary family, and it is
      * the closest survivor in size to the package this constant used to name.
@@ -537,8 +537,8 @@ public final class RuleDocCensus
     {
         b.append("### C.5 Reference package — assembled `").append(REFERENCE_PACKAGE)
                 .append("`\n\n");
-        b.append("The specification's prose says *\"in SDTMIG 3.4\"*, but **four** packages target"
-                + " SDTMIG 3.4 (CDISC / DRAFT / FDA / PMDA families) and their distributions differ"
+        b.append("The specification's prose says *\"in SDTMIG 3.4\"*, but **five** packages target"
+                + " SDTMIG 3.4 (CDISC / COREJ / DRAFT / FDA / PMDA families) and their distributions differ"
                 + " widely, so one has to be named: the **CDISC-family** package, the primary"
                 + " family. Quote a number from this table only with the package name"
                 + " attached.\n\n");

@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-SDTM-0113 expect=violation domain=AE
+# R14 PIN (coordinator, written before the run): Q108 (a): 3.2 AEENRF="U" outside the sponsor Define codelist (no U) -> 1 WARNING; "UNKNOWN" and "AFTER" are in it -> 0
+#expectViolationCount 1
+#define-xml r14-enrf-3-2-no-u.xml
+dataset AE
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col AESEQ    type=Num
+col AETERM   type=Char
+col AEENRF   type=Char
+---
+S1 | AE | S1-001 | 1 | HEADACHE | U
+S1 | AE | S1-001 | 2 | NAUSEA | UNKNOWN
+S1 | AE | S1-002 | 1 | RASH | AFTER
+---

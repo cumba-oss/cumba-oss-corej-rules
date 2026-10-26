@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-SDTM-1309 expect=violation domain=DM
+#note "Rows 2 and 3 differ with a reserved value on one side; Not Treated is an actual-arm value only."
+#library-ref standard=sdtmig version=3-2
+#expectViolationCount 2
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col ARM type=Char
+col ACTARM type=Char
+---
+ABC | DM | 001 | Screen Failure | Screen Failure
+ABC | DM | 002 | Screen Failure | Drug A
+ABC | DM | 003 | Drug A | Not Assigned
+ABC | DM | 004 | Drug A | Not Treated
+---

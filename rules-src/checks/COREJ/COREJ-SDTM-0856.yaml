@@ -1,0 +1,76 @@
+Core:
+  Id: "COREJ-SDTM-0856"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EGLOBXFL is 'Y' on a record with a numeric result\
+  \ (EGSTRESN populated) and more than one EG record of the subject (USUBJID) with\
+  \ the same EGTESTCD, EGCAT, EGSCAT, EGPOS, EGMETHOD, EGSPEC, EGLOC, EGLAT, EGEVAL\
+  \ and EGEVALID carries EGLOBXFL 'Y', a variable absent from the dataset being left\
+  \ out of the combination."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "EG"
+Requirements:
+  Variables:
+    All:
+    - "EGLOBXFL:C"
+    - "USUBJID"
+    - "EGTESTCD"
+    - "EGSTRESN"
+Check:
+  expression: >-
+    EGLOBXFL == "Y" and not empty(EGSTRESN) and not is_unique_set([EGLOBXFL, USUBJID, EGTESTCD,
+    EGCAT, EGSCAT, EGPOS, EGMETHOD, EGSPEC, EGLOC, EGLAT, EGEVAL, EGEVALID])
+Outcome:
+  Message: "More than one EG record for this subject and assessment (EGTESTCD, EGCAT,\
+    \ EGSCAT, EGPOS, EGMETHOD, EGSPEC, EGLOC, EGLAT, EGEVAL, EGEVALID) carries EGLOBXFL\
+    \ = 'Y', and this one has a numeric result in EGSTRESN; EGLOBXFL identifies the\
+    \ last non-missing value prior to RFXSTDTC, so only one record of an assessment\
+    \ should be flagged."
+Source:
+  Class: "Findings"
+  Domain: "EG"
+  Variable: "EGLOBXFL"
+  Plain_Text: "Within a subject, no more than one record of one numeric assessment\
+    \ — the same test, category, subcategory, position, method, specimen, location,\
+    \ laterality and evaluator — should carry EGLOBXFL = \"Y\"."
+  Severity: "Error"
+  Rationale: "\"The last\" is a definite article over an ordered series: one record\
+    \ per series. The series is the counterpart's assessment key (FDA-SD1445), ported\
+    \ as VS COREJ-SDTM-0629 ported it; EGLOBXFL itself is a member so that only flagged\
+    \ records group together, and an absent member is dropped (brief lesson 2: the\
+    \ key regroups on the rest, which is right here). Numeric results only — the guard\
+    \ not empty(EGSTRESN), COREJ-SDTM-0008's reasoning: one ECG may carry several\
+    \ findings for one character test (Example 1 rows 7–8, two SPRTARRY findings of\
+    \ one ECG), and if that ECG is the last before exposure every one of them is the\
+    \ test's last value, so a per-test uniqueness test would report a conforming record\
+    \ set (PE declined its analogue for the same reason, PE 0829's note). Members\
+    \ EGSPEC, EGLOC and EGLAT are not EG table variables; they stay because they are\
+    \ the counterpart's and a Findings qualifier may be added (Assumption 11), and\
+    \ an absent one drops out. Corrected 2026-10-22 lane F4 (review R11c L1): 0008's\
+    \ key includes EGEVAL/EGEVALID (fix pass F1, 2026-10-09: the EGEVALID cell and\
+    \ Example 2's two readers of one ECG), so this key now does too, and two evaluators'\
+    \ last pre-exposure values are not reported. EGLEAD is not a member, as in 0008:\
+    \ Q115 (open) asks whether lead and position belong to EG's key, and a study that\
+    \ flags one pre-exposure value per lead is reported until it rules."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0856"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0856"
+        Version: "1"
+      Version: "1.0"

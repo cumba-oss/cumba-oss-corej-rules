@@ -1,0 +1,47 @@
+Core:
+  Id: "COREJ-SDTM-0807"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when PEMODIFY is populated and PEORRES is empty or absent\
+  \ on a PE record."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PE"
+Requirements:
+  Variables:
+    All:
+    - "PEMODIFY"
+Check:
+  expression: >-
+    not empty(PEMODIFY) and empty(PEORRES)
+Outcome:
+  Message: "PEMODIFY is populated but PEORRES is empty; if PEORRES is modified as\
+    \ part of a defined procedure, PEMODIFY will contain the modified text, so PEMODIFY\
+    \ should not exist without a value in PEORRES."
+  Message_Folded: "PEORRES absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: PEMODIFY is populated but\
+    \ PEORRES is empty; if PEORRES is modified as part of a defined procedure, PEMODIFY\
+    \ will contain the modified text, so PEMODIFY should not exist without a value\
+    \ in PEORRES."
+Source:
+  Class: "Findings"
+  Domain: "PE"
+  Variable: "PEORRES"
+  Plain_Text: "Where PEMODIFY is populated, PEORRES should be populated."
+  Severity: "Warning"
+  Rationale: "COREJ-SDTM-0806 as SDTMIG 3.2 words the cell (will contain), one rung\
+    \ lower; the same roles."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0807"
+        Version: "1"
+      Version: "1.0"

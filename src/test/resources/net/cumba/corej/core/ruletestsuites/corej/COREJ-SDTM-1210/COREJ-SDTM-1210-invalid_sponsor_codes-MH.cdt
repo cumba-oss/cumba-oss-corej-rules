@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-1210 expect=violation domain=MH
+#note "Sponsor-added MHPTCD/MHSOCCD: row 2 MHPTCD 10028813 (Nausea) carries MHSOCCD 10029205 (Nervous system disorders), off its primary path (10017947) -> 1; row 1 silent"
+# PIN (0e fix pass FX-SDTM-A, review batch 1 M1, written before the run, from the Check and the IG).
+#dictionaries dummy
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset MH
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col MHSEQ type=Num
+col MHTERM type=Char
+col MHDECOD type=Char
+col MHPTCD type=Num
+col MHSOCCD type=Num
+---
+S1 | MH | S1-001 | 1 | HEADACHE | Headache | 10019211 | 10029205
+S1 | MH | S1-001 | 2 | NAUSEA | Nausea | 10028813 | 10029205
+---

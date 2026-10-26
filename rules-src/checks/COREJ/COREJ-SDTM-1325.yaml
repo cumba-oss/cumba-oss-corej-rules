@@ -1,0 +1,62 @@
+Core:
+  Id: "COREJ-SDTM-1325"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when two or more DM records of the same study have the\
+  \ same SUBJID."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "STUDYID"
+    - "SUBJID"
+Check:
+  expression: >-
+    not is_unique_set([STUDYID, SUBJID])
+Outcome:
+  Message: "SUBJID is not unique within the study; the subject identifier must be\
+    \ unique within the study."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "SUBJID"
+  Plain_Text: "No two DM records of one study carry the same SUBJID."
+  Severity: "Error"
+  Rationale: "A stated uniqueness, checked over DM, which holds one record per subject.\
+    \ SDTMIG 3.2 states the same sentence (p. 62:29); its own DM Example 1 gives SUBJID\
+    \ 001 and 002 to subjects at both sites (p. 67:17–22), so the example breaks the\
+    \ cell of its own version: under Q6·B26 / Q71 the cell governs and the 3.2 example\
+    \ is a pinned reporter (4 records, DM-3.2.overrides.tsv), never a reason to drop\
+    \ the leg; 3.3 renumbered the example (01001 … 02002). Roles: STUDYID, SUBJID\
+    \ KEYs (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1325"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1325"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1325"
+        Version: "1"
+      Version: "1.0"

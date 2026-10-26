@@ -1,0 +1,61 @@
+Core:
+  Id: "COREJ-SDTM-1151"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when COVAL or one of its continuation columns COVAL1\
+  \ to COVALn holds more than 200 characters."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CO"
+Check:
+  expression: >-
+    upper(varname()) =~ /^COVAL[0-9]*$/ and len(value()) > 200
+Outcome:
+  Message: "This comment column (COVAL or COVALn) holds more than 200 characters;\
+    \ the first 200 characters of the comment belong in COVAL and each further 200\
+    \ characters in the next of COVAL1 to COVALn."
+Source:
+  Class: "Special-Purpose"
+  Domain: "CO"
+  Variable: "COVAL, COVAL1–COVALn"
+  Plain_Text: "A comment longer than 200 characters is split into 200-character sections:\
+    \ COVAL and each continuation column COVAL1 to COVALn hold at most 200 characters."
+  Severity: "Warning"
+  Rationale: "Each column of the split holds one 200-character section, so a column\
+    \ over 200 characters — COVAL or any continuation — is comment text that was not\
+    \ split. The rule walks the dataset's columns and judges every COVAL/COVALn column\
+    \ it finds, one finding per over-long cell; COVALn in any count is covered, and\
+    \ other CO columns (COEVAL, COREF) are not read. A variable-cursor rule: no column\
+    \ is gated, and an absent COVALn is simply not visited. Whether a split sits at\
+    \ exactly 200 characters, or between words (§4.5.3.2), is not judged — only the\
+    \ cap. The COREJ-SDTM-1131 shape for TS."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1151"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1151"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1151"
+        Version: "1"
+      Version: "1.0"

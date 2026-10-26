@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SDTM-0908 expect=noViolation domain=SU
+#note "SUTRT CIGARETTES twice, once modified (SUMODIFY CIGARILLOS): different keys, different SUDECOD is no inconsistency"
+# PIN (lane S08-SU-PR, written before the run): keys (CIGARETTES, "") and (CIGARETTES, CIGARILLOS) differ; row 3 blank SUDECOD is not compared -> 0.
+#expectViolationCount 0
+dataset SU
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col SUSEQ    type=Num
+col SUTRT    type=Char
+col SUMODIFY type=Char
+col SUDECOD  type=Char
+---
+1234 | SU | 1234005 | 1 | CIGARETTES |  | TOBACCO CIGARETTE
+1234 | SU | 1234006 | 1 | CIGARETTES | CIGARILLOS | CIGARILLO
+1234 | SU | 1234007 | 1 | CIGARETTES |  | 
+---

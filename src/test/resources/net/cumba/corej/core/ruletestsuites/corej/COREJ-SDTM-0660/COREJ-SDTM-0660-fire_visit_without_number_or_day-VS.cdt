@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-0660 expect=violation domain=VS
+#note "Row 2: VISIT populated, VISITNUM and VISITDY empty (SDTMIG 3.4 VISIT: used in addition to VISITNUM and/or VISITDY); INFO."
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset VS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col VSSEQ type=Num
+col VSTESTCD type=Char
+col VISIT type=Char
+col VISITNUM type=Num
+col VISITDY type=Num
+---
+ABC | VS | ABC-001-001 | 1 | SYSBP | Baseline | 1 | 1
+ABC | VS | ABC-001-001 | 2 | SYSBP | Visit 2 |  | 
+---

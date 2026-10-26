@@ -1,0 +1,74 @@
+Core:
+  Id: "COREJ-SDTM-0138"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MH records with the same MHTERM and the same MHMODIFY\
+  \ (or, where MHMODIFY is absent, the same MHTERM) do not all carry the same MHDECOD."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MH"
+Requirements:
+  Variables:
+    All:
+    - "MHTERM"
+    - "MHDECOD"
+Check:
+  expression: >-
+    var_exists("MHMODIFY") and is_inconsistent_across_dataset(MHDECOD, keep_missings=true,
+    keys=[MHTERM, MHMODIFY]) or not var_exists("MHMODIFY") and
+    is_inconsistent_across_dataset(MHDECOD, keys=[MHTERM])
+Outcome:
+  Message: "MHDECOD differs between MH records that share the same MHTERM and MHMODIFY;\
+    \ MHDECOD is the dictionary-derived term of MHTERM or MHMODIFY, so records with\
+    \ the same coding input must code to the same term."
+Source:
+  Class: "Events"
+  Domain: "MH"
+  Variable: "MHTERM, MHDECOD"
+  Plain_Text: "MH records that share the same MHTERM and the same MHMODIFY (both empty\
+    \ counts as the same) must carry the same MHDECOD; where MH has no MHMODIFY column,\
+    \ records sharing MHTERM must."
+  Severity: "Error"
+  Rationale: "\"Derived … of X\" makes MHDECOD a function of its coding input, and\
+    \ the input is the modified term where one exists (Q3: the coding key is coalesce(--MODIFY,\
+    \ --TERM)). Keying on MHTERM alone — the FDA/PMDA shape — flags the exact case\
+    \ MHMODIFY exists for (R-89). The check groups on the pair (MHTERM, MHMODIFY)\
+    \ because the engine's grouping keys are columns (E-UNIQUE-COMPUTED, as COREJ-SDTM-0037):\
+    \ the pair form never fires where the coalesce form would not, and misses one\
+    \ record's MHMODIFY equalling another's unmodified MHTERM (Inference). keep_missings=true\
+    \ keeps the unmodified rows, the commonest shape, in the comparison (R10-3). MHDECOD\
+    \ is Perm and populated only when the sponsor codes the term (Assumption 2c);\
+    \ an empty MHDECOD is not compared. Not authored (R-MH-010): MHBODSYS is constant\
+    \ for a given MHDECOD — the IG states no such sentence; MHBODSYS is the SOC used\
+    \ for the sponsor's analyses and summary tables, which may not necessarily be\
+    \ the primary SOC (p. 172:25–27), and the AE pilot declined the hierarchy-within-term\
+    \ rules (FDA-SD1441–1444) as stricter than the IG (Q99, Q103)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0138"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0138"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0138"
+        Version: "1"
+      Version: "1.0"

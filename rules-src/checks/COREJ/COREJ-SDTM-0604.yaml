@@ -1,0 +1,67 @@
+Core:
+  Id: "COREJ-SDTM-0604"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable of the VS dataset is neither in the SDTM\
+  \ model's variable list for the Findings class (identifiers, timing variables and\
+  \ Findings qualifiers) nor in the SDTMIG VS specification table."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "VS"
+Bindings:
+- name: "$model_variables"
+  expression: "get_model_column_order()"
+- name: "$ig_variables"
+  expression: "get_dataset_filtered_variables()"
+Check:
+  expression: >-
+    upper(varname()) not in upper($model_variables) and upper(varname()) not in upper($ig_variables)
+Outcome:
+  Message: "This VS variable is neither an SDTM model variable of the Findings class\
+    \ nor a VS specification variable; a sponsor variable belongs in SUPPVS, and only\
+    \ identifiers, timing variables and Findings-class qualifiers may be added to\
+    \ VS."
+Source:
+  Class: "Findings"
+  Domain: "VS"
+  Plain_Text: "A column of the VS dataset must be an SDTM Identifier, an SDTM Timing\
+    \ variable, or a qualifier of the SDTM Findings general observation class, as\
+    \ the model and the VS specification list them."
+  Severity: "Error"
+  Rationale: "The VS table alone is the wrong whitelist: VS Assumptions 1 and 2 name\
+    \ VSLOINC, VSORNRLO, VSORNRHI and VSNRIND, which no version's table carries, and\
+    \ the IG's EX Example 7 ships VSLNKID/VSLNKGRP in vs.xpt (3.4 p. 119). The closed\
+    \ set is the model class list plus the IG table — exactly the counterpart's two\
+    \ bindings, read per version (the Library's model at that version). It is also\
+    \ what reports a VSCLSIG column at 3.2/3.3: SDTM 1.4 and 1.7 carry no --CLSIG,\
+    \ and those versions route clinical significance to SUPPVS (COREJ-SDTM-0657).\
+    \ §2.7's never-use lists are COREJ-SDTM-0605–0607, not this entry."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0604"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0604"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0604"
+        Version: "1"
+      Version: "1.0"

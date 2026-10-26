@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-ADAM-0004 expect=violation domain=ADREF
+# Lane V probe (Q85). ADREF DECLARED as REFERENCE DATA STRUCTURE (the Define-XML def:Class tier; the engine
+# never detects this token from columns). Violation planted: S1-999 has no ADSL record (row 2).
+#expectViolationCount 1
+#define standard=adamig version=1-3
+dataset ADREF structure="REFERENCE DATA STRUCTURE"
+col STUDYID type=Char
+col USUBJID type=Char
+col SEX     type=Char label="Sex"
+---
+S1 | S1-001 | F
+S1 | S1-999 | M
+---
+
+dataset ADSL
+col STUDYID type=Char
+col USUBJID type=Char
+col SEX     type=Char label="Sex of Subject"
+---
+S1 | S1-001 | M
+---

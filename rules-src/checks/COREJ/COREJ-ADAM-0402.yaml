@@ -1,0 +1,47 @@
+Core:
+  Id: "COREJ-ADAM-0402"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an OCCDS dataset carries variables of the SDTM CM\
+  \ or MH domain but no occurrence column of any domain (no --SEQ, --TERM or --TRT),\
+  \ so that its topic variable CMTRT or MHTERM is not present."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+Check:
+  expression: >-
+    count(find_vars("/^[A-Z]{2}(SEQ|TERM|TRT)$/")) == 0 and (count(find_vars("CM*")) > 0 or
+    count(find_vars("MH*")) > 0)
+Outcome:
+  Message: "The OCCDS dataset carries CM or MH variables but no --SEQ, --TERM or --TRT\
+    \ column; CMTRT (for concomitant medications) or MHTERM (for medical history)\
+    \ is required in an OCCDS dataset."
+Source:
+  Class: "OCCURRENCE DATA STRUCTURE"
+  Variable_or_Item: "CMTRT, MHTERM"
+  Plain_Text: "An OCCDS dataset built from SDTM CM must carry CMTRT, and one built\
+    \ from SDTM MH must carry MHTERM."
+  Severity: "Error"
+  Rationale: "The topic variable is what an occurrence record is about; a medications\
+    \ or history dataset without it carries codes for an occurrence it cannot name."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0402"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0402"
+        Version: "1"
+      Version: "1.0"

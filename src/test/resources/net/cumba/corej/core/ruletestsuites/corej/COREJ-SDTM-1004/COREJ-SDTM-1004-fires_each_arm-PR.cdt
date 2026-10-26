@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-1004 expect=violation domain=PR
+#note "PRSCAT equal (ignoring case) to the domain code, the domain name, and PRDECOD"
+# PIN (lane S08-SU-PR, written before the run): row 1 PRSCAT "pr" (code), row 2 "Procedures" (name), row 3 PRSCAT == PRDECOD ignoring case; row 4 distinct -> 3.
+#expectViolationCount 3
+#expectViolationAt row=1
+#expectViolationAt row=2
+#expectViolationAt row=3
+dataset PR
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col PRSEQ    type=Num
+col PRTRT    type=Char
+col PRDECOD  type=Char
+col PRSCAT   type=Char
+---
+XYZ | PR | XYZ789-002 | 1 | Biopsy of skin | SKIN BIOPSY | pr
+XYZ | PR | XYZ789-002 | 2 | Biopsy of skin | SKIN BIOPSY | Procedures
+XYZ | PR | XYZ789-002 | 3 | Biopsy of skin | SKIN BIOPSY | skin biopsy
+XYZ | PR | XYZ789-002 | 4 | Biopsy of skin | SKIN BIOPSY | OTHER
+---

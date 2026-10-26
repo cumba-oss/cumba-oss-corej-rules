@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-0042 expect=violation domain=AE
+#note "Dummy MedDRA: row 1 AELLTCD=10019211 is a valid LLT code; row 2 AELLTCD=99999999 is not a valid LLT code; row 3 AELLTCD empty is not judged -> 1 (row 2)"
+# PIN (lane X01-AE, written before the run, from the Check and the IG).
+#dictionaries dummy
+#expectViolationCount 1
+dataset AE
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEDECOD type=Char
+col AELLTCD type=Num
+---
+S1 | AE | S1-001 | 1 | HEADACHE | Headache | 10019211
+S1 | AE | S1-001 | 2 | HEADACHE | Headache | 99999999
+S1 | AE | S1-001 | 3 | NAUSEA | Nausea | 
+---

@@ -1,0 +1,69 @@
+Core:
+  Id: "COREJ-SDTM-1040"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the PR dataset does not contain PRSTDTC."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PR"
+Bindings:
+- name: "$dataset_variables"
+  expression: "get_column_order_from_dataset()"
+- name: "$dataset_variables_upper"
+  expression: "upper($dataset_variables)"
+- name: "$missing_expected_variables"
+  expression: "minus([\"PRSTDTC\"], subtract=$dataset_variables_upper)"
+Check:
+  expression: >-
+    ds_exists("PR") and not empty($missing_expected_variables)
+Outcome:
+  Message: "PR lacks the Expected variable PRSTDTC; a column for an expected variable\
+    \ must still be included in the dataset when the study does not include the data\
+    \ item."
+  Output_Variables:
+  - "!$dataset_variables_upper"
+Source:
+  Class: "Interventions"
+  Domain: "PR"
+  Variable: "PRSTDTC"
+  Plain_Text: "The PR dataset must carry PRSTDTC as a column — the one variable the\
+    \ PR table gives Core Exp in SDTMIG 3.2, 3.3 and 3.4 — populated or not."
+  Severity: "Error"
+  Rationale: "The PR table's Exp designation is a statement the IG makes Library-free,\
+    \ identical in the three versions (the Library census agrees: one Exp variable,\
+    \ PRSTDTC), so one check serves 3.2–3.4. PRSTDTC is Exp while PRENDTC is Perm\
+    \ — the one such asymmetry in §6.1 (the extraction's anti-rule 14: PRENDTC need\
+    \ not be present). A presence assertion, so no Requirements gate on the reported\
+    \ column (S3, REQ-1a); one finding per dataset through $missing_expected_variables.\
+    \ The COREJ-SDTM-0504 / 0828 shape. The Exp subject this reporter makes 2-1′ legitimate\
+    \ for, Library-free: PRSTDTC in COREJ-SDTM-0992 (gated sort key); in 1020 it is\
+    \ a verdict-1 trigger read ungated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1040"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1040"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1040"
+        Version: "1"
+      Version: "1.0"

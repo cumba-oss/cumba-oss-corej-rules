@@ -1,0 +1,33 @@
+#!RuleTest
+#test COREJ-SDTM-1176 expect=violation domain=DM
+#note "CEOCCUR exemption arms: 1015 prespecified DEATH not occurred (CEOCCUR N) -> silent; 1023 prespecified DEATH occurred (CEOCCUR Y) and 1028 spontaneously reported DEATH (CEPRESP/CEOCCUR null) with DTHFL empty -> 2 (rows 2, 3)"
+# PIN (0e fix pass FX-SDTM-A, review batch 4 M1, written before the run, from the Check and the IG).
+#library standard=sdtmig version=3-4
+#expectViolationCount 2
+#expectViolationAt row=2 USUBJID=01-701-1023
+#expectViolationAt row=3 USUBJID=01-701-1028
+dataset DM label=Demographics
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col DTHFL type=Char label="Subject Death Flag" format=$Y_BLANK.
+---
+CDISCPILOT01 | DM | 01-701-1015 |
+CDISCPILOT01 | DM | 01-701-1023 |
+CDISCPILOT01 | DM | 01-701-1028 |
+---
+
+dataset CE label="Clinical Events"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col CESEQ type=Num label="Sequence Number"
+col CETERM type=Char label="Reported Term for the Clinical Event"
+col CEDECOD type=Char label="Dictionary-Derived Term"
+col CEPRESP type=Char label="Clinical Event Pre-specified"
+col CEOCCUR type=Char label="Clinical Event Occurrence"
+---
+CDISCPILOT01 | CE | 01-701-1015 | 1 | DEATH | DEATH | Y | N
+CDISCPILOT01 | CE | 01-701-1023 | 1 | DEATH | DEATH | Y | Y
+CDISCPILOT01 | CE | 01-701-1028 | 1 | DEATH | DEATH |  | 
+---

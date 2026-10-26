@@ -1,0 +1,68 @@
+Core:
+  Id: "COREJ-SDTM-0572"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ECTPTNUM is populated and ECTPT is empty or absent\
+  \ on the same EC record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EC"
+Requirements:
+  Variables:
+    All:
+    - "ECTPTNUM"
+Check:
+  expression: >-
+    not empty(ECTPTNUM) and empty(ECTPT)
+Outcome:
+  Message: "ECTPTNUM is populated but ECTPT is empty; ECTPTNUM is the numerical version\
+    \ of the planned time point name in ECTPT, so ECTPT must be populated wherever\
+    \ ECTPTNUM is."
+  Message_Folded: "ECTPT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: ECTPTNUM is populated but\
+    \ ECTPT is empty; ECTPTNUM is the numerical version of the planned time point\
+    \ name in ECTPT, so ECTPT must be populated wherever ECTPTNUM is."
+Source:
+  Class: "Interventions"
+  Domain: "EC"
+  Variable: "ECTPT"
+  Plain_Text: "Where ECTPTNUM is populated, ECTPT must be populated: ECTPTNUM is the\
+    \ numerical version of ECTPT."
+  Severity: "Error"
+  Rationale: "A numerical version of a name with no name. The ECTPT ⇒ ECTPTNUM direction\
+    \ is a different statement (§4.4.10 only, and contradicted by the IG's Example\
+    \ 6) and is held apart (COREJ-SDTM-0573/0574). Roles: ECTPTNUM a TRIGGER read\
+    \ by a positive leaf, gated (R-4.11); ECTPT the SUBJECT, verdict 2-1, its leaf\
+    \ empty(ECTPT) a live fold trigger — read ungated with Message folded (R-4.11c),\
+    \ which also carries the presence report of CDISC-CG0661/CG0091. Walked: Example\
+    \ 5 (AM/1, PM/2, all versions) — ECTPT populated beside every ECTPTNUM; Example\
+    \ 6 has no ECTPTNUM (the rule SKIPS) — no finding."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0572"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0572"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0572"
+        Version: "1"
+      Version: "1.0"

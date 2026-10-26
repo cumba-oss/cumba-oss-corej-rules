@@ -1,0 +1,55 @@
+#!RuleTest
+#test COREJ-SDTM-0004 expect=noViolation domain=DM
+#note "SDTMIG 3.4 §5.3 SE Example 2 (dm.xpt pp. 83-84, se.xpt) with §7.2.1 TA Example Trial 3. Subject 123: truncated ACTARMCD A, SE SCRN, DBA (the example: 'the first part of the codes for the 2 arms') -> IG-true silent; subject 456 ACTARMCD empty, UNPLAN element."
+#library standard=sdtmig version=3-4
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col ARMCD type=Char
+col ACTARMCD type=Char
+---
+DEF | DM | 123 | A  | A
+DEF | DM | 456 | AR |
+---
+
+dataset SE label="Subject Elements"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SESEQ type=Num
+col ETCD type=Char
+col SESTDTC type=Char
+col SEENDTC type=Char
+---
+DEF | SE | 123 | 1 | SCRN   | 2006-06-01 | 2006-06-03
+DEF | SE | 123 | 2 | DBA    | 2006-06-03 | 2006-06-10
+DEF | SE | 456 | 1 | SCRN   | 2006-05-01 | 2006-05-03
+DEF | SE | 456 | 2 | DBA    | 2006-05-03 | 2006-05-31
+DEF | SE | 456 | 3 | UNPLAN | 2006-05-31 | 2006-06-13
+DEF | SE | 456 | 4 | RSC    | 2006-06-13 | 2006-07-30
+---
+
+dataset TA label="Trial Arms"
+col STUDYID type=Char
+col DOMAIN type=Char
+col ARMCD type=Char
+col ARM type=Char
+col TAETORD type=Num
+col ETCD type=Char
+col EPOCH type=Char
+---
+DEF | TA | AA | A-Open A | 1 | SCRN | SCREENING
+DEF | TA | AA | A-Open A | 2 | DBA | BLINDED TREATMENT
+DEF | TA | AA | A-Open A | 3 | OA | OPEN LABEL TREATMENT
+DEF | TA | AR | A-Rescue | 1 | SCRN | SCREENING
+DEF | TA | AR | A-Rescue | 2 | DBA | BLINDED TREATMENT
+DEF | TA | AR | A-Rescue | 3 | RSC | OPEN LABEL TREATMENT
+DEF | TA | BA | B-Open A | 1 | SCRN | SCREENING
+DEF | TA | BA | B-Open A | 2 | DBB | BLINDED TREATMENT
+DEF | TA | BA | B-Open A | 3 | OA | OPEN LABEL TREATMENT
+DEF | TA | BR | B-Rescue | 1 | SCRN | SCREENING
+DEF | TA | BR | B-Rescue | 2 | DBB | BLINDED TREATMENT
+DEF | TA | BR | B-Rescue | 3 | RSC | OPEN LABEL TREATMENT
+---
+

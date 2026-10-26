@@ -1,0 +1,51 @@
+Core:
+  Id: "COREJ-ADAM-0267"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a BDS dataset contains ABLFL and, for a record,\
+  \ the study's define.xml either does not define ABLFL at all or defines it with\
+  \ no derivation method and no comment, neither on the variable nor in the value-level\
+  \ metadata that applies to the record."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Check:
+  expression: >-
+    upper(varname()) == "ABLFL" and (empty(var_name("DEFINE")) or var_has_method("DEFINE") == false
+    and var_has_comment("DEFINE") == false and vlm_has_method(varname()) != true and
+    vlm_has_comment(varname()) != true)
+Outcome:
+  Message: "The define.xml provides no metadata from which this record's baseline\
+    \ flag can be reproduced: ABLFL is not defined there, or neither it nor the value-level\
+    \ metadata applying to this record carries a derivation method or a comment; clear\
+    \ metadata must be provided for the baseline record variable so that the baseline\
+    \ value can be reproduced."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "ABLFL"
+  Plain_Text: "A BDS dataset that carries ABLFL must provide metadata for it from\
+    \ which the baseline value can be reproduced."
+  Severity: "Error"
+  Rationale: "ABLFL is a bare Y; the rule that chose the flagged record (last value\
+    \ before dosing, an average, a screening imputation) exists nowhere in the data."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0267"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0267"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,80 @@
+Core:
+  Id: "COREJ-SDTM-0324"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EPOCH is populated and DSSTDTC has a complete date\
+  \ portion strictly inside the date range (SESTDTC to SEENDTC) of one of the subject's\
+  \ Subject Elements (SE) records whose EPOCH differs from the DS record's EPOCH."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DS"
+Requirements:
+  Variables:
+    All:
+    - "EPOCH"
+    - "DSSTDTC"
+    - "USUBJID"
+    - "SE.EPOCH"
+    - "SE.SESTDTC"
+    - "SE.SEENDTC"
+    All_Or_None:
+    - - "USUBJID"
+      - "SE.USUBJID"
+  Datasets:
+  - "SE"
+Match_Datasets:
+- Name: "SE"
+  Keys:
+  - "USUBJID"
+Check:
+  expression: >-
+    not empty(EPOCH) and is_complete_date_part(DSSTDTC) and not empty(SE.SESTDTC) and not
+    empty(SE.SEENDTC) and date(DSSTDTC) > date(SE.SESTDTC) and date(DSSTDTC) < date(SE.SEENDTC) and
+    EPOCH != SE.EPOCH
+Outcome:
+  Message: "EPOCH differs from the EPOCH of the subject's element in SE whose dates\
+    \ contain DSSTDTC; in DS, EPOCH is based on DSSTDTC and must be the epoch associated\
+    \ with the start date/time of the event."
+Source:
+  Class: "Events"
+  Domain: "DS"
+  Variable: "EPOCH"
+  Plain_Text: "Where EPOCH is populated, it must be the epoch of the subject's element\
+    \ whose SE date range contains DSSTDTC."
+  Severity: "Error"
+  Rationale: "The trigger the IG names is DSSTDTC, not DSDTC. Resolution is through\
+    \ SE, as the corpus does for SV (CDISC-CG0218) and the AE pilot for AE (COREJ-SDTM-0092).\
+    \ A disposition falls at an epoch boundary by its nature (Assumption 4b: \"DSSTDTC\
+    \ is the date/time that the Epoch was completed\"), so the check fires only when\
+    \ DSSTDTC lies strictly inside an element's range — no verdict at a boundary,\
+    \ where the element that ends and the one that starts share the date; an element\
+    \ with no end date is not consulted. The AE instance COREJ-SDTM-0092 sits a rung\
+    \ lower because AE's assumption says should; DS's says is based on. The sweep's\
+    \ lower rung rested on the boundary skip and the IG's example — provability (Q17)\
+    \ and an example that never relaxes its rule (Q6·B26, Q71). Checked by hand against\
+    \ the IG's own Examples 10 and 11 (3.4 pp. 165, 166–167): every disposition either\
+    \ lies strictly inside the element of its EPOCH or on a boundary. SDTMIG 3.2 gets\
+    \ no item: its Assumption 3c gives EPOCH in DS a \"subtly different meaning\"\
+    \ — \"the name of the Epoch for the disposition event\", not the epoch in which\
+    \ a date falls (p. 141:9–13) — so the intent differs."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0324"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0324"
+        Version: "1"
+      Version: "1.0"

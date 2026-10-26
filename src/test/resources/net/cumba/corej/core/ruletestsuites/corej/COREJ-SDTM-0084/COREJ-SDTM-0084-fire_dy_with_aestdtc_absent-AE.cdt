@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SDTM-0084 expect=violation domain=AE
+#note "Q146 (owner 2026-10-22): the AESTDTC column is ABSENT and RFSTDTC is complete. Row 1 has AESTDY populated and fires (no AESTDTC, so no complete date to derive it from); row 2 has AESTDY empty and is silent. Per record: AESTDTC is in Keep_Row_Findings."
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset AE
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AESTDY type=Num
+---
+ABC | AE | ABC-001-001 | 1 | HEADACHE | 33
+ABC | AE | ABC-001-001 | 2 | HEADACHE | 
+---
+
+dataset DM
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+ABC-001-001 | 1999-06-19
+---

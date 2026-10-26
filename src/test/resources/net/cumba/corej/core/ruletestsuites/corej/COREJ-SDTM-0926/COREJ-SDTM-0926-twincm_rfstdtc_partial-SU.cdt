@@ -1,0 +1,28 @@
+#!RuleTest
+#test COREJ-SDTM-0926 expect=violation domain=SU
+# S08 PIN (lane S08-SU-PR, written before the run): SU twin of CM COREJ-SDTM-0402-rfstdtc_partial-CM.cdt; the SU rule's Check, Requirements, Bindings, Match_Datasets and fold keys are the CM rule's with the SU prefix (compared on gen-0e2), so the pin below carries over, re-read for SU.
+#note "the DM arm: SUSTDY populated beside a complete SUSTDTC while the subject RFSTDTC is only a year-month"
+# PIN (lane S07-SU-AG, written before the run): S1-002 RFSTDTC 2020-01 (partial) -> row 2 fires; S1-001 complete on both sides -> no -> 1.
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset SU
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col SUSEQ    type=Num
+col SUTRT    type=Char
+col SUSTDTC  type=Char
+col SUSTDY   type=Num
+---
+S1 | SU | S1-001 | 1 | A | 2020-01-05 | -5
+S1 | SU | S1-002 | 1 | B | 2020-01-15 | 5
+---
+dataset DM
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col RFSTDTC  type=Char
+---
+S1 | DM | S1-001 | 2020-01-10
+S1 | DM | S1-002 | 2020-01
+---

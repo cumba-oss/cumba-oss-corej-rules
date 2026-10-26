@@ -1,0 +1,27 @@
+#!RuleTest
+#test COREJ-SDTM-0818 expect=noViolation domain=PE
+#note "RFICDTC 1999-06-01: PEDTC 1999-05-28 with EPOCH null, 1999-06-05 with SCREENING -> silent"
+# PIN (lane S04-PE, written before the run, from the Check and the IG).
+#runLevel Info
+#expectViolationCount 0
+dataset PE
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col PESEQ    type=Num
+col PETESTCD type=Char
+col PETEST   type=Char
+col PEDTC    type=Char
+col EPOCH    type=Char
+---
+ABC | PE | ABC-001-001 | 1 | HEAD | Head | 1999-05-28 | 
+ABC | PE | ABC-001-001 | 2 | HEAD | Head | 1999-06-05 | SCREENING
+---
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col RFICDTC type=Char
+---
+ABC | DM | ABC-001-001 | 1999-06-01
+---

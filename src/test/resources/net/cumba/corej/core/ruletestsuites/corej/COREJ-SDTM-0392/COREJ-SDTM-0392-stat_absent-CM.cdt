@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-0392 expect=violation domain=CM
+#note "the absent arm: CMREASND populated and no CMSTAT column at all (CMSTAT read by != stays per row)"
+# PIN (lane S07-CM-AG, written before the run): CMSTAT absent -> not NOT DONE on every record; rows 1 and 2 carry CMREASND -> 2; row 3 none -> no.
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset CM
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col CMSEQ    type=Num
+col CMTRT    type=Char
+col CMPRESP  type=Char
+col CMREASND type=Char
+---
+S1 | CM | S1-001 | 1 | A | Y | NOT ASKED
+S1 | CM | S1-001 | 2 | B | Y | PATIENT REFUSED
+S1 | CM | S1-001 | 3 | C | Y | 
+---

@@ -1,0 +1,144 @@
+#!RuleTest
+#test COREJ-SDTM-0556 expect=skipped domain=EC
+#note "IG-example stamp: scenarios/igex-bases/EC-3.3.body (sha256 89340c6f96e5) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/igex-bases/EC-3.3.overrides.tsv): ECDOSTXT (Perm) is printed by no EC example table; cases: seeds r22_fires/r22_placebo_clean/r22_ig_shape_ex7.
+# SDTMIG 3.3 §6.1.3.3 (EX/EC), Examples 1, 2, 3, 5, 8 (EC and EX tables) and 4, 7 (EX table), pp. 106-119; built by lane S06-EXPOSURE 2026-10-22 (method/SCENARIOS.md, Q119 (a)).
+# Same tables as the 3.4 base (EX-3.4.body / EC-3.4.body, read there) with the 3.3 differences: no ECREASOC column (3.3 Examples 1 and 7 carry the
+#   reason in SUPPEC, QNAM ECREASOC — not a 3.3 EC variable; SUPPEC left out), Example 2 ECLOC 'ABDOMEN' (3.4: 'ABDOMINAL CAVITY').
+# Example 6 and Example 7's EC table are hand scenarios, as in 3.4. Exp columns of 3.3 = those of 3.4 (EX/EC DOSE, DOSU, DOSFRM, STDTC, ENDTC);
+#   ECDOSFRM synthetic 'TABLET' on Examples 1, 3, 5, 8. DM (RFSTDTC per subject from the printed study days) and RELREC as in the 3.4 base.
+#library-ref standard=sdtmig version=3-3
+#runLevel Info
+dataset EC label="Exposure as Collected"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col ECSEQ type=Num
+col ECSPID type=Char
+col ECLNKID type=Char
+col ECTRT type=Char
+col ECCAT type=Char
+col ECPRESP type=Char
+col ECOCCUR type=Char
+col ECDOSE type=Num
+col ECDOSU type=Char
+col ECDOSFRM type=Char
+col ECDOSFRQ type=Char
+col ECROUTE type=Char
+col ECLOC type=Char
+col ECLAT type=Char
+col VISITNUM type=Num
+col VISIT type=Char
+col EPOCH type=Char
+col ECSTDTC type=Char
+col ECENDTC type=Char
+col ECSTDY type=Num
+col ECENDY type=Num
+col ECTPT type=Char
+col ECTPTNUM type=Num
+---
+ABC | EC | ABC1001 | 1 |  | A2-20110114 | BOTTLE A |  | Y | Y | 2 | TABLET | TABLET | QD |  |  |  |  |  | TREATMENT | 2011-01-14 | 2011-01-28 | 1 | 15 |  |
+ABC | EC | ABC2001 | 1 |  | A2-20110114 | BOTTLE A |  | Y | Y | 2 | TABLET | TABLET | QD |  |  |  |  |  | TREATMENT | 2011-01-14 | 2011-01-23 | 1 | 10 |  |
+ABC | EC | ABC2001 | 2 |  | A0-20110124 | BOTTLE A |  | Y | N |  | TABLET | TABLET | QD |  |  |  |  |  | TREATMENT | 2011-01-24 | 2011-01-24 | 11 | 11 |  |
+ABC | EC | ABC2001 | 3 |  | A2-20110125 | BOTTLE A |  | Y | Y | 2 | TABLET | TABLET | QD |  |  |  |  |  | TREATMENT | 2011-01-25 | 2011-01-28 | 12 | 15 |  |
+ABC | EC | ABC3001 | 1 | INJ1 | V3 | DRUG X |  | Y | Y | 5 | mL | INJECTION | ONCE | SUBCUTANEOUS | ABDOMEN | LEFT | 3 | VISIT 3 | TREATMENT | 2009-05-10 | 2009-05-10 | 21 | 21 |  |
+ABC | EC | ABC3001 | 2 | INJ2 | V3 | DRUG X |  | Y | Y | 5 | mL | INJECTION | ONCE | SUBCUTANEOUS | ABDOMEN | CENTER | 3 | VISIT 3 | TREATMENT | 2009-05-10 | 2009-05-10 | 21 | 21 |  |
+ABC | EC | ABC3001 | 3 | INJ3 | V3 | DRUG X |  | Y | Y | 5 | mL | INJECTION | ONCE | SUBCUTANEOUS | ABDOMEN | RIGHT | 3 | VISIT 3 | TREATMENT | 2009-05-10 | 2009-05-10 | 21 | 21 |  |
+ABC | EC | ABC4001 | 1 |  |  | BOTTLE A |  | Y | Y | 1 | TABLET | TABLET | QD |  |  |  |  |  | TREATMENT | 2011-01-14 | 2011-01-28 | 1 | 15 |  |
+ABC | EC | ABC4001 | 2 |  |  | BOTTLE C |  | Y | Y | 1 | TABLET | TABLET | QD |  |  |  |  |  | TREATMENT | 2011-01-14 | 2011-01-28 | 1 | 15 |  |
+ABC | EC | ABC4001 | 3 |  |  | BOTTLE B |  | Y | Y | 1 | TABLET | TABLET | QD |  |  |  |  |  | TREATMENT | 2011-01-14 | 2011-01-20 | 1 | 7 |  |
+ABC | EC | ABC4001 | 4 |  |  | BOTTLE B |  | Y | N |  | TABLET | TABLET | QD |  |  |  |  |  | TREATMENT | 2011-01-21 | 2011-01-21 | 8 | 8 |  |
+ABC | EC | ABC4001 | 5 |  |  | BOTTLE B |  | Y | Y | 2 | TABLET | TABLET | QD |  |  |  |  |  | TREATMENT | 2011-01-22 | 2011-01-22 | 9 | 9 |  |
+ABC | EC | ABC4001 | 6 |  |  | BOTTLE B |  | Y | Y | 1 | TABLET | TABLET | QD |  |  |  |  |  | TREATMENT | 2011-01-23 | 2011-01-28 | 10 | 15 |  |
+ABC | EC | ABC5001 | 1 |  | 20120101-20120108-AM | BOTTLE A |  | Y | Y | 1 | TABLET | TABLET | QD |  |  |  |  |  | TREATMENT | 2012-01-01 | 2012-01-08 | 1 | 8 | AM | 1
+ABC | EC | ABC5001 | 2 |  | 20120101-20120108-PM | BOTTLE B |  | Y | Y | 1 | TABLET | TABLET | QD |  |  |  |  |  | TREATMENT | 2012-01-01 | 2012-01-08 | 1 | 8 | PM | 2
+ABC | EC | ABC5002 | 1 |  | 20120201-20120208-AM | BOTTLE A |  | Y | Y | 1 | TABLET | TABLET | QD |  |  |  |  |  | TREATMENT | 2012-02-01 | 2012-02-08 | 1 | 8 | AM | 1
+ABC | EC | ABC5002 | 2 |  | 20120201-20120208-PM | BOTTLE B |  | Y | Y | 1 | TABLET | TABLET | QD |  |  |  |  |  | TREATMENT | 2012-02-01 | 2012-02-08 | 1 | 8 | PM | 2
+ABC | EC | ABC5003 | 1 |  | 20120301-20120308-AM | BOTTLE A |  | Y | Y | 1 | TABLET | TABLET | QD |  |  |  |  |  | TREATMENT | 2012-03-01 | 2012-03-08 | 1 | 8 | AM | 1
+ABC | EC | ABC5003 | 2 |  | 20120301-20120308-PM | BOTTLE B |  | Y | Y | 1 | TABLET | TABLET | QD |  |  |  |  |  | TREATMENT | 2012-03-01 | 2012-03-08 | 1 | 8 | PM | 2
+ABC | EC | ABC7001 | 1 |  |  | BOTTLE A | FIRST TO LAST DOSE INTERVAL | Y | Y | 1 | TABLET | TABLET | QD |  |  |  |  |  | TREATMENT | 2012-01-13 | 2012-01-20 | 1 | 8 |  |
+ABC | EC | ABC7001 | 2 |  |  | BOTTLE A | EXCEPTION DOSE | Y | N |  | TABLET | TABLET | QD |  |  |  |  |  | TREATMENT | 2012-01-15 | 2012-01-15 | 3 | 3 |  |
+ABC | EC | ABC7001 | 3 |  |  | BOTTLE A | EXCEPTION DOSE | Y | Y | 2 | TABLET | TABLET | QD |  |  |  |  |  | TREATMENT | 2012-01-16 | 2012-01-16 | 4 | 4 |  |
+---
+dataset EX label="Exposure"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col EXSEQ type=Num
+col EXLNKID type=Char
+col EXLNKGRP type=Char
+col EXTRT type=Char
+col EXDOSE type=Num
+col EXDOSU type=Char
+col EXDOSFRM type=Char
+col EXDOSFRQ type=Char
+col EXROUTE type=Char
+col EXLOC type=Char
+col EXADJ type=Char
+col VISITNUM type=Num
+col VISIT type=Char
+col EPOCH type=Char
+col EXSTDTC type=Char
+col EXENDTC type=Char
+col EXSTDY type=Num
+col EXENDY type=Num
+col EXTPT type=Char
+col EXTPTNUM type=Num
+---
+ABC | EX | ABC1001 | 1 | A2-20110114 |  | DRUG X | 1000 | mg | TABLET, EXTENDED RELEASE | QD | ORAL |  |  |  |  | TREATMENT | 2011-01-14 | 2011-01-28 | 1 | 15 |  |
+ABC | EX | ABC2001 | 1 | A2-20110114 |  | DRUG Z | 500 | mg | TABLET | QD | ORAL |  |  |  |  | TREATMENT | 2011-01-14 | 2011-01-23 | 1 | 10 |  |
+ABC | EX | ABC2001 | 2 | A2-20110125 |  | DRUG Z | 500 | mg | TABLET | QD | ORAL |  |  |  |  | TREATMENT | 2011-01-25 | 2011-01-28 | 12 | 15 |  |
+ABC | EX | ABC3001 | 1 | V3 |  | DRUG X | 3 | mg/kg | INJECTION | ONCE | SUBCUTANEOUS | ABDOMEN |  | 3 | VISIT 3 | TREATMENT | 2009-05-10 | 2009-05-10 | 21 | 21 |  |
+ABC | EX | ABC4001 | 1 |  |  | DRUG X | 20 | mg | TABLET | QD | ORAL |  |  |  |  | TREATMENT | 2011-01-14 | 2011-01-20 | 1 | 7 |  |
+ABC | EX | ABC4001 | 2 |  |  | DRUG X | 10 | mg | TABLET | QD | ORAL |  |  |  |  | TREATMENT | 2011-01-21 | 2011-01-21 | 8 | 8 |  |
+ABC | EX | ABC4001 | 3 |  |  | DRUG X | 30 | mg | TABLET | QD | ORAL |  |  |  |  | TREATMENT | 2011-01-22 | 2011-01-22 | 9 | 9 |  |
+ABC | EX | ABC4001 | 4 |  |  | DRUG X | 20 | mg | TABLET | QD | ORAL |  |  |  |  | TREATMENT | 2011-01-23 | 2011-01-28 | 10 | 15 |  |
+37841 | EX | 37841001 | 1 |  |  | DRUG A | 20 | mg | TABLET | QD | ORAL |  |  |  |  | TREATMENT | 2002-07-01 | 2002-10-01 |  |  |  |
+37841 | EX | 37841002 | 1 |  |  | DRUG A | 20 | mg | TABLET | QD | ORAL |  |  |  |  | TREATMENT | 2002-04-02 | 2002-04-21 |  |  |  |
+37841 | EX | 37841002 | 2 |  |  | DRUG A | 15 | mg | TABLET | QD | ORAL |  | Reduced due to toxicity |  |  | TREATMENT | 2002-04-22 | 2002-07-01 |  |  |  |
+37841 | EX | 37841003 | 1 |  |  | DRUG A | 20 | mg | TABLET | QD | ORAL |  |  |  |  | TREATMENT | 2002-05-09 | 2002-06-01 |  |  |  |
+37841 | EX | 37841003 | 2 |  |  | DRUG A | 25 | mg | TABLET | QD | ORAL |  | Increased due to suboptimal efficacy |  |  | TREATMENT | 2002-06-02 | 2002-07-01 |  |  |  |
+37841 | EX | 37841003 | 3 |  |  | DRUG A | 30 | mg | TABLET | QD | ORAL |  | Increased due to suboptimal efficacy |  |  | TREATMENT | 2002-07-02 | 2002-08-01 |  |  |  |
+ABC | EX | ABC5001 | 1 | 20120101-20120108-AM |  | DRUG X | 10 | mg | TABLET | QD | ORAL |  |  |  |  | TREATMENT | 2012-01-01 | 2012-01-08 | 1 | 8 | AM | 1
+ABC | EX | ABC5001 | 2 | 20120101-20120108-PM |  | DRUG X | 10 | mg | TABLET | QD | ORAL |  |  |  |  | TREATMENT | 2012-01-01 | 2012-01-08 | 1 | 8 | PM | 2
+ABC | EX | ABC5002 | 1 | 20120201-20120208-AM |  | DRUG X | 10 | mg | TABLET | QD | ORAL |  |  |  |  | TREATMENT | 2012-02-01 | 2012-02-08 | 1 | 8 | AM | 1
+ABC | EX | ABC5002 | 2 | 20120201-20120208-PM |  | PLACEBO | 0 | mg | TABLET | QD | ORAL |  |  |  |  | TREATMENT | 2012-02-01 | 2012-02-08 | 1 | 8 | PM | 2
+ABC | EX | ABC5003 | 1 | 20120301-20120308-AM |  | PLACEBO | 0 | mg | TABLET | QD | ORAL |  |  |  |  | TREATMENT | 2012-03-01 | 2012-03-08 | 1 | 8 | AM | 1
+ABC | EX | ABC5003 | 2 | 20120301-20120308-PM |  | PLACEBO | 0 | mg | TABLET | QD | ORAL |  |  |  |  | TREATMENT | 2012-03-01 | 2012-03-08 | 1 | 8 | PM | 2
+ABC123 | EX | ABC123-0201 | 1 | 20090213T1000 | V1 | DRUG Z | 9.9 | mg/kg | SOLUTION | CONTINUOUS | INTRAVENOUS |  |  | 1 | VISIT 1 | TREATMENT | 2009-02-13T10:00 | 2009-02-13T10:00 | 1 | 1 |  |
+ABC123 | EX | ABC123-0201 | 2 | 20090220T1100 | V2 | DRUG Z | 2.6 | mg/kg | SOLUTION | CONTINUOUS | INTRAVENOUS |  | Injection site reaction | 2 | VISIT 2 | TREATMENT | 2009-02-20T11:00 | 2009-02-20T11:00 | 8 | 8 |  |
+ABC | EX | ABC7001 | 1 |  |  | DRUG X | 100 | mg | TABLET | QD | ORAL |  |  |  |  | TREATMENT | 2012-01-13 | 2012-01-14 | 1 | 2 |  |
+ABC | EX | ABC7001 | 2 |  |  | DRUG X | 200 | mg | TABLET | QD | ORAL |  |  |  |  | TREATMENT | 2012-01-16 | 2012-01-16 | 4 | 4 |  |
+ABC | EX | ABC7001 | 3 |  |  | DRUG X | 100 | mg | TABLET | QD | ORAL |  |  |  |  | TREATMENT | 2012-01-17 | 2012-01-20 | 5 | 8 |  |
+---
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+ABC | DM | ABC1001 | 2011-01-14
+ABC | DM | ABC2001 | 2011-01-14
+ABC | DM | ABC3001 | 2009-04-20
+ABC | DM | ABC4001 | 2011-01-14
+37841 | DM | 37841001 | 2002-07-01
+37841 | DM | 37841002 | 2002-04-02
+37841 | DM | 37841003 | 2002-05-09
+ABC | DM | ABC5001 | 2012-01-01
+ABC | DM | ABC5002 | 2012-02-01
+ABC | DM | ABC5003 | 2012-03-01
+ABC123 | DM | ABC123-0201 | 2009-02-13
+ABC | DM | ABC7001 | 2012-01-13
+---
+dataset RELREC label="Related Records"
+col STUDYID type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col IDVAR type=Char
+col IDVARVAL type=Char
+col RELTYPE type=Char
+col RELID type=Char
+---
+ABC | EC |  | ECLNKID |  | ONE | 1
+ABC | EX |  | EXLNKID |  | ONE | 1
+---

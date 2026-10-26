@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-ADAM-0500 expect=violation domain=ADLB
+#library-ref standard=adamig version=1-2
+# ALT uses BASETYPE; row 2 has neither BASE nor BASETYPE: 1.2 (p. 47:19-21) covers all records of the PARAM, so it fires (COREJ-ADAM-0238 at 1.3 is silent on the same data). AST never uses BASETYPE: silent.
+#expectViolationCount 1
+dataset ADLB
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL type=Num
+col BASETYPE type=Char
+col BASE type=Num
+---
+S1 | S1-001 | ALT | 10 | A | 10
+S1 | S1-001 | ALT | 12 |  | 
+S1 | S1-001 | AST | 1 |  | 5
+---

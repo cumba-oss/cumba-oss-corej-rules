@@ -1,0 +1,16 @@
+#!RuleTest
+#test COREJ-SDTM-1331 expect=violation domain=DM
+#note "Fold branch (2026-10-25, Message folded added): ARMCD blank on every record and ARMNRS absent -> the collapse decides the rule; one folded dataset finding, not one per record"
+# PIN (lane JA, written before the run, from the Check and the fold doctrine: ENTRY-SCHEMA §Message_Folded).
+#library standard=sdtmig version=3-4
+#expectViolationCount 1
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col ARMCD type=Char
+---
+ABC | DM | 001 | 
+ABC | DM | 002 | 
+ABC | DM | 003 | 
+---

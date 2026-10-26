@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-SDTM-1509 expect=violation domain=HO
+#note "Row 1: HOCAT equals HODECOD ignoring case"
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 1
+dataset HO class="EVENTS" label="Healthcare Encounters"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col HOSEQ type=Num
+col HOTERM type=Char
+col HODECOD type=Char
+col HOCAT type=Char
+---
+S1 | HO | S1-01 | 1 | ER VISIT | EMERGENCY ROOM | emergency room
+S1 | HO | S1-01 | 2 | HOSPITAL | HOSPITAL | UNPLANNED
+---

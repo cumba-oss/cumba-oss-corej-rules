@@ -1,0 +1,46 @@
+Core:
+  Id: "COREJ-ADAM-0003"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when more than one record in ADSL carries the same USUBJID."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "SUBJECT LEVEL ANALYSIS DATASET"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+Check:
+  expression: >-
+    not is_unique_set([USUBJID])
+Outcome:
+  Message: "More than one ADSL record carries this USUBJID; ADSL must hold exactly\
+    \ one record per subject."
+Source:
+  Class: "SUBJECT LEVEL ANALYSIS DATASET"
+  Variable_or_Item: "USUBJID"
+  Plain_Text: "No two ADSL records may carry the same USUBJID."
+  Severity: "Error"
+  Rationale: "Every merge of ADSL onto a BDS dataset assumes it; a duplicated subject\
+    \ silently doubles that subject's rows downstream."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0003"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0003"
+        Version: "1"
+      Version: "1.0"

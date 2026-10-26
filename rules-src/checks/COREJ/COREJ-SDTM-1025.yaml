@@ -1,0 +1,63 @@
+Core:
+  Id: "COREJ-SDTM-1025"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PRTPTNUM is populated and PRTPT is empty or absent\
+  \ on a PR record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PR"
+Requirements:
+  Variables:
+    All:
+    - "PRTPTNUM"
+Check:
+  expression: >-
+    not empty(PRTPTNUM) and empty(PRTPT)
+Outcome:
+  Message: "PRTPTNUM is populated but PRTPT is empty; PRTPTNUM is the numerical version\
+    \ of the planned time point named in PRTPT, so PRTPT must be populated wherever\
+    \ PRTPTNUM is."
+  Message_Folded: "PRTPT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: PRTPTNUM is populated but\
+    \ PRTPT is empty; PRTPTNUM is the numerical version of the planned time point\
+    \ named in PRTPT, so PRTPT must be populated wherever PRTPTNUM is."
+Source:
+  Class: "Interventions"
+  Domain: "PR"
+  Variable: "PRTPT"
+  Plain_Text: "Where PRTPTNUM is populated, PRTPT must be populated."
+  Severity: "Error"
+  Rationale: "Q80: PRTPTNUM is defined as a version of the planned time point PRTPT\
+    \ names, so it presupposes it. PRTPT is the SUBJECT, read ungated with Message\
+    \ folded, which also reports the counterpart's column-presence case. The converse\
+    \ is COREJ-SDTM-1026 (3.4) / 1027 (3.2, 3.3)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1025"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1025"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1025"
+        Version: "1"
+      Version: "1.0"

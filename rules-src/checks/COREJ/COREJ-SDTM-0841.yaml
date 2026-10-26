@@ -1,0 +1,61 @@
+Core:
+  Id: "COREJ-SDTM-0841"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EGTESTCD is populated with a value that is longer\
+  \ than 8 characters, starts with a number, or contains characters other than letters,\
+  \ numbers or underscores."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EG"
+Requirements:
+  Variables:
+    All:
+    - "EGTESTCD:C"
+Check:
+  expression: >-
+    not empty(EGTESTCD) and EGTESTCD !~ /^[A-Za-z_][A-Za-z0-9_]{0,7}$/
+Outcome:
+  Message: "EGTESTCD is longer than 8 characters, starts with a number, or contains\
+    \ characters other than letters, numbers or underscores; EGTESTCD must be a valid\
+    \ short name, because it can be used as a column name when the dataset is transposed."
+Source:
+  Class: "Findings"
+  Domain: "EG"
+  Variable: "EGTESTCD"
+  Plain_Text: "EGTESTCD must be at most 8 characters, must not start with a number,\
+    \ and must contain only letters, numbers and underscores."
+  Severity: "Error"
+  Rationale: "Three explicit cannot clauses, and the cell gives the reason: EGTESTCD\
+    \ becomes a column name under vertical-to-horizontal transposition. The regular\
+    \ expression is the counterpart's: a letter or underscore, then up to seven letters,\
+    \ digits or underscores. VS COREJ-SDTM-0610 is the same shape."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0841"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0841"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0841"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,48 @@
+Core:
+  Id: "COREJ-ADAM-0213"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a BDS variable has a data type (character or numeric)\
+  \ different from the type the CDISC Library defines for it in the Basic Data Structure."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Check:
+  expression: >-
+    not empty(var_type("LIBRARY")) and var_type() != var_type("LIBRARY")
+Outcome:
+  Message: "This variable's data type differs from the type the CDISC Library specifies\
+    \ for it in the Basic Data Structure; it must be Char or Num as the BDS specification\
+    \ gives."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "every variable of Tables 3.3.1.1–3.3.9.x the CDISC Library defines\
+    \ for BDS"
+  Plain_Text: "A standard BDS variable must have the type (Char or Num) its Type column\
+    \ gives."
+  Severity: "Error"
+  Rationale: "A numeric date stored as text cannot be compared or sorted as a date;\
+    \ every timing check on the dataset then reads it wrongly. A numeric companion\
+    \ typed as text defeats the ordering it exists for; AVAL/AVALC, BASE/BASEC and\
+    \ every …CATy/…CAyN pair are type contrasts by design."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0213"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0213"
+        Version: "1"
+      Version: "1.0"

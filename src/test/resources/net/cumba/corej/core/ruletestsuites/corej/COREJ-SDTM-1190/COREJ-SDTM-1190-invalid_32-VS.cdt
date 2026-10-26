@@ -1,0 +1,16 @@
+#!RuleTest
+#test COREJ-SDTM-1190 expect=violation domain=VS
+#note "SDTMIG 3.2 leg (3.2 4.1.4.4): VSDY populated on two records, the dataset carries no VSDTC -> one dataset-level finding."
+#library standard=sdtmig version=3-2
+#expectViolationCount 1
+dataset VS class=FINDINGS label="Vital Signs"
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col VSSEQ    type=Num
+col VSTESTCD type=Char
+col VSDY     type=Num
+---
+S1 | VS | 001 | 1 | SYSBP | 1
+S1 | VS | 001 | 2 | SYSBP | 8
+---

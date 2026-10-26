@@ -1,0 +1,45 @@
+Core:
+  Id: "COREJ-ADAM-0104"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable whose name ends in FN, a numeric flag,\
+  \ is populated with a value other than 0 or 1."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    ends_with(upper(varname()), "FN") and not empty(value()) and value() not in [0, 1]
+Outcome:
+  Message: "This numeric flag (name ending in FN) holds a value other than 0 or 1;\
+    \ a numeric flag may hold only 1 (yes) or 0 (no), or be empty where its scheme\
+    \ allows."
+Source:
+  Class: "ALL"
+  Variable_or_Item: "every variable whose name ends in FN"
+  Plain_Text: "A populated value of a variable whose name ends in FN must be 0 or\
+    \ 1."
+  Severity: "Error"
+  Rationale: "The numeric flag exists to be summed and modelled; a 2 or a −1 corrupts\
+    \ every count."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0104"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0104"
+        Version: "1"
+      Version: "1.0"

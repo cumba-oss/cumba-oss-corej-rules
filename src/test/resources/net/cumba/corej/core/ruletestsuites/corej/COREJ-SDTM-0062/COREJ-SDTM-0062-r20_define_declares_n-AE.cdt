@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SDTM-0062 expect=violation domain=AE
+# P20 PIN (lane P20, written before the run): Q21 (c): Define declares AEPRESP codelist {Y, N, MAYBE}. Y, empty -> clean; N declared -> accepted;
+#   U not declared -> ERROR (row 4); MAYBE declared but not N/U/NA -> ERROR (row 5). Pinned 2.
+#expectViolationCount 2
+#expectViolationAt row=4
+#expectViolationAt row=5
+#define-xml r20-sdtm-0062-define_declares_n.xml
+dataset AE
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col AESEQ   type=Num
+col AETERM  type=Char
+col AEPRESP type=Char
+col AEOCCUR type=Char
+---
+S1 | AE | S1-001 | 1 | HEADACHE | Y | Y
+S1 | AE | S1-001 | 2 | NAUSEA | N | N
+S1 | AE | S1-001 | 3 | RASH |  | 
+S1 | AE | S1-001 | 4 | COUGH | U | U
+S1 | AE | S1-001 | 5 | FEVER | MAYBE | Y
+---

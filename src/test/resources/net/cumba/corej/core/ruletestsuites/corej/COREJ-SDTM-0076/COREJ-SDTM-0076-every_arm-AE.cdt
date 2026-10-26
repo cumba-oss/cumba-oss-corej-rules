@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-0076 expect=violation domain=AE
+#note "SPDEVID empty on rows 1-3 with AERLDEV, AERLPRT and AERLPRC populated in turn (each arm); row 4 SPDEVID populated silent -> 3"
+# PIN (lane X01-AE, written before the run, from the Check and the IG).
+#expectViolationCount 3
+dataset AE
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col SPDEVID type=Char
+col AETERM type=Char
+col AERLDEV type=Char
+col AERLPRT type=Char
+col AERLPRC type=Char
+---
+S1 | AE | S1-001 | 1 |  | SPRAIN | NOT RELATED |  | 
+S1 | AE | S1-001 | 2 |  | SPRAIN |  | Y | 
+S1 | AE | S1-001 | 3 |  | SPRAIN |  |  | N
+S1 | AE | S1-001 | 4 | HipX22 | OSTEOMYELITIS | PROBABLE | N | N
+---

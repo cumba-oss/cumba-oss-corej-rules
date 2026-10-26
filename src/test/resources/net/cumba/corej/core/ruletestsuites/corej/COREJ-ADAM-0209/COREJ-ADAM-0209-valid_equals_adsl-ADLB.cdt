@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-ADAM-0209 expect=noViolation domain=ADLB
+# PHEDT equals PH1EDT/PH2EDT; empty PHEDT exempt.
+dataset ADLB
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL type=Num
+col APHASEN type=Num
+col PHEDT type=Date
+---
+S1 | S1-001 | ALT | 1 | 1 | 2020-01-10
+S1 | S1-001 | ALT | 2 | 2 | 2020-02-10
+S1 | S1-001 | ALT | 3 | 2 | 
+---
+dataset ADSL
+col STUDYID type=Char
+col USUBJID type=Char
+col PH1EDT type=Date
+col PH2EDT type=Date
+---
+S1 | S1-001 | 2020-01-10 | 2020-02-10
+---

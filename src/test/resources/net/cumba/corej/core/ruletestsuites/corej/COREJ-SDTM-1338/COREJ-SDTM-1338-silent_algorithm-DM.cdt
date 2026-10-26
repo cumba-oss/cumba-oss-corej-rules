@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SDTM-1338 expect=noViolation domain=DM
+#note "DMDY -5 before, 3 after RFSTDTC; a partial DMDTC is not judged"
+# PIN (lane FIXL-S, 2026-10-23): derived from the Check and the IG before the run.
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 0
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+col DMDTC type=Char
+col DMDY type=Num
+---
+ABC | DM | 001 | 2020-01-10 | 2020-01-05 | -5
+ABC | DM | 002 | 2020-01-10 | 2020-01-12 | 3
+ABC | DM | 003 | 2020-01-10 | 2020-01 | 5
+---

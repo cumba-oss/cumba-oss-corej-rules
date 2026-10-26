@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-1093 expect=violation domain=AG
+# S07 PIN (lane S07-CM-AG, written before the run): AG twin of COREJ-SDTM-0398-r22_per_record_unit-CM.cdt; the AG rule's Check, Requirements and Outcome are the CM rule's with the AG prefix (compared on gen-0e2), so the pin below carries over unchanged, re-read for AG.
+# P22 PIN (lane P22, written before the run): Follow-up (r1: 3 findings where the Description's 'one finding per variable' gave 2): one variable, AGSTDTC, invalid on
+#   rows 1, 2 and 3 -> if the unit is (record, variable): 3 at rows 1-3; if per variable: 1.
+#expectViolationCount 3
+#expectViolationAt row=1
+#expectViolationAt row=2
+#expectViolationAt row=3
+dataset AG
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col AGSEQ   type=Num
+col AGTRT   type=Char
+col AGSTDTC type=Char
+---
+S1 | AG | S1-001 | 1 | A | 2020-13-01
+S1 | AG | S1-001 | 2 | A | 05JAN2020
+S1 | AG | S1-001 | 3 | A | 2020/01/07
+S1 | AG | S1-001 | 4 | A | 2020-01-07
+---

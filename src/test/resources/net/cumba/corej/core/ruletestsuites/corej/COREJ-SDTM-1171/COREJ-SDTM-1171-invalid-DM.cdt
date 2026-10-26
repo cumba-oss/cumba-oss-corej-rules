@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-1171 expect=violation domain=DM
+#note "Re-id of the source rule's corpus case. Row 2 has ACTARMCD without ACTARM -> fires. Row 1 (ACTARM without ACTARMCD) is the stated converse's state, not this rule's; rows 3/4 are paired."
+#library standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=2 USUBJID=002
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col ACTARMCD type=Char
+col ACTARM type=Char
+---
+S1 | DM | 001 |   | Treatment A
+S1 | DM | 002 | B |
+S1 | DM | 003 | C | Treatment C
+S1 | DM | 004 |   |
+---
+

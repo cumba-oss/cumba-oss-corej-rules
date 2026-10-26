@@ -1,0 +1,62 @@
+Core:
+  Id: "COREJ-SDTM-0240"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when CESTAT is 'NOT DONE' and CEPRESP is not 'Y', including\
+  \ when CEPRESP is empty."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CE"
+Requirements:
+  Variables:
+    All:
+    - "CESTAT:C"
+    - "CEPRESP:C"
+Check:
+  expression: >-
+    CESTAT == "NOT DONE" and CEPRESP != "Y"
+Outcome:
+  Message: "CESTAT is 'NOT DONE' but CEPRESP is not 'Y'; CESTAT records that a question\
+    \ from a prespecified list was not answered, so the record must be a prespecified\
+    \ event with CEPRESP 'Y'."
+Source:
+  Class: "Events"
+  Domain: "CE"
+  Variable: "CEPRESP, CESTAT"
+  Plain_Text: "Where CESTAT = \"NOT DONE\", CEPRESP must be \"Y\"."
+  Severity: "Error"
+  Rationale: "A not-done status describes an unanswered prespecified question; on\
+    \ a record that is not prespecified it describes nothing. Split from COREJ-SDTM-0241\
+    \ by subject (R-5.25: CEPRESP here, CEOCCUR there). Roles: CESTAT is a TRIGGER\
+    \ read by a positive leaf, gated (R-4.11); CEPRESP is the SUBJECT, gated with\
+    \ verdict 2-1′ on COREJ-SDTM-0242 (CE carries CEPRESP wherever it carries CESTAT),\
+    \ whose trigger a \"NOT DONE\" CESTAT implies, over the same scope and packages."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0240"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0240"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0240"
+        Version: "1"
+      Version: "1.0"

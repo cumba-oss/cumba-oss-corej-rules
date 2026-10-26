@@ -1,0 +1,45 @@
+Core:
+  Id: "COREJ-SDTM-0248"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when CETOXGR is populated with a value containing the\
+  \ word 'grade' (in any letter case), such as 'Grade 2' instead of '2'."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CE"
+Requirements:
+  Variables:
+    All:
+    - "CETOXGR"
+Check:
+  expression: >-
+    not empty(CETOXGR) and upper(CETOXGR) =~ /GRADE/
+Outcome:
+  Message: "CETOXGR holds a 'Grade n' phrase; a toxicity grade from a numeric scale\
+    \ must be represented by the number alone (for example '2', not 'Grade 2')."
+Source:
+  Class: "Events"
+  Domain: "CE"
+  Variable: "CETOXGR"
+  Plain_Text: "Where CETOXGR holds a value from a numeric scale, it must contain the\
+    \ number alone, not a Grade n phrase."
+  Severity: "Error"
+  Rationale: "An explicit instruction with a worked counter-example — the AETOXGR\
+    \ sentence, which CE carries in its own cell. Keyed on the word, not on contains\
+    \ a non-digit: a non-numeric scale is legal and a scale name may hold a digit\
+    \ (COREJ-SDTM-0073's reason). CETOXGR is a CE table row in 3.4 only — 3.3's and\
+    \ 3.2's CE tables have none (0 occurrences of CETOXGR in either CE section), so\
+    \ no earlier version applies."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0248"
+        Version: "1"
+      Version: "1.0"

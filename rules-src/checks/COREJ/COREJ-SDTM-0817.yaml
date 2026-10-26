@@ -1,0 +1,98 @@
+Core:
+  Id: "COREJ-SDTM-0817"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when VISITDY is populated, VISITNUM matches a VISITNUM\
+  \ value in the Trial Visits (TV) dataset (the visit is planned), and VISITDY equals\
+  \ the VISITDY of none of TV's records for that visit."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "PE"
+Requirements:
+  Variables:
+    All:
+    - "VISITNUM"
+    - "VISITDY"
+    - "TV.VISITNUM"
+    - "TV.VISITDY"
+  Datasets:
+  - "TV"
+Bindings:
+- name: "$tv_visitnum"
+  expression: "distinct(VISITNUM, domain=\"TV\")"
+- name: "$tv_visitdy"
+  expression: "distinct(VISITDY, domain=\"TV\", group=[VISITNUM])"
+Check:
+  expression: >-
+    not empty(VISITDY) and VISITNUM in $tv_visitnum and VISITDY not in $tv_visitdy
+Outcome:
+  Message: "VISITDY matches the VISITDY of no Trial Visits (TV) record for this VISITNUM;\
+    \ for planned visits, values of VISIT, VISITNUM and VISITDY must be those defined\
+    \ in the Trial Visits dataset."
+Source:
+  Class: "Findings"
+  Domain: "PE"
+  Variable: "VISITNUM, VISITDY, TV.VISITNUM, TV.VISITDY"
+  Plain_Text: "On a PE record whose VISITNUM is a planned visit in the Trial Visits\
+    \ (TV) dataset, a populated VISITDY must equal TV's VISITDY for that visit in\
+    \ at least one of TV's records for it (one per arm where the schedule differs\
+    \ by arm)."
+  Severity: "Error"
+  Rationale: "A planned visit's day is a design fact recorded once, in TV; a PE record\
+    \ that disagrees with it puts the examination at a different planned day than\
+    \ the protocol. Planned is read as VISITNUM present in TV (the counterpart's reading).\
+    \ The VISITDY arm alone is authored: the sentence's VISIT arm (VISIT = TV.VISIT\
+    \ for a planned VISITNUM) is the same constraint over every visit-bearing domain,\
+    \ not authored per domain; its VISITNUM arm is the membership itself. Corrected\
+    \ 2026-10-09, fix pass 3A (R10c M1): corpus rules do test the VISIT arm, at 429bc95a:\
+    \ CDISC-CG0031 (binds SDTMIG 3.2–3.4; every domain but TV; VISIT in TV's VISIT\
+    \ set for an SV-prespecified visit), FDA-SD1023 / PMDA-SD1023 (the (VISIT, VISITNUM)\
+    \ pair in TV's set; FDA 3.1.2–3.4 and SENDIG-AR, PMDA 3.1.2–3.4) and FDA-SD0051\
+    \ / SD0052 with their PMDA twins (VISIT and VISITNUM one-to-one across records,\
+    \ the §4.4.5 bullet \"There should be a one-to-one relationship between values\
+    \ of VISIT and VISITNUM\", 3.4 p. 42:30, which no COREJ entry carries). These\
+    \ are the counterparts a _GENERAL lane ports; none is authored per domain here.\
+    \ not empty(VISITDY) keeps an unpopulated planned day (VISITDY is Perm) from being\
+    \ compared. Skips without TV (S3). Fix pass 3A (lane F3A, 2026-10-09; review R10c\
+    \ H2): TV is \"One Record per Planned Visit per Arm\" where the schedule differs\
+    \ by arm (TV Assumption 1, 3.4 p. 408:48–55). The join on VISITNUM is then n:m:\
+    \ a PE record meets one TV row per arm, and the struck VISITDY != TV.VISITDY fired\
+    \ on every row whose arm's day it did not carry, so conforming data fired. The\
+    \ Check now asks whether some TV row of the visit carries the record's day (none(joined(…\
+    )), spec §6, the CDISC-CG0218 quantifier). Corrected 2026-10-22, 0e fix pass:\
+    \ the joined form reported a failing record once per TV arm row (2 on a two-arm\
+    \ visit) — the engine's finding identity keys on the merged TV cells (FindingIdentity,\
+    \ by design, review batch 2), and the explicit Output variables had been removed.\
+    \ The Check now reads the visit's TV day set per record without merging TV: VISITDY\
+    \ not in $tv_visitdy, $tv_visitdy = distinct(VISITDY, domain=\"TV\", group=[VISITNUM])\
+    \ (spec, distinct row: group= ⇒ each record its group's set). The fix-pass-3A\
+    \ Check was. The Check was."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0817"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0817"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0817"
+        Version: "1"
+      Version: "1.0"

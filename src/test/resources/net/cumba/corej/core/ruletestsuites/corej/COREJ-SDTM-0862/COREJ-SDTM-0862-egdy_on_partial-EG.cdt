@@ -1,0 +1,31 @@
+#!RuleTest
+#test COREJ-SDTM-0862 expect=violation domain=EG
+#note "EGDY populated with a partial EGDTC (row 1) and with a partial RFSTDTC (row 4, S1-002) fires"
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=4
+dataset EG
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col EGSEQ    type=Num
+col EGTESTCD type=Char
+col EGDTC    type=Char
+col EGDY     type=Num
+---
+S1 | EG | S1-001 | 1 | INTP | 2003-11 | 3
+S1 | EG | S1-001 | 2 | INTP | 2003-11 | .
+S1 | EG | S1-001 | 3 | INTP | 2003-11-28 | 1
+S1 | EG | S1-002 | 4 | INTP | 2003-11-28 | 1
+---
+dataset DM
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col RFSTDTC  type=Char
+col RFXSTDTC type=Char
+---
+S1 | DM | S1-001 | 2003-11-28 | 2003-11-28
+S1 | DM | S1-002 | 2003-11 | 2003-11
+---

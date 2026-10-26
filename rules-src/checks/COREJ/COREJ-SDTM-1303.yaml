@@ -1,0 +1,66 @@
+Core:
+  Id: "COREJ-SDTM-1303"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ACTARM is populated, is not 'Screen Failure', 'Not\
+  \ Assigned', 'Not Treated' or 'Unplanned Treatment', and is not a ARM value of the\
+  \ Trial Arms (TA) dataset, in a study whose arms each have at most one branch element\
+  \ in TA."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "ACTARM:C"
+    - "TA.ARM"
+  Datasets:
+  - "TA"
+Bindings:
+- name: "$ta_arm"
+  expression: "distinct(ARM, domain=\"TA\")"
+- name: "$ta_branch_rows"
+  expression: "record_count(domain=\"TA\", filter=(not empty(TABRANCH)))"
+- name: "$ta_branch_arms"
+  expression: "distinct(ARMCD, domain=\"TA\", filter=(not empty(TABRANCH) and not\
+    \ empty(ARMCD)))"
+Check:
+  expression: >-
+    not empty(ACTARM) and ACTARM not in ["Screen Failure", "Not Assigned", "Not Treated",
+    "Unplanned Treatment"] and $ta_branch_rows <= count($ta_branch_arms) and ACTARM not in $ta_arm
+Outcome:
+  Message: "ACTARM is neither a ARM value of the Trial Arms (TA) dataset nor one of\
+    \ 'Screen Failure', 'Not Assigned', 'Not Treated' or 'Unplanned Treatment'; ACTARM\
+    \ must be an arm of TA, or the reserved value SDTMIG 3.2 gives for subjects outside\
+    \ the planned arms."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "ACTARM"
+  Plain_Text: "A populated ACTARM (the actual arm description) is a ARM value of the\
+    \ Trial Arms dataset, or one of the values SDTMIG 3.2 reserves for it (Screen\
+    \ Failure, Not Assigned, Not Treated, Unplanned Treatment); a multistage study\
+    \ is left unchecked."
+  Severity: "Error"
+  Rationale: "SDTMIG 3.2 restricts ACTARM to the arms TA defines, with fixed values\
+    \ for the subjects outside them; any other value names an arm the study does not\
+    \ have. The reserved values are exempted in the IG's exact spelling: a value matching\
+    \ one only when case is ignored is reported here and by the spelling rule (COREJ-SDTM-1172),\
+    \ a double accepted because the spelling rule does not say the value is no arm.\
+    \ SDTMIG 3.3/3.4 reserve no value (an unassigned arm is empty, with ARMNRS), so\
+    \ they are a separate entry (COREJ-SDTM-1307), a difference of intent. Roles:\
+    \ ACTARM the SUBJECT, read by positive leaves (2-2, gated); TA.ARM the KEY of\
+    \ the TA set."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1303"
+        Version: "1"
+      Version: "1.0"

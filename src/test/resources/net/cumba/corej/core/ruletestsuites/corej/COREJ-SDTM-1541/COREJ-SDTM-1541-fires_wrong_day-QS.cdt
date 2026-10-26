@@ -1,0 +1,30 @@
+#!RuleTest
+#test COREJ-SDTM-1541 expect=violation domain=QS
+#note "Row 1: visit 2 is planned on day 7 (arm A) or 14 (arm B), not 8"
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 1
+dataset TV class="TRIAL DESIGN" label="Trial Visits"
+col STUDYID type=Char
+col DOMAIN type=Char
+col VISITNUM type=Num
+col VISIT type=Char
+col VISITDY type=Num
+col ARMCD type=Char
+---
+S1 | TV | 1 | SCREENING | -7 | A
+S1 | TV | 2 | WEEK 1 | 7 | A
+S1 | TV | 2 | WEEK 2 | 14 | B
+---
+
+dataset QS class="FINDINGS" label="Questionnaires"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col QSSEQ type=Num
+col QSTESTCD type=Char
+col VISITNUM type=Num
+col VISITDY type=Num
+---
+S1 | QS | S1-01 | 1 | CGI0201 | 2 | 8
+S1 | QS | S1-01 | 2 | CGI0201 | 1 | -7
+---

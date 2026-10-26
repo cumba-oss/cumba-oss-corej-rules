@@ -1,0 +1,30 @@
+#!RuleTest
+#test COREJ-SDTM-1324 expect=violation domain=DM
+#note "Subject 003 fires; 001 = latest EXENDTC; 002 = latest EXSTDTC (EXENDTC missing). (SDTMIG 3.3 leg; FIXL-S D33 M5, pin carried from the 3.4 case: the Check reads no version-dependent list here)"
+#library-ref standard=sdtmig version=3-3
+#expectViolationCount 1
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RFXENDTC type=Char
+---
+ABC | DM | 001 | 2006-02-10
+ABC | DM | 002 | 2006-01-15
+ABC | DM | 003 | 2006-01-20
+---
+
+dataset EX label="Exposure"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col EXSEQ type=Char
+col EXTRT type=Char
+col EXSTDTC type=Char
+col EXENDTC type=Char
+---
+ABC | EX | 001 | 1 | DRUG A | 2006-01-12 | 2006-01-18
+ABC | EX | 001 | 2 | DRUG A | 2006-01-19 | 2006-02-10
+ABC | EX | 002 | 1 | PLACEBO | 2006-01-15 | 
+ABC | EX | 003 | 1 | DRUG A | 2006-01-16 | 2006-01-30
+---

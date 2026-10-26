@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-0121 expect=violation domain=CM
+# R12 probe at SDTMIG 3-2. --STRTPT/--ENRTPT over BEFORE/ONGOING, ONGOING/AFTER, U/UNKNOWN, DURING/DURING-AFTER, COINCIDENT/U -> expect 3 (STRTPT ONGOING rejected, ENRTPT ONGOING accepted).
+#library standard=sdtmig version=3-2
+#expectViolationCount 3
+dataset CM
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CMSEQ type=Num
+col CMSTRTPT type=Char
+col CMENRTPT type=Char
+---
+S1 | CM | S1-001 | 1 | BEFORE | ONGOING
+S1 | CM | S1-001 | 2 | ONGOING | AFTER
+S1 | CM | S1-001 | 3 | U | UNKNOWN
+S1 | CM | S1-001 | 4 | DURING | DURING/AFTER
+S1 | CM | S1-001 | 5 | COINCIDENT | U
+---

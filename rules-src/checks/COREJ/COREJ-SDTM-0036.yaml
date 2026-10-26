@@ -1,0 +1,58 @@
+Core:
+  Id: "COREJ-SDTM-0036"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable of the AE dataset is one of AEOCCUR,\
+  \ AESTAT or AEREASND."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+Check:
+  expression: >-
+    upper(varname()) in ["AEOCCUR", "AESTAT", "AEREASND"]
+Outcome:
+  Message: "This variable is one of AEOCCUR, AESTAT and AEREASND; these qualifiers\
+    \ are not permitted in AE because the AE domain holds only records for adverse\
+    \ events that actually occurred, so the column must be removed."
+Source:
+  Class: "Events"
+  Domain: "AE"
+  Variable: "AEOCCUR, AESTAT, AEREASND"
+  Plain_Text: "The AE dataset must not contain AEOCCUR, AESTAT or AEREASND."
+  Severity: "Error"
+  Rationale: "One of the few unhedged prohibitions in the IG, with its reason stated:\
+    \ an AE record exists only for an event that occurred, so a did-not-occur / not-done\
+    \ qualifier is semantically impossible. REF-17's \"generally not used\" cap (BE,\
+    \ DS, HO, DV) does not reach \"not permitted\". Presence of the column is the\
+    \ violation, not population — an all-empty AESTAT column is still forbidden. The\
+    \ sentence's \"the only qualifiers\" claim is false (sweep AE-1) but the prohibition\
+    \ does not depend on it."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0036"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0036"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0036"
+        Version: "1"
+      Version: "1.0"

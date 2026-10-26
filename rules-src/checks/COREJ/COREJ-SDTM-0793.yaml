@@ -1,0 +1,61 @@
+Core:
+  Id: "COREJ-SDTM-0793"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when PETESTCD is 'PHYSEXAM' and PETEST is populated\
+  \ with a value other than 'Physical Examination' (ignoring letter case)."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PE"
+Requirements:
+  Variables:
+    All:
+    - "PETESTCD:C"
+    - "PETEST"
+Check:
+  expression: >-
+    PETESTCD == "PHYSEXAM" and not empty(PETEST) and upper(PETEST) != "PHYSICAL EXAMINATION"
+Outcome:
+  Message: "PETESTCD is 'PHYSEXAM' but PETEST is not 'Physical Examination'; when\
+    \ the results of the entire physical examination are represented in one record,\
+    \ PETESTCD should be 'PHYSEXAM' and PETEST 'Physical Examination'."
+Source:
+  Class: "Findings"
+  Domain: "PE"
+  Variable: "PETEST"
+  Plain_Text: "Where PETESTCD is \"PHYSEXAM\" — the code the IG names for the record\
+    \ representing the entire physical examination — PETEST should be \"Physical Examination\"\
+    ."
+  Severity: "Warning"
+  Rationale: "The IG names the whole-examination record's code and name, once in each\
+    \ cell; a \"PHYSEXAM\" record labelled otherwise breaks the transposed column\
+    \ label and hides the summary row from a consumer filtering by name. Whether a\
+    \ record really represents the entire examination is not observable (COREJ-SDTM-0795);\
+    \ the code is the observable half, so this rule reads \"PHYSEXAM\" as the IG's\
+    \ marker of that record. Letter case is not compared (the IG writes the name in\
+    \ title case; §4.1's upper-case convention exempts --TEST). An empty PETEST is\
+    \ not reported here (PETEST is Core Req; its population is a general constraint).\
+    \ SDTMIG 3.2 gets no item: its PETESTCD cell names no \"PHYSEXAM\" and the string\
+    \ occurs nowhere in the 3.2 guide."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0793"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0793"
+        Version: "1"
+      Version: "1.0"

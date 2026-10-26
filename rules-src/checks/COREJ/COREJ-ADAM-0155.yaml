@@ -1,0 +1,54 @@
+Core:
+  Id: "COREJ-ADAM-0155"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a BDS dataset contains TRTPGy and TRTPGyN for the\
+  \ same pooling scheme and, on a record, one of the two is populated while the other\
+  \ is empty."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "TRTPGy"
+    - "TRTPGyN"
+Check:
+  expression: >-
+    not empty(TRTPGy) and empty(TRTPGyN) or empty(TRTPGy) and not empty(TRTPGyN)
+Outcome:
+  Message: "On this record only one of TRTPGy and TRTPGyN is populated; when both\
+    \ variables are present they must be populated together or both left empty."
+wildcards:
+  "y":
+    min: 1
+    max: 99
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "TRTPGy, TRTPGyN"
+  Plain_Text: "Where a BDS dataset carries TRTPGy and TRTPGyN for the same pooling\
+    \ scheme, on each record both must be populated or both empty."
+  Severity: "Error"
+  Rationale: "A populated TRTPGy with an empty TRTPGyN, or the reverse, is one half\
+    \ of a fact; an analysis by either variable silently loses the record."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0155"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0155"
+        Version: "1"
+      Version: "1.0"

@@ -55,14 +55,20 @@ class PreciseTiesRosterTest
                     Map.entry("CDISC-SEND-0306 $pool_latest_exendtc", 2),
                     Map.entry("CDISC-SEND-0306 $pool_latest_exstdtc", 2),
                     Map.entry("CDISC-SEND-0306 $last_exendtc", 1),
-                    Map.entry("CDISC-SEND-0306 $last_exstdtc", 1)));
+                    Map.entry("CDISC-SEND-0306 $last_exstdtc", 1),
+                    // COREJ landing: the DM ports of CDISC-CG0148 / CG0147 (catalog DM.md,
+                    // "kept the check and its bindings") carry the same precise ties.
+                    Map.entry("COREJ-SDTM-1323 $min_ex_exstdtc", 1),
+                    Map.entry("COREJ-SDTM-1324 $max_ex_exendtc", 1),
+                    Map.entry("COREJ-SDTM-1324 $max_ex_exstdtc", 1)));
 
     /**
-     * The twenty calls the plan's §4.2 names, plus three since 2026-10-17: the -B arms
-     * CDISC-SEND-0305-B / 0306-B copy their -A siblings' bindings (owner batch 11 #42 (b) by
-     * precedent).
+     * The twenty calls the plan's §4.2 names, plus three since 2026-10-17 and three COREJ calls
+     * since 2026-10-25 (the DM ports 1323 / 1324): the -B arms CDISC-SEND-0305-B / 0306-B copy
+     * their -A siblings' bindings (owner batch 11 #42 (b) by precedent).
      */
-    private static final int EXPECTED_PRECISE_CALLS = 23;
+    private static final int EXPECTED_PRECISE_CALLS = 26; // 23 -> 26, COREJ landing 2026-10-25
+                                                          // (1323 / 1324)
 
     /**
      * The one date-extreme call WITHOUT {@code ties=} in a rule that also carries a precise one:

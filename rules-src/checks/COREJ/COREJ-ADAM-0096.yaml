@@ -1,0 +1,44 @@
+Core:
+  Id: "COREJ-ADAM-0096"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable whose name ends in DTF, a date imputation\
+  \ flag, is populated with a value other than 'Y', 'M' or 'D'."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    ends_with(upper(varname()), "DTF") and not empty(value()) and value() not in ["Y", "M", "D"]
+Outcome:
+  Message: "This date imputation flag (name ending in DTF) holds a value other than\
+    \ 'Y', 'M' or 'D'; it must be 'Y' (year imputed), 'M' (month imputed) or 'D' (day\
+    \ imputed), or empty when nothing was imputed."
+Source:
+  Class: "ALL"
+  Variable_or_Item: "*DTF"
+  Plain_Text: "A populated date imputation flag must be Y, M or D."
+  Severity: "Error"
+  Rationale: "The flag's value is the level of imputation; any other value says nothing\
+    \ a reviewer can use."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0096"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0096"
+        Version: "1"
+      Version: "1.0"

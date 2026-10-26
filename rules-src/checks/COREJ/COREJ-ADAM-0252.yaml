@@ -1,0 +1,58 @@
+Core:
+  Id: "COREJ-ADAM-0252"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a BDS dataset contains one of the numeric companions\
+  \ PARCATyN, AVALCAyN, BASECAyN, CHGCATyN, PCHGCAyN, SHIFTyN, BCHGCAyN, PBCHGCyN,\
+  \ CRITyFN or MCRITyMN but not the variable it represents (PARCATy, AVALCATy, BASECATy,\
+  \ CHGCATy, PCHGCATy, SHIFTy, BCHGCATy, PBCHGCAy, CRITyFL or MCRITyML respectively)\
+  \ of the same index."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Check:
+  expression: >-
+    var_exists("PARCATyN") and not var_exists("PARCATy") or var_exists("AVALCAyN") and not
+    var_exists("AVALCATy") or var_exists("BASECAyN") and not var_exists("BASECATy") or
+    var_exists("CHGCATyN") and not var_exists("CHGCATy") or var_exists("PCHGCAyN") and not
+    var_exists("PCHGCATy") or var_exists("SHIFTyN") and not var_exists("SHIFTy") or
+    var_exists("BCHGCAyN") and not var_exists("BCHGCATy") or var_exists("PBCHGCyN") and not
+    var_exists("PBCHGCAy") or var_exists("CRITyFN") and not var_exists("CRITyFL") or
+    var_exists("MCRITyMN") and not var_exists("MCRITyML")
+Outcome:
+  Message: "A numeric companion (PARCATyN, AVALCAyN, BASECAyN, CHGCATyN, PCHGCAyN,\
+    \ SHIFTyN, BCHGCAyN, PBCHGCyN, CRITyFN or MCRITyMN) is present without the variable\
+    \ it represents (PARCATy, AVALCATy, BASECATy, CHGCATy, PCHGCATy, SHIFTy, BCHGCATy,\
+    \ PBCHGCAy, CRITyFL or MCRITyML); a numeric companion cannot be present unless\
+    \ its variable is also present."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "PARCATyN/PARCATy, AVALCAyN/AVALCATy, BASECAyN/BASECATy, CHGCATyN/CHGCATy,\
+    \ PCHGCAyN/PCHGCATy, SHIFTyN/SHIFTy, BCHGCAyN/BCHGCATy, PBCHGCyN/PBCHGCAy, CRITyFN/CRITyFL,\
+    \ MCRITyMN/MCRITyML"
+  Plain_Text: "None of these ten numeric companions may be present in a BDS dataset\
+    \ unless the variable it represents, of the same index, is present."
+  Severity: "Error"
+  Rationale: "A numeric companion is a representation of its partner; alone it is\
+    \ a column of codes whose decode is nowhere in the submission."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0252"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0252"
+        Version: "1"
+      Version: "1.0"

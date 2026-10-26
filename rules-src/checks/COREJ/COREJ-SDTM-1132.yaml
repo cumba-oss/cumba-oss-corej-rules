@@ -1,0 +1,81 @@
+Core:
+  Id: "COREJ-SDTM-1132"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when, within one arm of the Trial Arms (TA) dataset,\
+  \ the records carrying one EPOCH value are not one consecutive run of the arm's\
+  \ elements in TAETORD order."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TA"
+Requirements:
+  Variables:
+    All:
+    - "ARMCD"
+    - "TAETORD"
+    - "EPOCH"
+Bindings:
+- name: "$epoch_runs"
+  expression: "collapse_runs(sequence(EPOCH, group=[ARMCD], by=[asc(TAETORD)], filter=(not\
+    \ empty(EPOCH))))"
+- name: "$epochs"
+  expression: "distinct(EPOCH, group=[ARMCD], filter=(not empty(EPOCH)))"
+Check:
+  expression: >-
+    count($epoch_runs) != count($epochs)
+Outcome:
+  Message: "An EPOCH value of this arm (ARMCD) recurs after another epoch in TAETORD\
+    \ order; values of EPOCH must be different for different epochs, so each epoch\
+    \ needs its own name (for example TREATMENT 1, TREATMENT 2)."
+  Output_Variables:
+  - "ARMCD"
+  - "TAETORD"
+Source:
+  Class: "Trial Design"
+  Domain: "TA"
+  Variable: "EPOCH"
+  Plain_Text: "Different epochs carry different EPOCH values; so within one arm, in\
+    \ TAETORD order, the records with one EPOCH value are consecutive — a value that\
+    \ recurs after another epoch has intervened names two epochs with one name."
+  Severity: "Error"
+  Rationale: "The IG's own illustration is the shape: three treatment epochs separated\
+    \ by washouts may not all be called TREATMENT. An epoch is a period of the arm,\
+    \ so within an arm its elements are consecutive in TAETORD order; a value that\
+    \ resumes after another value has intervened is therefore two epochs under one\
+    \ name. One epoch over several consecutive elements is no finding — TA Example\
+    \ Trial 4's TREATMENT spans eight alternating treatment and rest elements. The\
+    \ order is TAETORD's, never the file's. The verdict is per arm, so every record\
+    \ of the arm is reported. An empty EPOCH is not a value of its own (EPOCH is Req;\
+    \ its emptiness is another rule's). Walked: 3.4 TA Example Trials 1–7 (pp. 389–\
+    402) — every arm's epochs are consecutive; no finding. Roles: EPOCH the SUBJECT,\
+    \ ARMCD and TAETORD KEYs — all Req in TA, gated (verdict 2-1′, the presence rules\
+    \ report them)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1132"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1132"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1132"
+        Version: "1"
+      Version: "1.0"

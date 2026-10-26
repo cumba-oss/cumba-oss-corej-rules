@@ -1,0 +1,28 @@
+#!RuleTest
+#test COREJ-SDTM-0326 expect=noViolation domain=DM
+# P20 PIN (lane P20, written before the run): every dead subject has DTHFL Y -> clean.
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col DTHFL   type=Char
+---
+S1 | DM | S1-001 | Y
+S1 | DM | S1-002 | Y
+S1 | DM | S1-003 | 
+---
+
+dataset DS
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col DSSEQ   type=Num
+col DSTERM  type=Char
+col DSDECOD type=Char
+col DSCAT   type=Char
+---
+S1 | DS | S1-001 | 1 | INFORMED CONSENT OBTAINED | INFORMED CONSENT OBTAINED | PROTOCOL MILESTONE
+S1 | DS | S1-001 | 2 | DEATH | DEATH | DISPOSITION EVENT
+S1 | DS | S1-002 | 1 | DEATH | DEATH | DISPOSITION EVENT
+S1 | DS | S1-003 | 1 | COMPLETED | COMPLETED | DISPOSITION EVENT
+---

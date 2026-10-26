@@ -1,0 +1,80 @@
+Core:
+  Id: "COREJ-SDTM-0387"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when CMCLAS or CMCLASCD is 'MULTIPLE' and the subject\
+  \ has no supplemental qualifier record for CM in SUPPCM (or the submission has no\
+  \ SUPPCM dataset)."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "CM"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    Any:
+    - "CMCLAS:C"
+    - "CMCLASCD:C"
+Bindings:
+- name: "$suppcm_cm_subjects"
+  expression: "distinct(USUBJID, domain=\"SUPPCM\", filter=(RDOMAIN == \"CM\"))"
+Check:
+  expression: >-
+    (CMCLAS == "MULTIPLE" or CMCLASCD == "MULTIPLE") and USUBJID not in $suppcm_cm_subjects
+Outcome:
+  Message: "CMCLAS or CMCLASCD is 'MULTIPLE' but the subject has no SUPPCM record\
+    \ to hold the individual class values; when a medication is coded to multiple\
+    \ classes, the value 'MULTIPLE' is used and the individual responses should be\
+    \ stored in SUPPCM."
+Source:
+  Class: "Interventions"
+  Domain: "CM"
+  Variable: "CMCLAS, CMCLASCD"
+  Plain_Text: "Where CMCLAS or CMCLASCD is \"MULTIPLE\" because the medication was\
+    \ coded to several classes, the individual classes should be stored in SUPPCM."
+  Severity: "Warning"
+  Rationale: "\"MULTIPLE\" stands in for values stored elsewhere; with no SUPPCM record\
+    \ the classes it stands for are lost. Subject-level, deliberately. §4.2.8.3 only\
+    \ recommends that the SUPP-- QNAM reference the variable with an appended number\
+    \ or letter, and a SUPPCM record may point at its parent through any IDVAR, so\
+    \ neither the QNAM nor the IDVAR is a sound key; the rule fires only when the\
+    \ subject has no SUPPCM record for CM at all — sound, and underreporting a subject\
+    \ whose other SUPPCM records exist. With no SUPPCM dataset in the submission the\
+    \ binding is the empty set (Distinct, an absent domain= dataset … answer[s] the\
+    \ empty list, cumba-corej@d63744d0), so the rule reports there too; SUPPCM is\
+    \ therefore not declared in Requirements.Datasets — the rule speaks when it is\
+    \ absent (R-4.28 (c)). The \"or omit CMCLAS\" alternative is a column that is\
+    \ not there, which never fires. One rule for both variables (R-5.25 reason 1:\
+    \ a record coded to multiple classes carries \"MULTIPLE\" in both, and its classes\
+    \ are lost once). CMCLAS/CMCLASCD are TRIGGERs read by positive leaves, one Any\
+    \ group (R-4.29)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0387"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0387"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0387"
+        Version: "1"
+      Version: "1.0"

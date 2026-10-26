@@ -1,0 +1,40 @@
+Core:
+  Id: "COREJ-ADAM-0051"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a dataset of subclass TIME-TO-EVENT is declared\
+  \ in define.xml with a class other than BASIC DATA STRUCTURE."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    define_available() and "TIME-TO-EVENT" in upper(ds_subclass("DEFINE")) and not
+    empty(ds_class("DEFINE")) and upper(ds_class("DEFINE")) not in ["BASIC DATA STRUCTURE",
+    "MEDICAL DEVICE BASIC DATA STRUCTURE"]
+Outcome:
+  Message: "This time-to-event dataset is declared with a class other than BASIC DATA\
+    \ STRUCTURE; a dataset in the SubClass TIME-TO-EVENT must have the Class BASIC\
+    \ DATA STRUCTURE."
+Source:
+  Class: "ALL"
+  Variable_or_Item: "(dataset metadata: Class, SubClass)"
+  Plain_Text: "A dataset of SubClass TIME-TO-EVENT must have the Class BASIC DATA\
+    \ STRUCTURE."
+  Severity: "Error"
+  Rationale: "A TTE dataset is a BDS dataset with an event-time parameter; declared\
+    \ under another class it escapes every BDS rule, which is what \"meet all the\
+    \ principles of that class\" forbids."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0051"
+        Version: "1"
+      Version: "1.0"

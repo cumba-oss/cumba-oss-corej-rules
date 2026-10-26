@@ -1,0 +1,25 @@
+#!RuleTest
+#test COREJ-SDTM-0924 expect=noViolation domain=SU
+# S08 PIN (lane S08-SU-PR, written before the run): SU twin of CM COREJ-SDTM-0400-iso_unknown_hour-CM.cdt; the SU rule's Check, Requirements, Bindings, Match_Datasets and fold keys are the CM rule's with the SU prefix (compared on gen-0e2), so the pin below carries over, re-read for SU.
+#note "SDTMIG 3.4 §4.4.2 (p. 40): 2003-12-15T-:15 has a complete date part; its study day against RFSTDTC 2003-12-10 is 6 -> silent"
+# PIN (lane S07-SU-AG, written before the run): date part 2003-12-15, RFSTDTC 2003-12-10 -> day 6 = STDY -> 0.
+#expectViolationCount 0
+dataset SU
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col SUSEQ    type=Num
+col SUTRT    type=Char
+col SUSTDTC  type=Char
+col SUSTDY   type=Num
+---
+S1 | SU | S1-001 | 1 | A | 2003-12-15T-:15 | 6
+---
+dataset DM
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col RFSTDTC  type=Char
+---
+S1 | DM | S1-001 | 2003-12-10
+---

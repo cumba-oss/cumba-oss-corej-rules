@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-0745 expect=violation domain=LB
+#note "LBPDUR -PT24H is negative, PT.5H lacks the leading zero -> 2; PT24H (Example 1 row 9) and P4.5W silent"
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset LB
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col LBSEQ    type=Num
+col LBTESTCD type=Char
+col LBPDUR   type=Char
+---
+S1 | LB | S1-001 | 1 | PROT | -PT24H
+S1 | LB | S1-001 | 2 | PROT | PT.5H
+S1 | LB | S1-001 | 3 | PROT | PT24H
+S1 | LB | S1-001 | 4 | PROT | P4.5W
+---

@@ -1,0 +1,56 @@
+Core:
+  Id: "COREJ-SDTM-1090"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AGREASND is populated and AGSTAT is not 'NOT DONE'\
+  \ on the AG record, including when AGSTAT is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AG"
+Requirements:
+  Variables:
+    All:
+    - "AGREASND"
+Check:
+  expression: >-
+    not empty(AGREASND) and AGSTAT != "NOT DONE"
+Outcome:
+  Message: "AGREASND is populated but AGSTAT is not 'NOT DONE'; AGREASND gives the\
+    \ reason a response to the question about the agent was not collected and is used\
+    \ in conjunction with AGSTAT when its value is 'NOT DONE'."
+Source:
+  Class: "Interventions"
+  Domain: "AG"
+  Variable: "AGREASND, AGSTAT"
+  Plain_Text: "Where AGREASND is populated, AGSTAT must be \"NOT DONE\"."
+  Severity: "Error"
+  Rationale: "\"Used in conjunction with AGSTAT when value is \"NOT DONE\"\" pins\
+    \ the dependency: a reason not done on a record that was done is a within-row\
+    \ contradiction. The converse (NOT DONE requires a reason) is not a rule: Assumption\
+    \ 4c says AGREASND could be used. Roles: AGREASND a TRIGGER read by a positive\
+    \ leaf, gated; AGSTAT the condition, whose absent reading is intended — a reason\
+    \ with no AGSTAT column to explain is the violation — verdict 1, read ungated\
+    \ (the Interventions precedent COREJ-SDTM-0392; Q127 asks whether this shape or\
+    \ the VS/CE gated-subject-plus-sister shape becomes the one shape, and is open\
+    \ — listed in the lane report); its leaf is !=, so nothing folds."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1090"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1090"
+        Version: "1"
+      Version: "1.0"

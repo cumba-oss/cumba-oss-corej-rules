@@ -1,0 +1,62 @@
+Core:
+  Id: "COREJ-SDTM-0128"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when EGSTRESN is populated and EGSTRESU is empty or\
+  \ absent."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EG"
+Requirements:
+  Variables:
+    All:
+    - "EGSTRESN"
+Check:
+  expression: >-
+    not empty(EGSTRESN) and empty(EGSTRESU)
+Outcome:
+  Message: "EGSTRESU is empty although EGSTRESN is populated; a populated EGSTRESN\
+    \ should carry its unit in EGSTRESU."
+  Message_Folded: "EGSTRESU absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: EGSTRESU is empty although\
+    \ EGSTRESN is populated; a populated EGSTRESN should carry its unit in EGSTRESU."
+Source:
+  Class: "Findings"
+  Domain: "EG"
+  Variable: "EGSTRESU, EGSTRESN"
+  Plain_Text: "Where EGSTRESN is populated, EGSTRESU must be populated."
+  Severity: "Warning"
+  Rationale: "A numeric ECG measurement without a unit is uninterpretable. The IG\
+    \ states this by worked example rather than as a dependency, which is what keeps\
+    \ the severity below ERROR. The standardized half of the COREJ-SDTM-0012 constraint,\
+    \ made its own rule so that each rule has one live fold trigger (R-4.29)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0128"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0128"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0128"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,62 @@
+Core:
+  Id: "COREJ-SDTM-0647"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when VSTPTNUM is populated and VSTPT is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "VS"
+Requirements:
+  Variables:
+    All:
+    - "VSTPTNUM"
+Check:
+  expression: >-
+    not empty(VSTPTNUM) and empty(VSTPT)
+Outcome:
+  Message: "VSTPTNUM is populated but VSTPT is empty; VSTPTNUM is the numerical version\
+    \ of the planned time point name in VSTPT, so VSTPT must be populated wherever\
+    \ VSTPTNUM is."
+  Message_Folded: "VSTPT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: VSTPTNUM is populated but\
+    \ VSTPT is empty; VSTPTNUM is the numerical version of the planned time point\
+    \ name in VSTPT, so VSTPT must be populated wherever VSTPTNUM is."
+Source:
+  Class: "Findings"
+  Domain: "VS"
+  Variable: "VSTPT"
+  Plain_Text: "Where VSTPTNUM is populated, VSTPT must be populated."
+  Severity: "Error"
+  Rationale: "Q80: VSTPTNUM is defined as a version of VSTPT, so it presupposes it.\
+    \ VSTPT is the SUBJECT, read ungated with Message folded, which also reports CDISC-CG0661's\
+    \ column-presence case. The converse is COREJ-SDTM-0648 (3.4) / 0649 (3.2, 3.3),\
+    \ from §4.4.10."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0647"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0647"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0647"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-1170 expect=noViolation domain=DM
+#note "SDTMIG 3.4 §5.2 DM Example 2 (all 5 rows): screen failure, not assigned and assigned-not-treated subjects carry empty codes with empty descriptions -> silent."
+#library standard=sdtmig version=3-4
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col ARMCD type=Char
+col ARM type=Char
+col ACTARMCD type=Char
+col ACTARM type=Char
+col ARMNRS type=Char
+col ACTARMUD type=Char
+---
+ABC | DM | 001 | A | Drug A | A | Drug A | |
+ABC | DM | 002 | B | Drug B | B | Drug B | |
+ABC | DM | 003 |   |        |   |        | SCREEN FAILURE |
+ABC | DM | 004 |   |        |   |        | NOT ASSIGNED |
+ABC | DM | 005 | A | Drug A |   |        | ASSIGNED, NOT TREATED |
+---
+

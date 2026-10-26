@@ -1,0 +1,56 @@
+Core:
+  Id: "COREJ-SDTM-1171"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ACTARMCD is populated and ACTARM is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "ACTARMCD"
+Check:
+  expression: >-
+    not empty(ACTARMCD) and empty(ACTARM)
+Outcome:
+  Message: "ACTARM is empty although ACTARMCD is populated; ACTARM and ACTARMCD form\
+    \ a one-to-one pair, so a populated ACTARMCD needs the description of the same\
+    \ arm in ACTARM."
+  Message_Folded: "ACTARM absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: ACTARM is empty although\
+    \ ACTARMCD is populated; ACTARM and ACTARMCD form a one-to-one pair, so a populated\
+    \ ACTARMCD needs the description of the same arm in ACTARM."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "ACTARM, ACTARMCD"
+  Plain_Text: "A DM record whose actual arm code (ACTARMCD) is populated also carries\
+    \ the description of that arm in ACTARM, so that the one-to-one pairing of arm\
+    \ code and arm description holds for the actual arm."
+  Severity: "Error"
+  Rationale: "COREJ-SDTM-1170 for the actual arm: an actual arm code with no description\
+    \ breaks the pairing the IG extends to ACTARM/ACTARMCD. Roles: ACTARM the SUBJECT,\
+    \ read ungated (verdict 2-1, folded); ACTARMCD a TRIGGER read by a positive leaf\
+    \ (2-2, in Variables.All)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1171"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1171"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,16 @@
+#!RuleTest
+#test COREJ-SDTM-0139 expect=skipped domain=MH
+# FIX-JB re-pin 2026-10-26 (J-b scenario run): expect=skipped. EB4 (meta PLAN-bugfix-engine-leftovers, cumba-corej a5516b22; EB-Q1 (c), owner 2026-10-24) skips an unguarded Define reader by provider need on every path, so without a Define-XML this rule is SKIPPED, not executed-and-silent. No define_available() arm: MH names no dictionary (Controlled Terms "*", Assumption 2c "If the sponsor codes"), so without the Define-XML MedDRA declaration the rule has nothing to decide.
+# (superseded by EB4) P20 PIN (lane P20, written before the run): Same root as 0268/no_define (run r2): a row-path rule with a var_*("DEFINE") read RUNS without a Define-XML; the
+#   MedDRA gate reads empty -> no finding (executed, not skipped).
+#dictionaries dummy
+dataset MH
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col MHSEQ   type=Num
+col MHTERM  type=Char
+col MHDECOD type=Char
+---
+S1 | MH | S1-001 | 1 | HEADACHE | Headach
+---

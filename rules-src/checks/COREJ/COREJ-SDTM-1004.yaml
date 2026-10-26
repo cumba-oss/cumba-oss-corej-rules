@@ -1,0 +1,59 @@
+Core:
+  Id: "COREJ-SDTM-1004"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when PRSCAT is populated with a value equal, ignoring\
+  \ letter case, to 'PR', to the domain's name ('PROCEDURES') or to PRDECOD."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PR"
+Requirements:
+  Variables:
+    All:
+    - "PRSCAT"
+Check:
+  expression: >-
+    not empty(PRSCAT) and (upper(PRSCAT) in ["PR", "PROCEDURES"] or upper(PRSCAT) == upper(PRDECOD))
+Outcome:
+  Message: "PRSCAT merely restates the domain or PRDECOD; values for PRSCAT should\
+    \ not be redundant with the domain name or the dictionary classification provided\
+    \ by PRDECOD."
+Source:
+  Class: "Interventions"
+  Domain: "PR"
+  Variable: "PRSCAT"
+  Plain_Text: "PRSCAT should not equal the domain code PR, the domain's name, or the\
+    \ standardized procedure name in PRDECOD."
+  Severity: "Warning"
+  Rationale: "The PRSCAT half of COREJ-SDTM-1003, split by subject column (R-5.25);\
+    \ the same reading, no PRTRT arm."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1004"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1004"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1004"
+        Version: "1"
+      Version: "1.0"

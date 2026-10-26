@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-SDTM-0615 expect=violation domain=VS
+#note "Row 1: VSSTRESC 154 but VSSTRESN 145 (SDTMIG 3.4: VSSTRESN is copied in numeric format from VSSTRESC)."
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset VS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col VSSEQ type=Num
+col VSTESTCD type=Char
+col VSSTRESC type=Char
+col VSSTRESN type=Num
+---
+ABC | VS | ABC-001-001 | 1 | SYSBP | 154 | 145
+ABC | VS | ABC-001-001 | 2 | SYSBP | 34.7 | 34.7
+---

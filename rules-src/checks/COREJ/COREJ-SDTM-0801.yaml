@@ -1,0 +1,44 @@
+Core:
+  Id: "COREJ-SDTM-0801"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when PESTRESC is populated and PEORRES is empty or absent\
+  \ on a PE record."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PE"
+Requirements:
+  Variables:
+    All:
+    - "PESTRESC"
+Check:
+  expression: >-
+    empty(PEORRES) and not empty(PESTRESC)
+Outcome:
+  Message: "PESTRESC is populated but PEORRES is empty; where PEORRES is empty, PESTRESC\
+    \ should be empty too."
+  Keep_Row_Findings:
+  - "PEORRES"
+Source:
+  Class: "Findings"
+  Domain: "PE"
+  Variable: "PESTRESC"
+  Plain_Text: "Where PEORRES is empty, PESTRESC should be empty."
+  Severity: "Warning"
+  Rationale: "COREJ-SDTM-0800's constraint as SDTMIG 3.2 words it, one rung lower;\
+    \ a separate entry because one entry carries one severity (the COREJ-SDTM-0510/0511\
+    \ precedent). Same roles: PEORRES verdict 1, ungated in Keep row findings."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0801"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-0101 expect=violation domain=AE
+#note "Dummy MedDRA: row 1 AEBODSYS=Gastrointestinal disorders is a valid SOC; row 2 AEBODSYS=Stomach problems is not a valid SOC; row 3 AEBODSYS empty is not judged -> 1 (row 2)"
+# PIN (lane X01-AE, written before the run, from the Check and the IG).
+#dictionaries dummy
+#expectViolationCount 1
+dataset AE
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEDECOD type=Char
+col AEBODSYS type=Char
+---
+S1 | AE | S1-001 | 1 | HEADACHE | Headache | Gastrointestinal disorders
+S1 | AE | S1-001 | 2 | HEADACHE | Headache | Stomach problems
+S1 | AE | S1-001 | 3 | NAUSEA | Nausea | 
+---

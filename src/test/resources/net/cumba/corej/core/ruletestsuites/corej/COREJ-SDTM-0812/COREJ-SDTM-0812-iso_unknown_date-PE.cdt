@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SDTM-0812 expect=noViolation domain=PE
+#note "SDTMIG 3.4 4.4.2 table row 6: unknown date with known hour and minute: -----T07:15 -> silent"
+# PIN (lane S04-PE, written before the run, from the Check and the IG).
+# Known engine defect D1 (invalid_date): expected to FAIL; the pin follows the IG, not the engine (FOUND-WRONG).
+#runLevel Info
+#expectViolationCount 0
+dataset PE
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col PESEQ    type=Num
+col PETESTCD type=Char
+col PETEST   type=Char
+col PEDTC    type=Char
+---
+ABC | PE | ABC-001-001 | 1 | HEAD | Head | -----T07:15
+---

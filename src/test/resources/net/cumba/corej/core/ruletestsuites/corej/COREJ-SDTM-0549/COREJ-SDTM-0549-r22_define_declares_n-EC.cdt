@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-0549 expect=violation domain=EC
+# P22 PIN (lane P22, written before the run): Define declares ECPRESP {Y, N}: N accepted; NA (row 4) and YES (row 5) -> 2.
+#expectViolationCount 2
+#expectViolationAt row=4
+#expectViolationAt row=5
+#define-xml r22-sdtm-0549-define_declares_n.xml
+dataset EC
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col ECSEQ   type=Num
+col ECTRT   type=Char
+col ECPRESP type=Char
+col ECOCCUR type=Char
+---
+S1 | EC | S1-001 | 1 | DRUG W | Y | Y
+S1 | EC | S1-001 | 2 | DRUG W | N | 
+S1 | EC | S1-001 | 3 | DRUG W |  | 
+S1 | EC | S1-001 | 4 | DRUG W | NA | 
+S1 | EC | S1-001 | 5 | DRUG W | YES | 
+---

@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-0562 expect=violation domain=EC
+#note "An ISO 8601 interval is bounded by a start and an end instant; row 1 ends before it starts -> 1; row 2 forward -> silent."
+# Ground (0e fix pass FX-SDTM-B, review batch 3 L1; re-cited): SDTMIG 3.4 §4.4.3.1 p. 40 — "an interval of time is the part of a time axis,
+#   limited by 2 time 'instants' ... the duration is the quantity of time that is equal to the difference between these time points";
+#   "by providing the start date/time and end date/time to bound the interval of time". Inference: that the start may not follow the end
+#   (the duration a non-negative difference) is read from "start"/"end" and "part of a time axis"; the IG does not state it as a sentence.
+#   (The earlier note cited the catalog Rationale / engine source for "runs forward"; neither is an IG ground.)
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset EC
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col ECSEQ type=Num
+col ECTRT type=Char
+col ECSTDTC type=Char
+---
+S06 | EC | S06-001 | 1 | KIT 1 | 2003-12-18/2003-12-15
+S06 | EC | S06-001 | 2 | KIT 1 | 2003-12-15/2003-12-18
+---

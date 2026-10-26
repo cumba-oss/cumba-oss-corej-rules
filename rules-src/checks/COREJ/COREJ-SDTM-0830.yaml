@@ -1,0 +1,76 @@
+Core:
+  Id: "COREJ-SDTM-0830"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PELOBXFL is 'Y' and PEDTC is after the subject's\
+  \ RFXSTDTC in DM, or PEDTC and RFXSTDTC both carry a time to the minute and record\
+  \ the same date and time; a date with no time on the day of RFXSTDTC is not reported,\
+  \ and a partial date is reported only when every date it covers is after RFXSTDTC."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "PE"
+Requirements:
+  Variables:
+    All:
+    - "PELOBXFL:C"
+    - "PEDTC:C"
+    - "USUBJID"
+    - "DM.RFXSTDTC:C"
+    All_Or_None:
+    - - "USUBJID"
+      - "DM.USUBJID"
+  Datasets:
+  - "DM"
+Match_Datasets:
+- Name: "DM"
+  Keys:
+  - "USUBJID"
+Check:
+  expression: >-
+    PELOBXFL == "Y" and not empty(PEDTC) and not empty(DM.RFXSTDTC) and (date(PEDTC) >
+    date(DM.RFXSTDTC) or PEDTC =~ /T\\d{2}:\\d{2}/ and DM.RFXSTDTC =~ /T\\d{2}:\\d{2}/ and
+    date(PEDTC) == date(DM.RFXSTDTC))
+Outcome:
+  Message: "PELOBXFL is 'Y' on a record dated after the subject's first study-treatment\
+    \ date/time (RFXSTDTC), or at the same date and time; PELOBXFL identifies the\
+    \ last non-missing value prior to RFXSTDTC, so the flagged record must precede\
+    \ it."
+Source:
+  Class: "Findings"
+  Domain: "PE"
+  Variable: "PELOBXFL, PEDTC"
+  Plain_Text: "A record flagged PELOBXFL = \"Y\" must not be dated after the subject's\
+    \ first exposure to study treatment (DM.RFXSTDTC), nor at the same date and time."
+  Severity: "Error"
+  Rationale: "The flag's definition names its own boundary, and the boundary is a\
+    \ DM variable; a post-exposure examination flagged pre-exposure inverts every\
+    \ change-from-baseline derivation. VS COREJ-SDTM-0630's shape as fixed in this\
+    \ pass: under date() a date-only value is complete and equals a datetime on the\
+    \ same day. The comparison is therefore strict (>), and equality is judged only\
+    \ where both values carry a time to the minute. A date-only PEDTC on the first-dose\
+    \ day, the IG's only PEDTC shape (1999-06-06, Example 1), is never reported. By\
+    \ reading, not measured: a time with seconds against one without compares equal\
+    \ at the minute and is reported. Keyed to DM on USUBJID; skips without DM (S3).\
+    \ PELOBXFL and PEDTC are TRIGGERs read positively, gated; DM.RFXSTDTC is read\
+    \ by a positive leaf, gated. SDTMIG 3.2's PE table has no PELOBXFL row."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0830"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0830"
+        Version: "1"
+      Version: "1.0"

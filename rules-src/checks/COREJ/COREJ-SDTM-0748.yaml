@@ -1,0 +1,81 @@
+Core:
+  Id: "COREJ-SDTM-0748"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when LBDY is populated although LBDTC is absent from\
+  \ the dataset, or the date portion of LBDTC or of the subject's RFSTDTC in DM is\
+  \ empty, invalid or incomplete."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "LB"
+Requirements:
+  Variables:
+    All:
+    - "LBDY"
+    - "USUBJID"
+    - "DM.RFSTDTC"
+    All_Or_None:
+    - - "USUBJID"
+      - "DM.USUBJID"
+  Datasets:
+  - "DM"
+Match_Datasets:
+- Name: "DM"
+  Keys:
+  - "USUBJID"
+Check:
+  expression: >-
+    not empty(LBDY) and (not is_complete_date_part(LBDTC) or not is_complete_date_part(DM.RFSTDTC))
+Outcome:
+  Message: "LBDY is populated although LBDTC or the subject's RFSTDTC has no complete\
+    \ date portion; the study day is determined by comparing the two date portions,\
+    \ so LBDY should be empty where either date portion is incomplete."
+  Keep_Row_Findings:
+  - "LBDTC"
+Source:
+  Class: "Findings"
+  Domain: "LB"
+  Variable: "LBDY"
+  Plain_Text: "LBDY must not be populated where the date portion of LBDTC or of the\
+    \ subject's DM.RFSTDTC is not a complete date."
+  Severity: "Error"
+  Rationale: "The study day is a comparison of two date portions; with either incomplete\
+    \ there is nothing to compare, so a populated value is an imputation the algorithm\
+    \ does not license. DM.RFSTDTC is a TRIGGER read by an absent-true leaf, gated,\
+    \ verdict 2-2. 2026-10-22 (Q146, owner 2026-10-22: \"--DY is populated from --DTC,\
+    \ so DTC must be populated for DY to be populated\"): the var_exists(\"LBDTC\"\
+    ) gate is dropped, so the rule fires like EG COREJ-SDTM-0862 — an absent LBDTC\
+    \ column is not a complete date. LBDTC is now read ungated: a TRIGGER whose absent\
+    \ reading is intended (verdict 1 — with no LBDTC column no record has that date,\
+    \ so every populated LBDY is undetermined), listed in Keep row findings so its\
+    \ findings stay per record, and not in Requirements (the rule must run without\
+    \ it). The Check was."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0748"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0748"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0748"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-0388 expect=violation domain=CM
+# P22 PIN (lane P22, written before the run): Define declares CMPRESP {Y, N, MAYBE}: N accepted; U undeclared (row 4); MAYBE declared but not N/U/NA (row 5) -> 2.
+#expectViolationCount 2
+#expectViolationAt row=4
+#expectViolationAt row=5
+#define-xml r22-sdtm-0388-define_declares_n.xml
+dataset CM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col CMSEQ   type=Num
+col CMTRT   type=Char
+col CMPRESP type=Char
+col CMOCCUR type=Char
+---
+S1 | CM | S1-001 | 1 | CITALOPRAM | Y | Y
+S1 | CM | S1-001 | 2 | VENLAFAXINE | N | 
+S1 | CM | S1-001 | 3 | IBUPROFEN |  | 
+S1 | CM | S1-001 | 4 | BUPROPION | U | 
+S1 | CM | S1-001 | 5 | SERTRALINE | MAYBE | 
+---

@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SDTM-0872 expect=violation domain=EG
+#note "Fold branch: VISITNUM, VISITDY absent; the rest of the Check holds on row 2 (first) and later rows -> ONE Message_Folded finding anchored at row 2. Both empty-leaves decided, so the fold can fire (not the D14/D18 OR-of-a-pair shape)."
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2 nameOnly=VISIT
+dataset EG
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col EGSEQ type=Num
+col EGTESTCD type=Char
+col VISIT type=Char
+---
+S1 | EG | S1-001 | 1 | QTAG | 
+S1 | EG | S1-001 | 2 | INTP | SCREEN I
+S1 | EG | S1-001 | 3 | INTP | DAY 10
+---

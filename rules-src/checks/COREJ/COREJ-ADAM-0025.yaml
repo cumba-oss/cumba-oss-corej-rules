@@ -1,0 +1,48 @@
+Core:
+  Id: "COREJ-ADAM-0025"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ADSL contains a subperiod variable PxxSw, PxxSwSDT\
+  \ or PxxSwEDT but does not contain the planned treatment variable TRTxxP for the\
+  \ same period."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "SUBJECT LEVEL ANALYSIS DATASET"
+Check:
+  expression: >-
+    var_exists("PxxSw") and not var_exists("TRTxxP") or var_exists("PxxSwSDT") and not
+    var_exists("TRTxxP") or var_exists("PxxSwEDT") and not var_exists("TRTxxP")
+Outcome:
+  Message: "A subperiod variable (PxxSw, PxxSwSDT or PxxSwEDT) is present but TRTxxP,\
+    \ the planned treatment for the same period, is absent; ADSL must contain TRTxxP\
+    \ for every period that has subperiod variables."
+Source:
+  Class: "SUBJECT LEVEL ANALYSIS DATASET"
+  Variable_or_Item: "PxxSw, PxxSwSDT, PxxSwEDT, TRTxxP"
+  Plain_Text: "Where ADSL carries a subperiod variable of period xx, it must carry\
+    \ TRTxxP for the same xx."
+  Severity: "Error"
+  Rationale: "A subperiod variable PxxSw exists only for a period xx of the study;\
+    \ a period without a planned treatment cannot be analysed by treatment, which\
+    \ is what periods are for."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0025"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0025"
+        Version: "1"
+      Version: "1.0"

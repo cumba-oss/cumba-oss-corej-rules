@@ -1,0 +1,29 @@
+#!RuleTest
+#test COREJ-SDTM-0326 expect=violation domain=DM
+#note "0e fix pass (FX-FOLLOW, D17 follow-up): the DM record is joined to the subject's DS records on USUBJID. S1-001 has TWO DS records with DSDECOD DEATH (a disposition per epoch: TREATMENT and FOLLOW-UP) and DTHFL empty. The finding is about the one DM record, so one finding (D17: one record, one finding). Pinned 1 before the run."
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col DTHFL   type=Char
+---
+S1 | DM | S1-001 | 
+S1 | DM | S1-002 | Y
+---
+
+dataset DS
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col DSSEQ   type=Num
+col DSTERM  type=Char
+col DSDECOD type=Char
+col DSCAT   type=Char
+col EPOCH   type=Char
+---
+S1 | DS | S1-001 | 1 | DEATH | DEATH | DISPOSITION EVENT | TREATMENT
+S1 | DS | S1-001 | 2 | DEATH | DEATH | DISPOSITION EVENT | FOLLOW-UP
+S1 | DS | S1-002 | 1 | DEATH | DEATH | DISPOSITION EVENT | TREATMENT
+---

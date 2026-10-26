@@ -1,0 +1,55 @@
+Core:
+  Id: "COREJ-SDTM-0161"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the MH dataset contains exactly one of the variables\
+  \ MHENRTPT and MHENTPT."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MH"
+Check:
+  expression: >-
+    var_exists("MHENRTPT") and not var_exists("MHENTPT") or var_exists("MHENTPT") and not
+    var_exists("MHENRTPT")
+Outcome:
+  Message: "MH contains only one of MHENRTPT and MHENTPT; the two variables define\
+    \ each other, so a dataset carrying one must carry the other."
+Source:
+  Class: "Events"
+  Domain: "MH"
+  Variable: "MHENRTPT, MHENTPT"
+  Plain_Text: "The MH dataset must carry MHENRTPT and MHENTPT both or neither."
+  Severity: "Error"
+  Rationale: "The dataset-level companion of COREJ-SDTM-0160: that rule is gated on\
+    \ both columns, so a dataset carrying one without the other reports nothing there;\
+    \ this one reports it once per dataset — the corpus's own FDA-SD1101/SD1102 pair\
+    \ (the COREJ-SDTM-0091 shape)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0161"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0161"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0161"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-0493 expect=noViolation domain=EX
+# P22 PIN (lane P22, written before the run): R9b M1: EXTPTNUM empty on rows whose EXTPT differ (keep_missings pools them) -> the not empty(EXTPTNUM) guard -> clean.
+dataset EX
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col EXSEQ    type=Num
+col EXTRT    type=Char
+col EXTPT    type=Char
+col EXTPTNUM type=Num
+col EXELTM   type=Char
+col EXTPTREF type=Char
+---
+S1 | EX | S1-001 | 1 | DRUG A | MORNING |  |  | WAKE
+S1 | EX | S1-002 | 2 | DRUG A | EVENING |  |  | WAKE
+S1 | EX | S1-003 | 3 | DRUG A | NOON |  |  | WAKE
+S1 | EX | S1-003 | 4 | DRUG A | NOON | 3 |  | WAKE
+---

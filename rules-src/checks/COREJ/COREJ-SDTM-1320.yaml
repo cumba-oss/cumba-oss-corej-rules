@@ -1,0 +1,58 @@
+Core:
+  Id: "COREJ-SDTM-1320"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when RFXSTDTC is populated and RFSTDTC is empty or absent."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "RFXSTDTC"
+Check:
+  expression: >-
+    not empty(RFXSTDTC) and empty(RFSTDTC)
+Outcome:
+  Message: "RFSTDTC is empty for a subject with a first study-treatment date (RFXSTDTC);\
+    \ RFSTDTC may be empty only for subjects who were not treated, such as screen\
+    \ failures or subjects not assigned to an arm."
+  Message_Folded: "RFSTDTC absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: RFSTDTC is empty for a\
+    \ subject with a first study-treatment date (RFXSTDTC); RFSTDTC may be empty only\
+    \ for subjects who were not treated, such as screen failures or subjects not assigned\
+    \ to an arm."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "RFSTDTC"
+  Plain_Text: "Where RFXSTDTC is populated, RFSTDTC is populated."
+  Severity: "Warning"
+  Rationale: "3.3/3.4 send the reader of RFSTDTC to Assumption 9 for when it may be\
+    \ empty, and every case there is a subject who was not treated. A subject with\
+    \ a first exposure date (RFXSTDTC, the earliest EXSTDTC) was treated, so none\
+    \ of those cases applies, whatever milestone the sponsor chose for RFSTDTC. Roles:\
+    \ RFSTDTC the SUBJECT, read ungated (2-1, folded); RFXSTDTC a TRIGGER read by\
+    \ a positive leaf (2-2, gated)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1320"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1320"
+        Version: "1"
+      Version: "1.0"

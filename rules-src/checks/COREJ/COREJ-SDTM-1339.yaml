@@ -1,0 +1,61 @@
+Core:
+  Id: "COREJ-SDTM-1339"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when AGE and AGETXT are both populated on a DM record."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "AGE"
+    - "AGETXT"
+Check:
+  expression: >-
+    not empty(AGE) and not empty(AGETXT)
+Outcome:
+  Message: "AGE and AGETXT are both populated; either the AGE or AGETXT variable should\
+    \ be populated, but not both — populate AGE when an integer age is available."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "AGE, AGETXT"
+  Plain_Text: "A DM record carries the age in AGE or the age range in AGETXT, not\
+    \ both."
+  Severity: "Warning"
+  Rationale: "AGETXT is no SDTMIG 3.2–3.4 DM variable but an SDTM model Demographics\
+    \ variable (each IG version's model: v1.4, v1.7, v2.0), and the model row states\
+    \ the exclusivity; Q144 admits the standard as a ground (review FR-2 H1: CG0641\
+    \ becomes an entry, not not a gap). Where AGETXT is absent the rule is withheld.\
+    \ Roles: AGE and AGETXT read by positive leaves, gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1339"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1339"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1339"
+        Version: "1"
+      Version: "1.0"

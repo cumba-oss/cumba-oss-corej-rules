@@ -1,0 +1,55 @@
+Core:
+  Id: "COREJ-SDTM-1432"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when TS has exactly one investigational treatment record\
+  \ (TSPARMCD equal to 'TRT') and no RANDQT record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TS"
+Requirements:
+  Variables:
+    All:
+    - "TSPARMCD:C"
+Bindings:
+- name: "$trt_n"
+  expression: "record_count(filter=(TSPARMCD == \"TRT\"))"
+- name: "$randqt_n"
+  expression: "record_count(filter=(TSPARMCD == \"RANDQT\"))"
+Check:
+  expression: >-
+    TSPARMCD == "TRT" and $trt_n == 1 and $randqt_n == 0
+Outcome:
+  Message: "TS has one investigational treatment (TRT) but no RANDQT record; the randomization\
+    \ quotient is required when there is only one investigational treatment."
+Source:
+  Class: "Trial Design"
+  Domain: "TS"
+  Variable: "TSPARMCD"
+  Plain_Text: "Where TS has exactly one TRT record, TS has a RANDQT record."
+  Severity: "Error"
+  Rationale: "One investigational treatment is one TRT record (Example 1: Gabapentin,\
+    \ with RANDQT 0.67). The finding is on the TRT record. SDTMIG 3.4 leaves which\
+    \ parameters to include to the recipients (Assumption 2, p. 418:52–53), so the\
+    \ entry binds 3.2 and 3.3."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1432"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1432"
+        Version: "1"
+      Version: "1.0"

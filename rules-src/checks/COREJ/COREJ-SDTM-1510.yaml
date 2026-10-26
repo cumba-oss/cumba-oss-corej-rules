@@ -1,0 +1,78 @@
+Core:
+  Id: "COREJ-SDTM-1510"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when --SCAT is populated and equals, ignoring case,\
+  \ the domain code, the domain name, --DECOD or --BODSYS of the record."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Exclude:
+    - "AE"
+    - "AG"
+    - "CM"
+    - "EC"
+    - "EX"
+    - "PE"
+    - "PR"
+    - "SU"
+Requirements:
+  Variables:
+    All:
+    - "--SCAT"
+    - "DOMAIN"
+Check:
+  expression: >-
+    not empty(--SCAT) and (upper(--SCAT) == upper(DOMAIN) or not empty(ds_label("LIBRARY")) and
+    upper(--SCAT) == upper(ds_label("LIBRARY")) or upper(--SCAT) == upper(--DECOD) or upper(--SCAT)
+    == upper(--BODSYS))
+Outcome:
+  Message: "--SCAT merely restates the domain code or name, --DECOD or --BODSYS; values\
+    \ of --CAT and --SCAT should not be redundant with the domain name or the dictionary\
+    \ classification, so they should provide a different means of grouping the records."
+Source:
+  Domain: "ALL except AE, AG, CM, EC, EX, PE, PR, SU"
+  Variable: "--SCAT"
+  Plain_Text: "A populated --SCAT is not merely the domain code or name, the dictionary-derived\
+    \ term in --DECOD, or the body system in --BODSYS of its record."
+  Severity: "Warning"
+  Rationale: "Literal equality is the one observable form of redundant, and the common\
+    \ one (a mapping that copies the dictionary term into the category). Only equality\
+    \ is flagged: a category may resemble a dictionary branch. The domain name is\
+    \ read both as the code in DOMAIN and as the dataset label the Library publishes;\
+    \ --DECOD and --BODSYS compare as empty where the dataset lacks them, so the dictionary\
+    \ arms reach only the datasets that carry them. The per-domain instances COREJ-SDTM-0110,\
+    \ COREJ-SDTM-1111, COREJ-SDTM-0415, COREJ-SDTM-0582 (EC), COREJ-SDTM-0502, COREJ-SDTM-0798,\
+    \ COREJ-SDTM-1004, COREJ-SDTM-0941 keep their own rules and are related, not retired\
+    \ (each states the constraint for its domain with its own cell); their domains\
+    \ are excluded here. Roles: --SCAT the SUBJECT (2-2, gated); DOMAIN an OPERAND\
+    \ (in Variables.All); --DECOD and --BODSYS OPERANDs read ungated (an absent one\
+    \ makes its arm false, never true)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1510"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1510"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1510"
+        Version: "1"
+      Version: "1.0"

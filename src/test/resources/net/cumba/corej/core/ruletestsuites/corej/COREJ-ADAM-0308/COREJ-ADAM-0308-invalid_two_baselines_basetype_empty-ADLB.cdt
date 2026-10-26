@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-ADAM-0308 expect=violation domain=ADLB
+# R6 probe (keep_missings=true, record_count). BASETYPE present but EMPTY. S1/ALT has two ABLFL=Y rows (rows 0,1 fire); S2/ALT one (silent).
+#expectViolationCount 2
+dataset ADLB
+col STUDYID  type=Char
+col USUBJID  type=Char
+col PARAMCD  type=Char
+col AVAL     type=Num
+col BASETYPE type=Char
+col ABLFL    type=Char
+---
+S1 | S1-001 | ALT | 10 |  | Y
+S1 | S1-001 | ALT | 11 |  | Y
+S1 | S1-002 | ALT | 12 |  | Y
+S1 | S1-002 | ALT | 13 |  |
+---

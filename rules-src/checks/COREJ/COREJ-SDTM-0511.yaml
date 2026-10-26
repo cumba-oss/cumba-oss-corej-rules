@@ -1,0 +1,57 @@
+Core:
+  Id: "COREJ-SDTM-0511"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when EXTPT is populated and EXTPTNUM is empty or absent\
+  \ on the same EX record."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EX"
+Requirements:
+  Variables:
+    All:
+    - "EXTPT"
+Check:
+  expression: >-
+    not empty(EXTPT) and empty(EXTPTNUM)
+Outcome:
+  Message: "EXTPT is populated but EXTPTNUM is empty; when time points are used, the\
+    \ time point number EXTPTNUM is expected beside the time point name EXTPT."
+  Message_Folded: "EXTPTNUM absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: EXTPT is populated\
+    \ but EXTPTNUM is empty; when time points are used, the time point number EXTPTNUM\
+    \ is expected beside the time point name EXTPT."
+Source:
+  Class: "Interventions"
+  Domain: "EX"
+  Variable: "EXTPTNUM"
+  Plain_Text: "When time points are used, EXTPTNUM is expected beside EXTPT: a populated\
+    \ EXTPT should have a populated EXTPTNUM."
+  Severity: "Warning"
+  Rationale: "The 3.2/3.3 statement of COREJ-SDTM-0510's pairing, at the is expected\
+    \ rung (Q101 (a)); the EX mirror of EC COREJ-SDTM-0574. Example 6 carries EXTPT\
+    \ without EXTPTNUM in both versions (3.3 pp. 113–114, 3.2 pp. 108–109) and the\
+    \ rule fires once on each; not relaxed. Roles as 0510. Walked: Example 5 (3.3\
+    \ p. 110, 3.2 p. 106) — no finding; Example 6 — fires, one folded finding."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0511"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0511"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,51 @@
+Core:
+  Id: "COREJ-ADAM-0305"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ATOXDSCL or ATOXDSCH is populated on a record on\
+  \ which AVAL is empty."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    Any:
+    - "ATOXDSCL"
+    - "ATOXDSCH"
+Check:
+  expression: >-
+    empty(AVAL) and (not empty(ATOXDSCL) or not empty(ATOXDSCH))
+Outcome:
+  Message: "ATOXDSCL or ATOXDSCH is populated on a record where AVAL is empty; a toxicity\
+    \ description is only populated if AVAL is populated."
+  Keep_Row_Findings:
+  - "AVAL"
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "ATOXDSCL, ATOXDSCH, AVAL"
+  Plain_Text: "ATOXDSCL and ATOXDSCH must be empty on a record on which AVAL is empty."
+  Severity: "Error"
+  Rationale: "A toxicity description on a record with no analysis value asserts an\
+    \ assessment of nothing; it is the observable half of the condition, and the half\
+    \ that catches placeholder rows."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0305"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0305"
+        Version: "1"
+      Version: "1.0"

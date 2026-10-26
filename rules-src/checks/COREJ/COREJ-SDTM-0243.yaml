@@ -1,0 +1,64 @@
+Core:
+  Id: "COREJ-SDTM-0243"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when CEREASND is populated and CESTAT is not 'NOT DONE',\
+  \ including when CESTAT is empty."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CE"
+Requirements:
+  Variables:
+    All:
+    - "CEREASND"
+    - "CESTAT:C"
+Check:
+  expression: >-
+    not empty(CEREASND) and CESTAT != "NOT DONE"
+Outcome:
+  Message: "CEREASND is populated but CESTAT is not 'NOT DONE'; CEREASND gives the\
+    \ reason clinical event data was not collected and is used in conjunction with\
+    \ CESTAT when its value is 'NOT DONE'."
+Source:
+  Class: "Events"
+  Domain: "CE"
+  Variable: "CESTAT, CEREASND"
+  Plain_Text: "Where CEREASND is populated, CESTAT must be \"NOT DONE\"."
+  Severity: "Error"
+  Rationale: "\"Used in conjunction with CESTAT when value is \"NOT DONE\"\" pins\
+    \ the dependency: a reason for data not being collected, on a record whose status\
+    \ does not say it was not collected, means the two columns came from different\
+    \ sources. Roles: CEREASND is a TRIGGER read by a positive leaf, gated (R-4.11);\
+    \ CESTAT is the SUBJECT, verdict 2-1 (Q91 D1) — but its leaf CESTAT != \"NOT DONE\"\
+    \ is not a Message_Folded trigger, so it is gated here and its absence beside\
+    \ a populated CEREASND is reported once per dataset by the guarded sister COREJ-SDTM-0244\
+    \ (R-4.11b (e), the owner's class ruling N1)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0243"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0243"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0243"
+        Version: "1"
+      Version: "1.0"

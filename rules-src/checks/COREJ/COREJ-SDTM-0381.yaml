@@ -1,0 +1,77 @@
+Core:
+  Id: "COREJ-SDTM-0381"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when CM records with the same CMTRT and the same CMMODIFY\
+  \ (or, where CMMODIFY is absent, the same CMTRT) do not all carry the same populated\
+  \ CMDECOD."
+Executability: "Partially Executable - Possible Overreporting"
+Scope:
+  Domains:
+    Include:
+    - "CM"
+Requirements:
+  Variables:
+    All:
+    - "CMTRT"
+    - "CMDECOD"
+Check:
+  expression: >-
+    var_exists("CMMODIFY") and is_inconsistent_across_dataset(CMDECOD, keep_missings=true,
+    keys=[CMTRT, CMMODIFY]) or not var_exists("CMMODIFY") and
+    is_inconsistent_across_dataset(CMDECOD, keys=[CMTRT])
+Outcome:
+  Message: "CMDECOD differs between CM records that share the same CMTRT and CMMODIFY;\
+    \ CMDECOD is the standardized or dictionary-derived text of CMTRT or CMMODIFY,\
+    \ so records with the same coding input must code to the same standardized medication\
+    \ name."
+Source:
+  Class: "Interventions"
+  Domain: "CM"
+  Variable: "CMTRT, CMDECOD"
+  Plain_Text: "CM records that share the same CMTRT and the same CMMODIFY (both empty\
+    \ counts as the same) must carry the same CMDECOD; where CM has no CMMODIFY column,\
+    \ records sharing CMTRT must."
+  Severity: "Error"
+  Rationale: "\"Standardized or dictionary-derived … of X\" makes CMDECOD a function\
+    \ of its coding input, and the input is the modified term where one exists (Q3:\
+    \ the coding key is coalesce(--MODIFY, --TERM)). Keying on CMTRT alone flags the\
+    \ exact case CMMODIFY exists for (R-89). The check groups on the pair (CMTRT,\
+    \ CMMODIFY) because the engine's grouping keys are columns (E-UNIQUE-COMPUTED,\
+    \ as COREJ-SDTM-0037): the pair form never fires where the coalesce form would\
+    \ not, and misses one record's CMMODIFY equalling another's unmodified CMTRT (Inference).\
+    \ keep_missings=true keeps the unmodified rows, the commonest shape, in the comparison\
+    \ (R10-3). An empty CMDECOD is not compared: the cell itself says \"If an intervention\
+    \ term does not have a decode value in the dictionary, then CMDECOD will be left\
+    \ blank\", and the engine excludes blank targets. Fix pass 2 (lane F2, 2026-10-09):\
+    \ the brief's direction for this finding was a lower rung plus Possible Overreporting;\
+    \ the lower-rung half is not applied. The reach goes in Executability below; if\
+    \ the owner rules Q3's premise does not hold for WHO Drug, the remedy is the key\
+    \ or the rule, not the rung."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0381"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0381"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0381"
+        Version: "1"
+      Version: "1.0"

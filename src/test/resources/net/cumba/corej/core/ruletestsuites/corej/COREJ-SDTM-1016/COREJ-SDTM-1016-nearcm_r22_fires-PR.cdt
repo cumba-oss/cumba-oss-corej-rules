@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-1016 expect=violation domain=PR
+# S08 PIN (lane S08-SU-PR, written before the run): PR near-twin of CM COREJ-SDTM-0398-r22_fires-CM.cdt; 1016's Check is CM 0398's with the PR prefix plus PRRFTDTC in the cursor list; these data carry no PRRFTDTC, so the pin carries over unchanged (IG-true pins kept, D1).
+# P22 PIN (lane P22, written before the run): PRSTDTC invalid on rows 2 and 3, PRENDTC invalid on row 3 -> one finding per variable -> 2.
+# RE-PIN (lane S07-PR-AG, 0e, 2026-10-22): the rule's Description reads 'one finding per record and variable' (the P22 pin read an older
+#   'per variable' wording; its own follow-up r22_per_record_unit pins the per-record unit) -> (2,STDTC) (3,STDTC) (3,ENDTC) -> 3.
+#expectViolationCount 3
+dataset PR
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col PRSEQ   type=Num
+col PRTRT   type=Char
+col PRSTDTC type=Char
+col PRENDTC type=Char
+---
+S1 | PR | S1-001 | 1 | A | 2020-01-05 | 2020-01-07
+S1 | PR | S1-001 | 2 | B | 2020-13-01 | 
+S1 | PR | S1-001 | 3 | C | 05JAN2020 | 2020/01/07
+---

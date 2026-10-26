@@ -1,0 +1,51 @@
+Core:
+  Id: "COREJ-SDTM-1317"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ARMNRS is 'SCREEN FAILURE' or 'NOT ASSIGNED' and\
+  \ RFENDTC is populated."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "ARMNRS:C"
+    - "RFENDTC"
+Check:
+  expression: >-
+    ARMNRS in ["SCREEN FAILURE", "NOT ASSIGNED"] and not empty(RFENDTC)
+Outcome:
+  Message: "RFENDTC is populated for a subject whose ARMNRS is 'SCREEN FAILURE' or\
+    \ 'NOT ASSIGNED'; RFENDTC should be empty for screen failures and subjects not\
+    \ assigned to an arm."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "RFENDTC"
+  Plain_Text: "Where ARMNRS is SCREEN FAILURE or NOT ASSIGNED, RFENDTC is empty."
+  Severity: "Error"
+  Rationale: "COREJ-SDTM-1316 in the 3.3/3.4 vocabulary: those subjects have empty\
+    \ arm codes and the reason in ARMNRS (the ARMNRS cell's examples). Roles: ARMNRS\
+    \ a TRIGGER, RFENDTC the SUBJECT, both read by positive leaves (2-2, gated)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1317"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1317"
+        Version: "1"
+      Version: "1.0"

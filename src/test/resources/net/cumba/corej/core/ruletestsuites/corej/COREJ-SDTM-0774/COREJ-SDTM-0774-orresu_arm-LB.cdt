@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-0774 expect=violation domain=LB
+#note "Widened arm (2026-10-23, CG0425's trigger): HCT has LBORRESU % and LBSTRESN 40 but no LBSTRESU on any record -> row 1 fires; PH (no unit anywhere) silent"
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 1
+dataset LB class="FINDINGS" label="Laboratory Test Results"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col LBSEQ type=Num
+col LBTESTCD type=Char
+col LBORRES type=Char
+col LBORRESU type=Char
+col LBSTRESC type=Char
+col LBSTRESN type=Num
+col LBSTRESU type=Char
+---
+S1 | LB | S1-01 | 1 | HCT | 40 | % | 40 | 40 |
+S1 | LB | S1-01 | 2 | PH | 7.5 |  | 7.5 | 7.5 |
+---

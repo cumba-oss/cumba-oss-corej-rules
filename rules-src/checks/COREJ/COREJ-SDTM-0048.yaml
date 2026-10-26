@@ -1,0 +1,65 @@
+Core:
+  Id: "COREJ-SDTM-0048"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AEBDSYCD is populated with a code that is not a\
+  \ System Organ Class code in the MedDRA dictionary."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+Requirements:
+  Variables:
+    All:
+    - "AEBDSYCD"
+Bindings:
+- name: "$aebdsycd_valid"
+  expression: "valid_external_dictionary_code(AEBDSYCD, external_dictionary_type=\"\
+    meddra\", dictionary_term_type=\"SOCCD\")"
+Check:
+  expression: >-
+    not empty(AEBDSYCD) and $aebdsycd_valid == false
+Outcome:
+  Message: "AEBDSYCD is not a System Organ Class code in the MedDRA dictionary; AEBDSYCD\
+    \ is the dictionary-derived body system or organ class code and must hold a MedDRA\
+    \ body system or organ class code of the version declared for the study."
+Source:
+  Class: "Events"
+  Domain: "AE"
+  Variable: "AEBDSYCD"
+  Plain_Text: "A populated AEBDSYCD must be a System Organ Class code of the MedDRA\
+    \ dictionary."
+  Severity: "Error"
+  Rationale: "The Controlled Terms column names an external dictionary and the cell\
+    \ names the hierarchy level, so the value must be valid in that dictionary at\
+    \ that level. Assumption 12 (3.4 p. 140:24–25) confirms the ten MedDRA variables\
+    \ apply to MedDRA-coded submissions only. Runs only where the MedDRA dictionary\
+    \ is loaded (gated on dictionary_available; skips otherwise)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0048"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0048"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0048"
+        Version: "1"
+      Version: "1.0"

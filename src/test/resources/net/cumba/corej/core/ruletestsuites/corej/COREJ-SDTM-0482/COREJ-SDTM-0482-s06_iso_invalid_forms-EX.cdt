@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-0482 expect=violation domain=EX
+#note "Not ISO 8601: hour 25 (row 1), month 13 (row 2), a SAS-style date (row 3), a space for the T separator (row 4); row 5 valid -> 4, one per record."
+#expectViolationCount 4
+#expectViolationAt row=1
+#expectViolationAt row=2
+#expectViolationAt row=3
+#expectViolationAt row=4
+dataset EX
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col EXSEQ type=Num
+col EXTRT type=Char
+col EXSTDTC type=Char
+---
+S06 | EX | S06-001 | 1 | DRUG A | 2003-12-15T25:00
+S06 | EX | S06-001 | 2 | DRUG A | 2003-13-01
+S06 | EX | S06-001 | 3 | DRUG A | 15DEC2003
+S06 | EX | S06-001 | 4 | DRUG A | 2003-12-15 10:00
+S06 | EX | S06-001 | 5 | DRUG A | 2003-12-15
+---

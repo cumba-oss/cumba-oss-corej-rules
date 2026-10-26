@@ -1,0 +1,47 @@
+Core:
+  Id: "COREJ-ADAM-0361"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a BDS dataset contains ARELTMU, the unit of the\
+  \ analysis relative time, but not ARELTM."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "ARELTMU"
+Check:
+  expression: >-
+    not var_exists("ARELTM")
+Outcome:
+  Message: "ARELTMU is present but ARELTM is absent; ARELTMU holds the units of ARELTM,\
+    \ and a unit variable cannot be included without the value it measures."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "ARELTMU, ARELTM"
+  Plain_Text: "A BDS dataset that contains ARELTMU must contain ARELTM."
+  Severity: "Error"
+  Rationale: "Q23 (a): a unit is definitionally parasitic on the value it measures,\
+    \ so the corresponding-pair convention reaches it — narrowly, units only."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0361"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0361"
+        Version: "1"
+      Version: "1.0"

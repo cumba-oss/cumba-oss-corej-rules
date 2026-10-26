@@ -1,0 +1,52 @@
+Core:
+  Id: "COREJ-SDTM-0377"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an informational issue when a variable of the CM dataset is CMMOOD\
+  \ or CMLOT."
+Severity: "Info"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CM"
+Check:
+  expression: >-
+    upper(varname()) in ["CMMOOD", "CMLOT"]
+Outcome:
+  Message: "This variable is CMMOOD or CMLOT, qualifiers the SDTMIG says would generally\
+    \ not be used in CM; the mood of an intervention and a lot number belong to study-treatment\
+    \ domains, so check whether this record belongs in CM."
+Source:
+  Class: "Interventions"
+  Domain: "CM"
+  Variable: "CMMOOD, CMLOT"
+  Plain_Text: "The CM dataset would generally not contain CMMOOD or CMLOT."
+  Severity: "Info"
+  Rationale: "--MOOD distinguishes a scheduled from a performed intervention (EC's\
+    \ business) and --LOT identifies supplied product (EX's); a medication taken outside\
+    \ the study supply rarely carries either. The IG hedges — \"would generally not\
+    \ be used\" — and §4.1.5 says \"Domain assumptions that say a Permissible variable\
+    \ is \"generally not used\" do not prohibit use of the variable.\" (3.4 p. 23:16–\
+    17), so the rule only surfaces the column. One finding per present variable (R-5.25\
+    \ reason 2). SDTMIG 3.2 gets no item: its Assumption 5a (p. 87:36) admits any\
+    \ additional Qualifiers from the Interventions Class with no exception."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0377"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0377"
+        Version: "1"
+      Version: "1.0"

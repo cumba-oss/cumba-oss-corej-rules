@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-1434 expect=violation domain=TS
+#note "TSVCDREF CDISC CT; row 1 TSVCDVER 2011-06-10 is a published package (silent), row 2 TSVCDVER 2099-01-01 is no published package -> 1 finding at row 2"
+#library standard=sdtmig version=3-4
+#runLevel Info
+#library published-ct-packages sdtmct-2011-06-10 sdtmct-2023-10-26 sdtmct-2023-12-13
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset TS label="Trial Summary"
+col STUDYID type=Char
+col DOMAIN type=Char
+col TSSEQ type=Num
+col TSPARMCD type=Char
+col TSPARM type=Char
+col TSVAL type=Char
+col TSVALCD type=Char
+col TSVCDREF type=Char
+col TSVCDVER type=Char
+---
+XYZ | TS | 1 | ADDON | Added on to Existing Treatments | Y | C49488 | CDISC CT | 2011-06-10
+XYZ | TS | 2 | RANDOM | Trial is Randomized | Y | C49488 | CDISC CT | 2099-01-01
+---

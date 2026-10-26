@@ -1,0 +1,55 @@
+Core:
+  Id: "COREJ-ADAM-0392"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a BDS dataset contains at least one baseline analysis-range\
+  \ indicator ByIND but does not contain ABLFL, and contains none of BASE, BTOXGR,\
+  \ BNRIND, BTOXGRL and BTOXGRH."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    None:
+    - "BASE"
+    - "BTOXGR"
+    - "BNRIND"
+    - "BTOXGRL"
+    - "BTOXGRH"
+Check:
+  expression: >-
+    count(find_vars("ByIND")) > 0 and not var_exists("ABLFL")
+Outcome:
+  Message: "A baseline analysis-range indicator ByIND is present but ABLFL is absent;\
+    \ each ByIND is defined as the analysis range indicator of the baseline record\
+    \ identified by ABLFL, so ABLFL must be present wherever any ByIND is."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "ByIND, ABLFL"
+  Plain_Text: "A BDS dataset that contains a baseline analysis-range indicator ByIND\
+    \ must contain ABLFL."
+  Severity: "Error"
+  Rationale: "ByIND is the value AyIND takes on the record ABLFL marks; without ABLFL\
+    \ a reviewer cannot re-derive or verify it, and COREJ-ADAM-0304 skips — this entry\
+    \ is the reporter that makes 0304's ABLFL gate 2-1′ (R3 H1)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0392"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0392"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-0062 expect=violation domain=AE
+#expectViolationCount 3
+# X01-AE re-pin 2026-10-22: STALE pin moved by Q117 (a) (REVET README): without a Define-XML the declared (NY) extension is empty, so every populated value other than "Y" is reported - rows 2 (N), 4 (U), 5 (MAYBE); "only the value Y is allowed" (AEPRESP cell). Original note below.
+# P20 PIN (lane P20, written before the run): Q21 (c): no Define-XML -> SKIPPED (var_codelist_coded_values(..., "DEFINE") is a whole-rule provider need; F1 W4).
+dataset AE
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col AESEQ   type=Num
+col AETERM  type=Char
+col AEPRESP type=Char
+col AEOCCUR type=Char
+---
+S1 | AE | S1-001 | 1 | HEADACHE | Y | Y
+S1 | AE | S1-001 | 2 | NAUSEA | N | N
+S1 | AE | S1-001 | 3 | RASH |  | 
+S1 | AE | S1-001 | 4 | COUGH | U | U
+S1 | AE | S1-001 | 5 | FEVER | MAYBE | Y
+---

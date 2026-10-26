@@ -1,0 +1,74 @@
+Core:
+  Id: "COREJ-SDTM-0163"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EPOCH is populated and MHSTDTC has a complete date\
+  \ portion strictly inside the date range (SESTDTC to SEENDTC) of one of the subject's\
+  \ Subject Elements (SE) records whose EPOCH differs from the MH record's EPOCH."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MH"
+Requirements:
+  Variables:
+    All:
+    - "EPOCH"
+    - "MHSTDTC"
+    - "USUBJID"
+    - "SE.EPOCH"
+    - "SE.SESTDTC"
+    - "SE.SEENDTC"
+    All_Or_None:
+    - - "USUBJID"
+      - "SE.USUBJID"
+  Datasets:
+  - "SE"
+Match_Datasets:
+- Name: "SE"
+  Keys:
+  - "USUBJID"
+Check:
+  expression: >-
+    not empty(EPOCH) and is_complete_date_part(MHSTDTC) and not empty(SE.SESTDTC) and not
+    empty(SE.SEENDTC) and date(MHSTDTC) > date(SE.SESTDTC) and date(MHSTDTC) < date(SE.SEENDTC) and
+    EPOCH != SE.EPOCH
+Outcome:
+  Message: "EPOCH differs from the EPOCH of the subject's element in SE whose dates\
+    \ contain MHSTDTC; EPOCH in MH is the epoch associated with the start date/time\
+    \ of the medical history event."
+Source:
+  Class: "Events"
+  Domain: "MH"
+  Variable: "EPOCH, MHSTDTC, USUBJID, SE.EPOCH, SE.SESTDTC, SE.SEENDTC"
+  Plain_Text: "Where EPOCH is populated and MHSTDTC falls inside one of the subject's\
+    \ elements, EPOCH must be the epoch of that element — the epoch of the start of\
+    \ the medical history event."
+  Severity: "Error"
+  Rationale: "The cell names the anchor — the event's start — which makes EPOCH a\
+    \ function of a value the dataset carries; resolution is through SE, as the corpus\
+    \ does for SV (CDISC-CG0218) and this catalog for AE (COREJ-SDTM-0092). Medical\
+    \ history usually precedes the study, so MHSTDTC often lies before the first element:\
+    \ the check fires only when MHSTDTC lies strictly inside an element's range, so\
+    \ a pre-study start, a same-day boundary and an element with no end date are never\
+    \ judged — under-reporting by design (the candidate's own caveat). SDTMIG 3.2's\
+    \ MH table has no EPOCH row. Skips without SE (S3)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0163"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0163"
+        Version: "1"
+      Version: "1.0"

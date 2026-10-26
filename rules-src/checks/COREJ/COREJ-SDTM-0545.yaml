@@ -1,0 +1,62 @@
+Core:
+  Id: "COREJ-SDTM-0545"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an informational issue when a variable of the EC dataset is ECSTAT\
+  \ or ECREASND, the two qualifiers EC's assumptions say would generally not be used."
+Severity: "Info"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EC"
+Check:
+  expression: >-
+    upper(varname()) in ["ECSTAT", "ECREASND"]
+Outcome:
+  Message: "This EC variable is ECSTAT or ECREASND, a qualifier the SDTMIG says would\
+    \ generally not be used in EC; it is not prohibited, but a dose that was not taken\
+    \ is represented by ECOCCUR = 'N' with its reason in ECREASOC or SUPPEC."
+Source:
+  Class: "Interventions"
+  Domain: "EC"
+  Variable: "ECSTAT, ECREASND"
+  Plain_Text: "The Interventions qualifiers --STAT and --REASND would generally not\
+    \ be used in EC; an EC dataset carrying ECSTAT or ECREASND is surfaced for review,\
+    \ not rejected."
+  Severity: "Info"
+  Rationale: "EC represents a dose not taken with ECOCCUR = \"N\" (Assumption 4a)\
+    \ and its reason in ECREASOC (3.4) or SUPPEC (3.2/3.3 Examples 1 and 7), so the\
+    \ not-done pair would duplicate that role with another meaning. Not a prohibition\
+    \ (§4.1.5), unlike AE's \"not permitted\" (COREJ-SDTM-0036). The pair is the same\
+    \ in all three versions; the vehicle-amount pair 3.2/3.3 add is a separate intent\
+    \ (3.4 drops it and, in EX Assumption 6c, sends collected vehicle amounts to ECVAMT/ECVAMTU).\
+    \ One finding per present variable (R-5.25 reason 2). Walked: no example carries\
+    \ either — no finding."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0545"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0545"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0545"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,64 @@
+Core:
+  Id: "COREJ-SDTM-0864"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EGELTM is populated and EGTPTREF is empty or absent\
+  \ on an EG record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EG"
+Requirements:
+  Variables:
+    All:
+    - "EGELTM"
+Check:
+  expression: >-
+    not empty(EGELTM) and empty(EGTPTREF)
+Outcome:
+  Message: "EGELTM is populated but EGTPTREF is empty; EGELTM is the planned elapsed\
+    \ time relative to the fixed time point reference that EGTPTREF names, so EGTPTREF\
+    \ must be populated wherever EGELTM is."
+  Message_Folded: "EGTPTREF absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: EGELTM is populated\
+    \ but EGTPTREF is empty; EGELTM is the planned elapsed time relative to the fixed\
+    \ time point reference that EGTPTREF names, so EGTPTREF must be populated wherever\
+    \ EGELTM is."
+Source:
+  Class: "Findings"
+  Domain: "EG"
+  Variable: "EGTPTREF"
+  Plain_Text: "Where EGELTM is populated, EGTPTREF must be populated."
+  Severity: "Error"
+  Rationale: "Q80: an elapsed time relative to EGTPTREF presupposes it — \"-PT15M\"\
+    \ with no reference identifies nothing. EGTPTREF is the SUBJECT, read ungated\
+    \ with Message folded (2-1); EGELTM a gated TRIGGER. VS COREJ-SDTM-0645 and LB\
+    \ 0750 are the same shape."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0864"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0864"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0864"
+        Version: "1"
+      Version: "1.0"

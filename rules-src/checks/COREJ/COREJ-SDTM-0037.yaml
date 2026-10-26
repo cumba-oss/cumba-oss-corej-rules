@@ -1,0 +1,73 @@
+Core:
+  Id: "COREJ-SDTM-0037"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AE records with the same AETERM and the same AEMODIFY\
+  \ (or, where AEMODIFY is absent, the same AETERM) do not all carry the same AEDECOD."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+Requirements:
+  Variables:
+    All:
+    - "AETERM"
+    - "AEDECOD"
+Check:
+  expression: >-
+    var_exists("AEMODIFY") and is_inconsistent_across_dataset(AEDECOD, keep_missings=true,
+    keys=[AETERM, AEMODIFY]) or not var_exists("AEMODIFY") and
+    is_inconsistent_across_dataset(AEDECOD, keys=[AETERM])
+Outcome:
+  Message: "AEDECOD differs between AE records that share the same AETERM and AEMODIFY;\
+    \ AEDECOD is the dictionary-derived term of AETERM or AEMODIFY, so records with\
+    \ the same coding input must code to the same preferred term."
+Source:
+  Class: "Events"
+  Domain: "AE"
+  Variable: "AETERM, AEDECOD"
+  Plain_Text: "AE records that share the same AETERM and the same AEMODIFY (both empty\
+    \ counts as the same) must carry the same AEDECOD; where AE has no AEMODIFY column,\
+    \ records sharing AETERM must."
+  Severity: "Error"
+  Rationale: "\"Derived … of X\" makes AEDECOD a function of its coding input, and\
+    \ the input is the modified term where one exists (Q3: the coding key is coalesce(--MODIFY,\
+    \ --TERM)). Keying on AETERM alone — the FDA/PMDA shape — flags the exact case\
+    \ AEMODIFY exists for: two records with one verbatim term, modified differently,\
+    \ legitimately coding to different terms (R-89). The check groups on the pair\
+    \ (AETERM, AEMODIFY) rather than on coalesce(AEMODIFY, AETERM): the engine's grouping\
+    \ keys are columns, not expressions (E-UNIQUE-COMPUTED, as COREJ-SDTM-0008). The\
+    \ pair form never fires where the coalesce form would not; it misses the case\
+    \ of one record's AEMODIFY equalling another's unmodified AETERM, recorded under\
+    \ Inference. keep_missings=true is load-bearing: the engine's default key policy\
+    \ drops every group with an empty key component, i.e. every unmodified row — the\
+    \ commonest shape — so without it the rule compared nothing (R10-3: 0 findings\
+    \ on a planted defect, 2 with the flag)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0037"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0037"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0037"
+        Version: "1"
+      Version: "1.0"

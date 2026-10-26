@@ -1,0 +1,62 @@
+Core:
+  Id: "COREJ-ADAM-0145"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when TRTP is populated on a BDS record and equals none\
+  \ of the subject's ADSL values of TRTxxP, TRTSEQP, TRxxPGy, TSEQPGy or ARM."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "TRTP"
+    All_Or_None:
+    - - "USUBJID"
+      - "ADSL.USUBJID"
+  Datasets:
+  - "ADSL"
+Match_Datasets:
+- Name: "ADSL"
+  Keys:
+  - "USUBJID"
+Check:
+  expression: >-
+    not empty(TRTP) and TRTP not in colref(find_vars("ADSL.TRTxxP")) and TRTP not in
+    colref(find_vars("ADSL.TRTSEQP")) and TRTP not in colref(find_vars("ADSL.TRxxPGy")) and TRTP not
+    in colref(find_vars("ADSL.TSEQPGy")) and TRTP not in colref(find_vars("ADSL.ARM"))
+Outcome:
+  Message: "The value of TRTP matches no character planned treatment variable of this\
+    \ subject in ADSL (TRTxxP, TRTSEQP, TRxxPGy, TSEQPGy or ARM); a populated TRTP\
+    \ must equal at least one of them."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "TRTP, ADSL TRTxxP, TRTSEQP, TRxxPGy, TSEQPGy, ARM"
+  Plain_Text: "A populated TRTP must equal the value of at least one character planned\
+    \ treatment variable in the subject's ADSL record."
+  Severity: "Error"
+  Rationale: "TRTP is a record-level re-expression of the ADSL planned treatments;\
+    \ a value found nowhere in ADSL is a treatment the subject-level data does not\
+    \ know."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0145"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0145"
+        Version: "1"
+      Version: "1.0"

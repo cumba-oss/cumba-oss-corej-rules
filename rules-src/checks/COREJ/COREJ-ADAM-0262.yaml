@@ -1,0 +1,55 @@
+Core:
+  Id: "COREJ-ADAM-0262"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when DTYPE is populated on a BDS record and the study's\
+  \ define.xml documents that DTYPE value nowhere: no value-level metadata of AVAL\
+  \ or AVALC that applies to the record carries a derivation method, and DTYPE's codelist\
+  \ gives no decode for the value."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "DTYPE"
+Check:
+  expression: >-
+    upper(varname()) == "DTYPE" and not empty(DTYPE) and vlm_has_method("AVAL") != true and
+    vlm_has_method("AVALC") != true and empty(codelist_decode(DTYPE))
+Outcome:
+  Message: "No derivation algorithm is defined for this DTYPE value: the value-level\
+    \ metadata of AVAL and AVALC that applies to this record carries no derivation\
+    \ method, and DTYPE's codelist in the define.xml gives no decode for the value;\
+    \ the precise derivation algorithm must be defined for each DTYPE value, even\
+    \ for CDISC controlled terms."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "DTYPE"
+  Plain_Text: "For each DTYPE value present, the precise derivation algorithm must\
+    \ be defined in the analysis variable metadata, controlled-terminology values\
+    \ included."
+  Severity: "Error"
+  Rationale: "LOCF names a family of algorithms; the reviewer needs the one used.\
+    \ \"even for … the CDISC Controlled Terminology\" is the half a reader drops."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0262"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0262"
+        Version: "1"
+      Version: "1.0"

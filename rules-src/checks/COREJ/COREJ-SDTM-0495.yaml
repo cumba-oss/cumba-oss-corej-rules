@@ -1,0 +1,71 @@
+Core:
+  Id: "COREJ-SDTM-0495"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EX records with the same EXTPT (and the same EXTPTREF\
+  \ and VISITNUM, where EX carries them) do not all carry the same EXELTM."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EX"
+Requirements:
+  Variables:
+    All:
+    - "EXELTM"
+    - "EXTPT"
+Check:
+  expression: >-
+    not empty(EXTPT) and is_inconsistent_across_dataset(EXELTM, keep_missings=true, keys=[EXTPT,
+    EXTPTREF, VISITNUM])
+Outcome:
+  Message: "EXELTM differs between EX records that share the same EXTPT, EXTPTREF\
+    \ and VISITNUM; EXELTM is the planned elapsed time of the planned time point relative\
+    \ to its reference, so one planned time point has one planned elapsed time."
+Source:
+  Class: "Interventions"
+  Domain: "EX"
+  Variable: "EXELTM"
+  Plain_Text: "EX records that share EXTPT (and, where EX carries them, EXTPTREF and\
+    \ VISITNUM) must carry the same EXELTM."
+  Severity: "Error"
+  Rationale: "A planned elapsed time belongs to the planned time point, not to the\
+    \ record; two planned offsets for one planned point contradict each other. Key\
+    \ as the counterpart's (EXTPT, EXTPTREF, VISITNUM), absent members dropped as\
+    \ in COREJ-SDTM-0493; EXTPT gated (its absence would regroup every elapsed time\
+    \ together). An empty EXELTM is excluded (§4.4.10: --ELTM may not be populated\
+    \ for every time point). The sweep shipped this one rung lower on RM-11's argument\
+    \ that EXELTM may be empty; that is handled by excluding empty values, not by\
+    \ the rung. Fix pass 2 (lane F2, 2026-10-09; review R9b M1): row guard not empty(EXTPT).\
+    \ Without it all records with an empty EXTPT were one group, so R9b's case — EXTPT\
+    \ empty, EXTPTREF \"DOSE\", EXELTM PT0H and PT12H, two different points of one\
+    \ reference — was reported, though nothing names a planned point there. Walked:\
+    \ 3.2/3.3/3.4 Example 6 (30 MINUTES PRIOR ↔ -PT30M, 24 rows) silent before and\
+    \ after; no other EX table carries EXELTM."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0495"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0495"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0495"
+        Version: "1"
+      Version: "1.0"

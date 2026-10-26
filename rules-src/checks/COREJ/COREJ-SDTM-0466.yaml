@@ -1,0 +1,60 @@
+Core:
+  Id: "COREJ-SDTM-0466"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an informational issue when a variable of the EX dataset is one\
+  \ of EXPRESP, EXOCCUR, EXSTAT or EXREASND, the qualifiers the EX assumptions say\
+  \ would generally not be used."
+Severity: "Info"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EX"
+Check:
+  expression: >-
+    upper(varname()) in ["EXPRESP", "EXOCCUR", "EXSTAT", "EXREASND"]
+Outcome:
+  Message: "This EX variable is one of EXPRESP, EXOCCUR, EXSTAT and EXREASND, which\
+    \ the SDTMIG says would generally not be used in EX; EX holds only treatments\
+    \ received, and prespecification, occurrence and not-done status belong in EC."
+Source:
+  Class: "Interventions"
+  Domain: "EX"
+  Variable: "EXPRESP, EXOCCUR, EXSTAT, EXREASND"
+  Plain_Text: "EXPRESP, EXOCCUR, EXSTAT and EXREASND would generally not be used in\
+    \ EX; an EX dataset carrying one of them is surfaced for review, not rejected."
+  Severity: "Info"
+  Rationale: "EX holds what was received (Assumption 6a); prespecification and occurrence\
+    \ live in EC, which carries ECPRESP/ECOCCUR in its own table. Not a prohibition\
+    \ (§4.1.5), so not the rung of AE's \"not permitted\" (COREJ-SDTM-0036). One finding\
+    \ per present variable (R-5.25 reason 2). The sweep shipped WARNING; Q19 gives\
+    \ \"would generally not be used\" the informational rung, as DS 0305 and EG 0006\
+    \ have it on the same words."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0466"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0466"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0466"
+        Version: "1"
+      Version: "1.0"

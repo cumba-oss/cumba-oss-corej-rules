@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-0046 expect=violation domain=AE
+#note "Dummy MedDRA: row 1 AEHLGT=Headaches is a valid HLGT; row 2 AEHLGT=Headaches NEC is not a valid HLGT (an HLT is the wrong level); row 3 AEHLGT empty is not judged -> 1 (row 2)"
+# PIN (lane X01-AE, written before the run, from the Check and the IG).
+#dictionaries dummy
+#expectViolationCount 1
+dataset AE
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEDECOD type=Char
+col AEHLGT type=Char
+---
+S1 | AE | S1-001 | 1 | HEADACHE | Headache | Headaches
+S1 | AE | S1-001 | 2 | HEADACHE | Headache | Headaches NEC
+S1 | AE | S1-001 | 3 | NAUSEA | Nausea | 
+---

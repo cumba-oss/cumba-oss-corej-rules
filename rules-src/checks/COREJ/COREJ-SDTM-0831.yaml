@@ -1,0 +1,67 @@
+Core:
+  Id: "COREJ-SDTM-0831"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PEORRESU is populated and PEORRES is empty or absent\
+  \ on a PE record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PE"
+Requirements:
+  Variables:
+    All:
+    - "PEORRESU"
+Check:
+  expression: >-
+    not empty(PEORRESU) and empty(PEORRES)
+Outcome:
+  Message: "PEORRESU is populated but PEORRES is empty; PEORRESU is the unit for PEORRES,\
+    \ so PEORRES must be populated wherever PEORRESU is."
+  Message_Folded: "PEORRES absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: PEORRESU is populated but\
+    \ PEORRES is empty; PEORRESU is the unit for PEORRES, so PEORRES must be populated\
+    \ wherever PEORRESU is."
+Source:
+  Class: "Findings"
+  Domain: "PE"
+  Variable: "PEORRES"
+  Plain_Text: "Where PEORRESU is populated, PEORRES must be populated."
+  Severity: "Error"
+  Rationale: "Q80: PEORRESU is defined as the unit for PEORRES, so it presupposes\
+    \ PEORRES; a unit qualifying nothing usually means the result was dropped in mapping\
+    \ while its unit survived. VS COREJ-SDTM-0617's shape. Roles: PEORRES the SUBJECT,\
+    \ read ungated with Message folded (2-1; it is Core Exp, also COREJ-SDTM-0828's);\
+    \ PEORRESU a TRIGGER read by a positive leaf, gated. PE's other unit rules have\
+    \ no instance. PE specifies no PESTRESU or PESTRESN (the extraction's PE-REF-2),\
+    \ so VS 0618/0619 do not carry over. The converse (a numeric PEORRES needs a unit,\
+    \ VS 0616) is not authored: PEORRES is \"Text description of any abnormal findings\"\
+    \ (3.4 p. 316:72), so no PE sentence or example gives a numeric result a unit."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0831"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0831"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0831"
+        Version: "1"
+      Version: "1.0"

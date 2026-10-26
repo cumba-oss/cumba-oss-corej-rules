@@ -1,0 +1,43 @@
+Core:
+  Id: "COREJ-SDTM-0634"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when VSTOXGR is populated with a value containing the\
+  \ word 'grade' (in any letter case), such as 'Grade 2' instead of '2'."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "VS"
+Requirements:
+  Variables:
+    All:
+    - "VSTOXGR"
+Check:
+  expression: >-
+    not empty(VSTOXGR) and upper(VSTOXGR) =~ /GRADE/
+Outcome:
+  Message: "VSTOXGR holds a 'Grade n' phrase; a toxicity grade from a numeric scale\
+    \ must be represented by the number alone (for example '2', not 'Grade 2')."
+Source:
+  Class: "Findings"
+  Domain: "VS"
+  Variable: "VSTOXGR"
+  Plain_Text: "Where VSTOXGR holds a value from a numeric scale, it must contain the\
+    \ number alone, not a Grade n phrase."
+  Severity: "Error"
+  Rationale: "An explicit instruction with a worked counter-example. Keyed on the\
+    \ word, not on contains a non-digit: a non-numeric scale is legal, which is why\
+    \ CDISC-CG0185's digits only form over-reports and is not copied (AE COREJ-SDTM-0073's\
+    \ reading). 3.4 only, as COREJ-SDTM-0632."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0634"
+        Version: "1"
+      Version: "1.0"

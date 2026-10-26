@@ -1,0 +1,48 @@
+Core:
+  Id: "COREJ-SDTM-0784"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable of the PE dataset is one of PEUSCHFL,\
+  \ PEIMPLBL, FETUSID, PENOMDY or PENOMLBL."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PE"
+Check:
+  expression: >-
+    upper(varname()) in ["PEUSCHFL", "PEIMPLBL", "FETUSID", "PENOMDY", "PENOMLBL"]
+Outcome:
+  Message: "This variable is one of PEUSCHFL, PEIMPLBL, FETUSID, PENOMDY and PENOMLBL;\
+    \ these SDTM variables are defined for nonclinical (SEND) studies and must never\
+    \ be used in SDTM-based data for human clinical trials, so the column must be\
+    \ removed."
+Source:
+  Class: "Findings"
+  Domain: "PE"
+  Variable: "PEUSCHFL, PEIMPLBL, FETUSID, PENOMDY, PENOMLBL"
+  Plain_Text: "The PE dataset must not contain PEUSCHFL, PEIMPLBL, FETUSID, PENOMDY\
+    \ or PENOMLBL."
+  Severity: "Error"
+  Rationale: "As COREJ-SDTM-0783, for the five names SDTMIG 3.3 adds to the 3.2 list\
+    \ and 3.4 keeps. SDTMIG 3.2 gets no item: its §2.7 (p. 17:10–13) lists four Findings\
+    \ variables and none of these."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0784"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0784"
+        Version: "1"
+      Version: "1.0"

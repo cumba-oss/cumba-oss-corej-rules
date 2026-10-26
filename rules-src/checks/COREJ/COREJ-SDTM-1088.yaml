@@ -1,0 +1,67 @@
+Core:
+  Id: "COREJ-SDTM-1088"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AGPRESP is 'Y' and AGOCCUR is empty or absent and\
+  \ AGSTAT is not 'NOT DONE' on an AG record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AG"
+Requirements:
+  Variables:
+    All:
+    - "AGPRESP:C"
+Check:
+  expression: >-
+    AGPRESP == "Y" and empty(AGOCCUR) and AGSTAT != "NOT DONE"
+Outcome:
+  Message: "This prespecified record (AGPRESP = 'Y') has neither an AGOCCUR response\
+    \ nor AGSTAT = 'NOT DONE'; when no Y/N response was collected for a prespecified\
+    \ agent, AGSTAT must be 'NOT DONE'."
+  Message_Folded: "AGOCCUR absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: This prespecified record\
+    \ (AGPRESP = 'Y') has neither an AGOCCUR response nor AGSTAT = 'NOT DONE'; when\
+    \ no Y/N response was collected for a prespecified agent, AGSTAT must be 'NOT\
+    \ DONE'."
+  Keep_Row_Findings:
+  - "AGSTAT"
+Source:
+  Class: "Interventions"
+  Domain: "AG"
+  Variable: "AGPRESP, AGOCCUR, AGSTAT"
+  Plain_Text: "A record with AGPRESP = \"Y\" must carry either a populated AGOCCUR\
+    \ or AGSTAT = \"NOT DONE\"."
+  Severity: "Error"
+  Rationale: "Assumption 4c states the rule directly: a prespecified agent either\
+    \ has a Y/N response in AGOCCUR or, in this case, AGSTAT = \"NOT DONE\". A prespecified\
+    \ record with neither records that a question was asked and then loses the answer.\
+    \ Roles: AGPRESP a TRIGGER read by a positive leaf (2-2, gated, :C); AGOCCUR the\
+    \ SUBJECT, its leaf empty(AGOCCUR) a live fold trigger — read ungated with Message\
+    \ folded (verdict 2-1, R-4.11c), so an AG with prespecified records and no AGOCCUR\
+    \ column is reported once per dataset; AGSTAT an EXEMPTION (\"NOT DONE\" excuses\
+    \ the record) whose absent reading is intended — AG's assumptions give AGSTAT\
+    \ no licence to be omitted beside an unanswered prespecified record, so with no\
+    \ AGSTAT column every such record is the violation — verdict 1, ungated and in\
+    \ Keep row findings. The absent-AGSTAT form the corpus ships separately (CDISC-CG0404)\
+    \ is therefore this rule's own per-record finding. The COREJ-SDTM-0390 shape."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1088"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1088"
+        Version: "1"
+      Version: "1.0"

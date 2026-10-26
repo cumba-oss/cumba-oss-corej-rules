@@ -1,0 +1,76 @@
+Core:
+  Id: "COREJ-SDTM-0162"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MHENRF is populated and the subject's RFSTDTC in\
+  \ DM is empty."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MH"
+Requirements:
+  Variables:
+    All:
+    - "MHENRF"
+    - "USUBJID"
+    - "DM.RFSTDTC"
+    All_Or_None:
+    - - "USUBJID"
+      - "DM.USUBJID"
+  Datasets:
+  - "DM"
+Match_Datasets:
+- Name: "DM"
+  Keys:
+  - "USUBJID"
+Check:
+  expression: >-
+    not empty(MHENRF) and empty(DM.RFSTDTC)
+Outcome:
+  Message: "MHENRF is populated but the subject's RFSTDTC in DM is empty; MHENRF describes\
+    \ the end of the event relative to the sponsor-defined reference period starting\
+    \ at RFSTDTC, so without RFSTDTC it is relative to nothing, and MHENRTPT with\
+    \ MHENTPT is the form for another reference date."
+Source:
+  Class: "Events"
+  Domain: "MH"
+  Variable: "MHENRF, USUBJID, DM.RFSTDTC"
+  Plain_Text: "Where MHENRF is populated, the subject's DM.RFSTDTC — the start of\
+    \ the reference period MHENRF is relative to — must be populated."
+  Severity: "Error"
+  Rationale: "MHENRF is defined relative to the reference period that RFSTDTC starts,\
+    \ and Assumption 5a ties MH's use of it to the start of that period. A subject\
+    \ with no RFSTDTC (a screen failure, for example) has no such period, so an MHENRF\
+    \ value is relative to nothing — and 5a names the alternative, MHENRTPT with MHENTPT\
+    \ relative to another date. Only RFSTDTC is tested: RFENDTC is legitimately empty\
+    \ for a subject still in the study, so the corpus's CDISC-CG0227 (MHENRF with\
+    \ an empty RFENDTC) fires on conforming MH data and is not ported. Keyed to DM\
+    \ on USUBJID; skips without DM (S3) or without DM.RFSTDTC (REQ-5)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0162"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0162"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0162"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,55 @@
+Core:
+  Id: "COREJ-ADAM-0231"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AVAL and AVALC are both populated on a record and,\
+  \ within the same parameter (PARAMCD) and over the records where both are populated,\
+  \ the record's AVALC value occurs with more than one AVAL value or its AVAL value\
+  \ with more than one AVALC value."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "AVAL"
+    - "AVALC"
+    - "PARAMCD"
+Check:
+  expression: >-
+    not empty(AVAL) and not empty(AVALC) and (has_multiple_values_for(AVALC, AVAL, within=PARAMCD)
+    or has_multiple_values_for(AVAL, AVALC, within=PARAMCD))
+Outcome:
+  Message: "AVAL and AVALC are not one-to-one within this parameter: this record's\
+    \ AVAL or AVALC value is paired with more than one value of the other; within\
+    \ a parameter, AVAL and AVALC must correspond one-to-one wherever both are populated."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "AVAL, AVALC, PARAMCD"
+  Plain_Text: "Within a parameter, over the records on which both are populated, AVAL\
+    \ and AVALC must be one-to-one."
+  Severity: "Error"
+  Rationale: "The guide pre-empts the wrong implementation itself: records with either\
+    \ value empty are not counted (p. 39:16–18). Scoped to the parameter because two\
+    \ parameters may legitimately map one AVALC text to different AVAL codes."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0231"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0231"
+        Version: "1"
+      Version: "1.0"

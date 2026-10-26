@@ -1,0 +1,82 @@
+Core:
+  Id: "COREJ-SDTM-0924"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when SUSTDY is populated, the date portions of SUSTDTC\
+  \ and of the subject's RFSTDTC in DM are both complete, and SUSTDY differs from\
+  \ the study day the SDTM study-day algorithm derives from them."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SU"
+Requirements:
+  Variables:
+    All:
+    - "SUSTDY"
+    - "SUSTDTC"
+    - "USUBJID"
+    - "DM.RFSTDTC"
+    All_Or_None:
+    - - "USUBJID"
+      - "DM.USUBJID"
+  Datasets:
+  - "DM"
+Match_Datasets:
+- Name: "DM"
+  Keys:
+  - "USUBJID"
+Bindings:
+- name: "$value_stdy_algorithm"
+  expression: "dy(SUSTDTC, DM.RFSTDTC)"
+Check:
+  expression: >-
+    not empty(SUSTDY) and is_complete_date_part(SUSTDTC) and is_complete_date_part(DM.RFSTDTC) and
+    SUSTDY != $value_stdy_algorithm
+Outcome:
+  Message: "SUSTDY differs from the study day derived from SUSTDTC and the subject's\
+    \ RFSTDTC; the study day of the start of substance use should be the date portion\
+    \ of SUSTDTC minus the date portion of RFSTDTC, plus one when on or after RFSTDTC,\
+    \ with no day 0."
+Source:
+  Class: "Interventions"
+  Domain: "SU"
+  Variable: "SUSTDY, SUSTDTC, USUBJID, DM.RFSTDTC"
+  Plain_Text: "Where the date portions of SUSTDTC and of the subject's DM.RFSTDTC\
+    \ are both complete, a populated SUSTDY must equal the study day the IG's algorithm\
+    \ derives from them — a non-zero integer, negative for a substance use that started\
+    \ before RFSTDTC."
+  Severity: "Error"
+  Rationale: "The IG states the algorithm as an equality with a worked formula; the\
+    \ engine's dy() is that formula, so zero and non-integer values fail it as a consequence.\
+    \ Substance use carries negative study days by design (anti-rule 15): a smoking\
+    \ history begins years before the study, and dy() derives the negative branch,\
+    \ so a rule demanding a positive SUSTDY is not authored. Keyed to DM on USUBJID;\
+    \ skips without DM (S3)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0924"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0924"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0924"
+        Version: "1"
+      Version: "1.0"

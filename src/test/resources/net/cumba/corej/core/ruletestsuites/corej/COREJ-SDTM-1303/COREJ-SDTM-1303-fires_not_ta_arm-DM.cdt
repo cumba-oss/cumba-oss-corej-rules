@@ -1,0 +1,36 @@
+#!RuleTest
+#test COREJ-SDTM-1303 expect=violation domain=DM
+#note "Values outside TA and outside the reserved list fire (1); the reserved values in the IG spelling and an empty value are silent."
+#library-ref standard=sdtmig version=3-2
+#expectViolationCount 1
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col ACTARM type=Char
+---
+ABC | DM | 001 | Drug A
+ABC | DM | 002 | Screen Failure
+ABC | DM | 003 | Not Assigned
+ABC | DM | 004 | Not Treated
+ABC | DM | 005 | Unplanned Treatment
+ABC | DM | 006 | Drug B
+---
+
+dataset TA label="Trial Arms"
+col STUDYID type=Char
+col DOMAIN type=Char
+col ARMCD type=Char
+col ARM type=Char
+col TAETORD type=Num
+col ETCD type=Char
+col TABRANCH type=Char
+col EPOCH type=Char
+---
+ABC | TA | P | Placebo | 1 | SCRN |  | SCREENING
+ABC | TA | P | Placebo | 2 | RI | Randomized to Placebo | RUN-IN
+ABC | TA | P | Placebo | 3 | P |  | TREATMENT
+ABC | TA | A | Drug A | 1 | SCRN |  | SCREENING
+ABC | TA | A | Drug A | 2 | RI | Randomized to Drug A | RUN-IN
+ABC | TA | A | Drug A | 3 | A |  | TREATMENT
+---

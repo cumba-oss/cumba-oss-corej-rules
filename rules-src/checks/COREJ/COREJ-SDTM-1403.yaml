@@ -1,0 +1,62 @@
+Core:
+  Id: "COREJ-SDTM-1403"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when TSVALNF is populated on a TS record whose TSVAL\
+  \ is populated."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TS"
+Requirements:
+  Variables:
+    All:
+    - "TSVAL"
+    - "TSVALNF"
+Check:
+  expression: >-
+    not empty(TSVAL) and not empty(TSVALNF)
+Outcome:
+  Message: "TSVALNF is populated although TSVAL has a value; TSVALNF is populated\
+    \ only when TSVAL is empty, and a codelist term that reads like a NULLFLAVOR (UNKNOWN,\
+    \ NOT APPLICABLE) stays in TSVAL with TSVALNF empty."
+Source:
+  Class: "Trial Design"
+  Domain: "TS"
+  Variable: "TSVALNF"
+  Plain_Text: "TSVALNF is populated only on a TS record whose TSVAL is empty."
+  Severity: "Error"
+  Rationale: "The only if half of the TSVAL/TSVALNF pairing (the if half is COREJ-SDTM-1402).\
+    \ It holds whatever TSVAL says: 3.4 Assumption 11 puts a codelist term that is\
+    \ also a NULLFLAVOR word (UNKNOWN, NOT APPLICABLE) in TSVAL with TSVALNF empty,\
+    \ so a TSVAL of UNKNOWN beside a TSVALNF code is a finding. That is why the counterparts\
+    \ that exempt NULLFLAVOR-like TSVAL words are narrower. Walked: every IG example;\
+    \ no record carries both."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1403"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1403"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1403"
+        Version: "1"
+      Version: "1.0"

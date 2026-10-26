@@ -1,0 +1,47 @@
+Core:
+  Id: "COREJ-ADAM-0032"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ADSL contains a dose variable DOSExxP, DOSExxA or\
+  \ DOSExxU but not the planned treatment variable TRTxxP for the same period."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "SUBJECT LEVEL ANALYSIS DATASET"
+Check:
+  expression: >-
+    var_exists("DOSExxP") and not var_exists("TRTxxP") or var_exists("DOSExxA") and not
+    var_exists("TRTxxP") or var_exists("DOSExxU") and not var_exists("TRTxxP")
+Outcome:
+  Message: "A dose variable (DOSExxP, DOSExxA or DOSExxU) is present but TRTxxP is\
+    \ absent; dose variables may only be used in addition to the treatment variables,\
+    \ so TRTxxP must be present for the same period."
+Source:
+  Class: "SUBJECT LEVEL ANALYSIS DATASET"
+  Variable_or_Item: "DOSExxP, DOSExxA, DOSExxU, TRTxxP"
+  Plain_Text: "Where ADSL carries a dose variable for period xx, it must carry TRTxxP\
+    \ for that period."
+  Severity: "Error"
+  Rationale: "It names a specific defect — a dose column standing in for the treatment\
+    \ — that the generic requirement on TRT01P (COREJ-ADAM-0024) does not, and it\
+    \ reaches periods after 01."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0032"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0032"
+        Version: "1"
+      Version: "1.0"

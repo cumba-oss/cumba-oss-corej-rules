@@ -1,0 +1,62 @@
+Core:
+  Id: "COREJ-SDTM-0470"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EXDOSFRM is populated and EXTRT contains the value\
+  \ of EXDOSFRM (ignoring letter case)."
+Executability: "Partially Executable - Possible Overreporting"
+Scope:
+  Domains:
+    Include:
+    - "EX"
+Requirements:
+  Variables:
+    All:
+    - "EXTRT"
+    - "EXDOSFRM"
+Check:
+  expression: >-
+    not empty(EXTRT) and not empty(EXDOSFRM) and contains(upper(EXTRT), upper(EXDOSFRM))
+Outcome:
+  Message: "EXTRT contains the dose form held in EXDOSFRM; EXTRT must include only\
+    \ the treatment name, and the formulation belongs in EXDOSFRM alone."
+Source:
+  Class: "Interventions"
+  Domain: "EX"
+  Variable: "EXTRT"
+  Plain_Text: "EXTRT must hold only the treatment name; it must not contain the record's\
+    \ dose form (EXDOSFRM)."
+  Severity: "Error"
+  Rationale: "Formulation is observable where the sponsor has also coded it: the record's\
+    \ own EXDOSFRM appearing inside EXTRT is the IG's counter-example (TABLET in both).\
+    \ Multi-word forms (\"TABLET, EXTENDED RELEASE\", \"TABLET, COATED\" in Examples\
+    \ 1 and 6) are compared whole, so the probe does not split them. EXDOSFRM is a\
+    \ TRIGGER read by a positive leaf, gated (R-4.11); it is Core Exp, so its absence\
+    \ is reported by COREJ-SDTM-0504 (Library-free) and 0115."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0470"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0470"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0470"
+        Version: "1"
+      Version: "1.0"

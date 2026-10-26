@@ -1,0 +1,58 @@
+Core:
+  Id: "COREJ-SDTM-0613"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when VS records with the same VSTEST do not all carry\
+  \ the same VSTESTCD."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "VS"
+Requirements:
+  Variables:
+    All:
+    - "VSTESTCD"
+    - "VSTEST"
+Check:
+  expression: >-
+    not empty(VSTEST) and is_inconsistent_across_dataset(VSTESTCD, keys=[VSTEST])
+Outcome:
+  Message: "VSTESTCD differs between VS records that share the same VSTEST; VSTESTCD\
+    \ is the short name of the test described in VSTEST, so one test has one short\
+    \ name."
+Source:
+  Class: "Findings"
+  Domain: "VS"
+  Variable: "VSTESTCD"
+  Plain_Text: "VS records that share VSTEST must carry the same VSTESTCD."
+  Severity: "Error"
+  Rationale: "The other direction of COREJ-SDTM-0612 (R-5.25): one test coded two\
+    \ ways splits one test in two. Row guard not empty(VSTEST), as 0612's."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0613"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0613"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0613"
+        Version: "1"
+      Version: "1.0"

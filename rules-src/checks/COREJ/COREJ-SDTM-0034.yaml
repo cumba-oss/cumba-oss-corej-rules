@@ -1,0 +1,52 @@
+Core:
+  Id: "COREJ-SDTM-0034"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable of the AE dataset is one of AEUSCHFL,\
+  \ AEDETECT, AENOMDY, AENOMLBL or FETUSID."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+Check:
+  expression: >-
+    upper(varname()) in ["AEUSCHFL", "AEDETECT", "AENOMDY", "AENOMLBL", "FETUSID"]
+Outcome:
+  Message: "This variable is one of AEUSCHFL, AEDETECT, AENOMDY, AENOMLBL and FETUSID;\
+    \ these SDTM variables are defined for nonclinical (SEND) studies and must never\
+    \ be used in SDTM-based data for human clinical trials, so the column must be\
+    \ removed."
+Source:
+  Class: "Events"
+  Domain: "AE"
+  Variable: "AEUSCHFL, AEDETECT, AENOMDY, AENOMLBL, FETUSID"
+  Plain_Text: "The AE dataset must not contain AEUSCHFL, AEDETECT, AENOMDY, AENOMLBL\
+    \ or FETUSID — the §2.7 never-use variables an Events domain can reach in SDTMIG\
+    \ 3.3 and 3.4."
+  Severity: "Error"
+  Rationale: "§2.5's closed set (COREJ-SDTM-0033) is the model list minus §2.7's prohibitions;\
+    \ without this arm every SEND-only variable passes the closed-list rule while\
+    \ appearing covered. The five names are the same in 3.3 and 3.4; the seven RP*/--RP*DY\
+    \ names 3.4 added are COREJ-SDTM-0035, a separate intent (introduced in 3.4).\
+    \ SDTMIG 3.2 gets no item: its §2.7 (p. 17:8–13) lists only Findings-class variables,\
+    \ so an Events domain reaches none of them."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0034"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0034"
+        Version: "1"
+      Version: "1.0"

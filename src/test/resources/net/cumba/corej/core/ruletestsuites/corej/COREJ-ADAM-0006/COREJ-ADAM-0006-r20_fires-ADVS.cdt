@@ -1,0 +1,24 @@
+#!RuleTest
+#test COREJ-ADAM-0006 expect=violation domain=ADVS
+# P20 PIN (lane P20, written before the run): D5 (var_label(), var_type()): ADVS carries AGE as Char (Num in ADSL) -> 1.
+#expectViolationCount 1
+dataset ADVS
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL    type=Num
+col AGE     type=Char label="Age"
+---
+S1 | S1-001 | SYSBP | 120 | 40
+S1 | S1-002 | SYSBP | 130 | 40
+---
+
+dataset ADSL
+col STUDYID type=Char
+col USUBJID type=Char
+col AGE     type=Num label="Age"
+col TRT01P  type=Char label="Planned Treatment for Period 01"
+---
+S1 | S1-001 | 40 | Drug A
+S1 | S1-002 | 50 | Drug B
+---

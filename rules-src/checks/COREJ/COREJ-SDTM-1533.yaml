@@ -1,0 +1,69 @@
+Core:
+  Id: "COREJ-SDTM-1533"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when --ORRES and --STAT are both populated on a record."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+  Domains:
+    Exclude:
+    - "EG"
+    - "LB"
+    - "PE"
+    - "VS"
+Requirements:
+  Variables:
+    All:
+    - "--ORRES"
+    - "--STAT"
+Check:
+  expression: >-
+    not empty(--ORRES) and not empty(--STAT)
+Outcome:
+  Message: "--STAT is populated on a record whose --ORRES holds a result; --STAT indicates\
+    \ that a test was not done, so it should be empty where a result exists in --ORRES."
+Source:
+  Class: "FINDINGS"
+  Domain: "ALL except EG, LB, PE, VS"
+  Variable: "--STAT"
+  Plain_Text: "A Findings record with a result in --ORRES is not marked not done in\
+    \ --STAT."
+  Severity: "Warning"
+  Rationale: "A record marked not done that carries a result contradicts itself, and\
+    \ a consumer filtering on --STAT drops a real result. Every Findings domain's\
+    \ --STAT cell says the same for its prefix: --STAT is to be empty if a result\
+    \ exists in --ORRES. The per-domain instances COREJ-SDTM-0850, COREJ-SDTM-0725,\
+    \ COREJ-SDTM-0803, COREJ-SDTM-0620 keep their own rules and are related, not retired\
+    \ (each states the constraint for its domain with its own cell); their domains\
+    \ are excluded here. Roles: both columns read by positive leaves, both gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1533"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1533"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1533"
+        Version: "1"
+      Version: "1.0"

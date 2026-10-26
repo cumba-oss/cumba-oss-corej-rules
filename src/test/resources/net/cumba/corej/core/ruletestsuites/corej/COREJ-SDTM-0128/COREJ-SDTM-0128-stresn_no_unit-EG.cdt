@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-0128 expect=violation domain=EG
+#note "EGSTRESN 62 without EGSTRESU (row 1) fires; with a unit and an empty EGSTRESN are silent"
+# Q148 rung pin (FX-RULE, 2026-10-23): no #runLevel, so the rule runs at the default threshold (Warning); at the old INFO rung it would answer skipped here.
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset EG
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col EGSEQ    type=Num
+col EGTESTCD type=Char
+col EGSTRESC type=Char
+col EGSTRESN type=Num
+col EGSTRESU type=Char
+---
+S1 | EG | S1-001 | 1 | EGHRMN | 62 | 62 | 
+S1 | EG | S1-001 | 2 | EGHRMN | 64 | 64 | beats/min
+S1 | EG | S1-001 | 3 | INTP | NORMAL | . | 
+---

@@ -1,0 +1,31 @@
+#!RuleTest
+#test COREJ-ADAM-0145 expect=noViolation domain=ADLB
+# One row per arm: TRT01P, TRT02P, TRTSEQP, TR01PG1, TSEQPG1, ARM each matched alone; empty TRTP exempt.
+dataset ADLB
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL type=Num
+col TRTP type=Char
+---
+S1 | S1-001 | ALT | 0 | P1
+S1 | S1-001 | ALT | 1 | P2
+S1 | S1-001 | ALT | 2 | SEQ
+S1 | S1-001 | ALT | 3 | PG
+S1 | S1-001 | ALT | 4 | SPG
+S1 | S1-001 | ALT | 5 | ARM X
+S1 | S1-001 | ALT | 6 | 
+---
+dataset ADSL
+col STUDYID type=Char
+col USUBJID type=Char
+col TRT01P type=Char
+col TRT02P type=Char
+col TRTSEQP type=Char
+col TR01PG1 type=Char
+col TSEQPG1 type=Char
+col ARM type=Char
+---
+S1 | S1-001 | P1 | P2 | SEQ | PG | SPG | ARM X
+S1 | S1-002 | Drug C | P2 | SEQ | PG | SPG | ARM X
+---

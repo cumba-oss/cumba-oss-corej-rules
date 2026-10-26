@@ -1,0 +1,63 @@
+Core:
+  Id: "COREJ-SDTM-0866"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EGTPTNUM is populated and EGTPT is empty or absent\
+  \ on an EG record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EG"
+Requirements:
+  Variables:
+    All:
+    - "EGTPTNUM"
+Check:
+  expression: >-
+    not empty(EGTPTNUM) and empty(EGTPT)
+Outcome:
+  Message: "EGTPTNUM is populated but EGTPT is empty; EGTPTNUM is the numerical version\
+    \ of the planned time point name in EGTPT, so EGTPT must be populated wherever\
+    \ EGTPTNUM is."
+  Message_Folded: "EGTPT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: EGTPTNUM is populated but\
+    \ EGTPT is empty; EGTPTNUM is the numerical version of the planned time point\
+    \ name in EGTPT, so EGTPT must be populated wherever EGTPTNUM is."
+Source:
+  Class: "Findings"
+  Domain: "EG"
+  Variable: "EGTPT"
+  Plain_Text: "Where EGTPTNUM is populated, EGTPT must be populated."
+  Severity: "Error"
+  Rationale: "Q80: EGTPTNUM is defined as a version of EGTPT, so it presupposes it.\
+    \ EGTPT is the SUBJECT, read ungated with Message folded, which also reports CDISC-CG0661's\
+    \ column-presence case. The converse is COREJ-SDTM-0867 (3.4) / 0868 (3.2, 3.3),\
+    \ from §4.4.10. VS COREJ-SDTM-0647 is the same shape."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0866"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0866"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0866"
+        Version: "1"
+      Version: "1.0"

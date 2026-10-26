@@ -1,0 +1,64 @@
+Core:
+  Id: "COREJ-SDTM-0865"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EGRFTDTC is populated and EGTPTREF is empty or absent\
+  \ on an EG record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EG"
+Requirements:
+  Variables:
+    All:
+    - "EGRFTDTC"
+Check:
+  expression: >-
+    not empty(EGRFTDTC) and empty(EGTPTREF)
+Outcome:
+  Message: "EGRFTDTC is populated but EGTPTREF is empty; EGRFTDTC is the date/time\
+    \ of the fixed reference time point that EGTPTREF defines, so EGTPTREF must be\
+    \ populated wherever EGRFTDTC is."
+  Message_Folded: "EGTPTREF absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: EGRFTDTC is populated\
+    \ but EGTPTREF is empty; EGRFTDTC is the date/time of the fixed reference time\
+    \ point that EGTPTREF defines, so EGTPTREF must be populated wherever EGRFTDTC\
+    \ is."
+Source:
+  Class: "Findings"
+  Domain: "EG"
+  Variable: "EGTPTREF"
+  Plain_Text: "Where EGRFTDTC is populated, EGTPTREF must be populated."
+  Severity: "Error"
+  Rationale: "Q80: EGRFTDTC dates the point EGTPTREF defines; without the name it\
+    \ dates nothing. EGTPTREF is the SUBJECT, read ungated with Message folded; EGRFTDTC\
+    \ a gated TRIGGER. Not the converse: a named reference with no date is not a defect.\
+    \ VS COREJ-SDTM-0646 and LB 0751 are the same shape."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0865"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0865"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0865"
+        Version: "1"
+      Version: "1.0"

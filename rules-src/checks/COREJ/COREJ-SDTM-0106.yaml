@@ -1,0 +1,73 @@
+Core:
+  Id: "COREJ-SDTM-0106"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the variables of the AE dataset that the SDTM model\
+  \ lists for the Events class do not appear in the model's order."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+Bindings:
+- name: "$model_column_order"
+  expression: "get_model_column_order()"
+- name: "$model_column_order_upper"
+  expression: "upper($model_column_order)"
+- name: "$column_order_from_dataset"
+  expression: "get_column_order_from_dataset()"
+- name: "$column_order_from_dataset_upper"
+  expression: "upper($column_order_from_dataset)"
+- name: "$not_in_model"
+  expression: "minus($column_order_from_dataset_upper, subtract=$model_column_order_upper)"
+- name: "$known_order"
+  expression: "minus($column_order_from_dataset_upper, subtract=$not_in_model)"
+Check:
+  expression: >-
+    not empty($model_column_order) and not is_ordered_subset_of($known_order,
+    $model_column_order_upper)
+Outcome:
+  Message: "The AE variables are not in the order the SDTM model gives them; variables\
+    \ must be ordered with Identifiers first, followed by Topic, Qualifier and Timing\
+    \ variables, and within each role as the model's Events-class tables show."
+Source:
+  Class: "Events"
+  Domain: "AE"
+  Plain_Text: "The AE dataset's variables must be ordered with Identifiers first,\
+    \ then Topic, Qualifier and Timing variables, and within each role as the SDTM\
+    \ model orders them."
+  Severity: "Error"
+  Rationale: "The sweep refused this as a Define-XML/transport property owned by the\
+    \ general sections (reference row M6); under Q99 the AE assumption points at it\
+    \ and it gets an entry. The counterpart's shape: the dataset's columns that the\
+    \ model knows, in dataset order, must be a subsequence of the model's order (added\
+    \ sponsor variables are ignored). The counterpart binds 3.4 only; whether the\
+    \ model lookup serves a 3.2/3.3 run is a load-probe question, recorded in the\
+    \ report."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0106"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0106"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0106"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,59 @@
+Core:
+  Id: "COREJ-SDTM-1170"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ARMCD is populated and ARM is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "ARMCD"
+Check:
+  expression: >-
+    not empty(ARMCD) and empty(ARM)
+Outcome:
+  Message: "ARM is empty although ARMCD is populated; ARM and ARMCD form a one-to-one\
+    \ pair, so a populated ARMCD needs the description of the same arm in ARM."
+  Message_Folded: "ARM absent or not populated in any record of the dataset, and at\
+    \ least one record meets the rest of the condition: ARM is empty although ARMCD\
+    \ is populated; ARM and ARMCD form a one-to-one pair, so a populated ARMCD needs\
+    \ the description of the same arm in ARM."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "ARM, ARMCD"
+  Plain_Text: "A DM record whose planned arm code (ARMCD) is populated also carries\
+    \ the description of that arm in ARM, so that the one-to-one pairing of arm code\
+    \ and arm description holds in DM."
+  Severity: "Error"
+  Rationale: "An arm code with no arm description breaks the pairing the IG says DM\
+    \ must keep: the code points at a TA arm whose description DM then fails to carry.\
+    \ The IG states the other direction (an empty code forces an empty description)\
+    \ in so many words; this entry is the direction it leaves to the pairing sentence.\
+    \ A multistage trial's truncated codes (Assumption 4b) carry truncated descriptions\
+    \ as well, so they are no exemption. Roles: ARM the SUBJECT, read ungated (verdict\
+    \ 2-1, folded: an absent or wholly empty ARM is reported once per dataset); ARMCD\
+    \ a TRIGGER read by a positive leaf (2-2, in Variables.All)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1170"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1170"
+        Version: "1"
+      Version: "1.0"

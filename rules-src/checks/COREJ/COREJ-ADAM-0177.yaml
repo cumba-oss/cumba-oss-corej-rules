@@ -1,0 +1,58 @@
+Core:
+  Id: "COREJ-ADAM-0177"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a BDS dataset contains APHASEN or a phase timing\
+  \ variable (PHSDT, PHSTM, PHSDTM, PHEDT, PHETM or PHEDTM) but does not contain APHASE."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    Any:
+    - "APHASEN"
+    - "PHSDT"
+    - "PHSTM"
+    - "PHSDTM"
+    - "PHEDT"
+    - "PHETM"
+    - "PHEDTM"
+Check:
+  expression: >-
+    not var_exists("APHASE")
+Outcome:
+  Message: "APHASE is absent although APHASEN or a phase timing variable (PHSDT, PHSTM,\
+    \ PHSDTM, PHEDT, PHETM or PHEDTM) is present; APHASEN is the numeric representation\
+    \ of APHASE and the phase timing variables are defined for the phase APHASE identifies,\
+    \ so APHASE must be present wherever any of them is."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "APHASE; APHASEN, PHSDT, PHSTM, PHSDTM, PHEDT, PHETM, PHEDTM"
+  Plain_Text: "A BDS dataset must not contain APHASEN, or any of the phase timing\
+    \ variables PHSDT, PHSTM, PHSDTM, PHEDT, PHETM and PHEDTM, unless it also contains\
+    \ APHASE."
+  Severity: "Error"
+  Rationale: "APHASEN only re-expresses APHASE; without APHASE its values have nothing\
+    \ to represent. A phase start or end without the phase it bounds is a date of\
+    \ nothing."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0177"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0177"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,64 @@
+Core:
+  Id: "COREJ-SDTM-0329"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EPOCH is populated on a DS record and the subject\
+  \ (USUBJID) has Subject Elements (SE) records, none of which carries that EPOCH."
+Executability: "Partially Executable - Possible Overreporting"
+Scope:
+  Domains:
+    Include:
+    - "DS"
+Requirements:
+  Variables:
+    All:
+    - "EPOCH"
+    - "USUBJID"
+  Datasets:
+  - "SE"
+Bindings:
+- name: "$se_subjects"
+  expression: "distinct(USUBJID, domain=\"SE\")"
+- name: "$se_subject_epochs"
+  expression: "distinct([USUBJID, EPOCH], domain=\"SE\")"
+Check:
+  expression: >-
+    not empty(EPOCH) and USUBJID in $se_subjects and tuple(USUBJID, EPOCH) not in $se_subject_epochs
+Outcome:
+  Message: "EPOCH is not an epoch of any of the subject's elements in SE; in DS, EPOCH\
+    \ is based on DSSTDTC, so it must be an epoch the subject was in."
+Source:
+  Class: "Events"
+  Domain: "DS"
+  Variable: "EPOCH"
+  Plain_Text: "Where EPOCH is populated on a DS record of a subject who has Subject\
+    \ Elements records, it must be the EPOCH of one of that subject's SE records."
+  Severity: "Error"
+  Rationale: "COREJ-SDTM-0324 tests the epoch at DSSTDTC where the date lies strictly\
+    \ inside an element, and gives no verdict at a boundary or on a partial date.\
+    \ This entry is the boundary-robust consequence of the same sentence: whatever\
+    \ DSSTDTC is, the epoch it falls in is one of the subject's own epochs, which\
+    \ SE records — so an EPOCH the subject has in no SE record cannot be the epoch\
+    \ at DSSTDTC. A subject with no SE records at all is not judged (SE completeness\
+    \ is not DS's to report). Checked by hand against the IG's Examples 10 and 11\
+    \ (3.4): every DS EPOCH is among the subject's SE epochs. 3.2 gives EPOCH in DS\
+    \ another meaning (COREJ-SDTM-0324) and gets no item."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0329"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0329"
+        Version: "1"
+      Version: "1.0"

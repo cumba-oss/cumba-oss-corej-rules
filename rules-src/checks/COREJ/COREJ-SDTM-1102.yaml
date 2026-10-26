@@ -1,0 +1,46 @@
+Core:
+  Id: "COREJ-SDTM-1102"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the AG dataset contains exactly one of the variables\
+  \ AGSTRTPT and AGSTTPT."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AG"
+Check:
+  expression: >-
+    var_exists("AGSTRTPT") and not var_exists("AGSTTPT") or var_exists("AGSTTPT") and not
+    var_exists("AGSTRTPT")
+Outcome:
+  Message: "AG contains only one of AGSTRTPT and AGSTTPT; the two variables define\
+    \ each other, so a dataset carrying one must carry the other."
+Source:
+  Class: "Interventions"
+  Domain: "AG"
+  Variable: "AGSTRTPT, AGSTTPT"
+  Plain_Text: "The AG dataset must carry AGSTRTPT and AGSTTPT both or neither."
+  Severity: "Error"
+  Rationale: "The dataset-level reporter of COREJ-SDTM-1101 (Q91 D1): that rule is\
+    \ gated on both columns, so a dataset carrying one without the other reports nothing\
+    \ there; this one reports the absence once per dataset. The COREJ-SDTM-0407 shape."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1102"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1102"
+        Version: "1"
+      Version: "1.0"

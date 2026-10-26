@@ -1,0 +1,65 @@
+Core:
+  Id: "COREJ-SDTM-0042"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AELLTCD is populated with a code that is not a Lowest\
+  \ Level Term code in the MedDRA dictionary."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+Requirements:
+  Variables:
+    All:
+    - "AELLTCD"
+Bindings:
+- name: "$aelltcd_valid"
+  expression: "valid_external_dictionary_code(AELLTCD, external_dictionary_type=\"\
+    meddra\", dictionary_term_type=\"LLTCD\")"
+Check:
+  expression: >-
+    not empty(AELLTCD) and $aelltcd_valid == false
+Outcome:
+  Message: "AELLTCD is not a Lowest Level Term code in the MedDRA dictionary; AELLTCD\
+    \ is the dictionary-derived lowest level term code and must hold a MedDRA lowest\
+    \ level term code of the version declared for the study."
+Source:
+  Class: "Events"
+  Domain: "AE"
+  Variable: "AELLTCD"
+  Plain_Text: "A populated AELLTCD must be a Lowest Level Term code of the MedDRA\
+    \ dictionary."
+  Severity: "Error"
+  Rationale: "The Controlled Terms column names an external dictionary and the cell\
+    \ names the hierarchy level, so the value must be valid in that dictionary at\
+    \ that level. Assumption 12 (3.4 p. 140:24–25) confirms the ten MedDRA variables\
+    \ apply to MedDRA-coded submissions only. Runs only where the MedDRA dictionary\
+    \ is loaded (gated on dictionary_available; skips otherwise)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0042"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0042"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0042"
+        Version: "1"
+      Version: "1.0"

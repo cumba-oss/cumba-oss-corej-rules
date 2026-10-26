@@ -1,0 +1,60 @@
+Core:
+  Id: "COREJ-SDTM-0102"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when AE includes EPOCH and the Define-XML carries no\
+  \ computational method for EPOCH in AE."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+Check:
+  expression: >-
+    upper(varname()) == "EPOCH" and not empty(var_name("DEFINE")) and var_has_method("DEFINE") ==
+    false
+Outcome:
+  Message: "The Define-XML has no computational method for EPOCH in AE; the method\
+    \ should describe the assumptions made where an adverse event starts on the same\
+    \ day that a subject starts an epoch."
+Source:
+  Class: "Events"
+  Domain: "AE"
+  Variable: "EPOCH"
+  Plain_Text: "Where AE includes EPOCH, the Define-XML must carry a computational\
+    \ method for it that describes the assumptions made for an event starting on the\
+    \ day a subject starts an epoch."
+  Severity: "Warning"
+  Rationale: "Q93.f's coarse form: whether the method describes the assumptions is\
+    \ not decidable, whether a method exists is (the CDISC-SEND-0112.1 shape). The\
+    \ condition if … not captured with enough precision is unobservable, so the coarse\
+    \ check asks for the method whenever EPOCH is included. Reads the DEFINE provider;\
+    \ skips without Define-XML."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0102"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0102"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0102"
+        Version: "1"
+      Version: "1.0"

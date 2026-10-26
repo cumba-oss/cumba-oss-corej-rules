@@ -1,0 +1,80 @@
+Core:
+  Id: "COREJ-SDTM-1526"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --STAT is populated and --PRESP is not 'Y' or is\
+  \ absent."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "EVENTS"
+    - "INTERVENTIONS"
+  Domains:
+    Exclude:
+    - "AE"
+    - "DS"
+    - "DV"
+    - "EX"
+    - "AG"
+    - "CE"
+    - "CM"
+    - "EC"
+    - "MH"
+    - "PR"
+    - "SU"
+Requirements:
+  Variables:
+    All:
+    - "--STAT"
+Check:
+  expression: >-
+    not empty(--STAT) and --PRESP != "Y"
+Outcome:
+  Message: "--STAT is populated on a record that is not prespecified (--PRESP is not\
+    \ 'Y'); --STAT records that a prespecified question has no response, so it applies\
+    \ only to records with --PRESP equal to 'Y'."
+Source:
+  Class: "EVENTS, INTERVENTIONS"
+  Domain: "ALL except AE, DS, DV, EX, AG, CE, CM, EC, MH, PR, SU"
+  Variable: "--STAT"
+  Plain_Text: "In an Events or Interventions dataset, --STAT (no response to a prespecified\
+    \ question) is populated only on a record whose --PRESP is \"Y\"."
+  Severity: "Error"
+  Rationale: "§4.5.7 uses --STAT for prespecified terms with no response, and the\
+    \ situation table puts NOT DONE only on a prespecified row. SU is excluded beside\
+    \ the instance domains: its own assumption lets SUSTAT record that substance use\
+    \ was not assessed at all, with no prespecified list (COREJ-SDTM-0918), so this\
+    \ general form would fire on conforming SU data. The per-domain instances COREJ-SDTM-1089,\
+    \ COREJ-SDTM-0240, COREJ-SDTM-0391, COREJ-SDTM-0545, COREJ-SDTM-0148, COREJ-SDTM-1009\
+    \ keep their own rules and are related, not retired (each states the constraint\
+    \ for its domain with its own cell); their domains are excluded here. Roles: --STAT\
+    \ the SUBJECT (2-2, gated); --PRESP a TRIGGER read ungated (its absence reports\
+    \ every --STAT record, the source's presence form)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1526"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1526"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1526"
+        Version: "1"
+      Version: "1.0"

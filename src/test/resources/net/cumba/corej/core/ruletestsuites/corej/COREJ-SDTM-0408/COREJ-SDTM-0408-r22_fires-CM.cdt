@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-0408 expect=violation domain=CM
+# P22 PIN (lane P22, written before the run): exactly one of CMENRTPT/CMENTPT (rows 2, 3) -> 2.
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=3
+dataset CM
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col CMSEQ    type=Num
+col CMTRT    type=Char
+col CMENRTPT type=Char
+col CMENTPT  type=Char
+---
+S1 | CM | S1-001 | 1 | A | BEFORE | 2020-01-01
+S1 | CM | S1-001 | 2 | B |  | 2020-01-01
+S1 | CM | S1-001 | 3 | C | AFTER | 
+S1 | CM | S1-001 | 4 | D |  | 
+---

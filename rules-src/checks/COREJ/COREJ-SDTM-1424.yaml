@@ -1,0 +1,57 @@
+Core:
+  Id: "COREJ-SDTM-1424"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a TDIGRP or INDIC record has a populated TSVALCD\
+  \ that is not a SNOMED CT concept identifier."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TS"
+Requirements:
+  Variables:
+    All:
+    - "TSPARMCD:C"
+    - "TSVALCD"
+Bindings:
+- name: "$snomed_code_valid"
+  expression: "valid_external_dictionary_code(TSVALCD, external_dictionary_type=\"\
+    snomed\", dictionary_term_type=\"SNOMEDCD\")"
+Check:
+  expression: >-
+    TSPARMCD in ["TDIGRP", "INDIC"] and not empty(TSVALCD) and $snomed_code_valid == false
+Outcome:
+  Message: "TSVALCD of this TDIGRP or INDIC record is not a SNOMED CT concept identifier;\
+    \ Appendix C1 takes the value of this parameter from that dictionary."
+Source:
+  Class: "Trial Design"
+  Domain: "TS"
+  Variable: "TSVALCD"
+  Plain_Text: "Where TSPARMCD is TDIGRP or INDIC, a populated TSVALCD is a SNOMED\
+    \ CT concept identifier."
+  Severity: "Error"
+  Rationale: "The rows name SNOMED CT, and TSVALCD is the code of the term in TSVAL\
+    \ (p. 392:34; 3.2 p. 352:68), so the code is the SNOMED CT concept identifier\
+    \ (Example 1: 19133005, 352818000). Runs only where the dictionary is loaded:\
+    \ the engine gates valid_external_dictionary_* on dictionary_available, so without\
+    \ it the rule does not run (never a pass)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1424"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1424"
+        Version: "1"
+      Version: "1.0"

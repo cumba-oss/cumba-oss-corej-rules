@@ -1,0 +1,62 @@
+Core:
+  Id: "COREJ-ADAM-0180"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a BDS dataset contains ASPER, APERIODC or a period\
+  \ timing variable (APERSDT, APERSTM, APERSDTM, APEREDT, APERETM or APEREDTM) but\
+  \ does not contain APERIOD."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    Any:
+    - "ASPER"
+    - "APERIODC"
+    - "APERSDT"
+    - "APERSTM"
+    - "APERSDTM"
+    - "APEREDT"
+    - "APERETM"
+    - "APEREDTM"
+Check:
+  expression: >-
+    not var_exists("APERIOD")
+Outcome:
+  Message: "APERIOD is absent although ASPER, APERIODC or a period timing variable\
+    \ (APERSDT, APERSTM, APERSDTM, APEREDT, APERETM or APEREDTM) is present; APERIOD\
+    \ is required when ASPER is present, APERIODC is its character representation,\
+    \ and the period timing variables are defined for the period APERIOD identifies,\
+    \ so APERIOD must be present wherever any of them is."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "APERIOD; ASPER, APERIODC, APERSDT, APERSTM, APERSDTM, APEREDT,\
+    \ APERETM, APEREDTM"
+  Plain_Text: "A BDS dataset that contains ASPER, APERIODC, or any of the period timing\
+    \ variables APERSDT, APERSTM, APERSDTM, APEREDT, APERETM and APEREDTM, must contain\
+    \ APERIOD."
+  Severity: "Error"
+  Rationale: "ASPER numbers subperiods within APERIOD (p. 35:49); without the period\
+    \ it numbers nothing. APERIODC only re-expresses APERIOD, and a period start or\
+    \ end without the period it bounds is a date of nothing."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0180"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0180"
+        Version: "1"
+      Version: "1.0"

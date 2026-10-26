@@ -1,0 +1,74 @@
+Core:
+  Id: "COREJ-SDTM-1130"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a subject's instances of a repeatable disease milestone\
+  \ type (the TM record of that MIDSTYPE has TMRPT 'Y') end MIDS with sequence numbers\
+  \ and none of them is numbered 1."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SM"
+Requirements:
+  Variables:
+    All:
+    - "MIDS:C"
+    - "MIDSTYPE"
+  Datasets:
+  - "TM"
+Bindings:
+- name: "$repeatable_types"
+  expression: "distinct(MIDSTYPE, domain=\"TM\", filter=(TMRPT == \"Y\"))"
+- name: "$instances_numbered_one"
+  expression: "record_count(group=[USUBJID, MIDSTYPE], filter=(num(MIDS ~ /^.*?([0-9]+)$/$1/)\
+    \ == 1))"
+Check:
+  expression: >-
+    MIDSTYPE in $repeatable_types and MIDS =~ /[0-9]$/ and $instances_numbered_one == 0
+Outcome:
+  Message: "No instance of this repeatable disease milestone type (MIDSTYPE) is numbered\
+    \ 1 for the subject; the sequence numbers at the end of MIDS should start with\
+    \ 1 and follow the chronological order of the instances."
+  Output_Variables:
+  - "USUBJID"
+Source:
+  Class: "Special-Purpose"
+  Domain: "SM"
+  Variable: "MIDS"
+  Plain_Text: "For a disease milestone type that can occur more than once (its TM\
+    \ record has TMRPT = \"Y\"), the sequence numbers that end the subject's MIDS\
+    \ values start with 1."
+  Severity: "Warning"
+  Rationale: "The assumption's condition — a milestone type that can occur multiple\
+    \ times — is what TM's TMRPT = \"Y\" states, so the rule reads it there and skips\
+    \ without TM (S3; the absence of TM is another rule's finding). A subject's numbered\
+    \ instances of such a type with no instance numbered 1 cannot have started the\
+    \ sequence at 1; that is the observable half of the sentence. The second half\
+    \ — the numbers follow the chronological order — is a separate claim not ported\
+    \ here (the source does not test it). Leading zeros read numerically (HYPO01 is\
+    \ instance 1). A non-repeatable type (TMRPT = \"N\") is not judged even when its\
+    \ MIDS ends in a digit (Assumption 2a imposes no numbering). Roles: MIDS the SUBJECT\
+    \ and MIDSTYPE the KEY, both gated: a regex leaf and a membership leaf are not\
+    \ fold triggers, and the SM table makes both Req, so their absence is the presence\
+    \ rules' finding (verdict 2-1′)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1130"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1130"
+        Version: "1"
+      Version: "1.0"

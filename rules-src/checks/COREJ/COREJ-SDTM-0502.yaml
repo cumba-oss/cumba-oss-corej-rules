@@ -1,0 +1,61 @@
+Core:
+  Id: "COREJ-SDTM-0502"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when EXCAT is populated with a value equal, ignoring\
+  \ letter case, to 'EX' or 'EXPOSURE'."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EX"
+Requirements:
+  Variables:
+    All:
+    - "EXCAT"
+Check:
+  expression: >-
+    not empty(EXCAT) and (upper(EXCAT) == "EX" or upper(EXCAT) == "EXPOSURE")
+Outcome:
+  Message: "EXCAT merely restates the domain; a category should group EX records in\
+    \ a way the domain itself does not, so it should not be redundant with the domain\
+    \ name."
+Source:
+  Class: "Interventions"
+  Domain: "EX"
+  Variable: "EXCAT"
+  Plain_Text: "EXCAT should not equal the domain's code EX or its name EXPOSURE."
+  Severity: "Warning"
+  Rationale: "Literal equality is the one observable form of redundant. EX has no\
+    \ EXDECOD and no EXBODSYS, so the sentence's other two arms do not apply. The\
+    \ domain name is read as both the code and the domain's label (Exposure, the dataset\
+    \ label in every version) — the counterpart reads the Library label, AE's assumption\
+    \ says domain code. The EXSCAT half is COREJ-SDTM-0503 (R-5.25)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0502"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0502"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0502"
+        Version: "1"
+      Version: "1.0"

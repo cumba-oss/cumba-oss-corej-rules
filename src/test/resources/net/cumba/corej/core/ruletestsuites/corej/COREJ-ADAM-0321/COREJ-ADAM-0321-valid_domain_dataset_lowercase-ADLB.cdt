@@ -1,0 +1,34 @@
+#!RuleTest
+#test COREJ-ADAM-0321 expect=noViolation domain=ADLB
+# LB loaded; lower case compared upper; an ADaM dataset name; an empty SRCDOM is not judged.
+dataset ADLB
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL type=Num
+col SRCDOM type=Char
+col SRCVAR type=Char
+col SRCSEQ type=Num
+---
+S1 | S1-001 | ALT | 10 | LB | LBSTRESN | 1
+S1 | S1-001 | ALT | 11 | lb | LBSTRESN | 1
+S1 | S1-001 | ALT | 12 | ADLB | AVAL | 
+S1 | S1-001 | ALT | 13 |  |  | 
+---
+dataset LB
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col LBSEQ type=Num
+col LBTESTCD type=Char
+col LBSTRESN type=Num
+---
+S1 | LB | S1-001 | 1 | ALT | 10
+---
+dataset DM
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+---
+S1 | DM | S1-001
+---

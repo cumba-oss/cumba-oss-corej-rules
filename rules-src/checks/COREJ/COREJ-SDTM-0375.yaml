@@ -1,0 +1,46 @@
+Core:
+  Id: "COREJ-SDTM-0375"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable of the CM dataset is one of CMMETHOD,\
+  \ CMRSTIND, CMRSTMOD, RPHASE, RPPLDY, RPPLSTDY, RPPLENDY, CMRPDY, CMRPSTDY or CMRPENDY."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CM"
+Check:
+  expression: >-
+    upper(varname()) in ["CMMETHOD", "CMRSTIND", "CMRSTMOD", "RPHASE", "RPPLDY", "RPPLSTDY",
+    "RPPLENDY", "CMRPDY", "CMRPSTDY", "CMRPENDY"]
+Outcome:
+  Message: "This variable is one of CMMETHOD, CMRSTIND, CMRSTMOD, RPHASE, RPPLDY,\
+    \ RPPLSTDY, RPPLENDY, CMRPDY, CMRPSTDY and CMRPENDY; these SDTM variables are\
+    \ defined for nonclinical (SEND) studies and must never be used in SDTM-based\
+    \ data for human clinical trials, so the column must be removed."
+Source:
+  Class: "Interventions"
+  Domain: "CM"
+  Variable: "CMMETHOD, CMRSTIND, CMRSTMOD, RPHASE, RPPLDY, RPPLSTDY, RPPLENDY, CMRPDY,\
+    \ CMRPSTDY, CMRPENDY"
+  Plain_Text: "The CM dataset must not contain CMMETHOD, CMRSTIND, CMRSTMOD, RPHASE,\
+    \ RPPLDY, RPPLSTDY, RPPLENDY, CMRPDY, CMRPSTDY or CMRPENDY."
+  Severity: "Error"
+  Rationale: "Separated from COREJ-SDTM-0374 because the ten names are on 3.4's never-use\
+    \ list only: SDTMIG 3.3's §2.7 names none of them as never-use — it lists --METHOD\
+    \ (Interventions) among the variables not evaluated for use in human clinical\
+    \ trials (COREJ-SDTM-0376) and has no --RSTIND, --RSTMOD or reproductive-phase\
+    \ variable at all. One list over both versions would assert in 3.3 a prohibition\
+    \ 3.3 does not state (the COREJ-SDTM-0035 split, widened by the three Interventions\
+    \ names AE's Events class cannot reach)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0375"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,47 @@
+Core:
+  Id: "COREJ-SDTM-1537"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when --SPCUFL holds a value other than 'N'."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+  Domains:
+    Exclude:
+    - "LB"
+Requirements:
+  Variables:
+    All:
+    - "--SPCUFL:C"
+Check:
+  expression: >-
+    not empty(--SPCUFL) and --SPCUFL != "N"
+Outcome:
+  Message: "--SPCUFL holds a value other than 'N'; --SPCUFL will be 'N' if the specimen\
+    \ is not usable for the test and empty if it is usable."
+Source:
+  Class: "FINDINGS"
+  Domain: "ALL except LB"
+  Variable: "--SPCUFL"
+  Plain_Text: "--SPCUFL is \"N\" for a specimen not usable for the test and empty\
+    \ for a usable one."
+  Severity: "Warning"
+  Rationale: "The polarity is inverted against the other NY flags, so the reflex !=\
+    \ \"Y\" form would flag every conforming record. New in 3.4. The per-domain instances\
+    \ COREJ-SDTM-0734 keep their own rules and are related, not retired (each states\
+    \ the constraint for its domain with its own cell); their domains are excluded\
+    \ here. Roles: --SPCUFL the SUBJECT (2-2, :C)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1537"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,69 @@
+Core:
+  Id: "COREJ-SDTM-1539"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --DOSE or --DOSTOT is populated and --DOSU is empty\
+  \ or absent."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "INTERVENTIONS"
+  Domains:
+    Exclude:
+    - "AG"
+    - "CM"
+    - "EC"
+    - "EX"
+    - "PR"
+    - "SU"
+Requirements:
+  Variables:
+    Any:
+    - "--DOSE"
+    - "--DOSTOT"
+Check:
+  expression: >-
+    empty(--DOSU) and (not empty(--DOSE) or not empty(--DOSTOT))
+Outcome:
+  Message: "--DOSE or --DOSTOT is populated but --DOSU is empty; --DOSU holds the\
+    \ units for --DOSE and --DOSTOT, so a dose amount must carry its unit."
+  Message_Folded: "--DOSU absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: --DOSE or --DOSTOT is populated\
+    \ but --DOSU is empty; --DOSU holds the units for --DOSE and --DOSTOT, so a dose\
+    \ amount must carry its unit."
+Source:
+  Class: "INTERVENTIONS"
+  Domain: "ALL except AG, CM, EC, EX, PR, SU"
+  Variable: "--DOSU"
+  Plain_Text: "An Interventions record with an amount in --DOSE or --DOSTOT carries\
+    \ its unit in --DOSU."
+  Severity: "Error"
+  Rationale: "The cell names --DOSU as the unit of --DOSE and --DOSTOT (Q80); an amount\
+    \ with no unit cannot be summed or compared. --DOSTXT is not carried: a dose text\
+    \ such as \"200-400 mg\" may carry its unit (the CM instance's reading, COREJ-SDTM-0395).\
+    \ No 3.2 rule, as COREJ-SDTM-1538. The per-domain instances COREJ-SDTM-1092, COREJ-SDTM-0395,\
+    \ COREJ-SDTM-0559, COREJ-SDTM-0479, COREJ-SDTM-1014, COREJ-SDTM-0920 keep their\
+    \ own rules and are related, not retired (each states the constraint for its domain\
+    \ with its own cell); their domains are excluded here. Roles: --DOSU the SUBJECT,\
+    \ 2-1, ungated with Message folded; --DOSE, --DOSTOT TRIGGERs under an or (Variables.Any,\
+    \ R-4.29)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1539"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1539"
+        Version: "1"
+      Version: "1.0"

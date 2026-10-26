@@ -1,0 +1,57 @@
+Core:
+  Id: "COREJ-SDTM-1428"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the healthy subject indicator (TSPARMCD equal to\
+  \ 'HLTSUBJI') is 'N' and TS has no TDIGRP record with a populated TSVAL."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TS"
+Requirements:
+  Variables:
+    All:
+    - "TSPARMCD:C"
+    - "TSVAL:C"
+Bindings:
+- name: "$tdigrp_valued_n"
+  expression: "record_count(filter=(TSPARMCD == \"TDIGRP\" and not empty(TSVAL)))"
+Check:
+  expression: >-
+    TSPARMCD == "HLTSUBJI" and TSVAL == "N" and $tdigrp_valued_n == 0
+Outcome:
+  Message: "HLTSUBJI is N but TS has no TDIGRP record with a populated TSVAL; when\
+    \ the study population is not healthy subjects, TDIGRP must be present and give\
+    \ the diagnosis of the study population."
+Source:
+  Class: "Trial Design"
+  Domain: "TS"
+  Variable: "TSPARMCD"
+  Plain_Text: "Where HLTSUBJI is \"N\", TS has a TDIGRP record with a populated TSVAL."
+  Severity: "Error"
+  Rationale: "The IG writes the validation rule itself; healthy volunteers is the\
+    \ HLTSUBJI parameter (Healthy Subject Indicator, whose row restates it). The clause\
+    \ on the value reads TSVAL: a TDIGRP record with TSVAL empty (a TSVALNF code)\
+    \ does not give the diagnosis. The finding is on the HLTSUBJI record. SDTMIG 3.4\
+    \ leaves which parameters to include to the recipients (Assumption 2, p. 418:52–\
+    53), so the entry binds 3.2 and 3.3."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1428"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1428"
+        Version: "1"
+      Version: "1.0"

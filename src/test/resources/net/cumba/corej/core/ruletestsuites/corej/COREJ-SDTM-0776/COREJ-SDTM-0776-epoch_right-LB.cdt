@@ -1,0 +1,33 @@
+#!RuleTest
+#test COREJ-SDTM-0776 expect=noViolation domain=LB
+#note "EPOCH matches the SE element holding LBDTC; a partial LBDTC and a collection ending after its element (LBENDTC) are not judged -> silent"
+#runLevel Info
+#expectViolationCount 0
+dataset LB
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col LBSEQ    type=Num
+col LBTESTCD type=Char
+col LBDTC    type=Char
+col LBENDTC  type=Char
+col EPOCH    type=Char
+---
+S1 | LB | S1-001 | 1 | ALB | 1999-06-25 |  | TREATMENT
+S1 | LB | S1-001 | 2 | ALB | 1999-06 |  | SCREENING
+S1 | LB | S1-001 | 3 | ALB | 1999-06-15 | 1999-06-25 | TREATMENT
+---
+dataset SE
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col SESEQ   type=Char
+col ETCD    type=Char
+col ELEMENT type=Char
+col EPOCH   type=Char
+col SESTDTC type=Char
+col SEENDTC type=Char
+---
+S1 | SE | S1-001 | 1 | SCRN | Screen | SCREENING | 1999-06-01 | 1999-06-21
+S1 | SE | S1-001 | 2 | TRT | Treatment | TREATMENT | 1999-06-21 | 1999-07-21
+---

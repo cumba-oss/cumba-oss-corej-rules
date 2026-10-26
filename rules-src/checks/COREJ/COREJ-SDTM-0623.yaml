@@ -1,0 +1,77 @@
+Core:
+  Id: "COREJ-SDTM-0623"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when VSORRES is empty, VSSTAT is not 'NOT DONE' and\
+  \ VSDRVFL is not 'Y', including when VSORRES, VSSTAT or VSDRVFL is absent."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "VS"
+Check:
+  expression: >-
+    empty(VSORRES) and VSSTAT != "NOT DONE" and VSDRVFL != "Y"
+Outcome:
+  Message: "VSORRES is empty on a record whose VSSTAT is not 'NOT DONE' and whose\
+    \ VSDRVFL is not 'Y'; VSORRES should always be populated, except when VSSTAT is\
+    \ 'NOT DONE' or the record is derived."
+  Message_Folded: "VSORRES absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: VSORRES is empty on a record\
+    \ whose VSSTAT is not 'NOT DONE' and whose VSDRVFL is not 'Y'; VSORRES should\
+    \ always be populated, except when VSSTAT is 'NOT DONE' or the record is derived."
+  Keep_Row_Findings:
+  - "VSSTAT"
+  - "VSDRVFL"
+Source:
+  Class: "Findings"
+  Domain: "VS"
+  Variable: "VSORRES, VSSTAT, VSDRVFL"
+  Plain_Text: "VSORRES should be populated, except where VSSTAT is \"NOT DONE\" or\
+    \ the record is derived (VSDRVFL = \"Y\")."
+  Severity: "Warning"
+  Rationale: "The general sentence names the only two licensed reasons for an empty\
+    \ VSORRES, and VS's own cells state both. Roles: VSORRES is the SUBJECT, verdict\
+    \ 2-1, read ungated with Message folded (it is also Core Exp, COREJ-SDTM-0655/0656);\
+    \ VSSTAT and VSDRVFL are EXEMPTIONS whose absent reading is intended (no VSSTAT\
+    \ column records nothing as not done; no VSDRVFL column flags nothing as derived)\
+    \ — verdict 1, ungated, in Keep row findings (the EG 0020 shape). The counterpart's\
+    \ four-arm var_exists disjunction is what the ungated exemptions express. The\
+    \ general sentence is a _GENERAL candidate; this is VS's instance, authored because\
+    \ the VS candidate states it. Fix pass 3A (lane F3A, 2026-10-09; review R10c M5):\
+    \ the exemption is now VSSTAT = \"NOT DONE\", the one value §4.5.1.1's exception\
+    \ (1) names, as PE COREJ-SDTM-0802 and LB 0726/0727 read it. The struck reading\
+    \ excused any populated VSSTAT, so on a Library-free run (where 0112 SKIPS) a\
+    \ record with VSORRES empty and VSSTAT \"DONE\" drew nothing. The cost is a second\
+    \ report of a wrong VSSTAT value beside 0112's: 3.3 Example 1 row 13 (Not Done)\
+    \ now fires here too, the IG example defect COREJ-SDTM-0621 already records (brief\
+    \ lesson 13). The != leaf is never a fold trigger, so VSSTAT stays verdict 1 in\
+    \ Keep row findings. The Check was."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0623"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0623"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0623"
+        Version: "1"
+      Version: "1.0"

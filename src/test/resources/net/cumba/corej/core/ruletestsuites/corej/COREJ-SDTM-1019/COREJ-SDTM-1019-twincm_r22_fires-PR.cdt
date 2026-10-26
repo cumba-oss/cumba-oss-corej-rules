@@ -1,0 +1,29 @@
+#!RuleTest
+#test COREJ-SDTM-1019 expect=violation domain=PR
+# S08 PIN (lane S08-SU-PR, written before the run): PR twin of CM COREJ-SDTM-0401-r22_fires-CM.cdt; the PR rule's Check, Requirements, Bindings, Match_Datasets and fold keys are the CM rule's with the PR prefix (compared on gen-0e2), so the pin below carries over, re-read for PR.
+# P22 PIN (lane P22, written before the run): RFSTDTC 2020-01-10: PRENDTC 2020-01-12 is day 3, PRENDY says 2 (row 2) -> 1; -5 for 2020-01-05 is right; S1-002 has no RFSTDTC -> not tested.
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset PR
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col PRSEQ   type=Num
+col PRTRT   type=Char
+col PRENDTC type=Char
+col PRENDY  type=Num
+---
+S1 | PR | S1-001 | 1 | A | 2020-01-05 | -5
+S1 | PR | S1-001 | 2 | B | 2020-01-12 | 2
+S1 | PR | S1-002 | 1 | C | 2020-01-12 | 9
+---
+
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+S1 | DM | S1-001 | 2020-01-10
+S1 | DM | S1-002 | 
+---

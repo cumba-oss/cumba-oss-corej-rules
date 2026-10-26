@@ -1,0 +1,28 @@
+#!RuleTest
+#test COREJ-SDTM-0912 expect=violation domain=SU
+#note "SUPPSU holds a record for the subject but with RDOMAIN CM: the RDOMAIN == SU filter keeps it out"
+# PIN (lane S08-SU-PR, written before the run): the only SUPPSU record of 1234005 has RDOMAIN CM -> not in $suppsu_su_subjects -> 1.
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset SU
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col SUSEQ    type=Num
+col SUTRT    type=Char
+col SUCLAS   type=Char
+---
+1234 | SU | 1234005 | 1 | NICOTINE PATCH | MULTIPLE
+---
+dataset SUPPSU
+col STUDYID  type=Char
+col RDOMAIN  type=Char
+col USUBJID  type=Char
+col IDVAR    type=Char
+col IDVARVAL type=Char
+col QNAM     type=Char
+col QLABEL   type=Char
+col QVAL     type=Char
+---
+1234 | CM | 1234005 | CMSEQ | 1 | CMCLAS1 | Class 1 | ANALGESICS
+---

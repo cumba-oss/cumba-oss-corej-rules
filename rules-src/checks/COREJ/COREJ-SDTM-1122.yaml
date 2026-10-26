@@ -1,0 +1,80 @@
+Core:
+  Id: "COREJ-SDTM-1122"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when AE contains none of the seriousness criterion variables\
+  \ (AESDTH, AESLIFE, AESHOSP, AESDISAB, AESCONG, AESMIE, AESCAN, AESOD, AESINTV)\
+  \ although AESER is 'Y' on at least one record."
+Severity: "Warning"
+Sensitivity: "Dataset"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+Requirements:
+  Variables:
+    All:
+    - "AESER:C"
+    None:
+    - "AESDTH"
+    - "AESLIFE"
+    - "AESHOSP"
+    - "AESDISAB"
+    - "AESCONG"
+    - "AESMIE"
+    - "AESCAN"
+    - "AESOD"
+    - "AESINTV"
+Check:
+  expression: >-
+    AESER == "Y"
+Outcome:
+  Message: "None of the seriousness criterion variables (AESDTH, AESLIFE, AESHOSP,\
+    \ AESDISAB, AESCONG, AESMIE, AESCAN, AESOD, AESINTV) is present in AE although\
+    \ AESER is 'Y' on at least one record; a serious adverse event should have at\
+    \ least one criterion answered 'Y', so AE should carry the criterion variables\
+    \ it uses."
+Source:
+  Class: "Events"
+  Domain: "AE"
+  Variable: "AESER"
+  Plain_Text: "Where any record's AESER is \"Y\", the AE dataset must carry at least\
+    \ one seriousness criterion variable."
+  Severity: "Warning"
+  Rationale: "The guarded 2-1 sister of COREJ-SDTM-0068 (Q109 (b), owner 2026-10-21;\
+    \ Q88, Q91 D1; owner N1, R-4.11b (e)): the nine criteria are one SUBJECT group,\
+    \ and the parent's leaves are !=, which the fold cannot reach, so the parent stays\
+    \ gated on Variables.Any and this rule reports the case the gate skips — a serious\
+    \ event in an AE that carries no criterion column — once per dataset. The shape\
+    \ is the corpus's at-least-one group FDA-SD0021 (register rows SUBJECT, 2-1).\
+    \ With any criterion column present the parent decides and this rule cannot fire\
+    \ (Variables.None). In 3.3 and 3.2 AESINTV does not exist; its absence is the\
+    \ version's normal state and changes nothing here."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1122"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1122"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1122"
+        Version: "1"
+      Version: "1.0"

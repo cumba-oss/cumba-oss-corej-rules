@@ -1,0 +1,58 @@
+Core:
+  Id: "COREJ-ADAM-0243"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when R2AyHI is populated and AVAL or AyHI is empty, AyHI\
+  \ is zero, or R2AyHI differs from AVAL divided by AyHI by more than 0.1 % of that\
+  \ value."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "R2AyHI"
+    - "AVAL"
+    - "AyHI"
+Check:
+  expression: >-
+    not empty(R2AyHI) and (empty(AVAL) or empty(AyHI) or AyHI == 0 or abs((R2AyHI - (AVAL / AyHI)))
+    > (0.001 * abs((AVAL / AyHI))))
+Outcome:
+  Message: "R2AyHI differs from AVAL / AyHI by more than 0.1 % of that value on this\
+    \ record (or AVAL or AyHI is empty, or AyHI is zero); a populated R2AyHI must\
+    \ equal AVAL / AyHI to three significant digits."
+  Message_Folded: "AVAL and AyHI not populated in any record of the dataset, and at\
+    \ least one record meets the rest of the condition: R2AyHI differs from AVAL /\
+    \ AyHI by more than 0.1 % of that value on this record (or AVAL or AyHI is empty,\
+    \ or AyHI is zero); a populated R2AyHI must equal AVAL / AyHI to three significant\
+    \ digits."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "R2AyHI, AVAL, AyHI"
+  Plain_Text: "A populated R2AyHI must equal AVAL divided by the AyHI of the same\
+    \ index, to three significant digits (it may differ from it by at most 0.1 % of\
+    \ its value)."
+  Severity: "Error"
+  Rationale: "The upper-limit twin of COREJ-ADAM-0242."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0243"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0243"
+        Version: "1"
+      Version: "1.0"

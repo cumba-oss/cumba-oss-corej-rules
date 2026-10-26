@@ -1,0 +1,74 @@
+Core:
+  Id: "COREJ-SDTM-0555"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ECDOSE is zero on an EC record whose ECMOOD is not\
+  \ 'SCHEDULED', unless the record is a placebo dose (ECTRT 'PLACEBO') not marked\
+  \ as not taken (ECOCCUR other than 'N')."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EC"
+Requirements:
+  Variables:
+    All:
+    - "ECDOSE:N"
+Check:
+  expression: >-
+    ECDOSE == 0 and ECMOOD != "SCHEDULED" and (ECTRT != "PLACEBO" or ECOCCUR == "N")
+Outcome:
+  Message: "ECDOSE is zero on a record that is neither scheduled nor a placebo dose;\
+    \ a dose not taken, not given or missed is represented by ECOCCUR = 'N', and a\
+    \ dose amount must not be set to zero as an alternative way of indicating it."
+Source:
+  Class: "Interventions"
+  Domain: "EC"
+  Variable: "ECDOSE"
+  Plain_Text: "ECDOSE must not be zero on a record that is not a Scheduled record:\
+    \ a dose not taken, not given or missed is ECOCCUR = \"N\", never a zero dose\
+    \ amount."
+  Severity: "Error"
+  Rationale: "An explicit prohibition with the correct representation beside it, and\
+    \ the only loophole closed by the IG itself: Assumption 4b licenses positive dose\
+    \ amounts on a not-taken record, never a zero. The clause \"as an alternative\
+    \ method for indicating doses not taken\" names a purpose; on a collected (performed\
+    \ or unmooded) record a zero amount is that indication, which is the case Assumption\
+    \ 4a routes to ECOCCUR = \"N\". The IG's scope is kept (brief, lesson 3): a SCHEDULED\
+    \ record states an intended dose, not a collected dose not taken, so it is excused\
+    \ — ECMOOD is an EXEMPTION (verdict 1), ungated, and an EC without ECMOOD (every\
+    \ record a collected one) is held to the rule. Negative amounts are not tested:\
+    \ no sentence forbids them (Q99; the counterparts' <= 0 is stricter than the IG).\
+    \ Never ported to EX (EX-REF-2: EX Example 5 represents placebo as EXDOSE = 0).\
+    \ The ECDOSTXT and ECDOSTOT halves are COREJ-SDTM-0556/0557 (R-5.25: one subject\
+    \ per rule). Walked: no example populates a zero ECDOSE — Example 1 row 3, Example\
+    \ 3 row 4, Example 7 row 6 and Example 8 row 2 leave ECDOSE empty on their ECOCCUR\
+    \ = \"N\" records (render of 3.4 p. 118 confirms row 6), all three versions; no\
+    \ finding."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0555"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0555"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0555"
+        Version: "1"
+      Version: "1.0"

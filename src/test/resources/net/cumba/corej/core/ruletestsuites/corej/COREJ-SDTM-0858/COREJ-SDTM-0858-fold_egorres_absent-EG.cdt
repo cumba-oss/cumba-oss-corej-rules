@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-0858 expect=violation domain=EG
+#note "Fold branch: EGORRES absent; the rest of the Check holds on row 2 (first) and later rows -> ONE Message_Folded finding anchored at row 2. SDTMIG 3.2."
+#library-ref standard=sdtmig version=3-2
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2 nameOnly=EGTESTCD nameOnly=EGDRVFL
+dataset EG
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col EGSEQ type=Num
+col EGTESTCD type=Char
+col EGSTRESC type=Char
+col EGDRVFL type=Char
+---
+S1 | EG | S1-001 | 1 | QTCF | 446 | Y
+S1 | EG | S1-001 | 2 | QTCB | 469 | 
+S1 | EG | S1-001 | 3 | QTMEAN | 406 | 
+S1 | EG | S1-001 | 4 | QTCF | 450 | 
+---

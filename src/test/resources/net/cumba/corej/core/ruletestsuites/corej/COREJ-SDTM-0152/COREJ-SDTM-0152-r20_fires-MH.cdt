@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-0152 expect=violation domain=MH
+# P20 PIN (lane P20, written before the run): 3.2: MHREASND with neither MHSTAT NOT DONE nor MHOCCUR N (row 3) -> 1; MHOCCUR N (row 2) is allowed at 3.2.
+#expectViolationCount 1
+#expectViolationAt row=3
+dataset MH
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col MHSEQ    type=Num
+col MHTERM   type=Char
+col MHPRESP  type=Char
+col MHOCCUR  type=Char
+col MHSTAT   type=Char
+col MHREASND type=Char
+---
+S1 | MH | S1-001 | 1 | ASTHMA | Y |  | NOT DONE | REFUSED
+S1 | MH | S1-001 | 2 | COPD | Y | N |  | NOT ASKED
+S1 | MH | S1-001 | 3 | GOUT | Y | Y |  | NOT ASKED
+---

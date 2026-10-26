@@ -1,0 +1,59 @@
+Core:
+  Id: "COREJ-SDTM-0011"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when EGTESTCD is 'INTP' and EGSTRESC is populated with\
+  \ a value other than 'NORMAL' or 'ABNORMAL'."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EG"
+Requirements:
+  Variables:
+    All:
+    - "EGTESTCD:C"
+    - "EGSTRESC:C"
+Check:
+  expression: >-
+    EGTESTCD == "INTP" and not empty(EGSTRESC) and EGSTRESC not in ["NORMAL", "ABNORMAL"]
+Outcome:
+  Message: "EGSTRESC is neither 'NORMAL' nor 'ABNORMAL' on a record where EGTESTCD\
+    \ is 'INTP'; the result of the ECG interpretation test should be 'NORMAL' or 'ABNORMAL'."
+Source:
+  Class: "Findings"
+  Domain: "EG"
+  Variable: "EGTESTCD, EGSTRESC"
+  Plain_Text: "Where EGTESTCD = \"INTP\", EGSTRESC must be \"NORMAL\" or \"ABNORMAL\"\
+    ."
+  Severity: "Warning"
+  Rationale: "An explicit two-value enumeration, restated by the codelist binding\
+    \ — the rare case where prose and CT agree exactly."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0011"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0011"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0011"
+        Version: "1"
+      Version: "1.0"

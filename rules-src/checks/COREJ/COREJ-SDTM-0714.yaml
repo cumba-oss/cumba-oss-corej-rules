@@ -1,0 +1,71 @@
+Core:
+  Id: "COREJ-SDTM-0714"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when LBSTRESC is empty or absent on an LB record whose\
+  \ LBORRES or LBSTRESN is populated or whose LBDRVFL is 'Y'."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "LB"
+Requirements:
+  Variables:
+    Any:
+    - "LBORRES"
+    - "LBSTRESN"
+Check:
+  expression: >-
+    empty(LBSTRESC) and (not empty(LBORRES) or not empty(LBSTRESN) or LBDRVFL == "Y")
+Outcome:
+  Message: "LBSTRESC is empty although LBORRES or LBSTRESN holds a result or the record\
+    \ is derived (LBDRVFL = 'Y'); LBSTRESC contains the result value for all findings,\
+    \ copied or derived from LBORRES, and LBSTRESN is copied from it."
+  Message_Folded: "LBSTRESC absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: LBSTRESC is empty although\
+    \ LBORRES or LBSTRESN holds a result or the record is derived (LBDRVFL = 'Y');\
+    \ LBSTRESC contains the result value for all findings, copied or derived from\
+    \ LBORRES, and LBSTRESN is copied from it."
+Source:
+  Class: "Findings"
+  Domain: "LB"
+  Variable: "LBSTRESC"
+  Plain_Text: "Where LBORRES or LBSTRESN is populated, or LBDRVFL = \"Y\", LBSTRESC\
+    \ must be populated."
+  Severity: "Error"
+  Rationale: "Three cells name LBSTRESC as the carrier of the standardized result:\
+    \ the copy of LBORRES, the source of LBSTRESN, and the home of a derived value.\
+    \ A record with any of the three and no LBSTRESC has lost the result every non-numeric\
+    \ consumer reads. LBSTRESC is the SUBJECT, its leaf empty(LBSTRESC) a live fold\
+    \ trigger, read ungated with Message folded (2-1, R-4.11c); it is Core Exp, so\
+    \ COREJ-SDTM-0754 and 0115 also report its absence. The three triggers are alternatives\
+    \ read positively, gated as one Any group (R-4.11; the EX 0479 shape). The converse\
+    \ is not authored: a non-numeric result legitimately populates LBSTRESC alone\
+    \ (Example 1 rows 7, 10, 18; sweep R-LB-013's anti-rule)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0714"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0714"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0714"
+        Version: "1"
+      Version: "1.0"

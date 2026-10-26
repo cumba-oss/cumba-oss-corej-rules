@@ -1,0 +1,24 @@
+#!RuleTest
+#test COREJ-ADAM-0202 expect=violation domain=ADLB
+# Row 2: ASPRSDTM 2020-01-10T08:30:00 but ADSL P01S2SDM is 2020-02-10T09:00:00.
+#expectViolationCount 1
+dataset ADLB
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL type=Num
+col APERIOD type=Num
+col ASPER type=Num
+col ASPRSDTM type=DateTime
+---
+S1 | S1-001 | ALT | 1 | 1 | 1 | 2020-01-10T08:00:00
+S1 | S1-001 | ALT | 2 | 1 | 2 | 2020-01-10T08:30:00
+---
+dataset ADSL
+col STUDYID type=Char
+col USUBJID type=Char
+col P01S1SDM type=DateTime
+col P01S2SDM type=DateTime
+---
+S1 | S1-001 | 2020-01-10T08:00:00 | 2020-02-10T09:00:00
+---

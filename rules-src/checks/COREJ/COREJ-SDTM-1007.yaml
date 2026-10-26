@@ -1,0 +1,61 @@
+Core:
+  Id: "COREJ-SDTM-1007"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when the PR dataset contains PROCCUR but does not contain\
+  \ PRPRESP."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PR"
+Check:
+  expression: >-
+    not var_exists("PRPRESP") and var_exists("PROCCUR")
+Outcome:
+  Message: "PR contains PROCCUR but not PRPRESP; PROCCUR answers whether a prespecified\
+    \ procedure occurred, so a dataset carrying it should carry PRPRESP to show which\
+    \ procedures were prespecified."
+Source:
+  Class: "Interventions"
+  Domain: "PR"
+  Variable: "PRPRESP"
+  Plain_Text: "A PR dataset that carries PROCCUR should carry PRPRESP."
+  Severity: "Warning"
+  Rationale: "The dataset-level reporter that makes COREJ-SDTM-1006's PRPRESP gate\
+    \ legitimate (2-1′): with PRPRESP absent that rule skips, and this rule reports\
+    \ the absence once per dataset. It is the corpus's own presence row (CDISC-CG0088)\
+    \ over its one SUBJECT, which is never gated (R-4.27). A presence-only Check,\
+    \ so the engine derives Dataset. Q80: PR's PROCCUR cell defines the variable through\
+    \ a prespecified procedure, and PRPRESP is the variable that records prespecification;\
+    \ §4.5.7 binds the two (PROCCUR is for prespecified values only). The PRSTAT/PRREASND\
+    \ presence ties the corpus also makes (CG0056, CG0053) are not authored: neither\
+    \ is a PR table variable, and their population rules are COREJ-SDTM-1009–1012."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1007"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1007"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1007"
+        Version: "1"
+      Version: "1.0"

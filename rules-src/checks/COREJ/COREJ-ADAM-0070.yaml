@@ -1,0 +1,73 @@
+Core:
+  Id: "COREJ-ADAM-0070"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable in an ADaM dataset other than ADSL has\
+  \ the same name as a variable in DM (DOMAIN excepted) and holds a different value\
+  \ from DM's for the subject matched on USUBJID, including where the value is populated\
+  \ in one dataset and empty in the other."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+    - "OCCURRENCE DATA STRUCTURE"
+    - "ADAM OTHER"
+    - "DEVICE LEVEL ANALYSIS DATASET"
+    - "REFERENCE DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "DM.USUBJID"
+    All_Or_None:
+    - - "USUBJID"
+      - "DM.USUBJID"
+  Datasets:
+  - "DM"
+Match_Datasets:
+- Name: "DM"
+  Keys:
+  - "USUBJID"
+Check:
+  expression: >-
+    "&VAR&" != "DOMAIN" and &VAR& != DM.&VAR&
+Outcome:
+  Message: "The value of &VAR& on this record differs from the value of &VAR& in DM\
+    \ for this subject; an ADaM variable named as an SDTM variable must be an unmodified\
+    \ copy of the SDTM value."
+  Output_Variables:
+  - "USUBJID"
+Expansion:
+- token: "&VAR&"
+  over: "shared_variables"
+  with: "DM"
+Source:
+  Class: "BASIC DATA STRUCTURE; OCCURRENCE DATA STRUCTURE; ADAM OTHER; DEVICE LEVEL\
+    \ ANALYSIS DATASET; REFERENCE DATA STRUCTURE"
+  Variable_or_Item: "any variable present in both the dataset and DM, DOMAIN excepted"
+  Plain_Text: "An ADaM variable whose name is the same as an SDTM variable must be\
+    \ an unmodified copy of it; for a variable named as a DM variable, its value on\
+    \ every record must be DM's value for the subject."
+  Severity: "Error"
+  Rationale: "\"same name, same meaning, same values\" (p. 15:24): a BDS AGE that\
+    \ differs from DM.AGE makes two analyses of one subject disagree under one name."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0070"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0070"
+        Version: "1"
+      Version: "1.0"

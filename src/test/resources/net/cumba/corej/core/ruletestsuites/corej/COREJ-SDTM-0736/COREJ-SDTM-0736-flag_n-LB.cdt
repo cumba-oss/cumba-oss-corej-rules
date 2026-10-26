@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-0736 expect=violation domain=LB
+#note "SDTMIG 3.2: LBBLFL N (row 1) and LBDRVFL N (row 2) -> one finding each; LBLOBXFL is not a 3.2 variable and its N is not judged here"
+#library-ref standard=sdtmig version=3-2 ct=sdtmct-2025-09-26
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset LB
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col LBSEQ    type=Num
+col LBTESTCD type=Char
+col LBBLFL   type=Char
+col LBDRVFL  type=Char
+col LBLOBXFL type=Char
+---
+S1 | LB | S1-001 | 1 | ALB | N |  | N
+S1 | LB | S1-001 | 2 | ALP |  | N | 
+S1 | LB | S1-001 | 3 | CRP | Y | Y | 
+---

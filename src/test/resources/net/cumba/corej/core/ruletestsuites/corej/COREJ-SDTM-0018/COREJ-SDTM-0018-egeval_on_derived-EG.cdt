@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-0018 expect=violation domain=EG
+#note "EGEVAL populated on a derived record (row 1) fires; EGEVAL on a collected record and a derived record without EGEVAL are silent"
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset EG
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col EGSEQ    type=Num
+col EGTESTCD type=Char
+col EGORRES  type=Char
+col EGEVAL   type=Char
+col EGDRVFL  type=Char
+---
+S1 | EG | S1-001 | 1 | QTCFAG |  | INVESTIGATOR | Y
+S1 | EG | S1-001 | 2 | INTP | NORMAL | INVESTIGATOR | 
+S1 | EG | S1-001 | 3 | QTCBAG |  |  | Y
+---

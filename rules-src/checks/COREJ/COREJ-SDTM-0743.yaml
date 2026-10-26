@@ -1,0 +1,51 @@
+Core:
+  Id: "COREJ-SDTM-0743"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when LBPTFL is 'Y' and LBENDTC is definitely after LBDTC\
+  \ on the same LB record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "LB"
+Requirements:
+  Variables:
+    All:
+    - "LBPTFL:C"
+    - "LBDTC"
+    - "LBENDTC"
+Check:
+  expression: >-
+    LBPTFL == "Y" and not empty(LBDTC) and not empty(LBENDTC) and date(LBENDTC) > date(LBDTC)
+Outcome:
+  Message: "LBPTFL is 'Y' but LBENDTC is after LBDTC; LBPTFL indicates a specimen\
+    \ collected at a single point in time, while an end date/time after the start\
+    \ marks a collection over time."
+Source:
+  Class: "Findings"
+  Domain: "LB"
+  Variable: "LBPTFL, LBENDTC"
+  Plain_Text: "Where LBPTFL = \"Y\", the collection must not span an interval: LBENDTC,\
+    \ when populated, must not be after LBDTC."
+  Severity: "Error"
+  Rationale: "R-LB-032 (COREJ-SDTM-0742) catches the planned interval; this catches\
+    \ the actual one. The two definitions are jointly exhaustive on the point: an\
+    \ end after the start is the IG's marker of a collection over time. The comparison\
+    \ is definite (date()), so equal or overlapping partial dates do not fire. The\
+    \ IG's own LB Example 2 fails it (3.4 p. 247:179–228): all three rows set LBPTFL\
+    \ = \"Y\" on urine collections spanning 3¾, 8 and 8 hours (1999-06-19T04:00 →\
+    \ T07:45, …), contradicting Example 1 row 9's narrative (\"LBPTFL is set to missing\
+    \ because this test was not conducted at a single point in time\", p. 246:32–\
+    33) — sweep LB-i7."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0743"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,57 @@
+Core:
+  Id: "COREJ-ADAM-0228"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PARAMN is empty on a record while it is populated\
+  \ on another record of the same parameter (PARAMCD) in the dataset."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "PARAMN"
+    - "PARAMCD"
+Bindings:
+- name: "$paramn_mixed"
+  expression: "has_mixed_emptiness_within_group(PARAMN, group=[PARAMCD])"
+Check:
+  expression: >-
+    $paramn_mixed == true and empty(PARAMN)
+Outcome:
+  Message: "PARAMN is empty on this record but populated on other records of the same\
+    \ parameter; if PARAMN is populated on any record of a parameter it must be populated\
+    \ on every record of that parameter."
+  Message_Folded: "PARAMN not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: PARAMN is empty on this record but\
+    \ populated on other records of the same parameter; if PARAMN is populated on\
+    \ any record of a parameter it must be populated on every record of that parameter."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "PARAMN, PARAM"
+  Plain_Text: "If PARAMN is populated on any record of a parameter, it must be populated\
+    \ on every record of that parameter."
+  Severity: "Error"
+  Rationale: "A parameter numbered on some rows only sorts its own rows apart in every\
+    \ display."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0228"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0228"
+        Version: "1"
+      Version: "1.0"

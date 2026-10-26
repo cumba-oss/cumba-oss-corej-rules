@@ -1,0 +1,77 @@
+Core:
+  Id: "COREJ-SDTM-0576"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ECTPT is populated and ECTPTNUM differs between\
+  \ EC records that share VISITNUM, ECTPTREF and ECTPT (where those columns are present,\
+  \ an empty VISITNUM or ECTPTREF counting as a value of its own)."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EC"
+Requirements:
+  Variables:
+    All:
+    - "ECTPT"
+    - "ECTPTNUM"
+Check:
+  expression: >-
+    not empty(ECTPT) and is_inconsistent_across_dataset(ECTPTNUM, keep_missings=true,
+    keys=[VISITNUM, ECTPTREF, ECTPT])
+Outcome:
+  Message: "ECTPTNUM differs between records with the same VISITNUM, ECTPTREF and\
+    \ ECTPT; within the context that defines a time point there must be a one-to-one\
+    \ relationship between ECTPT and ECTPTNUM."
+Source:
+  Class: "Interventions"
+  Domain: "EC"
+  Variable: "ECTPTNUM, ECTPT"
+  Plain_Text: "Records sharing VISITNUM, ECTPTREF and ECTPT must carry the same ECTPTNUM."
+  Severity: "Error"
+  Rationale: "The other half of one-to-one: one name, one number, within the same\
+    \ context. Keys as COREJ-SDTM-0575, with ECTPT the essential member. Walked: Example\
+    \ 5 (AM ⇒ 1, PM ⇒ 2) — consistent; Example 6 SKIPPED (no ECTPTNUM); no finding.\
+    \ Fix pass 3 (lane F3B, 2026-10-09; probe P22-2, measured): keep_missings=true,\
+    \ mirroring lane F2's EX fix (COREJ-SDTM-0493–0495, review R9b M1). Without it\
+    \ the engine's grouping default drops every record whose key carries an empty\
+    \ member (operator-examples.md D.2: a blank key component drops its group), so\
+    \ an EC whose time-point records carry an empty ECTPTREF, or an empty VISITNUM\
+    \ on unscheduled records, was never tested — P22-2 measured it (0575/ref_blank_dropped,\
+    \ 0575/all_blank_ref: 0 findings where the EX mirror reports the row). With the\
+    \ kwarg each empty value keys a group of its own, so records sharing an empty\
+    \ ECTPTREF (or VISITNUM) and the same ECTPT are compared like any others; an absent\
+    \ key column is still dropped from the key. The row guard not empty(ECTPT) the\
+    \ Check already carries is what makes the kwarg safe: keep_missings=true applies\
+    \ to every key member, the essential one included, so without the guard all records\
+    \ with an empty ECTPT would pool into one group and be reported against each other\
+    \ (the F2 finding on 0493). The Description now says that an empty key value counts\
+    \ as a value. Walked again: Example 5 — consistent, silent; Example 6 — SKIPPED\
+    \ (no ECTPTNUM column, gated); no finding before or after."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0576"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0576"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0576"
+        Version: "1"
+      Version: "1.0"

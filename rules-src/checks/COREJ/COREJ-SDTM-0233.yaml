@@ -1,0 +1,51 @@
+Core:
+  Id: "COREJ-SDTM-0233"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable of the CE dataset is one of CEUSCHFL,\
+  \ CEDETECT, CENOMDY, CENOMLBL or FETUSID."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CE"
+Check:
+  expression: >-
+    upper(varname()) in ["CEUSCHFL", "CEDETECT", "CENOMDY", "CENOMLBL", "FETUSID"]
+Outcome:
+  Message: "This variable is one of CEUSCHFL, CEDETECT, CENOMDY, CENOMLBL and FETUSID;\
+    \ these SDTM variables are defined for nonclinical (SEND) studies and must never\
+    \ be used in SDTM-based data for human clinical trials, so the column must be\
+    \ removed."
+Source:
+  Class: "Events"
+  Domain: "CE"
+  Variable: "CEUSCHFL, CEDETECT, CENOMDY, CENOMLBL, FETUSID"
+  Plain_Text: "The CE dataset must not contain CEUSCHFL, CEDETECT, CENOMDY, CENOMLBL\
+    \ or FETUSID — the §2.7 never-use variables an Events domain can reach in SDTMIG\
+    \ 3.3 and 3.4."
+  Severity: "Error"
+  Rationale: "COREJ-SDTM-0232's closed set is the model list minus §2.7's prohibitions;\
+    \ without this arm every SEND-only Events or Timing variable passes the closed-list\
+    \ rule. The seven RP*/--RP*DY names 3.4 added are COREJ-SDTM-0234, a separate\
+    \ intent. SDTMIG 3.2 gets no item: its §2.7 (p. 17:8–13) lists only Findings-class\
+    \ variables, so an Events domain reaches none of them."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0233"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0233"
+        Version: "1"
+      Version: "1.0"

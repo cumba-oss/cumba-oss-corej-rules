@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-0124 expect=violation domain=AE
+# R13 re-run of round-12 0112 scenario (version 3-2). R12 probe, Library + Define. AESEV=VERY on row 0 (non-extensible C66769) -> expect 1; AEOUT=FATAL is a CT term (silent); AEDECOD MedDRA must not flood
+#library-ref standard=sdtmig version=3-2 ct=sdtmct-2025-09-26
+#define-xml r12-ae-define.xml
+dataset AE
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col AESEQ    type=Num
+col AETERM   type=Char
+col AEDECOD  type=Char
+col AEBODSYS type=Char
+col AESEV    type=Char
+col AESER    type=Char
+col AEACN    type=Char
+col AEOUT    type=Char
+---
+S1 | AE | S1-001 | 1 | HEADACHE | Headache | Nervous system disorders   | VERY     | N | DOSE NOT CHANGED | RECOVERED/RESOLVED
+S1 | AE | S1-001 | 2 | NAUSEA   | Nausea   | Gastrointestinal disorders | MILD     | Y | DRUG WITHDRAWN   | FATAL
+S1 | AE | S1-002 | 1 | RASH     | Rash     | Skin and subcutaneous tissue disorders | MODERATE | N | NOT APPLICABLE | NOT RECOVERED/NOT RESOLVED
+---

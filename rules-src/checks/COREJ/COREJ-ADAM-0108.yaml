@@ -1,0 +1,76 @@
+Core:
+  Id: "COREJ-ADAM-0108"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable named with one of the producer-defined\
+  \ timing suffixes of Table 3.3.3.3, and not itself a standard variable, has a label\
+  \ that does not contain the bracketed phrase of that suffix's standard label (for\
+  \ example 'Date' for a name ending in DT, 'Start Time' for one ending in STM)."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    not empty(label_template("LIBRARY", stem="*DT")) and not matches_label_template(var_label(),
+    label_template("LIBRARY", stem="*DT")) or not empty(label_template("LIBRARY", stem="*TM")) and
+    not matches_label_template(var_label(), label_template("LIBRARY", stem="*TM")) or not
+    empty(label_template("LIBRARY", stem="*DTM")) and not matches_label_template(var_label(),
+    label_template("LIBRARY", stem="*DTM")) or not empty(label_template("LIBRARY", stem="*ADY")) and
+    not matches_label_template(var_label(), label_template("LIBRARY", stem="*ADY")) or not
+    empty(label_template("LIBRARY", stem="*DTF")) and not matches_label_template(var_label(),
+    label_template("LIBRARY", stem="*DTF")) or not empty(label_template("LIBRARY", stem="*TMF")) and
+    not matches_label_template(var_label(), label_template("LIBRARY", stem="*TMF")) or not
+    empty(label_template("LIBRARY", stem="*SDT")) and not matches_label_template(var_label(),
+    label_template("LIBRARY", stem="*SDT")) or not empty(label_template("LIBRARY", stem="*STM")) and
+    not matches_label_template(var_label(), label_template("LIBRARY", stem="*STM")) or not
+    empty(label_template("LIBRARY", stem="*SDTM")) and not matches_label_template(var_label(),
+    label_template("LIBRARY", stem="*SDTM")) or not empty(label_template("LIBRARY", stem="*SDY"))
+    and not matches_label_template(var_label(), label_template("LIBRARY", stem="*SDY")) or not
+    empty(label_template("LIBRARY", stem="*SDTF")) and not matches_label_template(var_label(),
+    label_template("LIBRARY", stem="*SDTF")) or not empty(label_template("LIBRARY", stem="*STMF"))
+    and not matches_label_template(var_label(), label_template("LIBRARY", stem="*STMF")) or not
+    empty(label_template("LIBRARY", stem="*EDT")) and not matches_label_template(var_label(),
+    label_template("LIBRARY", stem="*EDT")) or not empty(label_template("LIBRARY", stem="*ETM")) and
+    not matches_label_template(var_label(), label_template("LIBRARY", stem="*ETM")) or not
+    empty(label_template("LIBRARY", stem="*EDTM")) and not matches_label_template(var_label(),
+    label_template("LIBRARY", stem="*EDTM")) or not empty(label_template("LIBRARY", stem="*EDY"))
+    and not matches_label_template(var_label(), label_template("LIBRARY", stem="*EDY")) or not
+    empty(label_template("LIBRARY", stem="*EDTF")) and not matches_label_template(var_label(),
+    label_template("LIBRARY", stem="*EDTF")) or not empty(label_template("LIBRARY", stem="*ETMF"))
+    and not matches_label_template(var_label(), label_template("LIBRARY", stem="*ETMF"))
+Outcome:
+  Message: "This variable's label does not contain the phrase its name's suffix requires\
+    \ (for example 'Date' for a name ending in DT, 'Start Time' for one ending in\
+    \ STM); a label given in braces in ADaMIG must be replaced by text that contains\
+    \ the bracketed word or phrase."
+Source:
+  Class: "ALL"
+  Variable_or_Item: "producer-defined timing variables named with a Table 3.3.3.3\
+    \ suffix (*DT, *TM, *DTM, *ADY, *DTF, *TMF, *SDT, *STM, *SDTM, *SDY, *SDTF, *STMF,\
+    \ *EDT, *ETM, *EDTM, *EDY, *EDTF, *ETMF)"
+  Plain_Text: "Where Section 3 gives a variable a label with a bracketed word or phrase,\
+    \ the producer's label must contain that word or phrase."
+  Severity: "Error"
+  Rationale: "The phrase is the label's standard part; a reviewer reads Start Time\
+    \ to know what an otherwise producer-named variable is."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0108"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0108"
+        Version: "1"
+      Version: "1.0"

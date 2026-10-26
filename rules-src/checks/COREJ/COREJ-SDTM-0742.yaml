@@ -1,0 +1,42 @@
+Core:
+  Id: "COREJ-SDTM-0742"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when LBPTFL is 'Y' and LBPDUR is populated on an LB record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "LB"
+Requirements:
+  Variables:
+    All:
+    - "LBPTFL:C"
+    - "LBPDUR"
+Check:
+  expression: >-
+    LBPTFL == "Y" and not empty(LBPDUR)
+Outcome:
+  Message: "LBPDUR is populated on a record whose LBPTFL is 'Y'; a specimen collected\
+    \ at a single point in time has no planned collection duration, so if LBPTFL is\
+    \ 'Y' then LBPDUR is empty."
+Source:
+  Class: "Findings"
+  Domain: "LB"
+  Variable: "LBPDUR"
+  Plain_Text: "Where LBPTFL = \"Y\", LBPDUR must be empty."
+  Severity: "Error"
+  Rationale: "A bare if … then with both operands observable. LB Example 1 row 9 shows\
+    \ the other side (LBPDUR = \"PT24H\", LBPTFL empty) and its narrative says why\
+    \ (p. 246:32–33). Both columns are positive leaves, gated (R-4.11)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0742"
+        Version: "1"
+      Version: "1.0"

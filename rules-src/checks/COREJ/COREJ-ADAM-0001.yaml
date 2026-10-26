@@ -1,0 +1,45 @@
+Core:
+  Id: "COREJ-ADAM-0001"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an ADaM submission does not include an ADSL dataset."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    not ds_exists("ADSL")
+Outcome:
+  Message: "The submission contains no ADSL dataset; an ADaM-compliant ADSL is required\
+    \ in every submission with ADaM data, even when no other ADaM dataset is submitted."
+Source:
+  Class: "ALL"
+  Variable_or_Item: "(dataset ADSL)"
+  Plain_Text: "A submission that carries ADaM datasets must carry an ADaM-compliant\
+    \ ADSL, even when it carries no other ADaM dataset."
+  Severity: "Error"
+  Rationale: "ADSL is the subject-level spine every other ADaM dataset merges onto\
+    \ (p. 11:48–50); without it no treatment variable or population flag in a BDS\
+    \ dataset can be traced. The check runs on whatever ADaM datasets are present,\
+    \ because a rule scoped to ADSL can never see ADSL's absence."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0001"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0001"
+        Version: "1"
+      Version: "1.0"

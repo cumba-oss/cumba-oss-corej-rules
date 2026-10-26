@@ -1,0 +1,68 @@
+Core:
+  Id: "COREJ-SDTM-1314"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when the subject has a record in the Death Details (DD)\
+  \ dataset and DTHFL is not 'Y', including when DTHFL is empty."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "DTHFL:C"
+    - "USUBJID"
+    - "DD.USUBJID"
+  Datasets:
+  - "DD"
+Bindings:
+- name: "$dd_subjects"
+  expression: "distinct(USUBJID, domain=\"DD\")"
+Check:
+  expression: >-
+    USUBJID in $dd_subjects and DTHFL != "Y"
+Outcome:
+  Message: "The subject has Death Details (DD) records but DTHFL is not 'Y'; DD holds\
+    \ data collected when a death occurs, and DTHFL should then be 'Y'."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "DTHFL"
+  Plain_Text: "Where a subject has a record in the Death Details (DD) dataset, the\
+    \ subject's DTHFL in DM is \"Y\"."
+  Severity: "Warning"
+  Rationale: "DD exists only for subjects who died (its overview and, in 3.2, its\
+    \ first assumption), so a DD record is a statement that the subject died, and\
+    \ DTHFL is the flag that says so. A DD record whose cause is UNKNOWN (DD Example\
+    \ 1 rows 3–4) is still a death. Roles: DTHFL the SUBJECT, gated (2-1′, reporter\
+    \ COREJ-SDTM-0115); DD.USUBJID the KEY of the set (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1314"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1314"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1314"
+        Version: "1"
+      Version: "1.0"

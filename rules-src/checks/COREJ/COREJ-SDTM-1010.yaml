@@ -1,0 +1,73 @@
+Core:
+  Id: "COREJ-SDTM-1010"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PRREASND is populated and PRSTAT is not 'NOT DONE'\
+  \ on the PR record, including when PRSTAT is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PR"
+Requirements:
+  Variables:
+    All:
+    - "PRREASND"
+Check:
+  expression: >-
+    not empty(PRREASND) and PRSTAT != "NOT DONE"
+Outcome:
+  Message: "PRREASND is populated but PRSTAT is not 'NOT DONE'; PRREASND gives the\
+    \ reason a response is not present, and is used with PRSTAT 'NOT DONE' for a prespecified\
+    \ procedure with no response."
+  Keep_Row_Findings:
+  - "PRSTAT"
+Source:
+  Class: "Interventions"
+  Domain: "PR"
+  Variable: "PRREASND, PRSTAT"
+  Plain_Text: "Where PRREASND is populated, PRSTAT must be \"NOT DONE\": a reason\
+    \ not done describes a prespecified procedure question with no response."
+  Severity: "Error"
+  Rationale: "A reason for a missing response on a record that does not record the\
+    \ response as missing is a within-row contradiction. PR has no PRREASND cell (CM's\
+    \ \"Used in conjunction with CMSTAT when value is \"NOT DONE\"\" has no PR twin):\
+    \ the two general sections are the only statement, PR's Assumption 2 names PRREASND\
+    \ as a PR indicator, and SDTM v2.0 lists --REASND among the Interventions qualifiers.\
+    \ The converse (NOT DONE requires a reason) is not a rule: §4.5.7 says the variables\
+    \ can be used. Roles: PRREASND a TRIGGER read by a positive leaf, gated (exact);\
+    \ PRSTAT the condition, whose absent reading is intended — a reason with no PRSTAT\
+    \ column to mark the response missing is the violation — verdict 1, read ungated\
+    \ and listed in Keep row findings (the CM 0392 / LB 0724 / MH 0151 / PE 0805 reading;\
+    \ the VS/CE shape is a gated subject with a sister — Q127, open, listed under\
+    \ Depends on an open ruling). PRSTAT is not a PR table row, so the leaf PRSTAT\
+    \ != \"NOT DONE\" is dead absent-true for the lint, as in COREJ-SDTM-1008: an\
+    \ unruled register row is drafted; here the leaf can only fire where PRREASND\
+    \ exists, which the gate ensures."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1010"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1010"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1010"
+        Version: "1"
+      Version: "1.0"

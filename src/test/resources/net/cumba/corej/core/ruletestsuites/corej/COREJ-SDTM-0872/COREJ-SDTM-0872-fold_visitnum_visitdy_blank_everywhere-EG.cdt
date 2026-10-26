@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-0872 expect=violation domain=EG
+#note "Fold branch: VISITNUM, VISITDY blank on every record; the rest of the Check holds on row 2 (first) and later rows -> ONE Message_Folded finding anchored at row 2."
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2 nameOnly=VISITNUM nameOnly=VISITDY
+dataset EG
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col EGSEQ type=Num
+col EGTESTCD type=Char
+col VISIT type=Char
+col VISITNUM type=Num
+col VISITDY type=Num
+---
+S1 | EG | S1-001 | 1 | QTAG |  |  | 
+S1 | EG | S1-001 | 2 | INTP | SCREEN I |  | 
+S1 | EG | S1-001 | 3 | INTP | DAY 10 |  | 
+---

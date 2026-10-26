@@ -1,0 +1,68 @@
+Core:
+  Id: "COREJ-SDTM-0622"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when VS does not contain VSSTAT although VSREASND is\
+  \ populated on at least one record."
+Sensitivity: "Dataset"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "VS"
+Requirements:
+  Variables:
+    All:
+    - "VSREASND"
+    None:
+    - "VSSTAT"
+Check:
+  expression: >-
+    not empty(VSREASND)
+Outcome:
+  Message: "VSSTAT is absent from VS although VSREASND is populated on at least one\
+    \ record; VSREASND is used in conjunction with VSSTAT when its value is 'NOT DONE',\
+    \ so VS must carry VSSTAT."
+Source:
+  Class: "Findings"
+  Domain: "VS"
+  Variable: "VSSTAT"
+  Plain_Text: "Where any record's VSREASND is populated, the VS dataset must carry\
+    \ VSSTAT."
+  Severity: "Error"
+  Rationale: "The guarded sister of COREJ-SDTM-0621 (R-4.11b (e)): the parent's SUBJECT\
+    \ leaf VSSTAT != \"NOT DONE\" is not a live Message_Folded trigger, so the fold\
+    \ cannot express this report — ungated the parent would report the absent column\
+    \ once per record, gated alone it would report nothing. The sister keeps the parent's\
+    \ remaining condition as its trigger and reports the absence once per dataset.\
+    \ Landing housekeeping for a sister (guidelines §4.4): a minted-rule-parentage.tsv\
+    \ row (parent 0621), the corpus's SENSITIVITY_OVERRIDES, and the discriminating\
+    \ scenario (VSSTAT present but blank ⇒ the sister is silent and the parent reports\
+    \ the row)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0622"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0622"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0622"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-0743 expect=violation domain=LB
+#note "Row 1 LBPTFL Y with LBENDTC 2 hours after LBDTC -> fires; equal instants (row 2), LBPTFL empty (row 3), partial end (row 4) silent"
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset LB
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col LBSEQ    type=Num
+col LBTESTCD type=Char
+col LBPTFL   type=Char
+col LBDTC    type=Char
+col LBENDTC  type=Char
+---
+S1 | LB | S1-001 | 1 | GLUC | Y | 2003-12-15T10:00 | 2003-12-15T12:00
+S1 | LB | S1-001 | 2 | GLUC | Y | 2003-12-15T10:00 | 2003-12-15T10:00
+S1 | LB | S1-001 | 3 | GLUC |  | 2003-12-15T10:00 | 2003-12-15T12:00
+S1 | LB | S1-001 | 4 | GLUC | Y | 2003-12-15T10:00 | 2003-12-15
+---

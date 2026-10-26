@@ -1,0 +1,60 @@
+#!RuleTest
+#test COREJ-SDTM-0074 expect=skipped domain=AE
+#note "IG-example stamp: scenarios/igex-bases/AE-3.4.body (sha256 b92978007b40) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/igex-bases/AE-3.4.overrides.tsv): Define reader (ds_*/var_*("DEFINE")) with no define_available() arm; the example run supplies no Define-XML, so EB4's one Define gate by provider need (meta PLAN-bugfix-engine-leftovers, cumba-corej a5516b22) SKIPs the rule. FIX-JB 2026-10-26 (J-b scenario run): was stamped noViolation and ABORTED by the #library-ref harness rescue (ScenarioRunner REF_NOT_EXECUTED), never asserted. Firing and silent cases with a Define-XML sidecar are hand-written.
+# SDTMIG 3.4 §6.2.1 (AE), Example 1 (pp. 140-141), one AE table + a minimal DM; built by lane X01-AE 2026-10-22 (method/SCENARIOS.md, Q119 (a)).
+# Exp columns of 3.4 not printed by Example 1 (AELLT, AELLTCD, AEPTCD, AEHLT, AEHLTCD, AEHLGT, AEHLGTCD, AEBDSYCD, AESOC, AESOCCD) are present and empty, in model order.
+# DM carries only RFSTDTC = 2005-10-13: the example states Day 1 was the day treatment started and row 2 (AESTDTC 2005-10-13T13:05) has AESTDY 1.
+# Examples 2-6 (AEPRESP, AEGRPID, device and seriousness-criterion tables) are hand scenarios (lesson 4).
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+dataset AE label="Adverse Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEMODIFY type=Char
+col AELLT type=Char
+col AELLTCD type=Num
+col AEDECOD type=Char
+col AEPTCD type=Num
+col AEHLT type=Char
+col AEHLTCD type=Num
+col AEHLGT type=Char
+col AEHLGTCD type=Num
+col AEBODSYS type=Char
+col AEBDSYCD type=Num
+col AESOC type=Char
+col AESOCCD type=Num
+col AESEV type=Char
+col AESER type=Char
+col AEACN type=Char
+col AEREL type=Char
+col AEOUT type=Char
+col AESCONG type=Char
+col AESDISAB type=Char
+col AESDTH type=Char
+col AESHOSP type=Char
+col AESLIFE type=Char
+col AESMIE type=Char
+col EPOCH type=Char
+col AESTDTC type=Char
+col AEENDTC type=Char
+col AESTDY type=Num
+col AEENDY type=Num
+col AEENRF type=Char
+---
+ABC123 | AE | 123101 | 1 | POUNDING HEADACHE | HEADACHE |  |  | Headache |  |  |  |  |  | Nervous system disorders |  |  |  | SEVERE | N | NOT APPLICABLE | DEFINITELY NOT RELATED | RECOVERED/RESOLVED |  |  |  |  |  |  | SCREENING | 2005-10-12 | 2005-10-12 | -1 | -1 | 
+ABC123 | AE | 123101 | 2 | BACK PAIN FOR 6 HOURS | BACK PAIN |  |  | Back pain |  |  |  |  |  | Musculoskeletal and connective tissue disorders |  |  |  | MODERATE | N | DOSE REDUCED | PROBABLY RELATED | RECOVERED/RESOLVED |  |  |  |  |  |  | TREATMENT | 2005-10-13T13:05 | 2005-10-13T19:00 | 1 | 1 | 
+ABC123 | AE | 123101 | 3 | PULMONARY EMBOLISM |  |  |  | Pulmonary embolism |  |  |  |  |  | Vascular disorders |  |  |  | MODERATE | Y | DOSE REDUCED | PROBABLY NOT RELATED | RECOVERING/RESOLVING |  |  |  | Y | Y |  | TREATMENT | 2005-10-21 |  | 9 |  | AFTER
+---
+
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+ABC123 | DM | 123101 | 2005-10-13
+---

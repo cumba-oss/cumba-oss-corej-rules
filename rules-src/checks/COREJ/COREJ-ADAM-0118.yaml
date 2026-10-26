@@ -1,0 +1,50 @@
+Core:
+  Id: "COREJ-ADAM-0118"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when ASTDT and AENDT are both populated on a record\
+  \ and ASTDT is later than AENDT."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "ALL"
+Requirements:
+  Variables:
+    All:
+    - "ASTDT:N"
+    - "AENDT:N"
+Check:
+  expression: >-
+    not empty(ASTDT) and not empty(AENDT) and ASTDT > AENDT
+Outcome:
+  Message: "ASTDT is later than AENDT on this record; the analysis start date should\
+    \ be on or before the analysis end date."
+Source:
+  Class: "ALL"
+  Variable_or_Item: "ASTDT, AENDT"
+  Plain_Text: "Where ASTDT and AENDT are both populated, ASTDT must not be later than\
+    \ AENDT."
+  Severity: "Warning"
+  Rationale: "The analysis interval of a record; reversed, AVAL computed over it as\
+    \ a duration is negative."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0118"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0118"
+        Version: "1"
+      Version: "1.0"

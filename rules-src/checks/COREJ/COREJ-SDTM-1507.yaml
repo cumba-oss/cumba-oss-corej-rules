@@ -1,0 +1,70 @@
+Core:
+  Id: "COREJ-SDTM-1507"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when exactly one of --ENRTPT and --ENTPT is populated\
+  \ on a record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Exclude:
+    - "AE"
+    - "AG"
+    - "CE"
+    - "CM"
+    - "MH"
+    - "PR"
+    - "SU"
+Requirements:
+  Variables:
+    All:
+    - "--ENRTPT"
+    - "--ENTPT"
+Check:
+  expression: >-
+    not empty(--ENRTPT) and empty(--ENTPT) or not empty(--ENTPT) and empty(--ENRTPT)
+Outcome:
+  Message: "--ENRTPT and --ENTPT are not populated together; --ENRTPT places the end\
+    \ of the observation relative to the time point --ENTPT describes, so a relative\
+    \ position needs its anchor and an anchor needs its position."
+Source:
+  Domain: "ALL except AE, AG, CE, CM, MH, PR, SU"
+  Variable: "--ENRTPT, --ENTPT"
+  Plain_Text: "On a record, --ENRTPT (the end relative to a reference time point)\
+    \ is populated exactly when --ENTPT (that reference time point) is."
+  Severity: "Error"
+  Rationale: "§4.4.7 places the anchor of --ENRTPT in --ENTPT: a relative position\
+    \ with no anchor, or an anchor with no position, is unusable either way. Both\
+    \ directions are one symmetric statement, so one entry with both columns gated.\
+    \ The per-domain instances COREJ-SDTM-0090, COREJ-SDTM-1103, COREJ-SDTM-0260,\
+    \ COREJ-SDTM-0408, COREJ-SDTM-0160, COREJ-SDTM-1035, COREJ-SDTM-0932 keep their\
+    \ own rules and are related, not retired (each states the constraint for its domain\
+    \ with its own cell); their domains are excluded here. Roles: --ENRTPT and --ENTPT\
+    \ each SUBJECT and TRIGGER of one arm, read by positive leaves and gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1507"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1507"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1507"
+        Version: "1"
+      Version: "1.0"

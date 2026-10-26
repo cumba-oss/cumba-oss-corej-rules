@@ -1,0 +1,81 @@
+Core:
+  Id: "COREJ-SDTM-0063"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when an AE record has AEPRESP equal to 'Y', the subject\
+  \ has at least one Findings About occurrence record (FATESTCD equal to 'OCCUR'),\
+  \ and no such FA record for the subject (USUBJID) has FAOBJ equal to the AETERM."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+Requirements:
+  Variables:
+    All:
+    - "AEPRESP:C"
+    - "AETERM"
+    - "USUBJID"
+  Datasets:
+  - "FA"
+Bindings:
+- name: "$fa_occur_subjects"
+  expression: "distinct(USUBJID, domain=\"FA\", filter=(FATESTCD == \"OCCUR\"))"
+- name: "$fa_occur_objects"
+  expression: "distinct([USUBJID, FAOBJ], domain=\"FA\", filter=(FATESTCD == \"OCCUR\"\
+    ))"
+Check:
+  expression: >-
+    AEPRESP == "Y" and USUBJID in $fa_occur_subjects and tuple(USUBJID, AETERM) not in
+    $fa_occur_objects
+Outcome:
+  Message: "This prespecified adverse event (AEPRESP = 'Y') has no Findings About\
+    \ occurrence record (FATESTCD 'OCCUR') for the subject with FAOBJ equal to AETERM,\
+    \ although the subject has such records for other terms; a record should be included\
+    \ in the Findings dataset for each prespecified adverse-event term."
+Source:
+  Class: "Events"
+  Domain: "AE"
+  Variable: "AEPRESP, AETERM, USUBJID"
+  Plain_Text: "Where a study submits prespecified adverse events (AEPRESP = \"Y\"\
+    ) and records the probing questions' responses in Findings About (FATESTCD = \"\
+    OCCUR\"), each such AETERM should appear as an FA occurrence record (FAOBJ) for\
+    \ that subject."
+  Severity: "Warning"
+  Rationale: "The structural consequence of COREJ-SDTM-0036: AE cannot carry AEOCCUR,\
+    \ so the negative responses live in FA and the two datasets must agree on which\
+    \ terms were solicited (Example 2, p. 141:59). The IG makes the FA record conditional\
+    \ (if it is important to know … such as Findings About), so an FA dataset present\
+    \ for other reasons must not trigger it (R5 M6): the rule fires only for a subject\
+    \ who has at least one FA occurrence record (FATESTCD = \"OCCUR\", the probing-question\
+    \ shape of Examples 2 and 3), and compares against those records only. Only the\
+    \ AE→FA direction is testable, the join is on the term text (FAOBJ carries the\
+    \ term), the rule skips when FA is absent (S3), and case must match exactly."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0063"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0063"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0063"
+        Version: "1"
+      Version: "1.0"

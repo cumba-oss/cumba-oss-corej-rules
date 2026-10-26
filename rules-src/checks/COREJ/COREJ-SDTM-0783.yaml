@@ -1,0 +1,61 @@
+Core:
+  Id: "COREJ-SDTM-0783"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable of the PE dataset is one of PEDTHREL,\
+  \ PEEXCLFL, PEREASEX or PEDETECT."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PE"
+Check:
+  expression: >-
+    upper(varname()) in ["PEDTHREL", "PEEXCLFL", "PEREASEX", "PEDETECT"]
+Outcome:
+  Message: "This variable is one of PEDTHREL, PEEXCLFL, PEREASEX and PEDETECT; these\
+    \ SDTM variables are defined for nonclinical (SEND) studies and must never be\
+    \ used in SDTM-based data for human clinical trials, so the column must be removed."
+Source:
+  Class: "Findings"
+  Domain: "PE"
+  Variable: "PEDTHREL, PEEXCLFL, PEREASEX, PEDETECT"
+  Plain_Text: "The PE dataset must not contain PEDTHREL, PEEXCLFL, PEREASEX or PEDETECT\
+    \ — the §2.7 never-use variables a Findings domain reaches in SDTMIG 3.2, 3.3\
+    \ and 3.4 alike."
+  Severity: "Error"
+  Rationale: "§2.5's closed set (COREJ-SDTM-0782) is the model list minus §2.7's prohibitions;\
+    \ without this arm every SEND-only variable passes the closed-list rule while\
+    \ appearing covered. PE Assumption 3's \"Any Identifiers, Timing variables, or\
+    \ Findings general observation class qualifiers may be added\" does not reach\
+    \ a variable §2.7 forbids outright. These four are the names all three versions\
+    \ list; the five 3.3 adds are COREJ-SDTM-0784 and the ten 3.4 adds 0785 — separate\
+    \ intents (introduced in a version), as AE 0034/0035 split. One finding per present\
+    \ variable (R-5.25 reason 2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0783"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0783"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0783"
+        Version: "1"
+      Version: "1.0"

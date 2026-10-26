@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-SDTM-1194 expect=violation domain=DM
+#note "SDTMIG 3.3 leg (3.3 4.3.2): RACE bound to the extensible RACE codelist; row 2 'Asian' matches ASIAN only ignoring case -> one finding; row 3 a sponsor extension in no case -> none."
+#library standard=sdtmig version=3-3
+#library variable-metadata DM RACE codelist=RACE codelist_extensible=true codelist_coded_values="[\"WHITE\",\"ASIAN\"]"
+#expectViolationCount 1
+#expectViolationAt variable_name=RACE variable_value=Asian
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col RACE    type=Char
+---
+S1 | DM | 001 | WHITE
+S1 | DM | 002 | Asian
+S1 | DM | 003 | MARTIAN
+---

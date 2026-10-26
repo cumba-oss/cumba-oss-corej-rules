@@ -1,0 +1,73 @@
+Core:
+  Id: "COREJ-ADAM-0005"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable that an ADaM dataset other than ADSL\
+  \ shares by name with ADSL holds a different value from ADSL's for the same subject\
+  \ (matched on STUDYID and USUBJID), including where the value is populated in one\
+  \ dataset and empty in the other."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+    - "OCCURRENCE DATA STRUCTURE"
+    - "ADAM OTHER"
+    - "DEVICE LEVEL ANALYSIS DATASET"
+    - "REFERENCE DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "STUDYID"
+    - "USUBJID"
+    All_Or_None:
+    - - "STUDYID"
+      - "ADSL.STUDYID"
+    - - "USUBJID"
+      - "ADSL.USUBJID"
+  Datasets:
+  - "ADSL"
+Match_Datasets:
+- Name: "ADSL"
+  Keys:
+  - "STUDYID"
+  - "USUBJID"
+Check:
+  expression: >-
+    &VAR& != ADSL.&VAR&
+Outcome:
+  Message: "The value of &VAR& on this record differs from the value of &VAR& in ADSL\
+    \ for the same subject; a variable present in both ADSL and another ADaM dataset\
+    \ must carry ADSL's value."
+Expansion:
+- token: "&VAR&"
+  over: "shared_variables"
+  with: "ADSL"
+Source:
+  Class: "BASIC DATA STRUCTURE; OCCURRENCE DATA STRUCTURE; ADAM OTHER; DEVICE LEVEL\
+    \ ANALYSIS DATASET; REFERENCE DATA STRUCTURE"
+  Variable_or_Item: "any variable present in both ADSL and the dataset"
+  Plain_Text: "For a given subject, a variable present in both ADSL and another ADaM\
+    \ dataset must carry the same value in both."
+  Severity: "Error"
+  Rationale: "ADSL is the source of subject-level variables (p. 11:49–50); a BDS copy\
+    \ of TRT01P that disagrees with ADSL makes two analyses of one subject disagree."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0005"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0005"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,75 @@
+#!RuleTest
+#test COREJ-SDTM-0583 expect=violation domain=EC
+# P22 PIN (lane P22, written before the run): RELREC holds rows for the other domain only -> EC has no RELREC row -> 1.
+#expectViolationCount 1
+dataset EC
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col ECSEQ    type=Num
+col ECLNKID  type=Char
+col ECTRT    type=Char
+col ECPRESP  type=Char
+col ECOCCUR  type=Char
+col ECREASOC type=Char
+col ECDOSE   type=Num
+col ECDOSU   type=Char
+col ECDOSFRM type=Char
+col ECDOSFRQ type=Char
+col EPOCH    type=Char
+col ECSTDTC  type=Char
+col ECENDTC  type=Char
+col ECSTDY   type=Num
+col ECENDY   type=Num
+---
+S9 | EC | S9-101 | 1 | K2-20200301 | KIT B | Y | Y |  | 2 | TABLET | TABLET | QD | TREATMENT | 2020-03-01 | 2020-03-14 | 1 | 14
+S9 | EC | S9-202 | 1 | K2-20200301 | KIT B | Y | Y |  | 2 | TABLET | TABLET | QD | TREATMENT | 2020-03-01 | 2020-03-09 | 1 | 9
+S9 | EC | S9-202 | 2 | K0-20200310 | KIT B | Y | N | FORGOT |  | TABLET | TABLET | QD | TREATMENT | 2020-03-10 | 2020-03-10 | 10 | 10
+S9 | EC | S9-202 | 3 | K2-20200311 | KIT B | Y | Y |  | 2 | TABLET | TABLET | QD | TREATMENT | 2020-03-11 | 2020-03-14 | 11 | 14
+---
+
+dataset EX
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col EXSEQ    type=Num
+col EXLNKID  type=Char
+col EXTRT    type=Char
+col EXDOSE   type=Num
+col EXDOSU   type=Char
+col EXDOSFRM type=Char
+col EXDOSFRQ type=Char
+col EXROUTE  type=Char
+col EPOCH    type=Char
+col EXSTDTC  type=Char
+col EXENDTC  type=Char
+col EXSTDY   type=Num
+col EXENDY   type=Num
+---
+S9 | EX | S9-101 | 1 | K2-20200301 | DRUG P | 800 | mg | TABLET, EXTENDED RELEASE | QD | ORAL | TREATMENT | 2020-03-01 | 2020-03-14 | 1 | 14
+S9 | EX | S9-202 | 1 | K2-20200301 | DRUG Q | 400 | mg | TABLET | QD | ORAL | TREATMENT | 2020-03-01 | 2020-03-09 | 1 | 9
+S9 | EX | S9-202 | 2 | K2-20200311 | DRUG Q | 400 | mg | TABLET | QD | ORAL | TREATMENT | 2020-03-11 | 2020-03-14 | 11 | 14
+---
+
+dataset RELREC
+col STUDYID  type=Char
+col RDOMAIN  type=Char
+col USUBJID  type=Char
+col IDVAR    type=Char
+col IDVARVAL type=Char
+col RELTYPE  type=Char
+col RELID    type=Char
+---
+S9 | EX |  | EXLNKID |  | ONE | 1
+---
+
+dataset DM
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col RFSTDTC  type=Char
+col RFXSTDTC type=Char
+---
+S9 | DM | S9-101 | 2020-03-01 | 2020-03-01
+S9 | DM | S9-202 | 2020-03-01 | 2020-03-01
+---

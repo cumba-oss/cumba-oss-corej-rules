@@ -1,0 +1,47 @@
+Core:
+  Id: "COREJ-ADAM-0113"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a start date *SDT and the end date *EDT of the\
+  \ same root are both populated on a record and *SDT is later than *EDT."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    not empty(*SDT) and not empty(*EDT) and *SDT > *EDT
+Outcome:
+  Message: "*SDT is later than *EDT on this record; a start date should be on or before\
+    \ the end date of the same root."
+Source:
+  Class: "ALL"
+  Variable_or_Item: "*SDT with *EDT (e.g. TRTSDT/TRTEDT, TRxxSDT/TRxxEDT, APxxSDT/APxxEDT)"
+  Plain_Text: "Where a start date *SDT and the end date *EDT of the same root are\
+    \ both populated, the start must not be later than the end."
+  Severity: "Warning"
+  Rationale: "A start and an end of one root bound one interval; reversed, every duration\
+    \ and window built from them is negative. The publisher says the guide does not\
+    \ fund it (docs/CDISC/CDISC-AD0792.yaml: \"There is no guidance in the ADaMIG\
+    \ to support this rule.\")."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0113"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0113"
+        Version: "1"
+      Version: "1.0"

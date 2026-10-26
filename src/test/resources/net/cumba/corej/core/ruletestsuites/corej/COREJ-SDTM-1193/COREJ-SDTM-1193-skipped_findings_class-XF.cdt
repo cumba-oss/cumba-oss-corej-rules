@@ -1,0 +1,15 @@
+#!RuleTest
+#test COREJ-SDTM-1193 expect=skipped domain=XF
+#note "Class scope (D9, 0e fix pass): the entry is scoped Classes: [INTERVENTIONS, EVENTS] as CDISC-CG9709. A sponsor-defined Findings dataset carrying the --STDTC/--ENDTC/--DUR triple with a wrong duration (08:00 to 10:00 recorded as PT5H) is out of scope -> the rule does not run. Under the former Domains: [ALL] this row fired once."
+#library standard=sdtmig version=3-4
+dataset XF class=FINDINGS label="Sponsor Findings"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col XFSEQ    type=Num  label="Sequence Number"
+col XFSTDTC  type=Char label="Start Date/Time"
+col XFENDTC  type=Char label="End Date/Time"
+col XFDUR    type=Char label="Duration"
+---
+S1 | XF | S1-001 | 1 | 2020-01-01T08:00 | 2020-01-01T10:00 | PT5H
+---

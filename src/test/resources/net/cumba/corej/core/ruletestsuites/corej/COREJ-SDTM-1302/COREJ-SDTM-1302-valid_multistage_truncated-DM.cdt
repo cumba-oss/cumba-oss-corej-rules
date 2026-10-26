@@ -1,0 +1,38 @@
+#!RuleTest
+#test COREJ-SDTM-1302 expect=noViolation domain=DM
+#note "SDTMIG 3.2 DM/SE Example 7 (Trial 3): the truncated value of a partially assigned subject is no TA arm; the study is multistage (two TABRANCH elements per arm), so nothing is checked."
+#library-ref standard=sdtmig version=3-2
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col ACTARMCD type=Char
+---
+EX3 | DM | 001 | AA
+EX3 | DM | 002 | A
+EX3 | DM | 003 | BR
+---
+
+dataset TA label="Trial Arms"
+col STUDYID type=Char
+col DOMAIN type=Char
+col ARMCD type=Char
+col ARM type=Char
+col TAETORD type=Num
+col ETCD type=Char
+col TABRANCH type=Char
+col EPOCH type=Char
+---
+EX3 | TA | AA | A-Open A | 1 | SCRN | Randomized to Treatment A | SCREENING
+EX3 | TA | AA | A-Open A | 2 | DBA | Assigned to Open Drug A on basis of response evaluation | BLINDED TREATMENT
+EX3 | TA | AA | A-Open A | 3 | OA |  | OPEN LABEL TREATMENT
+EX3 | TA | AR | A-Rescue | 1 | SCRN | Randomized to Treatment A | SCREENING
+EX3 | TA | AR | A-Rescue | 2 | DBA | Assigned to Rescue on basis of response evaluation | BLINDED TREATMENT
+EX3 | TA | AR | A-Rescue | 3 | RSC |  | OPEN LABEL TREATMENT
+EX3 | TA | BA | B-Open A | 1 | SCRN | Randomized to Treatment B | SCREENING
+EX3 | TA | BA | B-Open A | 2 | DBB | Assigned to Open Drug A on basis of response evaluation | BLINDED TREATMENT
+EX3 | TA | BA | B-Open A | 3 | OA |  | OPEN LABEL TREATMENT
+EX3 | TA | BR | B-Rescue | 1 | SCRN | Randomized to Treatment B | SCREENING
+EX3 | TA | BR | B-Rescue | 2 | DBB | Assigned to Rescue on basis of response evaluation | BLINDED TREATMENT
+EX3 | TA | BR | B-Rescue | 3 | RSC |  | OPEN LABEL TREATMENT
+---

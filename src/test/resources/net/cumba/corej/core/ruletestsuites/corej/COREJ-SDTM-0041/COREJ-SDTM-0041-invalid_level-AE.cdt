@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-0041 expect=violation domain=AE
+#note "Dummy MedDRA: row 1 AELLT=Headache is a valid LLT; row 2 AELLT=Head pain is not a valid LLT; row 3 AELLT empty is not judged -> 1 (row 2)"
+# PIN (lane X01-AE, written before the run, from the Check and the IG).
+#dictionaries dummy
+#expectViolationCount 1
+dataset AE
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEDECOD type=Char
+col AELLT type=Char
+---
+S1 | AE | S1-001 | 1 | HEADACHE | Headache | Headache
+S1 | AE | S1-001 | 2 | HEADACHE | Headache | Head pain
+S1 | AE | S1-001 | 3 | NAUSEA | Nausea | 
+---

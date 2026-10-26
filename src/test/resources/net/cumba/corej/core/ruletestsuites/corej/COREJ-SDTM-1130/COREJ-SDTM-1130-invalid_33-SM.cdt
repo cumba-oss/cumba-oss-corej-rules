@@ -1,0 +1,28 @@
+#!RuleTest
+#test COREJ-SDTM-1130 expect=violation domain=SM
+#note "SDTMIG 3.3 leg: the subject's repeatable instances are numbered 2 and 3 -> both fire."
+# PIN (lane P01-TDM, written before the run): 2 findings.
+#library standard=sdtmig version=3-3
+#expectViolationCount 2
+dataset SM label="Subject Disease Milestones"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col SMSEQ    type=Num  label="Sequence Number"
+col MIDS     type=Char label="Disease Milestone Instance Name"
+col MIDSTYPE type=Char label="Disease Milestone Type"
+---
+XYZ | SM | 001 | 1 | DIAG  | DIAGNOSIS
+XYZ | SM | 001 | 2 | HYPO2 | HYPOGLYCEMIC EVENT
+XYZ | SM | 001 | 3 | HYPO3 | HYPOGLYCEMIC EVENT
+---
+
+dataset TM label="Trial Disease Milestones"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col MIDSTYPE type=Char label="Disease Milestone Type"
+col TMRPT    type=Char label="Disease Milestone Repetition Indicator"
+---
+XYZ | TM | DIAGNOSIS          | N
+XYZ | TM | HYPOGLYCEMIC EVENT | Y
+---

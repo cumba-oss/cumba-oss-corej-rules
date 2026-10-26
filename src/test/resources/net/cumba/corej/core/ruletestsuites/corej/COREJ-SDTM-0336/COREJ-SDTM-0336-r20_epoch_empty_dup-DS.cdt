@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-0336 expect=violation domain=DS
+# S05-EVENTS re-pin 2026-10-22: EPOCH is blank on every record, so the entry's Message folded branch reports ONE dataset-level finding (R-4.11c fold); the per-record count 2 predates the fold.
+# P20 PIN (lane P20, written before the run): 3.2 only (F1 item 11, the 3.2 should split from 0315): EPOCH column present but empty on two STUDY PARTICIPATION
+#   disposition events of one subject -> both fire at WARNING (rows 1, 2). Pinned 2.
+#expectViolationCount 1
+dataset DS
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col DSSEQ   type=Num
+col DSTERM  type=Char
+col DSDECOD type=Char
+col DSCAT   type=Char
+col DSSCAT  type=Char
+col EPOCH   type=Char
+col DSSTDTC type=Char
+---
+S1 | DS | S1-003 | 1 | LOST TO FOLLOW-UP | LOST TO FOLLOW-UP | DISPOSITION EVENT | STUDY PARTICIPATION |  | 2020-03-01
+S1 | DS | S1-003 | 2 | COMPLETED | COMPLETED | DISPOSITION EVENT | STUDY PARTICIPATION |  | 2020-04-01
+S1 | DS | S1-004 | 1 | COMPLETED | COMPLETED | DISPOSITION EVENT | STUDY PARTICIPATION |  | 2020-04-01
+---

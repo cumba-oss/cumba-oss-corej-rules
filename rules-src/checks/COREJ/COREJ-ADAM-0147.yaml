@@ -1,0 +1,53 @@
+Core:
+  Id: "COREJ-ADAM-0147"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a BDS dataset contains TRTP and TRTPN and, among\
+  \ the records on which both are populated, one value of TRTP corresponds to more\
+  \ than one value of TRTPN or one value of TRTPN to more than one value of TRTP."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "TRTP"
+    - "TRTPN"
+Check:
+  expression: >-
+    has_multiple_values_for(TRTPN, TRTP) or has_multiple_values_for(TRTP, TRTPN)
+Outcome:
+  Message: "TRTP and TRTPN are not one-to-one: among the records where both are populated,\
+    \ this record's value of one corresponds to more than one value of the other;\
+    \ each value of TRTP must map to exactly one value of TRTPN within the study,\
+    \ and each value of TRTPN to exactly one value of TRTP."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "TRTPN, TRTP"
+  Plain_Text: "Where a BDS dataset carries TRTP and TRTPN, each value of either must\
+    \ correspond to exactly one value of the other across the dataset, over the records\
+    \ on which both are populated."
+  Severity: "Error"
+  Rationale: "TRTPN is the numeric representation of TRTP; a value with two representations\
+    \ makes every table sorted or modelled by one of them disagree with the other."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0147"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0147"
+        Version: "1"
+      Version: "1.0"

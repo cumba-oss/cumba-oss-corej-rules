@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-0056 expect=violation domain=AE
+# R10 probe. Real Define-XML sidecar (r10-bad-define.xml): AESOC declared against WHODRUG -> fires.
+
+#define-xml r10-bad-define.xml
+# COUNT PIN 2026-10-22 0e fix pass FX-SDTM-A (recurring LOW), derived from the Check before the run: one AE record; AESOC is the only one of the ten MedDRA-only variables the Define declares, against a non-MedDRA dictionary.
+#expectViolationCount 1
+dataset AE
+col STUDYID type=Char
+col USUBJID type=Char
+col AESEQ   type=Num
+col AETERM  type=Char
+col AEDECOD type=Char
+col AESOC   type=Char
+col AETOXGR type=Char
+col AESEV   type=Char
+col AEOUT   type=Char
+---
+S1 | S1-001 | 1 | HEADACHE | Headache | Nervous system disorders | 2 | VERY | RECOVERED/RESOLVED
+---

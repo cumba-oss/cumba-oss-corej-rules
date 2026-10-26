@@ -266,12 +266,14 @@ public enum SourceProposedCase
 
 
     /**
-     * {@code CORE} and {@code DRAFT} publish no sheet. ⚠ By id prefix — see trap 3 in the class
-     * doc.
+     * {@code CORE}, {@code COREJ} and {@code DRAFT} publish no sheet. ⚠ By id prefix — see trap 3
+     * in the class doc. ({@code COREJ}: meta PLAN-corej-family-landing §2.4 — the coreJ family is
+     * authored in the rule catalog, not proposed to a publisher's sheet; counted as
+     * {@code as-described} it would pollute the catalog {@code Q141} census.)
      */
     public static boolean isOutOfScope(String id)
     {
-        return id.startsWith("CORE-") || id.startsWith("DRAFT-");
+        return id.startsWith("CORE-") || id.startsWith("COREJ-") || id.startsWith("DRAFT-");
     }
 
 

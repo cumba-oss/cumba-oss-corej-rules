@@ -1,0 +1,50 @@
+Core:
+  Id: "COREJ-SDTM-0877"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the EG dataset does not contain one or more of EGORRES,\
+  \ EGSTRESC, EGBLFL, VISITNUM and EGDTC."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EG"
+Bindings:
+- name: "$dataset_variables"
+  expression: "get_column_order_from_dataset()"
+- name: "$dataset_variables_upper"
+  expression: "upper($dataset_variables)"
+- name: "$missing_expected_variables"
+  expression: "minus([\"EGORRES\", \"EGSTRESC\", \"EGBLFL\", \"VISITNUM\", \"EGDTC\"\
+    ], subtract=$dataset_variables_upper)"
+Check:
+  expression: >-
+    ds_exists("EG") and not empty($missing_expected_variables)
+Outcome:
+  Message: "EG lacks the Expected variable(s) this finding lists, out of EGORRES,\
+    \ EGSTRESC, EGBLFL, VISITNUM and EGDTC; a column for an expected variable must\
+    \ still be included in the dataset when the study does not include the data item."
+  Output_Variables:
+  - "!$dataset_variables_upper"
+Source:
+  Class: "Findings"
+  Domain: "EG"
+  Variable: "EGORRES, EGSTRESC, EGBLFL, VISITNUM, EGDTC"
+  Plain_Text: "The EG dataset must carry, as columns, EGORRES, EGSTRESC, EGBLFL, VISITNUM\
+    \ and EGDTC — the five variables the EG table gives Core Exp in SDTMIG 3.2 — populated\
+    \ or not."
+  Severity: "Error"
+  Rationale: "As COREJ-SDTM-0876, for 3.2's set: 3.2 has no EGLOBXFL and makes EGBLFL\
+    \ Expected (it is Perm from 3.3). One check cannot vary by version without Version\
+    \ ids, so the set is its own entry (VS 0655/0656, DS 0331–0333)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0877"
+        Version: "1"
+      Version: "1.0"

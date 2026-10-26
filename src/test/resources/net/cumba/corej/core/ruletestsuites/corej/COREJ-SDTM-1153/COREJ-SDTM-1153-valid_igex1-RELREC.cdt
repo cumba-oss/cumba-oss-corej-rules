@@ -1,0 +1,44 @@
+#!RuleTest
+#test COREJ-SDTM-1153 expect=noViolation domain=RELREC
+#note "SDTMIG 3.4 §8.3.1 Example 1 RELREC (TU ONE, TR MANY on --LNKID); TU one record per TULNKID per subject, TR repeats -> silent."
+# PIN (lane P02-SPECIAL, written before the run): no finding.
+#library standard=sdtmig version=3-4
+dataset RELREC label="Related Records"
+col STUDYID  type=Char label="Study Identifier"
+col RDOMAIN  type=Char label="Related Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col IDVAR    type=Char label="Identifying Variable"
+col IDVARVAL type=Char label="Identifying Variable Value"
+col RELTYPE  type=Char label="Relationship Type"
+col RELID    type=Char label="Relationship Identifier"
+---
+EFC1234 | TU |  | TULNKID |  | ONE  | 1
+EFC1234 | TR |  | TRLNKID |  | MANY | 1
+---
+
+dataset TU label="Tumor/Lesion Identification"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col TUSEQ   type=Num  label="Sequence Number"
+col TULNKID type=Char label="Link ID"
+col TUTESTCD type=Char label="Tumor/Lesion ID Short Name"
+---
+EFC1234 | TU | 01 | 1 | T01 | TUMIDENT
+EFC1234 | TU | 01 | 2 | T02 | TUMIDENT
+EFC1234 | TU | 02 | 1 | T01 | TUMIDENT
+---
+
+dataset TR label="Tumor/Lesion Results"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col TRSEQ   type=Num  label="Sequence Number"
+col TRLNKID type=Char label="Link ID"
+col TRTESTCD type=Char label="Tumor/Lesion Assessment Short Name"
+---
+EFC1234 | TR | 01 | 1 | T01 | LDIAM
+EFC1234 | TR | 01 | 2 | T01 | LDIAM
+EFC1234 | TR | 01 | 3 | T02 | LDIAM
+EFC1234 | TR | 02 | 1 | T01 | LDIAM
+---

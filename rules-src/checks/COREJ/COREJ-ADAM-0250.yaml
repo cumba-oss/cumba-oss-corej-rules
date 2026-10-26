@@ -1,0 +1,69 @@
+Core:
+  Id: "COREJ-ADAM-0250"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when, within the same parameter (PARAMCD) and over the\
+  \ records where both are populated, a value of AVALCATy, BASECATy, CHGCATy, PCHGCATy,\
+  \ SHIFTy, BCHGCATy, PBCHGCAy, CRITyFL or MCRITyML occurs with more than one value\
+  \ of its numeric companion (AVALCAyN, BASECAyN, CHGCATyN, PCHGCAyN, SHIFTyN, BCHGCAyN,\
+  \ PBCHGCyN, CRITyFN or MCRITyMN respectively), or a value of the companion with\
+  \ more than one value of the variable."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "PARAMCD"
+Check:
+  expression: >-
+    has_multiple_values_for(AVALCATy, AVALCAyN, within=PARAMCD) or has_multiple_values_for(AVALCAyN,
+    AVALCATy, within=PARAMCD) or has_multiple_values_for(BASECATy, BASECAyN, within=PARAMCD) or
+    has_multiple_values_for(BASECAyN, BASECATy, within=PARAMCD) or has_multiple_values_for(CHGCATy,
+    CHGCATyN, within=PARAMCD) or has_multiple_values_for(CHGCATyN, CHGCATy, within=PARAMCD) or
+    has_multiple_values_for(PCHGCATy, PCHGCAyN, within=PARAMCD) or has_multiple_values_for(PCHGCAyN,
+    PCHGCATy, within=PARAMCD) or has_multiple_values_for(SHIFTy, SHIFTyN, within=PARAMCD) or
+    has_multiple_values_for(SHIFTyN, SHIFTy, within=PARAMCD) or has_multiple_values_for(BCHGCATy,
+    BCHGCAyN, within=PARAMCD) or has_multiple_values_for(BCHGCAyN, BCHGCATy, within=PARAMCD) or
+    has_multiple_values_for(PBCHGCAy, PBCHGCyN, within=PARAMCD) or has_multiple_values_for(PBCHGCyN,
+    PBCHGCAy, within=PARAMCD) or has_multiple_values_for(CRITyFL, CRITyFN, within=PARAMCD) or
+    has_multiple_values_for(CRITyFN, CRITyFL, within=PARAMCD) or has_multiple_values_for(MCRITyML,
+    MCRITyMN, within=PARAMCD) or has_multiple_values_for(MCRITyMN, MCRITyML, within=PARAMCD)
+Outcome:
+  Message: "A variable and its numeric companion (AVALCATy/AVALCAyN, BASECATy/BASECAyN,\
+    \ CHGCATy/CHGCATyN, PCHGCATy/PCHGCAyN, SHIFTy/SHIFTyN, BCHGCATy/BCHGCAyN, PBCHGCAy/PBCHGCyN,\
+    \ CRITyFL/CRITyFN or MCRITyML/MCRITyMN) are not one-to-one within this parameter;\
+    \ within a parameter each value of the variable must have exactly one value of\
+    \ its numeric companion and the reverse."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "AVALCATy/AVALCAyN, BASECATy/BASECAyN, CHGCATy/CHGCATyN, PCHGCATy/PCHGCAyN,\
+    \ SHIFTy/SHIFTyN, BCHGCATy/BCHGCAyN, PBCHGCAy/PBCHGCyN, CRITyFL/CRITyFN, MCRITyML/MCRITyMN"
+  Plain_Text: "Within a parameter, over the records on which both are populated, each\
+    \ of these nine variables must be one-to-one with its numeric companion."
+  Severity: "Error"
+  Rationale: "The numeric companion orders or codes its partner; a break in the map\
+    \ reorders or merges categories while every display looks normal. Scoped to the\
+    \ parameter because these categorisations are defined per parameter (\"The definition\
+    \ of CHGCATy may vary by PARAM\", p. 40:11–12)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0250"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0250"
+        Version: "1"
+      Version: "1.0"

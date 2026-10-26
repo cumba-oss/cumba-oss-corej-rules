@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-0047 expect=violation domain=AE
+#note "Dummy MedDRA: row 1 AEHLGTCD=10019233 is a valid HLGT code; row 2 AEHLGTCD=10019231 is not a valid HLGT code (an HLT code is the wrong level); row 3 AEHLGTCD empty is not judged -> 1 (row 2)"
+# PIN (lane X01-AE, written before the run, from the Check and the IG).
+#dictionaries dummy
+#expectViolationCount 1
+dataset AE
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEDECOD type=Char
+col AEHLGTCD type=Num
+---
+S1 | AE | S1-001 | 1 | HEADACHE | Headache | 10019233
+S1 | AE | S1-001 | 2 | HEADACHE | Headache | 10019231
+S1 | AE | S1-001 | 3 | NAUSEA | Nausea | 
+---

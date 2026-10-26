@@ -1,0 +1,62 @@
+Core:
+  Id: "COREJ-SDTM-0751"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when LBRFTDTC is populated and LBTPTREF is empty or absent\
+  \ on an LB record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "LB"
+Requirements:
+  Variables:
+    All:
+    - "LBRFTDTC"
+Check:
+  expression: >-
+    not empty(LBRFTDTC) and empty(LBTPTREF)
+Outcome:
+  Message: "LBRFTDTC is populated but LBTPTREF is empty; LBRFTDTC is the date/time\
+    \ of the reference time point that LBTPTREF names, so LBTPTREF must be populated\
+    \ wherever LBRFTDTC is."
+  Message_Folded: "LBTPTREF absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: LBRFTDTC is populated\
+    \ but LBTPTREF is empty; LBRFTDTC is the date/time of the reference time point\
+    \ that LBTPTREF names, so LBTPTREF must be populated wherever LBRFTDTC is."
+Source:
+  Class: "Findings"
+  Domain: "LB"
+  Variable: "LBTPTREF"
+  Plain_Text: "Where LBRFTDTC is populated, LBTPTREF must be populated."
+  Severity: "Error"
+  Rationale: "Q80: LBRFTDTC dates the point LBTPTREF names; without the name it dates\
+    \ nothing. LBTPTREF is the SUBJECT, read ungated with Message folded. Not the\
+    \ converse: a named reference with no date is not a defect (RM-11)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0751"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0751"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0751"
+        Version: "1"
+      Version: "1.0"

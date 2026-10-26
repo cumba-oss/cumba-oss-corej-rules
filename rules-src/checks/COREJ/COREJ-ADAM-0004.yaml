@@ -1,0 +1,67 @@
+Core:
+  Id: "COREJ-ADAM-0004"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a populated USUBJID in an ADaM dataset other than\
+  \ ADSL (a BDS, OCCDS, ADaM Other, device-level or reference-data dataset) has no\
+  \ matching record in ADSL."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+    - "OCCURRENCE DATA STRUCTURE"
+    - "ADAM OTHER"
+    - "DEVICE LEVEL ANALYSIS DATASET"
+    - "REFERENCE DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "ADSL.USUBJID"
+    All_Or_None:
+    - - "USUBJID"
+      - "ADSL.USUBJID"
+  Datasets:
+  - "ADSL"
+Match_Datasets:
+- Name: "ADSL"
+  Keys:
+  - "USUBJID"
+  Join_Type: "left"
+Check:
+  expression: >-
+    not empty(USUBJID) and not ADSL._matched_
+Outcome:
+  Message: "This USUBJID has no record in ADSL; every subject in an ADaM dataset must\
+    \ have its record in ADSL."
+  Output_Variables:
+  - "USUBJID"
+Source:
+  Class: "BASIC DATA STRUCTURE; OCCURRENCE DATA STRUCTURE; ADAM OTHER; DEVICE LEVEL\
+    \ ANALYSIS DATASET; REFERENCE DATA STRUCTURE"
+  Variable_or_Item: "USUBJID"
+  Plain_Text: "A USUBJID in any other ADaM dataset must have a record in ADSL."
+  Severity: "Error"
+  Rationale: "A subject analysed in a BDS dataset but absent from ADSL has no population\
+    \ flags and no planned treatment, so it falls out of every analysis without an\
+    \ error."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0004"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0004"
+        Version: "1"
+      Version: "1.0"

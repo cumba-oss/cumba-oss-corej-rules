@@ -1,0 +1,35 @@
+#!RuleTest
+#test COREJ-SDTM-1305 expect=noViolation domain=DM
+#note "VS2 (distinct keeps a blank member, cumba-corej 0999f1aa): the multi-stage proxy counts the arms of the branch records with filter=(not empty(TABRANCH) and not empty(ARMCD)) - an empty ARMCD is not an arm of its own. Three branch records over two arms read as multi-stage -> silent. Without the filter the empty ARMCD counts as a third arm, the study reads single-stage and subject 002's ARM (not a TA value) fires."
+# PIN (FIX-JB 2026-10-26, written before the run): ported from the corpus blank-cell scenario CDISC-CG0514-valid_blank_armcd_branch_record-DM.cdt (cumba-corej-rules 59216bfd, VS-Q3) with the id and the note rewritten; the data are unchanged.
+#library standard=sdtmig version=3-4
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col ARMCD    type=Char label="Planned Arm Code"
+col ARM      type=Char label="Description of Planned Arm"
+col ACTARMCD type=Char label="Actual Arm Code"
+col ACTARM   type=Char label="Description of Actual Arm"
+---
+XYZ | DM | 001 | A | Drug A | A | Drug A
+XYZ | DM | 002 | C | Drug C | C | Drug C
+---
+
+dataset TA class="TRIAL DESIGN" label="Trial Arms"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col ARMCD    type=Char label="Planned Arm Code"
+col ARM      type=Char label="Description of Planned Arm"
+col TAETORD  type=Num  label="Planned Order of Element within Arm"
+col ETCD     type=Char label="Element Code"
+col ELEMENT  type=Char label="Description of Element"
+col TABRANCH type=Char label="Branch"
+col EPOCH    type=Char label="Epoch"
+---
+XYZ | TA | A | Drug A | 1 | SCRN | Screen | Randomized to Drug A | SCREENING
+XYZ | TA | A | Drug A | 2 | DRGA | Drug A |  | TREATMENT
+XYZ | TA | B | Drug B | 1 | SCRN | Screen | Randomized to Drug B | SCREENING
+XYZ | TA | B | Drug B | 2 | DRGB | Drug B |  | TREATMENT
+XYZ | TA |   |        | 1 | SCRN | Screen | Randomized | SCREENING
+---

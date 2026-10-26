@@ -1,0 +1,64 @@
+Core:
+  Id: "COREJ-SDTM-0469"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EXTRT contains a dose strength, a number followed\
+  \ by a dose unit such as MG, MCG, G, ML, L, IU, MMOL or MEQ."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "EX"
+Requirements:
+  Variables:
+    All:
+    - "EXTRT"
+Check:
+  expression: >-
+    not empty(EXTRT) and upper(EXTRT) =~ /[0-9]+([.,][0-9]+)?
+    ?(MG|MCG|UG|G|KG|ML|L|IU|MMOL|MEQ)(?![A-Z])/
+Outcome:
+  Message: "EXTRT contains a dose strength; EXTRT must include only the treatment\
+    \ name, and the dose belongs in EXDOSE with its unit in EXDOSU."
+Source:
+  Class: "Interventions"
+  Domain: "EX"
+  Variable: "EXTRT"
+  Plain_Text: "EXTRT must hold only the treatment name; a dose strength — a number\
+    \ followed by a unit, as in \"ASPIRIN 100MG TABLET\" — must not be part of it."
+  Severity: "Error"
+  Rationale: "Dosage in a name is the one observable form of the prohibition with\
+    \ a reliable signature — the IG's own counter-example puts the strength right\
+    \ after a number. The probe upper-cases EXTRT and looks for a number (decimal\
+    \ point or comma allowed) followed by a dose unit that no letter continues, so\
+    \ \"DRUG X\", \"PLACEBO\", \"COVID-19 VACCINE\" and \"VITAMIN B12\" pass and \"\
+    ASPIRIN 100MG TABLET\", \"DRUG A 20 MG\" fail. The formulation half is COREJ-SDTM-0470\
+    \ (a different probe, a different error direction); other qualifying information\
+    \ is not decidable (sweep R-EX-006)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0469"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0469"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0469"
+        Version: "1"
+      Version: "1.0"

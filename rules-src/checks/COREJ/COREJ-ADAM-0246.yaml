@@ -1,0 +1,54 @@
+Core:
+  Id: "COREJ-ADAM-0246"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when BCHG is populated and AVAL or BASE is empty, or\
+  \ BCHG differs from BASE minus AVAL."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "BCHG:N"
+    - "AVAL:N"
+    - "BASE:N"
+Check:
+  expression: >-
+    not empty(BCHG) and (empty(AVAL) or empty(BASE) or BCHG != (BASE - AVAL))
+Outcome:
+  Message: "BCHG does not equal BASE minus AVAL on this record (or AVAL or BASE is\
+    \ empty); a populated BCHG must equal BASE - AVAL."
+  Message_Folded: "AVAL and BASE not populated in any record of the dataset, and at\
+    \ least one record meets the rest of the condition: BCHG does not equal BASE minus\
+    \ AVAL on this record (or AVAL or BASE is empty); a populated BCHG must equal\
+    \ BASE - AVAL."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "BCHG, AVAL, BASE"
+  Plain_Text: "A populated BCHG must equal BASE − AVAL."
+  Severity: "Error"
+  Rationale: "BCHG is CHG with the sign reversed, so a producer who fills it with\
+    \ AVAL − BASE ships a plausible column with every sign wrong; only this identity\
+    \ catches it."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0246"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0246"
+        Version: "1"
+      Version: "1.0"

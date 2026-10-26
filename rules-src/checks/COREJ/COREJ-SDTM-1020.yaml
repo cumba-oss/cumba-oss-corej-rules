@@ -1,0 +1,81 @@
+Core:
+  Id: "COREJ-SDTM-1020"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PRSTDY is populated although the date portion of\
+  \ PRSTDTC or of the subject's RFSTDTC in DM is empty, invalid or incomplete, including\
+  \ when PRSTDTC is absent from the dataset."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PR"
+Requirements:
+  Variables:
+    All:
+    - "PRSTDY"
+    - "USUBJID"
+    - "DM.RFSTDTC"
+    All_Or_None:
+    - - "USUBJID"
+      - "DM.USUBJID"
+  Datasets:
+  - "DM"
+Match_Datasets:
+- Name: "DM"
+  Keys:
+  - "USUBJID"
+Check:
+  expression: >-
+    not empty(PRSTDY) and (not is_complete_date_part(PRSTDTC) or not
+    is_complete_date_part(DM.RFSTDTC))
+Outcome:
+  Message: "PRSTDY is populated although PRSTDTC (or the PRSTDTC column) or the subject's\
+    \ RFSTDTC has no complete date portion; the study day is determined by comparing\
+    \ the two date portions, so PRSTDY should be empty where either date portion is\
+    \ incomplete."
+  Keep_Row_Findings:
+  - "PRSTDTC"
+Source:
+  Class: "Interventions"
+  Domain: "PR"
+  Variable: "PRSTDY, USUBJID, DM.RFSTDTC"
+  Plain_Text: "PRSTDY must not be populated where the date portion of PRSTDTC or of\
+    \ the subject's DM.RFSTDTC is not a complete date."
+  Severity: "Error"
+  Rationale: "The IG defines the study day as a comparison of two date portions; with\
+    \ either incomplete there is nothing to compare, so a populated value is a sponsor\
+    \ imputation the algorithm does not license. Roles: PRSTDY the gated SUBJECT;\
+    \ DM.RFSTDTC a gated TRIGGER (2-2); PRSTDTC a TRIGGER whose absent reading is\
+    \ intended — with no PRSTDTC column no record has a start date, so every populated\
+    \ PRSTDY is undetermined: verdict 1, read ungated and listed in Keep row findings\
+    \ (the COREJ-SDTM-0159/CM 0402 shape after fix pass F1). PRSTDTC is Exp in PR,\
+    \ so its absence is also COREJ-SDTM-1040's finding; reading it ungated here reports\
+    \ the undetermined study days themselves."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1020"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1020"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1020"
+        Version: "1"
+      Version: "1.0"

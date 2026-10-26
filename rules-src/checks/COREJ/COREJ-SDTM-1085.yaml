@@ -1,0 +1,71 @@
+Core:
+  Id: "COREJ-SDTM-1085"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when AGCLAS or AGCLASCD is 'MULTIPLE' and the subject\
+  \ has no supplemental qualifier record for AG in SUPPAG (or the submission has no\
+  \ SUPPAG dataset)."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "AG"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    Any:
+    - "AGCLAS:C"
+    - "AGCLASCD:C"
+Bindings:
+- name: "$suppag_ag_subjects"
+  expression: "distinct(USUBJID, domain=\"SUPPAG\", filter=(RDOMAIN == \"AG\"))"
+Check:
+  expression: >-
+    (AGCLAS == "MULTIPLE" or AGCLASCD == "MULTIPLE") and USUBJID not in $suppag_ag_subjects
+Outcome:
+  Message: "AGCLAS or AGCLASCD is 'MULTIPLE' but the subject has no SUPPAG record\
+    \ to hold the individual class values; when an agent is coded to multiple classes,\
+    \ the value 'MULTIPLE' is used and the individual responses should be stored in\
+    \ SUPPAG."
+Source:
+  Class: "Interventions"
+  Domain: "AG"
+  Variable: "AGCLAS, AGCLASCD"
+  Plain_Text: "Where AGCLAS or AGCLASCD is \"MULTIPLE\" because the agent was coded\
+    \ to several classes, the individual classes should be stored in SUPPAG."
+  Severity: "Warning"
+  Rationale: "\"MULTIPLE\" stands in for values stored elsewhere; with no SUPPAG record\
+    \ the classes it stands for are lost. Subject-level, deliberately. §4.2.8.3 only\
+    \ recommends that the SUPP-- QNAM reference the variable, and a SUPPAG record\
+    \ may point at its parent through any IDVAR, so neither the QNAM nor the IDVAR\
+    \ is a sound key; the rule fires only when the subject has no SUPPAG record for\
+    \ AG at all — sound, and underreporting a subject whose other SUPPAG records exist.\
+    \ With no SUPPAG dataset in the submission the binding is the empty set (distinct\
+    \ over an absent domain= dataset, by reading), so the rule reports there too;\
+    \ SUPPAG is therefore not declared in Requirements.Datasets (R-4.28 (c)). The\
+    \ \"or omit AGCLAS\" alternative is a column that is not there, which never fires.\
+    \ One rule for both variables (R-5.25 reason 1). AGCLAS/AGCLASCD are TRIGGERs\
+    \ read by positive leaves, one Any group (R-4.29). 3.3's cell names a section\
+    \ number its own document does not have; the title it gives (Multiple Values for\
+    \ a Non-Result Qualifier Variable) identifies §4.2.8.3, which is read as the target."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1085"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1085"
+        Version: "1"
+      Version: "1.0"

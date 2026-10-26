@@ -1,0 +1,65 @@
+Core:
+  Id: "COREJ-SDTM-0101"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AEBODSYS is populated with a value that is not a\
+  \ System Organ Class in the MedDRA dictionary."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+Requirements:
+  Variables:
+    All:
+    - "AEBODSYS"
+Bindings:
+- name: "$aebodsys_valid"
+  expression: "valid_external_dictionary_value(AEBODSYS, external_dictionary_type=\"\
+    meddra\", dictionary_term_type=\"SOC\", case_sensitive=false)"
+Check:
+  expression: >-
+    not empty(AEBODSYS) and $aebodsys_valid == false
+Outcome:
+  Message: "AEBODSYS is not a MedDRA System Organ Class; AEBODSYS is the body system\
+    \ or organ class taken by the sponsor from the coding dictionary, so with MedDRA\
+    \ coding it must be one of MedDRA's system organ classes (the sponsor's analysis\
+    \ SOC, not necessarily the primary one)."
+Source:
+  Class: "Events"
+  Domain: "AE"
+  Variable: "AEBODSYS"
+  Plain_Text: "A populated AEBODSYS must be a system organ class of the MedDRA dictionary."
+  Severity: "Error"
+  Rationale: "AEBDSYCD has a validity rule (COREJ-SDTM-0048) and its text pair had\
+    \ none (R5 H6): the cell makes AEBODSYS dictionary-derived, and with MedDRA the\
+    \ only dictionary the engine can consult, validity is the SOC level. It is not\
+    \ the primary-SOC test (anti-rule A3): any SOC of the dictionary passes. Runs\
+    \ only where MedDRA is loaded."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0101"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0101"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0101"
+        Version: "1"
+      Version: "1.0"

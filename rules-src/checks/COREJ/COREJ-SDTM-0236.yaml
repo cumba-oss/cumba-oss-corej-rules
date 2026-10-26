@@ -1,0 +1,78 @@
+Core:
+  Id: "COREJ-SDTM-0236"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when CESER is 'Y' on at least one CE record and the CE\
+  \ dataset does not contain one or more of CESCAN, CESCONG, CESDTH, CESHOSP, CESDISAB,\
+  \ CESLIFE, CESOD and CESMIE."
+Sensitivity: "Dataset"
+Executability: "Partially Executable"
+Scope:
+  Domains:
+    Include:
+    - "CE"
+Requirements:
+  Variables:
+    All:
+    - "CESER:C"
+Bindings:
+- name: "$dataset_variables"
+  expression: "get_column_order_from_dataset()"
+- name: "$dataset_variables_upper"
+  expression: "upper($dataset_variables)"
+- name: "$missing_serious_flags"
+  expression: "minus([\"CESCAN\", \"CESCONG\", \"CESDTH\", \"CESHOSP\", \"CESDISAB\"\
+    , \"CESLIFE\", \"CESOD\", \"CESMIE\"], subtract=$dataset_variables_upper)"
+Check:
+  expression: >-
+    CESER == "Y" and not empty($missing_serious_flags)
+Outcome:
+  Message: "CE has an event with CESER 'Y' but lacks the seriousness flag variable(s)\
+    \ this finding lists, out of CESCAN, CESCONG, CESDTH, CESHOSP, CESDISAB, CESLIFE,\
+    \ CESOD and CESMIE; when an event in CE is considered serious, the serious variable\
+    \ and the serious adverse event flags would be required in the CE domain."
+  Output_Variables:
+  - "!$dataset_variables_upper"
+Source:
+  Class: "Events"
+  Domain: "CE"
+  Variable: "CESER, CESCAN, CESCONG, CESDTH, CESHOSP, CESDISAB, CESLIFE, CESOD, CESMIE"
+  Plain_Text: "Where an event in CE is considered serious (observed as CESER = \"\
+    Y\" on a record), the CE dataset should carry CESCAN, CESCONG, CESDTH, CESHOSP,\
+    \ CESDISAB, CESLIFE, CESOD and CESMIE as columns."
+  Severity: "Error"
+  Rationale: "The IG enumerates the variables, and the antecedent is partly observable:\
+    \ a record with CESER = \"Y\" is itself the evidence that an event is considered\
+    \ serious. None of the nine is a CE table row — they enter through Assumption\
+    \ 6's Events-class licence (COREJ-SDTM-0232), which is why a Library-driven reporter\
+    \ cannot see this obligation. The finding is about the dataset, so it is reported\
+    \ once per dataset (Sensitivity: Dataset) and names the absent columns through\
+    \ $missing_serious_flags — the COREJ-SDTM-0116 shape (R-5.25 keep-case 1: one\
+    \ rule, a finding that lists what is absent). The eight are CE's own list: AESINTV\
+    \ and AEUNANT are not in it, and --SCAN/--SOD are kept although AE Assumption\
+    \ 7b calls them legacy. SDTMIG 3.2 gets no item: its CE Assumption 5 (p. 136:40–\
+    41) says the opposite — the same qualifiers would generally not be used in CE\
+    \ (COREJ-SDTM-0267). The SUBJECTs (the eight flags) are reported absent, so they\
+    \ are never gated (R-4.27); CESER is a TRIGGER read by a positive leaf, gated\
+    \ (R-4.11). Landing: an authored Sensitivity: Dataset on a record-level trigger\
+    \ must be listed in the corpus's SENSITIVITY_OVERRIDES (lane V R5-1), as the AE\
+    \ sisters are."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0236"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0236"
+        Version: "1"
+      Version: "1.0"

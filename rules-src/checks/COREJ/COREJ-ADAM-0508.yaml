@@ -1,0 +1,51 @@
+Core:
+  Id: "COREJ-ADAM-0508"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a BDS dataset contains AyIND and ByIND for the same\
+  \ analysis range and ByIND is populated and differs from AyIND on the record of\
+  \ the same subject, parameter and baseline type (BASETYPE, where present) on which\
+  \ ABLFL is 'Y'."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "ABLFL:C"
+    - "USUBJID"
+    - "PARAMCD"
+    - "AyIND"
+    - "ByIND"
+Bindings:
+- name: "$base_ayind"
+  expression: "max(AyIND, group=[USUBJID, PARAMCD, BASETYPE], filter=(ABLFL == \"\
+    Y\"), keep_missings=true)"
+Check:
+  expression: >-
+    not empty(ByIND) and ByIND != $base_ayind
+Outcome:
+  Message: "ByIND differs from AyIND on the record flagged by ABLFL for this subject,\
+    \ parameter and baseline type; ByIND must carry the value of AyIND on that baseline\
+    \ record."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "ByIND, AyIND, ABLFL"
+  Plain_Text: "For a subject, parameter and baseline type, a populated ByIND must\
+    \ equal AyIND on the record flagged by ABLFL."
+  Severity: "Error"
+  Rationale: "The indexed twin of COREJ-ADAM-0303, a separate rule so the template\
+    \ expands alone."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0508"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,62 @@
+Core:
+  Id: "COREJ-SDTM-1191"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --STDY is populated on at least one record of a\
+  \ dataset that does not contain --STDTC."
+Sensitivity: "Dataset"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Requirements:
+  Variables:
+    All:
+    - "--STDY"
+    None:
+    - "--STDTC"
+Check:
+  expression: >-
+    not empty(--STDY)
+Outcome:
+  Message: "--STDY is populated but the dataset does not contain --STDTC; a study\
+    \ day is determined from the date portion of --STDTC, so a dataset that reports\
+    \ --STDY must carry --STDTC."
+Source:
+  Domain: "ALL"
+  Variable: "--STDTC, --STDY"
+  Plain_Text: "A dataset in which the study day of start of observation (--STDY) is\
+    \ populated on any record carries the start date/time (--STDTC) from which that\
+    \ study day is determined."
+  Severity: "Error"
+  Rationale: "COREJ-SDTM-1190 for the start study day. Roles: --STDTC the SUBJECT,\
+    \ read through Variables.None; --STDY a TRIGGER read by a positive leaf (2-2,\
+    \ in Variables.All)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1191"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1191"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1191"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,78 @@
+Core:
+  Id: "COREJ-SDTM-0315"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when DSCAT is 'DISPOSITION EVENT' and another disposition\
+  \ event of the same subject (USUBJID) has the same DSSCAT and the same EPOCH."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "DS"
+Requirements:
+  Variables:
+    All:
+    - "DSCAT:C"
+    - "EPOCH"
+Check:
+  expression: >-
+    DSCAT == "DISPOSITION EVENT" and not is_unique_set([USUBJID, DSSCAT, EPOCH, DSCAT])
+Outcome:
+  Message: "More than one disposition event exists for this subject with the same\
+    \ DSSCAT and EPOCH; DS holds one record per disposition status per subject, so\
+    \ each epoch and subcategory (study participation or a treatment) has one disposition."
+Source:
+  Class: "Events"
+  Domain: "DS"
+  Variable: "USUBJID, DSSCAT, EPOCH"
+  Plain_Text: "Among records with DSCAT = \"DISPOSITION EVENT\", the tuple (USUBJID,\
+    \ DSSCAT, EPOCH) must not repeat; where DS carries no DSSCAT, the remaining members\
+    \ form the key. ~~where DS carries no DSSCAT or no EPOCH, the remaining members\
+    \ form the key.~~ 2026-10-09 fix pass F1 (R8b M2): a DS without EPOCH is not tested."
+  Severity: "Error"
+  Rationale: "2026-10-09 fix pass F1 (review R8b M2): EPOCH is now gated in Requirements,\
+    \ and the KEY sentence at the end of this field is struck for it. Without EPOCH\
+    \ the key regrouped on USUBJID (and DSSCAT), so a study that dispositions each\
+    \ epoch — the IG's own Example 1 with its EPOCH column removed: three COMPLETED\
+    \ disposition events for one subject — reported every one at ERROR. In SDTMIG\
+    \ 3.3 and 3.4 that DS conforms: \"EPOCH may be included as a timing variable\"\
+    \ (Assumption 4c, 3.4 p. 157:31; 3.3 p. 146:38), a permission. In 3.2 it is a\
+    \ should (Assumption 3c, p. 141:9–10, \"When disposition is collected for each\
+    \ Epoch, the variable EPOCH should be included in the DS dataset.\"), which this\
+    \ rule's ERROR over-read; that case is now COREJ-SDTM-0336's, at WARNING. The\
+    \ structure line fixes the grain at one record per disposition status per subject;\
+    \ Assumption 2b says what separates two statuses of one subject — the epoch they\
+    \ describe and, where both participation and treatment(s) are dispositioned, DSSCAT.\
+    \ Two disposition events for one subject, subcategory and epoch are two statuses\
+    \ for one thing. Never \"one disposition record per subject\" (sweep anti-rule\
+    \ A2, R-GEN-199): milestones and other events are outside the key's trigger, and\
+    \ the key carries the epoch and subcategory. Every IG example holds (Examples\
+    \ 1, 2, 3, 5, 7, 8, 10, 11 of 3.4). DSCAT is in the key so that milestone and\
+    \ other-event rows never share a group with disposition events;"
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0315"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0315"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0315"
+        Version: "1"
+      Version: "1.0"

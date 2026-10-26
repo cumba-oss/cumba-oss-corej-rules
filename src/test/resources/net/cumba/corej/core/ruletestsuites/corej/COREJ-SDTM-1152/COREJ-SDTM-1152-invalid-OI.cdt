@@ -1,0 +1,41 @@
+#!RuleTest
+#test COREJ-SDTM-1152 expect=violation domain=OI
+#note "SDTMIG 3.4 §9.2 OI Example 1 plus HIV1-C, the HIV1MC pair set under a second NHOID in another order -> the 8 records of both fire. Ported from the CDISC-CG9698 suite."
+#library standard=sdtmig version=3-4
+#expectViolationCount 8
+#expectViolationAt row=1 NHOID=HIV1MC
+#expectViolationAt row=2 NHOID=HIV1MC
+#expectViolationAt row=3 NHOID=HIV1MC
+#expectViolationAt row=4 NHOID=HIV1MC
+#expectViolationAt row=15 NHOID=HIV1-C
+#expectViolationAt row=16 NHOID=HIV1-C
+#expectViolationAt row=17 NHOID=HIV1-C
+#expectViolationAt row=18 NHOID=HIV1-C
+dataset OI label="Non-host Organism Identifiers"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col NHOID    type=Char label="Non-host Organism Identifier"
+col OISEQ    type=Num  label="Sequence Number"
+col OIPARMCD type=Char label="Non-host Organism ID Element Short Name"
+col OIPARM   type=Char label="Non-host Organism ID Element Name"
+col OIVAL    type=Char label="Non-host Organism ID Element Value"
+---
+STUDY123 | OI | HIV1MC | 1 | SPCIES | Species  | HIV
+STUDY123 | OI | HIV1MC | 2 | TYPE   | Type     | 1
+STUDY123 | OI | HIV1MC | 3 | GROUP  | Group    | M
+STUDY123 | OI | HIV1MC | 4 | SUBTYP | Subtype  | C
+STUDY123 | OI | HIV1MB | 1 | SPCIES | Species  | HIV
+STUDY123 | OI | HIV1MB | 2 | TYPE   | Type     | 1
+STUDY123 | OI | HIV1MB | 3 | GROUP  | Group    | M
+STUDY123 | OI | HIV1MB | 4 | SUBTYP | Subtype  | B
+STUDY123 | OI | HCV2C  | 1 | SPCIES | Species  | HCV
+STUDY123 | OI | HCV2C  | 2 | GENTYP | Genotype | 2
+STUDY123 | OI | HCV2C  | 3 | SUBTYP | Subtype  | C
+STUDY123 | OI | H77    | 1 | SPCIES | Species  | HCV
+STUDY123 | OI | H77    | 2 | GENTYP | Genotype | 1
+STUDY123 | OI | H77    | 3 | SUBTYP | Subtype  | A
+STUDY123 | OI | HIV1-C | 1 | SUBTYP | Subtype  | C
+STUDY123 | OI | HIV1-C | 2 | GROUP  | Group    | M
+STUDY123 | OI | HIV1-C | 3 | TYPE   | Type     | 1
+STUDY123 | OI | HIV1-C | 4 | SPCIES | Species  | HIV
+---

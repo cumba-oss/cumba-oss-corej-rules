@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-0053 expect=violation domain=AE
+# P20 PIN (lane P20, written before the run): Dummy MedDRA: Headache/NERVOUS SYSTEM DISORDERS on path (clean); Nausea/Vascular disorders off path -> 1 (row 2);
+#   Headach (not a PT) -> no finding from 0053 (R8c M1, F1); Diarrhoea/Gastrointestinal disorders clean; empty AESOC -> clean. Pinned 1.
+#expectViolationCount 1
+#expectViolationAt row=2
+#dictionaries dummy
+dataset AE
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col AESEQ   type=Num
+col AETERM  type=Char
+col AEDECOD type=Char
+col AESOC   type=Char
+---
+S1 | AE | S1-001 | 1 | HEADACHE | Headache | NERVOUS SYSTEM DISORDERS
+S1 | AE | S1-001 | 2 | NAUSEA | Nausea | Vascular disorders
+S1 | AE | S1-002 | 1 | HEADACH | Headach | Nervous system disorders
+S1 | AE | S1-002 | 2 | LOOSE STOOLS | Diarrhoea | Gastrointestinal disorders
+S1 | AE | S1-003 | 1 | HEADACHE | Headache | 
+---

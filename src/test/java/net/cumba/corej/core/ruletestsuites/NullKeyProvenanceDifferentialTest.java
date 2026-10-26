@@ -198,12 +198,13 @@ class NullKeyProvenanceDifferentialTest
             .resolve("src/test/resources/net/cumba/corej/core/ruletestsuites");
 
     private static final List<AbstractRuleTestSuitesFactory> FACTORIES = List.of(
-            new RuleTestSuitesCdiscFactoryTest(), new RuleTestSuitesDraftFactoryTest(),
-            new RuleTestSuitesFdaFactoryTest(), new RuleTestSuitesPmdaFactoryTest());
+            new RuleTestSuitesCdiscFactoryTest(), new RuleTestSuitesCorejFactoryTest(),
+            new RuleTestSuitesDraftFactoryTest(), new RuleTestSuitesFdaFactoryTest(),
+            new RuleTestSuitesPmdaFactoryTest());
 
     /** The study run's packages — the snapshot's selection ({@code FindingsSnapshot}). */
     private static final List<String> STUDY_PACKAGES = List.of("cdisc-sdtmig-3-4",
-            "draft-sdtmig-3-4", "fda-sdtmig-3-4", "pmda-sdtmig-3-4");
+            "corej-sdtmig-3-4", "draft-sdtmig-3-4", "fda-sdtmig-3-4", "pmda-sdtmig-3-4");
 
     private static final String MIS = MissingValue.MIS.toString();
 

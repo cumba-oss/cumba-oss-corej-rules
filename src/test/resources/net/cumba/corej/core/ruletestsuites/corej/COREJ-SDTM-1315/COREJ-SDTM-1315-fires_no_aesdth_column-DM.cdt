@@ -1,0 +1,24 @@
+#!RuleTest
+#test COREJ-SDTM-1315 expect=violation domain=DM
+#note "AESDTH absent (Perm): the AEOUT arm alone decides."
+#library standard=sdtmig version=3-4
+#expectViolationCount 1
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col DTHFL type=Char
+---
+S1 | DM | 001 | 
+---
+
+dataset AE label="Adverse Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Char
+col AETERM type=Char
+col AEOUT type=Char
+---
+S1 | AE | 001 | 1 | SUDDEN CARDIAC DEATH | FATAL
+---

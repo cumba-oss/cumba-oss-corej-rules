@@ -1,0 +1,24 @@
+#!RuleTest
+#test COREJ-SDTM-0008 expect=violation domain=EG
+# P20 PIN (lane P20, written before the run): Guard placement: a numeric QTCF record and a same-key QTCF record with EGSTRESN empty -> the key repeats over the
+#   dataset, the guard drops only the empty-result record -> 1 finding (row 1). Pinned 1.
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset EG
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col EGSEQ    type=Num
+col EGTESTCD type=Char
+col EGTEST   type=Char
+col EGORRES  type=Char
+col EGSTRESC type=Char
+col EGSTRESN type=Num
+col EGEVAL   type=Char
+col VISITNUM type=Num
+col VISIT    type=Char
+col EGDTC    type=Char
+---
+S1 | EG | S1-204 | 1 | QTCF | QTcF Interval | 410 | 410 | 410 |  | 4 | WEEK 1 | 2020-02-15
+S1 | EG | S1-204 | 2 | QTCF | QTcF Interval | NOT DONE |  |  |  | 4 | WEEK 1 | 2020-02-15
+---

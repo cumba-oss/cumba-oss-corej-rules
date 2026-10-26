@@ -1,0 +1,65 @@
+Core:
+  Id: "COREJ-SDTM-0070"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a SUPPAE record's QLABEL contains the phrase 'other\
+  \ medically important' (in any letter case) and its QNAM is not 'AESOSP'."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "SUPPAE"
+Requirements:
+  Variables:
+    All:
+    - "QNAM:C"
+    - "QLABEL"
+Check:
+  expression: >-
+    QNAM != "AESOSP" and upper(QLABEL) =~ /OTHER MEDICALLY IMPORTANT/
+Outcome:
+  Message: "This SUPPAE record describes the Other Medically Important Serious Adverse\
+    \ Event category under a QNAM other than 'AESOSP'; sponsors should place that\
+    \ description in SUPPAE using the standard supplemental qualifier name code AESOSP."
+Source:
+  Domain: "SUPPAE"
+  Variable: "QNAM, QLABEL"
+  Plain_Text: "A SUPPAE record whose label describes the \"Other Medically Important\
+    \ Serious Adverse Events\" category must carry QNAM = \"AESOSP\"."
+  Severity: "Warning"
+  Rationale: "The IG names a standard QNAM; a sponsor-invented name for the same concept\
+    \ defeats every consumer that looks for AESOSP. The observable form is the label\
+    \ test (Inference): a record whose QLABEL describes the concept under another\
+    \ QNAM. 2026-10-25 (lane FIX-0F, OQ-3 (a), coordinator by the precedent of Q109\
+    \ (b) / Q88 / Q91 D1): QNAM is the rule's SUBJECT, verdict 2-1. Its leaf is !=,\
+    \ which the fold cannot reach, so the QNAM gate stays and the guarded Sensitivity:\
+    \ Dataset sister COREJ-SDTM-1544 reports, once per dataset, a SUPPAE whose label\
+    \ describes the category but which has no QNAM column."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0070"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0070"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0070"
+        Version: "1"
+      Version: "1.0"

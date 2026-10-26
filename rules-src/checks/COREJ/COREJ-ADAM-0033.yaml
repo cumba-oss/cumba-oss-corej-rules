@@ -1,0 +1,48 @@
+Core:
+  Id: "COREJ-ADAM-0033"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the study includes an EX dataset, indicating an\
+  \ investigational product, and ADSL contains neither TRTSDT nor TRTSDTM."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "SUBJECT LEVEL ANALYSIS DATASET"
+Requirements:
+  Datasets:
+  - "EX"
+Check:
+  expression: >-
+    not var_exists("TRTSDT") and not var_exists("TRTSDTM")
+Outcome:
+  Message: "ADSL contains neither TRTSDT nor TRTSDTM although the study has an EX\
+    \ dataset; TRTSDT, TRTSDTM or both must be present when there is an investigational\
+    \ product."
+Source:
+  Class: "SUBJECT LEVEL ANALYSIS DATASET"
+  Variable_or_Item: "TRTSDT, TRTSDTM"
+  Plain_Text: "In a study with an investigational product, ADSL must carry TRTSDT\
+    \ or TRTSDTM or both."
+  Severity: "Error"
+  Rationale: "Treatment-emergence, exposure duration and on-treatment windows are\
+    \ all anchored on first exposure."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0033"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0033"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,27 @@
+#!RuleTest
+#test COREJ-SDTM-0564 expect=violation domain=EC
+# P22 PIN (lane P22, written before the run): RFSTDTC 2020-01-10: 2020-01-12 is day 3 (row 2 says 2) -> 1.
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset EC
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col ECSEQ   type=Num
+col ECTRT   type=Char
+col ECSTDTC type=Char
+col ECSTDY  type=Num
+---
+S1 | EC | S1-001 | 1 | KIT 1 | 2020-01-10 | 1
+S1 | EC | S1-001 | 2 | KIT 1 | 2020-01-12 | 2
+---
+
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+S1 | DM | S1-001 | 2020-01-10
+S1 | DM | S1-002 | 
+---

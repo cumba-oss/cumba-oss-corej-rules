@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SDTM-0082 expect=violation domain=AE
+# R11 probe (sanity). DM.RFSTDTC 2020-01-01; AESTDTC 2020-01-15 -> day 15; row 1 says 99: fires on row 1.
+#expectViolationCount 1
+dataset AE
+col STUDYID type=Char
+col USUBJID type=Char
+col AESEQ   type=Num
+col AETERM  type=Char
+col AESTDTC type=Char
+col AESTDY  type=Num
+---
+S1 | S1-001 | 1 | HEADACHE | 2020-01-15 | 15
+S1 | S1-001 | 2 | NAUSEA   | 2020-01-20 | 99
+---
+
+dataset DM
+col STUDYID type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+S1 | S1-001 | 2020-01-01
+---

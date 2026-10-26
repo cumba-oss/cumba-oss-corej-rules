@@ -1,0 +1,25 @@
+#!RuleTest
+#test COREJ-SDTM-1008 expect=violation domain=PR
+# S08 PIN (lane S08-SU-PR, written before the run): PR twin of CM COREJ-SDTM-0390-cmstat_absent_rows-CM.cdt; the PR rule's Check, Requirements, Bindings, Match_Datasets and fold keys are the CM rule's with the PR prefix (compared on gen-0e2), so the pin below carries over, re-read for PR.
+#note "PRSTAT absent: the exemption arm (PRSTAT != NOT DONE) reads the absent column as empty, so every prespecified record without PROCCUR is reported on its own row"
+# Reworded 2026-10-22 (0e fix pass FX-SDTM-B, D23 / review batch 2 L6): the earlier note claimed a Keep_Row_Findings test. This case cannot show one:
+#   PROCCUR is populated on row 1, so the PROCCUR fold could not collapse the findings with or without the key; what it validly
+#   exercises is the absent-PRSTAT read of the != arm.
+# PIN (lane S07-PR-AG, written before the run): rows 2 and 3 (PRPRESP Y, PROCCUR empty, no PRSTAT column) -> 2; row 1 answered; row 4 not prespecified.
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=3
+dataset PR
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col PRSEQ    type=Num
+col PRTRT    type=Char
+col PRPRESP  type=Char
+col PROCCUR  type=Char
+---
+S1 | PR | S1-001 | 1 | ZOLOFT | Y | Y
+S1 | PR | S1-001 | 2 | PROZAC | Y | 
+S1 | PR | S1-001 | 3 | PAXIL | Y | 
+S1 | PR | S1-001 | 4 | ASPIRIN |  | 
+---

@@ -1,0 +1,63 @@
+Core:
+  Id: "COREJ-SDTM-0813"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the PE dataset contains the variable PESTDTC."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PE"
+Check:
+  expression: >-
+    upper(varname()) == "PESTDTC"
+Outcome:
+  Message: "PE contains PESTDTC; in a Findings domain the date/time of collection\
+    \ goes into PEDTC (the start of an interval collection too), and --STDTC is not\
+    \ used in the Findings general observation class."
+Source:
+  Class: "Findings"
+  Domain: "PE"
+  Variable: "PESTDTC"
+  Plain_Text: "The PE dataset should not contain PESTDTC: the collection date/time\
+    \ of a Findings observation goes in PEDTC, and an interval's start does too."
+  Severity: "Error"
+  Rationale: "PE is a Findings domain; its one date/time variable is PEDTC, and a\
+    \ PESTDTC would split collection dates over two columns. The three versions word\
+    \ it differently: 3.4 bars --STDTC from the class outright (should not be used);\
+    \ 3.3 and 3.2 bar it for collection dates over an interval (no modal), while the\
+    \ single-point case goes to --DTC at should. A populated PESTDTC is one or the\
+    \ other and the record does not say which, so specificity does not separate the\
+    \ statements and the weaker rung governs in 3.2/3.3 too (Q20 (c)) — one entry,\
+    \ one rung, three versions. The interval arms (FDA-SD0024/SD0025: an --ENDTC needs\
+    \ a --DTC and does not precede it) are not authored: PE has no PEENDTC row and\
+    \ they are general Findings constraints, the _GENERAL lane's. The 3.4 sweep's\
+    \ \"PE Assumption 1 reads like a procedure with a start and an end\" is why the\
+    \ case is worth a rule in PE."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0813"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0813"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0813"
+        Version: "1"
+      Version: "1.0"

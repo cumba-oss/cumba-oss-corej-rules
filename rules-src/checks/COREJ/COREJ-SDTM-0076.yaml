@@ -1,0 +1,56 @@
+Core:
+  Id: "COREJ-SDTM-0076"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AERLDEV, AERLPRT or AERLPRC is populated and SPDEVID\
+  \ is empty or absent on the same AE record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+Requirements:
+  Variables:
+    Any:
+    - "AERLDEV"
+    - "AERLPRT"
+    - "AERLPRC"
+Check:
+  expression: >-
+    empty(SPDEVID) and (not empty(AERLDEV) or not empty(AERLPRT) or not empty(AERLPRC))
+Outcome:
+  Message: "A device-relationship judgement (AERLDEV, AERLPRT or AERLPRC) is populated\
+    \ but SPDEVID is empty; the relationship is to a device identified in the data,\
+    \ so SPDEVID must identify that device on the record."
+  Message_Folded: "SPDEVID absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: A device-relationship judgement\
+    \ (AERLDEV, AERLPRT or AERLPRC) is populated but SPDEVID is empty; the relationship\
+    \ is to a device identified in the data, so SPDEVID must identify that device\
+    \ on the record."
+Source:
+  Class: "Events"
+  Domain: "AE"
+  Variable: "SPDEVID"
+  Plain_Text: "Where AERLDEV, AERLPRT or AERLPRC is populated, SPDEVID must be populated\
+    \ on the same record."
+  Severity: "Error"
+  Rationale: "Three cells state the same precondition in the same words; a device-relatedness\
+    \ judgement with no device identified cannot be attributed to anything, and the\
+    \ IG's Examples 5 and 6 populate SPDEVID on every such row. AEACNDEV and AEUNANT\
+    \ are not triggers: neither cell states the precondition, and AEACNDEV's explicitly\
+    \ allows a device not under study. None of the three variables exists in SDTMIG\
+    \ 3.3 or 3.2. Gated on any trigger column with the presence guards mirrored (REQ-7c)\
+    \ 2026-10-08, lane DC: SPDEVID is read ungated and this rule's Message folded\
+    \ reports its absence once per dataset (R-4.11c); COREJ-SDTM-0077 duplicates that\
+    \ until its retirement is ruled."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0076"
+        Version: "1"
+      Version: "1.0"

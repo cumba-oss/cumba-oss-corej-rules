@@ -1,0 +1,62 @@
+Core:
+  Id: "COREJ-SDTM-0617"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when VSORRESU is populated and VSORRES is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "VS"
+Requirements:
+  Variables:
+    All:
+    - "VSORRESU"
+Check:
+  expression: >-
+    not empty(VSORRESU) and empty(VSORRES)
+Outcome:
+  Message: "VSORRESU is populated but VSORRES is empty; VSORRESU is the unit for VSORRES,\
+    \ so VSORRES must be populated wherever VSORRESU is."
+  Message_Folded: "VSORRES absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: VSORRESU is populated but\
+    \ VSORRES is empty; VSORRESU is the unit for VSORRES, so VSORRES must be populated\
+    \ wherever VSORRESU is."
+Source:
+  Class: "Findings"
+  Domain: "VS"
+  Variable: "VSORRES"
+  Plain_Text: "Where VSORRESU is populated, VSORRES must be populated."
+  Severity: "Error"
+  Rationale: "Q80: VSORRESU is defined as the unit for VSORRES, so it presupposes\
+    \ VSORRES — a unit qualifying nothing usually means the result was dropped in\
+    \ mapping while its unit survived. A derived record (VSDRVFL \"Y\"), which may\
+    \ leave VSORRES empty, has no original unit either, so it is not exempted. VSORRES\
+    \ is the SUBJECT, read ungated with Message folded (2-1); VSORRESU a gated TRIGGER."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0617"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0617"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0617"
+        Version: "1"
+      Version: "1.0"

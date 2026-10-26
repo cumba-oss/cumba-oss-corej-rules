@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-SDTM-0108 expect=noViolation domain=AE
+#note "Dummy MedDRA: row 1 AEPTCD=99999999 is no PT code (COREJ-SDTM-0043 reports it); row 2 AEDECOD Headach is no PT (COREJ-SDTM-0038 reports it); the pair rule is gated on both halves being valid, so the column at fault is reported once, by its own rule -> 0 here (the COREJ-SDTM-0053 F1 precedent)"
+# PIN (lane JB-CAT 2026-10-26, written before the run, from the Check).
+#dictionaries dummy
+dataset AE
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEDECOD type=Char
+col AEPTCD type=Num
+---
+S1 | AE | S1-001 | 1 | HEADACHE | Headache | 99999999
+S1 | AE | S1-001 | 2 | HEADACHE | Headach | 10019211
+---

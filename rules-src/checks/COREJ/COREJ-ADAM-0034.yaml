@@ -1,0 +1,47 @@
+Core:
+  Id: "COREJ-ADAM-0034"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the study includes an EX dataset, indicating an\
+  \ investigational product, and ADSL contains neither TRTEDT nor TRTEDTM."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "SUBJECT LEVEL ANALYSIS DATASET"
+Requirements:
+  Datasets:
+  - "EX"
+Check:
+  expression: >-
+    not var_exists("TRTEDT") and not var_exists("TRTEDTM")
+Outcome:
+  Message: "ADSL contains neither TRTEDT nor TRTEDTM although the study has an EX\
+    \ dataset; TRTEDT, TRTEDTM or both must be present when there is an investigational\
+    \ product."
+Source:
+  Class: "SUBJECT LEVEL ANALYSIS DATASET"
+  Variable_or_Item: "TRTEDT, TRTEDTM"
+  Plain_Text: "In a study with an investigational product, ADSL must carry TRTEDT\
+    \ or TRTEDTM or both."
+  Severity: "Error"
+  Rationale: "The end-side twin of COREJ-ADAM-0033."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0034"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0034"
+        Version: "1"
+      Version: "1.0"

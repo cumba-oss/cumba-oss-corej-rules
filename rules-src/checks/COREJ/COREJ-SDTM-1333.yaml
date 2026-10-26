@@ -1,0 +1,52 @@
+Core:
+  Id: "COREJ-SDTM-1333"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ARMCD and ACTARMCD are both populated and ARMNRS\
+  \ is populated."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "ARMCD"
+    - "ACTARMCD"
+    - "ARMNRS"
+Check:
+  expression: >-
+    not empty(ARMCD) and not empty(ACTARMCD) and not empty(ARMNRS)
+Outcome:
+  Message: "ARMNRS is populated although both ARMCD and ACTARMCD are populated; ARMNRS\
+    \ gives the reason an arm code is empty and may not be populated when both are\
+    \ populated."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "ARMNRS"
+  Plain_Text: "Where ARMCD and ACTARMCD are both populated, ARMNRS is empty."
+  Severity: "Error"
+  Rationale: "A prohibition stated outright: ARMNRS explains an empty arm code, and\
+    \ with both codes populated there is nothing to explain. Roles: ARMNRS the SUBJECT,\
+    \ ARMCD and ACTARMCD TRIGGERs, all read by positive leaves (2-2, gated)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1333"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1333"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SDTM-0063 expect=violation domain=AE
+# R10 probe. AEPRESP=Y on HEADACHE (FA has FAOBJ HEADACHE) and NAUSEA (no FA) -> fires on NAUSEA (row 1) only.
+#expectViolationCount 1
+dataset AE
+col STUDYID type=Char
+col USUBJID type=Char
+col AESEQ   type=Num
+col AETERM  type=Char
+col AEPRESP type=Char
+---
+S1 | S1-001 | 1 | HEADACHE | Y
+S1 | S1-001 | 2 | NAUSEA   | Y
+---
+
+dataset FA
+col STUDYID type=Char
+col USUBJID type=Char
+col FATESTCD type=Char
+col FAOBJ   type=Char
+---
+S1 | S1-001 | OCCUR | HEADACHE
+---

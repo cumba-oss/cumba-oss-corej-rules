@@ -1,0 +1,78 @@
+Core:
+  Id: "COREJ-SDTM-0390"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when CMPRESP is 'Y' and CMOCCUR is empty or absent and\
+  \ CMSTAT is not 'NOT DONE' on a CM record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CM"
+Requirements:
+  Variables:
+    All:
+    - "CMPRESP:C"
+Check:
+  expression: >-
+    CMPRESP == "Y" and empty(CMOCCUR) and CMSTAT != "NOT DONE"
+Outcome:
+  Message: "This prespecified record (CMPRESP = 'Y') has neither a CMOCCUR response\
+    \ nor CMSTAT = 'NOT DONE'; when no Y/N response was collected for a prespecified\
+    \ medication, CMSTAT must be 'NOT DONE'."
+  Message_Folded: "CMOCCUR absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: This prespecified record\
+    \ (CMPRESP = 'Y') has neither a CMOCCUR response nor CMSTAT = 'NOT DONE'; when\
+    \ no Y/N response was collected for a prespecified medication, CMSTAT must be\
+    \ 'NOT DONE'."
+  Keep_Row_Findings:
+  - "CMSTAT"
+Source:
+  Class: "Interventions"
+  Domain: "CM"
+  Variable: "CMPRESP, CMOCCUR, CMSTAT"
+  Plain_Text: "A record with CMPRESP = \"Y\" must carry either a populated CMOCCUR\
+    \ or CMSTAT = \"NOT DONE\"."
+  Severity: "Error"
+  Rationale: "CM has no situation table (unlike MH and CE); Assumption 3c states the\
+    \ rule directly: a prespecified medication either has a Y/N response in CMOCCUR\
+    \ or, in such cases, CMSTAT = \"NOT DONE\". A prespecified record with neither\
+    \ records that a question was asked and then loses the answer. CM Example 3 row\
+    \ 3 (3.4 p. 102:28) is the worked case (PAXIL, CMPRESP = \"Y\", CMOCCUR empty,\
+    \ CMSTAT = \"NOT DONE\"). Roles: CMPRESP a TRIGGER read by a positive leaf (2-2,\
+    \ gated, :C); CMOCCUR the SUBJECT, its leaf empty(CMOCCUR) a live fold trigger\
+    \ — read ungated with Message folded (verdict 2-1, R-4.11c), so a CM with prespecified\
+    \ records and no CMOCCUR column is reported once per dataset; CMSTAT an EXEMPTION\
+    \ (\"NOT DONE\" excuses the record) whose absent reading is intended — CM's assumptions\
+    \ give CMSTAT no licence to be omitted beside an unanswered prespecified record,\
+    \ so with no CMSTAT column every such record is the violation — verdict 1, ungated\
+    \ and in Keep row findings. The absent-CMSTAT form the corpus ships separately\
+    \ (CDISC-CG0404) is therefore this rule's own per-record finding. The COREJ-SDTM-0149\
+    \ shape."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0390"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0390"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0390"
+        Version: "1"
+      Version: "1.0"

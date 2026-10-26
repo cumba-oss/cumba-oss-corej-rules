@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SDTM-1196 expect=violation domain=PP
+#note "SDTMIG 3.2 leg (3.2 PP cells): PPSTINT PT24H after PPENINT PT12H -> one finding; row 2 in order."
+#library standard=sdtmig version=3-2
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset PP class=FINDINGS label="Pharmacokinetics Parameters"
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col PPSEQ    type=Num
+col PPTESTCD type=Char
+col PPSTINT  type=Char
+col PPENINT  type=Char
+---
+ABC-123 | PP | ABC-123-001 | 1 | AUCINT | PT24H | PT12H
+ABC-123 | PP | ABC-123-001 | 2 | AUCINT | PT0H  | PT12H
+---

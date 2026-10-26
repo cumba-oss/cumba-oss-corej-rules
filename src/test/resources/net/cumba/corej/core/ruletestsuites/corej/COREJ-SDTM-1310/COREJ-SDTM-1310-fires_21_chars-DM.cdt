@@ -1,0 +1,15 @@
+#!RuleTest
+#test COREJ-SDTM-1310 expect=violation domain=DM
+#note "Row 1 has 21 characters; row 2 the 20 the IG allows (a 7-period crossover code)."
+#library standard=sdtmig version=3-4
+#expectViolationCount 1
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col ACTARMCD type=Char
+---
+S1 | DM | 001 | AB-CD-EF-GH-IJ-KL-MN1
+S1 | DM | 002 | AB-CD-EF-GH-IJ-KL-MN
+S1 | DM | 003 | 
+---

@@ -1,0 +1,80 @@
+Core:
+  Id: "COREJ-SDTM-1199"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when PPCAT and PPRFTDTC are populated, the subject has\
+  \ PC records whose PCRFTDTC equals PPRFTDTC, and PPCAT names none of those records'\
+  \ analytes in PCTEST, letter case ignored."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "PP"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "PPCAT"
+    - "PPRFTDTC"
+  Datasets:
+  - "PC"
+Bindings:
+- name: "$pc_tests"
+  expression: "distinct(PCTEST, domain=\"PC\", group=[USUBJID, {left: PPRFTDTC, right:\
+    \ PCRFTDTC}])"
+Check:
+  expression: >-
+    not empty(PPCAT) and not empty(PPRFTDTC) and not empty($pc_tests) and upper(PPCAT) not in
+    upper($pc_tests)
+Outcome:
+  Message: "PPCAT names none of the analytes in PCTEST of the subject's PC records\
+    \ at the same reference time point (PCRFTDTC equal to PPRFTDTC); for PP, PPCAT\
+    \ should be the name of the analyte in PCTEST whose profile the parameter is associated\
+    \ with."
+Source:
+  Class: "Findings"
+  Domain: "PP"
+  Variable: "PPCAT"
+  Plain_Text: "PPCAT names the analyte (PCTEST) of the concentration profile the parameter\
+    \ was calculated from — read here as one of the analytes the subject's PC records\
+    \ carry at the same reference time point (PCRFTDTC equal to PPRFTDTC)."
+  Severity: "Warning"
+  Rationale: "The PP-to-PC link the IG itself names is the reference time point: the\
+    \ PPRFTDTC cell (3.4 p. 272:71–72, \"The values in PPRFTDTC should be the same\
+    \ as that in PCRFTDTC for related records\") and PP Example 1 (\"PPRFTDTC is populated\
+    \ in order to link the PP records to the respective PC records\", 3.4 p. 273:9–\
+    10). So the analytes a PP record can be associated with are those of the subject's\
+    \ PC records at that reference time point, and a PPCAT naming none of them names\
+    \ no profile the parameter could come from. Case is ignored because the IG's own\
+    \ pair differs only in case (PC Example 1 writes Drug A Parent, PP Example 1 DRUG\
+    \ A PARENT, 3.4 pp. 270, 273). Roles: PPCAT the SUBJECT, read by positive leaves\
+    \ and compared (2-2, in Variables.All); PPRFTDTC and USUBJID KEYs of the grouped\
+    \ lookup (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1199"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1199"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1199"
+        Version: "1"
+      Version: "1.0"

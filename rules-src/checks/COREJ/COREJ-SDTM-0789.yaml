@@ -1,0 +1,64 @@
+Core:
+  Id: "COREJ-SDTM-0789"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PETESTCD is populated with a value that is longer\
+  \ than 8 characters, starts with a number, or contains a character other than a\
+  \ letter, a number or an underscore."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PE"
+Requirements:
+  Variables:
+    All:
+    - "PETESTCD:C"
+Check:
+  expression: >-
+    not empty(PETESTCD) and PETESTCD !~ /^[A-Za-z_][A-Za-z0-9_]{0,7}$/
+Outcome:
+  Message: "PETESTCD is not a valid short name; it cannot be longer than 8 characters,\
+    \ cannot start with a number, and cannot contain characters other than letters,\
+    \ numbers or underscores, because it can be used as a column name when the dataset\
+    \ is transposed."
+Source:
+  Class: "Findings"
+  Domain: "PE"
+  Variable: "PETESTCD"
+  Plain_Text: "A populated PETESTCD must be at most 8 characters long, must not start\
+    \ with a number and must contain only letters, numbers and underscores."
+  Severity: "Error"
+  Rationale: "The cell gives the reason: \"It can be used as a column name when converting\
+    \ a dataset from a vertical to a horizontal format.\" (3.4 p. 316:31–32). PETESTCD\
+    \ binds no CDISC codelist (*), so sponsors mint their own body-system codes and\
+    \ nothing else constrains their form. The regular expression is the counterpart's:\
+    \ a letter or underscore first, then up to seven letters, numbers or underscores\
+    \ — exactly the cell's three conditions."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0789"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0789"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0789"
+        Version: "1"
+      Version: "1.0"

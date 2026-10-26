@@ -1,0 +1,91 @@
+Core:
+  Id: "COREJ-SDTM-1502"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --DY is populated, the date portions of --DTC and\
+  \ of the subject's RFSTDTC are complete, and --DY differs from the study day derived\
+  \ from them."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Exclude:
+    - "DM"
+    - "CE"
+    - "DS"
+    - "EG"
+    - "EX"
+    - "LB"
+    - "MH"
+    - "PE"
+    - "VS"
+Requirements:
+  Variables:
+    All:
+    - "--DY"
+    - "--DTC"
+    - "USUBJID"
+    - "DM.RFSTDTC"
+    All_Or_None:
+    - - "USUBJID"
+      - "DM.USUBJID"
+  Datasets:
+  - "DM"
+Match_Datasets:
+- Name: "DM"
+  Keys:
+  - "USUBJID"
+Bindings:
+- name: "$value_dy_algorithm"
+  expression: "dy(--DTC, DM.RFSTDTC)"
+Check:
+  expression: >-
+    not empty(--DY) and is_complete_date_part(--DTC) and is_complete_date_part(DM.RFSTDTC) and --DY
+    != $value_dy_algorithm
+Outcome:
+  Message: "--DY differs from the study day derived from --DTC and the subject's RFSTDTC;\
+    \ the study day of collection should be the date portion of --DTC minus the date\
+    \ portion of RFSTDTC, plus one when on or after RFSTDTC, with no day 0."
+Source:
+  Domain: "ALL except DM, CE, DS, EG, EX, LB, MH, PE, VS"
+  Variable: "--DY"
+  Plain_Text: "Where --DY is populated and the date portions of --DTC and the subject's\
+    \ RFSTDTC are complete, --DY equals the study day the §4.4.4 algorithm derives\
+    \ from them."
+  Severity: "Error"
+  Rationale: "§4.4.4 gives one algorithm for every study day variable and says it\
+    \ is to be used across all domains; the engine's dy() is that formula, so a zero\
+    \ or a non-integer fails it as a consequence. Keyed to DM on USUBJID; skips without\
+    \ DM (S3) or without DM.RFSTDTC. DM is excluded: its own DMDY is derived from\
+    \ DMDTC against its own record, not a join — that is COREJ-SDTM-1338. The per-domain\
+    \ instances COREJ-SDTM-0252, COREJ-SDTM-0321, COREJ-SDTM-0861, COREJ-SDTM-0482,\
+    \ COREJ-SDTM-0746, COREJ-SDTM-0158, COREJ-SDTM-0814, COREJ-SDTM-0642 keep their\
+    \ own rules and are related, not retired (each states the constraint for its domain\
+    \ with its own cell); their domains are excluded here. Roles: --DY the SUBJECT\
+    \ and --DTC, DM.RFSTDTC OPERANDs (2-2, in Variables.All); USUBJID the KEY."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1502"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1502"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1502"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SDTM-0085 expect=violation domain=AE
+#note "The DM arm: AEENDTC complete (2020-01-15) but DM.RFSTDTC partial (2020-01), so the study day cannot be computed and AEENDY 15 should be empty -> 1"
+# PIN (lane X01-AE, written before the run, from the Check and the IG).
+#expectViolationCount 1
+dataset AE
+col STUDYID type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEENDTC type=Char
+col AEENDY type=Num
+---
+S1 | S1-001 | 1 | HEADACHE | 2020-01-15 | 15
+---
+
+dataset DM
+col STUDYID type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+S1 | S1-001 | 2020-01
+---

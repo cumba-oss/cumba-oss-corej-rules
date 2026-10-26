@@ -1,0 +1,46 @@
+Core:
+  Id: "COREJ-ADAM-0028"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when subjects in ADSL who share the same populated planned\
+  \ treatment TRTxxP have more than one distinct populated value of the planned pooled\
+  \ treatment TRxxPGy."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "SUBJECT LEVEL ANALYSIS DATASET"
+Check:
+  expression: >-
+    has_multiple_values_for(TRxxPGy, TRTxxP)
+Outcome:
+  Message: "TRxxPGy has more than one value among subjects with this TRTxxP value;\
+    \ each value of TRTxxP must be pooled into at most one value of TRxxPGy."
+Source:
+  Class: "SUBJECT LEVEL ANALYSIS DATASET"
+  Variable_or_Item: "TRxxPGy, TRTxxP"
+  Plain_Text: "Within a period xx and pooling algorithm y, each value of TRTxxP must\
+    \ map to at most one value of TRxxPGy."
+  Severity: "Error"
+  Rationale: "Pooling merges treatments; a treatment pooled into two groups is counted\
+    \ twice. The constraint is many-to-one, not one-to-one, which is why it is a functional\
+    \ dependency."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0028"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0028"
+        Version: "1"
+      Version: "1.0"

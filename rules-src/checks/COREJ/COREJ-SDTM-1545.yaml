@@ -1,0 +1,81 @@
+Core:
+  Id: "COREJ-SDTM-1545"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when AE has no AESMIE column although a SUPPAE record\
+  \ with QNAM 'AESOSP' points at one of its records (RDOMAIN 'AE', IDVAR 'AESEQ',\
+  \ IDVARVAL equal to AESEQ)."
+Severity: "Warning"
+Sensitivity: "Dataset"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "AESEQ"
+    None:
+    - "AESMIE"
+  Datasets:
+  - "SUPPAE"
+Bindings:
+- name: "$suppae_aesosp_keys"
+  expression: "distinct([USUBJID, IDVARVAL], domain=\"SUPPAE\", filter=(RDOMAIN ==\
+    \ \"AE\" and IDVAR == \"AESEQ\" and QNAM == \"AESOSP\"))"
+Check:
+  expression: >-
+    tuple(USUBJID, AESEQ) in $suppae_aesosp_keys
+Outcome:
+  Message: "A SUPPAE record with QNAM 'AESOSP' describes an Other Medically Important\
+    \ Serious Adverse Event for a record of AE, but AE has no AESMIE column; the AESOSP\
+    \ description belongs to a record whose AESMIE category applies, so AE should\
+    \ carry AESMIE."
+Source:
+  Class: "Events"
+  Domain: "AE"
+  Variable: "USUBJID, AESEQ"
+  Plain_Text: "Where a SUPPAE record with QNAM = \"AESOSP\" points at an AE record,\
+    \ AE must carry the AESMIE column (whose value on that record must be \"Y\")."
+  Severity: "Warning"
+  Rationale: "The guarded 2-1 sister of COREJ-SDTM-0071 (OQ-3 (a), coordinator 2026-10-25,\
+    \ by the precedent of Q109 (b), Q88 and Q91 D1; owner N1, R-4.11b (e)): AESMIE\
+    \ is the parent's SUBJECT, read by a != leaf the fold cannot reach, so the parent\
+    \ stays gated on AESMIE and this rule reports the case the gate skips — AESOSP\
+    \ descriptions pointing at AE records of a dataset with no AESMIE column — once\
+    \ per dataset. The trigger is the parent's own (the AE record's key among the\
+    \ SUPPAE AESOSP keys, read through the same binding), so this rule fires only\
+    \ where the parent would have read AESMIE. With an AESMIE column present the parent\
+    \ decides and this rule cannot fire (Variables.None). The shape is COREJ-SDTM-1122's\
+    \ (the sister of 0068). As the parent, it reads IDVAR == \"AESEQ\" only and skips\
+    \ when SUPPAE is absent (S3). Roles: AESMIE the SUBJECT whose absence is the finding\
+    \ (Variables.None); USUBJID and AESEQ the KEYS, gated (Req)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1545"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1545"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1545"
+        Version: "1"
+      Version: "1.0"

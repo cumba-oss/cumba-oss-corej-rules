@@ -1,0 +1,59 @@
+Core:
+  Id: "COREJ-SDTM-0231"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when more than one CE record for a subject (USUBJID)\
+  \ has the same CESEQ value."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CE"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "CESEQ"
+Check:
+  expression: >-
+    not is_unique_set([USUBJID, CESEQ])
+Outcome:
+  Message: "CESEQ repeats for this subject within CE; CESEQ is the sequence number\
+    \ that ensures uniqueness of subject records within a domain, so each (USUBJID,\
+    \ CESEQ) pair must occur once."
+Source:
+  Class: "Events"
+  Domain: "CE"
+  Variable: "USUBJID, CESEQ"
+  Plain_Text: "The pair (USUBJID, CESEQ) must not repeat within the CE dataset."
+  Severity: "Error"
+  Rationale: "The cell states uniqueness as the variable's reason for existing; CE\
+    \ Example 3 keys SUPPCE on CESEQ (3.4 p. 154:59–62), so a duplicate detaches the\
+    \ supplemental qualifiers from their record."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0231"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0231"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0231"
+        Version: "1"
+      Version: "1.0"

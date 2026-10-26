@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-0623 expect=violation domain=VS
+#note "Row 2: empty VSORRES, no VSSTAT, not derived (SDTMIG 3.4: VSORRES expected unless NOT DONE or derived); rows 3-4 are the NOT DONE and derived exceptions."
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset VS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col VSSEQ type=Num
+col VSTESTCD type=Char
+col VSORRES type=Char
+col VSSTAT type=Char
+col VSDRVFL type=Char
+---
+ABC | VS | ABC-001-001 | 1 | SYSBP | 154 |  | 
+ABC | VS | ABC-001-001 | 2 | SYSBP |  |  | 
+ABC | VS | ABC-001-001 | 3 | SYSBP |  | NOT DONE | 
+ABC | VS | ABC-001-001 | 4 | SYSBP |  |  | Y
+---

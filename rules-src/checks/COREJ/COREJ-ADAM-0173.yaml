@@ -1,0 +1,58 @@
+Core:
+  Id: "COREJ-ADAM-0173"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when APHASE is populated on a BDS record and equals none\
+  \ of the subject's ADSL APHASEw values."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "APHASE"
+    All_Or_None:
+    - - "USUBJID"
+      - "ADSL.USUBJID"
+  Datasets:
+  - "ADSL"
+Match_Datasets:
+- Name: "ADSL"
+  Keys:
+  - "USUBJID"
+Check:
+  expression: >-
+    not empty(APHASE) and APHASE not in colref(find_vars("ADSL.APHASEw"))
+Outcome:
+  Message: "The value of APHASE matches none of this subject's APHASEw values in ADSL;\
+    \ a populated APHASE must be one of the phase descriptions ADSL carries."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "APHASE, ADSL APHASEw"
+  Plain_Text: "A populated APHASE must equal the value of one of the APHASEw variables\
+    \ of the subject's ADSL record."
+  Severity: "Error"
+  Rationale: "ADSL defines the study's phases; a record-level phase it does not define\
+    \ cannot be windowed by the ADSL phase dates."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0173"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0173"
+        Version: "1"
+      Version: "1.0"

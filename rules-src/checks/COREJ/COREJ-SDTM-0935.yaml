@@ -1,0 +1,78 @@
+Core:
+  Id: "COREJ-SDTM-0935"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EPOCH is populated and SUSTDTC is definitely before\
+  \ the subject's date of informed consent (RFICDTC in DM)."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "SU"
+Requirements:
+  Variables:
+    All:
+    - "EPOCH"
+    - "SUSTDTC"
+    - "USUBJID"
+    - "DM.RFICDTC"
+    All_Or_None:
+    - - "USUBJID"
+      - "DM.USUBJID"
+  Datasets:
+  - "DM"
+Match_Datasets:
+- Name: "DM"
+  Keys:
+  - "USUBJID"
+Check:
+  expression: >-
+    not empty(EPOCH) and not empty(SUSTDTC) and not empty(DM.RFICDTC) and date(SUSTDTC) <
+    date(DM.RFICDTC)
+Outcome:
+  Message: "EPOCH is populated although the substance use started (SUSTDTC) before\
+    \ the subject's informed consent (RFICDTC); EPOCH is left empty for substances\
+    \ that started before study participation."
+Source:
+  Class: "Interventions"
+  Domain: "SU"
+  Variable: "EPOCH, SUSTDTC, USUBJID, DM.RFICDTC"
+  Plain_Text: "EPOCH must be empty on a record whose substance use started before\
+    \ the subject's participation in the study."
+  Severity: "Error"
+  Rationale: "An epoch is a study-design period; a substance use that started before\
+    \ the subject entered the study belongs to none, and SU — whose subject matter\
+    \ is chronic use — is where the case is commonest. §4.1.3.1 adds that participation\
+    \ includes screening, which generally precedes RFSTDTC (3.4 p. 22:33–34), so RFSTDTC\
+    \ is not the boundary; the subject's informed consent (DM.RFICDTC) is the earliest\
+    \ recorded instant of participation, and a use that started definitely before\
+    \ it started before participation. The comparison is date()'s definite one, so\
+    \ a bare-year start (\"2003\") against a day-precision RFICDTC in a later year\
+    \ fires, which the candidate's complete-date guards would have skipped (\"the\
+    \ rule is correct and will fire on almost nothing\", the extraction's own note).\
+    \ A strict < is silent on the same day at mixed precision. Roles: EPOCH the gated\
+    \ SUBJECT; SUSTDTC and DM.RFICDTC gated TRIGGERs (positive date() leaves, 2-2).\
+    \ Skips without DM or RFICDTC (S3): the extraction's fallback chain (RFICDTC →\
+    \ first SE.SESTDTC) is not authored — a second boundary in one rule would report\
+    \ against two definitions of participation (CM 0411's reading). SDTMIG 3.2's SU\
+    \ table has no EPOCH row (Q128, open, asks whether 3.2 states an EPOCH anchor\
+    \ elsewhere)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0935"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0935"
+        Version: "1"
+      Version: "1.0"

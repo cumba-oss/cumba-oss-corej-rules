@@ -1,0 +1,58 @@
+Core:
+  Id: "COREJ-SDTM-0242"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the CE dataset contains CEOCCUR or CESTAT but does\
+  \ not contain CEPRESP."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CE"
+Check:
+  expression: >-
+    not var_exists("CEPRESP") and (var_exists("CEOCCUR") or var_exists("CESTAT"))
+Outcome:
+  Message: "CE contains CEOCCUR or CESTAT but not CEPRESP; CEOCCUR and CEPRESP are\
+    \ used together, and CESTAT records an unanswered prespecified question, so a\
+    \ dataset carrying either must carry CEPRESP."
+Source:
+  Class: "Events"
+  Domain: "CE"
+  Variable: "CEPRESP"
+  Plain_Text: "A CE dataset that carries CEOCCUR or CESTAT must carry CEPRESP."
+  Severity: "Error"
+  Rationale: "The dataset-level reporter that makes the CEPRESP gates of COREJ-SDTM-0239\
+    \ and 0240 legitimate (2-1′): with CEPRESP absent those rules skip, and this rule\
+    \ reports the absence once per dataset. It is the corpus's own presence-row pair\
+    \ (CDISC-CG0088, CG0056) — \"the authority publishes a separate presence row\"\
+    , the doctrine's discharge test — folded into one rule over the one SUBJECT (CEPRESP),\
+    \ which is never gated (R-4.27). A presence-only Check, so the engine derives\
+    \ Dataset."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0242"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0242"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0242"
+        Version: "1"
+      Version: "1.0"

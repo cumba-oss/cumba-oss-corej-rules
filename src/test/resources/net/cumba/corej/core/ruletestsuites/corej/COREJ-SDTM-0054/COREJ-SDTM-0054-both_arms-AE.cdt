@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-0054 expect=violation domain=AE
+#note "Arm 1 (row 1): AESOC = AEBODSYS but AESOCCD != AEBDSYCD; arm 2 (row 2): AESOC != AEBODSYS but the codes agree; row 3 consistent (both differ) -> 2"
+# PIN (lane X01-AE, written before the run, from the Check and the IG).
+#expectViolationCount 2
+dataset AE
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AESOC type=Char
+col AEBODSYS type=Char
+col AESOCCD type=Num
+col AEBDSYCD type=Num
+---
+S1 | AE | S1-001 | 1 | Nervous system disorders | Nervous system disorders | 10029205 | 10017947
+S1 | AE | S1-001 | 2 | Nervous system disorders | Gastrointestinal disorders | 10029205 | 10029205
+S1 | AE | S1-001 | 3 | Nervous system disorders | Gastrointestinal disorders | 10029205 | 10017947
+---

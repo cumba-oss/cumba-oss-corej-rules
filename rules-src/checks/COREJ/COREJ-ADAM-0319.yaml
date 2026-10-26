@@ -1,0 +1,47 @@
+Core:
+  Id: "COREJ-ADAM-0319"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a BDS dataset contains a flag ending in FL and its\
+  \ numeric version ending in FN and, on a record, the flag is 'Y' while the numeric\
+  \ version is not 1, or the flag is 'N' while the numeric version is not 0, an empty\
+  \ numeric version included."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Check:
+  expression: >-
+    *FL == "Y" and var_exists(*FN) and *FN != 1 or *FL == "N" and var_exists(*FN) and *FN != 0
+Outcome:
+  Message: "The numeric flag *FN does not match the flag *FL on this record; *FN must\
+    \ be 1 where *FL is 'Y' and 0 where *FL is 'N'."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "*FN with its *FL (ABLFN/ABLFL, ANLzzFN/ANLzzFL, ONTRTFN/ONTRTFL,\
+    \ LVOTFN/LVOTFL, the Table 3.3.8.2 indicators and any other)"
+  Plain_Text: "Where a flag's numeric version is present, it must be 1 where the flag\
+    \ is Y and 0 where the flag is N."
+  Severity: "Error"
+  Rationale: "A reversed coding inverts every count built from the numeric form while\
+    \ the character form still reads correctly."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0319"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0319"
+        Version: "1"
+      Version: "1.0"

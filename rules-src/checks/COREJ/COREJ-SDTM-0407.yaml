@@ -1,0 +1,55 @@
+Core:
+  Id: "COREJ-SDTM-0407"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the CM dataset contains exactly one of the variables\
+  \ CMSTRTPT and CMSTTPT."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CM"
+Check:
+  expression: >-
+    var_exists("CMSTRTPT") and not var_exists("CMSTTPT") or var_exists("CMSTTPT") and not
+    var_exists("CMSTRTPT")
+Outcome:
+  Message: "CM contains only one of CMSTRTPT and CMSTTPT; the two variables define\
+    \ each other, so a dataset carrying one must carry the other."
+Source:
+  Class: "Interventions"
+  Domain: "CM"
+  Variable: "CMSTRTPT, CMSTTPT"
+  Plain_Text: "The CM dataset must carry CMSTRTPT and CMSTTPT both or neither."
+  Severity: "Error"
+  Rationale: "The dataset-level reporter of COREJ-SDTM-0406 (Q91 D1): that rule is\
+    \ gated on both columns, so a dataset carrying one without the other reports nothing\
+    \ there; this one reports the absence once per dataset. The COREJ-SDTM-0091/0259\
+    \ shape."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0407"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0407"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0407"
+        Version: "1"
+      Version: "1.0"

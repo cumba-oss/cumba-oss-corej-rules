@@ -1,0 +1,69 @@
+Core:
+  Id: "COREJ-SDTM-0852"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EG does not contain EGSTAT although EGREASND is\
+  \ populated on at least one record."
+Sensitivity: "Dataset"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EG"
+Requirements:
+  Variables:
+    All:
+    - "EGREASND"
+    None:
+    - "EGSTAT"
+Check:
+  expression: >-
+    not empty(EGREASND)
+Outcome:
+  Message: "EGSTAT is absent from EG although EGREASND is populated on at least one\
+    \ record; EGREASND is used in conjunction with EGSTAT when its value is 'NOT DONE',\
+    \ so EG must carry EGSTAT."
+Source:
+  Class: "Findings"
+  Domain: "EG"
+  Variable: "EGSTAT"
+  Plain_Text: "Where any record's EGREASND is populated, the EG dataset must carry\
+    \ EGSTAT."
+  Severity: "Error"
+  Rationale: "The guarded sister of COREJ-SDTM-0851 (R-4.11b (e)): the parent's SUBJECT\
+    \ leaf EGSTAT != \"NOT DONE\" is not a live Message_Folded trigger, so the fold\
+    \ cannot express this report — ungated the parent would report the absent column\
+    \ once per record, gated alone it would report nothing. The sister keeps the parent's\
+    \ remaining condition as its trigger and reports the absence once per dataset.\
+    \ Landing housekeeping for a sister (guidelines §4.4): a minted-rule-parentage.tsv\
+    \ row (parent 0851), the corpus's SENSITIVITY_OVERRIDES (the engine derives Record),\
+    \ and the discriminating scenario (EGSTAT present but blank ⇒ the sister is silent\
+    \ and the parent reports the row). If Q127 rules (b), this sister retires into\
+    \ its parent (Q110's route), as VS 0622 and CE 0244 would."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0852"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0852"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0852"
+        Version: "1"
+      Version: "1.0"

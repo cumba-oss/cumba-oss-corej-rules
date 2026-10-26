@@ -1,0 +1,14 @@
+#!RuleTest
+#test COREJ-ADAM-0400 expect=skipped domain=ADAE
+#note "IG-true silent case (FX-ADAM 2026-10-22, review batch 5 H1): SubClass ADVERSE EVENT declared, ONTR01FL present, ONTRTFL absent. OCCDS IG v1.1 Table 3.2.5.4 (p. 20:38-40) gives ONTRTFL Core Cond but SubClass ADVERSE EVENT Core Perm, so its absence beside an indexed flag is no violation in an AE dataset. The former invalid_no_overall_flag-ADAE pin asserted the opposite. Re-pinned expect=skipped in the 0e fix pass (FX-FOLLOW, D9): the Scope is Subclasses.Exclude: [ADVERSE EVENT], and the engine determines this dataset's subclass as ADVERSE EVENT (declared, or detected from AETERM/AEDECOD under OCCDS), so the rule does not run on it."
+#library standard=adamig version=1-3
+dataset ADAE structure=OCCDS subclass=AE
+col STUDYID type=Char
+col USUBJID type=Char
+col ASEQ type=Num
+col AETERM type=Char
+col AEDECOD type=Char
+col ONTR01FL type=Char
+---
+CDISCPILOT01 | 01-701-1015 | 1 | HEADACHE | HEADACHE | Y
+---

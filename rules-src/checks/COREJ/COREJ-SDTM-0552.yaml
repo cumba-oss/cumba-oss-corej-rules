@@ -1,0 +1,62 @@
+Core:
+  Id: "COREJ-SDTM-0552"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when the EC dataset contains ECOCCUR but does not contain\
+  \ ECPRESP."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EC"
+Check:
+  expression: >-
+    not var_exists("ECPRESP") and var_exists("ECOCCUR")
+Outcome:
+  Message: "EC contains ECOCCUR but not ECPRESP; ECOCCUR answers whether a prespecified\
+    \ intervention occurred, so a dataset carrying it should carry ECPRESP to show\
+    \ which interventions were prespecified."
+Source:
+  Class: "Interventions"
+  Domain: "EC"
+  Variable: "ECPRESP"
+  Plain_Text: "An EC dataset that carries ECOCCUR should carry ECPRESP."
+  Severity: "Warning"
+  Rationale: "The dataset-level reporter that makes COREJ-SDTM-0551's ECPRESP gate\
+    \ legitimate (2-1′): with ECPRESP absent that rule skips, and this rule reports\
+    \ the absence once per dataset. It is the corpus's own presence row (CDISC-CG0088)\
+    \ — \"the authority publishes a separate presence row\", the doctrine's discharge\
+    \ test — over its one SUBJECT, which is never gated (R-4.27). A presence-only\
+    \ Check, so the engine derives Dataset. ECSTAT and ECREASND, whose presence the\
+    \ corpus also ties to --PRESP (CG0056, CG0053), would generally not be used in\
+    \ EC (COREJ-SDTM-0545) and are not EC table variables, so no arm is authored for\
+    \ them here (the general §4.5.7 form is _GENERAL's). Walked: every example carrying\
+    \ ECOCCUR carries ECPRESP — no finding."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0552"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0552"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0552"
+        Version: "1"
+      Version: "1.0"

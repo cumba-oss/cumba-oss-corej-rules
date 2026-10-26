@@ -1,0 +1,30 @@
+#!RuleTest
+#test COREJ-SDTM-0327 expect=noViolation domain=DS
+# P20 PIN (lane P20, written before the run): F1 item 9 (R8b H1): a treatment-level death disposition dated at treatment end (DSSCAT STUDY TREATMENT) plus the
+#   participation-level death on DTHDTC -> the treatment record is out of scope, the participation record agrees -> no finding.
+dataset DS
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col DSSEQ   type=Num
+col DSTERM  type=Char
+col DSDECOD type=Char
+col DSCAT   type=Char
+col DSSCAT  type=Char
+col EPOCH   type=Char
+col DSSTDTC type=Char
+---
+S1 | DS | S1-001 | 1 | INFORMED CONSENT OBTAINED | INFORMED CONSENT OBTAINED | PROTOCOL MILESTONE |  | SCREENING | 2020-01-02
+S1 | DS | S1-001 | 2 | DEATH | DEATH | DISPOSITION EVENT | STUDY TREATMENT | TREATMENT | 2020-03-10
+S1 | DS | S1-001 | 3 | DEATH | DEATH | DISPOSITION EVENT | STUDY PARTICIPATION | FOLLOW-UP | 2020-03-15
+---
+
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col DTHDTC  type=Char
+col DTHFL   type=Char
+---
+S1 | DM | S1-001 | 2020-03-15 | Y
+---

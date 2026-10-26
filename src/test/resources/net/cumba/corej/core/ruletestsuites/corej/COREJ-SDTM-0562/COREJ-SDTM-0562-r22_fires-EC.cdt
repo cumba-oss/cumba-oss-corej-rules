@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-0562 expect=violation domain=EC
+# P22 PIN (lane P22, written before the run): ECENDTC invalid on rows 1 and 2 -> one finding per variable -> 1.
+# S06 RE-PIN (lane S06-EXPOSURE, 2026-10-22): the Description is "one finding per record and variable" (varname() dispatch); rows 1 and 2 each carry an invalid ECENDTC -> 2. The P22 pin counted per variable, against the Description.
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset EC
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col ECSEQ    type=Num
+col ECTRT    type=Char
+col ECSTDTC  type=Char
+col ECENDTC  type=Char
+col ECRFTDTC type=Char
+---
+S1 | EC | S1-001 | 1 | KIT 1 | 2020-01-05 | 2020-01-5 | 
+S1 | EC | S1-001 | 2 | KIT 1 | 2020-01-06 | 2020-01-06T25:00 | 
+---

@@ -1,0 +1,67 @@
+Core:
+  Id: "COREJ-ADAM-0303"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when BTOXGR, BNRIND, BTOXGRL or BTOXGRH is populated\
+  \ and differs from ATOXGR, ANRIND, ATOXGRL or ATOXGRH respectively on the record\
+  \ of the same subject, parameter and baseline type (BASETYPE, where present) on\
+  \ which ABLFL is 'Y', the analysis variable being present in the dataset."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+    Exclude:
+    - "MEDICAL DEVICE BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "ABLFL:C"
+    - "USUBJID"
+    - "PARAMCD"
+Bindings:
+- name: "$base_atoxgr"
+  expression: "max(ATOXGR, group=[USUBJID, PARAMCD, BASETYPE], filter=(ABLFL == \"\
+    Y\"), keep_missings=true)"
+- name: "$base_anrind"
+  expression: "max(ANRIND, group=[USUBJID, PARAMCD, BASETYPE], filter=(ABLFL == \"\
+    Y\"), keep_missings=true)"
+- name: "$base_atoxgrl"
+  expression: "max(ATOXGRL, group=[USUBJID, PARAMCD, BASETYPE], filter=(ABLFL == \"\
+    Y\"), keep_missings=true)"
+- name: "$base_atoxgrh"
+  expression: "max(ATOXGRH, group=[USUBJID, PARAMCD, BASETYPE], filter=(ABLFL == \"\
+    Y\"), keep_missings=true)"
+Check:
+  expression: >-
+    var_exists("ATOXGR") and not empty(BTOXGR) and BTOXGR != $base_atoxgr or var_exists("ANRIND")
+    and not empty(BNRIND) and BNRIND != $base_anrind or var_exists("ATOXGRL") and not empty(BTOXGRL)
+    and BTOXGRL != $base_atoxgrl or var_exists("ATOXGRH") and not empty(BTOXGRH) and BTOXGRH !=
+    $base_atoxgrh
+Outcome:
+  Message: "This baseline variable (BTOXGR, BNRIND, BTOXGRL or BTOXGRH) differs from\
+    \ its analysis variable (ATOXGR, ANRIND, ATOXGRL or ATOXGRH) on the record flagged\
+    \ by ABLFL for this subject, parameter and baseline type; it must carry the value\
+    \ of that baseline record."
+Source:
+  Class: "BASIC DATA STRUCTURE except MEDICAL DEVICE BASIC DATA STRUCTURE"
+  Variable_or_Item: "BTOXGR/ATOXGR, BNRIND/ANRIND, BTOXGRL/ATOXGRL, BTOXGRH/ATOXGRH,\
+    \ ABLFL"
+  Plain_Text: "For a subject, parameter and baseline type, a populated BTOXGR, BNRIND,\
+    \ BTOXGRL or BTOXGRH must equal ATOXGR, ANRIND, ATOXGRL or ATOXGRH on the record\
+    \ flagged by ABLFL."
+  Severity: "Error"
+  Rationale: "These variables are defined by copy from another row; one that disagrees\
+    \ with the flagged row makes every shift analysis report a baseline the dataset\
+    \ itself does not contain."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0303"
+        Version: "1"
+      Version: "1.0"

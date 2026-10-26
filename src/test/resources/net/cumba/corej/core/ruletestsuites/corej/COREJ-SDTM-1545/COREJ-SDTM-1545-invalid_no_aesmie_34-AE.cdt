@@ -1,0 +1,33 @@
+#!RuleTest
+#test COREJ-SDTM-1545 expect=violation domain=AE
+#note "AE has no AESMIE column; SUPPAE AESOSP records point at AESEQ 1 and 2 of S1-001 -> ONE finding for the dataset (Sensitivity Dataset); AESEQ 3 has no AESOSP record; SDTMIG 3.4"
+# PIN (lane FIX-0F 2026-10-25, written before the run, from the Requirements, the Check and the IG).
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 1
+dataset AE
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AESER type=Char
+---
+S1 | AE | S1-001 | 1 | SEIZURE | Y
+S1 | AE | S1-001 | 2 | SYNCOPE | Y
+S1 | AE | S1-001 | 3 | HEADACHE | N
+---
+
+dataset SUPPAE
+col STUDYID type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col IDVAR type=Char
+col IDVARVAL type=Char
+col QNAM type=Char
+col QLABEL type=Char
+col QVAL type=Char
+---
+S1 | AE | S1-001 | AESEQ | 1 | AESOSP | Other Medically Important SAE | SEIZURE AFTER DOSING
+S1 | AE | S1-001 | AESEQ | 2 | AESOSP | Other Medically Important SAE | SYNCOPE
+S1 | AE | S1-001 | AESEQ | 3 | AETRTEM | Treatment Emergent Flag | Y
+---

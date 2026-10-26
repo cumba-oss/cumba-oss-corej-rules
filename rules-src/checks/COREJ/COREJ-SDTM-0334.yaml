@@ -1,0 +1,51 @@
+Core:
+  Id: "COREJ-SDTM-0334"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when DSCAT is 'PROTOCOL MILESTONE' and EPOCH is populated."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DS"
+Requirements:
+  Variables:
+    All:
+    - "DSCAT:C"
+    - "EPOCH"
+Check:
+  expression: >-
+    DSCAT == "PROTOCOL MILESTONE" and not empty(EPOCH)
+Outcome:
+  Message: "EPOCH is populated on a protocol milestone record; in SDTMIG 3.2 EPOCH\
+    \ describes the epoch of a disposition event and should not be populated when\
+    \ DSCAT is 'PROTOCOL MILESTONE'."
+Source:
+  Class: "Events"
+  Domain: "DS"
+  Variable: "EPOCH, DSCAT"
+  Plain_Text: "On a record with DSCAT = \"PROTOCOL MILESTONE\", EPOCH should not be\
+    \ populated."
+  Severity: "Warning"
+  Rationale: "In SDTMIG 3.2, EPOCH on a DS record names the epoch a disposition event\
+    \ closes (Assumption 3c, p. 141:10–13: a subtly different meaning from that of\
+    \ EPOCH when it is used in other general-observation-class domains); a protocol\
+    \ milestone closes no epoch, so an EPOCH on it is a value with no meaning in 3.2's\
+    \ model. Not 3.3 or 3.4: both make EPOCH an ordinary timing variable in DS (\"\
+    EPOCH may be included as a timing variable as in other general observation-class\
+    \ domains\", 3.4 p. 157:31, 3.3 p. 146:38) and the 3.4 IG populates it on a milestone\
+    \ itself (Example 10 rows 1 and 8, RANDOMIZED with EPOCH = \"SCREENING\", p. 165:26,\
+    \ 165:33). EPOCH is the SUBJECT, read only by the positive leaf not empty(EPOCH),\
+    \ so it is gated (2-2): an absent EPOCH cannot be populated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0334"
+        Version: "1"
+      Version: "1.0"

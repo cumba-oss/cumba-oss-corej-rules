@@ -1,0 +1,35 @@
+#!RuleTest
+#test COREJ-ADAM-0324 expect=violation domain=ADVS
+# P20 PIN (lane P20, written before the run): SRCSEQ 1 on S1-001 resolves in VS (row 1) clean; SRCSEQ 9 resolves nowhere (row 2) fires; SRCDOM SUPPVS (row 3) is
+#   excluded by F1 item 4 (0322's case); SRCSEQ 2 for S1-002 exists only for S1-001 (row 4) fires; empty SRCSEQ (row 5) clean. Pinned 2.
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=4
+dataset ADVS
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL    type=Num
+col SRCDOM  type=Char
+col SRCVAR  type=Char
+col SRCSEQ  type=Num
+---
+S1 | S1-001 | SYSBP | 120 | VS | VSSTRESN | 1
+S1 | S1-001 | SYSBP | 124 | VS | VSSTRESN | 9
+S1 | S1-001 | SYSBP | 124 | SUPPVS | QVAL | 1
+S1 | S1-002 | SYSBP | 130 | VS | VSSTRESN | 2
+S1 | S1-002 | SYSBP | 131 |  |  | 
+---
+
+dataset VS
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col VSSEQ    type=Num
+col VSTESTCD type=Char
+col VSSTRESN type=Num
+---
+S1 | VS | S1-001 | 1 | SYSBP | 120
+S1 | VS | S1-001 | 2 | SYSBP | 124
+S1 | VS | S1-002 | 1 | SYSBP | 130
+---

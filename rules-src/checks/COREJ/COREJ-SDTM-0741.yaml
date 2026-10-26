@@ -1,0 +1,40 @@
+Core:
+  Id: "COREJ-SDTM-0741"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when LBPTFL is populated with a value other than 'Y'."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "LB"
+Requirements:
+  Variables:
+    All:
+    - "LBPTFL:C"
+Check:
+  expression: >-
+    not empty(LBPTFL) and LBPTFL != "Y"
+Outcome:
+  Message: "LBPTFL holds a value other than 'Y'; LBPTFL indicates that the specimen\
+    \ was collected at a single point in time and its value is 'Y' or empty."
+Source:
+  Class: "Findings"
+  Domain: "LB"
+  Variable: "LBPTFL"
+  Plain_Text: "LBPTFL, when populated, must be \"Y\"."
+  Severity: "Error"
+  Rationale: "The narrowing is invisible to the (NY) codelist check (COREJ-SDTM-0112),\
+    \ and here it is stated unhedged (\"The value is\"), unlike LBBLFL's should in\
+    \ the same table (sweep R-LB-031). LBPTFL is new in 3.4 (p. 457:11)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0741"
+        Version: "1"
+      Version: "1.0"

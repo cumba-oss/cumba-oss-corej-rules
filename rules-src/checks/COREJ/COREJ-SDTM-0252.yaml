@@ -1,0 +1,80 @@
+Core:
+  Id: "COREJ-SDTM-0252"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when CEDY is populated, the date portions of CEDTC and\
+  \ of the subject's RFSTDTC in DM are both complete, and CEDY differs from the study\
+  \ day the SDTM study-day algorithm derives from them."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CE"
+Requirements:
+  Variables:
+    All:
+    - "CEDY"
+    - "CEDTC"
+    - "USUBJID"
+    - "DM.RFSTDTC"
+    All_Or_None:
+    - - "USUBJID"
+      - "DM.USUBJID"
+  Datasets:
+  - "DM"
+Match_Datasets:
+- Name: "DM"
+  Keys:
+  - "USUBJID"
+Bindings:
+- name: "$value_dy_algorithm"
+  expression: "dy(CEDTC, DM.RFSTDTC)"
+Check:
+  expression: >-
+    not empty(CEDY) and is_complete_date_part(CEDTC) and is_complete_date_part(DM.RFSTDTC) and CEDY
+    != $value_dy_algorithm
+Outcome:
+  Message: "CEDY differs from the study day derived from CEDTC and the subject's RFSTDTC;\
+    \ the study day of clinical event collection should be the date portion of CEDTC\
+    \ minus the date portion of RFSTDTC, plus one when on or after RFSTDTC, with no\
+    \ day 0."
+Source:
+  Class: "Events"
+  Domain: "CE"
+  Variable: "CEDY, CEDTC, USUBJID, DM.RFSTDTC"
+  Plain_Text: "Where the date portions of CEDTC and of the subject's DM.RFSTDTC are\
+    \ both complete, a populated CEDY must equal the study day the IG's algorithm\
+    \ derives from them — a non-zero integer."
+  Severity: "Error"
+  Rationale: "The IG states the algorithm as an equality with a worked formula; the\
+    \ engine's dy() is that formula. CEDY pairs with its own date, CEDTC — the collection\
+    \ date — never CESTDTC (sweep anti-rule A10: CE Example 1 collects in a visit-independent\
+    \ log, so the two differ by weeks). Keyed to DM on USUBJID (REQ-4); skips without\
+    \ DM (S3)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0252"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0252"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0252"
+        Version: "1"
+      Version: "1.0"

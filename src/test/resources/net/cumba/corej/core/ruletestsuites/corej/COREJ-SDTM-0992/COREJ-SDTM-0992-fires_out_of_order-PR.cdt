@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-0992 expect=violation domain=PR
+#note "PRSEQ 1 dated after PRSEQ 2 for subject XYZ789-002; XYZ789-003 in order"
+# PIN (lane S08-SU-PR, written before the run): subject XYZ789-002 by PRSTDTC reads PRSEQ 2, 1 -> not sorted -> the whole group (rows 1-2) fires -> 2; XYZ789-003 silent.
+#library-ref standard=sdtmig version=3-3
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset PR
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col PRSEQ    type=Num
+col PRTRT    type=Char
+col PRSTDTC  type=Char
+---
+XYZ | PR | XYZ789-002 | 1 | Reset Broken Arm | 2010-08-06
+XYZ | PR | XYZ789-002 | 2 | Wisdom Teeth Extraction | 2010-06-08
+XYZ | PR | XYZ789-003 | 1 | Endoscopy | 2010-01-01
+XYZ | PR | XYZ789-003 | 2 | Biopsy | 2010-02-01
+---

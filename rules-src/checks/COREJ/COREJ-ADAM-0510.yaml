@@ -1,0 +1,59 @@
+Core:
+  Id: "COREJ-ADAM-0510"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when LVOTFL is 'Y' on a record and either another record\
+  \ of the same subject and parameter (and baseline type, where BASETYPE is present)\
+  \ also has LVOTFL equal to 'Y', or both AVAL and AVALC are empty on the record."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "LVOTFL:C"
+    - "USUBJID"
+    - "PARAMCD"
+    Any:
+    - "AVAL"
+    - "AVALC"
+Bindings:
+- name: "$lvot_count"
+  expression: "record_count(group=[USUBJID, PARAMCD, BASETYPE], filter=(LVOTFL ==\
+    \ \"Y\"), keep_missings=true)"
+Check:
+  expression: >-
+    LVOTFL == "Y" and ($lvot_count > 1 or empty(AVAL) and empty(AVALC))
+Outcome:
+  Message: "LVOTFL is 'Y' on this record but either another record of this subject\
+    \ and parameter is also flagged or the record has no analysis value in AVAL or\
+    \ AVALC; LVOTFL must flag the single last non-missing value on treatment for each\
+    \ parameter."
+  Message_Folded: "AVAL and AVALC absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: LVOTFL is 'Y' on this\
+    \ record but either another record of this subject and parameter is also flagged\
+    \ or the record has no analysis value in AVAL or AVALC; LVOTFL must flag the single\
+    \ last non-missing value on treatment for each parameter."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "LVOTFL, AVAL, AVALC"
+  Plain_Text: "For a subject and parameter, at most one record may have LVOTFL = Y,\
+    \ and that record must carry an analysis value."
+  Severity: "Error"
+  Rationale: "Two of the definition's three words are observable: \"the … last value\
+    \ … for each parameter\" is one record, and \"non-missing\" is a populated analysis\
+    \ value. A dataset flagging two records, or an empty one, contradicts the variable's\
+    \ own definition."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0510"
+        Version: "1"
+      Version: "1.0"

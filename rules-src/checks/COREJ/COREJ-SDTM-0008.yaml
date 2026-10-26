@@ -1,0 +1,72 @@
+Core:
+  Id: "COREJ-SDTM-0008"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an EG record carries a numeric standardized result\
+  \ (EGSTRESN) and more than one EG record for the subject (USUBJID) has the same\
+  \ combination of EGTESTCD, EGREFID, EGBEATNO, EGREPNUM, EGTPTNUM, EGTPT, VISITNUM,\
+  \ EGEVAL and EGEVALID, a variable absent from the dataset being left out of the\
+  \ combination and an empty value matching only an empty value of the same kind (a\
+  \ missing value another missing value, an empty string another empty string)."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "EG"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "EGTESTCD"
+    - "EGSTRESN"
+Check:
+  expression: >-
+    not empty(EGSTRESN) and not is_unique_set([USUBJID, EGTESTCD, EGREFID, EGBEATNO, EGREPNUM,
+    EGTPTNUM, EGTPT, VISITNUM, EGEVAL, EGEVALID])
+Outcome:
+  Message: "More than one EG record for this subject has the same EGTESTCD, EGREFID,\
+    \ EGBEATNO, EGREPNUM, EGTPTNUM, EGTPT, VISITNUM, EGEVAL and EGEVALID, and this\
+    \ record carries a numeric result in EGSTRESN; each measurement should occur only\
+    \ once per subject, test, ECG, beat, replicate, time point, visit and evaluator."
+Source:
+  Class: "Findings"
+  Domain: "EG"
+  Variable: "USUBJID, EGTESTCD, EGSTRESN"
+  Plain_Text: "Two EG records for one subject that carry a numeric result must not\
+    \ agree on test, ECG reference, beat, replicate, time point, visit and evaluator."
+  Severity: "Error"
+  Rationale: "EG's structure statement names the granularity; without this the dataset\
+    \ can carry silent duplicates that every downstream aggregate double-counts. 2026-10-09\
+    \ fix pass F1: the key is asserted for numeric (measurement) results only. An\
+    \ abnormality test may record several findings for one ECG — the IG's own Example\
+    \ 1 does (rows 7–8) — so for a character result no key short of the result itself\
+    \ separates two conforming records, and a key that includes the result would only\
+    \ find exact copies. Two numeric values for one test, ECG, beat, replicate, time\
+    \ point, visit and evaluator are the duplicates this entry exists for."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0008"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0008"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0008"
+        Version: "1"
+      Version: "1.0"

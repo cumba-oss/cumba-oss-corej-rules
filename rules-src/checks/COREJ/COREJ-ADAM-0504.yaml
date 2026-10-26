@@ -1,0 +1,45 @@
+Core:
+  Id: "COREJ-ADAM-0504"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when BASE is populated on a record and the subject has\
+  \ no record with ABLFL equal to 'Y' for the same parameter (PARAMCD)."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "BASE"
+    - "ABLFL:C"
+Bindings:
+- name: "$ablfl_n"
+  expression: "record_count(group=[USUBJID, PARAMCD], filter=(ABLFL == \"Y\"))"
+Check:
+  expression: >-
+    not empty(BASE) and $ablfl_n == 0
+Outcome:
+  Message: "BASE is populated but this subject has no record flagged ABLFL = 'Y' for\
+    \ this parameter; where BASE is populated, a baseline record flagged by ABLFL\
+    \ must exist for the subject and parameter."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "BASE, ABLFL"
+  Plain_Text: "Where BASE is populated for a subject and parameter, that subject must\
+    \ have a record flagged ABLFL = \"Y\" for that parameter."
+  Severity: "Error"
+  Rationale: "BASE claims a copy from a baseline record; without the record the claim\
+    \ cannot be checked and BASE can be any number."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0504"
+        Version: "1"
+      Version: "1.0"

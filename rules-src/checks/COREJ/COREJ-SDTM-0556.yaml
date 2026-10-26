@@ -1,0 +1,65 @@
+Core:
+  Id: "COREJ-SDTM-0556"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ECDOSTXT holds a number equal to zero on an EC record\
+  \ whose ECMOOD is not 'SCHEDULED', unless the record is a placebo dose (ECTRT 'PLACEBO')\
+  \ not marked as not taken (ECOCCUR other than 'N')."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EC"
+Requirements:
+  Variables:
+    All:
+    - "ECDOSTXT"
+Check:
+  expression: >-
+    num(ECDOSTXT) == 0 and ECMOOD != "SCHEDULED" and (ECTRT != "PLACEBO" or ECOCCUR == "N")
+Outcome:
+  Message: "ECDOSTXT is zero on a record that is neither scheduled nor a placebo dose;\
+    \ a dose not taken, not given or missed is represented by ECOCCUR = 'N', and a\
+    \ dose amount must not be set to zero as an alternative way of indicating it."
+Source:
+  Class: "Interventions"
+  Domain: "EC"
+  Variable: "ECDOSTXT"
+  Plain_Text: "ECDOSTXT must not hold a numeric zero on a record that is not a Scheduled\
+    \ record."
+  Severity: "Error"
+  Rationale: "The ECDOSTXT half of COREJ-SDTM-0555 (R-5.25), named in the sentence\
+    \ itself. ECDOSTXT is text (\"Dosing amounts or a range of dosing information\
+    \ collected in text form\"), so the zero is tested as the number the text reads\
+    \ as (num()): \"0\" and \"0.0\" are zero, a range such as \"200-400\" or a non-numeric\
+    \ text is not a number and is never reported. ECMOOD is the same EXEMPTION as\
+    \ in 0555, and (fix pass 2, R9c M-2) so is 0555's placebo exemption, for the same\
+    \ reason: the zero 4a forbids is a zero indicating a dose not taken, and a placebo\
+    \ zero does not. Walked: no example carries ECDOSTXT — no finding."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0556"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0556"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0556"
+        Version: "1"
+      Version: "1.0"

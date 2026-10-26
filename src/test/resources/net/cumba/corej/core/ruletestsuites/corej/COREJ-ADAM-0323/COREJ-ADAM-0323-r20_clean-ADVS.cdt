@@ -1,0 +1,39 @@
+#!RuleTest
+#test COREJ-ADAM-0323 expect=noViolation domain=ADVS
+# P20 PIN (lane P20, written before the run): column and qualifier names only -> clean.
+dataset ADVS
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL    type=Num
+col SRCDOM  type=Char
+col SRCVAR  type=Char
+col SRCSEQ  type=Num
+---
+S1 | S1-001 | SYSBP | 120 | VS | VSSTRESN | 1
+S1 | S1-001 | SYSBP | 120 | VS | VSPOSX | 1
+---
+
+dataset VS
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col VSSEQ    type=Num
+col VSTESTCD type=Char
+col VSSTRESN type=Num
+---
+S1 | VS | S1-001 | 1 | SYSBP | 120
+---
+
+dataset SUPPVS
+col STUDYID  type=Char
+col RDOMAIN  type=Char
+col USUBJID  type=Char
+col IDVAR    type=Char
+col IDVARVAL type=Char
+col QNAM     type=Char
+col QLABEL   type=Char
+col QVAL     type=Char
+---
+S1 | VS | S1-001 | VSSEQ | 1 | VSPOSX | Position Detail | LEFT ARM
+---

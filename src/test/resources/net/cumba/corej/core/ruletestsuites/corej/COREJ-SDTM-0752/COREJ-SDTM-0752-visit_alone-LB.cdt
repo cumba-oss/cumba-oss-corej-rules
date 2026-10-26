@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-0752 expect=violation domain=LB
+#note "Row 1 VISIT Week 1 with neither VISITNUM nor VISITDY -> fires; VISITDY alone (row 2) and VISITNUM (row 3) satisfy the OR"
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset LB
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col LBSEQ    type=Num
+col LBTESTCD type=Char
+col VISITNUM type=Num
+col VISIT    type=Char
+col VISITDY  type=Num
+---
+S1 | LB | S1-001 | 1 | ALB |  | Week 1 | 
+S1 | LB | S1-001 | 2 | ALB |  | Week 2 | 8
+S1 | LB | S1-001 | 3 | ALB | 3 | Week 3 | 
+---

@@ -1,0 +1,40 @@
+#!RuleTest
+#test COREJ-SDTM-1134 expect=noViolation domain=TE
+#note "SDTMIG 3.4 §7.2.2 TE Example 1 with Example Trial 1 TA: Placebo element named like its only arm -> silent. Re-id of the source rule's corpus case."
+#library standard=sdtmig version=3-4
+dataset TE class="TRIAL DESIGN" label="Trial Elements"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col ETCD    type=Char label="Element Code"
+col ELEMENT type=Char label="Description of Element"
+col TESTRL  type=Char label="Rule for Start of Element"
+col TEENRL  type=Char label="Rule for End of Element"
+col TEDUR   type=Char label="Planned Duration of Element"
+---
+EX1 | TE | SCRN | Screen  | Informed consent                                | 1 week after start of Element  | P7D
+EX1 | TE | RI   | Run-In  | Eligibility confirmed                           | 2 weeks after start of Element | P14D
+EX1 | TE | P    | Placebo | First dose of study drug, where drug is placebo | 2 weeks after start of Element | P14D
+EX1 | TE | A    | Drug A  | First dose of study drug, where drug is Drug A  | 2 weeks after start of Element | P14D
+EX1 | TE | B    | Drug B  | First dose of study drug, where drug is Drug B  | 2 weeks after start of Element | P14D
+---
+
+dataset TA class="TRIAL DESIGN" label="Trial Arms"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col ARMCD   type=Char label="Planned Arm Code"
+col ARM     type=Char label="Description of Planned Arm"
+col TAETORD type=Num  label="Planned Order of Element within Arm"
+col ETCD    type=Char label="Element Code"
+col ELEMENT type=Char label="Description of Element"
+col EPOCH   type=Char label="Epoch"
+---
+EX1 | TA | P | Placebo | 1 | SCRN | Screen  | SCREENING
+EX1 | TA | P | Placebo | 2 | RI   | Run-In  | RUN-IN
+EX1 | TA | P | Placebo | 3 | P    | Placebo | TREATMENT
+EX1 | TA | A | A       | 1 | SCRN | Screen  | SCREENING
+EX1 | TA | A | A       | 2 | RI   | Run-In  | RUN-IN
+EX1 | TA | A | A       | 3 | A    | Drug A  | TREATMENT
+EX1 | TA | B | B       | 1 | SCRN | Screen  | SCREENING
+EX1 | TA | B | B       | 2 | RI   | Run-In  | RUN-IN
+EX1 | TA | B | B       | 3 | B    | Drug B  | TREATMENT
+---

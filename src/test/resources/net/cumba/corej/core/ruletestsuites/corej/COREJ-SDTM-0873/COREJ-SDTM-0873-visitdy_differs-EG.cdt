@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-0873 expect=violation domain=EG
+#note "S1-001 visit 2 has VISITDY 8 twice and 9 once -> minority row 3 fires; S1-002 is another group"
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=3
+dataset EG
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col EGSEQ    type=Num
+col EGTESTCD type=Char
+col VISITNUM type=Num
+col VISITDY  type=Num
+---
+S1 | EG | S1-001 | 1 | QTAG | 2 | 8
+S1 | EG | S1-001 | 2 | PRAG | 2 | 8
+S1 | EG | S1-001 | 3 | RRAG | 2 | 9
+S1 | EG | S1-002 | 4 | QTAG | 2 | 9
+---

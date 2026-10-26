@@ -1,0 +1,55 @@
+Core:
+  Id: "COREJ-ADAM-0169"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a BDS dataset contains AVISIT and AVISITN and, on\
+  \ a record, AVISITN is populated while AVISIT is empty."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "AVISIT"
+    - "AVISITN"
+Check:
+  expression: >-
+    not empty(AVISITN) and empty(AVISIT)
+Outcome:
+  Message: "AVISITN is populated on this record but AVISIT is empty; AVISITN may be\
+    \ populated only on a record whose AVISIT is populated."
+  Message_Folded: "AVISIT not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: AVISITN is populated on this record\
+    \ but AVISIT is empty; AVISITN may be populated only on a record whose AVISIT\
+    \ is populated."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "AVISITN, AVISIT"
+  Plain_Text: "On a record of a BDS dataset carrying both, AVISITN must be empty wherever\
+    \ AVISIT is empty; AVISITN may be empty where AVISIT is populated."
+  Severity: "Error"
+  Rationale: "The one asymmetric pair of these tables: every other companion cell\
+    \ states \"either both must be populated or both must be null\". A family check\
+    \ written from the common wording would report every conforming record that has\
+    \ a visit but no visit number."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0169"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0169"
+        Version: "1"
+      Version: "1.0"

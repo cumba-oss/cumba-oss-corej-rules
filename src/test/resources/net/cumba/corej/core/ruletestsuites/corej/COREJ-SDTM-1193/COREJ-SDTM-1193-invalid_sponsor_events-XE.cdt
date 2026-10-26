@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-1193 expect=violation domain=XE
+#note "Class scope (D9, 0e fix pass): a sponsor-defined Events dataset is in the class scope Classes: [INTERVENTIONS, EVENTS] (no domain list names it). Row 1: 08:00 to 10:00 recorded as PT5H -> finding (the instants are 2 h apart). Row 2: PT2H for the same instants -> agrees, silent."
+#library standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset XE class=EVENTS label="Sponsor Events"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col XESEQ    type=Num  label="Sequence Number"
+col XETERM   type=Char label="Reported Term"
+col XESTDTC  type=Char label="Start Date/Time"
+col XEENDTC  type=Char label="End Date/Time"
+col XEDUR    type=Char label="Duration"
+---
+S1 | XE | S1-001 | 1 | SEIZURE | 2020-01-01T08:00 | 2020-01-01T10:00 | PT5H
+S1 | XE | S1-001 | 2 | SEIZURE | 2020-01-02T08:00 | 2020-01-02T10:00 | PT2H
+---

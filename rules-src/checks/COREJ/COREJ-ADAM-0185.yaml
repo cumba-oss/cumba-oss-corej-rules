@@ -1,0 +1,48 @@
+Core:
+  Id: "COREJ-ADAM-0185"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ASPER is populated on a BDS record with a value\
+  \ below 1."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "ASPER:N"
+Check:
+  expression: >-
+    not empty(ASPER) and ASPER < 1
+Outcome:
+  Message: "ASPER is below 1 on this record; within each APERIOD the first subperiod\
+    \ is numbered 1, so ASPER cannot be smaller than 1."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "ASPER"
+  Plain_Text: "Within each APERIOD, the first ASPER must be 1; in particular no ASPER\
+    \ may be below 1."
+  Severity: "Error"
+  Rationale: "A zero-based subperiod count is the plausible error, and it breaks the\
+    \ tie between ASPER and the ADSL PxxSw index."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0185"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0185"
+        Version: "1"
+      Version: "1.0"

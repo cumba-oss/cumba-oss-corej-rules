@@ -1,0 +1,52 @@
+Core:
+  Id: "COREJ-ADAM-0035"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when, in a design with more than one treatment period\
+  \ (a planned treatment variable other than TRT01P is present), ADSL contains the\
+  \ planned treatment variable TRTxxP of a period but neither TRxxSDT nor TRxxSDTM\
+  \ for that period."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "SUBJECT LEVEL ANALYSIS DATASET"
+Requirements:
+  Variables:
+    All:
+    - "/^TRT(?!01)\\d\\dP$/"
+Check:
+  expression: >-
+    var_exists("TRTxxP") and not var_exists("TRxxSDT") and not var_exists("TRxxSDTM")
+Outcome:
+  Message: "TRTxxP is present but neither TRxxSDT nor TRxxSDTM is; in a design with\
+    \ more than one treatment period, TRxxSDT, TRxxSDTM or both must be present for\
+    \ this period."
+Source:
+  Class: "SUBJECT LEVEL ANALYSIS DATASET"
+  Variable_or_Item: "TRxxSDT, TRxxSDTM, TRTxxP"
+  Plain_Text: "In a design with more than one treatment period (ADSL carries a TRTxxP\
+    \ other than TRT01P), every period whose TRTxxP ADSL carries — period 01 included\
+    \ — must have TRxxSDT or TRxxSDTM."
+  Severity: "Error"
+  Rationale: "In a multi-period design every period-level analysis is windowed by\
+    \ the period's start."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0035"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0035"
+        Version: "1"
+      Version: "1.0"

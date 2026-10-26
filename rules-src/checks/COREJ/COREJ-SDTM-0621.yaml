@@ -1,0 +1,66 @@
+Core:
+  Id: "COREJ-SDTM-0621"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when VSREASND is populated and VSSTAT is not 'NOT DONE',\
+  \ including when VSSTAT is empty."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "VS"
+Requirements:
+  Variables:
+    All:
+    - "VSREASND"
+    - "VSSTAT:C"
+Check:
+  expression: >-
+    not empty(VSREASND) and VSSTAT != "NOT DONE"
+Outcome:
+  Message: "VSREASND is populated but VSSTAT is not 'NOT DONE'; VSREASND describes\
+    \ why a measurement was not performed and is used in conjunction with VSSTAT when\
+    \ its value is 'NOT DONE'."
+Source:
+  Class: "Findings"
+  Domain: "VS"
+  Variable: "VSSTAT, VSREASND"
+  Plain_Text: "Where VSREASND is populated, VSSTAT must be \"NOT DONE\"."
+  Severity: "Error"
+  Rationale: "\"Used in conjunction with VSSTAT when value is \"NOT DONE\"\" pins\
+    \ the dependency: a reason for a measurement not done, on a record that does not\
+    \ say it was not done, means the two columns came from different sources. The\
+    \ converse (NOT DONE requires a reason) is not a rule: the Example 1 note hedges\
+    \ \"where a reason was collected\" and §4.5.1.2 says --REASND is populated only\
+    \ if a reason was explicitly collected. Roles (the CE 0243/0244 reading): VSREASND\
+    \ a TRIGGER read by a positive leaf, gated; VSSTAT the SUBJECT, verdict 2-1 —\
+    \ but its leaf VSSTAT != \"NOT DONE\" is not a Message_Folded trigger, so it is\
+    \ gated here and its absence beside a populated VSREASND is reported once per\
+    \ dataset by the guarded sister COREJ-SDTM-0622 (R-4.11b (e), N1)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0621"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0621"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0621"
+        Version: "1"
+      Version: "1.0"

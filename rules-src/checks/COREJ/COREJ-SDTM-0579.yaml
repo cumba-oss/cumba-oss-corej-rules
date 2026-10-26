@@ -1,0 +1,80 @@
+Core:
+  Id: "COREJ-SDTM-0579"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when EPOCH is populated and ECSTDTC has a complete date\
+  \ portion strictly inside the date range (SESTDTC to SEENDTC) of one of the subject's\
+  \ Subject Elements (SE) records whose EPOCH differs from the EC record's EPOCH."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "EC"
+Requirements:
+  Variables:
+    All:
+    - "EPOCH"
+    - "ECSTDTC"
+    - "USUBJID"
+    - "SE.EPOCH"
+    - "SE.SESTDTC"
+    - "SE.SEENDTC"
+    All_Or_None:
+    - - "USUBJID"
+      - "SE.USUBJID"
+  Datasets:
+  - "SE"
+Match_Datasets:
+- Name: "SE"
+  Keys:
+  - "USUBJID"
+Check:
+  expression: >-
+    not empty(EPOCH) and is_complete_date_part(ECSTDTC) and not empty(SE.SESTDTC) and not
+    empty(SE.SEENDTC) and date(ECSTDTC) > date(SE.SESTDTC) and date(ECSTDTC) < date(SE.SEENDTC) and
+    EPOCH != SE.EPOCH
+Outcome:
+  Message: "EPOCH differs from the EPOCH of the subject's element in SE whose dates\
+    \ contain ECSTDTC; for an intervention, EPOCH should be based on the start date/time\
+    \ of the administration (ECSTDTC)."
+Source:
+  Class: "Interventions"
+  Domain: "EC"
+  Variable: "EPOCH"
+  Plain_Text: "Where EPOCH is populated, it should be the epoch of the subject's element\
+    \ whose SE date range contains ECSTDTC — the epoch of the start of the administration."
+  Severity: "Warning"
+  Rationale: "The resolving instant the general section names; EC's own EPOCH cell\
+    \ names none (sweep EC-REF-2). Resolution through SE, as the corpus does for SV\
+    \ (CDISC-CG0218), with strict containment: an administration starting on an element\
+    \ boundary, or in an element with no end date, is not judged. Skips without SE\
+    \ (S3). The sweep proposed skipping SCHEDULED records as a judgement; §4.1.3.1\
+    \ does not, and a scheduled record's EPOCH based on its intended start is what\
+    \ the sentence asks, so no exemption is added. SDTMIG 3.2 gets no item: it has\
+    \ no §4.1.3.1 and its EC EPOCH cell names no instant (searched, both layers).\
+    \ The candidate's TAETORD half is not authored (declined, Q103): no sentence of\
+    \ any version names the instant that resolves EC's TAETORD (\"Number that gives\
+    \ the planned order of the element within the arm\", p. 108:115), and §4.1.3.1\
+    \ is about EPOCH only. Walked: the examples ship no SE, so the rule SKIPS on them\
+    \ (every example EPOCH is TREATMENT, TREATMENT 1/TREATMENT 2, or 3.2's TREATMENT\
+    \ PERIOD 1/2) — no finding."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0579"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0579"
+        Version: "1"
+      Version: "1.0"

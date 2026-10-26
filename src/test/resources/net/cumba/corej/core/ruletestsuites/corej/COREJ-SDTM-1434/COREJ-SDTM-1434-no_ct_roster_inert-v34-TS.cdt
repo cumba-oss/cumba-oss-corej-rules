@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-1434 expect=noViolation domain=TS
+#note "No published CT roster (inline Library, no published-ct-packages): valid_codelist_dates is [] on a working Library -> not empty($valid_dates) is false, the rule is inert (bound-CT doctrine). Without the guard both rows (CDISC CT 2099-01-01, 2011-06-11) would be reported, as CDISC-CG0289 does."
+#library standard=sdtmig version=3-4
+#runLevel Info
+dataset TS label="Trial Summary"
+col STUDYID type=Char
+col DOMAIN type=Char
+col TSSEQ type=Num
+col TSPARMCD type=Char
+col TSPARM type=Char
+col TSVAL type=Char
+col TSVALCD type=Char
+col TSVCDREF type=Char
+col TSVCDVER type=Char
+---
+XYZ | TS | 1 | ADDON | Added on to Existing Treatments | Y | C49488 | CDISC CT | 2099-01-01
+XYZ | TS | 2 | RANDOM | Trial is Randomized | Y | C49488 | CDISC | 2011-06-11
+---

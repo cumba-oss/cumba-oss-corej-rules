@@ -1,0 +1,48 @@
+Core:
+  Id: "COREJ-ADAM-0357"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when, within a parameter and baseline type (BASETYPE,\
+  \ where present), BASE is populated with more than one value for the same subject."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+    Exclude:
+    - "MEDICAL DEVICE BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "BASE"
+    - "USUBJID"
+    - "PARAMCD"
+Check:
+  expression: >-
+    not empty(BASE) and has_multiple_values_for(BASE, USUBJID, keep_missings=true, within=[PARAMCD,
+    BASETYPE])
+Outcome:
+  Message: "BASE takes more than one value for this subject within this parameter\
+    \ and baseline type; BASE is the baseline value for one definition of baseline\
+    \ and must be the same on every record of the subject, parameter and baseline\
+    \ type."
+Source:
+  Class: "BASIC DATA STRUCTURE except MEDICAL DEVICE BASIC DATA STRUCTURE"
+  Variable_or_Item: "BASE, BASETYPE, USUBJID, PARAMCD"
+  Plain_Text: "For a subject, parameter and baseline type, BASE must hold a single\
+    \ value."
+  Severity: "Error"
+  Rationale: "Two values of BASE under one baseline definition for one subject and\
+    \ parameter contradict the definition; the guide's Table 4.2.1.6.1 keeps one BASE\
+    \ per BASETYPE throughout (p. 63:13–34)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0357"
+        Version: "1"
+      Version: "1.0"

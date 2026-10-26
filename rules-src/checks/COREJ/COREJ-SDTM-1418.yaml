@@ -1,0 +1,48 @@
+Core:
+  Id: "COREJ-SDTM-1418"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a PCLAS record with a populated TSVAL has a TSVCDREF\
+  \ that does not name MED-RT."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TS"
+Requirements:
+  Variables:
+    All:
+    - "TSPARMCD:C"
+    - "TSVAL"
+    - "TSVCDREF:C"
+Check:
+  expression: >-
+    TSPARMCD == "PCLAS" and not empty(TSVAL) and TSVCDREF != "MED-RT"
+Outcome:
+  Message: "TSVCDREF of this PCLAS record does not name MED-RT; Appendix C1 takes\
+    \ the value of this parameter from MED-RT, and TSVCDREF names the reference terminology\
+    \ of TSVALCD."
+Source:
+  Class: "Trial Design"
+  Domain: "TS"
+  Variable: "TSVCDREF"
+  Plain_Text: "Where TSPARMCD is PCLAS and TSVAL is populated, TSVCDREF names MED-RT."
+  Severity: "Error"
+  Rationale: "The 3.3 row names MED-RT (3.3 Example 1 row 32 writes MED-RT); 3.2 names\
+    \ NDF-RT, its predecessor — COREJ-SDTM-1419. A separate entry per version because\
+    \ the terminology differs. A record with an empty TSVAL (a TSVALNF code) names\
+    \ no terminology (3.3 Example 2: no code system is specified in TSVCDREF and TSVCDVER,\
+    \ p. 396:13–14) and is not judged. Roles: TSVCDREF the SUBJECT, gated: it is Exp\
+    \ in TS, so its absence is the expected-variable presence rule's finding (verdict\
+    \ 2-1′)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1418"
+        Version: "1"
+      Version: "1.0"

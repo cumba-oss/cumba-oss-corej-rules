@@ -1,0 +1,16 @@
+#!RuleTest
+#test COREJ-SDTM-0571 expect=violation domain=EC
+#note "SDTMIG 3.4 §4.4.3.1 p. 41: a leading zero is required with decimal values less than 1 -> row 1 fires; row 2 valid."
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset EC
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col ECSEQ type=Num
+col ECTRT type=Char
+col ECELTM type=Char
+---
+S06 | EC | S06-001 | 1 | KIT 1 | PT.5H
+S06 | EC | S06-001 | 2 | KIT 1 | PT0.5H
+---

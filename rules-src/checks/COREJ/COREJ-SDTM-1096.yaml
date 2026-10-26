@@ -1,0 +1,67 @@
+Core:
+  Id: "COREJ-SDTM-1096"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AGENDY is populated, the date portions of AGENDTC\
+  \ and of the subject's RFSTDTC in DM are both complete, and AGENDY differs from\
+  \ the study day the SDTM study-day algorithm derives from them."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AG"
+Requirements:
+  Variables:
+    All:
+    - "AGENDY"
+    - "AGENDTC"
+    - "USUBJID"
+    - "DM.RFSTDTC"
+    All_Or_None:
+    - - "USUBJID"
+      - "DM.USUBJID"
+  Datasets:
+  - "DM"
+Match_Datasets:
+- Name: "DM"
+  Keys:
+  - "USUBJID"
+Bindings:
+- name: "$value_endy_algorithm"
+  expression: "dy(AGENDTC, DM.RFSTDTC)"
+Check:
+  expression: >-
+    not empty(AGENDY) and is_complete_date_part(AGENDTC) and is_complete_date_part(DM.RFSTDTC) and
+    AGENDY != $value_endy_algorithm
+Outcome:
+  Message: "AGENDY differs from the study day derived from AGENDTC and the subject's\
+    \ RFSTDTC; the study day of the end of the agent should follow the SDTM study-day\
+    \ algorithm, with no day 0."
+Source:
+  Class: "Interventions"
+  Domain: "AG"
+  Variable: "AGENDY, AGENDTC, USUBJID, DM.RFSTDTC"
+  Plain_Text: "Where AGENDTC and the subject's DM.RFSTDTC both have complete date\
+    \ portions, a populated AGENDY must equal the study day the IG's algorithm derives\
+    \ from them."
+  Severity: "Error"
+  Rationale: "As COREJ-SDTM-1095, for the end date."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1096"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1096"
+        Version: "1"
+      Version: "1.0"

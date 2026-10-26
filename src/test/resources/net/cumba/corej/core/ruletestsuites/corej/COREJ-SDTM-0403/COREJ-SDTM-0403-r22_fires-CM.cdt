@@ -1,0 +1,29 @@
+#!RuleTest
+#test COREJ-SDTM-0403 expect=violation domain=CM
+# P22 PIN (lane P22, written before the run): CMENDY with a partial CMENDTC (row 2) and for a subject with no RFSTDTC (row 3) -> 2.
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=3
+dataset CM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col CMSEQ   type=Num
+col CMTRT   type=Char
+col CMENDTC type=Char
+col CMENDY  type=Num
+---
+S1 | CM | S1-001 | 1 | A | 2020-01-05 | -5
+S1 | CM | S1-001 | 2 | B | 2020-01 | 1
+S1 | CM | S1-002 | 1 | C | 2020-01-05 | 4
+---
+
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+S1 | DM | S1-001 | 2020-01-10
+S1 | DM | S1-002 | 
+---

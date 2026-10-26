@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-0743 expect=noViolation domain=LB
+#note "LBPTFL Y with LBENDTC equal to LBDTC (row 1) or without LBENDTC (row 2); an interval collection without LBPTFL (row 3) -> silent"
+#runLevel Info
+#expectViolationCount 0
+dataset LB
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col LBSEQ    type=Num
+col LBTESTCD type=Char
+col LBPTFL   type=Char
+col LBDTC    type=Char
+col LBENDTC  type=Char
+---
+S1 | LB | S1-001 | 1 | GLUC | Y | 2003-12-15T10:00 | 2003-12-15T10:00
+S1 | LB | S1-001 | 2 | ALB | Y | 2003-12-15T10:00 | 
+S1 | LB | S1-001 | 3 | GLUC |  | 2003-12-15T10:00 | 2003-12-15T12:00
+---

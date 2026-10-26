@@ -1,0 +1,76 @@
+Core:
+  Id: "COREJ-SDTM-0992"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when, within a subject (USUBJID), the PR records ordered\
+  \ by their start date/time (PRSTDTC, records without one placed last, records with\
+  \ the same PRSTDTC ordered by PRSEQ) do not carry PRSEQ values in increasing order."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Overreporting"
+Scope:
+  Domains:
+    Include:
+    - "PR"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "PRSEQ"
+    - "PRSTDTC"
+Check:
+  expression: >-
+    not is_sorted_by(PRSEQ, by=[asc(PRSTDTC, nulls="last"), asc(PRSEQ)], within=USUBJID)
+Outcome:
+  Message: "PRSEQ is not in chronological order for this subject's PR records; the\
+    \ sequence number should be assigned to be in a consistent chronological order,\
+    \ so ordering the subject's records by PRSTDTC should also order them by PRSEQ."
+Source:
+  Class: "Interventions"
+  Domain: "PR"
+  Variable: "PRSEQ"
+  Plain_Text: "Within a subject, PRSEQ should be assigned in a consistent chronological\
+    \ order: sorted by the start date/time of the procedure, a subject's PR records\
+    \ should carry increasing PRSEQ values."
+  Severity: "Warning"
+  Rationale: "A version-only PR statement (brief lesson 6, Q99): 3.2 and 3.3 make\
+    \ PRSEQ carry chronological meaning, and AG/CM/ML's cells in 3.3 say \"May be\
+    \ any valid number\" instead, so the sentence is PR's (the 3.3 sweep's R-PR-033\
+    \ SPLIT). SDTMIG 3.4 gets no item: its cell replaces the sentence with \"May be\
+    \ any valid number\" (p. 125:21–22), so a 3.4 rule would fire on data 3.4 licenses.\
+    \ Chronological is read against PRSTDTC, the procedure's start (Inference); is_sorted_by\
+    \ (spec §6) is the engine's own target is not sorted by operator, the corpus's\
+    \ not is_sorted_by(--SEQ, by=[asc(--STDTC)], within=USUBJID) shape. A record with\
+    \ no PRSTDTC has no chronological place: the sort descriptor's placement keyword,\
+    \ set to last, puts it after every dated record of its subject, which is the order\
+    \ the IG's own 3.2 Example 3 uses (row 1 dated, PRSEQ 1; row 2 the solicited walk\
+    \ that did not occur, no date, PRSEQ 2); a sponsor who numbers an undated record\
+    \ before dated ones is reported (Executability). 2026-10-22 lane F4 (review R11b\
+    \ H1): ties on PRSTDTC kept file order, so the verdict hung on the physical row\
+    \ order, which the IG does not fix (a natural key may define a sort order, and\
+    \ PR's is STUDYID, USUBJID, PRTRT, PRSTDTC); the second key asc(PRSEQ) orders\
+    \ a tie by PRSEQ itself, so two procedures on one date are never reported for\
+    \ their file order. By reading (spec §6 is_sorted_by: each key in its own direction,\
+    \ CellOrder; not run): partial dates order part by part (2010-12 before 2010-12-05),\
+    \ so a mixed-precision pair is not a tie and is judged by that order. Roles: PRSEQ\
+    \ the SUBJECT and PRSTDTC the sort key, both gated — without PRSTDTC there is\
+    \ no order to compare against, and its absence is COREJ-SDTM-1040's finding (PRSTDTC\
+    \ is Exp, 2-1′); USUBJID the partition (Req)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0992"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0992"
+        Version: "1"
+      Version: "1.0"

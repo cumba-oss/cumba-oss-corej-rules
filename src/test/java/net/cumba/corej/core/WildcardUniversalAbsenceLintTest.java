@@ -114,7 +114,9 @@ class WildcardUniversalAbsenceLintTest
     // ⚑ 138 -> 140 (same round, catalog queue T14): PMDA-AD0012 (var_exists("*FN")) and
     // PMDA-AD1011 (var_exists("*N") / var_exists("*C")) now test the pair at column level; each
     // carries the positive anchor this test checks.
-    private static final int EXPECTED_PRESENCE_TEMPLATE_RULES = 140;
+    private static final int EXPECTED_PRESENCE_TEMPLATE_RULES = 170; // 140 -> 170, COREJ landing
+                                                                     // 2026-10-25: 30 COREJ
+                                                                     // presence-template rules
 
     /**
      * Presence-template sites whose polarity the walk cannot decide (reached through a comparison,

@@ -1,0 +1,68 @@
+Core:
+  Id: "COREJ-SDTM-1198"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --ENINT is populated and both --TPTREF and --RFTDTC\
+  \ are empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "INTERVENTIONS"
+    - "EVENTS"
+    - "FINDINGS"
+Requirements:
+  Variables:
+    All:
+    - "--ENINT"
+Check:
+  expression: >-
+    not empty(--ENINT) and empty(--TPTREF) and empty(--RFTDTC)
+Outcome:
+  Message: "--ENINT is populated but neither --TPTREF nor --RFTDTC is; --ENINT is\
+    \ the end of an assessment interval relative to the time point reference, so the\
+    \ reference must be named in --TPTREF or its date/time given in --RFTDTC."
+  Message_Folded: "--TPTREF and --RFTDTC absent or not populated in any record of\
+    \ the dataset, and at least one record meets the rest of the condition: --ENINT\
+    \ is populated but neither --TPTREF nor --RFTDTC is; --ENINT is the end of an\
+    \ assessment interval relative to the time point reference, so the reference must\
+    \ be named in --TPTREF or its date/time given in --RFTDTC."
+Source:
+  Class: "INTERVENTIONS, EVENTS, FINDINGS"
+  Domain: "ALL"
+  Variable: "--TPTREF, --RFTDTC"
+  Plain_Text: "A record whose planned end of assessment interval (--ENINT) is populated\
+    \ names the reference that end is relative to — the time point reference in --TPTREF,\
+    \ or its date/time in --RFTDTC."
+  Severity: "Error"
+  Rationale: "COREJ-SDTM-1197 for the interval's end; the IG's PP Example 3 gives\
+    \ PPENINT relative to PPRFTDTC alone (3.4 p. 274:51). Roles: --TPTREF and --RFTDTC\
+    \ the SUBJECTs, ungated with Message folded (2-1); --ENINT a TRIGGER (2-2, in\
+    \ Variables.All)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1198"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1198"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1198"
+        Version: "1"
+      Version: "1.0"

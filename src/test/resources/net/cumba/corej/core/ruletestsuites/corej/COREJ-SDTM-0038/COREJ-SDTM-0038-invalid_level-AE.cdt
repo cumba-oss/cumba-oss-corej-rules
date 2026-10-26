@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SDTM-0038 expect=violation domain=AE
+#note "Dummy MedDRA: row 1 AEDECOD Headache is a PT; row 2 Headach is not; row 3 NAUSEA upper case is a PT (case-insensitive) -> 1 (row 2)"
+# PIN (lane X01-AE, written before the run, from the Check and the IG).
+#dictionaries dummy
+#expectViolationCount 1
+dataset AE
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEDECOD type=Char
+---
+S1 | AE | S1-001 | 1 | HEADACHE | Headache
+S1 | AE | S1-001 | 2 | HEADACH | Headach
+S1 | AE | S1-001 | 3 | NAUSEA | NAUSEA
+---

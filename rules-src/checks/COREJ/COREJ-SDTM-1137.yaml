@@ -1,0 +1,68 @@
+Core:
+  Id: "COREJ-SDTM-1137"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when two Trial Disease Assessment (TD) records share\
+  \ an anchor variable (TDANCVAR) and the same offset from the anchor (TDSTOFF), compared\
+  \ as ISO 8601 durations."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TD"
+Requirements:
+  Variables:
+    All:
+    - "TDANCVAR"
+    - "TDSTOFF"
+Check:
+  expression: >-
+    not empty(TDSTOFF) and not is_unique_set([STUDYID, TDANCVAR, duration(TDSTOFF)])
+Outcome:
+  Message: "Another TD record has the same TDANCVAR and the same TDSTOFF offset; each\
+    \ pattern on one anchor should be given the offset at which it starts, so two\
+    \ patterns on one anchor need different TDSTOFF values."
+Source:
+  Class: "Trial Design"
+  Domain: "TD"
+  Variable: "TDANCVAR, TDSTOFF"
+  Plain_Text: "Anchor and offset mark where a pattern of disease assessments starts,\
+    \ so two TD records with the same anchor variable do not carry the same offset\
+    \ (compared as ISO 8601 durations)."
+  Severity: "Warning"
+  Rationale: "The offset is given so that a subsequent pattern on a shared anchor\
+    \ starts somewhere else; two patterns with the same anchor and the same offset\
+    \ start at the same point, which the offset was meant to separate. The comparison\
+    \ is by duration value (P0D and P0W are one offset; P48W and P336D too); a calendar-dependent\
+    \ duration such as P1M keys by its range and equals no point offset. The same\
+    \ offset on different anchors is legal (3.4 Example 3: ANCH1DT and ANCH2DT both\
+    \ at P0D). Both records of a pair are reported. Roles: both columns Req in TD,\
+    \ gated (verdict 2-1′); TDSTOFF the SUBJECT, TDANCVAR the KEY."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1137"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1137"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1137"
+        Version: "1"
+      Version: "1.0"

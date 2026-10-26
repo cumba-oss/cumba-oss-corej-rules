@@ -1,0 +1,13 @@
+#!RuleTest
+#test COREJ-ADAM-0011 expect=violation domain=ADSL
+#note "Fold-branch probe (BRIEF-SCENARIO lesson 2): TRT01PN blank on every record while TRT01P is populated. Both records violate (2 per IG). The fold does NOT apply: the other live leaf empty(*) (TRT01P) still varies, so per the Message_Folded mechanism (guidelines: one live leaf still varying keeps the rule per row) the rule reports per row. RE-PIN by lane X02-ADAM-SL after run 2 (first pin 1 misread the mechanism); see FOUND-WRONG FW-X02-4: this rule can never fold."
+#expectViolationCount 2
+dataset ADSL
+col STUDYID type=Char
+col USUBJID type=Char
+col TRT01P type=Char
+col TRT01PN type=Num
+---
+S1 | S1-001 | Drug A | 
+S1 | S1-002 | Drug B | 
+---

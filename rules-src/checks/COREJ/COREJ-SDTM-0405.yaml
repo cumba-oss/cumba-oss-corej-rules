@@ -1,0 +1,66 @@
+Core:
+  Id: "COREJ-SDTM-0405"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when CMDUR is populated on a record whose CMSTDTC and\
+  \ CMENDTC are both complete dates."
+Executability: "Partially Executable - Possible Overreporting"
+Scope:
+  Domains:
+    Include:
+    - "CM"
+Requirements:
+  Variables:
+    All:
+    - "CMDUR"
+    - "CMSTDTC"
+    - "CMENDTC"
+Check:
+  expression: >-
+    not empty(CMDUR) and is_complete_date(CMSTDTC) and is_complete_date(CMENDTC)
+Outcome:
+  Message: "CMDUR is populated although CMSTDTC and CMENDTC are both complete; CMDUR\
+    \ is used only when the duration was collected on the CRF and not derived from\
+    \ the start and end date/times, which can be calculated from the two dates and\
+    \ need not be submitted."
+Source:
+  Class: "Interventions"
+  Domain: "CM"
+  Variable: "CMDUR, CMSTDTC, CMENDTC"
+  Plain_Text: "CMDUR should be populated only where the duration was collected on\
+    \ the CRF and not derived from CMSTDTC and CMENDTC."
+  Severity: "Error"
+  Rationale: "Used only if is a restriction whose condition — what the CRF collected\
+    \ — is not in the data; the observable proxy is a populated CMDUR beside complete\
+    \ start and end dates (Inference). This is CM's one \"only if\" site (the Q24\
+    \ census in this file's header); it is used only if, not can … only if, so the\
+    \ ruled shape does not apply. The candidate's proxy (not empty on both dates)\
+    \ is narrowed to complete dates: a duration beside two partial dates is not derivable\
+    \ from them."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0405"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0405"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0405"
+        Version: "1"
+      Version: "1.0"

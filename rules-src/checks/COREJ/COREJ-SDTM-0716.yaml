@@ -1,0 +1,62 @@
+Core:
+  Id: "COREJ-SDTM-0716"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when LBSTRESN is populated, LBSTRESC holds a numeric\
+  \ value, and LBSTRESN does not equal that value."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "LB"
+Requirements:
+  Variables:
+    All:
+    - "LBSTRESN:N"
+    - "LBSTRESC"
+Check:
+  expression: >-
+    not empty(LBSTRESN) and is_numeric(LBSTRESC) and LBSTRESN != num(LBSTRESC)
+Outcome:
+  Message: "LBSTRESN does not equal the numeric value in LBSTRESC; LBSTRESN is copied\
+    \ in numeric format from LBSTRESC, so the two must hold the same number."
+Source:
+  Class: "Findings"
+  Domain: "LB"
+  Variable: "LBSTRESN"
+  Plain_Text: "Where LBSTRESN is populated and LBSTRESC holds a numeric value, the\
+    \ two must be equal."
+  Severity: "Error"
+  Rationale: "\"Copied in numeric format from\" makes LBSTRESN a function of LBSTRESC;\
+    \ two different numbers are one standardized result recorded twice. Both columns\
+    \ are OPERANDs read by positive leaves, gated (R-4.11); LBSTRESN != num(LBSTRESC)\
+    \ reads LBSTRESN numerically (:N, R-4.31) and passes the column-type gate through\
+    \ num(). \"3.0\" and 3.0 are one number (numeric equality), so a formatting difference\
+    \ is not reported."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0716"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0716"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0716"
+        Version: "1"
+      Version: "1.0"

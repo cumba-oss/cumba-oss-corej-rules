@@ -1,0 +1,47 @@
+Core:
+  Id: "COREJ-SDTM-1173"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when ARM equals 'Screen Failure', 'Not Assigned', 'Not\
+  \ Treated' or 'Unplanned Treatment' only when letter case is ignored."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "ARM:C"
+Check:
+  expression: >-
+    upper(ARM) in ["SCREEN FAILURE", "NOT ASSIGNED", "NOT TREATED", "UNPLANNED TREATMENT"] and ARM
+    not in ["Screen Failure", "Not Assigned", "Not Treated", "Unplanned Treatment"]
+Outcome:
+  Message: "ARM carries a reserved non-treatment value ('Screen Failure', 'Not Assigned',\
+    \ 'Not Treated' or 'Unplanned Treatment') in a letter case other than the SDTMIG's;\
+    \ ARM should spell the reserved value exactly as the SDTMIG does."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "ARM"
+  Plain_Text: "Where ARM carries one of the reserved non-treatment values, it carries\
+    \ it in the IG's spelling: Screen Failure or Not Assigned (the values SDTMIG 3.2\
+    \ reserves for ARM), or Not Treated or Unplanned Treatment (reserved for ACTARM)."
+  Severity: "Warning"
+  Rationale: "The ARM half of COREJ-SDTM-1172: a reserved value matched only when\
+    \ case is ignored is that value misspelled. 3.3 and 3.4 reserve no ARM value,\
+    \ so the entry binds 3.2 alone. Roles: ARM the SUBJECT, read in a character position\
+    \ by positive leaves only (2-2, gated)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1173"
+        Version: "1"
+      Version: "1.0"

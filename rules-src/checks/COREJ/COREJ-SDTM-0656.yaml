@@ -1,0 +1,51 @@
+Core:
+  Id: "COREJ-SDTM-0656"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the VS dataset does not contain one or more of VSORRES,\
+  \ VSORRESU, VSSTRESC, VSSTRESN, VSSTRESU, VSBLFL, VISITNUM and VSDTC."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "VS"
+Bindings:
+- name: "$dataset_variables"
+  expression: "get_column_order_from_dataset()"
+- name: "$dataset_variables_upper"
+  expression: "upper($dataset_variables)"
+- name: "$missing_expected_variables"
+  expression: "minus([\"VSORRES\", \"VSORRESU\", \"VSSTRESC\", \"VSSTRESN\", \"VSSTRESU\"\
+    , \"VSBLFL\", \"VISITNUM\", \"VSDTC\"], subtract=$dataset_variables_upper)"
+Check:
+  expression: >-
+    ds_exists("VS") and not empty($missing_expected_variables)
+Outcome:
+  Message: "VS lacks the Expected variable(s) this finding lists, out of VSORRES,\
+    \ VSORRESU, VSSTRESC, VSSTRESN, VSSTRESU, VSBLFL, VISITNUM and VSDTC; a column\
+    \ for an expected variable must still be included in the dataset when the study\
+    \ does not include the data item."
+  Output_Variables:
+  - "!$dataset_variables_upper"
+Source:
+  Class: "Findings"
+  Domain: "VS"
+  Variable: "VSORRES, VSORRESU, VSSTRESC, VSSTRESN, VSSTRESU, VSBLFL, VISITNUM, VSDTC"
+  Plain_Text: "The VS dataset must carry, as columns, VSORRES, VSORRESU, VSSTRESC,\
+    \ VSSTRESN, VSSTRESU, VSBLFL, VISITNUM and VSDTC — the eight variables the VS\
+    \ table gives Core Exp in SDTMIG 3.2 — populated or not."
+  Severity: "Error"
+  Rationale: "As COREJ-SDTM-0655, for 3.2's set: 3.2 has no VSLOBXFL and makes VSBLFL\
+    \ Expected (it is Perm from 3.3). One check cannot vary by version without Version\
+    \ ids, so the set is its own entry (DS 0331–0333)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0656"
+        Version: "1"
+      Version: "1.0"

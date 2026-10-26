@@ -1,0 +1,32 @@
+#!RuleTest
+#test COREJ-ADAM-0323 expect=noViolation domain=ADLB
+# R6 probe. As the invalid twin but SUPPLB is loaded: concat("SUPP", upper(SRCDOM)) is in $dataset_names, so the LBXXX row must be silent.
+dataset ADLB
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL    type=Num
+col SRCDOM  type=Char
+col SRCVAR  type=Char
+---
+S1 | S1-001 | AST | 11 | LB | LBXXX
+---
+
+dataset LB
+col STUDYID type=Char
+col USUBJID type=Char
+col LBTESTCD type=Char
+col LBORRES type=Char
+---
+S1 | S1-001 | ALT | 10
+---
+
+dataset SUPPLB
+col STUDYID type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col QNAM    type=Char
+col QVAL    type=Char
+---
+S1 | LB | S1-001 | LBXXX | 1
+---

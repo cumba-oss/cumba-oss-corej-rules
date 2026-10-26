@@ -1,0 +1,54 @@
+Core:
+  Id: "COREJ-ADAM-0233"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when BASEC is populated and differs from the AVALC of\
+  \ the record with ABLFL equal to 'Y' for the same subject, parameter (PARAMCD) and\
+  \ baseline type (BASETYPE, where present), including when the subject has no such\
+  \ record."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+    Exclude:
+    - "MEDICAL DEVICE BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "BASEC"
+    - "AVALC"
+    - "ABLFL:C"
+    - "USUBJID"
+    - "PARAMCD"
+Bindings:
+- name: "$baseline_avalc"
+  expression: "max(AVALC, group=[USUBJID, PARAMCD, BASETYPE], filter=(ABLFL == \"\
+    Y\"), keep_missings=true)"
+Check:
+  expression: >-
+    not empty(BASEC) and BASEC != $baseline_avalc
+Outcome:
+  Message: "BASEC differs from the AVALC of the record flagged ABLFL = 'Y' for this\
+    \ subject, parameter and baseline type, or no such record exists; BASEC must contain\
+    \ the value of AVALC copied from the baseline record."
+Source:
+  Class: "BASIC DATA STRUCTURE except MEDICAL DEVICE BASIC DATA STRUCTURE"
+  Variable_or_Item: "BASEC, AVALC, ABLFL"
+  Plain_Text: "A populated BASEC must equal the AVALC of the record flagged ABLFL\
+    \ = \"Y\" for the same subject, parameter and baseline type."
+  Severity: "Error"
+  Rationale: "The character twin of COREJ-ADAM-0232. Unlike BASE, nothing else reports\
+    \ a populated BASEC with no flagged record (p. 39:34–35 is stated for BASE only),\
+    \ so this rule keeps that case."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0233"
+        Version: "1"
+      Version: "1.0"

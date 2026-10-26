@@ -1,0 +1,58 @@
+Core:
+  Id: "COREJ-SDTM-0074"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when AE carries AETOXGR and the Define-XML external\
+  \ codelist element for AETOXGR does not name both the toxicity scale and its version."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+Check:
+  expression: >-
+    upper(varname()) == "AETOXGR" and var_exists("AETOXGR") and
+    (empty(var_external_dictionary("DEFINE")) or empty(var_external_dictionary_version("DEFINE")))
+Outcome:
+  Message: "The Define-XML does not declare both the name and the version of the toxicity\
+    \ scale used for AETOXGR; sponsors should specify the scale and version in the\
+    \ metadata through the external codelist element for AETOXGR."
+Source:
+  Class: "Events"
+  Domain: "AE"
+  Variable: "AETOXGR"
+  Plain_Text: "Where AE carries AETOXGR, the Define-XML must name the toxicity scale\
+    \ and its version for it."
+  Severity: "Warning"
+  Rationale: "Grade 3 on CTCAE v3.0 and grade 3 on a sponsor scale are different facts;\
+    \ the IG states the obligation twice, from the cell and from the assumption. Reads\
+    \ the DEFINE provider; skips where no Define-XML is supplied. As COREJ-SDTM-0057:\
+    \ no per-record trigger, the corpus's function form (R5 M5, R10-5)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0074"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0074"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0074"
+        Version: "1"
+      Version: "1.0"

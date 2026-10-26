@@ -1,0 +1,62 @@
+Core:
+  Id: "COREJ-SDTM-0548"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an informational issue when ECMOOD is 'SCHEDULED' and ECOCCUR\
+  \ is populated on the same EC record."
+Severity: "Info"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EC"
+Requirements:
+  Variables:
+    All:
+    - "ECMOOD:C"
+    - "ECOCCUR"
+Check:
+  expression: >-
+    ECMOOD == "SCHEDULED" and not empty(ECOCCUR)
+Outcome:
+  Message: "ECOCCUR is populated on a record with ECMOOD = 'SCHEDULED'; ECOCCUR records\
+    \ whether a dose occurred and is generally not applicable to a scheduled (intended)\
+    \ dose record."
+Source:
+  Class: "Interventions"
+  Domain: "EC"
+  Variable: "ECOCCUR, ECMOOD"
+  Plain_Text: "A record with ECMOOD = \"SCHEDULED\" would generally not carry an ECOCCUR\
+    \ value."
+  Severity: "Info"
+  Rationale: "ECOCCUR reports whether an administration happened; a scheduled record\
+    \ states an intent. Both columns are read by positive leaves and gated (R-4.11);\
+    \ no leaf is true on an absent column. Walked: Example 7 (all three versions)\
+    \ leaves ECOCCUR and ECPRESP empty on its three SCHEDULED rows — no finding."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0548"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0548"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0548"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,90 @@
+Core:
+  Id: "COREJ-SDTM-1500"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the value of DOMAIN differs from the first two characters\
+  \ of the dataset name."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Exclude:
+    - "SUPP--"
+    - "SQ--"
+    - "RELREC"
+    - "RELREF"
+    - "POOLDEF"
+    - "AP--"
+    - "APRELSUB"
+    - "AE"
+    - "AG"
+    - "CE"
+    - "CM"
+    - "DS"
+    - "EC"
+    - "EG"
+    - "EX"
+    - "LB"
+    - "MH"
+    - "PE"
+    - "PR"
+    - "SU"
+    - "VS"
+Requirements:
+  Variables:
+    All:
+    - "DOMAIN"
+Check:
+  expression: >-
+    upper(prefix(ds_name(), 2)) != upper(DOMAIN)
+Outcome:
+  Message: "DOMAIN differs from the domain code the dataset is named by; the 2-character\
+    \ domain code is used both as the dataset name and as the value of DOMAIN, so\
+    \ DOMAIN must equal the first two characters of the dataset name."
+Source:
+  Domain: "ALL except SUPP--, SQ--, RELREC, RELREF, POOLDEF, AP--, APRELSUB, AE, AG,\
+    \ CE, CM, DS, EC, EG, EX, LB, MH, PE, PR, SU, VS"
+  Variable: "DOMAIN"
+  Plain_Text: "The value of DOMAIN is the 2-character domain code by which the dataset\
+    \ is named (the first two characters of the dataset name, so a split dataset keeps\
+    \ its parent code)."
+  Severity: "Error"
+  Rationale: "§2.2 makes one code serve as the dataset name and as the value of DOMAIN,\
+    \ so a record whose DOMAIN names another domain is filed under the wrong code\
+    \ — every RELREC and SUPP-- link that keys on RDOMAIN then misses it. The first\
+    \ two characters of the name are compared because §4.1.7 keeps the parent code\
+    \ in a split dataset (e.g. QSCG). The relationship and supplemental datasets carry\
+    \ RDOMAIN, not a code of their own, and are excluded with the Associated Persons\
+    \ datasets, which SDTMIG 3.2–3.4 do not define. The per-domain instances COREJ-SDTM-0031,\
+    \ COREJ-SDTM-1070, COREJ-SDTM-0230, COREJ-SDTM-0371, COREJ-SDTM-0300, COREJ-SDTM-0540,\
+    \ COREJ-SDTM-0834, COREJ-SDTM-0460, COREJ-SDTM-0700, COREJ-SDTM-0129, COREJ-SDTM-0780,\
+    \ COREJ-SDTM-0990, COREJ-SDTM-0900, COREJ-SDTM-0601 keep their own rules and are\
+    \ related, not retired (each states the constraint for its domain with its own\
+    \ cell); their domains are excluded here. Roles: DOMAIN the SUBJECT, (2-2, in\
+    \ Variables.All: every SDTM domain dataset carries it as Req)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1500"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1500"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1500"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-0739 expect=noViolation domain=LB
+#note "SDTMIG 3.4 §4.4.2 (pp. 39-40) precision table (fractional seconds to year only), the unknown-month form 2003---15 and start/end intervals of the uncertainty table -> silent"
+#runLevel Info
+#expectViolationCount 0
+dataset LB
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col LBSEQ    type=Num
+col LBTESTCD type=Char
+col LBDTC    type=Char
+col LBENDTC  type=Char
+col LBRFTDTC type=Char
+---
+S1 | LB | S1-001 | 1 | ALB | 2003-12-15T13:14:17.123 | 2003-12-15T13:14:17 | 2003-12-15T13:14
+S1 | LB | S1-001 | 2 | ALB | 2003-12-15T13 | 2003-12-15 | 2003-12
+S1 | LB | S1-001 | 3 | ALB | 2003 | 2003---15 | 
+S1 | LB | S1-001 | 4 | ALB | 2003-12-15T10:00/2003-12-15T10:30 | 2003-01-01/2003-02-15 | 2003-12-01/2003-12-10
+---

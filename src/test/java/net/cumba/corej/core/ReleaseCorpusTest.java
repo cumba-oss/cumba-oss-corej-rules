@@ -16,6 +16,7 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 /**
  * The release boundary: {@code target/rules-release/} is {@code target/rules/} minus the
@@ -65,6 +66,19 @@ class ReleaseCorpusTest
     private static final int MIN_RELEASE_PACKAGES = 30;
 
     private static final String UNRELEASED_PREFIX = CorpusPaths.UNRELEASED_FAMILY + "-";
+
+    /** The coreJ-authored family, which ships (catalog {@code Q142}). */
+    private static final String COREJ_FAMILY = "COREJ";
+
+    /**
+     * Floor on the {@code COREJ} packages the release tree must carry. ⭐ Policy, catalog
+     * {@code Q142} (meta PLAN-corej-family-landing §2.3): the {@code COREJ} family ships — the
+     * release tree is "all minus DRAFT", so nothing has to include it, and that is exactly why a
+     * positive guard is owed: a family that silently stopped landing would leave every exclusion
+     * assertion above green. The landing set targets five standard versions (ADaMIG 1.2 / 1.3,
+     * SDTMIG 3.2 / 3.3 / 3.4), one package each; a release carrying fewer has lost a target.
+     */
+    private static final int MIN_COREJ_PACKAGES = 5;
 
     private static List<Path> packagesIn(Path aFolder) throws IOException
     {
@@ -193,6 +207,142 @@ class ReleaseCorpusTest
                 "the release corpus holds " + expected.size() + " packages, below the floor of "
                         + MIN_RELEASE_PACKAGES + " — a partial or mis-resolved tree, not a"
                         + " release");
+    }
+
+
+    /**
+     * ⭐ The positive half of the boundary (catalog {@code Q142}): the {@code COREJ} family is
+     * released — at least {@link #MIN_COREJ_PACKAGES} {@code rules-corej-*} packages, declared as
+     * family {@code COREJ} by the release manifest, and every {@code COREJ} rule id of the full
+     * corpus reaches a released package. An id that is generated but not released, or a release
+     * tree without the family, reds here rather than shipping quietly without it.
+     */
+    @Test
+    void theCorejFamilyIsReleased() throws IOException
+    {
+        assertEquals(List.of(),
+                corejReleaseProblems(CorpusPaths.rules(), CorpusPaths.releaseRules()),
+                "the " + COREJ_FAMILY + " family must ship (catalog Q142)");
+    }
+
+
+    /**
+     * The planted control of {@link #theCorejFamilyIsReleased()}: a release tree that lost enough
+     * {@code rules-corej-*} packages to fall one below {@link #MIN_COREJ_PACKAGES} (whatever the
+     * current count — the floor is a policy, not the measured population), and a corpus carrying a
+     * {@code COREJ} id no released package holds, each red — and the real trees pass, so a check
+     * that reds everything fails too. The planted tree holds copies, not symbolic links (Windows
+     * refuses links without a privilege).
+     */
+    @Test
+    void theCorejReleaseCheckRedsAPlantedLoss(@TempDir Path aTemp) throws IOException
+    {
+        Path release = CorpusPaths.releaseRules();
+        Path lost = Files.createDirectory(aTemp.resolve("release-below-the-floor"));
+        long corejCount = packagesIn(release).stream()
+                .filter(p -> p.getFileName().toString().startsWith(corejFilePrefix())).count();
+        long toDrop = corejCount - MIN_COREJ_PACKAGES + 1;
+        assertTrue(toDrop >= 1 && toDrop <= corejCount,
+                "no " + corejFilePrefix() + "* package to drop (" + corejCount + " released)");
+        String dropped = null;
+        long droppedSoFar = 0;
+        for (Path p : packagesIn(release))
+        {
+            String n = p.getFileName().toString();
+            if (droppedSoFar < toDrop && n.startsWith(corejFilePrefix()))
+            {
+                dropped = n;
+                droppedSoFar++;
+                continue;
+            }
+            Files.copy(p, lost.resolve(n));
+        }
+        Files.copy(release.resolve("packages.json"), lost.resolve("packages.json"));
+        String droppedName = dropped;
+        List<String> lostProblems = corejReleaseProblems(CorpusPaths.rules(), lost);
+        assertTrue(lostProblems.stream().anyMatch(p -> p.contains("below the floor")),
+                "a release tree one " + COREJ_FAMILY + " package below the floor must red it: "
+                        + lostProblems);
+        assertTrue(lostProblems.stream().anyMatch(p -> p.contains(droppedName)),
+                "the manifest still declaring the dropped " + droppedName + " must red: "
+                        + lostProblems);
+
+        Path full = Files.createDirectory(aTemp.resolve("full-with-an-unreleased-id"));
+        Files.writeString(full.resolve(corejFilePrefix() + "planted.json"),
+                "{\"rules\":{\"COREJ-PLANT-9999\":{}}}", UTF_8);
+        List<String> idProblems = corejReleaseProblems(full, release);
+        assertTrue(idProblems.stream().anyMatch(p -> p.contains("COREJ-PLANT-9999")),
+                "a COREJ id that reaches no released package must red: " + idProblems);
+    }
+
+
+    private static String corejFilePrefix()
+    {
+        return "rules-" + COREJ_FAMILY.toLowerCase(java.util.Locale.ROOT) + "-";
+    }
+
+
+    /**
+     * Every way {@code aRelease} fails to ship the {@code COREJ} family of {@code aFull}: fewer
+     * than {@link #MIN_COREJ_PACKAGES} {@code rules-corej-*} package files, a manifest that does
+     * not declare exactly those files as family {@code COREJ}, no {@code COREJ} id released, or a
+     * {@code COREJ} id of the full corpus that reaches no released package.
+     */
+    static List<String> corejReleaseProblems(Path aFull, Path aRelease) throws IOException
+    {
+        List<String> problems = new ArrayList<>();
+        String filePrefix = corejFilePrefix();
+        Set<String> declared = new TreeSet<>();
+        for (RulePackageManifest.Entry e : RulePackageManifest.load(aRelease).packages())
+        {
+            if (COREJ_FAMILY.equals(e.family()))
+            {
+                declared.add(e.file());
+            }
+        }
+        Set<String> onDisk = new TreeSet<>(
+                namesIn(aRelease).stream().filter(n -> n.startsWith(filePrefix)).toList());
+        if (onDisk.size() < MIN_COREJ_PACKAGES)
+        {
+            problems.add("the release tree carries " + onDisk.size() + " " + filePrefix
+                    + "* packages, below the floor of " + MIN_COREJ_PACKAGES + ": " + onDisk);
+        }
+        if (!onDisk.equals(declared))
+        {
+            problems.add("the release manifest declares " + declared + " as family " + COREJ_FAMILY
+                    + " but the tree carries " + onDisk);
+        }
+        Set<String> released = corejIdsIn(aRelease);
+        if (released.isEmpty())
+        {
+            problems.add("no " + COREJ_FAMILY + " rule id reaches the release tree");
+        }
+        Set<String> missing = new TreeSet<>(corejIdsIn(aFull));
+        missing.removeAll(released);
+        if (!missing.isEmpty())
+        {
+            problems.add(missing.size() + " " + COREJ_FAMILY
+                    + " rule(s) of the corpus reach no released package: " + missing);
+        }
+        return problems;
+    }
+
+
+    private static Set<String> corejIdsIn(Path aFolder) throws IOException
+    {
+        Set<String> ids = new TreeSet<>();
+        for (Path pkg : packagesIn(aFolder))
+        {
+            JsonNode rules = JSON.readTree(Files.readString(pkg, UTF_8)).path("rules");
+            for (java.util.Map.Entry<String, JsonNode> rule : rules.properties())
+            {
+                if (rule.getKey().startsWith(COREJ_FAMILY + "-"))
+                {
+                    ids.add(rule.getKey());
+                }
+            }
+        }
+        return ids;
     }
 
 

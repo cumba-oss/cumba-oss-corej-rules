@@ -1,0 +1,47 @@
+Core:
+  Id: "COREJ-SDTM-0635"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when the Define-XML describes VSTOX or VSTOXGR and its\
+  \ external codelist element does not name both the toxicity scale and its version."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "VS"
+Check:
+  expression: >-
+    upper(varname()) in ["VSTOX", "VSTOXGR"] and not empty(var_name("DEFINE")) and
+    (empty(var_external_dictionary("DEFINE")) or empty(var_external_dictionary_version("DEFINE")))
+Outcome:
+  Message: "The Define-XML does not declare both the name and the version of the toxicity\
+    \ scale used for this variable (VSTOX or VSTOXGR); the sponsor is expected to\
+    \ provide them through the external codelist element in the Define-XML document."
+Source:
+  Class: "Findings"
+  Domain: "VS"
+  Variable: "VSTOX, VSTOXGR"
+  Plain_Text: "Where the Define-XML describes VSTOX or VSTOXGR, its external codelist\
+    \ element should name the toxicity scale and its version."
+  Severity: "Warning"
+  Rationale: "Grade 2 on two versions of a toxicity scale can be different facts;\
+    \ the IG names the exact carrier. One rule over both variables, one finding per\
+    \ variable (R-5.25 reason 2). Guarded on the variable being described in the Define-XML\
+    \ at all (the COREJ-SDTM-0114 guard): a variable missing from the Define is a\
+    \ different defect. Execution path: the Check reads no data column — only cursor-form\
+    \ var_*(\"DEFINE\") accessors of the current variable — so it runs on the variable-level\
+    \ path, which SKIPS without a Define-XML (lane P20's P20-1, relay 1). The skip\
+    \ is exact: with no Define-XML there is no declaration to test. One rule; no Define-free\
+    \ twin (Q117, wave-1 lesson 4 withdrawn)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0635"
+        Version: "1"
+      Version: "1.0"

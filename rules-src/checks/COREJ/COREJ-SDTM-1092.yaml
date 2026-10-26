@@ -1,0 +1,61 @@
+Core:
+  Id: "COREJ-SDTM-1092"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AGDOSE is populated and AGDOSU is empty or absent\
+  \ on an AG record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AG"
+Requirements:
+  Variables:
+    All:
+    - "AGDOSE"
+Check:
+  expression: >-
+    not empty(AGDOSE) and empty(AGDOSU)
+Outcome:
+  Message: "AGDOSE is populated but AGDOSU is empty; AGDOSU holds the units for AGDOSE,\
+    \ so a dose amount must carry its unit."
+  Message_Folded: "AGDOSU absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: AGDOSE is populated but\
+    \ AGDOSU is empty; AGDOSU holds the units for AGDOSE, so a dose amount must carry\
+    \ its unit."
+Source:
+  Class: "Interventions"
+  Domain: "AG"
+  Variable: "AGDOSU, AGDOSE"
+  Plain_Text: "Where AGDOSE is populated, AGDOSU must be populated."
+  Severity: "Error"
+  Rationale: "AGDOSU's cell names AGDOSE's unit as its content (Q80: a definition\
+    \ that presupposes another variable carries a requirement on it); an amount with\
+    \ no unit cannot be summed or compared, and AG Example 1 doses the same allergen\
+    \ at 250, 1000 and 2000 SQ-u/mL. AGDOSTXT is not carried. Its own cell says \"\
+    Units may be stored in AGDOSU\" — a permission — so the counterpart's --DOSTXT\
+    \ arm reports a text dose the IG licenses. No --DOSTOT arm: AG's AGDOSU cell names\
+    \ only AGDOSE and AGDOSTXT, and Assumption 5b says --DOSTOT would generally not\
+    \ be used (COREJ-SDTM-1077), unlike CM's 0395. Roles: AGDOSE a TRIGGER read by\
+    \ a positive leaf, gated; AGDOSU the SUBJECT, verdict 2-1 (Q91 D1), its leaf empty(AGDOSU)\
+    \ a live fold trigger — read ungated, Message folded reports its absence once\
+    \ per dataset (R-4.11c)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1092"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1092"
+        Version: "1"
+      Version: "1.0"

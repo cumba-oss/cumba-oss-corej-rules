@@ -1,0 +1,28 @@
+#!RuleTest
+#test COREJ-SDTM-0746 expect=noViolation domain=LB
+#note "SDTMIG 3.4 §4.4.4: day 1 is the reference date, the day before is -1; a partial LBDTC is not judged here -> silent"
+#runLevel Info
+#expectViolationCount 0
+dataset LB
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col LBSEQ    type=Num
+col LBTESTCD type=Char
+col LBDTC    type=Char
+col LBDY     type=Num
+---
+S1 | LB | S1-001 | 1 | ALB | 1999-06-20 | -1
+S1 | LB | S1-001 | 2 | ALB | 1999-06-21 | 1
+S1 | LB | S1-001 | 3 | ALB | 1999-06-22 | 2
+S1 | LB | S1-001 | 4 | ALB | 1999-06 | 5
+---
+dataset DM
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col RFSTDTC  type=Char
+col RFXSTDTC type=Char
+---
+S1 | DM | S1-001 | 1999-06-21 | 1999-06-21
+---

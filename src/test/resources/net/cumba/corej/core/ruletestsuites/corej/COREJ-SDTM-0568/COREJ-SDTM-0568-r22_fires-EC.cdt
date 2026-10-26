@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SDTM-0568 expect=violation domain=EC
+# P22 PIN (lane P22, written before the run): Row 2: PERFORMED, taken, ECSTDTC only, no ECDUR -> 1. Not: row 3 (ECDUR given), row 4 (ECOCCUR N), row 5 (SCHEDULED).
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset EC
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col ECSEQ   type=Num
+col ECTRT   type=Char
+col ECMOOD  type=Char
+col ECOCCUR type=Char
+col ECSTDTC type=Char
+col ECENDTC type=Char
+col ECDUR   type=Char
+---
+S1 | EC | S1-001 | 1 | DRUG W | PERFORMED | Y | 2020-01-01 | 2020-01-01 | 
+S1 | EC | S1-001 | 2 | DRUG W | PERFORMED | Y | 2020-01-02 |  | 
+S1 | EC | S1-001 | 3 | DRUG W | PERFORMED | Y | 2020-01-03 |  | PT1H
+S1 | EC | S1-001 | 4 | DRUG W | PERFORMED | N | 2020-01-04 |  | 
+S1 | EC | S1-001 | 5 | DRUG W | SCHEDULED |  | 2020-01-05 |  | 
+---

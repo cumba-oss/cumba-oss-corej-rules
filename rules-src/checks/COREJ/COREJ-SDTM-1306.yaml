@@ -1,0 +1,67 @@
+Core:
+  Id: "COREJ-SDTM-1306"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ACTARMCD is populated and is not a ARMCD value of\
+  \ the Trial Arms (TA) dataset, in a study whose arms each have at most one branch\
+  \ element in TA."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "ACTARMCD"
+    - "TA.ARMCD"
+  Datasets:
+  - "TA"
+Bindings:
+- name: "$ta_armcd"
+  expression: "distinct(ARMCD, domain=\"TA\")"
+- name: "$ta_branch_rows"
+  expression: "record_count(domain=\"TA\", filter=(not empty(TABRANCH)))"
+- name: "$ta_branch_arms"
+  expression: "distinct(ARMCD, domain=\"TA\", filter=(not empty(TABRANCH) and not\
+    \ empty(ARMCD)))"
+Check:
+  expression: >-
+    not empty(ACTARMCD) and $ta_branch_rows <= count($ta_branch_arms) and ACTARMCD not in $ta_armcd
+Outcome:
+  Message: "ACTARMCD is not a ARMCD value of the Trial Arms (TA) dataset; outside\
+    \ multistage arm assignment, ACTARMCD must be an arm of TA, or be empty with the\
+    \ reason in ARMNRS."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "ACTARMCD"
+  Plain_Text: "A populated ACTARMCD (the actual arm code) is a ARMCD value of the\
+    \ Trial Arms dataset, except in a study that uses multistage arm assignment."
+  Severity: "Error"
+  Rationale: "ACTARMCD names an arm, and the arms are what TA defines; a value TA\
+    \ does not hold is an arm the study does not have. In 3.3/3.4 a subject outside\
+    \ the planned arms has ACTARMCD empty and ARMNRS populated, so no value is exempt\
+    \ — the pilot study's 52 screen failures with ACTARMCD Scrnfail are reported here\
+    \ (comparison run 2026-10-23). This closes the TA-membership check COREJ-SDTM-0004\
+    \ defers to. Roles: ACTARMCD the SUBJECT, read by positive leaves (2-2, gated);\
+    \ TA.ARMCD the KEY of the TA set."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1306"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1306"
+        Version: "1"
+      Version: "1.0"

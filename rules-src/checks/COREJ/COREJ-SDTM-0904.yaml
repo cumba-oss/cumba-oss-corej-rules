@@ -1,0 +1,46 @@
+Core:
+  Id: "COREJ-SDTM-0904"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable of the SU dataset is one of SUMETHOD,\
+  \ SURSTIND, SURSTMOD, RPHASE, RPPLDY, RPPLSTDY, RPPLENDY, SURPDY, SURPSTDY or SURPENDY."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SU"
+Check:
+  expression: >-
+    upper(varname()) in ["SUMETHOD", "SURSTIND", "SURSTMOD", "RPHASE", "RPPLDY", "RPPLSTDY",
+    "RPPLENDY", "SURPDY", "SURPSTDY", "SURPENDY"]
+Outcome:
+  Message: "This variable is one of SUMETHOD, SURSTIND, SURSTMOD, RPHASE, RPPLDY,\
+    \ RPPLSTDY, RPPLENDY, SURPDY, SURPSTDY and SURPENDY; these SDTM variables are\
+    \ defined for nonclinical (SEND) studies and must never be used in SDTM-based\
+    \ data for human clinical trials, so the column must be removed."
+Source:
+  Class: "Interventions"
+  Domain: "SU"
+  Variable: "SUMETHOD, SURSTIND, SURSTMOD, RPHASE, RPPLDY, RPPLSTDY, RPPLENDY, SURPDY,\
+    \ SURPSTDY, SURPENDY"
+  Plain_Text: "The SU dataset must not contain SUMETHOD, SURSTIND, SURSTMOD, RPHASE,\
+    \ RPPLDY, RPPLSTDY, RPPLENDY, SURPDY, SURPSTDY or SURPENDY."
+  Severity: "Error"
+  Rationale: "Separated from COREJ-SDTM-0903 because the ten names are on 3.4's never-use\
+    \ list only: SDTMIG 3.3's §2.7 names none of them as never-use — it lists --METHOD\
+    \ (Interventions) among the variables not evaluated for use in human clinical\
+    \ trials (COREJ-SDTM-0905) and has no --RSTIND, --RSTMOD or reproductive-phase\
+    \ variable. One list over both versions would assert in 3.3 a prohibition 3.3\
+    \ does not state (the COREJ-SDTM-0375 split). The extraction's sketch named --NOMDY/--NOMLBL/--DETECT\
+    \ in the same list; those are 0903's."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0904"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,54 @@
+Core:
+  Id: "COREJ-ADAM-0009"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ADSL contains a coded variable and its numeric companion\
+  \ (the same name with a final N) and, on a record where both are populated, the\
+  \ coded value corresponds to more than one numeric value across ADSL or the numeric\
+  \ value to more than one coded value."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "SUBJECT LEVEL ANALYSIS DATASET"
+Check:
+  expression: >-
+    not empty(*) and not empty(*N) and (has_multiple_values_for(*, *N) or
+    has_multiple_values_for(*N, *))
+Outcome:
+  Message: "The coded variable (*) and its numeric companion (*N) are not one-to-one:\
+    \ among the records where both are populated, this record's value of one corresponds\
+    \ to more than one value of the other; each value of * must map to exactly one\
+    \ value of *N and each value of *N to exactly one value of *."
+Source:
+  Class: "SUBJECT LEVEL ANALYSIS DATASET"
+  Variable_or_Item: "SITEGRyN/SITEGRy, REGIONyN/REGIONy, AGEGRyN/AGEGRy, RACEGRyN/RACEGRy,\
+    \ TRTxxPN/TRTxxP, TRTxxAN/TRTxxA, TRTSEQPN/TRTSEQP, TRTSEQAN/TRTSEQA, TRxxPGyN/TRxxPGy,\
+    \ TRxxAGyN/TRxxAGy, TSEQPGyN/TSEQPGy, TSEQAGyN/TSEQAGy, TRCMPGyN/TRCMPGy, DTHCAUSN/DTHCAUS,\
+    \ DTHCGRyN/DTHCGRy, STRATARN/STRATAR, STRATwRN/STRATwR, STRATAVN/STRATAV, STRATwVN/STRATwV,\
+    \ and every other ADSL coded variable with an N companion"
+  Plain_Text: "Where an ADSL coded variable and its N companion are both present,\
+    \ each value of one must correspond to exactly one value of the other, over the\
+    \ records on which both are populated."
+  Severity: "Error"
+  Rationale: "The numeric companion exists to order or code its character variable;\
+    \ a code that maps to two labels makes every table sorted by it ambiguous."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0009"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0009"
+        Version: "1"
+      Version: "1.0"

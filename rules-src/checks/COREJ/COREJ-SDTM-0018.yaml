@@ -1,0 +1,57 @@
+Core:
+  Id: "COREJ-SDTM-0018"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when EGEVAL is populated and EGDRVFL is 'Y'."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EG"
+Requirements:
+  Variables:
+    All:
+    - "EGEVAL"
+    - "EGDRVFL:C"
+Check:
+  expression: >-
+    not empty(EGEVAL) and EGDRVFL == "Y"
+Outcome:
+  Message: "EGEVAL is populated on a derived record (EGDRVFL = 'Y'); EGEVAL should\
+    \ be empty on derived records, since it applies only to subjective results."
+Source:
+  Class: "Findings"
+  Domain: "EG"
+  Variable: "EGEVAL, EGDRVFL"
+  Plain_Text: "EGEVAL must not be populated where EGDRVFL = \"Y\"."
+  Severity: "Warning"
+  Rationale: "A derived result has no human evaluator, so an evaluator role on one\
+    \ is a contradiction in the record."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0018"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0018"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0018"
+        Version: "1"
+      Version: "1.0"

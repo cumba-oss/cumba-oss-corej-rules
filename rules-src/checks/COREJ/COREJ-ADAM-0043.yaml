@@ -1,0 +1,53 @@
+Core:
+  Id: "COREJ-ADAM-0043"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when ADSL contains RANDDT, RANDFL is 'Y' and RANDDT\
+  \ is empty."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "SUBJECT LEVEL ANALYSIS DATASET"
+Requirements:
+  Variables:
+    All:
+    - "RANDFL:C"
+    - "RANDDT"
+Check:
+  expression: >-
+    RANDFL == "Y" and empty(RANDDT)
+Outcome:
+  Message: "RANDDT is empty for a subject whose RANDFL is 'Y'; a randomized subject\
+    \ should have a randomization date in RANDDT."
+  Message_Folded: "RANDDT not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: RANDDT is empty for a subject whose\
+    \ RANDFL is 'Y'; a randomized subject should have a randomization date in RANDDT."
+Source:
+  Class: "SUBJECT LEVEL ANALYSIS DATASET"
+  Variable_or_Item: "RANDFL, RANDDT"
+  Plain_Text: "Where RANDFL is Y, RANDDT should be populated."
+  Severity: "Warning"
+  Rationale: "Q29's flag-versus-date shape, admitted to the class: the flag asserts\
+    \ an event and the date records it, so a flagged subject with no date is one fact\
+    \ missing its other half."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0043"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0043"
+        Version: "1"
+      Version: "1.0"

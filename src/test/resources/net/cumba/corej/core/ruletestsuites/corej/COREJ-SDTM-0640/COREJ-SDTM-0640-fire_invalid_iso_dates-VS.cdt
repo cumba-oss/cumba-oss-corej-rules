@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-0640 expect=violation domain=VS
+#note "Row 2: VSDTC month 13; row 3: VSRFTDTC with a space instead of T. Not ISO 8601 (SDTMIG 3.4 VSDTC / VSRFTDTC)."
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=3
+dataset VS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col VSSEQ type=Num
+col VSTESTCD type=Char
+col VSDTC type=Char
+col VSRFTDTC type=Char
+---
+ABC | VS | ABC-001-001 | 1 | SYSBP | 1999-06-19T08:45 | 1999-06-19T08:30
+ABC | VS | ABC-001-001 | 2 | SYSBP | 1999-13-45 | 
+ABC | VS | ABC-001-001 | 3 | SYSBP | 1999-06-19 | 1999-06-19 08:45
+---

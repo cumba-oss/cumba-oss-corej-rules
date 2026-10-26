@@ -1,0 +1,61 @@
+Core:
+  Id: "COREJ-SDTM-0847"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EGSTRESN is populated, EGSTRESC holds a numeric\
+  \ value, and EGSTRESN does not equal the numeric value of EGSTRESC."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EG"
+Requirements:
+  Variables:
+    All:
+    - "EGSTRESN:N"
+    - "EGSTRESC"
+Check:
+  expression: >-
+    not empty(EGSTRESN) and is_numeric(EGSTRESC) and EGSTRESN != num(EGSTRESC)
+Outcome:
+  Message: "EGSTRESN does not equal the numeric value of EGSTRESC; EGSTRESN is copied\
+    \ in numeric format from EGSTRESC, so the two must agree."
+Source:
+  Class: "Findings"
+  Domain: "EG"
+  Variable: "EGSTRESN"
+  Plain_Text: "Where EGSTRESN is populated and EGSTRESC holds a numeric value, EGSTRESN\
+    \ must equal that value."
+  Severity: "Error"
+  Rationale: "\"Copied … from\" states an equality: two standard-result columns that\
+    \ disagree give two answers to one measurement. num(EGSTRESC) reads the text as\
+    \ a number, so \"0.221\" and 0.221 compare equal. Both columns are OPERANDs read\
+    \ by positive leaves and gated; EGSTRESN is read numerically (:N, R-4.31). VS\
+    \ COREJ-SDTM-0615 and LB 0716 are the same shape."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0847"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0847"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0847"
+        Version: "1"
+      Version: "1.0"

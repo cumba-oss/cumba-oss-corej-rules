@@ -1,0 +1,58 @@
+Core:
+  Id: "COREJ-ADAM-0189"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ASPERC is populated on a BDS record and equals none\
+  \ of the subject's ADSL PxxSw values."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "ASPERC"
+    All_Or_None:
+    - - "USUBJID"
+      - "ADSL.USUBJID"
+  Datasets:
+  - "ADSL"
+Match_Datasets:
+- Name: "ADSL"
+  Keys:
+  - "USUBJID"
+Check:
+  expression: >-
+    not empty(ASPERC) and ASPERC not in colref(find_vars("ADSL.PxxSw"))
+Outcome:
+  Message: "The value of ASPERC matches none of this subject's PxxSw subperiod descriptions\
+    \ in ADSL; a populated ASPERC must be one of them."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "ASPERC, ADSL PxxSw"
+  Plain_Text: "A populated ASPERC must equal the value of one of the PxxSw variables\
+    \ of the subject's ADSL record."
+  Severity: "Error"
+  Rationale: "The values sibling of the names rule (COREJ-ADAM-0186); the two cells\
+    \ differ by the word names."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0189"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0189"
+        Version: "1"
+      Version: "1.0"

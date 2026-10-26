@@ -1,0 +1,78 @@
+Core:
+  Id: "COREJ-SDTM-0857"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EGLOBXFL is 'Y' and EGDTC is after the subject's\
+  \ RFXSTDTC in DM, or EGDTC and RFXSTDTC both carry a time to the minute and record\
+  \ the same date and time; a date with no time on the day of RFXSTDTC is not reported,\
+  \ and a partial date is reported only when every date it covers is after RFXSTDTC."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "EG"
+Requirements:
+  Variables:
+    All:
+    - "EGLOBXFL:C"
+    - "EGDTC:C"
+    - "USUBJID"
+    - "DM.RFXSTDTC:C"
+    All_Or_None:
+    - - "USUBJID"
+      - "DM.USUBJID"
+  Datasets:
+  - "DM"
+Match_Datasets:
+- Name: "DM"
+  Keys:
+  - "USUBJID"
+Check:
+  expression: >-
+    EGLOBXFL == "Y" and not empty(EGDTC) and not empty(DM.RFXSTDTC) and (date(EGDTC) >
+    date(DM.RFXSTDTC) or EGDTC =~ /T\\d{2}:\\d{2}/ and DM.RFXSTDTC =~ /T\\d{2}:\\d{2}/ and
+    date(EGDTC) == date(DM.RFXSTDTC))
+Outcome:
+  Message: "EGLOBXFL is 'Y' on a record dated after the subject's first study-treatment\
+    \ date/time (RFXSTDTC), or at the same date and time; EGLOBXFL identifies the\
+    \ last non-missing value prior to RFXSTDTC, so the flagged record must precede\
+    \ it."
+Source:
+  Class: "Findings"
+  Domain: "EG"
+  Variable: "EGLOBXFL, EGDTC"
+  Plain_Text: "A record flagged EGLOBXFL = \"Y\" must not be dated after the subject's\
+    \ first exposure to study treatment (DM.RFXSTDTC), nor at the same date and time."
+  Severity: "Error"
+  Rationale: "The flag's definition names its own boundary, and the boundary is a\
+    \ DM variable; a post-exposure ECG flagged pre-exposure inverts every change-from-baseline\
+    \ derivation. VS COREJ-SDTM-0630's shape as fixed in pass 3A (and PE 0830's):\
+    \ under date() a date-only value is complete and equals a datetime on the same\
+    \ day, so the comparison is strict (>), and equality is judged only where both\
+    \ values carry a time to the minute. By reading, not measured: a time with seconds\
+    \ against one without compares equal at the minute and is reported, and an interval\
+    \ EGDTC (the 3.4 cell admits \"ISO 8601 datetime or interval\") is compared through\
+    \ date()'s range reading, which no scenario has pinned for an interval. Keyed\
+    \ to DM on USUBJID; skips without DM (S3). EGLOBXFL and EGDTC are TRIGGERs read\
+    \ positively, gated; DM.RFXSTDTC is read by a positive leaf, gated; EGDTC and\
+    \ DM.RFXSTDTC carry :C because the time test =~ reads them as text (R-4.31). SDTMIG\
+    \ 3.2's table has no EGLOBXFL."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0857"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0857"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,46 @@
+Core:
+  Id: "COREJ-SDTM-1411"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when the planned maximum age parameter (TSPARMCD equal\
+  \ to 'AGEMAX') has a TSVAL that is not a valid ISO 8601 duration."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TS"
+Requirements:
+  Variables:
+    All:
+    - "TSPARMCD:C"
+    - "TSVAL"
+Check:
+  expression: >-
+    TSPARMCD == "AGEMAX" and not empty(TSVAL) and not is_valid_duration(TSVAL, negative=false)
+Outcome:
+  Message: "TSVAL of the AGEMAX parameter is not an ISO 8601 duration; the planned\
+    \ maximum age should be expressed as an ISO 8601 duration (for example P43Y),\
+    \ and an unbounded maximum age as TSVALNF PINF."
+Source:
+  Class: "Trial Design"
+  Domain: "TS"
+  Variable: "TSVAL"
+  Plain_Text: "Where TSPARMCD is AGEMAX, a populated TSVAL is an ISO 8601 duration."
+  Severity: "Warning"
+  Rationale: "SDTMIG 3.4 dropped Appendix C1 (Assumption 8 points to the TS codetable\
+    \ of Controlled Terminology), so of the duration parameters only AGEMAX keeps\
+    \ a statement in the IG; AGEMIN, LENGTH, SDMDUR and CRMDUR are durations in 3.4's\
+    \ Example 1 only, which states no constraint. 3.2 and 3.3 are COREJ-SDTM-1410.\
+    \ A separate entry because the rung differs (Q20)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1411"
+        Version: "1"
+      Version: "1.0"

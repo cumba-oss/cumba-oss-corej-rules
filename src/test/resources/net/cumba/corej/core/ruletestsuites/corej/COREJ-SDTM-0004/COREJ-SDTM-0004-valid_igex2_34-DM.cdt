@@ -1,0 +1,60 @@
+#!RuleTest
+#test COREJ-SDTM-0004 expect=noViolation domain=DM
+#note "SDTMIG 3.4 §5.2 DM Example 2 (dm.xpt + se.xpt) with §7.2.1 TA Example Trial 1: every subject's SE elements open its ACTARMCD's arm; subjects 003-005 have empty ACTARMCD -> silent."
+#library standard=sdtmig version=3-4
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col ARMCD type=Char
+col ACTARMCD type=Char
+---
+ABC | DM | 001 | A | A
+ABC | DM | 002 | B | B
+ABC | DM | 003 |   |
+ABC | DM | 004 |   |
+ABC | DM | 005 | A |
+---
+
+dataset SE label="Subject Elements"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SESEQ type=Num
+col ETCD type=Char
+col SESTDTC type=Char
+col SEENDTC type=Char
+---
+ABC | SE | 001 | 1 | SCRN | 2006-06-01 | 2006-06-07
+ABC | SE | 001 | 2 | RI   | 2006-06-07 | 2006-06-21
+ABC | SE | 001 | 3 | A    | 2006-06-21 | 2006-07-05
+ABC | SE | 002 | 1 | SCRN | 2006-05-03 | 2006-05-10
+ABC | SE | 002 | 2 | RI   | 2006-05-10 | 2006-05-24
+ABC | SE | 002 | 3 | B    | 2006-05-24 | 2006-06-07
+ABC | SE | 003 | 1 | SCRN | 2006-06-27 | 2006-06-30
+ABC | SE | 004 | 1 | SCRN | 2006-05-14 | 2006-05-21
+ABC | SE | 004 | 2 | RI   | 2006-05-21 | 2006-05-26
+ABC | SE | 005 | 1 | SCRN | 2006-05-14 | 2006-05-21
+ABC | SE | 005 | 2 | RI   | 2006-05-21 | 2006-05-26
+---
+
+dataset TA label="Trial Arms"
+col STUDYID type=Char
+col DOMAIN type=Char
+col ARMCD type=Char
+col ARM type=Char
+col TAETORD type=Num
+col ETCD type=Char
+col EPOCH type=Char
+---
+ABC | TA | P | Placebo | 1 | SCRN | SCREENING
+ABC | TA | P | Placebo | 2 | RI | RUN-IN
+ABC | TA | P | Placebo | 3 | P | TREATMENT
+ABC | TA | A | A | 1 | SCRN | SCREENING
+ABC | TA | A | A | 2 | RI | RUN-IN
+ABC | TA | A | A | 3 | A | TREATMENT
+ABC | TA | B | B | 1 | SCRN | SCREENING
+ABC | TA | B | B | 2 | RI | RUN-IN
+ABC | TA | B | B | 3 | B | TREATMENT
+---
+

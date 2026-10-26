@@ -1,0 +1,94 @@
+Core:
+  Id: "COREJ-SDTM-0776"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EPOCH is populated, LBDTC has a complete date portion\
+  \ and lies strictly inside the date range (SESTDTC to SEENDTC) of one of the subject's\
+  \ Subject Elements (SE) records whose EPOCH differs from the LB record's EPOCH,\
+  \ and LBENDTC is empty or also before that element's end."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "LB"
+Requirements:
+  Variables:
+    All:
+    - "EPOCH"
+    - "LBDTC"
+    - "USUBJID"
+    - "SE.EPOCH"
+    - "SE.SESTDTC"
+    - "SE.SEENDTC"
+    All_Or_None:
+    - - "USUBJID"
+      - "SE.USUBJID"
+  Datasets:
+  - "SE"
+Match_Datasets:
+- Name: "SE"
+  Keys:
+  - "USUBJID"
+Check:
+  expression: >-
+    not empty(EPOCH) and is_complete_date_part(LBDTC) and not empty(SE.SESTDTC) and not
+    empty(SE.SEENDTC) and date(LBDTC) > date(SE.SESTDTC) and date(LBDTC) < date(SE.SEENDTC) and
+    (empty(LBENDTC) or date(LBENDTC) < date(SE.SEENDTC)) and EPOCH != SE.EPOCH
+Outcome:
+  Message: "EPOCH differs from the EPOCH of the subject's element in SE whose dates\
+    \ contain LBDTC; EPOCH is the epoch associated with the start date/time of the\
+    \ observation, or the date/time of collection where no start is collected."
+  Keep_Row_Findings:
+  - "LBENDTC"
+Source:
+  Class: "Findings"
+  Domain: "LB"
+  Variable: "EPOCH"
+  Plain_Text: "Where EPOCH is populated, it must be the epoch of the subject's element\
+    \ whose SE date range contains LBDTC — the date/time of specimen collection, or\
+    \ its start for a collection over time — unless the collection ended after that\
+    \ element."
+  Severity: "Error"
+  Rationale: "The cell defines EPOCH by the observation's start, or by the collection\
+    \ date/time — both LBDTC in LB (the LBDTC cell, 3.4 p. 244:86; Assumption 4, p.\
+    \ 245:49–50, puts the start of a timed collection in LBDTC). Resolution through\
+    \ SE, as VS 0653, AE 0092, MH 0163, EX 0500: the check fires only when LBDTC lies\
+    \ strictly inside an element's range — no verdict at a boundary, and an element\
+    \ with no end date is not consulted (review R9b). Strict comparisons are the safe\
+    \ form under the measured same-day semantics: a date-only LBDTC on the day of\
+    \ a timed SE boundary compares equal to it and is not judged. Two departures from\
+    \ VS 0653, both LB's: (1) the interval exception. §4.1.3.1 allows a collection\
+    \ that started in one epoch but ended in another to take its EPOCH from --ENDTC,\
+    \ and LB is the domain with such collections (Assumption 4, the 24-hour urine).\
+    \ So the record is judged only when LBENDTC is empty (a point collection) or LBENDTC\
+    \ also lies before the same element's end (the whole collection inside one element);\
+    \ a collection that ends after the element, or whose end cannot be placed, is\
+    \ not judged. LBENDTC is an EXEMPTION, verdict 1, read ungated and listed in Keep\
+    \ row findings: an LB without LBENDTC has only point collections, the intended\
+    \ absent reading — every record is judged, per record. (2) The completeness gate\
+    \ reads the date portion (is_complete_date_part), not the whole value: an LBDTC\
+    \ with an hour and no minutes (2020-01-01T10) has a complete date and is placed\
+    \ exactly by the comparison, and is_complete_date would skip it — the gap review\
+    \ R10b L3 found in the study-day rules. Skips without SE (S3). SDTMIG 3.2 gets\
+    \ no item: its LB table has no EPOCH row. Roles: EPOCH a TRIGGER and OPERAND,\
+    \ gated; LBDTC a TRIGGER read by positive leaves, gated; the SE columns OPERANDs,\
+    \ gated; LBENDTC the EXEMPTION."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0776"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0776"
+        Version: "1"
+      Version: "1.0"

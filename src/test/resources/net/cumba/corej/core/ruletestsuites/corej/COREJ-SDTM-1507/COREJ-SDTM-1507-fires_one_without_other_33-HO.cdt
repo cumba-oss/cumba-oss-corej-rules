@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SDTM-1507 expect=violation domain=HO
+#note "Rows 1 and 2 carry one of the pair only (SDTMIG 3.3 leg; FIXL-S D33 M5, pin carried from the 3.4 case: the Check reads no version-dependent list here)"
+#library-ref standard=sdtmig version=3-3
+#expectViolationCount 2
+dataset HO class="EVENTS" label="Healthcare Encounters"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col HOSEQ type=Num
+col HOTERM type=Char
+col HOENRTPT type=Char
+col HOENTPT type=Char
+---
+S1 | HO | S1-01 | 1 | HOSPITAL | ONGOING | 
+S1 | HO | S1-01 | 2 | HOSPITAL |  | 2020-02-01
+S1 | HO | S1-01 | 3 | HOSPITAL | BEFORE | 2020-02-01
+---

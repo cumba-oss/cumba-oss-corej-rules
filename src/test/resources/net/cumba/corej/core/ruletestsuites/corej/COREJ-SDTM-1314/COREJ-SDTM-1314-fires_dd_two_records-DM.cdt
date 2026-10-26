@@ -1,0 +1,29 @@
+#!RuleTest
+#test COREJ-SDTM-1314 expect=violation domain=DM
+#note "SDTMIG 3.4 DD Example 1 rows 1–2 (two differing records, one subject): one finding."
+#library standard=sdtmig version=3-4
+#expectViolationCount 1
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col DTHFL type=Char
+---
+ABC123 | DM | ABC12301001 | 
+ABC123 | DM | ABC12301005 | 
+---
+
+dataset DD label="Death Details"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col DDSEQ type=Char
+col DDTESTCD type=Char
+col DDTEST type=Char
+col DDORRES type=Char
+col DDSTRESC type=Char
+col DDDTC type=Char
+---
+ABC123 | DD | ABC12301001 | 1 | PRCDTH | Primary Cause of Death | SUDDEN CARDIAC DEATH | SUDDEN CARDIAC DEATH | 2011-01-12
+ABC123 | DD | ABC12301001 | 2 | LOCDTH | Location of Death | HOME | HOME | 2011-01-12
+---

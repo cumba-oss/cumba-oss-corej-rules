@@ -1,0 +1,72 @@
+Core:
+  Id: "COREJ-SDTM-0659"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when VSSTRESC is empty or absent on a VS record whose\
+  \ VSORRES or VSSTRESN is populated."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "VS"
+Requirements:
+  Variables:
+    Any:
+    - "VSORRES"
+    - "VSSTRESN"
+Check:
+  expression: >-
+    empty(VSSTRESC) and (not empty(VSORRES) or not empty(VSSTRESN))
+Outcome:
+  Message: "VSSTRESC is empty although VSORRES or VSSTRESN holds a result; VSSTRESC\
+    \ contains the result value for all findings, copied or derived from VSORRES,\
+    \ and VSSTRESN is copied from it."
+  Message_Folded: "VSSTRESC absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: VSSTRESC is empty although\
+    \ VSORRES or VSSTRESN holds a result; VSSTRESC contains the result value for all\
+    \ findings, copied or derived from VSORRES, and VSSTRESN is copied from it."
+Source:
+  Class: "Findings"
+  Domain: "VS"
+  Variable: "VSSTRESC"
+  Plain_Text: "Where VSORRES or VSSTRESN is populated, VSSTRESC must be populated."
+  Severity: "Error"
+  Rationale: "Two cells name VSSTRESC as the carrier of the standard result: the copy\
+    \ of VSORRES and the source of VSSTRESN. A record with either and no VSSTRESC\
+    \ has lost the result every non-numeric consumer reads. It is word for word LB's\
+    \ cell, the ground of LB COREJ-SDTM-0714. The third trigger LB carries, the derived\
+    \ record (--DRVFL = \"Y\"), is VS's COREJ-SDTM-0628, authored from VS's own VSDRVFL\
+    \ cell, and is not repeated here: one derived record would otherwise draw two\
+    \ findings. Roles: VSSTRESC is the SUBJECT, its leaf empty(VSSTRESC) a live fold\
+    \ trigger, read ungated with Message folded (2-1, R-4.11c); it is Core Exp, so\
+    \ COREJ-SDTM-0655/0656 and 0115 also report its absence. The two triggers are\
+    \ alternatives read positively, gated as one Any group (R-4.11; LB 0714's shape).\
+    \ The converse is not authored: a non-numeric result legitimately populates VSSTRESC\
+    \ with VSSTRESN empty."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0659"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0659"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0659"
+        Version: "1"
+      Version: "1.0"

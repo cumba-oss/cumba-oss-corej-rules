@@ -1,0 +1,70 @@
+Core:
+  Id: "COREJ-SDTM-0001"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an informational issue when AGE is populated, AGEU is 'YEARS'\
+  \ (in any letter case), BRTHDTC and RFSTDTC are both complete dates, and AGE differs\
+  \ by more than two years from the calendar year of RFSTDTC minus the calendar year\
+  \ of BRTHDTC."
+Severity: "Info"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "AGE:N"
+    - "AGEU"
+    - "BRTHDTC"
+    - "RFSTDTC"
+Check:
+  expression: >-
+    not empty(AGE) and upper(AGEU) == "YEARS" and is_complete_date(BRTHDTC) and
+    is_complete_date(RFSTDTC) and abs((AGE - (year(RFSTDTC) - year(BRTHDTC)))) > 2
+Outcome:
+  Message: "AGE differs by more than two years from the difference between the calendar\
+    \ years of RFSTDTC and BRTHDTC, where AGEU is 'YEARS' and both dates are complete;\
+    \ AGE should agree with the age derived from the birth date and the reference\
+    \ start date."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "AGE, AGEU, BRTHDTC, RFSTDTC"
+  Plain_Text: "Where birth date and the reference start date are both complete and\
+    \ age is reported in years, AGE must agree with the age those two dates imply."
+  Severity: "Info"
+  Rationale: "The IG names the derivation, which makes AGE a function of two other\
+    \ DM variables whenever both are present. The anchor is not fixed — a sponsor\
+    \ may compute age at informed consent, screening or enrolment — so the check must\
+    \ tolerate a year. The IG's own DM Example 1 row 3 does not satisfy the RFSTDTC\
+    \ form, which is direct evidence that a tighter form false-positives on conforming\
+    \ data."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0001"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0001"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0001"
+        Version: "1"
+      Version: "1.0"

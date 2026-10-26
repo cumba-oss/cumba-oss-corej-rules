@@ -1,0 +1,64 @@
+Core:
+  Id: "COREJ-SDTM-0650"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when VS records with the same VSTPTNUM (and the same\
+  \ VSTPTREF and VISITNUM, where VS carries them) do not all carry the same VSTPT."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "VS"
+Requirements:
+  Variables:
+    All:
+    - "VSTPT"
+    - "VSTPTNUM"
+Check:
+  expression: >-
+    not empty(VSTPTNUM) and is_inconsistent_across_dataset(VSTPT, keep_missings=true,
+    keys=[VSTPTNUM, VSTPTREF, VISITNUM])
+Outcome:
+  Message: "VSTPT differs between VS records that share the same VSTPTNUM, VSTPTREF\
+    \ and VISITNUM; VSTPTNUM is the numerical version of VSTPT, so one planned time\
+    \ point number names one planned time point."
+Source:
+  Class: "Findings"
+  Domain: "VS"
+  Variable: "VSTPT"
+  Plain_Text: "VS records that share VSTPTNUM (and, where VS carries them, VSTPTREF\
+    \ and VISITNUM) must carry the same VSTPT."
+  Severity: "Error"
+  Rationale: "A numerical version of VSTPT is a function of it: one number standing\
+    \ for two names does not sort. The key carries VSTPTREF and VISITNUM, the members\
+    \ §4.4.10 names; an absent one is dropped and the rule regroups on the rest (brief\
+    \ lesson 2). VSTPTNUM itself is gated and the row guard not empty(VSTPTNUM) keeps\
+    \ empty-number records out of one pooled group (wave-2 lesson 14, R9b M1); keep_missings=true\
+    \ keeps the groups whose VSTPTREF or VISITNUM is empty."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0650"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0650"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0650"
+        Version: "1"
+      Version: "1.0"

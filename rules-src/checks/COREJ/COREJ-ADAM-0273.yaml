@@ -1,0 +1,49 @@
+Core:
+  Id: "COREJ-ADAM-0273"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a BDS dataset contains AWU but none of AWTARGET,\
+  \ AWTDIFF, AWLO and AWHI."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "AWU"
+Check:
+  expression: >-
+    not var_exists("AWTARGET") and not var_exists("AWTDIFF") and not var_exists("AWLO") and not
+    var_exists("AWHI")
+Outcome:
+  Message: "AWU is present but none of AWTARGET, AWTDIFF, AWLO and AWHI is; AWU is\
+    \ the unit of those analysis window variables and must not be included without\
+    \ at least one of them."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "AWU, AWTARGET, AWTDIFF, AWLO, AWHI"
+  Plain_Text: "Where a BDS dataset contains AWU, it must contain at least one of AWTARGET,\
+    \ AWTDIFF, AWLO and AWHI."
+  Severity: "Error"
+  Rationale: "A unit with nothing to measure is a column describing no other column."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0273"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0273"
+        Version: "1"
+      Version: "1.0"

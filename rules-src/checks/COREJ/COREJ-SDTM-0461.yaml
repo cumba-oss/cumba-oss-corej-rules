@@ -1,0 +1,60 @@
+Core:
+  Id: "COREJ-SDTM-0461"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when more than one EX record for a subject (USUBJID)\
+  \ has the same EXSEQ value."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EX"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "EXSEQ"
+Check:
+  expression: >-
+    not is_unique_set([USUBJID, EXSEQ])
+Outcome:
+  Message: "EXSEQ repeats for this subject within EX; EXSEQ is the sequence number\
+    \ that ensures uniqueness of subject records within a domain, so each (USUBJID,\
+    \ EXSEQ) pair must occur once."
+Source:
+  Class: "Interventions"
+  Domain: "EX"
+  Variable: "EXSEQ"
+  Plain_Text: "The pair (USUBJID, EXSEQ) must not repeat within the EX dataset."
+  Severity: "Error"
+  Rationale: "The cell states uniqueness as the variable's reason for existing. A\
+    \ duplicate breaks every IDVAR = \"EXSEQ\" join from SUPPEX and RELREC. Both members\
+    \ are gated (REQ-8): dropping an absent EXSEQ from the key would make every subject's\
+    \ rows duplicates."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0461"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0461"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0461"
+        Version: "1"
+      Version: "1.0"

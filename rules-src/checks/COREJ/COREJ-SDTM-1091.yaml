@@ -1,0 +1,54 @@
+Core:
+  Id: "COREJ-SDTM-1091"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AGOCCUR is populated and AGSTAT is 'NOT DONE' on\
+  \ the same AG record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AG"
+Requirements:
+  Variables:
+    All:
+    - "AGOCCUR"
+    - "AGSTAT:C"
+Check:
+  expression: >-
+    AGSTAT == "NOT DONE" and not empty(AGOCCUR)
+Outcome:
+  Message: "AGOCCUR is populated although AGSTAT is 'NOT DONE' on this record; AGSTAT\
+    \ 'NOT DONE' records that the question about the prespecified agent was not answered,\
+    \ so the record cannot also carry a response in AGOCCUR."
+Source:
+  Class: "Interventions"
+  Domain: "AG"
+  Variable: "AGOCCUR, AGSTAT"
+  Plain_Text: "A record must not carry both a populated AGOCCUR and AGSTAT = \"NOT\
+    \ DONE\"."
+  Severity: "Error"
+  Rationale: "A record asserting both the agent was (not) used and the question was\
+    \ not answered contradicts itself. Assumption 4c ties NOT DONE to the case where\
+    \ no Y/N response was collected and AGOCCUR is empty. Both columns are read by\
+    \ positive leaves, so both are gated (2-2): without either column there is nothing\
+    \ to contradict."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1091"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1091"
+        Version: "1"
+      Version: "1.0"

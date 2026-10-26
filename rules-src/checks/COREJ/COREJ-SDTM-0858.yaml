@@ -1,0 +1,55 @@
+Core:
+  Id: "COREJ-SDTM-0858"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EGTESTCD is 'QTCF' or 'QTCB', EGORRES is empty,\
+  \ and EGDRVFL is not 'Y', including when EGDRVFL is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EG"
+Requirements:
+  Variables:
+    All:
+    - "EGTESTCD:C"
+Check:
+  expression: >-
+    EGTESTCD in ["QTCF", "QTCB"] and empty(EGORRES) and EGDRVFL != "Y"
+Outcome:
+  Message: "The QT-corrected result (EGTESTCD 'QTCF' or 'QTCB') has an empty EGORRES\
+    \ and EGDRVFL is not 'Y'; such a result should either be collected in EGORRES\
+    \ or, when the sponsor derived it, carry EGDRVFL = 'Y'."
+  Message_Folded: "EGORRES absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: The QT-corrected result\
+    \ (EGTESTCD 'QTCF' or 'QTCB') has an empty EGORRES and EGDRVFL is not 'Y'; such\
+    \ a result should either be collected in EGORRES or, when the sponsor derived\
+    \ it, carry EGDRVFL = 'Y'."
+  Keep_Row_Findings:
+  - "EGDRVFL"
+Source:
+  Class: "Findings"
+  Domain: "EG"
+  Variable: "EGORRES, EGDRVFL, EGTESTCD"
+  Plain_Text: "For a QT-correction test (QTCF or QTCB), either EGORRES is populated,\
+    \ or EGDRVFL = \"Y\"."
+  Severity: "Error"
+  Rationale: "COREJ-SDTM-0017's constraint as SDTMIG 3.2 states it, over 3.2's own\
+    \ codes: 3.2 names QTCF/QTCB where 3.3 and 3.4 name QTCFAG/QTCBAG, so one Check\
+    \ cannot serve all three, and a Version ids split would re-id 0017's shipped 3.4\
+    \ rule. Roles as 0017: EGORRES the SUBJECT, 2-1 with Message folded; EGDRVFL an\
+    \ EXEMPTION, verdict 1, in Keep row findings; EGTESTCD a gated TRIGGER (:C). 0017's\
+    \ 2026-10-04 note calls QTCF/QTCB \"codes SDTMIG 3.4 does not prescribe\"; they\
+    \ are SDTMIG 3.2's prescribed codes, which is why this entry exists. It overlaps\
+    \ COREJ-SDTM-0853 as 0017 does."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0858"
+        Version: "1"
+      Version: "1.0"

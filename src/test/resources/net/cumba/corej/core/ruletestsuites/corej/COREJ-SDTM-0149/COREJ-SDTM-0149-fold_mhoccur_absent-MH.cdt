@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-SDTM-0149 expect=violation domain=MH
+#note "no MHOCCUR column on prespecified records: the fold branch"
+# PIN (lane S05-EVENTS, written before the run): MHOCCUR absent, MHPRESP Y on 2 records, MHSTAT empty (Keep_Row_Findings: MHSTAT does not fold) -> ONE folded finding.
+#expectViolationCount 1
+dataset MH
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col MHSEQ type=Num
+col MHTERM type=Char
+col MHPRESP type=Char
+col MHSTAT type=Char
+---
+S1 | MH | S1-001 | 1 | DIABETES | Y |
+S1 | MH | S1-001 | 2 | HYPERTENSION | Y |
+---

@@ -1,0 +1,30 @@
+#!RuleTest
+#test COREJ-SDTM-0159 expect=violation domain=MH
+# P20 PIN (lane P20, written before the run): MHDTC '2019-011-02' (the 3.4 Ex.5 typo shape, R8a: fires rightly) and a partial '2019-11' -> no complete date part ->
+#   rows 2, 3 fire; row 1 complete is clean. Pinned 2.
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=3
+dataset MH
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col MHSEQ   type=Num
+col MHTERM  type=Char
+col MHDTC   type=Char
+col MHDY    type=Num
+---
+S1 | MH | S1-001 | 1 | ASTHMA | 2020-01-05 | -5
+S1 | MH | S1-001 | 2 | GOUT | 2019-011-02 | -100
+S1 | MH | S1-002 | 1 | MIGRAINE | 2019-11 | -60
+---
+
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+S1 | DM | S1-001 | 2020-01-10
+S1 | DM | S1-002 | 2020-01-12
+---

@@ -1,0 +1,29 @@
+#!RuleTest
+#test COREJ-SDTM-0830 expect=violation domain=PE
+#note "subject 001: flagged 1999-06-10 after RFXSTDTC 1999-06-09 (arm 1); subject 002: flagged 1999-06-09T08:00 equal to RFXSTDTC (arm 2, not prior) -> 2; an unflagged later record silent"
+# PIN (lane S04-PE, written before the run, from the Check and the IG).
+#runLevel Info
+#expectViolationCount 2
+dataset PE
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col PESEQ    type=Num
+col PETESTCD type=Char
+col PETEST   type=Char
+col PEDTC    type=Char
+col PELOBXFL type=Char
+---
+ABC | PE | ABC-001-001 | 1 | HEAD | Head | 1999-06-10 | Y
+ABC | PE | ABC-001-001 | 2 | HEART | Heart | 1999-06-12 | 
+ABC | PE | ABC-001-002 | 3 | HEAD | Head | 1999-06-09T08:00 | Y
+---
+dataset DM
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col RFXSTDTC type=Char
+---
+ABC | DM | ABC-001-001 | 1999-06-09
+ABC | DM | ABC-001-002 | 1999-06-09T08:00
+---

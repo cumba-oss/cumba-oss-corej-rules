@@ -1,0 +1,81 @@
+Core:
+  Id: "COREJ-SDTM-1529"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --REASND is populated and --PRESP is not 'Y' or\
+  \ is absent."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "EVENTS"
+    - "INTERVENTIONS"
+  Domains:
+    Exclude:
+    - "AE"
+    - "DS"
+    - "DV"
+    - "EX"
+    - "AG"
+    - "CE"
+    - "CM"
+    - "EC"
+    - "MH"
+    - "PR"
+    - "SU"
+Requirements:
+  Variables:
+    All:
+    - "--REASND"
+Check:
+  expression: >-
+    not empty(--REASND) and --PRESP != "Y"
+Outcome:
+  Message: "--REASND is populated on a record that is not prespecified (--PRESP is\
+    \ not 'Y'); --REASND gives the reason a prespecified question has no response,\
+    \ so it applies only to records with --PRESP equal to 'Y'."
+Source:
+  Class: "EVENTS, INTERVENTIONS"
+  Domain: "ALL except AE, DS, DV, EX, AG, CE, CM, EC, MH, PR, SU"
+  Variable: "--REASND"
+  Plain_Text: "In an Events or Interventions dataset, --REASND (why a prespecified\
+    \ question has no response) is populated only on a record whose --PRESP is \"\
+    Y\"."
+  Severity: "Error"
+  Rationale: "§4.5.7 names --STAT and --REASND together as the pair for prespecified\
+    \ terms with no response, and the table puts that state on the prespecified row\
+    \ only; a reason for a missing answer on a spontaneously reported record answers\
+    \ no question. SU is excluded beside the instance domains, as in COREJ-SDTM-1526.\
+    \ The source tests only that --PRESP is present wherever --REASND is; the record\
+    \ form carries it (an absent --PRESP reports every --REASND record). The per-domain\
+    \ instances COREJ-SDTM-0036, COREJ-SDTM-0243, COREJ-SDTM-0392, COREJ-SDTM-0545,\
+    \ COREJ-SDTM-0151 keep their own rules and are related, not retired (each states\
+    \ the constraint for its domain with its own cell); their domains are excluded\
+    \ here. Roles: --REASND the SUBJECT (2-2, gated); --PRESP a TRIGGER read ungated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1529"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1529"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1529"
+        Version: "1"
+      Version: "1.0"

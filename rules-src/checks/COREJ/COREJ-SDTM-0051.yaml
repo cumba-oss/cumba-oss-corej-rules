@@ -1,0 +1,66 @@
+Core:
+  Id: "COREJ-SDTM-0051"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AEHLT and AESOC are populated and AEHLT is not on\
+  \ the MedDRA primary system organ class hierarchy path that leads to AESOC."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+Requirements:
+  Variables:
+    All:
+    - "AEHLT"
+    - "AESOC"
+Bindings:
+- name: "$aehlt_on_path"
+  expression: "valid_external_dictionary_hierarchy(AEHLT, AESOC, external_dictionary_type=\"\
+    meddra\", case_sensitive=false)"
+Check:
+  expression: >-
+    not empty(AEHLT) and not empty(AESOC) and $aehlt_on_path == false
+Outcome:
+  Message: "AEHLT is not on the MedDRA primary hierarchy path to AESOC; AEHLT is the\
+    \ dictionary-derived high level term for the primary system organ class, so it\
+    \ must be the high level term MedDRA places under AESOC on the primary path."
+Source:
+  Class: "Events"
+  Domain: "AE"
+  Variable: "AEHLT, AESOC"
+  Plain_Text: "A populated AEHLT must be the High Level Term that lies on the MedDRA\
+    \ primary hierarchy path leading to the system organ class in AESOC."
+  Severity: "Error"
+  Rationale: "MedDRA is multi-axial: a term can sit under several SOCs, and the cell\
+    \ binds the High Level Term to the primary SOC path. A high level term from a\
+    \ secondary axis is valid at its level (COREJ-SDTM-0044) and still wrong here.\
+    \ Runs only where MedDRA is loaded; the engine's ancestor-path test is case-sensitive\
+    \ by default and case_sensitive=false folds both operands."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0051"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0051"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0051"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,32 @@
+#!RuleTest
+#test COREJ-SDTM-0164 expect=violation domain=MH
+# P20 PIN (lane P20, written before the run): 3.3/3.4: MHDTC 2020-02-01 inside element TAETORD 2, record says 1 (row 2) -> 1.
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset MH
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col MHSEQ   type=Num
+col MHTERM  type=Char
+col MHDTC   type=Char
+col TAETORD type=Num
+---
+S1 | MH | S1-001 | 1 | ASTHMA | 2020-01-05 | 1
+S1 | MH | S1-001 | 2 | COLD | 2020-02-01 | 1
+---
+
+dataset SE
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col SESEQ   type=Num
+col ETCD    type=Char
+col EPOCH   type=Char
+col TAETORD type=Num
+col SESTDTC type=Char
+col SEENDTC type=Char
+---
+S1 | SE | S1-001 | 1 | SCRN | SCREENING | 1 | 2020-01-01 | 2020-01-10
+S1 | SE | S1-001 | 2 | TRTA | TREATMENT | 2 | 2020-01-10 | 2020-03-01
+---

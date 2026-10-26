@@ -1,0 +1,54 @@
+Core:
+  Id: "COREJ-ADAM-0181"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ASPER is populated on a BDS record and APERIOD is\
+  \ empty."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "ASPER"
+    - "APERIOD"
+Check:
+  expression: >-
+    not empty(ASPER) and empty(APERIOD)
+Outcome:
+  Message: "APERIOD is empty on this record although ASPER is populated; APERIOD must\
+    \ be populated on every record where ASPER is populated."
+  Message_Folded: "APERIOD not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: APERIOD is empty on this record\
+    \ although ASPER is populated; APERIOD must be populated on every record where\
+    \ ASPER is populated."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "APERIOD, ASPER"
+  Plain_Text: "On every record of a BDS dataset on which ASPER is populated, APERIOD\
+    \ must be populated."
+  Severity: "Error"
+  Rationale: "The population half of COREJ-ADAM-0180: a dataset can carry APERIOD\
+    \ and leave it empty on exactly the records whose subperiod needs it. Not the\
+    \ symmetric co-population form — ASPER may be empty where APERIOD is populated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0181"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0181"
+        Version: "1"
+      Version: "1.0"

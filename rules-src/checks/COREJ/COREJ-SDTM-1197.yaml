@@ -1,0 +1,70 @@
+Core:
+  Id: "COREJ-SDTM-1197"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --STINT is populated and both --TPTREF and --RFTDTC\
+  \ are empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Requirements:
+  Variables:
+    All:
+    - "--STINT"
+Check:
+  expression: >-
+    not empty(--STINT) and empty(--TPTREF) and empty(--RFTDTC)
+Outcome:
+  Message: "--STINT is populated but neither --TPTREF nor --RFTDTC is; --STINT is\
+    \ the start of an assessment interval relative to the time point reference, so\
+    \ the reference must be named in --TPTREF or its date/time given in --RFTDTC."
+  Message_Folded: "--TPTREF and --RFTDTC absent or not populated in any record of\
+    \ the dataset, and at least one record meets the rest of the condition: --STINT\
+    \ is populated but neither --TPTREF nor --RFTDTC is; --STINT is the start of an\
+    \ assessment interval relative to the time point reference, so the reference must\
+    \ be named in --TPTREF or its date/time given in --RFTDTC."
+Source:
+  Domain: "ALL"
+  Variable: "--TPTREF, --RFTDTC"
+  Plain_Text: "A record whose planned start of assessment interval (--STINT) is populated\
+    \ names the reference that start is relative to — the time point reference in\
+    \ --TPTREF, or its date/time in --RFTDTC."
+  Severity: "Error"
+  Rationale: "A start defined relative to a reference has no meaning without the reference.\
+    \ The IG's own PP example names the reference by its date/time alone: SDTMIG 3.4\
+    \ PP Example 3 (p. 274:50–51, \"Time T1 is represented in PPSTINT as the elapsed\
+    \ time since PPRFTDTC\"; 3.3 p. 277:58–59 alike) carries PPSTINT and PPENINT with\
+    \ PPRFTDTC and no PPTPTREF column — so --RFTDTC satisfies the reference as well\
+    \ as --TPTREF, and an entry demanding --TPTREF alone would fire on the IG's example.\
+    \ Roles: --TPTREF and --RFTDTC are the SUBJECTs — either names the reference —\
+    \ read ungated with Message folded (2-1: a dataset that carries neither is reported\
+    \ once); --STINT a TRIGGER read by a positive leaf (2-2, in Variables.All)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1197"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1197"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1197"
+        Version: "1"
+      Version: "1.0"

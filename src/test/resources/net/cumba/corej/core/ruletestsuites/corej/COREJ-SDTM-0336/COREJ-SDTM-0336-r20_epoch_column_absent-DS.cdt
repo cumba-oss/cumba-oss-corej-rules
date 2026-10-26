@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-0336 expect=violation domain=DS
+# P20 PIN (lane P20, written before the run): 3.2: no EPOCH column (verdict 2-1, discharge Message_Folded): two disposition events in one subcategory ->
+#   a finding is due; ~~the count under the absent-column fold is not pinned (>=1).~~
+# 0e fix pass (FX-SDTM-B, D23 / review batch 2 L4; pinned before the run): EPOCH absent on every record -> the Message folded collapse -> ONE dataset finding.
+#expectViolationCount 1
+dataset DS
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col DSSEQ   type=Num
+col DSTERM  type=Char
+col DSDECOD type=Char
+col DSCAT   type=Char
+col DSSCAT  type=Char
+col DSSTDTC type=Char
+---
+S1 | DS | S1-003 | 1 | LOST TO FOLLOW-UP | LOST TO FOLLOW-UP | DISPOSITION EVENT | STUDY PARTICIPATION | 2020-03-01
+S1 | DS | S1-003 | 2 | COMPLETED | COMPLETED | DISPOSITION EVENT | STUDY PARTICIPATION | 2020-04-01
+---

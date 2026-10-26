@@ -1,0 +1,77 @@
+Core:
+  Id: "COREJ-SDTM-0934"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when SUENRTPT is 'ONGOING', SUENDTC is populated and\
+  \ SUENDTC is definitely before the date in SUENTPT, comparing at the precision both\
+  \ share."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SU"
+Requirements:
+  Variables:
+    All:
+    - "SUENRTPT:C"
+    - "SUENDTC"
+    - "SUENTPT"
+Check:
+  expression: >-
+    SUENRTPT == "ONGOING" and not empty(SUENDTC) and not empty(SUENTPT) and date(SUENDTC) <
+    date(SUENTPT)
+Outcome:
+  Message: "SUENRTPT is 'ONGOING' but SUENDTC is before the reference time point in\
+    \ SUENTPT; 'ONGOING' records that the substance use had not ended at that reference\
+    \ point, so its end date/time cannot precede it."
+Source:
+  Class: "Interventions"
+  Domain: "SU"
+  Variable: "SUENRTPT, SUENDTC, SUENTPT"
+  Plain_Text: "Where SUENRTPT = \"ONGOING\", SUENDTC must not be earlier than the\
+    \ reference time point in SUENTPT."
+  Severity: "Error"
+  Rationale: "\"ONGOING\" is defined as known that it did not end by the reference\
+    \ time point; an end date definitely before that point says it did. Narrowed from\
+    \ the candidate, whose check (SUENRTPT == \"ONGOING\" and not empty(SUENDTC))\
+    \ also fires on a use ongoing at the reference point that ended later — which\
+    \ §4.4.7's \"If the reference time point is prior to the date of collection\"\
+    \ case (3.4 p. 44:13–18) lets a dataset record, since an end date collected afterwards\
+    \ is a fact, not a contradiction. The candidate's second limb (\"a populated SUENDTC\
+    \ leaves SUENRTPT and SUENTPT empty\") rests on Example 1 row 3's narrative (\"\
+    The end date of smoking was collected, so SUENTPT and SUENRTPT are not populated\"\
+    ), which describes its example (Q71) and is not carried — the extraction itself\
+    \ proposed holding it. SUENTPT may hold a description such as \"VISIT 2\": the\
+    \ engine's date() reads an unpositionable value as comparing false, so such a\
+    \ record is not judged, and a partial date compares only where the order is definite.\
+    \ Under the measured same-day semantics a date-only SUENDTC on the day of a timed\
+    \ SUENTPT compares equal, and < is false — the safe direction. Roles: SUENRTPT\
+    \ a TRIGGER (:C), SUENDTC and SUENTPT OPERANDs read by positive leaves — all gated\
+    \ (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0934"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0934"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0934"
+        Version: "1"
+      Version: "1.0"

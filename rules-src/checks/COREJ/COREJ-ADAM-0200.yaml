@@ -1,0 +1,67 @@
+Core:
+  Id: "COREJ-ADAM-0200"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when, on a BDS record, ASPRSDT and the subject's ADSL\
+  \ PxxSwSDT for the period in APERIOD and the subperiod in ASPER are both populated\
+  \ and differ."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "APERIOD"
+    - "ASPER"
+    - "ASPRSDT"
+    All_Or_None:
+    - - "USUBJID"
+      - "ADSL.USUBJID"
+  Datasets:
+  - "ADSL"
+Match_Datasets:
+- Name: "ADSL"
+  Keys:
+  - "USUBJID"
+Bindings:
+- name: "$asprsdt_adsl"
+  expression: "colref(concat(\"ADSL.P\", printf(\"%02dS%d\", APERIOD, ASPER), \"SDT\"\
+    ))"
+Check:
+  expression: >-
+    not empty(ASPRSDT) and not empty($asprsdt_adsl) and ASPRSDT != $asprsdt_adsl
+Outcome:
+  Message: "ASPRSDT differs from the subject's ADSL PxxSwSDT for the period in APERIOD\
+    \ and the subperiod in ASPER; the record-level subperiod start date must be consistent\
+    \ with its subject-level counterpart in ADSL."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "ASPRSDT, APERIOD, ASPER, ADSL PxxSwSDT"
+  Plain_Text: "On a BDS record, a populated ASPRSDT must equal the subject's ADSL\
+    \ PxxSwSDT for the period in APERIOD and the subperiod in ASPER."
+  Severity: "Error"
+  Rationale: "The record-level subperiod start date restates ADSL's for the record's\
+    \ subperiod; two values for one span make every subperiod-windowed analysis depend\
+    \ on which one it read."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0200"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0200"
+        Version: "1"
+      Version: "1.0"

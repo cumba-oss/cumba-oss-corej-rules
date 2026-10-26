@@ -1,0 +1,72 @@
+Core:
+  Id: "COREJ-SDTM-0395"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when CMDOSE or CMDOSTOT is populated and CMDOSU is empty\
+  \ or absent on a CM record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CM"
+Requirements:
+  Variables:
+    Any:
+    - "CMDOSE"
+    - "CMDOSTOT"
+Check:
+  expression: >-
+    empty(CMDOSU) and (not empty(CMDOSE) or not empty(CMDOSTOT))
+Outcome:
+  Message: "CMDOSE or CMDOSTOT is populated but CMDOSU is empty; CMDOSU holds the\
+    \ units for CMDOSE and CMDOSTOT, and the total daily dose is expressed in the\
+    \ units in CMDOSU, so a dose amount must carry its unit."
+  Message_Folded: "CMDOSU absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: CMDOSE or CMDOSTOT is populated\
+    \ but CMDOSU is empty; CMDOSU holds the units for CMDOSE and CMDOSTOT, and the\
+    \ total daily dose is expressed in the units in CMDOSU, so a dose amount must\
+    \ carry its unit."
+Source:
+  Class: "Interventions"
+  Domain: "CM"
+  Variable: "CMDOSU, CMDOSE, CMDOSTOT"
+  Plain_Text: "Where CMDOSE or CMDOSTOT is populated, CMDOSU must be populated."
+  Severity: "Error"
+  Rationale: "CMDOSTOT's cell names CMDOSU as the place of its unit (Q80: a definition\
+    \ that presupposes another variable carries a requirement on it), and CMDOSU's\
+    \ cell names CMDOSE's unit there too; an amount with no unit cannot be summed\
+    \ or compared. CMDOSTXT is not carried. Its own cell says \"Units may be stored\
+    \ in CMDOSU\" — a permission (dose text such as \"200-400 mg\" may carry its unit)\
+    \ — so the counterpart's --DOSTXT arm reports a text dose the IG licenses. Roles:\
+    \ CMDOSE/CMDOSTOT are TRIGGERs, each read by a positive leaf in one branch, so\
+    \ they form one Any group (R-4.29); CMDOSU is the SUBJECT, verdict 2-1 (Q91 D1),\
+    \ its leaf empty(CMDOSU) a live fold trigger — read ungated, Message folded reports\
+    \ its absence once per dataset (R-4.11c). The two branches stay one rule (R-5.25\
+    \ reason 1): a record with both amounts and no unit is one defect."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0395"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0395"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0395"
+        Version: "1"
+      Version: "1.0"

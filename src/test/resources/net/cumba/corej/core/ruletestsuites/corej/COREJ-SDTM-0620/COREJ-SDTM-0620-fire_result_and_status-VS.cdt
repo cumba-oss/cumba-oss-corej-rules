@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-SDTM-0620 expect=violation domain=VS
+#note "Row 2 carries both a result and VSSTAT NOT DONE (SDTMIG 3.4 VSSTAT: should be null if a result exists in VSORRES)."
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset VS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col VSSEQ type=Num
+col VSTESTCD type=Char
+col VSORRES type=Char
+col VSSTAT type=Char
+---
+ABC | VS | ABC-001-001 | 1 | SYSBP | 154 | 
+ABC | VS | ABC-001-001 | 2 | SYSBP | 152 | NOT DONE
+---

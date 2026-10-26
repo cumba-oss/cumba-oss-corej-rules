@@ -1,0 +1,59 @@
+Core:
+  Id: "COREJ-SDTM-1430"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the study type (TSPARMCD equal to 'STYPE') is 'INTERVENTIONAL'\
+  \ and TS lacks a record for at least one of the parameters TRT, INTMODEL, INTTYPE\
+  \ and TINDTP."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TS"
+Requirements:
+  Variables:
+    All:
+    - "TSPARMCD:C"
+    - "TSVAL:C"
+Bindings:
+- name: "$ts_parmcds"
+  expression: "distinct(TSPARMCD)"
+Check:
+  expression: >-
+    TSPARMCD == "STYPE" and TSVAL == "INTERVENTIONAL" and not contains_all($ts_parmcds, ["TRT",
+    "INTMODEL", "INTTYPE", "TINDTP"])
+Outcome:
+  Message: "STYPE is INTERVENTIONAL but TS lacks at least one of the parameters TRT,\
+    \ INTMODEL, INTTYPE and TINDTP; each of them is required in an interventional\
+    \ study."
+Source:
+  Class: "Trial Design"
+  Domain: "TS"
+  Variable: "TSPARMCD"
+  Plain_Text: "Where STYPE is \"INTERVENTIONAL\", TS has a record for each of TRT,\
+    \ INTMODEL, INTTYPE and TINDTP."
+  Severity: "Error"
+  Rationale: "Four rows carry the same note; one entry. TINDTP has no counterpart;\
+    \ the IG states the same for it. The finding is on the STYPE record; the message\
+    \ names the list, the engine cannot name the missing member. SDTMIG 3.4 leaves\
+    \ which parameters to include to the recipients (Assumption 2, p. 418:52–53),\
+    \ so the entry binds 3.2 and 3.3."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1430"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1430"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SDTM-0567 expect=violation domain=EC
+#note "Q146 (owner 2026-10-22): the ECENDTC column is ABSENT and RFSTDTC is complete. Row 1 has ECENDY populated and fires (no ECENDTC, so no complete date to derive it from); row 2 has ECENDY empty and is silent. Per record: ECENDTC is in Keep_Row_Findings."
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset EC
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col ECSEQ type=Num
+col ECTRT type=Char
+col ECENDY type=Num
+---
+ABC | EC | ABC-001-001 | 1 | PLACEBO | 33
+ABC | EC | ABC-001-001 | 2 | PLACEBO | 
+---
+
+dataset DM
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+ABC-001-001 | 1999-06-19
+---

@@ -1,0 +1,49 @@
+Core:
+  Id: "COREJ-ADAM-0119"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when ASTDTM and AENDTM are both populated on a record\
+  \ and ASTDTM is later than AENDTM."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "ALL"
+Requirements:
+  Variables:
+    All:
+    - "ASTDTM:N"
+    - "AENDTM:N"
+Check:
+  expression: >-
+    not empty(ASTDTM) and not empty(AENDTM) and ASTDTM > AENDTM
+Outcome:
+  Message: "ASTDTM is later than AENDTM on this record; the analysis start datetime\
+    \ should be on or before the analysis end datetime."
+Source:
+  Class: "ALL"
+  Variable_or_Item: "ASTDTM, AENDTM"
+  Plain_Text: "Where ASTDTM and AENDTM are both populated, ASTDTM must not be later\
+    \ than AENDTM."
+  Severity: "Warning"
+  Rationale: "As COREJ-ADAM-0118, for datetimes."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0119"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0119"
+        Version: "1"
+      Version: "1.0"

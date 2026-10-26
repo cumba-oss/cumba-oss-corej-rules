@@ -1,0 +1,74 @@
+Core:
+  Id: "COREJ-SDTM-0484"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when EXSTDTC is populated and EXENDTC is empty or absent\
+  \ on an EX record."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Overreporting"
+Scope:
+  Domains:
+    Include:
+    - "EX"
+Requirements:
+  Variables:
+    All:
+    - "EXSTDTC"
+Check:
+  expression: >-
+    not empty(EXSTDTC) and empty(EXENDTC)
+Outcome:
+  Message: "EXSTDTC is populated but EXENDTC is empty; for administrations given at\
+    \ a point in time where only an administration date/time is collected, EXSTDTC\
+    \ should be copied to EXENDTC as the standard representation."
+  Message_Folded: "EXENDTC absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: EXSTDTC is populated but\
+    \ EXENDTC is empty; for administrations given at a point in time where only an\
+    \ administration date/time is collected, EXSTDTC should be copied to EXENDTC as\
+    \ the standard representation."
+Source:
+  Class: "Interventions"
+  Domain: "EX"
+  Variable: "EXENDTC"
+  Plain_Text: "Where EXSTDTC is populated, EXENDTC should be populated — for an administration\
+    \ given at a point in time with only an administration date/time collected, by\
+    \ a copy of EXSTDTC."
+  Severity: "Warning"
+  Rationale: "The IG names the copy \"the standard representation\" and states it\
+    \ twice per version; a dosing interval with a start and no end reads as open-ended.\
+    \ The governing condition — considered given at a point in time and only an administration\
+    \ date/time collected — is not observable, so every populated start with an empty\
+    \ end is reported (Executability). EXENDTC is the SUBJECT, read ungated with Message\
+    \ folded (2-1); it is also Core Exp. EX/EC-only: ML says the opposite (sweep EX-REF-3),\
+    \ so this is never a class rule. The IG's own 3.3 and 3.4 Example 6 fail it: every\
+    \ EX row leaves EXENDTC empty although the CRF collected an end date/time equal\
+    \ to the start and EC Example 6 carries ECENDTC — the same example in 3.2 (p.\
+    \ 108:39–109:16) carries EXENDTC; renders confirm the empty column in 3.3 (p.\
+    \ 113) and 3.4 (p. 117)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0484"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0484"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0484"
+        Version: "1"
+      Version: "1.0"

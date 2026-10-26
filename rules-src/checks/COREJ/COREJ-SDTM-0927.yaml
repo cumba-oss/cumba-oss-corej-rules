@@ -1,0 +1,75 @@
+Core:
+  Id: "COREJ-SDTM-0927"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when SUENDY is populated although the date portion of\
+  \ SUENDTC or of the subject's RFSTDTC in DM is empty, invalid or incomplete, including\
+  \ when SUENDTC is absent from the dataset."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SU"
+Requirements:
+  Variables:
+    All:
+    - "SUENDY"
+    - "USUBJID"
+    - "DM.RFSTDTC"
+    All_Or_None:
+    - - "USUBJID"
+      - "DM.USUBJID"
+  Datasets:
+  - "DM"
+Match_Datasets:
+- Name: "DM"
+  Keys:
+  - "USUBJID"
+Check:
+  expression: >-
+    not empty(SUENDY) and (not is_complete_date_part(SUENDTC) or not
+    is_complete_date_part(DM.RFSTDTC))
+Outcome:
+  Message: "SUENDY is populated although SUENDTC (or the SUENDTC column) or the subject's\
+    \ RFSTDTC has no complete date portion; the study day is determined by comparing\
+    \ the two date portions, so SUENDY should be empty where either date portion is\
+    \ incomplete."
+  Keep_Row_Findings:
+  - "SUENDTC"
+Source:
+  Class: "Interventions"
+  Domain: "SU"
+  Variable: "SUENDY, USUBJID, DM.RFSTDTC"
+  Plain_Text: "SUENDY must not be populated where the date portion of SUENDTC or of\
+    \ the subject's DM.RFSTDTC is not a complete date."
+  Severity: "Error"
+  Rationale: "As COREJ-SDTM-0926, for the end date; SUENDTC is the verdict-1 TRIGGER.\
+    \ A year-only quit date (Example 1 row 3's 2003) is exactly the record on which\
+    \ a populated SUENDY would be undetermined."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0927"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0927"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0927"
+        Version: "1"
+      Version: "1.0"

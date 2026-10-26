@@ -1,0 +1,71 @@
+Core:
+  Id: "COREJ-SDTM-0379"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when CMTRT contains a dose amount with its unit (a number\
+  \ followed by a unit such as 'MG', 'ML', 'IU' or '%') or contains, as a separate\
+  \ word, the dose form recorded in CMDOSFRM."
+Executability: "Partially Executable"
+Scope:
+  Domains:
+    Include:
+    - "CM"
+Requirements:
+  Variables:
+    All:
+    - "CMTRT"
+Check:
+  expression: >-
+    not empty(CMTRT) and (upper(CMTRT) =~ /[0-9]\\s*(MG|MCG|UG|G|KG|ML|L|IU|MEQ|MMOL|%)(\\s|\/|$)/
+    or not empty(CMDOSFRM) and contains(concat(" ", upper(CMTRT), " "), concat(" ", upper(CMDOSFRM),
+    " ")))
+Outcome:
+  Message: "CMTRT carries dosage or formulation information (a dose amount with its\
+    \ unit, or the dose form held in CMDOSFRM); CMTRT only includes the medication\
+    \ or therapy name, and the dose, its unit and the dose form are represented in\
+    \ CMDOSE, CMDOSU and CMDOSFRM."
+Source:
+  Class: "Interventions"
+  Domain: "CM"
+  Variable: "CMTRT, CMDOSFRM"
+  Plain_Text: "CMTRT must hold only the medication or therapy name: no dosage, unit\
+    \ or formulation — those belong in CMDOSE, CMDOSU and CMDOSFRM."
+  Severity: "Error"
+  Rationale: "The IG decomposes an invalid value into its parts, which makes the constraint\
+    \ concrete: a dose with its unit and a dose form are what CMTRT may not carry.\
+    \ The check looks for exactly those two things — a number immediately followed\
+    \ by a unit token, and the record's own CMDOSFRM value as a separate word of CMTRT\
+    \ — and nothing else of other qualifying information, which has no observable\
+    \ form (Inference). Group descriptions (\"PRIOR RA MEDICATIONS\", Example 5) carry\
+    \ neither, so the licence at the end of Assumption 2a is not touched. Version\
+    \ split: SDTMIG 3.3 and 3.2 state the same constraint with should (COREJ-SDTM-0380);\
+    \ one entry carries one severity (Q20: a split is refused), so the two rungs are\
+    \ two entries of one intent. Roles: CMTRT is the SUBJECT, read by a positive leaf\
+    \ and gated (Core Req, its absence the Req reporter's); CMDOSFRM is an OPERAND\
+    \ read in one branch only, so it is never gated (R-4.29: gating it would silence\
+    \ the unit branch where CMDOSFRM is absent) — its not empty leaf is false on an\
+    \ absent column, so no absent-column verdict is owed. The two branches stay one\
+    \ rule (R-5.25 reason 1): \"ASPIRIN 100MG TABLET\" with CMDOSFRM = \"TABLET\"\
+    \ fires both, and it is one defect. Fix pass 2 (lane F2, 2026-10-09; gate item\
+    \ 1, G-31): the regular expression is respelled \\\\s where it read \\s, and keeps\
+    \ \\/. (the brief's direction) would not have passed: the engine's printer escapes\
+    \ every backslash (ExpressionPrinter.slashDelimited, \\ → \\\\) and its lexer\
+    \ decodes only \\\\ and \\/, so a lone \\s or \\W is reprinted \\\\s / \\\\W whether\
+    \ or not the literal holds \\/ — measured with CheckExpressionParser.parse + ExpressionPrinter.print\
+    \ from the 10-09 engine jar: \\s alone CHANGED, \\W alone CHANGED, \\\\s … \\\
+    / a FIXED POINT. The corpus's own spelling is \\\\d (PMDA-AD0215). Both spellings\
+    \ decode to the same Java pattern, so what the rule matches is unchanged and the\
+    \ walk stands: every CMTRT cell of 3.2 pp. 36, 88–89, 364; 3.3 pp. 35, 90, 95–\
+    97, 401; 3.4 pp. 33, 96, 101–103, 428 (AG Example 2's cm.xpt, §8.1.1, §4.2.7.3\
+    \ included) is silent; only Assumption 2a's own invalid example fires."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0379"
+        Version: "1"
+      Version: "1.0"

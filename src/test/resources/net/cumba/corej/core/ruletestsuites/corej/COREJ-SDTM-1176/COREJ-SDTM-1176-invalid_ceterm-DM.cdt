@@ -1,0 +1,27 @@
+#!RuleTest
+#test COREJ-SDTM-1176 expect=violation domain=DM
+#note "Re-id of the source rule's corpus case: CETERM DEATH (2nd CE record of the subject), DTHFL empty -> 1 finding on the subject's DM row."
+#library standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=1 USUBJID=01-701-1015
+dataset DM label=Demographics
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col DTHFL type=Char label="Subject Death Flag" format=$Y_BLANK.
+---
+CDISCPILOT01 | DM | 01-701-1015 |
+CDISCPILOT01 | DM | 01-701-1023 |
+---
+
+dataset CE label="Clinical Events"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col CESEQ type=Num label="Sequence Number"
+col CETERM type=Char label="Reported Term for the Clinical Event"
+col CEDECOD type=Char label="Dictionary-Derived Term"
+---
+CDISCPILOT01 | CE | 01-701-1015 | 1 | HEADACHE | HEADACHE
+CDISCPILOT01 | CE | 01-701-1015 | 2 | DEATH    | DEATH
+---

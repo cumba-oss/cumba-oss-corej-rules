@@ -1,0 +1,62 @@
+Core:
+  Id: "COREJ-SDTM-0724"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when LBREASND is populated and LBSTAT is not 'NOT DONE'\
+  \ on the LB record, including when LBSTAT is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "LB"
+Requirements:
+  Variables:
+    All:
+    - "LBREASND"
+Check:
+  expression: >-
+    not empty(LBREASND) and LBSTAT != "NOT DONE"
+Outcome:
+  Message: "LBREASND is populated but LBSTAT is not 'NOT DONE'; LBREASND describes\
+    \ why a measurement or test was not performed and is used in conjunction with\
+    \ LBSTAT when its value is 'NOT DONE'."
+Source:
+  Class: "Findings"
+  Domain: "LB"
+  Variable: "LBREASND, LBSTAT"
+  Plain_Text: "Where LBREASND is populated, LBSTAT must be \"NOT DONE\"."
+  Severity: "Error"
+  Rationale: "A reason a test was not performed, on a record that does not say it\
+    \ was not performed, is a within-row contradiction. LB Example 1 row 15 and Example\
+    \ 3 row 2 carry the pair. The converse (NOT DONE requires a reason) is not a rule:\
+    \ §4.5.1.2 says the reason \"may or may not have been collected\" (3.4 p. 52:17).\
+    \ Roles: LBREASND a TRIGGER read by a positive leaf, gated; LBSTAT the condition,\
+    \ whose absent reading is intended — a reason with no LBSTAT column to explain\
+    \ is the violation — verdict 1, read ungated; the leaf is !=, so nothing folds."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0724"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0724"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0724"
+        Version: "1"
+      Version: "1.0"

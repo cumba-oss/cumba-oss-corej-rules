@@ -1,0 +1,81 @@
+Core:
+  Id: "COREJ-SDTM-0926"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when SUSTDY is populated although the date portion of\
+  \ SUSTDTC or of the subject's RFSTDTC in DM is empty, invalid or incomplete, including\
+  \ when SUSTDTC is absent from the dataset."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SU"
+Requirements:
+  Variables:
+    All:
+    - "SUSTDY"
+    - "USUBJID"
+    - "DM.RFSTDTC"
+    All_Or_None:
+    - - "USUBJID"
+      - "DM.USUBJID"
+  Datasets:
+  - "DM"
+Match_Datasets:
+- Name: "DM"
+  Keys:
+  - "USUBJID"
+Check:
+  expression: >-
+    not empty(SUSTDY) and (not is_complete_date_part(SUSTDTC) or not
+    is_complete_date_part(DM.RFSTDTC))
+Outcome:
+  Message: "SUSTDY is populated although SUSTDTC (or the SUSTDTC column) or the subject's\
+    \ RFSTDTC has no complete date portion; the study day is determined by comparing\
+    \ the two date portions, so SUSTDY should be empty where either date portion is\
+    \ incomplete."
+  Keep_Row_Findings:
+  - "SUSTDTC"
+Source:
+  Class: "Interventions"
+  Domain: "SU"
+  Variable: "SUSTDY, USUBJID, DM.RFSTDTC"
+  Plain_Text: "SUSTDY must not be populated where the date portion of SUSTDTC or of\
+    \ the subject's DM.RFSTDTC is not a complete date."
+  Severity: "Error"
+  Rationale: "The IG defines the study day as a comparison of two date portions; with\
+    \ either incomplete there is nothing to compare, so a populated value is a sponsor\
+    \ imputation the algorithm does not license. In SU this is the commonest case:\
+    \ a substance-use start is routinely a bare year. Roles: SUSTDY the gated SUBJECT;\
+    \ DM.RFSTDTC a gated TRIGGER (2-2); SUSTDTC a TRIGGER whose absent reading is\
+    \ intended — SUSTDTC is Perm in SU, no Exp reporter covers its absence, and with\
+    \ no SUSTDTC column no record has a start date, so every populated SUSTDY is undetermined:\
+    \ verdict 1, read ungated and listed in Keep row findings (the COREJ-SDTM-0159/0402\
+    \ shape)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0926"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0926"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0926"
+        Version: "1"
+      Version: "1.0"

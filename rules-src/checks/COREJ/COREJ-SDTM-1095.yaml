@@ -1,0 +1,75 @@
+Core:
+  Id: "COREJ-SDTM-1095"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AGSTDY is populated, the date portions of AGSTDTC\
+  \ and of the subject's RFSTDTC in DM are both complete, and AGSTDY differs from\
+  \ the study day the SDTM study-day algorithm derives from them."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AG"
+Requirements:
+  Variables:
+    All:
+    - "AGSTDY"
+    - "AGSTDTC"
+    - "USUBJID"
+    - "DM.RFSTDTC"
+    All_Or_None:
+    - - "USUBJID"
+      - "DM.USUBJID"
+  Datasets:
+  - "DM"
+Match_Datasets:
+- Name: "DM"
+  Keys:
+  - "USUBJID"
+Bindings:
+- name: "$value_stdy_algorithm"
+  expression: "dy(AGSTDTC, DM.RFSTDTC)"
+Check:
+  expression: >-
+    not empty(AGSTDY) and is_complete_date_part(AGSTDTC) and is_complete_date_part(DM.RFSTDTC) and
+    AGSTDY != $value_stdy_algorithm
+Outcome:
+  Message: "AGSTDY differs from the study day derived from AGSTDTC and the subject's\
+    \ RFSTDTC; the study day of the start of the agent should be the date portion\
+    \ of AGSTDTC minus the date portion of RFSTDTC, plus one when on or after RFSTDTC,\
+    \ with no day 0."
+Source:
+  Class: "Interventions"
+  Domain: "AG"
+  Variable: "AGSTDY, AGSTDTC, USUBJID, DM.RFSTDTC"
+  Plain_Text: "Where AGSTDTC and the subject's DM.RFSTDTC both have complete date\
+    \ portions, a populated AGSTDY must equal the study day the IG's algorithm derives\
+    \ from them — a non-zero integer, negative for an agent given before RFSTDTC."
+  Severity: "Error"
+  Rationale: "The IG states the algorithm as an equality with a worked formula; the\
+    \ engine's dy() is that formula, so zero and non-integer values fail it as a consequence\
+    \ (the candidate's separate zero and integer fragments). An agent given at screening\
+    \ carries a negative study day by design, and dy() derives the negative branch.\
+    \ Keyed to DM on USUBJID; skips without DM (S3). The gate reads is_complete_date_part\
+    \ (brief lesson 21): dy() uses only the date portion, and is_complete_date would\
+    \ skip an hour-only datetime (2020-01-01T10), leaving a wrong study day unchecked\
+    \ (R10b L3). The COREJ-SDTM-0400 shape."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1095"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1095"
+        Version: "1"
+      Version: "1.0"

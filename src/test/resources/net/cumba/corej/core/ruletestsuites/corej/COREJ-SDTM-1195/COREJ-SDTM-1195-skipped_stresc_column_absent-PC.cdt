@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-SDTM-1195 expect=skipped domain=PC
+#note "Retargeted from the source's LB case to PC (LB is outside this entry's scope). PCSTRESC column absent: Requirements.Variables.All [--STRESC, --STRESU, --TESTCD] skips the rule with the reason named. Discriminating for the All gate only (not for the verdict): without it the absent PCSTRESC reads as a constant missing value, 'not empty(--STRESC)' is false on every record and the rule would answer noViolation instead of skipped. PCSTRESU is populated on row 1 and empty on row 2 of the same test, so the unit half of the check would be met."
+#runLevel Info
+#library standard=sdtmig version=3-4
+dataset PC class=FINDINGS label="Pharmacokinetics Concentrations"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col PCSEQ    type=Num label="Sequence Number"
+col PCTESTCD type=Char label="Pharmacokinetic Test Short Name"
+col PCSPEC   type=Char label="Specimen Type"
+col PCSTRESU type=Char label="Standard Units"
+---
+S1 | PC | 001 | 1 | GLUC | SERUM | mmol/L
+S1 | PC | 002 | 1 | GLUC | SERUM |
+---

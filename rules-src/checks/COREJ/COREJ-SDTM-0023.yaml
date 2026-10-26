@@ -1,0 +1,93 @@
+Core:
+  Id: "COREJ-SDTM-0023"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a dataset does not contain a variable the SDTMIG\
+  \ version in force makes Required (Core 'Req') for that dataset."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Bindings:
+- name: "$required_variables"
+  expression: "required_variables()"
+- name: "$required_variables_upper"
+  expression: "upper($required_variables)"
+- name: "$dataset_variables"
+  expression: "get_column_order_from_dataset()"
+- name: "$dataset_variables_upper"
+  expression: "upper($dataset_variables)"
+- name: "$required_variables_absent_upper"
+  expression: "minus($required_variables, subtract=$dataset_variables_upper)"
+- name: "$missing_required_variables"
+  expression: "minus($required_variables_absent_upper, subtract=$dataset_variables)"
+Check:
+  expression: >-
+    not contains_all($dataset_variables_upper, $required_variables_upper)
+Outcome:
+  Message: "A Required variable is absent from the dataset; every variable the SDTMIG\
+    \ makes Required (Core 'Req') for a dataset must always be included in it as a\
+    \ column."
+  Output_Variables:
+  - "!$dataset_variables_upper"
+  - "!$required_variables_upper"
+  - "!$required_variables_absent_upper"
+Source:
+  Domain: "ALL"
+  Plain_Text: "Every standard dataset carries, as a column, each variable the IG version\
+    \ in force gives Core Req for that dataset."
+  Severity: "Error"
+  Rationale: "The Req counterpart of COREJ-SDTM-0115 (Exp), and the reporter the 2-1′\
+    \ verdicts of Req subject columns name. The sentence obliges every dataset to\
+    \ include each Req variable; which variables those are is the dataset's own table,\
+    \ so the roster is read per dataset from the Library's Core column and never hand-listed.\
+    \ The original plan — the four Req identifiers only — was narrower than the sentence,\
+    \ which names every Req variable (topic, --TEST, DSTERM, ARMCD, …); the whole\
+    \ roster is its reach and no stricter (Q140). Why per dataset and NOT \"the four\
+    \ Req identifiers, everywhere\" (restated from the Library, 2026-10-04): \\| \\\
+    | 3.2 (46 ds) \\| 3.3 (59) \\| 3.4 (63) \\| \\|---\\|---\\|---\\|---\\| \\| datasets\
+    \ with no --SEQ at all \\| 9 — DM RELREC SUPPQUAL SV TA TD TE TI TV \\| 11 \\\
+    | 12 \\| \\| no DOMAIN \\| 2 — RELREC SUPPQUAL \\| 3 \\| 4 \\| \\| no USUBJID\
+    \ \\| 6 — the trial-design datasets \\| 8 \\| 8 \\| \\| USUBJID present but not\
+    \ Req \\| RELREC (Exp) \\| \\| \\| A blanket four-column rule would fire on a\
+    \ conforming ta.xpt, relrec.xpt or suppqual.xpt. Standard datasets only, by construction:\
+    \ the Library publishes no table for a sponsor-defined (custom) domain, so its\
+    \ Req list is empty and the rule passes (the corpus pins the same non-skip on\
+    \ CDISC-CG0014, valid_undeclared_domain); a custom dataset's identifiers and topic\
+    \ are COREJ-SDTM-2194, 2180, 2258 and 2259's. Two limits, both recorded. (1) One\
+    \ finding per dataset, naming every absent Req column in its output ($required_variables_absent_upper),\
+    \ not one finding per column: the engine's Expansion sources are a closed set\
+    \ (shared_variables, domain_from_variable, all_* over PRESENT columns — CORE-RULES-SPECIFICATION\
+    \ §Expansion), so no rule can be minted per Library-roster member, and a variable\
+    \ cursor never visits an absent column. (2) Library-only, as 0115: a Library-free\
+    \ run (Q95) SKIPs. The Req population half of the same sentence (a value on every\
+    \ record) is not this entry's. Roles: the dataset's column list the SUBJECT (no\
+    \ record read)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0023"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0023"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0023"
+        Version: "1"
+      Version: "1.0"

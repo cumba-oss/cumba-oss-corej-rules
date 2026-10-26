@@ -1,0 +1,70 @@
+Core:
+  Id: "COREJ-SDTM-1028"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PR records with the same PRTPTNUM (and the same\
+  \ PRTPTREF and VISITNUM, where PR carries them) do not all carry the same PRTPT."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PR"
+Requirements:
+  Variables:
+    All:
+    - "PRTPT"
+    - "PRTPTNUM"
+Check:
+  expression: >-
+    not empty(PRTPTNUM) and is_inconsistent_across_dataset(PRTPT, keep_missings=true,
+    keys=[PRTPTNUM, PRTPTREF, VISITNUM])
+Outcome:
+  Message: "PRTPT differs between PR records that share the same PRTPTNUM, PRTPTREF\
+    \ and VISITNUM; PRTPTNUM is the numerical version of the planned time point, so\
+    \ one planned time point number names one planned time point."
+Source:
+  Class: "Interventions"
+  Domain: "PR"
+  Variable: "PRTPT"
+  Plain_Text: "PR records that share PRTPTNUM (and, where PR carries them, PRTPTREF\
+    \ and VISITNUM) must carry the same PRTPT."
+  Severity: "Error"
+  Rationale: "A numerical version of the planned time point is a function of it: one\
+    \ number standing for two names does not sort. The key carries PRTPTREF (the reference\
+    \ the time point is relative to) and VISITNUM; an absent PRTPTREF or VISITNUM\
+    \ is dropped and the rule regroups on the rest (brief lesson 2) — without VISITNUM,\
+    \ one number should name one point across the dataset; without PRTPTREF there\
+    \ is no reference to separate them. No USUBJID in the key (RM-11): a planned time\
+    \ point is a design fact, the same for every subject. PRTPTNUM itself is gated\
+    \ and row-guarded not empty(PRTPTNUM): keep_missings=true applies to every key\
+    \ member (GroupSemantics.componentKeyValue, review R9b M1), so without the guard\
+    \ all records with an empty PRTPTNUM would pool into one group (brief lesson 14);\
+    \ keep_missings=true stays because it keeps the empty-PRTPTREF and empty-VISITNUM\
+    \ records in the comparison. The EX 0493 shape after fix pass 2."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1028"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1028"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1028"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,56 @@
+Core:
+  Id: "COREJ-ADAM-0040"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ADSL contains at least one subperiod timing variable\
+  \ (PxxSwSDT, PxxSwSTM, PxxSwSDM, PxxSwEDT, PxxSwETM or PxxSwEDM, for any period\
+  \ and subperiod) and no analysis period timing variable (APxxSDT, APxxSTM, APxxSDTM,\
+  \ APxxEDT, APxxETM or APxxEDTM, for any period)."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "SUBJECT LEVEL ANALYSIS DATASET"
+Check:
+  expression: >-
+    (count(find_vars("PxxSwSDT")) > 0 or count(find_vars("PxxSwSTM")) > 0 or
+    count(find_vars("PxxSwSDM")) > 0 or count(find_vars("PxxSwEDT")) > 0 or
+    count(find_vars("PxxSwETM")) > 0 or count(find_vars("PxxSwEDM")) > 0) and
+    count(find_vars("APxxSDT")) == 0 and count(find_vars("APxxSTM")) == 0 and
+    count(find_vars("APxxSDTM")) == 0 and count(find_vars("APxxEDT")) == 0 and
+    count(find_vars("APxxETM")) == 0 and count(find_vars("APxxEDTM")) == 0
+Outcome:
+  Message: "Subperiod timing variables (PxxSwSDT, PxxSwSTM, PxxSwSDM, PxxSwEDT, PxxSwETM,\
+    \ PxxSwEDM) are present but no period timing variable (APxxSDT, APxxSTM, APxxSDTM,\
+    \ APxxEDT, APxxETM, APxxEDTM) is; subperiod timing variables must be excluded\
+    \ from ADSL when period timing variables are not included."
+Source:
+  Class: "SUBJECT LEVEL ANALYSIS DATASET"
+  Variable_or_Item: "APxxSDT, APxxSTM, APxxSDTM, APxxEDT, APxxETM, APxxEDTM; PxxSwSDT,\
+    \ PxxSwSTM, PxxSwSDM, PxxSwEDT, PxxSwETM, PxxSwEDM"
+  Plain_Text: "If ADSL carries no period timing variables, it must carry no subperiod\
+    \ timing variables."
+  Severity: "Error"
+  Rationale: "A subperiod is a division of a period; subperiod boundaries in ADSL\
+    \ without the period boundaries they subdivide cannot be placed. Implemented by\
+    \ no corpus rule — the twelve rules that cite this sentence (CR570–CR580, PMDA-AD0570)\
+    \ check TRTxxP instead (see COREJ-ADAM-0025)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0040"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0040"
+        Version: "1"
+      Version: "1.0"

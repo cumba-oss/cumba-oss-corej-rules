@@ -1,0 +1,64 @@
+Core:
+  Id: "COREJ-SDTM-0038"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AEDECOD is populated with a value that is not a\
+  \ valid Preferred Term in the MedDRA dictionary."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+Requirements:
+  Variables:
+    All:
+    - "AEDECOD"
+Bindings:
+- name: "$decod_valid"
+  expression: "valid_external_dictionary_value(AEDECOD, external_dictionary_type=\"\
+    meddra\", dictionary_term_type=\"PT\", case_sensitive=false)"
+Check:
+  expression: >-
+    not empty(AEDECOD) and $decod_valid == false
+Outcome:
+  Message: "AEDECOD is not a valid MedDRA Preferred Term; AEDECOD is the dictionary-derived\
+    \ term equivalent to the MedDRA PT, so its value must be a Preferred Term of the\
+    \ MedDRA version declared for the study."
+Source:
+  Class: "Events"
+  Domain: "AE"
+  Variable: "AEDECOD"
+  Plain_Text: "A populated AEDECOD must be a valid Preferred Term of the MedDRA dictionary."
+  Severity: "Error"
+  Rationale: "The column names an external dictionary and the note pins the hierarchy\
+    \ level (PT); a check at the wrong level passes values that are valid LLTs but\
+    \ not PTs. Runs only where the MedDRA dictionary is loaded at the declared version\
+    \ — the engine gates valid_external_dictionary_value on dictionary_available,\
+    \ so without it the rule skips rather than passes."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0038"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0038"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0038"
+        Version: "1"
+      Version: "1.0"

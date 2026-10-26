@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-SDTM-1004 expect=noViolation domain=PR
+#note "PRSCAT a classification of its own (SURGERY, IMAGING), different from PRDECOD; PRDECOD absent on the second dataset shape is read empty"
+# PIN (lane S08-SU-PR, written before the run): no row equals PR, PROCEDURES or its PRDECOD -> 0.
+#expectViolationCount 0
+dataset PR
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col PRSEQ    type=Num
+col PRTRT    type=Char
+col PRDECOD  type=Char
+col PRSCAT   type=Char
+---
+XYZ | PR | XYZ789-002 | 1 | Biopsy of skin | SKIN BIOPSY | SURGERY
+XYZ | PR | XYZ789-002 | 2 | CT scan |  | IMAGING
+---

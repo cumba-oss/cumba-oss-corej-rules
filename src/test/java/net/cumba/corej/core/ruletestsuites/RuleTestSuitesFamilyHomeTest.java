@@ -44,8 +44,9 @@ class RuleTestSuitesFamilyHomeTest
      * roster, so a new family reaches it without a second hand-kept list (LAC review round 2, L-2).
      */
     static final List<AbstractRuleTestSuitesFactory> FACTORIES = List.of(
-            new RuleTestSuitesCdiscFactoryTest(), new RuleTestSuitesDraftFactoryTest(),
-            new RuleTestSuitesFdaFactoryTest(), new RuleTestSuitesPmdaFactoryTest());
+            new RuleTestSuitesCdiscFactoryTest(), new RuleTestSuitesCorejFactoryTest(),
+            new RuleTestSuitesDraftFactoryTest(), new RuleTestSuitesFdaFactoryTest(),
+            new RuleTestSuitesPmdaFactoryTest());
 
     /** {@code Core.Id} prefix of the unpublished draft rules. */
     private static final String DRAFT_PREFIX = "DRAFT-";
@@ -143,8 +144,8 @@ class RuleTestSuitesFamilyHomeTest
             actual.put(factory.family(), factory.requireDeclaredStandard());
         }
         assertEquals(
-                Map.of("cdisc", Boolean.FALSE, DRAFT_FAMILY, Boolean.TRUE, "fda", Boolean.TRUE,
-                        "pmda", Boolean.TRUE),
+                Map.of("cdisc", Boolean.FALSE, "corej", Boolean.FALSE, DRAFT_FAMILY, Boolean.TRUE,
+                        "fda", Boolean.TRUE, "pmda", Boolean.TRUE),
                 actual, "the per-family requireDeclaredStandard() policy changed");
     }
 

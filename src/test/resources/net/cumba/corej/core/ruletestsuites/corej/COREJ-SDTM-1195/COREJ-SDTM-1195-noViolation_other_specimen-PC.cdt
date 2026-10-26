@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SDTM-1195 expect=noViolation domain=PC
+#note "Retargeted from the source's LB case to PC (LB is outside this entry's scope). GLUC carries PCSTRESU in SERUM but is reported without a unit in URINE. --SPEC is part of the test key (the FDA/PMDA-SD0007 key), so the two specimens are different tests and nothing fires; keyed on --TESTCD alone, row 2 would be a false finding."
+#runLevel Info
+#library standard=sdtmig version=3-4
+dataset PC class=FINDINGS label="Pharmacokinetics Concentrations"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col PCSEQ    type=Num label="Sequence Number"
+col PCTESTCD type=Char label="Pharmacokinetic Test Short Name"
+col PCSPEC   type=Char label="Specimen Type"
+col PCSTRESC type=Char label="Character Result/Finding in Std Format"
+col PCSTRESU type=Char label="Standard Units"
+---
+S1 | PC | 001 | 1 | GLUC | SERUM | 5.5 | mmol/L
+S1 | PC | 001 | 2 | GLUC | URINE | 0   |
+---

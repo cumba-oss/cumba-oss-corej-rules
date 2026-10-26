@@ -1,0 +1,62 @@
+Core:
+  Id: "COREJ-SDTM-0709"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when LB records with the same LBTESTCD do not all carry\
+  \ the same LBTEST."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "LB"
+Requirements:
+  Variables:
+    All:
+    - "LBTESTCD"
+    - "LBTEST"
+Check:
+  expression: >-
+    is_inconsistent_across_dataset(LBTEST, keys=[LBTESTCD])
+Outcome:
+  Message: "LBTEST differs between LB records that share the same LBTESTCD; LBTESTCD\
+    \ is the short name of the test described in LBTEST, so one short name names one\
+    \ test."
+Source:
+  Class: "Findings"
+  Domain: "LB"
+  Variable: "LBTEST"
+  Plain_Text: "LB records that share LBTESTCD must carry the same LBTEST."
+  Severity: "Error"
+  Rationale: "The code is defined as the short name of the test described in LBTEST,\
+    \ so the pair is two renderings of one test and the code determines the name.\
+    \ Pooled LB results are selected by test code; two names under one code means\
+    \ the pooled results are not results of one test (sweep R-LB-008 (ii)). The key\
+    \ is LBTESTCD alone, Core Req, so the empty-key and absent-member hazards of brief\
+    \ lessons 2 and 14 do not arise."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0709"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0709"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0709"
+        Version: "1"
+      Version: "1.0"

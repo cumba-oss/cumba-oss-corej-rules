@@ -1,0 +1,68 @@
+Core:
+  Id: "COREJ-SDTM-0244"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when CE does not contain CESTAT although CEREASND is\
+  \ populated on at least one record."
+Sensitivity: "Dataset"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CE"
+Requirements:
+  Variables:
+    All:
+    - "CEREASND"
+    None:
+    - "CESTAT"
+Check:
+  expression: >-
+    not empty(CEREASND)
+Outcome:
+  Message: "CESTAT is absent from CE although CEREASND is populated on at least one\
+    \ record; CEREASND is used in conjunction with CESTAT when its value is 'NOT DONE',\
+    \ so CE must carry CESTAT."
+Source:
+  Class: "Events"
+  Domain: "CE"
+  Variable: "CESTAT"
+  Plain_Text: "Where any record's CEREASND is populated, the CE dataset must carry\
+    \ CESTAT."
+  Severity: "Error"
+  Rationale: "The guarded sister of COREJ-SDTM-0243 (R-4.11b (e)): the parent's SUBJECT\
+    \ leaf CESTAT != \"NOT DONE\" is not a live Message_Folded trigger, so the fold\
+    \ cannot express this report — ungated the parent would report the absent column\
+    \ once per record, gated alone it would report nothing. The sister keeps the parent's\
+    \ remaining condition as its trigger and reports the absence once per dataset.\
+    \ Landing housekeeping for a sister (guidelines §4.4, The retired sister pattern):\
+    \ a minted-rule-parentage.tsv row (parent 0243), the corpus's SENSITIVITY_OVERRIDES,\
+    \ and the discriminating scenario (CESTAT present but blank ⇒ the sister is silent\
+    \ and the parent reports the row)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0244"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0244"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0244"
+        Version: "1"
+      Version: "1.0"

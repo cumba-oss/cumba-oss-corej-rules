@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-0381 expect=violation domain=CM
+# P22 PIN (lane P22, written before the run): CMMODIFY present (keep_missings=true keeps the blank-CMMODIFY group): (NAPROXEN, '') coded A, A, B -> row 3 -> 1;
+#   (NAPROXEN, 'NAPROXEN SOD') is its own group, coded differently -> no finding.
+#expectViolationCount 1
+#expectViolationAt row=3
+dataset CM
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col CMSEQ    type=Num
+col CMTRT    type=Char
+col CMMODIFY type=Char
+col CMDECOD  type=Char
+---
+S1 | CM | S1-001 | 1 | NAPROXEN |  | NAPROXEN SODIUM
+S1 | CM | S1-002 | 2 | NAPROXEN |  | NAPROXEN SODIUM
+S1 | CM | S1-003 | 3 | NAPROXEN |  | NAPROXEN
+S1 | CM | S1-004 | 4 | NAPROXEN | NAPROXEN SOD | NAPROXEN
+---

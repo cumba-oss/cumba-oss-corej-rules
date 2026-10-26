@@ -1,0 +1,81 @@
+Core:
+  Id: "COREJ-SDTM-0630"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when VSLOBXFL is 'Y' and VSDTC is after the subject's\
+  \ RFXSTDTC in DM, or VSDTC and RFXSTDTC both carry a time to the minute and record\
+  \ the same date and time; a date with no time on the day of RFXSTDTC is not reported,\
+  \ and a partial date is reported only when every date it covers is after RFXSTDTC."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "VS"
+Requirements:
+  Variables:
+    All:
+    - "VSLOBXFL:C"
+    - "VSDTC:C"
+    - "USUBJID"
+    - "DM.RFXSTDTC:C"
+    All_Or_None:
+    - - "USUBJID"
+      - "DM.USUBJID"
+  Datasets:
+  - "DM"
+Match_Datasets:
+- Name: "DM"
+  Keys:
+  - "USUBJID"
+Check:
+  expression: >-
+    VSLOBXFL == "Y" and not empty(VSDTC) and not empty(DM.RFXSTDTC) and (date(VSDTC) >
+    date(DM.RFXSTDTC) or VSDTC =~ /T\\d{2}:\\d{2}/ and DM.RFXSTDTC =~ /T\\d{2}:\\d{2}/ and
+    date(VSDTC) == date(DM.RFXSTDTC))
+Outcome:
+  Message: "VSLOBXFL is 'Y' on a record dated after the subject's first study-treatment\
+    \ date/time (RFXSTDTC), or at the same date and time; VSLOBXFL identifies the\
+    \ last non-missing value prior to RFXSTDTC, so the flagged record must precede\
+    \ it."
+Source:
+  Class: "Findings"
+  Domain: "VS"
+  Variable: "VSLOBXFL, VSDTC"
+  Plain_Text: "A record flagged VSLOBXFL = \"Y\" must not be dated after the subject's\
+    \ first exposure to study treatment (DM.RFXSTDTC), nor at the same date and time."
+  Severity: "Error"
+  Rationale: "The flag's definition names its own boundary, and the boundary is a\
+    \ DM variable. A post-exposure record flagged pre-exposure inverts every change-from-baseline\
+    \ derivation downstream. Corrected 2026-10-09, fix pass 3A. A date-only value\
+    \ is complete, not partial. Under date() two calendar-complete values compare\
+    \ at the coarser precision, so 2009-02-13 equals 2009-02-13T10:00, and the struck\
+    \ >= reported the IG's own 3.4 p. 119 row 1 and every date-only flagged record\
+    \ on the first-dose day. The range (\"hull\") reading applies only to a truly\
+    \ partial value (2009-02). The Check is now strict (>), which is silent on any\
+    \ same-day pair where either side has no time; equality is judged only where both\
+    \ carry a time to the minute (/T\\\\d{2}:\\\\d{2}/), where the same recorded instant\
+    \ is not prior. A time to the hour only (T10) is not compared for equality: T10\
+    \ against T10:30 could be either side. By reading, not measured: a time with seconds\
+    \ against one without (T10:00:30 against T10:00) also compares equal at the minute\
+    \ and is reported. The struck Check was. Keyed to DM on USUBJID; skips without\
+    \ DM (S3). VSLOBXFL and VSDTC are TRIGGERs read positively, gated; DM.RFXSTDTC\
+    \ is read by a positive leaf, gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0630"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0630"
+        Version: "1"
+      Version: "1.0"

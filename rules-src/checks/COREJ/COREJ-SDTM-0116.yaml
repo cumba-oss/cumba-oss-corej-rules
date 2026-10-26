@@ -1,0 +1,94 @@
+Core:
+  Id: "COREJ-SDTM-0116"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the AE dataset does not contain one or more of AEBODSYS,\
+  \ AESER, AEACN, AEREL, AESTDTC and AEENDTC."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+Bindings:
+- name: "$dataset_variables"
+  expression: "get_column_order_from_dataset()"
+- name: "$dataset_variables_upper"
+  expression: "upper($dataset_variables)"
+- name: "$missing_expected_variables"
+  expression: "minus([\"AEBODSYS\", \"AESER\", \"AEACN\", \"AEREL\", \"AESTDTC\",\
+    \ \"AEENDTC\"], subtract=$dataset_variables_upper)"
+Check:
+  expression: >-
+    ds_exists("AE") and not empty($missing_expected_variables)
+Outcome:
+  Message: "AE lacks the Expected variable(s) this finding lists, out of AEBODSYS,\
+    \ AESER, AEACN, AEREL, AESTDTC and AEENDTC; a column for an expected variable\
+    \ must still be included in the dataset when the study does not include the data\
+    \ item."
+  Output_Variables:
+  - "!$dataset_variables_upper"
+Source:
+  Class: "Events"
+  Domain: "AE"
+  Variable: "AEBODSYS, AESER, AEACN, AEREL, AESTDTC, AEENDTC"
+  Plain_Text: "The AE dataset must carry, as columns, AEBODSYS, AESER, AEACN, AEREL,\
+    \ AESTDTC and AEENDTC — the six variables the AE table gives Core Exp without\
+    \ a coding-dictionary condition — populated or not."
+  Severity: "Error"
+  Rationale: "The AE table's Exp designations are a statement the IG makes Library-free,\
+    \ and the same six variables are Exp in all three versions (the Library census\
+    \ agrees: 16 Exp variables per version, identical sets), so one check serves 3.2–\
+    3.4 and no per-version mechanism is needed. The other ten Exp variables — the\
+    \ MedDRA hierarchy — are \"not expected for non-MedDRA coding\" (Assumption 12,\
+    \ COREJ-SDTM-0056's ground), so an unconditional presence rule on them would fire\
+    \ on a conforming non-MedDRA study; with the Library present COREJ-SDTM-0115 reports\
+    \ them (over-reporting on such a study, recorded there), and in a Define-present\
+    \ run COREJ-SDTM-0107 reports the six intermediate levels under §4.3.5's MedDRA\
+    \ condition. The four MedDRA code/SOC columns (AEPTCD, AEBDSYCD, AESOC, AESOCCD)\
+    \ are reported Library-free, under the Define-XML MedDRA condition 0107 reads,\
+    \ by COREJ-SDTM-0127 at the table's rung (Q105 (a), fix pass 4). A presence assertion,\
+    \ so no Requirements gate on the reported columns (S3, REQ-1a); one finding per\
+    \ dataset, which names the absent columns through the $missing_expected_variables\
+    \ binding (fix pass 3, below). The shape (fix pass 3, R6 M1): CDISC-CG0016's —\
+    \ the dataset's column order, upper-cased, subtracted from the expected list,\
+    \ the difference reported, !$dataset_variables_upper excluded from the output\
+    \ — with the Library's expected_variables() replaced by the table's six as a literal.\
+    \ The literal sits where the corpus already loads one, as minus([…], subtract=…\
+    )'s first operand in a binding (CDISC-CG0287); the check is not empty(…) of that\
+    \ difference, CG0287's own check form, which says exactly what not contains_all($dataset_variables_upper,\
+    \ […six…]) says (the six ⊆ the columns ⇔ nothing is left after subtracting the\
+    \ columns) — the contains_all spelling would put a list literal in a comparator\
+    \ position no corpus rule uses, so it was not taken. One rule rather than six:\
+    \ the finding now names what is absent, which is the defect R-5.25 keep-case 1\
+    \ named, at no cost in ids. Not run: lane V round 13 confirms the finding carries\
+    \ $missing_expected_variables (as 0115's does) and that the ! exclusion leaves\
+    \ nothing else reported. The Exp subjects this reporter makes 2-1′ legitimate\
+    \ for: COREJ-SDTM-0055 (AEBODSYS), 0080 (AESTDTC/AEENDTC), 0039's AEBODSYS pair\
+    \ member and the 0068/0100 AESER gates."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0116"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0116"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0116"
+        Version: "1"
+      Version: "1.0"

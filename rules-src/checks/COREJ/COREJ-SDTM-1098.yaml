@@ -1,0 +1,65 @@
+Core:
+  Id: "COREJ-SDTM-1098"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AGENDY is populated although the date portion of\
+  \ AGENDTC or of the subject's RFSTDTC in DM is empty, invalid or incomplete, including\
+  \ when AGENDTC is absent from the dataset."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AG"
+Requirements:
+  Variables:
+    All:
+    - "AGENDY"
+    - "USUBJID"
+    - "DM.RFSTDTC"
+    All_Or_None:
+    - - "USUBJID"
+      - "DM.USUBJID"
+  Datasets:
+  - "DM"
+Match_Datasets:
+- Name: "DM"
+  Keys:
+  - "USUBJID"
+Check:
+  expression: >-
+    not empty(AGENDY) and (not is_complete_date_part(AGENDTC) or not
+    is_complete_date_part(DM.RFSTDTC))
+Outcome:
+  Message: "AGENDY is populated although AGENDTC (or the AGENDTC column) or the subject's\
+    \ RFSTDTC has no complete date portion; the study day is determined by comparing\
+    \ the two date portions, so AGENDY should be empty where either date portion is\
+    \ incomplete."
+  Keep_Row_Findings:
+  - "AGENDTC"
+Source:
+  Class: "Interventions"
+  Domain: "AG"
+  Variable: "AGENDY, USUBJID, DM.RFSTDTC"
+  Plain_Text: "AGENDY must not be populated where the date portion of AGENDTC or of\
+    \ the subject's DM.RFSTDTC is not a complete date."
+  Severity: "Error"
+  Rationale: "As COREJ-SDTM-1097, for the end date; AGENDTC is the verdict-1 TRIGGER."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1098"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1098"
+        Version: "1"
+      Version: "1.0"

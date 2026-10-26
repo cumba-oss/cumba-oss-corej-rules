@@ -1,0 +1,83 @@
+Core:
+  Id: "COREJ-SDTM-0159"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MHDY is populated although the date portion of MHDTC\
+  \ or of the subject's RFSTDTC in DM is empty, invalid or incomplete, including when\
+  \ MHDTC is absent from the dataset."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MH"
+Requirements:
+  Variables:
+    All:
+    - "MHDY"
+    - "USUBJID"
+    - "DM.RFSTDTC"
+    All_Or_None:
+    - - "USUBJID"
+      - "DM.USUBJID"
+  Datasets:
+  - "DM"
+Match_Datasets:
+- Name: "DM"
+  Keys:
+  - "USUBJID"
+Check:
+  expression: >-
+    not empty(MHDY) and (not is_complete_date_part(MHDTC) or not is_complete_date_part(DM.RFSTDTC))
+Outcome:
+  Message: "MHDY is populated although MHDTC (or the MHDTC column) or the subject's\
+    \ RFSTDTC has no complete date portion; the study day is determined by comparing\
+    \ the two date portions, so MHDY should be empty where either date portion is\
+    \ incomplete."
+  Keep_Row_Findings:
+  - "MHDTC"
+Source:
+  Class: "Events"
+  Domain: "MH"
+  Variable: "MHDY, USUBJID, DM.RFSTDTC"
+  Plain_Text: "MHDY must not be populated where the date portion of MHDTC or of the\
+    \ subject's DM.RFSTDTC is not a complete date."
+  Severity: "Error"
+  Rationale: "The IG defines the study day as a comparison of two date portions; with\
+    \ either incomplete there is nothing to compare, so a populated value is a sponsor\
+    \ imputation the algorithm does not license. A populated MHDY with no MHDTC at\
+    \ all — the candidate's own case — is the commonest instance and is reported here\
+    \ (an empty MHDTC has no complete date portion). 2026-10-09 fix pass F1 (review\
+    \ R8a M1): until this pass that held only for an empty MHDTC cell — a var_exists(\"\
+    MHDTC\") guard made an absent MHDTC column silent, and MHDTC is Perm, so no Exp\
+    \ reporter covers its absence. MHDTC is now read ungated: a TRIGGER whose absent\
+    \ reading is intended (verdict 1 — with no MHDTC column no record has a collection\
+    \ date, so every populated MHDY is undetermined), listed in Keep row findings\
+    \ so its findings stay per record. The IG does not state must be empty in so many\
+    \ words (Inference)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0159"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0159"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0159"
+        Version: "1"
+      Version: "1.0"

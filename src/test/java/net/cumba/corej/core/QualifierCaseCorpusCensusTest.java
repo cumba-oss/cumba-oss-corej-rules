@@ -51,7 +51,7 @@ class QualifierCaseCorpusCensusTest
      * The generated corpus has EXACTLY this many packages (as the undeclared-qualifier census pins
      * it: a floor let a corpus that lost a third of its packages pass).
      */
-    private static final int PACKAGE_COUNT = 47;
+    private static final int PACKAGE_COUNT = 52; // + the 5 COREJ packages (landing 2026-10-25)
 
     /**
      * Floor of rule checks the observer must see over the whole corpus — one per loaded rule;

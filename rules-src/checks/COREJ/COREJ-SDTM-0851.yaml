@@ -1,0 +1,69 @@
+Core:
+  Id: "COREJ-SDTM-0851"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EGREASND is populated and EGSTAT is not 'NOT DONE',\
+  \ including when EGSTAT is empty."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EG"
+Requirements:
+  Variables:
+    All:
+    - "EGREASND"
+    - "EGSTAT:C"
+Check:
+  expression: >-
+    not empty(EGREASND) and EGSTAT != "NOT DONE"
+Outcome:
+  Message: "EGREASND is populated but EGSTAT is not 'NOT DONE'; EGREASND describes\
+    \ why a measurement or test was not performed and is used in conjunction with\
+    \ EGSTAT when its value is 'NOT DONE'."
+Source:
+  Class: "Findings"
+  Domain: "EG"
+  Variable: "EGSTAT, EGREASND"
+  Plain_Text: "Where EGREASND is populated, EGSTAT must be \"NOT DONE\"."
+  Severity: "Error"
+  Rationale: "\"Used in conjunction with EGSTAT when value is \"NOT DONE\"\" pins\
+    \ the dependency: a reason for a measurement not done, on a record that does not\
+    \ say it was not done, means the two columns came from different sources. The\
+    \ converse (NOT DONE requires a reason) is not a rule: §4.5.1.2 says the reason\
+    \ may not have been collected. Roles — the VS 0621/0622 and CE 0243/0244 shape,\
+    \ Q127's recommended option (a), which this entry follows because the ruling is\
+    \ open: EGREASND a TRIGGER read by a positive leaf, gated; EGSTAT the SUBJECT\
+    \ under D1's default, verdict 2-1 — its leaf EGSTAT != \"NOT DONE\" is not a Message_Folded\
+    \ trigger, so it is gated here and its absence beside a populated EGREASND is\
+    \ reported once per dataset by the guarded sister COREJ-SDTM-0852 (R-4.11b (e),\
+    \ N1). LB 0724, CM 0392, MH 0151 and PE 0805 read the same sentence as an ungated\
+    \ condition (verdict 1); Q127 decides between the two shapes, and this entry and\
+    \ its sister follow the ruling."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0851"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0851"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0851"
+        Version: "1"
+      Version: "1.0"

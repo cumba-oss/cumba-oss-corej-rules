@@ -256,6 +256,12 @@ class SplitUnionTwinScenarioTest
         {
             return "pmda";
         }
+        // Defensive (meta PLAN-corej-family-landing §4.2): no COREJ id is a twin here today, but a
+        // COREJ twin added later must resolve to its own family rather than throw.
+        if (aCoreId.startsWith("COREJ-"))
+        {
+            return "corej";
+        }
         throw new IllegalArgumentException("unmapped rule-id family: " + aCoreId);
     }
 

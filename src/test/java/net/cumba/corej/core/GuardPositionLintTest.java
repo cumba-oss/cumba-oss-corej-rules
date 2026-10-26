@@ -462,7 +462,10 @@ class GuardPositionLintTest
     // 207 -> 208 on 2026-10-25 (rule round PLAN-corpus-shipped-rule-defects item 17): the split
     // sibling CDISC-SEND-0167-A reads DS through a domain= call only, as its parent does.
     // Re-derived from the run (208 measured).
-    private static final int DOMAIN_CALL_ONLY_RULES = 208; // + cat-c +3 // round merge: + cat-a
+    // 208 -> 246, COREJ landing (PLAN-corej-family-landing phase 1, 2026-10-26): the bucket-(c)
+    // COREJ rows
+    // (re-derived from the landing gate; no non-COREJ row moved).
+    private static final int DOMAIN_CALL_ONLY_RULES = 246; // + cat-c +3 // round merge: + cat-a
                                                            // CG0407, send-obs
                                                            // SEND-0155, edits-sdtm FDA-SD1143
 
@@ -1171,7 +1174,10 @@ class GuardPositionLintTest
         // 74 -> 76 on 2026-10-17 (rule round 2026-10-15-b, batch 1 #3), tracking kept 10 -> 12
         // above: FDA/PMDA-SD0079's in-Check var_exists("DM.ARM"), dotted under the naive reading.
         // 76 -> 75 the same day, tracking kept 12 -> 11 above: FDA-SD1143's AE.AESMIE leaf.
-        assertEquals(75, naive, "the naive reading's leaf count moved");
+        // 75 -> 80, COREJ landing (PLAN-corej-family-landing phase 1, 2026-10-26): +5 naive leaves,
+        // all in COREJ rules (the pre-landing 75 holds on the corpus without COREJ, gate at
+        // cf1f77c8); `kept` does not move (11) — the five are naive-only readings.
+        assertEquals(80, naive, "the naive reading's leaf count moved");
 
         Set<String> spurious = new TreeSet<>(naiveDefects);
         spurious.removeAll(EXPECTED_DEFECTS.keySet());

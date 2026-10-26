@@ -1,0 +1,55 @@
+Core:
+  Id: "COREJ-SDTM-0030"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when DM does not contain ARMNRS although ACTARMUD is\
+  \ populated for at least one subject."
+Severity: "Warning"
+Sensitivity: "Dataset"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "ACTARMUD"
+    None:
+    - "ARMNRS"
+Check:
+  expression: >-
+    not empty(ACTARMUD)
+Outcome:
+  Message: "ARMNRS is absent from DM although ACTARMUD is populated for at least one\
+    \ subject; ACTARMUD should be populated only for a subject whose ARMNRS is 'UNPLANNED\
+    \ TREATMENT', so ARMNRS should be present."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "ACTARMUD"
+  Plain_Text: "Where any subject's ACTARMUD is populated, DM must carry ARMNRS."
+  Severity: "Warning"
+  Rationale: "The 2-1 sister of COREJ-SDTM-0003 (Q88, Q91 D1, corpus guidelines §\
+    4.4: \"gate-with-sister is the remedy\"). COREJ-SDTM-0003 is gated on ARMNRS,\
+    \ so a DM without that column does not report every subject; this rule reports\
+    \ the absence once per dataset instead."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0030"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0030"
+        Version: "1"
+      Version: "1.0"

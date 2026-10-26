@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SDTM-0726 expect=violation domain=LB
+#note "Row 1 has no LBORRES and no reason (not NOT DONE, not derived, no LBCOLSRT) -> fires; rows 2-4 carry each exemption"
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset LB
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col LBSEQ    type=Num
+col LBTESTCD type=Char
+col LBORRES  type=Char
+col LBSTAT   type=Char
+col LBDRVFL  type=Char
+col LBCOLSRT type=Char
+---
+S1 | LB | S1-001 | 1 | ALB |  |  |  | 
+S1 | LB | S1-001 | 2 | ALB |  | NOT DONE |  | 
+S1 | LB | S1-001 | 3 | ALP |  |  | Y | 
+S1 | LB | S1-001 | 4 | ALP |  |  |  | MEAN, ARITHMETIC
+S1 | LB | S1-001 | 5 | CRP | 2.5 |  |  | 
+---

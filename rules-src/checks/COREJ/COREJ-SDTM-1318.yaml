@@ -1,0 +1,64 @@
+Core:
+  Id: "COREJ-SDTM-1318"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ARMCD is populated and is not 'SCRNFAIL' or 'NOTASSGN',\
+  \ and RFENDTC is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "ARMCD:C"
+Check:
+  expression: >-
+    not empty(ARMCD) and ARMCD not in ["SCRNFAIL", "NOTASSGN"] and empty(RFENDTC)
+Outcome:
+  Message: "RFENDTC is empty for a subject assigned to an arm (ARMCD populated); RFENDTC\
+    \ is required for all randomized subjects."
+  Message_Folded: "RFENDTC absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: RFENDTC is empty for a\
+    \ subject assigned to an arm (ARMCD populated); RFENDTC is required for all randomized\
+    \ subjects."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "RFENDTC"
+  Plain_Text: "Where ARMCD names an arm (populated, and not the 3.2 codes SCRNFAIL\
+    \ or NOTASSGN), RFENDTC is populated."
+  Severity: "Error"
+  Rationale: "The other half of the RFENDTC cell. A subject whose ARMCD names an arm\
+    \ was randomized (assigned); in 3.3/3.4 the unassigned have an empty ARMCD, in\
+    \ 3.2 the two reserved codes, both excluded. A truncated multistage code is a\
+    \ randomized subject too. Roles: RFENDTC the SUBJECT, read ungated (2-1, folded);\
+    \ ARMCD a TRIGGER read by positive leaves (2-2, gated)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1318"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1318"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1318"
+        Version: "1"
+      Version: "1.0"

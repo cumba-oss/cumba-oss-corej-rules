@@ -128,8 +128,8 @@ class ScenarioFilenameBindsItsOwnRuleTest
      * have made an undeclared subtree INVISIBLE, which is the same blindness in a new place.
      * </p>
      */
-    private static final Map<String, String> FAMILY_PREFIX = Map.of("cdisc", "CDISC-", "draft",
-            "DRAFT-", "fda", "FDA-", "pmda", "PMDA-");
+    private static final Map<String, String> FAMILY_PREFIX = Map.of("cdisc", "CDISC-", "corej",
+            "COREJ-", "draft", "DRAFT-", "fda", "FDA-", "pmda", "PMDA-");
 
     /**
      * ⛔ Non-vacuity floor on the population inspected. <b>8 661 scenarios on 2026-09-19</b>, down

@@ -1,0 +1,40 @@
+Core:
+  Id: "COREJ-SDTM-0332"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the DS dataset does not contain DSSTDY."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DS"
+Check:
+  expression: >-
+    not var_exists("DSSTDY")
+Outcome:
+  Message: "DS lacks DSSTDY, an Expected variable of the DS specification; a column\
+    \ for an expected variable must still be included in the dataset when the study\
+    \ does not include the data item."
+Source:
+  Class: "Events"
+  Domain: "DS"
+  Variable: "DSSTDY"
+  Plain_Text: "At SDTMIG 3.4 the DS dataset must carry DSSTDY as a column, populated\
+    \ or not."
+  Severity: "Error"
+  Rationale: "The 3.4 Exp column the 3.2/3.3 tables do not share (3.3 and 3.2 give\
+    \ DSSTDY Perm), so a separate entry from COREJ-SDTM-0331 (intent per version,\
+    \ not expression). DSSTDY is the only --STDY in the 3.4 Events tables the sweep\
+    \ found at Exp. A presence assertion with no gate; the engine derives Dataset\
+    \ for a presence-only check (the AE instance COREJ-SDTM-0091)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0332"
+        Version: "1"
+      Version: "1.0"

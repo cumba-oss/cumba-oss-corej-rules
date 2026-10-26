@@ -1,0 +1,43 @@
+Core:
+  Id: "COREJ-SDTM-0607"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable of the VS dataset is one of VSRSTIND,\
+  \ VSRSTMOD, VSRESLOC, RPHASE, RPPLDY, RPPLSTDY, RPPLENDY, VSRPDY, VSRPSTDY or VSRPENDY."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "VS"
+Check:
+  expression: >-
+    upper(varname()) in ["VSRSTIND", "VSRSTMOD", "VSRESLOC", "RPHASE", "RPPLDY", "RPPLSTDY",
+    "RPPLENDY", "VSRPDY", "VSRPSTDY", "VSRPENDY"]
+Outcome:
+  Message: "This variable is one of VSRSTIND, VSRSTMOD, VSRESLOC, RPHASE, RPPLDY,\
+    \ RPPLSTDY, RPPLENDY, VSRPDY, VSRPSTDY and VSRPENDY; these SDTM variables are\
+    \ defined for nonclinical (SEND) studies and must never be used in SDTM-based\
+    \ data for human clinical trials, so the column must be removed."
+Source:
+  Class: "Findings"
+  Domain: "VS"
+  Variable: "VSRSTIND, VSRSTMOD, VSRESLOC, RPHASE, RPPLDY, RPPLSTDY, RPPLENDY, VSRPDY,\
+    \ VSRPSTDY, VSRPENDY"
+  Plain_Text: "The VS dataset must not contain VSRSTIND, VSRSTMOD, VSRESLOC, RPHASE,\
+    \ RPPLDY, RPPLSTDY, RPPLENDY, VSRPDY, VSRPSTDY or VSRPENDY."
+  Severity: "Error"
+  Rationale: "As COREJ-SDTM-0605, for the names only 3.4 lists. 3.3's never-use list\
+    \ carries none of the ten and 3.3's §2.7 never mentions --RESLOC at all (both\
+    \ layers) — one list over both versions would assert in 3.3 a prohibition 3.3\
+    \ does not state."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0607"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-SDTM-1507 expect=violation domain=HO
+#note "HOENTPT present and blank on every record while HOENRTPT is populated on two: the HOENRTPT leaf is not decided, so no fold; each record reported (as COREJ-SDTM-0090)"
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 2
+dataset HO class="EVENTS" label="Healthcare Encounters"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col HOSEQ type=Num
+col HOTERM type=Char
+col HOENRTPT type=Char
+col HOENTPT type=Char
+---
+S1 | HO | S1-01 | 1 | HOSPITAL | ONGOING | 
+S1 | HO | S1-01 | 2 | HOSPITAL | BEFORE | 
+---

@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-0992 expect=violation domain=PR
+#note "PRSEQ 1 undated before a dated PRSEQ 2: the undated record sorts last, so PRSEQ reads 2, 1"
+# PIN (lane S08-SU-PR, written before the run): nulls="last" order: PRSEQ 2 (dated), PRSEQ 1 (undated) -> not sorted -> both rows -> 2.
+#library-ref standard=sdtmig version=3-3
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset PR
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col PRSEQ    type=Num
+col PRTRT    type=Char
+col PRSTDTC  type=Char
+---
+XYZ | PR | XYZ789-002 | 1 | Walk test | 
+XYZ | PR | XYZ789-002 | 2 | Endoscopy | 2010-12-12
+---

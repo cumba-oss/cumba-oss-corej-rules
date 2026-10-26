@@ -1,0 +1,55 @@
+Core:
+  Id: "COREJ-SDTM-1087"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AGOCCUR is populated on an AG record whose AGPRESP\
+  \ is not 'Y', including when AGPRESP is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AG"
+Requirements:
+  Variables:
+    All:
+    - "AGOCCUR"
+Check:
+  expression: >-
+    not empty(AGOCCUR) and AGPRESP != "Y"
+Outcome:
+  Message: "AGOCCUR is populated on a record that is not prespecified (AGPRESP is\
+    \ not 'Y'); AGOCCUR answers a solicited question about the use of a specific agent,\
+    \ so for an agent that was not prespecified it should be empty."
+Source:
+  Class: "Interventions"
+  Domain: "AG"
+  Variable: "AGOCCUR, AGPRESP"
+  Plain_Text: "AGOCCUR should be empty on a record that was not prespecified (AGPRESP\
+    \ not \"Y\"), i.e. on an agent recorded as free text."
+  Severity: "Error"
+  Rationale: "AGOCCUR answers a solicited question; where nothing was solicited there\
+    \ is no question to answer. Roles (guidelines §4.4 at 3f0f86eb): AGOCCUR is the\
+    \ SUBJECT, read by a positive leaf, so gated; AGPRESP is a TRIGGER whose absent\
+    \ reading is intended — Assumption 4c lets AGPRESP and AGOCCUR be omitted \"if\
+    \ all agents were collected as free text\", so with no AGPRESP column no record\
+    \ was prespecified and every populated AGOCCUR is the violation: verdict 1, read\
+    \ ungated. Its leaf is !=, so nothing folds. The CM precedent COREJ-SDTM-0389."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1087"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1087"
+        Version: "1"
+      Version: "1.0"

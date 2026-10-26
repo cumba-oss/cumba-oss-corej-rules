@@ -1,0 +1,70 @@
+Core:
+  Id: "COREJ-SDTM-1313"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the subject has a Subject Status (SS) record with\
+  \ SSSTRESC 'DEAD' and DTHFL is not 'Y', including when DTHFL is empty."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "DTHFL:C"
+    - "USUBJID"
+    - "SS.USUBJID"
+    - "SS.SSSTRESC"
+  Datasets:
+  - "SS"
+Bindings:
+- name: "$ss_dead_subjects"
+  expression: "distinct(USUBJID, domain=\"SS\", filter=(SSSTRESC == \"DEAD\"))"
+Check:
+  expression: >-
+    USUBJID in $ss_dead_subjects and DTHFL != "Y"
+Outcome:
+  Message: "The subject has an SS record with SSSTRESC 'DEAD' but DTHFL is not 'Y';\
+    \ when a subject's survival status is dead, DTHFL must be populated with 'Y'."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "DTHFL"
+  Plain_Text: "Where a subject has a Subject Status (SS) record whose standardized\
+    \ result is DEAD, the subject's DTHFL in DM is \"Y\"."
+  Severity: "Error"
+  Rationale: "SS is where the IG puts the survival status, and the IG ties its DEAD\
+    \ answer to DM's death variables in so many words. Scoped to DM, where the finding's\
+    \ subject lives; the dead subjects are read from SS as one set (no merge), so\
+    \ a subject with several DEAD records is reported once. DTHDTC is not checked:\
+    \ a death date may be unknown (the DTHFL cell). Roles: DTHFL the SUBJECT, gated\
+    \ (2-1′, reporter COREJ-SDTM-0115); SS.SSSTRESC a TRIGGER read by a positive leaf\
+    \ (2-2); SS.USUBJID the KEY of the set (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1313"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1313"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1313"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,56 @@
+Core:
+  Id: "COREJ-SDTM-0021"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EGBEATNO is populated and, within a subject (USUBJID),\
+  \ more than one EG record has the same EGBEATNO, EGTESTCD, EGREFID, VISITNUM, EGTPTNUM\
+  \ and EGTPT, a variable absent from the dataset being left out of the combination\
+  \ and an empty value matching only an empty value of the same kind (a missing value\
+  \ another missing value, an empty string another empty string)."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EG"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "EGBEATNO"
+    - "EGTESTCD"
+Check:
+  expression: >-
+    not empty(EGBEATNO) and not is_unique_set([USUBJID, EGBEATNO, EGTESTCD, EGREFID, VISITNUM,
+    EGTPTNUM, EGTPT])
+Outcome:
+  Message: "EGBEATNO repeats for this subject within the same EGTESTCD, EGREFID, VISITNUM,\
+    \ EGTPTNUM and EGTPT; a beat number identifies one beat, so each EGBEATNO should\
+    \ occur once per subject, ECG, test, visit and time point."
+Source:
+  Class: "Findings"
+  Domain: "EG"
+  Variable: "USUBJID, EGBEATNO, EGTESTCD"
+  Plain_Text: "Within one subject, one ECG reference and one test, an EGBEATNO value\
+    \ must not repeat."
+  Severity: "Error"
+  Rationale: "\"Identifies\" is a uniqueness claim; unenforced, a beat number identifies\
+    \ nothing."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0021"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0021"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,61 @@
+Core:
+  Id: "COREJ-SDTM-0901"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when more than one SU record for a subject (USUBJID)\
+  \ has the same SUSEQ value."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SU"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "SUSEQ"
+Check:
+  expression: >-
+    not is_unique_set([USUBJID, SUSEQ])
+Outcome:
+  Message: "SUSEQ repeats for this subject within SU; SUSEQ is the sequence number\
+    \ given to ensure uniqueness of subject records within a domain, so each (USUBJID,\
+    \ SUSEQ) pair must occur once."
+Source:
+  Class: "Interventions"
+  Domain: "SU"
+  Variable: "USUBJID, SUSEQ"
+  Plain_Text: "The pair (USUBJID, SUSEQ) must not repeat within the SU dataset."
+  Severity: "Error"
+  Rationale: "The cell states uniqueness as the variable's reason for existing. A\
+    \ duplicate breaks every IDVAR = \"SUSEQ\" join from SUPPSU and RELREC — including\
+    \ the supplemental record SUDOSTOT's cell sends a non-daily total to (COREJ-SDTM-0921).\
+    \ Both key members are Req, so no absent member regroups the key (brief lesson\
+    \ 2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0901"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0901"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0901"
+        Version: "1"
+      Version: "1.0"

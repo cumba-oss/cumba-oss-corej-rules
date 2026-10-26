@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-SDTM-1333 expect=violation domain=DM
+#note "Row 1 fires; row 2 (assigned A, received B) needs no reason."
+#library standard=sdtmig version=3-4
+#expectViolationCount 1
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col ARMCD type=Char
+col ACTARMCD type=Char
+col ARMNRS type=Char
+---
+ABC | DM | 001 | A | A | UNPLANNED TREATMENT
+ABC | DM | 002 | A | B | 
+ABC | DM | 003 | A |  | ASSIGNED, NOT TREATED
+---

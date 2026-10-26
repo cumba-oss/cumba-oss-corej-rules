@@ -1,0 +1,53 @@
+Core:
+  Id: "COREJ-SDTM-0003"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when ACTARMUD is populated and ARMNRS is not 'UNPLANNED\
+  \ TREATMENT', including when ARMNRS is empty."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "ARMNRS:C"
+    - "ACTARMUD"
+Check:
+  expression: >-
+    not empty(ACTARMUD) and ARMNRS != "UNPLANNED TREATMENT"
+Outcome:
+  Message: "ACTARMUD is populated but ARMNRS is not 'UNPLANNED TREATMENT'; ACTARMUD\
+    \ should be populated only for a subject whose ARMNRS is 'UNPLANNED TREATMENT'."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "ARMNRS, ACTARMUD"
+  Plain_Text: "Where ACTARMUD is populated, ARMNRS must be \"UNPLANNED TREATMENT\"\
+    ."
+  Severity: "Warning"
+  Rationale: "The converse of COREJ-SDTM-0002, and the half that catches a description\
+    \ attached to a subject whose arm assignment says something else. Kept as a separate\
+    \ entry rather than a second arm of COREJ-SDTM-0002: the two can be violated independently\
+    \ and a reviewer needs to know which one fired."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0003"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0003"
+        Version: "1"
+      Version: "1.0"

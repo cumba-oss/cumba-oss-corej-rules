@@ -1,0 +1,65 @@
+Core:
+  Id: "COREJ-SDTM-0145"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MHSCAT is populated and MHCAT is empty or absent\
+  \ on an MH record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MH"
+Requirements:
+  Variables:
+    All:
+    - "MHSCAT"
+Check:
+  expression: >-
+    not empty(MHSCAT) and empty(MHCAT)
+Outcome:
+  Message: "MHSCAT is populated but MHCAT is empty; MHSCAT is a further categorization\
+    \ of the category in MHCAT, so MHCAT must be populated wherever MHSCAT is."
+  Message_Folded: "MHCAT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: MHSCAT is populated but\
+    \ MHCAT is empty; MHSCAT is a further categorization of the category in MHCAT,\
+    \ so MHCAT must be populated wherever MHSCAT is."
+Source:
+  Class: "Events"
+  Domain: "MH"
+  Variable: "MHSCAT, MHCAT"
+  Plain_Text: "Where MHSCAT is populated, MHCAT must be populated."
+  Severity: "Error"
+  Rationale: "A subcategory with nothing to subdivide is an orphan; a further categorization\
+    \ presupposes the first. Every MH example that populates MHSCAT populates MHCAT\
+    \ beside it. MHCAT is the SUBJECT, verdict 2-1 (Q91 D1): its leaf empty(MHCAT)\
+    \ is a live fold trigger, so it is read ungated and Message folded reports its\
+    \ absence once per dataset (R-4.11c); no 2-1 sister is minted (the fold reaches\
+    \ the leaf — the 2026-10-07 doctrine; whether the AE sisters the fold replaces\
+    \ retire is Q110, open)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0145"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0145"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0145"
+        Version: "1"
+      Version: "1.0"

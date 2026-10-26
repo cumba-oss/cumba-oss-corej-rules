@@ -1,0 +1,45 @@
+Core:
+  Id: "COREJ-SDTM-0633"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when VSTOXGR is populated and VSTOX is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "VS"
+Requirements:
+  Variables:
+    All:
+    - "VSTOXGR"
+Check:
+  expression: >-
+    not empty(VSTOXGR) and empty(VSTOX)
+Outcome:
+  Message: "VSTOXGR is populated but VSTOX is empty; when toxicity grading is available,\
+    \ values would be represented in both VSTOX and VSTOXGR."
+  Message_Folded: "VSTOX absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: VSTOXGR is populated but\
+    \ VSTOX is empty; when toxicity grading is available, values would be represented\
+    \ in both VSTOX and VSTOXGR."
+Source:
+  Class: "Findings"
+  Domain: "VS"
+  Variable: "VSTOX"
+  Plain_Text: "Where VSTOXGR is populated, VSTOX should be populated."
+  Severity: "Error"
+  Rationale: "Assumption 2 names the pair; the direction from the grade is weaker\
+    \ than COREJ-SDTM-0632's, because the VSTOXGR cell stands alone (\"Records toxicity\
+    \ grade value using a standard toxicity scale\") and never names VSTOX. VSTOX\
+    \ is the SUBJECT, read ungated with Message folded; VSTOXGR a gated TRIGGER."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0633"
+        Version: "1"
+      Version: "1.0"

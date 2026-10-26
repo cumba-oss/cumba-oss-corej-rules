@@ -1,0 +1,28 @@
+#!RuleTest
+#test COREJ-SDTM-0071 expect=noViolation domain=AE
+#note "AESOSP belongs to AESEQ 2, whose AESMIE is Y; AESEQ 1 (AESMIE N) has no AESOSP -> silent"
+# PIN (lane X01-AE, written before the run, from the Check and the IG).
+dataset AE
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AESMIE type=Char
+---
+S1 | AE | S1-001 | 1 | HEADACHE | N
+S1 | AE | S1-001 | 2 | SEIZURE | Y
+---
+
+dataset SUPPAE
+col STUDYID type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col IDVAR type=Char
+col IDVARVAL type=Char
+col QNAM type=Char
+col QLABEL type=Char
+col QVAL type=Char
+---
+S1 | AE | S1-001 | AESEQ | 2 | AESOSP | Other Medically Important Serious Event | SEIZURE
+---

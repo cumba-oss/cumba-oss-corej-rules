@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-1131 expect=violation domain=TS
+#note "Row 1: TSVAL and TSVAL1 exactly 200 characters (silent), TSVAL2 201 -> one finding on TSVAL2; row 2: a 201-character TSVALCD is not part of the split -> silent."
+# PIN (lane P01-TDM, written before the run): exactly one finding, row 1 TSVAL2.
+#library standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=1 variable_name=TSVAL2
+dataset TS class="TRIAL DESIGN" label="Trial Summary"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col TSSEQ    type=Num  label="Sequence Number"
+col TSPARMCD type=Char label="Trial Summary Parameter Short Name"
+col TSPARM   type=Char label="Trial Summary Parameter"
+col TSVAL    type=Char label="Parameter Value"
+col TSVAL1   type=Char label="Parameter Value 1"
+col TSVAL2   type=Char label="Parameter Value 2"
+col TSVALCD  type=Char label="Parameter Value Code"
+---
+XYZ | TS | 1 | TITLE | Trial Title | abababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababab | abababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababab | ababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababa | 
+XYZ | TS | 1 | OBJPRIM | Trial Primary Objective | abababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababab | ababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababab |  | ababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababa
+---

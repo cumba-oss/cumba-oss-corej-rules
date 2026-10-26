@@ -1,0 +1,58 @@
+Core:
+  Id: "COREJ-SDTM-0713"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when LBORRESU is populated with a value that is not\
+  \ a submission value of the CDISC UNIT codelist."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "LB"
+Requirements:
+  Variables:
+    All:
+    - "LBORRESU"
+Check:
+  expression: >-
+    not empty(LBORRESU) and not empty(var_codelist_coded_values("LBORRESU", "LIBRARY")) and LBORRESU
+    not in var_codelist_coded_values("LBORRESU", "LIBRARY")
+Outcome:
+  Message: "LBORRESU is not a CDISC UNIT submission value; sponsors should submit\
+    \ a term from the CDISC Submission Value column of the UNIT codelist, using a\
+    \ synonymous published unit where one exists and requesting a new term otherwise."
+Source:
+  Class: "Findings"
+  Domain: "LB"
+  Variable: "LBORRESU"
+  Plain_Text: "A populated LBORRESU should be a submission value of the CDISC UNIT\
+    \ codelist."
+  Severity: "Warning"
+  Rationale: "3.2 and 3.3 state the obligation as a should and name no Define-XML\
+    \ route for a non-CDISC unit (only a new-term request), so the 3.4 entry's extension\
+    \ exemption is not stated here; one severity per entry (Q20), hence a separate\
+    \ entry from COREJ-SDTM-0712. A sponsor extension declared in the Define is still\
+    \ read by COREJ-SDTM-0113. The SDTMIG 3.2 §4.1.5.1 results example (p. 52:9) reports\
+    \ LBORRESU = \"/mm3\", not a UNIT submission value in the cached packages; this\
+    \ rule fires on it (the example is an excerpt of results variables; Q6·B26). SKIPS\
+    \ without the CDISC Library."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0713"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0713"
+        Version: "1"
+      Version: "1.0"

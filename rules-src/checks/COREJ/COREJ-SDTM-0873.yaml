@@ -1,0 +1,65 @@
+Core:
+  Id: "COREJ-SDTM-0873"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EG records of one subject (USUBJID) with the same\
+  \ VISITNUM do not all carry the same VISITDY."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "EG"
+Requirements:
+  Variables:
+    All:
+    - "VISITDY"
+    - "VISITNUM"
+    - "USUBJID"
+Check:
+  expression: >-
+    not empty(VISITNUM) and is_inconsistent_across_dataset(VISITDY, keys=[USUBJID, VISITNUM])
+Outcome:
+  Message: "VISITDY differs between this subject's EG records that share the same\
+    \ VISITNUM; VISITDY is the planned study day of the visit, so one visit of a subject\
+    \ has one planned study day."
+Source:
+  Class: "Findings"
+  Domain: "EG"
+  Variable: "VISITDY"
+  Plain_Text: "A subject's EG records that share VISITNUM must carry the same VISITDY."
+  Severity: "Error"
+  Rationale: "VISITDY is the planned day of the visit: a property of the visit, not\
+    \ of the record. Two planned days for one visit mean the schedule was mapped inconsistently.\
+    \ Keyed within subject (VS COREJ-SDTM-0654 after fix pass 3A, review R10c H2):\
+    \ the planned day of a visit may differ by arm (TV is \"One Record per Planned\
+    \ Visit per Arm\"), and one subject has one planned arm, so within a subject one\
+    \ visit has one planned day whatever the design. Not checked against EGDTC — the\
+    \ actual day is EGDY's (COREJ-SDTM-0861). An empty VISITDY is excluded (an unplanned\
+    \ visit has none); the row guard keeps empty visit numbers out of one pooled group."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0873"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0873"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0873"
+        Version: "1"
+      Version: "1.0"

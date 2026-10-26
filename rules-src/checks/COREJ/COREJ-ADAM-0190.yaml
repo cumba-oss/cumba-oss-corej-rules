@@ -1,0 +1,60 @@
+Core:
+  Id: "COREJ-ADAM-0190"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a BDS dataset contains ASPERC or a subperiod timing\
+  \ variable (ASPRSDT, ASPRSTM, ASPRSDTM, ASPREDT, ASPRETM or ASPREDTM) but does not\
+  \ contain ASPER."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    Any:
+    - "ASPERC"
+    - "ASPRSDT"
+    - "ASPRSTM"
+    - "ASPRSDTM"
+    - "ASPREDT"
+    - "ASPRETM"
+    - "ASPREDTM"
+Check:
+  expression: >-
+    not var_exists("ASPER")
+Outcome:
+  Message: "ASPER is absent although ASPERC or a subperiod timing variable (ASPRSDT,\
+    \ ASPRSTM, ASPRSDTM, ASPREDT, ASPRETM or ASPREDTM) is present; ASPERC is the character\
+    \ representation of ASPER and the subperiod timing variables are defined for the\
+    \ subperiod ASPER identifies, so ASPER must be present wherever any of them is."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "ASPER; ASPERC, ASPRSDT, ASPRSTM, ASPRSDTM, ASPREDT, ASPRETM,\
+    \ ASPREDTM"
+  Plain_Text: "A BDS dataset must not contain ASPERC, or any of the subperiod timing\
+    \ variables ASPRSDT, ASPRSTM, ASPRSDTM, ASPREDT, ASPRETM and ASPREDTM, unless\
+    \ it also contains ASPER."
+  Severity: "Error"
+  Rationale: "ASPERC only re-expresses ASPER; without ASPER its values have nothing\
+    \ to represent. A subperiod start or end without the subperiod it bounds is a\
+    \ date of nothing."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0190"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0190"
+        Version: "1"
+      Version: "1.0"

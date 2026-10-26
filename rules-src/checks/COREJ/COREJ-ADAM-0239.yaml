@@ -1,0 +1,53 @@
+Core:
+  Id: "COREJ-ADAM-0239"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when CHG is populated and AVAL or BASE is empty, or CHG\
+  \ differs from AVAL minus BASE."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "CHG:N"
+    - "AVAL:N"
+    - "BASE:N"
+Check:
+  expression: >-
+    not empty(CHG) and (empty(AVAL) or empty(BASE) or CHG != (AVAL - BASE))
+Outcome:
+  Message: "CHG does not equal AVAL minus BASE on this record (or AVAL or BASE is\
+    \ empty); a populated CHG must equal AVAL - BASE."
+  Message_Folded: "AVAL and BASE not populated in any record of the dataset, and at\
+    \ least one record meets the rest of the condition: CHG does not equal AVAL minus\
+    \ BASE on this record (or AVAL or BASE is empty); a populated CHG must equal AVAL\
+    \ - BASE."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "CHG, AVAL, BASE"
+  Plain_Text: "A populated CHG must equal AVAL − BASE."
+  Severity: "Error"
+  Rationale: "A declared identity, and the most-used number in a BDS dataset; it is\
+    \ also the strongest indirect check on BASE."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0239"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0239"
+        Version: "1"
+      Version: "1.0"

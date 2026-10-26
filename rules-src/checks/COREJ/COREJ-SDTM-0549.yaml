@@ -1,0 +1,71 @@
+Core:
+  Id: "COREJ-SDTM-0549"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when ECPRESP is populated with a value other than 'Y',\
+  \ unless the value is 'N', 'U' or 'NA' and the Define-XML declares it among the\
+  \ values of ECPRESP's codelist."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EC"
+Requirements:
+  Variables:
+    All:
+    - "ECPRESP:C"
+Check:
+  expression: >-
+    not empty(ECPRESP) and ECPRESP != "Y" and (not define_available() or ECPRESP not in ["N", "U",
+    "NA"] or define_available() and (empty(var_codelist_coded_values("ECPRESP", "DEFINE")) or
+    ECPRESP not in var_codelist_coded_values("ECPRESP", "DEFINE")))
+Outcome:
+  Message: "ECPRESP holds a value other than 'Y' that the Define-XML does not declare\
+    \ for it; ECPRESP should be 'Y' for a prespecified intervention and empty otherwise,\
+    \ and another No Yes Response value ('N', 'U' or 'NA') is allowed only where the\
+    \ Define-XML declares it for ECPRESP."
+Source:
+  Class: "Interventions"
+  Domain: "EC"
+  Variable: "ECPRESP"
+  Plain_Text: "ECPRESP, when populated, should be \"Y\", or another value of the (NY)\
+    \ codelist (\"N\", \"U\", \"NA\") that the Define-XML declares for ECPRESP."
+  Severity: "Warning"
+  Rationale: "The (NY) codelist carries four values and the IG narrows --PRESP to\
+    \ \"Y\" — a narrowing a codelist membership check cannot see (COREJ-SDTM-0112).\
+    \ One rule, no Define-free twin: this Check reads ECPRESP on each record, so it\
+    \ takes the engine's per-record path, which does not SKIP without a Define-XML\
+    \ — the DEFINE accessor then answers from an empty Define, the empty(var_codelist_coded_values(…\
+    )) arm is true, and every value other than \"Y\" is reported, which is exactly\
+    \ the Define-free reading of the IG. The id COREJ-SDTM-0550, drafted for the twin\
+    \ before the relay, is left unused. Walked: every example ECPRESP is \"Y\" or\
+    \ empty (Example 7's SCHEDULED rows) and no example supplies a Define-XML — no\
+    \ finding."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0549"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0549"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0549"
+        Version: "1"
+      Version: "1.0"

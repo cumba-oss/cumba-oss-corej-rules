@@ -1,0 +1,80 @@
+Core:
+  Id: "COREJ-SDTM-0082"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AESTDY is populated, the date portions of AESTDTC\
+  \ and of the subject's RFSTDTC in DM are both complete, and AESTDY differs from\
+  \ the study day the SDTM study-day algorithm derives from them."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+Requirements:
+  Variables:
+    All:
+    - "AESTDY"
+    - "AESTDTC"
+    - "USUBJID"
+    - "DM.RFSTDTC"
+    All_Or_None:
+    - - "USUBJID"
+      - "DM.USUBJID"
+  Datasets:
+  - "DM"
+Match_Datasets:
+- Name: "DM"
+  Keys:
+  - "USUBJID"
+Bindings:
+- name: "$value_stdy_algorithm"
+  expression: "dy(AESTDTC, DM.RFSTDTC)"
+Check:
+  expression: >-
+    not empty(AESTDY) and is_complete_date_part(AESTDTC) and is_complete_date_part(DM.RFSTDTC) and
+    AESTDY != $value_stdy_algorithm
+Outcome:
+  Message: "AESTDY differs from the study day derived from AESTDTC and the subject's\
+    \ RFSTDTC; the study day of the start of the adverse event should be the date\
+    \ portion of AESTDTC minus the date portion of RFSTDTC, plus one when on or after\
+    \ RFSTDTC, with no day 0."
+Source:
+  Class: "Events"
+  Domain: "AE"
+  Variable: "AESTDY, AESTDTC, USUBJID, DM.RFSTDTC"
+  Plain_Text: "Where AESTDTC and the subject's DM.RFSTDTC are both complete dates,\
+    \ a populated AESTDY must equal the study day the IG's algorithm derives from\
+    \ them — a non-zero integer."
+  Severity: "Error"
+  Rationale: "The IG states the algorithm as an equality with a worked formula; the\
+    \ engine's dy() is that formula, so zero and non-integer values fail it as a consequence.\
+    \ Keyed to DM on USUBJID (REQ-4, the CG0220 shape); skips without DM (S3). AE\
+    \ Example 1 row 1 (p. 141:21) ships AESTDY = -1, the IG demonstrating the negative\
+    \ branch."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0082"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0082"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0082"
+        Version: "1"
+      Version: "1.0"

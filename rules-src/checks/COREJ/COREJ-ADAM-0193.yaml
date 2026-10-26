@@ -1,0 +1,51 @@
+Core:
+  Id: "COREJ-ADAM-0193"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a BDS dataset contains ARELTM and, for a record,\
+  \ the study's define.xml either does not define ARELTM at all or defines it with\
+  \ no derivation method and no comment, neither on the variable nor in the value-level\
+  \ metadata that applies to the record."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Check:
+  expression: >-
+    upper(varname()) == "ARELTM" and (empty(var_name("DEFINE")) or var_has_method("DEFINE") == false
+    and var_has_comment("DEFINE") == false and vlm_has_method(varname()) != true and
+    vlm_has_comment(varname()) != true)
+Outcome:
+  Message: "The define.xml carries no metadata for ARELTM that could identify its\
+    \ anchor time variable for this record: ARELTM is not defined there, or neither\
+    \ it nor the value-level metadata applying to this record carries a derivation\
+    \ method or a comment; when ARELTM is present the anchor time variable must be\
+    \ included in the dataset and identified in the metadata for ARELTM."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "ARELTM, the anchor time variable"
+  Plain_Text: "Where a BDS dataset contains ARELTM, the anchor time variable must\
+    \ be included in the dataset and identified in the metadata for ARELTM."
+  Severity: "Error"
+  Rationale: "A reviewer can recompute ARELTM only if both end points are in the dataset\
+    \ and the metadata says which column is the anchor."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0193"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0193"
+        Version: "1"
+      Version: "1.0"

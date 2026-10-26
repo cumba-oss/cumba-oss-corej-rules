@@ -1,0 +1,28 @@
+#!RuleTest
+#test COREJ-SDTM-1176 expect=violation domain=DM
+#note "DTHFL 'N' (the cell allows Y or empty only) for a subject with CE DEATH -> 1 finding; the other subject has no death."
+#library standard=sdtmig version=3-3
+#expectViolationCount 1
+#expectViolationAt row=1 USUBJID=S1-001
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col DTHFL type=Char
+---
+S1 | DM | S1-001 | N
+S1 | DM | S1-002 | N
+---
+
+dataset CE label="Clinical Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CESEQ type=Num
+col CETERM type=Char
+col CEDECOD type=Char
+---
+S1 | CE | S1-001 | 1 | DEATH | DEATH
+S1 | CE | S1-002 | 1 | FEVER | PYREXIA
+---
+

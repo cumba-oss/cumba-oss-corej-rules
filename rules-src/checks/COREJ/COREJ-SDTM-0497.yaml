@@ -1,0 +1,65 @@
+Core:
+  Id: "COREJ-SDTM-0497"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EXELTM is populated and EXTPTREF is empty or absent\
+  \ on an EX record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EX"
+Requirements:
+  Variables:
+    All:
+    - "EXELTM"
+Check:
+  expression: >-
+    not empty(EXELTM) and empty(EXTPTREF)
+Outcome:
+  Message: "EXELTM is populated but EXTPTREF is empty; EXELTM is the planned elapsed\
+    \ time relative to the fixed reference that EXTPTREF names, so EXTPTREF must be\
+    \ populated wherever EXELTM is."
+  Message_Folded: "EXTPTREF absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: EXELTM is populated\
+    \ but EXTPTREF is empty; EXELTM is the planned elapsed time relative to the fixed\
+    \ reference that EXTPTREF names, so EXTPTREF must be populated wherever EXELTM\
+    \ is."
+Source:
+  Class: "Interventions"
+  Domain: "EX"
+  Variable: "EXTPTREF"
+  Plain_Text: "Where EXELTM is populated, EXTPTREF must be populated."
+  Severity: "Error"
+  Rationale: "Q80: an elapsed time relative to EXTPTREF presupposes it — the direction\
+    \ the sweep found missing from RM-11 (extraction FOUND-WRONG item 6). Only EXELTM\
+    \ is authored as a trigger: EXTPT's cell (\"See EXTPTNUM and EXTPTREF\") does\
+    \ not define EXTPT through EXTPTREF, and the IG's own Example 5 carries EXTPT\
+    \ with no EXTPTREF (3.4 p. 115:17–23), which conforms (Q103)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0497"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0497"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0497"
+        Version: "1"
+      Version: "1.0"

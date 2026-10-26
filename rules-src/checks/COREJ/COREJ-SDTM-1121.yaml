@@ -1,0 +1,68 @@
+Core:
+  Id: "COREJ-SDTM-1121"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AGENRTPT is 'ONGOING', AGENDTC is populated and\
+  \ AGENDTC is definitely before the date in AGENTPT, comparing at the precision both\
+  \ share."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AG"
+Requirements:
+  Variables:
+    All:
+    - "AGENRTPT:C"
+    - "AGENDTC"
+    - "AGENTPT"
+Check:
+  expression: >-
+    AGENRTPT == "ONGOING" and not empty(AGENDTC) and not empty(AGENTPT) and date(AGENDTC) <
+    date(AGENTPT)
+Outcome:
+  Message: "AGENRTPT is 'ONGOING' but AGENDTC is before the reference time point in\
+    \ AGENTPT; 'ONGOING' records that the agent administration had not ended at that\
+    \ reference point, so its end date/time cannot precede it."
+Source:
+  Class: "Interventions"
+  Domain: "AG"
+  Variable: "AGENRTPT, AGENDTC, AGENTPT"
+  Plain_Text: "Where AGENRTPT = \"ONGOING\", AGENDTC must not be earlier than the\
+    \ reference time point in AGENTPT."
+  Severity: "Error"
+  Rationale: "AG's own ENRTPT cell defines AGENRTPT as the end of the agent before\
+    \ or after the reference time point defined by variable AGENTPT, and \"ONGOING\"\
+    \ (§4.4.7) is known that it did not end by that point; an AGENDTC definitely before\
+    \ it says it did. The twin of SU COREJ-SDTM-0934 and CM 0410, authored from AG's\
+    \ own cell (review R11a L2), so AG no longer differs from SU on the shape; whether\
+    \ AE, MH, CE and PR, which lack it too, owe one is a _GENERAL decision. Narrowed\
+    \ as 0934 is: an end collected later than an ongoing reference point is a fact,\
+    \ not a contradiction (§4.4.7's reference time point is prior to the date of collection\
+    \ case), so only an end definitely before the point is reported. AGENTPT may hold\
+    \ a description such as \"VISIT 2\" (its cell's example, 3.4 p. 94:48): date()\
+    \ reads an unpositionable value as comparing false, so such a record is not judged,\
+    \ and a partial date compares only where the order is definite. Under the measured\
+    \ same-day semantics a date-only AGENDTC on the day of a timed AGENTPT compares\
+    \ equal, and < is false, the safe direction. Roles: AGENRTPT a TRIGGER (:C), AGENDTC\
+    \ and AGENTPT OPERANDs read by positive leaves, all gated (2-2): no leaf is true\
+    \ on an absent column, so no verdict row is owed. SDTMIG 3.2 has no AG domain."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1121"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1121"
+        Version: "1"
+      Version: "1.0"

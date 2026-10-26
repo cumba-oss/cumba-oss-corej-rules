@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SDTM-0908 expect=violation domain=SU
+#note "SUMODIFY absent: the SUTRT-only key branch; TEA coded A, A, B"
+# PIN (lane S08-SU-PR, written before the run): not var_exists(SUMODIFY) branch, key SUTRT: TEA -> A, A, B -> minority row 3 -> 1.
+#expectViolationCount 1
+#expectViolationAt row=3
+dataset SU
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col SUSEQ    type=Num
+col SUTRT    type=Char
+col SUDECOD  type=Char
+---
+1234 | SU | 1234005 | 1 | TEA | TEA
+1234 | SU | 1234006 | 1 | TEA | TEA
+1234 | SU | 1234007 | 1 | TEA | GREEN TEA
+---

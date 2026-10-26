@@ -1,0 +1,53 @@
+Core:
+  Id: "COREJ-SDTM-0132"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable of the MH dataset is one of MHUSCHFL,\
+  \ MHDETECT, MHNOMDY, MHNOMLBL or FETUSID."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MH"
+Check:
+  expression: >-
+    upper(varname()) in ["MHUSCHFL", "MHDETECT", "MHNOMDY", "MHNOMLBL", "FETUSID"]
+Outcome:
+  Message: "This variable is one of MHUSCHFL, MHDETECT, MHNOMDY, MHNOMLBL and FETUSID;\
+    \ these SDTM variables are defined for nonclinical (SEND) studies and must never\
+    \ be used in SDTM-based data for human clinical trials, so the column must be\
+    \ removed."
+Source:
+  Class: "Events"
+  Domain: "MH"
+  Variable: "MHUSCHFL, MHDETECT, MHNOMDY, MHNOMLBL, FETUSID"
+  Plain_Text: "The MH dataset must not contain MHUSCHFL, MHDETECT, MHNOMDY, MHNOMLBL\
+    \ or FETUSID — the §2.7 never-use variables an Events domain can reach in SDTMIG\
+    \ 3.3 and 3.4."
+  Severity: "Error"
+  Rationale: "§2.5's closed set (COREJ-SDTM-0131) is the model list minus §2.7's prohibitions;\
+    \ without this arm every SEND-only variable passes the closed-list rule while\
+    \ appearing covered. MH Assumption 7's \"Any identifiers, timing variables, or\
+    \ Events general observation-class qualifiers may be added\" does not reach a\
+    \ variable §2.7 forbids outright. SDTMIG 3.2 gets no item: its §2.7 (p. 17:8–\
+    13) lists only Findings-class variables (--DETECT among them, classed Findings\
+    \ there), so an Events domain reaches none of them."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0132"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0132"
+        Version: "1"
+      Version: "1.0"

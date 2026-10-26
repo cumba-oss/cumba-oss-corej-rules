@@ -1,0 +1,58 @@
+Core:
+  Id: "COREJ-SDTM-1100"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AGDUR is populated on a record whose AGSTDTC and\
+  \ AGENDTC are both complete dates."
+Executability: "Partially Executable - Possible Overreporting"
+Scope:
+  Domains:
+    Include:
+    - "AG"
+Requirements:
+  Variables:
+    All:
+    - "AGDUR"
+    - "AGSTDTC"
+    - "AGENDTC"
+Check:
+  expression: >-
+    not empty(AGDUR) and is_complete_date(AGSTDTC) and is_complete_date(AGENDTC)
+Outcome:
+  Message: "AGDUR is populated although AGSTDTC and AGENDTC are both complete; AGDUR\
+    \ is used only when the duration was collected on the CRF and not derived from\
+    \ the start and end date/times, which can be calculated from the two dates and\
+    \ need not be submitted."
+Source:
+  Class: "Interventions"
+  Domain: "AG"
+  Variable: "AGDUR, AGSTDTC, AGENDTC"
+  Plain_Text: "AGDUR should be populated only where the duration was collected on\
+    \ the CRF and not derived from AGSTDTC and AGENDTC."
+  Severity: "Error"
+  Rationale: "Used only if is a restriction whose condition — what the CRF collected\
+    \ — is not in the data; the observable proxy is a populated AGDUR beside complete\
+    \ start and end dates (Inference). This is AG's one \"only if\" site (the Q24\
+    \ census in this file's header); it is used only if, not can … only if, so the\
+    \ ruled shape does not apply. The candidate's proxy (not empty on both dates)\
+    \ is narrowed to complete dates: a duration beside two partial dates is not derivable\
+    \ from them."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1100"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1100"
+        Version: "1"
+      Version: "1.0"

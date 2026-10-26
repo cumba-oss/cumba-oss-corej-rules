@@ -1,0 +1,63 @@
+Core:
+  Id: "COREJ-SDTM-0810"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PELAT is populated and both PELOC and PESPEC are\
+  \ empty or absent on a PE record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PE"
+Requirements:
+  Variables:
+    All:
+    - "PELAT"
+Check:
+  expression: >-
+    not empty(PELAT) and empty(PELOC) and empty(PESPEC)
+Outcome:
+  Message: "PELAT is populated but neither PELOC nor PESPEC is; PELAT is a qualifier\
+    \ for anatomical location or specimen further detailing laterality, so a location\
+    \ or a specimen must be present for it to qualify."
+  Message_Folded: "PELOC absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: PELAT is populated but\
+    \ neither PELOC nor PESPEC is; PELAT is a qualifier for anatomical location or\
+    \ specimen further detailing laterality, so a location or a specimen must be present\
+    \ for it to qualify."
+  Keep_Row_Findings:
+  - "PESPEC"
+Source:
+  Class: "Findings"
+  Domain: "PE"
+  Variable: "PELOC"
+  Plain_Text: "Where PELAT is populated, PELOC or PESPEC must be populated."
+  Severity: "Error"
+  Rationale: "Q80: laterality qualifies a location or a specimen, so \"LEFT\" with\
+    \ neither qualifies nothing — the cell names both, so either satisfies it (PE\
+    \ specifies no PESPEC; a study may add it, Assumption 3). Roles: PELAT a TRIGGER\
+    \ read by a positive leaf, gated; PELOC the SUBJECT, ungated with Message folded\
+    \ (2-1), which also reports the counterpart's column-presence case; PESPEC an\
+    \ EXEMPTION (a populated specimen satisfies the cell) whose absent reading is\
+    \ intended (PE has no PESPEC unless a study adds it) — verdict 1, ungated and\
+    \ in Keep row findings. The COREJ-SDTM-0480 shape, with the specimen arm the PE\
+    \ cell adds. SDTMIG 3.2's PE table has no PELAT row."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0810"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0810"
+        Version: "1"
+      Version: "1.0"

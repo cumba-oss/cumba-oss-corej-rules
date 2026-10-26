@@ -1,0 +1,25 @@
+#!RuleTest
+#test COREJ-SDTM-0021 expect=violation domain=EG
+# P20 PIN (lane P20, written before the run): True violation: beat 2 of RR twice on one ECG/time point/visit -> both fire (rows 2, 3); empty EGBEATNO rows are
+#   out of the guard. Pinned 2.
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=3
+dataset EG
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col EGSEQ    type=Num
+col EGREFID  type=Char
+col EGTESTCD type=Char
+col EGBEATNO type=Num
+col EGSTRESN type=Num
+col EGTPT    type=Char
+col VISITNUM type=Num
+---
+S1 | EG | S1-302 | 1 | ECG1 | RR | 1 | 800 | PRE-DOSE | 1
+S1 | EG | S1-302 | 2 | ECG1 | RR | 2 | 810 | PRE-DOSE | 1
+S1 | EG | S1-302 | 3 | ECG1 | RR | 2 | 812 | PRE-DOSE | 1
+S1 | EG | S1-302 | 4 | ECG1 | RR |  | 805 |  | 1
+S1 | EG | S1-302 | 5 | ECG1 | RR |  | 806 |  | 1
+---

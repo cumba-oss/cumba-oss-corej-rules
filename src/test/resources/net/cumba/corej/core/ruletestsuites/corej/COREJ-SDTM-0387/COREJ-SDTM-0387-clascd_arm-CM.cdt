@@ -1,0 +1,31 @@
+#!RuleTest
+#test COREJ-SDTM-0387 expect=violation domain=CM
+#note "the CMCLASCD arm: CMCLASCD MULTIPLE with no CMCLAS column; a SUPPCM record only counts when RDOMAIN is CM"
+# PIN (lane S07-CM-AG, written before the run): row 1 MULTIPLE, SUPPCM RDOMAIN=CM for S1-001 -> silent; row 2 MULTIPLE, S1-002 only has a SUPPCM row with RDOMAIN=AE -> fires; row 3 a real code -> no -> 1.
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset CM
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col CMSEQ    type=Num
+col CMTRT    type=Char
+col CMCLASCD type=Char
+---
+S1 | CM | S1-001 | 1 | COMBO A | MULTIPLE
+S1 | CM | S1-002 | 1 | COMBO B | MULTIPLE
+S1 | CM | S1-003 | 1 | NAPROXEN | M01AE
+---
+dataset SUPPCM
+col STUDYID  type=Char
+col RDOMAIN  type=Char
+col USUBJID  type=Char
+col IDVAR    type=Char
+col IDVARVAL type=Char
+col QNAM     type=Char
+col QLABEL   type=Char
+col QVAL     type=Char
+---
+S1 | CM | S1-001 | CMSEQ | 1 | CMCLCD1 | Class Code 1 | N02BE
+S1 | AE | S1-002 | AESEQ | 1 | AETRTEM | Treatment Emergent | Y
+---

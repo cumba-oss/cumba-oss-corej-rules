@@ -1,0 +1,64 @@
+Core:
+  Id: "COREJ-ADAM-0199"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when, on a BDS record, APEREDTM and the subject's ADSL\
+  \ APxxEDTM for the period in APERIOD are both populated and differ."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "APERIOD"
+    - "APEREDTM"
+    All_Or_None:
+    - - "USUBJID"
+      - "ADSL.USUBJID"
+  Datasets:
+  - "ADSL"
+Match_Datasets:
+- Name: "ADSL"
+  Keys:
+  - "USUBJID"
+Bindings:
+- name: "$aperedtm_adsl"
+  expression: "colref(concat(\"ADSL.AP\", printf(\"%02d\", APERIOD), \"EDTM\"))"
+Check:
+  expression: >-
+    not empty(APEREDTM) and not empty($aperedtm_adsl) and APEREDTM != $aperedtm_adsl
+Outcome:
+  Message: "APEREDTM differs from the subject's ADSL APxxEDTM for the period in APERIOD;\
+    \ the record-level period end datetime must be consistent with its subject-level\
+    \ counterpart in ADSL."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "APEREDTM, APERIOD, ADSL APxxEDTM"
+  Plain_Text: "On a BDS record, a populated APEREDTM must equal the subject's ADSL\
+    \ APxxEDTM for the period in APERIOD."
+  Severity: "Error"
+  Rationale: "The record-level period end datetime restates ADSL's for the record's\
+    \ period; two values for one span make every period-windowed analysis depend on\
+    \ which one it read."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0199"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0199"
+        Version: "1"
+      Version: "1.0"

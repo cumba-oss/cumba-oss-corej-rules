@@ -1,0 +1,47 @@
+Core:
+  Id: "COREJ-ADAM-0048"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the stratification factor description STRATwD holds\
+  \ more than one distinct populated value across the subjects in ADSL."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "SUBJECT LEVEL ANALYSIS DATASET"
+Requirements:
+  Variables:
+    All:
+    - "STUDYID"
+Check:
+  expression: >-
+    has_multiple_values_for(STRATwD, STUDYID)
+Outcome:
+  Message: "STRATwD has more than one value across subjects; the description of a\
+    \ stratification factor must be the same for every subject."
+Source:
+  Class: "SUBJECT LEVEL ANALYSIS DATASET"
+  Variable_or_Item: "STRATwD"
+  Plain_Text: "Each STRATwD must hold one value across all subjects."
+  Severity: "Error"
+  Rationale: "It describes the stratification factor, a study design fact, not a subject\
+    \ fact; two descriptions of factor w mean two factors under one name."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0048"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0048"
+        Version: "1"
+      Version: "1.0"

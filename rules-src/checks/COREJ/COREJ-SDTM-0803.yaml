@@ -1,0 +1,55 @@
+Core:
+  Id: "COREJ-SDTM-0803"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PESTAT is populated and PEORRES or PESTRESC is populated\
+  \ on a PE record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PE"
+Requirements:
+  Variables:
+    All:
+    - "PESTAT"
+    Any:
+    - "PEORRES"
+    - "PESTRESC"
+Check:
+  expression: >-
+    not empty(PESTAT) and (not empty(PEORRES) or not empty(PESTRESC))
+Outcome:
+  Message: "PESTAT is populated although a result exists in PEORRES or PESTRESC; PESTAT\
+    \ indicates an exam not done and must be empty if a result exists in PEORRES/PESTRESC."
+Source:
+  Class: "Findings"
+  Domain: "PE"
+  Variable: "PESTAT"
+  Plain_Text: "Where PEORRES or PESTRESC is populated, PESTAT must be empty."
+  Severity: "Error"
+  Rationale: "A record marked not done that carries a result contradicts itself, and\
+    \ every consumer filtering on PESTAT drops a real finding. Roles: PESTAT the SUBJECT,\
+    \ read by a positive leaf, gated; PEORRES and PESTRESC TRIGGERs read by positive\
+    \ leaves, gated as a group (Variables.Any: the rule runs where at least one result\
+    \ column exists; an absent one reads empty and excuses nothing). SDTMIG 3.2 states\
+    \ it at should and over PEORRES alone: COREJ-SDTM-0804."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0803"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0803"
+        Version: "1"
+      Version: "1.0"

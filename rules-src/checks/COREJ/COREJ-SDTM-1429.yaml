@@ -1,0 +1,54 @@
+Core:
+  Id: "COREJ-SDTM-1429"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the added-on parameter (TSPARMCD equal to 'ADDON')\
+  \ is 'Y' and TS has no CURTRT record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TS"
+Requirements:
+  Variables:
+    All:
+    - "TSPARMCD:C"
+    - "TSVAL:C"
+Bindings:
+- name: "$curtrt_n"
+  expression: "record_count(filter=(TSPARMCD == \"CURTRT\"))"
+Check:
+  expression: >-
+    TSPARMCD == "ADDON" and TSVAL == "Y" and $curtrt_n == 0
+Outcome:
+  Message: "ADDON is Y but TS has no CURTRT record; the current therapy or treatment\
+    \ (CURTRT) is required when ADDON equals Y."
+Source:
+  Class: "Trial Design"
+  Domain: "TS"
+  Variable: "TSPARMCD"
+  Plain_Text: "Where ADDON is \"Y\", TS has a CURTRT record."
+  Severity: "Error"
+  Rationale: "The CURTRT row states the condition. The finding is on the ADDON record;\
+    \ a CURTRT record with TSVAL and TSVALNF both empty is COREJ-SDTM-1402's. SDTMIG\
+    \ 3.4 leaves which parameters to include to the recipients (Assumption 2, p. 418:52–\
+    53), so the entry binds 3.2 and 3.3."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1429"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1429"
+        Version: "1"
+      Version: "1.0"

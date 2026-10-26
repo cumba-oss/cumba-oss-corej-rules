@@ -1,0 +1,64 @@
+Core:
+  Id: "COREJ-ADAM-0063"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable that ADaMIG 1.3 designates as Required\
+  \ (Core Req) for the dataset's structure is absent from the dataset."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "SUBJECT LEVEL ANALYSIS DATASET"
+    - "BASIC DATA STRUCTURE"
+    - "OCCURRENCE DATA STRUCTURE"
+    - "DEVICE LEVEL ANALYSIS DATASET"
+    - "MEDICAL DEVICE BASIC DATA STRUCTURE"
+    - "MEDICAL DEVICE OCCURRENCE DATA STRUCTURE"
+Bindings:
+- name: "$required_variables"
+  expression: "required_variables()"
+- name: "$required_variables_upper"
+  expression: "upper($required_variables)"
+- name: "$dataset_variables"
+  expression: "get_column_order_from_dataset()"
+- name: "$dataset_variables_upper"
+  expression: "upper($dataset_variables)"
+Check:
+  expression: >-
+    not contains_all($dataset_variables_upper, $required_variables_upper)
+Outcome:
+  Message: "A variable designated Required (Core Req) for this dataset's structure\
+    \ is absent; every Required variable must be included in the dataset."
+  Output_Variables:
+  - "!$dataset_variables_upper"
+  - "!$required_variables_upper"
+Source:
+  Class: "SUBJECT LEVEL ANALYSIS DATASET; BASIC DATA STRUCTURE; OCCURRENCE DATA STRUCTURE;\
+    \ DEVICE LEVEL ANALYSIS DATASET; MEDICAL DEVICE BASIC DATA STRUCTURE; MEDICAL\
+    \ DEVICE OCCURRENCE DATA STRUCTURE"
+  Variable_or_Item: "every variable whose Core is Req for the dataset's structure"
+  Plain_Text: "A variable whose Core is Req for the dataset's structure must be present\
+    \ in the dataset."
+  Severity: "Error"
+  Rationale: "Req is the one per-variable obligation every structure table carries;\
+    \ the general rule reaches every structure at once, where the per-variable entries\
+    \ (COREJ-ADAM-0008, 0012, 0023, 0024 in ADSL) are written one table at a time."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0063"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0063"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,68 @@
+Core:
+  Id: "COREJ-SDTM-0378"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when CMTRT is empty on a CM record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CM"
+Requirements:
+  Variables:
+    All:
+    - "CMTRT"
+Check:
+  expression: >-
+    empty(CMTRT)
+Outcome:
+  Message: "CMTRT is empty; the reported name of the medication or therapy is the\
+    \ topic variable of CM, a required variable that must have a value on every record."
+  Message_Folded: "CMTRT not populated in any record of the dataset: CMTRT is empty;\
+    \ the reported name of the medication or therapy is the topic variable of CM,\
+    \ a required variable that must have a value on every record."
+Source:
+  Class: "Interventions"
+  Domain: "CM"
+  Variable: "CMTRT"
+  Plain_Text: "CMTRT must have a value on every CM record."
+  Severity: "Error"
+  Rationale: "The sweep refused this as a Core-designation restatement (Normative\
+    \ but not checkable, row 1); under Q99 the IG states it in prose for CM and it\
+    \ gets an entry, as COREJ-SDTM-0104 does for AE and 0135 for MH. The general form\
+    \ — every Core Req variable populated — is _GENERAL territory (Q93.a: that rule\
+    \ would fully cover this instance); the column's presence is CDISC-CG0014's and\
+    \ COREJ-SDTM-0023's. R-CM-002 is folded here: its whole firing set — a populated\
+    \ CMMODIFY on a record whose CMTRT is empty — lies inside this rule's, and the\
+    \ obligation it reads from CMMODIFY's definition (\"If CMTRT is modified to facilitate\
+    \ coding, then CMMODIFY will contain the modified text\", a will, WARNING) is\
+    \ this assumption's \"must have a value\" stated more weakly; a second rule would\
+    \ report the one empty CMTRT twice, at two rungs (Q20 (b): Assumption 2a is the\
+    \ specific statement of CMTRT's population)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0378"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0378"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0378"
+        Version: "1"
+      Version: "1.0"

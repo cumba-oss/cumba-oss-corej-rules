@@ -1,0 +1,25 @@
+#!RuleTest
+#test COREJ-SDTM-0862 expect=violation domain=EG
+#note "Q146 (owner 2026-10-22): the EGDTC column is ABSENT and RFSTDTC complete; row 1 has EGDY populated and fires; row 2 has EGDY empty and is silent. Per record (EGDTC in Keep_Row_Findings)."
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset EG
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col EGSEQ type=Num
+col EGTESTCD type=Char
+col EGDY type=Num
+---
+S1 | EG | S1-001 | 1 | QTAG | 3
+S1 | EG | S1-001 | 2 | QTAG | 
+---
+dataset DM
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+col RFXSTDTC type=Char
+---
+S1 | DM | S1-001 | 2003-11-28 | 2003-11-28
+---

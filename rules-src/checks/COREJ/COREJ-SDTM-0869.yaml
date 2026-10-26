@@ -1,0 +1,65 @@
+Core:
+  Id: "COREJ-SDTM-0869"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EG records with the same EGTPTNUM (and the same\
+  \ EGTPTREF and VISITNUM, where EG carries them) do not all carry the same EGTPT."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EG"
+Requirements:
+  Variables:
+    All:
+    - "EGTPT"
+    - "EGTPTNUM"
+Check:
+  expression: >-
+    not empty(EGTPTNUM) and is_inconsistent_across_dataset(EGTPT, keep_missings=true,
+    keys=[EGTPTNUM, EGTPTREF, VISITNUM])
+Outcome:
+  Message: "EGTPT differs between EG records that share the same EGTPTNUM, EGTPTREF\
+    \ and VISITNUM; EGTPTNUM is the numerical version of EGTPT, so one planned time\
+    \ point number names one planned time point."
+Source:
+  Class: "Findings"
+  Domain: "EG"
+  Variable: "EGTPT"
+  Plain_Text: "EG records that share EGTPTNUM (and, where EG carries them, EGTPTREF\
+    \ and VISITNUM) must carry the same EGTPT."
+  Severity: "Error"
+  Rationale: "A numerical version of EGTPT is a function of it: one number standing\
+    \ for two names does not sort. The key carries EGTPTREF and VISITNUM (§4.4.10's\
+    \ members, VS 0650's); an absent one is dropped and the rule regroups on the rest\
+    \ (brief lesson 2). EGTPTNUM is gated and the row guard not empty(EGTPTNUM) keeps\
+    \ empty-number records out of one pooled group (wave-2 lesson 14); keep_missings=true\
+    \ keeps the groups whose EGTPTREF or VISITNUM is empty. VS COREJ-SDTM-0650 is\
+    \ the same shape."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0869"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0869"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0869"
+        Version: "1"
+      Version: "1.0"

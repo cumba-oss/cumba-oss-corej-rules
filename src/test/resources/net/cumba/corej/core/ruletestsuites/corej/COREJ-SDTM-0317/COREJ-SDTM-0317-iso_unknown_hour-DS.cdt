@@ -1,0 +1,15 @@
+#!RuleTest
+#test COREJ-SDTM-0317 expect=noViolation domain=DS
+#note "SDTMIG 3.4 §4.4.2 (p. 40): unknown hour written 2003-12-15T-:15"
+# PIN (lane S05-EVENTS, written before the run): valid per the IG -> silent. Expected to FAIL (DEFECTS D1: invalid_date rejects the omitted-component form); the pin follows the IG.
+#expectViolationCount 0
+dataset DS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col DSSEQ type=Num
+col DSTERM type=Char
+col DSDTC type=Char
+---
+S1 | DS | S1-001 | 1 | EVENT 1 | 2003-12-15T-:15
+---

@@ -1,0 +1,60 @@
+Core:
+  Id: "COREJ-ADAM-0323"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when SRCDOM and SRCVAR are populated, SRCDOM names a\
+  \ dataset loaded with the study, and SRCVAR is neither a column of that dataset\
+  \ nor a qualifier name (QNAM) of its supplemental-qualifier dataset."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "SRCDOM"
+    - "SRCVAR"
+Bindings:
+- name: "$dataset_names"
+  expression: "dataset_names()"
+- name: "$srcdom_variables"
+  expression: "referenced_dataset_variables(SRCDOM, qualifiers=true)"
+Check:
+  expression: >-
+    not empty(SRCDOM) and not empty(SRCVAR) and upper(SRCDOM) in upper($dataset_names) and
+    upper(SRCVAR) not in upper($srcdom_variables)
+Outcome:
+  Message: "SRCVAR names neither a column of the dataset identified by SRCDOM on this\
+    \ record nor a qualifier of its supplemental-qualifier dataset; SRCVAR must hold\
+    \ the name of the column, in the domain or dataset identified by SRCDOM, that\
+    \ relates to the analysis value, or the QNAM where the source is a supplemental\
+    \ qualifier."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "SRCVAR, SRCDOM"
+  Plain_Text: "A populated SRCVAR must name a column of the dataset that SRCDOM identifies\
+    \ on the same record, or a qualifier (QNAM) of that dataset's supplemental-qualifier\
+    \ dataset."
+  Severity: "Error"
+  Rationale: "The second third of the traceability pointer; a SRCVAR naming no column\
+    \ of the named dataset looks like working traceability in every completeness count."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0323"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0323"
+        Version: "1"
+      Version: "1.0"

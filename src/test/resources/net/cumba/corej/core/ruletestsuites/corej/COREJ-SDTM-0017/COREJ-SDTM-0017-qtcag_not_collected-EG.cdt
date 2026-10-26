@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-0017 expect=violation domain=EG
+#note "QTCFAG with empty EGORRES and no EGDRVFL (row 1) fires; QTCBAG derived, QTCFAG collected and QTAG empty are silent"
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset EG
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col EGSEQ    type=Num
+col EGTESTCD type=Char
+col EGORRES  type=Char
+col EGSTRESC type=Char
+col EGDRVFL  type=Char
+---
+S1 | EG | S1-001 | 1 | QTCFAG |  | 446 | 
+S1 | EG | S1-001 | 2 | QTCBAG |  | 469 | Y
+S1 | EG | S1-001 | 3 | QTCFAG | 446 | 446 | 
+S1 | EG | S1-001 | 4 | QTAG |  |  | 
+---

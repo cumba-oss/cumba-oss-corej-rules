@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-ADAM-0241 expect=violation domain=ADLB
+# Q147 discriminating pin (FX-RULE, written before the run, derived from the Check): x = AVAL/BASE; fires when abs(R2BASE-x) > 0.001*abs(x).
+# Row 1 x=3, R2BASE 3.004 (rel 1.3e-3) fires; row 2 3.002 (rel 6.7e-4) silent; row 3 x=0 (AVAL 0), R2BASE 0 silent; row 4 x=0, R2BASE 0.001 fires (tolerance 0 at x=0); row 5 x=2/3, R2BASE 0.667 (rel 5e-4) silent; row 6 R2BASE 0.665 (rel 2.5e-3) fires. Pinned 3.
+#expectViolationCount 3
+#expectViolationAt row=1
+#expectViolationAt row=4
+#expectViolationAt row=6
+dataset ADLB
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL type=Num
+col R2BASE type=Num
+col BASE type=Num
+---
+S1 | S1-001 | ALT | 30 | 3.004 | 10
+S1 | S1-002 | ALT | 30 | 3.002 | 10
+S1 | S1-003 | ALT | 0 | 0 | 10
+S1 | S1-004 | ALT | 0 | 0.001 | 10
+S1 | S1-005 | ALT | 2 | 0.667 | 3
+S1 | S1-006 | ALT | 2 | 0.665 | 3
+---

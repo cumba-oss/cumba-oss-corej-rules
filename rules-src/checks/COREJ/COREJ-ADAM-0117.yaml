@@ -1,0 +1,45 @@
+Core:
+  Id: "COREJ-ADAM-0117"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a start relative day *STDY and the end relative\
+  \ day *ENDY of the same root are both populated on a record and *STDY is greater\
+  \ than *ENDY."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    not empty(*STDY) and not empty(*ENDY) and *STDY > *ENDY
+Outcome:
+  Message: "*STDY is greater than *ENDY on this record; a start relative day should\
+    \ not be later than the end relative day of the same root."
+Source:
+  Class: "ALL"
+  Variable_or_Item: "*STDY with *ENDY (ASTDY/AENDY, SDTM --STDY/--ENDY copies)"
+  Plain_Text: "Where a start relative day *STDY and the end relative day *ENDY of\
+    \ the same root are both populated, the start must not be later than the end."
+  Severity: "Warning"
+  Rationale: "As COREJ-ADAM-0116, for the ST/EN spelling the analysis variables use."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0117"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0117"
+        Version: "1"
+      Version: "1.0"

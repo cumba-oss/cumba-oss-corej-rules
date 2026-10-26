@@ -1,0 +1,66 @@
+Core:
+  Id: "COREJ-SDTM-0134"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an informational issue when a variable of the MH dataset is one\
+  \ of MHSER, MHACN, MHACNOTH, MHREL, MHRELNST, MHOUT, MHSCAN, MHSCONG, MHSDISAB,\
+  \ MHSDTH, MHSHOSP, MHSLIFE, MHSOD or MHSMIE."
+Severity: "Info"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MH"
+Check:
+  expression: >-
+    upper(varname()) in ["MHSER", "MHACN", "MHACNOTH", "MHREL", "MHRELNST", "MHOUT", "MHSCAN",
+    "MHSCONG", "MHSDISAB", "MHSDTH", "MHSHOSP", "MHSLIFE", "MHSOD", "MHSMIE"]
+Outcome:
+  Message: "This variable is one of the Events-class qualifiers the SDTMIG says would\
+    \ generally not be used in MH (seriousness, action taken, relationship and outcome);\
+    \ a medical history record rarely needs them, so check whether the record belongs\
+    \ in AE."
+Source:
+  Class: "Events"
+  Domain: "MH"
+  Variable: "MHSER, MHACN, MHACNOTH, MHREL, MHRELNST, MHOUT, MHSCAN, MHSCONG, MHSDISAB,\
+    \ MHSDTH, MHSHOSP, MHSLIFE, MHSOD, MHSMIE"
+  Plain_Text: "The MH dataset would generally not contain MHSER, MHACN, MHACNOTH,\
+    \ MHREL, MHRELNST, MHOUT, MHSCAN, MHSCONG, MHSDISAB, MHSDTH, MHSHOSP, MHSLIFE,\
+    \ MHSOD or MHSMIE."
+  Severity: "Info"
+  Rationale: "The fourteen qualifiers describe an adverse event under study treatment\
+    \ (seriousness, causality, action taken, outcome); a condition that predates the\
+    \ study rarely carries them, and their presence usually marks an AE record filed\
+    \ in MH. The IG hedges: \"would generally not be used\" — a non-obligation, not\
+    \ AE Assumption 10's \"not permitted\" — so the rule can only surface the column.\
+    \ One finding per present variable (R-5.25 reason 2). The 3.2 table pre-dates\
+    \ 3.4's MHEVDTYP/EPOCH/TAETORD rows; the list itself is identical in all three\
+    \ versions."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0134"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0134"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0134"
+        Version: "1"
+      Version: "1.0"

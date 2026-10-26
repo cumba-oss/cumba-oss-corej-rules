@@ -1,0 +1,58 @@
+Core:
+  Id: "COREJ-SDTM-0922"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when SUSTDTC or SUENDTC (one finding per record and variable)\
+  \ is populated with a value that is not a valid ISO 8601 date/time or interval."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SU"
+Check:
+  expression: >-
+    upper(varname()) in ["SUSTDTC", "SUENDTC"] and not empty(value()) and not is_valid_date(value())
+Outcome:
+  Message: "This date/time variable (SUSTDTC or SUENDTC) is not a valid ISO 8601 date/time;\
+    \ the start and end date/times of the substance use must be represented in ISO\
+    \ 8601 character format."
+Source:
+  Class: "Interventions"
+  Domain: "SU"
+  Variable: "SUSTDTC, SUENDTC"
+  Plain_Text: "SUSTDTC and SUENDTC, when populated, must be valid ISO 8601 date/time\
+    \ values or intervals."
+  Severity: "Error"
+  Rationale: "The Controlled Terms column names a format, which is a validity rule.\
+    \ The source's varname() dispatch is kept (R-5.25 reason 2: each variable's finding\
+    \ names its variable); an empty value is not tested, and a variable the dataset\
+    \ lacks is not visited. SU's commonest dates are partial — a bare year for when\
+    \ a subject began or quit smoking (Example 1 row 3's SUENDTC 2003) — and a partial\
+    \ ISO 8601 date is valid (anti-rule 16)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0922"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0922"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0922"
+        Version: "1"
+      Version: "1.0"

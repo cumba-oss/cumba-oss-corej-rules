@@ -1,0 +1,49 @@
+Core:
+  Id: "COREJ-ADAM-0184"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a BDS dataset contains APERIOD and APERIODC and,\
+  \ on a record, one of the two is populated while the other is empty."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "APERIOD"
+    - "APERIODC"
+Check:
+  expression: >-
+    not empty(APERIOD) and empty(APERIODC) or empty(APERIOD) and not empty(APERIODC)
+Outcome:
+  Message: "On this record only one of APERIOD and APERIODC is populated; when both\
+    \ variables are present they must be populated together or both left empty."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "APERIOD, APERIODC"
+  Plain_Text: "Where a BDS dataset carries APERIOD and APERIODC, on each record both\
+    \ must be populated or both empty."
+  Severity: "Error"
+  Rationale: "A populated APERIOD with an empty APERIODC, or the reverse, is one half\
+    \ of a fact; an analysis by either variable silently loses the record."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0184"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0184"
+        Version: "1"
+      Version: "1.0"

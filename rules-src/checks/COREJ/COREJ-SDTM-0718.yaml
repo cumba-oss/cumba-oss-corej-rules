@@ -1,0 +1,61 @@
+Core:
+  Id: "COREJ-SDTM-0718"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when LBORNRHI is populated and LBORRES is populated\
+  \ with a value that is not a number (optionally preceded by a less-than or greater-than\
+  \ sign)."
+Severity: "Warning"
+Executability: "Partially Executable"
+Scope:
+  Domains:
+    Include:
+    - "LB"
+Requirements:
+  Variables:
+    All:
+    - "LBORNRHI"
+    - "LBORRES:C"
+Check:
+  expression: >-
+    not empty(LBORNRHI) and not empty(LBORRES) and LBORRES !~ /^(<|>|< |>
+    )?(-?((\\d+(\\.\\d+)?)|(\\.\\d+)))$/
+Outcome:
+  Message: "LBORNRHI is populated although LBORRES is not a continuous numeric result;\
+    \ the upper reference range limit in original units should be populated only for\
+    \ continuous results, and a non-continuous test's normal range belongs in LBSTNRC."
+Source:
+  Class: "Findings"
+  Domain: "LB"
+  Variable: "LBORNRHI"
+  Plain_Text: "LBORNRHI should be populated only where the result in original units\
+    \ is a continuous measurement."
+  Severity: "Warning"
+  Rationale: "As COREJ-SDTM-0717, for the upper limit."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0718"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0718"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0718"
+        Version: "1"
+      Version: "1.0"

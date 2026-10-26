@@ -1,0 +1,50 @@
+Core:
+  Id: "COREJ-SDTM-1172"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when ACTARM equals 'Screen Failure', 'Not Assigned',\
+  \ 'Not Treated' or 'Unplanned Treatment' only when letter case is ignored."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "ACTARM:C"
+Check:
+  expression: >-
+    upper(ACTARM) in ["SCREEN FAILURE", "NOT ASSIGNED", "NOT TREATED", "UNPLANNED TREATMENT"] and
+    ACTARM not in ["Screen Failure", "Not Assigned", "Not Treated", "Unplanned Treatment"]
+Outcome:
+  Message: "ACTARM carries a reserved value ('Screen Failure', 'Not Assigned', 'Not\
+    \ Treated' or 'Unplanned Treatment') in a letter case other than the SDTMIG's;\
+    \ ACTARM should spell the reserved value exactly as the SDTMIG does."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "ACTARM"
+  Plain_Text: "Where ACTARM carries one of the values SDTMIG 3.2 reserves for subjects\
+    \ outside the planned arms, it carries it in the IG's spelling: Screen Failure,\
+    \ Not Assigned, Not Treated or Unplanned Treatment."
+  Severity: "Warning"
+  Rationale: "SDTMIG 3.2 gives four fixed ACTARM values for subjects outside the planned\
+    \ arms and spells each one; a value that matches one of them only when case is\
+    \ ignored is that reserved value misspelled, and a reviewer or a TA-membership\
+    \ check reads it as an unknown arm instead. 3.3 and 3.4 reserve no ACTARM value\
+    \ (an empty arm plus ARMNRS replaces them), so the entry binds 3.2 alone. Roles:\
+    \ ACTARM the SUBJECT, read in a character position by positive leaves only (2-2,\
+    \ gated; its absent reading finds nothing)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1172"
+        Version: "1"
+      Version: "1.0"

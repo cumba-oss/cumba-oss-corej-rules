@@ -1,0 +1,83 @@
+Core:
+  Id: "COREJ-SDTM-0068"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when AESER is 'Y' and none of the seriousness criterion\
+  \ variables present in AE (AESDTH, AESLIFE, AESHOSP, AESDISAB, AESCONG, AESMIE,\
+  \ AESCAN, AESOD, AESINTV) is 'Y'."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+Requirements:
+  Variables:
+    All:
+    - "AESER:C"
+    Any:
+    - "AESDTH:C"
+    - "AESLIFE:C"
+    - "AESHOSP:C"
+    - "AESDISAB:C"
+    - "AESCONG:C"
+    - "AESMIE:C"
+    - "AESCAN:C"
+    - "AESOD:C"
+    - "AESINTV:C"
+Check:
+  expression: >-
+    AESER == "Y" and AESDTH != "Y" and AESLIFE != "Y" and AESHOSP != "Y" and AESDISAB != "Y" and
+    AESCONG != "Y" and AESMIE != "Y" and AESCAN != "Y" and AESOD != "Y" and AESINTV != "Y"
+Outcome:
+  Message: "AESER is 'Y' but no seriousness criterion variable (AESDTH, AESLIFE, AESHOSP,\
+    \ AESDISAB, AESCONG, AESMIE, AESCAN, AESOD, AESINTV) is 'Y'; when the serious\
+    \ question is answered yes, at least one criterion should carry a 'Y' response."
+Source:
+  Class: "Events"
+  Domain: "AE"
+  Variable: "AESER"
+  Plain_Text: "Where AESER = \"Y\", at least one seriousness criterion variable present\
+    \ in the dataset must be \"Y\"."
+  Severity: "Warning"
+  Rationale: "A serious event with no stated reason cannot be classified. Q2 (f):\
+    \ the AESER ⇒ criterion direction uses all nine criteria — ICH's six, the two\
+    \ legacy ones Assumption 7b keeps available, and the US-device one — so a study\
+    \ using any of them is not flagged. The criteria are Core Perm and most studies\
+    \ submit a subset: the rule is gated on at least one criterion column (Any) and\
+    \ each absent criterion column reads as an empty value, i.e. not \"Y\". 2026-10-22\
+    \ (lane C5, Q109 (b), owner 2026-10-21: \"agree to b\"): the nine criteria are\
+    \ one SUBJECT group, verdict 2-1 — \"no criterion is Y\" is a finding about the\
+    \ criteria (the FDA-SD0021 register precedent, lane DC reading 2). Their leaves\
+    \ are !=, which the fold cannot reach, so the Any gate stays (owner N1, R-4.11b\
+    \ (e)) and the guarded Sensitivity: Dataset sister COREJ-SDTM-1122 reports, once\
+    \ per dataset, a serious event in an AE that carries none of the nine columns.\
+    \ In 3.3 and 3.2 AESINTV does not exist; an absent column is simply not consulted,\
+    \ so one check serves all three versions."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0068"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0068"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0068"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,44 @@
+Core:
+  Id: "COREJ-SDTM-0249"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when CE carries CETOXGR and the Define-XML external\
+  \ codelist element for CETOXGR does not name both the toxicity scale and its version."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CE"
+Check:
+  expression: >-
+    upper(varname()) == "CETOXGR" and (empty(var_external_dictionary("DEFINE")) or
+    empty(var_external_dictionary_version("DEFINE")))
+Outcome:
+  Message: "The Define-XML does not declare both the name and the version of the toxicity\
+    \ scale used for CETOXGR; the sponsor should specify the scale and version in\
+    \ the metadata, through the external codelist element for CETOXGR."
+Source:
+  Class: "Events"
+  Domain: "CE"
+  Variable: "CETOXGR"
+  Plain_Text: "Where CE carries CETOXGR, the metadata must name the toxicity scale\
+    \ and its version for it."
+  Severity: "Warning"
+  Rationale: "A toxicity grade without its scale is not interpretable. Reads the DEFINE\
+    \ provider; skips where no Define-XML is supplied; no per-record trigger (R5 M5).\
+    \ CE's cell says only in the metadata; AE's AETOXGR cell points at an assumption\
+    \ naming the Define-XML external codelist element (COREJ-SDTM-0074), and CE has\
+    \ no such assumption — recorded under Inference. 3.4 only (no CETOXGR in the 3.3\
+    \ or 3.2 CE table)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0249"
+        Version: "1"
+      Version: "1.0"

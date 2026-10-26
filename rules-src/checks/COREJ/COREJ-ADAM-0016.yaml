@@ -1,0 +1,44 @@
+Core:
+  Id: "COREJ-ADAM-0016"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an ADSL variable has a data type (character or numeric)\
+  \ different from the type the CDISC Library defines for it."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "SUBJECT LEVEL ANALYSIS DATASET"
+Check:
+  expression: >-
+    not empty(var_type("LIBRARY")) and var_type() != var_type("LIBRARY")
+Outcome:
+  Message: "This variable's data type differs from the type the CDISC Library specifies\
+    \ for it in ADSL; it must be Char or Num as the ADSL specification gives."
+Source:
+  Class: "SUBJECT LEVEL ANALYSIS DATASET"
+  Variable_or_Item: "every variable of Tables 3.2.1–3.2.9"
+  Plain_Text: "A standard ADSL variable must have the type (Char or Num) its Type\
+    \ column gives."
+  Severity: "Error"
+  Rationale: "A numeric date stored as text cannot be compared or sorted as a date,\
+    \ and every downstream merge of ADSL onto BDS then carries the wrong type."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0016"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0016"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,60 @@
+Core:
+  Id: "COREJ-SDTM-0072"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an informational issue when AESEV and AETOXGR are both populated\
+  \ on an AE record."
+Severity: "Info"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+Requirements:
+  Variables:
+    All:
+    - "AESEV"
+    - "AETOXGR"
+Check:
+  expression: >-
+    not empty(AESEV) and not empty(AETOXGR)
+Outcome:
+  Message: "AESEV and AETOXGR are both populated on this record; in most cases either\
+    \ the severity or the toxicity grade is populated but not both, and a study using\
+    \ a standard toxicity scale uses AETOXGR instead of AESEV."
+Source:
+  Class: "Events"
+  Domain: "AE"
+  Variable: "AESEV, AETOXGR"
+  Plain_Text: "A record should not normally carry both AESEV and AETOXGR."
+  Severity: "Info"
+  Rationale: "Two severity scales on one record leave a reviewer to guess which one\
+    \ the analysis used; but the IG hedges twice and then licenses the flagged case\
+    \ outright, so this can only surface the record."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0072"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0072"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0072"
+        Version: "1"
+      Version: "1.0"

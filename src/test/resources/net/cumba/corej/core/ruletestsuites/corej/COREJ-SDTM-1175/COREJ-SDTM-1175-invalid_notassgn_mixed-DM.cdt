@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-1175 expect=violation domain=DM
+#note "SDTMIG 3.2 DM/SE Example 6 with row 4 spelled NotAssgn (fires) and row 3 SCRNFAIL kept (silent); NOTTRT-like codes are not ARMCD reserved codes (row 5 'nottrt' silent here)."
+#library standard=sdtmig version=3-2
+#expectViolationCount 1
+#expectViolationAt row=4 USUBJID=004
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col ARMCD type=Char
+---
+ABC | DM | 001 | A
+ABC | DM | 002 | B
+ABC | DM | 003 | SCRNFAIL
+ABC | DM | 004 | NotAssgn
+ABC | DM | 005 | nottrt
+---
+

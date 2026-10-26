@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SDTM-0090 expect=violation domain=AE
+#note "Row 1 AEENRTPT ONGOING without AEENTPT; row 2 AEENTPT without AEENRTPT; row 3 both populated -> 2"
+# PIN (lane X01-AE, written before the run, from the Check and the IG).
+#expectViolationCount 2
+dataset AE
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEENRTPT type=Char
+col AEENTPT type=Char
+---
+S1 | AE | S1-001 | 1 | HEADACHE | ONGOING | 
+S1 | AE | S1-001 | 2 | NAUSEA |  | END OF STUDY
+S1 | AE | S1-001 | 3 | RASH | ONGOING | END OF STUDY
+---

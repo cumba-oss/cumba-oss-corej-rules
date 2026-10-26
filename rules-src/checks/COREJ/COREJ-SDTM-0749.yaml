@@ -1,0 +1,71 @@
+Core:
+  Id: "COREJ-SDTM-0749"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when LBENDY is populated although LBENDTC is absent from\
+  \ the dataset, or the date portion of LBENDTC or of the subject's RFSTDTC in DM\
+  \ is empty, invalid or incomplete."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "LB"
+Requirements:
+  Variables:
+    All:
+    - "LBENDY"
+    - "USUBJID"
+    - "DM.RFSTDTC"
+    All_Or_None:
+    - - "USUBJID"
+      - "DM.USUBJID"
+  Datasets:
+  - "DM"
+Match_Datasets:
+- Name: "DM"
+  Keys:
+  - "USUBJID"
+Check:
+  expression: >-
+    not empty(LBENDY) and (not is_complete_date_part(LBENDTC) or not
+    is_complete_date_part(DM.RFSTDTC))
+Outcome:
+  Message: "LBENDY is populated although LBENDTC or the subject's RFSTDTC has no complete\
+    \ date portion; the study day is determined by comparing the two date portions,\
+    \ so LBENDY should be empty where either date portion is incomplete."
+  Keep_Row_Findings:
+  - "LBENDTC"
+Source:
+  Class: "Findings"
+  Domain: "LB"
+  Variable: "LBENDY"
+  Plain_Text: "LBENDY must not be populated where the date portion of LBENDTC or of\
+    \ the subject's DM.RFSTDTC is not a complete date."
+  Severity: "Error"
+  Rationale: "As COREJ-SDTM-0748, for the end day; 3.2 has no LBENDY. 2026-10-22 (Q146,\
+    \ owner 2026-10-22: \"--DY is populated from --DTC, so DTC must be populated for\
+    \ DY to be populated\"): the var_exists(\"LBENDTC\") gate is dropped, so the rule\
+    \ fires like EG COREJ-SDTM-0862 — an absent LBENDTC column is not a complete date.\
+    \ LBENDTC is now read ungated: a TRIGGER whose absent reading is intended (verdict\
+    \ 1 — with no LBENDTC column no record has that date, so every populated LBENDY\
+    \ is undetermined), listed in Keep row findings so its findings stay per record,\
+    \ and not in Requirements (the rule must run without it). The Check was."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0749"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0749"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SDTM-0502 expect=violation domain=EX
+# P22 PIN (lane P22, written before the run): EXCAT 'Exposure' and 'ex' (case-folded) -> 2; 'EXPOSURE AS COLLECTED' is not on the list.
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset EX
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col EXSEQ   type=Num
+col EXTRT   type=Char
+col EXCAT   type=Char
+---
+S1 | EX | S1-001 | 1 | DRUG A | Exposure
+S1 | EX | S1-001 | 2 | DRUG A | ex
+S1 | EX | S1-001 | 3 | DRUG A | EXPOSURE AS COLLECTED
+---

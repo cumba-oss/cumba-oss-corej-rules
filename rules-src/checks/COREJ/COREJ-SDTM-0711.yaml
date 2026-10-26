@@ -1,0 +1,62 @@
+Core:
+  Id: "COREJ-SDTM-0711"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when LBSCAT is populated and LBCAT is empty or absent\
+  \ on an LB record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "LB"
+Requirements:
+  Variables:
+    All:
+    - "LBSCAT"
+Check:
+  expression: >-
+    not empty(LBSCAT) and empty(LBCAT)
+Outcome:
+  Message: "LBSCAT is populated but LBCAT is empty; LBSCAT is a further categorization\
+    \ of a test category, so LBCAT must be populated wherever LBSCAT is."
+  Message_Folded: "LBCAT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: LBSCAT is populated but\
+    \ LBCAT is empty; LBSCAT is a further categorization of a test category, so LBCAT\
+    \ must be populated wherever LBSCAT is."
+Source:
+  Class: "Findings"
+  Domain: "LB"
+  Variable: "LBSCAT, LBCAT"
+  Plain_Text: "Where LBSCAT is populated, LBCAT must be populated."
+  Severity: "Error"
+  Rationale: "Q80: a further categorization of a test category presupposes the category.\
+    \ LBCAT is the SUBJECT, read ungated with Message folded (2-1), which also reports\
+    \ the counterpart's column-presence form (CG0430), so no sister is minted (R-4.11c).\
+    \ LBCAT is Core Exp, so its absence is also reported by COREJ-SDTM-0754 and 0115."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0711"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0711"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0711"
+        Version: "1"
+      Version: "1.0"

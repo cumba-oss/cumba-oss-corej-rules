@@ -1,0 +1,44 @@
+Core:
+  Id: "COREJ-ADAM-0098"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable whose name ends in TMF, a time imputation\
+  \ flag, is populated with a value other than 'H', 'M' or 'S'."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    ends_with(upper(varname()), "TMF") and not empty(value()) and value() not in ["H", "M", "S"]
+Outcome:
+  Message: "This time imputation flag (name ending in TMF) holds a value other than\
+    \ 'H', 'M' or 'S'; it must be 'H' (whole time imputed), 'M' (minutes and seconds\
+    \ imputed) or 'S' (seconds imputed), or empty when nothing was imputed."
+Source:
+  Class: "ALL"
+  Variable_or_Item: "*TMF"
+  Plain_Text: "A populated time imputation flag must be H, M or S."
+  Severity: "Error"
+  Rationale: "As COREJ-ADAM-0096, for times. M means minutes here and month in *DTF;\
+    \ the two value sets are kept in separate rules."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0098"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0098"
+        Version: "1"
+      Version: "1.0"

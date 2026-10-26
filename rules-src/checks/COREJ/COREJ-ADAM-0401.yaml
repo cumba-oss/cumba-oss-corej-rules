@@ -1,0 +1,48 @@
+Core:
+  Id: "COREJ-ADAM-0401"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an OCCDS dataset contains an indexed treatment-emergent\
+  \ flag TREMxxFL or TRTEMwFL but not the overall treatment-emergent flag TRTEMFL."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+Check:
+  expression: >-
+    upper(varname()) =~ /^(TREM(0[1-9]|[1-9][0-9])|TRTEM[1-9])FL$/ and not var_exists("TRTEMFL")
+Outcome:
+  Message: "An indexed treatment-emergent flag TREMxxFL or TRTEMwFL is present but\
+    \ TRTEMFL is not; when an indexed treatment-emergent flag is included, TRTEMFL\
+    \ is the overall treatment-emergent flag and must be present."
+Source:
+  Class: "OCCURRENCE DATA STRUCTURE"
+  Variable_or_Item: "TRTEMFL"
+  Plain_Text: "Where an OCCDS dataset includes a period-indexed treatment-emergent\
+    \ flag TREMxxFL or a cut-off-indexed TRTEMwFL, it must also include the overall\
+    \ treatment-emergent flag TRTEMFL."
+  Severity: "Error"
+  Rationale: "TREMxxFL \"is required if there are multiple periods where treatment\
+    \ emergence is a key feature of the analysis for each period\" (OCCDS IG v1.1\
+    \ p. 19:62–63) — the very condition under which TRTEMFL is required; the indexed\
+    \ flags refine the overall one, so they cannot stand without it."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0401"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0401"
+        Version: "1"
+      Version: "1.0"

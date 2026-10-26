@@ -110,7 +110,7 @@ public final class FindingsSnapshot
     public static final String VERSION = "3-4";
 
     /** Every family the manifest carries for {@link #STANDARD}. */
-    public static final List<String> FAMILIES = List.of("CDISC", "DRAFT", "FDA", "PMDA");
+    public static final List<String> FAMILIES = List.of("CDISC", "COREJ", "DRAFT", "FDA", "PMDA");
 
     /**
      * The rule packages this snapshot runs, named explicitly now that Plan 2 removed the

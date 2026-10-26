@@ -1,0 +1,81 @@
+Core:
+  Id: "COREJ-SDTM-0862"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EGDY is populated although EGDTC is absent from\
+  \ the dataset, or the date portion of EGDTC or of the subject's RFSTDTC in DM is\
+  \ empty, invalid or incomplete."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EG"
+Requirements:
+  Variables:
+    All:
+    - "EGDY"
+    - "USUBJID"
+    - "DM.RFSTDTC"
+    All_Or_None:
+    - - "USUBJID"
+      - "DM.USUBJID"
+  Datasets:
+  - "DM"
+Match_Datasets:
+- Name: "DM"
+  Keys:
+  - "USUBJID"
+Check:
+  expression: >-
+    not empty(EGDY) and (not is_complete_date_part(EGDTC) or not is_complete_date_part(DM.RFSTDTC))
+Outcome:
+  Message: "EGDY is populated although EGDTC or the subject's RFSTDTC has no complete\
+    \ date portion; the study day is determined by comparing the two date portions,\
+    \ so EGDY should be empty where either date portion is incomplete."
+  Keep_Row_Findings:
+  - "EGDTC"
+Source:
+  Class: "Findings"
+  Domain: "EG"
+  Variable: "EGDY"
+  Plain_Text: "EGDY should not be populated where the date portion of EGDTC or of\
+    \ the subject's DM.RFSTDTC is not a complete date."
+  Severity: "Error"
+  Rationale: "With either date portion incomplete there is nothing to compare, so\
+    \ a populated EGDY is an imputation the algorithm does not license. Roles (PE\
+    \ COREJ-SDTM-0815's shape): DM.RFSTDTC a TRIGGER read by an absent-true leaf whose\
+    \ absent reading is not intended — with no RFSTDTC every populated EGDY would\
+    \ fire, one fact about DM on every record — so it is gated, verdict 2-2; EGDTC\
+    \ a TRIGGER whose absent reading is intended (with no EGDTC column no record has\
+    \ that date, so every populated EGDY is undetermined), verdict 1, ungated and\
+    \ in Keep row findings (EGDTC is Core Exp, so its absence is also 0876/0877's).\
+    \ VS 0643 and LB 0748 read their --DTC the same way since Q146 (owner 2026-10-22:\
+    \ an absent --DTC column is not a complete date, so a populated --DY fires); the\
+    \ counterpart CDISC-CG0007 reads it under var_exists."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0862"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0862"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0862"
+        Version: "1"
+      Version: "1.0"

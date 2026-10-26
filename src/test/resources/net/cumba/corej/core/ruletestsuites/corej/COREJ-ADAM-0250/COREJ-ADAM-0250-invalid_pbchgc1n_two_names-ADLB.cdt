@@ -1,0 +1,16 @@
+#!RuleTest
+#test COREJ-ADAM-0250 expect=violation domain=ADLB
+#note "FX-ADAM 2026-10-22 (review batch 6 L2): reverse direction for the PBCHGCA1/PBCHGC1N pair: within ALT, PBCHGC1N 1 names Low and Lower; PBCHGCA1 maps to one code each. The first two records fire, 2 findings."
+#expectViolationCount 2
+dataset ADLB
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL type=Num
+col PBCHGCA1 type=Char
+col PBCHGC1N type=Num
+---
+S1 | S1-001 | ALT | 1 | Low | 1
+S1 | S1-002 | ALT | 2 | Lower | 1
+S1 | S1-003 | ALT | 3 | High | 2
+---

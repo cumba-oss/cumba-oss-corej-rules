@@ -1,0 +1,68 @@
+Core:
+  Id: "COREJ-SDTM-0136"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an MH record that is not prespecified (MHPRESP is\
+  \ not 'Y') has an MHTERM that is a placeholder term indicating no medical history,\
+  \ such as 'NO MEDICAL HISTORY', 'NONE' or 'NOT APPLICABLE' (in any letter case)."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "MH"
+Requirements:
+  Variables:
+    All:
+    - "MHTERM"
+Check:
+  expression: >-
+    not empty(MHTERM) and MHPRESP != "Y" and upper(MHTERM) in ["NO MEDICAL HISTORY",
+    "NO SIGNIFICANT MEDICAL HISTORY", "NO RELEVANT MEDICAL HISTORY", "NO PAST MEDICAL HISTORY",
+    "NO HISTORY", "NO EVENTS", "NONE", "NIL", "NOT APPLICABLE", "NA", "N/A"]
+Outcome:
+  Message: "MHTERM holds a placeholder stating that the subject had no medical history;\
+    \ when medical history is collected as free text, no record is included in MH\
+    \ to indicate that there were no events."
+Source:
+  Class: "Events"
+  Domain: "MH"
+  Variable: "MHTERM"
+  Plain_Text: "Where medical history is collected as free text, the MH dataset must\
+    \ not contain a record whose purpose is to record that a subject, or a body-system\
+    \ category within a subject, had no medical history."
+  Severity: "Error"
+  Rationale: "A phantom record inflates every count of medical-history events. The\
+    \ IG constrains the record's purpose, which is not observable; the term list is\
+    \ our proxy for the common spellings of that purpose (Inference). The assumption\
+    \ is scoped to free-text collection, so a prespecified record (MHPRESP = \"Y\"\
+    ) is never flagged: a prespecified condition answered no is the correct representation\
+    \ (MHOCCUR = \"N\", Example 3). MHPRESP is read ungated — an absent MHPRESP means\
+    \ every record was collected as free text (Assumption 4c), the reading the rule\
+    \ intends (a TRIGGER, verdict 1)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0136"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0136"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0136"
+        Version: "1"
+      Version: "1.0"

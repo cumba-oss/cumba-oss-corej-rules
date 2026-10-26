@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-1137 expect=noViolation domain=TD
+#note "Review batch 4 L7: two DIFFERENT non-duration TDSTOFF texts (X, Y) on one anchor ANCH1DT are two different offsets -> silent (an invalid duration is the format rule's finding, not this one's). Guards against both reading as one missing duration."
+# PIN (0e fix pass FX-SDTM-A, review batch 4 L7, written before the run, from the Check, the IG and spec: an unpositionable duration keys by its text).
+#library standard=sdtmig version=3-4
+dataset TD label="Trial Disease Assessments"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col TDORDER  type=Num  label="Sequence of Planned Assessment Schedule"
+col TDANCVAR type=Char label="Anchor Variable Name"
+col TDSTOFF  type=Char label="Offset from the Anchor"
+col TDTGTPAI type=Char label="Planned Assessment Interval"
+col TDMINPAI type=Char label="Planned Assessment Interval Minimum"
+col TDMAXPAI type=Char label="Planned Assessment Interval Maximum"
+col TDNUMRPT type=Num  label="Maximum Number of Actual Assessments"
+---
+ABC123 | TD | 1 | ANCH1DT | X    | P8W  | P53D | P9W  | 6
+ABC123 | TD | 2 | ANCH1DT | Y    | P12W | P11W | P13W | 4
+---

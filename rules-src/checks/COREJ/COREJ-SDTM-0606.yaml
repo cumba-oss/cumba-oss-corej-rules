@@ -1,0 +1,47 @@
+Core:
+  Id: "COREJ-SDTM-0606"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable of the VS dataset is one of VSUSCHFL,\
+  \ VSIMPLBL, FETUSID, VSNOMDY or VSNOMLBL."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "VS"
+Check:
+  expression: >-
+    upper(varname()) in ["VSUSCHFL", "VSIMPLBL", "FETUSID", "VSNOMDY", "VSNOMLBL"]
+Outcome:
+  Message: "This variable is one of VSUSCHFL, VSIMPLBL, FETUSID, VSNOMDY and VSNOMLBL;\
+    \ these SDTM variables are defined for nonclinical (SEND) studies and must never\
+    \ be used in SDTM-based data for human clinical trials, so the column must be\
+    \ removed."
+Source:
+  Class: "Findings"
+  Domain: "VS"
+  Variable: "VSUSCHFL, VSIMPLBL, FETUSID, VSNOMDY, VSNOMLBL"
+  Plain_Text: "The VS dataset must not contain VSUSCHFL, VSIMPLBL, FETUSID, VSNOMDY\
+    \ or VSNOMLBL."
+  Severity: "Error"
+  Rationale: "As COREJ-SDTM-0605, for the names 3.3 added to §2.7. SDTMIG 3.2 gets\
+    \ no item: its §2.7 (p. 17:10–13) names none of the five."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0606"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0606"
+        Version: "1"
+      Version: "1.0"

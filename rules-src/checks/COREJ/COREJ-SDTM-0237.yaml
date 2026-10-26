@@ -1,0 +1,77 @@
+Core:
+  Id: "COREJ-SDTM-0237"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when CEPRESP is populated with a value other than 'Y',\
+  \ unless the value is 'N', 'U' or 'NA' and the Define-XML declares it among the\
+  \ values of CEPRESP's codelist."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CE"
+Requirements:
+  Variables:
+    All:
+    - "CEPRESP:C"
+Check:
+  expression: >-
+    not empty(CEPRESP) and CEPRESP != "Y" and (not define_available() or CEPRESP not in ["N", "U",
+    "NA"] or define_available() and (empty(var_codelist_coded_values("CEPRESP", "DEFINE")) or
+    CEPRESP not in var_codelist_coded_values("CEPRESP", "DEFINE")))
+Outcome:
+  Message: "CEPRESP holds a value other than 'Y' that the Define-XML does not declare\
+    \ for it; CEPRESP is 'Y' for a clinical event prespecified on the CRF and empty\
+    \ for a spontaneously reported one, and another No Yes Response value ('N', 'U'\
+    \ or 'NA') is allowed only where the Define-XML declares it for CEPRESP."
+Source:
+  Class: "Events"
+  Domain: "CE"
+  Variable: "CEPRESP"
+  Plain_Text: "CEPRESP, when populated, must be \"Y\", or another value of the (NY)\
+    \ codelist (\"N\", \"U\", \"NA\") that the Define-XML declares for CEPRESP."
+  Severity: "Error"
+  Rationale: "The (NY) codelist carries four values and the IG narrows --PRESP to\
+    \ \"Y\" — a narrowing a codelist membership check cannot see (COREJ-SDTM-0112).\
+    \ Q21 (c) reads Q1 (e) onto it: a sponsor's declared value set governs, so \"\
+    N\", \"U\" or \"NA\" is accepted where the Define-XML lists it in CEPRESP's codelist,\
+    \ and anything else — an undeclared NY value, or a value outside {Y, N, U, NA},\
+    \ which Q1 (e) says always fails — stays an ERROR. A Define-XML that binds CEPRESP\
+    \ to no codelist declares nothing, so ERROR stands there too (the empty(var_codelist_coded_values(…\
+    )) arm: the membership test is never asked of a missing list). 2026-10-22 (lane\
+    \ C5, Q117 (a), owner 2026-10-21: \"agree to retire the twins. A real validation\
+    \ will have a define anyway.\"): this rule is not SKIPPED without a Define-XML,\
+    \ as was claimed here. The no-Define skip is applied by execution path, not by\
+    \ the provider need: a per-record rule that reads var_*(\"DEFINE\") RUNS without\
+    \ a Define-XML and answers from an empty Define (engine board G-30, measured 2026-10-09\
+    \ by probe lane P20: this rule reported 3 ERROR with no Define-XML). With no Define-XML\
+    \ the empty(var_codelist_coded_values(…)) arm is true, so an \"N\", \"U\" or \"\
+    NA\" stays an ERROR — the Define-free run is this rule's own, and it reports alone;\
+    \ the Define-free twin COREJ-SDTM-0269 is withdrawn."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0237"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0237"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0237"
+        Version: "1"
+      Version: "1.0"

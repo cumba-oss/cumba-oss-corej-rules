@@ -1,0 +1,24 @@
+#!RuleTest
+#test COREJ-SDTM-0336 expect=violation domain=DS
+# P20 PIN (lane P20, written before the run): Follow-up: EPOCH populated on one subject's records (so not the all-empty fold) and empty on two STUDY PARTICIPATION
+#   disposition events of another subject -> per-row path -> rows 3, 4 fire. Pinned 2.
+#expectViolationCount 2
+#expectViolationAt row=3
+#expectViolationAt row=4
+dataset DS
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col DSSEQ   type=Num
+col DSTERM  type=Char
+col DSDECOD type=Char
+col DSCAT   type=Char
+col DSSCAT  type=Char
+col EPOCH   type=Char
+col DSSTDTC type=Char
+---
+S1 | DS | S1-005 | 1 | COMPLETED | COMPLETED | DISPOSITION EVENT | STUDY PARTICIPATION | TREATMENT | 2020-03-01
+S1 | DS | S1-005 | 2 | COMPLETED | COMPLETED | DISPOSITION EVENT | STUDY PARTICIPATION | FOLLOW-UP | 2020-04-01
+S1 | DS | S1-003 | 1 | LOST TO FOLLOW-UP | LOST TO FOLLOW-UP | DISPOSITION EVENT | STUDY PARTICIPATION |  | 2020-03-01
+S1 | DS | S1-003 | 2 | COMPLETED | COMPLETED | DISPOSITION EVENT | STUDY PARTICIPATION |  | 2020-04-01
+---

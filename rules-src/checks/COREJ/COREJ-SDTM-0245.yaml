@@ -1,0 +1,68 @@
+Core:
+  Id: "COREJ-SDTM-0245"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when CE records with the same CETERM and the same CEMODIFY\
+  \ (or, where CEMODIFY is absent, the same CETERM) do not all carry the same CEDECOD."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CE"
+Requirements:
+  Variables:
+    All:
+    - "CETERM"
+    - "CEDECOD"
+Check:
+  expression: >-
+    var_exists("CEMODIFY") and is_inconsistent_across_dataset(CEDECOD, keep_missings=true,
+    keys=[CETERM, CEMODIFY]) or not var_exists("CEMODIFY") and
+    is_inconsistent_across_dataset(CEDECOD, keys=[CETERM])
+Outcome:
+  Message: "CEDECOD differs between CE records that share the same CETERM and CEMODIFY;\
+    \ CEDECOD is the dictionary-derived term of the reported or modified term, so\
+    \ records with the same coding input must code to the same term."
+Source:
+  Class: "Events"
+  Domain: "CE"
+  Variable: "CETERM, CEDECOD"
+  Plain_Text: "CE records that share the same CETERM and the same CEMODIFY (both empty\
+    \ counts as the same) must carry the same CEDECOD; where CE has no CEMODIFY column,\
+    \ records sharing CETERM must."
+  Severity: "Error"
+  Rationale: "A value derived from its coding input is a function of that input, so\
+    \ one input coding to two terms is a coding defect. The input is the modified\
+    \ term where one exists (Q3: the coding key is coalesce(--MODIFY, --TERM)); CE's\
+    \ table has no CEMODIFY, but Assumption 6 lets CE carry it (any Events-class variable),\
+    \ so the check tests for the column rather than assume its absence (REF-20 part\
+    \ 3). The check groups on the pair (CETERM, CEMODIFY), not on coalesce(CEMODIFY,\
+    \ CETERM) — the engine's grouping keys are columns (COREJ-SDTM-0037's reason);\
+    \ keep_missings=true keeps the unmodified rows' groups (R10-3)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0245"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0245"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0245"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SDTM-0160 expect=violation domain=MH
+#note "blank-everywhere case (lesson 2): MHENTPT blank everywhere while MHENRTPT is populated: the fold branch"
+# PIN (lane S05-EVENTS, written before the run): MHENTPT is folded; MHENRTPT populated on 2 records -> ONE folded finding.
+# RE-PIN after run 2 (lane S05-EVENTS): my pin 1 misread the fold mechanism (guidelines §4.4; same shape as LANE-X02 FW-X02-4 / DEFECTS D14): the Check's two live empty() leaves sit on the two columns of one pair, so with one column blank the other leaf still varies and the rule stays per row. IG verdict: both records lack their anchor -> 2. The entry's Message folded is unreachable (FOUND-WRONG S05-3).
+#expectViolationCount 2
+dataset MH
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col MHSEQ type=Num
+col MHTERM type=Char
+col MHENRTPT type=Char
+col MHENTPT type=Char
+---
+S1 | MH | S1-001 | 1 | ASTHMA | ONGOING |
+S1 | MH | S1-001 | 2 | BROKEN LEG | BEFORE |
+---

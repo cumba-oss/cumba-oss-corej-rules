@@ -1,0 +1,67 @@
+Core:
+  Id: "COREJ-SDTM-0733"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when LB carries LBTOX or LBTOXGR, the Define-XML describes\
+  \ that variable, and its external codelist element does not name both the toxicity\
+  \ scale and its version."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "LB"
+Check:
+  expression: >-
+    upper(varname()) in ["LBTOX", "LBTOXGR"] and not empty(var_name("DEFINE")) and
+    (empty(var_external_dictionary("DEFINE")) or empty(var_external_dictionary_version("DEFINE")))
+Outcome:
+  Message: "The Define-XML does not declare both the name and the version of the toxicity\
+    \ scale for this variable (LBTOX or LBTOXGR); the sponsor is expected to provide\
+    \ the scale name and version through the external codelist element in the Define-XML."
+Source:
+  Class: "Findings"
+  Domain: "LB"
+  Variable: "LBTOX, LBTOXGR"
+  Plain_Text: "Where LB carries LBTOX or LBTOXGR and the Define-XML describes it,\
+    \ the Define-XML external codelist for the variable should name the toxicity scale\
+    \ and its version."
+  Severity: "Warning"
+  Rationale: "Grade 3 on CTCAE v3.0 and grade 3 on another scale are different facts;\
+    \ both cells state the obligation. The spec's own example for var_external_dictionary\
+    \ is this pair (var_name(\"DEFINE\") in [\"LBTOX\", \"LBTOXGR\"]). One rule over\
+    \ the two variables, one finding per variable (R-5.25 reason 2). Fix pass 3 (lane\
+    \ F3B, 2026-10-09; review R10b L4): guarded on the variable being described in\
+    \ the Define-XML (not empty(var_name(\"DEFINE\"))), as COREJ-SDTM-0730, 0753 and\
+    \ VS 0635 — a variable missing from the Define-XML is a different defect from\
+    \ an undeclared scale (the COREJ-SDTM-0114 guard's reason). Execution path: variable-level\
+    \ (cursor-form var_*(\"DEFINE\") only), so it SKIPS without a Define-XML — exact,\
+    \ as COREJ-SDTM-0730. The sweep listed this as not checkable on the premise that\
+    \ no accessor exists (Normative statements table); the premise is stale."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0733"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0733"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0733"
+        Version: "1"
+      Version: "1.0"

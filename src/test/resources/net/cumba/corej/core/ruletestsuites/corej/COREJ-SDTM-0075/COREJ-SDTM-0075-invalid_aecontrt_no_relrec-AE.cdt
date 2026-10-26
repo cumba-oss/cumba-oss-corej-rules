@@ -1,0 +1,27 @@
+#!RuleTest
+#test COREJ-SDTM-0075 expect=violation domain=AE
+# R10 probe (Num AESEQ vs Char IDVARVAL). AECONTRT=Y on AESEQ 1 (RELREC link) and AESEQ 2 (no link) -> row 1 fires.
+#expectViolationCount 1
+dataset AE
+col STUDYID  type=Char
+col USUBJID  type=Char
+col AESEQ    type=Num
+col AETERM   type=Char
+col AECONTRT type=Char
+---
+S1 | S1-001 | 1 | HEADACHE | Y
+S1 | S1-001 | 2 | NAUSEA   | Y
+---
+
+dataset RELREC
+col STUDYID  type=Char
+col RDOMAIN  type=Char
+col USUBJID  type=Char
+col IDVAR    type=Char
+col IDVARVAL type=Char
+col RELTYPE  type=Char
+col RELID    type=Char
+---
+S1 | AE | S1-001 | AESEQ | 1 |  | R1
+S1 | CM | S1-001 | CMSEQ | 1 |  | R1
+---

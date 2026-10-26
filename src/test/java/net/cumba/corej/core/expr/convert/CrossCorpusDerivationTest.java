@@ -147,7 +147,20 @@ class CrossCorpusDerivationTest
             // 8 -> 12 on 2026-08-19 (wave TA-6, review H2): the SV-scoped conditional TV
             // presence mints author `Dataset` because the derivation's `Study` would trip the
             // loader's unrestricted-scope gate; see DerivedFieldEquivalenceTest.
-            "CDISC-CG9671", "FDA-SD9713", "PMDA-SD9713"
+            "CDISC-CG9671", "FDA-SD9713", "PMDA-SD9713",
+            // COREJ landing 2026-10-25. One dataset fact per rule: guarded absent-column sisters
+            // (0030, 0244,
+            // 0622, 0852, 1122, 1544, 1545; R-4.11b (e)); presence reporters (0237, 0505); the --DY
+            // sisters
+            // 1190-1192, twins of CDISC-CG9686-9688; and the dataset-level reads of the rest, each
+            // argued in
+            // its catalog entry.
+            "COREJ-ADAM-0162", "COREJ-ADAM-0237", "COREJ-ADAM-0275", "COREJ-ADAM-0326",
+            "COREJ-ADAM-0505", "COREJ-SDTM-0029", "COREJ-SDTM-0030", "COREJ-SDTM-0060",
+            "COREJ-SDTM-0077", "COREJ-SDTM-0079", "COREJ-SDTM-0143", "COREJ-SDTM-0236",
+            "COREJ-SDTM-0244", "COREJ-SDTM-0622", "COREJ-SDTM-0852", "COREJ-SDTM-1122",
+            "COREJ-SDTM-1190", "COREJ-SDTM-1191", "COREJ-SDTM-1192", "COREJ-SDTM-1544",
+            "COREJ-SDTM-1545"
     // 12 -> 15 on 2026-09-07 (R-4.11b, the --STRESU presence sisters): the finding is that
     // the --STRESU COLUMN is absent — one dataset-level fact — while the existential
     // witness is a per-record leaf, so the derivation reads `Record` and the per-record

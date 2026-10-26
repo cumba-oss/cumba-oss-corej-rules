@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-0551 expect=violation domain=EC
+# P22 PIN (lane P22, written before the run): ECOCCUR with ECPRESP empty (row 2) or 'N' (row 3) -> 2.
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=3
+dataset EC
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col ECSEQ   type=Num
+col ECTRT   type=Char
+col ECPRESP type=Char
+col ECOCCUR type=Char
+---
+S1 | EC | S1-001 | 1 | KIT 1 | Y | Y
+S1 | EC | S1-001 | 2 | KIT 1 |  | N
+S1 | EC | S1-001 | 3 | KIT 1 | N | Y
+---

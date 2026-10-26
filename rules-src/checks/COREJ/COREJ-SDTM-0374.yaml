@@ -1,0 +1,55 @@
+Core:
+  Id: "COREJ-SDTM-0374"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable of the CM dataset is one of CMUSCHFL,\
+  \ CMDETECT, CMNOMDY, CMNOMLBL or FETUSID."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CM"
+Check:
+  expression: >-
+    upper(varname()) in ["CMUSCHFL", "CMDETECT", "CMNOMDY", "CMNOMLBL", "FETUSID"]
+Outcome:
+  Message: "This variable is one of CMUSCHFL, CMDETECT, CMNOMDY, CMNOMLBL and FETUSID;\
+    \ these SDTM variables are defined for nonclinical (SEND) studies and must never\
+    \ be used in SDTM-based data for human clinical trials, so the column must be\
+    \ removed."
+Source:
+  Class: "Interventions"
+  Domain: "CM"
+  Variable: "CMUSCHFL, CMDETECT, CMNOMDY, CMNOMLBL, FETUSID"
+  Plain_Text: "The CM dataset must not contain CMUSCHFL, CMDETECT, CMNOMDY, CMNOMLBL\
+    \ or FETUSID — the §2.7 never-use variables an Interventions domain can reach\
+    \ in both SDTMIG 3.3 and 3.4."
+  Severity: "Error"
+  Rationale: "§2.5's closed set (COREJ-SDTM-0373) is the model list minus §2.7's prohibitions;\
+    \ without this arm every SEND-only variable passes the closed-list rule while\
+    \ appearing covered. CM Assumption 5's \"any … interventions general observation-class\
+    \ qualifiers may be added\" does not reach a variable §2.7 forbids outright. The\
+    \ three Interventions names 3.4 adds (--METHOD, --RSTIND, --RSTMOD) and its seven\
+    \ reproductive-phase names are COREJ-SDTM-0375, a separate intent (introduced\
+    \ in 3.4); 3.3's own treatment of --METHOD is 0376. SDTMIG 3.2 gets no item: its\
+    \ §2.7 (p. 17:8–13) lists four Findings-class variables only (--DTHREL, --EXCLFL,\
+    \ --REASEX, --DETECT, all marked (Findings)), so CM reaches none of them."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0374"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0374"
+        Version: "1"
+      Version: "1.0"

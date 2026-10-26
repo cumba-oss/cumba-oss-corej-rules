@@ -1,0 +1,75 @@
+Core:
+  Id: "COREJ-SDTM-0420"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EPOCH is populated and CMSTDTC has a complete date\
+  \ portion strictly inside the date range (SESTDTC to SEENDTC) of one of the subject's\
+  \ Subject Elements (SE) records whose EPOCH differs from the CM record's EPOCH."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "CM"
+Requirements:
+  Variables:
+    All:
+    - "EPOCH"
+    - "CMSTDTC"
+    - "USUBJID"
+    - "SE.EPOCH"
+    - "SE.SESTDTC"
+    - "SE.SEENDTC"
+    All_Or_None:
+    - - "USUBJID"
+      - "SE.USUBJID"
+  Datasets:
+  - "SE"
+Match_Datasets:
+- Name: "SE"
+  Keys:
+  - "USUBJID"
+Check:
+  expression: >-
+    not empty(EPOCH) and is_complete_date_part(CMSTDTC) and not empty(SE.SESTDTC) and not
+    empty(SE.SEENDTC) and date(CMSTDTC) > date(SE.SESTDTC) and date(CMSTDTC) < date(SE.SEENDTC) and
+    EPOCH != SE.EPOCH
+Outcome:
+  Message: "EPOCH differs from the EPOCH of the subject's element in SE whose dates\
+    \ contain CMSTDTC; EPOCH in CM is the epoch associated with the start date/time\
+    \ of the medication administration."
+Source:
+  Class: "Interventions"
+  Domain: "CM"
+  Variable: "EPOCH, CMSTDTC, USUBJID, SE.EPOCH, SE.SESTDTC, SE.SEENDTC"
+  Plain_Text: "Where EPOCH is populated, it must be the epoch of the subject's element\
+    \ whose SE date range contains CMSTDTC — the epoch of the start of the medication\
+    \ administration."
+  Severity: "Error"
+  Rationale: "The cell names the anchor — the administration's start — which makes\
+    \ EPOCH a function of a value the dataset carries; resolution is through SE, as\
+    \ the corpus does for SV (CDISC-CG0218). A start on an element boundary is ambiguous,\
+    \ and a prior medication's start lies before every element (COREJ-SDTM-0411 handles\
+    \ that case): the check fires only when CMSTDTC lies strictly inside an element's\
+    \ range, so a pre-study start, a boundary day and an element with no end date\
+    \ are never judged. Skips without SE (S3). SDTMIG 3.2's CM table has no EPOCH\
+    \ row. Not a candidate of the extraction — authored from the cell, as the CE and\
+    \ MH lanes did (COREJ-SDTM-0262, 0163)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0420"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0420"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SDTM-1339 expect=violation domain=DM
+#note "row 2 carries AGE 45 and AGETXT 40-50 -> fires; rows 1 and 3 carry one of them"
+# PIN (lane FIXL-S, 2026-10-23): derived from the Check and the IG before the run.
+#library-ref standard=sdtmig version=3-3
+#expectViolationCount 1
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AGE type=Num
+col AGETXT type=Char
+col AGEU type=Char
+---
+ABC | DM | 001 | 57 |  | YEARS
+ABC | DM | 002 | 45 | 40-50 | YEARS
+ABC | DM | 003 |  | 18-65 | YEARS
+---

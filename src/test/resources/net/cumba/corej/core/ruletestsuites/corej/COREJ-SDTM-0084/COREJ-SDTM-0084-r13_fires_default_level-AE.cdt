@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SDTM-0084 expect=violation domain=AE
+# R13 PIN (written before the run): WARNING at the default run level: AESTDY with partial AESTDTC 2020-01 on row 1 -> 1
+#expectViolationCount 1
+dataset AE
+col STUDYID type=Char
+col USUBJID type=Char
+col AESEQ   type=Num
+col AETERM  type=Char
+col AESTDTC type=Char
+col AESTDY  type=Num
+---
+S1 | S1-001 | 1 | HEADACHE | 2020-01-15 | 15
+S1 | S1-001 | 2 | NAUSEA   | 2020-01 | 20
+---
+
+dataset DM
+col STUDYID type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+S1 | S1-001 | 2020-01-01
+---

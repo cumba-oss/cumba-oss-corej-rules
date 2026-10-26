@@ -1,0 +1,52 @@
+Core:
+  Id: "COREJ-SDTM-0303"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable of the DS dataset is one of DSUSCHFL,\
+  \ DSDETECT, DSNOMDY, DSNOMLBL or FETUSID."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DS"
+Check:
+  expression: >-
+    upper(varname()) in ["DSUSCHFL", "DSDETECT", "DSNOMDY", "DSNOMLBL", "FETUSID"]
+Outcome:
+  Message: "This variable is one of DSUSCHFL, DSDETECT, DSNOMDY, DSNOMLBL and FETUSID;\
+    \ these SDTM variables are defined for nonclinical (SEND) studies and must never\
+    \ be used in SDTM-based data for human clinical trials, so the column must be\
+    \ removed."
+Source:
+  Class: "Events"
+  Domain: "DS"
+  Variable: "DSUSCHFL, DSDETECT, DSNOMDY, DSNOMLBL, FETUSID"
+  Plain_Text: "The DS dataset must not contain DSUSCHFL, DSDETECT, DSNOMDY, DSNOMLBL\
+    \ or FETUSID — the §2.7 never-use variables an Events domain can reach in SDTMIG\
+    \ 3.3 and 3.4."
+  Severity: "Error"
+  Rationale: "§2.5's closed set (COREJ-SDTM-0302) is the model list minus §2.7's prohibitions;\
+    \ without this arm every SEND-only variable passes the closed-list rule while\
+    \ appearing covered. DS Assumption 6's \"may be added\" does not reach a variable\
+    \ §2.7 forbids outright. The seven RP*/--RP*DY names 3.4 added are COREJ-SDTM-0304,\
+    \ a separate intent (introduced in 3.4). SDTMIG 3.2 gets no item: its §2.7 lists\
+    \ only Findings-class variables (the AE pilot's reading, COREJ-SDTM-0034)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0303"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0303"
+        Version: "1"
+      Version: "1.0"

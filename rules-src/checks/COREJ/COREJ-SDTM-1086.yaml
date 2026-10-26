@@ -1,0 +1,63 @@
+Core:
+  Id: "COREJ-SDTM-1086"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AGPRESP is populated with a value other than 'Y',\
+  \ unless the value is 'N', 'U' or 'NA' and the Define-XML declares it among the\
+  \ values of AGPRESP's codelist."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AG"
+Requirements:
+  Variables:
+    All:
+    - "AGPRESP:C"
+Check:
+  expression: >-
+    not empty(AGPRESP) and AGPRESP != "Y" and (not define_available() or AGPRESP not in ["N", "U",
+    "NA"] or define_available() and (empty(var_codelist_coded_values("AGPRESP", "DEFINE")) or
+    AGPRESP not in var_codelist_coded_values("AGPRESP", "DEFINE")))
+Outcome:
+  Message: "AGPRESP holds a value other than 'Y' that the Define-XML does not declare\
+    \ for it; AGPRESP is 'Y' for an agent whose use was solicited on the CRF and empty\
+    \ otherwise, and another No Yes Response value ('N', 'U' or 'NA') is allowed only\
+    \ where the Define-XML declares it for AGPRESP."
+Source:
+  Class: "Interventions"
+  Domain: "AG"
+  Variable: "AGPRESP"
+  Plain_Text: "AGPRESP, when populated, must be \"Y\", or another value of the (NY)\
+    \ codelist (\"N\", \"U\", \"NA\") that the Define-XML declares for AGPRESP."
+  Severity: "Error"
+  Rationale: "The (NY) codelist carries four values and the IG narrows --PRESP to\
+    \ \"Y\" — a narrowing a codelist membership check cannot see (COREJ-SDTM-0112).\
+    \ Q21 (c) reads Q1 (e) onto it: a sponsor's declared value set governs, so \"\
+    N\", \"U\" or \"NA\" is accepted where the Define-XML lists it in AGPRESP's codelist,\
+    \ and anything else stays an ERROR; a Define-XML that binds AGPRESP to no codelist\
+    \ declares nothing (the empty(var_codelist_coded_values(…)) arm). One rule, no\
+    \ Define-free twin (wave-2 relay 1, G-30, Q117; brief lesson 4): Execution path:\
+    \ the per-record path (AGPRESP is read on each row; no varname()/value() cursor),\
+    \ which RUNS without a Define-XML (lane P20, measured) and answers from an empty\
+    \ Define: every non-\"Y\" value is then reported, which is Q21 (c)'s \"ERROR stands\
+    \ otherwise\"."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1086"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1086"
+        Version: "1"
+      Version: "1.0"

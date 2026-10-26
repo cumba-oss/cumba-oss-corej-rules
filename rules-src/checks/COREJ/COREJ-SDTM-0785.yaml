@@ -1,0 +1,44 @@
+Core:
+  Id: "COREJ-SDTM-0785"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable of the PE dataset is one of PERSTIND,\
+  \ PERSTMOD, PERESLOC, RPHASE, RPPLDY, RPPLSTDY, RPPLENDY, PERPDY, PERPSTDY or PERPENDY."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PE"
+Check:
+  expression: >-
+    upper(varname()) in ["PERSTIND", "PERSTMOD", "PERESLOC", "RPHASE", "RPPLDY", "RPPLSTDY",
+    "RPPLENDY", "PERPDY", "PERPSTDY", "PERPENDY"]
+Outcome:
+  Message: "This variable is one of PERSTIND, PERSTMOD, PERESLOC, RPHASE, RPPLDY,\
+    \ RPPLSTDY, RPPLENDY, PERPDY, PERPSTDY and PERPENDY; these SDTM variables are\
+    \ defined for nonclinical (SEND) studies and must never be used in SDTM-based\
+    \ data for human clinical trials, so the column must be removed."
+Source:
+  Class: "Findings"
+  Domain: "PE"
+  Variable: "PERSTIND, PERSTMOD, PERESLOC, RPHASE, RPPLDY, RPPLSTDY, RPPLENDY, PERPDY,\
+    \ PERPSTDY, PERPENDY"
+  Plain_Text: "The PE dataset must not contain PERSTIND, PERSTMOD, PERESLOC, RPHASE,\
+    \ RPPLDY, RPPLSTDY, RPPLENDY, PERPDY, PERPSTDY or PERPENDY."
+  Severity: "Error"
+  Rationale: "As COREJ-SDTM-0783, for the ten Findings-reachable names introduced\
+    \ in 3.4 — SDTMIG 3.3's §2.7 lists none of them (p. 15:27–16:6), so one list over\
+    \ both versions would assert in 3.3 a prohibition 3.3 does not state. --METHOD\
+    \ (Interventions) is on the same 3.4 list and does not reach PE: PEMETHOD is a\
+    \ PE table variable in every version."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0785"
+        Version: "1"
+      Version: "1.0"

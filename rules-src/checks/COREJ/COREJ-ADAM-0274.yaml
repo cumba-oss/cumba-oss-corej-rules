@@ -1,0 +1,63 @@
+Core:
+  Id: "COREJ-ADAM-0274"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an ADaM dataset contains one of the population flags\
+  \ ITTFL, PPROTFL, SAFFL, FASFL, COMPLFL, RANDFL, ENRLFL, ITTRFL, PPROTRFL, SAFRFL,\
+  \ FASRFL, COMPLRFL, ITTPFL, PPROTPFL, SAFPFL, FASPFL or COMPLPFL and, for a record,\
+  \ the study's define.xml either does not define that flag at all or defines it with\
+  \ no derivation method and no comment, neither on the variable nor in the value-level\
+  \ metadata that applies to the record."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "SUBJECT LEVEL ANALYSIS DATASET"
+    - "BASIC DATA STRUCTURE"
+    - "OCCURRENCE DATA STRUCTURE"
+    - "ADAM OTHER"
+    - "DEVICE LEVEL ANALYSIS DATASET"
+    - "REFERENCE DATA STRUCTURE"
+Check:
+  expression: >-
+    upper(varname()) in ["ITTFL", "PPROTFL", "SAFFL", "FASFL", "COMPLFL", "RANDFL", "ENRLFL",
+    "ITTRFL", "PPROTRFL", "SAFRFL", "FASRFL", "COMPLRFL", "ITTPFL", "PPROTPFL", "SAFPFL", "FASPFL",
+    "COMPLPFL"] and (empty(var_name("DEFINE")) or var_has_method("DEFINE") == false and
+    var_has_comment("DEFINE") == false and vlm_has_method(varname()) != true and
+    vlm_has_comment(varname()) != true)
+Outcome:
+  Message: "The define.xml provides no metadata from which this population flag can\
+    \ be reproduced for this record: the flag is not defined there, or neither it\
+    \ nor the value-level metadata applying to this record carries a derivation method\
+    \ or a comment; clear metadata must be provided for population flag variables\
+    \ so that each analysis they select can be reproduced."
+Source:
+  Class: "SUBJECT LEVEL ANALYSIS DATASET; BASIC DATA STRUCTURE; OCCURRENCE DATA STRUCTURE;\
+    \ ADAM OTHER; DEVICE LEVEL ANALYSIS DATASET; REFERENCE DATA STRUCTURE"
+  Variable_or_Item: "ITTFL, PPROTFL, SAFFL, FASFL, COMPLFL, RANDFL, ENRLFL, ITTRFL,\
+    \ PPROTRFL, SAFRFL, FASRFL, COMPLRFL, ITTPFL, PPROTPFL, SAFPFL, FASPFL, COMPLPFL"
+  Plain_Text: "An ADaM dataset that carries a population flag must provide metadata\
+    \ for it from which each analysis selected by it can be reproduced."
+  Severity: "Error"
+  Rationale: "§4.6's method is one dataset, many analyses, selected by flags; PPROTRFL\
+    \ = \"Y\" says nothing about what excluded the other records, so the metadata\
+    \ is the method."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0274"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0274"
+        Version: "1"
+      Version: "1.0"

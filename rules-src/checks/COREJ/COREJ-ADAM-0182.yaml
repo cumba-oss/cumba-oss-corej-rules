@@ -1,0 +1,55 @@
+Core:
+  Id: "COREJ-ADAM-0182"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a BDS dataset contains APERIOD and APERIODC and,\
+  \ among the records on which both are populated, one value of APERIOD corresponds\
+  \ to more than one value of APERIODC or one value of APERIODC to more than one value\
+  \ of APERIOD."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "APERIOD"
+    - "APERIODC"
+Check:
+  expression: >-
+    has_multiple_values_for(APERIODC, APERIOD) or has_multiple_values_for(APERIOD, APERIODC)
+Outcome:
+  Message: "APERIOD and APERIODC are not one-to-one: among the records where both\
+    \ are populated, this record's value of one corresponds to more than one value\
+    \ of the other; each value of APERIOD must map to exactly one value of APERIODC\
+    \ within the study, and each value of APERIODC to exactly one value of APERIOD."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "APERIODC, APERIOD"
+  Plain_Text: "Where a BDS dataset carries APERIOD and APERIODC, each value of either\
+    \ must correspond to exactly one value of the other across the dataset, over the\
+    \ records on which both are populated."
+  Severity: "Error"
+  Rationale: "APERIODC is the character representation of APERIOD; a value with two\
+    \ representations makes every table sorted or modelled by one of them disagree\
+    \ with the other."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0182"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0182"
+        Version: "1"
+      Version: "1.0"

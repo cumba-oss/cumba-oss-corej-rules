@@ -1,0 +1,16 @@
+#!RuleTest
+#test COREJ-SDTM-1170 expect=violation domain=DM
+#note "ARM column absent, ARMCD populated on 2 records: ARM is the SUBJECT, read ungated, so the absence folds into ONE dataset-level finding (Message folded). Replaces the source's skipped pin (its gate is not ported)."
+#library standard=sdtmig version=3-4
+#expectViolationCount 1
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col ARMCD type=Char
+---
+S1 | DM | 001 | A
+S1 | DM | 002 | B
+S1 | DM | 003 |
+---
+

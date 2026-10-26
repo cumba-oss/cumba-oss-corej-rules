@@ -1,0 +1,27 @@
+#!RuleTest
+#test COREJ-SDTM-0382 expect=noViolation domain=CM
+# P22 PIN (lane P22, written before the run): CM Ex 1 shape (no CMDECOD) -> Requirements All -> SKIPPED (F2 item 3).
+# RE-PIN (lane S07-CM-AG, 0e, 2026-10-22): Q122 (b) ungated the rule (Requirements CMTRT only), so it runs; NAPROXEN has no decode in the
+#   dummy WHODrug pairs -> no record meets the trigger -> silent. The absent-CMDECOD fold firing case is r22e_fold_cmdecod_absent.
+#expectViolationCount 0
+#dictionaries dummy
+dataset CM
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col CMSEQ    type=Num
+col CMTRT    type=Char
+col CMDOSE   type=Num
+col CMDOSU   type=Char
+col CMDOSFRQ type=Char
+col CMSTDTC  type=Char
+col CMENDTC  type=Char
+---
+S7 | CM | S7-01 | 1 | NAPROXEN | 250 | mg | ONCE | 2019-05-01 | 2019-05-01
+S7 | CM | S7-01 | 2 | NAPROXEN | 250 | mg | ONCE | 2019-05-02 | 2019-05-02
+S7 | CM | S7-01 | 3 | NAPROXEN | 250 | mg | ONCE | 2019-05-04 | 2019-05-04
+S7 | CM | S7-01 | 4 | NAPROXEN | 250 | mg | ONCE | 2019-05-04 | 2019-05-04
+S7 | CM | S7-02 | 1 | NAPROXEN | 250 | mg | QD | 2019-05-01 | 2019-05-03
+S7 | CM | S7-02 | 2 | NAPROXEN | 250 | mg | BID | 2019-05-04 | 2019-05-04
+S7 | CM | S7-03 | 1 | NAPROXEN | 250 | mg | PRN | 2019-05-01 | 2019-05-06
+---

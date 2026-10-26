@@ -1,0 +1,77 @@
+Core:
+  Id: "COREJ-SDTM-0311"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when DSCAT is 'DISPOSITION EVENT' and DSSCAT is 'STUDY\
+  \ TREATMENT' while the DS dataset also holds a disposition event whose DSSCAT is\
+  \ neither 'STUDY TREATMENT' nor 'STUDY PARTICIPATION'."
+Executability: "Partially Executable - Possible Overreporting"
+Scope:
+  Domains:
+    Include:
+    - "DS"
+Requirements:
+  Variables:
+    All:
+    - "DSCAT:C"
+    - "DSSCAT:C"
+    - "DS.DSSCAT"
+  Datasets:
+  - "DS"
+Bindings:
+- name: "$de_named_subcategories"
+  expression: "distinct(DSSCAT, domain=\"DS\", filter=(DSCAT == \"DISPOSITION EVENT\"\
+    \ and DSSCAT != \"STUDY PARTICIPATION\" and DSSCAT != \"STUDY TREATMENT\" and\
+    \ not empty(DSSCAT)))"
+Check:
+  expression: >-
+    DSCAT == "DISPOSITION EVENT" and DSSCAT == "STUDY TREATMENT" and not
+    empty($de_named_subcategories)
+Outcome:
+  Message: "DSSCAT is 'STUDY TREATMENT' although other disposition events in DS name\
+    \ an individual treatment in DSSCAT; 'STUDY TREATMENT' is the generic subcategory\
+    \ for a single-treatment study, and a study with multiple treatments should name\
+    \ each treatment in DSSCAT."
+Source:
+  Class: "Events"
+  Domain: "DS"
+  Variable: "DSSCAT"
+  Plain_Text: "Where disposition events use the generic subcategory \"STUDY TREATMENT\"\
+    \ (a single-treatment study), no other disposition-event subcategory except \"\
+    STUDY PARTICIPATION\" should occur; a study whose disposition events name individual\
+    \ treatments should not also use \"STUDY TREATMENT\"."
+  Severity: "Error"
+  Rationale: "Assumption 2b gives disposition-event subcategories three licensed forms\
+    \ — \"STUDY PARTICIPATION\", the generic \"STUDY TREATMENT\" for a single treatment,\
+    \ and the treatment's name where there are several. A dataset holding \"STUDY\
+    \ TREATMENT\" beside a named-treatment subcategory has used both schemes at once:\
+    \ either the study has several treatments and the generic value hides which one\
+    \ ended, or it has one and labels it twice. The IG's own examples never mix them\
+    \ (Example 7 uses \"STUDY TREATMENT\" alone; Examples 5, 6, 8, 10 and 11 name\
+    \ the treatments). The candidate's arm (b) — a named subcategory must match an\
+    \ EX.EXTRT value — is not authored: the IG does not say how the treatment is named,\
+    \ and its own Example 10 names them by element code (\"DRUG1\", \"DG1INDG\"),\
+    \ which no EXTRT value spells (Q103). The other subcategories are read through\
+    \ a domain=\"DS\" binding (the CDISC-CG0538 precedent for a dataset-wide read\
+    \ from a DS rule), so DS is declared in Datasets (R-4.28 (a)); not empty(…) of\
+    \ the list is its cardinality test (the COREJ-SDTM-0116 form). 3.2 states no subcategory\
+    \ scheme (its Assumption 2b does not mention DSSCAT), so it gets no item."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0311"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0311"
+        Version: "1"
+      Version: "1.0"

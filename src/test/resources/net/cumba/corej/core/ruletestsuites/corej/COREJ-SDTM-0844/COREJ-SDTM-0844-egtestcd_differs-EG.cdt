@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-0844 expect=violation domain=EG
+#note "QT Interval, Aggregate carries two EGTESTCD values 2:1 -> the minority row 3 fires"
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=3
+dataset EG
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col EGSEQ    type=Num
+col EGTESTCD type=Char
+col EGTEST   type=Char
+---
+S1 | EG | S1-001 | 1 | QTAG | QT Interval, Aggregate
+S1 | EG | S1-001 | 2 | QTAG | QT Interval, Aggregate
+S1 | EG | S1-001 | 3 | QTAGG | QT Interval, Aggregate
+S1 | EG | S1-001 | 4 | PRAG | PR Interval, Aggregate
+---

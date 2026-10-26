@@ -1,0 +1,72 @@
+Core:
+  Id: "COREJ-SDTM-0164"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when TAETORD is populated and MHDTC has a complete date\
+  \ portion strictly inside the date range (SESTDTC to SEENDTC) of one of the subject's\
+  \ Subject Elements (SE) records whose TAETORD differs from the MH record's TAETORD."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MH"
+Requirements:
+  Variables:
+    All:
+    - "TAETORD"
+    - "MHDTC"
+    - "USUBJID"
+    - "SE.TAETORD"
+    - "SE.SESTDTC"
+    - "SE.SEENDTC"
+    All_Or_None:
+    - - "USUBJID"
+      - "SE.USUBJID"
+  Datasets:
+  - "SE"
+Match_Datasets:
+- Name: "SE"
+  Keys:
+  - "USUBJID"
+Check:
+  expression: >-
+    not empty(TAETORD) and is_complete_date_part(MHDTC) and not empty(SE.SESTDTC) and not
+    empty(SE.SEENDTC) and date(MHDTC) > date(SE.SESTDTC) and date(MHDTC) < date(SE.SEENDTC) and
+    TAETORD != SE.TAETORD
+Outcome:
+  Message: "TAETORD differs from the TAETORD of the subject's element in SE whose\
+    \ dates contain MHDTC; TAETORD in MH gives the planned order of the element in\
+    \ which the medical history assessment was made."
+Source:
+  Class: "Events"
+  Domain: "MH"
+  Variable: "TAETORD, MHDTC, USUBJID, SE.TAETORD, SE.SESTDTC, SE.SEENDTC"
+  Plain_Text: "Where TAETORD is populated and MHDTC — the date the assessment was\
+    \ made — falls inside one of the subject's elements, TAETORD must be that element's\
+    \ planned order."
+  Severity: "Error"
+  Rationale: "The two timing variables anchor to different dates in the same table:\
+    \ EPOCH to the event's start (COREJ-SDTM-0163), TAETORD to the element in which\
+    \ the assessment was made — the collection, MHDTC. The candidate flagged the ambiguity\
+    \ and anchored both on MHSTDTC; this entry follows the cell's own word. Resolution\
+    \ through SE with strict containment, as 0163; skips without SE (S3). SDTMIG 3.2's\
+    \ MH table has no TAETORD row."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0164"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0164"
+        Version: "1"
+      Version: "1.0"

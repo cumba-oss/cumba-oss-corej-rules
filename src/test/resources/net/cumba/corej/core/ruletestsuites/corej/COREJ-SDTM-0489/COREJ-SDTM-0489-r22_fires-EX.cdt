@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SDTM-0489 expect=violation domain=EX
+# P22 PIN (lane P22, written before the run): negative (row 2) and non-ISO (row 3) -> 2.
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=3
+dataset EX
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col EXSEQ   type=Num
+col EXTRT   type=Char
+col EXDUR   type=Char
+---
+S1 | EX | S1-001 | 1 | DRUG A | PT2H
+S1 | EX | S1-001 | 2 | DRUG A | -PT2H
+S1 | EX | S1-001 | 3 | DRUG A | 2H
+---

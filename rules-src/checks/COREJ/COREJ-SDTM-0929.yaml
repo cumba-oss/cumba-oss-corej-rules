@@ -1,0 +1,69 @@
+Core:
+  Id: "COREJ-SDTM-0929"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when SUDUR is populated on a record whose SUSTDTC and\
+  \ SUENDTC are both complete dates."
+Executability: "Partially Executable - Possible Overreporting"
+Scope:
+  Domains:
+    Include:
+    - "SU"
+Requirements:
+  Variables:
+    All:
+    - "SUDUR"
+    - "SUSTDTC"
+    - "SUENDTC"
+Check:
+  expression: >-
+    not empty(SUDUR) and is_complete_date(SUSTDTC) and is_complete_date(SUENDTC)
+Outcome:
+  Message: "SUDUR is populated although SUSTDTC and SUENDTC are both complete; SUDUR\
+    \ is used only when the duration was collected on the CRF and not derived from\
+    \ the start and end date/times, which can be calculated from the two dates and\
+    \ need not be submitted."
+Source:
+  Class: "Interventions"
+  Domain: "SU"
+  Variable: "SUDUR, SUSTDTC, SUENDTC"
+  Plain_Text: "SUDUR should be populated only where the duration was collected on\
+    \ the CRF and not derived from SUSTDTC and SUENDTC."
+  Severity: "Error"
+  Rationale: "Used only if is a restriction whose condition — what the CRF collected\
+    \ — is not in the data; the observable proxy is a populated SUDUR beside complete\
+    \ start and end dates (Inference). SU is a plausible home for a genuinely collected\
+    \ duration (\"how many years have you smoked?\"), which the cell licenses and\
+    \ this rule never touches: such a record has no complete pair of dates. This is\
+    \ SU's one \"only if\" site (the Q24 census in this file's header); it is used\
+    \ only if, not can … only if, so the ruled shape does not apply. The candidate's\
+    \ proxy (not empty on both dates) is narrowed to complete dates: a duration beside\
+    \ two partial dates is not derivable from them. The completeness gate stays is_complete_date\
+    \ (the F3B census (b2): an INFO prompt, the narrower reading is conservative)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0929"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0929"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0929"
+        Version: "1"
+      Version: "1.0"

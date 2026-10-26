@@ -1,0 +1,63 @@
+Core:
+  Id: "COREJ-SDTM-0753"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when LB carries LBNRIND, the Define-XML describes LBNRIND,\
+  \ and the Define-XML carries no comment for it."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "LB"
+Check:
+  expression: >-
+    upper(varname()) == "LBNRIND" and not empty(var_name("DEFINE")) and var_has_comment("DEFINE") ==
+    false
+Outcome:
+  Message: "The Define-XML carries no comment for LBNRIND; sponsors should specify\
+    \ in the study metadata (the Define-XML comments) whether LBNRIND refers to the\
+    \ original or the standard reference ranges and results."
+Source:
+  Class: "Findings"
+  Domain: "LB"
+  Variable: "LBNRIND"
+  Plain_Text: "Where LB carries LBNRIND, the Define-XML should carry a comment for\
+    \ it saying whether it refers to the original or the standard reference ranges\
+    \ and results."
+  Severity: "Warning"
+  Rationale: "Q93.f's coarse form: whether the comment says the right thing is not\
+    \ decidable; whether a comment exists is. The sweep listed the sentence as not\
+    \ checkable (no named element to test); the Define-XML comment is the element\
+    \ the cell names, and var_has_comment(\"DEFINE\") reads it. Guarded on LBNRIND\
+    \ being described in the Define at all (the COREJ-SDTM-0114 guard): a variable\
+    \ missing from the Define is a different defect. Execution path: variable-level\
+    \ (cursor-form var_*(\"DEFINE\") only), so it SKIPS without a Define-XML — exact,\
+    \ the obligation being about the Define."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0753"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0753"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0753"
+        Version: "1"
+      Version: "1.0"

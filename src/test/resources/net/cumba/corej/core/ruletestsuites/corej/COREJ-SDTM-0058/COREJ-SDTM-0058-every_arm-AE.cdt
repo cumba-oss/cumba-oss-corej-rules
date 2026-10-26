@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-0058 expect=violation domain=AE
+#note "AECAT AE (row 1), = AEDECOD case-folded (row 2), = AEBODSYS (row 3) fire; row 4 AECAT NEUROLOGICAL EVENTS and row 5 empty silent -> 3"
+# PIN (lane X01-AE, written before the run, from the Check and the IG).
+#expectViolationCount 3
+dataset AE
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEDECOD type=Char
+col AECAT type=Char
+col AEBODSYS type=Char
+---
+S1 | AE | S1-001 | 1 | HEADACHE | Headache | AE | Nervous system disorders
+S1 | AE | S1-001 | 2 | HEADACHE | Headache | HEADACHE | Nervous system disorders
+S1 | AE | S1-001 | 3 | NAUSEA | Nausea | Gastrointestinal disorders | Gastrointestinal disorders
+S1 | AE | S1-001 | 4 | HEADACHE | Headache | NEUROLOGICAL EVENTS | Nervous system disorders
+S1 | AE | S1-001 | 5 | NAUSEA | Nausea |  | Gastrointestinal disorders
+---

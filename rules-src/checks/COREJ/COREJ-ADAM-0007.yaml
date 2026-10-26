@@ -1,0 +1,50 @@
+Core:
+  Id: "COREJ-ADAM-0007"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ADSL contains any of the record-level analysis variables\
+  \ PARAMCD, PARAM, AVAL, AVALC, AVISIT, AVISITN, ADT, ADTM, ADY, ATPT or ATPTN."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "SUBJECT LEVEL ANALYSIS DATASET"
+Check:
+  expression: >-
+    upper(varname()) in ["PARAMCD", "PARAM", "AVAL", "AVALC", "AVISIT", "AVISITN", "ADT", "ADTM",
+    "ADY", "ATPT", "ATPTN"]
+Outcome:
+  Message: "This record-level analysis variable (one of PARAMCD, PARAM, AVAL, AVALC,\
+    \ AVISIT, AVISITN, ADT, ADTM, ADY, ATPT, ATPTN) is present in ADSL; parameters,\
+    \ analysis values and analysis timing vary over time and belong in a BDS dataset,\
+    \ not in ADSL."
+Source:
+  Class: "SUBJECT LEVEL ANALYSIS DATASET"
+  Variable_or_Item: "PARAMCD, PARAM, AVAL, AVALC, AVISIT, AVISITN, ADT, ADTM, ADY,\
+    \ ATPT, ATPTN"
+  Plain_Text: "ADSL must not carry endpoints or data that vary over time; in particular\
+    \ it must not carry the BDS parameter, analysis-value and analysis-timing variables."
+  Severity: "Error"
+  Rationale: "E18's page nobody read: no candidate cites p. 12:12–15. A one-record-per-subject\
+    \ dataset cannot represent a value that changes over time without either discarding\
+    \ all but one value or minting a column per time point — both of which the BDS\
+    \ exists to prevent."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0007"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0007"
+        Version: "1"
+      Version: "1.0"

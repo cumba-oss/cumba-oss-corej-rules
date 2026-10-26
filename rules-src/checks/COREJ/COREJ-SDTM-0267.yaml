@@ -1,0 +1,49 @@
+Core:
+  Id: "COREJ-SDTM-0267"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an informational issue when a variable of the CE dataset is one\
+  \ of CESER, CEACN, CEACNOTH, CEREL, CERELNST, CEOUT, CESCAN, CESCONG, CESDISAB,\
+  \ CESDTH, CESHOSP, CESLIFE, CESOD or CESMIE."
+Severity: "Info"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CE"
+Check:
+  expression: >-
+    upper(varname()) in ["CESER", "CEACN", "CEACNOTH", "CEREL", "CERELNST", "CEOUT", "CESCAN",
+    "CESCONG", "CESDISAB", "CESDTH", "CESHOSP", "CESLIFE", "CESOD", "CESMIE"]
+Outcome:
+  Message: "This CE variable is one of the Events qualifiers SDTMIG 3.2 says would\
+    \ generally not be used in CE (CESER, CEACN, CEACNOTH, CEREL, CERELNST, CEOUT\
+    \ and the seriousness flags); its use is not prohibited, but it is unusual for\
+    \ a clinical event and worth confirming."
+Source:
+  Class: "Events"
+  Domain: "CE"
+  Variable: "CESER, CEACN, CEACNOTH, CEREL, CERELNST, CEOUT, CESCAN, CESCONG, CESDISAB,\
+    \ CESDTH, CESHOSP, CESLIFE, CESOD, CESMIE"
+  Plain_Text: "In SDTMIG 3.2, the CE dataset would generally not carry CESER, CEACN,\
+    \ CEACNOTH, CEREL, CERELNST, CEOUT or the eight seriousness flags."
+  Severity: "Info"
+  Rationale: "A 3.2-only statement that no 3.4 candidate could reach: 3.3 and 3.4\
+    \ reverse it — their Assumption 1b requires --SER and the eight flags in a CE\
+    \ domain that holds serious events (COREJ-SDTM-0236), and their Assumption 6 licenses\
+    \ every Events-class variable. A hedged non-obligation surfaces the column and\
+    \ prohibits nothing (REF-17; 3.4 §4.1.5 states the same reading for later versions:\
+    \ Domain assumptions that say a Permissible variable is \"generally not used\"\
+    \ do not prohibit use of the variable.). The membership list dispatches on the\
+    \ variable name, one finding per present variable (R-5.25 reason 2), as COREJ-SDTM-0036."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0267"
+        Version: "1"
+      Version: "1.0"

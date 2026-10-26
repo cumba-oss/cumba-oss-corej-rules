@@ -1,0 +1,82 @@
+Core:
+  Id: "COREJ-SDTM-1154"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a supplemental-qualifier record whose QNAM is a\
+  \ parent-domain variable name followed by one digit carries a QLABEL that is not\
+  \ that variable's label and does not end in the QNAM's digit."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "SUPP--"
+Requirements:
+  Variables:
+    All:
+    - "RDOMAIN"
+    - "QNAM:C"
+    - "QLABEL"
+Bindings:
+- name: "$rdomain_variables"
+  expression: "referenced_dataset_variables(RDOMAIN)"
+- name: "$rdomain_variables_upper"
+  expression: "upper($rdomain_variables)"
+Check:
+  expression: >-
+    QNAM =~ /^[A-Z][A-Z0-9_]{0,6}[1-9]$/ and upper(substring(QNAM, 1, (len(QNAM) - 1))) in
+    upper($rdomain_variables_upper) and QLABEL != var_label(substring(QNAM, 1, (len(QNAM) - 1)),
+    dataset=str(RDOMAIN)) and not ends_with(QLABEL, substring(QNAM, len(QNAM), 1))
+Outcome:
+  Message: "QNAM continues the text of a parent-domain variable, but QLABEL is not\
+    \ that variable's label; the QLABEL of a text-continuation record should be the\
+    \ original domain variable label, with no digit or suffix added."
+  Output_Variables:
+  - "IDVAR"
+  - "IDVARVAL"
+Source:
+  Domain: "SUPP--"
+  Variable: "QLABEL"
+  Plain_Text: "A supplemental-qualifier record that continues a parent-domain variable's\
+    \ text beyond 200 characters (its QNAM is the variable's name with a one-digit\
+    \ integer appended) carries that variable's label in QLABEL, unchanged."
+  Severity: "Warning"
+  Rationale: "A continuation record holds part of one value of the parent variable,\
+    \ so it keeps the parent's label (3.4 p. 55:26–28: the long text string represents\
+    \ a single value for a variable); a numbered or reworded label turns one value\
+    \ into what reads as another variable. The parent label is read from the parent\
+    \ dataset's own metadata (var_label on the dataset RDOMAIN names), and only a\
+    \ QNAM whose stem is a variable of that dataset is judged. Exemption — a QLABEL\
+    \ ending in the QNAM's digit (RACE1 / Race 1): the IG distinguishes multiple values\
+    \ for a non-result qualifier, where \"both QNAM and QLABEL must be uniquely named\"\
+    \ (3.4 p. 55:29–32; §4.2.8.3), and a name test alone cannot tell that family from\
+    \ a continuation (owner exemption (a), 2026-10-16, rule round 2026-10-15-b). Roles:\
+    \ QLABEL the SUBJECT, QNAM a TRIGGER read by a regex leaf, RDOMAIN an OPERAND\
+    \ naming the parent — none a fold trigger, all Req in SUPP-- (verdict 2-1′ / 2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1154"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1154"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1154"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SDTM-0040 expect=violation domain=AE
+#note "IG-TRUE PIN, see FOUND-WRONG (Variables.Any group semantics): only the AEDECOD/AEPTCD pair is present. AEDECOD Headache carries AEPTCD 10019211 (row 1) and 10028813 (row 2): not one-to-one -> both records of the pair"
+# PIN (lane X01-AE, written before the run, from the Check and the IG).
+#expectViolationCount 2
+dataset AE
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEDECOD type=Char
+col AEPTCD type=Num
+---
+S1 | AE | S1-001 | 1 | HEADACHE | Headache | 10019211
+S1 | AE | S1-001 | 2 | HEAD PAIN | Headache | 10028813
+S1 | AE | S1-001 | 3 | NAUSEA | Nausea | 10012735
+---

@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-ADAM-0004 expect=violation domain=ADREF
+# Lane V probe (Q85), undeclared twin: no declaration, so the heuristic gives ADAM OTHER (in scope before and
+# after Q85). Shows the declaration, not the columns, is what the REFERENCE twin exercises.
+#expectViolationCount 1
+dataset ADREF 
+col STUDYID type=Char
+col USUBJID type=Char
+col SEX     type=Char label="Sex"
+---
+S1 | S1-001 | F
+S1 | S1-999 | M
+---
+
+dataset ADSL
+col STUDYID type=Char
+col USUBJID type=Char
+col SEX     type=Char label="Sex of Subject"
+---
+S1 | S1-001 | M
+---

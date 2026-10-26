@@ -1,0 +1,59 @@
+Core:
+  Id: "COREJ-ADAM-0306"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when, within a subject and considering only records on\
+  \ which both are populated, a value of PARAM has more than one value of ATOXDSCL\
+  \ or of ATOXDSCH, or a value of ATOXDSCL or ATOXDSCH is used with more than one\
+  \ value of PARAM."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "PARAM"
+    Any:
+    - "ATOXDSCL"
+    - "ATOXDSCH"
+Check:
+  expression: >-
+    has_multiple_values_for(ATOXDSCL, PARAM, within=USUBJID) or has_multiple_values_for(PARAM,
+    ATOXDSCL, within=USUBJID) or has_multiple_values_for(ATOXDSCH, PARAM, within=USUBJID) or
+    has_multiple_values_for(PARAM, ATOXDSCH, within=USUBJID)
+Outcome:
+  Message: "For this subject the toxicity description (ATOXDSCL or ATOXDSCH) and PARAM\
+    \ are not one-to-one; within a subject each parameter must carry a single toxicity\
+    \ description in each direction, and each description must belong to a single\
+    \ parameter."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "ATOXDSCL, ATOXDSCH, PARAM"
+  Plain_Text: "Within a subject, ATOXDSCL and PARAM, and ATOXDSCH and PARAM, must\
+    \ each correspond one-to-one over the records on which both are populated."
+  Severity: "Error"
+  Rationale: "The description names the kind of toxicity graded; one that changes\
+    \ across a subject's records of one parameter means the grade column measures\
+    \ two things under one parameter."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0306"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0306"
+        Version: "1"
+      Version: "1.0"

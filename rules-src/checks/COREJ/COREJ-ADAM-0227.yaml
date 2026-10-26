@@ -1,0 +1,51 @@
+Core:
+  Id: "COREJ-ADAM-0227"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when, within a BDS dataset and considering only records\
+  \ on which PARAM and PARAMN are both populated, a value of PARAM occurs with more\
+  \ than one value of PARAMN or a value of PARAMN with more than one value of PARAM."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "PARAM"
+    - "PARAMN"
+Check:
+  expression: >-
+    not is_unique_relationship(PARAM, keys=[PARAMN])
+Outcome:
+  Message: "PARAM and PARAMN are not one-to-one: this record's PARAM or PARAMN value\
+    \ is paired with more than one value of the other within the dataset; PARAMN,\
+    \ where populated, must correspond one-to-one with PARAM."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "PARAM, PARAMN"
+  Plain_Text: "Within a BDS dataset, over the records on which PARAMN is populated,\
+    \ PARAM and PARAMN must be one-to-one."
+  Severity: "Error"
+  Rationale: "PARAMN orders parameters in displays; a shared or split code reorders\
+    \ or merges them without any error."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0227"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0227"
+        Version: "1"
+      Version: "1.0"

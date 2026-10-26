@@ -1,0 +1,26 @@
+#!RuleTest
+#test COREJ-SDTM-0488 expect=violation domain=EX
+# S06 RE-PIN (lane S06-EXPOSURE, 2026-10-22): Q146 (owner 2026-10-22, "--DY is populated from --DTC, so DTC must be populated for DY to be populated") dropped the var_exists gate the P22 pin below relied on: row 1 has its study day populated with the --DTC column absent -> 1.
+#expectViolationCount 1
+#expectViolationAt row=1
+# P22 PIN (lane P22, written before the run): EXENDTC absent (the var_exists guard), RFSTDTC complete -> clean.
+dataset EX
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col EXSEQ   type=Num
+col EXTRT   type=Char
+col EXENDY  type=Num
+---
+S1 | EX | S1-001 | 1 | DRUG A | 3
+---
+
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+S1 | DM | S1-001 | 2020-01-10
+S1 | DM | S1-002 | 
+---

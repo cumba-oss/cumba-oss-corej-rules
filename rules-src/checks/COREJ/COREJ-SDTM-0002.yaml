@@ -1,0 +1,56 @@
+Core:
+  Id: "COREJ-SDTM-0002"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when ARMNRS is 'UNPLANNED TREATMENT' and ACTARMUD is\
+  \ empty or absent."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "ARMNRS:C"
+Check:
+  expression: >-
+    ARMNRS == "UNPLANNED TREATMENT" and empty(ACTARMUD)
+Outcome:
+  Message: "ACTARMUD is empty although ARMNRS is 'UNPLANNED TREATMENT'; when ARMNRS\
+    \ is 'UNPLANNED TREATMENT', ACTARMUD should describe the unplanned treatment the\
+    \ subject received."
+  Message_Folded: "ACTARMUD absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: ACTARMUD is empty although\
+    \ ARMNRS is 'UNPLANNED TREATMENT'; when ARMNRS is 'UNPLANNED TREATMENT', ACTARMUD\
+    \ should describe the unplanned treatment the subject received."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "ARMNRS, ACTARMUD"
+  Plain_Text: "Where ARMNRS is \"UNPLANNED TREATMENT\", ACTARMUD must describe the\
+    \ unplanned treatment."
+  Severity: "Warning"
+  Rationale: "A constraint keyed on one named value of a categorical variable, with\
+    \ the value spelled out by the IG. Without it ARMNRS = \"UNPLANNED TREATMENT\"\
+    \ conveys nothing a reviewer can act on."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0002"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0002"
+        Version: "1"
+      Version: "1.0"

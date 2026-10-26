@@ -1,0 +1,67 @@
+Core:
+  Id: "COREJ-SDTM-0492"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EXTPTNUM is populated and EXTPT is empty or absent\
+  \ on an EX record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EX"
+Requirements:
+  Variables:
+    All:
+    - "EXTPTNUM"
+Check:
+  expression: >-
+    not empty(EXTPTNUM) and empty(EXTPT)
+Outcome:
+  Message: "EXTPTNUM is populated but EXTPT is empty; EXTPTNUM is the numerical version\
+    \ of the planned time point name in EXTPT, so EXTPT must be populated wherever\
+    \ EXTPTNUM is."
+  Message_Folded: "EXTPT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: EXTPTNUM is populated but\
+    \ EXTPT is empty; EXTPTNUM is the numerical version of the planned time point\
+    \ name in EXTPT, so EXTPT must be populated wherever EXTPTNUM is."
+Source:
+  Class: "Interventions"
+  Domain: "EX"
+  Variable: "EXTPT"
+  Plain_Text: "Where EXTPTNUM is populated, EXTPT must be populated."
+  Severity: "Error"
+  Rationale: "Q80: EXTPTNUM is defined as a version of EXTPT, so it presupposes it.\
+    \ EXTPT is the SUBJECT, read ungated with Message folded, which also reports the\
+    \ counterpart's column-presence case. Fix pass 2 (lane F2, 2026-10-09; review\
+    \ R9c M-5): wrong — the converse is stated, generally, by §4.4.10 (3.4 p. 46:35\
+    \ \"both --TPT and --TPTNUM must be used\"; 3.3 p. 48:6 / 3.2 p. 48:18 \"--TPTNUM\
+    \ is expected\"), and Example 6 does not conform: it is an IG example that contradicts\
+    \ its own rule, which never relaxes it. The converse is now COREJ-SDTM-0510 (3.4)\
+    \ / 0511 (3.2, 3.3), the mirror of EC 0573/0574."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0492"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0492"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0492"
+        Version: "1"
+      Version: "1.0"

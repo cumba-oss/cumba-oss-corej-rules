@@ -1,0 +1,47 @@
+Core:
+  Id: "COREJ-ADAM-0324"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when SRCSEQ is populated, SRCDOM does not name a supplemental-qualifier\
+  \ (SUPP) dataset, and no record of the same subject in the dataset identified by\
+  \ SRCDOM carries that sequence number."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+    Exclude:
+    - "MEDICAL DEVICE BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "SRCSEQ"
+    - "SRCDOM"
+    - "USUBJID"
+Check:
+  expression: >-
+    not empty(SRCSEQ) and not starts_with(upper(SRCDOM), "SUPP") and referenced_record_count(SRCDOM,
+    SRCSEQ, key_variable=["--SEQ", "ASEQ"], keys=[USUBJID]) == 0
+Outcome:
+  Message: "SRCSEQ does not identify a record of this subject in the dataset identified\
+    \ by SRCDOM; SRCSEQ must hold the --SEQ or ASEQ value of the source record."
+Source:
+  Class: "BASIC DATA STRUCTURE except MEDICAL DEVICE BASIC DATA STRUCTURE"
+  Variable_or_Item: "SRCSEQ, SRCDOM, USUBJID"
+  Plain_Text: "A populated SRCSEQ must be the --SEQ or ASEQ of a record of the same\
+    \ subject in the dataset that SRCDOM identifies."
+  Severity: "Error"
+  Rationale: "The only third of the pointer that identifies a record; referential\
+    \ integrity across two standards, which a reviewer finds by hand and no run finds\
+    \ today."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0324"
+        Version: "1"
+      Version: "1.0"

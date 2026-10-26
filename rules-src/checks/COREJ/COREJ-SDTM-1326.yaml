@@ -1,0 +1,56 @@
+Core:
+  Id: "COREJ-SDTM-1326"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when two or more DM records have the same USUBJID."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+Check:
+  expression: >-
+    not is_unique_set([USUBJID])
+Outcome:
+  Message: "USUBJID is not unique in DM; USUBJID must be a unique value, and only\
+    \ one DM record is submitted for each subject."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "USUBJID"
+  Plain_Text: "No two DM records carry the same USUBJID."
+  Severity: "Error"
+  Rationale: "DM is one record per subject (its structure line) and USUBJID identifies\
+    \ the subject; a repeated USUBJID is a second DM record for one subject or two\
+    \ subjects under one identifier. Roles: USUBJID the KEY (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1326"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1326"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1326"
+        Version: "1"
+      Version: "1.0"

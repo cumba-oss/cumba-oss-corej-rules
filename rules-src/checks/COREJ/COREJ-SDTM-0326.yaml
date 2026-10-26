@@ -1,0 +1,80 @@
+Core:
+  Id: "COREJ-SDTM-0326"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when the subject has a Disposition (DS) record whose\
+  \ DSDECOD is 'DEATH' and DTHFL is not 'Y', including when DTHFL is empty."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "DTHFL:C"
+    - "USUBJID"
+    - "DS.DSDECOD:C"
+    All_Or_None:
+    - - "USUBJID"
+      - "DS.USUBJID"
+  Datasets:
+  - "DS"
+Match_Datasets:
+- Name: "DS"
+  Keys:
+  - "USUBJID"
+Check:
+  expression: >-
+    DS.DSDECOD == "DEATH" and DTHFL != "Y"
+Outcome:
+  Message: "The subject has a DS record with DSDECOD 'DEATH' but DTHFL is not 'Y';\
+    \ DTHFL indicates that the subject died and should be 'Y' for a subject whose\
+    \ disposition is death, even when the death date is unknown."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "DTHFL"
+  Plain_Text: "Where a subject has a DS record with DSDECOD = \"DEATH\", the subject's\
+    \ DTHFL in DM should be \"Y\"."
+  Severity: "Warning"
+  Rationale: "The most consequential DS↔DM invariant: DM.DTHFL is the flag mortality\
+    \ tabulations filter on, and a subject whose disposition is \"DEATH\" (the NCOMPLT\
+    \ term for death) but whose DTHFL is not \"Y\" is invisible to them. Scoped to\
+    \ DM, where the finding's subject lives, with the DS records joined on USUBJID\
+    \ (the counterpart's shape); skips without DS (S3). DTHFL is the SUBJECT and is\
+    \ gated: its leaf (!= \"Y\") is not a live Message_Folded trigger, and DTHFL is\
+    \ Core Exp in DM in every version, so its absence is reported once per dataset\
+    \ by the Exp reporter COREJ-SDTM-0115 — verdict 2-1′. That reporter is Library-backed;\
+    \ a Library-free DM Exp double does not exist yet (owed when DM is scaled; recorded\
+    \ in the report). The converse (DTHFL = \"Y\" ⇒ a DS \"DEATH\" record) is not\
+    \ authored: DS Assumption 1 lets sponsors choose which disposition events and\
+    \ milestones to submit (COREJ-SDTM-0328)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0326"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0326"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0326"
+        Version: "1"
+      Version: "1.0"

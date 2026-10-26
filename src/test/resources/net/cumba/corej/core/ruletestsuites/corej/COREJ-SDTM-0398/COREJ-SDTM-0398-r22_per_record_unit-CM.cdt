@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-0398 expect=violation domain=CM
+# P22 PIN (lane P22, written before the run): Follow-up (r1: 3 findings where the Description's 'one finding per variable' gave 2): one variable, CMSTDTC, invalid on
+#   rows 1, 2 and 3 -> if the unit is (record, variable): 3 at rows 1-3; if per variable: 1.
+#expectViolationCount 3
+#expectViolationAt row=1
+#expectViolationAt row=2
+#expectViolationAt row=3
+dataset CM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col CMSEQ   type=Num
+col CMTRT   type=Char
+col CMSTDTC type=Char
+---
+S1 | CM | S1-001 | 1 | A | 2020-13-01
+S1 | CM | S1-001 | 2 | A | 05JAN2020
+S1 | CM | S1-001 | 3 | A | 2020/01/07
+S1 | CM | S1-001 | 4 | A | 2020-01-07
+---

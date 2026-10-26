@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-0382 expect=violation domain=CM
+# P22 PIN (lane P22, written before the run): dummy WHODrug: row 2 'PANADOL EXTRA' has a decode and CMDECOD is empty -> 1. Row 3 'HOMEMADE TEA' has no decode -> no.
+#   CMDECOD populated on row 1 -> no collapse.
+#expectViolationCount 1
+#expectViolationAt row=2
+#dictionaries dummy
+dataset CM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col CMSEQ   type=Num
+col CMTRT   type=Char
+col CMDECOD type=Char
+---
+S1 | CM | S1-001 | 1 | ASPIRIN TABLETS | Aspirin
+S1 | CM | S1-001 | 2 | PANADOL EXTRA | 
+S1 | CM | S1-001 | 3 | HOMEMADE TEA | 
+---

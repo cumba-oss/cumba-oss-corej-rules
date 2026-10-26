@@ -1,0 +1,16 @@
+#!RuleTest
+#test COREJ-SDTM-1198 expect=violation domain=PP
+#note "Fold branch: neither PPTPTREF nor PPRFTDTC is in the dataset and PPENINT is populated on two records -> the two SUBJECTs are absent, ONE dataset-level finding (Message folded)."
+#library standard=sdtmig version=3-2
+#expectViolationCount 1
+dataset PP class=FINDINGS label="Pharmacokinetics Parameters"
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col PPSEQ    type=Num
+col PPTESTCD type=Char
+col PPENINT  type=Char
+---
+ABC-123 | PP | ABC-123-001 | 1 | AUCINT | PT12H
+ABC-123 | PP | ABC-123-001 | 2 | AUCINT | PT24H
+---

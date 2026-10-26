@@ -1,0 +1,61 @@
+Core:
+  Id: "COREJ-SDTM-1312"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when DTHDTC is populated and DTHFL is not 'Y', including\
+  \ when DTHFL is empty."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "DTHDTC"
+    - "DTHFL:C"
+Check:
+  expression: >-
+    not empty(DTHDTC) and DTHFL != "Y"
+Outcome:
+  Message: "DTHDTC is populated but DTHFL is not 'Y'; a subject with a date of death\
+    \ died, and DTHFL should then be 'Y'."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "DTHFL, DTHDTC"
+  Plain_Text: "Where DTHDTC is populated, DTHFL is \"Y\"."
+  Severity: "Warning"
+  Rationale: "DTHDTC is defined for a subject who died and DTHFL is the flag that\
+    \ says so; a date of death beside a flag that is not Y is a contradiction in one\
+    \ record. Roles: DTHDTC a TRIGGER read by a positive leaf (2-2, gated); DTHFL\
+    \ the SUBJECT, gated — its leaf (!= \"Y\") is no fold trigger and its absence\
+    \ is reported once per dataset by COREJ-SDTM-0115 (2-1′, as COREJ-SDTM-1176)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1312"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1312"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1312"
+        Version: "1"
+      Version: "1.0"

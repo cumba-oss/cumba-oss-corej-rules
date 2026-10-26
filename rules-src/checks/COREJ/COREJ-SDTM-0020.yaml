@@ -1,0 +1,76 @@
+Core:
+  Id: "COREJ-SDTM-0020"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when EGREFID is empty or absent on an EG record whose\
+  \ EGBEATNO is empty or absent (not an individual-beat record) and whose EGSTAT is\
+  \ not 'NOT DONE', including when EGSTAT is empty or absent, unless the record is\
+  \ an interpretation record (EGTESTCD 'INTP') whose EGGRPID is populated."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "EG"
+Check:
+  expression: >-
+    empty(EGREFID) and empty(EGBEATNO) and EGSTAT != "NOT DONE" and (EGTESTCD != "INTP" or
+    empty(EGGRPID))
+Outcome:
+  Message: "EGREFID is empty on a record with no EGBEATNO whose EGSTAT is not 'NOT\
+    \ DONE' and which is not an interpretation record tied to its ECG by EGGRPID;\
+    \ EGREFID is expected on every performed non-beat and aggregate ECG record, to\
+    \ tie the result to its ECG, and an interpretation record (EGTESTCD 'INTP') may\
+    \ be tied by EGGRPID instead."
+  Message_Folded: "EGREFID absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: EGREFID is empty on a record\
+    \ with no EGBEATNO whose EGSTAT is not 'NOT DONE' and which is not an interpretation\
+    \ record tied to its ECG by EGGRPID; EGREFID is expected on every performed non-beat\
+    \ and aggregate ECG record, to tie the result to its ECG, and an interpretation\
+    \ record (EGTESTCD 'INTP') may be tied by EGGRPID instead."
+  Keep_Row_Findings:
+  - "EGBEATNO"
+  - "EGSTAT"
+  - "EGTESTCD"
+  - "EGGRPID"
+Source:
+  Class: "Findings"
+  Domain: "EG"
+  Plain_Text: "EGREFID must be populated on every EG record that is not an individual-beat\
+    \ record."
+  Severity: "Warning"
+  Rationale: "EGREFID is what ties a result back to the ECG it came from; without\
+    \ it an aggregate result is unattributable. 2026-10-22 lane F4 (review R11c M1):\
+    \ an interpretation record grouped by EGGRPID is exempt. §8 says, in every version,\
+    \ that for an ECG interpretation record (EGTESTCD = \"INTP\") the same EGGRPID\
+    \ or EGREFID value would be assigned for all records associated with that ECG\
+    \ (3.4 p. 434:16–18; 3.3 p. 407:30–32; 3.2 p. 370:54–56). Assumption 3 expects\
+    \ EGREFID on non-beat records; §8 sanctions EGGRPID for the INTP case. The two\
+    \ IG statements conflict for that one case, so this is not an example contradicting\
+    \ its rule and lesson 13 does not apply. The exemption follows §8: EGTESTCD ==\
+    \ \"INTP\" and not empty(EGGRPID) excuses the record. Roles: EGGRPID an EXEMPTION\
+    \ whose absent reading is intended (with no EGGRPID column no INTP record is grouped,\
+    \ so Assumption 3 governs every record) and EGTESTCD the exemption's selector,\
+    \ likewise intended (with no EGTESTCD no record is an INTP record): both verdict\
+    \ 1, ungated, in Keep row findings. EGGRPID's empty leaf must never collapse the\
+    \ rule. An INTP record whose other ECG records carry no EGGRPID is still excused\
+    \ (the Check does not test that the group is shared): Executability Possible Underreporting."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0020"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0020"
+        Version: "1"
+      Version: "1.0"

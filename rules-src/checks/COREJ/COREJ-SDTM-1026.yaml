@@ -1,0 +1,51 @@
+Core:
+  Id: "COREJ-SDTM-1026"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PRTPT is populated and PRTPTNUM is empty or absent\
+  \ on the same PR record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PR"
+Requirements:
+  Variables:
+    All:
+    - "PRTPT"
+Check:
+  expression: >-
+    not empty(PRTPT) and empty(PRTPTNUM)
+Outcome:
+  Message: "PRTPT is populated but PRTPTNUM is empty; when time points are represented,\
+    \ both the planned time point name PRTPT and its number PRTPTNUM must be used."
+  Message_Folded: "PRTPTNUM absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: PRTPT is populated\
+    \ but PRTPTNUM is empty; when time points are represented, both the planned time\
+    \ point name PRTPT and its number PRTPTNUM must be used."
+Source:
+  Class: "Interventions"
+  Domain: "PR"
+  Variable: "PRTPTNUM"
+  Plain_Text: "When time points are represented, PRTPTNUM must be used beside PRTPT:\
+    \ a populated PRTPT needs a populated PRTPTNUM."
+  Severity: "Error"
+  Rationale: "The PR instance of EX COREJ-SDTM-0510 / EC 0573: §4.4.10 states the\
+    \ pairing generally and unhedged, and PR carries the same three time-point variables.\
+    \ 3.2/3.3 state it at \"is expected\", COREJ-SDTM-1027 (one severity per entry,\
+    \ Q20). Roles: PRTPT a TRIGGER read by a positive leaf, gated (R-4.11); PRTPTNUM\
+    \ the SUBJECT, verdict 2-1 (Q91 D1) — its leaf empty(PRTPTNUM) is a live fold\
+    \ trigger, read ungated with Message folded (R-4.11c). §4.4.10 adds \"Time points\
+    \ may or may not have an associated --TPTREF\", so PRTPT does not require PRTPTREF\
+    \ (the cell's \"See … PRTPTREF\" is a cross-reference)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1026"
+        Version: "1"
+      Version: "1.0"

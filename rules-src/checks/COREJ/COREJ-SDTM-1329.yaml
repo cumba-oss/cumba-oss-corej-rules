@@ -1,0 +1,68 @@
+Core:
+  Id: "COREJ-SDTM-1329"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AGE or AGETXT is populated and AGEU is empty or\
+  \ absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "AGE"
+Check:
+  expression: >-
+    (not empty(AGE) or not empty(AGETXT)) and empty(AGEU)
+Outcome:
+  Message: "AGEU is empty although AGE or AGETXT is populated; AGE is expressed in\
+    \ AGEU and AGEU holds the units of AGE or AGETXT, so a populated age needs its\
+    \ unit in AGEU."
+  Message_Folded: "AGEU absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: AGEU is empty although\
+    \ AGE or AGETXT is populated; AGE is expressed in AGEU and AGEU holds the units\
+    \ of AGE or AGETXT, so a populated age needs its unit in AGEU."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "AGEU"
+  Plain_Text: "A populated AGE, or a populated AGETXT where the sponsor uses the SDTM\
+    \ model's age range, carries its unit in AGEU."
+  Severity: "Error"
+  Rationale: "AGE is defined as expressed in AGEU, and AGEU as units associated with\
+    \ AGE: a number of years, months or days with no unit is not an age. The SDTM\
+    \ model makes AGEU the unit of AGE or AGETXT (its AGEU row), and AGETXT is a model\
+    \ Demographics variable a sponsor may use (Q144 admits the standard; review FR-2\
+    \ L3), so the age range arm is the same obligation. Roles: AGEU the SUBJECT, read\
+    \ ungated (2-1, folded); AGE a TRIGGER read by a positive leaf (2-2, gated); AGETXT\
+    \ a TRIGGER read ungated (no SDTMIG 3.2–3.4 DM variable; an absent one makes its\
+    \ arm false, never true)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1329"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1329"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1329"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-0386 expect=violation domain=CM
+# P22 PIN (lane P22, written before the run): CMCLASCD M01AE carries two populated CMCLAS -> every populated row of that key (1, 2); row 3 blank dependent excluded -> 2.
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset CM
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col CMSEQ    type=Num
+col CMTRT    type=Char
+col CMCLAS   type=Char
+col CMCLASCD type=Char
+---
+S1 | CM | S1-001 | 1 | NAPROXEN | ANTI-INFLAMMATORY | M01AE
+S1 | CM | S1-001 | 2 | IBUPROFEN | NSAID | M01AE
+S1 | CM | S1-001 | 3 | WATER |  | M01AE
+S1 | CM | S1-001 | 4 | PARACETAMOL | ANILIDES | N02BE
+---

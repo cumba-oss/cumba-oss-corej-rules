@@ -1,0 +1,66 @@
+Core:
+  Id: "COREJ-SDTM-0147"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MHOCCUR is populated on an MH record whose MHPRESP\
+  \ is not 'Y', including when MHPRESP is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MH"
+Requirements:
+  Variables:
+    All:
+    - "MHOCCUR"
+Check:
+  expression: >-
+    not empty(MHOCCUR) and MHPRESP != "Y"
+Outcome:
+  Message: "MHOCCUR is populated on a record that is not prespecified (MHPRESP is\
+    \ not 'Y'); MHOCCUR answers a solicited occurrence question, so for a spontaneously\
+    \ reported event it should be empty."
+Source:
+  Class: "Events"
+  Domain: "MH"
+  Variable: "MHOCCUR, MHPRESP"
+  Plain_Text: "MHOCCUR should be empty on a record that was not prespecified (MHPRESP\
+    \ not \"Y\"), i.e. on a spontaneously reported, free-text event."
+  Severity: "Error"
+  Rationale: "MHOCCUR answers a solicited question; where nothing was solicited there\
+    \ is no question to answer, and a did not occur without a recorded solicitation\
+    \ asserts an absence nobody asked about. The situation table (Assumption 4d) populates\
+    \ MHOCCUR only on MHPRESP = \"Y\" rows. Roles (guidelines §4.4 at 3f0f86eb): MHOCCUR\
+    \ is the SUBJECT — the finding is that it is populated — read by a positive leaf,\
+    \ so it is gated (an absent MHOCCUR cannot violate); MHPRESP is a TRIGGER whose\
+    \ absent reading is intended — Assumption 4c lets MHPRESP be omitted if all medical\
+    \ history events were collected as free text, so an absent MHPRESP means no record\
+    \ was prespecified and every populated MHOCCUR is the violation — verdict 1, read\
+    \ ungated. Its leaf is !=, so nothing can fold and no Keep row findings is needed."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0147"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0147"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0147"
+        Version: "1"
+      Version: "1.0"

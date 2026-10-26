@@ -1,0 +1,70 @@
+Core:
+  Id: "COREJ-SDTM-0907"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when SUTRT is empty on an SU record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SU"
+Requirements:
+  Variables:
+    All:
+    - "SUTRT"
+Check:
+  expression: >-
+    empty(SUTRT)
+Outcome:
+  Message: "SUTRT is empty; the verbatim or prespecified name of the substance is\
+    \ the topic variable of SU, a required variable that must have a value on every\
+    \ record."
+  Message_Folded: "SUTRT not populated in any record of the dataset: SUTRT is empty;\
+    \ the verbatim or prespecified name of the substance is the topic variable of\
+    \ SU, a required variable that must have a value on every record."
+Source:
+  Class: "Interventions"
+  Domain: "SU"
+  Variable: "SUTRT"
+  Plain_Text: "SUTRT must have a value on every SU record."
+  Severity: "Error"
+  Rationale: "The sweep refused this as a Core-designation restatement (Normative\
+    \ but not checkable, row 1); under Q99 the IG states it in prose for SU and it\
+    \ gets an entry, as COREJ-SDTM-0104 does for AE, 0135 for MH and 0378 for CM.\
+    \ The general form — every Core Req variable populated — is _GENERAL territory\
+    \ (Q93.a: that rule would fully cover this instance); the column's presence is\
+    \ CDISC-CG0014's and COREJ-SDTM-0023's. R-SU-001 is folded here: its whole firing\
+    \ set — a populated SUMODIFY on a record whose SUTRT is empty — lies inside this\
+    \ rule's, and SUMODIFY's cell (\"If SUTRT is modified, then the modified text\
+    \ is placed here\") states the dependency on SUTRT no more strongly than Assumption\
+    \ 2a's \"must have a value\"; a second rule would report the one empty SUTRT twice\
+    \ (Q20 (b): Assumption 2a is the specific statement of SUTRT's population). Roles:\
+    \ SUTRT the SUBJECT, gated (Core Req, its absence the Req reporter's); Message\
+    \ folded on the gated template."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0907"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0907"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0907"
+        Version: "1"
+      Version: "1.0"

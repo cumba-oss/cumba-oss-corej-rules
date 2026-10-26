@@ -1,0 +1,42 @@
+Core:
+  Id: "COREJ-SDTM-0035"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable of the AE dataset is one of RPHASE, RPPLDY,\
+  \ RPPLSTDY, RPPLENDY, AERPDY, AERPSTDY or AERPENDY."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+Check:
+  expression: >-
+    upper(varname()) in ["RPHASE", "RPPLDY", "RPPLSTDY", "RPPLENDY", "AERPDY", "AERPSTDY",
+    "AERPENDY"]
+Outcome:
+  Message: "This variable is one of RPHASE, RPPLDY, RPPLSTDY, RPPLENDY, AERPDY, AERPSTDY\
+    \ and AERPENDY; these SDTM timing variables are defined for nonclinical (SEND)\
+    \ studies and must never be used in SDTM-based data for human clinical trials,\
+    \ so the column must be removed."
+Source:
+  Class: "Events"
+  Domain: "AE"
+  Variable: "RPHASE, RPPLDY, RPPLSTDY, RPPLENDY, AERPDY, AERPSTDY, AERPENDY"
+  Plain_Text: "The AE dataset must not contain RPHASE, RPPLDY, RPPLSTDY, RPPLENDY,\
+    \ AERPDY, AERPSTDY or AERPENDY."
+  Severity: "Error"
+  Rationale: "Separated from COREJ-SDTM-0034 because the seven names are introduced\
+    \ in 3.4 — SDTMIG 3.3's §2.7 lists nine variables and none of these (sweep 3.3,\
+    \ R-AE-048 AMENDED); one list over three versions would assert in 3.3 a prohibition\
+    \ 3.3 does not state. Intent, not expression, so a separate entry."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0035"
+        Version: "1"
+      Version: "1.0"

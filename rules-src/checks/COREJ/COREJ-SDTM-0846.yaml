@@ -1,0 +1,68 @@
+Core:
+  Id: "COREJ-SDTM-0846"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when EGSTRESC holds a numeric value and EGSTRESN is\
+  \ empty or absent."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EG"
+Requirements:
+  Variables:
+    All:
+    - "EGSTRESC"
+Check:
+  expression: >-
+    not empty(EGSTRESC) and is_numeric(EGSTRESC) and empty(EGSTRESN)
+Outcome:
+  Message: "EGSTRESN is empty although EGSTRESC holds a numeric value; numeric results\
+    \ should also be stored in numeric format in EGSTRESN."
+  Message_Folded: "EGSTRESN absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: EGSTRESN is empty although\
+    \ EGSTRESC holds a numeric value; numeric results should also be stored in numeric\
+    \ format in EGSTRESN."
+Source:
+  Class: "Findings"
+  Domain: "EG"
+  Variable: "EGSTRESN"
+  Plain_Text: "Where EGSTRESC holds a numeric value, EGSTRESN should be populated."
+  Severity: "Warning"
+  Rationale: "Analysis reads EGSTRESN; a numeric result present only as text is invisible\
+    \ to it. Stated from both sides. EGSTRESN is the SUBJECT and its leaf empty(EGSTRESN)\
+    \ is a live fold trigger, so it is read ungated and Message folded reports its\
+    \ absence, or its blankness on every record, once per dataset (2-1, R-4.11c);\
+    \ EGSTRESC is a TRIGGER read by positive leaves, gated. EGSTRESN is Perm in EG\
+    \ (unlike VS), so no Exp reporter backs the fold. is_numeric reads any text Java's\
+    \ Double.parseDouble reads as a finite number (LB 0715's corrected Rationale,\
+    \ by reading), so \".221\" is numeric. VS COREJ-SDTM-0614 and LB 0715 are the\
+    \ same shape."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0846"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0846"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0846"
+        Version: "1"
+      Version: "1.0"

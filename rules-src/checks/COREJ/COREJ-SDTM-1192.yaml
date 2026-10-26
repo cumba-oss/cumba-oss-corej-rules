@@ -1,0 +1,61 @@
+Core:
+  Id: "COREJ-SDTM-1192"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --ENDY is populated on at least one record of a\
+  \ dataset that does not contain --ENDTC."
+Sensitivity: "Dataset"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Requirements:
+  Variables:
+    All:
+    - "--ENDY"
+    None:
+    - "--ENDTC"
+Check:
+  expression: >-
+    not empty(--ENDY)
+Outcome:
+  Message: "--ENDY is populated but the dataset does not contain --ENDTC; a study\
+    \ day is determined from the date portion of --ENDTC, so a dataset that reports\
+    \ --ENDY must carry --ENDTC."
+Source:
+  Domain: "ALL"
+  Variable: "--ENDTC, --ENDY"
+  Plain_Text: "A dataset in which the study day of end of observation (--ENDY) is\
+    \ populated on any record carries the end date/time (--ENDTC) from which that\
+    \ study day is determined."
+  Severity: "Error"
+  Rationale: "COREJ-SDTM-1190 for the end study day. Roles: --ENDTC the SUBJECT, read\
+    \ through Variables.None; --ENDY a TRIGGER read by a positive leaf (2-2, in Variables.All)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1192"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1192"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1192"
+        Version: "1"
+      Version: "1.0"

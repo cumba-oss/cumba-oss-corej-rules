@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-0992 expect=noViolation domain=PR
+#note "SDTMIG 3.3 §6.1.5 Example 1 in the IG key order (USUBJID, PRTRT, PRSTDTC); sorted by PRSTDTC then PRSEQ it reads 1-5"
+# PIN (lane S08-SU-PR, written before the run): by PRSTDTC (tie 2010-12-12 broken by PRSEQ 3, 4) PRSEQ is 1, 2, 3, 4, 5 -> sorted -> 0.
+#library-ref standard=sdtmig version=3-3
+#expectViolationCount 0
+dataset PR
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col PRSEQ    type=Num
+col PRTRT    type=Char
+col PRSTDTC  type=Char
+col PRENDTC  type=Char
+---
+XYZ | PR | XYZ789-002 | 4 | Endoscopy | 2010-12-12 | 2010-12-12
+XYZ | PR | XYZ789-002 | 5 | Heart Transplant | 2011-08-29 | 2011-08-29
+XYZ | PR | XYZ789-002 | 3 | Prostate Examination | 2010-12-12 | 2010-12-12
+XYZ | PR | XYZ789-002 | 2 | Reset Broken Arm | 2010-08-06 | 2010-08-06
+XYZ | PR | XYZ789-002 | 1 | Wisdom Teeth Extraction | 2010-06-08 | 2010-06-08
+---

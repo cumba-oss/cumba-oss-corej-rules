@@ -1,0 +1,67 @@
+Core:
+  Id: "COREJ-SDTM-1002"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PRSCAT is populated and PRCAT is empty or absent\
+  \ on a PR record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PR"
+Requirements:
+  Variables:
+    All:
+    - "PRSCAT"
+Check:
+  expression: >-
+    not empty(PRSCAT) and empty(PRCAT)
+Outcome:
+  Message: "PRSCAT is populated but PRCAT is empty; PRSCAT is a further categorization\
+    \ of PRCAT values, so PRCAT must be populated wherever PRSCAT is."
+  Message_Folded: "PRCAT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: PRSCAT is populated but\
+    \ PRCAT is empty; PRSCAT is a further categorization of PRCAT values, so PRCAT\
+    \ must be populated wherever PRSCAT is."
+Source:
+  Class: "Interventions"
+  Domain: "PR"
+  Variable: "PRSCAT, PRCAT"
+  Plain_Text: "Where PRSCAT is populated, PRCAT must be populated."
+  Severity: "Error"
+  Rationale: "PRSCAT is defined by reference to PRCAT's values (Q80): a subcategory\
+    \ of nothing is an orphan. Unlike CM's cell (\"A further categorization of medications/treatment\"\
+    ), PR's names PRCAT itself, so the dependency is stated by the cell rather than\
+    \ read from §4.2.6. Roles: PRSCAT a TRIGGER read by a positive leaf, gated; PRCAT\
+    \ the SUBJECT, verdict 2-1 (Q91 D1), its leaf empty(PRCAT) a live fold trigger\
+    \ — read ungated with Message folded (R-4.11c), which also carries CDISC-CG0430's\
+    \ presence report. No 2-1 sister is minted (R-4.11b (e)); AE's sister COREJ-SDTM-0060\
+    \ stands until Q110 rules — listed under Depends on an open ruling. The COREJ-SDTM-0413\
+    \ shape."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1002"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1002"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1002"
+        Version: "1"
+      Version: "1.0"

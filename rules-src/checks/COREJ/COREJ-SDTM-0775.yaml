@@ -1,0 +1,67 @@
+Core:
+  Id: "COREJ-SDTM-0775"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when LBSTRESU is populated and LBSTRESC is empty or absent\
+  \ on an LB record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "LB"
+Requirements:
+  Variables:
+    All:
+    - "LBSTRESU"
+Check:
+  expression: >-
+    not empty(LBSTRESU) and empty(LBSTRESC)
+Outcome:
+  Message: "LBSTRESU is populated but LBSTRESC is empty; LBSTRESU is the standardized\
+    \ unit used for LBSTRESC or LBSTRESN, and LBSTRESC holds every standardized result,\
+    \ so LBSTRESC must be populated wherever LBSTRESU is."
+  Message_Folded: "LBSTRESC absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: LBSTRESU is populated\
+    \ but LBSTRESC is empty; LBSTRESU is the standardized unit used for LBSTRESC or\
+    \ LBSTRESN, and LBSTRESC holds every standardized result, so LBSTRESC must be\
+    \ populated wherever LBSTRESU is."
+Source:
+  Class: "Findings"
+  Domain: "LB"
+  Variable: "LBSTRESC"
+  Plain_Text: "Where LBSTRESU is populated, LBSTRESC must be populated."
+  Severity: "Error"
+  Rationale: "Q80: a unit defined as the unit used for LBSTRESC or LBSTRESN presupposes\
+    \ a standardized result, and LB's or still lands on LBSTRESC: LBSTRESN is copied\
+    \ in numeric format from LBSTRESC, so a standardized result is never in LBSTRESN\
+    \ alone (COREJ-SDTM-0714 reports that case too, from the other side). LBSTRESC\
+    \ is the SUBJECT, read ungated with Message folded (2-1); Core Exp. LBSTRESU a\
+    \ TRIGGER read positively, gated. The VS sibling is COREJ-SDTM-0619 (VS's cell\
+    \ reads and)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0775"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0775"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0775"
+        Version: "1"
+      Version: "1.0"

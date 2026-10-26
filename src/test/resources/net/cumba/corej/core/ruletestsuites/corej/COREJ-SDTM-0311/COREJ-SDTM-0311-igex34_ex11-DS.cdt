@@ -1,0 +1,68 @@
+#!RuleTest
+#test COREJ-SDTM-0311 expect=noViolation domain=DS
+#note "SDTMIG 3.4 §6.2.4 DS Example 11 (pp. 165-166): ds, se and ta tables verbatim (TA/SE trimmed to the columns the rules read)"
+# 0e fix pass (FX-SDTM-B, D23 / review batch 2 L2): example number, pages and file name corrected to the 3.4 printing (p. 161 = Ex 5-6, p. 162 = Ex 7-8, p. 163 = Ex 9-10, p. 165 = Ex 11).
+# PIN (lane S05-EVENTS, written before the run): the IG shows this trial as correct -> silent.
+#library-ref standard=sdtmig version=3-4
+dataset DS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col DSSEQ type=Num
+col DSTERM type=Char
+col DSDECOD type=Char
+col DSCAT type=Char
+col DSSCAT type=Char
+col TAETORD type=Num
+col EPOCH type=Char
+col DSSTDTC type=Char
+---
+DS10 | DS | 101 | 1 | INFORMED CONSENT OBTAINED | INFORMED CONSENT OBTAINED | PROTOCOL MILESTONE |  | 1 | SCREENING | 2015-01-21
+DS10 | DS | 101 | 2 | RANDOMIZED | RANDOMIZED | PROTOCOL MILESTONE |  | 1 | SCREENING | 2015-02-01
+DS10 | DS | 101 | 3 | COMPLETED | COMPLETED | DISPOSITION EVENT | STUDY PARTICIPATION | 1 | SCREENING | 2015-02-01
+DS10 | DS | 101 | 4 | Toxicity | ADVERSE EVENT | DISPOSITION EVENT | DRUG C | 2 | TREATMENT | 2015-03-06
+DS10 | DS | 101 | 5 | Disease progression | PROGRESSIVE DISEASE | DISPOSITION EVENT | DRUGS A & B | 6 | TREATMENT | 2015-04-14
+DS10 | DS | 101 | 6 | Disease progression | PROGRESSIVE DISEASE | DISPOSITION EVENT | STUDY PARTICIPATION | 6 | TREATMENT | 2015-04-26
+DS10 | DS | 101 | 7 | Death due to cancer | DEATH | DISPOSITION EVENT | STUDY PARTICIPATION | 8 | FOLLOW-UP | 2015-09-19
+---
+dataset SE
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SESEQ type=Num
+col ETCD type=Char
+col SESTDTC type=Char
+col SEENDTC type=Char
+col TAETORD type=Num
+col EPOCH type=Char
+---
+DS10 | SE | 101 | 1 | SCRN | 2015-01-21 | 2015-02-01 | 0 | SCREENING
+DS10 | SE | 101 | 2 | ABC | 2015-02-01 | 2015-03-01 | 1 | TREATMENT
+DS10 | SE | 101 | 3 | ABC | 2015-03-01 | 2015-03-29 | 2 | TREATMENT
+DS10 | SE | 101 | 4 | AB | 2015-03-29 | 2015-04-26 | 6 | TREATMENT
+DS10 | SE | 101 | 5 | FU | 2015-04-26 | 2015-09-19 | 8 | FOLLOW-UP
+---
+dataset TA
+col STUDYID type=Char
+col DOMAIN type=Char
+col ARMCD type=Char
+col TAETORD type=Num
+col ETCD type=Char
+col EPOCH type=Char
+---
+DS10 | TA | AB | 0 | SCRN | SCREENING
+DS10 | TA | AB | 1 | AB | TREATMENT
+DS10 | TA | AB | 2 | AB | TREATMENT
+DS10 | TA | AB | 3 | AB | TREATMENT
+DS10 | TA | AB | 4 | AB | TREATMENT
+DS10 | TA | AB | 5 | FU | FOLLOW-UP
+DS10 | TA | ABC | 0 | SCRN | SCREENING
+DS10 | TA | ABC | 1 | ABC | TREATMENT
+DS10 | TA | ABC | 2 | ABC | TREATMENT
+DS10 | TA | ABC | 3 | ABC | TREATMENT
+DS10 | TA | ABC | 4 | ABC | TREATMENT
+DS10 | TA | ABC | 5 | AB | TREATMENT
+DS10 | TA | ABC | 6 | AB | TREATMENT
+DS10 | TA | ABC | 7 | AB | TREATMENT
+DS10 | TA | ABC | 8 | FU | FOLLOW-UP
+---

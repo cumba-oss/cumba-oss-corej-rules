@@ -68,8 +68,11 @@ class AuthoredRuleCompositionTest
     // ADaMIG packages each; 3 289 PMDA entries measured.
     // PMDA 3_288 -> 3_286 at the rule round 2026-10-15-b close (fold items 24 / 29): PMDA-AD0295B /
     // AD0296B leave the ADaMIG 1.1 package (batch 10 #41). 3 286 PMDA entries measured.
+    // COREJ 2_500 added 2026-10-26 (meta PLAN-corej-family-landing §2.4, phase 1): the landed
+    // COREJ family's rule×package entries over its five rules-corej-* packages, rounded down to
+    // the hundred like the other families' floors.
     private static final Map<String, Integer> MIN_PER_FAMILY = Map.of("CDISC", 4_800, "FDA", 4_400,
-            "PMDA", 3_286, "DRAFT", 75);
+            "PMDA", 3_286, "DRAFT", 75, "COREJ", 2_500);
 
     @Test
     void everyRuleComposesToItsPackagedNodeInEveryPackage() throws IOException

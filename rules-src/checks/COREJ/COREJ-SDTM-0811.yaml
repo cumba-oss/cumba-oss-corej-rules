@@ -1,0 +1,49 @@
+Core:
+  Id: "COREJ-SDTM-0811"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when PELOBXFL or PEBLFL (one finding per record and\
+  \ variable) is populated with a value other than 'Y'."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PE"
+Check:
+  expression: >-
+    upper(varname()) in ["PELOBXFL", "PEBLFL"] and not empty(value()) and value() != "Y"
+Outcome:
+  Message: "This flag (PELOBXFL or PEBLFL) holds a value other than 'Y'; the value\
+    \ should be 'Y' or left empty."
+Source:
+  Class: "Findings"
+  Domain: "PE"
+  Variable: "PELOBXFL, PEBLFL"
+  Plain_Text: "PELOBXFL and PEBLFL, when populated, should be \"Y\"."
+  Severity: "Warning"
+  Rationale: "The cells narrow the (NY) codelist to one value, so \"N\" — a valid\
+    \ (NY) term — is the case this rule exists for; the codelist half is COREJ-SDTM-0113's\
+    \ (Q102 (a)). One finding per record and variable (R-5.25 reason 2). The two flags\
+    \ are not compared with each other: PEBLFL \"could be derived in the same manner\
+    \ as PELOBXFL or ABLFL, but is not required to be\" (3.4 p. 317:20–21). SDTMIG\
+    \ 3.2's PE table has neither row."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0811"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0811"
+        Version: "1"
+      Version: "1.0"

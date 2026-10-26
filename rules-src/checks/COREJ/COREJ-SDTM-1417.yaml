@@ -1,0 +1,58 @@
+Core:
+  Id: "COREJ-SDTM-1417"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a TDIGRP or INDIC record with a populated TSVAL\
+  \ has a TSVCDREF that does not name SNOMED."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TS"
+Requirements:
+  Variables:
+    All:
+    - "TSPARMCD:C"
+    - "TSVAL"
+    - "TSVCDREF"
+Check:
+  expression: >-
+    TSPARMCD in ["TDIGRP", "INDIC"] and not empty(TSVAL) and upper(TSVCDREF) !~ /^SNOMED/
+Outcome:
+  Message: "TSVCDREF of this TDIGRP or INDIC record does not name SNOMED; Appendix\
+    \ C1 takes the value of this parameter from SNOMED, and TSVCDREF names the reference\
+    \ terminology of TSVALCD."
+Source:
+  Class: "Trial Design"
+  Domain: "TS"
+  Variable: "TSVCDREF"
+  Plain_Text: "Where TSPARMCD is TDIGRP or INDIC and TSVAL is populated, TSVCDREF\
+    \ names SNOMED."
+  Severity: "Error"
+  Rationale: "The rows name SNOMED CT; the examples write SNOMED, so either spelling\
+    \ names it (a TSVCDREF starting with SNOMED, any case). 3.3 Assumption 13 gives\
+    \ a pharmacokinetic study in healthy volunteers an INDIC with TSVAL empty and\
+    \ TSVALNF NA — not judged. A record with an empty TSVAL (a TSVALNF code) names\
+    \ no terminology (3.3 Example 2: no code system is specified in TSVCDREF and TSVCDVER,\
+    \ p. 396:13–14) and is not judged. Roles: TSVCDREF the SUBJECT, gated: it is Exp\
+    \ in TS, so its absence is the expected-variable presence rule's finding (verdict\
+    \ 2-1′)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1417"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1417"
+        Version: "1"
+      Version: "1.0"

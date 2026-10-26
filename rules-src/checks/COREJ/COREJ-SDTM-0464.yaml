@@ -1,0 +1,46 @@
+Core:
+  Id: "COREJ-SDTM-0464"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable of the EX dataset is one of EXMETHOD,\
+  \ EXRSTIND, EXRSTMOD, RPHASE, RPPLDY, RPPLSTDY, RPPLENDY, EXRPDY, EXRPSTDY or EXRPENDY."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EX"
+Check:
+  expression: >-
+    upper(varname()) in ["EXMETHOD", "EXRSTIND", "EXRSTMOD", "RPHASE", "RPPLDY", "RPPLSTDY",
+    "RPPLENDY", "EXRPDY", "EXRPSTDY", "EXRPENDY"]
+Outcome:
+  Message: "This variable is one of EXMETHOD, EXRSTIND, EXRSTMOD, RPHASE, RPPLDY,\
+    \ RPPLSTDY, RPPLENDY, EXRPDY, EXRPSTDY and EXRPENDY; these SDTM variables are\
+    \ defined for nonclinical (SEND) studies and must never be used in SDTM-based\
+    \ data for human clinical trials, so the column must be removed."
+Source:
+  Class: "Interventions"
+  Domain: "EX"
+  Variable: "EXMETHOD, EXRSTIND, EXRSTMOD, RPHASE, RPPLDY, RPPLSTDY, RPPLENDY, EXRPDY,\
+    \ EXRPSTDY, EXRPENDY"
+  Plain_Text: "The EX dataset must not contain EXMETHOD, EXRSTIND, EXRSTMOD, RPHASE,\
+    \ RPPLDY, RPPLSTDY, RPPLENDY, EXRPDY, EXRPSTDY or EXRPENDY."
+  Severity: "Error"
+  Rationale: "Separated from COREJ-SDTM-0463 because the ten are not prohibited in\
+    \ 3.3: 3.3's never-use list carries none of them, and 3.3 lists --METHOD (Interventions)\
+    \ under \"have not been evaluated for use in human clinical trials and must therefore\
+    \ be used with extreme caution\" (p. 16:13–15) — a different obligation, COREJ-SDTM-0465.\
+    \ One list over both versions would assert in 3.3 a prohibition 3.3 does not state.\
+    \ --METHOD is prohibited for the Interventions class only, which EX is (the sweep's\
+    \ REF-16 item 14)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0464"
+        Version: "1"
+      Version: "1.0"

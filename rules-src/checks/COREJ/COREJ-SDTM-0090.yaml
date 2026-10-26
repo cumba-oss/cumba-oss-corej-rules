@@ -1,0 +1,61 @@
+Core:
+  Id: "COREJ-SDTM-0090"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when exactly one of AEENRTPT and AEENTPT is populated\
+  \ on an AE record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+Requirements:
+  Variables:
+    All:
+    - "AEENRTPT"
+    - "AEENTPT"
+Check:
+  expression: >-
+    not empty(AEENRTPT) and empty(AEENTPT) or not empty(AEENTPT) and empty(AEENRTPT)
+Outcome:
+  Message: "AEENRTPT and AEENTPT are not populated together; AEENRTPT places the end\
+    \ of the event relative to the time point AEENTPT describes, so a relative position\
+    \ needs its anchor and an anchor needs its position."
+Source:
+  Class: "Events"
+  Domain: "AE"
+  Variable: "AEENRTPT, AEENTPT"
+  Plain_Text: "On a record, AEENRTPT and AEENTPT must both be populated or both be\
+    \ empty."
+  Severity: "Error"
+  Rationale: "Each cell defines its variable through the other; a relative position\
+    \ with no anchor, or an anchor with no position, is unusable either way. Both\
+    \ directions are one symmetric statement, so one entry (both columns gated, REQ-5);\
+    \ the column-presence half is COREJ-SDTM-0091."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0090"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0090"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0090"
+        Version: "1"
+      Version: "1.0"

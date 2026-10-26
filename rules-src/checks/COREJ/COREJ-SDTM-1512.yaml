@@ -1,0 +1,71 @@
+Core:
+  Id: "COREJ-SDTM-1512"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an Findings dataset contains one of --DTHREL, --EXCLFL,\
+  \ --REASEX, --DETECT, variables that SDTMIG §2.7 defines for nonclinical studies\
+  \ and that must never be used for human clinical trials."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+  Domains:
+    Exclude:
+    - "EG"
+    - "LB"
+    - "PE"
+    - "VS"
+Check:
+  expression: >-
+    var_exists("--DTHREL") or var_exists("--EXCLFL") or var_exists("--REASEX") or
+    var_exists("--DETECT")
+Outcome:
+  Message: "The dataset contains one of --DTHREL, --EXCLFL, --REASEX, --DETECT; these\
+    \ SDTM variables are defined for nonclinical (SEND) studies and must never be\
+    \ used in SDTM-based data for human clinical trials, so the column must be removed."
+Source:
+  Class: "FINDINGS"
+  Domain: "ALL except EG, LB, PE, VS"
+  Variable: "--DTHREL, --EXCLFL, --REASEX, --DETECT"
+  Plain_Text: "An Findings dataset carries none of --DTHREL, --EXCLFL, --REASEX, --DETECT,\
+    \ which SDTMIG §2.7 reserves for nonclinical (SEND) studies."
+  Severity: "Error"
+  Rationale: "§2.7 is a closed prohibition list whose content grows per version, so\
+    \ the names are split by the versions that list them — intent per version, as\
+    \ VS COREJ-SDTM-0605/0606/0607 split them. A class-qualified name (--METHOD (Interventions),\
+    \ --RESLOC (Findings)) is tested only in its class, so a legitimate Findings --METHOD\
+    \ is never reported. The closed variable set (COREJ-SDTM-1522) does not reach\
+    \ these names, because the model lists them. The per-domain instances COREJ-SDTM-0839,\
+    \ COREJ-SDTM-0705, COREJ-SDTM-0785, COREJ-SDTM-0605, COREJ-SDTM-0703, COREJ-SDTM-0783\
+    \ keep their own rules and are related, not retired (each states the constraint\
+    \ for its domain with its own cell); their domains are excluded here. One finding\
+    \ per dataset (Sensitivity: Dataset). Roles: each listed column a SUBJECT whose\
+    \ presence is the violation, read by var_exists (no record read)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1512"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1512"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1512"
+        Version: "1"
+      Version: "1.0"

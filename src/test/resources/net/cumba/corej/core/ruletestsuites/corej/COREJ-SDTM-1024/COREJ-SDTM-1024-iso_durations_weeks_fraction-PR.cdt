@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-1024 expect=noViolation domain=PR
+#note "SDTMIG 3.4 §4.4.3.1 (p. 41): weeks P10W, P4.5W and fractional PT0.5H, P5DT12.25H; negative -PT0.5H (elapsed time before the reference)"
+# PIN (lane S08-SU-PR, written before the run): every value is ISO 8601 per the IG table; the leading minus is allowed (negative=true) -> 0.
+#expectViolationCount 0
+dataset PR
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col PRSEQ    type=Num
+col PRTRT    type=Char
+col PRTPTREF type=Char
+col PRELTM   type=Char
+---
+XYZ | PR | XYZ789-002 | 1 | Biopsy | DOSE | P10W
+XYZ | PR | XYZ789-002 | 2 | Biopsy | DOSE | P4.5W
+XYZ | PR | XYZ789-002 | 3 | Biopsy | DOSE | PT0.5H
+XYZ | PR | XYZ789-002 | 4 | Biopsy | DOSE | P5DT12.25H
+XYZ | PR | XYZ789-002 | 5 | Biopsy | DOSE | -PT0.5H
+---

@@ -1,0 +1,58 @@
+Core:
+  Id: "COREJ-ADAM-0241"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when R2BASE is populated and AVAL or BASE is empty, BASE\
+  \ is zero, or R2BASE differs from AVAL divided by BASE by more than 0.1 % of that\
+  \ value."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "R2BASE:N"
+    - "AVAL:N"
+    - "BASE:N"
+Check:
+  expression: >-
+    not empty(R2BASE) and (empty(AVAL) or empty(BASE) or BASE == 0 or abs((R2BASE - (AVAL / BASE)))
+    > (0.001 * abs((AVAL / BASE))))
+Outcome:
+  Message: "R2BASE differs from AVAL / BASE by more than 0.1 % of that value on this\
+    \ record (or AVAL or BASE is empty, or BASE is zero); a populated R2BASE must\
+    \ equal AVAL / BASE to three significant digits."
+  Message_Folded: "AVAL and BASE not populated in any record of the dataset, and at\
+    \ least one record meets the rest of the condition: R2BASE differs from AVAL /\
+    \ BASE by more than 0.1 % of that value on this record (or AVAL or BASE is empty,\
+    \ or BASE is zero); a populated R2BASE must equal AVAL / BASE to three significant\
+    \ digits."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "R2BASE, AVAL, BASE"
+  Plain_Text: "A populated R2BASE must equal AVAL / BASE to three significant digits\
+    \ (it may differ from it by at most 0.1 % of its value), and so cannot be populated\
+    \ where BASE is zero."
+  Severity: "Error"
+  Rationale: "As COREJ-ADAM-0239; a ratio to a zero baseline does not exist."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0241"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0241"
+        Version: "1"
+      Version: "1.0"

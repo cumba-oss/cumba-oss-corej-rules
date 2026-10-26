@@ -1,0 +1,63 @@
+Core:
+  Id: "COREJ-SDTM-0871"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EG records with the same EGTPT (and the same EGTPTREF\
+  \ and VISITNUM, where EG carries them) do not all carry the same EGELTM."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EG"
+Requirements:
+  Variables:
+    All:
+    - "EGELTM"
+    - "EGTPT"
+Check:
+  expression: >-
+    not empty(EGTPT) and is_inconsistent_across_dataset(EGELTM, keep_missings=true, keys=[EGTPT,
+    EGTPTREF, VISITNUM])
+Outcome:
+  Message: "EGELTM differs between EG records that share the same EGTPT, EGTPTREF\
+    \ and VISITNUM; EGELTM is the planned elapsed time of the planned time point relative\
+    \ to its reference, so one planned time point has one planned elapsed time."
+Source:
+  Class: "Findings"
+  Domain: "EG"
+  Variable: "EGELTM"
+  Plain_Text: "EG records that share EGTPT (and, where EG carries them, EGTPTREF and\
+    \ VISITNUM) must carry the same EGELTM."
+  Severity: "Error"
+  Rationale: "A planned elapsed time belongs to the planned time point, not to the\
+    \ record; two planned offsets for one point contradict each other. VS COREJ-SDTM-0652's\
+    \ shape (the EX 0495 sentence): key handling as 0869, EGTPT gated with the row\
+    \ guard not empty(EGTPT); an empty EGELTM is excluded (not every time point has\
+    \ an elapsed time)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0871"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0871"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0871"
+        Version: "1"
+      Version: "1.0"

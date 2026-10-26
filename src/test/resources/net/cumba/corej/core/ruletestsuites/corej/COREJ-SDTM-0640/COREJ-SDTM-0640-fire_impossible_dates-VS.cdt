@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SDTM-0640 expect=violation domain=VS
+#note "Row 2: hour 25; row 3: 30 February (not ISO 8601 calendar values); row 1 is valid."
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=3
+dataset VS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col VSSEQ type=Num
+col VSTESTCD type=Char
+col VSDTC type=Char
+---
+ABC | VS | ABC-001-001 | 1 | SYSBP | 1999-06-19T08:45
+ABC | VS | ABC-001-001 | 2 | SYSBP | 1999-06-19T25:00
+ABC | VS | ABC-001-001 | 3 | SYSBP | 1999-02-30
+---
