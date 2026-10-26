@@ -39,6 +39,15 @@ import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
  * between two columns MOVES (the planted control of the instrument). Opt-in, the plan's instrument
  * rather than a permanent gate ({@code -Dcorej.ci.packages}: the generated packages of the tree
  * under test).
+ *
+ * <p>
+ * PACK J review RB4 #2: a population rule with no scenario directory is listed in the report
+ * ({@code NO SCENARIOS}) and FAILS the run when it ships (a rewritten rule nothing exercises would
+ * otherwise drop out of the comparison silently; the parked CDISC / PMDA-AD0041 – 0043 ship in no
+ * package and are only listed); every non-primary table of a scenario is planted once (each
+ * character column {@code straße}, e.g. a {@code TA.EPOCH} a fold compares against); and a plant
+ * the table refuses is counted and reported ({@code REFUSED}), never dropped.
+ * </p>
  */
 @EnabledIfSystemProperty(named = CaseInsensitiveCompareDifferentialTest.PACKAGES_PROPERTY,
         matches = ".+")
@@ -69,12 +78,14 @@ class CaseInsensitiveCompareDifferentialTest
         population.removeIf(String::isBlank);
         StringBuilder report = new StringBuilder();
         Set<String> seen = new TreeSet<>();
-        int[] counts = new int[2]; // scenarios, plants
+        int[] counts = new int[3]; // scenarios, plants, refused plants
+        Set<String> shipped = new TreeSet<>();
         for (AbstractRuleTestSuitesFactory factory : FACTORIES)
         {
             String family = factory.family();
             Map<String, Map<String, Rule>> loaded = AbstractRuleTestSuitesFactory
                     .loadFamily(packages, family);
+            loaded.values().forEach(pkg -> shipped.addAll(pkg.keySet()));
             for (String coreId : population)
             {
                 Path ruleDir = RESOURCE_BASE.resolve(family).resolve(coreId);
@@ -89,12 +100,25 @@ class CaseInsensitiveCompareDifferentialTest
                 }
             }
         }
+        Set<String> noScenarios = new TreeSet<>(population);
+        noScenarios.removeAll(seen);
+        Set<String> shippedWithout = new TreeSet<>(noScenarios);
+        shippedWithout.retainAll(shipped);
+        for (String coreId : noScenarios)
+        {
+            report.append("== ").append(coreId).append(" NO SCENARIOS")
+                    .append(shipped.contains(coreId) ? " (shipped)" : " (ships in no package)")
+                    .append('\n');
+        }
         String summary = "[ci-differential] rules=" + seen.size() + " of " + population.size()
-                + " scenarios=" + counts[0] + " plants=" + counts[1];
+                + " scenarios=" + counts[0] + " plants=" + counts[1] + " refused=" + counts[2]
+                + " no-scenarios=" + noScenarios;
         System.out.println(summary);
         Files.writeString(Path.of(System.getProperty("corej.ci.report")), summary + "\n" + report,
                 UTF_8);
         assertTrue(counts[1] > 10 * counts[0], "the plants ran: " + summary);
+        assertTrue(shippedWithout.isEmpty(), "shipped population rules no scenario exercises, so"
+                + " the differential cannot compare them: " + shippedWithout);
     }
 
 
@@ -147,6 +171,46 @@ class CaseInsensitiveCompareDifferentialTest
         }
         plant(file, s, rule, primary, rel + " " + SENSITIVITY,
                 CaseInsensitiveCompareDifferentialTest::parity, report, counts);
+        for (OverlayDataTable reference : s.getDatasets())
+        {
+            if (reference != primary)
+            {
+                plantReference(file, s, rule, primary, reference, rel, report, counts);
+            }
+        }
+    }
+
+
+    /**
+     * One plant of a non-primary table (RB4 #2): every character column {@code straße}, the 1:n
+     * fold, with the primary table as declared — the side a fold reads through a join or a
+     * {@code domain=} call.
+     */
+    private static void plantReference(Path file, RuleTestScenario s, Rule rule,
+            OverlayDataTable primary, OverlayDataTable reference, String rel, StringBuilder report,
+            int[] counts)
+    {
+        OverlayDataTable planted = new OverlayDataTable(reference);
+        boolean any = false;
+        for (int col = 0; col < planted.getMetaData().getColumnCount(); col++)
+        {
+            if (planted.getMetaData().getColumn(col).getType() == DataValueType.STRING)
+            {
+                fill(planted, planted.getMetaData().getColumn(col).getName(), false, "straße");
+                any = true;
+            }
+        }
+        if (!any)
+        {
+            return;
+        }
+        RuleTestScenario variant = s.toBuilder().clearDatasets()
+                .datasets(s.getDatasets().stream().map(t -> t == reference ? planted : t).toList())
+                .build();
+        counts[1]++;
+        report.append("== ").append(rel).append(" reference ")
+                .append(reference.getMetaData().getName()).append("=\"straße\"\n")
+                .append(outcome(file, variant, rule, primary));
     }
 
 
@@ -160,7 +224,11 @@ class CaseInsensitiveCompareDifferentialTest
         }
         catch (RuntimeException e)
         {
-            return; // a plant the column does not take
+            // a plant the column does not take: counted and reported, never dropped (RB4 #2)
+            counts[2]++;
+            report.append("== ").append(label).append(" REFUSED ")
+                    .append(e.getClass().getSimpleName()).append('\n');
+            return;
         }
         counts[1]++;
         report.append("== ").append(label).append('\n').append(outcome(file, s, rule, planted));
