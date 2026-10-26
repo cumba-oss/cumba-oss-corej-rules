@@ -1,0 +1,46 @@
+Core:
+  Id: "COREJ-SDTM-2262"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a Findings dataset other than MS contains --AGENT,\
+  \ --CONC or --CONCU."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+  Domains:
+    Exclude:
+    - "MS"
+Check:
+  expression: >-
+    var_exists("--AGENT") or var_exists("--CONC") or var_exists("--CONCU")
+Outcome:
+  Message: "The dataset contains --AGENT, --CONC or --CONCU; the SDTM model defines\
+    \ these agent variables for the MS domain only, so they must not be used in this\
+    \ dataset."
+Source:
+  Class: "FINDINGS"
+  Domain: "ALL except MS"
+  Variable: "--AGENT, --CONC, --CONCU"
+  Plain_Text: "No Findings dataset other than MS carries --AGENT, --CONC or --CONCU,\
+    \ which the SDTM model restricts to the MS domain."
+  Severity: "Error"
+  Rationale: "The model's usage-restriction cells limit the three agent variables\
+    \ to MS (the COREJ-SDTM-1543 reading, Q144); FIX-GEN 2026-10-25 (R-S-GEN-B L2):\
+    \ the reason was wrong — SDTM v1.7 §2.2.12 (p. 13:109, a ligature-damaged line\
+    \ the gate cannot quote) does mark the agent variables for use in a specific domain;\
+    \ the entry binds 3.4 alone because the 3.3 binding of CG0564–CG0566 was dropped\
+    \ by corpus task T8 under Q5, and this entry follows that settled reach. One finding\
+    \ per dataset. Roles: the dataset's column list the SUBJECT, read by var_exists."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2262"
+        Version: "1"
+      Version: "1.0"

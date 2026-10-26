@@ -1,0 +1,64 @@
+Core:
+  Id: "COREJ-SDTM-2126"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when RELTYPE is populated on a RELREC record and IDVAR\
+  \ names a --SEQ variable."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RELREC"
+Requirements:
+  Variables:
+    All:
+    - "RELTYPE"
+    - "IDVAR:C"
+Check:
+  expression: >-
+    not empty(RELTYPE) and IDVAR =~ /^[A-Z]{2}SEQ$/
+Outcome:
+  Message: "IDVAR names a --SEQ variable on a dataset relationship row (RELTYPE populated);\
+    \ --SEQ cannot be used because it only has meaning within a subject within a dataset,\
+    \ not across datasets."
+  Output_Variables:
+  - "RELID"
+Source:
+  Class: "Relationship"
+  Domain: "RELREC"
+  Variable: "IDVAR"
+  Plain_Text: "A dataset-to-dataset RELREC row (RELTYPE populated) names a key that\
+    \ joins the datasets, never a --SEQ variable."
+  Severity: "Error"
+  Rationale: "RELTYPE marks a row that relates datasets (§8.3); its IDVAR is the key\
+    \ that merges the two datasets, and a sequence number joins nothing across datasets.\
+    \ A --SEQ is read as two letters plus SEQ (AESEQ, LBSEQ), the SDTM naming of the\
+    \ variable. Roles: RELTYPE a TRIGGER and IDVAR the SUBJECT, both read by positive\
+    \ leaves (2-2, gated)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2126"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2126"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2126"
+        Version: "1"
+      Version: "1.0"

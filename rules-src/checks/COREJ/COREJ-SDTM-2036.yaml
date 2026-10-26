@@ -1,0 +1,49 @@
+Core:
+  Id: "COREJ-SDTM-2036"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when SVPRESP is not populated, marking an unplanned\
+  \ visit, and VISITDY is populated."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SV"
+Requirements:
+  Variables:
+    All:
+    - "SVPRESP"
+    - "VISITDY"
+Check:
+  expression: >-
+    empty(SVPRESP) and not empty(VISITDY)
+Outcome:
+  Message: "VISITDY is populated for an unplanned visit (SVPRESP is empty); VISITDY\
+    \ is the planned study day of a visit and should not be populated for an unplanned\
+    \ one."
+  Message_Folded: "SVPRESP not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: VISITDY is populated for an unplanned\
+    \ visit (SVPRESP is empty); VISITDY is the planned study day of a visit and should\
+    \ not be populated for an unplanned one."
+Source:
+  Class: "Special-Purpose"
+  Domain: "SV"
+  Variable: "VISITDY"
+  Plain_Text: "An SV record with SVPRESP not populated has VISITDY not populated."
+  Severity: "Warning"
+  Rationale: "As COREJ-SDTM-2028 (3.2/3.3), with 3.4's marker of an unplanned visit,\
+    \ an empty SVPRESP. Walked: SV Example 1 row 14. Roles: SVPRESP the TRIGGER read\
+    \ by empty, gated (2-2); VISITDY the SUBJECT (not empty, gated: R-4.11, a COREJ\
+    \ MUST)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2036"
+        Version: "1"
+      Version: "1.0"

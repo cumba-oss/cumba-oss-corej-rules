@@ -1,0 +1,64 @@
+Core:
+  Id: "COREJ-SDTM-2102"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a Trial Arms (TA) record has ARMCD 'SCRNFAIL',\
+  \ 'NOTASSGN' or 'UNPLAN', or ARM 'Screen Failure', 'Not Assigned' or 'Unplanned\
+  \ Treatment' (any letter case)."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TA"
+Requirements:
+  Variables:
+    Any:
+    - "ARMCD:C"
+    - "ARM"
+Check:
+  expression: >-
+    ARMCD in ["SCRNFAIL", "NOTASSGN", "UNPLAN"] or upper(ARM) in ["SCREEN FAILURE", "NOT ASSIGNED",
+    "UNPLANNED TREATMENT"]
+Outcome:
+  Message: "This TA record carries one of the values DM reserves for subjects outside\
+    \ the planned arms (ARMCD SCRNFAIL, NOTASSGN, UNPLAN; ARM Screen Failure, Not\
+    \ Assigned, Unplanned Treatment); these values should not be included in TA, which\
+    \ describes only complete arm paths."
+  Output_Variables:
+  - "TAETORD"
+Source:
+  Class: "Trial Design"
+  Domain: "TA"
+  Variable: "ARMCD, ARM"
+  Plain_Text: "A TA record does not carry the values SDTMIG 3.2 reserves in DM for\
+    \ subjects outside the planned arms: ARMCD is none of SCRNFAIL, NOTASSGN, UNPLAN,\
+    \ and ARM none of Screen Failure, Not Assigned, Unplanned Treatment."
+  Severity: "Warning"
+  Rationale: "TA describes the planned arms, one complete arm path each; the values\
+    \ DM gives subjects who never reached an arm, or whose actual treatment followed\
+    \ no planned arm, name no arm path, and the issue section keeps them out of TA.\
+    \ UNPLAN is defined as not in Trial Arms. is not read: a randomized subject not\
+    \ treated was assigned to a planned arm, and the issue names only subjects not\
+    \ assigned to one (Q140). ARM is compared ignoring case (the IG prints the descriptions\
+    \ in title case; a description is not case-controlled), ARMCD exactly (the codes\
+    \ are fixed). SDTMIG 3.3 and 3.4 keep the issue (3.3 p. 376:54–58, 3.4 p. 402:30–\
+    34), but the special values it speaks of are no longer fixed: DM Assumption 4\
+    \ leaves ARM and ARMCD empty with ARMNRS for a subject never assigned, and the\
+    \ partial-path values for subjects who drop out between branch points are sponsor-defined\
+    \ (DM Example 3 / 7) — no value is observable to test, so the entry binds 3.2\
+    \ only. TV is reached through COREJ-SDTM-2104 (a TV ARM must be a TA ARM). Roles:\
+    \ ARMCD and ARM the SUBJECTS, each read by the positive leaf of one disjunct,\
+    \ so one Any group (R-4.29: a column read by only some branches never goes in\
+    \ All; both Req in TA)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2102"
+        Version: "1"
+      Version: "1.0"

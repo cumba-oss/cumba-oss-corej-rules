@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-2187 expect=violation domain=RS
+#note "S-GEN-A 2026-10-25: fires cc rseval (SDTMIG 3.4 leg); pin derived before the run"
+#library standard=sdtmig version=3-4
+#library codelist-terms CCCAT "CHILD-PUGH CLASSIFICATION" "H SCORE TOTAL SCORE"
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset RS class="FINDINGS" label="Disease Response and Clin Classification"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RSSEQ type=Num
+col RSTESTCD type=Char
+col RSCAT type=Char
+col RSORRES type=Char
+col RSEVAL type=Char
+---
+S1 | RS | S1-01 | 1 | CPS0101 | CHILD-PUGH CLASSIFICATION | A | INVESTIGATOR
+S1 | RS | S1-01 | 2 | OVRLRESP | RECIST 1.1 | PR | INDEPENDENT ASSESSOR
+---

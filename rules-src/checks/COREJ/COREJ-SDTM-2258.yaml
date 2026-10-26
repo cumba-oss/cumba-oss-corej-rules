@@ -1,0 +1,62 @@
+Core:
+  Id: "COREJ-SDTM-2258"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a custom domain of the Interventions class does\
+  \ not contain --TRT."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "INTERVENTIONS"
+Bindings:
+- name: "$domain_is_custom"
+  expression: "domain_is_custom()"
+Check:
+  expression: >-
+    $domain_is_custom == true and not var_exists("--TRT")
+Outcome:
+  Message: "This custom Interventions dataset does not contain --TRT; a new domain\
+    \ includes the topic variable of its general observation class, which for Interventions\
+    \ is --TRT."
+Source:
+  Class: "INTERVENTIONS"
+  Domain: "ALL"
+  Variable: "--TRT"
+  Plain_Text: "A sponsor-defined (custom) dataset of the Interventions class includes\
+    \ the Interventions topic variable --TRT."
+  Severity: "Error"
+  Rationale: "The step requires the topic variable of the class the new domain belongs\
+    \ to; the SDTM model makes --TRT the Interventions topic (its example names the\
+    \ Findings one, COREJ-SDTM-2180). Standard domains are judged by their own Required-variable\
+    \ entry (COREJ-SDTM-0023: --TRT is Req in every standard Interventions dataset\
+    \ of SDTMIG 3.2, 3.3 and 3.4, Library-measured 2026-10-25), so the entry reaches\
+    \ custom domains only. One finding per dataset. Roles: the dataset's column list\
+    \ the SUBJECT, read by var_exists."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2258"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2258"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2258"
+        Version: "1"
+      Version: "1.0"

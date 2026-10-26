@@ -1,0 +1,46 @@
+Core:
+  Id: "COREJ-ADAM-0634"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an ADDL dataset contains DEVTYGy and DEVTYGyN for\
+  \ the same grouping and, on a record, one of the two is populated while the other\
+  \ is empty."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "DEVICE LEVEL ANALYSIS DATASET"
+Requirements:
+  Variables:
+    All:
+    - "DEVTYGy"
+    - "DEVTYGyN"
+Check:
+  expression: >-
+    not empty(DEVTYGy) and empty(DEVTYGyN) or empty(DEVTYGy) and not empty(DEVTYGyN)
+Outcome:
+  Message: "On this record only one of DEVTYGy and DEVTYGyN is populated; when both\
+    \ variables are present they must be populated together or both left empty."
+wildcards:
+  "y":
+    min: 1
+    max: 99
+Source:
+  Class: "DEVICE LEVEL ANALYSIS DATASET"
+  Variable_or_Item: "DEVTYGy, DEVTYGyN"
+  Plain_Text: "Where an ADDL dataset carries DEVTYGy and DEVTYGyN for the same grouping,\
+    \ on each record both must be populated or both empty."
+  Severity: "Error"
+  Rationale: "A pooled device type group with no numeric code, or a code with no name,\
+    \ is one half of a fact; an analysis by either variable silently loses the device."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0634"
+        Version: "1"
+      Version: "1.0"

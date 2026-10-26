@@ -1,0 +1,48 @@
+Core:
+  Id: "COREJ-SDTM-2261"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a dataset contains MIDSDTC or RELMIDS and does not\
+  \ contain MIDS."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    (var_exists("MIDSDTC") or var_exists("RELMIDS")) and not var_exists("MIDS")
+Outcome:
+  Message: "The dataset carries MIDSDTC or RELMIDS but not MIDS; MIDSDTC is the date/time\
+    \ and RELMIDS the temporal relation of the disease milestone named in MIDS, so\
+    \ MIDS must be present."
+Source:
+  Domain: "ALL"
+  Variable: "MIDS"
+  Plain_Text: "A dataset that carries MIDSDTC or RELMIDS carries MIDS, the disease\
+    \ milestone both refer to."
+  Severity: "Error"
+  Rationale: "Both variables are defined by the milestone in MIDS: a date or a relation\
+    \ of a milestone the dataset does not name refers to nothing (SDTMIG 3.4 §4.4.11,\
+    \ p. 49:26–27, calls MIDS the anchor). The source tests MIDSDTC; RELMIDS is defined\
+    \ the same way and is reached. One finding per dataset. Roles: the dataset's column\
+    \ list the SUBJECT, read by var_exists."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2261"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2261"
+        Version: "1"
+      Version: "1.0"

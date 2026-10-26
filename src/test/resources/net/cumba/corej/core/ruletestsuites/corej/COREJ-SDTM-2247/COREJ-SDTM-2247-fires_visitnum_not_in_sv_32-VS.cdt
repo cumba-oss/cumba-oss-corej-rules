@@ -1,0 +1,28 @@
+#!RuleTest
+#test COREJ-SDTM-2247 expect=violation domain=VS
+#note "S-GEN-B 2026-10-25: fires visitnum not in sv (SDTMIG 3.2 leg); pin derived before the run"
+#library-ref standard=sdtmig version=3-2
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset VS class="FINDINGS" label="Vital Signs"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col VSSEQ type=Num
+col VSTESTCD type=Char
+col VISITNUM type=Num
+---
+S1 | VS | S1-01 | 1 | SYSBP | 1
+S1 | VS | S1-01 | 2 | SYSBP | 3
+---
+dataset SV class="SPECIAL PURPOSE" label="Subject Visits"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col VISITNUM type=Num
+col VISIT type=Char
+col SVSTDTC type=Char
+---
+S1 | SV | S1-01 | 1 | SCREENING | 2020-01-01
+S1 | SV | S1-01 | 2 | WEEK 2 | 2020-01-15
+---

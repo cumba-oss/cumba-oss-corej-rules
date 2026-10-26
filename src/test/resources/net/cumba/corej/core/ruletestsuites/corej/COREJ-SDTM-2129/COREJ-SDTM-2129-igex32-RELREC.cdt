@@ -1,0 +1,70 @@
+#!RuleTest
+#test COREJ-SDTM-2129 expect=noViolation domain=RELREC
+#note "IG-example stamp: scenarios/igex-bases/RELREC-3.2.body (sha256 faa455a6e5bc) — tools/stamp-igex.py; edit the base, not this file"
+# SDTMIG 3.2 RELREC Example 1 (§8.2.2 p. 366, 6 rows as printed) plus the §8.3.1 dataset-relationship example (MB/MS, p. 367:8–9, 2 rows as printed; added by FIX-TS 2026-10-25, review R-S-TDM-SPEC L5). Built by lane S-TDM-SPEC 2026-10-25 (coverage increment arm S, Q119 (a)). Parent datasets AE, CM, LB, MB, MS are MINIMAL and INVENTED (keys only): the parent-record stamps are true by construction and count as no evidence (brief lesson 5).
+#   Labels: every standard variable of the IG-printed dataset(s) carries its SDTMIG Library label (metadata-store product, by script; fix lane FIX-TS 2026-10-25, review R-S-TDM-SPEC M4 - the 3.2 label rule COREJ-SDTM-2252 reads them) - the IG prints none.
+#library-ref standard=sdtmig version=3-2
+#runLevel Info
+dataset RELREC label="Related Records"
+col STUDYID type=Char label="Study Identifier"
+col RDOMAIN type=Char label="Related Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col IDVAR type=Char label="Identifying Variable"
+col IDVARVAL type=Char label="Identifying Variable Value"
+col RELTYPE type=Char label="Relationship Type"
+col RELID type=Char label="Relationship Identifier"
+---
+EFC1234 | AE | 123456 | AESEQ | 5 |  | 1
+EFC1234 | CM | 123456 | CMSEQ | 11 |  | 1
+EFC1234 | CM | 123456 | CMSEQ | 12 |  | 1
+EFC1234 | AE | 123456 | AESEQ | 5 |  | 2
+EFC1234 | LB | 123456 | LBSEQ | 47 |  | 2
+EFC1234 | LB | 123456 | LBSEQ | 48 |  | 2
+EFC1234 | MB |  | MBGRPID |  | ONE | A
+EFC1234 | MS |  | MSGRPID |  | MANY | A
+---
+dataset AE label="Adverse Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+---
+EFC1234 | AE | 123456 | 5
+---
+dataset CM label="Concomitant Medications"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CMSEQ type=Num
+---
+EFC1234 | CM | 123456 | 11
+EFC1234 | CM | 123456 | 12
+---
+dataset LB label="Laboratory Test Results"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col LBSEQ type=Num
+---
+EFC1234 | LB | 123456 | 47
+EFC1234 | LB | 123456 | 48
+---
+dataset MB label="Microbiology Specimen"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col MBSEQ type=Num
+col MBGRPID type=Char
+---
+EFC1234 | MB | 123456 | 1 | G1
+---
+dataset MS label="Microbiology Susceptibility"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col MSSEQ type=Num
+col MSGRPID type=Char
+---
+EFC1234 | MS | 123456 | 1 | G1
+EFC1234 | MS | 123456 | 2 | G1
+---

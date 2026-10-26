@@ -1,0 +1,43 @@
+Core:
+  Id: "COREJ-SDTM-2030"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a subject has more than one SV record with the same\
+  \ VISITNUM."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SV"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "VISITNUM"
+Check:
+  expression: >-
+    not empty(VISITNUM) and not is_unique_set([USUBJID, VISITNUM])
+Outcome:
+  Message: "The subject has more than one SV record with this VISITNUM; a subject\
+    \ has one and only one SV record per VISITNUM."
+Source:
+  Class: "Special-Purpose"
+  Domain: "SV"
+  Variable: "VISITNUM"
+  Plain_Text: "A subject has at most one SV record per VISITNUM."
+  Severity: "Error"
+  Rationale: "3.4 states it for every visit number, planned or not. The general visit\
+    \ text allows one VISITNUM (e.g., 99) for all unplanned visits (§4.4.5); SV Assumption\
+    \ 2 is the more specific statement and governs (Q20 (b)), so a shared unplanned\
+    \ number is reported here. Roles: USUBJID, VISITNUM the KEY (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2030"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,67 @@
+Core:
+  Id: "COREJ-SDTM-2127"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when USUBJID and IDVARVAL are both empty on a RELREC\
+  \ record and IDVAR names a --SEQ variable."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RELREC"
+Requirements:
+  Variables:
+    All:
+    - "IDVAR:C"
+Check:
+  expression: >-
+    empty(USUBJID) and empty(IDVARVAL) and IDVAR =~ /^[A-Z]{2}SEQ$/
+Outcome:
+  Message: "IDVAR names a --SEQ variable on a row with neither USUBJID nor IDVARVAL\
+    \ (a dataset-to-dataset relationship); --SEQ cannot be used because it only has\
+    \ meaning within a subject within a dataset, not across datasets."
+  Keep_Row_Findings:
+  - "USUBJID"
+  - "IDVARVAL"
+  Output_Variables:
+  - "RELID"
+Source:
+  Class: "Relationship"
+  Domain: "RELREC"
+  Variable: "IDVAR"
+  Plain_Text: "A RELREC row with USUBJID and IDVARVAL both empty relates datasets,\
+    \ and names a key that joins them, never a --SEQ variable."
+  Severity: "Error"
+  Rationale: "A row with neither a subject nor a key value can only relate datasets\
+    \ (§8.3; a record relationship always names its records by USUBJID and IDVARVAL).\
+    \ The --SEQ prohibition then applies whether or not RELTYPE was filled (COREJ-SDTM-2126\
+    \ reads RELTYPE). Roles: IDVAR the SUBJECT (positive leaf, 2-2, gated); USUBJID\
+    \ and IDVARVAL TRIGGERS whose absent reading is intended — a RELREC without them\
+    \ relates datasets only (verdict 1, Keep row findings)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2127"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2127"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2127"
+        Version: "1"
+      Version: "1.0"

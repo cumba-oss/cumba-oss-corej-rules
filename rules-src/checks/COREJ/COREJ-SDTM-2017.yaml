@@ -1,0 +1,63 @@
+Core:
+  Id: "COREJ-SDTM-2017"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when MIDS does not end with a sequence number for a\
+  \ disease milestone type that can occur multiple times (the TM record of that MIDSTYPE\
+  \ has TMRPT 'Y')."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SM"
+Requirements:
+  Variables:
+    All:
+    - "MIDS:C"
+    - "MIDSTYPE"
+    - "TM.MIDSTYPE"
+    - "TM.TMRPT"
+  Datasets:
+  - "TM"
+Bindings:
+- name: "$repeatable_types"
+  expression: "distinct(MIDSTYPE, domain=\"TM\", filter=(TMRPT == \"Y\"))"
+Check:
+  expression: >-
+    not empty(MIDS) and MIDSTYPE in $repeatable_types and MIDS !~ /[0-9]$/
+Outcome:
+  Message: "MIDS does not end with a sequence number for a disease milestone type\
+    \ that can occur multiple times (TMRPT is 'Y' in TM); the instance name of a repeatable\
+    \ milestone ends with its sequence number, e.g. HYPO1."
+Source:
+  Class: "Special-Purpose"
+  Domain: "SM"
+  Variable: "MIDS"
+  Plain_Text: "For a disease milestone type whose TM record has TMRPT = \"Y\", a populated\
+    \ MIDS ends with a digit."
+  Severity: "Warning"
+  Rationale: "The trailing number tells the instances of a repeatable milestone apart\
+    \ (Assumption 2b: will always end with a sequence number). Whether the numbers\
+    \ start at 1 is COREJ-SDTM-1130, their order COREJ-SDTM-2018. Walked: SM Example\
+    \ 1 (HYPO1, HYPO2). Roles: MIDS the SUBJECT, read by a regex (gated); MIDSTYPE\
+    \ the TRIGGER (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2017"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2017"
+        Version: "1"
+      Version: "1.0"

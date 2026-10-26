@@ -1,0 +1,61 @@
+Core:
+  Id: "COREJ-SDTM-2140"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when RDOMAIN is populated on a SUPP-- record and differs\
+  \ from characters 5 and 6 of the dataset name."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SUPP--"
+Requirements:
+  Variables:
+    All:
+    - "RDOMAIN"
+Check:
+  expression: >-
+    not empty(RDOMAIN) and RDOMAIN != substring(ds_name(), 5, 2)
+Outcome:
+  Message: "RDOMAIN differs from the domain code in the name of this SUPP-- dataset\
+    \ (characters 5 and 6); each domain's supplemental qualifiers are in the dataset\
+    \ named SUPP plus that domain's code."
+  Output_Variables:
+  - "QNAM"
+Source:
+  Domain: "SUPP--"
+  Variable: "RDOMAIN"
+  Plain_Text: "The domain code in a SUPP-- dataset's name (characters 5 and 6) is\
+    \ the RDOMAIN of its records."
+  Severity: "Error"
+  Rationale: "SUPP-- datasets are per domain, named after it (suppdm.xpt for DM);\
+    \ a split domain's SUPP dataset keeps the domain code in characters 5 and 6 (SUPPFACM\
+    \ for FA). A record of another domain in it breaks the one-to-one correspondence.\
+    \ Roles: RDOMAIN the SUBJECT, read by positive leaves (2-2, gated; Req)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2140"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2140"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2140"
+        Version: "1"
+      Version: "1.0"

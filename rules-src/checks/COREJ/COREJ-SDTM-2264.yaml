@@ -1,0 +1,73 @@
+Core:
+  Id: "COREJ-SDTM-2264"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when records with the same --TPT (and the same VISITNUM\
+  \ and --TPTREF, where the dataset carries them) do not all carry the same --TPTNUM."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Exclude:
+    - "EC"
+    - "EG"
+    - "EX"
+    - "PR"
+    - "VS"
+Requirements:
+  Variables:
+    All:
+    - "--TPTNUM"
+    - "--TPT"
+Check:
+  expression: >-
+    not empty(--TPT) and is_inconsistent_across_dataset(--TPTNUM, keep_missings=true,
+    keys=[VISITNUM, --TPTREF, --TPT])
+Outcome:
+  Message: "--TPTNUM differs between records that share --TPT, VISITNUM and --TPTREF;\
+    \ within the context that defines a time point, values of --TPT and --TPTNUM must\
+    \ be one-to-one."
+Source:
+  Domain: "ALL except EC, EG, EX, PR, VS"
+  Variable: "--TPTNUM"
+  Plain_Text: "Records that share --TPT, VISITNUM and --TPTREF (where the dataset\
+    \ carries them) carry the same --TPTNUM."
+  Severity: "Error"
+  Rationale: "§4.4.10 makes --TPT ↔ --TPTNUM one-to-one within the context (domain,\
+    \ visit, reference) that defines a time point; this entry is the --TPTNUM direction,\
+    \ COREJ-SDTM-2263 the other. The three sources split the context by which of VISITNUM\
+    \ and --TPTREF exist (CG0571 VISITNUM only, CG0572 --TPTREF only, CG0573 both);\
+    \ one key [VISITNUM, --TPTREF, --TPT] covers all three, an absent member being\
+    \ dropped by the engine and keep_missings=true keeping an empty one a key value\
+    \ of its own (the EG 0869 shape). SDTMIG 3.4 states the same must (p. 48:24–25),\
+    \ so the entry binds 3.4 too, where the sources stop at 3.3. --TPT is gated and\
+    \ the row guard keeps empty-key records out of one pooled group. The per-domain\
+    \ instances of EC, EG, EX, PR and VS keep their own rules; their domains are excluded.\
+    \ Roles: --TPTNUM the SUBJECT and --TPT a KEY (2-2, the sentence relates present\
+    \ values); VISITNUM and --TPTREF KEYs read ungated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2264"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2264"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2264"
+        Version: "1"
+      Version: "1.0"

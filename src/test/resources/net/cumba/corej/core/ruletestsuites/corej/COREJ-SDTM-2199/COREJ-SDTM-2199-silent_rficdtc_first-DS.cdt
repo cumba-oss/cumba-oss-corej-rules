@@ -1,0 +1,26 @@
+#!RuleTest
+#test COREJ-SDTM-2199 expect=noViolation domain=DS
+#note "S-GEN-A 2026-10-25: silent rficdtc first (SDTMIG 3.4 leg); pin derived before the run"
+#library-ref standard=sdtmig version=3-4
+dataset DS class="EVENTS" label="Disposition"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col DSSEQ type=Num
+col DSTERM type=Char
+col DSDECOD type=Char
+col DSCAT type=Char
+col DSSTDTC type=Char
+---
+S1 | DS | S1-01 | 1 | INFORMED CONSENT OBTAINED | INFORMED CONSENT OBTAINED | PROTOCOL MILESTONE | 2020-01-05
+S1 | DS | S1-01 | 2 | INFORMED CONSENT OBTAINED | INFORMED CONSENT OBTAINED | PROTOCOL MILESTONE | 2020-03-01
+S1 | DS | S1-01 | 3 | COMPLETED | COMPLETED | DISPOSITION EVENT | 2020-01-01
+---
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RFICDTC type=Char
+---
+S1 | DM | S1-01 | 2020-01-05
+---

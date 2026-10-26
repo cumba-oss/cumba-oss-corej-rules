@@ -1,0 +1,62 @@
+Core:
+  Id: "COREJ-ADAM-0652"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when LVOTFL is 'Y' on a record of an MDBDS dataset and\
+  \ either another record of the same subject, device (SPDEVID) and parameter (and\
+  \ baseline type, where BASETYPE is present) also has LVOTFL equal to 'Y', or both\
+  \ AVAL and AVALC are empty on the record."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "MEDICAL DEVICE BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "LVOTFL:C"
+    - "PARAMCD"
+    - "SPDEVID"
+    Any:
+    - "AVAL"
+    - "AVALC"
+Bindings:
+- name: "$lvot_count"
+  expression: "record_count(group=[USUBJID, SPDEVID, PARAMCD, BASETYPE], filter=(LVOTFL\
+    \ == \"Y\"), keep_missings=true)"
+Check:
+  expression: >-
+    LVOTFL == "Y" and ($lvot_count > 1 or empty(AVAL) and empty(AVALC))
+Outcome:
+  Message: "LVOTFL is 'Y' on this record but either another record of this subject,\
+    \ device and parameter is also flagged or the record has no analysis value in\
+    \ AVAL or AVALC; LVOTFL must flag the single last non-missing value on treatment\
+    \ for each parameter."
+  Message_Folded: "AVAL and AVALC absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: LVOTFL is 'Y' on this\
+    \ record but either another record of this subject, device and parameter is also\
+    \ flagged or the record has no analysis value in AVAL or AVALC; LVOTFL must flag\
+    \ the single last non-missing value on treatment for each parameter."
+Source:
+  Class: "MEDICAL DEVICE BASIC DATA STRUCTURE"
+  Variable_or_Item: "LVOTFL, AVAL, AVALC"
+  Plain_Text: "For a subject, device and parameter, at most one record may have LVOTFL\
+    \ = Y, and that record must carry an analysis value."
+  Severity: "Error"
+  Rationale: "\"the … last value … for each parameter\" is one record per unit of\
+    \ the structure, and \"non-missing\" is a populated analysis value. ADaMIG-MD\
+    \ restates nothing of this constraint: the ground is ADaMIG 1.3's BDS text, applied\
+    \ to MDBDS because \"The rest of BDS, including the standard BDS variables, can\
+    \ be used as documented in the ADaMIG.\" (p. 9:75–76), with the subject and device\
+    \ as the unit of the structure (p. 9:74–75)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0652"
+        Version: "1"
+      Version: "1.0"

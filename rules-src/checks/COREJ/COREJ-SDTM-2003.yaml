@@ -1,0 +1,61 @@
+Core:
+  Id: "COREJ-SDTM-2003"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when SESEQ is not in the chronological order of SESTDTC\
+  \ within USUBJID."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SE"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "SESEQ"
+    - "SESTDTC"
+Check:
+  expression: >-
+    not is_sorted_by(SESEQ, by=[asc(SESTDTC)], within=USUBJID)
+Outcome:
+  Message: "SESEQ is not consistent with the chronological order of SESTDTC for the\
+    \ subject; SESEQ should number the elements in the order they started."
+Source:
+  Class: "Special-Purpose"
+  Domain: "SE"
+  Variable: "SESEQ"
+  Plain_Text: "Within a subject, ordering the SE records by SESEQ orders them by SESTDTC."
+  Severity: "Warning"
+  Rationale: "SE is the one special-purpose domain whose sequence number carries order:\
+    \ the assumption adds that this is more stringent than in most other domains.\
+    \ Walked: SE Examples 1 and 2 of every version number the elements in start order.\
+    \ Roles: SESEQ the SUBJECT, SESTDTC the OPERAND, USUBJID the KEY (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2003"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2003"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2003"
+        Version: "1"
+      Version: "1.0"

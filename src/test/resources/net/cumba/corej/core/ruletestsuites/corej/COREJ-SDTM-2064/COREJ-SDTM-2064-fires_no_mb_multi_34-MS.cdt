@@ -1,0 +1,36 @@
+#!RuleTest
+#test COREJ-SDTM-2064 expect=violation domain=MS
+#note "DM, AE and a 2-record MS, no MB: one finding (the MS dataset), not one per dataset or record (SDTMIG 3.4 leg)"
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+#expectViolationCount 1
+dataset MS label="Microbiology Susceptibility"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col MSSEQ type=Num
+col MSTESTCD type=Char
+col MSTEST type=Char
+col MSORRES type=Char
+---
+ABC | MS | ABC-001-001 | 1 | PENICLLN | Penicillin | 0.023
+ABC | MS | ABC-001-001 | 2 | DRUGA | Sponsor Drug | 0.004
+---
+
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+---
+ABC | DM | ABC-001-001
+---
+
+dataset AE label="AE"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+---
+ABC | AE | ABC-001-001 | 1 | HEADACHE
+---

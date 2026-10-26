@@ -1,0 +1,31 @@
+#!RuleTest
+#test COREJ-SDTM-2092 expect=violation domain=TP
+#note "DM, AE and a 2-record TP: one finding (SDTMIG 3.3 leg)"
+#library-ref standard=sdtmig version=3-3
+#runLevel Info
+#expectViolationCount 1
+dataset TP label="Trial Repro Paths"
+col STUDYID type=Char
+col DOMAIN type=Char
+---
+S1 | TP
+S1 | TP
+---
+
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+---
+S1 | DM | S1-001
+---
+
+dataset AE label="AE"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+---
+S1 | AE | S1-001 | 1 | HEADACHE
+---

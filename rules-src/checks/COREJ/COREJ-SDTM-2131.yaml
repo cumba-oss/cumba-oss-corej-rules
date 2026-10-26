@@ -1,0 +1,57 @@
+Core:
+  Id: "COREJ-SDTM-2131"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when USUBJID and POOLID are both populated on a Related\
+  \ Subjects (RELSUB) record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RELSUB"
+Requirements:
+  Variables:
+    All:
+    - "POOLID"
+    - "USUBJID"
+Check:
+  expression: >-
+    not empty(USUBJID) and not empty(POOLID)
+Outcome:
+  Message: "USUBJID and POOLID are both populated; if POOLID is submitted, 1 and only\
+    \ 1 of USUBJID and POOLID must be populated in any record (USUBJID empty when\
+    \ POOLID is entered)."
+  Output_Variables:
+  - "RSUBJID"
+Source:
+  Class: "Relationship"
+  Domain: "RELSUB"
+  Variable: "USUBJID, POOLID"
+  Plain_Text: "When RELSUB carries POOLID, no record populates both USUBJID and POOLID."
+  Severity: "Error"
+  Rationale: "A RELSUB record speaks for one subject or for one pool, never both.\
+    \ The rule needs POOLID present (If POOLID is submitted); without it every record\
+    \ is a subject's. Both directions of the source pair — POOLID empty when USUBJID\
+    \ is populated (CDISC-CG0361), USUBJID empty when POOLID is (CDISC-CG0362) — are\
+    \ this one observation. SDTMIG 3.2 has no RELSUB dataset. Roles: POOLID the SUBJECT\
+    \ (gated, 2-2: the authority's If POOLID is submitted), USUBJID a TRIGGER read\
+    \ by a positive leaf (2-2, gated: Exp; a pool-only RELSUB has no record to judge)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2131"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2131"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,58 @@
+Core:
+  Id: "COREJ-SDTM-2010"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when SEUPDES is populated and ETCD is not equal to 'UNPLAN'."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SE"
+Requirements:
+  Variables:
+    All:
+    - "ETCD:C"
+    - "SEUPDES"
+Check:
+  expression: >-
+    not empty(SEUPDES) and ETCD != "UNPLAN"
+Outcome:
+  Message: "SEUPDES is populated but ETCD is not 'UNPLAN'; SEUPDES describes an unplanned\
+    \ element and is used only when ETCD is 'UNPLAN'."
+Source:
+  Class: "Special-Purpose"
+  Domain: "SE"
+  Variable: "SEUPDES"
+  Plain_Text: "A populated SEUPDES is on a record whose ETCD is UNPLAN."
+  Severity: "Error"
+  Rationale: "The description of an unplanned element belongs to an unplanned element;\
+    \ on a planned one it contradicts the code. Roles: SEUPDES the SUBJECT, read by\
+    \ not empty, gated (R-4.11, a COREJ MUST); ETCD the TRIGGER (2-2; compared with\
+    \ a literal, it selects the planned-element records)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2010"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2010"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2010"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,40 @@
+Core:
+  Id: "COREJ-SDTM-2186"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a QS or FT dataset contains --EVAL or --EVALID."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "QS"
+    - "FT"
+Check:
+  expression: >-
+    var_exists("--EVAL") or var_exists("--EVALID")
+Outcome:
+  Message: "The dataset contains --EVAL or --EVALID; --EVAL and --EVALID must not\
+    \ be used to model QRS data, and supplemental qualifiers may be used if the evaluator\
+    \ information is needed."
+Source:
+  Class: "Findings"
+  Domain: "QS, FT"
+  Variable: "--EVAL, --EVALID"
+  Plain_Text: "Questionnaire, rating and scale data in QS and FT are modelled without\
+    \ the evaluator variables --EVAL and --EVALID."
+  Severity: "Error"
+  Rationale: "A QRS shared assumption, stated in FT and QS alike; SDTMIG 3.3 has no\
+    \ such sentence, so the entry binds 3.4 alone. One finding per dataset. The RS\
+    \ clinical-classification records are COREJ-SDTM-2187. Roles: the dataset's column\
+    \ list the SUBJECT, read by var_exists."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2186"
+        Version: "1"
+      Version: "1.0"

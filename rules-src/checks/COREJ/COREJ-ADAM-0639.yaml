@@ -1,0 +1,45 @@
+Core:
+  Id: "COREJ-ADAM-0639"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when DEVIPDT and DEVXPDT are both populated on a record\
+  \ and DEVIPDT is later than DEVXPDT."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "DEVICE LEVEL ANALYSIS DATASET"
+Requirements:
+  Variables:
+    All:
+    - "DEVIPDT:N"
+    - "DEVXPDT:N"
+Check:
+  expression: >-
+    not empty(DEVIPDT) and not empty(DEVXPDT) and DEVIPDT > DEVXPDT
+Outcome:
+  Message: "DEVIPDT is later than DEVXPDT on this record; a device should be implanted\
+    \ on or before the date it is explanted."
+Source:
+  Class: "DEVICE LEVEL ANALYSIS DATASET"
+  Variable_or_Item: "DEVIPDT, DEVXPDT"
+  Plain_Text: "Where DEVIPDT and DEVXPDT are both populated, the implant date must\
+    \ not be later than the explant date."
+  Severity: "Warning"
+  Rationale: "Implant and explant bound the period a device was in the subject; reversed,\
+    \ every implant duration and on-device window is negative. The publisher says\
+    \ the guide does not fund it (docs/CDISC/CDISC-AD0687.yaml: \"The ADaM Team acknowledges\
+    \ that this cited text does not adequately support the creation of a conformance\
+    \ rule.\")."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0639"
+        Version: "1"
+      Version: "1.0"

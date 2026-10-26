@@ -1,0 +1,69 @@
+Core:
+  Id: "COREJ-SDTM-2103"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ARMCD is populated in the Trial Visits (TV) dataset\
+  \ and is not an ARMCD value of the Trial Arms (TA) dataset."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TV"
+Requirements:
+  Variables:
+    All:
+    - "ARMCD"
+    - "TA.ARMCD"
+  Datasets:
+  - "TA"
+Bindings:
+- name: "$ta_armcd"
+  expression: "distinct(ARMCD, domain=\"TA\")"
+Check:
+  expression: >-
+    not empty(ARMCD) and ARMCD not in $ta_armcd
+Outcome:
+  Message: "ARMCD in TV is not an ARMCD value of the Trial Arms (TA) dataset; a visit\
+    \ schedule that differs by arm names one of the planned arms TA describes."
+  Output_Variables:
+  - "VISITNUM"
+Source:
+  Class: "Trial Design"
+  Domain: "TV"
+  Variable: "ARMCD"
+  Plain_Text: "A populated ARMCD in Trial Visits (Planned Arm Code) is an ARMCD value\
+    \ of the Trial Arms dataset."
+  Severity: "Error"
+  Rationale: "TA holds every planned arm of the trial, so a planned arm TV names is\
+    \ one of TA's; a TV ARMCD outside TA names an arm the study does not have. TV\
+    \ leaves ARMCD empty when the visit schedule does not depend on arm (TV Assumption\
+    \ 1), and an empty ARMCD is not judged. The rule needs TA (S3). Roles: ARMCD the\
+    \ SUBJECT, read by positive leaves (2-2, gated: Exp in TV, out of scope when absent);\
+    \ TA.ARMCD the KEY of the TA set."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2103"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2103"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2103"
+        Version: "1"
+      Version: "1.0"

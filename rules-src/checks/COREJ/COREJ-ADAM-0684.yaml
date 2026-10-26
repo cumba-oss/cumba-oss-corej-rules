@@ -1,0 +1,49 @@
+Core:
+  Id: "COREJ-ADAM-0684"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an OCCDS dataset contains SMQzzNAM but not SMQzzSC\
+  \ for the same index."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+    - "MEDICAL DEVICE OCCURRENCE DATA STRUCTURE"
+Check:
+  expression: >-
+    var_exists("SMQzzNAM") and not var_exists("SMQzzSC")
+Outcome:
+  Message: "SMQzzNAM is present but SMQzzSC for the same SMQ is not; both are required\
+    \ when SMQ analysis is done."
+wildcards:
+  zz:
+    min: 1
+    max: 99
+Source:
+  Class: "OCCURRENCE DATA STRUCTURE; MEDICAL DEVICE OCCURRENCE DATA STRUCTURE"
+  Variable_or_Item: "SMQzzNAM, SMQzzSC"
+  Plain_Text: "An OCCDS dataset that includes SMQzzNAM (SMQ analysis is done) must\
+    \ also include SMQzzSC for the same index."
+  Severity: "Error"
+  Rationale: "The SMQ name identifies the query; without its scope the dataset cannot\
+    \ separate the broad from the narrow search, which is the point of the analysis."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0684"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0684"
+        Version: "1"
+      Version: "1.0"

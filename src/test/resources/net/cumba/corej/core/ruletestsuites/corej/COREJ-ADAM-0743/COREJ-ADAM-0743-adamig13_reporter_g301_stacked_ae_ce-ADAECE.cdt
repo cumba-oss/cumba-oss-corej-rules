@@ -1,0 +1,16 @@
+#!RuleTest
+#test COREJ-ADAM-0743 expect=skipped domain=ADAECE
+#note "ADaMIG 1.3 leg, G-301 FIXED (cumba-corej 13b390e2, PACK J J-b): an undeclared dataset stacked from AE and CE (each keeps its --SEQ, ADaMIG-OCCDS p. 14:7-9) is not of SubClass ADVERSE EVENT (p. 12:78-82); the detector now vetoes the undeclared ADVERSE EVENT verdict on a second domain's --SEQ (CESEQ) or a non-AE --TERM (CETERM), so the subclass-scoped rule does not reach the dataset -> SKIPPED. Was an IG-false reporter pinned violation 1 (fix lane FIX-OC); flipped 2026-10-26 by lane JB-CAT (J-b hand-over)"
+#library-ref standard=adamig version=1-3
+dataset ADAECE
+col STUDYID type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEDECOD type=Char
+col CESEQ type=Num
+col CETERM type=Char
+---
+ABC | ABC-001 | 1 | HEADACHE | Headache | |
+ABC | ABC-001 | | | | 1 | FEVER
+---

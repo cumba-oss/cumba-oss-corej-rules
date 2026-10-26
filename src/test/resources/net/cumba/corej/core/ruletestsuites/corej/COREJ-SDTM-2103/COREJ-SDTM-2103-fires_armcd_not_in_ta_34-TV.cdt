@@ -1,0 +1,38 @@
+#!RuleTest
+#test COREJ-SDTM-2103 expect=violation domain=TV
+#note "fires_armcd_not_in_ta (SDTMIG 3.4 leg): TV ARMCD C is no TA arm"
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+#expectViolationCount 1
+dataset TV label="Trial Visits"
+col STUDYID type=Char
+col DOMAIN type=Char
+col VISITNUM type=Num
+col VISIT type=Char
+col ARMCD type=Char
+col ARM type=Char
+col TVSTRL type=Char
+col TVENRL type=Char
+---
+S1 | TV | 1 | SCREEN | A | Drug A | Start of Screen Epoch | 
+S1 | TV | 2 | WEEK 1 | A | Drug A | 1 week after start of Treatment Epoch | 
+S1 | TV | 1 | SCREEN | B | Drug B | Start of Screen Epoch | 
+S1 | TV | 2 | WEEK 1 | C | Drug B | 1 week after start of Treatment Epoch | 
+---
+dataset TA label="Trial Arms"
+col STUDYID type=Char
+col DOMAIN type=Char
+col ARMCD type=Char
+col ARM type=Char
+col TAETORD type=Num
+col ETCD type=Char
+col ELEMENT type=Char
+col TABRANCH type=Char
+col TATRANS type=Char
+col EPOCH type=Char
+---
+S1 | TA | A | Drug A | 1 | SCRN | Screen | Randomized to A |  | SCREENING
+S1 | TA | A | Drug A | 2 | DRUGA | Drug A |  |  | TREATMENT
+S1 | TA | B | Drug B | 1 | SCRN | Screen | Randomized to B |  | SCREENING
+S1 | TA | B | Drug B | 2 | DRUGB | Drug B |  |  | TREATMENT
+---

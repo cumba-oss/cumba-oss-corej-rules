@@ -1,0 +1,63 @@
+Core:
+  Id: "COREJ-SDTM-2243"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a dataset contains --LNKID or --LNKGRP and no other\
+  \ domain of the study contains --LNKID or --LNKGRP."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    var_exists("--LNKID") and not var_exists("--LNKGRP") and variable_count("--LNKID") < 2 and
+    variable_count("--LNKGRP") == 0 or var_exists("--LNKGRP") and not var_exists("--LNKID") and
+    variable_count("--LNKGRP") < 2 and variable_count("--LNKID") == 0 or var_exists("--LNKID") and
+    var_exists("--LNKGRP") and variable_count("--LNKID") < 2 and variable_count("--LNKGRP") < 2
+Outcome:
+  Message: "The dataset carries --LNKID or --LNKGRP but no other domain of the study\
+    \ carries a link identifier; --LNKID and --LNKGRP link records in separate domains,\
+    \ so the related domain carries its own --LNKID or --LNKGRP."
+Source:
+  Domain: "ALL"
+  Variable: "--LNKID, --LNKGRP"
+  Plain_Text: "A dataset that carries a link identifier (--LNKID or --LNKGRP) is not\
+    \ the only domain of the study with a link identifier."
+  Severity: "Error"
+  Rationale: "A link identifier exists to link records in separate domains; one no\
+    \ other domain can match links nothing. The partner may be either variable — §\
+    4.2.6 pairs a --LNKID (one record) with a --LNKGRP (a group of records) in another\
+    \ domain, as the IG's EX/PC examples do — so the entry asks for any link variable\
+    \ elsewhere, where CG0024 asks for --LNKID only and CG0022 for --LNKGRP or a RELREC\
+    \ LNKGRP–LNKID relation: both sources would report the IG's own EXLNKID ↔ PCLNKGRP\
+    \ pairing or need RELREC to excuse it. A split family counts as one dataset. One\
+    \ finding per dataset. Roles: the study's column inventory the SUBJECT (var_exists\
+    \ / variable_count, no record read)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2243"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2243"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2243"
+        Version: "1"
+      Version: "1.0"

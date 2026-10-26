@@ -1,0 +1,76 @@
+Core:
+  Id: "COREJ-SDTM-2067"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when SSSTRESC is 'DEAD' and SSDTC is before the subject's\
+  \ DTHDTC in DM."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SS"
+Requirements:
+  Variables:
+    All:
+    - "STUDYID"
+    - "USUBJID"
+    - "SSSTRESC:C"
+    - "SSDTC"
+    - "DM.DTHDTC"
+    All_Or_None:
+    - - "STUDYID"
+      - "DM.STUDYID"
+    - - "USUBJID"
+      - "DM.USUBJID"
+  Datasets:
+  - "DM"
+Match_Datasets:
+- Name: "DM"
+  Keys:
+  - "STUDYID"
+  - "USUBJID"
+Check:
+  expression: >-
+    SSSTRESC == "DEAD" and not empty(SSDTC) and not empty(DM.DTHDTC) and date(SSDTC) <
+    date(DM.DTHDTC)
+Outcome:
+  Message: "SSSTRESC is 'DEAD' but SSDTC is before the subject's date of death (DM.DTHDTC);\
+    \ a status of DEAD is assessed on or after the death the DM record dates."
+Source:
+  Class: "Findings"
+  Domain: "SS"
+  Variable: "SSDTC"
+  Plain_Text: "Where SSSTRESC is DEAD, SSDTC is on or after the subject's DM.DTHDTC."
+  Severity: "Error"
+  Rationale: "SSDTC is the date of the status assessment and DM holds the date of\
+    \ death of a subject assessed DEAD (the assumption); an assessment cannot find\
+    \ the subject dead before the death. Partial dates compare as date() reads them.\
+    \ Roles: SSSTRESC the TRIGGER, SSDTC the SUBJECT, DM.DTHDTC the OPERAND, STUDYID/USUBJID\
+    \ the KEY (2-2). The SS examples print no DM, so the stamps are skipped."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2067"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2067"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2067"
+        Version: "1"
+      Version: "1.0"

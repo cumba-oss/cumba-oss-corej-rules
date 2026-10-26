@@ -1,0 +1,52 @@
+Core:
+  Id: "COREJ-ADAM-0680"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when SMQzzSC is populated with a value other than BROAD\
+  \ or NARROW."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+    - "MEDICAL DEVICE OCCURRENCE DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "SMQzzSC"
+Check:
+  expression: >-
+    not empty(SMQzzSC) and SMQzzSC not in ["BROAD", "NARROW"]
+Outcome:
+  Message: "SMQzzSC holds a value other than BROAD or NARROW; the SMQ search scope\
+    \ is BROAD or NARROW."
+wildcards:
+  zz:
+    min: 1
+    max: 99
+Source:
+  Class: "OCCURRENCE DATA STRUCTURE; MEDICAL DEVICE OCCURRENCE DATA STRUCTURE"
+  Variable_or_Item: "SMQzzSC"
+  Plain_Text: "A populated SMQzzSC must be BROAD or NARROW."
+  Severity: "Error"
+  Rationale: "Broad and narrow counts are built by selecting on these two values;\
+    \ any other value drops the record from both."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0680"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0680"
+        Version: "1"
+      Version: "1.0"

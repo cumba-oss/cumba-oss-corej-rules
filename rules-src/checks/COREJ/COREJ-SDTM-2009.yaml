@@ -1,0 +1,62 @@
+Core:
+  Id: "COREJ-SDTM-2009"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when ETCD is equal to 'UNPLAN' and SEUPDES is not populated."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SE"
+Requirements:
+  Variables:
+    All:
+    - "ETCD:C"
+Check:
+  expression: >-
+    ETCD == "UNPLAN" and empty(SEUPDES)
+Outcome:
+  Message: "SEUPDES is not populated for an unplanned element (ETCD is 'UNPLAN');\
+    \ SEUPDES should describe what happened to the subject during the unplanned element."
+  Message_Folded: "SEUPDES absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: SEUPDES is not populated\
+    \ for an unplanned element (ETCD is 'UNPLAN'); SEUPDES should describe what happened\
+    \ to the subject during the unplanned element."
+Source:
+  Class: "Special-Purpose"
+  Domain: "SE"
+  Variable: "SEUPDES"
+  Plain_Text: "Where ETCD is UNPLAN, SEUPDES is populated."
+  Severity: "Warning"
+  Rationale: "The code UNPLAN says only that the element was not planned; SEUPDES\
+    \ says what it was. Walked: SE Example 2 row 5 in every version. Roles: ETCD the\
+    \ TRIGGER (2-2); SEUPDES the SUBJECT (2-1: ungated, Message folded — an absent\
+    \ SEUPDES with an UNPLAN record is one dataset finding)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2009"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2009"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2009"
+        Version: "1"
+      Version: "1.0"

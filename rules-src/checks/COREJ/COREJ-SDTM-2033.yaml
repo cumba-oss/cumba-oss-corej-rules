@@ -1,0 +1,49 @@
+Core:
+  Id: "COREJ-SDTM-2033"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when SVPRESP is equal to 'Y' and VISITNUM is populated\
+  \ and is not a VISITNUM value of the Trial Visits (TV) dataset."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SV"
+Requirements:
+  Variables:
+    All:
+    - "SVPRESP:C"
+    - "VISITNUM"
+    - "TV.VISITNUM"
+  Datasets:
+  - "TV"
+Bindings:
+- name: "$tv_visitnum"
+  expression: "distinct(VISITNUM, domain=\"TV\")"
+Check:
+  expression: >-
+    SVPRESP == "Y" and not empty(VISITNUM) and VISITNUM not in $tv_visitnum
+Outcome:
+  Message: "VISITNUM is not a visit of the Trial Visits (TV) dataset although SVPRESP\
+    \ is 'Y'; a planned visit is one TV specifies."
+Source:
+  Class: "Special-Purpose"
+  Domain: "SV"
+  Variable: "VISITNUM"
+  Plain_Text: "Where SVPRESP is Y, a populated VISITNUM is a VISITNUM value of the\
+    \ Trial Visits dataset."
+  Severity: "Error"
+  Rationale: "Planned is defined as specified in the TV domain, so a planned visit\
+    \ carries a TV visit number. Roles: SVPRESP the TRIGGER (positive leaf, 2-2);\
+    \ VISITNUM the SUBJECT (2-2); TV.VISITNUM the KEY."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2033"
+        Version: "1"
+      Version: "1.0"

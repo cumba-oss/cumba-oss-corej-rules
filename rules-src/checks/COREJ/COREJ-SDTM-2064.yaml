@@ -1,0 +1,58 @@
+Core:
+  Id: "COREJ-SDTM-2064"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the MS dataset is present and the MB dataset is\
+  \ not."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MS"
+Check:
+  expression: >-
+    ds_exists("MS") and not ds_exists("MB")
+Outcome:
+  Message: "The study has an MS dataset but no MB dataset; MS holds the findings about\
+    \ the organisms identified in MB, its parent in the MB/MS domain pair."
+Source:
+  Class: "Findings"
+  Domain: "MS"
+  Variable: "MS"
+  Plain_Text: "A study that submits MS also submits MB."
+  Severity: "Error"
+  Rationale: "Every version defines MS by MB: 3.2 as the findings about the organisms\
+    \ found and submitted in MB, 3.3/3.4 as susceptibility testing on the organisms\
+    \ identified in MB; §2.6 models MB/MS as a domain pair whose parent records are\
+    \ MB. An MS without MB names organisms no dataset identifies. 3.3/3.4 add NHOID,\
+    \ which names the organism inside MS (3.3 MB Assumption 4), but the overview still\
+    \ says the organisms are those identified in MB. Walked: the 3.2 MB-MS Example\
+    \ 1–2 pair. Roles: dataset presence; the positive ds_exists(\"MS\") anchors Dataset\
+    \ sensitivity on the pinned Scope, one finding per MS dataset."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2064"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2064"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2064"
+        Version: "1"
+      Version: "1.0"

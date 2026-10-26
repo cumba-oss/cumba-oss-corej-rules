@@ -1,0 +1,61 @@
+Core:
+  Id: "COREJ-SDTM-2181"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when --TESTCD is 'OTHER'."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+Requirements:
+  Variables:
+    All:
+    - "--TESTCD"
+Check:
+  expression: >-
+    upper(--TESTCD) == "OTHER"
+Outcome:
+  Message: "--TESTCD is 'OTHER'; for a test recorded in an \"Other, specify\" field,\
+    \ --TESTCD and --TEST should hold the code and description of the test found in\
+    \ the specified text."
+Source:
+  Class: "FINDINGS"
+  Domain: "ALL"
+  Variable: "--TESTCD"
+  Plain_Text: "A test written in an \"Other, specify\" field is submitted under the\
+    \ code of the test specified, never as --TESTCD = \"OTHER\"."
+  Severity: "Warning"
+  Rationale: "\"OTHER\" is the CRF's placeholder, not a test; §4.2.7.3 sends the specified\
+    \ text to --TESTCD/--TEST. The value is compared in any letter case. Roles: --TESTCD\
+    \ the SUBJECT, gated (Variables.All, 2-1′: --TESTCD is Req in every standard Findings\
+    \ dataset of 3.2–3.4, whose absence COREJ-SDTM-0023 reports; in a custom Findings\
+    \ dataset COREJ-SDTM-2180 reports it)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2181"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2181"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2181"
+        Version: "1"
+      Version: "1.0"

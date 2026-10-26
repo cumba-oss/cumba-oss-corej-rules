@@ -1,0 +1,56 @@
+Core:
+  Id: "COREJ-ADAM-0611"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when DOSPCTDF is populated on a record and DOSEP is not."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+  Subclasses:
+    Include:
+    - "NON-COMPARTMENTAL ANALYSIS"
+Requirements:
+  Variables:
+    All:
+    - "DOSPCTDF"
+Check:
+  expression: >-
+    not empty(DOSPCTDF) and empty(DOSEP)
+Outcome:
+  Message: "DOSPCTDF is populated but DOSEP is not; DOSPCTDF is derived from DOSEP\
+    \ and DOSEA, so a populated DOSPCTDF needs DOSEP."
+  Message_Folded: "DOSEP absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: DOSPCTDF is populated but\
+    \ DOSEP is not; DOSPCTDF is derived from DOSEP and DOSEA, so a populated DOSPCTDF\
+    \ needs DOSEP."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Subclass: "NON-COMPARTMENTAL ANALYSIS"
+  Variable_or_Item: "DOSPCTDF, DOSEP"
+  Plain_Text: "On a record where DOSPCTDF (Percent Diff. Nominal vs. Actual Dose)\
+    \ is populated, DOSEP, an operand of its formula, must be populated."
+  Severity: "Error"
+  Rationale: "A dose deviation computed from a missing planned dose is not the formula's\
+    \ value (the planned dose is also its divisor); the record's deviation cannot\
+    \ be reproduced."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0611"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0611"
+        Version: "1"
+      Version: "1.0"

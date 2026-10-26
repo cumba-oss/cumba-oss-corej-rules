@@ -1,0 +1,44 @@
+Core:
+  Id: "COREJ-SDTM-2037"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when SVUPDES is populated and SVPRESP is equal to 'Y'."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SV"
+Requirements:
+  Variables:
+    All:
+    - "SVPRESP:C"
+    - "SVUPDES"
+Check:
+  expression: >-
+    not empty(SVUPDES) and SVPRESP == "Y"
+Outcome:
+  Message: "SVUPDES is populated for a planned visit (SVPRESP is 'Y'); SVUPDES describes\
+    \ an unplanned visit and is only populated for unplanned visits."
+Source:
+  Class: "Special-Purpose"
+  Domain: "SV"
+  Variable: "SVUPDES"
+  Plain_Text: "A populated SVUPDES is on a record whose SVPRESP is not Y."
+  Severity: "Error"
+  Rationale: "The SE sibling is COREJ-SDTM-2010. 3.4 marks a planned visit by SVPRESP\
+    \ = \"Y\" (SVPRESP cell), so a description of an unplanned visit on such a record\
+    \ contradicts the marker. 3.2/3.3 state no only in the SVUPDES cell (no leg there).\
+    \ Walked: SV Example 1 (row 14 alone carries SVUPDES, with SVPRESP empty). Roles:\
+    \ SVUPDES the SUBJECT (not empty, gated: R-4.11, a COREJ MUST); SVPRESP the TRIGGER\
+    \ (positive leaf, 2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2037"
+        Version: "1"
+      Version: "1.0"

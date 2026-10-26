@@ -1,0 +1,60 @@
+Core:
+  Id: "COREJ-SDTM-2143"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when QNAM is populated and is longer than 8 characters,\
+  \ starts with a number, or contains a character other than a letter, a number or\
+  \ an underscore."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SUPP--"
+Requirements:
+  Variables:
+    All:
+    - "QNAM:C"
+Check:
+  expression: >-
+    not empty(QNAM) and QNAM !~ /^[A-Za-z_][A-Za-z0-9_]{0,7}$/
+Outcome:
+  Message: "QNAM is not a valid short name; the value in QNAM cannot be longer than\
+    \ 8 characters, cannot start with a number, and cannot contain characters other\
+    \ than letters, numbers, or underscores."
+Source:
+  Domain: "SUPP--"
+  Variable: "QNAM"
+  Plain_Text: "A populated QNAM holds at most 8 characters, does not start with a\
+    \ number, and holds only letters, numbers and underscores."
+  Severity: "Error"
+  Rationale: "QNAM becomes a column name when the qualifier is merged back to its\
+    \ domain; the cell gives the three naming rules. Letters of either case are letters\
+    \ here (the source also demands upper case; the IG's §4 QNAM convention is a separate\
+    \ claim). Roles: QNAM the SUBJECT, Req, gated (2-1′)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2143"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2143"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2143"
+        Version: "1"
+      Version: "1.0"

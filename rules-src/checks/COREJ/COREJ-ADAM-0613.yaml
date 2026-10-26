@@ -1,0 +1,57 @@
+Core:
+  Id: "COREJ-ADAM-0613"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a non-compartmental analysis (NCA) dataset contains\
+  \ COHORT and COHORTN and, among the records on which both are populated, one value\
+  \ of COHORT corresponds to more than one value of COHORTN or one value of COHORTN\
+  \ to more than one value of COHORT."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+  Subclasses:
+    Include:
+    - "NON-COMPARTMENTAL ANALYSIS"
+Requirements:
+  Variables:
+    All:
+    - "COHORT"
+    - "COHORTN"
+Check:
+  expression: >-
+    has_multiple_values_for(COHORTN, COHORT) or has_multiple_values_for(COHORT, COHORTN)
+Outcome:
+  Message: "COHORT and COHORTN are not one-to-one: among the records where both are\
+    \ populated, this record's value of one corresponds to more than one value of\
+    \ the other; there must be a one-to-one mapping between COHORT and COHORTN."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Subclass: "NON-COMPARTMENTAL ANALYSIS"
+  Variable_or_Item: "COHORT, COHORTN"
+  Plain_Text: "Where an NCA dataset carries COHORT and COHORTN, each value of either\
+    \ must correspond to exactly one value of the other across the dataset, over the\
+    \ records on which both are populated."
+  Severity: "Error"
+  Rationale: "A cohort code that maps to two labels, or a label to two codes, makes\
+    \ every table by cohort disagree with the one by its code."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0613"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0613"
+        Version: "1"
+      Version: "1.0"

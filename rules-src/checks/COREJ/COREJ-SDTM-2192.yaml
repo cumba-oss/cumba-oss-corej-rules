@@ -1,0 +1,66 @@
+Core:
+  Id: "COREJ-SDTM-2192"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when --TERM is 'MULTIPLE' in an Events dataset other\
+  \ than DS."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "EVENTS"
+  Domains:
+    Exclude:
+    - "DS"
+Requirements:
+  Variables:
+    All:
+    - "--TERM"
+Check:
+  expression: >-
+    upper(--TERM) == "MULTIPLE"
+Outcome:
+  Message: "--TERM is 'MULTIPLE'; when multiple values are reported for the topic\
+    \ variable, the sponsor is expected to split them into multiple records, and the\
+    \ datasets should be in conformance with the record structures described in the\
+    \ SDTMIG."
+Source:
+  Class: "EVENTS"
+  Domain: "ALL except DS"
+  Variable: "--TERM"
+  Plain_Text: "Several events reported together are split into several records (or\
+    \ otherwise resolved), never submitted as one record whose --TERM is \"MULTIPLE\"\
+    ; Disposition is the IG's stated exception."
+  Severity: "Warning"
+  Rationale: "As COREJ-SDTM-2191, for the Events topic variable. §4.2.8.1's note —\
+    \ \"The Disposition (DS) dataset is an exception to the general rule of splitting\
+    \ multiple topic values into separate records\" — takes DS out of scope. Roles:\
+    \ --TERM the SUBJECT, gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2192"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2192"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2192"
+        Version: "1"
+      Version: "1.0"

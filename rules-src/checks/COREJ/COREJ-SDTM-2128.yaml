@@ -1,0 +1,64 @@
+Core:
+  Id: "COREJ-SDTM-2128"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when RDOMAIN is populated in CO, RELREC or a SUPP-- dataset\
+  \ and names no domain present in the study."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CO"
+    - "RELREC"
+    - "SUPP--"
+Requirements:
+  Variables:
+    All:
+    - "RDOMAIN"
+Bindings:
+- name: "$study_domains"
+  expression: "study_domains()"
+Check:
+  expression: >-
+    not empty(RDOMAIN) and RDOMAIN not in $study_domains
+Outcome:
+  Message: "RDOMAIN names a domain that is not present in the study; RDOMAIN is the\
+    \ abbreviation of the domain of the parent record(s)."
+Source:
+  Domain: "CO, RELREC, SUPP--"
+  Variable: "RDOMAIN"
+  Plain_Text: "A populated RDOMAIN in CO, RELREC or SUPP-- is the domain of submitted\
+    \ parent records: a domain present in the study."
+  Severity: "Error"
+  Rationale: "RDOMAIN points at the parent record(s); a domain that is not submitted\
+    \ holds no parent, so the relationship, the comment or the qualifier hangs on\
+    \ nothing. The study's domains are the datasets supplied to the run (study_domains()).\
+    \ Roles: RDOMAIN the SUBJECT, read by positive leaves (2-2, gated: Perm in CO;\
+    \ Req in RELREC and SUPP--)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2128"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2128"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2128"
+        Version: "1"
+      Version: "1.0"

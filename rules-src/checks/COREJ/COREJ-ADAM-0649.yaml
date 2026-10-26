@@ -1,0 +1,73 @@
+Core:
+  Id: "COREJ-ADAM-0649"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when, in an MDBDS dataset, a populated BTOXGR, BTOXGRL\
+  \ or BTOXGRH differs from ATOXGR, ATOXGRL or ATOXGRH on the record flagged ABLFL\
+  \ = 'Y' for the same subject, device (SPDEVID), parameter (PARAMCD) and baseline\
+  \ type (BASETYPE, where present), or no such record exists."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "MEDICAL DEVICE BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "ABLFL:C"
+    - "PARAMCD"
+    - "SPDEVID"
+Bindings:
+- name: "$base_atoxgr"
+  expression: "max(ATOXGR, group=[USUBJID, SPDEVID, PARAMCD, BASETYPE], filter=(ABLFL\
+    \ == \"Y\"), keep_missings=true)"
+- name: "$base_atoxgrl"
+  expression: "max(ATOXGRL, group=[USUBJID, SPDEVID, PARAMCD, BASETYPE], filter=(ABLFL\
+    \ == \"Y\"), keep_missings=true)"
+- name: "$base_atoxgrh"
+  expression: "max(ATOXGRH, group=[USUBJID, SPDEVID, PARAMCD, BASETYPE], filter=(ABLFL\
+    \ == \"Y\"), keep_missings=true)"
+- name: "$blank_atoxgr"
+  expression: "max(ATOXGR, group=[USUBJID, PARAMCD, BASETYPE], filter=(ABLFL == \"\
+    Y\" and empty(SPDEVID)), keep_missings=true)"
+- name: "$blank_atoxgrl"
+  expression: "max(ATOXGRL, group=[USUBJID, PARAMCD, BASETYPE], filter=(ABLFL == \"\
+    Y\" and empty(SPDEVID)), keep_missings=true)"
+- name: "$blank_atoxgrh"
+  expression: "max(ATOXGRH, group=[USUBJID, PARAMCD, BASETYPE], filter=(ABLFL == \"\
+    Y\" and empty(SPDEVID)), keep_missings=true)"
+Check:
+  expression: >-
+    var_exists("ATOXGR") and not empty(BTOXGR) and BTOXGR != coalesce($base_atoxgr, $blank_atoxgr)
+    or var_exists("ATOXGRL") and not empty(BTOXGRL) and BTOXGRL != coalesce($base_atoxgrl,
+    $blank_atoxgrl) or var_exists("ATOXGRH") and not empty(BTOXGRH) and BTOXGRH !=
+    coalesce($base_atoxgrh, $blank_atoxgrh)
+Outcome:
+  Message: "This baseline toxicity variable (BTOXGR, BTOXGRL or BTOXGRH) differs from\
+    \ its analysis variable (ATOXGR, ATOXGRL or ATOXGRH) on the record flagged by\
+    \ ABLFL for this subject, device, parameter and baseline type; it must carry the\
+    \ value of that baseline record."
+Source:
+  Class: "MEDICAL DEVICE BASIC DATA STRUCTURE"
+  Variable_or_Item: "BTOXGR, BTOXGRL, BTOXGRH, ATOXGR, ATOXGRL, ATOXGRH, ABLFL"
+  Plain_Text: "For a subject, device, parameter and baseline type, a populated BTOXGR,\
+    \ BTOXGRL or BTOXGRH must equal ATOXGR, ATOXGRL or ATOXGRH on the record flagged\
+    \ by ABLFL."
+  Severity: "Error"
+  Rationale: "A baseline grade taken from the other device's baseline makes every\
+    \ toxicity shift of this device wrong. ADaMIG-MD restates nothing of this constraint:\
+    \ the ground is ADaMIG 1.3's BDS text, applied to MDBDS because \"The rest of\
+    \ BDS, including the standard BDS variables, can be used as documented in the\
+    \ ADaMIG.\" (p. 9:75–76), with the subject and device as the unit of the structure\
+    \ (p. 9:74–75)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0649"
+        Version: "1"
+      Version: "1.0"

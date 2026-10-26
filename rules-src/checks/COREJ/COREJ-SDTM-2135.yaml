@@ -1,0 +1,47 @@
+Core:
+  Id: "COREJ-SDTM-2135"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a SUPP-- record whose RDOMAIN is not 'DM' has QNAM\
+  \ 'COMPLT', 'FULLSET', 'ITT', 'PPROT' or 'SAFETY'."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SUPP--"
+Requirements:
+  Variables:
+    All:
+    - "RDOMAIN:C"
+    - "QNAM:C"
+Check:
+  expression: >-
+    RDOMAIN != "DM" and QNAM in ["COMPLT", "FULLSET", "ITT", "PPROT", "SAFETY"]
+Outcome:
+  Message: "QNAM is a subject-level population flag (COMPLT, FULLSET, ITT, PPROT or\
+    \ SAFETY) on a qualifier of a domain other than DM; population flags are Supplemental\
+    \ Qualifiers to DM and placed in SUPPDM."
+  Output_Variables:
+  - "USUBJID"
+Source:
+  Domain: "SUPP--"
+  Variable: "QNAM"
+  Plain_Text: "A supplemental qualifier named COMPLT, FULLSET, ITT, PPROT or SAFETY\
+    \ — a subject-level population flag — is a qualifier of DM (RDOMAIN DM)."
+  Severity: "Error"
+  Rationale: "SDTMIG 3.2 places the population flags on DM's Supplemental Qualifiers\
+    \ only; the five standard names are the Appendix C2 codes. The same names on another\
+    \ domain's qualifiers misplace a subject-level flag. SDTMIG 3.3 and 3.4 withdraw\
+    \ the flags from SDTM altogether (COREJ-SDTM-2136). Roles: RDOMAIN a TRIGGER and\
+    \ QNAM the SUBJECT, both read by positive leaves (2-2, gated; both Req)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2135"
+        Version: "1"
+      Version: "1.0"

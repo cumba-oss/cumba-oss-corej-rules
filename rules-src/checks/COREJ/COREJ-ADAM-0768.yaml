@@ -1,0 +1,54 @@
+Core:
+  Id: "COREJ-ADAM-0768"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the SDTM AE dataset contains AEDUR but an OCCDS\
+  \ dataset of SubClass ADVERSE EVENT does not."
+Executability: "Partially Executable - Possible Overreporting"
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+  Subclasses:
+    Include:
+    - "ADVERSE EVENT"
+Requirements:
+  Variables:
+    All:
+    - "AE.AEDUR"
+Check:
+  expression: >-
+    not var_exists("AEDUR")
+Outcome:
+  Message: "AEDUR is in the SDTM AE dataset but not in this dataset; AEDUR, the collected\
+    \ duration, copied from SDTM, is required in an OCCDS dataset of SubClass ADVERSE\
+    \ EVENT whenever SDTM AE carries it."
+Source:
+  Class: "OCCURRENCE DATA STRUCTURE"
+  Subclass: "ADVERSE EVENT"
+  Variable_or_Item: "AEDUR"
+  Plain_Text: "An OCCDS dataset of SubClass ADVERSE EVENT must include AEDUR when\
+    \ the SDTM AE dataset includes AEDUR."
+  Severity: "Error"
+  Rationale: "The analysis dataset keeps the collected duration, copied from SDTM\
+    \ beside its analysis counterpart for traceability; the IG ties the column to\
+    \ its presence in the SDTM input."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0768"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0768"
+        Version: "1"
+      Version: "1.0"

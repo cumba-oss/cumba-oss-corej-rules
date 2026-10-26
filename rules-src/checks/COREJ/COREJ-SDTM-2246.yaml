@@ -1,0 +1,79 @@
+Core:
+  Id: "COREJ-SDTM-2246"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when VISITNUM is a visit of the Trial Visits dataset\
+  \ and a populated VISIT matches the VISIT of no Trial Visits record for that VISITNUM."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Exclude:
+    - "SV"
+    - "TV"
+Requirements:
+  Variables:
+    All:
+    - "VISIT"
+    - "VISITNUM"
+    - "TV.VISIT"
+    - "TV.VISITNUM"
+  Datasets:
+  - "TV"
+Bindings:
+- name: "$tv_visitnum"
+  expression: "distinct(VISITNUM, domain=\"TV\")"
+- name: "$tv_visit"
+  expression: "distinct(VISIT, domain=\"TV\", group=[VISITNUM])"
+Check:
+  expression: >-
+    not empty(VISIT) and VISITNUM in $tv_visitnum and VISIT not in $tv_visit
+Outcome:
+  Message: "VISIT matches the VISIT of no Trial Visits (TV) record for this VISITNUM;\
+    \ records whose VISITNUM appears in the Trial Visits dataset should include the\
+    \ corresponding VISIT from the Trial Visits dataset."
+Source:
+  Domain: "ALL except SV, TV"
+  Variable: "VISIT"
+  Plain_Text: "Where a record's VISITNUM is a planned visit of the Trial Visits dataset,\
+    \ its VISIT is the name TV gives that visit."
+  Severity: "Warning"
+  Rationale: "The VISIT arm of the sentence whose VISITDY arm is COREJ-SDTM-1541 (same\
+    \ reading, same shape): planned is read as VISITNUM present in TV, and the record's\
+    \ name is tested against the set of names TV gives that visit (one per arm row).\
+    \ The source's other readings of planned — SV's SVPRESP = \"Y\", or a VISIT whose\
+    \ text does not contain UNSCHEDUL / UNPLAN (CG0031-B, when SV is absent) — are\
+    \ not ported: the IG lets an unplanned visit carry any name (§4.4.5: \"individual\
+    \ values may be assigned to different unplanned visits\"), so the text test is\
+    \ not funded, and an SV-planned visit whose VISITNUM is not in TV is SV's finding\
+    \ (COREJ-SDTM-2033). FIX-GEN 2026-10-25 (R-S-GEN-B L4): SV is excluded — SV's\
+    \ own entries COREJ-SDTM-2027 (3.2, 3.3) and COREJ-SDTM-2035 (3.4) judge its VISIT\
+    \ against TV. Roles: VISIT the SUBJECT (gated, 2-2: the sentence constrains the\
+    \ values of a VISIT that is there); VISITNUM a KEY; TV's columns OPERANDs (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2246"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2246"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2246"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,77 @@
+Core:
+  Id: "COREJ-SDTM-2196"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --RFTDTC is populated and --TPTREF is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "INTERVENTIONS"
+    - "EVENTS"
+    - "FINDINGS"
+  Domains:
+    Exclude:
+    - "EC"
+    - "EG"
+    - "PR"
+    - "VS"
+    - "PP"
+Requirements:
+  Variables:
+    All:
+    - "--RFTDTC"
+Check:
+  expression: >-
+    not empty(--RFTDTC) and empty(--TPTREF)
+Outcome:
+  Message: "--RFTDTC is populated but --TPTREF is empty; --RFTDTC is the date/time\
+    \ of the fixed reference time point defined by --TPTREF, so --TPTREF must be populated\
+    \ wherever --RFTDTC is."
+  Message_Folded: "--TPTREF absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: --RFTDTC is populated\
+    \ but --TPTREF is empty; --RFTDTC is the date/time of the fixed reference time\
+    \ point defined by --TPTREF, so --TPTREF must be populated wherever --RFTDTC is."
+Source:
+  Class: "INTERVENTIONS, EVENTS, FINDINGS"
+  Domain: "ALL except EC, EG, PR, VS, PP"
+  Variable: "--TPTREF"
+  Plain_Text: "Where --RFTDTC is populated, --TPTREF is populated: --RFTDTC dates\
+    \ the reference point --TPTREF names."
+  Severity: "Error"
+  Rationale: "A date for a reference nobody named (§4.4.10: the two anchors, --TPTREF\
+    \ (text description) and --RFTDTC (the date/time)). The converse is not a rule\
+    \ (§4.4.10, \"Time points may or may not have an associated --TPTREF\"). PP is\
+    \ excluded: its RFTDTC cell does not define the date through PPTPTREF, and its\
+    \ Example 3 carries PPRFTDTC with no PPTPTREF column (COREJ-SDTM-1197). The per-domain\
+    \ instances COREJ-SDTM-0578 (EC), COREJ-SDTM-0865 (EG), COREJ-SDTM-1031 (PR),\
+    \ COREJ-SDTM-0646 (VS) keep their own rules and are related, not retired; their\
+    \ domains are excluded here. Roles: --TPTREF the SUBJECT, 2-1, ungated with Message\
+    \ folded (which carries CDISC-CG0090's presence form); --RFTDTC a TRIGGER (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2196"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2196"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2196"
+        Version: "1"
+      Version: "1.0"

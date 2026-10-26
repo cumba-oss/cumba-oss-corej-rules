@@ -1,0 +1,59 @@
+Core:
+  Id: "COREJ-SDTM-2250"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a dataset contains --TPTREF and contains none of\
+  \ --ELTM, --TPTNUM, --TPT, --STINT and --ENINT."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    var_exists("--TPTREF") and not var_exists("--ELTM") and not var_exists("--TPTNUM") and not
+    var_exists("--TPT") and not var_exists("--STINT") and not var_exists("--ENINT")
+Outcome:
+  Message: "The dataset carries --TPTREF but none of --ELTM, --TPTNUM, --TPT, --STINT\
+    \ and --ENINT; --TPTREF describes the fixed reference point those variables refer\
+    \ to, so one of them must be present."
+Source:
+  Domain: "ALL"
+  Variable: "--TPTREF"
+  Plain_Text: "A dataset that carries the time point reference --TPTREF carries at\
+    \ least one of the variables that refer to it: --ELTM, --TPTNUM, --TPT, --STINT\
+    \ or --ENINT."
+  Severity: "Error"
+  Rationale: "--TPTREF is defined by the variables that refer to it; a reference no\
+    \ variable refers to anchors nothing. --RFTDTC alone does not satisfy it: it is\
+    \ the date of the same reference (§4.4.10, \"the time-point anchors --TPTREF …\
+    \ and --RFTDTC\"). SDTMIG 3.2 names only --ELTM, --TPTNUM and --TPT; the check's\
+    \ two extra names only widen what satisfies it. One finding per dataset. Roles:\
+    \ the dataset's column list the SUBJECT, read by var_exists."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2250"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2250"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2250"
+        Version: "1"
+      Version: "1.0"

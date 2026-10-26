@@ -298,8 +298,11 @@ class IntentAbsenceOptOutLintTest
         // empty(DM.RFSTDTC)`), a flat all of
         // emptiness leaves, matches under all three readings; none of the four intent rules is
         // returned.
-        expectedCounts.put("empty/non_empty", 7);
-        expectedCounts.put("+is_missing", 7);
+        // 7/7/8 -> 8/8/9, COREJ increment unit 2026-10-26: COREJ-SDTM-2251 (`not empty(--STRF)
+        // and empty(DM.RFSTDTC)`), the same flat all of emptiness leaves as COREJ-SDTM-0162,
+        // matches under all three readings; none of the four intent rules is returned.
+        expectedCounts.put("empty/non_empty", 8);
+        expectedCounts.put("+is_missing", 8);
         // 21 → 8 at the flip (re-measured): the writer spells absence as `not var_exists(...)`,
         // which the model keeps as a structural `not`, so the all-flat-leaves shape this naive
         // reading keys on no longer matches the former exists-family carriers. The reading is a
@@ -309,7 +312,7 @@ class IntentAbsenceOptOutLintTest
         // `not empty(&DOM&SEQ) and var_exists(&DOM&.&DOM&SEQ) and empty(&DOM&.&DOM&SEQ)`, a flat
         // all of emptiness / existence leaves, so this reading now returns it too (measured: the
         // old AD0898 restored gives 6 again). None of the four intent rules is returned.
-        expectedCounts.put("+var_exists/var_not_exists", 8);
+        expectedCounts.put("+var_exists/var_not_exists", 9);
 
         Map<Set<String>, String> readings = new LinkedHashMap<>();
         readings.put(Set.of("empty", "non_empty"), "empty/non_empty");

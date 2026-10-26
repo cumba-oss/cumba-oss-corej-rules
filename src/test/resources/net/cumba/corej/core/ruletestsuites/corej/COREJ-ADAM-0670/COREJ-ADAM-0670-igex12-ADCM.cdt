@@ -1,0 +1,60 @@
+#!RuleTest
+#test COREJ-ADAM-0670 expect=noViolation domain=ADCM
+#note "IG-example stamp: scenarios/igex-bases/ADCM-1.2.body (sha256 b19fa6eb4707) — tools/stamp-igex.py; edit the base, not this file"
+# ADaMIG-OCCDS 1.1 §11.3 (Example 8: Analysis of Concomitant Medications), Table 11.3.1 Sample ADCM Data, p. 58 (variable metadata §11.2, pp. 55-57); stamped at ADaMIG 1.2 (OCCDS is core ADaM, Q60 (a); legs per Q351). Built by lane A-OC-1 2026-10-25 from the PyMuPDF table cells of p. 58 (meta PLAN-corej-coverage-increment §2.4, the ADaM stamp proof).
+# All 39 printed columns and 10 rows kept, in printed order; the Row column dropped. *DT columns written ISO (the table prints SAS date9). Two print defects normalised: row 7 TRTEDT prints 25NOV201 (rows 8-9 of the same subject print 25NOV2011) and row 4 TRTSDT prints 23JAN 2011; cells wrapped at a hyphen re-joined (2011-01- 02, MUSCULO- SKELETAL).
+# No ADSL is printed with the example: no ADSL dataset here, so a rule that joins ADSL is not exercised by this base.
+#library-ref standard=adamig version=1-2
+#runLevel Info
+dataset ADCM structure=OCCDS
+col STUDYID type=Char
+col USUBJID type=Char
+col CMSEQ type=Num
+col CMTRT type=Char
+col CMMODIFY type=Char
+col CMDECOD type=Char
+col ATC1CD type=Char
+col ATC1 type=Char
+col ATC2CD type=Char
+col ATC2 type=Char
+col ATC3CD type=Char
+col ATC3 type=Char
+col AOCCFL type=Char
+col AOCCPFL type=Char
+col AOCC01FL type=Char
+col AOCC02FL type=Char
+col AOCC03FL type=Char
+col CMINDC type=Char
+col CMDOSFRM type=Char
+col CMDOSE type=Num
+col CMDOSU type=Char
+col CMDOSFRQ type=Char
+col CMROUTE type=Char
+col CMSTDTC type=Char
+col ASTDT type=Date
+col CMENDTC type=Char
+col AENDT type=Date
+col CMENRF type=Char
+col ONTRTFL type=Char
+col PREFL type=Char
+col SAFFL type=Char
+col TRTA type=Char
+col TRTAN type=Num
+col TRTSDT type=Date
+col TRTEDT type=Date
+col AGE type=Num
+col AGEGR1 type=Char
+col SEX type=Char
+col RACE type=Char
+---
+ABC | ABC-001 | 1 | TYLENOL | TYLENOL | PARACETAMOL | N | NERVOUS SYSTEM | N02 | ANALGESICS | N02B | OTHER ANALGESICS AND ANTIPYRETICS | Y | Y | Y | Y | Y | HEADACHE | TABLET | 100 | mg | ONCE | ORAL | 2011-01-02 | 2011-01-02 | 2011-01-02 | 2011-01-02 |  |  | Y | Y | Drug A | 1 | 2011-01-23 | 2011-05-15 | 54 | <65 | M | ASIAN
+ABC | ABC-001 | 2 | TYLENOL | TYLENOL | PARACETAMOL | N | NERVOUS SYSTEM | N02 | ANALGESICS | N02B | OTHER ANALGESICS AND ANTIPYRETICS |  |  |  |  |  | HEADACHE | TABLET | 100 | mg | ONCE | ORAL | 2011-01-04 | 2011-01-04 | 2011-01-04 | 2011-01-04 |  |  | Y | Y | Drug A | 1 | 2011-01-23 | 2011-05-15 | 54 | <65 | M | ASIAN
+ABC | ABC-001 | 3 | TYLENOL | TYLENOL | PARACETAMOL | N | NERVOUS SYSTEM | N02 | ANALGESICS | N02B | OTHER ANALGESICS AND ANTIPYRETICS |  |  |  |  |  | HEADACHE | TABLET | 100 | mg | ONCE | ORAL | 2011-01-10 | 2011-01-10 | 2011-01-10 | 2011-01-10 |  |  | Y | Y | Drug A | 1 | 2011-01-23 | 2011-05-15 | 54 | <65 | M | ASIAN
+ABC | ABC-001 | 4 | TYLENOL | TYLENOL | PARACETAMOL | N | NERVOUS SYSTEM | N02 | ANALGESICS | N02B | OTHER ANALGESICS AND ANTIPYRETICS |  |  |  |  |  | HEADACHE | TABLET | 100 | mg | ONCE | ORAL | 2011-01-15 | 2011-01-15 | 2011-01-15 | 2011-01-15 |  |  | Y | Y | Drug A | 1 | 2011-01-23 | 2011-05-15 | 54 | <65 | M | ASIAN
+ABC | ABC-001 | 5 | CONTAC MS | CONTAC MS | CONTAC MS | N | NERVOUS SYSTEM | N02 | ANALGESICS | N02B | OTHER ANALGESICS AND ANTIPYRETICS |  | Y |  |  |  | COLD | TABLET | 200 | mg | ONCE | ORAL | 2011-01-17 | 2011-01-17 | 2011-01-17 | 2011-01-17 |  |  | Y | Y | Drug A | 1 | 2011-01-23 | 2011-05-15 | 54 | <65 | M | ASIAN
+ABC | ABC-001 | 6 | FLONASE | FLONASE | FLUTICASONE PROPIONATE | R | RESPIRATORY SYSTEM | R01 | NASAL PREPARATIONS | R01A | DECONGESTANTS AND OTHER NASAL PREPARATIONS FOR TOP |  | Y | Y | Y | Y | COUGH | TABLET | 50 | mg | QD | ORAL | 2009-02-01 | 2009-02-01 |  |  | ONGOING | Y | Y | Y | Drug A | 1 | 2011-01-23 | 2011-05-15 | 54 | <65 | M | ASIAN
+ABC | ABC-002 | 1 | ROBITUSSIN COUGH | ROBITUSSIN | NOVAHISTINE DMX | R | RESPIRATORY SYSTEM | R05 | COUGH AND COLD PREPARATIONS | R05FA | COUGH SUPPRESSANTS AND EXPECTORANTS, COMBINATIONS |  | Y |  | Y | Y | INFECTION | SUSPENSION | 500 | mg | QID | ORAL | 2011-03-01 | 2011-03-01 | 2011-03-15 | 2011-03-15 |  |  | Y | Y | Drug B | 2 | 2011-05-10 | 2011-11-25 | 54 | <65 | M | ASIAN
+ABC | ABC-002 | 2 | MOTRIN | MOTRIN | IBUPROFEN | M | MUSCULO-SKELETAL SYSTEM | M01 | ANTIINFLAMMATORY AND ANTIRHEUMATIC PRODUCTS | M01A | ANTIINFLAMMATORY AND ANTIRHEUMATIC PRODUCTS, NON-S |  | Y | Y | Y | Y | LEG PAIN | TABLET | 500 | mg | PRN | ORAL | 2011-05-14 | 2011-05-14 | 2011-06-01 | 2011-06-01 |  | Y |  | Y | Drug B | 2 | 2011-05-10 | 2011-11-25 | 54 | <65 | M | ASIAN
+ABC | ABC-002 | 3 | IBUPROFEN | IBUPROFEN | IBUPROFEN | M | MUSCULO-SKELETAL SYSTEM | M01 | ANTIINFLAMMATORY AND ANTIRHEUMATIC PRODUCTS | M01A | ANTIINFLAMMATORY AND ANTIRHEUMATIC PRODUCTS, NON-S |  |  |  |  |  | ARTHRITIS | TABLET | 250 | mg | QD | ORAL | 2011-06-10 | 2011-06-10 |  |  | ONGOING | Y |  | Y | Drug B | 2 | 2011-05-10 | 2011-11-25 | 54 | <65 | M | ASIAN
+ABC | ABC-003 | 1 | ZOLLOFT | ZOLOFT | SERTRALIN | N | NERVOUS SYSTEM | N06 | PSYCHOANALEPTICS | N06A | ANTIDEPRESSANTS |  | Y | Y | Y | Y | ANXIETY | TABLET | 50 | mg | QD | ORAL | 2001-03 |  |  |  | ONGOING | Y | Y | Y | Drug A | 1 | 2011-06-16 | 2012-01-03 | 54 | <65 | M | ASIAN
+---

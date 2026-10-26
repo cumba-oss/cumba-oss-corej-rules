@@ -114,7 +114,11 @@ class WildcardUniversalAbsenceLintTest
     // ⚑ 138 -> 140 (same round, catalog queue T14): PMDA-AD0012 (var_exists("*FN")) and
     // PMDA-AD1011 (var_exists("*N") / var_exists("*C")) now test the pair at column level; each
     // carries the positive anchor this test checks.
-    private static final int EXPECTED_PRESENCE_TEMPLATE_RULES = 170; // 140 -> 170, COREJ landing
+    // ⚑ 170 -> 179, COREJ increment unit (PLAN-corej-coverage-increment phase 1, 2026-10-26): nine
+    // OCCDS rules test a presence template (WildcardExpander's classification) - COREJ-ADAM-0682,
+    // 0684, 0709 (SMQzz*), 0688 (SEVGRy*), 0691 (RELGRy*), 0693, 0694 (TOXGGRy* / TOXGGy*), 0777
+    // (ATCy), 0778 (ATCyCD); each has a positive anchor (the assertion above stayed green).
+    private static final int EXPECTED_PRESENCE_TEMPLATE_RULES = 179; // 140 -> 170, COREJ landing
                                                                      // 2026-10-25: 30 COREJ
                                                                      // presence-template rules
 

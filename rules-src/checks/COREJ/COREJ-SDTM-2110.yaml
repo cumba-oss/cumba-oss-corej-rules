@@ -1,0 +1,62 @@
+Core:
+  Id: "COREJ-SDTM-2110"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when two or more records of the Trial Inclusion/Exclusion\
+  \ Criteria (TI) dataset with the same TIVERS have the same IETESTCD."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TI"
+Requirements:
+  Variables:
+    All:
+    - "IETESTCD"
+    - "TIVERS"
+Check:
+  expression: >-
+    not is_unique_set([TIVERS, IETESTCD])
+Outcome:
+  Message: "Another TI record of this criteria version (TIVERS) has the same IETESTCD;\
+    \ each version is one complete set of criteria with one record per criterion."
+Source:
+  Class: "Trial Design"
+  Domain: "TI"
+  Variable: "IETESTCD"
+  Plain_Text: "Within one version of the criteria (TIVERS), no two TI records carry\
+    \ the same IETESTCD."
+  Severity: "Error"
+  Rationale: "Each version (TIVERS) is one complete set of criteria, and a set holds\
+    \ each criterion once (One record per I/E criterion); a changed criterion takes\
+    \ a new IETESTCD (Assumption 3). TI Example 1 repeats INCL01 and EXCL01 across\
+    \ versions 1 and 2.2 — silent, since the pair (TIVERS, IETESTCD) differs. Roles:\
+    \ IETESTCD the SUBJECT (Req, gated, 2-1′); TIVERS the KEY, gated (Perm; an absent\
+    \ TIVERS is COREJ-SDTM-2109's case, 2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2110"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2110"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2110"
+        Version: "1"
+      Version: "1.0"

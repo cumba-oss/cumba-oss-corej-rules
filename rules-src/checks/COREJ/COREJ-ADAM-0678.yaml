@@ -1,0 +1,60 @@
+Core:
+  Id: "COREJ-ADAM-0678"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when SMQzzNAM is populated on a record and SMQzzSC of\
+  \ the same index is empty."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+    - "MEDICAL DEVICE OCCURRENCE DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "SMQzzNAM"
+    - "SMQzzSC"
+Check:
+  expression: >-
+    not empty(SMQzzNAM) and empty(SMQzzSC)
+Outcome:
+  Message: "SMQzzNAM is populated on this record but SMQzzSC is empty; a term that\
+    \ is in the SMQ meets its search criteria, so its scope (BROAD or NARROW) is expected."
+  Message_Folded: "SMQzzSC not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: SMQzzNAM is populated on this record\
+    \ but SMQzzSC is empty; a term that is in the SMQ meets its search criteria, so\
+    \ its scope (BROAD or NARROW) is expected."
+wildcards:
+  zz:
+    min: 1
+    max: 99
+Source:
+  Class: "OCCURRENCE DATA STRUCTURE; MEDICAL DEVICE OCCURRENCE DATA STRUCTURE"
+  Variable_or_Item: "SMQzzNAM, SMQzzSC"
+  Plain_Text: "Where an OCCDS dataset carries SMQzzNAM and SMQzzSC, a record whose\
+    \ SMQzzNAM is populated must have SMQzzSC populated."
+  Severity: "Warning"
+  Rationale: "The name is blank exactly for terms outside the SMQ and the scope empty\
+    \ exactly for terms that do not meet its criteria; a term inside the SMQ with\
+    \ no scope cannot be counted under either the broad or the narrow search."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0678"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0678"
+        Version: "1"
+      Version: "1.0"

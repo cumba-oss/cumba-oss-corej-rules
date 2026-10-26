@@ -1,0 +1,31 @@
+#!RuleTest
+#test COREJ-SDTM-2145 expect=violation domain=SUPPAE
+#note "FIX-L 2026-10-25 (confirmation look L-2; moved from COREJ-SDTM-2139 silent_model_variable_not_read_32, re-pinned): fires_model_variable (SDTMIG 3.2 leg): QNAM AESCAN is an SDTM v1.4 Events variable (--SCAN) the AE parent does not submit; the 3.2 narrowing is lifted, so the v1.4 model roster reports it; pin derived from the Check and the store roster (products/models/sdtm/1-4.json carries --SCAN) before the run"
+#library-ref standard=sdtmig version=3-2
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset SUPPAE class=RELATIONSHIP
+col STUDYID type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col IDVAR type=Char
+col IDVARVAL type=Char
+col QNAM type=Char
+col QLABEL type=Char
+col QVAL type=Char
+col QORIG type=Char
+col QEVAL type=Char
+---
+S1 | AE | 101 | AESEQ | 5 | AESCAN | Involves Cancer | Y | CRF | 
+---
+dataset AE label="Adverse Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+---
+S1 | AE | 101 | 5 | HEADACHE
+S1 | AE | 101 | 6 | NAUSEA
+---

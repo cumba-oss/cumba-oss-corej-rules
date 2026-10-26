@@ -1,0 +1,59 @@
+Core:
+  Id: "COREJ-SDTM-2004"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when ETCD is equal to 'UNPLAN' and ELEMENT is populated."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SE"
+Requirements:
+  Variables:
+    All:
+    - "ETCD:C"
+    - "ELEMENT"
+Check:
+  expression: >-
+    ETCD == "UNPLAN" and not empty(ELEMENT)
+Outcome:
+  Message: "ELEMENT is populated for an unplanned element (ETCD is 'UNPLAN'); an unplanned\
+    \ element has no element name, and ELEMENT should be empty."
+Source:
+  Class: "Special-Purpose"
+  Domain: "SE"
+  Variable: "ELEMENT"
+  Plain_Text: "Where ETCD is UNPLAN, ELEMENT is not populated."
+  Severity: "Warning"
+  Rationale: "An unplanned element is none of TE's elements, so it has no element\
+    \ name; its description goes in SEUPDES. Roles: ETCD the TRIGGER (positive leaf,\
+    \ 2-2); ELEMENT the SUBJECT, read by not empty, gated (R-4.11, a COREJ MUST: an\
+    \ absent ELEMENT SKIPs visibly)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2004"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2004"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2004"
+        Version: "1"
+      Version: "1.0"

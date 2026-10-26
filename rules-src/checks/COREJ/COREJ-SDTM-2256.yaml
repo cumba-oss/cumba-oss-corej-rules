@@ -1,0 +1,55 @@
+Core:
+  Id: "COREJ-SDTM-2256"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the Demographics (DM) dataset is not present in\
+  \ the study."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    not ds_exists("DM")
+Outcome:
+  Message: "The study has no Demographics (DM) dataset; each study must include the\
+    \ Demographics domain, the parent domain of all other observations for subjects."
+Source:
+  Domain: "ALL"
+  Variable: "DM"
+  Plain_Text: "Every study submits the Demographics (DM) dataset."
+  Severity: "Error"
+  Rationale: "The SDTM model makes Demographics the one set of observations every\
+    \ study must include; SDTMIG 3.3's model, v1.7, carries the same must (its quotable\
+    \ prefix grounds the 3.3 leg; FIX-GEN, R-S-GEN-B L3), and the IG makes DM the\
+    \ parent of all other observations. A study-level check: the generator's rule\
+    \ for a ds_exists()-only Check is Domains: [ALL] (S-GEN-A lesson 2), so each dataset\
+    \ of a study without DM reports it. Roles: dataset presence."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2256"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2256"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2256"
+        Version: "1"
+      Version: "1.0"

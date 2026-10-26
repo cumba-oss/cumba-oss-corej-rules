@@ -1,0 +1,68 @@
+Core:
+  Id: "COREJ-SDTM-2129"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when IDVAR is populated, RDOMAIN names a domain present\
+  \ in the study, and that dataset has no variable named by IDVAR."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CO"
+    - "RELREC"
+    - "SUPP--"
+Requirements:
+  Variables:
+    All:
+    - "RDOMAIN"
+    - "IDVAR"
+Bindings:
+- name: "$study_domains"
+  expression: "study_domains()"
+- name: "$rdomain_variables"
+  expression: "referenced_dataset_variables(RDOMAIN)"
+- name: "$rdomain_variables_upper"
+  expression: "upper($rdomain_variables)"
+Check:
+  expression: >-
+    not empty(IDVAR) and RDOMAIN in $study_domains and upper(IDVAR) not in
+    upper($rdomain_variables_upper)
+Outcome:
+  Message: "IDVAR names a variable that the parent dataset (RDOMAIN) does not have;\
+    \ IDVAR is the identifying variable in the parent dataset."
+Source:
+  Domain: "CO, RELREC, SUPP--"
+  Variable: "IDVAR"
+  Plain_Text: "A populated IDVAR names a variable of the dataset RDOMAIN names."
+  Severity: "Error"
+  Rationale: "IDVAR is a variable in the parent dataset; a name the parent lacks identifies\
+    \ no record. Only a parent present in the study is read (a missing parent is COREJ-SDTM-2128's\
+    \ finding). Names are compared ignoring case. Roles: IDVAR the SUBJECT and RDOMAIN\
+    \ an OPERAND, both read by positive leaves (2-2, gated)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2129"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2129"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2129"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,52 @@
+Core:
+  Id: "COREJ-ADAM-0607"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a non-compartmental analysis (NCA) dataset contains\
+  \ ADOSEDUR but neither NDOSEDUR nor DOSEDURU."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+  Subclasses:
+    Include:
+    - "NON-COMPARTMENTAL ANALYSIS"
+Requirements:
+  Variables:
+    All:
+    - "ADOSEDUR"
+Check:
+  expression: >-
+    not var_exists("NDOSEDUR") and not var_exists("DOSEDURU")
+Outcome:
+  Message: "ADOSEDUR is present but neither NDOSEDUR nor DOSEDURU is; when ADOSEDUR\
+    \ is present, NDOSEDUR and/or DOSEDURU must also be included in the dataset."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Subclass: "NON-COMPARTMENTAL ANALYSIS"
+  Variable_or_Item: "ADOSEDUR, NDOSEDUR, DOSEDURU"
+  Plain_Text: "An NCA dataset that contains ADOSEDUR must also contain NDOSEDUR, DOSEDURU,\
+    \ or both."
+  Severity: "Error"
+  Rationale: "An actual dose duration is read against the nominal duration or in its\
+    \ unit; with neither the value cannot be interpreted."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0607"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0607"
+        Version: "1"
+      Version: "1.0"

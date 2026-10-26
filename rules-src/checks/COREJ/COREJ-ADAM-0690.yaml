@@ -1,0 +1,44 @@
+Core:
+  Id: "COREJ-ADAM-0690"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an OCCDS dataset contains ARELN but does not contain\
+  \ AREL."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+    - "MEDICAL DEVICE OCCURRENCE DATA STRUCTURE"
+Check:
+  expression: >-
+    var_exists("ARELN") and not var_exists("AREL")
+Outcome:
+  Message: "ARELN is present but AREL is absent; ARELN, the numeric representation\
+    \ of AREL, may be included only together with AREL."
+Source:
+  Class: "OCCURRENCE DATA STRUCTURE; MEDICAL DEVICE OCCURRENCE DATA STRUCTURE"
+  Variable_or_Item: "ARELN, AREL"
+  Plain_Text: "An OCCDS dataset must not contain ARELN unless it also contains AREL."
+  Severity: "Error"
+  Rationale: "ARELN only re-expresses AREL; without AREL its values have nothing to\
+    \ represent."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0690"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0690"
+        Version: "1"
+      Version: "1.0"

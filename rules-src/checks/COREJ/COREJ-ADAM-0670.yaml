@@ -1,0 +1,46 @@
+Core:
+  Id: "COREJ-ADAM-0670"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an OCCDS dataset contains PARAM, AVAL or AVALC."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+    - "MEDICAL DEVICE OCCURRENCE DATA STRUCTURE"
+Check:
+  expression: >-
+    upper(varname()) in ["PARAM", "AVAL", "AVALC"]
+Outcome:
+  Message: "This OCCDS dataset contains a BDS variable (PARAM, AVAL or AVALC); the\
+    \ occurrence data structure has no PARAM and no AVAL, and AVAL and AVALC are not\
+    \ applicable to OCCDS."
+Source:
+  Class: "OCCURRENCE DATA STRUCTURE; MEDICAL DEVICE OCCURRENCE DATA STRUCTURE"
+  Variable_or_Item: "PARAM, AVAL, AVALC"
+  Plain_Text: "An OCCDS dataset does not carry the BDS parameter and analysis-value\
+    \ variables PARAM, AVAL or AVALC."
+  Severity: "Error"
+  Rationale: "A parameter or analysis value makes the dataset a BDS one in every consumer\
+    \ that tells the structures apart by column; an OCCDS dataset counts occurrences,\
+    \ it does not hold one analysed value per parameter."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0670"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0670"
+        Version: "1"
+      Version: "1.0"

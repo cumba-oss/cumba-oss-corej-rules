@@ -1,0 +1,28 @@
+#!RuleTest
+#test COREJ-SDTM-2123 expect=violation domain=CO
+#note "FIX-TS 2026-10-25: fold_rdomain_absent (SDTMIG 3.4 leg): no RDOMAIN column, two records populate IDVARVAL: one folded finding; pin derived before the run"
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+#expectViolationCount 1
+dataset CO label="Comments"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col COSEQ type=Num
+col IDVAR type=Char
+col IDVARVAL type=Char
+col COVAL type=Char
+---
+S1 | CO | 101 | 1 | AESEQ | 5 | Comment one
+S1 | CO | 101 | 2 | AESEQ | 6 | Comment two
+---
+dataset AE label="Adverse Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+---
+S1 | AE | 101 | 5 | HEADACHE
+S1 | AE | 101 | 6 | NAUSEA
+---

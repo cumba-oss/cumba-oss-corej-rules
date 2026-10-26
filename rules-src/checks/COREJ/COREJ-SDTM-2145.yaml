@@ -1,0 +1,87 @@
+Core:
+  Id: "COREJ-SDTM-2145"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when QNAM equals, ignoring case, the name of a variable\
+  \ of the parent dataset named by RDOMAIN or of a variable the SDTM model defines\
+  \ for that parent domain."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SUPP--"
+Requirements:
+  Variables:
+    All:
+    - "RDOMAIN"
+    - "QNAM"
+Bindings:
+- name: "$rdomain_variables_upper"
+  expression: "upper(referenced_dataset_variables(RDOMAIN))"
+- name: "$parent_model_variables"
+  expression: "get_parent_model_column_order(RDOMAIN)"
+- name: "$parent_model_upper"
+  expression: "upper($parent_model_variables)"
+Check:
+  expression: >-
+    not empty(QNAM) and (upper(QNAM) in upper($rdomain_variables_upper) or upper(QNAM) in
+    upper($parent_model_upper))
+Outcome:
+  Message: "QNAM is the name of a variable of the parent dataset (RDOMAIN) or of its\
+    \ SDTM model; a supplemental qualifier holds a non-standard variable, and a value\
+    \ of a standard variable belongs in that variable."
+  Output_Variables:
+  - "USUBJID"
+Source:
+  Domain: "SUPP--"
+  Variable: "QNAM"
+  Plain_Text: "A supplemental qualifier is a non-standard variable, so its name (QNAM)\
+    \ is neither the name of a variable the parent dataset has nor the name of a variable\
+    \ the SDTM model defines for the parent domain."
+  Severity: "Error"
+  Rationale: "A QNAM named after a standard variable of the parent's model (AESCAN\
+    \ beside a 3.4 AE that omits the Perm AESCAN) records a standard variable as non-standard.\
+    \ The parent model roster is get_parent_model_column_order(RDOMAIN) — per record,\
+    \ the SDTM model column order of the dataset RDOMAIN names (the parent dataset\
+    \ of that exact name, else its split members, model orders unioned); the submitted\
+    \ columns are read as well (referenced_dataset_variables), so a sponsor variable\
+    \ the parent carries is caught too (the SEND COREJ-SEND-0317 shape). A SUPP--\
+    \ dataset none of whose parents is submitted, or a run without the CDISC Library,\
+    \ skips (the function's no-parent / no-Library arm); a record whose own parent\
+    \ is blank or unknown reads the empty list and is silent. One Check, the ground\
+    \ per version (FIX-L 2026-10-25, L-2): the roster is the model version the IG\
+    \ version names in the store — SDTMIG 3.2 → SDTM v1.4, 3.3 → v1.7, 3.4 → v2.0.\
+    \ The Appendix C2 name code --CLSIG (3.2 p. 381:36, 3.3 p. 420:33) is no variable\
+    \ of v1.4 or v1.7, so an EGCLSIG / LBCLSIG / OECLSIG qualifier is silent at 3.2\
+    \ and 3.3 (the 3.3 SUPPEG, SUPPLB and SUPPOE examples are walked); SDTMIG 3.4\
+    \ \"Promoted the concept --CLSIG to an SDTM variable\" (3.4 p. 454:27, v2.0 carries\
+    \ it), so there it is a standard variable and the qualifier fires. The former\
+    \ 3.2-only sister COREJ-SDTM-2139 is folded in. Roles: QNAM the SUBJECT and RDOMAIN\
+    \ an OPERAND, both read by positive leaves (2-2, gated)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2145"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2145"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2145"
+        Version: "1"
+      Version: "1.0"

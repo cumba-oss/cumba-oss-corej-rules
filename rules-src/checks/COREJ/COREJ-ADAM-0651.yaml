@@ -1,0 +1,54 @@
+Core:
+  Id: "COREJ-ADAM-0651"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a record of an MDBDS dataset has ABLFL equal to\
+  \ 'Y' and another record of the same subject, device (SPDEVID), parameter (PARAMCD)\
+  \ and baseline type (BASETYPE, where present) is also flagged, which is either a\
+  \ duplicated flag or a second definition of baseline that needs BASETYPE."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "MEDICAL DEVICE BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "ABLFL:C"
+    - "PARAMCD"
+    - "SPDEVID"
+Bindings:
+- name: "$ablfl_y_count"
+  expression: "record_count(group=[USUBJID, SPDEVID, PARAMCD, BASETYPE], filter=(ABLFL\
+    \ == \"Y\"), keep_missings=true)"
+Check:
+  expression: >-
+    ABLFL == "Y" and $ablfl_y_count > 1
+Outcome:
+  Message: "More than one record of this subject, device, parameter and baseline type\
+    \ is flagged ABLFL = 'Y'; either a baseline flag is duplicated and all but one\
+    \ must be removed, or baseline is defined more than one way and BASETYPE is required\
+    \ to distinguish the definitions."
+Source:
+  Class: "MEDICAL DEVICE BASIC DATA STRUCTURE"
+  Variable_or_Item: "ABLFL"
+  Plain_Text: "For a subject, device, parameter and baseline type, at most one record\
+    \ may have ABLFL = Y."
+  Severity: "Error"
+  Rationale: "Two flagged records for one baseline make the derivation of BASE ambiguous\
+    \ without either being detectably wrong. ADaMIG-MD restates nothing of this constraint:\
+    \ the ground is ADaMIG 1.3's BDS text, applied to MDBDS because \"The rest of\
+    \ BDS, including the standard BDS variables, can be used as documented in the\
+    \ ADaMIG.\" (p. 9:75–76), with the subject and device as the unit of the structure\
+    \ (p. 9:74–75)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0651"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,52 @@
+Core:
+  Id: "COREJ-SDTM-2187"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when RSCAT is a clinical classification instrument and\
+  \ RSEVAL or RSEVALID is populated."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RS"
+Requirements:
+  Variables:
+    All:
+    - "RSCAT"
+Bindings:
+- name: "$cc_categories"
+  expression: "codelist_terms(codelists=[\"CCCAT\"], level=\"term\", returntype=\"\
+    value\")"
+Check:
+  expression: >-
+    RSCAT in $cc_categories and (not empty(RSEVAL) or not empty(RSEVALID))
+Outcome:
+  Message: "RSEVAL or RSEVALID is populated on a clinical classification record (RSCAT\
+    \ is a clinical classification instrument); --EVAL and --EVALID must not be used\
+    \ to model QRS data."
+Source:
+  Class: "Findings"
+  Domain: "RS"
+  Variable: "RSEVAL, RSEVALID"
+  Plain_Text: "An RS record of the clinical-classifications use case (its RSCAT names\
+    \ a clinical classification instrument) carries no evaluator in RSEVAL or RSEVALID."
+  Severity: "Error"
+  Rationale: "RS holds two use cases; the QRS shared assumptions apply to the clinical-classifications\
+    \ one only (p. 337:4–5, \"… as well as the Clinical Classifications use case of\
+    \ the RS domain (not the Disease Response use case of RS)\"). The instrument is\
+    \ named in RSCAT (Assumption 1), so a record is of that use case when RSCAT is\
+    \ a term of the bound clinical-classification category codelist (CCCAT); with\
+    \ no CT bound the rule cannot tell the use cases apart and stays silent (Q·bound\
+    \ CT only). Roles: RSEVAL, RSEVALID the SUBJECTs read by positive leaves (2-2:\
+    \ an absent column is no use); RSCAT a KEY, gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2187"
+        Version: "1"
+      Version: "1.0"

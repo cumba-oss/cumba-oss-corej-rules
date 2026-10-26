@@ -1,0 +1,65 @@
+Core:
+  Id: "COREJ-SDTM-2006"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when SEENDTC is populated and is not equal to SESTDTC\
+  \ of the subject's next element (in SESEQ order)."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SE"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "SESEQ"
+    - "SESTDTC"
+    - "SEENDTC"
+Check:
+  expression: >-
+    not has_next_corresponding_record(SEENDTC, SESTDTC, by=SESEQ, keep_missings=false,
+    within=USUBJID)
+Outcome:
+  Message: "SEENDTC is not equal to SESTDTC of the subject's next element; elements\
+    \ have no gaps, so an element ends when the next one starts."
+Source:
+  Class: "Special-Purpose"
+  Domain: "SE"
+  Variable: "SEENDTC"
+  Plain_Text: "Within a subject, a populated SEENDTC equals the SESTDTC of the next\
+    \ element in SESEQ order."
+  Severity: "Warning"
+  Rationale: "Elements tile the subject's time in the trial: one ends where the next\
+    \ starts. The next element is the next by SESEQ, which Assumption 5 makes chronological\
+    \ (COREJ-SDTM-2003 reports a SESEQ out of order). An empty SEENDTC is COREJ-SDTM-2007's\
+    \ finding, not this rule's. Walked: both SE examples, every version. Roles: SEENDTC\
+    \ the SUBJECT, SESTDTC the OPERAND, USUBJID/SESEQ the KEY and order (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2006"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2006"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2006"
+        Version: "1"
+      Version: "1.0"

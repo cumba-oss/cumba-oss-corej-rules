@@ -1,0 +1,54 @@
+Core:
+  Id: "COREJ-SDTM-2028"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when SVUPDES is populated, marking an unplanned visit,\
+  \ and VISITDY is populated."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SV"
+Requirements:
+  Variables:
+    All:
+    - "SVUPDES"
+    - "VISITDY"
+Check:
+  expression: >-
+    not empty(SVUPDES) and not empty(VISITDY)
+Outcome:
+  Message: "VISITDY is populated for an unplanned visit (SVUPDES is populated); VISITDY\
+    \ is the planned study day of a visit and should not be populated for an unplanned\
+    \ one."
+Source:
+  Class: "Special-Purpose"
+  Domain: "SV"
+  Variable: "VISITDY"
+  Plain_Text: "An SV record with SVUPDES populated has VISITDY not populated."
+  Severity: "Warning"
+  Rationale: "An unplanned visit has no planned day. Two sentences of the same version\
+    \ state it: the SV assumption (should not) and the general visit text (must not).\
+    \ The most specific statement governs (Q20 (b)); Q134 only breaks a tie, and there\
+    \ is none. Walked: SV Example row 5 (VISITDY empty). Roles: SVUPDES the TRIGGER,\
+    \ VISITDY the SUBJECT, both read by not empty, gated (R-4.11, a COREJ MUST)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2028"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2028"
+        Version: "1"
+      Version: "1.0"

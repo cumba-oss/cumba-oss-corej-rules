@@ -1,0 +1,59 @@
+Core:
+  Id: "COREJ-ADAM-0704"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an OCCDS dataset contains TOXGGy and TOXGGyN and,\
+  \ among the records on which both are populated, one value of TOXGGy corresponds\
+  \ to more than one value of TOXGGyN or one value of TOXGGyN to more than one value\
+  \ of TOXGGy."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+    - "MEDICAL DEVICE OCCURRENCE DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "TOXGGy"
+    - "TOXGGyN"
+Check:
+  expression: >-
+    has_multiple_values_for(TOXGGyN, TOXGGy) or has_multiple_values_for(TOXGGy, TOXGGyN)
+Outcome:
+  Message: "TOXGGy and TOXGGyN are not one-to-one: among the records where both are\
+    \ populated, this record's value of one corresponds to more than one value of\
+    \ the other; TOXGGyN is the numeric coding of TOXGGy, one code per value."
+wildcards:
+  "y":
+    min: 10
+    max: 99
+Source:
+  Class: "OCCURRENCE DATA STRUCTURE; MEDICAL DEVICE OCCURRENCE DATA STRUCTURE"
+  Variable_or_Item: "TOXGGy, TOXGGyN"
+  Plain_Text: "Where an OCCDS dataset carries TOXGGy and TOXGGyN for the same index,\
+    \ each value of either must correspond to exactly one value of the other across\
+    \ the dataset, over the records on which both are populated."
+  Severity: "Error"
+  Rationale: "TOXGGyN is the numeric coding of TOXGGy; a value with two codes, or\
+    \ a code with two values, makes every table sorted or modelled by one of them\
+    \ disagree with the other."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0704"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0704"
+        Version: "1"
+      Version: "1.0"

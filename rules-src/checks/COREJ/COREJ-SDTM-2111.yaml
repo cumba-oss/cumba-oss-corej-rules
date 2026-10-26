@@ -1,0 +1,62 @@
+Core:
+  Id: "COREJ-SDTM-2111"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when IESCAT is populated in the Trial Inclusion/Exclusion\
+  \ Criteria (TI) dataset and equals IECAT."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TI"
+Requirements:
+  Variables:
+    All:
+    - "IESCAT"
+    - "IECAT"
+Check:
+  expression: >-
+    not empty(IESCAT) and IESCAT == IECAT
+Outcome:
+  Message: "IESCAT has the same value as IECAT; IESCAT is a further categorization\
+    \ of the criterion (for example MAJOR, MINOR) and does not repeat the category."
+  Output_Variables:
+  - "IETESTCD"
+Source:
+  Class: "Trial Design"
+  Domain: "TI"
+  Variable: "IESCAT"
+  Plain_Text: "A populated IESCAT in TI is a further categorization of the criterion,\
+    \ so it differs from IECAT."
+  Severity: "Error"
+  Rationale: "A subcategory equal to its category categorizes nothing further; the\
+    \ IG's examples (MAJOR, MINOR) sit beside the IECAT terms INCLUSION / EXCLUSION.\
+    \ Literal equality is the one observable form. Roles: IESCAT the SUBJECT (Perm,\
+    \ gated: a positive leaf, 2-2), IECAT an OPERAND (Req, gated, 2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2111"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2111"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2111"
+        Version: "1"
+      Version: "1.0"

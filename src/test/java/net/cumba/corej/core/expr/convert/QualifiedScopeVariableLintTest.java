@@ -126,7 +126,14 @@ class QualifiedScopeVariableLintTest
             // 0204-B + 0205-B) carry the same gate - POOLDEF.POOLID in
             // Requirements.Variables.All with None [EX.POOLID] - and never read POOLDEF
             "COREJ-SEND-3932|POOLDEF.POOLID", "COREJ-SEND-3933|POOLDEF.POOLID",
-            "COREJ-SEND-3934|POOLDEF.POOLID");
+            "COREJ-SEND-3934|POOLDEF.POOLID",
+            // COREJ increment unit (PLAN-corej-coverage-increment phase 1, 2026-10-26): the COREJ
+            // twins of CDISC-AD0641 - AD0645 (catalog adam/OCCDS.md Equivalences, "the same
+            // requirement and check") gate the SDTM AE column the same way - AE.X in
+            // Requirements.Variables.All, the Check var_exists("X") on the ADaM dataset - and
+            // resolve AE through the library, never a declared dataset (R-4.12, as AD0643)
+            "COREJ-ADAM-0766|AE.AESTDY", "COREJ-ADAM-0767|AE.AEENDY", "COREJ-ADAM-0768|AE.AEDUR",
+            "COREJ-ADAM-0769|AE.AESEV", "COREJ-ADAM-0770|AE.AETOXGR");
 
     @Test
     void qualifiedScopeVariableEntriesAreWellFormed() throws Exception

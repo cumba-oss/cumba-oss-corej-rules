@@ -1,0 +1,67 @@
+Core:
+  Id: "COREJ-SDTM-2255"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable of a custom domain has a populated label,\
+  \ other than its standard label, in which a word other than an article, preposition\
+  \ or conjunction does not begin with a capital letter."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Bindings:
+- name: "$domain_is_custom"
+  expression: "domain_is_custom()"
+Check:
+  expression: >-
+    $domain_is_custom == true and not empty(var_label()) and (empty(var_label("LIBRARY")) or
+    var_label() != var_label("LIBRARY")) and var_label() !~
+    /^\\s*[A-Z]\\S*(\\s+(a|an|the|and|or|nor|but|for|so|yet|about|above|across|after|against|along|amid|among|around|as|at|before|behind|below|beneath|beside|between|beyond|by|concerning|despite|down|during|except|following|from|inside|into|in|like|near|onto|on|outside|out|over|of|off|past|per|regarding|since|than|throughout|through|till|toward|towards|to|underneath|under|until|unto|upon|up|versus|via|within|without|with|if|while|whereas|because|unless|although|though|when|where|whether|once|and\/or|vs\\.|w\/|\\([^)]*\\)|[a-z]+[A-Z]\\S*|[0-9]\\S*|[A-Z]\\S*))*\\s*$/
+Outcome:
+  Message: "The variable label is not in title case; labels capitalize the first letter\
+    \ of every word except for articles, prepositions and conjunctions."
+Source:
+  Domain: "ALL"
+  Variable: "every variable of the dataset"
+  Plain_Text: "Every variable label of a sponsor-defined (custom) domain capitalizes\
+    \ the first letter of every word except articles, prepositions and conjunctions."
+  Severity: "Error"
+  Rationale: "The instruction is a step of Creating a New Domain (adjust the labels\
+    \ of the variables to the new domain, then use title case for all labels), so\
+    \ the entry reaches custom domains; a standard domain's labels are the IG's own\
+    \ (COREJ-SDTM-2252, 3.2). A label equal to the library's is not judged (the source's\
+    \ exemption), nor an empty label. FIX-GEN 2026-10-25 (R-S-GEN-B M1): wrong — SDTMIG\
+    \ 3.2 carries it as step g (p. 16:38–40), so the entry binds 3.2 too. The word\
+    \ test is the source's pattern: the first word capitalized, every later word an\
+    \ article, preposition or conjunction, a parenthesis, a word with an inner capital,\
+    \ or a capitalized word — and (FIX-GEN, R-S-GEN-B L6) a word that begins with\
+    \ a digit (Grade 3 Event), which has no letter to capitalize. Roles: the variable\
+    \ label the SUBJECT (metadata)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2255"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2255"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2255"
+        Version: "1"
+      Version: "1.0"

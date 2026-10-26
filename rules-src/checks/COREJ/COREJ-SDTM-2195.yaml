@@ -1,0 +1,70 @@
+Core:
+  Id: "COREJ-SDTM-2195"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --LOINC is populated with a value that is not a\
+  \ valid code in the LOINC dictionary."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+  Domains:
+    Exclude:
+    - "LB"
+    - "VS"
+Requirements:
+  Variables:
+    All:
+    - "--LOINC"
+Bindings:
+- name: "$loinc_valid"
+  expression: "valid_external_dictionary_code(--LOINC, external_dictionary_type=\"\
+    loinc\", dictionary_term_type=\"LOINC\")"
+Check:
+  expression: >-
+    not empty(--LOINC) and $loinc_valid == false
+Outcome:
+  Message: "--LOINC is not a valid LOINC code; --LOINC holds the code for the test\
+    \ from the LOINC code system, so its value must be a LOINC code of the version\
+    \ declared for the study."
+Source:
+  Class: "FINDINGS"
+  Domain: "ALL except LB, VS"
+  Variable: "--LOINC"
+  Plain_Text: "A populated --LOINC is a code of the LOINC code system."
+  Severity: "Error"
+  Rationale: "Each --LOINC cell names the code system, so a value outside it identifies\
+    \ no test. LB and VS keep their own entries (COREJ-SDTM-0729, COREJ-SDTM-0637),\
+    \ related, not retired; their domains are excluded here. Runs only where a LOINC\
+    \ dictionary is loaded (else the rule SKIPS). FIX-GEN 2026-10-25 (R-S-GEN-A M1):\
+    \ wrong — SDTMIG 3.2 prints MBLOINC (p. 190:10–12) and MSLOINC (p. 193:63–65),\
+    \ each a dictionary-derived LOINC code; the 3.2 leg is added. Roles: --LOINC the\
+    \ SUBJECT, gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2195"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2195"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2195"
+        Version: "1"
+      Version: "1.0"

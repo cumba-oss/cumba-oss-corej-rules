@@ -1,0 +1,59 @@
+Core:
+  Id: "COREJ-ADAM-0771"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AEACN is populated on at least one record of the\
+  \ SDTM AE dataset but an OCCDS dataset of SubClass ADVERSE EVENT does not contain\
+  \ AEACN."
+Executability: "Partially Executable - Possible Overreporting"
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+  Subclasses:
+    Include:
+    - "ADVERSE EVENT"
+Requirements:
+  Variables:
+    All:
+    - "AE.AEACN"
+  Datasets:
+  - "AE"
+Bindings:
+- name: "$ae_aeacn_pop"
+  expression: "record_count(domain=\"AE\", filter=(not empty(AEACN)))"
+Check:
+  expression: >-
+    $ae_aeacn_pop > 0 and not var_exists("AEACN")
+Outcome:
+  Message: "AEACN is populated in the SDTM AE dataset but is not present in this dataset;\
+    \ AEACN, the action taken with study treatment, is required in an OCCDS dataset\
+    \ of SubClass ADVERSE EVENT when SDTM AE.AEACN is present and populated."
+Source:
+  Class: "OCCURRENCE DATA STRUCTURE"
+  Subclass: "ADVERSE EVENT"
+  Variable_or_Item: "AEACN"
+  Plain_Text: "An OCCDS dataset of SubClass ADVERSE EVENT must include AEACN when\
+    \ the SDTM AE dataset includes AEACN populated on at least one record."
+  Severity: "Error"
+  Rationale: "The action taken is a primary safety descriptor; where SDTM collected\
+    \ it, the analysis dataset keeps it."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0771"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0771"
+        Version: "1"
+      Version: "1.0"

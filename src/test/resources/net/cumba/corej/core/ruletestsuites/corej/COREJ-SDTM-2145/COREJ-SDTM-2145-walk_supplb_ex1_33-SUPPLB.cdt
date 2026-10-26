@@ -1,0 +1,29 @@
+#!RuleTest
+#test COREJ-SDTM-2145 expect=noViolation domain=SUPPLB
+#note "FIX-L 2026-10-25 (confirmation look L-2): hand walk of SDTMIG 3.3 LB Example 1 supplb.xpt (pp. 198:129–199:6) (2 rows as printed; columns as printed); QNAM LBCLSIG — none is a variable of the SDTM v1.7 model roster (the store's products/models/sdtm/1-7.json carries no --CLSIG; v1.7 has no --CLSIG) nor a column of the parent; parent LB MINIMAL and INVENTED (identifiers only, the stamps true by construction); pin derived from the Check and the store roster before the run"
+#library-ref standard=sdtmig version=3-3
+#runLevel Info
+dataset SUPPLB class=RELATIONSHIP
+col STUDYID type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col IDVAR type=Char
+col IDVARVAL type=Char
+col QNAM type=Char
+col QLABEL type=Char
+col QVAL type=Char
+col QORIG type=Char
+col QEVAL type=Char
+---
+ABC | LB | ABC-001-001 | LBSEQ | 1 | LBCLSIG | Clinical Significance | N | CRF | INVESTIGATOR
+ABC | LB | ABC-001-001 | LBSEQ | 6 | LBCLSIG | Clinical Significance | N | CRF | INVESTIGATOR
+---
+dataset LB label="Laboratory Test Results"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col LBSEQ type=Num
+---
+ABC | LB | ABC-001-001 | 1
+ABC | LB | ABC-001-001 | 6
+---

@@ -1,0 +1,69 @@
+Core:
+  Id: "COREJ-SDTM-2120"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when IDVARVAL is populated and IDVAR is not, in the Comments\
+  \ (CO) dataset or a Supplemental Qualifiers (SUPP--) dataset."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CO"
+    - "SUPP--"
+Requirements:
+  Variables:
+    All:
+    - "IDVARVAL"
+Check:
+  expression: >-
+    not empty(IDVARVAL) and empty(IDVAR)
+Outcome:
+  Message: "IDVARVAL is populated but IDVAR is empty; a record related to specific\
+    \ parent records populates IDVAR and IDVARVAL with the key variable name and value\
+    \ of the parent record(s)."
+  Message_Folded: "IDVAR absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: IDVARVAL is populated but\
+    \ IDVAR is empty; a record related to specific parent records populates IDVAR\
+    \ and IDVARVAL with the key variable name and value of the parent record(s)."
+  Output_Variables:
+  - "RDOMAIN"
+Source:
+  Domain: "CO, SUPP--"
+  Variable: "IDVARVAL"
+  Plain_Text: "A CO or SUPP-- record that populates IDVARVAL also populates IDVAR:\
+    \ the value identifies the parent record(s) only through the variable it is a\
+    \ value of."
+  Severity: "Error"
+  Rationale: "IDVAR and IDVARVAL are one key — the name of the parent's identifying\
+    \ variable and its value; CO's three sources of comments populate both (3c) or\
+    \ neither (3a, 3b), and a SUPP-- record names its parent by the same pair (DM\
+    \ records leave both empty). A value with no variable identifies nothing. Roles:\
+    \ IDVARVAL a TRIGGER read by a positive leaf (2-2, gated; Perm in CO, Exp in SUPP--);\
+    \ IDVAR the SUBJECT, read ungated (verdict 2-1, Message folded)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2120"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2120"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2120"
+        Version: "1"
+      Version: "1.0"

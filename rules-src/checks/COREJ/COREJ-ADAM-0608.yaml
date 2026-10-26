@@ -1,0 +1,55 @@
+Core:
+  Id: "COREJ-ADAM-0608"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when TMPCTDF is populated on a record and NRRLT is not."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+  Subclasses:
+    Include:
+    - "NON-COMPARTMENTAL ANALYSIS"
+Requirements:
+  Variables:
+    All:
+    - "TMPCTDF"
+Check:
+  expression: >-
+    not empty(TMPCTDF) and empty(NRRLT)
+Outcome:
+  Message: "TMPCTDF is populated but NRRLT is not; TMPCTDF is derived from NRRLT and\
+    \ ARRLT, so a populated TMPCTDF needs NRRLT."
+  Message_Folded: "NRRLT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: TMPCTDF is populated but\
+    \ NRRLT is not; TMPCTDF is derived from NRRLT and ARRLT, so a populated TMPCTDF\
+    \ needs NRRLT."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Subclass: "NON-COMPARTMENTAL ANALYSIS"
+  Variable_or_Item: "TMPCTDF, NRRLT"
+  Plain_Text: "On a record where TMPCTDF (Percent Diff. Nominal vs. Actual Time) is\
+    \ populated, NRRLT, an operand of its formula, must be populated."
+  Severity: "Error"
+  Rationale: "A time deviation computed from a missing nominal time is not the formula's\
+    \ value; the record's deviation cannot be reproduced."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0608"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0608"
+        Version: "1"
+      Version: "1.0"

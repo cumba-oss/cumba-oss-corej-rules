@@ -1,0 +1,27 @@
+#!RuleTest
+#test COREJ-SDTM-2248 expect=violation domain=LB
+#note "S-GEN-B 2026-10-25: fires two names one visitnum (SDTMIG 3.3 leg); pin derived before the run"
+#library-ref standard=sdtmig version=3-3
+#expectViolationCount 2
+dataset LB class="FINDINGS" label="Laboratory Test Results"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col LBSEQ type=Num
+col LBTESTCD type=Char
+col VISITNUM type=Num
+col VISIT type=Char
+---
+S1 | LB | S1-01 | 1 | ALB | 1 | BASELINE
+S1 | LB | S1-01 | 2 | ALB | 1 | DAY 1
+---
+dataset TV class="TRIAL DESIGN" label="Trial Visits"
+col STUDYID type=Char
+col DOMAIN type=Char
+col VISITNUM type=Num
+col VISIT type=Char
+col ARMCD type=Char
+---
+S1 | TV | 1 | SCREENING | A
+S1 | TV | 2 | WEEK 2 | A
+---

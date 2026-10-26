@@ -1,0 +1,59 @@
+Core:
+  Id: "COREJ-ADAM-0700"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an OCCDS dataset contains RELGRy and RELGRyN and,\
+  \ among the records on which both are populated, one value of RELGRy corresponds\
+  \ to more than one value of RELGRyN or one value of RELGRyN to more than one value\
+  \ of RELGRy."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+    - "MEDICAL DEVICE OCCURRENCE DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "RELGRy"
+    - "RELGRyN"
+Check:
+  expression: >-
+    has_multiple_values_for(RELGRyN, RELGRy) or has_multiple_values_for(RELGRy, RELGRyN)
+Outcome:
+  Message: "RELGRy and RELGRyN are not one-to-one: among the records where both are\
+    \ populated, this record's value of one corresponds to more than one value of\
+    \ the other; RELGRyN is the numeric coding of RELGRy, one code per value."
+wildcards:
+  "y":
+    min: 1
+    max: 99
+Source:
+  Class: "OCCURRENCE DATA STRUCTURE; MEDICAL DEVICE OCCURRENCE DATA STRUCTURE"
+  Variable_or_Item: "RELGRy, RELGRyN"
+  Plain_Text: "Where an OCCDS dataset carries RELGRy and RELGRyN for the same index,\
+    \ each value of either must correspond to exactly one value of the other across\
+    \ the dataset, over the records on which both are populated."
+  Severity: "Error"
+  Rationale: "RELGRyN is the numeric coding of RELGRy; a value with two codes, or\
+    \ a code with two values, makes every table sorted or modelled by one of them\
+    \ disagree with the other."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0700"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0700"
+        Version: "1"
+      Version: "1.0"

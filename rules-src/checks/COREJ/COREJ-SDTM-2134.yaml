@@ -1,0 +1,58 @@
+Core:
+  Id: "COREJ-SDTM-2134"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the name of a Supplemental Qualifiers (SUPP--) dataset\
+  \ is longer than 8 characters."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SUPP--"
+Check:
+  expression: >-
+    len(ds_name()) > 8
+Outcome:
+  Message: "The name of this SUPP-- dataset is longer than 8 characters; a split dataset\
+    \ name is limited to 4 characters so that SUPP plus that name fits the dataset\
+    \ name of its Supplemental Qualifier dataset."
+Source:
+  Domain: "SUPP--"
+  Variable: "(dataset name)"
+  Plain_Text: "The name of a Supplemental Qualifiers dataset is SUPP followed by the\
+    \ name of its parent dataset, which a split keeps to at most 4 characters, so\
+    \ the name holds at most 8 characters."
+  Severity: "Error"
+  Rationale: "Split datasets are capped at 4 characters precisely so that SUPP plus\
+    \ the name stays a valid dataset name; a SUPP-- name over 8 characters comes from\
+    \ a parent name over the cap. The associated-persons case (SUPPAPFAMH) is renamed\
+    \ SQAPFAMH by §8.4.2 and belongs to SDTMIG-AP (the SUPPAPFA-- leg of the source,\
+    \ residual here). One finding per record: the dataset name is a constant of the\
+    \ dataset. No column is read."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2134"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2134"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2134"
+        Version: "1"
+      Version: "1.0"

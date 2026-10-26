@@ -1,0 +1,43 @@
+Core:
+  Id: "COREJ-ADAM-0671"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an OCCDS dataset contains ADURN but not ADURU."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+    - "MEDICAL DEVICE OCCURRENCE DATA STRUCTURE"
+Check:
+  expression: >-
+    var_exists("ADURN") and not var_exists("ADURU")
+Outcome:
+  Message: "ADURN is present but ADURU is not; ADURU (Analysis Duration Units) is\
+    \ required whenever ADURN is included."
+Source:
+  Class: "OCCURRENCE DATA STRUCTURE; MEDICAL DEVICE OCCURRENCE DATA STRUCTURE"
+  Variable_or_Item: "ADURU, ADURN"
+  Plain_Text: "An OCCDS dataset that includes ADURN must also include ADURU."
+  Severity: "Error"
+  Rationale: "A duration without its unit cannot be read or pooled; the IG ties the\
+    \ unit column to the duration column."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0671"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0671"
+        Version: "1"
+      Version: "1.0"

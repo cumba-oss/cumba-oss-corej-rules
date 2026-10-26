@@ -1,0 +1,30 @@
+#!RuleTest
+#test COREJ-SDTM-2137 expect=violation domain=SUPPAE
+#note "FIX-TS 2026-10-25: fold_qeval_absent (SDTMIG 3.3 leg): no QEVAL column, two ASSIGNED records: one folded finding; pin derived before the run"
+#library-ref standard=sdtmig version=3-3
+#runLevel Info
+#expectViolationCount 1
+dataset SUPPAE class=RELATIONSHIP
+col STUDYID type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col IDVAR type=Char
+col IDVARVAL type=Char
+col QNAM type=Char
+col QLABEL type=Char
+col QVAL type=Char
+col QORIG type=Char
+---
+S1 | AE | 101 | AESEQ | 5 | AESEV2 | Severity Adjudicated | MILD | ASSIGNED
+S1 | AE | 101 | AESEQ | 6 | AESEV2 | Severity Adjudicated | MODERATE | ASSIGNED
+---
+dataset AE label="Adverse Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+---
+S1 | AE | 101 | 5 | HEADACHE
+S1 | AE | 101 | 6 | NAUSEA
+---

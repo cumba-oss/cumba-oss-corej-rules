@@ -76,7 +76,11 @@ class PreciseTiesRosterTest
                     Map.entry("COREJ-SEND-0612 $max_ex_exendtc", 1),
                     Map.entry("COREJ-SEND-0612 $max_ex_exstdtc", 1),
                     Map.entry("COREJ-SEND-0612 $pool_max_exendtc", 2),
-                    Map.entry("COREJ-SEND-0612 $pool_max_exstdtc", 2)));
+                    Map.entry("COREJ-SEND-0612 $pool_max_exstdtc", 2),
+                    // COREJ increment unit (PLAN-corej-coverage-increment phase 1, 2026-10-26):
+                    // COREJ-SDTM-2199, the COREJ twin of CDISC-CG0143 (catalog sdtm/DM.md
+                    // Equivalences: "the same check"), copies its precise first-consent date.
+                    Map.entry("COREJ-SDTM-2199 $min_ic_dsstdtc", 1)));
 
     /**
      * The twenty calls the plan's §4.2 names, plus three since 2026-10-17 and three COREJ calls
@@ -84,18 +88,22 @@ class PreciseTiesRosterTest
      * their -A siblings' bindings (owner batch 11 #42 (b) by precedent).
      */
     // 26 -> 41, SEND COREJ unit 2026-10-26: the 15 calls of COREJ-SEND-0609 - 0612 in the roster.
-    private static final int EXPECTED_PRECISE_CALLS = 41; // 23 -> 26, COREJ landing 2026-10-25
+    // 41 -> 42, COREJ increment unit 2026-10-26: COREJ-SDTM-2199 $min_ic_dsstdtc (CG0143's twin).
+    private static final int EXPECTED_PRECISE_CALLS = 42; // 23 -> 26, COREJ landing 2026-10-25
                                                           // (1323 / 1324)
 
     /**
-     * The one date-extreme call WITHOUT {@code ties=} in a rule that also carries a precise one:
+     * The date-extreme calls WITHOUT {@code ties=} in a rule that also carries a precise one:
      * CG0143's earliest-record selector keeps the hull (an ordering question, functions.md
      * {@code max_date} **Ties**).
      */
     // Renamed 2026-10-17 (rule round 2026-10-15-b, batch 5 #4): the selector now ranges over the
     // informed-consent records only (filter=DSDECOD), so $min_ds_dsstdtc became
     // $min_ic_hull_dsstdtc.
-    private static final String HULL_BESIDE_PRECISE = "CDISC-CG0143 $min_ic_hull_dsstdtc";
+    // + COREJ-SDTM-2199 (COREJ increment unit, 2026-10-26): CG0143's COREJ twin keeps the same
+    // hull selector beside its precise copy.
+    private static final Map<String, Integer> HULL_BESIDE_PRECISE = Map
+            .of("CDISC-CG0143 $min_ic_hull_dsstdtc", 1, "COREJ-SDTM-2199 $min_ic_hull_dsstdtc", 1);
 
     private static final Pattern EXTREME_CALL = Pattern
             .compile("\\b(?:min_date|max_date|earliest_date|latest_date)\\(");
@@ -178,8 +186,9 @@ class PreciseTiesRosterTest
         assertEquals(PRECISE, found, "the ties=\"precise\" roster (rule binding -> calls)");
         assertEquals(EXPECTED_PRECISE_CALLS,
                 found.values().stream().mapToInt(Integer::intValue).sum());
-        assertEquals(Map.of(HULL_BESIDE_PRECISE, 1), hullCallsBesidePrecise,
-                "the one hull call in a rule that also copies precisely: CG0143's selector");
+        assertEquals(HULL_BESIDE_PRECISE, hullCallsBesidePrecise,
+                "the hull calls in a rule that also copies precisely: CG0143's selector and its"
+                        + " COREJ twin's");
     }
 
 

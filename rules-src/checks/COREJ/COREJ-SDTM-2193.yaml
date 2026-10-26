@@ -1,0 +1,40 @@
+Core:
+  Id: "COREJ-SDTM-2193"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a Findings dataset contains --STDTC."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+Check:
+  expression: >-
+    var_exists("--STDTC")
+Outcome:
+  Message: "The dataset contains --STDTC; --STDTC should not be used in the Findings\
+    \ general observation class, where --DTC holds the collection date/time and --ENDTC\
+    \ the end of an interval collection."
+Source:
+  Class: "FINDINGS"
+  Domain: "ALL"
+  Variable: "--STDTC"
+  Plain_Text: "The start of a Findings collection interval is held in --DTC; a Findings\
+    \ dataset carries no --STDTC."
+  Severity: "Warning"
+  Rationale: "SDTMIG 3.4 §4.4.8 states it beside its single-point/interval table (its\
+    \ change log, p. 454:18, records the clarification); 3.2 and 3.3 do not, so the\
+    \ entry binds 3.4 alone. One finding per dataset. Roles: --STDTC the SUBJECT whose\
+    \ presence is the finding, read by var_exists."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2193"
+        Version: "1"
+      Version: "1.0"

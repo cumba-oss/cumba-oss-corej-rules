@@ -1,0 +1,59 @@
+Core:
+  Id: "COREJ-ADAM-0679"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when SMQzzSC is populated on a record and SMQzzNAM of\
+  \ the same index is empty."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+    - "MEDICAL DEVICE OCCURRENCE DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "SMQzzSC"
+    - "SMQzzNAM"
+Check:
+  expression: >-
+    not empty(SMQzzSC) and empty(SMQzzNAM)
+Outcome:
+  Message: "SMQzzSC is populated on this record but SMQzzNAM is empty; SMQzzNAM is\
+    \ blank only for terms that are not in the SMQ, and such a term has no SMQ scope."
+  Message_Folded: "SMQzzNAM not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: SMQzzSC is populated on this record\
+    \ but SMQzzNAM is empty; SMQzzNAM is blank only for terms that are not in the\
+    \ SMQ, and such a term has no SMQ scope."
+wildcards:
+  zz:
+    min: 1
+    max: 99
+Source:
+  Class: "OCCURRENCE DATA STRUCTURE; MEDICAL DEVICE OCCURRENCE DATA STRUCTURE"
+  Variable_or_Item: "SMQzzSC, SMQzzNAM"
+  Plain_Text: "Where an OCCDS dataset carries SMQzzSC and SMQzzNAM, a record whose\
+    \ SMQzzSC is populated must have SMQzzNAM populated."
+  Severity: "Warning"
+  Rationale: "A scope recorded for a term the dataset says is outside the SMQ puts\
+    \ the record into a broad or narrow count it does not belong to."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0679"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0679"
+        Version: "1"
+      Version: "1.0"

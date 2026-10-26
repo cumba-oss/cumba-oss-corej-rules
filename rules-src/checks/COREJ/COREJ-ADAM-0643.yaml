@@ -1,0 +1,54 @@
+Core:
+  Id: "COREJ-ADAM-0643"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when BASEC is populated on a record of an MDBDS dataset\
+  \ and differs from the AVALC of the record flagged ABLFL = 'Y' for the same subject,\
+  \ device (SPDEVID), parameter (PARAMCD) and baseline type (BASETYPE, where present),\
+  \ or no such record exists."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "MEDICAL DEVICE BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "BASEC"
+    - "AVALC"
+    - "ABLFL:C"
+    - "PARAMCD"
+    - "SPDEVID"
+Bindings:
+- name: "$baseline_avalc"
+  expression: "max(AVALC, group=[USUBJID, SPDEVID, PARAMCD, BASETYPE], filter=(ABLFL\
+    \ == \"Y\"), keep_missings=true)"
+- name: "$blank_avalc"
+  expression: "max(AVALC, group=[USUBJID, PARAMCD, BASETYPE], filter=(ABLFL == \"\
+    Y\" and empty(SPDEVID)), keep_missings=true)"
+Check:
+  expression: >-
+    not empty(BASEC) and BASEC != coalesce($baseline_avalc, $blank_avalc)
+Outcome:
+  Message: "BASEC differs from the AVALC of the record flagged ABLFL = 'Y' for this\
+    \ subject, device, parameter and baseline type, or no such record exists; BASEC\
+    \ must contain the value of AVALC copied from the baseline record."
+Source:
+  Class: "MEDICAL DEVICE BASIC DATA STRUCTURE"
+  Variable_or_Item: "BASEC, AVALC, ABLFL"
+  Plain_Text: "A populated BASEC in an MDBDS dataset must equal the AVALC of the record\
+    \ flagged ABLFL = \"Y\" for the same subject, device, parameter and baseline type."
+  Severity: "Error"
+  Rationale: "A character baseline copied from another device's record, or from none,\
+    \ makes every shift table of the device wrong."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0643"
+        Version: "1"
+      Version: "1.0"

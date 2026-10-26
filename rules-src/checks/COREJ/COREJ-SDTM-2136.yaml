@@ -1,0 +1,55 @@
+Core:
+  Id: "COREJ-SDTM-2136"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a SUPP-- record has QNAM 'COMPLT', 'FULLSET', 'ITT',\
+  \ 'PPROT' or 'SAFETY'."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SUPP--"
+Requirements:
+  Variables:
+    All:
+    - "QNAM:C"
+Check:
+  expression: >-
+    QNAM in ["COMPLT", "FULLSET", "ITT", "PPROT", "SAFETY"]
+Outcome:
+  Message: "QNAM is one of the standard population-flag qualifiers of previous SDTMIG\
+    \ versions (COMPLT, FULLSET, ITT, PPROT, SAFETY); study population flags should\
+    \ not be included in SDTM data (ADSL carries them)."
+  Output_Variables:
+  - "USUBJID"
+Source:
+  Domain: "SUPP--"
+  Variable: "QNAM"
+  Plain_Text: "No supplemental qualifier is named COMPLT, FULLSET, ITT, PPROT or SAFETY:\
+    \ study population flags are not included in SDTM data."
+  Severity: "Warning"
+  Rationale: "The five names were the standard SUPPDM population flags of SDTMIG 3.2\
+    \ (COREJ-SDTM-2135); 3.3 and 3.4 drop them from SDTM and leave the populations\
+    \ to ADSL. The assumption names them, so any SUPP-- record using one is reported,\
+    \ whichever domain it qualifies (the source checks SUPPDM only). Roles: QNAM the\
+    \ SUBJECT, read by a positive leaf (2-2, gated)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2136"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2136"
+        Version: "1"
+      Version: "1.0"

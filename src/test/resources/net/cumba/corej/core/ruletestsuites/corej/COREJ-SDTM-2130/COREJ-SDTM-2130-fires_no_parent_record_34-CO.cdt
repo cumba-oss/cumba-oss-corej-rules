@@ -1,0 +1,32 @@
+#!RuleTest
+#test COREJ-SDTM-2130 expect=violation domain=CO
+#note "fires_no_parent_record (SDTMIG 3.4 leg): AESEQ 99 matches no AE record of subject 101"
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+#expectViolationCount 1
+dataset CO label="Comments"
+col STUDYID type=Char
+col DOMAIN type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col COSEQ type=Num
+col IDVAR type=Char
+col IDVARVAL type=Char
+col COREF type=Char
+col COVAL type=Char
+col CODTC type=Char
+---
+S1 | CO |  | 101 | 1 |  |  | PAGE 650 | Subject felt well | 2006-06-03
+S1 | CO | AE | 101 | 3 | AESEQ | 5 |  | Headache resolved overnight | 
+S1 | CO | AE | 101 | 4 | AESEQ | 99 |  | Comment | 
+---
+dataset AE label="Adverse Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+---
+S1 | AE | 101 | 5 | HEADACHE
+S1 | AE | 101 | 6 | NAUSEA
+---

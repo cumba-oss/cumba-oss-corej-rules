@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SDTM-2062 expect=violation domain=MB
+#note "fires_no_mbmethod (SDTMIG 3.2 leg): no MBMETHOD column -> no record is excused as a gram stain: records 1 and 4 (ORGANISM, no MBRESCAT) fire, record 3 stays excused by MBSTRESC NO GROWTH (2). The pre-fix rule (MBMETHOD in Variables.All) SKIPPED here"
+# PIN (lane I-TRIAGE 2026-10-26, written before the run, from the Requirements and the Check). Record 2 carries MBRESCAT, so the dataset does not fold.
+#library-ref standard=sdtmig version=3-2
+#runLevel Info
+#expectViolationCount 2
+dataset MB label="Microbiology Specimen"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col MBSEQ type=Num
+col MBTESTCD type=Char
+col MBTEST type=Char
+col MBORRES type=Char
+col MBSTRESC type=Char
+col MBRESCAT type=Char
+---
+ABC | MB | ABC-001-001 | 1 | ORGANISM | Organism Present | STREPTOCOCCUS PNEUMONIAE | STREPTOCOCCUS PNEUMONIAE | 
+ABC | MB | ABC-001-001 | 2 | ORGANISM | Organism Present | ESCHERICHIA COLI | ESCHERICHIA COLI | INFECTING
+ABC | MB | ABC-001-001 | 3 | ORGANISM | Organism Present | NO GROWTH | NO GROWTH | 
+ABC | MB | ABC-001-001 | 4 | ORGANISM | Organism Present | GRAM NEGATIVE RODS | GRAM NEGATIVE RODS | 
+---

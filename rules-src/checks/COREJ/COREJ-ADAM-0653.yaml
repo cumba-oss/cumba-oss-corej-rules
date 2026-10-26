@@ -1,0 +1,50 @@
+Core:
+  Id: "COREJ-ADAM-0653"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when, in an MDBDS dataset, BASE is populated with more\
+  \ than one value for the same device (SPDEVID) within a subject, parameter (PARAMCD)\
+  \ and baseline type (BASETYPE, where present)."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "MEDICAL DEVICE BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "BASE"
+    - "PARAMCD"
+    - "SPDEVID"
+Check:
+  expression: >-
+    not empty(BASE) and has_multiple_values_for(BASE, SPDEVID, keep_missings=true, within=[USUBJID,
+    PARAMCD, BASETYPE])
+Outcome:
+  Message: "BASE takes more than one value for this device within this subject, parameter\
+    \ and baseline type; BASE is the baseline value for one definition of baseline\
+    \ and must be the same on every record of the subject, device, parameter and baseline\
+    \ type."
+Source:
+  Class: "MEDICAL DEVICE BASIC DATA STRUCTURE"
+  Variable_or_Item: "BASE, BASETYPE, USUBJID, SPDEVID, PARAMCD"
+  Plain_Text: "For a subject, device, parameter and baseline type, BASE must hold\
+    \ a single value."
+  Severity: "Error"
+  Rationale: "Two values of BASE under one baseline definition for one device and\
+    \ parameter contradict the definition. ADaMIG-MD restates nothing of this constraint:\
+    \ the ground is ADaMIG 1.3's BDS text, applied to MDBDS because \"The rest of\
+    \ BDS, including the standard BDS variables, can be used as documented in the\
+    \ ADaMIG.\" (p. 9:75–76), with the subject and device as the unit of the structure\
+    \ (p. 9:74–75)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0653"
+        Version: "1"
+      Version: "1.0"

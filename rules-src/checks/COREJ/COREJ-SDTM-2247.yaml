@@ -1,0 +1,72 @@
+Core:
+  Id: "COREJ-SDTM-2247"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when VISITNUM is populated with a value that matches\
+  \ no VISITNUM of the subject in the Subject Visits (SV) dataset."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Exclude:
+    - "SV"
+    - "TV"
+Requirements:
+  Variables:
+    All:
+    - "VISITNUM"
+    - "USUBJID"
+    - "SV.VISITNUM"
+    - "SV.USUBJID"
+  Datasets:
+  - "SV"
+Bindings:
+- name: "$sv_visitnum"
+  expression: "distinct(VISITNUM, domain=\"SV\", group=[USUBJID])"
+Check:
+  expression: >-
+    not empty(VISITNUM) and VISITNUM not in $sv_visitnum
+Outcome:
+  Message: "VISITNUM matches no visit of this subject in the Subject Visits (SV) dataset;\
+    \ an occasion treated as a visit must have its date/times in SV under the VISITNUM\
+    \ assigned to it."
+Source:
+  Domain: "ALL except SV, TV"
+  Variable: "VISITNUM"
+  Plain_Text: "A populated VISITNUM names a visit that the subject's Subject Visits\
+    \ (SV) records hold."
+  Severity: "Error"
+  Rationale: "The assumption treats an encounter as a visit when its data sit in a\
+    \ domain that carries VISITNUM, and requires a visit's date/times in SV under\
+    \ its VISITNUM; SV holds one record per actual or planned visit per subject. A\
+    \ record whose VISITNUM SV lacks for that subject is a visit SV does not know.\
+    \ Skips without SV (S3). Roles: VISITNUM the SUBJECT (gated, 2-2: a dataset without\
+    \ VISITNUM names no visit); USUBJID a KEY; SV's columns OPERANDs (2-2, gated with\
+    \ Datasets: [SV]; both are Req in SV, so their absence there is COREJ-SDTM-0023's\
+    \ finding on SV)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2247"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2247"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2247"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,49 @@
+Core:
+  Id: "COREJ-ADAM-0693"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an OCCDS dataset contains TOXGGRyN but does not\
+  \ contain TOXGGRy for the same index."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+    - "MEDICAL DEVICE OCCURRENCE DATA STRUCTURE"
+Check:
+  expression: >-
+    var_exists("TOXGGRyN") and not var_exists("TOXGGRy")
+Outcome:
+  Message: "TOXGGRyN is present but TOXGGRy is absent; TOXGGRyN, the numeric representation\
+    \ of TOXGGRy, may be included only together with TOXGGRy."
+wildcards:
+  "y":
+    min: 1
+    max: 9
+Source:
+  Class: "OCCURRENCE DATA STRUCTURE; MEDICAL DEVICE OCCURRENCE DATA STRUCTURE"
+  Variable_or_Item: "TOXGGRyN, TOXGGRy"
+  Plain_Text: "An OCCDS dataset must not contain TOXGGRyN unless it also contains\
+    \ TOXGGRy for the same index."
+  Severity: "Error"
+  Rationale: "TOXGGRyN only re-expresses TOXGGRy; without TOXGGRy its values have\
+    \ nothing to represent."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0693"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0693"
+        Version: "1"
+      Version: "1.0"

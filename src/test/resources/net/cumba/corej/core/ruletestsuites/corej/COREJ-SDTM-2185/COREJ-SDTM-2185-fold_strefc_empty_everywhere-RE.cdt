@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SDTM-2185 expect=violation domain=RE
+#note "FIX-GEN 2026-10-25 (R-S-GEN-A H1): RESTREFC present but empty on every record, REORREF populated on two -> the gated column's present-but-empty collapse reports ONE dataset-level finding (Message folded); pin derived before the run"
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 1
+dataset RE class="FINDINGS" label="Respiratory System Findings"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RESEQ type=Num
+col RETESTCD type=Char
+col REORRES type=Char
+col REORREF type=Char
+col RESTREFC type=Char
+---
+S1 | RE | S1-01 | 1 | FEV1 | 2.5 | 3.1 | 
+S1 | RE | S1-01 | 2 | FVC | 3.9 | 3.8 | 
+---

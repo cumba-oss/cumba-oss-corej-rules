@@ -1,0 +1,65 @@
+Core:
+  Id: "COREJ-SDTM-2100"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when two or more records of the Trial Arms (TA) dataset\
+  \ with the same ARMCD have the same TAETORD."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TA"
+Requirements:
+  Variables:
+    All:
+    - "ARMCD"
+    - "TAETORD"
+Check:
+  expression: >-
+    not is_unique_set([ARMCD, TAETORD])
+Outcome:
+  Message: "Another TA record of this arm (ARMCD) has the same TAETORD; TAETORD gives\
+    \ the order of the element within the arm, so each element of the arm path needs\
+    \ its own TAETORD value."
+Source:
+  Class: "Trial Design"
+  Domain: "TA"
+  Variable: "TAETORD"
+  Plain_Text: "Within one arm (ARMCD), no two records of TA share a TAETORD value:\
+    \ TAETORD gives the order of the element within the arm, and that order must be\
+    \ the correct order of the arm path."
+  Severity: "Error"
+  Rationale: "TAETORD is the position of an element in the arm path; two records of\
+    \ one arm at the same position leave their order undecided, so the order the assumption\
+    \ requires cannot be read. The same element may occur twice in an arm (Assumption\
+    \ 2, Example Trial 4), each occurrence at its own TAETORD — the key is (ARMCD,\
+    \ TAETORD), never ETCD. Gaps are allowed (Example Trial 6). Roles: TAETORD the\
+    \ SUBJECT and ARMCD the KEY, both Req in TA and gated (verdict 2-1′, the presence\
+    \ rules report them)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2100"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2100"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2100"
+        Version: "1"
+      Version: "1.0"

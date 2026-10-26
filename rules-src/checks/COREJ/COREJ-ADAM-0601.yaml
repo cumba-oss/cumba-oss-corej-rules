@@ -1,0 +1,48 @@
+Core:
+  Id: "COREJ-ADAM-0601"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a non-compartmental analysis (NCA) dataset does\
+  \ not contain DOSEU."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+  Subclasses:
+    Include:
+    - "NON-COMPARTMENTAL ANALYSIS"
+Check:
+  expression: >-
+    count(find_vars("DOSEU*")) == 0
+Outcome:
+  Message: "DOSEU is absent from this NCA dataset; DOSEU (Treatment Dose Units) is\
+    \ a required variable of a non-compartmental analysis dataset."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Subclass: "NON-COMPARTMENTAL ANALYSIS"
+  Variable_or_Item: "DOSEU"
+  Plain_Text: "A BDS dataset of the NON-COMPARTMENTAL ANALYSIS subclass must contain\
+    \ DOSEU (Treatment Dose Units)."
+  Severity: "Error"
+  Rationale: "A dose without its unit cannot be compared across subjects or cohorts;\
+    \ dose-normalised parameters are meaningless without it."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0601"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0601"
+        Version: "1"
+      Version: "1.0"

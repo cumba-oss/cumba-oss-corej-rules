@@ -1,0 +1,28 @@
+#!RuleTest
+#test COREJ-SDTM-2141 expect=violation domain=SUPPDM
+#note "FIX-TS 2026-10-25: fires_suppdm_no_idvar_dup (SDTMIG 3.4 leg): a SUPPDM without IDVAR / IDVARVAL, RACE1 twice for subject 101: both records; pin derived before the run"
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+#expectViolationCount 2
+dataset SUPPDM class=RELATIONSHIP
+col STUDYID type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col QNAM type=Char
+col QLABEL type=Char
+col QVAL type=Char
+col QORIG type=Char
+col QEVAL type=Char
+---
+S1 | DM | 101 | RACE1 | Race 1 | ASIAN | CRF | 
+S1 | DM | 101 | RACE1 | Race 1 | WHITE | CRF | 
+S1 | DM | 102 | RACE1 | Race 1 | ASIAN | CRF | 
+---
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+---
+S1 | DM | 101
+S1 | DM | 102
+---

@@ -1,0 +1,45 @@
+Core:
+  Id: "COREJ-SDTM-2252"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable of a standard domain has a label that\
+  \ differs from the label the SDTMIG gives that variable."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Bindings:
+- name: "$domain_is_custom"
+  expression: "domain_is_custom()"
+Check:
+  expression: >-
+    $domain_is_custom == false and not empty(var_label("LIBRARY")) and var_label() !=
+    var_label("LIBRARY")
+Outcome:
+  Message: "The label of this variable differs from its label in the SDTMIG; conformance\
+    \ requires the SDTM-specified variable labels for all standard domains."
+Source:
+  Domain: "ALL"
+  Variable: "every variable of the dataset"
+  Plain_Text: "A variable of a published (standard) domain carries the label the SDTMIG\
+    \ gives it."
+  Severity: "Error"
+  Rationale: "SDTMIG 3.2 lists the SDTM-specified variable labels for all standard\
+    \ domains among the minimal indicators of conformance; SDTMIG 3.3 and 3.4 drop\
+    \ the bullet (their lists keep names and data types), so the entry binds 3.2 alone,\
+    \ as the source does. Custom domains are excluded (their labels are adjusted to\
+    \ the new domain, §2.6 step g in 3.2, p. 16:38 — FIX-GEN, R-S-GEN-B L5). A variable\
+    \ the library does not know is not judged. Roles: the variable's label the SUBJECT,\
+    \ the library label an OPERAND (metadata)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2252"
+        Version: "1"
+      Version: "1.0"

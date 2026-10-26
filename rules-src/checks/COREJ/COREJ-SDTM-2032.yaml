@@ -1,0 +1,47 @@
+Core:
+  Id: "COREJ-SDTM-2032"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when SVPRESP is not populated, marking an unplanned visit,\
+  \ and SVOCCUR is populated."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SV"
+Requirements:
+  Variables:
+    All:
+    - "SVPRESP"
+    - "SVOCCUR"
+Check:
+  expression: >-
+    empty(SVPRESP) and not empty(SVOCCUR)
+Outcome:
+  Message: "SVOCCUR is populated for an unplanned visit (SVPRESP is empty); SVOCCUR\
+    \ records whether a planned visit occurred and is empty for an unplanned visit."
+  Message_Folded: "SVPRESP not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: SVOCCUR is populated for an unplanned\
+    \ visit (SVPRESP is empty); SVOCCUR records whether a planned visit occurred and\
+    \ is empty for an unplanned visit."
+Source:
+  Class: "Special-Purpose"
+  Domain: "SV"
+  Variable: "SVOCCUR"
+  Plain_Text: "An SV record with SVPRESP not populated has SVOCCUR not populated."
+  Severity: "Error"
+  Rationale: "SVOCCUR answers did the planned visit occur; an unplanned visit has\
+    \ no such question. Roles: SVPRESP the TRIGGER read by empty — its absent reading\
+    \ is not intended (an absent column marks no visit unplanned), so gated (2-2);\
+    \ SVOCCUR the SUBJECT (not empty, gated: R-4.11, a COREJ MUST)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2032"
+        Version: "1"
+      Version: "1.0"

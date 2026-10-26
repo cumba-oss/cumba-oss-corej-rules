@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SDTM-2245 expect=violation domain=AE
+#note "S-GEN-B 2026-10-25: fires subject not in dm (SDTMIG 3.2 leg); pin derived before the run"
+#library-ref standard=sdtmig version=3-2
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset AE class="EVENTS" label="Adverse Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+---
+S1 | AE | S1-01 | 1 | HEADACHE
+S1 | AE | S1-02 | 1 | NAUSEA
+---
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+---
+S1 | DM | S1-01
+---

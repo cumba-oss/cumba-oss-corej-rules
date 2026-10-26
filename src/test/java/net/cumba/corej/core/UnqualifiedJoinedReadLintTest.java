@@ -171,7 +171,10 @@ class UnqualifiedJoinedReadLintTest
     // from rules-src (REVIEW-SEND L3): exactly the 51 rules JoinKeyDeclarationLintTest's
     // EXPECTED_ORDINARY names, each in its SENDIG packages: 3 each, 2 in 0062, 0063, 0946, 0962,
     // 0963, 1616, 1617, 1917, 1918, 2188, 2419, 1 in 0964 (39 x 3 + 11 x 2 + 1 = 140).
-    private static final Map<String, Integer> EXPECTED_REACH = Map.of("ADaM", 251, "SDTM", 649,
+    // SDTM 649 -> 658, COREJ increment unit (PLAN-corej-coverage-increment phase 1, 2026-10-27):
+    // the DM joins of COREJ-SDTM-2067, 2199 and 2251, each in the three SDTMIG 3.2 / 3.3 / 3.4
+    // packages (+9).
+    private static final Map<String, Integer> EXPECTED_REACH = Map.of("ADaM", 251, "SDTM", 658,
             "SEND", 326);
 
     // SEND 6 -> 9 -> 6 on 2026-09-30 (PLAN-rprfdy-offset-tp-join). Phase 4 gave CDISC-SEND-0401/

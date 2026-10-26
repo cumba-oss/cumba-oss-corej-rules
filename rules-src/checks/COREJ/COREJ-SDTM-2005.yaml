@@ -1,0 +1,60 @@
+Core:
+  Id: "COREJ-SDTM-2005"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when ETCD is equal to 'UNPLAN' and TAETORD is populated."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SE"
+Requirements:
+  Variables:
+    All:
+    - "ETCD:C"
+    - "TAETORD"
+Check:
+  expression: >-
+    ETCD == "UNPLAN" and not empty(TAETORD)
+Outcome:
+  Message: "TAETORD is populated for an unplanned element (ETCD is 'UNPLAN'); TAETORD\
+    \ is the planned order of an element in the arm and is not populated for an unplanned\
+    \ element."
+Source:
+  Class: "Special-Purpose"
+  Domain: "SE"
+  Variable: "TAETORD"
+  Plain_Text: "Where ETCD is UNPLAN, TAETORD is not populated."
+  Severity: "Warning"
+  Rationale: "TAETORD is the planned order of the element within the arm; an unplanned\
+    \ element has none. Walked: SE Example 2 row 5 (UNPLAN, TAETORD empty) in every\
+    \ version. Roles: ETCD the TRIGGER (2-2); TAETORD the SUBJECT, read by not empty,\
+    \ gated (R-4.11, a COREJ MUST)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2005"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2005"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2005"
+        Version: "1"
+      Version: "1.0"

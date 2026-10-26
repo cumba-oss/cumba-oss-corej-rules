@@ -1,0 +1,72 @@
+Core:
+  Id: "COREJ-SDTM-2245"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when USUBJID is populated with a value that matches no\
+  \ USUBJID in the Demographics (DM) dataset."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Exclude:
+    - "DM"
+    - "AP--"
+    - "APRELSUB"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+  Datasets:
+  - "DM"
+Bindings:
+- name: "$dm_usubjid"
+  expression: "distinct(USUBJID, domain=\"DM\")"
+Check:
+  expression: >-
+    not empty(USUBJID) and USUBJID not in $dm_usubjid
+Outcome:
+  Message: "USUBJID matches no subject in the Demographics (DM) dataset; DM is the\
+    \ parent domain for all other observations for subjects, so every USUBJID must\
+    \ have its DM record."
+Source:
+  Domain: "ALL except DM, AP--, APRELSUB"
+  Variable: "USUBJID"
+  Plain_Text: "Every populated USUBJID outside DM identifies a subject that has a\
+    \ record in Demographics."
+  Severity: "Error"
+  Rationale: "DM describes each subject and is the parent domain for all other observations:\
+    \ an observation whose subject DM does not know has no parent. The relationship\
+    \ and supplemental datasets' USUBJID values are the same identifiers and are reached;\
+    \ an empty USUBJID (a dataset-level RELREC row) is not judged. The Associated\
+    \ Persons datasets identify persons by RSUBJID (COREJ-SDTM-2082) and are excluded.\
+    \ Skips without DM (S3; COREJ-SDTM-2256 reports the missing DM). Roles: USUBJID\
+    \ the SUBJECT, gated (2-1′: an absent USUBJID is reported by COREJ-SDTM-0023 in\
+    \ every standard dataset in scope where it is Req, by COREJ-SDTM-0115 in RELREC\
+    \ / RELSUB where it is Exp, and by COREJ-SDTM-2194 in a custom general-observation\
+    \ dataset)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2245"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2245"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2245"
+        Version: "1"
+      Version: "1.0"

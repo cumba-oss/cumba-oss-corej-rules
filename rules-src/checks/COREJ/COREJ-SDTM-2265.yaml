@@ -1,0 +1,71 @@
+Core:
+  Id: "COREJ-SDTM-2265"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when STUDYID is populated with a value that matches no\
+  \ STUDYID in the Demographics (DM) dataset."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Exclude:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "STUDYID"
+  Datasets:
+  - "DM"
+Bindings:
+- name: "$dm_studyid"
+  expression: "distinct(STUDYID, domain=\"DM\")"
+Check:
+  expression: >-
+    not empty(STUDYID) and STUDYID not in $dm_studyid
+Outcome:
+  Message: "STUDYID matches no STUDYID in the Demographics (DM) dataset; all records\
+    \ with the same STUDYID describe one study, and DM, the parent domain of all other\
+    \ observations, must describe that study too."
+Source:
+  Domain: "ALL except DM"
+  Variable: "STUDYID"
+  Plain_Text: "Every populated STUDYID outside DM is a STUDYID the Demographics (DM)\
+    \ dataset carries."
+  Severity: "Error"
+  Rationale: "STUDYID groups the records that describe one study, and DM — which the\
+    \ model requires in every study (COREJ-SDTM-2256) — is the parent of all other\
+    \ observations; a dataset whose STUDYID DM never carries describes a study no\
+    \ parent describes (e.g. AE submitted under XYZ-2 beside a DM of XYZ, R-S-GEN-B\
+    \ M3). A pooled submission whose DM carries several STUDYIDs is served: the test\
+    \ is membership in DM's set. An empty STUDYID is not judged here (Req population\
+    \ is not this sentence's). Skips without DM (S3; COREJ-SDTM-2256 reports the missing\
+    \ DM). Trial-design, relationship and supplemental datasets carry STUDYID too\
+    \ and are reached. Roles: STUDYID the SUBJECT, gated (2-1′: it is Req in every\
+    \ standard dataset, whose absence COREJ-SDTM-0023 reports, and a custom general-observation\
+    \ dataset's absence is COREJ-SDTM-2194's)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2265"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2265"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2265"
+        Version: "1"
+      Version: "1.0"

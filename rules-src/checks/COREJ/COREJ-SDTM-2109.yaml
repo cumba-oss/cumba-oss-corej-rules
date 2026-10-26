@@ -1,0 +1,66 @@
+Core:
+  Id: "COREJ-SDTM-2109"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the Trial Inclusion/Exclusion Criteria (TI) dataset\
+  \ has no TIVERS variable and two or more of its records have the same IETESTCD."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TI"
+Requirements:
+  Variables:
+    All:
+    - "IETESTCD"
+    None:
+    - "TIVERS"
+Check:
+  expression: >-
+    not is_unique_set([IETESTCD])
+Outcome:
+  Message: "Another TI record has the same IETESTCD and TI has no TIVERS; TI holds\
+    \ one record per criterion, and when the criteria were amended each complete set\
+    \ must be included with TIVERS distinguishing the versions."
+Source:
+  Class: "Trial Design"
+  Domain: "TI"
+  Variable: "IETESTCD"
+  Plain_Text: "A TI dataset without TIVERS holds one set of criteria, so no two of\
+    \ its records carry the same IETESTCD."
+  Severity: "Error"
+  Rationale: "TIVERS may be omitted only when there is one version of the criteria;\
+    \ one version holds each criterion once. A repeated IETESTCD in a TI without TIVERS\
+    \ is therefore a duplicated criterion or several versions with nothing to distinguish\
+    \ them — the source's TIVERS present when more than one version (CDISC-CG0254)\
+    \ and IETESTCD unique without TIVERS (CDISC-CG0256) are one observable condition.\
+    \ With TIVERS present the rule is withheld (Variables.None) and COREJ-SDTM-2110\
+    \ judges. Roles: IETESTCD the SUBJECT (Req, gated, verdict 2-1′); TIVERS a TRIGGER\
+    \ whose absence is the rule's condition."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2109"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2109"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2109"
+        Version: "1"
+      Version: "1.0"

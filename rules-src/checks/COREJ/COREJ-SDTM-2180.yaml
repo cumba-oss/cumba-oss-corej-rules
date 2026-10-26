@@ -1,0 +1,60 @@
+Core:
+  Id: "COREJ-SDTM-2180"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a custom domain of the Findings class does not contain\
+  \ --TESTCD."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+Bindings:
+- name: "$domain_is_custom"
+  expression: "domain_is_custom()"
+Check:
+  expression: >-
+    $domain_is_custom == true and not var_exists("--TESTCD")
+Outcome:
+  Message: "This custom Findings dataset does not contain --TESTCD; a new domain includes\
+    \ the topic variable of its general observation class, which for Findings is --TESTCD."
+Source:
+  Class: "FINDINGS"
+  Domain: "ALL"
+  Variable: "--TESTCD"
+  Plain_Text: "A sponsor-defined (custom) dataset of the Findings class includes the\
+    \ Findings topic variable --TESTCD."
+  Severity: "Error"
+  Rationale: "The step names the Findings topic variable outright; a Findings record\
+    \ without its test code has no topic. Standard domains are judged by their own\
+    \ Required-variable entry (COREJ-SDTM-0023: --TESTCD is Req in every standard\
+    \ Findings dataset of SDTMIG 3.2, 3.3 and 3.4, Library-measured 2026-10-25), so\
+    \ the entry reaches custom domains only. One finding per dataset. Roles: the dataset's\
+    \ column list the SUBJECT, read by var_exists (no record read)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2180"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2180"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2180"
+        Version: "1"
+      Version: "1.0"

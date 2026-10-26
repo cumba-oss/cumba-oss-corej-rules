@@ -1,0 +1,16 @@
+#!RuleTest
+#test COREJ-SDTM-2144 expect=violation domain=RELSUB
+#note "FIX-TS 2026-10-25: fires_usubjid_absent_per_record (SDTMIG 3.4 leg): no USUBJID column; rows 2 and 3 have no POOLID while row 1 carries one — a live leaf still filled, so per record (rule guide outcome.md §Message_Folded; first pin of 1 re-derived); pin derived before the run"
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+#expectViolationCount 2
+dataset RELSUB label="Related Subjects"
+col STUDYID type=Char
+col POOLID type=Char
+col RSUBJID type=Char
+col SREL type=Char
+---
+S1 | P01 | S1-001 | CHILD, BIOLOGICAL
+S1 |  | S1-002 | CHILD, BIOLOGICAL
+S1 |  | S1-003 | CHILD, BIOLOGICAL
+---

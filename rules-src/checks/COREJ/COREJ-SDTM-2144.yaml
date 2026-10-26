@@ -1,0 +1,63 @@
+Core:
+  Id: "COREJ-SDTM-2144"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when neither USUBJID nor POOLID is populated on a Related\
+  \ Subjects (RELSUB) record of a dataset that carries POOLID."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RELSUB"
+Requirements:
+  Variables:
+    All:
+    - "POOLID"
+Check:
+  expression: >-
+    empty(USUBJID) and empty(POOLID)
+Outcome:
+  Message: "Neither USUBJID nor POOLID is populated; if POOLID is submitted, 1 and\
+    \ only 1 of USUBJID and POOLID must be populated in any record."
+  Message_Folded: "USUBJID absent or not populated and POOLID not populated in any\
+    \ record of the dataset: Neither USUBJID nor POOLID is populated; if POOLID is\
+    \ submitted, 1 and only 1 of USUBJID and POOLID must be populated in any record."
+  Output_Variables:
+  - "RSUBJID"
+Source:
+  Class: "Relationship"
+  Domain: "RELSUB"
+  Variable: "USUBJID, POOLID"
+  Plain_Text: "When RELSUB carries POOLID, every record populates USUBJID or POOLID."
+  Severity: "Error"
+  Rationale: "1 and only 1 is two observations: both populated (COREJ-SDTM-2131) and\
+    \ neither populated (this entry) — a record that names neither a subject nor a\
+    \ pool relates nobody. Split from 2131 because the two halves gate differently:\
+    \ both-populated needs USUBJID present, neither-populated is exactly what an absent\
+    \ USUBJID column produces. The rule needs POOLID present (If POOLID is submitted);\
+    \ without it every record is a subject's and COREJ-SDTM-0023 / the table's Exp\
+    \ USUBJID govern. SDTMIG 3.2 has no RELSUB dataset. Roles: POOLID a SUBJECT read\
+    \ by an empty() leaf, gated (2-2: the authority's If POOLID is submitted); USUBJID\
+    \ the SUBJECT, read ungated (verdict 2-1, Message folded: an absent USUBJID column\
+    \ reads as not populated on every record; both empty() leaves are live, so the\
+    \ rule folds to one dataset finding only when POOLID too is blank on every record,\
+    \ and reports per record while some record carries a POOLID)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2144"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2144"
+        Version: "1"
+      Version: "1.0"

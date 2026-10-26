@@ -1,0 +1,56 @@
+Core:
+  Id: "COREJ-ADAM-0707"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ONTRxxFL is Y on a record and ONTRTFL on that record\
+  \ is not Y."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+    - "MEDICAL DEVICE OCCURRENCE DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "ONTRxxFL"
+    - "ONTRTFL"
+Check:
+  expression: >-
+    ONTRxxFL == "Y" and ONTRTFL != "Y"
+Outcome:
+  Message: "ONTRxxFL is Y on this record but ONTRTFL is not Y; when ONTRxxFL is included,\
+    \ ONTRTFL is the overall on-treatment flag, so a record on-treatment for a period\
+    \ or cut-off is on-treatment overall."
+wildcards:
+  xx:
+    min: 1
+    max: 99
+Source:
+  Class: "OCCURRENCE DATA STRUCTURE; MEDICAL DEVICE OCCURRENCE DATA STRUCTURE"
+  Variable_or_Item: "ONTRTFL, ONTRxxFL"
+  Plain_Text: "Where an OCCDS dataset carries ONTRxxFL and ONTRTFL, a record whose\
+    \ ONTRxxFL is Y must have ONTRTFL = Y."
+  Severity: "Error"
+  Rationale: "The indexed flag refines the overall one per period; a record on-treatment\
+    \ under the refinement but not overall makes the overall count smaller than one\
+    \ of its parts."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0707"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0707"
+        Version: "1"
+      Version: "1.0"

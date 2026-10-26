@@ -1,0 +1,62 @@
+Core:
+  Id: "COREJ-SDTM-2062"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when MBTESTCD is 'ORGANISM', MBSTRESC is not 'NO GROWTH',\
+  \ MBMETHOD is not 'GRAM STAIN' and MBRESCAT is empty."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MB"
+Requirements:
+  Variables:
+    All:
+    - "MBTESTCD:C"
+Check:
+  expression: >-
+    MBTESTCD == "ORGANISM" and not equalsIgnoreCase(MBSTRESC, "NO GROWTH") and MBMETHOD !=
+    "GRAM STAIN" and empty(MBRESCAT)
+Outcome:
+  Message: "MBRESCAT is empty on a record that identifies a microorganism (MBTESTCD\
+    \ is 'ORGANISM', not no growth, not a gram stain); MBRESCAT is expected wherever\
+    \ an organism is identified, to tell colonizing organisms from infecting ones."
+  Message_Folded: "MBRESCAT absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: MBRESCAT is empty on\
+    \ a record that identifies a microorganism (MBTESTCD is 'ORGANISM', not no growth,\
+    \ not a gram stain); MBRESCAT is expected wherever an organism is identified,\
+    \ to tell colonizing organisms from infecting ones."
+  Keep_Row_Findings:
+  - "MBSTRESC"
+  - "MBMETHOD"
+Source:
+  Class: "Findings"
+  Domain: "MB"
+  Variable: "MBRESCAT"
+  Plain_Text: "Where MBTESTCD is ORGANISM, the result is not No growth and the method\
+    \ is not a gram stain, MBRESCAT is populated."
+  Severity: "Warning"
+  Rationale: "Assumption 6 makes the result category the carrier of the colonizer\
+    \ / infecting distinction and names its two exemptions, No growth and gram-stain\
+    \ results; Assumption 3 makes ORGANISM the test that identifies an organism. 3.3\
+    \ and 3.4 drop the assumption (the MBRESCAT cell no longer says expected), so\
+    \ the entry binds 3.2 only. Walked: MB Example 1 (rows 3–5 INFECTING/COLONIZER;\
+    \ row 6 NO GROWTH and rows 1–2 GRAM STAIN exempt). Roles: MBTESTCD the TRIGGER,\
+    \ MBSTRESC/MBMETHOD the EXEMPTIONs — read ungated and in Keep row findings (verdict\
+    \ 1: with no MBSTRESC or MBMETHOD column no record is excused, so every unclassified\
+    \ organism record is the finding, per record; precedent CDISC-CG0193 / MBMETHOD,\
+    \ owner round 2026-10-15-b batch 4), MBRESCAT the SUBJECT, read ungated (2-1,\
+    \ with Message folded; — corrected 2026-10-25 N-LINT: the column is not in Requirements,\
+    \ its absent reading is intended)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2062"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,28 @@
+#!RuleTest
+#test COREJ-ADAM-0656 expect=noViolation domain=ADDEV
+# lane A-MD 2026-10-23 hand case (ADaMIG 1.3 leg): SDTM source without SPDEVID: the device key is dropped, the subject key resolves LBSEQ 5: silent
+#library-ref standard=adamig version=1-3
+#define standard=adamig version=1-3
+dataset ADDEV structure="MEDICAL DEVICE BASIC DATA STRUCTURE"
+col STUDYID type=Char
+col USUBJID type=Char
+col SPDEVID type=Char
+col PARAMCD type=Char
+col AVAL type=Num
+col SRCDOM type=Char
+col SRCVAR type=Char
+col SRCSEQ type=Num
+---
+S1 | S1-001 | D1 | DER | 3 | LB | LBSTRESN | 5
+---
+
+dataset LB
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col LBSEQ type=Char
+col LBTESTCD type=Char
+---
+S1 | LB | S1-001 | 5 | ALT
+S1 | LB | S1-002 | 7 | ALT
+---

@@ -1,0 +1,61 @@
+Core:
+  Id: "COREJ-SDTM-2016"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a subject has more than one SM record of a disease\
+  \ milestone type that can occur only once (the TM record of that MIDSTYPE has TMRPT\
+  \ 'N')."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SM"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "MIDSTYPE"
+    - "TM.MIDSTYPE"
+    - "TM.TMRPT"
+  Datasets:
+  - "TM"
+Bindings:
+- name: "$once_types"
+  expression: "distinct(MIDSTYPE, domain=\"TM\", filter=(TMRPT == \"N\"))"
+Check:
+  expression: >-
+    MIDSTYPE in $once_types and not is_unique_set([USUBJID, MIDSTYPE])
+Outcome:
+  Message: "The subject has more than one record of a disease milestone type that\
+    \ can occur only once (TMRPT is 'N' in TM); such a milestone is recorded once\
+    \ per subject."
+Source:
+  Class: "Special-Purpose"
+  Domain: "SM"
+  Variable: "MIDSTYPE"
+  Plain_Text: "For a disease milestone type whose TM record has TMRPT = \"N\", a subject\
+    \ has at most one SM record of that MIDSTYPE."
+  Severity: "Error"
+  Rationale: "TMRPT = \"N\" declares that the milestone type happens once; SM holds\
+    \ one record per milestone per subject, so a second record of the type is a second\
+    \ occurrence of what cannot recur. Roles: MIDSTYPE, USUBJID the KEY of the uniqueness\
+    \ set (2-2); TM.MIDSTYPE/TM.TMRPT the TM set."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2016"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2016"
+        Version: "1"
+      Version: "1.0"

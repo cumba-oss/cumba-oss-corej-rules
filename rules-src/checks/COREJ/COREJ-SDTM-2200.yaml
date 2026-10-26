@@ -1,0 +1,63 @@
+Core:
+  Id: "COREJ-SDTM-2200"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when DSTERM is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DS"
+Check:
+  expression: >-
+    empty(DSTERM)
+Outcome:
+  Message: "DSTERM is empty; DSTERM is required on every DS record, and on a disposition\
+    \ event it holds \"COMPLETED\" or the verbatim information about the disposition\
+    \ event."
+  Message_Folded: "DSTERM absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: DSTERM is empty; DSTERM\
+    \ is required on every DS record, and on a disposition event it holds \"COMPLETED\"\
+    \ or the verbatim information about the disposition event."
+Source:
+  Class: "Events"
+  Domain: "DS"
+  Variable: "DSTERM"
+  Plain_Text: "Every DS record carries its reported term in DSTERM, a Required variable;\
+    \ on a disposition event that is \"COMPLETED\" or the verbatim reason the subject\
+    \ did not complete."
+  Severity: "Error"
+  Rationale: "The source tests disposition events only; DSTERM's Core is Req in all\
+    \ three tables, so every record is held to it — the IG's own reach, no stricter.\
+    \ 3.2's assumption states it for DS in so many words and goes on: \"When DSCAT=\"\
+    DISPOSITION EVENT\", DSTERM contains either \"COMPLETED\" or, if the subject did\
+    \ not complete, specific verbatim information about the disposition event.\" An\
+    \ absent DSTERM column is also COREJ-SDTM-0023's presence finding. Roles: DSTERM\
+    \ the SUBJECT, 2-1, ungated with Message folded."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2200"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2200"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2200"
+        Version: "1"
+      Version: "1.0"

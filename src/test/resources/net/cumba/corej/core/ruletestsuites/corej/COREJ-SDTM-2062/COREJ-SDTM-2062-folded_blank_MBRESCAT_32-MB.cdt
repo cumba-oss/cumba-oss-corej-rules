@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SDTM-2062 expect=violation domain=MB
+#note "Fold branch (2026-10-25 N-LINT, Message folded added): MBRESCAT present but blank on every record, two organism records -> the collapse decides the rule; one folded dataset finding, not one per record"
+# PIN (lane N-LINT, written before the run, from the Check and the fold doctrine: ENTRY-SCHEMA §Message_Folded): per row this would be 2 findings; the collapse reports 1.
+#library-ref standard=sdtmig version=3-2
+#runLevel Info
+#expectViolationCount 1
+dataset MB label="Microbiology Specimen"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col MBSEQ type=Num
+col MBTESTCD type=Char
+col MBTEST type=Char
+col MBORRES type=Char
+col MBSTRESC type=Char
+col MBRESCAT type=Char
+col MBMETHOD type=Char
+---
+ABC | MB | ABC-001-001 | 3 | ORGANISM | Organism Present | STREPTOCOCCUS PNEUMONIAE | STREPTOCOCCUS PNEUMONIAE |  | MICROBIAL CULTURE, SOLID
+ABC | MB | ABC-001-001 | 4 | ORGANISM | Organism Present | STAPHYLOCOCCUS AUREUS | STAPHYLOCOCCUS AUREUS |  | MICROBIAL CULTURE, SOLID
+ABC | MB | ABC-001-001 | 1 | GMNCOC | Gram Negative Cocci | 2+ FEW | FEW |  | GRAM STAIN
+---

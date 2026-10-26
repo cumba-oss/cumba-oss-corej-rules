@@ -1,0 +1,46 @@
+Core:
+  Id: "COREJ-ADAM-0635"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an ADDL dataset contains MODELGy and MODELGyN and,\
+  \ among the records on which both are populated, one value of MODELGy corresponds\
+  \ to more than one value of MODELGyN or one value of MODELGyN to more than one value\
+  \ of MODELGy."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "DEVICE LEVEL ANALYSIS DATASET"
+Check:
+  expression: >-
+    not empty(MODELGy) and not empty(MODELGyN) and (has_multiple_values_for(MODELGyN, MODELGy) or
+    has_multiple_values_for(MODELGy, MODELGyN))
+Outcome:
+  Message: "MODELGy and MODELGyN are not one-to-one: among the records where both\
+    \ are populated, this record's value of one corresponds to more than one value\
+    \ of the other; there must be a one-to-one relationship between MODELGyN and MODELGy."
+wildcards:
+  "y":
+    min: 1
+    max: 99
+Source:
+  Class: "DEVICE LEVEL ANALYSIS DATASET"
+  Variable_or_Item: "MODELGy, MODELGyN"
+  Plain_Text: "Where an ADDL dataset carries MODELGy and MODELGyN for the same grouping,\
+    \ each value of either must correspond to exactly one value of the other, over\
+    \ the records on which both are populated."
+  Severity: "Error"
+  Rationale: "MODELGyN is the numeric representation of the pooled device model group;\
+    \ a group with two codes, or a code with two names, makes every table by one of\
+    \ them disagree with the other."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0635"
+        Version: "1"
+      Version: "1.0"

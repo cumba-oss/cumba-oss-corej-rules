@@ -1,0 +1,62 @@
+Core:
+  Id: "COREJ-SDTM-2040"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when IECAT is equal to 'EXCLUSION' and IEORRES is not\
+  \ equal to 'Y'."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "IE"
+Requirements:
+  Variables:
+    All:
+    - "IECAT:C"
+    - "IEORRES:C"
+Check:
+  expression: >-
+    IECAT == "EXCLUSION" and IEORRES != "Y"
+Outcome:
+  Message: "IEORRES is not 'Y' for an exclusion criterion (IECAT is 'EXCLUSION');\
+    \ IE records only criteria that put the subject in violation, so an exclusion\
+    \ criterion here was met and IEORRES is 'Y'."
+Source:
+  Class: "Findings"
+  Domain: "IE"
+  Variable: "IEORRES"
+  Plain_Text: "Where IECAT is EXCLUSION, IEORRES is Y."
+  Severity: "Error"
+  Rationale: "IE holds only the criteria the subject violated, and IEORRES records\
+    \ whether the criterion was met: a violated exclusion criterion is an exclusion\
+    \ criterion the subject met, so IEORRES is Y. Walked: IE Example 1 of every version\
+    \ (EXCL17 Y, INCL03 N). Roles: IECAT the TRIGGER, IEORRES the SUBJECT (gated,\
+    \ 2-1′: its absence is reported by the Req-presence rule COREJ-SDTM-0023; both\
+    \ Req)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2040"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2040"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2040"
+        Version: "1"
+      Version: "1.0"

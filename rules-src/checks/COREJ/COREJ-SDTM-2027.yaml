@@ -1,0 +1,60 @@
+Core:
+  Id: "COREJ-SDTM-2027"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when SVUPDES is not populated and VISIT is populated\
+  \ and is not a VISIT value of the Trial Visits (TV) dataset."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SV"
+Requirements:
+  Variables:
+    All:
+    - "VISIT"
+    - "TV.VISIT"
+  Datasets:
+  - "TV"
+Bindings:
+- name: "$tv_visit"
+  expression: "distinct(VISIT, domain=\"TV\")"
+Check:
+  expression: >-
+    empty(SVUPDES) and not empty(VISIT) and VISIT not in $tv_visit
+Outcome:
+  Message: "VISIT is not a visit name of the Trial Visits (TV) dataset and SVUPDES\
+    \ is not populated; a planned visit carries the VISIT of TV, and an unplanned\
+    \ visit should carry its description in SVUPDES."
+  Keep_Row_Findings:
+  - "SVUPDES"
+Source:
+  Class: "Special-Purpose"
+  Domain: "SV"
+  Variable: "VISIT"
+  Plain_Text: "A populated VISIT on an SV record with SVUPDES not populated is a VISIT\
+    \ value of the Trial Visits dataset."
+  Severity: "Error"
+  Rationale: "For planned visits the values of VISIT must be those defined in TV.\
+    \ As COREJ-SDTM-2025, a record without SVUPDES is read as planned. Roles: VISIT\
+    \ the SUBJECT (2-2); SVUPDES the EXEMPTION (Type 1, Keep row findings: a populated\
+    \ SVUPDES excuses the record); TV.VISIT the KEY."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2027"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2027"
+        Version: "1"
+      Version: "1.0"

@@ -156,7 +156,15 @@ class DerivedFieldEquivalenceTest
             // the derivation reads Study); 3625 / 3626 (the --STDY / --ENDY presence sisters, ports
             // of FDA-SE9709 / SE9710, SEND twins of COREJ-SDTM-1191 / 1192).
             "COREJ-SEND-0625", "COREJ-SEND-0626", "COREJ-SEND-3019", "COREJ-SEND-3028",
-            "COREJ-SEND-3625", "COREJ-SEND-3626"
+            "COREJ-SEND-3625", "COREJ-SEND-3626",
+            // COREJ increment unit (PLAN-corej-coverage-increment phase 1, 2026-10-26): the MDBDS
+            // counterparts of the listed COREJ-ADAM-0237 / 0162 (catalog adam/MD.md: "owed the
+            // same SENSITIVITY_OVERRIDES row at landing") - 0647, BASETYPE absent although a
+            // device's baseline is flagged twice (a presence reporter; the derivation reads Record
+            // from the per-record count binding); 0655, no relative timing variable although a
+            // subject, device and parameter repeats (one dataset fact; the derivation reads Record
+            // from is_unique_set over the key columns).
+            "COREJ-ADAM-0647", "COREJ-ADAM-0655"
     // 12 -> 15 on 2026-09-07 (R-4.11b, the --STRESU presence sisters): the finding is that
     // the --STRESU COLUMN is not in the dataset — one dataset-level fact. The derivation
     // reads `Record` because the existential witness is a per-record leaf

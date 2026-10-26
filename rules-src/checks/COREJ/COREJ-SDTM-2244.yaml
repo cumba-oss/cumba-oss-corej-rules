@@ -1,0 +1,62 @@
+Core:
+  Id: "COREJ-SDTM-2244"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --SCAT is populated and equals --CAT on the same\
+  \ record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Exclude:
+    - "TI"
+Requirements:
+  Variables:
+    All:
+    - "--SCAT"
+    - "--CAT"
+Check:
+  expression: >-
+    not empty(--SCAT) and --SCAT == --CAT
+Outcome:
+  Message: "--SCAT has the same value as --CAT; --SCAT is a further categorization\
+    \ of the category in --CAT and does not repeat it."
+Source:
+  Domain: "ALL except TI"
+  Variable: "--SCAT"
+  Plain_Text: "A populated subcategory --SCAT is a further categorization of --CAT,\
+    \ so it differs from --CAT on the record."
+  Severity: "Error"
+  Rationale: "A subcategory equal to its category categorizes nothing further. The\
+    \ models of 3.2 and 3.4 define --SCAT by --CAT in each general-observation class\
+    \ table (the Interventions row is cited; Events and Findings repeat it); for 3.3\
+    \ the EXSCAT cell is cited (its model, v1.7, says the same in a text layer whose\
+    \ ligatures the gate cannot read). TI's IESCAT is COREJ-SDTM-2111 (S-TDM-SPEC)\
+    \ and TI is excluded. Literal equality is the one observable form. Roles: --SCAT\
+    \ the SUBJECT (gated, read by a positive leaf, 2-2); --CAT an OPERAND (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2244"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2244"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2244"
+        Version: "1"
+      Version: "1.0"

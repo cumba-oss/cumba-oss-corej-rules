@@ -1,0 +1,60 @@
+Core:
+  Id: "COREJ-SDTM-2182"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when --ORRES is 'MULTIPLE'."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+Requirements:
+  Variables:
+    All:
+    - "--ORRES"
+Check:
+  expression: >-
+    upper(--ORRES) == "MULTIPLE"
+Outcome:
+  Message: "--ORRES is 'MULTIPLE'; when multiple result values are reported for a\
+    \ test, multiple records should be submitted for that --TESTCD, one per result."
+Source:
+  Class: "FINDINGS"
+  Domain: "ALL"
+  Variable: "--ORRES"
+  Plain_Text: "Several results reported for one test are submitted as several records\
+    \ for that --TESTCD, never as one record whose --ORRES is \"MULTIPLE\"."
+  Severity: "Warning"
+  Rationale: "§4.2.8.3 reserves \"MULTIPLE\" for a non-result qualifier; for a result\
+    \ §4.2.8.2 asks for one record per value. Compared in any letter case. A questionnaire\
+    \ whose controlled response is literally \"MULTIPLE\" would be reported (the source's\
+    \ own caveat); none is known in the IG's examples. Roles: --ORRES the SUBJECT,\
+    \ gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2182"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2182"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2182"
+        Version: "1"
+      Version: "1.0"

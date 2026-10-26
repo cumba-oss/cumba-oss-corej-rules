@@ -1,0 +1,36 @@
+#!RuleTest
+#test COREJ-SDTM-2082 expect=violation domain=APAE
+#note "fires_unknown_subject (SDTMIG 3.2 leg)"
+#library-ref standard=sdtmig version=3-2
+#runLevel Info
+#expectViolationCount 1
+dataset APAE label="Associated Persons Adverse Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col APID type=Char
+col AESEQ type=Num
+col RSUBJID type=Char
+col SREL type=Char
+col AETERM type=Char
+---
+NVM | APAE | NS51 | 1 | NVM10051 | DONOR, ORGAN | HEADACHE
+NVM | APAE | NS52 | 2 | NVM10099 | DONOR, ORGAN | NAUSEA
+---
+
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+---
+NVM | DM | NVM10051
+NVM | DM | NVM10082
+---
+
+dataset POOLDEF label="Pool Definition"
+col STUDYID type=Char
+col POOLID type=Char
+col USUBJID type=Char
+---
+NVM | POOL01 | NVM10051
+NVM | POOL01 | NVM10082
+---

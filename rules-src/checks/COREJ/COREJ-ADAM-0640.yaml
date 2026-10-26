@@ -1,0 +1,40 @@
+Core:
+  Id: "COREJ-ADAM-0640"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an ADDL dataset contains more than one record for\
+  \ a combination of USUBJID and SPDEVID."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "DEVICE LEVEL ANALYSIS DATASET"
+Requirements:
+  Variables:
+    All:
+    - "SPDEVID"
+Check:
+  expression: >-
+    not is_unique_set([USUBJID, SPDEVID])
+Outcome:
+  Message: "More than one ADDL record has this combination of USUBJID and SPDEVID;\
+    \ ADDL contains one record per device and subject combination."
+Source:
+  Class: "DEVICE LEVEL ANALYSIS DATASET"
+  Variable_or_Item: "USUBJID, SPDEVID"
+  Plain_Text: "An ADDL dataset must not contain two records for the same combination\
+    \ of USUBJID and SPDEVID (of SPDEVID alone where the dataset carries no USUBJID)."
+  Severity: "Error"
+  Rationale: "ADDL is merged onto other datasets by its key; a duplicated key multiplies\
+    \ every merged record and makes the device-level values ambiguous."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0640"
+        Version: "1"
+      Version: "1.0"

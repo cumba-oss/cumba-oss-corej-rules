@@ -1,0 +1,52 @@
+Core:
+  Id: "COREJ-ADAM-0778"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an OCCDS dataset of SubClass ADVERSE EVENT contains\
+  \ ATCyCD."
+Executability: "Partially Executable - Possible Overreporting"
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+  Subclasses:
+    Include:
+    - "ADVERSE EVENT"
+Check:
+  expression: >-
+    var_exists("ATCyCD")
+Outcome:
+  Message: "ATCyCD is present; ATCyCD, an ATC level code from WHO Drug coding of concomitant\
+    \ medications, is not used in an OCCDS dataset of SubClass ADVERSE EVENT."
+wildcards:
+  "y":
+    min: 1
+    max: 9
+Source:
+  Class: "OCCURRENCE DATA STRUCTURE"
+  Subclass: "ADVERSE EVENT"
+  Variable_or_Item: "ATCyCD"
+  Plain_Text: "An OCCDS dataset of SubClass ADVERSE EVENT must not include ATCyCD\
+    \ (SubClass ADVERSE EVENT Core Not Used)."
+  Severity: "Error"
+  Rationale: "ATCyCD is copied from SDTM CM; a dataset of SubClass ADVERSE EVENT is\
+    \ built from AE alone and has no source for it."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0778"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0778"
+        Version: "1"
+      Version: "1.0"

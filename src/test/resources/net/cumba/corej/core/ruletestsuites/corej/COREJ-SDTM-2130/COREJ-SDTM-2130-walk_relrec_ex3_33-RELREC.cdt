@@ -1,0 +1,46 @@
+#!RuleTest
+#test COREJ-SDTM-2130 expect=noViolation domain=RELREC
+#note "FIX-TS 2026-10-25: hand walk of SDTMIG 3.3 RELREC Example 3 (p. 403:17–20, 4 rows as printed; CMGRPID COMBO1 groups the two CM records); parents MINIMAL and INVENTED (keys only, review L5); pin derived before the run"
+#library-ref standard=sdtmig version=3-3
+#runLevel Info
+dataset RELREC label="Related Records"
+col STUDYID type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col IDVAR type=Char
+col IDVARVAL type=Char
+col RELTYPE type=Char
+col RELID type=Char
+---
+EFC1234 | AE | 123456 | AESEQ | 5 |  | 1
+EFC1234 | CM | 123456 | CMGRPID | COMBO1 |  | 1
+EFC1234 | LB | 123456 | LBSEQ | 47 |  | 1
+EFC1234 | LB | 123456 | LBSEQ | 48 |  | 1
+---
+dataset AE label="Adverse Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+---
+EFC1234 | AE | 123456 | 5
+---
+dataset CM label="Concomitant Medications"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CMSEQ type=Num
+col CMGRPID type=Char
+---
+EFC1234 | CM | 123456 | 11 | COMBO1
+EFC1234 | CM | 123456 | 12 | COMBO1
+---
+dataset LB label="Laboratory Test Results"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col LBSEQ type=Num
+---
+EFC1234 | LB | 123456 | 47
+EFC1234 | LB | 123456 | 48
+---

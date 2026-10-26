@@ -1,0 +1,57 @@
+#!RuleTest
+#test COREJ-SDTM-2033 expect=noViolation domain=SV
+#note "IG-example stamp: scenarios/igex-bases/SV-3.4.body (sha256 199ec1841b0d) — tools/stamp-igex.py; edit the base, not this file"
+# SDTMIG 3.4 §5.5 Example 1 (pp. 89-91): TV and SV tables; built by lane P1 2026-10-23 (coverage increment, Q119 (a)). TV carries VISITNUM, VISIT, VISITDY (TVSTRL/TVENRL left out, read by no SV rule). The DS table is read by no SV rule and is left out.
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+dataset SV label="Subject Visits"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col VISITNUM type=Num
+col VISIT type=Char
+col SVPRESP type=Char
+col SVOCCUR type=Char
+col SVREASOC type=Char
+col SVCNTMOD type=Char
+col SVEPCHGI type=Char
+col VISITDY type=Num
+col SVSTDTC type=Char
+col SVENDTC type=Char
+col SVSTDY type=Num
+col SVENDY type=Num
+col SVUPDES type=Char
+---
+123456 | SV | 37 | 1 | SCREEN | Y | Y |  | IN PERSON |  |  | 2019-09-10 | 2019-09-16 |  |  | 
+123456 | SV | 85 | 1 | SCREEN | Y | Y |  | IN PERSON |  |  | 2019-12-13 | 2019-12-18 | -6 | -1 | 
+123456 | SV | 85 | 2 | DAY 1 | Y | Y |  | IN PERSON |  | 1 | 2019-12-19 | 2019-12-19 | 1 | 1 | 
+123456 | SV | 85 | 3 | WEEK 1 | Y | N | SUBJECT LACKED TRANSPORTATION |  |  | 8 |  |  |  |  | 
+123456 | SV | 85 | 4 | WEEK 2 | Y | Y |  | IN PERSON |  | 15 | 2020-01-02 | 2020-01-02 | 15 | 15 | 
+123456 | SV | 85 | 5 | WEEK 4 | Y | Y |  | IN PERSON |  | 29 | 2020-01-16 | 2020-01-16 | 30 | 30 | 
+123456 | SV | 85 | 6 | WEEK 6 | Y | Y |  | IN PERSON |  | 43 | 2020-01-30 | 2020-01-30 | 43 | 43 | 
+123456 | SV | 85 | 7 | WEEK 8 | Y | Y |  | IN PERSON |  | 57 | 2020-02-13 | 2020-02-13 | 57 | 57 | 
+123456 | SV | 85 | 8 | FOLLOW-UP | Y | Y |  | IN PERSON |  |  | 2020-02-27 | 2020-02-27 | 72 | 72 | 
+123456 | SV | 101 | 1 | SCREEN | Y | Y |  | IN PERSON |  |  | 2020-02-13 | 2020-02-18 | -6 | -1 | 
+123456 | SV | 101 | 2 | DAY 1 | Y | Y |  | IN PERSON |  | 1 | 2020-02-19 | 2020-02-19 | 1 | 1 | 
+123456 | SV | 101 | 3 | WEEK 1 | Y | Y |  | IN PERSON |  | 8 | 2020-02-25 | 2020-02-25 | 7 | 7 | 
+123456 | SV | 101 | 4 | WEEK 2 | Y | N | CLINIC CLOSED DUE TO BAD WEATHER |  |  | 15 |  |  |  |  | 
+123456 | SV | 101 | 4.1 |  |  |  |  | REMOTE AUDIO VIDEO | Y |  | 2020-03-07 | 2020-03-07 | 18 | 18 | EVALUATION OF AE
+123456 | SV | 101 | 8 | FOLLOW-UP | Y | Y |  | TELEPHONE CALL | Y |  | 2020-03-16 | 2020-03-16 | 26 | 26 | 
+---
+
+dataset TV label="Trial Visits"
+col STUDYID type=Char
+col DOMAIN type=Char
+col VISITNUM type=Num
+col VISIT type=Char
+col VISITDY type=Num
+---
+123456 | TV | 1 | SCREEN | 
+123456 | TV | 2 | DAY 1 | 1
+123456 | TV | 3 | WEEK 1 | 8
+123456 | TV | 4 | WEEK 2 | 15
+123456 | TV | 5 | WEEK 4 | 29
+123456 | TV | 6 | WEEK 6 | 43
+123456 | TV | 7 | WEEK 8 | 57
+123456 | TV | 8 | FOLLOW-UP | 
+---

@@ -1,0 +1,74 @@
+Core:
+  Id: "COREJ-SDTM-2251"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --STRF is populated and the subject's RFSTDTC in\
+  \ DM is empty."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Requirements:
+  Variables:
+    All:
+    - "--STRF"
+    - "USUBJID"
+    - "DM.RFSTDTC"
+    All_Or_None:
+    - - "USUBJID"
+      - "DM.USUBJID"
+  Datasets:
+  - "DM"
+Match_Datasets:
+- Name: "DM"
+  Keys:
+  - "USUBJID"
+Check:
+  expression: >-
+    not empty(--STRF) and empty(DM.RFSTDTC)
+Outcome:
+  Message: "--STRF is populated but the subject's RFSTDTC in DM is empty; --STRF identifies\
+    \ the start relative to the study reference period, which starts at RFSTDTC, so\
+    \ it cannot be populated for a subject without one."
+Source:
+  Domain: "ALL"
+  Variable: "--STRF"
+  Plain_Text: "--STRF places a start relative to the subject's study reference period,\
+    \ so it is populated only for a subject whose RFSTDTC in DM is populated."
+  Severity: "Error"
+  Rationale: "The reference period is defined by RFSTDTC and RFENDTC of each subject\
+    \ in DM; a subject without RFSTDTC has no period for --STRF to be relative to.\
+    \ A subject DM does not hold is COREJ-SDTM-2245's finding, and its unmatched join\
+    \ reads RFSTDTC empty here too. Roles: --STRF the SUBJECT (gated, read by a positive\
+    \ leaf, 2-2); DM.RFSTDTC a TRIGGER (2-2, the COREJ-SDTM-0084 row: its absent reading\
+    \ is not intended — with no RFSTDTC column every populated --STRF would fire on\
+    \ one fact about DM; an absent DM.RFSTDTC, Core Exp in DM, is COREJ-SDTM-0115's\
+    \ finding); USUBJID the KEY."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2251"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2251"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2251"
+        Version: "1"
+      Version: "1.0"

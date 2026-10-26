@@ -1,0 +1,66 @@
+Core:
+  Id: "COREJ-SDTM-2123"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when IDVARVAL is populated in the Comments (CO) dataset\
+  \ and RDOMAIN is not."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CO"
+Requirements:
+  Variables:
+    All:
+    - "IDVARVAL"
+Check:
+  expression: >-
+    not empty(IDVARVAL) and empty(RDOMAIN)
+Outcome:
+  Message: "IDVARVAL is populated but RDOMAIN is empty; a comment related to specific\
+    \ parent records sets RDOMAIN to the DOMAIN code of the parent record(s)."
+  Message_Folded: "RDOMAIN absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: IDVARVAL is populated but\
+    \ RDOMAIN is empty; a comment related to specific parent records sets RDOMAIN\
+    \ to the DOMAIN code of the parent record(s)."
+  Output_Variables:
+  - "COSEQ"
+Source:
+  Class: "Special-Purpose"
+  Domain: "CO"
+  Variable: "RDOMAIN"
+  Plain_Text: "A comment related to specific parent records (IDVARVAL populated) sets\
+    \ RDOMAIN to the DOMAIN code of the parent record(s)."
+  Severity: "Error"
+  Rationale: "A comment on specific records is the third source of Assumption 3; it\
+    \ carries the parent's domain code in RDOMAIN beside IDVAR and IDVARVAL. A populated\
+    \ IDVARVAL with no RDOMAIN names a key in no dataset. Roles: IDVARVAL a TRIGGER\
+    \ read by a positive leaf (2-2, gated); RDOMAIN the SUBJECT (Perm), read ungated\
+    \ (verdict 2-1, Message folded)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2123"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2123"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2123"
+        Version: "1"
+      Version: "1.0"

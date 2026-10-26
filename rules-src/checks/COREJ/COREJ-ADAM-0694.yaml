@@ -1,0 +1,51 @@
+Core:
+  Id: "COREJ-ADAM-0694"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an OCCDS dataset contains a truncated two-digit\
+  \ TOXGGyN but neither TOXGGy nor TOXGGRy for the same scheme."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+    - "MEDICAL DEVICE OCCURRENCE DATA STRUCTURE"
+Check:
+  expression: >-
+    var_exists("TOXGGyN") and not var_exists("TOXGGy") and not var_exists("TOXGGRy")
+Outcome:
+  Message: "TOXGGyN is present but neither TOXGGy nor TOXGGRy for the same grouping\
+    \ scheme is; the numeric pooled toxicity grade may be included only together with\
+    \ its character version."
+wildcards:
+  "y":
+    min: 10
+    max: 99
+Source:
+  Class: "OCCURRENCE DATA STRUCTURE; MEDICAL DEVICE OCCURRENCE DATA STRUCTURE"
+  Variable_or_Item: "TOXGGyN, TOXGGy, TOXGGRy"
+  Plain_Text: "For a grouping scheme y of 10 or more, an OCCDS dataset must not contain\
+    \ the truncated numeric pooled toxicity grade TOXGGyN unless it also contains\
+    \ its character version, TOXGGy (the same truncation) or TOXGGRy."
+  Severity: "Error"
+  Rationale: "TOXGG10N is TOXGGR10N cut to 8 characters; it re-expresses the scheme's\
+    \ character grade, which must be there."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0694"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0694"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,69 @@
+Core:
+  Id: "COREJ-SDTM-2125"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a RELID is populated on only one RELREC record of\
+  \ a subject."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RELREC"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "RELID"
+Bindings:
+- name: "$relid_records"
+  expression: "record_count(group=[USUBJID, RELID])"
+Check:
+  expression: >-
+    not empty(RELID) and $relid_records == 1
+Outcome:
+  Message: "This RELID is carried by no other RELREC record of the subject (USUBJID);\
+    \ the records for the same USUBJID with the same RELID are the related records,\
+    \ so a relationship has two or more of them."
+  Output_Variables:
+  - "RDOMAIN"
+  - "IDVAR"
+Source:
+  Class: "Relationship"
+  Domain: "RELREC"
+  Variable: "RELID"
+  Plain_Text: "Within a subject, each RELID is carried by at least two RELREC records:\
+    \ a relationship relates records."
+  Severity: "Error"
+  Rationale: "RELID names a relationship and the records sharing it are the related\
+    \ ones; one record alone relates nothing. Dataset-level relationships (§8.3) carry\
+    \ no USUBJID and are grouped together (one RELID per relationship, one record\
+    \ per dataset — two or more). Roles: RELID the SUBJECT (Req, gated, 2-1′); USUBJID\
+    \ the KEY (Exp, gated: a RELREC with no USUBJID column relates datasets only,\
+    \ out of this rule's per-subject reading, 2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2125"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2125"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2125"
+        Version: "1"
+      Version: "1.0"

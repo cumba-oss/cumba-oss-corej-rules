@@ -1,0 +1,49 @@
+Core:
+  Id: "COREJ-ADAM-0775"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an OCCDS dataset of SubClass ADVERSE EVENT contains\
+  \ CMCLAS."
+Executability: "Partially Executable - Possible Overreporting"
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+  Subclasses:
+    Include:
+    - "ADVERSE EVENT"
+Check:
+  expression: >-
+    var_exists("CMCLAS")
+Outcome:
+  Message: "CMCLAS is present; CMCLAS, the medication class from WHO Drug coding of\
+    \ concomitant medications, is not used in an OCCDS dataset of SubClass ADVERSE\
+    \ EVENT."
+Source:
+  Class: "OCCURRENCE DATA STRUCTURE"
+  Subclass: "ADVERSE EVENT"
+  Variable_or_Item: "CMCLAS"
+  Plain_Text: "An OCCDS dataset of SubClass ADVERSE EVENT must not include CMCLAS\
+    \ (SubClass ADVERSE EVENT Core Not Used)."
+  Severity: "Error"
+  Rationale: "CMCLAS is copied from SDTM CM; a dataset of SubClass ADVERSE EVENT is\
+    \ built from AE alone and has no source for it."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0775"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0775"
+        Version: "1"
+      Version: "1.0"

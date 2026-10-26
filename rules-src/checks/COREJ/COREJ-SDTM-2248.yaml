@@ -1,0 +1,68 @@
+Core:
+  Id: "COREJ-SDTM-2248"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when VISITNUM is a visit of the Trial Visits dataset\
+  \ and VISIT and VISITNUM are not in a one-to-one relationship in the dataset."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Requirements:
+  Variables:
+    All:
+    - "VISIT"
+    - "VISITNUM"
+    - "TV.VISITNUM"
+  Datasets:
+  - "TV"
+Bindings:
+- name: "$tv_visitnum"
+  expression: "distinct(VISITNUM, domain=\"TV\")"
+Check:
+  expression: >-
+    VISITNUM in $tv_visitnum and not is_unique_relationship(VISIT, keys=[VISITNUM])
+Outcome:
+  Message: "VISIT and VISITNUM are not one-to-one for this planned visit; there should\
+    \ be a one-to-one relationship between values of VISIT and VISITNUM."
+Source:
+  Domain: "ALL"
+  Variable: "VISIT, VISITNUM"
+  Plain_Text: "For the planned visits of the dataset, each VISITNUM value has one\
+    \ VISIT value and each VISIT value one VISITNUM value."
+  Severity: "Warning"
+  Rationale: "The bullet stands under \"For planned visits:\"; unplanned visits may\
+    \ share one VISITNUM (\"the same value (e.g., 99) to all unplanned visits\") or\
+    \ one generic VISIT, so only records whose VISITNUM is a TV visit are judged (the\
+    \ source's reading). Blank VISIT or VISITNUM values are excluded by the function.\
+    \ Roles: VISIT and VISITNUM SUBJECT and KEY, gated (2-2: the sentence relates\
+    \ present values); TV.VISITNUM an OPERAND."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2248"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2248"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2248"
+        Version: "1"
+      Version: "1.0"

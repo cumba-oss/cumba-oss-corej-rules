@@ -1,0 +1,73 @@
+Core:
+  Id: "COREJ-SDTM-2082"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when RSUBJID is populated, is not 'MULTIPLE' in an AP--\
+  \ dataset, and matches neither a USUBJID in DM nor a POOLID in POOLDEF."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AP--"
+    - "APRELSUB"
+Requirements:
+  Variables:
+    All:
+    - "RSUBJID:C"
+  Datasets:
+  - "DM"
+Bindings:
+- name: "$dm_usubjid"
+  expression: "distinct(USUBJID, domain=\"DM\")"
+- name: "$pool_ids"
+  expression: "distinct(POOLID, domain=\"POOLDEF\")"
+Check:
+  expression: >-
+    not empty(RSUBJID) and (RSUBJID != "MULTIPLE" or ds_name() == "APRELSUB") and RSUBJID not in
+    $dm_usubjid and RSUBJID not in $pool_ids
+Outcome:
+  Message: "RSUBJID matches neither a USUBJID in DM nor a POOLID in POOLDEF; RSUBJID\
+    \ identifies the related study subject or pool and is populated with that subject's\
+    \ USUBJID or that pool's POOLID."
+Source:
+  Domain: "AP--, APRELSUB"
+  Variable: "RSUBJID"
+  Plain_Text: "A populated RSUBJID (other than MULTIPLE outside APRELSUB) is the USUBJID\
+    \ of a subject in DM or the POOLID of a pool in POOLDEF."
+  Severity: "Warning"
+  Rationale: "RSUBJID is the AP record's link to the subject or pool it is about;\
+    \ a value that names neither is a link to nothing. MULTIPLE is exempt in the AP--\
+    \ datasets only: §4.1 lets it appear in RSUBJID there, with the relationships\
+    \ in APRELSUB, which is one record per relationship (p. 28:17) and so names each\
+    \ subject or pool. An empty RSUBJID is the IG's related to the study but not to\
+    \ any of the study subjects (p. 7:9–10) and is out of the check. A study without\
+    \ POOLDEF reads the pool set as empty. Roles: RSUBJID the SUBJECT (2-2); DM and\
+    \ POOLDEF the lookup sets."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2082"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2082"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2082"
+        Version: "1"
+      Version: "1.0"

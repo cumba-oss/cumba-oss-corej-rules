@@ -1,0 +1,28 @@
+#!RuleTest
+#test COREJ-ADAM-0701 expect=skipped domain=ADMH
+#note "IG-example stamp: scenarios/igex-bases/ADMH-1.3.body (sha256 76b1fa7768ad) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/igex-bases/ADMH-1.3.overrides.tsv): the example prints none, or not all, of the columns this rule reads (AETOXGR, AETOXGRN): its Requirements gate or its wildcard anchor finds nothing, so the rule does not run on this base. Vacuous here, not a defect; firing and silent hand cases carry the rule (lane A-OC-1, 2026-10-25).
+# ADaMIG-OCCDS 1.1 §12.3 (Example 9: Analysis of Medical History Mapped to MedDRA), Table 12.3.1 Sample Medical History Data for Spontaneously Reported Events, p. 61; stamped at ADaMIG 1.3 (Q60 (a), Q351). Built by lane A-OC-1 2026-10-25 from the PyMuPDF table cells of p. 61.
+# All 11 printed columns and 6 rows kept; the Row column dropped; *DT columns written ISO. The table prints no STUDYID. Example 10 (Table 13.3.1, pre-specified MH, p. 64) is also ADMH and cannot be a second base (one ADMH base per version).
+#library-ref standard=adamig version=1-3
+#runLevel Info
+dataset ADMH structure=OCCDS
+col USUBJID type=Char
+col MHTERM type=Char
+col MHDECOD type=Char
+col MHBODSYS type=Char
+col MHCAT type=Char
+col MHSCAT type=Char
+col MHSTDTC type=Char
+col ASTDT type=Date
+col MHENDTC type=Char
+col AENDT type=Date
+col MHENRF type=Char
+---
+ABC-001 | ANEMIA | Anaemia | Blood and lymphatic system disorders | MEDICAL HISTORY | HEMATOLOGICAL/ LYMPHATIC | 2010-02-01 | 2010-02-01 |  |  | ONGOING
+ABC-001 | GERD | Gastroesophageal reflux disease | Gastrointestinal disorders | MEDICAL HISTORY | GASTROINTESTINAL | 2011-01-04 | 2011-01-04 | 2011-01-04 | 2011-01-04 | 
+ABC-001 | NAUSEA | Nausea | Gastrointestinal disorders | MEDICAL HISTORY | GASTROINTESTINAL | 2011-01-10 | 2011-01-10 | 2011-01-10 | 2011-01-10 | 
+ABC-001 | SPLEEN PAIN | Abdominal pain | Gastrointestinal disorders | MEDICAL HISTORY | GASTROINTESTINAL | 2011-01-15 | 2011-01-15 | 2011-01-15 | 2011-01-15 | 
+ABC-001 | ASTHMA | Asthma | Respiratory, thoracic and mediastinal disorders | MEDICAL HISTORY | RESPIRATORY | 2011-01-17 | 2011-01-17 | 2011-01-17 | 2011-01-17 | 
+ABC-002 | SEASONAL ALLERGIES | Seasonal allergy | Immune system disorders | MEDICAL HISTORY | RESPIRATORY | 2011-05-14 | 2011-05-14 | 2011-06-01 | 2011-06-01 | 
+---

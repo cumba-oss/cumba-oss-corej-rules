@@ -1,0 +1,16 @@
+#!RuleTest
+#test COREJ-SDTM-2131 expect=violation domain=RELSUB
+#note "fires_both (SDTMIG 3.3 leg): USUBJID and POOLID both populated"
+#library-ref standard=sdtmig version=3-3
+#runLevel Info
+#expectViolationCount 1
+dataset RELSUB label="Related Subjects"
+col STUDYID type=Char
+col USUBJID type=Char
+col POOLID type=Char
+col RSUBJID type=Char
+col SREL type=Char
+---
+S1 | 2324-P0001 |  | 2324-P0002 | MOTHER, BIOLOGICAL
+S1 | 2324-P0002 | POOL1 | 2324-P0001 | CHILD, BIOLOGICAL
+---

@@ -1,0 +1,68 @@
+Core:
+  Id: "COREJ-SDTM-2066"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when SSSTRESC is 'DEAD' and the subject has no DS record\
+  \ with DSDECOD equal to 'DEATH'."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SS"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "SSSTRESC:C"
+  Datasets:
+  - "DS"
+Bindings:
+- name: "$ds_death_subjects"
+  expression: "distinct(USUBJID, domain=\"DS\", filter=(DSDECOD == \"DEATH\"))"
+Check:
+  expression: >-
+    SSSTRESC == "DEAD" and USUBJID not in $ds_death_subjects
+Outcome:
+  Message: "SSSTRESC is 'DEAD' but the subject has no Disposition record with DSDECOD\
+    \ 'DEATH'; the death of a subject whose survival status is DEAD must be recorded\
+    \ in a final disposition record in DS."
+Source:
+  Class: "Findings"
+  Domain: "SS"
+  Variable: "SSSTRESC"
+  Plain_Text: "Where SSSTRESC is DEAD, the subject has a DS record with DSDECOD =\
+    \ DEATH."
+  Severity: "Error"
+  Rationale: "SS records the status only; the circumstances, the date of death among\
+    \ them, must be stored in DM and in a final disposition record in DS. A DEAD status\
+    \ with no DS death record is a death the disposition never recorded. Roles: SSSTRESC\
+    \ the TRIGGER, USUBJID the KEY of the DS lookup (2-2). The SS examples print no\
+    \ DS (\"DS and DM records are not shown here\"), so the IG-example stamps are\
+    \ skipped."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2066"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2066"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2066"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-2265 expect=noViolation domain=AE
+#note "FIX-GEN 2026-10-25 (R-S-GEN-B M3): a pooled DM carrying both XYZ and XYZ-2 - every AE STUDYID is a DM STUDYID (SDTMIG 3.2 leg); pin derived before the run"
+#library-ref standard=sdtmig version=3-2
+dataset AE class="EVENTS" label="Adverse Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+---
+XYZ | AE | XYZ-01 | 1 | HEADACHE
+XYZ-2 | AE | XYZ-02 | 1 | NAUSEA
+---
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+---
+XYZ | DM | XYZ-01
+XYZ-2 | DM | XYZ-02
+---

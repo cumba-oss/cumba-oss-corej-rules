@@ -1,0 +1,54 @@
+Core:
+  Id: "COREJ-ADAM-0695"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an OCCDS dataset contains AESEV and AESEVN and,\
+  \ among the records on which both are populated, one value of AESEV corresponds\
+  \ to more than one value of AESEVN or one value of AESEVN to more than one value\
+  \ of AESEV."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "AESEV"
+    - "AESEVN"
+Check:
+  expression: >-
+    has_multiple_values_for(AESEVN, AESEV) or has_multiple_values_for(AESEV, AESEVN)
+Outcome:
+  Message: "AESEV and AESEVN are not one-to-one: among the records where both are\
+    \ populated, this record's value of one corresponds to more than one value of\
+    \ the other; AESEVN is the numeric coding of AESEV, one code per value."
+Source:
+  Class: "OCCURRENCE DATA STRUCTURE"
+  Variable_or_Item: "AESEV, AESEVN"
+  Plain_Text: "Where an OCCDS dataset carries AESEV and AESEVN, each value of either\
+    \ must correspond to exactly one value of the other across the dataset, over the\
+    \ records on which both are populated."
+  Severity: "Error"
+  Rationale: "AESEVN is the numeric coding of AESEV; a value with two codes, or a\
+    \ code with two values, makes every table sorted or modelled by one of them disagree\
+    \ with the other."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0695"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0695"
+        Version: "1"
+      Version: "1.0"

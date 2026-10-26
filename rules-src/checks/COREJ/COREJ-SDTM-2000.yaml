@@ -1,0 +1,69 @@
+Core:
+  Id: "COREJ-SDTM-2000"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ELEMENT is populated and the dataset pairs an ETCD\
+  \ value with more than one ELEMENT value, or an ELEMENT value with more than one\
+  \ ETCD value."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SE"
+    - "TA"
+    - "TE"
+Requirements:
+  Variables:
+    All:
+    - "ETCD"
+    - "ELEMENT"
+Check:
+  expression: >-
+    not empty(ELEMENT) and (not is_unique_relationship(ETCD, keys=[ELEMENT]) or not
+    is_unique_relationship(ELEMENT, keys=[ETCD]))
+Outcome:
+  Message: "ETCD and ELEMENT are not paired one to one in the dataset; ETCD is the\
+    \ companion code of the element named in ELEMENT, so each element has one code\
+    \ and one name."
+Source:
+  Class: "Special-Purpose, Trial Design"
+  Domain: "SE, TA, TE"
+  Variable: "ETCD, ELEMENT"
+  Plain_Text: "Within each of SE, TA and TE, a populated ELEMENT goes with one ETCD\
+    \ and each ETCD with one populated ELEMENT."
+  Severity: "Error"
+  Rationale: "The code is the companion to the element name: the two name one element,\
+    \ and TE defines each element exactly once, so a code with two names (or a name\
+    \ with two codes) in SE, TA or TE is two elements under one identity. An empty\
+    \ ELEMENT is not compared (ELEMENT is Perm, and empty for an unplanned element,\
+    \ SE ETCD cell), so the rule reports populated rows only. Walked: the SE examples\
+    \ print no ELEMENT (the stamp is skipped); the TA/TE examples are walked at the\
+    \ wave-3 restamp. Roles: ETCD, ELEMENT the SUBJECT pair (2-2: a pairing needs\
+    \ both columns)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2000"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2000"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2000"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,61 @@
+Core:
+  Id: "COREJ-SDTM-2107"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a Trial Elements (TE) record has neither TEENRL\
+  \ nor TEDUR populated."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TE"
+Check:
+  expression: >-
+    empty(TEENRL) and empty(TEDUR)
+Outcome:
+  Message: "Neither TEENRL nor TEDUR is populated for this element; at least 1 of\
+    \ TEENRL and TEDUR must be populated."
+  Message_Folded: "TEENRL and TEDUR absent or not populated in any record of the dataset:\
+    \ Neither TEENRL nor TEDUR is populated for this element; at least 1 of TEENRL\
+    \ and TEDUR must be populated."
+  Output_Variables:
+  - "ETCD"
+Source:
+  Class: "Trial Design"
+  Domain: "TE"
+  Variable: "TEENRL, TEDUR"
+  Plain_Text: "Every TE record populates TEENRL, TEDUR or both."
+  Severity: "Error"
+  Rationale: "An element ends by a rule (TEENRL) or after a fixed duration (TEDUR,\
+    \ Assumption 14); without either the element has no planned end. Both are Perm,\
+    \ so either may be absent: an absent column reads as not populated, and the record\
+    \ is judged on the other. Both absent — or neither populated on any record — is\
+    \ one dataset-level finding (Message folded). Roles: TEENRL and TEDUR the SUBJECTS,\
+    \ read ungated by empty leaves (verdict 2-1, the fold reports them)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2107"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2107"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2107"
+        Version: "1"
+      Version: "1.0"

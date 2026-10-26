@@ -1,0 +1,61 @@
+Core:
+  Id: "COREJ-SDTM-2081"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the DOMAIN value of an Associated Persons dataset\
+  \ does not begin with 'AP'."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AP--"
+    Exclude:
+    - "APRELSUB"
+Requirements:
+  Variables:
+    All:
+    - "DOMAIN:C"
+Check:
+  expression: >-
+    DOMAIN !~ /^AP/
+Outcome:
+  Message: "DOMAIN does not begin with 'AP' in an Associated Persons dataset; the\
+    \ domain code in the DOMAIN column of every AP record carries the AP prefix that\
+    \ distinguishes AP data from subject data."
+Source:
+  Domain: "AP-- except APRELSUB"
+  Variable: "DOMAIN"
+  Plain_Text: "In an AP-- dataset, DOMAIN begins with AP."
+  Severity: "Error"
+  Rationale: "The prefix on the DOMAIN value is the IG's own device for keeping AP\
+    \ records from being read as subject records; an AP dataset whose DOMAIN is the\
+    \ subject domain's code defeats it. The two-character remainder is the parallel\
+    \ domain's code (§2.1: AP domains parallel the general-observation-class domains,\
+    \ DM and CO). Roles: DOMAIN the SUBJECT, read by a regex (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2081"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2081"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2081"
+        Version: "1"
+      Version: "1.0"

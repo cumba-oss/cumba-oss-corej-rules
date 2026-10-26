@@ -1,0 +1,76 @@
+Core:
+  Id: "COREJ-SDTM-2197"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --DIR is populated, --SPEC is empty or absent, and\
+  \ --LOC is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "INTERVENTIONS"
+    - "EVENTS"
+    - "FINDINGS"
+  Domains:
+    Exclude:
+    - "EC"
+    - "EX"
+    - "PR"
+Requirements:
+  Variables:
+    All:
+    - "--DIR"
+Check:
+  expression: >-
+    not empty(--DIR) and empty(--LOC) and empty(--SPEC)
+Outcome:
+  Message: "--DIR is populated but --LOC is empty; --DIR is a qualifier for the anatomical\
+    \ location in --LOC, so the location must be given wherever --DIR is."
+  Message_Folded: "--LOC absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: --DIR is populated but\
+    \ --LOC is empty; --DIR is a qualifier for the anatomical location in --LOC, so\
+    \ the location must be given wherever --DIR is."
+  Keep_Row_Findings:
+  - "--SPEC"
+Source:
+  Class: "INTERVENTIONS, EVENTS, FINDINGS"
+  Domain: "ALL except EC, EX, PR"
+  Variable: "--LOC"
+  Plain_Text: "A record whose directionality --DIR is populated names the anatomical\
+    \ location --LOC it qualifies."
+  Severity: "Error"
+  Rationale: "As COREJ-SDTM-1540 for --PORTOT: a direction of nothing qualifies nothing.\
+    \ The in-scope cells say location or specimen (3.2 TU, 3.3 and 3.4 MS; the excluded\
+    \ EX/EC cells say location only): where the qualified thing is the specimen (--SPEC),\
+    \ --LOC may be empty, so a record naming a specimen is not reported. The per-domain\
+    \ instances COREJ-SDTM-0560 (EC), COREJ-SDTM-0481 (EX), COREJ-SDTM-1015 (PR) keep\
+    \ their own rules and are related, not retired; their domains are excluded here.\
+    \ Roles: --LOC the SUBJECT, 2-1, ungated with Message folded; --DIR a TRIGGER\
+    \ (2-2); --SPEC an EXEMPTION (Type 1)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2197"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2197"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2197"
+        Version: "1"
+      Version: "1.0"

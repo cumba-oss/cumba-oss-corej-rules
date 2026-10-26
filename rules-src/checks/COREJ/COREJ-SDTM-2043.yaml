@@ -1,0 +1,66 @@
+Core:
+  Id: "COREJ-SDTM-2043"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when IETESTCD is populated and is not a IETESTCD value\
+  \ of the Trial Inclusion/Exclusion Criteria (TI) dataset."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "IE"
+Requirements:
+  Variables:
+    All:
+    - "IETESTCD"
+    - "TI.IETESTCD"
+  Datasets:
+  - "TI"
+Bindings:
+- name: "$ti_ietestcd"
+  expression: "distinct(IETESTCD, domain=\"TI\")"
+Check:
+  expression: >-
+    not empty(IETESTCD) and IETESTCD not in $ti_ietestcd
+Outcome:
+  Message: "IETESTCD is not a IETESTCD value of the Trial Inclusion/Exclusion Criteria\
+    \ (TI) dataset; TI holds the complete list of the criteria, and IE records the\
+    \ ones the subject did not meet."
+Source:
+  Class: "Findings"
+  Domain: "IE"
+  Variable: "IETESTCD"
+  Plain_Text: "A populated IETESTCD in IE is a IETESTCD value of the Trial Inclusion/Exclusion\
+    \ Criteria dataset."
+  Severity: "Error"
+  Rationale: "IE records exceptions to the trial's criteria, and TI is their complete\
+    \ list, so an IE criterion is a TI criterion. The code is the criterion's identity.\
+    \ Roles: IETESTCD the SUBJECT (2-2, a membership test); TI.IETESTCD the KEY of\
+    \ the TI set."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2043"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2043"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2043"
+        Version: "1"
+      Version: "1.0"

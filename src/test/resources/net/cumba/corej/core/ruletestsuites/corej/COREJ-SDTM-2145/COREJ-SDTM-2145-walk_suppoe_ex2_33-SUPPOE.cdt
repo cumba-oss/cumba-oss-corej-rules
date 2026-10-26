@@ -1,0 +1,29 @@
+#!RuleTest
+#test COREJ-SDTM-2145 expect=noViolation domain=SUPPOE
+#note "FIX-L 2026-10-25 (confirmation look L-2): hand walk of SDTMIG 3.3 OE Example 2 suppoe.xpt (p. 252:18–22) (3 rows as printed; columns as printed; the IG prints no QORIG / QEVAL); QNAM OECLSIG, TSTCND — none is a variable of the SDTM v1.7 model roster (the store's products/models/sdtm/1-7.json carries no --CLSIG; TSTCND carries no domain prefix and v1.7 has no --TSTCND) nor a column of the parent; parent OE MINIMAL and INVENTED (identifiers only, the stamps true by construction); pin derived from the Check and the store roster before the run"
+#library-ref standard=sdtmig version=3-3
+#runLevel Info
+dataset SUPPOE class=RELATIONSHIP
+col STUDYID type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col IDVAR type=Char
+col IDVARVAL type=Char
+col QNAM type=Char
+col QLABEL type=Char
+col QVAL type=Char
+---
+XXX | OE | XXX-450-120 | OESEQ | 5 | OECLSIG | Clinically Significant | Y
+XXX | OE | XXX-450-120 | OESEQ | 7 | TSTCND | Testing Condition | DILATED
+XXX | OE | XXX-450-120 | OESEQ | 8 | TSTCND | Testing Condition | DILATED
+---
+dataset OE label="Ophthalmic Examinations"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col OESEQ type=Num
+---
+XXX | OE | XXX-450-120 | 5
+XXX | OE | XXX-450-120 | 7
+XXX | OE | XXX-450-120 | 8
+---

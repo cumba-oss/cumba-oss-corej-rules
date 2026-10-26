@@ -1,0 +1,54 @@
+Core:
+  Id: "COREJ-SDTM-2133"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when RSUBJID is populated and equals POOLID on a Related\
+  \ Subjects (RELSUB) record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RELSUB"
+Requirements:
+  Variables:
+    All:
+    - "RSUBJID"
+    - "POOLID"
+Check:
+  expression: >-
+    not empty(RSUBJID) and RSUBJID == POOLID
+Outcome:
+  Message: "RSUBJID equals POOLID; RELSUB represents a relationship between 2 persons,\
+    \ so RSUBJID identifies the other subject or pool, not the pool in POOLID."
+  Output_Variables:
+  - "SREL"
+Source:
+  Class: "Relationship"
+  Domain: "RELSUB"
+  Variable: "RSUBJID"
+  Plain_Text: "A RELSUB record relates the pool in POOLID to another subject or pool:\
+    \ RSUBJID differs from POOLID."
+  Severity: "Error"
+  Rationale: "A relationship is between two persons (Assumption 1) and is written\
+    \ once from each side (Assumption 7); a record relating the pool in POOLID to\
+    \ itself states no relationship. Roles: RSUBJID the SUBJECT (Req) and POOLID an\
+    \ OPERAND, both gated (2-2; Perm, out of scope when POOLID is not submitted)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2133"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2133"
+        Version: "1"
+      Version: "1.0"

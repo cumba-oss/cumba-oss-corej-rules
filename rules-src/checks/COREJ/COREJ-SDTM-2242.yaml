@@ -1,0 +1,68 @@
+Core:
+  Id: "COREJ-SDTM-2242"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a dataset carrying DOMAIN, other than a Supplemental\
+  \ Qualifier, Related Records or Associated Persons dataset, has a name longer than\
+  \ 4 characters."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Exclude:
+    - "SUPP--"
+    - "SQ--"
+    - "RELREC"
+    - "AP--"
+    - "APRELSUB"
+Requirements:
+  Variables:
+    All:
+    - "DOMAIN"
+Check:
+  expression: >-
+    len(ds_name()) > 4
+Outcome:
+  Message: "The dataset name is longer than 4 characters; for domains with 2-character\
+    \ domain codes, split dataset names can be up to 4 characters in length."
+Source:
+  Domain: "ALL except SUPP--, SQ--, RELREC, AP--, APRELSUB"
+  Variable: "the dataset name"
+  Plain_Text: "The name of a dataset of a 2-character domain (a split dataset included)\
+    \ is at most 4 characters long."
+  Severity: "Error"
+  Rationale: "§4.1.7 caps a split dataset name at four characters (the domain code\
+    \ plus up to two), so the Supplemental Qualifier dataset of the split keeps the\
+    \ transport-name limit. The DOMAIN gate keeps the rule on domain datasets: the\
+    \ relationship datasets carry RDOMAIN, and RELSUB / RELSPEC carry no DOMAIN; the\
+    \ Associated Persons datasets are COREJ-SDTM-2083's. The source's lower bound\
+    \ (a name shorter than 3) is not ported (OUT): a 2-character name is the unsplit\
+    \ dataset, which the generator's scope reaches as well (the corpus's include_split_datasets\
+    \ has no catalog facet). One finding per dataset. Roles: the dataset name the\
+    \ SUBJECT (no record read); DOMAIN gated (2-2), read by no leaf."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2242"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2242"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2242"
+        Version: "1"
+      Version: "1.0"

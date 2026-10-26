@@ -1,0 +1,56 @@
+Core:
+  Id: "COREJ-ADAM-0705"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when TREMxxFL is Y on a record and TRTEMFL on that record\
+  \ is not Y."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+    - "MEDICAL DEVICE OCCURRENCE DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "TREMxxFL"
+    - "TRTEMFL"
+Check:
+  expression: >-
+    TREMxxFL == "Y" and TRTEMFL != "Y"
+Outcome:
+  Message: "TREMxxFL is Y on this record but TRTEMFL is not Y; when TREMxxFL is included,\
+    \ TRTEMFL is the overall treatment-emergent flag, so a record treatment-emergent\
+    \ for a period or cut-off is treatment-emergent overall."
+wildcards:
+  xx:
+    min: 1
+    max: 99
+Source:
+  Class: "OCCURRENCE DATA STRUCTURE; MEDICAL DEVICE OCCURRENCE DATA STRUCTURE"
+  Variable_or_Item: "TRTEMFL, TREMxxFL"
+  Plain_Text: "Where an OCCDS dataset carries TREMxxFL and TRTEMFL, a record whose\
+    \ TREMxxFL is Y must have TRTEMFL = Y."
+  Severity: "Error"
+  Rationale: "The indexed flag refines the overall one per period; a record treatment-emergent\
+    \ under the refinement but not overall makes the overall count smaller than one\
+    \ of its parts."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0705"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0705"
+        Version: "1"
+      Version: "1.0"

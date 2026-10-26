@@ -1,0 +1,63 @@
+Core:
+  Id: "COREJ-SDTM-2083"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the name of an Associated Persons dataset is longer\
+  \ than 6 characters."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AP--"
+    Exclude:
+    - "APRELSUB"
+Check:
+  expression: >-
+    len(ds_name()) > 6
+Outcome:
+  Message: "The Associated Persons dataset name is longer than 6 characters; an AP\
+    \ dataset name is the AP prefix on a subject dataset name, and a split dataset\
+    \ name is at most 4 characters, so an AP dataset name is at most 6."
+Source:
+  Domain: "AP-- except APRELSUB"
+  Variable: "dataset name"
+  Plain_Text: "The name of an AP-- dataset other than APRELSUB is at most six characters:\
+    \ the AP-- prefix on a subject dataset name, which a split keeps at four characters\
+    \ or fewer."
+  Severity: "Error"
+  Rationale: "The AP IG builds an AP dataset name by prefixing AP-- to the subject\
+    \ dataset name (§2 p. 6:11; §2.1.4: APDM, APLB, the APFA split APFAMH), and the\
+    \ general split rule caps a split dataset name at four characters (item 6, which\
+    \ AP data follows, §2.1 p. 6:19–20). The two give six; SQAPFAMH (p. 8:14) shows\
+    \ the supplemental name then still fits eight. This is CDISC-CG0650's own pair\
+    \ of sentences. The CDISC lower bound (a split name of 4 characters or fewer)\
+    \ is not ported: an unsplit AP dataset is named by its four-character code, and\
+    \ the catalog has no split-only scope, so that leg would fire on every unsplit\
+    \ AP dataset. Roles: the dataset name, read by ds_name()."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2083"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2083"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2083"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,33 @@
+#!RuleTest
+#test COREJ-SDTM-2026 expect=skipped domain=SV
+#note "No SVUPDES column -> Requirements Variables.All [SVUPDES] skips the rule; the pre-change rule PASSED here silently (not empty(SVUPDES) is false on the absent column); record 2 has the TV VISITNUM 4, which a populated SVUPDES would make a finding"
+# PIN (lane I-TRIAGE 2026-10-26, written before the run, from the Requirements and the Check).
+#library-ref standard=sdtmig version=3-3
+#runLevel Info
+dataset SV label="Subject Visits"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col VISITNUM type=Num
+col VISIT type=Char
+col VISITDY type=Num
+col SVSTDTC type=Char
+col SVENDTC type=Char
+---
+S1 | SV | 101 | 1 | SCREEN | -7 | 2006-01-15 | 2006-01-20
+S1 | SV | 101 | 4 |  |  | 2006-02-07 | 2006-02-07
+---
+
+dataset TV label="Trial Visits"
+col STUDYID type=Char
+col DOMAIN type=Char
+col VISITNUM type=Num
+col VISIT type=Char
+col VISITDY type=Num
+---
+S1 | TV | 1 | SCREEN | -7
+S1 | TV | 2 | DAY 1 | 1
+S1 | TV | 3 | WEEK 1 | 8
+S1 | TV | 4 | WEEK 2 | 15
+S1 | TV | 8 | FOLLOW-UP | 71
+---

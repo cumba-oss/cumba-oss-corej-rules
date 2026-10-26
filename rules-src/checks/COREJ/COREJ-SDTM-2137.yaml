@@ -1,0 +1,59 @@
+Core:
+  Id: "COREJ-SDTM-2137"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when QORIG is 'ASSIGNED' (any letter case) on a SUPP--\
+  \ record and QEVAL is not populated."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SUPP--"
+Requirements:
+  Variables:
+    All:
+    - "QORIG"
+Check:
+  expression: >-
+    upper(QORIG) == "ASSIGNED" and empty(QEVAL)
+Outcome:
+  Message: "QORIG is ASSIGNED but QEVAL is empty; for subjective data the value in\
+    \ QEVAL should reflect the role of the person or institution assigning the value."
+  Message_Folded: "QEVAL absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: QORIG is ASSIGNED but QEVAL\
+    \ is empty; for subjective data the value in QEVAL should reflect the role of\
+    \ the person or institution assigning the value."
+  Output_Variables:
+  - "QNAM"
+Source:
+  Domain: "SUPP--"
+  Variable: "QEVAL"
+  Plain_Text: "A SUPP-- record of subjective data (QORIG ASSIGNED) populates QEVAL\
+    \ with the role of the person or institution assigning the value."
+  Severity: "Warning"
+  Rationale: "SDTMIG 3.2 and 3.3 tie subjective data to QORIG ASSIGNED in so many\
+    \ words; such a value has an evaluator. 3.4 drops the parenthesis (its QORIG examples\
+    \ still include Assigned, but the sentence no longer equates the two), so the\
+    \ entry binds 3.2 and 3.3. The IG prints the value in two letter cases (ASSIGNED,\
+    \ Assigned); case is ignored. Roles: QORIG a TRIGGER read by a positive leaf (2-2,\
+    \ gated; Req); QEVAL the SUBJECT (Exp), read ungated (verdict 2-1, Message folded)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2137"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2137"
+        Version: "1"
+      Version: "1.0"

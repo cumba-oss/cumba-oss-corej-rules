@@ -1,0 +1,44 @@
+Core:
+  Id: "COREJ-ADAM-0687"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an OCCDS dataset contains ASEVN but does not contain\
+  \ ASEV."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+    - "MEDICAL DEVICE OCCURRENCE DATA STRUCTURE"
+Check:
+  expression: >-
+    var_exists("ASEVN") and not var_exists("ASEV")
+Outcome:
+  Message: "ASEVN is present but ASEV is absent; ASEVN, the numeric representation\
+    \ of ASEV, may be included only together with ASEV."
+Source:
+  Class: "OCCURRENCE DATA STRUCTURE; MEDICAL DEVICE OCCURRENCE DATA STRUCTURE"
+  Variable_or_Item: "ASEVN, ASEV"
+  Plain_Text: "An OCCDS dataset must not contain ASEVN unless it also contains ASEV."
+  Severity: "Error"
+  Rationale: "ASEVN only re-expresses ASEV; without ASEV its values have nothing to\
+    \ represent."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0687"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0687"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,41 @@
+Core:
+  Id: "COREJ-ADAM-0646"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when two or more records of the same subject (USUBJID)\
+  \ and device (SPDEVID) in an MDBDS dataset carry the same ASEQ."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "MEDICAL DEVICE BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "ASEQ"
+    - "SPDEVID"
+Check:
+  expression: >-
+    not is_unique_set([USUBJID, SPDEVID, ASEQ])
+Outcome:
+  Message: "Another record of this subject and device carries the same ASEQ; ASEQ\
+    \ must uniquely index the records within the subject and device."
+Source:
+  Class: "MEDICAL DEVICE BASIC DATA STRUCTURE"
+  Variable_or_Item: "ASEQ, USUBJID, SPDEVID"
+  Plain_Text: "Where an MDBDS dataset carries ASEQ, no two records of one subject\
+    \ and device may carry the same ASEQ."
+  Severity: "Error"
+  Rationale: "ASEQ is what SRCSEQ in a successor dataset points at (p. 14:39–42);\
+    \ a duplicated value within its key makes that pointer ambiguous."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0646"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,54 @@
+Core:
+  Id: "COREJ-ADAM-0701"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an OCCDS dataset contains AETOXGR and AETOXGRN and,\
+  \ among the records on which both are populated, one value of AETOXGR corresponds\
+  \ to more than one value of AETOXGRN or one value of AETOXGRN to more than one value\
+  \ of AETOXGR."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "AETOXGR"
+    - "AETOXGRN"
+Check:
+  expression: >-
+    has_multiple_values_for(AETOXGRN, AETOXGR) or has_multiple_values_for(AETOXGR, AETOXGRN)
+Outcome:
+  Message: "AETOXGR and AETOXGRN are not one-to-one: among the records where both\
+    \ are populated, this record's value of one corresponds to more than one value\
+    \ of the other; AETOXGRN is the numeric coding of AETOXGR, one code per value."
+Source:
+  Class: "OCCURRENCE DATA STRUCTURE"
+  Variable_or_Item: "AETOXGR, AETOXGRN"
+  Plain_Text: "Where an OCCDS dataset carries AETOXGR and AETOXGRN, each value of\
+    \ either must correspond to exactly one value of the other across the dataset,\
+    \ over the records on which both are populated."
+  Severity: "Error"
+  Rationale: "AETOXGRN is the numeric coding of AETOXGR; a value with two codes, or\
+    \ a code with two values, makes every table sorted or modelled by one of them\
+    \ disagree with the other."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0701"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0701"
+        Version: "1"
+      Version: "1.0"

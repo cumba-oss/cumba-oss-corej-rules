@@ -1,0 +1,49 @@
+Core:
+  Id: "COREJ-ADAM-0600"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a non-compartmental analysis (NCA) dataset does\
+  \ not contain DOSEA."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+  Subclasses:
+    Include:
+    - "NON-COMPARTMENTAL ANALYSIS"
+Check:
+  expression: >-
+    not var_exists("DOSEA")
+Outcome:
+  Message: "DOSEA is absent from this NCA dataset; DOSEA (Actual Treatment Dose) is\
+    \ a required variable of a non-compartmental analysis dataset."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Subclass: "NON-COMPARTMENTAL ANALYSIS"
+  Variable_or_Item: "DOSEA"
+  Plain_Text: "A BDS dataset of the NON-COMPARTMENTAL ANALYSIS subclass must contain\
+    \ DOSEA (Actual Treatment Dose)."
+  Severity: "Error"
+  Rationale: "NCA computes dose-normalised exposure from the dose actually given;\
+    \ without DOSEA a profile has no dose to normalise by, and the cell states it\
+    \ may differ from EX.EXDOSE, so it cannot be re-derived."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0600"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0600"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,46 @@
+Core:
+  Id: "COREJ-ADAM-0633"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an ADDL dataset contains DEVTYGy and DEVTYGyN and,\
+  \ among the records on which both are populated, one value of DEVTYGy corresponds\
+  \ to more than one value of DEVTYGyN or one value of DEVTYGyN to more than one value\
+  \ of DEVTYGy."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "DEVICE LEVEL ANALYSIS DATASET"
+Check:
+  expression: >-
+    not empty(DEVTYGy) and not empty(DEVTYGyN) and (has_multiple_values_for(DEVTYGyN, DEVTYGy) or
+    has_multiple_values_for(DEVTYGy, DEVTYGyN))
+Outcome:
+  Message: "DEVTYGy and DEVTYGyN are not one-to-one: among the records where both\
+    \ are populated, this record's value of one corresponds to more than one value\
+    \ of the other; there must be a one-to-one relationship between DEVTYGyN and DEVTYGy."
+wildcards:
+  "y":
+    min: 1
+    max: 99
+Source:
+  Class: "DEVICE LEVEL ANALYSIS DATASET"
+  Variable_or_Item: "DEVTYGy, DEVTYGyN"
+  Plain_Text: "Where an ADDL dataset carries DEVTYGy and DEVTYGyN for the same grouping,\
+    \ each value of either must correspond to exactly one value of the other, over\
+    \ the records on which both are populated."
+  Severity: "Error"
+  Rationale: "DEVTYGyN is the numeric representation of the pooled device type group;\
+    \ a group with two codes, or a code with two names, makes every table by one of\
+    \ them disagree with the other."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0633"
+        Version: "1"
+      Version: "1.0"

@@ -470,7 +470,12 @@ class GuardPositionLintTest
     // 0705, 0926, 1069-1071, 1204, 1229, 1244, 1245, 1247, 1249, 1354, 1359, 1366, 1370, 1371,
     // 2105, 2131, 2422-2424, 2746, 2772, 2773, 3916, 3918, 3924-3926, 3932-3934); no other row
     // moved (re-derived from the SEND gate's guard-position.tsv).
-    private static final int DOMAIN_CALL_ONLY_RULES = 296; // + cat-c +3 // round merge: + cat-a
+    // 296 -> 320, COREJ increment unit (PLAN-corej-coverage-increment phase 1, 2026-10-26): +24
+    // bucket-(c) rows, all in the unit (COREJ-ADAM-0771, 0772; COREJ-SDTM-2002, 2016-2018,
+    // 2025-2027,
+    // 2029, 2033-2035, 2043, 2044, 2066, 2082, 2103, 2104, 2245-2248, 2265); no other row moved
+    // (re-derived from the increment gate's guard-position.tsv).
+    private static final int DOMAIN_CALL_ONLY_RULES = 320; // + cat-c +3 // round merge: + cat-a
                                                            // CG0407, send-obs
                                                            // SEND-0155, edits-sdtm FDA-SD1143
 
@@ -1182,7 +1187,11 @@ class GuardPositionLintTest
         // 75 -> 80, COREJ landing (PLAN-corej-family-landing phase 1, 2026-10-26): +5 naive leaves,
         // all in COREJ rules (the pre-landing 75 holds on the corpus without COREJ, gate at
         // cf1f77c8); `kept` does not move (11) — the five are naive-only readings.
-        assertEquals(80, naive, "the naive reading's leaf count moved");
+        // 80 -> 85, COREJ increment unit (PLAN-corej-coverage-increment phase 1, 2026-10-26): five
+        // ds_exists GUARD leaves the reads-elsewhere clause discards - COREJ-SDTM-2064 (MB), 2201
+        // (PC, PP), 2256 (DM), 2260 (TM); `kept` does not move (itemised by a temporary print over
+        // the unit's 263 rules, then deleted).
+        assertEquals(85, naive, "the naive reading's leaf count moved");
 
         Set<String> spurious = new TreeSet<>(naiveDefects);
         spurious.removeAll(EXPECTED_DEFECTS.keySet());

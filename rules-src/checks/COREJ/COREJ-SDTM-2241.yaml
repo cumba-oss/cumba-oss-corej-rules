@@ -1,0 +1,59 @@
+Core:
+  Id: "COREJ-SDTM-2241"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the data type of a variable in the dataset differs\
+  \ from the data type the SDTMIG (published domain) or the SDTM model (custom domain)\
+  \ gives that variable."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    not empty(var_type("LIBRARY")) and var_type() != var_type("LIBRARY")
+Outcome:
+  Message: "The data type of this variable differs from the type the SDTMIG or the\
+    \ SDTM model specifies for it; conformance requires the SDTM-specified data type\
+    \ for every variable."
+Source:
+  Domain: "ALL"
+  Variable: "every variable of the dataset"
+  Plain_Text: "Each variable is submitted with the data type (character or numeric)\
+    \ that the SDTMIG gives it in a published domain, or the SDTM model gives it in\
+    \ a custom domain."
+  Severity: "Error"
+  Rationale: "The conformance list names the SDTM-specified data type for all variables\
+    \ as a minimal indicator of conformance; a numeric variable submitted as character\
+    \ (or the reverse) breaks every consumer that reads it by its standard type. The\
+    \ library resolves the published domain's variable or, for a custom domain, the\
+    \ model's; a variable neither knows (a sponsor variable) is not judged. Roles:\
+    \ the variable's type the SUBJECT, the library type an OPERAND (metadata)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2241"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2241"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2241"
+        Version: "1"
+      Version: "1.0"

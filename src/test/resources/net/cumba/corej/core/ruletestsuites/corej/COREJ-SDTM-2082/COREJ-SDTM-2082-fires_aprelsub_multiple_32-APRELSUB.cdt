@@ -1,0 +1,24 @@
+#!RuleTest
+#test COREJ-SDTM-2082 expect=violation domain=APRELSUB
+#note "MULTIPLE in APRELSUB (one record per relationship) is not exempt (SDTMIG 3.2 leg)"
+#library-ref standard=sdtmig version=3-2
+#runLevel Info
+#expectViolationCount 1
+dataset APRELSUB label="Associated Persons Related to Subjects"
+col STUDYID type=Char
+col APID type=Char
+col RSUBJID type=Char
+col SREL type=Char
+---
+NVM | NS51 | NVM10051 | DONOR, ORGAN
+NVM | NS51 | MULTIPLE | DONOR, ORGAN
+---
+
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+---
+NVM | DM | NVM10051
+NVM | DM | NVM10082
+---
