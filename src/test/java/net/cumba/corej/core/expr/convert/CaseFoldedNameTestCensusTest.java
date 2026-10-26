@@ -118,7 +118,9 @@ class CaseFoldedNameTestCensusTest
     // PMDA-AD0252-E (the ADaMIG 1.0 split of PMDA-AD0252-B) carries thirteen `upper(varname()) =~`
     // name tests (+1 rule, +13 sites), and the un-parked CDISC-AD0493 repeats its name test at
     // the INFO level (+1 site). Re-derived from a run.
-    private static final int EXPECTED_FOLDED_RULES = 120;
+    // 120 / 219 -> 121 / 221 on 2026-10-26 (owner ruling on PACK J review RB5 #1): the minted SEND
+    // sibling FDA-SD1011-A carries SD1011's two upper(varname()) =~ gates.
+    private static final int EXPECTED_FOLDED_RULES = 121;
 
     // 2026-10-17 (rule round 2026-10-15-b, lane cat-c): name-test sites 193 -> 200, rules unchanged
     // at 115 - the Q25 (d) INFO levels repeat their rule's `upper(varname()) =~` name test
@@ -131,7 +133,7 @@ class CaseFoldedNameTestCensusTest
     // FDA-SD1011 / PMDA-SD1011 split their one `upper(varname()) =~` gate into two (the signed
     // ELTM / EVLINT / STINT / ENINT leg and the unsigned DUR / TD leg), +1 site each; the rule
     // count holds. Measured by run.
-    private static final int EXPECTED_FOLDED_SITES = 219;
+    private static final int EXPECTED_FOLDED_SITES = 221;
 
     // 2026-10-16 (PLAN-ct-class-exemption-data-rules C9): +4 rules — FDA/PMDA-CT2001 / -CT2002
     // exempt RS clinical classifications by `upper(varname()) == "RSSTRESC" / "RSTESTCD" /

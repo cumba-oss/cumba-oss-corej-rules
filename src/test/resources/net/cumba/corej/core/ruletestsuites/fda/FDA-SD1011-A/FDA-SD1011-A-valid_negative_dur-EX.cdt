@@ -1,0 +1,14 @@
+#!RuleTest
+#test FDA-SD1011-A expect=noViolation domain=EX
+#note "Owner ruling 2026-10-26 (PACK J review RB5 #1, 'agree to a.'): on SEND the duration --DUR accepts the negative-interval format too - SEND59.1 (SENDIG v3.1 section 4.4.3): '--EVLINT, --ELTM, --DUR must be in ISO 8601 duration format, including the additional format that allows the representation of negative intervals of time'. This scenario inverts the 2026-10-25 pin (rule round PLAN-corpus-shipped-rule-defects item 1, 'a duration stays non-negative'), which holds on SDTMIG only: the SEND standards moved to the version-split sibling FDA-SD1011-A, whose --DUR leg reads negative=true. Rows 1 (P5D) and 2 (-P1D) are both valid. Red against the pre-split rule: FDA-SD1011 fired on row 2."
+#library standard=sendig version=3-1-1
+dataset EX class=INTERVENTIONS label="Exposure"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col EXSEQ    type=Num  label="Sequence Number"
+col EXTRT    type=Char label="Name of Treatment"
+col EXDUR    type=Char label="Duration of Treatment"
+---
+STUDY01 | EX | 001 | 1 | DRUGX | P5D
+STUDY01 | EX | 001 | 2 | DRUGX | -P1D
