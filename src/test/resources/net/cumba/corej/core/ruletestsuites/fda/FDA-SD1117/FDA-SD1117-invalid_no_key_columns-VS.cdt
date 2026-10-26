@@ -1,0 +1,15 @@
+#!RuleTest
+#test FDA-SD1117 expect=violation domain=VS
+#note "PACK J J-b (TAKEN by precedent: an absent column is a CONSTANT; a declared Message_Folded that never folds at run time is a silent guard): VS carries none of the key members - no USUBJID, no VSTESTCD, and none of the natural-key variables the spliced $natural_key names - so every record carries the one key and the three records are duplicates by construction. The verdict is a dataset fact, decided once by BroadcastFold: ONE folded finding under Outcome.Message_Folded. Red at ad2ddcaf: three per-record findings (the spliced name list read as row-level)."
+#library standard=sdtmig version=3-4
+#library dataset-class VS FINDINGS
+#library domain-variables VS VSTESTCD:Topic "VSPOS:Record Qualifier" "VSORRES:Result Qualifier" VSDTC:Timing
+#expectViolationCount 1
+dataset VS class=FINDINGS label="Vital Signs"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col VSSEQ   type=Num  label="Sequence Number"
+---
+S1 | VS | 1
+S1 | VS | 2
+S1 | VS | 3

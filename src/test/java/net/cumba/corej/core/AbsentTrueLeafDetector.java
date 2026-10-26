@@ -763,25 +763,15 @@ final class AbsentTrueLeafDetector
 
 
     /**
-     * The routing marker a comparison side is written with, else {@code null}: a one-argument,
-     * keyword-free call named in the compiler's own roster {@link ExprCompiler#comparisonMarkers()}
-     * (its {@code tagOf} / {@code conversionOf} shape — PACK J review RB4 #5: this list was
-     * transcribed), or the two-argument {@code duration_between} hull operand.
+     * The routing marker a comparison side is written with, else {@code null}: the compiler's own
+     * classification ({@link ExprCompiler#routingMarker} — the {@code markerOf} the comparison
+     * routing reads: a conversion or mode tag, and the two-argument {@code duration_between} hull
+     * operand as {@code duration}), never a transcribed list (PACK J reviews RB4 #5, J-b lane fc
+     * hand-over).
      */
     private static @org.jspecify.annotations.Nullable String markerName(Expr side)
     {
-        if (side instanceof Expr.Call c && c.kwargs().isEmpty())
-        {
-            if (c.args().size() == 1 && ExprCompiler.comparisonMarkers().contains(c.name()))
-            {
-                return c.name();
-            }
-            if (c.args().size() == 2 && "duration_between".equals(c.name()))
-            {
-                return c.name();
-            }
-        }
-        return null;
+        return ExprCompiler.routingMarker(side);
     }
 
 
