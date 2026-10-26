@@ -34,10 +34,23 @@ It is prefixed with the rule's family — the organisation the requirement comes
 | `CDISC-` | CDISC conformance rules (SDTM, SEND, ADaM) |
 | `FDA-` | FDA validator rules |
 | `PMDA-` | PMDA validation rules |
+| `COREJ-` | rules this project writes from the implementation guides themselves (SDTM, ADaM, SEND) |
 | `DRAFT-` | house-authored proposals, not yet promoted |
 
 The rest of the identifier is the published rule identifier from that source, so `CDISC-CG0270`
 is CDISC's `CG0270`. A rule with no upstream identifier — a `DRAFT` — takes a minted number.
+
+A `COREJ` rule has no upstream identifier either: its id is minted per standard family —
+`COREJ-SDTM-0001`, `COREJ-ADAM-0001`, `COREJ-SEND-0001` — and the same id is its
+`Rule_Identifier` (see [Standards and release](standards.md#corej-rules)). `COREJ` rules and
+their scenarios are generated into this corpus from the project's rule catalog, so **a fix to one
+is made in the catalog and generated again** — never by editing `rules-src/checks/COREJ/` or its
+scenarios by hand, which the next generation would silently undo.
+
+> ⚠ **`COREJ` duplicates publisher rules on purpose.** Many `COREJ` rules check a requirement a
+> CDISC, FDA or PMDA rule also checks, and both stay. Their packages cover the same standards and
+> versions, so a user selects **one family** per standard and version; selecting both reports the
+> same problem twice, under two ids.
 
 > ⛔ **An `Id` never changes once the rule is published.** Renaming it does not correct a
 > mistake; it creates a second rule and silently orphans every finding, review record and

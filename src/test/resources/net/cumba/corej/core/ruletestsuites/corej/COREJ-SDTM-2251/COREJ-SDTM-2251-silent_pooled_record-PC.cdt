@@ -1,0 +1,24 @@
+#!RuleTest
+#test COREJ-SDTM-2251 expect=noViolation domain=PC
+#note "INC-FOLD 2026-10-26 (REVIEW-INC-S L5): a pooled PC record (POOLID populated, USUBJID empty - SDTMIG 3.4 p. 16:25-28, p. 438:52) with PCSTRF populated has no subject and no reference period in DM: not judged (the keyed DM join does not match an empty USUBJID); the subject's own record has RFSTDTC (SDTMIG 3.4 leg)"
+#library-ref standard=sdtmig version=3-4
+dataset PC class="FINDINGS" label="Pharmacokinetics Concentrations"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col POOLID type=Char
+col PCSEQ type=Num
+col PCTESTCD type=Char
+col PCSTRF type=Char
+---
+S1 | PC | S1-01 |  | 1 | DRUGA | AFTER
+S1 | PC |  | P01 | 1 | DRUGA | AFTER
+---
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+S1 | DM | S1-01 | 2020-01-01
+---

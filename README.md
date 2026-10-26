@@ -4,6 +4,14 @@ The rule corpus for the [coreJ](https://github.com/cumba-oss/cumba-oss-corej) CD
 conformance engine: authored rule sources, the generator that packages them, and the
 `.cdt` scenario suites and execution specs that pin their behaviour.
 
+Besides the CDISC, FDA and PMDA families, the corpus carries the **`COREJ`** family:
+rules written directly from the implementation guides, grounded section by section and
+never stricter than the guide — SDTMIG 3.2 / 3.3 / 3.4, ADaMIG 1.2 / 1.3 (including the
+ADaM sub-documents OCCDS, medical devices, NCA, popPK and TTE, which bind ADaMIG) and
+SENDIG 3.0 / 3.1 / 3.1.1, one `rules-corej-<standard>-<version>` package each. ⚠ Its
+packages deliberately **duplicate** the other families' for the same standard and
+version: select one family per standard and version.
+
 Licensed under the **GNU Affero General Public License v3.0 only**
 (see [`LICENSE`](LICENSE)).
 

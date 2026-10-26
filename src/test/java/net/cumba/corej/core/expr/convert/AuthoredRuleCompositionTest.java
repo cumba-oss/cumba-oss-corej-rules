@@ -74,9 +74,11 @@ class AuthoredRuleCompositionTest
     // COREJ 2_500 -> 4_600 on 2026-10-26 (meta PLAN-corej-send-family §4.3 "re-derive upward",
     // REVIEW-SEND L4): + the three rules-corej-sendig-* packages, 4 656 COREJ entries measured,
     // rounded down to the hundred - so the SEND unit vanishing from this walk reds the floor.
-    // COREJ 4_600 -> 5_200 on 2026-10-27 (meta PLAN-corej-coverage-increment §4.3, phase 1, a
+    // COREJ 4_600 -> 5_200 on 2026-10-26 (meta PLAN-corej-coverage-increment §4.3, phase 1, a
     // policy floor re-derived upward): + the 568 rule×package entries of the increment's 263
     // rules (4 656 + 568 = 5 224 measured), rounded down to the hundred.
+    // Increment review fold (2026-10-26): +15 entries - COREJ-ADAM-0780..0785 (ADaMIG 1.2, 1.3),
+    // 0786 / 0787 (1.3), COREJ-SDTM-2262's SDTMIG 3.3 leg - 5 239 measured; the floor stays.
     private static final Map<String, Integer> MIN_PER_FAMILY = Map.of("CDISC", 4_800, "FDA", 4_400,
             "PMDA", 3_286, "DRAFT", 75, "COREJ", 5_200);
 

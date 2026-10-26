@@ -1,0 +1,33 @@
+#!RuleTest
+#test COREJ-SDTM-2201 expect=violation domain=PP
+#note "INC-FOLD 2026-10-26 (REVIEW-INC-S M1): PP, DM and AE, no PC: one finding, on PP - not one per dataset (SDTMIG 3.4 leg)"
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 1
+dataset PP class="FINDINGS" label="Pharmacokinetics Parameters"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col PPSEQ type=Num
+col PPTESTCD type=Char
+col PPORRES type=Char
+---
+S1 | PP | S1-01 | 1 | CMAX | 5
+---
+
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+---
+S1 | DM | S1-01
+---
+
+dataset AE label="Adverse Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+---
+S1 | AE | S1-01 | 1 | HEADACHE
+---

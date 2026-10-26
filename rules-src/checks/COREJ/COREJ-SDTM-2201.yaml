@@ -8,7 +8,7 @@ Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
-    - "ALL"
+    - "PP"
 Check:
   expression: >-
     ds_exists("PP") and not ds_exists("PC")
@@ -17,15 +17,17 @@ Outcome:
     \ parameters derived from pharmacokinetic concentration-time (PC) data, so the\
     \ PC dataset must be submitted with it."
 Source:
-  Domain: "ALL"
+  Class: "Findings"
+  Domain: "PP"
   Variable: "PC (dataset)"
   Plain_Text: "A study that submits pharmacokinetic parameters (PP) also submits the\
     \ concentration-time data (PC) they are derived from."
   Severity: "Error"
   Rationale: "The domain is defined by its derivation from PC; the IG's PC/PP relating\
     \ section (§6.3.5.9.3) relates the two datasets record by record or as datasets,\
-    \ which presupposes both. One finding per study, on PP. Roles: the PC dataset\
-    \ the SUBJECT, read by ds_exists."
+    \ which presupposes both. The positive ds_exists(\"PP\") anchors Dataset sensitivity\
+    \ on the pinned Scope, so the finding is reported once, on PP. Roles: the PC dataset\
+    \ the SUBJECT, read by ds_exists; PP the anchor."
 Standards:
 - Organization: "COREJ"
   Standards:

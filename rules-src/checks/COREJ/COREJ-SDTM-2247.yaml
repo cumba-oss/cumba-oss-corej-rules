@@ -2,8 +2,9 @@ Core:
   Id: "COREJ-SDTM-2247"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when VISITNUM is populated with a value that matches\
-  \ no VISITNUM of the subject in the Subject Visits (SV) dataset."
+Description: "Raise an error when VISITNUM is populated on a subject's record (USUBJID\
+  \ populated) with a value that matches no VISITNUM of the subject in the Subject\
+  \ Visits (SV) dataset."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -24,7 +25,7 @@ Bindings:
   expression: "distinct(VISITNUM, domain=\"SV\", group=[USUBJID])"
 Check:
   expression: >-
-    not empty(VISITNUM) and VISITNUM not in $sv_visitnum
+    not empty(USUBJID) and not empty(VISITNUM) and VISITNUM not in $sv_visitnum
 Outcome:
   Message: "VISITNUM matches no visit of this subject in the Subject Visits (SV) dataset;\
     \ an occasion treated as a visit must have its date/times in SV under the VISITNUM\
@@ -39,6 +40,12 @@ Source:
     \ domain that carries VISITNUM, and requires a visit's date/times in SV under\
     \ its VISITNUM; SV holds one record per actual or planned visit per subject. A\
     \ record whose VISITNUM SV lacks for that subject is a visit SV does not know.\
+    \ A record with an empty USUBJID is not judged: a pooled record (POOLID populated,\
+    \ USUBJID empty — SDTMIG 3.4 p. 16:25–28 admits POOLID in human trials, and the\
+    \ POOLDEF assumption, p. 438:52, makes exactly one of USUBJID and POOLID populated)\
+    \ belongs to no subject, so SV, which holds visits per subject, cannot hold its\
+    \ visit; the subject-keyed set is empty for it and the rule would fire on a constraint\
+    \ the IG gives a pool no way to meet (REVIEW-INC-S L5; the COREJ-SDTM-2245 guard).\
     \ Skips without SV (S3). Roles: VISITNUM the SUBJECT (gated, 2-2: a dataset without\
     \ VISITNUM names no visit); USUBJID a KEY; SV's columns OPERANDs (2-2, gated with\
     \ Datasets: [SV]; both are Req in SV, so their absence there is COREJ-SDTM-0023's\

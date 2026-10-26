@@ -21,7 +21,8 @@ rules-src/docs/<FAMILY>/<Id>.yaml       the guidance it was written from
 
 They are separate so that re-citing a rule against a new version of a standard never touches its
 logic, and so that a change to the logic is visible in review without citation prose around it.
-`<FAMILY>` is the rule's source organisation — `CDISC`, `FDA`, `PMDA` or `DRAFT`.
+`<FAMILY>` is the rule's source organisation — `CDISC`, `FDA`, `PMDA`, `COREJ` (rules written
+from the implementation guides by this project) or `DRAFT`.
 
 **This page describes the `checks` file.** The `docs` file is covered in
 [Provenance and citations](../authoring/provenance.md).

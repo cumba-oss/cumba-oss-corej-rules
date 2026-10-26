@@ -14,9 +14,12 @@ Check:
 Outcome:
   Message: "TSVAL is empty and TSVALNF is not populated; TSVAL can only be empty when\
     \ TSVALNF gives the NULLFLAVOR code that explains why."
-  Message_Folded: "TSVAL and TSVALNF not populated in any record of the dataset: TSVAL\
-    \ is empty and TSVALNF is not populated; TSVAL can only be empty when TSVALNF\
-    \ gives the NULLFLAVOR code that explains why."
+  Message_Folded: "TSVAL absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: TSVAL is empty and TSVALNF\
+    \ is not populated; TSVAL can only be empty when TSVALNF gives the NULLFLAVOR\
+    \ code that explains why."
+  Keep_Row_Findings:
+  - "TSVALNF"
 Source:
   Class: "Trial Design"
   Domain: "TS"
@@ -28,7 +31,16 @@ Source:
     \ so the per-parameter forms of the counterparts (STOPRULE, and the conditionally\
     \ required CURTRT, TRT, INTMODEL, INTTYPE, PCLAS records) are instances of it.\
     \ Walked: 3.4 Examples 1–4 and 3.3/3.2 Examples 1–2 — every empty TSVAL (Example\
-    \ 3 AGEMAX PINF, TPHASE NA; Example 4 COMPTRT NA) carries a TSVALNF code; no finding."
+    \ 3 AGEMAX PINF, TPHASE NA; Example 4 COMPTRT NA) carries a TSVALNF code; no finding.\
+    \ Roles: TSVAL the SUBJECT (verdict 2-1, read ungated, Message folded); TSVALNF\
+    \ the EXEMPTION (verdict 1, read ungated, Q178): the sentence is asymmetric —\
+    \ TSVALNF is what excuses an empty TSVAL, so an absent TSVALNF column excuses\
+    \ no record and the empty TSVAL is the finding, reported per record (Keep row\
+    \ findings; the corpus CDISC-CG0273 / FDA-SE2325 rows). The one behaviour change:\
+    \ on a TS without a TSVALNF column (or with it blank everywhere) and k > 1 records\
+    \ with an empty TSVAL, the k findings are no longer folded into one dataset finding\
+    \ — they stay per record, as the EXEMPTION reading requires (AbsentColumnVerdictsLintTest\
+    \ refuses a Type 1 column that folds)."
 Standards:
 - Organization: "COREJ"
   Standards:

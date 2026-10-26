@@ -21,8 +21,27 @@ The Define-XML conformance corpus ships as a **separate** archive
 ⛔ The **DRAFT family is not released.** Those are candidate rules still being worked on —
 generated and tested in the repository, deliberately kept out of every release archive, so
 no run against this corpus can execute an unpublished draft. One consequence is visible in
-`packages.json`: outside the CORE family there is **no TIG 1.0 package**, because the only
-other TIG rules are still drafts.
+`packages.json`: there is **no TIG 1.0 package**, because every TIG rule is still a draft.
+
+## The `COREJ` family — select one family per standard
+
+Beside the publisher families (`CDISC`, `FDA`, `PMDA`) the corpus ships a fourth family, **`COREJ`**:
+rules this project writes directly from the implementation guides — one rule per requirement a
+guide states, each citing the section it is grounded on, nothing stricter than the guide. Their
+ids are `COREJ-SDTM-nnnn`, `COREJ-ADAM-nnnn` and `COREJ-SEND-nnnn`; they are not renumbered
+publisher rules, so a `COREJ` finding carries no CDISC, FDA or PMDA rule id. The packages are
+`rules-corej-<standard>-<version>.json`, for SDTMIG 3.2, 3.3 and 3.4, ADaMIG 1.2 and 1.3, and
+SENDIG 3.0, 3.1 and 3.1.1. Rules grounded in a related CDISC document of the same standard family
+(an ADaM sub-document such as OCCDS or the medical-device IG, or the SDTMIG for associated
+persons) belong to the implementation guide's own package and name that document in their
+citation.
+
+⚠ **A `COREJ` package and a publisher package of the same standard and version overlap.** Many
+`COREJ` rules check the same requirement as a CDISC, FDA or PMDA rule, and nothing removes the
+duplicate: select both and the report carries the same problem twice, once under each rule id.
+**Select one family per standard and version** — the `COREJ` package, or the publisher packages.
+The data browser's check offers the `COREJ` packages but never pre-selects one, and its **Rule
+Packages** field names the standards and versions that have both.
 
 ## ⚠ Which rules am I actually running?
 

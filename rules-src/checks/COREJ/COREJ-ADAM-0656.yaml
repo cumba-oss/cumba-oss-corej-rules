@@ -6,7 +6,7 @@ Description: "Raise an error when, in an MDBDS dataset, SRCSEQ is populated, SRC
   \ does not name a supplemental-qualifier (SUPP) dataset, and no record of the same\
   \ subject and device (SPDEVID) in the dataset identified by SRCDOM carries that\
   \ sequence number."
-Executability: "Fully Executable"
+Executability: "Partially Executable - Possible Overreporting"
 Scope:
   Data_Structures:
     Include:
@@ -37,8 +37,11 @@ Source:
     \ (of the same device alone for a device-only record, of the same subject alone\
     \ for a subject-level record)."
   Severity: "Error"
-  Rationale: "The only third of the pointer that identifies a record; in MDBDS ASEQ\
-    \ restarts per device, so a sequence number resolves only together with the device."
+  Rationale: "The only third of the pointer that identifies a record; for an ADaM\
+    \ source in MDBDS ASEQ may restart per device, so a sequence number resolves only\
+    \ together with the device. An SDTM source's --SEQ is unique within the subject,\
+    \ so the device adds nothing there; where such a source carries SPDEVID blank\
+    \ on the pointed-to record the rule over-reports (Executability, G-303)."
 Standards:
 - Organization: "COREJ"
   Standards:

@@ -29,7 +29,7 @@ CDISC and PMDA both state is one rule with two organisation entries, not two rul
 
 | field | is |
 |---|---|
-| `Organization` | `CDISC`, `FDA`, `PMDA` |
+| `Organization` | `CDISC`, `FDA`, `PMDA` — or `COREJ` for this project's own rules ([below](#corej-rules)) |
 | `Standards` | the standards of that organisation this rule belongs to |
 | `Rule_Ids` | identifiers at organisation level, where the organisation numbers rules itself |
 
@@ -83,6 +83,48 @@ does apply to silently withholds the check from those sponsors.
 > [citation](provenance.md#the-docs-file--citations), and if the wording of the requirement
 > changed between versions, the check has to be right for all of them — or the rule has to be
 > split.
+
+## `COREJ` rules
+
+A `COREJ` rule is its own publisher: the organisation is `COREJ`, the rule list is the `COREJ`
+one, and the published identifier is the rule's own id.
+
+```yaml
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0001"
+        Version: "1"
+      Version: "1.0"
+```
+
+The three `Version` fields keep their meanings: `3.1.1` is the standard, `1` the rule, and `1.0`
+the version of the `COREJ` rule list. Each (Name, Version) puts the rule into a
+`rules-corej-<standard>-<version>` package — SDTMIG 3.2 / 3.3 / 3.4, ADaMIG 1.2 / 1.3 and SENDIG
+3.0 / 3.1 / 3.1.1 today. Those packages sit beside the CDISC, FDA and PMDA packages of the same
+standard and version, and a user selects one family or the other: the overlap is deliberate.
+
+Every `COREJ` rule is **grounded**: each version it lists has its own citation, naming the
+document, section and passage the requirement comes from, and a rule stricter than the guide
+does not belong in the family. The grounding document is usually the implementation guide itself,
+but it may be a **related CDISC document of the same standard family**:
+
+| the rule's subject is defined in | the rule binds | its citation's `Document` names |
+|---|---|---|
+| the implementation guide | that guide (`SDTMIG`, `ADaMIG`, `SENDIG`) | the guide, e.g. `SDTMIG v3.4` |
+| an ADaM sub-document — OCCDS, medical devices, non-compartmental analysis, population PK, time-to-event | **`ADaMIG`**, at the versions the sub-document supports | the sub-document, e.g. `ADaMIG-OCCDS v1.1`, `ADaMIG-NCA v1.0` |
+| the SDTM implementation guide for associated persons | **`SDTMIG`** | `SDTMIG-AP v1.0` |
+| the SDTM model rather than its implementation guide | the guide | the model, e.g. `SDTM v2.0` |
+
+So a sub-document rule ships in the implementation guide's package, and a reviewer finds where
+it comes from in its [citation](provenance.md#the-docs-file--citations), not in `Standards`.
+There is no separate sub-document package: a user validating an OCCDS or medical-device dataset
+under ADaMIG 1.3 selects the ADaMIG 1.3 package and receives those rules with it.
 
 ## A note on the shipped form
 

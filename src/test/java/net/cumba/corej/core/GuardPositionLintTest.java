@@ -1191,7 +1191,10 @@ class GuardPositionLintTest
         // ds_exists GUARD leaves the reads-elsewhere clause discards - COREJ-SDTM-2064 (MB), 2201
         // (PC, PP), 2256 (DM), 2260 (TM); `kept` does not move (itemised by a temporary print over
         // the unit's 263 rules, then deleted).
-        assertEquals(85, naive, "the naive reading's leaf count moved");
+        // 85 -> 84, the increment review fold (REVIEW-INC-S M1, 2026-10-26): COREJ-SDTM-2201 is
+        // re-scoped Domains: [ALL] -> [PP], so its ds_exists("PP") leaf names the rule's own
+        // domain (ownDomains = Scope.Domains.Include) and is no longer foreign; its PC leaf stays.
+        assertEquals(84, naive, "the naive reading's leaf count moved");
 
         Set<String> spurious = new TreeSet<>(naiveDefects);
         spurious.removeAll(EXPECTED_DEFECTS.keySet());

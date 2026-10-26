@@ -131,7 +131,7 @@ class CaseFoldedNameTestCensusTest
     // 148 -> 158, SEND COREJ unit (PLAN-corej-send-family phase 1, 2026-10-26): +10 COREJ-SEND
     // rules, itemised by a print run (REVIEW-SEND L3): 0331, 0342, 0343, 3331, 3340, 3601, 3602,
     // 3605, 3606, 3919 (no non-COREJ input changed).
-    // 158 -> 159, COREJ increment unit (PLAN-corej-coverage-increment phase 1, 2026-10-27):
+    // 158 -> 159, COREJ increment unit (PLAN-corej-coverage-increment phase 1, 2026-10-26):
     // COREJ-SDTM-2183's prefix(upper(varname()), 2) (one rule, one site).
     private static final int EXPECTED_FOLDED_RULES = 159; // 121 -> 148, COREJ landing 2026-10-26:
                                                           // +27, all COREJ rules (121 holds
@@ -150,7 +150,7 @@ class CaseFoldedNameTestCensusTest
     // count holds. Measured by run.
     // 267 -> 279, SEND COREJ unit (PLAN-corej-send-family phase 1, 2026-10-26): +12 sites, all
     // COREJ-SEND - one in each rule named above, three in 3340 (itemised, REVIEW-SEND L3).
-    // 279 -> 280, COREJ increment unit 2026-10-27: COREJ-SDTM-2183 (+1 site).
+    // 279 -> 280, COREJ increment unit 2026-10-26: COREJ-SDTM-2183 (+1 site).
     private static final int EXPECTED_FOLDED_SITES = 280; // 221 -> 267, COREJ landing 2026-10-26:
                                                           // +46 sites, all in COREJ rules
 
@@ -180,7 +180,7 @@ class CaseFoldedNameTestCensusTest
     // 184 -> 204, SEND COREJ unit (PLAN-corej-send-family phase 1, 2026-10-26): +20
     // COREJ-SEND rules, itemised by a print run (REVIEW-SEND L3): 0613, 0614, 0633, 0634, 0635,
     // 0641, 0666, 0726, 0732, 2136, 2142, 2143, 3001, 3002, 3003, 3009, 3305, 3601, 3605, 3919.
-    // 204 -> 206, COREJ increment unit (PLAN-corej-coverage-increment phase 1, 2026-10-27):
+    // 204 -> 206, COREJ increment unit (PLAN-corej-coverage-increment phase 1, 2026-10-26):
     // COREJ-ADAM-0670 (upper(varname()) in [PARAM, AVAL, AVALC]) and COREJ-SDTM-2183
     // (upper(varname()) not in its exemption list).
     private static final int EXPECTED_FOLDED_MEMBERSHIP_RULES = 206; // 64 -> 184, COREJ landing
@@ -200,7 +200,7 @@ class CaseFoldedNameTestCensusTest
     // 296 -> 326, SEND COREJ unit (PLAN-corej-send-family phase 1, 2026-10-26): +30
     // sites, all COREJ-SEND - one in each rule named above, three each in 3001 / 3002 / 3003,
     // five in 3305 (itemised, REVIEW-SEND L3; folded literals checked: 279 + 326 = 605).
-    // 326 -> 328, COREJ increment unit 2026-10-27: one site each in COREJ-ADAM-0670 and
+    // 326 -> 328, COREJ increment unit 2026-10-26: one site each in COREJ-ADAM-0670 and
     // COREJ-SDTM-2183 (folded literals checked: 280 + 328 = 608).
     private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 328; // 160 -> 296, COREJ landing
                                                                      // 2026-10-25 (COREJ folds;

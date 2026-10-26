@@ -20,8 +20,12 @@ and the *docs* half a reviewer reads.
 **`Core.Id`** — the rule's identifier, e.g. `CDISC-CG0270`. It names the rule everywhere: its
 two source files, its scenario directory, and the filter that runs it.
 
-**Family** — the prefix group a rule belongs to: `CDISC`, `FDA`, `PMDA` or `DRAFT`. It decides
-which source directory, which scenario subtree and which package the rule lives in.
+**Family** — the prefix group a rule belongs to: `CDISC`, `FDA`, `PMDA`, `COREJ` or `DRAFT`. It
+decides which source directory, which scenario subtree and which package the rule lives in.
+`COREJ` holds the rules this project writes from the implementation guides themselves; its
+packages overlap the publisher families' for the same standard and version, so a run selects one
+of the two.
+→ [Identity](authoring/identity.md#id)
 
 **`Executability`** — how completely the rule evaluates its requirement. Its values are a fixed
 set; `Not Executable` **parks** the rule, removing it from the corpus entirely.

@@ -2,9 +2,10 @@ Core:
   Id: "COREJ-SDTM-2199"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when a DS record has DSDECOD 'INFORMED CONSENT OBTAINED',\
+Description: "Raise a warning when a DS record has DSDECOD 'INFORMED CONSENT OBTAINED',\
   \ its DSSTDTC is the subject's earliest such date, RFICDTC in DM is populated, and\
   \ RFICDTC differs from that earliest date."
+Severity: "Warning"
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -49,15 +50,20 @@ Source:
   Plain_Text: "Where DS documents the informed-consent milestone, the subject's DM.RFICDTC\
     \ equals the start date/time of the earliest informed-consent record; the finding\
     \ is placed on that earliest record."
-  Severity: "Error"
+  Severity: "Warning"
   Rationale: "The DM cell ties RFICDTC to the DS milestone and the DM assumption picks\
     \ the first of several consents; the source's two rows (CG0143, every subject;\
     \ CG0068, subjects with several consents) are one test, reported once on the earliest\
     \ consent record (ties=\"precise\" keeps a partial date that may or may not be\
-    \ earliest out of the comparison). The dates are compared as written. A subject\
-    \ with no consent record in DS, or with RFICDTC empty, is not judged. Roles: DSSTDTC\
-    \ the SUBJECT, DSDECOD a KEY, DM.RFICDTC an OPERAND, all gated (2-2); keyed to\
-    \ DM on USUBJID (REQ-4)."
+    \ earliest out of the comparison). The dates are compared as written — as text,\
+    \ the owner's ruling for the derivation copy checks, extended to this rule's twin\
+    \ CDISC-CG0143 (D130), with a same-day tie in DS resolved to the more precise\
+    \ value (ties=\"precise\", DTB): an RFICDTC 2020-01-05T09:30 against a consent\
+    \ recorded 2020-01-05 is reported, the copy not being the value DS holds. Q8's\
+    \ coarse-precision exception governs ordering comparisons, not copy checks. A\
+    \ subject with no consent record in DS, or with RFICDTC empty, is not judged.\
+    \ Roles: DSSTDTC the SUBJECT, DSDECOD a KEY, DM.RFICDTC an OPERAND, all gated\
+    \ (2-2); keyed to DM on USUBJID (REQ-4)."
 Standards:
 - Organization: "COREJ"
   Standards:

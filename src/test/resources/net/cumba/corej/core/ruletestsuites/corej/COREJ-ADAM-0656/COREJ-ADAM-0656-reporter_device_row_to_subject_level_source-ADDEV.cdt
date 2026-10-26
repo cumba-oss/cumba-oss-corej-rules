@@ -1,0 +1,31 @@
+#!RuleTest
+#test COREJ-ADAM-0656 expect=violation domain=ADDEV
+#note "INC-FOLD 2026-10-26 (REVIEW-INC-A M1): REPORTER, not IG-true - a device row (D1) points at ASEQ 9, the subject-level ADDEVS record (blank SPDEVID, which applies to all devices, ADaMIG-MD p. 20:35-38); the pointer resolves to exactly one record, but the device-keyed leg matches no blank key component (engine gap G-303), so 1 finding (Possible Overreporting)"
+#library-ref standard=adamig version=1-3
+#define standard=adamig version=1-3
+#expectViolationCount 1
+dataset ADDEV structure="MEDICAL DEVICE BASIC DATA STRUCTURE"
+col STUDYID type=Char
+col USUBJID type=Char
+col SPDEVID type=Char
+col PARAMCD type=Char
+col AVAL type=Num
+col SRCDOM type=Char
+col SRCVAR type=Char
+col SRCSEQ type=Num
+---
+S1 | S1-001 | D1 | DER | 3 | ADDEVS | AVAL | 3
+S1 | S1-001 | D1 | DER | 0 | ADDEVS | AVAL | 9
+---
+
+dataset ADDEVS structure="MEDICAL DEVICE BASIC DATA STRUCTURE"
+col STUDYID type=Char
+col USUBJID type=Char
+col SPDEVID type=Char
+col PARAMCD type=Char
+col AVAL type=Num
+col ASEQ type=Num
+---
+S1 | S1-001 | D1 | RAW | 3 | 3
+S1 | S1-001 |  | RAW | 0 | 9
+---
