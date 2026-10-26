@@ -27,7 +27,9 @@ no run against this corpus can execute an unpublished draft. One consequence is 
 
 Beside the publisher families (`CDISC`, `FDA`, `PMDA`) the corpus ships a fourth family, **`COREJ`**:
 rules this project writes directly from the implementation guides — one rule per requirement a
-guide states, each citing the section it is grounded on, nothing stricter than the guide. Their
+guide states, each citing the section it is grounded on, nothing stricter than the guide (the
+exception is a small class of data-integrity assertions, such as an end date before its start
+date, which no single sentence states and which report as warnings). Their
 ids are `COREJ-SDTM-nnnn`, `COREJ-ADAM-nnnn` and `COREJ-SEND-nnnn`; they are not renumbered
 publisher rules, so a `COREJ` finding carries no CDISC, FDA or PMDA rule id. The packages are
 `rules-corej-<standard>-<version>.json`, for SDTMIG 3.2, 3.3 and 3.4, ADaMIG 1.2 and 1.3, and

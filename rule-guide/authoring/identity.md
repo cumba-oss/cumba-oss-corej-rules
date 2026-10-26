@@ -45,7 +45,9 @@ A `COREJ` rule has no upstream identifier either: its id is minted per standard 
 `Rule_Identifier` (see [Standards and release](standards.md#corej-rules)). `COREJ` rules and
 their scenarios are generated into this corpus from the project's rule catalog, so **a fix to one
 is made in the catalog and generated again** — never by editing `rules-src/checks/COREJ/` or its
-scenarios by hand, which the next generation would silently undo.
+scenarios by hand, which the next generation would silently undo. To report a defect in a
+`COREJ` rule, open an issue naming the rule id and the data that shows it; the fix arrives with
+the next corpus release.
 
 > ⚠ **`COREJ` duplicates publisher rules on purpose.** Many `COREJ` rules check a requirement a
 > CDISC, FDA or PMDA rule also checks, and both stay. Their packages cover the same standards and

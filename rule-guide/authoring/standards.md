@@ -111,7 +111,11 @@ standard and version, and a user selects one family or the other: the overlap is
 
 Every `COREJ` rule is **grounded**: each version it lists has its own citation, naming the
 document, section and passage the requirement comes from, and a rule stricter than the guide
-does not belong in the family. The grounding document is usually the implementation guide itself,
+does not belong in the family. One small class is the exception to the citation: a
+**data-integrity assertion** checks a consistency the guide's structures imply but no single
+sentence states (an end date that is not before its start date, a source pointer that agrees with
+the record it points to). Its citation's `Document` reads `none — data-integrity assertion`, and
+it reports at `WARNING`, never `ERROR`. The grounding document is usually the implementation guide itself,
 but it may be a **related CDISC document of the same standard family**:
 
 | the rule's subject is defined in | the rule binds | its citation's `Document` names |
