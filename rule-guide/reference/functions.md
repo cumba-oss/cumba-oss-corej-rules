@@ -3369,7 +3369,7 @@ The example above is the complete call.
 
 ### referenced_record_count
 
-`referenced_record_count(dataset, value, key_variable=[, keys=])` → **value**
+`referenced_record_count(dataset, value, key_variable=[, keys=][, filter=])` → **value**
 
 How many records of the dataset **named in a column value** carry this row's pointer value in the
 column `key_variable` names and this row's `keys` — per row. The value-addressed record lookup: a `SUPP--` row's `RDOMAIN` / `IDVAR` /
@@ -3384,6 +3384,7 @@ here.
 | `value` | value | yes | The pointer value, per row (`IDVARVAL`, `SRCSEQ`) |
 | `key_variable` | value or list of strings | yes | The column of the referenced dataset the pointer is looked up in: a per-row name (`IDVAR`), or a list of **candidate templates** resolved against the referenced dataset (`["--SEQ", "ASEQ"]` — a leading `--` is the referenced dataset's domain prefix; the first candidate it carries wins); one string is the one-candidate list (`"--SEQ"` is `["--SEQ"]`) |
 | `keys` | list of columns | no | The same-named key columns that must agree on both sides (`[USUBJID]`, or `[STUDYID, USUBJID]`), written unqualified (a qualified `DM.USUBJID` is a load error: the referenced dataset is read without a join); a `$`-binding of names splices as in `group=` |
+| `filter` | boolean over the referenced dataset's columns | no | Which records of the **referenced** dataset count, in parentheses: `filter=(empty(SPDEVID))`. Bare columns of the referenced dataset and literals only, read in that dataset's own context (each member of a split family on its own): a qualified (`ADDEVS.SPDEVID`) or `--` reference, a `$`-binding, a bare column or literal that is no boolean expression, and the retired `filter(K="v")` call form are each a load error with its own message. A filter column the referenced dataset lacks reads as an absent column does (`empty(SPDEVID)` keeps every row of a dataset without `SPDEVID`). Absent ⇒ every record |
 
 **What answers what.** A missing or blank `dataset`, `value` or column name answers **missing**; a
 `dataset` value no study dataset carries answers **missing** (an unloaded dataset is
@@ -3393,7 +3394,9 @@ and a split family (`lbch` / `lbhe`) sums its members. The pointer compares as t
 `SUPP--` / RELREC merges: both sides stripped, and canonicalised when the referenced column is numeric
 (`"01"` and `"1.0"` match a `--SEQ` of `1`); a text column compares the stripped text exactly. The
 keys compare by their text identity; a key column absent on either side is dropped from the key, and
-a blank key component matches nothing. The candidate templates are resolved against the
+a blank key component matches nothing. A record the `filter` rejects is **not a record of the
+referenced dataset** for this count — it never matches, as a record with a blank key component
+never does. The candidate templates are resolved against the
 **referenced** dataset, never against the dataset in hand (`--SEQ` on an `ADAE` row pointing at `AE`
 is `AESEQ`); writing them bare (`[AESEQ, ASEQ]`) is a load error.
 
@@ -3413,11 +3416,22 @@ Check:
   expression: 'IDVAR in ["DVREFID", "DVSPID"] and not empty(IDVARVAL) and referenced_record_count(RDOMAIN, IDVARVAL, key_variable=IDVAR, keys=[USUBJID]) != 1'
 ```
 
+```yaml
+# ADaMIG-MD 1.0 §4.3.2: a device row's SRCSEQ may name a SUBJECT-level record (blank SPDEVID, it
+# applies to all devices) — the device-keyed count cannot reach it, the subject-level leg can
+Check:
+  expression: >-
+    not empty(SRCSEQ)
+    and referenced_record_count(SRCDOM, SRCSEQ, key_variable=["--SEQ", "ASEQ"], keys=[USUBJID, SPDEVID]) == 0
+    and referenced_record_count(SRCDOM, SRCSEQ, key_variable=["--SEQ", "ASEQ"], keys=[USUBJID], filter=(empty(SPDEVID))) == 0
+```
+
 **Missing and empty** — a missing answer compares as any missing does: `== 0` is silent on it,
 `!= 1` **fires** on it (the register: `X != "Y"` on a missing value fires) — guard with
 `not empty(IDVARVAL)` where the pointer may be blank. The dataset under evaluation is read through
 the run's resolver; the referenced dataset is indexed once per rule and dataset and the index is
-shared across rules — keyed on a compact hash of the key text, each hit verified. The count
+shared across rules — keyed on a compact hash of the key text, each hit verified; a `filter`'s
+text is part of the index's shape, so a filtered count never reads an unfiltered index. The count
 is **per pointer row** whatever its operands are: with a string `dataset` and `value` and a bound
 name list at `keys=` (`keys=$k`) it still reads this row's keys.
 

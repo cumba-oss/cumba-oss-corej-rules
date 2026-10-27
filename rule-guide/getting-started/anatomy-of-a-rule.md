@@ -301,8 +301,9 @@ engine derives them from the check — author only a context column it would not
 rules omit it; `Severity: "Error"` is not merely redundant, it is not a legal spelling and is
 stripped on load.
 
-**`Sensitivity`** — what the finding is *about*: `Record` (the default), `Dataset`, `Group` or
-`Study`. A dataset-sensitive rule reports the dataset once rather than naming rows, which is the
+**`Sensitivity`** — what the finding is *about*: `Record`, `Dataset`, `Group` or `Study` —
+**derived at load when absent** (usually `Record`; a Check reading only `DOMAIN` derives
+`Dataset`). A dataset-sensitive rule reports the dataset once rather than naming rows, which is the
 right shape when the violation is a property of the whole table.
 
 → [Outcome, severity and sensitivity](../authoring/outcome.md)

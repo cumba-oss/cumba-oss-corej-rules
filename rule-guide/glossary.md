@@ -126,8 +126,8 @@ engine derives anyway (the build rejects it).
 **`Severity`** — `Warning` or `Reject`. An **absent** `Severity` means ERROR, which is why most
 rules omit it.
 
-**Sensitivity** — what the finding is *about*: `Record` (the default), `Dataset`, `Group` or
-`Study`.
+**Sensitivity** — what the finding is *about*: `Record`, `Dataset`, `Group` or `Study`; derived
+at load when absent (usually `Record`).
 → [Outcome](authoring/outcome.md)
 
 ## Provenance and release

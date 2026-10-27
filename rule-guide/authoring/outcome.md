@@ -245,7 +245,7 @@ What the finding is **about** — and therefore what gets reported:
 
 | value | the finding is about |
 |---|---|
-| `Record` | the row (the default) |
+| `Record` | the row |
 | `Dataset` | the dataset as a whole |
 | `Group` | a [group](grouping.md) |
 | `Study` | the study |
@@ -254,9 +254,35 @@ A dataset-sensitive rule reports the dataset once rather than naming rows. That 
 when the violation is a property of the whole table — *"this dataset has no records"*, *"this
 dataset declares a variable it never populates"* — and naming a row would be arbitrary.
 
+### Absent ⇒ derived at load
+
+Most rules leave the field out. The engine then **derives** it from the rule body when the rule is
+loaded, by these branches, in this order:
+
+1. a `Grouping` block ⇒ `Group`;
+2. the Check reads nothing from the dataset under evaluation and asserts no dataset present ⇒
+   `Study`;
+3. every leaf of the Check is a **dataset-level fact** — dataset metadata, dataset or variable
+   presence, or a column whose value is constant within a dataset, which today is **`DOMAIN`** ⇒
+   `Dataset`: one finding per dataset, at the first row that fires;
+4. otherwise ⇒ `Record`.
+
+A Check that reads no column and uses no operation gives the derivation nothing to work from: such a
+rule must author the field.
+
+So a Check that reads only `DOMAIN` reports **once per dataset**, however many rows carry a wrong
+value: `not empty(DOMAIN) and DOMAIN !~ /^[A-Z][A-Z0-9]$/` on a dataset whose rows hold `lb` and `L_`
+gives one finding, at the first of them. A domain code is a property of the dataset, so the verdict
+is too.
+
+**Overriding the derivation.** Author the field when you know better: an authored `Sensitivity`
+always wins; where it differs from the derived value, the loader logs an INFO line naming both. Do that only
+when the finding really is about something else (see the note below).
+
 > **Match sensitivity to the subject, not to the volume.** `Dataset` is not a way to collapse a
 > noisy row-level rule into one finding; if a row-level rule reports too much, the check is too
-> broad. Collapsing it hides which rows were wrong.
+> broad. Collapsing it hides which rows were wrong. The converse holds for `DOMAIN`: forcing
+> `Record` onto a `DOMAIN`-only check reports one dataset-level fault once per row.
 
 ---
 

@@ -11,6 +11,13 @@ python_notes: |
   correctly; expected matches Java's dataset-level violation. Bare-leaf
   Check may also hit the Python business_rules `KeyError: 'name'` quirk
   documented in plan §0b.4.
+  2026-10-27 (G-302, PLAN-corej-landing-engine-gaps LG2 (a), F2): an
+  UNDECLARED OCCDS dataset carrying SRCDOM is no longer detected as
+  SubClass ADVERSE EVENT (the IG reserves SRCDOM / SRCSEQ for a dataset
+  stacked from several domains), so this undeclared ADAE is out of the
+  rule's Subclasses scope and the rule is SKIPPED - re-pinned from one
+  dataset-level violation. The firing case is the declared-subclass
+  fixture CDISC-AD0653-invalid_declared-ADAE.cdt.
 python_source: rules-adamig-1-3.json (CDISC-AD0653)
 rule:
   coreId: CDISC-AD0653
@@ -27,11 +34,7 @@ config:
 library_mocks:
   classes:
     occurrence data structure: [ADAE]
-expected_violations:
-  - rule_id: CDISC-AD0653
-    dataset: ADAE
-    row_key: {STUDYID: S1, USUBJID: '001', AESEQ: 1}
-    status: SUCCESS
-    output_variables: {}
-    name_only: [SRCDOM]
+expected_status: SKIPPED
+expected_status_message: Rule skipped — no subclass detected but rule has Scope.Subclasses.Include [ADVERSE EVENT] (primary dataset 'ADAE')
+expected_violations: []
 expected_errors: []

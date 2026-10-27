@@ -1,9 +1,11 @@
 #!RuleTest
 #test CDISC-AD0653 expect=violation domain=ADAE
 # Rule:Description: Raise an error when SRCDOM is present in an ADVERSE EVENT sub-class OCCDS dataset (e.g., ADAE); SRCDOM must not be used for the AE sub-class (AESEQ replaces SRCDOM+SRCSEQ per OCCDS v1.1).
+#note "the dataset DECLARES SubClass ADVERSE EVENT (subclass=AE): the SRCDOM veto of the undeclared verdict (G-302, PLAN-corej-landing-engine-gaps LG2 (a)) does not apply -> 1 (the firing twin of skipped_undeclared_with_srcdom, 2026-10-27; follows its registered duplicate COREJ-ADAM-0764)"
 #expectViolationCount 1
 #expectViolationAt nameOnly=SRCDOM
-dataset ADAE
+#library-ref standard=adamig version=1-3
+dataset ADAE structure=OCCDS subclass=AE
 col SRCDOM type=Char
 col AETERM type=Char
 ---

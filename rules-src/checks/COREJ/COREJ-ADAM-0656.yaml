@@ -6,7 +6,7 @@ Description: "Raise an error when, in an MDBDS dataset, SRCSEQ is populated, SRC
   \ does not name a supplemental-qualifier (SUPP) dataset, and no record of the same\
   \ subject and device (SPDEVID) in the dataset identified by SRCDOM carries that\
   \ sequence number."
-Executability: "Partially Executable - Possible Overreporting"
+Executability: "Fully Executable"
 Scope:
   Data_Structures:
     Include:
@@ -21,9 +21,10 @@ Check:
   expression: >-
     not empty(SRCSEQ) and not starts_with(upper(SRCDOM), "SUPP") and (not empty(USUBJID) and not
     empty(SPDEVID) and referenced_record_count(SRCDOM, SRCSEQ, key_variable=["--SEQ", "ASEQ"],
-    keys=[USUBJID, SPDEVID]) == 0 or not empty(USUBJID) and empty(SPDEVID) and
-    referenced_record_count(SRCDOM, SRCSEQ, key_variable=["--SEQ", "ASEQ"], keys=[USUBJID]) == 0 or
-    empty(USUBJID) and not empty(SPDEVID) and referenced_record_count(SRCDOM, SRCSEQ,
+    keys=[USUBJID, SPDEVID]) == 0 and referenced_record_count(SRCDOM, SRCSEQ, filter=empty(SPDEVID),
+    key_variable=["--SEQ", "ASEQ"], keys=[USUBJID]) == 0 or not empty(USUBJID) and empty(SPDEVID)
+    and referenced_record_count(SRCDOM, SRCSEQ, key_variable=["--SEQ", "ASEQ"], keys=[USUBJID]) == 0
+    or empty(USUBJID) and not empty(SPDEVID) and referenced_record_count(SRCDOM, SRCSEQ,
     key_variable=["--SEQ", "ASEQ"], keys=[SPDEVID]) == 0)
 Outcome:
   Message: "SRCSEQ does not identify a record of this subject and device in the dataset\
@@ -40,8 +41,8 @@ Source:
   Rationale: "The only third of the pointer that identifies a record; for an ADaM\
     \ source in MDBDS ASEQ may restart per device, so a sequence number resolves only\
     \ together with the device. An SDTM source's --SEQ is unique within the subject,\
-    \ so the device adds nothing there; where such a source carries SPDEVID blank\
-    \ on the pointed-to record the rule over-reports (Executability, G-303)."
+    \ so the device adds nothing there; where such a source carries SPDEVID and leaves\
+    \ it blank on the pointed-to record, the subject-level leg resolves it."
 Standards:
 - Organization: "COREJ"
   Standards:
