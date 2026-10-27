@@ -79,8 +79,12 @@ class AuthoredRuleCompositionTest
     // rules (4 656 + 568 = 5 224 measured), rounded down to the hundred.
     // Increment review fold (2026-10-26): +15 entries - COREJ-ADAM-0780..0785 (ADaMIG 1.2, 1.3),
     // 0786 / 0787 (1.3), COREJ-SDTM-2262's SDTMIG 3.3 leg - 5 239 measured; the floor stays.
+    // COREJ 5_200 -> 5_300 on 2026-10-27 (meta PLAN-corej-named-gaps-increment phase 1, a policy
+    // floor re-derived upward): + the 63 rule×package entries of the unit's 55 rules
+    // (COREJ-ADAM-0800..0807 in ADaMIG 1.2 + 1.3, 0808..0854 in 1.3; 5 239 + 63 = 5 302 measured),
+    // rounded down to the hundred.
     private static final Map<String, Integer> MIN_PER_FAMILY = Map.of("CDISC", 4_800, "FDA", 4_400,
-            "PMDA", 3_286, "DRAFT", 75, "COREJ", 5_200);
+            "PMDA", 3_286, "DRAFT", 75, "COREJ", 5_300);
 
     @Test
     void everyRuleComposesToItsPackagedNodeInEveryPackage() throws IOException

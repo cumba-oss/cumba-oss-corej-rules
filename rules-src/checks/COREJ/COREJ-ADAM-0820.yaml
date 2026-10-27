@@ -1,0 +1,50 @@
+Core:
+  Id: "COREJ-ADAM-0820"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a population pharmacokinetic (popPK) analysis dataset\
+  \ contains ALQFL and ALQFN and, among the records on which both are populated, one\
+  \ value of ALQFL corresponds to more than one value of ALQFN or one value of ALQFN\
+  \ to more than one value of ALQFL."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+  Subclasses:
+    Include:
+    - "POPULATION PHARMACOKINETIC ANALYSIS"
+Requirements:
+  Variables:
+    All:
+    - "ALQFL"
+    - "ALQFN"
+Check:
+  expression: >-
+    has_multiple_values_for(ALQFN, ALQFL) or has_multiple_values_for(ALQFL, ALQFN)
+Outcome:
+  Message: "ALQFL and ALQFN are not one-to-one: among the records where both are populated,\
+    \ this record's value of one corresponds to more than one value of the other;\
+    \ where both are populated there must be a one-to-one mapping between them."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Subclass: "POPULATION PHARMACOKINETIC ANALYSIS"
+  Variable_or_Item: "ALQFL, ALQFN"
+  Plain_Text: "Where a popPK dataset carries ALQFL and ALQFN, each value of either\
+    \ must correspond to exactly one value of the other across the dataset, over the\
+    \ records on which both are populated."
+  Severity: "Error"
+  Rationale: "popPK software reads the numeric member of the pair (p. 7:14–15); when\
+    \ a flag value has two codes, or one code stands for two of them, the model's\
+    \ numeric reading of a record disagrees with its character one."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0820"
+        Version: "1"
+      Version: "1.0"

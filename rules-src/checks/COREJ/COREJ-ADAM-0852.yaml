@@ -1,0 +1,44 @@
+Core:
+  Id: "COREJ-ADAM-0852"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a population pharmacokinetic (popPK) analysis dataset\
+  \ contains ARACEN but not ARACE."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+  Subclasses:
+    Include:
+    - "POPULATION PHARMACOKINETIC ANALYSIS"
+Requirements:
+  Variables:
+    All:
+    - "ARACEN"
+Check:
+  expression: >-
+    not var_exists("ARACE")
+Outcome:
+  Message: "ARACEN is present but ARACE is absent; ARACEN is the numeric representation\
+    \ of ARACE, and the primary variable of a pair must be included whenever its secondary\
+    \ is."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Subclass: "POPULATION PHARMACOKINETIC ANALYSIS"
+  Variable_or_Item: "ARACEN, ARACE"
+  Plain_Text: "A popPK dataset must not contain ARACEN unless it also contains ARACE."
+  Severity: "Error"
+  Rationale: "A numeric analysis race without the analysis race it codes leaves the\
+    \ categorisation unreadable."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0852"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,49 @@
+Core:
+  Id: "COREJ-ADAM-0843"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when USUBJID is populated on at least one record of the\
+  \ ADDL dataset but a medical-device basic (MDBDS) or occurrence (MDOCCDS) data structure\
+  \ dataset does not contain USUBJID."
+Executability: "Partially Executable - Possible Overreporting"
+Scope:
+  Data_Structures:
+    Include:
+    - "MEDICAL DEVICE OCCURRENCE DATA STRUCTURE"
+    - "MEDICAL DEVICE BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "ADDL.USUBJID"
+  Datasets:
+  - "ADDL"
+Bindings:
+- name: "$addl_subj"
+  expression: "record_count(domain=\"ADDL\", filter=(not empty(USUBJID)))"
+Check:
+  expression: >-
+    $addl_subj > 0 and not var_exists("USUBJID")
+Outcome:
+  Message: "ADDL relates devices to subjects (USUBJID is populated in ADDL) but USUBJID\
+    \ is absent from this dataset; USUBJID is required in MDBDS and MDOCCDS when the\
+    \ subject-device relationship is defined in ADDL."
+Source:
+  Class: "MEDICAL DEVICE OCCURRENCE DATA STRUCTURE; MEDICAL DEVICE BASIC DATA STRUCTURE"
+  Variable_or_Item: "USUBJID"
+  Plain_Text: "Where the ADDL dataset relates devices to subjects (ADDL.USUBJID populated\
+    \ on at least one record), an MDBDS or MDOCCDS dataset must contain USUBJID."
+  Severity: "Error"
+  Rationale: "Where ADDL ties devices to subjects, a device dataset without the subject\
+    \ key cannot be merged with ADSL or counted per subject, the analysis the relationship\
+    \ exists for."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0843"
+        Version: "1"
+      Version: "1.0"

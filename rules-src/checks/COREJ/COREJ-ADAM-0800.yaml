@@ -1,0 +1,59 @@
+Core:
+  Id: "COREJ-ADAM-0800"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when DOSEA and DOSEP are both populated on a record of\
+  \ a non-compartmental analysis (NCA) dataset and DOSPCTDF is not."
+Executability: "Partially Executable - Possible Overreporting"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+  Subclasses:
+    Include:
+    - "NON-COMPARTMENTAL ANALYSIS"
+Requirements:
+  Variables:
+    All:
+    - "DOSEA"
+    - "DOSEP"
+Check:
+  expression: >-
+    not empty(DOSEA) and not empty(DOSEP) and empty(DOSPCTDF)
+Outcome:
+  Message: "DOSEA and DOSEP are populated but DOSPCTDF is not; DOSPCTDF (Percent Diff.\
+    \ Nominal vs. Actual Dose) is required on every record where both DOSEA and DOSEP\
+    \ are populated."
+  Message_Folded: "DOSPCTDF absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: DOSEA and DOSEP are\
+    \ populated but DOSPCTDF is not; DOSPCTDF (Percent Diff. Nominal vs. Actual Dose)\
+    \ is required on every record where both DOSEA and DOSEP are populated."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Subclass: "NON-COMPARTMENTAL ANALYSIS"
+  Variable_or_Item: "DOSPCTDF, DOSEA, DOSEP"
+  Plain_Text: "On a record where both DOSEA and DOSEP are populated, DOSPCTDF (Percent\
+    \ Diff. Nominal vs. Actual Dose) must be populated."
+  Severity: "Error"
+  Rationale: "The percent difference between the actual and the planned dose is how\
+    \ an NCA reader sees whether a profile was dosed as planned; a record with both\
+    \ doses and no difference hides the deviation."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0800"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0800"
+        Version: "1"
+      Version: "1.0"

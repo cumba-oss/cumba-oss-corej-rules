@@ -1,0 +1,44 @@
+Core:
+  Id: "COREJ-ADAM-0846"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a population pharmacokinetic (popPK) analysis dataset\
+  \ contains DVIDN but not DVID."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+  Subclasses:
+    Include:
+    - "POPULATION PHARMACOKINETIC ANALYSIS"
+Requirements:
+  Variables:
+    All:
+    - "DVIDN"
+Check:
+  expression: >-
+    not var_exists("DVID")
+Outcome:
+  Message: "DVIDN is present but DVID is absent; DVIDN is the numeric representation\
+    \ of DVID, and the primary variable of a pair must be included whenever its secondary\
+    \ is."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Subclass: "POPULATION PHARMACOKINETIC ANALYSIS"
+  Variable_or_Item: "DVIDN, DVID"
+  Plain_Text: "A popPK dataset must not contain DVIDN unless it also contains DVID."
+  Severity: "Error"
+  Rationale: "A dependent-variable number without the name it represents cannot be\
+    \ told apart as dose, analyte or other measurement."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0846"
+        Version: "1"
+      Version: "1.0"

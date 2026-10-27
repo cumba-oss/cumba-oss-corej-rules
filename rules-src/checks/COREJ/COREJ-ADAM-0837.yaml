@@ -1,0 +1,41 @@
+Core:
+  Id: "COREJ-ADAM-0837"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an ADDL dataset contains MODELGyN but does not contain\
+  \ MODELGy for the same grouping."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "DEVICE LEVEL ANALYSIS DATASET"
+Check:
+  expression: >-
+    var_exists("MODELGyN") and not var_exists("MODELGy")
+Outcome:
+  Message: "MODELGyN is present but MODELGy for the same grouping is absent; MODELGyN,\
+    \ the numeric representation of the pooled device model group, cannot be present\
+    \ unless MODELGy is also present."
+wildcards:
+  "y":
+    min: 1
+    max: 99
+Source:
+  Class: "DEVICE LEVEL ANALYSIS DATASET"
+  Variable_or_Item: "MODELGyN, MODELGy"
+  Plain_Text: "An ADDL dataset must not contain MODELGyN unless it also contains MODELGy\
+    \ for the same grouping."
+  Severity: "Error"
+  Rationale: "MODELGyN only re-expresses MODELGy; without the character grouping its\
+    \ codes name nothing a reader of the analysis can see."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0837"
+        Version: "1"
+      Version: "1.0"

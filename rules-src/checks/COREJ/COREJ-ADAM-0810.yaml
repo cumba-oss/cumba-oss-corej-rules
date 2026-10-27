@@ -1,0 +1,45 @@
+Core:
+  Id: "COREJ-ADAM-0810"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AMT is populated on an observation record (EVID\
+  \ equal to 0) of a population pharmacokinetic (popPK) analysis dataset."
+Executability: "Partially Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+  Subclasses:
+    Include:
+    - "POPULATION PHARMACOKINETIC ANALYSIS"
+Requirements:
+  Variables:
+    All:
+    - "AMT"
+    - "EVID:N"
+Check:
+  expression: >-
+    not empty(AMT) and EVID == 0
+Outcome:
+  Message: "AMT is populated on an observation record (EVID = 0); AMT is only populated\
+    \ on dosing records."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Subclass: "POPULATION PHARMACOKINETIC ANALYSIS"
+  Variable_or_Item: "AMT, EVID"
+  Plain_Text: "On a record of a popPK dataset where EVID (Event ID) is 0, an observation,\
+    \ AMT (Actual Amount of Dose Received) must be empty."
+  Severity: "Error"
+  Rationale: "popPK software reads a populated AMT as a dose; an amount on an observation\
+    \ record adds a dose that was never given."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0810"
+        Version: "1"
+      Version: "1.0"

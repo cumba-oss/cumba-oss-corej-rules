@@ -1,0 +1,51 @@
+Core:
+  Id: "COREJ-ADAM-0813"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a population pharmacokinetic (popPK) analysis dataset\
+  \ contains SUBJTYP and SUBJTYPC and, among the records on which both are populated,\
+  \ one value of SUBJTYP corresponds to more than one value of SUBJTYPC or one value\
+  \ of SUBJTYPC to more than one value of SUBJTYP."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+  Subclasses:
+    Include:
+    - "POPULATION PHARMACOKINETIC ANALYSIS"
+Requirements:
+  Variables:
+    All:
+    - "SUBJTYP"
+    - "SUBJTYPC"
+Check:
+  expression: >-
+    has_multiple_values_for(SUBJTYPC, SUBJTYP) or has_multiple_values_for(SUBJTYP, SUBJTYPC)
+Outcome:
+  Message: "SUBJTYP and SUBJTYPC are not one-to-one: among the records where both\
+    \ are populated, this record's value of one corresponds to more than one value\
+    \ of the other; where both are populated there must be a one-to-one mapping between\
+    \ them."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Subclass: "POPULATION PHARMACOKINETIC ANALYSIS"
+  Variable_or_Item: "SUBJTYP, SUBJTYPC"
+  Plain_Text: "Where a popPK dataset carries SUBJTYP and SUBJTYPC, each value of either\
+    \ must correspond to exactly one value of the other across the dataset, over the\
+    \ records on which both are populated."
+  Severity: "Error"
+  Rationale: "popPK software reads the numeric member of the pair (p. 7:14–15); when\
+    \ a subject type has two codes, or one code stands for two of them, the model's\
+    \ numeric reading of a record disagrees with its character one."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0813"
+        Version: "1"
+      Version: "1.0"

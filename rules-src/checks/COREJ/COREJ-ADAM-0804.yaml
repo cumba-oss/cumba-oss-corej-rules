@@ -1,0 +1,52 @@
+Core:
+  Id: "COREJ-ADAM-0804"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a non-compartmental analysis (NCA) dataset contains\
+  \ VOLUME but not VOLUMEU."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+  Subclasses:
+    Include:
+    - "NON-COMPARTMENTAL ANALYSIS"
+Requirements:
+  Variables:
+    All:
+    - "VOLUME"
+Check:
+  expression: >-
+    not var_exists("VOLUMEU")
+Outcome:
+  Message: "VOLUME is present but VOLUMEU is absent; VOLUMEU (Volume Value Unit) is\
+    \ required when VOLUME is present in the dataset."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Subclass: "NON-COMPARTMENTAL ANALYSIS"
+  Variable_or_Item: "VOLUME, VOLUMEU"
+  Plain_Text: "An NCA dataset that contains VOLUME must also contain VOLUMEU (Volume\
+    \ Value Unit)."
+  Severity: "Error"
+  Rationale: "A collected volume without its unit cannot be used to compute an excreted\
+    \ amount; the same number reads differently in mL and L."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0804"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0804"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,50 @@
+Core:
+  Id: "COREJ-ADAM-0821"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a population pharmacokinetic (popPK) analysis dataset\
+  \ contains FORM and FORMN and, among the records on which both are populated, one\
+  \ value of FORM corresponds to more than one value of FORMN or one value of FORMN\
+  \ to more than one value of FORM."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+  Subclasses:
+    Include:
+    - "POPULATION PHARMACOKINETIC ANALYSIS"
+Requirements:
+  Variables:
+    All:
+    - "FORM"
+    - "FORMN"
+Check:
+  expression: >-
+    has_multiple_values_for(FORMN, FORM) or has_multiple_values_for(FORM, FORMN)
+Outcome:
+  Message: "FORM and FORMN are not one-to-one: among the records where both are populated,\
+    \ this record's value of one corresponds to more than one value of the other;\
+    \ where both are populated there must be a one-to-one mapping between them."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Subclass: "POPULATION PHARMACOKINETIC ANALYSIS"
+  Variable_or_Item: "FORM, FORMN"
+  Plain_Text: "Where a popPK dataset carries FORM and FORMN, each value of either\
+    \ must correspond to exactly one value of the other across the dataset, over the\
+    \ records on which both are populated."
+  Severity: "Error"
+  Rationale: "popPK software reads the numeric member of the pair (p. 7:14–15); when\
+    \ a formulation has two codes, or one code stands for two of them, the model's\
+    \ numeric reading of a record disagrees with its character one."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0821"
+        Version: "1"
+      Version: "1.0"

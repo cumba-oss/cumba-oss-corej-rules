@@ -1,0 +1,57 @@
+Core:
+  Id: "COREJ-ADAM-0803"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PCRFEDTM is populated on a record of a non-compartmental\
+  \ analysis (NCA) dataset and ADOSEDUR or DOSEDURU is not."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+  Subclasses:
+    Include:
+    - "NON-COMPARTMENTAL ANALYSIS"
+Requirements:
+  Variables:
+    All:
+    - "PCRFEDTM"
+Check:
+  expression: >-
+    not empty(PCRFEDTM) and (empty(ADOSEDUR) or empty(DOSEDURU))
+Outcome:
+  Message: "PCRFEDTM is populated but ADOSEDUR or DOSEDURU is not; when PCRFEDTM is\
+    \ populated, ADOSEDUR and DOSEDURU are required to be filled out on the record."
+  Message_Folded: "ADOSEDUR and DOSEDURU absent or not populated in any record of\
+    \ the dataset, and at least one record meets the rest of the condition: PCRFEDTM\
+    \ is populated but ADOSEDUR or DOSEDURU is not; when PCRFEDTM is populated, ADOSEDUR\
+    \ and DOSEDURU are required to be filled out on the record."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Subclass: "NON-COMPARTMENTAL ANALYSIS"
+  Variable_or_Item: "PCRFEDTM, ADOSEDUR, DOSEDURU"
+  Plain_Text: "On a record where PCRFEDTM (Ref. End Datetime of Dose for Analyte)\
+    \ is populated, ADOSEDUR and DOSEDURU must both be populated."
+  Severity: "Error"
+  Rationale: "A reference dose with an end (PCRFEDTM) was given over an interval;\
+    \ without its actual duration and the duration's unit the NCA program cannot place\
+    \ the end of the infusion against the profile."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0803"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0803"
+        Version: "1"
+      Version: "1.0"

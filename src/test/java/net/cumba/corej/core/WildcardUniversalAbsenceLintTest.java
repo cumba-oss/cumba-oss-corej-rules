@@ -118,7 +118,11 @@ class WildcardUniversalAbsenceLintTest
     // OCCDS rules test a presence template (WildcardExpander's classification) - COREJ-ADAM-0682,
     // 0684, 0709 (SMQzz*), 0688 (SEVGRy*), 0691 (RELGRy*), 0693, 0694 (TOXGGRy* / TOXGGy*), 0777
     // (ATCy), 0778 (ATCyCD); each has a positive anchor (the assertion above stayed green).
-    private static final int EXPECTED_PRESENCE_TEMPLATE_RULES = 179; // 140 -> 170, COREJ landing
+    // ⚑ 179 -> 183, COREJ named-gaps unit (PLAN-corej-named-gaps-increment phase 1, 2026-10-27):
+    // four rules test a y-template pair - COREJ-ADAM-0835 (DEVGRyN / DEVGRy), 0836 (DEVTYGyN /
+    // DEVTYGy), 0837 (MODELGyN / MODELGy), 0854 (REGIONyN / REGIONy); each anchors on the positive
+    // var_exists of the code variable (the assertion above stayed green).
+    private static final int EXPECTED_PRESENCE_TEMPLATE_RULES = 183; // 140 -> 170, COREJ landing
                                                                      // 2026-10-25: 30 COREJ
                                                                      // presence-template rules
 

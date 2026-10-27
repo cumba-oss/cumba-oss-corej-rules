@@ -1,0 +1,47 @@
+Core:
+  Id: "COREJ-ADAM-0808"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when DV is empty on a record of a population pharmacokinetic\
+  \ (popPK) analysis dataset and MDV is not 1, an empty MDV included."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+  Subclasses:
+    Include:
+    - "POPULATION PHARMACOKINETIC ANALYSIS"
+Requirements:
+  Variables:
+    All:
+    - "MDV:N"
+    - "DV"
+Check:
+  expression: >-
+    empty(DV) and MDV != 1
+Outcome:
+  Message: "DV is empty but MDV is not 1; MDV must be 1 on every record where DV is\
+    \ missing."
+  Keep_Row_Findings:
+  - "DV"
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Subclass: "POPULATION PHARMACOKINETIC ANALYSIS"
+  Variable_or_Item: "MDV, DV"
+  Plain_Text: "On a record of a popPK dataset where DV (Dependent Variable Result)\
+    \ is empty, MDV (Missing Dependent Variable Result) must be 1."
+  Severity: "Error"
+  Rationale: "popPK software drops a record from the fit by MDV; a record with no\
+    \ dependent value and MDV other than 1 is fitted as an observation of nothing."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0808"
+        Version: "1"
+      Version: "1.0"

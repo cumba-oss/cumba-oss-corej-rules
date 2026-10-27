@@ -1,0 +1,25 @@
+#!RuleTest
+#test COREJ-ADAM-0843 expect=violation domain=ADDE
+# lane N-MD 2026-10-27 hand case (ADaMIG 1.3 leg): ADDL with USUBJID populated on one record; declared MDOCCDS ADDE without USUBJID: one finding
+#library-ref standard=adamig version=1-3
+#expectViolationCount 1
+#define standard=adamig version=1-3
+dataset ADDE structure="MEDICAL DEVICE OCCURRENCE DATA STRUCTURE"
+col STUDYID type=Char
+col SPDEVID type=Char
+col DETERM type=Char
+col DEDECOD type=Char
+---
+S1 | D1 | LEAD FRACTURE | Fracture
+---
+
+dataset ADDL structure="DEVICE LEVEL ANALYSIS DATASET"
+col STUDYID type=Char
+col USUBJID type=Char
+col SPDEVID type=Char
+col DEVSDT type=Num
+col DEVEDT type=Num
+---
+S1 | S1-001 | D1 | 21915 | 22281
+S1 |  | D2 | 21946 | 22312
+---

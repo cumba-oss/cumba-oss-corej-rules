@@ -1,0 +1,45 @@
+Core:
+  Id: "COREJ-ADAM-0809"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EVID is 1 on a record of a population pharmacokinetic\
+  \ (popPK) analysis dataset and MDV is not 1, an empty MDV included."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+  Subclasses:
+    Include:
+    - "POPULATION PHARMACOKINETIC ANALYSIS"
+Requirements:
+  Variables:
+    All:
+    - "MDV:N"
+    - "EVID:N"
+Check:
+  expression: >-
+    EVID == 1 and MDV != 1
+Outcome:
+  Message: "EVID is 1 but MDV is not 1; MDV must be 1 on every dosing record (EVID\
+    \ = 1)."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Subclass: "POPULATION PHARMACOKINETIC ANALYSIS"
+  Variable_or_Item: "MDV, EVID"
+  Plain_Text: "On a record of a popPK dataset where EVID (Event ID) is 1, MDV (Missing\
+    \ Dependent Variable Result) must be 1."
+  Severity: "Error"
+  Rationale: "A dosing record carries no observation; with MDV other than 1 the software\
+    \ fits the dose record as an observation."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0809"
+        Version: "1"
+      Version: "1.0"

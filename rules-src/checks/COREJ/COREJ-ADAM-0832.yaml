@@ -1,0 +1,44 @@
+Core:
+  Id: "COREJ-ADAM-0832"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a population pharmacokinetic (popPK) analysis dataset\
+  \ contains SUBJTYPC but not SUBJTYP."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+  Subclasses:
+    Include:
+    - "POPULATION PHARMACOKINETIC ANALYSIS"
+Requirements:
+  Variables:
+    All:
+    - "SUBJTYPC"
+Check:
+  expression: >-
+    not var_exists("SUBJTYP")
+Outcome:
+  Message: "SUBJTYPC is present but SUBJTYP is absent; SUBJTYPC is the character representation\
+    \ of SUBJTYP, and the primary variable of a pair must be included whenever its\
+    \ secondary is."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Subclass: "POPULATION PHARMACOKINETIC ANALYSIS"
+  Variable_or_Item: "SUBJTYPC, SUBJTYP"
+  Plain_Text: "A popPK dataset must not contain SUBJTYPC unless it also contains SUBJTYP."
+  Severity: "Error"
+  Rationale: "A subject-type text without the numeric subject type the model reads\
+    \ leaves the covariate unusable."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0832"
+        Version: "1"
+      Version: "1.0"

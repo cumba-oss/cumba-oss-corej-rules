@@ -1,0 +1,52 @@
+Core:
+  Id: "COREJ-ADAM-0816"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a population pharmacokinetic (popPK) analysis dataset\
+  \ contains SITEID and SITEIDN and, within one study and among the records on which\
+  \ both are populated, one value of SITEID corresponds to more than one value of\
+  \ SITEIDN or one value of SITEIDN to more than one value of SITEID."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+  Subclasses:
+    Include:
+    - "POPULATION PHARMACOKINETIC ANALYSIS"
+Requirements:
+  Variables:
+    All:
+    - "SITEID"
+    - "SITEIDN"
+    - "STUDYID"
+Check:
+  expression: >-
+    has_multiple_values_for(SITEIDN, SITEID, within=STUDYID) or has_multiple_values_for(SITEID,
+    SITEIDN, within=STUDYID)
+Outcome:
+  Message: "SITEID and SITEIDN are not one-to-one within the study: among this study's\
+    \ records where both are populated, this record's value of one corresponds to\
+    \ more than one value of the other; within a study there must be a one-to-one\
+    \ mapping between them."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Subclass: "POPULATION PHARMACOKINETIC ANALYSIS"
+  Variable_or_Item: "SITEID, SITEIDN, STUDYID"
+  Plain_Text: "Where a popPK dataset carries SITEID and SITEIDN, within each study\
+    \ (STUDYID) each value of either must correspond to exactly one value of the other,\
+    \ over the records on which both are populated."
+  Severity: "Error"
+  Rationale: "A site number standing for two sites of one study, or one site under\
+    \ two numbers, makes every by-site summary disagree with its label."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0816"
+        Version: "1"
+      Version: "1.0"

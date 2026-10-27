@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-ADAM-0810 expect=violation domain=ADPPK
+# lane N-P 2026-10-27 hand case (ADaMIG 1.3 leg): IG-example shape (synthetic values), popPK multiple-dose example (§7): AMT 0 on the three observation records, AMT on the dose: reporter (Possible Overreporting), the cell names no exception
+#library-ref standard=adamig version=1-3
+#expectViolationCount 3
+#define standard=adamig version=1-3
+dataset ADPPK structure=BDS subclass=POPPK
+col STUDYID type=Char
+col USUBJID type=Char
+col USUBJIDN type=Num
+col PARAMCD type=Char
+col AVAL type=Num
+col AFRLT type=Num
+col EVID type=Num
+col DV type=Num
+col MDV type=Num
+col AMT type=Num
+---
+S1 | S1-001 | 1 | CONC |  | 1 | 0 |  | 1 | 0
+S1 | S1-002 | 2 | CONC | 12.5 | 1 | 0 | 80.5 | 0 | 0
+S1 | S1-003 | 3 | CONC |  | 1 | 1 |  | 1 | 50
+S1 | S1-004 | 4 | CONC | 12.5 | 1 | 0 | 3.2 | 0 | 0
+---

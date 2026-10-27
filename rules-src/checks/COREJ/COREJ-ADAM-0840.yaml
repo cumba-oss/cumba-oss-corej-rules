@@ -1,0 +1,35 @@
+Core:
+  Id: "COREJ-ADAM-0840"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an ADDL dataset contains DEVONDT but does not contain\
+  \ DEVOFDT."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Data_Structures:
+    Include:
+    - "DEVICE LEVEL ANALYSIS DATASET"
+Check:
+  expression: >-
+    var_exists("DEVONDT") and not var_exists("DEVOFDT")
+Outcome:
+  Message: "DEVONDT is present in this ADDL dataset but DEVOFDT is absent; DEVOFDT\
+    \ is required when DEVONDT is present."
+Source:
+  Class: "DEVICE LEVEL ANALYSIS DATASET"
+  Variable_or_Item: "DEVOFDT, DEVONDT"
+  Plain_Text: "An ADDL dataset that contains DEVONDT must also contain DEVOFDT."
+  Severity: "Error"
+  Rationale: "A device turned on with no turned-off column cannot have its on-therapy\
+    \ interval bounded; the guide pairs the two dates for that reason."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0840"
+        Version: "1"
+      Version: "1.0"

@@ -475,7 +475,10 @@ class GuardPositionLintTest
     // 2025-2027,
     // 2029, 2033-2035, 2043, 2044, 2066, 2082, 2103, 2104, 2245-2248, 2265); no other row moved
     // (re-derived from the increment gate's guard-position.tsv).
-    private static final int DOMAIN_CALL_ONLY_RULES = 320; // + cat-c +3 // round merge: + cat-a
+    // 320 -> 321, COREJ named-gaps unit (PLAN-corej-named-gaps-increment phase 1, 2026-10-27): +1
+    // bucket-(c) row, COREJ-ADAM-0843 (reads ADDL through record_count(domain="ADDL", ...) only);
+    // no other row moved (re-derived from the unit gate's guard-position.tsv).
+    private static final int DOMAIN_CALL_ONLY_RULES = 321; // + cat-c +3 // round merge: + cat-a
                                                            // CG0407, send-obs
                                                            // SEND-0155, edits-sdtm FDA-SD1143
 

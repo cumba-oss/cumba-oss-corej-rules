@@ -1,0 +1,44 @@
+Core:
+  Id: "COREJ-ADAM-0844"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AGEDSTU is populated with a value that is not a\
+  \ term of the Age Unit codelist (AGEU) in the bound Controlled Terminology."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "DEVICE LEVEL ANALYSIS DATASET"
+Requirements:
+  Variables:
+    All:
+    - "AGEDSTU"
+Bindings:
+- name: "$ageu_terms"
+  expression: "codelist_terms(codelists=[\"AGEU\"], level=\"term\", returntype=\"\
+    value\")"
+Check:
+  expression: >-
+    not empty(AGEDSTU) and AGEDSTU not in $ageu_terms
+Outcome:
+  Message: "AGEDSTU holds a value that is not a term of the AGEU (Age Unit) codelist;\
+    \ AGEDSTU takes its values from the non-extensible codelist AGEU."
+Source:
+  Class: "DEVICE LEVEL ANALYSIS DATASET"
+  Variable_or_Item: "AGEDSTU"
+  Plain_Text: "A populated AGEDSTU must be a term of the CDISC Controlled Terminology\
+    \ codelist AGEU (non-extensible) of the bound CT."
+  Severity: "Error"
+  Rationale: "An age unit outside the codelist (YRS, Years) splits one unit into several\
+    \ and breaks every age summary that converts or groups by unit."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0844"
+        Version: "1"
+      Version: "1.0"

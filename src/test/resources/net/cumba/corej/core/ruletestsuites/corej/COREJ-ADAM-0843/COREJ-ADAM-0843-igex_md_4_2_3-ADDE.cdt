@@ -1,0 +1,33 @@
+#!RuleTest
+#test COREJ-ADAM-0843 expect=noViolation domain=ADDE
+# lane N-MD 2026-10-27 hand case (ADaMIG 1.3 leg): ADaMIG-MD 1.0 §4.2.3 adde.xpt (p. 19:32-36) with the §4.1.3.1 addl.xpt (p. 17:17-22), both as printed + STUDYID: ADDL relates devices to subject 1001, ADDE carries USUBJID - silent
+#library-ref standard=adamig version=1-3
+#define standard=adamig version=1-3
+dataset ADDE structure="MEDICAL DEVICE OCCURRENCE DATA STRUCTURE"
+col STUDYID type=Char
+col USUBJID type=Char
+col SPDEVID type=Char
+col ASEQ type=Num
+col DEVSDT type=Num
+col DEVEDT type=Num
+col DETERM type=Char
+col DESTDTC type=Char
+col ASTDT type=Num
+---
+S1 | 1001 | G003 | 1 | 14579 | 18784 | POWER CONDITIONING ISSUE | 2009-12-28 | 18259
+S1 | 1001 | W0101 | 2 | 14579 |  | BENT | 2013-08-08 | 19578
+---
+
+dataset ADDL structure="DEVICE LEVEL ANALYSIS DATASET"
+col STUDYID type=Char
+col USUBJID type=Char
+col SPDEVID type=Char
+col MODEL type=Char
+col MODELG1 type=Char
+col MODELG1N type=Num
+col ASEQ type=Num
+---
+S1 | 1001 | G003 | Model 1 | Model A | 1 | 1
+S1 | 1001 | G2002 | Model 2 | Model A | 1 | 2
+S1 | 1001 | W0101 | Model 123 | Model 123 | 2 | 3
+---

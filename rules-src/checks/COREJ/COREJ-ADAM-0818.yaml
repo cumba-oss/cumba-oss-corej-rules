@@ -1,0 +1,50 @@
+Core:
+  Id: "COREJ-ADAM-0818"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a population pharmacokinetic (popPK) analysis dataset\
+  \ contains DVID and DVIDN and, among the records on which both are populated, one\
+  \ value of DVID corresponds to more than one value of DVIDN or one value of DVIDN\
+  \ to more than one value of DVID."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+  Subclasses:
+    Include:
+    - "POPULATION PHARMACOKINETIC ANALYSIS"
+Requirements:
+  Variables:
+    All:
+    - "DVID"
+    - "DVIDN"
+Check:
+  expression: >-
+    has_multiple_values_for(DVIDN, DVID) or has_multiple_values_for(DVID, DVIDN)
+Outcome:
+  Message: "DVID and DVIDN are not one-to-one: among the records where both are populated,\
+    \ this record's value of one corresponds to more than one value of the other;\
+    \ where both are populated there must be a one-to-one mapping between them."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Subclass: "POPULATION PHARMACOKINETIC ANALYSIS"
+  Variable_or_Item: "DVID, DVIDN"
+  Plain_Text: "Where a popPK dataset carries DVID and DVIDN, each value of either\
+    \ must correspond to exactly one value of the other across the dataset, over the\
+    \ records on which both are populated."
+  Severity: "Error"
+  Rationale: "popPK software reads the numeric member of the pair (p. 7:14–15); when\
+    \ a dependent variable has two codes, or one code stands for two of them, the\
+    \ model's numeric reading of a record disagrees with its character one."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0818"
+        Version: "1"
+      Version: "1.0"

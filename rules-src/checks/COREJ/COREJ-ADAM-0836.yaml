@@ -1,0 +1,41 @@
+Core:
+  Id: "COREJ-ADAM-0836"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an ADDL dataset contains DEVTYGyN but does not contain\
+  \ DEVTYGy for the same grouping."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "DEVICE LEVEL ANALYSIS DATASET"
+Check:
+  expression: >-
+    var_exists("DEVTYGyN") and not var_exists("DEVTYGy")
+Outcome:
+  Message: "DEVTYGyN is present but DEVTYGy for the same grouping is absent; DEVTYGyN,\
+    \ the numeric representation of the pooled device type group, cannot be present\
+    \ unless DEVTYGy is also present."
+wildcards:
+  "y":
+    min: 1
+    max: 99
+Source:
+  Class: "DEVICE LEVEL ANALYSIS DATASET"
+  Variable_or_Item: "DEVTYGyN, DEVTYGy"
+  Plain_Text: "An ADDL dataset must not contain DEVTYGyN unless it also contains DEVTYGy\
+    \ for the same grouping."
+  Severity: "Error"
+  Rationale: "DEVTYGyN only re-expresses DEVTYGy; without the character grouping its\
+    \ codes name nothing a reader of the analysis can see."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0836"
+        Version: "1"
+      Version: "1.0"
