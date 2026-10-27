@@ -260,15 +260,14 @@ Most rules leave the field out. The engine then **derives** it from the rule bod
 loaded, by these branches, in this order:
 
 1. a `Grouping` block ⇒ `Group`;
-2. the Check reads nothing from the dataset under evaluation and asserts no dataset present ⇒
+2. the Check reads no column and uses no operation ⇒ **nothing is derived**: there is nothing to
+   attach a sensitivity to, so such a rule must author the field;
+3. the Check reads nothing from the dataset under evaluation and asserts no dataset present ⇒
    `Study`;
-3. every leaf of the Check is a **dataset-level fact** — dataset metadata, dataset or variable
+4. every leaf of the Check is a **dataset-level fact** — dataset metadata, dataset or variable
    presence, or a column whose value is constant within a dataset, which today is **`DOMAIN`** ⇒
    `Dataset`: one finding per dataset, at the first row that fires;
-4. otherwise ⇒ `Record`.
-
-A Check that reads no column and uses no operation gives the derivation nothing to work from: such a
-rule must author the field.
+5. otherwise ⇒ `Record`.
 
 So a Check that reads only `DOMAIN` reports **once per dataset**, however many rows carry a wrong
 value: `not empty(DOMAIN) and DOMAIN !~ /^[A-Z][A-Z0-9]$/` on a dataset whose rows hold `lb` and `L_`

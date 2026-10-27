@@ -3384,7 +3384,7 @@ here.
 | `value` | value | yes | The pointer value, per row (`IDVARVAL`, `SRCSEQ`) |
 | `key_variable` | value or list of strings | yes | The column of the referenced dataset the pointer is looked up in: a per-row name (`IDVAR`), or a list of **candidate templates** resolved against the referenced dataset (`["--SEQ", "ASEQ"]` — a leading `--` is the referenced dataset's domain prefix; the first candidate it carries wins); one string is the one-candidate list (`"--SEQ"` is `["--SEQ"]`) |
 | `keys` | list of columns | no | The same-named key columns that must agree on both sides (`[USUBJID]`, or `[STUDYID, USUBJID]`), written unqualified (a qualified `DM.USUBJID` is a load error: the referenced dataset is read without a join); a `$`-binding of names splices as in `group=` |
-| `filter` | boolean over the referenced dataset's columns | no | Which records of the **referenced** dataset count, in parentheses: `filter=(empty(SPDEVID))`. Bare columns of the referenced dataset and literals only, read in that dataset's own context (each member of a split family on its own): a qualified (`ADDEVS.SPDEVID`) or `--` reference, a `$`-binding, a bare column or literal that is no boolean expression, and the retired `filter(K="v")` call form are each a load error with its own message. A filter column the referenced dataset lacks reads as an absent column does (`empty(SPDEVID)` keeps every row of a dataset without `SPDEVID`). Absent ⇒ every record |
+| `filter` | boolean over the referenced dataset's columns | no | Which records of the **referenced** dataset count: `filter=empty(SPDEVID)`. Written as the canonical printer writes it: a single call stands bare (`filter=empty(SPDEVID)`), an expression with an operator keeps its parentheses (`filter=(not empty(SPDEVID))`, `filter=(SPDEVTYP == "PUMP")`), and in a `Check` the keyword arguments sort alphabetically, so `filter=` comes before `key_variable=` and `keys=` — the corpus build holds every authored `Check` to that printed form (`RuleSrcExpressionWriterCorpusTest`), so `filter=(empty(SPDEVID))` or a `filter=` after `keys=` reds it, though the engine reads both the same. Bare columns of the referenced dataset and literals only, read in that dataset's own context (each member of a split family on its own): a qualified name (`ADDEVS.SPDEVID`), any wildcard (`--SEQ`, `AyIND`, `*FL` — it would expand against the record's own dataset, not the referenced one), a `$`-binding, a bare column or literal that is no boolean expression, the retired `filter(K="v")` call form and a positional filter (it is keyword-only) are each a load error with its own message. A filter column the referenced dataset lacks reads as an absent column does (`empty(SPDEVID)` keeps every row of a dataset without `SPDEVID`). Absent ⇒ every record |
 
 **What answers what.** A missing or blank `dataset`, `value` or column name answers **missing**; a
 `dataset` value no study dataset carries answers **missing** (an unloaded dataset is
@@ -3423,7 +3423,7 @@ Check:
   expression: >-
     not empty(SRCSEQ)
     and referenced_record_count(SRCDOM, SRCSEQ, key_variable=["--SEQ", "ASEQ"], keys=[USUBJID, SPDEVID]) == 0
-    and referenced_record_count(SRCDOM, SRCSEQ, key_variable=["--SEQ", "ASEQ"], keys=[USUBJID], filter=(empty(SPDEVID))) == 0
+    and referenced_record_count(SRCDOM, SRCSEQ, filter=empty(SPDEVID), key_variable=["--SEQ", "ASEQ"], keys=[USUBJID]) == 0
 ```
 
 **Missing and empty** — a missing answer compares as any missing does: `== 0` is silent on it,

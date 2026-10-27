@@ -3,9 +3,10 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise an error when, in an MDBDS dataset, SRCSEQ is populated, SRCDOM\
-  \ does not name a supplemental-qualifier (SUPP) dataset, and no record of the same\
-  \ subject and device (SPDEVID) in the dataset identified by SRCDOM carries that\
-  \ sequence number."
+  \ does not name a supplemental-qualifier (SUPP) dataset, and neither a record of\
+  \ the same subject and device (SPDEVID) nor a subject-level record (blank SPDEVID)\
+  \ of the same subject in the dataset identified by SRCDOM carries that sequence\
+  \ number."
 Executability: "Fully Executable"
 Scope:
   Data_Structures:
@@ -27,16 +28,17 @@ Check:
     or empty(USUBJID) and not empty(SPDEVID) and referenced_record_count(SRCDOM, SRCSEQ,
     key_variable=["--SEQ", "ASEQ"], keys=[SPDEVID]) == 0)
 Outcome:
-  Message: "SRCSEQ does not identify a record of this subject and device in the dataset\
-    \ identified by SRCDOM; SRCSEQ must hold the --SEQ or ASEQ value of the source\
-    \ record."
+  Message: "SRCSEQ identifies neither a record of this subject and device nor a subject-level\
+    \ record (blank SPDEVID) of this subject in the dataset identified by SRCDOM;\
+    \ SRCSEQ must hold the --SEQ or ASEQ value of the source record."
 Source:
   Class: "MEDICAL DEVICE BASIC DATA STRUCTURE"
   Variable_or_Item: "SRCSEQ, SRCDOM, USUBJID, SPDEVID"
   Plain_Text: "In an MDBDS dataset a populated SRCSEQ must be the --SEQ or ASEQ of\
-    \ a record of the same subject and device in the dataset that SRCDOM identifies\
-    \ (of the same device alone for a device-only record, of the same subject alone\
-    \ for a subject-level record)."
+    \ a record of the same subject and device, or of a subject-level record (blank\
+    \ SPDEVID) of the same subject, in the dataset that SRCDOM identifies (of the\
+    \ same device alone for a device-only record, of the same subject alone for a\
+    \ subject-level record)."
   Severity: "Error"
   Rationale: "The only third of the pointer that identifies a record; for an ADaM\
     \ source in MDBDS ASEQ may restart per device, so a sequence number resolves only\
