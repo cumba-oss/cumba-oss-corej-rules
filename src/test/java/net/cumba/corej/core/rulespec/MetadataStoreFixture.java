@@ -76,7 +76,8 @@ public final class MetadataStoreFixture
 
 
     /**
-     * Whether the store's published roster already lists {@link #PUBLISHED_TS_EXAMPLE_PACKAGES}.
+     * Whether the store's published roster already lists {@link #PUBLISHED_TS_EXAMPLE_PACKAGES}; a
+     * store that does not open (unreadable, another format) does not.
      */
     private static boolean enumeratesTsExamplePackages(Path aStore)
     {
@@ -86,8 +87,9 @@ public final class MetadataStoreFixture
         }
         catch (IOException | RuntimeException e)
         {
-            // Unreadable or old-format: let the seeder decide what to do with it, as before.
-            return true;
+            // Unreadable or another format: the seeder would re-acquire everything without it,
+            // and with it the baseline's enumeration - so start over from the baseline instead.
+            return false;
         }
     }
 
