@@ -20,8 +20,10 @@ import java.util.Map;
 import java.util.SequencedMap;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.function.UnaryOperator;
 import java.util.stream.Stream;
 import net.cumba.corej.core.expr.CheckExpressionParser;
+import net.cumba.corej.core.expr.ExpressionException;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -326,6 +328,14 @@ public final class RuleCanonicalizer
                 failures.add(name(file));
                 continue;
             }
+            catch (IllegalStateException | ExpressionException e)
+            {
+                // terminal review LOW-2: an unparseable expression or a reprint that changed the
+                // structure is a FILE's failure — named and listed, never a stack trace naming no
+                // file that ends the whole run
+                failures.add(name(file) + ": " + e.getMessage());
+                continue;
+            }
             for (String w : warnings)
             {
                 System.out.printf(Locale.ROOT, "[canonicalize] %s: %s%n", name(file), w);
@@ -362,6 +372,17 @@ public final class RuleCanonicalizer
      * drop-adjusted input (in which case the caller must not write it).
      */
     static String canonicalize(String text, List<String> warnings, Set<String> unknownKeys)
+    {
+        return canonicalize(text, warnings, unknownKeys, RuleSrcExpressionWriter::reprint);
+    }
+
+
+    /**
+     * {@link #canonicalize(String, List, Set)} with the expression reprinter given — the writer's
+     * one normaliser in production; a planted reprinter in the structural guard's control.
+     */
+    static String canonicalize(String text, List<String> warnings, Set<String> unknownKeys,
+            UnaryOperator<String> reprinter)
     {
         JsonNode root;
         try
@@ -426,7 +447,7 @@ public final class RuleCanonicalizer
         // the single Check.expression and each level of a level-keyed Check — is REPRINTED through
         // the writer's one normaliser, into `work`, before rendering and before the data-safety
         // check below (which stays: it now also proves the reprint survived the layout).
-        reprintCheckExpressions(work.get("Check"));
+        reprintCheckExpressions(work.get("Check"), reprinter);
 
         List<String> unknown = new ArrayList<>();
         work.fieldNames().forEachRemaining(k ->
@@ -513,7 +534,8 @@ public final class RuleCanonicalizer
      * level's {@code expression} of a level-keyed Check (its {@code Message} untouched). Bindings
      * are not reprinted — neither does the writer.
      */
-    private static void reprintCheckExpressions(@Nullable JsonNode check)
+    private static void reprintCheckExpressions(@Nullable JsonNode check,
+            UnaryOperator<String> reprinter)
     {
         if (!(check instanceof ObjectNode c))
         {
@@ -521,7 +543,7 @@ public final class RuleCanonicalizer
         }
         if (c.size() == 1 && c.hasNonNull("expression") && c.get("expression").isTextual())
         {
-            c.put("expression", reprintChecked(c.get("expression").asText()));
+            c.put("expression", reprintChecked(c.get("expression").asText(), reprinter));
             return;
         }
         if (RuleFingerprint.levels(c) == null)
@@ -533,7 +555,7 @@ public final class RuleCanonicalizer
             if (level.getValue() instanceof ObjectNode l && l.hasNonNull("expression")
                     && l.get("expression").isTextual())
             {
-                l.put("expression", reprintChecked(l.get("expression").asText()));
+                l.put("expression", reprintChecked(l.get("expression").asText(), reprinter));
             }
         }
     }
@@ -545,9 +567,9 @@ public final class RuleCanonicalizer
      * the trees; comparing the two prints would be tautological — both are the same print). An
      * unparseable expression is an error, as in the writer.
      */
-    static String reprintChecked(String expression)
+    static String reprintChecked(String expression, UnaryOperator<String> reprinter)
     {
-        String reprinted = RuleSrcExpressionWriter.reprint(expression);
+        String reprinted = reprinter.apply(expression);
         if (!CheckExpressionParser.parse(expression).equals(CheckExpressionParser.parse(reprinted)))
         {
             throw new IllegalStateException("the reprint changed the expression's structure: <"

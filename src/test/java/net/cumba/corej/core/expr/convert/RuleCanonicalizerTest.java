@@ -938,4 +938,24 @@ class RuleCanonicalizerTest
         assertEquals("w",
                 YAML.readTree(out).path("Check").path("WARNING").path("Message").asText());
     }
+
+
+    /**
+     * Terminal review LOW-2: the structural guard reds a reprinter that changes the expression (a
+     * planted lying printer), and {@code run} lists the failing FILE instead of dying with a stack
+     * trace that names none.
+     */
+    @Test
+    void aLyingReprinterIsCaughtAndTheFileIsNamed(@TempDir Path dir) throws IOException
+    {
+        assertThrows(IllegalStateException.class,
+                () -> RuleCanonicalizer.canonicalize(SEV_BASE, new ArrayList<>(),
+                        new LinkedHashSet<>(), e -> "1 == 2"),
+                "a reprint that changes the structure is refused");
+        Files.writeString(dir.resolve("T-0001.yaml"), SEV_BASE.replace("1 == 1", "1 == ="),
+                StandardCharsets.UTF_8);
+        Result r = RuleCanonicalizer.run(dir, true);
+        assertEquals(1, r.failures().size(), r.failures().toString());
+        assertTrue(r.failures().getFirst().startsWith("T-0001: "), r.failures().getFirst());
+    }
 }
