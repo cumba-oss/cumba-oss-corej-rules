@@ -480,7 +480,10 @@ final class AbsentTrueLeafDetector
             leafGuards(filter, false, Set.of(), guards);
             for (Leaf leaf : leaves)
             {
-                Set<String> reads = ownReads(leaf.expr());
+                // the columns the leaf reads on ITS table: a nested foreign reader's own columns
+                // are skipped by readColumnNames itself (PLAN-fold-lint-foreign-filter-columns
+                // D-F1)
+                Set<String> reads = FoldCapability.readColumnNames(leaf.expr());
                 if (reads.size() != 1)
                 {
                     continue;
@@ -566,57 +569,6 @@ final class AbsentTrueLeafDetector
         case Expr.Ref r when r.kind() == OperandKind.COLUMN -> r.name();
         default -> null;
         };
-    }
-
-
-    /**
-     * The columns {@code e} reads on ITS table: {@link FoldCapability#readColumnNames} without the
-     * arguments of a nested call that reads another table ({@code domain=}) — those are that
-     * table's (its {@code group=} members are read on both, and stay).
-     */
-    static Set<String> ownReads(Expr e)
-    {
-        Set<String> out = new LinkedHashSet<>();
-        ownReads(e, out);
-        return out;
-    }
-
-
-    private static void ownReads(Expr e, Set<String> out)
-    {
-        switch (e)
-        {
-        case Expr.Call c when c.kwargs()
-                .containsKey(net.cumba.corej.core.exec.GroupedAggregate.DOMAIN_PARAMETER) ->
-        {
-            Expr group = c.kwargs().get("group");
-            if (group != null)
-            {
-                out.addAll(FoldCapability.readColumnNames(group));
-            }
-        }
-        // the presence / column-status predicates name a column without reading it (the read
-        // census's own exclusion)
-        case Expr.Call c when BroadcastFold.isExistsCall(c)
-                || BroadcastFold.isBroadcastColumnPredicate(c) ->
-        {
-            // names, not reads
-        }
-        case Expr.Call c ->
-        {
-            c.args().forEach(a -> ownReads(a, out));
-            c.kwargs().values().forEach(a -> ownReads(a, out));
-        }
-        case Expr.Binary b ->
-        {
-            ownReads(b.left(), out);
-            ownReads(b.right(), out);
-        }
-        case Expr.And a -> a.parts().forEach(p -> ownReads(p, out));
-        case Expr.Or o -> o.parts().forEach(p -> ownReads(p, out));
-        case Expr.Not n -> ownReads(n.inner(), out);
-        default -> out.addAll(FoldCapability.readColumnNames(e));
-        }
     }
 
 
