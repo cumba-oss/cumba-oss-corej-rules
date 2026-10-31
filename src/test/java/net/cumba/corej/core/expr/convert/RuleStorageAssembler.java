@@ -112,7 +112,8 @@ public final class RuleStorageAssembler
      */
     RuleStorageAssembler(Path srcDir) throws IOException
     {
-        this.checks = dropParkedRules(loadTree(srcDir.resolve("checks"), "Core/Id"));
+        this.checks = requireCompleteStandards(
+                dropParkedRules(loadTree(srcDir.resolve("checks"), "Core/Id")));
         this.docs = loadTree(srcDir.resolve("docs"), "Core");
         this.standardsMap = PackageStandardsMap.loadOrEmpty(Path.of(""));
     }
@@ -171,6 +172,49 @@ public final class RuleStorageAssembler
                     String.join(", ", parked.stream().sorted().toList()));
         }
         return out;
+    }
+
+
+    /**
+     * EL2 ({@code PLAN-engine-limits-unowned}, catalog G-4, ruling R2): a {@code Standards} entry
+     * missing its {@code Name} or {@code Version} names no package, and
+     * {@link AuthoredRuleAssembler#standardsOf} drops it silently (it must stay total for the rule
+     * editor's drafts). The packaging must not lose a rule's membership that way, so a dropped
+     * entry fails the build here, naming the rule and the entry — the second guard behind the
+     * corpus schema ({@code rule-check.schema.json} {@code $defs/standard}).
+     *
+     * @param loaded
+     *            the loaded {@code rules-src/checks} tree
+     * @return {@code loaded}, unchanged
+     * @throws IllegalStateException
+     *             when any check holds an incomplete {@code Standards} entry
+     */
+    static Map<String, JsonNode> requireCompleteStandards(Map<String, JsonNode> loaded)
+    {
+        List<String> problems = new ArrayList<>();
+        for (Map.Entry<String, JsonNode> entry : new TreeMap<>(loaded).entrySet())
+        {
+            for (AuthoredRuleAssembler.IncompleteStandard bad : AuthoredRuleAssembler
+                    .incompleteStandards(entry.getValue()))
+            {
+                problems.add(entry.getKey() + ": Standards[" + bad.authority() + "].Standards["
+                        + bad.entry() + "] has Name " + quoted(bad.name()) + " and Version "
+                        + quoted(bad.version()));
+            }
+        }
+        if (!problems.isEmpty())
+        {
+            throw new IllegalStateException("a Standards entry needs both Name and Version — it"
+                    + " names no package otherwise and the rule would silently leave it: "
+                    + String.join("; ", problems));
+        }
+        return loaded;
+    }
+
+
+    private static String quoted(@Nullable String aValue)
+    {
+        return aValue == null ? "(none)" : "\"" + aValue + "\"";
     }
 
     /** A distinct shipped package identity: {@code (family, standard Name, version)}. */
