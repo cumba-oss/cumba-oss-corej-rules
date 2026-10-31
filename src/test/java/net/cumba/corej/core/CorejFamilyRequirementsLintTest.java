@@ -8,6 +8,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -362,7 +363,9 @@ class CorejFamilyRequirementsLintTest
                 String suffix = e.contains(":")
                         ? e.substring(e.lastIndexOf(':') + 1).toUpperCase(Locale.ROOT)
                         : "";
-                Set<TypeExpectations.Expectation> x = new HashSet<>(t.expectationsOf(name));
+                Set<TypeExpectations.Expectation> x = EnumSet
+                        .noneOf(TypeExpectations.Expectation.class);
+                x.addAll(t.expectationsOf(name));
                 if (authored != null)
                 {
                     x.addAll(authored.expectationsOf(name));
