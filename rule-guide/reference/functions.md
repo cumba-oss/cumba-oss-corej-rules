@@ -2755,6 +2755,46 @@ The digits are extracted in `sequence`'s value target and stay text; `is_increas
 numbers because every element is one. A year-only `SMSTDTC` sorts as the year among the dates
 (`2021` after `2020-06-15`).
 
+### is_increasing_by_date
+
+`is_increasing_by_date(key, date=COL, group=[…], filter=(…), keep_missings=)` → **boolean**
+
+Authored under `not`, as [`is_sorted_by`](#is_sorted_by) — the positive form fails to load. True
+on a row unless another row of its group (i) has a **larger** `key` and a `date` that is
+**certainly earlier** on the date hulls — the same reading as `<` between two dates of different
+precision: `2014-01-10` is certainly earlier than `2014-02`, while `2014-01` and `2014-01-05` are
+undetermined and never fire — or (ii) has an **equal** `key`, whatever the dates (a strict
+increase admits no equal key: `HYPO1` and `HYPO01` both fire). So `not is_increasing_by_date(…)`
+fires on the rows that are out of order; the precision split [`is_increasing`](#is_increasing)
+over a date-sorted [`sequence`](#sequence) needs is not needed.
+
+- **Key order:** per group, numeric when every present key reads as a number (`"9"` before
+  `"10"`, `"1"` equals `"01"`), else as text. A missing key takes no part.
+- **Missing and unpositionable dates:** a missing, blank or unpositionable date (`----06-15`,
+  `2020-02-30`) is never certainly earlier or later than anything — it fires and witnesses only
+  through an equal key. A `date=` column blank in every row takes no part, whatever its declared
+  type; otherwise a numeric `date=` column is a rule ERROR naming it.
+- **`filter=`:** a row outside it neither fires nor serves as a witness.
+- **Absent columns:** an absent `key` or `date` column fires no row; an absent `group=` column is
+  dropped from the key.
+
+| parameter | type | required | description |
+|---|---|---|---|
+| `key` | column, or a per-row value expression | yes | The order key that must increase with the date — `MIDS ~ /^.*?([0-9]+)$/$1/` is admitted; a quoted name is a string literal and a dataset-level `$`-binding is one value for every row: both fail to load |
+| `date` | one column reference | yes | The chronology, an ISO 8601 character column (bare, `--`-prefixed, or a `$`-binding holding a bare column). Written **by keyword only** — a positional date fails to load (*"… write date=COL"*); a list, a literal, an expression or `duration(…)` fails to load |
+| `group` | list of columns | no | The partition, spliced as [`sequence`](#sequence)'s `group=`; absent ⇒ the filtered dataset is one group |
+| `filter` | boolean, in parentheses | no | Which rows take part |
+| `keep_missings` | boolean literal | no | Whether a row with a missing group key stays in a group (default `true`); without a non-empty `group=` it fails to load |
+
+**Example — the numeric suffix of `MIDS` follows the chronological order** (SDTMIG 3.3 SM,
+`CDISC-CG0546-A`)
+
+```yaml
+Check:
+  expression: 'MIDSTYPE in $repeatable_types and MIDS =~ /[0-9]$/ and not is_increasing_by_date(MIDS ~ /^.*?([0-9]+)$/$1/, date=SMSTDTC, group=[USUBJID, MIDSTYPE], filter=(MIDS =~ /[0-9]$/ and not empty(SMSTDTC)))'
+```
+
+
 ### is_ordered_subset_of
 
 `is_ordered_subset_of(name, value)` → **boolean**
