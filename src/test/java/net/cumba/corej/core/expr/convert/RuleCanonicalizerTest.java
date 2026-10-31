@@ -17,6 +17,8 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import net.cumba.corej.core.expr.CheckExpressionParser;
+import net.cumba.corej.core.expr.ExpressionPrinter;
 import net.cumba.corej.core.expr.convert.RuleCanonicalizer.Result;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -863,5 +865,77 @@ class RuleCanonicalizerTest
         assertNull(RuleCanonicalizer
                 .renderLevelCheckBlockOrNull(YAML.readTree("expression: \"a > b\"\n")));
         assertNull(RuleCanonicalizer.renderLevelCheckBlockOrNull(null));
+    }
+
+    // ---- LB3 (catalog G-31, O-470): expressions are reprinted, not re-laid ----------------
+
+
+    private static String printed(String expression)
+    {
+        return ExpressionPrinter.print(CheckExpressionParser.parse(expression));
+    }
+
+
+    private static String expressionOf(String yaml, String level) throws IOException
+    {
+        JsonNode check = YAML.readTree(yaml).path("Check");
+        return (level == null ? check : check.path(level)).path("expression").asText();
+    }
+
+
+    /**
+     * G-31 (catalog {@code audits/sdtm-scale-2026-10-09-w2/F2/FOUND-WRONG.md} FW-1): a regex
+     * literal holding a lone {@code \s} beside {@code \/} is not the printer's spelling
+     * ({@code \\s}); the canonicaliser reprints it, so check mode reports the file non-canonical.
+     */
+    @Test
+    void aRegexBackslashIsReprintedToTheWritersSpelling() throws IOException
+    {
+        String expression = "XORRES =~ /[0-9]\\s*(\\s|\\/|$)/";
+        assertFalse(expression.equals(printed(expression)), "the control is not vacuous");
+        String in = SEV_BASE.replace("1 == 1", expression);
+        String out = canon(in, new ArrayList<>());
+        assertEquals(printed(expression), expressionOf(out, null));
+        assertFalse(in.equals(out), "check mode reports the file non-canonical");
+    }
+
+
+    /**
+     * O-470: a call written {@code keys=} before {@code keep_missings=} takes the printer's order.
+     */
+    @Test
+    void keywordArgumentsTakeThePrintersOrder() throws IOException
+    {
+        String expression = "is_inconsistent_across_dataset(XDECOD, keys=[XTERM], keep_missings=true)";
+        assertFalse(expression.equals(printed(expression)), "the control is not vacuous");
+        String out = canon(SEV_BASE.replace("1 == 1", expression), new ArrayList<>());
+        assertEquals(printed(expression), expressionOf(out, null));
+    }
+
+
+    /** A level-keyed Check gets the same reprint, level by level, its Message kept. */
+    @Test
+    void aLevelKeyedCheckIsReprintedPerLevel() throws IOException
+    {
+        String error = "XORRES =~ /[0-9]\\s*/";
+        String warning = "is_inconsistent_across_dataset(XDECOD, keys=[XTERM], keep_missings=true)";
+        String in = """
+                Core:
+                  Id: "T-0002"
+                Description: "Raise an error when something is wrong."
+                Check:
+                  ERROR:
+                    expression: >-
+                      %s
+                  WARNING:
+                    expression: >-
+                      %s
+                    Message: "w"
+                """.formatted(error, warning);
+        String out = canon(in, new ArrayList<>());
+        assertEquals(printed(error), expressionOf(out, "ERROR"));
+        assertEquals(printed(warning), expressionOf(out, "WARNING"));
+        assertEquals("w",
+                YAML.readTree(out).path("Check").path("WARNING").path("Message").asText());
     }
 }

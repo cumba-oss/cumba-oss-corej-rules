@@ -96,14 +96,26 @@ class MessageFoldedCoverageLintTest
 
 
         /**
-         * Whether the key is demanded: a record-level rule the absent fold can decide TRUE, or the
-         * present-but-empty collapse can collapse (a polarity-live trigger). An absent column is
-         * never a collapse trigger (PACK 4 review HIGH-1, per Q3): on its own it is the absent
-         * fold's, censused by {@code capable}.
+         * Whether the key is demanded: a record-level rule, not a variable-cursor one, that the
+         * absent fold can decide TRUE, or the present-but-empty collapse can collapse (a
+         * polarity-live trigger). An absent column is never a collapse trigger (PACK 4 review
+         * HIGH-1, per Q3): on its own it is the absent fold's, censused by {@code capable}.
          */
         boolean demanded()
         {
-            return record() && (capable || !blankTriggers.isEmpty());
+            return record() && !cursor() && (capable || !blankTriggers.isEmpty());
+        }
+
+
+        /**
+         * LB2b (catalog G-27, DC-11): the Check reads the variable cursor — it is evaluated per
+         * variable, where neither fold runs, and the loader refuses the key on it
+         * ({@link FoldCapability#refusals} (c)); mirrors the private
+         * {@code FoldCapability.readsVariableCursor}.
+         */
+        boolean cursor()
+        {
+            return rule.getEvaluationDomain() != null && rule.getEvaluationDomain().varCursor();
         }
 
 
@@ -354,6 +366,60 @@ class MessageFoldedCoverageLintTest
         assertEquals(1, offenders.size(), offenders.toString());
         assertTrue(offenders.getFirst().startsWith(victim.id() + " "), offenders.getFirst());
         assertEquals(List.of(), offenders(rows), "the unstripped census is clean (control)");
+    }
+
+
+    /**
+     * LB2b (catalog G-27, DC-11) — the loader agreement, in general: the lint never demands
+     * {@code Message_Folded} of a rule the loader would refuse the key on
+     * ({@link FoldCapability#refusals}), or no author could satisfy both.
+     */
+    static List<String> demandedButRefused(List<Row> rows)
+    {
+        List<String> out = new ArrayList<>();
+        for (Row r : rows)
+        {
+            List<String> refusals = FoldCapability.refusals(r.rule());
+            if (r.demanded() && !refusals.isEmpty())
+            {
+                out.add(r.id() + " " + refusals);
+            }
+        }
+        return out;
+    }
+
+
+    @Test
+    void theLintNeverDemandsAKeyTheLoaderRefuses() throws IOException
+    {
+        assertEquals(List.of(), demandedButRefused(census()),
+                "record-level rules the lint demands Outcome.Message_Folded of, which the loader"
+                        + " refuses the key on (FoldCapability.refusals)");
+    }
+
+
+    /**
+     * The planted control of LB2b: a record-level rule with a plain {@code empty(X)} leaf whose
+     * Check reads the variable cursor — the loader refuses the key on it (refusal (c)), so the lint
+     * must not demand it.
+     */
+    @Test
+    void aVariableCursorRuleIsNotDemanded()
+    {
+        Rule planted = RequirementLintSupport
+                .synthetic("LQ-CURSOR", "{\"Core\":{\"Id\":"
+                        + "\"LQ-CURSOR\"},\"Sensitivity\":\"Record\",\"Check\":{\"expression\":"
+                        + "\"empty(XCOL) and varname() == \\\"AETERM\\\"\"},"
+                        + "\"Outcome\":{\"Message\":\"m\",\"Output_Variables\":[\"USUBJID\"]}}")
+                .rule();
+        assertTrue(
+                FoldCapability.refusals(planted).stream()
+                        .anyMatch(r -> r.contains("variable cursor")),
+                "the planted rule reads the variable cursor: " + FoldCapability.refusals(planted));
+        Row row = classify("LQ-CURSOR", "planted", planted);
+        assertFalse(row.demanded(),
+                "a variable-cursor rule is demanded the key the loader refuses");
+        assertEquals(List.of(), demandedButRefused(List.of(row)));
     }
 
 

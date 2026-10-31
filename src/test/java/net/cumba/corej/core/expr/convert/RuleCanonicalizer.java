@@ -21,6 +21,7 @@ import java.util.SequencedMap;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Stream;
+import net.cumba.corej.core.expr.CheckExpressionParser;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -44,6 +45,14 @@ import org.jspecify.annotations.Nullable;
  * writer as {@code RuleStorageSplitter} (deleted in wave 33) /
  * {@link OriginalTextBackfill#YAML_WRITE} (double-quoted, folded, no doc-start marker) and a single
  * trailing newline, which recursively normalises quoting and line breaks.
+ * </p>
+ *
+ * <p>
+ * <strong>Expressions are reprinted, not re-laid</strong> (LB3, catalog G-31 / O-470): every
+ * expression position {@link RuleSrcExpressionWriter} normalises — the single
+ * {@code Check.expression} and each level of a level-keyed Check — goes through the writer's one
+ * normaliser ({@link RuleSrcExpressionWriter#reprint}), proven a pure re-spelling by a structural
+ * parse equality, so a canonical file is also a printer fixed point.
  * </p>
  *
  * <p>
@@ -413,6 +422,12 @@ public final class RuleCanonicalizer
             work.set("Bindings", orderOperations(ops));
         }
 
+        // LB3 / D-L6 (catalog G-31, O-470): every expression position the writer normalises —
+        // the single Check.expression and each level of a level-keyed Check — is REPRINTED through
+        // the writer's one normaliser, into `work`, before rendering and before the data-safety
+        // check below (which stays: it now also proves the reprint survived the layout).
+        reprintCheckExpressions(work.get("Check"));
+
         List<String> unknown = new ArrayList<>();
         work.fieldNames().forEachRemaining(k ->
         {
@@ -490,6 +505,55 @@ public final class RuleCanonicalizer
             throw new RoundTripException();
         }
         return canonical;
+    }
+
+
+    /**
+     * Reprints the expression positions of a Check in place: the single {@code expression}, or each
+     * level's {@code expression} of a level-keyed Check (its {@code Message} untouched). Bindings
+     * are not reprinted — neither does the writer.
+     */
+    private static void reprintCheckExpressions(@Nullable JsonNode check)
+    {
+        if (!(check instanceof ObjectNode c))
+        {
+            return;
+        }
+        if (c.size() == 1 && c.hasNonNull("expression") && c.get("expression").isTextual())
+        {
+            c.put("expression", reprintChecked(c.get("expression").asText()));
+            return;
+        }
+        if (RuleFingerprint.levels(c) == null)
+        {
+            return;
+        }
+        for (Map.Entry<String, JsonNode> level : c.properties())
+        {
+            if (level.getValue() instanceof ObjectNode l && l.hasNonNull("expression")
+                    && l.get("expression").isTextual())
+            {
+                l.put("expression", reprintChecked(l.get("expression").asText()));
+            }
+        }
+    }
+
+
+    /**
+     * {@link RuleSrcExpressionWriter#reprint}, with the reprint proven a pure re-spelling: the two
+     * parses must be STRUCTURALLY equal ({@code Expr} nodes are records, so {@code equals} compares
+     * the trees; comparing the two prints would be tautological — both are the same print). An
+     * unparseable expression is an error, as in the writer.
+     */
+    static String reprintChecked(String expression)
+    {
+        String reprinted = RuleSrcExpressionWriter.reprint(expression);
+        if (!CheckExpressionParser.parse(expression).equals(CheckExpressionParser.parse(reprinted)))
+        {
+            throw new IllegalStateException("the reprint changed the expression's structure: <"
+                    + expression + "> -> <" + reprinted + ">");
+        }
+        return reprinted;
     }
 
 

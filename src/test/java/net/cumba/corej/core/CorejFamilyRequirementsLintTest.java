@@ -4,18 +4,24 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 import net.cumba.corej.core.expr.OperandKind;
 import net.cumba.corej.core.expr.ast.Expr;
 import net.cumba.corej.core.expr.eval.BroadcastFold;
 import net.cumba.corej.core.expr.eval.FoldCapability;
 import net.cumba.corej.core.expr.typed.TypeExpectations;
+import net.cumba.corej.core.model.CompiledBinding;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -41,17 +47,34 @@ import org.junit.jupiter.api.Test;
  * </ul>
  *
  * <p>
- * ⚠ <b>The family is not landed</b> (catalog task {@code T18}: {@code rules-src/checks} holds CDISC
- * / DRAFT / FDA / PMDA), so on 2026-10-07 the shipped population is EMPTY — and a lint over an
- * empty population passes vacuously. The population floor is therefore a set of SYNTHETIC planted
- * rules, one per MUST plus a clean one, run through the same decision on every build; the day the
- * family lands its rules join the population and the corpus assertion starts to bite.
+ * The family is landed (main 2026-10-26), so the corpus assertion bites on every shipped
+ * {@code COREJ} rule; its population is asserted as an exact set against the release manifests,
+ * read independently of this lint's walk ({@code PLAN-corpus-lint-blind-spots} D-L7). The SYNTHETIC
+ * planted rules stay: one per MUST broken, plus a clean one, run through the same decision on every
+ * build, so a decision that stops seeing a shape reds here before the corpus can hide it.
+ * </p>
+ *
+ * <p>
+ * ⚠ An expansion-template rule (a Check naming {@code xx} / {@code y} / {@code *}) is compiled per
+ * expansion only, so its specialised form carries no compiled Check: R-4.31 reads its typed
+ * positions from the authored conditions ({@link AbsentTrueLeafDetector#compiledRoots}), the same
+ * fallback the absent-true detector takes (LB1, catalog G-26 / DC-3).
  * </p>
  */
 class CorejFamilyRequirementsLintTest
 {
 
     static final String FAMILY = "COREJ-";
+
+    /**
+     * D-L2 — R-4.31 lines OWED to the rule round, keyed (rule id, the {@code All} / {@code Any}
+     * entry as written), consulted for R-4.31 lines only (an R-4.11 / R-7.8 line of the same rule
+     * still reds), and asserted both ways: an owed key that no longer violates reds as "drop it".
+     * Surfaced by LB1 (the template fallback): each rule reads the column in a typed position its
+     * gate does not declare. The round empties this roster.
+     */
+    static final Set<String> R431_OWED = Set.of("COREJ-ADAM-0242\tAVAL", "COREJ-ADAM-0243\tAVAL",
+            "COREJ-ADAM-0705\tTRTEMFL", "COREJ-ADAM-0707\tONTRTFL");
 
     private static final Set<Expr.BinOp> COMPARISONS = Set.of(Expr.BinOp.EQ, Expr.BinOp.NEQ,
             Expr.BinOp.LT, Expr.BinOp.GT, Expr.BinOp.LE, Expr.BinOp.GE);
@@ -60,26 +83,58 @@ class CorejFamilyRequirementsLintTest
     void theLandedFamilyKeepsItsMusts() throws IOException
     {
         List<String> hits = new ArrayList<>();
-        int population = 0;
+        Set<String> walked = new TreeSet<>();
+        Set<String> owedHit = new TreeSet<>();
         for (RequirementLintSupport.Shipped s : RequirementLintSupport.shipped().values())
         {
             if (s.id().startsWith(FAMILY))
             {
-                population++;
+                walked.add(s.id());
                 hits.addAll(violations(s));
+                for (String[] line : r431Lines(s))
+                {
+                    if (R431_OWED.contains(line[0]))
+                    {
+                        owedHit.add(line[0]);
+                    }
+                }
             }
         }
         assertEquals(List.of(), hits, "a COREJ rule breaks a guidelines §4.4 COREJ MUST");
-        // ⚑ 0 shipped and 0 authored on 2026-10-07 (not landed). A landing whose authored rules
-        // never reach the shipped corpus would leave this lint over an empty population: red then.
-        long authored;
-        try (java.util.stream.Stream<java.nio.file.Path> files = java.nio.file.Files
-                .walk(java.nio.file.Path.of("rules-src", "checks")))
+        // D-L2, both ways: every owed key still violates R-4.31; one that stopped is dropped
+        List<String> stale = R431_OWED.stream().filter(k -> !owedHit.contains(k)).sorted()
+                .map(k -> "drop it from R431_OWED, it no longer violates R-4.31: " + k).toList();
+        assertEquals(List.of(), stale);
+        // D-L7: the population is exactly the COREJ ids of the release manifests' packages, read
+        // independently of the walk above (shipped = in a manifest package)
+        assertEquals(releasedCorejIds(), walked,
+                "the COREJ rules this lint walked differ from the released COREJ packages");
+    }
+
+
+    /** The COREJ rule ids of every package {@code packages.json} of the release tree lists. */
+    static Set<String> releasedCorejIds() throws IOException
+    {
+        ObjectMapper mapper = new ObjectMapper();
+        Path root = CorpusPaths.releaseRules();
+        Set<String> ids = new TreeSet<>();
+        for (JsonNode pkg : mapper.readTree(root.resolve("packages.json").toFile())
+                .path("packages"))
         {
-            authored = files.filter(f -> f.getFileName().toString().startsWith(FAMILY)).count();
+            if ("COREJ".equals(pkg.path("family").asText()))
+            {
+                mapper.readTree(root.resolve(pkg.path("file").asText()).toFile()).path("rules")
+                        .fieldNames().forEachRemaining(id ->
+                        {
+                            if (id.startsWith(FAMILY))
+                            {
+                                ids.add(id);
+                            }
+                        });
+            }
         }
-        assertTrue(authored == 0 || population > 0, authored + " COREJ rule file(s) authored, "
-                + population + " shipped — the family landed and this lint sees none of it");
+        assertTrue(!ids.isEmpty(), "no COREJ package in " + root.resolve("packages.json"));
+        return ids;
     }
 
 
@@ -117,6 +172,22 @@ class CorejFamilyRequirementsLintTest
                         "{\"All\":[\"USUBJID\",\"AESEV\",\"AGE\",\"DM.AGE\"]" + keys + "}",
                         "[\"DM\"]", join, "AESEV == \\\"SEVERE\\\" and AGE != DM.AGE")).size(),
                 "R-4.31: AESEV without :C");
+        // LB1 (catalog G-26, DC-3): an expansion-template rule's specialised form has no compiled
+        // Check, so its typed reads must come from the authored conditions — AVAL is read
+        // numerically inside the arithmetic.
+        String template = "R2AyLO != (AVAL / AyLO)";
+        assertEquals(List.of(),
+                violations(rule("COREJ-T-TPL", "{\"All\":[\"AVAL:N\"]}", "", "", template)),
+                "R-4.31 on a template rule: AVAL gated :N where the template reads it numerically");
+        assertEquals(1,
+                violations(rule("COREJ-T-TPLB", "{\"All\":[\"AVAL\"]}", "", "", template)).size(),
+                "R-4.31 on a template rule: AVAL without :N");
+        // R431_OWED is consulted for R-4.31 lines only: an owed (id, entry) pair does not hide an
+        // R-4.11 violation of the same rule
+        assertEquals(1,
+                violations(rule("COREJ-ADAM-0242", "{\"All\":[\"AVAL\"]}", "", "",
+                        "AESEV == \\\"SEVERE\\\" and AVAL > 1")).size(),
+                "R-4.11 stays visible on an id that owes an R-4.31 entry");
     }
 
 
@@ -192,7 +263,13 @@ class CorejFamilyRequirementsLintTest
                         + " not in Requirements.Variables.All (R-4.11, a MUST for COREJ)");
             }
         }
-        typeSuffixes(s, probe, out);
+        for (String[] line : r431Lines(s, probe))
+        {
+            if (!R431_OWED.contains(line[0]))
+            {
+                out.add(line[1]);
+            }
+        }
         return out;
     }
 
@@ -247,11 +324,34 @@ class CorejFamilyRequirementsLintTest
     }
 
 
-    /** R-4.31: a typed read carries its suffix; a suffix carries a typed read. */
-    private static void typeSuffixes(RequirementLintSupport.Shipped s,
-            AbsentTrueLeafDetector.Probe probe, List<String> out)
+    /** The R-4.31 lines of a rule, each with its D-L2 key (id TAB entry as written). */
+    static List<String[]> r431Lines(RequirementLintSupport.Shipped s)
     {
+        return r431Lines(s, AbsentTrueLeafDetector.probe(s.rule()));
+    }
+
+
+    /**
+     * R-4.31: a typed read carries its suffix; a suffix carries a typed read. A rule with no
+     * compiled Check (an expansion template) also takes the expectations of its authored conditions
+     * (LB1).
+     */
+    private static List<String[]> r431Lines(RequirementLintSupport.Shipped s,
+            AbsentTrueLeafDetector.Probe probe)
+    {
+        List<String[]> out = new ArrayList<>();
         TypeExpectations t = probe.expectations();
+        TypeExpectations authored = null;
+        if (probe.spec().getCheckExpr() == null && probe.spec().getCheckLevelExprs() == null)
+        {
+            Map<String, Expr> bindings = new LinkedHashMap<>();
+            for (CompiledBinding b : probe.spec().bindingOrder())
+            {
+                bindings.put(b.name(), b.expression());
+            }
+            authored = TypeExpectations.of(AbsentTrueLeafDetector.compiledRoots(probe.spec()),
+                    bindings);
+        }
         for (String facet : List.of("All", "Any"))
         {
             for (String entry : RequirementLintSupport.entries(s.body(), facet))
@@ -262,19 +362,28 @@ class CorejFamilyRequirementsLintTest
                 String suffix = e.contains(":")
                         ? e.substring(e.lastIndexOf(':') + 1).toUpperCase(Locale.ROOT)
                         : "";
-                Set<TypeExpectations.Expectation> x = t.expectationsOf(name);
+                Set<TypeExpectations.Expectation> x = new HashSet<>(t.expectationsOf(name));
+                if (authored != null)
+                {
+                    x.addAll(authored.expectationsOf(name));
+                }
                 boolean numeric = x.contains(TypeExpectations.Expectation.NUMERIC);
                 boolean character = !numeric && x.contains(TypeExpectations.Expectation.CHARACTER);
                 String want = numeric ? "N" : character ? "C" : "";
                 String have = suffix.startsWith("N") ? "N" : suffix.startsWith("C") ? "C" : "";
                 if (!want.equals(have))
                 {
-                    out.add(s.id() + ": " + e + " — the rule reads " + name
-                            + (want.isEmpty() ? " in no typed position" : " as " + want)
-                            + " (R-4.31, a MUST for COREJ)");
+                    out.add(new String[]
+                    {
+                            s.id() + "\t" + e,
+                            s.id() + ": " + e + " — the rule reads " + name
+                                    + (want.isEmpty() ? " in no typed position" : " as " + want)
+                                    + " (R-4.31, a MUST for COREJ)"
+                    });
                 }
             }
         }
+        return out;
     }
 
 

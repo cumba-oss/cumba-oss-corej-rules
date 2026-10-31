@@ -686,7 +686,13 @@ public final class RuleSrcExpressionWriter
     }
 
 
-    private static String reprint(String text)
+    /**
+     * ⭐ The ONE expression normaliser of the corpus tooling: parse, then print. This writer's
+     * fixed-point checks and {@link RuleCanonicalizer} (LB3 / D-L6: catalog G-31, O-470 — the
+     * canonicaliser re-laid the Check text instead of reprinting it) both call it, so the two can
+     * never disagree on a spelling.
+     */
+    static String reprint(String text)
     {
         return ExpressionPrinter.print(CheckExpressionParser.parse(text));
     }

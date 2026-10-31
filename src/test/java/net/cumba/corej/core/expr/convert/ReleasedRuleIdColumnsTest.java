@@ -9,11 +9,17 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 import net.cumba.corej.core.CorpusPaths;
 import net.cumba.corej.core.RulePackageLoader;
 import net.cumba.corej.core.expr.convert.RuleStorageAssembler.Triple;
+import net.cumba.corej.core.model.Authority;
+import net.cumba.corej.core.model.AuthorityStandard;
+import net.cumba.corej.core.model.Reference;
 import net.cumba.corej.core.model.Rule;
 import net.cumba.corej.core.model.RulePackage;
 import net.cumba.corej.core.report.ReportAssembler;
@@ -75,6 +81,99 @@ class ReleasedRuleIdColumnsTest
      */
     private static final List<String> ORGANIZATIONS = List.of("CDISC", "FDA", "PMDA");
 
+    /**
+     * LB4 (catalog G-21 (b), {@code PLAN-corpus-lint-blind-spots} D-L5, owner LB-Q1 2026-10-30):
+     * the organizations this test deliberately does NOT compare, each with its reason — asserted,
+     * not assumed (the excluded population is non-empty and the reason holds over it).
+     */
+    static final Map<String, String> EXCLUDED_ORGANIZATIONS = Map.of("COREJ",
+            "our own family: the report has no corej_rule_id column — a COREJ rule's id is the core_id"
+                    + " itself — and its relation to the publisher rules lives in"
+                    + " registers/rule-inventory/corej-counterparts.tsv, never in References;"
+                    + " every COREJ Reference cites the COREJ Conformance Rules");
+
+    /** The origin every Reference of an excluded organization must cite (the reason above). */
+    private static final String COREJ_ORIGIN = "COREJ Conformance Rules";
+
+    /**
+     * The roster-completeness check: the organizations a rule names that the report neither emits
+     * ({@link #ORGANIZATIONS}) nor excludes ({@link #EXCLUDED_ORGANIZATIONS}) — a fifth
+     * organization would otherwise ship with no column and no red.
+     */
+    static List<String> unknownOrganizations(Map<String, Rule> rules)
+    {
+        List<String> out = new ArrayList<>();
+        for (Map.Entry<String, Rule> e : rules.entrySet())
+        {
+            List<Authority> authorities = e.getValue().getAuthorities();
+            for (Authority a : authorities == null ? List.<Authority> of() : authorities)
+            {
+                String org = a.getOrganization();
+                if (!ORGANIZATIONS.contains(org) && !EXCLUDED_ORGANIZATIONS.containsKey(org))
+                {
+                    out.add(e.getKey() + ": " + org);
+                }
+            }
+        }
+        return out;
+    }
+
+
+    /**
+     * The reason of {@link #EXCLUDED_ORGANIZATIONS} over the AUTHORED rules: an excluded
+     * organization's Reference cites a foreign origin.
+     */
+    static List<String> foreignReferences(String id, Rule authored)
+    {
+        List<String> out = new ArrayList<>();
+        for (Authority a : authored.getAuthorities() == null ? List.<Authority> of()
+                : authored.getAuthorities())
+        {
+            if (!EXCLUDED_ORGANIZATIONS.containsKey(a.getOrganization())
+                    || a.getStandards() == null)
+            {
+                continue;
+            }
+            for (AuthorityStandard s : a.getStandards())
+            {
+                for (Reference r : s.getReferences() == null ? List.<Reference> of()
+                        : s.getReferences())
+                {
+                    if (!COREJ_ORIGIN.equals(r.getOrigin()))
+                    {
+                        out.add(id + ": " + a.getOrganization() + " cites " + r.getOrigin());
+                    }
+                }
+            }
+        }
+        return out;
+    }
+
+
+    /** LB4 control: a released rule naming a fifth organization reds; COREJ is excluded. */
+    @Test
+    void aFifthOrganizationIsReported() throws Exception
+    {
+        Map<String, Rule> rules = new LinkedHashMap<>();
+        for (String[] r : List.of(new String[]
+        {
+                "X-0001", "WHO"
+        }, new String[]
+        {
+                "COREJ-SDTM-9999", "COREJ"
+        }, new String[]
+        {
+                "C-0001", "CDISC"
+        }))
+        {
+            rules.put(r[0],
+                    MAPPER.readValue("{\"Core\":{\"Id\":\"" + r[0] + "\"},\"Authorities\":"
+                            + "[{\"Organization\":\"" + r[1] + "\",\"Rule_Ids\":[\"R1\"]}]}",
+                            Rule.class));
+        }
+        assertEquals(List.of("X-0001: WHO"), unknownOrganizations(rules));
+    }
+
     private static final ObjectMapper MAPPER = new ObjectMapper()
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
@@ -119,6 +218,9 @@ class ReleasedRuleIdColumnsTest
         int compared = 0;
         int nonEmptyCdiscFda = 0;
         int nonEmptyPmda = 0;
+        List<String> unknown = new ArrayList<>();
+        List<String> foreign = new ArrayList<>();
+        Set<String> excluded = new TreeSet<>();
 
         for (Triple t : assembler.discoverPackages())
         {
@@ -127,6 +229,7 @@ class ReleasedRuleIdColumnsTest
             RulePackage released = RulePackageLoader.load(CorpusPaths.rules(file));
             Map<String, Rule> releasedRules = released.getRules();
             assertNotNull(releasedRules, file + " has no rules");
+            unknownOrganizations(releasedRules).forEach(u -> unknown.add(file + " / " + u));
 
             ObjectNode canonical = assembler.assemblePackage(t.family(), t.standard(), t.version());
             JsonNode authoredRules = canonical.get("rules");
@@ -143,6 +246,12 @@ class ReleasedRuleIdColumnsTest
                 }
                 Rule authored = MAPPER.treeToValue(authoredNode, Rule.class);
                 compared++;
+                foreign.addAll(foreignReferences(coreId, authored));
+                if (authored.getAuthorities() != null && authored.getAuthorities().stream()
+                        .anyMatch(a -> EXCLUDED_ORGANIZATIONS.containsKey(a.getOrganization())))
+                {
+                    excluded.add(coreId);
+                }
 
                 for (String org : ORGANIZATIONS)
                 {
@@ -168,6 +277,12 @@ class ReleasedRuleIdColumnsTest
             }
         }
 
+        assertEquals(List.of(), unknown, "a released rule names an organization the report neither"
+                + " emits nor excludes — add its column, or name it in EXCLUDED_ORGANIZATIONS");
+        assertEquals(List.of(), foreign, "an excluded organization's rule cites a foreign origin —"
+                + " the reason it is excluded no longer holds");
+        assertTrue(!excluded.isEmpty(), "no released rule of an excluded organization — the"
+                + " exclusion's reason was checked over nothing");
         assertTrue(compared >= MIN_RULES_COMPARED,
                 "only " + compared + " rules compared; expected at least " + MIN_RULES_COMPARED
                         + ". A comparison over nothing is not a guard.");
