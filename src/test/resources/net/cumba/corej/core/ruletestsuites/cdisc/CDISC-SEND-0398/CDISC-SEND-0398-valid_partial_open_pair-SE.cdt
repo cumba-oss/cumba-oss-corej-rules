@@ -1,0 +1,15 @@
+#!RuleTest
+#test CDISC-SEND-0398 expect=noViolation domain=SE
+#library standard=sendig version=3-1-1
+#note "EL4 M2: a month-precision end 2020-01 before a start 2020-01-15 - the hulls leave the pair open (the end may be 2020-01-14 or -15), so it corresponds. Under the former relation <= the forall-hull test fired here."
+dataset SE label="Subject Elements"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col SESEQ   type=Num  label="Sequence Number"
+col SESTDTC type=Char label="Start Date/Time of Element"
+col SEENDTC type=Char label="End Date/Time of Element"
+---
+STUDY01 | SE | S-001 | 1 | 2019-12-20 | 2020-01
+STUDY01 | SE | S-001 | 2 | 2020-01-15 | 2020-02-01
+---

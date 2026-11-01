@@ -1,0 +1,34 @@
+#!RuleTest
+#test CDISC-CG0546-A expect=noViolation domain=SM
+#note "EL5 is_increasing_by_date. 001: 2014-01 vs 2014-01-05 - undetermined, never fires. 002: same date, different numbers - silent. 003: a duplicate number whose other carrier has a blank SMSTDTC - the blank row is outside the filter (the rule's Condition: SMSTDTC ^= null), so neither fires. 004: an unpositionable ----06-15 with distinct numbers - never certainly earlier or later. 005: MIDSTYPE SURGERY is not repeatable (TMRPT N) - out of the Check."
+#library standard=sdtmig version=3-4
+dataset SM label="Subject Disease Milestones"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col SMSEQ    type=Num  label="Sequence Number"
+col MIDS     type=Char label="Disease Milestone Instance Name"
+col MIDSTYPE type=Char label="Disease Milestone Type"
+col SMSTDTC  type=Char label="Start Date/Time of Milestone"
+---
+XYZ | SM | 001 | 1 | HYPO1 | HYPOGLYCEMIC EVENT | 2014-01
+XYZ | SM | 001 | 2 | HYPO2 | HYPOGLYCEMIC EVENT | 2014-01-05
+XYZ | SM | 002 | 1 | HYPO1 | HYPOGLYCEMIC EVENT | 2020-01-05
+XYZ | SM | 002 | 2 | HYPO2 | HYPOGLYCEMIC EVENT | 2020-01-05
+XYZ | SM | 003 | 1 | HYPO1 | HYPOGLYCEMIC EVENT | 
+XYZ | SM | 003 | 2 | HYPO01 | HYPOGLYCEMIC EVENT | 2020-02-01
+XYZ | SM | 004 | 1 | HYPO1 | HYPOGLYCEMIC EVENT | ----06-15
+XYZ | SM | 004 | 2 | HYPO2 | HYPOGLYCEMIC EVENT | 2020-01-01
+XYZ | SM | 005 | 1 | SURG1 | SURGERY | 2020-02
+XYZ | SM | 005 | 2 | SURG2 | SURGERY | 2020-01
+---
+
+dataset TM label="Trial Disease Milestones"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col MIDSTYPE type=Char label="Disease Milestone Type"
+col TMRPT    type=Char label="Disease Milestone Repetition Indicator"
+---
+XYZ | TM | HYPOGLYCEMIC EVENT | Y
+XYZ | TM | SURGERY | N
+---

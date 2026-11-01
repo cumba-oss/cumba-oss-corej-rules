@@ -2,22 +2,15 @@ Core:
   Id: "CDISC-SEND-0398"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when End Date/Time of Element (SEENDTC) is not on or\
-  \ before the Start Date/Time of Element (SESTDTC) of the next Element within the\
-  \ subject; one Element must end on or immediately before the next Element starts.\
-  \ A blank SEENDTC on an Element that is not the subject's last is reported (SENDIG\
-  \ SE Assumption 1: the value of SEENDTC for one element will always be immediately\
-  \ before or the same as the value of SESTDTC for the next element); the last Element\
-  \ is not judged."
-Executability: "Partially Executable - Possible Underreporting"
-ExecutabilityHint:
-  Category: "partially executable"
-  Detail: "The check admits any SEENDTC on or before the next Element's SESTDTC (relation\
-    \ <=), so an Element that ends strictly earlier than the day immediately before\
-    \ the next Element starts - a real time gap, which the sheet's own Rule text forbids\
-    \ - is not reported. Bounding the gap needs day arithmetic on partial ISO dates\
-    \ and is a separate question; the equality-only reading reported every conformant\
-    \ submission whose Elements end the day before the next begins."
+Description: "Raise an error when End Date/Time of Element (SEENDTC) is after, or\
+  \ more than one day before, the Start Date/Time of Element (SESTDTC) of the next\
+  \ Element within the subject; one Element must end on or immediately before the\
+  \ next Element starts. Partial dates are compared on the days they can denote: a\
+  \ pair whose dates leave the order and the gap open is not reported. A blank SEENDTC\
+  \ on an Element that is not the subject's last is reported (SENDIG SE Assumption\
+  \ 1: the value of SEENDTC for one element will always be immediately before or the\
+  \ same as the value of SESTDTC for the next element); the last Element is not judged."
+Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
@@ -25,11 +18,13 @@ Scope:
 Check:
   expression: >-
     not has_next_corresponding_record(SEENDTC, SESTDTC, by=SESEQ, keep_missings=false,
-    relation="<=", within=USUBJID)
+    relation="same_or_next_day", within=USUBJID)
 Outcome:
-  Message: "SEENDTC is not on or before SESTDTC of the next Element for the subject."
+  Message: "SEENDTC is after, or more than one day before, SESTDTC of the next Element\
+    \ for the subject."
   Message_Folded: "SEENDTC, SESEQ, SESTDTC and USUBJID not present in the dataset:\
-    \ SEENDTC is not on or before SESTDTC of the next Element for the subject."
+    \ SEENDTC is after, or more than one day before, SESTDTC of the next Element for\
+    \ the subject."
   Output_Variables:
   - "SESTDTC"
 Source:

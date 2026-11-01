@@ -1,12 +1,12 @@
 #!RuleTest
 #test CDISC-CG0546-A expect=violation domain=SM
-#note "SDTMIG 3.3 / 3.4 section 5.4 SM assumption 2b: the sequence numbers 'indicate the chronological order of the instances'. Subject 001: HYPO1 in 2014-02 and HYPO2 in 2014-01 - two year-month values, ordered by the dates -> both records fire. Subject 002: HYPO1 on 2014-03-20 and HYPO2 on 2014-03-05, two dates of the same precision -> both fire. Subject 003: HYPO1 in 2014-05 and HYPO2 on 2014-04-10 - ordered too (May is after 10 April whatever the day), but of different precision, which the rule does not compare (ExecutabilityHint: possible underreporting) -> silent."
+#note "SDTMIG 3.3 / 3.4 section 5.4 SM assumption 2b: the sequence numbers 'indicate the chronological order of the instances'. Subject 001: HYPO1 in 2014-02 and HYPO2 in 2014-01 - two year-month values, ordered by the dates -> HYPO1 fires (HYPO2, the larger number, certainly starts earlier). Subject 002: HYPO1 on 2014-03-20 and HYPO2 on 2014-03-05, two dates of the same precision -> HYPO1 fires. Subject 003: HYPO1 in 2014-05 and HYPO2 on 2014-04-10 - of different precision but ordered (May is after 10 April whatever the day) -> HYPO1 fires."
 #library standard=sdtmig version=3-4
-#expectViolationCount 4
+# EL5 movement: N2 the HYPO2 rows witness and stay silent; N1 subject 003 (2014-05 vs 2014-04-10, different precision, ordered) now fires on HYPO1
+#expectViolationCount 3
 #expectViolationAt row=1 USUBJID=001 MIDS=HYPO1
-#expectViolationAt row=2 USUBJID=001 MIDS=HYPO2
 #expectViolationAt row=3 USUBJID=002 MIDS=HYPO1
-#expectViolationAt row=4 USUBJID=002 MIDS=HYPO2
+#expectViolationAt row=5 USUBJID=003 MIDS=HYPO1
 dataset SM label="Subject Disease Milestones"
 col STUDYID  type=Char label="Study Identifier"
 col DOMAIN   type=Char label="Domain Abbreviation"

@@ -1,0 +1,19 @@
+#!RuleTest
+#test PMDA-CT2001 expect=violation domain=ADLB
+#note "Sponsor date / time imputation flags on OUR metadata store (ADaMIG 1.3, adamct-2025-09-26): LBSDTF resolves through the stem *SDTF (DATEFL) and LBSTMF through the stem *STMF (TIMEFL), both non-extensible codelists. Row 1 D / H are terms; row 2 LBSDTF X and row 3 LBSTMF X are not."
+#library-ref standard=adamig version=1-3 ct=adamct-2025-09-26
+#expectViolationCount 2
+#expectViolationAt row=2 USUBJID=S1-002
+#expectViolationAt row=3 USUBJID=S1-003
+dataset ADLB
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL    type=Num
+col LBSDTF  type=Char
+col LBSTMF  type=Char
+---
+S1 | S1-001 | ALT | 10 | D | H
+S1 | S1-002 | ALT | 11 | X | H
+S1 | S1-003 | ALT | 12 | D | X
+---

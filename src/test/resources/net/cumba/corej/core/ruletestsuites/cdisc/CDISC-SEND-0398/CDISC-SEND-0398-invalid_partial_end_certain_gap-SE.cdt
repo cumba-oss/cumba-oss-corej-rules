@@ -1,0 +1,17 @@
+#!RuleTest
+#test CDISC-SEND-0398 expect=violation domain=SE
+#library standard=sendig version=3-1-1
+#note "EL4 M1: a month-precision end 2020-01 before a start 2020-03-05 - every candidate start lies at least two days after every candidate end."
+#expectViolationCount 1
+#expectViolationAt row=1 USUBJID=S-001
+dataset SE label="Subject Elements"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col SESEQ   type=Num  label="Sequence Number"
+col SESTDTC type=Char label="Start Date/Time of Element"
+col SEENDTC type=Char label="End Date/Time of Element"
+---
+STUDY01 | SE | S-001 | 1 | 2019-12-20 | 2020-01
+STUDY01 | SE | S-001 | 2 | 2020-03-05 | 2020-04-01
+---

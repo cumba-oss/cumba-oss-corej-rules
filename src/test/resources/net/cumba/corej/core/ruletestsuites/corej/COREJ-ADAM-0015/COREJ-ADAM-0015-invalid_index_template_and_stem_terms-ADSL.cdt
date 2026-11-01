@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-ADAM-0015 expect=violation domain=ADSL
+#note "Date imputation flags resolved through the ADaMIG 1.3 metadata store, both bound to DATEFL: TR01SDTF through the index template TRxxSDTF, LBSDTF through the stem *SDTF. Row 1 all D; row 2 TR01SDTF X and row 3 LBSDTF X are no DATEFL terms"
+#expectViolationCount 2
+#expectViolationAt row=2 USUBJID=S1-002
+#expectViolationAt row=3 USUBJID=S1-003
+#library-ref standard=adamig version=1-3 ct=adamct-2025-09-26
+dataset ADSL
+col STUDYID type=Char
+col USUBJID type=Char
+col TR01SDT type=Date
+col TR01SDTF type=Char
+col LBSDTF type=Char
+---
+S1 | S1-001 | 2020-01-01 | D | D
+S1 | S1-002 | 2020-01-01 | X | D
+S1 | S1-003 | 2020-01-01 | D | X
+---

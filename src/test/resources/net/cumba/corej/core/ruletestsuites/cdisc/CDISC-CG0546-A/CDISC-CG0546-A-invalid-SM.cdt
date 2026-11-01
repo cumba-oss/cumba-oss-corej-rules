@@ -1,10 +1,10 @@
 #!RuleTest
 #test CDISC-CG0546-A expect=violation domain=SM
-#note "SDTMIG 3.3 section 5.4 SM assumption 2b (3.4 alike): For types of Disease Milestones that can occur multiple times, MIDS ... will always end with a sequence number. Sequence numbers should start with one and indicate the chronological order of the instances of this type of Disease Milestone. Repeatable = TM.TMRPT Y (the CG0546 condition). Subject 001: HYPO1 starts on 2013-09-24 and HYPO2 on 2013-09-01 - in SMSTDTC order the numbers read 2, 1, not increasing -> both records of the group fire. Subject 002 numbers its events 1 and 3: SDTMIG 3.3/3.4 state no contiguity, the order is right -> no finding. DXCYC2 (TMRPT N) is outside the rule."
+#note "SDTMIG 3.3 section 5.4 SM assumption 2b (3.4 alike): For types of Disease Milestones that can occur multiple times, MIDS ... will always end with a sequence number. Sequence numbers should start with one and indicate the chronological order of the instances of this type of Disease Milestone. Repeatable = TM.TMRPT Y (the CG0546 condition). Subject 001: HYPO1 starts on 2013-09-24 and HYPO2 on 2013-09-01 - in SMSTDTC order the numbers read 2, 1, not increasing -> HYPO1 fires (HYPO2, the larger number, certainly starts earlier). Subject 002 numbers its events 1 and 3: SDTMIG 3.3/3.4 state no contiguity, the order is right -> no finding. DXCYC2 (TMRPT N) is outside the rule."
 #library standard=sdtmig version=3-4
-#expectViolationCount 2
+# EL5 movement N2: per-record verdict - HYPO2 (the larger number, certainly earlier) witnesses, only HYPO1 fires
+#expectViolationCount 1
 #expectViolationAt row=2 USUBJID=001 MIDS=HYPO1
-#expectViolationAt row=3 USUBJID=001 MIDS=HYPO2
 dataset SM label="Subject Disease Milestones"
 col STUDYID  type=Char label="Study Identifier"
 col DOMAIN   type=Char label="Domain Abbreviation"

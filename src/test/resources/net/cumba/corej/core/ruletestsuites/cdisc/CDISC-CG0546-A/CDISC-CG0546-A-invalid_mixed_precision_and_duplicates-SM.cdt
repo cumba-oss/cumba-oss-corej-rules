@@ -1,0 +1,36 @@
+#!RuleTest
+#test CDISC-CG0546-A expect=violation domain=SM
+#note "EL5 is_increasing_by_date. Subject 001: HYPO1 in 2014-02, HYPO2 on 2014-01-10 - the larger number is certainly earlier (the rule's own hint pair, N1) -> HYPO1 fires. Subject 002: HYPO1 and HYPO01, both 2020-01-05 - equal numbers break a strict increase in every order (R6 ii) -> both fire. Subject 003: HYPO3 on 2020-01-01 and HYPO03 on ----06-15 (unpositionable) - a duplicate number fires whatever the dates (R6 ii) -> both fire."
+#library standard=sdtmig version=3-4
+#expectViolationCount 5
+#expectViolationAt row=1 USUBJID=001 MIDS=HYPO1
+#expectViolationAt row=3 USUBJID=002 MIDS=HYPO1
+#expectViolationAt row=4 USUBJID=002 MIDS=HYPO01
+#expectViolationAt row=5 USUBJID=003 MIDS=HYPO3
+#expectViolationAt row=6 USUBJID=003 MIDS=HYPO03
+dataset SM label="Subject Disease Milestones"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col SMSEQ    type=Num  label="Sequence Number"
+col MIDS     type=Char label="Disease Milestone Instance Name"
+col MIDSTYPE type=Char label="Disease Milestone Type"
+col SMSTDTC  type=Char label="Start Date/Time of Milestone"
+---
+XYZ | SM | 001 | 1 | HYPO1 | HYPOGLYCEMIC EVENT | 2014-02
+XYZ | SM | 001 | 2 | HYPO2 | HYPOGLYCEMIC EVENT | 2014-01-10
+XYZ | SM | 002 | 1 | HYPO1 | HYPOGLYCEMIC EVENT | 2020-01-05
+XYZ | SM | 002 | 2 | HYPO01 | HYPOGLYCEMIC EVENT | 2020-01-05
+XYZ | SM | 003 | 1 | HYPO3 | HYPOGLYCEMIC EVENT | 2020-01-01
+XYZ | SM | 003 | 2 | HYPO03 | HYPOGLYCEMIC EVENT | ----06-15
+---
+
+dataset TM label="Trial Disease Milestones"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col MIDSTYPE type=Char label="Disease Milestone Type"
+col TMRPT    type=Char label="Disease Milestone Repetition Indicator"
+---
+XYZ | TM | HYPOGLYCEMIC EVENT | Y
+XYZ | TM | SURGERY | N
+---
