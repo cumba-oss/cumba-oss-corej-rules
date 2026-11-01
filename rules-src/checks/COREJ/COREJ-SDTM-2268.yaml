@@ -1,0 +1,74 @@
+Core:
+  Id: "COREJ-SDTM-2268"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --ELTM, --STINT or --ENINT (one finding per record\
+  \ and variable) is populated with a value that is not a valid ISO 8601 duration,\
+  \ a leading minus sign allowed."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Exclude:
+    - "EC"
+    - "EG"
+    - "EX"
+    - "LB"
+    - "PR"
+    - "VS"
+Check:
+  expression: >-
+    (ends_with(upper(varname()), "ELTM") or ends_with(upper(varname()), "STINT") or
+    ends_with(upper(varname()), "ENINT")) and not empty(value()) and not is_valid_duration(value(),
+    negative=true)
+Outcome:
+  Message: "This elapsed-time variable (--ELTM, --STINT or --ENINT) is not a valid\
+    \ ISO 8601 duration; a time relative to the reference must follow the ISO 8601\
+    \ duration format, with a leading minus sign for a time before the reference (for\
+    \ example '-PT15M' or 'PT8H')."
+Source:
+  Domain: "ALL except EC, EG, EX, LB, PR, VS"
+  Variable: "--ELTM, --STINT, --ENINT"
+  Plain_Text: "A populated --ELTM, --STINT or --ENINT must be a valid ISO 8601 duration;\
+    \ a leading minus sign (a time before the reference) is allowed."
+  Severity: "Error"
+  Rationale: "--ELTM can only hold an ISO 8601 period of time, and the --ELTM cells\
+    \ print a negative example (\"-PT15M\" … prior to the reference point, EG COREJ-SDTM-0860;\
+    \ EC Example 6 ships ECELTM = \"-PT30M\"). --STINT / --ENINT are, like --ELTM,\
+    \ durations relative to a time point reference; §4.4.3.1's [n] … a positive number\
+    \ or zero is written for --DUR, and no sentence forbids a sign on a time relative\
+    \ to a reference, so the signed grammar is the reading that is not stricter than\
+    \ the IG (Q99). negative=true explicitly — FDA-SD1011's historical negative=false\
+    \ on --ELTM rejected the IG's own examples (R-82). Excluded: the domains whose\
+    \ own entries test their --ELTM (EC, EG 0860, EX, LB, PR, VS 0641); none of them\
+    \ carries --STINT / --ENINT. Reaches --ELTM of every other domain (BS, CP, CV,\
+    \ FT, GF, IS, MB, MK, ML, MO, MS, NV, OE, PC, QS, RE, RP, RS, SR, UR by version)\
+    \ and PPSTINT / PPENINT. --EVLINT (duration or interval in 3.4) is COREJ-SDTM-2269;\
+    \ the order of --STINT and --ENINT is COREJ-SDTM-1196's. Roles: the variable under\
+    \ the cursor is the SUBJECT, read through value(), no column gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2268"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2268"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2268"
+        Version: "1"
+      Version: "1.0"

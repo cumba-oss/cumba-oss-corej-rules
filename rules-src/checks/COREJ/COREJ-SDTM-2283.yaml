@@ -1,0 +1,50 @@
+Core:
+  Id: "COREJ-SDTM-2283"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when two or more RELSPEC records carry the same STUDYID,\
+  \ USUBJID and REFID."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RELSPEC"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "REFID"
+Check:
+  expression: >-
+    not is_unique_set([STUDYID, USUBJID, REFID])
+Outcome:
+  Message: "Another RELSPEC record has the same STUDYID, USUBJID and REFID; RELSPEC\
+    \ holds one record per specimen identifier per subject, and REFID is the specimen\
+    \ identifier, unique within USUBJID."
+Source:
+  Class: "Relationship"
+  Domain: "RELSPEC"
+  Variable: "REFID"
+  Plain_Text: "No two RELSPEC records share STUDYID, USUBJID and REFID."
+  Severity: "Error"
+  Rationale: "The structure line and the REFID cell state the key twice: one record\
+    \ per specimen per subject, the specimen identifier unique within USUBJID. A repeated\
+    \ REFID gives one specimen two parents or two levels, which RELSPEC's PARENT /\
+    \ LEVEL hierarchy cannot resolve. COREJ-SDTM-1501 cannot reach RELSPEC (no --SEQ;\
+    \ meta J2 FOUND-WRONG item 12). SDTMIG 3.2 and 3.3 get no item: neither defines\
+    \ a RELSPEC dataset (Library census, metadata store, 2026-11-01; 3.3 shows a relspec.xpt\
+    \ only inside the §6.3.7.3 MB/MS examples, p. 215). Roles: REFID the SUBJECT and\
+    \ USUBJID a KEY, both Req and gated (R-4.11a: an absent member would be dropped\
+    \ and the test regroup on the survivor); STUDYID a KEY member read ungated (Req;\
+    \ an absent one is dropped and the test keys on the gated pair)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2283"
+        Version: "1"
+      Version: "1.0"

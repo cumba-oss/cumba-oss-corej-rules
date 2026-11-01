@@ -1,0 +1,67 @@
+Core:
+  Id: "COREJ-SDTM-2279"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when --CLSIG is populated on a Findings record whose\
+  \ --ORRES and --STRESC are both empty or absent."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+Requirements:
+  Variables:
+    All:
+    - "--CLSIG"
+Check:
+  expression: >-
+    not empty(--CLSIG) and empty(--ORRES) and empty(--STRESC)
+Outcome:
+  Message: "--CLSIG is populated on a record with no result (--ORRES and --STRESC\
+    \ are empty); --CLSIG is used on the record that contains the overall interpretation\
+    \ or a particular result, so a record without a result carries no clinical significance."
+  Message_Folded: "--ORRES and --STRESC absent or not populated in any record of the\
+    \ dataset, and at least one record meets the rest of the condition: --CLSIG is\
+    \ populated on a record with no result (--ORRES and --STRESC are empty); --CLSIG\
+    \ is used on the record that contains the overall interpretation or a particular\
+    \ result, so a record without a result carries no clinical significance."
+Source:
+  Class: "FINDINGS"
+  Domain: "ALL"
+  Variable: "--CLSIG, --ORRES, --STRESC"
+  Plain_Text: "--CLSIG is populated only on a record that contains the overall interpretation\
+    \ or a particular result — a record whose --ORRES or --STRESC is populated."
+  Severity: "Warning"
+  Rationale: "§4.5.5 puts --CLSIG on the record that holds the interpretation or result,\
+    \ and the model defines it as an assessment of a result; a significance flag on\
+    \ a record with no result (a not-done test, an empty placeholder) assesses nothing.\
+    \ The derived-record guard (candidate R-GEN-185's implementability note): a derived\
+    \ record may carry its result in --STRESC with --ORRES empty, so the rule requires\
+    \ both --ORRES and --STRESC empty and never fires on a derived result. A not-done\
+    \ record (--STAT = \"NOT DONE\") has empty results (§4.5.1.2, p. 52: a test not\
+    \ done leaves --ORRES empty) and so needs no arm of its own. SDTMIG 3.2 and 3.3\
+    \ get no item: their §4.1.5.5 / §4.5.5 carry clinical significance as a supplemental\
+    \ qualifier (\"use a Supplemental Qualifier (SUPP--) record (with QNAM = \"--CLSIG\"\
+    ) linked to the record that contains the overall interpretation or a particular\
+    \ result\", 3.3 p. 59:19–20; 3.2 p. 55:31–33), and no engine function resolves\
+    \ a SUPP-- record back to its parent record's result — a named gap, not authored.\
+    \ Library census (metadata store, 2026-11-01): --CLSIG is a standard variable\
+    \ of CP, EG, LB and VS at SDTMIG 3.4; no COREJ rule names it, so nothing is excluded.\
+    \ Not a correlation with --NRIND or an ABNORMAL result: §4.5.5 says clinical significance\
+    \ is separate from those (candidate R-GEN-186's anti-rule). Roles: --CLSIG a TRIGGER\
+    \ read by a positive leaf, gated (R-4.11); --ORRES and --STRESC together the SUBJECT\
+    \ (the result), verdict 2-1, both leaves live fold triggers — read ungated with\
+    \ Message folded (R-4.11c): a Findings dataset with neither result column but\
+    \ a populated --CLSIG reports once."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2279"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-2267 expect=violation domain=TE
+#note "TEDUR -P7D (negative) on row 2 and 2 WEEKS (not ISO 8601) on row 3; P7D on row 1 is valid."
+# G12.2 PIN (written before the run): violation, 2 findings — rows 2 and 3; row 1 silent.
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=3
+dataset TE label="Trial Elements"
+col STUDYID type=Char
+col DOMAIN type=Char
+col ETCD type=Char
+col ELEMENT type=Char
+col TESTRL type=Char
+col TEENRL type=Char
+col TEDUR type=Char
+---
+EX1 | TE | SCRN | Screen | Informed consent | 1 week after start of Element | P7D
+EX1 | TE | RI | Run-In | Eligibility confirmed |  | -P7D
+EX1 | TE | A | Drug A | First dose of Drug A |  | 2 WEEKS
+---

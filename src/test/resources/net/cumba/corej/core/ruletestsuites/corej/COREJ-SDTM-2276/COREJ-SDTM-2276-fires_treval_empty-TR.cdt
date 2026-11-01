@@ -1,0 +1,21 @@
+#!RuleTest
+# G12.7 PIN (written before the run): violation, 1 finding at row 2: TREVALID populated, TREVAL empty (TR Assumption 6 "must also be populated"); row 1 has both
+#test COREJ-SDTM-2276 expect=violation domain=TR
+#note "fires_treval_empty (SDTMIG 3.4 leg)"
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset TR class="FINDINGS" label="Tumor/Lesion Results"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col TRSEQ type=Num
+col TRLNKID type=Char
+col TRTESTCD type=Char
+col TRORRES type=Char
+col TREVAL type=Char
+col TREVALID type=Char
+---
+S1 | TR | S1-001 | 1 | T01 | LDIAM | 20 | INDEPENDENT ASSESSOR | RADIOLOGIST1
+S1 | TR | S1-001 | 2 | T01 | LDIAM | 21 |  | RADIOLOGIST2
+---

@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-2268 expect=violation domain=PP
+#note "SDTMIG 3.3 leg: PPENINT = 24H (no P designator) on row 1; PPSTINT = PT0H and the row-2 pair are valid."
+# G12.2 PIN (written before the run): violation, 1 finding on row 1 (PPENINT).
+#library-ref standard=sdtmig version=3-3
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset PP class="FINDINGS" label="Pharmacokinetics Parameters"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col PPSEQ type=Num
+col PPTESTCD type=Char
+col PPTPTREF type=Char
+col PPSTINT type=Char
+col PPENINT type=Char
+---
+S1 | PP | S1-01 | 1 | AUCINT | DAY 1 DOSE | PT0H | 24H
+S1 | PP | S1-01 | 2 | AUCINT | DAY 1 DOSE | -PT1H | PT12H
+---

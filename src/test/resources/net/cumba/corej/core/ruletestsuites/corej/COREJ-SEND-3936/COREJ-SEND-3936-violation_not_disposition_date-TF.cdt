@@ -1,0 +1,36 @@
+#!RuleTest
+#test COREJ-SEND-3936 expect=violation domain=TF
+# G12.13 PIN (written before the run): S1-01 TFDTC 2020-04-12 differs from its DSSTDTC date 2020-04-10 -> 1 (row 1); S1-02 matches its date (time ignored).
+#library-ref standard=sendig version=3-1-1
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset TF
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col TFSEQ type=Num
+col TFTESTCD type=Char
+col TFTEST type=Char
+col TFORRES type=Char
+col TFSPEC type=Char
+col TFDTC type=Char
+col TFDY type=Num
+col TFDETECT type=Num
+---
+S1 | TF | S1-01 | 1 | TUMEX | Tumor Examination | ADENOMA, BENIGN | LIVER | 2020-04-12 | 94 | 92
+S1 | TF | S1-02 | 1 | TUMEX | Tumor Examination | CARCINOMA, MALIGNANT | LUNG | 2020-04-11T10:30 | 93 | 93
+---
+
+dataset DS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col DSSEQ type=Num
+col DSTERM type=Char
+col DSDECOD type=Char
+col DSSTDTC type=Char
+col DSSTDY type=Num
+---
+S1 | DS | S1-01 | 1 | TERMINAL SACRIFICE | TERMINAL SACRIFICE | 2020-04-10T09:00 | 92
+S1 | DS | S1-02 | 1 | TERMINAL SACRIFICE | TERMINAL SACRIFICE | 2020-04-11 | 93
+---

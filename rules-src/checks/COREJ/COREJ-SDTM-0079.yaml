@@ -2,14 +2,14 @@ Core:
   Id: "COREJ-SDTM-0079"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when SPDEVID is populated on an AE record and the submission\
+Description: "Raise an error when SPDEVID is populated on a record and the submission\
   \ contains no Device Identifiers (DI) dataset."
 Sensitivity: "Dataset"
 Executability: "Fully Executable"
 Scope:
   Domains:
-    Include:
-    - "AE"
+    Exclude:
+    - "DI"
 Requirements:
   Variables:
     All:
@@ -18,24 +18,28 @@ Check:
   expression: >-
     not empty(SPDEVID) and not ds_exists("DI")
 Outcome:
-  Message: "AE populates SPDEVID but the submission has no DI dataset; the Device\
-    \ Identifiers dataset establishes the identifiers used to populate SPDEVID, so\
-    \ DI must accompany any dataset that names a device."
+  Message: "This dataset populates SPDEVID but the submission has no DI dataset; the\
+    \ Device Identifiers dataset establishes the identifiers used to populate SPDEVID,\
+    \ so DI must accompany any dataset that names a device."
 Source:
-  Class: "Events"
-  Domain: "AE"
+  Domain: "ALL except DI"
   Variable: "SPDEVID"
-  Plain_Text: "A submission in which AE populates SPDEVID must include a Device Identifiers\
-    \ (DI) dataset."
+  Plain_Text: "A submission in which a dataset populates SPDEVID must include a Device\
+    \ Identifiers (DI) dataset."
   Severity: "Error"
   Rationale: "The companion of COREJ-SDTM-0078's DI gate: with no DI every device\
-    \ identifier in the submission names nothing. The domain-neutral form (R-AE-049\
-    \ is emitted per domain by the sweep's convention; R-RE-037 is the RE instance)\
-    \ — scoped to AE here, reported once per dataset. The trigger is a populated SPDEVID,\
-    \ never the column's presence: SPDEVID is Perm and an empty column is the ordinary\
-    \ state of a study with no device. The converse (every DI identifier referenced)\
-    \ is not licensed. 3.2 uses SPDEVID and DI only in MO Example 2 (pp. 208–209)\
-    \ and states no defining sentence, so it gets no item."
+    \ identifier in the submission names nothing. Widened 2026-11-01 from Scope: [AE]\
+    \ to the domain-neutral form the sentence states (owner, round 2026-11-01 G12.12:\
+    \ \"one general rule\"; until then R-AE-049 was the AE emission of the sweep's\
+    \ per-domain convention and R-RE-037 the RE instance, neither shipped beside AE)\
+    \ — reported once per dataset that populates SPDEVID. The trigger is a populated\
+    \ SPDEVID, never the column's presence: SPDEVID is Perm everywhere and an empty\
+    \ column is the ordinary state of a study with no device. The converse (every\
+    \ DI identifier referenced) is not licensed. 3.2 uses SPDEVID and DI only in MO\
+    \ Example 2 (pp. 208–209) and states no defining sentence, so it gets no item.\
+    \ Roles: SPDEVID a TRIGGER (positive not empty leaf), gated; DI's presence the\
+    \ SUBJECT, read by ds_exists (a dataset-presence subject, never a Datasets gate\
+    \ here — the gate would make the rule unable to fire)."
 Standards:
 - Organization: "COREJ"
   Standards:

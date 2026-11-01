@@ -1,0 +1,19 @@
+#!RuleTest
+# G12.11 PIN (written before the run): violation, 2 findings (rows 1 and 3): the same MOTHER, BIOLOGICAL relationship of 2324-P0001 to 2324-P0002 is recorded twice
+#test COREJ-SDTM-2284 expect=violation domain=RELSUB
+#note "fires_relationship_repeat (SDTMIG 3.4 leg)"
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=3
+dataset RELSUB label="Related Subjects"
+col STUDYID type=Char
+col USUBJID type=Char
+col POOLID type=Char
+col RSUBJID type=Char
+col SREL type=Char
+---
+S1 | 2324-P0001 |  | 2324-P0002 | MOTHER, BIOLOGICAL
+S1 | 2324-P0002 |  | 2324-P0001 | CHILD, BIOLOGICAL
+S1 | 2324-P0001 |  | 2324-P0002 | MOTHER, BIOLOGICAL
+---

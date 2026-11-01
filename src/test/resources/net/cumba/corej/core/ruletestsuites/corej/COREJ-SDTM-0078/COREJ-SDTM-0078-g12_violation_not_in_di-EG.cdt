@@ -1,0 +1,30 @@
+#!RuleTest
+#test COREJ-SDTM-0078 expect=violation domain=EG
+# G12.12 PIN (written before the run): widened scope (3.3 and 3.4 EG carry SPDEVID): EG SPDEVID ECG99 not in DI -> 1.
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset EG
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SPDEVID type=Char
+col EGSEQ type=Num
+col EGTESTCD type=Char
+col EGORRES type=Char
+---
+S1 | EG | S1-001 | ECG99 | 1 | HRMEAN | 72
+S1 | EG | S1-002 | ECG07 | 1 | HRMEAN | 70
+---
+
+dataset DI
+col STUDYID type=Char
+col DOMAIN type=Char
+col SPDEVID type=Char
+col DISEQ type=Num
+col DIPARMCD type=Char
+col DIPARM type=Char
+col DIVAL type=Char
+---
+S1 | DI | SPIRO01 | 1 | DEVTYPE | Device Type | SPIROMETER
+S1 | DI | ECG07 | 1 | DEVTYPE | Device Type | ELECTROCARDIOGRAPH
+---

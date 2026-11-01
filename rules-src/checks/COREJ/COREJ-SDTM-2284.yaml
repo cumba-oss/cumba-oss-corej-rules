@@ -1,0 +1,63 @@
+Core:
+  Id: "COREJ-SDTM-2284"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when two or more RELSUB records carry the same STUDYID,\
+  \ USUBJID, POOLID, RSUBJID and SREL."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RELSUB"
+Requirements:
+  Variables:
+    All:
+    - "RSUBJID"
+    - "SREL"
+Check:
+  expression: >-
+    not is_unique_set([STUDYID, USUBJID, POOLID, RSUBJID, SREL])
+Outcome:
+  Message: "Another RELSUB record has the same STUDYID, USUBJID (or POOLID), RSUBJID\
+    \ and SREL; RELSUB holds one record per relationship per related subject per subject,\
+    \ so each relationship between two subjects is recorded once."
+Source:
+  Class: "Relationship"
+  Domain: "RELSUB"
+  Variable: "SREL"
+  Plain_Text: "No two RELSUB records share STUDYID, USUBJID (or POOLID), RSUBJID and\
+    \ SREL."
+  Severity: "Error"
+  Rationale: "The structure line is the key: a subject, a related subject, a relationship.\
+    \ Two records stating the same relationship between the same two subjects record\
+    \ it twice. POOLID joins the key: a pool record leaves USUBJID empty (the POOLID\
+    \ cell, \"If POOLID is entered, POOLDEF records must exist for each subject in\
+    \ the pool and USUBJID must be null\", 3.4 p. 438:15–17; Assumption 3, p. 438:40:\
+    \ 1 and only 1 of USUBJID and POOLID must be populated) and speaks for the pool\
+    \ in the subject's place, so without POOLID two pools' records would share an\
+    \ empty USUBJID and be reported against each other; POOLID absent (Perm) is dropped\
+    \ by the engine and the §3.2.1 key remains. Adding it can only narrow the findings.\
+    \ COREJ-SDTM-1501 cannot reach RELSUB (no --SEQ; meta J2 FOUND-WRONG item 12).\
+    \ SDTMIG 3.2 has no RELSUB dataset. Roles: SREL the SUBJECT and RSUBJID a KEY,\
+    \ both Req and gated (R-4.11a: an absent member would be dropped and the test\
+    \ regroup on the survivors); STUDYID, USUBJID (Exp) and POOLID (Perm) KEY members\
+    \ read ungated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2284"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2284"
+        Version: "1"
+      Version: "1.0"

@@ -176,8 +176,11 @@ class UnqualifiedJoinedReadLintTest
     // packages (+9).
     // SDTM 658 -> 675 (PACK K rule round 2026-11-01 G11.2): the six arm-aware COREJ rules join DM
     // (1108 in two SDTMIG packages, the other five in three: +17), each reading DM.ARMCD qualified.
+    // SEND 326 -> 330 (PACK K rule round 2026-11-01 G12.13): COREJ-SEND-3936 / 3937 join DS on
+    // USUBJID in the SENDIG 3.1 and 3.1.1 packages (+4), each reading DS.DSSTDTC / DS.DSSTDY
+    // qualified.
     private static final Map<String, Integer> EXPECTED_REACH = Map.of("ADaM", 251, "SDTM", 675,
-            "SEND", 326);
+            "SEND", 330);
 
     // SEND 6 -> 9 -> 6 on 2026-09-30 (PLAN-rprfdy-offset-tp-join). Phase 4 gave CDISC-SEND-0401/
     // 0402/0403 read_value(RPRFDY, domain="TP", group=[DM.RPATHCD, RPHASE], mode="MAX"), and the

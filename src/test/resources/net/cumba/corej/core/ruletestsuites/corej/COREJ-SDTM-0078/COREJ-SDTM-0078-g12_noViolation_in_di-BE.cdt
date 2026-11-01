@@ -1,0 +1,27 @@
+#!RuleTest
+#test COREJ-SDTM-0078 expect=noViolation domain=BE
+# G12.12 PIN (written before the run): every populated BE SPDEVID is a DI SPDEVID -> silent.
+dataset BE
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SPDEVID type=Char
+col BESEQ type=Num
+col BETERM type=Char
+---
+S1 | BE | S1-001 | SPIRO01 | 1 | Collected
+S1 | BE | S1-002 |  | 1 | Collected
+---
+
+dataset DI
+col STUDYID type=Char
+col DOMAIN type=Char
+col SPDEVID type=Char
+col DISEQ type=Num
+col DIPARMCD type=Char
+col DIPARM type=Char
+col DIVAL type=Char
+---
+S1 | DI | SPIRO01 | 1 | DEVTYPE | Device Type | SPIROMETER
+S1 | DI | ECG07 | 1 | DEVTYPE | Device Type | ELECTROCARDIOGRAPH
+---

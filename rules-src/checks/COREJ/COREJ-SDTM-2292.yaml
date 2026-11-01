@@ -1,0 +1,99 @@
+Core:
+  Id: "COREJ-SDTM-2292"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when --ORRES holds a numeric value and --ORRESU is empty\
+  \ although another record of the same --TESTCD carries --ORRESU."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+  Domains:
+    Exclude:
+    - "EG"
+    - "IE"
+    - "LB"
+    - "QS"
+    - "SC"
+    - "SS"
+    - "VS"
+Requirements:
+  Variables:
+    All:
+    - "--ORRES"
+    - "--ORRESU"
+    - "--TESTCD"
+Bindings:
+- name: "$units_for_test"
+  expression: "record_count(group=[--TESTCD], filter=(not empty(--ORRESU)))"
+Check:
+  expression: >-
+    not empty(--ORRES) and is_numeric(--ORRES) and empty(--ORRESU) and $units_for_test >= 1
+Outcome:
+  Message: "--ORRESU is empty although --ORRES holds a numeric value and the same\
+    \ test (--TESTCD) carries a unit in --ORRESU on another record; a numeric original\
+    \ result should carry its unit in --ORRESU."
+  Message_Folded: "--ORRESU not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: --ORRESU is empty although --ORRES\
+    \ holds a numeric value and the same test (--TESTCD) carries a unit in --ORRESU\
+    \ on another record; a numeric original result should carry its unit in --ORRESU."
+  Output_Variables:
+  - "--TESTCD"
+Source:
+  Class: "FINDINGS"
+  Domain: "ALL except EG, IE, LB, QS, SC, SS, VS"
+  Variable: "--ORRESU, --ORRES"
+  Plain_Text: "Where --ORRES is numeric and the same test carries an original unit\
+    \ on another record, --ORRESU should be populated."
+  Severity: "Warning"
+  Rationale: "COREJ-SDTM-0772 (LB), 0616 (VS) and 0012 (EG) for the remaining Findings\
+    \ domains (catalog agenda G12.5, backlog B5, the R-19 residue): a numeric original\
+    \ result without its unit cannot be compared or converted. Narrowed, as 0772,\
+    \ to a test that has a unit — another record of the same --TESTCD carries --ORRESU\
+    \ — so a dimensionless numeric test (a ratio, a count, a pH) is never reported;\
+    \ 0772 records why the VS-shaped unnarrowed test reports the IG's own conforming\
+    \ data. QS, SC and SS are out by the owner's B5 answer (unitless scores and subject\
+    \ characteristics; QS's own cell names units only for timed or VAS items, p. 325:12);\
+    \ IE carries no --ORRESU. The count groups on --TESTCD alone, 0772's choice and\
+    \ reason: --TESTCD is Core Req and never blank, whereas a multi-column key with\
+    \ routinely empty members (--CAT, --SPEC, --METHOD) drops records from the count\
+    \ under the grouping's default — the generic STRESU twin COREJ-SDTM-1195 groups\
+    \ on the seven-member CG9683 key and is not aligned here (reported to the coordinator).\
+    \ Roles: --ORRES a TRIGGER read by positive leaves (is_numeric, no typed position),\
+    \ gated; --TESTCD a KEY of the record count, gated (Core Req); --ORRESU the SUBJECT,\
+    \ gated, as 0772: with no --ORRESU column no test can carry a unit, so $units_for_test\
+    \ is 0 and the Check is false on the column's absence whether or not it is gated\
+    \ (gating changes SKIPPED to silent, never a finding); unlike 0772 no Library-free\
+    \ absence reporter covers every domain here (0754 is LB's), so the verdict row\
+    \ (R-4.11e) is the coordinator's to write at landing — the lane's proposal is\
+    \ 2-2 with this argument; Message folded reports the column present and blank\
+    \ on every record, which by the same reasoning never prints."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2292"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2292"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2292"
+        Version: "1"
+      Version: "1.0"

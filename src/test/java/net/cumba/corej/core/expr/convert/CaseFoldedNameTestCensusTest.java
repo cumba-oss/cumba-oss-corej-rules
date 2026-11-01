@@ -137,7 +137,9 @@ class CaseFoldedNameTestCensusTest
     // by upper(varname()) =~ /^TSVAL[0-9]+$/ (one rule, one site).
     // 160 -> 161 (round 2026-11-01 G11.3): COREJ-ADAM-0068 tests upper(varname()) against the
     // store-generated SHAPE and FORM patterns (one rule, two sites).
-    private static final int EXPECTED_FOLDED_RULES = 161; // 121 -> 148, COREJ landing 2026-10-26:
+    // 161 -> 167 (round 2026-11-01 G12): COREJ-SDTM-2266 (Findings flag dispatch), 2267 / 2268 /
+    // 2269 (duration dispatch), 2270 (the --DTC suffix test) and COREJ-SEND-3938 (TSVAL series).
+    private static final int EXPECTED_FOLDED_RULES = 167; // 121 -> 148, COREJ landing 2026-10-26:
                                                           // +27, all COREJ rules (121 holds
                                                           // without COREJ, gate at cf1f77c8)
 
@@ -157,7 +159,9 @@ class CaseFoldedNameTestCensusTest
     // 279 -> 280, COREJ increment unit 2026-10-26: COREJ-SDTM-2183 (+1 site).
     // 280 -> 281 (round 2026-11-01 G4.4): CDISC-CG0013's TSVALn exemption (+1 site).
     // 281 -> 283 (round 2026-11-01 G11.3): COREJ-ADAM-0068's two upper(varname()) =~ tests.
-    private static final int EXPECTED_FOLDED_SITES = 283; // 221 -> 267, COREJ landing 2026-10-26:
+    // 283 -> 293 (round 2026-11-01 G12): the six rules above, +10 name-test sites (measured by
+    // run).
+    private static final int EXPECTED_FOLDED_SITES = 293; // 221 -> 267, COREJ landing 2026-10-26:
                                                           // +46 sites, all in COREJ rules
 
     // 2026-10-16 (PLAN-ct-class-exemption-data-rules C9): +4 rules — FDA/PMDA-CT2001 / -CT2002
@@ -189,7 +193,8 @@ class CaseFoldedNameTestCensusTest
     // 204 -> 206, COREJ increment unit (PLAN-corej-coverage-increment phase 1, 2026-10-26):
     // COREJ-ADAM-0670 (upper(varname()) in [PARAM, AVAL, AVALC]) and COREJ-SDTM-2183
     // (upper(varname()) not in its exemption list).
-    private static final int EXPECTED_FOLDED_MEMBERSHIP_RULES = 206; // 64 -> 184, COREJ landing
+    // 206 -> 208 (round 2026-11-01 G12): COREJ-SDTM-2267 and COREJ-SDTM-2294.
+    private static final int EXPECTED_FOLDED_MEMBERSHIP_RULES = 208; // 64 -> 184, COREJ landing
                                                                      // 2026-10-25 (COREJ folds;
                                                                      // every literal in the fold's
                                                                      // case)
@@ -209,8 +214,11 @@ class CaseFoldedNameTestCensusTest
     // 326 -> 328, COREJ increment unit 2026-10-26: one site each in COREJ-ADAM-0670 and
     // COREJ-SDTM-2183 (folded literals checked: 280 + 328 = 608; 281 + 328 = 609 after G4.4; 283 +
     // 328 =
-    // 611 after G11.3).
-    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 328; // 160 -> 296, COREJ landing
+    // 611 after G11.3). 328 -> 330 (round 2026-11-01 G12): COREJ-SDTM-2267's
+    // upper(varname()) in [...] and COREJ-SDTM-2294's upper(ds_name()) not in (folded literals 293
+    // +
+    // 330 = 623).
+    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 330; // 160 -> 296, COREJ landing
                                                                      // 2026-10-25 (COREJ folds;
                                                                      // every literal in the fold's
                                                                      // case)

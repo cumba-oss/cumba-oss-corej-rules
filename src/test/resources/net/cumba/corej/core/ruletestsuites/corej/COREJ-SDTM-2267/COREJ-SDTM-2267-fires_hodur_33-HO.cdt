@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SDTM-2267 expect=violation domain=HO
+#note "SDTMIG 3.3 leg: HODUR = -P1D (negative) on row 2; P1DT2H on row 1 is valid."
+# G12.2 PIN (written before the run): violation, 1 finding on row 2.
+#library-ref standard=sdtmig version=3-3
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset HO class="EVENTS" label="Healthcare Encounters"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col HOSEQ type=Num
+col HOTERM type=Char
+col HODUR type=Char
+---
+S1 | HO | S1-01 | 1 | HOSPITAL | P1DT2H
+S1 | HO | S1-01 | 2 | HOSPITAL | -P1D
+---

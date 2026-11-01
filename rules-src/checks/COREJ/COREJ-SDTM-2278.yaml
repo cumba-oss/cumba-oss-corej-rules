@@ -1,0 +1,56 @@
+Core:
+  Id: "COREJ-SDTM-2278"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when SVREASOC is populated and SVOCCUR is empty or absent\
+  \ on an SV record."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SV"
+Requirements:
+  Variables:
+    All:
+    - "SVREASOC"
+Check:
+  expression: >-
+    not empty(SVREASOC) and empty(SVOCCUR)
+Outcome:
+  Message: "SVREASOC is populated but SVOCCUR is empty; SVREASOC is the reason for\
+    \ the value in SVOCCUR, so SVOCCUR must be populated wherever SVREASOC is."
+  Message_Folded: "SVOCCUR absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: SVREASOC is populated but\
+    \ SVOCCUR is empty; SVREASOC is the reason for the value in SVOCCUR, so SVOCCUR\
+    \ must be populated wherever SVREASOC is."
+Source:
+  Class: "Special-Purpose"
+  Domain: "SV"
+  Variable: "SVOCCUR, SVREASOC"
+  Plain_Text: "Where SVREASOC is populated, SVOCCUR must be populated: the reason\
+    \ is the reason for the value in SVOCCUR."
+  Severity: "Warning"
+  Rationale: "A reason for a value that does not exist — the COREJ-SDTM-0554 reading,\
+    \ on SV. The backlog row (B8) proposed excluding SV \"(no --OCCUR in SV)\"; that\
+    \ premise does not hold at SDTMIG 3.4, whose SV table carries SVOCCUR (Exp) and\
+    \ SVREASOC (Perm) (Library census, metadata store, 2026-11-01), so SV gets its\
+    \ own entry instead (SV is Special-Purpose, outside the class scope of the sibling\
+    \ COREJ-SDTM-2277). Only the presence of SVOCCUR is required, not SVOCCUR = \"\
+    N\": the cell's first sentence licenses a reason for any value. SDTMIG 3.2 and\
+    \ 3.3 get no item: their SV tables have no SVOCCUR or SVREASOC. An unplanned visit\
+    \ (SVOCCUR empty by the cell) with a reason populated is reported here — the reason\
+    \ has no value to explain. Roles: SVREASOC a TRIGGER read by a positive leaf,\
+    \ gated (R-4.11); SVOCCUR the SUBJECT, verdict 2-1, its leaf empty(SVOCCUR) a\
+    \ live fold trigger — read ungated with Message folded (R-4.11c)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2278"
+        Version: "1"
+      Version: "1.0"

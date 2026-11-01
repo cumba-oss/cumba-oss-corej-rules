@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-2270 expect=violation domain=DM
+#note "DM: RFSTDTC = 2003-13-01 (month 13) on row 1, BRTHDTC = 15/12/1960 (not ISO 8601) on row 2, DTHDTC = 2004-02-30 (not a calendar date) on row 2; the rest valid or empty."
+# G12.3 PIN (written before the run): violation, 3 findings — row 1 RFSTDTC, row 2 BRTHDTC and DTHDTC.
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 3
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SUBJID type=Char
+col RFSTDTC type=Char
+col RFENDTC type=Char
+col RFICDTC type=Char
+col DTHDTC type=Char
+col BRTHDTC type=Char
+---
+S1 | DM | S1-01 | 01 | 2003-13-01 | 2004-01-10 | 2003-11-20 |  | 1960-05
+S1 | DM | S1-02 | 02 | 2003-12-02 | 2004-02-28T08:00 | 2003-11-21 | 2004-02-30 | 15/12/1960
+---

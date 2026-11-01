@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SDTM-2292 expect=violation domain=RE
+# G12.5 PIN (written before the run): REORRESU is defined by RE's own cell (3.4 p. 308): FEV1 carries L on row 1, row 2 is numeric with no unit -> 1 at row 2.
+#library standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset RE class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RESEQ type=Num
+col RETESTCD type=Char
+col REORRES type=Char
+col REORRESU type=Char
+---
+S1 | RE | S1-001 | 1 | FEV1 | 2.9 | L
+S1 | RE | S1-001 | 2 | FEV1 | 3.1 | 
+---

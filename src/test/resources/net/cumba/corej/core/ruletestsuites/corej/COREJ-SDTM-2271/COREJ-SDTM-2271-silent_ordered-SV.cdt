@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SDTM-2271 expect=noViolation domain=SV
+#note "SV: every visit ends on or after its start; an empty SVENDTC is not judged -> silent."
+# G12.6 PIN (written before the run): noViolation.
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 0
+dataset SV class="SPECIAL PURPOSE" label="Subject Visits"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col VISITNUM type=Num
+col SVSTDTC type=Char
+col SVENDTC type=Char
+---
+S1 | SV | S1-01 | 1 | 2003-11-20 | 2003-11-20
+S1 | SV | S1-01 | 2 | 2003-12-01T09:00 | 2003-12-01T11:30
+S1 | SV | S1-01 | 3 | 2003-12-15 | 
+---

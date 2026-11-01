@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-2269 expect=noViolation domain=PC
+#note "PCEVLINT -PT2H (the cell's example), a date interval 2003-12-01/2003-12-10 and a start/duration interval 2003-12-15T10:00/PT2H (SDTMIG 3.4 §4.4.3.2) are valid -> silent."
+# G12.2 PIN (written before the run): noViolation — a signed duration or an ISO 8601 interval passes.
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 0
+dataset PC class="FINDINGS" label="Pharmacokinetics Concentrations"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col PCSEQ type=Num
+col PCTESTCD type=Char
+col PCTPT type=Char
+col PCEVLINT type=Char
+---
+S1 | PC | S1-01 | 1 | DRUGA | 2 H | -PT2H
+S1 | PC | S1-01 | 2 | DRUGA | DAY 1-10 | 2003-12-01/2003-12-10
+S1 | PC | S1-01 | 3 | DRUGA | 0-2 H | 2003-12-15T10:00/PT2H
+---

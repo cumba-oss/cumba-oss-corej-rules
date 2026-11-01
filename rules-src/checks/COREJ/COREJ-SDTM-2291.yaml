@@ -1,0 +1,73 @@
+Core:
+  Id: "COREJ-SDTM-2291"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when HO records with the same HOTERM and the same HOMODIFY\
+  \ (or, where HOMODIFY is absent, the same HOTERM) do not all carry the same HODECOD."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "HO"
+Requirements:
+  Variables:
+    All:
+    - "HOTERM"
+    - "HODECOD"
+Check:
+  expression: >-
+    var_exists("HOMODIFY") and is_inconsistent_across_dataset(HODECOD, keep_missings=true,
+    keys=[HOTERM, HOMODIFY]) or not var_exists("HOMODIFY") and
+    is_inconsistent_across_dataset(HODECOD, keys=[HOTERM])
+Outcome:
+  Message: "HODECOD differs between HO records that share the same HOTERM and HOMODIFY;\
+    \ HODECOD is the dictionary or sponsor-defined derived text description of HOTERM\
+    \ or HOMODIFY, so records with the same coding input must carry the same term."
+Source:
+  Class: "Events"
+  Domain: "HO"
+  Variable: "HODECOD"
+  Plain_Text: "HO records that share the same HOTERM and the same HOMODIFY (both empty\
+    \ counts as the same) must carry the same HODECOD; where HO has no HOMODIFY column,\
+    \ records sharing HOTERM must."
+  Severity: "Error"
+  Rationale: "The HO twin of COREJ-SDTM-0037 (AE), in its pair-key shape (catalog\
+    \ agenda G12.4, backlog B4, the R-14 residue). \"… derived text description of\
+    \ HOTERM or … (HOMODIFY)\" makes HODECOD a function of its coding input, the modified\
+    \ term where one exists (Q3); sponsor-defined widens the source of the derivation,\
+    \ not the function property — a sponsor-defined mapping of one input to two outputs\
+    \ is the same defect. HO's table has no HOMODIFY row although the cell names it,\
+    \ so the check tests for the column (the COREJ-SDTM-0245 CE reason, REF-20 part\
+    \ 3). The check groups on the pair (HOTERM, HOMODIFY), not on the coalesce (0037's\
+    \ reason); keep_missings=true keeps the unmodified rows' groups (R10-3). An empty\
+    \ HODECOD is not compared (blank targets are excluded; HODECOD is Perm). Roles:\
+    \ HODECOD the SUBJECT, gated (the grouped test reads no empty leaf); HOTERM a\
+    \ KEY (Req), gated; HOMODIFY a KEY under its own var_exists guard. No hierarchy\
+    \ legs (Q99)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2291"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2291"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2291"
+        Version: "1"
+      Version: "1.0"

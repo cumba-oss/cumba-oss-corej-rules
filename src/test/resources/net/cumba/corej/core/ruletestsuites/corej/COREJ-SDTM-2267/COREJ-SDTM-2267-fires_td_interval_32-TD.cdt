@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-2267 expect=violation domain=TD
+#note "SDTMIG 3.2 leg: TDMINPAI = 53D (no P designator) on row 1. TDSTOFF = -P1D on row 2 is COREJ-SDTM-2108's, not this rule's (not in the dispatch)."
+# G12.2 PIN (written before the run): violation, 1 finding — row 1 TDMINPAI; TDSTOFF is outside the dispatch, so row 2 is silent here.
+#library-ref standard=sdtmig version=3-2
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset TD label="Trial Disease Assessments"
+col STUDYID type=Char
+col DOMAIN type=Char
+col TDORDER type=Num
+col TDANCVAR type=Char
+col TDSTOFF type=Char
+col TDTGTPAI type=Char
+col TDMINPAI type=Char
+col TDMAXPAI type=Char
+col TDNUMRPT type=Num
+---
+ABC123 | TD | 1 | ANCH1DT | P0D | P8W | 53D | P9W | 6
+ABC123 | TD | 2 | ANCH1DT | -P1D | P12W | P11W | P13W | 4
+---

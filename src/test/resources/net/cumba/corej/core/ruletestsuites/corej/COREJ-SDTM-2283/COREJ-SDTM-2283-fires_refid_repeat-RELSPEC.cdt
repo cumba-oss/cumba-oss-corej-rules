@@ -1,0 +1,20 @@
+#!RuleTest
+# G12.11 PIN (written before the run): violation, 2 findings (rows 1 and 3): subject S1-001 lists REFID SPC-01 twice
+#test COREJ-SDTM-2283 expect=violation domain=RELSPEC
+#note "fires_refid_repeat (SDTMIG 3.4 leg)"
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=3
+dataset RELSPEC label="Related Specimens"
+col STUDYID type=Char
+col USUBJID type=Char
+col REFID type=Char
+col SPEC type=Char
+col PARENT type=Char
+col LEVEL type=Num
+---
+S1 | S1-001 | SPC-01 | BLOOD |  | 1
+S1 | S1-001 | SPC-02 | PLASMA | SPC-01 | 2
+S1 | S1-001 | SPC-01 | SERUM |  | 1
+---

@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-2266 expect=violation domain=MO
+#note "SDTMIG 3.3 leg: MOBLFL = N on row 2 (MO exists in 3.3 only; its table states Should be Y or null)."
+# G12.1 PIN (written before the run): violation, 1 finding on row 2 (MOBLFL = N); row 1 MOLOBXFL = Y is silent.
+#library-ref standard=sdtmig version=3-3
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset MO class="FINDINGS" label="Morphology"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col MOSEQ type=Num
+col MOTESTCD type=Char
+col MOORRES type=Char
+col MOLOBXFL type=Char
+col MOBLFL type=Char
+---
+S1 | MO | S1-01 | 1 | LVSIZE | NORMAL | Y | 
+S1 | MO | S1-01 | 2 | LVSIZE | ENLARGED |  | N
+---

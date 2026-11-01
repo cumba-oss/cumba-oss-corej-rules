@@ -1,0 +1,20 @@
+#!RuleTest
+# G12.8 PIN (written before the run): noViolation: every populated MHREASOC has MHOCCUR (Y or N); a record with neither is silent
+#test COREJ-SDTM-2277 expect=noViolation domain=MH
+#note "silent_occur_present (SDTMIG 3.4 leg)"
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 0
+dataset MH class="EVENTS" label="Medical History"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col MHSEQ type=Num
+col MHTERM type=Char
+col MHPRESP type=Char
+col MHOCCUR type=Char
+col MHREASOC type=Char
+---
+S1 | MH | S1-001 | 1 | ASTHMA | Y | Y | DIAGNOSED BY GP
+S1 | MH | S1-001 | 2 | DIABETES | Y | N | NOT DIAGNOSED
+S1 | MH | S1-001 | 3 | MIGRAINE |  |  | 
+---

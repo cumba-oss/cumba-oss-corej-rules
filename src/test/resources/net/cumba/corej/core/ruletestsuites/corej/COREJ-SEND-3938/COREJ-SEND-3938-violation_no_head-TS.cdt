@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SEND-3938 expect=violation domain=TS
+# G12.14 PIN (written before the run): row 1 populates TSVAL1 while TSVAL is empty (TSVALNF populated, so COREJ-SEND-0043 exempts it) -> 1 (the TSVAL1 cell; the arm CORE-000151 carried).
+#library-ref standard=sendig version=3-1-1
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset TS
+col STUDYID type=Char
+col DOMAIN type=Char
+col TSSEQ type=Num
+col TSPARMCD type=Char
+col TSPARM type=Char
+col TSVAL type=Char
+col TSVALNF type=Char
+col TSVAL1 type=Char label="Parameter Value 1"
+col TSVAL2 type=Char label="Parameter Value 2"
+---
+S1 | TS | 1 | STITLE | Study Title |  | UNK | continuation text | 
+S1 | TS | 2 | SPECIES | Species | RAT |  |  | 
+---

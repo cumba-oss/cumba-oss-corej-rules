@@ -1,0 +1,67 @@
+Core:
+  Id: "COREJ-SDTM-2277"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when --REASOC is populated and --OCCUR is empty or absent\
+  \ on the same record of an Events or Interventions dataset."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "EVENTS"
+    - "INTERVENTIONS"
+  Domains:
+    Exclude:
+    - "EC"
+Requirements:
+  Variables:
+    All:
+    - "--REASOC"
+Check:
+  expression: >-
+    not empty(--REASOC) and empty(--OCCUR)
+Outcome:
+  Message: "--REASOC is populated but --OCCUR is empty; --REASOC is the reason the\
+    \ event or intervention did or did not occur, according to the value in --OCCUR,\
+    \ so --OCCUR must be populated wherever --REASOC is."
+  Message_Folded: "--OCCUR absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: --REASOC is populated but\
+    \ --OCCUR is empty; --REASOC is the reason the event or intervention did or did\
+    \ not occur, according to the value in --OCCUR, so --OCCUR must be populated wherever\
+    \ --REASOC is."
+Source:
+  Class: "EVENTS, INTERVENTIONS"
+  Domain: "ALL except EC"
+  Variable: "--OCCUR, --REASOC"
+  Plain_Text: "Where --REASOC is populated, --OCCUR must be populated: the reason\
+    \ is the reason for the value of --OCCUR."
+  Severity: "Warning"
+  Rationale: "A reason for a value that does not exist — the COREJ-SDTM-0554 reading\
+    \ (EC), generalised to the two classes §4.5.6 and the model name. §4.5.6's can\
+    \ be represented is a permission about where the reason goes; the dependency is\
+    \ the model's definition (according to the value in --OCCUR), read as COREJ-SDTM-0554\
+    \ reads ECREASOC's cell. Only the presence of --OCCUR is required, not --OCCUR\
+    \ = \"N\": §4.5.6 speaks of a reason for the \"Y\" or \"N\" value. SDTMIG 3.2\
+    \ and 3.3 get no item: --REASOC is new in SDTM 2.0 (SDTM v1.4 and v1.7 carry no\
+    \ such variable; their §4.1.5.6 / §4.5.6 name only --REASND), and the 3.2/3.3\
+    \ examples carry the reason as a supplemental qualifier (QNAM = \"ECREASOC\"),\
+    \ which this dataset rule cannot see. Library census (metadata store, 2026-11-01):\
+    \ in SDTMIG 3.4 only EC and SV carry --REASOC; EC keeps its own rule (COREJ-SDTM-0554,\
+    \ related, not retired) and is excluded; SV is a Special-Purpose dataset outside\
+    \ the class scope and has its own entry (COREJ-SDTM-2278). The entry therefore\
+    \ reaches a standard Events or Interventions domain extended with --REASOC, and\
+    \ a custom one. Roles: --REASOC a TRIGGER read by a positive leaf, gated (R-4.11);\
+    \ --OCCUR the SUBJECT, verdict 2-1, its leaf empty(--OCCUR) a live fold trigger\
+    \ — read ungated with Message folded (R-4.11c)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2277"
+        Version: "1"
+      Version: "1.0"

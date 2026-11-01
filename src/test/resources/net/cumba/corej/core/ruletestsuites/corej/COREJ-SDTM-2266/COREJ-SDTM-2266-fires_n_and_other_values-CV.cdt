@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SDTM-2266 expect=violation domain=CV
+#note "Row 1 CVBLFL = N; row 2 CVLOBXFL = N and CVDRVFL = YES: three findings (per record and variable). CVFAST = N is not one of the three flags."
+# G12.1 PIN (written before the run): violation, 3 findings — row 1 CVBLFL, row 2 CVLOBXFL and CVDRVFL; row 3 all Y/empty is silent; CVFAST is outside the dispatch.
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 3
+dataset CV class="FINDINGS" label="Cardiovascular System Findings"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CVSEQ type=Num
+col CVTESTCD type=Char
+col CVORRES type=Char
+col CVSTRESC type=Char
+col CVLOBXFL type=Char
+col CVBLFL type=Char
+col CVDRVFL type=Char
+col CVFAST type=Char
+---
+S1 | CV | S1-01 | 1 | LVEF | 55 | 55 |  | N |  | N
+S1 | CV | S1-01 | 2 | LVEF | 57 | 57 | N |  | YES | N
+S1 | CV | S1-01 | 3 | LVEF | 56 | 56 | Y | Y | Y | 
+---

@@ -1,0 +1,73 @@
+Core:
+  Id: "COREJ-SDTM-2271"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --STDTC and --ENDTC are both populated and the start\
+  \ date/time is definitely after the end date/time, comparing at the precision both\
+  \ share."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Exclude:
+    - "AE"
+    - "AG"
+    - "CE"
+    - "CM"
+    - "EC"
+    - "EX"
+    - "MH"
+    - "PR"
+    - "SU"
+Requirements:
+  Variables:
+    All:
+    - "--STDTC"
+    - "--ENDTC"
+Check:
+  expression: >-
+    not empty(--STDTC) and not empty(--ENDTC) and date(--STDTC) > date(--ENDTC)
+Outcome:
+  Message: "--STDTC is after --ENDTC; the start and end date/times bound an interval\
+    \ of time, so the end date/time cannot precede the start."
+Source:
+  Domain: "ALL except AE, AG, CE, CM, EC, EX, MH, PR, SU"
+  Variable: "--STDTC, --ENDTC"
+  Plain_Text: "Where both are populated, --ENDTC must not be earlier than --STDTC."
+  Severity: "Error"
+  Rationale: "§4.4.3.1 names the pair domain-neutrally: an observation that ends before\
+    \ it starts is not an interval. The AE COREJ-SDTM-0081 reading made generic; the\
+    \ domain entries (AE 0081, AG, CE, CM, EC, EX, MH, PR, SU) are related, not retired,\
+    \ and their domains are excluded. Reaches BE, DV, HO, ML, SE, SM, SV (by version)\
+    \ and every custom domain carrying the pair; a dataset without both columns is\
+    \ withheld by the gate. The engine's date() comparison reads a partial date as\
+    \ a range and fires only when the order is definite, so unequal precisions never\
+    \ produce a false finding. DM's reference pairs (RFSTDTC/RFENDTC, RFXSTDTC/RFXENDTC,\
+    \ …) are not --STDTC/--ENDTC and are not reached; no separate entry (round report).\
+    \ Roles: --STDTC and --ENDTC are OPERANDs (2-2, in Variables.All), as 0081."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2271"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2271"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2271"
+        Version: "1"
+      Version: "1.0"

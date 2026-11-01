@@ -1,0 +1,21 @@
+#!RuleTest
+# G12.9 PIN (written before the run): noViolation: row 2 is a derived record with EGORRES null and the result in EGSTRESC (the derived-record guard); row 1 carries EGORRES
+#test COREJ-SDTM-2279 expect=noViolation domain=EG
+#note "silent_derived_result (SDTMIG 3.4 leg)"
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 0
+dataset EG class="FINDINGS" label="ECG Test Results"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col EGSEQ type=Num
+col EGTESTCD type=Char
+col EGORRES type=Char
+col EGSTRESC type=Char
+col EGDRVFL type=Char
+col EGCLSIG type=Char
+---
+S1 | EG | S1-001 | 1 | INTP | ATRIAL FIBRILLATION | ATRIAL FIBRILLATION |  | Y
+S1 | EG | S1-001 | 2 | QTCF |  | 480 | Y | Y
+S1 | EG | S1-001 | 3 | HR |  |  |  | 
+---

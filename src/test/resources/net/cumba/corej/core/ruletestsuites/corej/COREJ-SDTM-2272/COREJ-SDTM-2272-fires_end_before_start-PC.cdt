@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-2272 expect=violation domain=PC
+#note "PC urine collection row 2: PCDTC 2004-01-02T08:00 after PCENDTC 2004-01-01T20:00 (definite). Row 1 ordered; row 3 single-point (no PCENDTC) not judged."
+# G12.6 PIN (written before the run): violation, 1 finding on row 2.
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset PC class="FINDINGS" label="Pharmacokinetics Concentrations"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col PCSEQ type=Num
+col PCTESTCD type=Char
+col PCSPEC type=Char
+col PCDTC type=Char
+col PCENDTC type=Char
+---
+S1 | PC | S1-01 | 1 | DRUGA | URINE | 2004-01-01T08:00 | 2004-01-01T20:00
+S1 | PC | S1-01 | 2 | DRUGA | URINE | 2004-01-02T08:00 | 2004-01-01T20:00
+S1 | PC | S1-01 | 3 | DRUGA | PLASMA | 2004-01-01T09:00 | 
+---

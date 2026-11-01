@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-2269 expect=violation domain=QS
+#note "QSEVLINT = 2 YEARS (not ISO 8601) on row 2 and -P2H (the 3.2 PCEVLINT example's form: an hour needs T) on row 3; -P2Y (row 1, the cell's own example) is valid."
+# G12.2 PIN (written before the run): violation, 2 findings — rows 2 and 3; row 1 silent.
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=3
+dataset QS class="FINDINGS" label="Questionnaires"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col QSSEQ type=Num
+col QSTESTCD type=Char
+col QSORRES type=Char
+col QSEVLINT type=Char
+---
+S1 | QS | S1-01 | 1 | EPI01 | Y | -P2Y
+S1 | QS | S1-01 | 2 | EPI01 | N | 2 YEARS
+S1 | QS | S1-01 | 3 | EPI02 | N | -P2H
+---

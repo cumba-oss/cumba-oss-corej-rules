@@ -2,13 +2,13 @@ Core:
   Id: "COREJ-SDTM-0078"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when SPDEVID is populated on an AE record with a value\
-  \ that is not an SPDEVID value of the Device Identifiers (DI) dataset."
+Description: "Raise an error when SPDEVID is populated on a record with a value that\
+  \ is not an SPDEVID value of the Device Identifiers (DI) dataset."
 Executability: "Fully Executable"
 Scope:
   Domains:
-    Include:
-    - "AE"
+    Exclude:
+    - "DI"
 Requirements:
   Variables:
     All:
@@ -23,22 +23,28 @@ Check:
   expression: >-
     not empty(SPDEVID) and SPDEVID not in $di_spdevid
 Outcome:
-  Message: "SPDEVID is not defined in the Device Identifiers (DI) dataset; SPDEVID\
-    \ values are defined in DI, so every device an AE record names must have a DI\
-    \ record."
+  Message: "SPDEVID is not defined in the Device Identifiers (DI) dataset; the DI\
+    \ dataset establishes the identifiers used to populate SPDEVID, so every device\
+    \ a record names must have a DI record."
 Source:
-  Class: "Events"
-  Domain: "AE"
-  Variable: "SPDEVID, DI.SPDEVID"
-  Plain_Text: "Every populated SPDEVID in AE must appear as an SPDEVID value in the\
-    \ DI dataset."
+  Domain: "ALL except DI"
+  Variable: "SPDEVID"
+  Plain_Text: "Every populated SPDEVID in a dataset must appear as an SPDEVID value\
+    \ in the DI dataset."
   Severity: "Error"
-  Rationale: "Are defined in makes DI the registry, as TV is for planned visits; an\
-    \ unresolvable device identifier points at nothing. SPDEVID is not a row of 3.3's\
-    \ or 3.2's AE table; 3.3 states §9.1's sentence (so 3.3 applies, as for 0079),\
-    \ 3.2 does not (it uses SPDEVID and DI only in MO Example 2, pp. 208–209, with\
-    \ no defining sentence). Skips when DI is absent (S3); the companion that asserts\
-    \ DI's presence is COREJ-SDTM-0079."
+  Rationale: "Are used to populate makes DI the registry of SPDEVID values, as TV\
+    \ is for planned visits; an unresolvable device identifier points at nothing.\
+    \ Widened 2026-11-01 from Scope: [AE] to one general rule (owner, round 2026-11-01\
+    \ G12.12: \"one general rule\", a generic Scope, not per-domain siblings): §9.1's\
+    \ sentence is domain-neutral, and AE was the one dataset whose own cell repeats\
+    \ it. The rule reads SPDEVID wherever it is (Requirements gate), so no class or\
+    \ domain list is kept that could fall behind the IG; DI is excluded because its\
+    \ SPDEVID values are the registry. SPDEVID is not a variable of any 3.2 table;\
+    \ 3.3 states §9.1's sentence (so 3.3 applies, as for 0079), 3.2 does not (it uses\
+    \ SPDEVID and DI only in MO Example 2, pp. 208–209, with no defining sentence).\
+    \ Skips when DI is absent (S3); the companion that asserts DI's presence is COREJ-SDTM-0079.\
+    \ Roles: SPDEVID a TRIGGER (positive not empty leaf) and OPERAND, gated; DI.SPDEVID\
+    \ the registry, gated with Datasets: [DI]."
 Standards:
 - Organization: "COREJ"
   Standards:

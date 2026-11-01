@@ -1,0 +1,20 @@
+#!RuleTest
+# G12.8 PIN (written before the run): violation, 1 finding at row 2: CMREASOC populated, CMOCCUR empty; row 1 (CMOCCUR N with a reason) is silent
+#test COREJ-SDTM-2277 expect=violation domain=CM
+#note "fires_occur_empty (SDTMIG 3.4 leg)"
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset CM class="INTERVENTIONS" label="Concomitant/Prior Medications"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CMSEQ type=Num
+col CMTRT type=Char
+col CMPRESP type=Char
+col CMOCCUR type=Char
+col CMREASOC type=Char
+---
+S1 | CM | S1-001 | 1 | ASPIRIN | Y | N | FORGOT TO TAKE
+S1 | CM | S1-001 | 2 | IBUPROFEN | Y |  | FORGOT TO TAKE
+---

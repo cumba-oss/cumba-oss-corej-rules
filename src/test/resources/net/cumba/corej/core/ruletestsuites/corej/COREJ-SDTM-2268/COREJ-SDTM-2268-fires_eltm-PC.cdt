@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-2268 expect=violation domain=PC
+#note "PCELTM = 15 MIN (not ISO 8601) on row 2 and PT2 (no designator unit) on row 3; -PT15M (row 1) is valid (negative allowed)."
+# G12.2 PIN (written before the run): violation, 2 findings — rows 2 and 3; row 1 silent.
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=3
+dataset PC class="FINDINGS" label="Pharmacokinetics Concentrations"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col PCSEQ type=Num
+col PCTESTCD type=Char
+col PCTPT type=Char
+col PCTPTREF type=Char
+col PCELTM type=Char
+---
+S1 | PC | S1-01 | 1 | DRUGA | PRE-DOSE | DOSE | -PT15M
+S1 | PC | S1-01 | 2 | DRUGA | 15 MIN | DOSE | 15 MIN
+S1 | PC | S1-01 | 3 | DRUGA | 2 H | DOSE | PT2
+---
