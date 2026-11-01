@@ -1,0 +1,28 @@
+#!RuleTest
+#test FDA-SD1354 expect=skipped domain=TA
+#note "PLAN-absent-column-referential-targets (AC-P2, column half): FDA-SD1354-invalid-TA.cdt with DM.ARMCD dropped. The Check reads $dm_armcd = distinct(ARMCD, domain='DM') negatively, so an absent DM.ARMCD made it true on every candidate record. Requirements.Variables.All gates DM.ARMCD (verdict 2-1' onto FDA-SD0056 / FDA-SE0056) -> SKIPPED."
+#library standard=sdtmig version=3-4
+dataset TA label="Trial Arms"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col ARMCD    type=Char label="Planned Arm Code"
+col ARM      type=Char label="Description of Planned Arm"
+col TAETORD  type=Num  label="Planned Order of Element within Arm"
+col ETCD     type=Char label="Element Code"
+col EPOCH    type=Char label="Epoch"
+---
+CDISCPILOT01 | TA | PBO   | Placebo         | 1 | SCRN | SCREENING
+CDISCPILOT01 | TA | PBO   | Placebo         | 2 | TRT  | TREATMENT
+CDISCPILOT01 | TA | XANLO | Xanomeline Low  | 1 | TRT  | TREATMENT
+CDISCPILOT01 | TA |       |                 | 1 | FUP  | FOLLOW-UP
+---
+
+dataset DM label="Demographics"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col ARM      type=Char label="Description of Planned Arm"
+---
+CDISCPILOT01 | DM | 01-001 | Placebo
+CDISCPILOT01 | DM | 01-002 | Placebo
+---

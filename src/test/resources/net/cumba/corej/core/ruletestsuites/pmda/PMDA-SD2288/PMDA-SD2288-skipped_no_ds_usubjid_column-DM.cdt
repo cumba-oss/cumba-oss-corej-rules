@@ -1,0 +1,27 @@
+#!RuleTest
+#test PMDA-SD2288 expect=skipped domain=DM
+#note "PLAN-absent-column-referential-targets (AC-P2, column half): PMDA-SD2288-invalid_subject_without_disposition-DM.cdt with DS.USUBJID dropped. The Check reads $subjects_with_disposition_event = distinct(USUBJID, domain='DS', filter=(DSCAT == 'DISPOSITION EVENT')) negatively, so an absent DS.USUBJID made it true on every candidate record. Requirements.Variables.All gates DS.USUBJID (verdict 2-1' onto PMDA-SD0056) -> SKIPPED."
+#library standard=sdtmig version=3-4
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col ARMCD   type=Char
+---
+S1 | DM | 001 | A01
+S1 | DM | 002 | A01
+S1 | DM | 003 | SCRNFAIL
+S1 | DM | 004 | NOTASSGN
+S1 | DM | 005 |
+S1 | DM |     | A01
+---
+
+dataset DS
+col STUDYID type=Char
+col DOMAIN  type=Char
+col DSCAT   type=Char
+---
+S1 | DS | DISPOSITION EVENT
+S1 | DS | ADVERSE EVENT
+
+---

@@ -1,0 +1,24 @@
+#!RuleTest
+#test FDA-SD9741 expect=skipped domain=DM
+#note "PLAN-absent-column-referential-targets (AC-P2, column half): FDA-SD9741-invalid-DM.cdt with DS.USUBJID dropped. The Check reads $ds_death_usubjid = distinct(USUBJID, domain='DS', filter=(DSDECOD == 'DEATH')) negatively, so an absent DS.USUBJID made it true on every candidate record. Requirements.Variables.All gates DS.USUBJID (verdict 2-1' onto FDA-SD0056) -> SKIPPED."
+#library standard=sdtmig version=3-4
+dataset DM label=Demographics
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col DTHFL type=Char label="Subject Death Flag" format=$Y_BLANK.
+---
+CDISCPILOT01 | DM | 01-701-1015 | Y
+CDISCPILOT01 | DM | 01-701-1023 |
+---
+
+dataset DS label=Disposition
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col DSSEQ type=Num label="Sequence Number"
+col DSDECOD type=Char label="Standardized Disposition Term" format=$DISCCD.
+---
+CDISCPILOT01 | DS | 1 | COMPLETED
+CDISCPILOT01 | DS | 2 | FINAL LAB VISIT
+CDISCPILOT01 | DS | 1 | COMPLETED
+---

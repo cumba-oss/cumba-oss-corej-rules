@@ -1,0 +1,24 @@
+#!RuleTest
+#test PMDA-SD1005 expect=skipped domain=AE
+#note "PLAN-absent-column-referential-targets (AC-P2, column half): PMDA-SD1005-invalid_studyid_mismatch-AE.cdt with DM.STUDYID dropped. The Check reads $dm_studyid = distinct(STUDYID, domain='DM') negatively, so an absent DM.STUDYID made it true on every candidate record. Requirements.Variables.All gates DM.STUDYID (verdict 2-1' onto PMDA-SD0056) -> SKIPPED."
+#library standard=sdtmig version=3-4
+dataset AE class=EVENTS label="Adverse Events"
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col AESEQ    type=Num
+col AETERM   type=Char
+---
+STUDY01 | AE | 001 | 1 | HEADACHE
+STUDY02 | AE | 002 | 1 | NAUSEA
+        | AE | 003 | 1 | RASH
+---
+
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col DOMAIN  type=Char
+col USUBJID type=Char
+col SEX     type=Char
+---
+DM | 001 | M
+DM | 002 | F
+---

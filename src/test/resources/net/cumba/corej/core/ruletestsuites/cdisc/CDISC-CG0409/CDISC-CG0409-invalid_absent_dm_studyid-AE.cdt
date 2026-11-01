@@ -1,9 +1,7 @@
 #!RuleTest
-#test CDISC-CG0409 expect=violation domain=AE
-#note "VS-Q2 (b) (owner 2026-10-24; PLAN-value-semantics-ruled-unbuilt VS2): distinct over an ABSENT target column answers the column's NVE default as its one member - \"\" for a character column (TR §E: an absent column is a constant column of its default), as the tuple form does. DM is present without STUDYID, so the DM.STUDYID set is [\"\"]: row 1's CDISCPILOT01 is not in it -> fires; row 2's empty STUDYID is -> silent. Red before VS2: the absent column answered the empty set, so both rows fired."
+#test CDISC-CG0409 expect=skipped domain=AE
+#note "VS-Q2 (b) (owner 2026-10-24; PLAN-value-semantics-ruled-unbuilt VS2): distinct over an ABSENT target column answers the column's NVE default as its one member - \"\" for a character column (TR §E: an absent column is a constant column of its default), as the tuple form does. DM is present without STUDYID, so the DM.STUDYID set is [\"\"]: row 1's CDISCPILOT01 is not in it -> fires; row 2's empty STUDYID is -> silent. Red before VS2: the absent column answered the empty set, so both rows fired. 2026-11-01 (PLAN-absent-column-referential-targets AC-P2): Requirements.Variables.All now gates DM.STUDYID (2-1 prime onto CDISC-CG0014, which reports the absent Required column), so this study is SKIPPED instead of reporting row 1; the NVE-default reading itself stays pinned in the engine (DistinctFunctionTest)."
 #library standard=sdtmig version=3-4
-#expectViolationCount 1
-#expectViolationAt row=1 USUBJID=01-701-1015 STUDYID=CDISCPILOT01
 dataset AE class=EVENTS label="Adverse Events"
 col STUDYID type=Char label="Study Identifier"
 col DOMAIN  type=Char label="Domain Abbreviation"

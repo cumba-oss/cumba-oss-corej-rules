@@ -1,0 +1,19 @@
+#!RuleTest
+#test PMDA-SD1354 expect=skipped domain=TA
+#note "PLAN-absent-column-referential-targets (AC-P2, dataset half, pin): PMDA-SD1354-invalid-TA.cdt with dataset DM dropped and #reported-absent DM: PMDA-SD1020 reports the absent dataset in this family's packages, so AbsentDatasetSkip (Fix #222, K5b) collapses the Check -> SKIPPED; no Requirements.Datasets."
+#reported-absent DM
+#library standard=sdtmig version=3-4
+dataset TA label="Trial Arms"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col ARMCD    type=Char label="Planned Arm Code"
+col ARM      type=Char label="Description of Planned Arm"
+col TAETORD  type=Num  label="Planned Order of Element within Arm"
+col ETCD     type=Char label="Element Code"
+col EPOCH    type=Char label="Epoch"
+---
+CDISCPILOT01 | TA | PBO   | Placebo         | 1 | SCRN | SCREENING
+CDISCPILOT01 | TA | PBO   | Placebo         | 2 | TRT  | TREATMENT
+CDISCPILOT01 | TA | XANLO | Xanomeline Low  | 1 | TRT  | TREATMENT
+CDISCPILOT01 | TA |       |                 | 1 | FUP  | FOLLOW-UP
+---

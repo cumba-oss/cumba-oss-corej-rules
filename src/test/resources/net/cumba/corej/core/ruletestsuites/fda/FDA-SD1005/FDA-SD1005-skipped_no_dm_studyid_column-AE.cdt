@@ -1,0 +1,24 @@
+#!RuleTest
+#test FDA-SD1005 expect=skipped domain=AE
+#note "PLAN-absent-column-referential-targets (AC-P2, column half): FDA-SD1005-invalid-AE.cdt with DM.STUDYID dropped. The Check reads $dm_studyid = distinct(STUDYID, domain='DM') negatively, so an absent DM.STUDYID made it true on every candidate record. Requirements.Variables.All gates DM.STUDYID (verdict 2-1' onto FDA-SD0056 / FDA-SE0056) -> SKIPPED."
+#library standard=sdtmig version=3-4
+dataset AE class=EVENTS label="Adverse Events"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col AESEQ   type=Num  label="Sequence Number"
+col AETERM  type=Char label="Reported Term for the Adverse Event"
+---
+STUDY01 | AE | 001 | 1 | HEADACHE
+STUDY02 | AE | 002 | 1 | NAUSEA
+---
+
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col SEX     type=Char label="Sex"
+---
+DM | 001 | M
+DM | 002 | F
+
+---
