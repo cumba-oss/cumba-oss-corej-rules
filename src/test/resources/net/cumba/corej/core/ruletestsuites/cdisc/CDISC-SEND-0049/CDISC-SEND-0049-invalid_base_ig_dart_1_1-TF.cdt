@@ -1,9 +1,9 @@
 #!RuleTest
 #test CDISC-SEND-0049 expect=violation domain=TF
-#note "SENDIG-DART 1.1 prints no TF; the base-IG view (PLAN-send-base-ig-view, B-BASE) reads it from SENDIG v3.1. Row 2's TFSTRESC 'ADENOMA' is not a term of the NEOPLASM codelist the base binds to TFSTRESC -> fires; row 1's term is valid. Before the view TF had no codelist and the rule passed silently."
+#note "SENDIG-DART 1.1 prints no TF; the base-IG view (PLAN-send-base-ig-view, B-BASE) reads it from SENDIG v3.1. Row 2's TFDTHREL 'MAYBE' is not a term of the non-extensible NY codelist the base binds to TFDTHREL -> fires; row 1 is valid. Before the view TF had no codelist and the rule passed silently. ⚑ PACK K rule round G6.8 (2026-11-01): re-pointed from TFSTRESC (NEOPLASM is extensible, so a sponsor term no longer reports) to the non-extensible TFDTHREL."
 #library-ref standard=sendig version=dart-1-1 ct=sendct-2026-03-27
 #expectViolationCount 1
-#expectViolationAt variable_name=TFSTRESC variable_value=ADENOMA
+#expectViolationAt variable_name=TFDTHREL variable_value=MAYBE
 dataset TF label="Tumor Findings"
 col STUDYID type=Char label="Study Identifier"
 col DOMAIN type=Char label="Domain Abbreviation"
@@ -20,5 +20,5 @@ col TFDTHREL type=Char label="Relationship to Death"
 col TFDETECT type=Num label="Time in Days to Detection of Tumor"
 ---
 S1 | TF | S1-001 | 1 | MASS 1 | TUMEX | Tumor Examination | ADENOCARCINOMA | ADENOCARCINOMA, MALIGNANT | MALIGNANT | ABDOMINAL WALL | N | 127
-S1 | TF | S1-002 | 1 | MASS 2 | TUMEX | Tumor Examination | ADENOCARCINOMA | ADENOMA | MALIGNANT | ABDOMINAL WALL | N | 127
+S1 | TF | S1-002 | 1 | MASS 2 | TUMEX | Tumor Examination | ADENOCARCINOMA | ADENOCARCINOMA, MALIGNANT | MALIGNANT | ABDOMINAL WALL | MAYBE | 127
 ---

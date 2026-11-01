@@ -4,19 +4,26 @@ Core:
   Version: "1"
 Description: "Raise an error when more than one CO record exists for the same combination\
   \ of subject or pool (USUBJID/POOLID), parent-record linkage (RDOMAIN/IDVAR/IDVARVAL),\
-  \ comment text (COVAL/COVAL1/COVAL2), and date (CODTC); the CO dataset expects one\
-  \ record per comment."
-Executability: "Partially Executable - Possible Overreporting"
+  \ comment text (COVAL and every continuation column COVAL1 ... COVALn the dataset\
+  \ carries), and date (CODTC); the CO dataset expects one record per comment."
+Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "CO"
+Bindings:
+- name: "$coval_columns"
+  expression: "find_vars(\"/^COVAL[0-9]*$/\")"
 Check:
   expression: >-
-    not is_unique_set([USUBJID, POOLID, RDOMAIN, IDVAR, IDVARVAL, COVAL, COVAL1, COVAL2, CODTC])
+    not is_unique_set([USUBJID, POOLID, RDOMAIN, IDVAR, IDVARVAL, $coval_columns, CODTC])
 Outcome:
   Message: "More than one CO record exists for the same subject or pool, parent-record\
-    \ linkage, comment text (COVAL/COVAL1/COVAL2), and date (CODTC)."
+    \ linkage, comment text (COVAL ... COVALn), and date (CODTC)."
+  Output_Variables:
+  - "COVAL"
+  - "COVAL1"
+  - "COVAL2"
 Source:
   Class: "SPC"
   Domain: "CO"

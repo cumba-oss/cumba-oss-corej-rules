@@ -1,8 +1,8 @@
 #!RuleTest
 #test CDISC-SEND-0049 expect=violation domain=MA
-#note "The carve-out tolerates a semicolon combination only when EVERY contributing term is a published submission value. Row 1 (LEFT;RIGHT) is lawful and stays silent - the discriminator against a rule that simply stopped looking at semicolon-bearing values - while row 2 combines the term LEFT with SIDEWAYS, which is no LAT term, and reports. Malformed delimiters are pinned separately by CDISC-SEND-0049-invalid_semicolon_malformed_delimiter-MA."
+#note "The carve-out tolerates a semicolon combination only when EVERY contributing term is a published submission value. Row 1 (LEFT;RIGHT) is lawful and stays silent - the discriminator against a rule that simply stopped looking at semicolon-bearing values - while row 2 combines the term LEFT with SIDEWAYS, which is no LAT term, and reports. Malformed delimiters are pinned separately by CDISC-SEND-0049-invalid_semicolon_malformed_delimiter-MA. ⚑ PACK K rule round G6.8 (2026-11-01): the rule now reads non-extensible codelists only, so this fixture declares its codelist(s) non-extensible to keep exercising the token logic."
 #library standard=sendig version=3-1-1
-#library variable-metadata MA MALAT codelist=LAT codelist_extensible=true codelist_coded_values="[\"LEFT\",\"RIGHT\",\"BILATERAL\"]"
+#library variable-metadata MA MALAT codelist=LAT codelist_extensible=false codelist_coded_values="[\"LEFT\",\"RIGHT\",\"BILATERAL\"]"
 #expectViolationCount 1
 #expectViolationAt variable_name=MALAT variable_value=LEFT;SIDEWAYS
 dataset MA class=FINDINGS label="Macroscopic Findings"
