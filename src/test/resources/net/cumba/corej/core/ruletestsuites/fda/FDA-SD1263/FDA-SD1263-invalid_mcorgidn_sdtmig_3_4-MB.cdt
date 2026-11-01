@@ -1,0 +1,18 @@
+#!RuleTest
+#test FDA-SD1263 expect=violation domain=MB
+#note "PACK K rule round G7.4 (owner agreed 2026-11-01): SDTMIG 3.4 section 6.3.5.7.1 MB identifies the organism with MBTESTCD = MCORGIDN (Microbial Organism Identification), not ORGANISM. Row 2 identifies an organism, is neither NO GROWTH nor GRAM STAIN, and leaves MBRESCAT empty -> fires. The ORGANISM-only test was dead on SDTMIG 3.4 data."
+#library standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=2 MBSTRESC="STAPHYLOCOCCUS AUREUS"
+dataset MB class=FINDINGS label="Microbiology Specimen"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col MBSEQ    type=Num  label="Sequence Number"
+col MBTESTCD type=Char label="Microbiology Test Short Name"
+col MBSTRESC type=Char label="Character Result/Finding in Std Format"
+col MBRESCAT type=Char label="Result Category"
+col MBMETHOD type=Char label="Method of Test or Examination"
+---
+CDISCPILOT01 | MB | 01-701-1015 | 1 | MCORGIDN | ESCHERICHIA COLI      | PATHOGEN | CULTURE
+CDISCPILOT01 | MB | 01-701-1015 | 2 | MCORGIDN | STAPHYLOCOCCUS AUREUS |          | CULTURE

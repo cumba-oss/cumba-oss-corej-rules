@@ -290,16 +290,16 @@ class SourceProposedCaseTest
      * ⭐ 26 — 29 less the seven ruling J removed, plus three whose proposal sits in a Status cell
      * (25), plus {@code CDISC-CG0022} (sheet issue #286, rule round 2026-10-03); 29 since
      * 2026-11-01 with {@code CDISC-CG0013}, {@code PMDA-AD0339}, {@code PMDA-AD0137} (#459 - #461,
-     * PACK K rule round); 30 with {@code CDISC-CG0227} (#465). owner ruling J removed the seven
-     * rules whose register entry raised a <em>question</em> rather than naming a corrected cell,
-     * each measured against its own {@code Source} and found to implement it. Membership is
-     * <b>rule-first</b>: an entry existing does not put a rule in this population; the rule must
-     * actually diverge from its row.
+     * PACK K rule round); 30 with {@code CDISC-CG0227} (#465); 32 with {@code FDA-SD1263} /
+     * {@code PMDA-SD1263} (#466 / #467). owner ruling J removed the seven rules whose register
+     * entry raised a <em>question</em> rather than naming a corrected cell, each measured against
+     * its own {@code Source} and found to implement it. Membership is <b>rule-first</b>: an entry
+     * existing does not put a rule in this population; the rule must actually diverge from its row.
      */
     @Test
-    void theCorrectionPopulationIsThirtyNamedRulesAndNoneOverlapsAnotherCase() throws IOException
+    void theCorrectionPopulationIsThirtyTwoNamedRulesAndNoneOverlapsAnotherCase() throws IOException
     {
-        assertEquals(30, SourceProposedCase.CORRECTION_RULES.size());
+        assertEquals(32, SourceProposedCase.CORRECTION_RULES.size());
         for (String id : SourceProposedCase.CORRECTION_RULES)
         {
             assertFalse(SourceProposedCase.isMintedSibling(id), id + " would classify as SPLIT");

@@ -12,16 +12,20 @@ Scope:
     Include:
     - "CO"
 Bindings:
-- name: "$coval_columns"
-  expression: "find_vars(\"/^COVAL[0-9]*$/\")"
+- name: "$coval_continuations"
+  expression: "find_vars(\"/^COVAL[0-9]+$/\")"
 Check:
   expression: >-
-    not is_unique_set([USUBJID, POOLID, RDOMAIN, IDVAR, IDVARVAL, $coval_columns, CODTC])
+    not is_unique_set([USUBJID, POOLID, RDOMAIN, IDVAR, IDVARVAL, COVAL, $coval_continuations,
+    CODTC])
 Outcome:
   Message: "More than one CO record exists for the same subject or pool, parent-record\
     \ linkage, comment text (COVAL ... COVALn), and date (CODTC)."
+  Message_Folded: "None of the comment key columns (USUBJID, POOLID, RDOMAIN, IDVAR,\
+    \ IDVARVAL, COVAL ... COVALn, CODTC) is populated in any record of the dataset,\
+    \ so every CO record shares one empty key: more than one CO record exists for\
+    \ the same subject or pool, parent-record linkage, comment text and date."
   Output_Variables:
-  - "COVAL"
   - "COVAL1"
   - "COVAL2"
 Source:
