@@ -1,0 +1,26 @@
+#!RuleTest
+#test COREJ-ADAM-0839 expect=violation domain=ADDL
+# meta PLAN-adam-run-bound-sdtm-source round review A-M1 (2026-11-01): DT in the guide's own shape (SDTMIG-MD 1.1 Figure 2.5.5, p. 10: STUDYID SPDEVID DTTERM DTPARTY DTPRTYID DTSTDTC, no DTDECOD column) records device D1 as EXPLANTED through DTTERM alone; the ADDL dataset has no DEVXPDT: one finding, carried by the DTTERM leg only (red with that leg removed)
+#library-ref standard=adamig version=1-3
+#expectViolationCount 1
+#define standard=adamig version=1-3
+dataset ADDL structure="DEVICE LEVEL ANALYSIS DATASET"
+col STUDYID type=Char
+col USUBJID type=Char
+col SPDEVID type=Char
+col DEVSDT type=Num
+---
+S1 | S1-001 | D1 | 21915
+---
+
+dataset DT label="Device Tracking and Disposition"
+col STUDYID type=Char
+col SPDEVID type=Char
+col DTTERM type=Char
+col DTPARTY type=Char
+col DTPRTYID type=Char
+col DTSTDTC type=Char
+---
+S1 | D1 | SHIPPED | SITE | 02 | 2011-04-26
+S1 | D1 | EXPLANTED | SITE | 02 | 2011-07-01
+---
