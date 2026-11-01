@@ -1,0 +1,15 @@
+#!RuleTest
+#test CDISC-CG0413-A expect=violation domain=APMH
+#note "Batch-3 review L4 (PACK K rule round, 2026-11-01): CG0309 (AP DOMAIN length) defers a blank DOMAIN to this rule, so it must report one. Row 2's DOMAIN is blank: the dataset name does not begin with an empty DOMAIN value -> a finding (dataset granularity, one for the table)."
+#expectViolationCount 1
+#library standard=sdtmig version=3-4
+dataset APMH
+col STUDYID type=Char
+col DOMAIN  type=Char
+col APID    type=Char
+col MHSEQ   type=Num
+col MHTERM  type=Char
+---
+S1 | APMH | AP-1 | 1 | ASTHMA
+S1 |      | AP-2 | 2 | ECZEMA
+---

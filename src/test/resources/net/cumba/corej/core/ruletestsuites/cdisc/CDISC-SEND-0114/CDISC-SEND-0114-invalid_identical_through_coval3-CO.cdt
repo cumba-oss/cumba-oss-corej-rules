@@ -1,0 +1,24 @@
+#!RuleTest
+#test CDISC-SEND-0114 expect=violation domain=CO
+#note "Batch-3 review L2 (PACK K rule round, 2026-11-01): continuation columns present and rows 1 - 2 identical through COVAL3 (the whole spliced key) -> both rows fire; row 3 differs in COVAL3 and stays silent."
+#expectViolationCount 2
+#library standard=sendig version=3-1-1
+dataset CO
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col RDOMAIN  type=Char label="Related Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col POOLID   type=Char label="Pool Identifier"
+col IDVAR    type=Char label="Identifying Variable"
+col IDVARVAL type=Char label="Identifying Variable Value"
+col COSEQ    type=Num  label="Sequence Number"
+col COVAL    type=Char label="Comment"
+col COVAL1   type=Char label="Comment1"
+col COVAL2   type=Char label="Comment2"
+col COVAL3   type=Char label="Comment3"
+col CODTC    type=Char label="Date/Time of Comment"
+---
+STUDY01 | CO | BW | 001 |  | BWSEQ | 1 | 1 | PART A | PART B | PART C | ENDING | 2023-01-15
+STUDY01 | CO | BW | 001 |  | BWSEQ | 1 | 2 | PART A | PART B | PART C | ENDING | 2023-01-15
+STUDY01 | CO | BW | 001 |  | BWSEQ | 1 | 3 | PART A | PART B | PART C | OTHER  | 2023-01-15
+---
