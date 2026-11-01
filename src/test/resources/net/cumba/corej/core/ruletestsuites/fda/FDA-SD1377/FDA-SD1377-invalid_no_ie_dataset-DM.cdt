@@ -1,0 +1,15 @@
+#!RuleTest
+#test FDA-SD1377 expect=violation domain=DM
+#note "Owner ruling 2026-11-01 (round review B-H1 (a): 'Agree to a as recommended.'): the rule's finding IS the missing record, so it is not gated on the referenced dataset or column and this case reports every candidate record. Earlier text: PLAN-absent-column-referential-targets (AC-P2, dataset half): FDA-SD1377-invalid-DM.cdt with dataset IE dropped. Without IE the binding $ie_usubjid = distinct(USUBJID, domain='IE') is the empty list and the negative read was true on every candidate record; no presence rule of this family reports IE, so Requirements.Datasets names IE ."
+#library standard=sdtmig version=3-4
+dataset DM label="Demographics"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col ARMCD    type=Char label="Planned Arm Code"
+col ARMNRS   type=Char label="Reason Arm and/or Actual Arm is Null"
+---
+CDISCPILOT01 | DM | 01-001 |     | SCREEN FAILURE
+CDISCPILOT01 | DM | 01-002 |     | SCREEN FAILURE
+CDISCPILOT01 | DM | 01-003 |     | NOT ASSIGNED
+---
