@@ -148,6 +148,8 @@ class RuleSrcExpressionWriterCorpusTest
     // PARKED like -0258.1 - SENDIG 3.0 CO permits the study comment its Check selected. +1
     // (Q-e): FDA-SD2248-A PARKED - read as is_valid_date it equals FDA-SD2248 (D-18). +1 (PACK J
     // review RB5 #3, by precedent Q-e): FDA-SE2326-A PARKED, its SEND twin (equals FDA-SE2326).
+    // +1 (PACK K rule round G3.4, owner agreed 2026-11-01, precedent FDA-SD2248-A):
+    // PMDA-SD2248-A PARKED - no PMDA text behind it; read as is_valid_date it equals PMDA-SD2248.
     private static final Set<String> PARKED = Set.of("CDISC-AD0041", "CDISC-AD0042", "CDISC-AD0043",
             "CDISC-AD0086", "CDISC-AD0163", "CDISC-AD0166", "CDISC-AD0167", "CDISC-AD0352",
             "CDISC-AD0583", "CDISC-AD0587", "CDISC-AD0747", "CDISC-AD0748", "CDISC-AD0749",
@@ -163,7 +165,7 @@ class RuleSrcExpressionWriterCorpusTest
             "PMDA-AD0112-A", "PMDA-AD0163", "PMDA-AD0164", "PMDA-AD0166", "PMDA-AD0170",
             "PMDA-AD0245", "PMDA-AD0246", "PMDA-AD0250", "PMDA-AD0283", "PMDA-AD0284",
             "PMDA-AD0289", "PMDA-AD0290", "PMDA-AD0295", "PMDA-AD0296", "PMDA-AD0352",
-            "PMDA-AD0366B", "PMDA-AD1025", "PMDA-AD1026", "PMDA-SD0063");
+            "PMDA-AD0366B", "PMDA-AD1025", "PMDA-AD1026", "PMDA-SD0063", "PMDA-SD2248-A");
 
     /**
      * Ordinary authored-text pins for the three formerly-curated expressions. ⚠ These are, and
