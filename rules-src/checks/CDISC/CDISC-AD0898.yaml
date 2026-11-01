@@ -7,7 +7,9 @@ Description: "Raise an error when an ADaM record's STUDYID, USUBJID, and --SEQ c
   \ is not judged: it is a derived record, created from data already in the dataset\
   \ and carrying no parent record (ADaMIG 1.0 Table 4.2.1.4 prints AVISIT 'Endpoint',\
   \ DTYPE 'AVERAGE' rows with a blank VSSEQ), and the guide funds the --SEQ / parent\
-  \ match for copied records only (catalog corpus queue T15, rule round 2026-10-15-b)."
+  \ match for copied records only (catalog corpus queue T15, rule round 2026-10-15-b).\
+  \ A record with a blank USUBJID (a device-only record of a medical-device dataset)\
+  \ or a parent domain without USUBJID is outside CR898's condition and not judged."
 Executability: "Fully Executable"
 ExecutabilityHint:
   Category: "fully executable"
@@ -39,7 +41,8 @@ Match_Datasets:
   Join_Type: "left"
 Check:
   expression: >-
-    not empty(&DOM&SEQ) and var_exists(&DOM&.&DOM&SEQ) and empty(&DOM&.&DOM&SEQ)
+    not empty(USUBJID) and var_exists(&DOM&.USUBJID) and not empty(&DOM&SEQ) and
+    var_exists(&DOM&.&DOM&SEQ) and empty(&DOM&.&DOM&SEQ)
 Outcome:
   Message: "The ADaM --SEQ value is not present in the parent SDTM domain's --SEQ."
 Expansion:

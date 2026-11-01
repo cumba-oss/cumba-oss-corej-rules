@@ -155,9 +155,14 @@ class ShippedExpansionTemplateTest
         // parsed source keeps the assertion on what expansion actually owes. ⚑ 2026-10-17 (rule
         // round 2026-10-15-b, catalog T15): the template gained "not empty(&DOM&SEQ)" - a derived
         // record with a blank --SEQ has no parent - so the bound text gains "not empty(AESEQ)".
+        // ⚑ 2026-11-01 (PLAN-cdisc-ad9706-mdbds-scope AD3 / AD-P4): CR898's condition ("a value of
+        // AD*.USUBJID that is a value of --.USUBJID") joined the template as
+        // "not empty(USUBJID) and var_exists(&DOM&.USUBJID)" - a device-only row or a parent
+        // without USUBJID is outside it.
         assertEquals(
                 net.cumba.corej.core.expr.CheckExpressionParser
-                        .parse("not empty(AESEQ) and var_exists(AE.AESEQ) and empty(AE.AESEQ)"),
+                        .parse("not empty(USUBJID) and var_exists(AE.USUBJID) and not empty(AESEQ)"
+                                + " and var_exists(AE.AESEQ) and empty(AE.AESEQ)"),
                 assertInstanceOf(net.cumba.corej.core.model.CheckConditionExpression.class,
                         concrete.getCheck()).expr(),
                 "the expansion must bind the tokens and leave the authored shape alone");

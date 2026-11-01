@@ -1,0 +1,26 @@
+#!RuleTest
+#test CDISC-AD0898 expect=noViolation domain=ADDEV
+#note "PLAN-cdisc-ad9706-mdbds-scope AD3: a medical-device BDS dataset. Row 2 is a device-only row (blank USUBJID, Conditional in MDBDS, ADaMIG-MD 1.0) carrying a copied DXSEQ 2; DX has no blank-USUBJID record with DXSEQ 2. CR898's condition limits the check to a value of AD*.USUBJID that is a value of --.USUBJID, so a blank USUBJID is outside it: no finding."
+#library standard=adamig version=1-3
+#library standard-domains DX DT DM
+dataset ADDEV structure="MEDICAL DEVICE BASIC DATA STRUCTURE"
+col STUDYID type=Char
+col USUBJID type=Char
+col SPDEVID type=Char
+col PARAMCD type=Char
+col DXSEQ   type=Num
+---
+S1 | S1-001 | D1 | EXP | 1
+S1 |        | D3 | EXP | 2
+---
+
+dataset DX label="Device Exposure"
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col SPDEVID type=Char
+col DXSEQ   type=Num
+---
+S1 | DX | S1-001 | D1 | 1
+S1 | DX | S1-001 | D3 | 2
+---
