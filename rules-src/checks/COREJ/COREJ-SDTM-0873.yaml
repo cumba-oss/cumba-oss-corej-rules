@@ -2,8 +2,8 @@ Core:
   Id: "COREJ-SDTM-0873"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when EG records of one subject (USUBJID) with the same\
-  \ VISITNUM do not all carry the same VISITDY."
+Description: "Raise an error when EG records with the same VISITNUM, of subjects with\
+  \ the same planned arm (DM.ARMCD), do not all carry the same VISITDY."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -15,7 +15,6 @@ Requirements:
     - "VISITDY"
     - "VISITNUM"
     - "USUBJID"
-    - "DM.ARMCD"
     All_Or_None:
     - - "USUBJID"
       - "DM.USUBJID"
@@ -27,26 +26,31 @@ Match_Datasets:
   - "USUBJID"
 Check:
   expression: >-
-    not empty(VISITNUM) and is_inconsistent_across_dataset(VISITDY, keys=[VISITNUM, DM.ARMCD])
+    is_inconsistent_across_dataset(VISITDY, keys=[VISITNUM, DM.ARMCD])
 Outcome:
-  Message: "VISITDY differs between this subject's EG records that share the same\
-    \ VISITNUM; VISITDY is the planned study day of the visit, so one visit of a subject\
-    \ has one planned study day."
+  Message: "VISITDY differs between EG records that share this VISITNUM within one\
+    \ planned arm (DM.ARMCD); VISITDY is the planned study day of the visit, so one\
+    \ visit of one arm has one planned study day."
 Source:
   Class: "Findings"
   Domain: "EG"
   Variable: "VISITDY"
-  Plain_Text: "The EG records of the subjects of one planned arm (DM.ARMCD) that share\
-    \ VISITNUM must carry the same VISITDY (a subject's own records included)."
+  Plain_Text: "The EG records that share VISITNUM across the subjects of one planned\
+    \ arm (DM.ARMCD) must carry the same VISITDY — a subject's own records included."
   Severity: "Error"
   Rationale: "VISITDY is the planned day of the visit: a property of the visit, not\
-    \ of the record. Two planned days for one visit mean the schedule was mapped inconsistently.\
-    \ Keyed within subject (VS COREJ-SDTM-0654 after fix pass 3A, review R10c H2):\
-    \ the planned day of a visit may differ by arm (TV is \"One Record per Planned\
-    \ Visit per Arm\"), and one subject has one planned arm, so within a subject one\
-    \ visit has one planned day whatever the design. Not checked against EGDTC — the\
-    \ actual day is EGDY's (COREJ-SDTM-0861). An empty VISITDY is excluded (an unplanned\
-    \ visit has none); the row guard keeps empty visit numbers out of one pooled group."
+    \ of the record. Two planned days for one visit of one arm mean the schedule was\
+    \ mapped inconsistently. The planned day of a visit may differ by arm — TV is\
+    \ \"One Record per Planned Visit per Arm\" where the schedule differs (TV Assumption\
+    \ 1, SDTMIG 3.4 p. 408:48–55) — so the records are grouped on [VISITNUM, DM.ARMCD],\
+    \ the subject's planned arm read through the DM join: within one arm every subject's\
+    \ record of a visit carries the one planned day, a subject's own records included.\
+    \ An absent DM.ARMCD is a constant blank (verdict 1). Not checked against EGDTC\
+    \ — the actual day is EGDY's (COREJ-SDTM-0861). An empty VISITDY is excluded (an\
+    \ unplanned visit has none, CDISC-CG0225), and a record without VISITNUM forms\
+    \ no group (is_inconsistent_across_dataset leaves a blank key out). The study-wide\
+    \ form against TV is COREJ-SDTM-1541's. Roles: VISITDY the SUBJECT; VISITNUM a\
+    \ KEY; DM.ARMCD a KEY, verdict 1 (absent = a constant blank)."
 Standards:
 - Organization: "COREJ"
   Standards:

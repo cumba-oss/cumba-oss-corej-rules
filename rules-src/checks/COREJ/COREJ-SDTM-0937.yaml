@@ -52,10 +52,13 @@ Source:
     \ is ambiguous, and a pre-study start lies before every element (COREJ-SDTM-0935\
     \ handles that case): the check fires only when SUSTDTC lies strictly inside an\
     \ element's range, so a pre-study start, a boundary day and an element with no\
-    \ end date are never judged. CM 0420 still reads is_complete_date). Skips without\
-    \ SE (S3). SDTMIG 3.2's SU table has no EPOCH row. Roles: EPOCH a TRIGGER and\
-    \ OPERAND, gated; SUSTDTC a TRIGGER read by positive leaves, gated; the SE columns\
-    \ OPERANDs, gated."
+    \ end date are never judged; a strict comparison is the safe form where a boundary\
+    \ is ambiguous. The completeness gate reads the date portion (is_complete_date_part),\
+    \ not the whole value: an hour-only SUSTDTC (2020-01-01T10) is placed exactly\
+    \ by the comparison, and is_complete_date would skip it (the LB 0776 form; CM\
+    \ 0420 still reads is_complete_date). Skips without SE (S3). SDTMIG 3.2's SU table\
+    \ has no EPOCH row. Roles: EPOCH a TRIGGER and OPERAND, gated; SUSTDTC a TRIGGER\
+    \ read by positive leaves, gated; the SE columns OPERANDs, gated."
 Standards:
 - Organization: "COREJ"
   Standards:

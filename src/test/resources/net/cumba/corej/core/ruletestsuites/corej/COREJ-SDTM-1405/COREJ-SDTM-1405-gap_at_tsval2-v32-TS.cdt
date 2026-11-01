@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-1405 expect=violation domain=TS
+#note "Rule round 2026-11-01 close fold (BACKLOG L1, TSVALn series): TSVAL and TSVAL1 populated, TSVAL2 empty, TSVAL3 populated - a populated TSVALn (n >= 2) after an empty TSVAL(n-1) is reported here, the arm COREJ-SEND-3938 adds on the SEND side; COREJ-SDTM-1404 keeps the TSVAL1-without-TSVAL arm."
+#library-ref standard=sdtmig version=3-2
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset TS label="Trial Summary"
+col STUDYID type=Char
+col DOMAIN type=Char
+col TSSEQ type=Num
+col TSPARMCD type=Char
+col TSPARM type=Char
+col TSVAL type=Char
+col TSVAL1 type=Char
+col TSVAL2 type=Char
+col TSVAL3 type=Char
+---
+XYZ | TS | 1 | OBJPRIM | Trial Primary Objective | first part | second part |  | fourth part
+XYZ | TS | 1 | TITLE | Trial Title | A Study |  |  |
+---

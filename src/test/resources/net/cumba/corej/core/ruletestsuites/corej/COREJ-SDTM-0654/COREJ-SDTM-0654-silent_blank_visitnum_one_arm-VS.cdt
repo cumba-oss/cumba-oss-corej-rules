@@ -1,0 +1,28 @@
+#!RuleTest
+#test COREJ-SDTM-0654 expect=noViolation domain=VS
+#note "Rule round 2026-11-01 close fold: S1-001 and S1-002 are on arm A; their records without a VISITNUM give days 1 and 2 - an unplanned record has no visit, so the blank VISITNUM rows form no group -> silent. Visit 2 agrees at day 8."
+#library-ref standard=sdtmig version=3-4
+dataset VS
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col VSSEQ type=Num
+col VSTESTCD type=Char
+col VISITNUM type=Num
+col VISITDY  type=Num
+---
+S1 | VS | S1-001 | 1 | SYSBP |  | 1
+S1 | VS | S1-002 | 2 | SYSBP |  | 2
+S1 | VS | S1-001 | 3 | SYSBP | 2 | 8
+S1 | VS | S1-002 | 4 | SYSBP | 2 | 8
+---
+
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col ARMCD   type=Char
+---
+S1 | DM | S1-001 | A
+S1 | DM | S1-002 | A
+---

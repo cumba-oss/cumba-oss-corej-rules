@@ -1,0 +1,26 @@
+#!RuleTest
+#test COREJ-SDTM-0654 expect=violation domain=VS
+#note "Rule round 2026-11-01 close fold: DM carries no ARMCD column (a constant blank): every subject is in the one blank arm, so S1-001 and S1-002 give visit 2 days 8 and 9 -> both records (a tie has no majority)."
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 2
+dataset VS
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col VSSEQ type=Num
+col VSTESTCD type=Char
+col VISITNUM type=Num
+col VISITDY  type=Num
+---
+S1 | VS | S1-001 | 1 | SYSBP | 2 | 8
+S1 | VS | S1-002 | 2 | SYSBP | 2 | 9
+---
+
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+---
+S1 | DM | S1-001
+S1 | DM | S1-002
+---

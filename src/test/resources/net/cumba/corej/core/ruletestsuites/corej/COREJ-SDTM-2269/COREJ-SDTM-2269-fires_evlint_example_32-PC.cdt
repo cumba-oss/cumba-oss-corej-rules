@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SDTM-2269 expect=violation domain=PC
+#note "Rule round 2026-11-01 close fold (L5): SDTMIG 3.2's PCEVLINT example -P2H (p. 214:73) is not an ISO 8601 duration (an hour needs the T designator) -> one finding at 3.2; -PT2H, the 3.3 / 3.4 spelling, is silent. The rule governs over the example (Q71): a pinned reporter."
+#library-ref standard=sdtmig version=3-2
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset PC class="FINDINGS" label="Pharmacokinetics Concentrations"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col PCSEQ type=Num
+col PCTESTCD type=Char
+col PCTPT type=Char
+col PCEVLINT type=Char
+---
+S1 | PC | S1-01 | 1 | DRUGA | 2 H | -P2H
+S1 | PC | S1-01 | 2 | DRUGA | 2 H | -PT2H
+---

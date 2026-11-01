@@ -30,29 +30,27 @@ Source:
   Variable: "LBSTRESN"
   Plain_Text: "Where LBSTRESC holds a numeric value, LBSTRESN should be populated."
   Severity: "Warning"
-  Rationale: "No LB candidate carries this sentence (the sweep stated only the converse,\
-    \ R-LB-013); under Q99 the cell states it and it gets an entry. Fix pass 3 (lane\
-    \ F3B, 2026-10-09; review R10b L1): false — is_numeric is not a strict decimal\
-    \ test. It answers true for any text Double.parseDouble reads as a finite number\
-    \ (Primitives.isNumericCell / isParsableNumber at the pinned engine; NaN and Infinity\
-    \ are rejected), so a leading sign (\"+1\"), an exponent (\"1e3\"), a bare point\
-    \ (\"1.\", \".5\"), surrounding spaces (\" 5 \") and a Java type suffix (\"5d\"\
-    ) all read as numbers; the spec's \"strict decimal scan\" (l. 891) and the engine's\
-    \ own comment beside the registration say otherwise and are wrong. What stays\
-    \ true: an inequality such as \"<4,000\" or \"<1.71\" and a censored \"BLQ\" (§\
-    4.5.1.3 Example 1 rows 6, 11, 12) are not numbers and are not reported; neither\
-    \ is the IG's standardized dipstick form \"2+\" / \"1+\" (§4.5.1.3 row 5), because\
-    \ a trailing sign does not parse. A dipstick grade standardized as \"+1\" does\
-    \ parse, as the number 1, and is reported with LBSTRESN empty. That is kept, for\
-    \ this reason: the IG's own standard form for a dipstick grade is the trailing-sign\
-    \ \"N+\" (3.3/3.4 standardize \"++\" to \"2+\"), so \"+1\" in LBSTRESC is either\
-    \ the number 1, which the cell then asks to see in LBSTRESN, or an ordinal grade\
-    \ written in a form the IG does not use; a WARNING asking which is the right prompt,\
-    \ and it never fires on the IG's own representation. LBSTRESN is the SUBJECT,\
-    \ read ungated with Message folded (2-1); it is Core Exp. The IG's own LB Example\
-    \ 1 fails it in every version: the urine pH row (3.4 row 14, p. 247:131; 3.3 and\
-    \ 3.2 row 8, p. 198:88 and p. 185:37/186:17) carries LBSTRESC = \"7.5\" with LBSTRESN\
-    \ empty, confirmed on the 3.4 render."
+  Rationale: "No LB candidate carries this sentence; under Q99 the cell states it\
+    \ and it gets an entry. It answers true for any text Double.parseDouble reads\
+    \ as a finite number (Primitives.isNumericCell / isParsableNumber at the pinned\
+    \ engine; NaN and Infinity are rejected), so a leading sign (\"+1\"), an exponent\
+    \ (\"1e3\"), a bare point (\"1.\", \".5\"), surrounding spaces (\" 5 \") and a\
+    \ Java type suffix (\"5d\") all read as numbers; the spec's \"strict decimal scan\"\
+    \ (l. 891) and the engine's own comment beside the registration say otherwise\
+    \ and are wrong. What stays true: an inequality such as \"<4,000\" or \"<1.71\"\
+    \ and a censored \"BLQ\" (§4.5.1.3 Example 1 rows 6, 11, 12) are not numbers and\
+    \ are not reported; neither is the IG's standardized dipstick form \"2+\" / \"\
+    1+\" (§4.5.1.3 row 5), because a trailing sign does not parse. A dipstick grade\
+    \ standardized as \"+1\" does parse, as the number 1, and is reported with LBSTRESN\
+    \ empty. That is kept, for this reason: the IG's own standard form for a dipstick\
+    \ grade is the trailing-sign \"N+\" (3.3/3.4 standardize \"++\" to \"2+\"), so\
+    \ \"+1\" in LBSTRESC is either the number 1, which the cell then asks to see in\
+    \ LBSTRESN, or an ordinal grade written in a form the IG does not use; a WARNING\
+    \ asking which is the right prompt, and it never fires on the IG's own representation.\
+    \ LBSTRESN is the SUBJECT, read ungated with Message folded (2-1); it is Core\
+    \ Exp. The IG's own LB Example 1 fails it in every version: the urine pH row (3.4\
+    \ row 14, p. 247:131; 3.3 and 3.2 row 8, p. 198:88 and p. 185:37/186:17) carries\
+    \ LBSTRESC = \"7.5\" with LBSTRESN empty, confirmed on the 3.4 render."
 Standards:
 - Organization: "COREJ"
   Standards:

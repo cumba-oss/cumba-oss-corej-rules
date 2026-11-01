@@ -39,24 +39,22 @@ Source:
     \ 2). DOMAIN is constant in one dataset and not a key. The converse is COREJ-SDTM-0576\
     \ (R-5.25). Walked: Example 5 (1 ⇒ AM, 2 ⇒ PM for all three subjects; no VISITNUM,\
     \ no ECTPTREF) — consistent; Example 6 has no ECTPTNUM — SKIPPED; no finding,\
-    \ all versions. Fix pass 3 (lane F3B, 2026-10-09; probe P22-2, measured): keep_missings=true,\
-    \ mirroring lane F2's EX fix (COREJ-SDTM-0493–0495, review R9b M1). Without it\
-    \ the engine's grouping default drops every record whose key carries an empty\
-    \ member (operator-examples.md D.2: a blank key component drops its group), so\
-    \ an EC whose time-point records carry an empty ECTPTREF, or an empty VISITNUM\
-    \ on unscheduled records, was never tested — P22-2 measured it (0575/ref_blank_dropped,\
-    \ 0575/all_blank_ref: 0 findings where the EX mirror reports the row). With the\
-    \ kwarg each empty value keys a group of its own, so records sharing an empty\
-    \ ECTPTREF (or VISITNUM) and the same ECTPTNUM are compared like any others; an\
-    \ absent key column is still dropped from the key. The row guard not empty(ECTPTNUM)\
-    \ the Check already carries is what makes the kwarg safe: keep_missings=true applies\
-    \ to every key member, the essential one included, so without the guard all records\
-    \ with an empty ECTPTNUM would pool into one group and be reported against each\
-    \ other (the F2 finding on 0493). The Description now says that an empty key value\
-    \ counts as a value. Walked again: Example 5 (3.2/3.3/3.4; no VISITNUM, no ECTPTREF\
-    \ column — both dropped, as before) — 1 ⇒ AM, 2 ⇒ PM for all three subjects, consistent,\
-    \ silent; Example 6 — no ECTPTNUM, SKIPPED; no other EC table carries ECTPT or\
-    \ ECTPTNUM. No finding before or after."
+    \ all versions. Without it the engine's grouping default drops every record whose\
+    \ key carries an empty member (operator-examples.md D.2: a blank key component\
+    \ drops its group), so an EC whose time-point records carry an empty ECTPTREF,\
+    \ or an empty VISITNUM on unscheduled records, was never tested — P22-2 measured\
+    \ it (0575/ref_blank_dropped, 0575/all_blank_ref: 0 findings where the EX mirror\
+    \ reports the row). With the kwarg each empty value keys a group of its own, so\
+    \ records sharing an empty ECTPTREF (or VISITNUM) and the same ECTPTNUM are compared\
+    \ like any others; an absent key column is still dropped from the key. The row\
+    \ guard not empty(ECTPTNUM) the Check already carries is what makes the kwarg\
+    \ safe: keep_missings=true applies to every key member, the essential one included,\
+    \ so without the guard all records with an empty ECTPTNUM would pool into one\
+    \ group and be reported against each other (the F2 finding on 0493). The Description\
+    \ now says that an empty key value counts as a value. Walked again: Example 5\
+    \ (3.2/3.3/3.4; no VISITNUM, no ECTPTREF column — both dropped, as before) — 1\
+    \ ⇒ AM, 2 ⇒ PM for all three subjects, consistent, silent; Example 6 — no ECTPTNUM,\
+    \ SKIPPED; no other EC table carries ECTPT or ECTPTNUM. No finding before or after."
 Standards:
 - Organization: "COREJ"
   Standards:

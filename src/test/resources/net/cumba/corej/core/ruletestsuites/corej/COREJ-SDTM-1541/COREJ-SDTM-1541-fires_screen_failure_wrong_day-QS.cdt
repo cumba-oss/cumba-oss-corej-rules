@@ -1,0 +1,43 @@
+#!RuleTest
+#test COREJ-SDTM-1541 expect=violation domain=QS
+#note "Rule round 2026-11-01 close fold: S1-003 is a screen failure (ARMCD blank, ARMNRS SCREEN FAILURE) at visit 1 on day -5, a day TV plans for visit 1 for no arm -> one finding; the per-visit fallback still judges the record."
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 1
+dataset QS
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col QSSEQ type=Num
+col QSTESTCD type=Char
+col VISITNUM type=Num
+col VISITDY  type=Num
+---
+S1 | QS | S1-001 | 1 | Q1 | 2 | 8
+S1 | QS | S1-003 | 2 | Q1 | 1 | -5
+---
+
+dataset TV class="TRIAL DESIGN" label="Trial Visits"
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col VISITNUM type=Num
+col VISIT    type=Char
+col VISITDY  type=Num
+col ARMCD    type=Char
+---
+S1 | TV | 1 | SCREENING | -7 | A
+S1 | TV | 1 | SCREENING | -7 | B
+S1 | TV | 2 | VISIT 2   | 8  | A
+S1 | TV | 2 | VISIT 2   | 15 | B
+S1 | TV | 3 | FOLLOW-UP | 30 |
+---
+
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col ARMCD   type=Char
+col ARMNRS  type=Char
+---
+S1 | DM | S1-001 | A | 
+S1 | DM | S1-003 |  | SCREEN FAILURE
+---

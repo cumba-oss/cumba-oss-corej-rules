@@ -127,7 +127,10 @@ class WildcardUniversalAbsenceLintTest
     // 182 -> 183 (PACK K rule round 2026-11-01 G13.1): COREJ-ADAM-0251's PARCATy / PARCATyN gate
     // became var_exists tests per pair (the truncated two-digit PARCAyN joined), each disjunct
     // anchored on the positive var_exists of both members (the assertion above stayed green).
-    private static final int EXPECTED_PRESENCE_TEMPLATE_RULES = 183; // 140 -> 170, COREJ landing
+    // 183 -> 184 (rule round 2026-11-01 close fold, batch-5 review M2): COREJ-ADAM-0254 restored
+    // (its trigger is column presence, which the parent fold cannot express); it anchors on the
+    // positive var_exists("CRITyFL") (the assertion above stayed green).
+    private static final int EXPECTED_PRESENCE_TEMPLATE_RULES = 184; // 140 -> 170, COREJ landing
                                                                      // 2026-10-25: 30 COREJ
                                                                      // presence-template rules
 

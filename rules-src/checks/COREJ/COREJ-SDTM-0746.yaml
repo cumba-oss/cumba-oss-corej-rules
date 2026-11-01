@@ -47,15 +47,13 @@ Source:
     \ derives from them — a non-zero integer."
   Severity: "Error"
   Rationale: "The IG states the algorithm as an equality with a worked formula; the\
-    \ engine's dy() is that formula, so zero and non-integer values fail as a consequence\
-    \ (the sweep's integrality and no-day-0 arms, R-LB-035). Keyed to DM on USUBJID\
-    \ (REQ-4); skips without DM (S3). LB's own cell carries two rungs for one check:\
-    \ \"must be relative to the sponsor-defined RFSTDTC\" and \"This formula should\
-    \ be consistent across the submission\"; a value that differs from dy() may break\
-    \ either, and the check cannot tell which, so the weaker rung governs (Q20 (c))\
-    \ — the same reading as §4.4.4's formula-plus-should (AE 0082, R6 H2). Fix pass\
-    \ 3: the completeness gates read the date portion — is_complete_date_part, not\
-    \ is_complete_date. dy() reads only the first ten characters of each date (StudyDay.studyDay\
+    \ engine's dy() is that formula, so zero and non-integer values fail as a consequence.\
+    \ Keyed to DM on USUBJID (REQ-4); skips without DM (S3). LB's own cell carries\
+    \ two rungs for one check: \"must be relative to the sponsor-defined RFSTDTC\"\
+    \ and \"This formula should be consistent across the submission\"; a value that\
+    \ differs from dy() may break either, and the check cannot tell which, so the\
+    \ weaker rung governs (Q20 (c)) — the same reading as §4.4.4's formula-plus-should\
+    \ (AE 0082, R6 H2). dy() reads only the first ten characters of each date (StudyDay.studyDay\
     \ at the pinned engine), and is_complete_date_part is exactly the test that those\
     \ ten characters are a complete calendar date (CalendarDates.isCompleteDatePart),\
     \ so the gate now admits every value whose study day the algorithm can compute\

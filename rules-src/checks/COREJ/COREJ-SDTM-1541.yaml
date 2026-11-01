@@ -2,8 +2,11 @@ Core:
   Id: "COREJ-SDTM-1541"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when VISITNUM is a visit of the Trial Visits dataset\
-  \ and VISITDY matches the VISITDY of no Trial Visits record for that VISITNUM."
+Description: "Raise an error when VISITDY is populated on a record whose VISITNUM\
+  \ is a visit of the Trial Visits (TV) dataset, and VISITDY is the VISITDY of no\
+  \ TV record of that visit for the subject's planned arm (DM.ARMCD) or with a blank\
+  \ ARMCD; where TV schedules the visit for no record of the subject's arm, when VISITDY\
+  \ is the VISITDY of none of the visit's TV records."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -20,8 +23,6 @@ Requirements:
     - "VISITDY"
     - "TV.VISITNUM"
     - "TV.VISITDY"
-    - "DM.ARMCD"
-    - "TV.ARMCD"
     All_Or_None:
     - - "USUBJID"
       - "DM.USUBJID"
@@ -39,30 +40,47 @@ Bindings:
   expression: "distinct(VISITDY, domain=\"TV\", group=[DM.ARMCD, VISITNUM])"
 - name: "$tv_visitdy_all_arms"
   expression: "distinct(VISITDY, domain=\"TV\", group=[VISITNUM], filter=(empty(ARMCD)))"
+- name: "$tv_visitdy_visit"
+  expression: "distinct(VISITDY, domain=\"TV\", group=[VISITNUM])"
 Check:
   expression: >-
     not empty(VISITDY) and VISITNUM in $tv_visitnum and VISITDY not in $tv_visitdy_arm and VISITDY
-    not in $tv_visitdy_all_arms
+    not in $tv_visitdy_all_arms and (count($tv_visitdy_arm) > 0 or VISITDY not in $tv_visitdy_visit)
 Outcome:
-  Message: "VISITDY matches the VISITDY of no Trial Visits (TV) record for this VISITNUM;\
-    \ for planned visits, values of VISIT, VISITNUM and VISITDY must be those defined\
-    \ in the Trial Visits dataset."
+  Message: "VISITDY is not a planned day the Trial Visits (TV) dataset gives this\
+    \ VISITNUM for the subject's planned arm; for planned visits, values of VISIT,\
+    \ VISITNUM and VISITDY must be those defined in the Trial Visits dataset."
 Source:
   Domain: "ALL except TV, AG, PE, PR"
   Variable: "VISITDY"
-  Plain_Text: "Where a record's VISITNUM is a planned visit of the Trial Visits dataset,\
-    \ its VISITDY is the planned day TV gives that visit for the subject's planned\
-    \ arm (DM.ARMCD), or for every arm on a TV record whose ARMCD is blank."
+  Plain_Text: "On a record whose VISITNUM is a planned visit in the Trial Visits (TV)\
+    \ dataset, a populated VISITDY must be a day TV plans for that visit: on a TV\
+    \ record for the subject's planned arm (DM.ARMCD), on a TV record whose ARMCD\
+    \ is blank (a schedule independent of arm), or — for a subject whose arm TV does\
+    \ not schedule at that visit, such as a screen failure or a subject never assigned\
+    \ to an arm — on any TV record of the visit."
   Severity: "Error"
   Rationale: "A planned visit's day is a design fact recorded once, in TV. Planned\
-    \ is read as VISITNUM present in TV (the source's reading). TV may give one visit\
-    \ different days per arm, so the record's day is tested against the set of the\
-    \ visit's planned days — the source's per-row != would fire on a conforming arm-specific\
-    \ day. EG and VS keep their own visit-day entries (COREJ-SDTM-0873, 0654, a different\
-    \ test) and are reached here. The per-domain instances COREJ-SDTM-1108, COREJ-SDTM-0817,\
-    \ COREJ-SDTM-1039 keep their own rules and are related, not retired (each states\
-    \ the constraint for its domain with its own cell); their domains are excluded\
-    \ here. Roles: VISITDY the SUBJECT; VISITNUM a KEY; TV's columns OPERANDs (2-2)."
+    \ is read as VISITNUM present in TV. TV holds one record per planned visit per\
+    \ arm where the schedule differs by arm, and a record with a blank ARMCD for a\
+    \ visit planned independently of arm (TV Assumption 1, SDTMIG 3.4 p. 408:48–55),\
+    \ so the record's day is looked up for the subject's planned arm, read through\
+    \ the DM join ($tv_visitdy_arm, grouped on [DM.ARMCD, VISITNUM]), and on the visit's\
+    \ blank-arm records ($tv_visitdy_all_arms). A subject whose arm has no TV record\
+    \ at that visit — a screen failure or a subject never assigned (SCRNFAIL / NOTASSGN\
+    \ in SDTMIG 3.2 and 3.3, a blank ARMCD in 3.4) — has no arm group; its day is\
+    \ judged against every planned day of the visit ($tv_visitdy_visit), so a state\
+    \ the IG allows is never reported against another arm's schedule. An absent TV.ARMCD\
+    \ or DM.ARMCD is a constant blank: the arm then keys nothing, and the day is judged\
+    \ against the visit's planned days. not empty(VISITDY) keeps an unpopulated planned\
+    \ day from being compared. The grouped distinct reads TV without merging it, so\
+    \ a record yields one finding however many arms TV lists. Skips without TV or\
+    \ DM. EG and VS keep their own visit-day entries (COREJ-SDTM-0873, 0654, a different\
+    \ test) and are reached here; the per-domain instances COREJ-SDTM-1108, 0817,\
+    \ 1039 keep their own rules and are related, not retired, and their domains are\
+    \ excluded here. Roles: VISITDY the SUBJECT; VISITNUM a KEY; DM.ARMCD and TV.ARMCD\
+    \ KEYs of the arm lookup, verdict 1 (absent = a constant blank); TV's VISITNUM\
+    \ and VISITDY OPERANDs, gated."
 Standards:
 - Organization: "COREJ"
   Standards:

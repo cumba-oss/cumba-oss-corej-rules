@@ -139,7 +139,9 @@ class CaseFoldedNameTestCensusTest
     // store-generated SHAPE and FORM patterns (one rule, two sites).
     // 161 -> 167 (round 2026-11-01 G12): COREJ-SDTM-2266 (Findings flag dispatch), 2267 / 2268 /
     // 2269 (duration dispatch), 2270 (the --DTC suffix test) and COREJ-SEND-3938 (TSVAL series).
-    private static final int EXPECTED_FOLDED_RULES = 167; // 121 -> 148, COREJ landing 2026-10-26:
+    // 167 -> 168 (round 2026-11-01 close fold, BACKLOG L1): COREJ-SDTM-2295 (the COVAL series,
+    // one upper(varname()) =~ site).
+    private static final int EXPECTED_FOLDED_RULES = 168; // 121 -> 148, COREJ landing 2026-10-26:
                                                           // +27, all COREJ rules (121 holds
                                                           // without COREJ, gate at cf1f77c8)
 
@@ -161,7 +163,9 @@ class CaseFoldedNameTestCensusTest
     // 281 -> 283 (round 2026-11-01 G11.3): COREJ-ADAM-0068's two upper(varname()) =~ tests.
     // 283 -> 293 (round 2026-11-01 G12): the six rules above, +10 name-test sites (measured by
     // run).
-    private static final int EXPECTED_FOLDED_SITES = 293; // 221 -> 267, COREJ landing 2026-10-26:
+    // 293 -> 294 (round 2026-11-01 close fold): COREJ-SDTM-2295 (+1 site; folded literals 294 +
+    // 330 = 624).
+    private static final int EXPECTED_FOLDED_SITES = 294; // 221 -> 267, COREJ landing 2026-10-26:
                                                           // +46 sites, all in COREJ rules
 
     // 2026-10-16 (PLAN-ct-class-exemption-data-rules C9): +4 rules — FDA/PMDA-CT2001 / -CT2002
