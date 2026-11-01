@@ -1,0 +1,13 @@
+#!RuleTest
+#test CDISC-CG0309 expect=noViolation domain=APMH
+#note "PACK K rule round batch-2 review L3 (2026-11-01): a blank DOMAIN is CDISC-CG0413-A's finding (the dataset name does not begin with the DOMAIN value), so CG0309 judges only a populated DOMAIN (not empty(DOMAIN), as CDISC-CG0308). Row 2's DOMAIN is blank -> no finding here; the ungated len(DOMAIN) != 4 reported it."
+dataset APMH label="Associated Persons Medical History"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col APID     type=Char label="Associated Persons Identifier"
+col MHSEQ    type=Num  label="Sequence Number"
+col MHTERM   type=Char label="Reported Term for the Medical History"
+---
+CDISCPILOT01 | APMH | AP-701-1015 | 1 | ASTHMA
+CDISCPILOT01 |      | AP-701-1023 | 2 | ECZEMA
+---

@@ -2,8 +2,9 @@ Core:
   Id: "CDISC-CG0309"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when the DOMAIN value length of an Associated Persons\
-  \ (AP--) dataset is not equal to 4 characters."
+Description: "Raise an error when a record's DOMAIN value in an Associated Persons\
+  \ (AP--) dataset is not 4 characters long; a blank DOMAIN is CDISC-CG0413-A's finding\
+  \ (the dataset name does not begin with the DOMAIN value)."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -13,7 +14,7 @@ Scope:
     - "APRELSUB"
 Check:
   expression: >-
-    len(DOMAIN) != 4
+    not empty(DOMAIN) and len(DOMAIN) != 4
 Outcome:
   Message: "AP-- DOMAIN value length is not equal to 4."
 Source:

@@ -1144,5 +1144,5 @@ OverlayDataTable table = CdtLoader.loadResource(
 OverlayDataTable table = CdtLoader.parse(content, "sourceName");
 ```
 
-The loader returns `net.cumba.datatable.impl.support.OverlayDataTable` (from `cumba-datatable-impl`) and
+The loader returns `net.cumba.datatable.view.OverlayDataTable` (from `cumba-datatable`, the API jar, since MQ13) and
 needs nothing beyond that.
