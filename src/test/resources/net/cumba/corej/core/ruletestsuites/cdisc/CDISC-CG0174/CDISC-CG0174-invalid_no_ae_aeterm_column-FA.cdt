@@ -1,0 +1,34 @@
+#!RuleTest
+#test CDISC-CG0174 expect=violation domain=FA
+#note "PLAN-absent-column-referential-targets VS3 (verdict 1, alternative membership): CDISC-CG0174-invalid-FA-1.cdt with AE.AETERM dropped. The absent operand makes its `!=` arm true and the rule reduces to the remaining alternative(s): a record matching none of them still fires (violation, as the source scenario)."
+dataset FA label="Findings About"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col FASEQ type=Char label="Sequence Number"
+col FAOBJ type=Char label="Object of the Observation"
+---
+CDISCPILOT01 | FA | 01-701-1015 | 1 | ASPIRIN
+---
+
+dataset AE label="Adverse Events"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col AESEQ type=Num label="Sequence Number"
+col AEDECOD type=Char label="Dictionary-Derived Term"
+---
+CDISCPILOT01 | AE | 01-701-1015 | 1 | HEADACHE
+---
+
+dataset RELREC label="Related Records"
+col STUDYID type=Char label="Study Identifier"
+col RDOMAIN type=Char label="Related Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col IDVAR type=Char label="Identifying Variable"
+col IDVARVAL type=Char label="Identifying Variable Value"
+col RELID type=Char label="Relationship Identifier"
+---
+CDISCPILOT01 | AE | 01-701-1015 | AESEQ | 1 | R1
+CDISCPILOT01 | FA | 01-701-1015 | FASEQ | 1 | R1
+---

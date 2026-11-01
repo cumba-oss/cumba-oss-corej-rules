@@ -1,0 +1,38 @@
+#!RuleTest
+#test CDISC-CG0174 expect=violation domain=FAMH
+#note "PLAN-absent-column-referential-targets VS3 (verdict 1, alternative membership): CDISC-CG0174-invalid_split_fa_dataset_level_link-FAMH.cdt with MH.MHTERM dropped. The absent operand makes its `!=` arm true and the rule reduces to the remaining alternative(s): a record matching none of them still fires (violation, as the source scenario)."
+dataset FAMH label="Findings About Medical History"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col FASEQ type=Char label="Sequence Number"
+col FALNKID type=Char label="Link ID"
+col FAOBJ type=Char label="Object of the Observation"
+---
+S1 | FA | U1 | 1 | L1 | RASH
+S1 | FA | U2 | 1 | L1 | NAUSEA
+---
+
+dataset MH label="Medical History"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col MHSEQ type=Num label="Sequence Number"
+col MHLNKID type=Char label="Link ID"
+col MHDECOD type=Char label="Dictionary-Derived Term"
+---
+S1 | MH | U1 | 1 | L1 | HEADACHE
+S1 | MH | U2 | 1 | L1 | NAUSEA
+---
+
+dataset RELREC label="Related Records"
+col STUDYID type=Char label="Study Identifier"
+col RDOMAIN type=Char label="Related Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col IDVAR type=Char label="Identifying Variable"
+col IDVARVAL type=Char label="Identifying Variable Value"
+col RELID type=Char label="Relationship Identifier"
+---
+S1 | FAMH |  | FALNKID |  | R1
+S1 | MH |  | MHLNKID |  | R1
+---
