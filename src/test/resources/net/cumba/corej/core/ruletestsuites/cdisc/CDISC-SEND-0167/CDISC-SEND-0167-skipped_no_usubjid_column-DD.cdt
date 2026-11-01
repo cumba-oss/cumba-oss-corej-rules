@@ -1,0 +1,30 @@
+#!RuleTest
+#test CDISC-SEND-0167 expect=skipped domain=DD
+#note "Rule round 2026-11-01 close, scenario sufficiency (step 2): the skipped case for the rule's Requirements.Variables.All gate [USUBJID]: CDISC-SEND-0167-invalid_scheduled_sacrifice-DD.cdt with DD.USUBJID dropped. Red first: with the gate removed the rule ran."
+#library standard=sendig version=3-0
+dataset DD label="Death Diagnosis"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col DDSEQ    type=Num  label="Sequence Number"
+col DDTESTCD type=Char label="Death Diagnosis Short Name"
+col DDTEST   type=Char label="Death Diagnosis Test Name"
+col DDORRES  type=Char label="Result or Finding in Original Units"
+---
+S1 | DD | 1 | GROSSPATH | Gross Pathology | NO VISIBLE LESIONS
+S1 | DD | 2 | MICROPATH | Microscopic Pathology | HEPATOCELLULAR NECROSIS
+S1 | DD | 3 | CAUSDTH | Cause of Death | UNDETERMINED
+S1 | DD | 1 | CAUSDTH | Cause of Death | MORIBUND
+---
+
+dataset DS label="Disposition"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col DSSEQ   type=Num  label="Sequence Number"
+col DSTERM  type=Char label="Reported Term for the Disposition Event"
+col DSDECOD type=Char label="Standardized Disposition Term"
+col DSSTDTC type=Char label="Start Date/Time of Disposition Event"
+---
+S1 | DS | 001 | 1 | Terminal sacrifice | TERMINAL SACRIFICE | 2020-03-30
+S1 | DS | 002 | 1 | Found dead         | FOUND DEAD         | 2020-03-12
+---

@@ -1,0 +1,28 @@
+#!RuleTest
+#test CDISC-CG0215 expect=noViolation domain=SV
+#note "Rule round 2026-11-01 close, scenario sufficiency (step 2): the rule had no silent case. CDISC-CG0215-violation_svpresp_decides-SV.cdt with TV gaining the planned visit 99 / WEEK 99: row 2 is pre-specified and its VISIT 'WEEK 99' is in TV, row 3 (SVPRESP blank) is unplanned and exempt -> no finding."
+#library standard=sdtmig version=3-3
+dataset SV label="Subject Visits"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col SVSEQ    type=Num  label="Sequence Number"
+col VISITNUM type=Num  label="Visit Number"
+col VISIT    type=Char label="Visit Name"
+col SVPRESP  type=Char label="Pre-Specified"
+---
+CDISCPILOT01 | SV | 01-701-1015 | 1 | 2 | BASELINE | Y
+CDISCPILOT01 | SV | 01-701-1015 | 2 | 99 | WEEK 99 | Y
+CDISCPILOT01 | SV | 01-701-1015 | 3 | 98 | WEEK 98 | 
+---
+
+dataset TV label="Trial Visits"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col VISITNUM type=Num  label="Visit Number"
+col VISIT    type=Char label="Visit Name"
+---
+CDISCPILOT01 | TV | 1 | SCREENING
+CDISCPILOT01 | TV | 2 | BASELINE
+CDISCPILOT01 | TV | 99 | WEEK 99
+---
