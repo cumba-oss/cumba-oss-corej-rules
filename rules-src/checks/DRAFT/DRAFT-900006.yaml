@@ -3,7 +3,9 @@ Core:
   Status: "Draft"
   Version: "1"
 Description: "Raise an error when TSVCDREF and TSVAL are populated (a controlled-terminology\
-  \ value is referenced) but TSVALCD is empty or not present in dataset."
+  \ value is referenced) but TSVALCD is empty or not present in dataset; a TSVCDREF\
+  \ that names a format standard (ISO 8601, ISO 21090) is exempt - it has no code\
+  \ to give (SDTMIG 3.4 TS Example 1, Assumption 11)."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -16,7 +18,8 @@ Requirements:
     - "TSVAL"
 Check:
   expression: >-
-    not empty(TSVCDREF) and not empty(TSVAL) and empty(TSVALCD)
+    not empty(TSVCDREF) and not empty(TSVAL) and empty(TSVALCD) and upper(TSVCDREF) not in
+    ["ISO 8601", "ISO 21090"]
 Outcome:
   Message: "TSVAL references controlled terminology (TSVCDREF is populated) but TSVALCD\
     \ is empty or not present in dataset."

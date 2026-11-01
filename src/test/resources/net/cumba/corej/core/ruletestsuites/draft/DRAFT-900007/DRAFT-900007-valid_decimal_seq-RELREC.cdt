@@ -1,0 +1,16 @@
+#!RuleTest
+#test DRAFT-900007 expect=noViolation domain=RELREC
+#note "PACK K rule round G9.2 (R-88, owner: 'fix them if it's cheap'): --SEQ may be any valid number, decimals included (SDTMIG 3.4 RELREC / --SEQ notes, p. 308), so IDVARVAL 1.5 for an AESEQ link is valid; the integer test reported it. The rule now asks only that the value be numeric."
+#library standard=sdtmig version=3-4
+#library dataset-class RELREC RELATIONSHIP
+dataset RELREC label="Related Records"
+col STUDYID  type=Char label="Study Identifier"
+col RDOMAIN  type=Char label="Related Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col IDVAR    type=Char label="Identifying Variable"
+col IDVARVAL type=Char label="Identifying Variable Value"
+col RELID    type=Char label="Relationship Identifier"
+---
+CDISCPILOT01 | AE | 01-701-1015 | AESEQ | 1.5 | R1
+CDISCPILOT01 | CM | 01-701-1015 | CMSEQ | 2   | R1
+---

@@ -85,8 +85,10 @@ class AuthoredRuleCompositionTest
     // rounded down to the hundred.
     // PMDA 3_286 -> 3_281 (PACK K rule round 2026-11-01 G3.4): PMDA-SD2248-A parked, five SDTMIG
     // PMDA packages; the G3.1 / G3.2 version splits move none. 3 281 PMDA entries measured.
+    // DRAFT 75 -> 69 (same round, G9.3): DRAFT-110004 drops its seven SENDIG bindings (SENDIG
+    // defines no --DY / --STDY in Events / Interventions). 69 DRAFT entries measured.
     private static final Map<String, Integer> MIN_PER_FAMILY = Map.of("CDISC", 4_800, "FDA", 4_400,
-            "PMDA", 3_281, "DRAFT", 75, "COREJ", 5_300);
+            "PMDA", 3_281, "DRAFT", 69, "COREJ", 5_300);
 
     @Test
     void everyRuleComposesToItsPackagedNodeInEveryPackage() throws IOException
