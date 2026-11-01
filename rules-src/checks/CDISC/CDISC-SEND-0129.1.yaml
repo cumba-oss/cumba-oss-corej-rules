@@ -7,9 +7,10 @@ Description: "Raise an error when the SESTDTC variable is populated (not blank o
   \ Origin (Type) (collected: Collected, the Define-XML 2.0 terms CRF and eDT, or\
   \ the SENDIG origin term COLLECTED, each accepted whatever the document's Define-XML\
   \ version; the SENDIG terms DERIVED and OTHER are not collected, and NOT AVAILABLE,\
-  \ like the Define-XML 2.1 term Not Available, owes no method) but has no derivation\
-  \ Method, at the variable level or, when the variable level carries no origin, for\
-  \ a value-level entry without a method."
+  \ like the Define-XML 2.1 term Not Available, owes no method) but has neither a\
+  \ comment (SENDIG SE Assumption 3: explained in the Comments column of the data\
+  \ definition file) nor a derivation Method, at the variable level or, when the variable\
+  \ level carries no origin, for a value-level entry without a method."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -22,14 +23,14 @@ Bindings:
 Check:
   expression: >-
     equalsIgnoreCase(varname(), "SESTDTC") and not empty(var_name("DEFINE")) and not
-    var_is_empty(varname()) and var_has_method("DEFINE") == false and (not
-    empty(var_origin_type("DEFINE")) and var_origin_type("DEFINE") not in ["Collected", "CRF",
-    "eDT", "COLLECTED", "NOT AVAILABLE", "Not Available"] and var_vlm_has_method("DEFINE") != true
-    or empty(var_origin_type("DEFINE")) and not contains_all($method_not_owed,
-    var_vlm_origin_types_without_method("DEFINE")))
+    var_is_empty(varname()) and var_has_method("DEFINE") == false and var_has_comment("DEFINE") ==
+    false and var_vlm_has_comment("DEFINE") != true and (not empty(var_origin_type("DEFINE")) and
+    var_origin_type("DEFINE") not in ["Collected", "CRF", "eDT", "COLLECTED", "NOT AVAILABLE",
+    "Not Available"] and var_vlm_has_method("DEFINE") != true or empty(var_origin_type("DEFINE"))
+    and not contains_all($method_not_owed, var_vlm_origin_types_without_method("DEFINE")))
 Outcome:
-  Message: "SESTDTC has no method explaining how the Element start date/time was determined\
-    \ in the Define-XML document."
+  Message: "SESTDTC has neither a comment nor a method explaining how the Element\
+    \ start date/time was determined in the Define-XML document."
 Source:
   Class: "SPC"
   Domain: "SE"
