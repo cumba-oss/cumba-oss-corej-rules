@@ -4,7 +4,7 @@ Core:
   Version: "1"
 Description: "Raise an error when VS records of one subject (USUBJID) with the same\
   \ VISITNUM do not all carry the same VISITDY."
-Executability: "Partially Executable - Possible Underreporting"
+Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
@@ -15,9 +15,19 @@ Requirements:
     - "VISITDY"
     - "VISITNUM"
     - "USUBJID"
+    - "DM.ARMCD"
+    All_Or_None:
+    - - "USUBJID"
+      - "DM.USUBJID"
+  Datasets:
+  - "DM"
+Match_Datasets:
+- Name: "DM"
+  Keys:
+  - "USUBJID"
 Check:
   expression: >-
-    not empty(VISITNUM) and is_inconsistent_across_dataset(VISITDY, keys=[USUBJID, VISITNUM])
+    not empty(VISITNUM) and is_inconsistent_across_dataset(VISITDY, keys=[VISITNUM, DM.ARMCD])
 Outcome:
   Message: "VISITDY differs between this subject's VS records that share the same\
     \ VISITNUM; VISITDY is the planned study day of the visit, so one visit of a subject\
@@ -26,7 +36,8 @@ Source:
   Class: "Findings"
   Domain: "VS"
   Variable: "VISITDY"
-  Plain_Text: "A subject's VS records that share VISITNUM must carry the same VISITDY."
+  Plain_Text: "The VS records of the subjects of one planned arm (DM.ARMCD) that share\
+    \ VISITNUM must carry the same VISITDY (a subject's own records included)."
   Severity: "Error"
   Rationale: "VISITDY is the planned day of the visit: a property of the visit, not\
     \ of the record. Two planned days for one visit number mean the schedule was mapped\

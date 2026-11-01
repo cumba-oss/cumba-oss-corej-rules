@@ -1,0 +1,47 @@
+#!RuleTest
+#test COREJ-SDTM-1108 expect=noViolation domain=AG
+#note "PACK K rule round G11.2 (arm-aware, P2 design): S1-001 is on arm A, S1-002 on arm B (DM.ARMCD). Each subject's visit-2 day is its own arm's TV day (8 / 15), visit 1 is -7 on both arms, visit 3 is scheduled only on a blank-ARMCD TV row (an arm-independent schedule, SDTMIG TV Assumption 1) and day 30 holds for every arm, visit 2.1 is unplanned (not in TV) and an empty VISITDY is not compared -> no finding."
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 0
+dataset AG
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col AGSEQ    type=Num
+col AGTRT type=Char
+col VISITNUM type=Num
+col VISITDY  type=Num
+---
+S1 | AG | S1-001 | 1 | GRASS | 1 | -7
+S1 | AG | S1-001 | 2 | GRASS | 2 | 8
+S1 | AG | S1-002 | 3 | GRASS | 2 | 15
+S1 | AG | S1-001 | 4 | GRASS | 3 | 30
+S1 | AG | S1-002 | 5 | GRASS | 3 | 30
+S1 | AG | S1-001 | 6 | GRASS | 2.1 | 10
+S1 | AG | S1-002 | 7 | GRASS | 2 | 
+---
+
+dataset TV class="TRIAL DESIGN" label="Trial Visits"
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col VISITNUM type=Num
+col VISIT    type=Char
+col VISITDY  type=Num
+col ARMCD    type=Char
+---
+S1 | TV | 1 | SCREENING | -7 | A
+S1 | TV | 1 | SCREENING | -7 | B
+S1 | TV | 2 | VISIT 2   | 8  | A
+S1 | TV | 2 | VISIT 2   | 15 | B
+S1 | TV | 3 | FOLLOW-UP | 30 |
+---
+
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col ARMCD   type=Char
+---
+S1 | DM | S1-001 | A
+S1 | DM | S1-002 | B
+---

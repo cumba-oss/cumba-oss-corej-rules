@@ -1,0 +1,30 @@
+#!RuleTest
+#test COREJ-SDTM-0654 expect=noViolation domain=VS
+#note "PACK K rule round G11.2 (arm-aware cross-subject): S1-001 and S1-002 (arm A) both give visit 2 day 8, S1-003 (arm B) gives day 15 - another arm's schedule, not an inconsistency; a record with VISITNUM blank is not grouped -> no finding."
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 0
+dataset VS
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col VSSEQ    type=Num
+col VSTESTCD type=Char
+col VISITNUM type=Num
+col VISITDY  type=Num
+---
+S1 | VS | S1-001 | 1 | SYSBP | 2 | 8
+S1 | VS | S1-002 | 2 | SYSBP | 2 | 8
+S1 | VS | S1-003 | 3 | SYSBP | 2 | 15
+S1 | VS | S1-001 | 4 | SYSBP |  | 4
+---
+
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col ARMCD   type=Char
+---
+S1 | DM | S1-001 | A
+S1 | DM | S1-002 | A
+S1 | DM | S1-003 | B
+---

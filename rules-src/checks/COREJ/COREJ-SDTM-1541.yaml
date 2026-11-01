@@ -4,7 +4,7 @@ Core:
   Version: "1"
 Description: "Raise an error when VISITNUM is a visit of the Trial Visits dataset\
   \ and VISITDY matches the VISITDY of no Trial Visits record for that VISITNUM."
-Executability: "Partially Executable - Possible Underreporting"
+Executability: "Fully Executable"
 Scope:
   Domains:
     Exclude:
@@ -15,20 +15,34 @@ Scope:
 Requirements:
   Variables:
     All:
+    - "USUBJID"
     - "VISITNUM"
     - "VISITDY"
     - "TV.VISITNUM"
     - "TV.VISITDY"
+    - "DM.ARMCD"
+    - "TV.ARMCD"
+    All_Or_None:
+    - - "USUBJID"
+      - "DM.USUBJID"
   Datasets:
   - "TV"
+  - "DM"
+Match_Datasets:
+- Name: "DM"
+  Keys:
+  - "USUBJID"
 Bindings:
 - name: "$tv_visitnum"
   expression: "distinct(VISITNUM, domain=\"TV\")"
-- name: "$tv_visitdy"
-  expression: "distinct(VISITDY, domain=\"TV\", group=[VISITNUM])"
+- name: "$tv_visitdy_arm"
+  expression: "distinct(VISITDY, domain=\"TV\", group=[DM.ARMCD, VISITNUM])"
+- name: "$tv_visitdy_all_arms"
+  expression: "distinct(VISITDY, domain=\"TV\", group=[VISITNUM], filter=(empty(ARMCD)))"
 Check:
   expression: >-
-    not empty(VISITDY) and VISITNUM in $tv_visitnum and VISITDY not in $tv_visitdy
+    not empty(VISITDY) and VISITNUM in $tv_visitnum and VISITDY not in $tv_visitdy_arm and VISITDY
+    not in $tv_visitdy_all_arms
 Outcome:
   Message: "VISITDY matches the VISITDY of no Trial Visits (TV) record for this VISITNUM;\
     \ for planned visits, values of VISIT, VISITNUM and VISITDY must be those defined\
@@ -37,7 +51,8 @@ Source:
   Domain: "ALL except TV, AG, PE, PR"
   Variable: "VISITDY"
   Plain_Text: "Where a record's VISITNUM is a planned visit of the Trial Visits dataset,\
-    \ its VISITDY is one of the planned days TV gives that visit."
+    \ its VISITDY is the planned day TV gives that visit for the subject's planned\
+    \ arm (DM.ARMCD), or for every arm on a TV record whose ARMCD is blank."
   Severity: "Error"
   Rationale: "A planned visit's day is a design fact recorded once, in TV. Planned\
     \ is read as VISITNUM present in TV (the source's reading). TV may give one visit\
