@@ -4,7 +4,17 @@ Core:
   Version: "1"
 Description: "Raise an error when the EX (Exposure) dataset is not present in the\
   \ study."
-Executability: "Fully Executable"
+Executability: "Partially Executable - Possible Overreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "Over-reports a study that needs no EX: SDTMIG 3.4 section 6.1.3 EX Assumption\
+    \ 1c asks for EX in an interventional study, and a non-interventional study without\
+    \ EX is reported here (once per dataset). The rule stays unconditional on purpose:\
+    \ it is the bare not ds_exists(\"EX\") rule whose presence in a package lets AbsentDatasetSkip\
+    \ skip every rule that reads EX when EX is absent (CDISC-CG0109 among them); its\
+    \ conditioned twin CDISC-CG0407 (interventional per TS STYPE, TA present) cannot\
+    \ take that role. An engine reporter that may be conditional is with the owner\
+    \ (PACK K rule round G7.1 (a), 2026-11-01)."
 Scope:
   Domains:
     Include:
