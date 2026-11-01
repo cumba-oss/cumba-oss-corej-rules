@@ -18,13 +18,16 @@ ExecutabilityHint:
   Detail: "Declared-token template. The Expansion block binds &DOM& to the prefix\
     \ of every column matching &DOM&SEQ, and the engine emits one concrete rule per\
     \ such column, each left-joining the dataset to that parent SDTM domain on STUDYID\
-    \ / USUBJID / --SEQ and firing on the unmatched records — the CDISC-AD0053 / PMDA-AD0258\
-    \ shape, which those two rules author by hand for a pinned AE. known_domain_only\
-    \ keeps only prefixes the library attests as dataset names, which is what excludes\
-    \ ADaM's own ASEQ, SRCSEQ and RECSEQ (SRCSEQ names its parent in SRCDOM, not in\
-    \ the variable name). A column whose parent domain is not among the loaded datasets\
-    \ is dropped with a stated reason, and if none survives the rule is skipped rather\
-    \ than expanded to nothing."
+    \ / USUBJID / --SEQ and firing on the unmatched records of a subject the parent\
+    \ domain records (CR898's condition: a record with a blank USUBJID, a parent without\
+    \ USUBJID, or a subject with no parent record is not judged). The join is the\
+    \ shape CDISC-AD0053 / PMDA-AD0258 author by hand for a pinned AE (PMDA-AD0258's\
+    \ authority carries no subject condition, so it keeps judging every unmatched\
+    \ record). known_domain_only keeps only prefixes the library attests as dataset\
+    \ names, which is what excludes ADaM's own ASEQ, SRCSEQ and RECSEQ (SRCSEQ names\
+    \ its parent in SRCDOM, not in the variable name). A column whose parent domain\
+    \ is not among the loaded datasets is dropped with a stated reason, and if none\
+    \ survives the rule is skipped rather than expanded to nothing."
 Scope:
   Domains:
     Include:
