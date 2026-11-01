@@ -1,0 +1,31 @@
+#!RuleTest
+#test CDISC-SEND-0361 expect=skipped domain=IC
+#note "PLAN-absent-column-referential-targets (AC-P2, column half): CDISC-SEND-0361-invalid_subject_not_pregnant-IC.cdt with PY.PYRESCAT dropped. The Check reads $pregnant_subjects = distinct(USUBJID, domain='PY', filter=(PYRESCAT == 'PREGNANT')) negatively, so an absent PY.PYRESCAT made it true on every candidate record. Requirements.Variables.All gates PY.PYRESCAT (verdict 2-1' onto CDISC-SEND-0013) -> SKIPPED."
+#library standard=sendig-dart version=1-2
+dataset IC label="Implantation Classification"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col FETUSID  type=Char label="Unique Fetus Identifier"
+col ICSEQ    type=Num  label="Sequence Number"
+col ICTESTCD type=Char label="Test Short Name"
+col ICTEST   type=Char label="Implantation Exam Name"
+col ICIMPLBL type=Char label="Implantation Site Label"
+col ICORRES  type=Char label="Result or Findings as Collected"
+---
+S1 | IC | 001 | F01 | 1 | IMPLNUM | Implantation Count | A1 | 3
+S1 | IC | 002 | F01 | 1 | IMPLNUM | Implantation Count | A1 | 2
+S1 | IC | 002 | F02 | 2 | IMPLNUM | Implantation Count | A2 | 1
+---
+
+dataset PY label="Nonclinical Pregnancy Results"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col PYSEQ    type=Num  label="Sequence Number"
+col PYTESTCD type=Char label="Test Short Name"
+col PYTEST   type=Char label="Pregnancy Result Test Name"
+---
+S1 | PY | 001 | 1 | PREGIND | Pregnancy Indicator
+S1 | PY | 003 | 1 | PREGIND | Pregnancy Indicator
+---

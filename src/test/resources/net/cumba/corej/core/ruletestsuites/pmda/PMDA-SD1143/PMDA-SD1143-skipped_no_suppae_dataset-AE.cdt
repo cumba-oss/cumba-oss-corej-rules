@@ -1,0 +1,16 @@
+#!RuleTest
+#test PMDA-SD1143 expect=skipped domain=AE
+#note "PLAN-absent-column-referential-targets (AC-P2, dataset half): PMDA-SD1143-invalid-AE.cdt with dataset SUPPAE dropped. Without SUPPAE the binding $suppae_aesosp_keys = distinct([USUBJID, IDVARVAL], domain='SUPPAE', filter=(upper(RDOMAIN) == 'AE' and IDVAR == 'AESEQ' and QNAM == 'AESOSP')) is the empty list and the negative read would be true on every candidate record, but the rule already gates a SUPPAE column in Requirements.Variables.All, which skips an absent SUPPAE (green before this change: a pin, not a red-first); no presence rule of this family reports SUPPAE, and Requirements.Datasets now names it explicitly -> SKIPPED."
+#library standard=sdtmig version=3-4
+dataset AE class=EVENTS label="Adverse Events"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col AESEQ   type=Num  label="Sequence Number"
+col AETERM  type=Char label="Reported Term for the Adverse Event"
+col AESMIE  type=Char label="Other Medically Important Serious Event"
+---
+S1 | AE | 001 | 1 | CHEST PAIN | Y
+S1 | AE | 001 | 2 | SYNCOPE    | Y
+S1 | AE | 002 | 1 | HEADACHE   |
+---

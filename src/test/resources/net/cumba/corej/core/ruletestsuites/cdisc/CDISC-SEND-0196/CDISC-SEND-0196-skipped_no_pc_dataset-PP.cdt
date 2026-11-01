@@ -1,0 +1,16 @@
+#!RuleTest
+#test CDISC-SEND-0196 expect=skipped domain=PP
+#note "PLAN-absent-column-referential-targets (AC-P2, dataset half): CDISC-SEND-0196-invalid-PP.cdt with dataset PC dropped. Without PC the binding $pc_analytes = distinct(PCTEST, domain='PC') is the empty list and the negative read was true on every candidate record; no presence rule of this family reports PC, so Requirements.Datasets names PC -> SKIPPED."
+#library standard=sendig version=3-1-1
+dataset PP class=FINDINGS label="Pharmacokinetics Parameters"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col PPSEQ    type=Num  label="Sequence Number"
+col PPTESTCD type=Char label="Parameter Short Name"
+col PPCAT    type=Char label="Parameter Category"
+col PPORRES  type=Char label="Result or Finding in Original Units"
+---
+S1 | PP | S1-001 | 1 | CMAX | DRUG X       | 40.1
+S1 | PP | S1-002 | 1 | CMAX | METABOLITE Z | 5.2
+---

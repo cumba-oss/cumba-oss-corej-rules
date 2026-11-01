@@ -1,0 +1,18 @@
+#!RuleTest
+#test PMDA-SD1336 expect=skipped domain=TR
+#note "PLAN-absent-column-referential-targets (AC-P2, dataset half): PMDA-SD1336-invalid-TR.cdt with dataset TU dropped. Without TU the binding $tu_lnkid = distinct(TULNKID, domain='TU', group=[USUBJID]) is the empty list and the negative read was true on every candidate record; no presence rule of this family reports TU, so Requirements.Datasets names TU -> SKIPPED."
+#library standard=sdtmig version=3-4
+dataset TR label="Tumor Results"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col TRSEQ    type=Num  label="Sequence Number"
+col TRLNKID  type=Char label="Link ID"
+col TRTESTCD type=Char label="Tumor Assessment Short Name"
+col TRORRES  type=Char label="Result or Finding in Original Units"
+---
+CDISCPILOT01 | TR | 001 | 1 | T01 | LDIAM | 20
+CDISCPILOT01 | TR | 001 | 2 | T02 | LDIAM | 15
+CDISCPILOT01 | TR | 002 | 1 | T01 | LDIAM | 12
+CDISCPILOT01 | TR | 002 | 2 |  | SUMDIAM | 12
+---

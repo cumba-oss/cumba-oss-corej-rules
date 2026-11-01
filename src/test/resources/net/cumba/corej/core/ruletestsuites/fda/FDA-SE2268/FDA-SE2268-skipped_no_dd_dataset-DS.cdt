@@ -1,0 +1,18 @@
+#!RuleTest
+#test FDA-SE2268 expect=skipped domain=DS
+#note "PLAN-absent-column-referential-targets (AC-P2, dataset half): FDA-SE2268-invalid-DS.cdt with dataset DD dropped. Without DD the binding $usubjids_in_dd = distinct(USUBJID, domain='DD') is the empty list and the negative read was true on every candidate record; no presence rule of this family reports DD, so Requirements.Datasets names DD -> SKIPPED."
+#library standard=sendig version=3-1-1
+dataset DS class=EVENTS label="Disposition"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col DSSEQ    type=Num  label="Sequence Number"
+col DSTERM   type=Char label="Reported Term for the Disposition Event"
+col DSDECOD  type=Char label="Standardized Disposition Term"
+col DSUSCHFL type=Char label="Unscheduled Flag"
+col DSSTDTC  type=Char label="Start Date/Time of Disposition Event"
+---
+S1 | DS | 001 | 1 | Found dead         | FOUND DEAD         | Y | 2020-02-01
+S1 | DS | 002 | 1 | Moribund sacrifice | MORIBUND SACRIFICE | Y | 2020-02-15
+S1 | DS | 003 | 1 | Terminal sacrifice | TERMINAL SACRIFICE |   | 2020-03-01
+---

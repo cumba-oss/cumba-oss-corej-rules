@@ -1,0 +1,20 @@
+#!RuleTest
+#test CDISC-SEND-9448 expect=skipped domain=PC
+#note "PLAN-absent-column-referential-targets (AC-P2, dataset half, pin): CDISC-SEND-9448-invalid-PC.cdt with dataset EX dropped and #reported-absent EX: CDISC-SEND-9425 reports the absent dataset in this family's packages, so AbsentDatasetSkip (Fix #222, K5b) collapses the Check -> SKIPPED; no Requirements.Datasets."
+#reported-absent EX
+#runLevel Info
+#library standard=sendig version=3-1-1
+dataset PC label="Pharmacokinetics Concentrations"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col POOLID   type=Char label="Pool Identifier"
+col PCSEQ    type=Num  label="Sequence Number"
+col PCTESTCD type=Char label="Test Short Name"
+col PCTPTREF type=Char label="Time Point Reference"
+col PCRFTDTC type=Char label="Date/Time of Reference Point"
+---
+ABC-123 | PC | ABC-123-1001 |  | 1 | XYZ123 | Day 1 Dose | 2017-06-20T09:49:39
+ABC-123 | PC | ABC-123-1001 |  | 2 | XYZ123 | Day 7 Dose | 2017-06-26T09:08:40
+ABC-123 | PC | ABC-123-1001 |  | 3 | XYZ123 | Day 1 Dose | 2017-06-20T10:00:00
+---

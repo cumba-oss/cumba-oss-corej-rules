@@ -1,0 +1,17 @@
+#!RuleTest
+#test FDA-SE2312 expect=skipped domain=EX
+#note "PLAN-absent-column-referential-targets (AC-P2, dataset half): FDA-SE2312-invalid-EX.cdt with dataset POOLDEF dropped. Without POOLDEF the binding $pooldef_poolid = distinct(POOLID, domain='POOLDEF', group=[STUDYID]) is the empty list and the negative read was true on every candidate record; no presence rule of this family reports POOLDEF, so Requirements.Datasets names POOLDEF -> SKIPPED."
+#library standard=sendig version=3-1-1
+dataset EX class=INTERVENTIONS label="Exposure"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col POOLID   type=Char label="Pool Identifier"
+col EXSEQ    type=Num  label="Sequence Number"
+col EXTRT    type=Char label="Name of Treatment"
+col EXDOSFRQ type=Char label="Dosing Frequency per Interval"
+col EXROUTE  type=Char label="Route of Administration"
+---
+S1 | EX |  | POOLX | 1 | DRUG A | QD | ORAL
+S1 | EX |  | POOL1 | 2 | DRUG A | QD | ORAL
+---

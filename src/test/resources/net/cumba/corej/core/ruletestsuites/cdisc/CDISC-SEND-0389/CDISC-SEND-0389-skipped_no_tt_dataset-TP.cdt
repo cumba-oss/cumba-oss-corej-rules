@@ -1,0 +1,19 @@
+#!RuleTest
+#test CDISC-SEND-0389 expect=skipped domain=TP
+#note "PLAN-absent-column-referential-targets (AC-P2, dataset half, pin): CDISC-SEND-0389-invalid-TP.cdt with dataset TT dropped and #reported-absent TT: CDISC-SEND-0400 reports the absent dataset in this family's packages, so AbsentDatasetSkip (Fix #222, K5b) collapses the Check -> SKIPPED; no Requirements.Datasets."
+#reported-absent TT
+#library standard=sendig-dart version=1-2
+dataset TP class="TRIAL DESIGN" label="Trial Paths"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col RPATHCD  type=Char label="Reproductive Path Code"
+col RPATH    type=Char label="Reproductive Path"
+col TPSTGORD type=Num  label="Planned Order of Repro Stage"
+col RSTGCD   type=Char label="Repro Stage Code"
+---
+S1 | TP | F0F | F0 Female | 1 | PREMAT
+S1 | TP | F0F | F0 Female | 2 | MAT
+S1 | TP | F0F | F0 Female | 3 | LACT
+S1 | TP | F0M | F0 Male   | 1 | PREMAT
+S1 | TP | F0M | F0 Male   | 2 | MAT
+---

@@ -1,0 +1,17 @@
+#!RuleTest
+#test CDISC-CG0109 expect=skipped domain=DM
+#note "PLAN-absent-column-referential-targets (AC-P2, dataset half, pin): CDISC-CG0109-invalid-DM.cdt with dataset EX dropped and #reported-absent EX: CDISC-CG9668 reports the absent dataset in this family's packages, so AbsentDatasetSkip (Fix #222, K5b) collapses the Check -> SKIPPED; no Requirements.Datasets."
+#reported-absent EX
+#library standard=sdtmig version=3-2
+dataset DM label="Demographics"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col ARMCD    type=Char label="Planned Arm Code"
+col ACTARMCD type=Char label="Actual Arm Code"
+---
+CDISCPILOT01 | DM | 01-701-1015 | PBO      | PBO
+CDISCPILOT01 | DM | 01-701-1023 | XANHI    | XANHI
+CDISCPILOT01 | DM | 01-701-1028 | SCRNFAIL | SCRNFAIL
+CDISCPILOT01 | DM | 01-701-1034 | XANLO    | NOTTRT
+---

@@ -1,10 +1,7 @@
 #!RuleTest
-#test FDA-SE0070 expect=violation domain=DM
-#note "Boundary: the EX dataset is absent from the study altogether, so the distinct operation resolves to an empty membership set and every ARMCD-populated subject fires. Documents that the sheet's qualifier 'participating in a study that includes investigational product' is not modelled by the Check; row 3 (ARMCD empty) is still guarded out."
+#test FDA-SE0070 expect=skipped domain=DM
+#note "Boundary: the EX dataset is absent from the study altogether, so the distinct operation resolves to an empty membership set and every ARMCD-populated subject fires. Documents that the sheet's qualifier 'participating in a study that includes investigational product' is not modelled by the Check; row 3 (ARMCD empty) is still guarded out. 2026-11-01 (PLAN-absent-column-referential-targets AC-P2): Requirements.Variables.All now gates EX.USUBJID (2-1 prime onto FDA-SE0057, EX.USUBJID being Expected there), and a dotted gate on an absent dataset skips, so this study is SKIPPED instead of flooding; FDA-SE0070-skipped_no_ex_dataset pins the #reported-absent EX path."
 #library standard=sendig version=3-1-1
-#expectViolationCount 2
-#expectViolationAt row=1 USUBJID=00A1
-#expectViolationAt row=2 USUBJID=00A2
 dataset DM label="Demographics"
 col STUDYID type=Char label="Study Identifier"
 col DOMAIN  type=Char label="Domain Abbreviation"

@@ -1,0 +1,23 @@
+#!RuleTest
+#test FDA-SD9745 expect=skipped domain=DM
+#note "PLAN-absent-column-referential-targets (AC-P2, dataset half, pin): FDA-SD9745-invalid-DM-1.cdt with dataset EX dropped and #reported-absent EX: FDA-SD1109 reports the absent dataset in this family's packages, so AbsentDatasetSkip (Fix #222, K5b) collapses the Check -> SKIPPED; no Requirements.Datasets."
+#reported-absent EX
+#library standard=sdtmig version=3-4
+dataset DM label=Demographics
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col ARMNRS type=Char label="Reason Arm and/or Actual Arm is Null"
+---
+CDISCPILOT01 | DM | 01-701-1015 |
+CDISCPILOT01 | DM | 01-701-1057 |
+---
+
+dataset TS label="Trial Summary"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col TSPARMCD type=Char label="Trial Summary Parameter Short Name"
+col TSVAL type=Char label="Parameter Value"
+---
+CDISCPILOT01 | TS | STYPE | INTERVENTIONAL
+---
