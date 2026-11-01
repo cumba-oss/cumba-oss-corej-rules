@@ -1,6 +1,6 @@
 #!RuleTest
 #test CDISC-CG0546-A expect=noViolation domain=SM
-#note "SDTMIG 3.3 section 5.4 SM assumption 2b (3.4 alike): For types of Disease Milestones that can occur multiple times, MIDS ... will always end with a sequence number. Sequence numbers should start with one and indicate the chronological order of the instances of this type of Disease Milestone. Repeatable = TM.TMRPT Y (the CG0546 condition). Rows 1-4 are the SDTMIG 3.3/3.4 SM Example 1 (HYPO1 2013-09-01T11:00 before HYPO2 2013-09-24T8:48). Subject 003 has HYPO9 then HYPO10 in date order: the numbers compare numerically (9 < 10), so the file order HYPO10, HYPO9 and the text order of the names do not matter -> no finding."
+#note "SDTMIG 3.3 section 5.4 SM assumption 2b (3.4 alike): For types of Disease Milestones that can occur multiple times, MIDS ... will always end with a sequence number. Sequence numbers should start with one and indicate the chronological order of the instances of this type of Disease Milestone. Repeatable = TM.TMRPT Y (the CG0546 condition). Rows 1-4 are the SDTMIG 3.3/3.4 SM Example 1 (HYPO1 2013-09-01T11:00 before HYPO2 2013-09-24T8:48), kept verbatim: the IG prints the hour as 8, which is not an ISO 8601 time. Subject 004 is the same pair with the time written 08:48, so the IG example order is compared on valid ISO 8601 values -> no finding. Subject 003 has HYPO9 then HYPO10 in date order: the numbers compare numerically (9 < 10), so the file order HYPO10, HYPO9 and the text order of the names do not matter -> no finding."
 #library standard=sdtmig version=3-4
 dataset SM label="Subject Disease Milestones"
 col STUDYID  type=Char label="Study Identifier"
@@ -17,6 +17,8 @@ XYZ | SM | 001 | 3 | HYPO2  | HYPOGLYCEMIC EVENT | 2013-09-24T8:48
 XYZ | SM | 002 | 1 | DIAG   | DIAGNOSIS          | 2010-05-15
 XYZ | SM | 003 | 1 | HYPO10 | HYPOGLYCEMIC EVENT | 2014-02-05
 XYZ | SM | 003 | 2 | HYPO9  | HYPOGLYCEMIC EVENT | 2014-01-05
+XYZ | SM | 004 | 1 | HYPO1  | HYPOGLYCEMIC EVENT | 2013-09-01T11:00
+XYZ | SM | 004 | 2 | HYPO2  | HYPOGLYCEMIC EVENT | 2013-09-24T08:48
 ---
 
 dataset TM label="Trial Disease Milestones"
