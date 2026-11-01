@@ -64,6 +64,18 @@ It does not fire, and it does not quietly pass.
 That is deliberate. The alternative — parsing the text and carrying on — is how a rule reports
 findings that are an artefact of formatting rather than of the data.
 
+### A computed value has a type too
+
+A function that computes or selects a value carries a type, and a comparison judges it exactly as it judges a column:
+`len(X)`, `max_value_length(X)`, `record_count()`, `round(X)` answer numbers; `coalesce(A, B)`, `max(X, group=[…])`,
+`read_value(X, …)`, `row_max(…)`, `earliest_date(A, B)` and `colref("X")` answer the type of what they select. A computed
+**text** compared with a number — or a computed number with a text — is a rule **ERROR**, raised once per dataset from the
+function's declared type, never decided row by row; also with `num(…)` on the other side and in a list literal
+(`coalesce(A, B) in [10, 20]` errors exactly where `coalesce(A, B) == 10 or coalesce(A, B) == 20` does). Convert on
+purpose: `num(coalesce(A, B)) == 10`. Not checked, because they state no single type: a selector over operands of
+different types (`coalesce(NUMVAR, CHARVAR)`), a `colref` whose name differs per row, a text function's result. Never
+checked: a comparison with `""`, a value blank in every row.
+
 ### Converting on purpose
 
 **`num(x)`** reads a character value as a number:

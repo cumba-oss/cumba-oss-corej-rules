@@ -57,7 +57,9 @@ Two further routings:
 - if **either side is temporal**, the comparison goes to the temporal family, whatever the other
   side looks like.
 
-A mismatch is a rule **ERROR**, not a silent coercion.
+A mismatch is a rule **ERROR**, not a silent coercion. A computed operand states its type through its function
+([a computed value has a type too](types.md#a-computed-value-has-a-type-too)): `coalesce(CHARVAR, "x") == 10` is an
+ERROR as `CHARVAR == 10` is, also when the other side is `num(…)`; `colref("X")` over a written name is `X` itself.
 
 ### How `in` and `not in` decide the type
 
@@ -68,7 +70,9 @@ AESEV   in ["MILD", "MODERATE"]   # character expected
 VISITNUM in [1, 2, 3]             # numeric expected
 ```
 
-A mixed list, or a set computed at run time, states nothing and is not type-gated.
+A mixed list, or a set computed at run time, states nothing and is not type-gated. A computed probe meets a literal
+list as its `==` disjunction does: `coalesce(CHARVAR, "x") in [10, 20]` is an ERROR; a probe with a type of its own
+(`num(…)`, arithmetic) or a list of `date("…")` members is judged by its own family, as `==` would.
 
 ## Numbers
 
