@@ -2,23 +2,32 @@ Core:
   Id: "COREJ-ADAM-0839"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when an ADDL dataset contains DEVIPDT but does not contain\
-  \ DEVXPDT."
+Description: "Raise an error when an ADDL dataset does not contain DEVXPDT although\
+  \ it contains DEVIPDT or one of its devices is recorded as explanted in DT."
 Executability: "Partially Executable - Possible Underreporting"
 Scope:
   Data_Structures:
     Include:
     - "DEVICE LEVEL ANALYSIS DATASET"
+Bindings:
+- name: "$addl_dev"
+  expression: "distinct(SPDEVID, filter=(not empty(SPDEVID)))"
+- name: "$dt_xp"
+  expression: "distinct(SPDEVID, domain=\"DT\", filter=(not empty(SPDEVID) and (upper(DTDECOD)\
+    \ == \"EXPLANTED\" or upper(DTTERM) == \"EXPLANTED\")))"
 Check:
   expression: >-
-    var_exists("DEVIPDT") and not var_exists("DEVXPDT")
+    not var_exists("DEVXPDT") and (var_exists("DEVIPDT") or shares_elements_with($addl_dev, $dt_xp))
 Outcome:
-  Message: "DEVIPDT is present in this ADDL dataset but DEVXPDT is absent; DEVXPDT\
-    \ is required when DEVIPDT is present."
+  Message: "DEVXPDT is absent from this ADDL dataset although DEVIPDT is present or\
+    \ a device in it is recorded as explanted in DT; DEVXPDT is required when the\
+    \ device is explanted or DEVIPDT is present."
 Source:
   Class: "DEVICE LEVEL ANALYSIS DATASET"
   Variable_or_Item: "DEVXPDT, DEVIPDT"
-  Plain_Text: "An ADDL dataset that contains DEVIPDT must also contain DEVXPDT."
+  Plain_Text: "An ADDL dataset must contain DEVXPDT when a device in it is explanted\
+    \ (a DT EXPLANTED record, when SDTMIG-MD reference data is supplied) or when it\
+    \ contains DEVIPDT."
   Severity: "Error"
   Rationale: "An implant date with no explant column leaves every implant duration\
     \ and on-device window open-ended with no place to close it."

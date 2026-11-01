@@ -1,0 +1,43 @@
+Core:
+  Id: "COREJ-ADAM-0855"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an ADDL dataset does not contain DEVIPDT although\
+  \ one of its devices is recorded as implanted in DT."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Data_Structures:
+    Include:
+    - "DEVICE LEVEL ANALYSIS DATASET"
+Bindings:
+- name: "$addl_dev"
+  expression: "distinct(SPDEVID, filter=(not empty(SPDEVID)))"
+- name: "$dt_ip"
+  expression: "distinct(SPDEVID, domain=\"DT\", filter=(not empty(SPDEVID) and (upper(DTDECOD)\
+    \ == \"IMPLANTED\" or upper(DTTERM) == \"IMPLANTED\")))"
+Check:
+  expression: >-
+    not var_exists("DEVIPDT") and shares_elements_with($addl_dev, $dt_ip)
+Outcome:
+  Message: "A device in this ADDL dataset is recorded as implanted in DT but DEVIPDT\
+    \ is absent; DEVIPDT is required when the device is implanted."
+Source:
+  Class: "DEVICE LEVEL ANALYSIS DATASET"
+  Variable_or_Item: "DEVIPDT"
+  Plain_Text: "An ADDL dataset must contain DEVIPDT (Date Device Implanted) when a\
+    \ device in it is implanted (a DT IMPLANTED record, when SDTMIG-MD reference data\
+    \ is supplied)."
+  Severity: "Error"
+  Rationale: "Date Device Implanted opens the device interval that DEVXPDT closes;\
+    \ the ADaM-readable half of the pair is checked by COREJ-ADAM-0839."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0855"
+        Version: "1"
+      Version: "1.0"

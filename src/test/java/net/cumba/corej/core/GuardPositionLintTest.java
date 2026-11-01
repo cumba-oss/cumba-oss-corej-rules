@@ -478,7 +478,10 @@ class GuardPositionLintTest
     // 320 -> 321, COREJ named-gaps unit (PLAN-corej-named-gaps-increment phase 1, 2026-10-27): +1
     // bucket-(c) row, COREJ-ADAM-0843 (reads ADDL through record_count(domain="ADDL", ...) only);
     // no other row moved (re-derived from the unit gate's guard-position.tsv).
-    private static final int DOMAIN_CALL_ONLY_RULES = 321; // + cat-c +3 // round merge: + cat-a
+    // 321 -> 323, PACK K rule round (meta PLAN-adam-run-bound-sdtm-source, 2026-11-01): +2
+    // bucket-(c) rows, COREJ-ADAM-0839 / 0855 (read DT through distinct(SPDEVID, domain="DT")
+    // only, the SDTMIG-MD reference data).
+    private static final int DOMAIN_CALL_ONLY_RULES = 323; // + cat-c +3 // round merge: + cat-a
                                                            // CG0407, send-obs
                                                            // SEND-0155, edits-sdtm FDA-SD1143
 
@@ -1138,7 +1141,10 @@ class GuardPositionLintTest
         // PMDA twin's AE-primary direction, so its var_exists("AE.AESMIE") leaf is gone;
         // CDISC-CG0043
         // keeps its own.
-        assertEquals(11, kept, "the predicate's leaf count moved");
+        // 11 -> 12 on 2026-11-01 (PACK K rule round, meta PLAN-cdisc-ad9706-mdbds-scope AD-P4):
+        // CDISC-AD0898's template gained var_exists(&DOM&.USUBJID), a dotted presence leaf that
+        // reads the parent elsewhere (empty(&DOM&.&DOM&SEQ)) - CR898's condition, not a defect.
+        assertEquals(12, kept, "the predicate's leaf count moved");
         // 2026-08-26 (PLAN-retire-corpus-transforms phase 4): 127 → 128 — the same authored
         // `var_exists(ADSL.&VAR&)` leaf that moved `kept` 54 → 55 (see above) is a dotted
         // presence leaf under the naive reading too.
@@ -1197,7 +1203,9 @@ class GuardPositionLintTest
         // 85 -> 84, the increment review fold (REVIEW-INC-S M1, 2026-10-26): COREJ-SDTM-2201 is
         // re-scoped Domains: [ALL] -> [PP], so its ds_exists("PP") leaf names the rule's own
         // domain (ownDomains = Scope.Domains.Include) and is no longer foreign; its PC leaf stays.
-        assertEquals(84, naive, "the naive reading's leaf count moved");
+        // 84 -> 85 on 2026-11-01 (PACK K rule round), tracking kept 11 -> 12 above: CDISC-AD0898's
+        // var_exists(&DOM&.USUBJID) leaf.
+        assertEquals(85, naive, "the naive reading's leaf count moved");
 
         Set<String> spurious = new TreeSet<>(naiveDefects);
         spurious.removeAll(EXPECTED_DEFECTS.keySet());

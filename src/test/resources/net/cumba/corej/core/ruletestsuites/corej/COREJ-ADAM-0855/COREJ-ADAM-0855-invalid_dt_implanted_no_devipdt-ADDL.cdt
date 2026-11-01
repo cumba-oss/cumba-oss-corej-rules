@@ -1,0 +1,27 @@
+#!RuleTest
+#test COREJ-ADAM-0855 expect=violation domain=ADDL
+# meta PLAN-adam-run-bound-sdtm-source 2026-11-01 (C4, AS-P1..P3): the SDTMIG-MD reference DT records device D1 as IMPLANTED (DTDECOD, the CT DTDECOD term; SDTMIG-MD 1.1 DT) and the ADDL dataset has no DEVIPDT: DEVIPDT is required when the device is implanted -> one finding
+#library-ref standard=adamig version=1-3
+#expectViolationCount 1
+#define standard=adamig version=1-3
+dataset ADDL structure="DEVICE LEVEL ANALYSIS DATASET"
+col STUDYID type=Char
+col USUBJID type=Char
+col SPDEVID type=Char
+col DEVSDT type=Num
+---
+S1 | S1-001 | D1 | 21915
+S1 | S1-001 | D2 | 21946
+---
+
+dataset DT label="Device Tracking and Disposition"
+col STUDYID type=Char
+col DOMAIN type=Char
+col SPDEVID type=Char
+col DTSEQ type=Num
+col DTTERM type=Char
+col DTDECOD type=Char
+---
+S1 | DT | D1 | 1 | Shipped | SHIPPED
+S1 | DT | D1 | 2 | Implanted | IMPLANTED
+---
