@@ -1,6 +1,8 @@
 #!RuleTest
 #test CDISC-CG0174 expect=violation domain=FAMH
-#note "PLAN-absent-column-referential-targets VS3 (verdict 1, alternative membership): CDISC-CG0174-invalid_split_fa_dataset_level_link-FAMH.cdt with MH.MHTERM dropped. The absent operand makes its `!=` arm true and the rule reduces to the remaining alternative(s): a record matching none of them still fires (violation, as the source scenario)."
+#note "PLAN-absent-column-referential-targets VS3 (verdict 1, alternative membership): CDISC-CG0174-invalid_split_fa_dataset_level_link-FAMH.cdt with MH.MHTERM dropped. The absent operand makes its `!=` arm true and the rule reduces to the remaining alternative(s): a record matching none of them still fires (violation, as the source scenario). Pinned (round review B-M3): U1 RASH differs from MHDECOD HEADACHE and fires; U2 NAUSEA equals MHDECOD NAUSEA and stays SILENT - the --DECOD alternative carries the branch with MHTERM absent (sensitivity arm: with the MH equalsIgnoreCase arm planted out U2 fires and the count reds)."
+#expectViolationCount 1
+#expectViolationAt row=1 FASEQ=1 USUBJID=U1
 dataset FAMH label="Findings About Medical History"
 col STUDYID type=Char label="Study Identifier"
 col DOMAIN type=Char label="Domain Abbreviation"

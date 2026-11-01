@@ -1,6 +1,9 @@
 #!RuleTest
 #test CDISC-CG0174 expect=violation domain=FA
-#note "PLAN-absent-column-referential-targets VS3 (verdict 1, alternative membership): CDISC-CG0174-invalid_two_relids_per_relationship-FA.cdt with CM.CMTRT dropped. The absent operand makes its `!=` arm true and the rule reduces to the remaining alternative(s): a record matching none of them still fires (violation, as the source scenario)."
+#note "PLAN-absent-column-referential-targets VS3 (verdict 1, alternative membership): CDISC-CG0174-invalid_two_relids_per_relationship-FA.cdt with CM.CMTRT dropped. The absent operand makes its `!=` arm true and the rule reduces to the remaining alternative(s): a record matching none of them still fires (violation, as the source scenario). Pinned (round review B-M3): row 1 is silenced on its AE branch by AEDECOD ASPIRIN but fires on its CM branch (CMDECOD IBUPROFEN), row 2 MYSTERY fires on CM."
+#expectViolationCount 2
+#expectViolationAt row=1 FASEQ=1 USUBJID=01
+#expectViolationAt row=2 FASEQ=2 USUBJID=01
 dataset FA label="Findings About"
 col STUDYID type=Char label="Study Identifier"
 col DOMAIN type=Char label="Domain Abbreviation"
