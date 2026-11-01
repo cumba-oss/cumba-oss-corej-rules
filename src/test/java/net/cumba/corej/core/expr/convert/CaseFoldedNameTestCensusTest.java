@@ -135,7 +135,9 @@ class CaseFoldedNameTestCensusTest
     // COREJ-SDTM-2183's prefix(upper(varname()), 2) (one rule, one site).
     // 159 -> 160 (PACK K rule round 2026-11-01 G4.4): CDISC-CG0013 exempts TS's TSVAL1 ... TSVALn
     // by upper(varname()) =~ /^TSVAL[0-9]+$/ (one rule, one site).
-    private static final int EXPECTED_FOLDED_RULES = 160; // 121 -> 148, COREJ landing 2026-10-26:
+    // 160 -> 161 (round 2026-11-01 G11.3): COREJ-ADAM-0068 tests upper(varname()) against the
+    // store-generated SHAPE and FORM patterns (one rule, two sites).
+    private static final int EXPECTED_FOLDED_RULES = 161; // 121 -> 148, COREJ landing 2026-10-26:
                                                           // +27, all COREJ rules (121 holds
                                                           // without COREJ, gate at cf1f77c8)
 
@@ -154,7 +156,8 @@ class CaseFoldedNameTestCensusTest
     // COREJ-SEND - one in each rule named above, three in 3340 (itemised, REVIEW-SEND L3).
     // 279 -> 280, COREJ increment unit 2026-10-26: COREJ-SDTM-2183 (+1 site).
     // 280 -> 281 (round 2026-11-01 G4.4): CDISC-CG0013's TSVALn exemption (+1 site).
-    private static final int EXPECTED_FOLDED_SITES = 281; // 221 -> 267, COREJ landing 2026-10-26:
+    // 281 -> 283 (round 2026-11-01 G11.3): COREJ-ADAM-0068's two upper(varname()) =~ tests.
+    private static final int EXPECTED_FOLDED_SITES = 283; // 221 -> 267, COREJ landing 2026-10-26:
                                                           // +46 sites, all in COREJ rules
 
     // 2026-10-16 (PLAN-ct-class-exemption-data-rules C9): +4 rules — FDA/PMDA-CT2001 / -CT2002
@@ -204,7 +207,9 @@ class CaseFoldedNameTestCensusTest
     // sites, all COREJ-SEND - one in each rule named above, three each in 3001 / 3002 / 3003,
     // five in 3305 (itemised, REVIEW-SEND L3; folded literals checked: 279 + 326 = 605).
     // 326 -> 328, COREJ increment unit 2026-10-26: one site each in COREJ-ADAM-0670 and
-    // COREJ-SDTM-2183 (folded literals checked: 280 + 328 = 608; 281 + 328 = 609 after G4.4).
+    // COREJ-SDTM-2183 (folded literals checked: 280 + 328 = 608; 281 + 328 = 609 after G4.4; 283 +
+    // 328 =
+    // 611 after G11.3).
     private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 328; // 160 -> 296, COREJ landing
                                                                      // 2026-10-25 (COREJ folds;
                                                                      // every literal in the fold's

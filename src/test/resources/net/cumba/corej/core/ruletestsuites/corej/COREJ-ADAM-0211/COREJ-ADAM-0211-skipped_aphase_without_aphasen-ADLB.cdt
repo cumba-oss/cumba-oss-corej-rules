@@ -1,0 +1,25 @@
+#!RuleTest
+#test COREJ-ADAM-0211 expect=skipped domain=ADLB
+# G13.4 PIN (meta rule round 2026-11-01, O-467; written before the run): the record carries APHASE, not APHASEN, and ADSL its APHASEw - the rule is keyed on APHASEN and skips (Possible Underreporting: the APHASE enumeration is not authorable under R-7.8). Row 2 would differ from ADSL PH2*.
+# (former pin) Row 2: PHEDTM 2020-01-10T08:30:00 but ADSL PH2EDTM is 2020-02-10T09:00:00.
+dataset ADLB
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL type=Num
+col APHASE type=Char
+col PHEDTM type=DateTime
+---
+S1 | S1-001 | ALT | 1 | SCREENING | 2020-01-10T08:00:00
+S1 | S1-001 | ALT | 2 | TREATMENT | 2020-01-10T08:30:00
+---
+dataset ADSL
+col STUDYID type=Char
+col USUBJID type=Char
+col APHASE1 type=Char
+col APHASE2 type=Char
+col PH1EDTM type=DateTime
+col PH2EDTM type=DateTime
+---
+S1 | S1-001 | SCREENING | TREATMENT | 2020-01-10T08:00:00 | 2020-02-10T09:00:00
+---

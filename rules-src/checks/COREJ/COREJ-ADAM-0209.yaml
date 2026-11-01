@@ -3,9 +3,8 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise an error when, on a BDS record, PHEDT and the subject's ADSL PHwEDT\
-  \ for the phase whose ADSL APHASEw equals the record's APHASE are both populated\
-  \ and differ."
-Executability: "Fully Executable"
+  \ for the phase whose index is APHASEN are both populated and differ."
+Executability: "Partially Executable - Possible Underreporting"
 Scope:
   Data_Structures:
     Include:
@@ -14,7 +13,7 @@ Requirements:
   Variables:
     All:
     - "USUBJID"
-    - "APHASE"
+    - "APHASEN"
     - "PHEDT"
     All_Or_None:
     - - "USUBJID"
@@ -25,26 +24,21 @@ Match_Datasets:
 - Name: "ADSL"
   Keys:
   - "USUBJID"
+Bindings:
+- name: "$phedt_adsl"
+  expression: "colref(concat(\"ADSL.PH\", printf(\"%d\", APHASEN), \"EDT\"))"
 Check:
   expression: >-
-    not empty(PHEDT) and not empty(APHASE) and (APHASE == ADSL.APHASE1 and not empty(ADSL.PH1EDT)
-    and PHEDT != ADSL.PH1EDT or APHASE == ADSL.APHASE2 and not empty(ADSL.PH2EDT) and PHEDT !=
-    ADSL.PH2EDT or APHASE == ADSL.APHASE3 and not empty(ADSL.PH3EDT) and PHEDT != ADSL.PH3EDT or
-    APHASE == ADSL.APHASE4 and not empty(ADSL.PH4EDT) and PHEDT != ADSL.PH4EDT or APHASE ==
-    ADSL.APHASE5 and not empty(ADSL.PH5EDT) and PHEDT != ADSL.PH5EDT or APHASE == ADSL.APHASE6 and
-    not empty(ADSL.PH6EDT) and PHEDT != ADSL.PH6EDT or APHASE == ADSL.APHASE7 and not
-    empty(ADSL.PH7EDT) and PHEDT != ADSL.PH7EDT or APHASE == ADSL.APHASE8 and not empty(ADSL.PH8EDT)
-    and PHEDT != ADSL.PH8EDT or APHASE == ADSL.APHASE9 and not empty(ADSL.PH9EDT) and PHEDT !=
-    ADSL.PH9EDT)
+    not empty(PHEDT) and not empty($phedt_adsl) and PHEDT != $phedt_adsl
 Outcome:
-  Message: "PHEDT differs from the subject's ADSL PHwEDT for the phase whose ADSL\
-    \ APHASEw equals this record's APHASE; the record-level phase end date must be\
-    \ consistent with its subject-level counterpart in ADSL."
+  Message: "PHEDT differs from the subject's ADSL PHwEDT for the phase whose index\
+    \ is APHASEN; the record-level phase end date must be consistent with its subject-level\
+    \ counterpart in ADSL."
 Source:
   Class: "BASIC DATA STRUCTURE"
-  Variable_or_Item: "PHEDT, APHASE, ADSL APHASEw / PHwEDT"
+  Variable_or_Item: "PHEDT, APHASEN, ADSL PHwEDT"
   Plain_Text: "On a BDS record, a populated PHEDT must equal the subject's ADSL PHwEDT\
-    \ for the phase whose ADSL APHASEw equals the record's APHASE."
+    \ for the phase whose index is APHASEN."
   Severity: "Error"
   Rationale: "The record-level phase end date restates ADSL's for the record's phase;\
     \ two values for one span make every phase-windowed analysis depend on which one\

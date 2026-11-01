@@ -3,9 +3,8 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise an error when, on a BDS record, PHSTM and the subject's ADSL PHwSTM\
-  \ for the phase whose ADSL APHASEw equals the record's APHASE are both populated\
-  \ and differ."
-Executability: "Fully Executable"
+  \ for the phase whose index is APHASEN are both populated and differ."
+Executability: "Partially Executable - Possible Underreporting"
 Scope:
   Data_Structures:
     Include:
@@ -14,7 +13,7 @@ Requirements:
   Variables:
     All:
     - "USUBJID"
-    - "APHASE"
+    - "APHASEN"
     - "PHSTM"
     All_Or_None:
     - - "USUBJID"
@@ -25,26 +24,21 @@ Match_Datasets:
 - Name: "ADSL"
   Keys:
   - "USUBJID"
+Bindings:
+- name: "$phstm_adsl"
+  expression: "colref(concat(\"ADSL.PH\", printf(\"%d\", APHASEN), \"STM\"))"
 Check:
   expression: >-
-    not empty(PHSTM) and not empty(APHASE) and (APHASE == ADSL.APHASE1 and not empty(ADSL.PH1STM)
-    and PHSTM != ADSL.PH1STM or APHASE == ADSL.APHASE2 and not empty(ADSL.PH2STM) and PHSTM !=
-    ADSL.PH2STM or APHASE == ADSL.APHASE3 and not empty(ADSL.PH3STM) and PHSTM != ADSL.PH3STM or
-    APHASE == ADSL.APHASE4 and not empty(ADSL.PH4STM) and PHSTM != ADSL.PH4STM or APHASE ==
-    ADSL.APHASE5 and not empty(ADSL.PH5STM) and PHSTM != ADSL.PH5STM or APHASE == ADSL.APHASE6 and
-    not empty(ADSL.PH6STM) and PHSTM != ADSL.PH6STM or APHASE == ADSL.APHASE7 and not
-    empty(ADSL.PH7STM) and PHSTM != ADSL.PH7STM or APHASE == ADSL.APHASE8 and not empty(ADSL.PH8STM)
-    and PHSTM != ADSL.PH8STM or APHASE == ADSL.APHASE9 and not empty(ADSL.PH9STM) and PHSTM !=
-    ADSL.PH9STM)
+    not empty(PHSTM) and not empty($phstm_adsl) and PHSTM != $phstm_adsl
 Outcome:
-  Message: "PHSTM differs from the subject's ADSL PHwSTM for the phase whose ADSL\
-    \ APHASEw equals this record's APHASE; the record-level phase start time must\
-    \ be consistent with its subject-level counterpart in ADSL."
+  Message: "PHSTM differs from the subject's ADSL PHwSTM for the phase whose index\
+    \ is APHASEN; the record-level phase start time must be consistent with its subject-level\
+    \ counterpart in ADSL."
 Source:
   Class: "BASIC DATA STRUCTURE"
-  Variable_or_Item: "PHSTM, APHASE, ADSL APHASEw / PHwSTM"
+  Variable_or_Item: "PHSTM, APHASEN, ADSL PHwSTM"
   Plain_Text: "On a BDS record, a populated PHSTM must equal the subject's ADSL PHwSTM\
-    \ for the phase whose ADSL APHASEw equals the record's APHASE."
+    \ for the phase whose index is APHASEN."
   Severity: "Error"
   Rationale: "The record-level phase start time restates ADSL's for the record's phase;\
     \ two values for one span make every phase-windowed analysis depend on which one\
