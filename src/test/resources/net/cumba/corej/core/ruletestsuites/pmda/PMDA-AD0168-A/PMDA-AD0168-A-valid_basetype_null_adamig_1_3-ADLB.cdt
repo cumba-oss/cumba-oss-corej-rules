@@ -1,6 +1,6 @@
 #!RuleTest
-#test PMDA-AD0168 expect=noViolation domain=ADLB
-#note "Non-firing counterpart: 001/HGB/PRE keeps the filter-discriminating pair (post-baseline ANRIND 'NORMAL' above baseline 'LOW', BNRIND='LOW' everywhere - a filter-ignoring max() would false-fire and red this scenario) and 003 keeps only the empty-BNRIND no-baseline row, held quiet by the non_empty guard."
+#test PMDA-AD0168-A expect=noViolation domain=ADLB
+#note "PACK K rule round G3.1 (R-55, owner agreed (a) 2026-11-01): ADaMIG 1.3 Table 3.3.4.1.1 requires BASETYPE non-null only where BASE or BASEC is non-null, so a 1.3 record may leave BASETYPE null; the 1.3 arm compares only records with BASETYPE populated (as CDISC-AD0745). Row 2 has BASETYPE null and a BNRIND that differs from the group's baseline ANRIND -> no finding."
 #library standard=adamig version=1-3
 dataset ADLB label="Analysis Dataset Lab"
 col STUDYID  type=Char label="Study Identifier"
@@ -12,6 +12,6 @@ col ABLFL    type=Char label="Baseline Record Flag"
 col ANRIND   type=Char label="Analysis Reference Range Indicator"
 col BNRIND   type=Char label="Baseline Reference Range Indicator"
 ---
-S1 | 001 | HGB | PRE | 0 | Y | LOW    | LOW
-S1 | 001 | HGB | PRE | 1 |   | NORMAL | LOW
-S1 | 003 | HGB | PRE | 2 |   | LOW    |
+S1 | 001 | HGB |  | 0 | Y | LOW | LOW
+S1 | 001 | HGB |  | 1 |   | NORMAL | HIGH
+---
