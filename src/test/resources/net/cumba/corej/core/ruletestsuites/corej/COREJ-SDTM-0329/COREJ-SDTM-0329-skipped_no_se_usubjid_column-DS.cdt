@@ -1,0 +1,30 @@
+#!RuleTest
+#test COREJ-SDTM-0329 expect=skipped domain=DS
+#note "PLAN-absent-column-referential-targets (AC-P2, column half): COREJ-SDTM-0329-r20_fires-DS.cdt with SE.USUBJID dropped. The Check reads $se_subject_epochs = distinct([USUBJID, EPOCH], domain='SE') negatively, but a positive conjunct reads the same absent column and is false, so the rule ran here and stayed SILENT (a guarded non-flood, phase-0 finding 8; a pin, not a red-first). The gate makes the skip of a study without SE.USUBJID auditable. Requirements.Variables.All gates SE.USUBJID (verdict 2-1' onto COREJ-SDTM-0023) -> SKIPPED."
+dataset DS
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col DSSEQ   type=Num
+col DSTERM  type=Char
+col DSDECOD type=Char
+col DSCAT   type=Char
+col EPOCH   type=Char
+---
+S1 | DS | S1-001 | 1 | COMPLETED | COMPLETED | DISPOSITION EVENT | TREATMENT
+S1 | DS | S1-001 | 2 | COMPLETED | COMPLETED | DISPOSITION EVENT | FOLLOW-UP
+S1 | DS | S1-009 | 1 | COMPLETED | COMPLETED | DISPOSITION EVENT | FOLLOW-UP
+---
+
+dataset SE
+col STUDYID type=Char
+col DOMAIN  type=Char
+col SESEQ   type=Num
+col ETCD    type=Char
+col EPOCH   type=Char
+col SESTDTC type=Char
+col SEENDTC type=Char
+---
+S1 | SE | 1 | SCRN | SCREENING | 2020-01-01 | 2020-01-10
+S1 | SE | 2 | TRTA | TREATMENT | 2020-01-10 | 2020-03-01
+---

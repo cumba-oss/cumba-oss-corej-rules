@@ -1,0 +1,28 @@
+#!RuleTest
+#test COREJ-SEND-0022 expect=skipped domain=TX
+#note "PLAN-absent-column-referential-targets (AC-P2, column half): COREJ-SEND-0022-armcd_not_in_ta-v311-TX.cdt with TA.ARMCD dropped. The Check reads $ta_armcd = distinct(ARMCD, domain='TA') negatively, so an absent TA.ARMCD made it true on every candidate record. Requirements.Variables.All gates TA.ARMCD (verdict 2-1' onto COREJ-SEND-3304) -> SKIPPED."
+#library standard=sendig version=3-1-1
+#runLevel Info
+dataset TX
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col SETCD    type=Char
+col SET      type=Char
+col TXSEQ    type=Num
+col TXPARMCD type=Char
+col TXPARM   type=Char
+col TXVAL    type=Char
+---
+EXP1 | TX | 1 | Control | 1 | ARMCD | Arm Code | 1
+EXP1 | TX | 2 | Low | 2 | ARMCD | Arm Code | 9
+---
+dataset TA
+col STUDYID type=Char
+col DOMAIN  type=Char
+col ARM     type=Char
+col TAETORD type=Num
+col ETCD    type=Char
+---
+EXP1 | TA | Control | 1 | SCRN
+EXP1 | TA | 100 mg/kg | 1 | SCRN
+---

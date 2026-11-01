@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SEND-3916 expect=skipped domain=ZA
+#note "PLAN-absent-column-referential-targets (AC-P2, column half): COREJ-SEND-3916-not_in_dm-ZA.cdt with DM.USUBJID dropped. The Check reads $dm_usubjid = distinct(USUBJID, domain='DM') negatively, so an absent DM.USUBJID made it true on every candidate record. Requirements.Variables.All gates DM.USUBJID (verdict 2-1' onto COREJ-SEND-3304) -> SKIPPED."
+#library standard=sendig version=3-1-1
+#runLevel Info
+dataset ZA class=FINDINGS
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col ZASEQ    type=Num
+col ZATESTCD type=Char
+---
+S1 | ZA | D-1 | 1 | T1
+S1 | ZA | D-9 | 1 | T1
+---
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col RFSTDTC type=Char
+---
+S1 | DM | 2020-01-01
+---

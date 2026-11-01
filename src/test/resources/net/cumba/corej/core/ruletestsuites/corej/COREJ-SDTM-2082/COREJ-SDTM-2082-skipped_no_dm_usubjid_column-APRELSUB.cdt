@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-2082 expect=skipped domain=APRELSUB
+#note "PLAN-absent-column-referential-targets (AC-P2, column half): COREJ-SDTM-2082-fires_aprelsub_32-APRELSUB.cdt with DM.USUBJID dropped. The Check reads $dm_usubjid = distinct(USUBJID, domain='DM') negatively, so an absent DM.USUBJID made it true on every candidate record. Requirements.Variables.All gates DM.USUBJID (verdict 2-1' onto COREJ-SDTM-0023) -> SKIPPED."
+#library-ref standard=sdtmig version=3-2
+#runLevel Info
+dataset APRELSUB label="Associated Persons Related to Subjects"
+col STUDYID type=Char
+col APID type=Char
+col RSUBJID type=Char
+col SREL type=Char
+---
+NVM | NS51 | NVM10051 | DONOR, ORGAN
+NVM | NS51 | NVM10099 | DONOR, ORGAN
+---
+
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+---
+NVM | DM
+NVM | DM
+---

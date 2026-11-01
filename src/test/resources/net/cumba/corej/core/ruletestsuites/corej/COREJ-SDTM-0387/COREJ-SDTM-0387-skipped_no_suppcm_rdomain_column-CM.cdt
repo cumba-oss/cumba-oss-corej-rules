@@ -1,0 +1,27 @@
+#!RuleTest
+#test COREJ-SDTM-0387 expect=skipped domain=CM
+#note "PLAN-absent-column-referential-targets (AC-P2, column half): COREJ-SDTM-0387-clascd_arm-CM.cdt with SUPPCM.RDOMAIN dropped. The Check reads $suppcm_cm_subjects = distinct(USUBJID, domain='SUPPCM', filter=(RDOMAIN == 'CM')) negatively, so an absent SUPPCM.RDOMAIN made it true on every candidate record. the Variables.All_Or_None group [SUPPCM.USUBJID, SUPPCM.RDOMAIN] is only partly present -> SKIPPED (verdict 1: the group, not a gate, guards the column; an absent SUPPCM keeps the rule running, its own finding)."
+dataset CM
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col CMSEQ    type=Num
+col CMTRT    type=Char
+col CMCLASCD type=Char
+---
+S1 | CM | S1-001 | 1 | COMBO A | MULTIPLE
+S1 | CM | S1-002 | 1 | COMBO B | MULTIPLE
+S1 | CM | S1-003 | 1 | NAPROXEN | M01AE
+---
+dataset SUPPCM
+col STUDYID  type=Char
+col USUBJID  type=Char
+col IDVAR    type=Char
+col IDVARVAL type=Char
+col QNAM     type=Char
+col QLABEL   type=Char
+col QVAL     type=Char
+---
+S1 | S1-001 | CMSEQ | 1 | CMCLCD1 | Class Code 1 | N02BE
+S1 | S1-002 | AESEQ | 1 | AETRTEM | Treatment Emergent | Y
+---

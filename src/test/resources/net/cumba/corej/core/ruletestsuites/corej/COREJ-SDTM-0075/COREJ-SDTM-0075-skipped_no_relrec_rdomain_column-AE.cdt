@@ -1,0 +1,25 @@
+#!RuleTest
+#test COREJ-SDTM-0075 expect=skipped domain=AE
+#note "PLAN-absent-column-referential-targets (AC-P2, column half): COREJ-SDTM-0075-invalid_aecontrt_no_relrec-AE.cdt with RELREC.RDOMAIN dropped. The Check reads $relrec_ae_keys = distinct([USUBJID, IDVARVAL], domain='RELREC', filter=(RDOMAIN == 'AE' and IDVAR == 'AESEQ')) negatively, so an absent RELREC.RDOMAIN made it true on every candidate record. Requirements.Variables.All gates RELREC.RDOMAIN (verdict 2-1' onto COREJ-SDTM-0023) -> SKIPPED."
+dataset AE
+col STUDYID  type=Char
+col USUBJID  type=Char
+col AESEQ    type=Num
+col AETERM   type=Char
+col AECONTRT type=Char
+---
+S1 | S1-001 | 1 | HEADACHE | Y
+S1 | S1-001 | 2 | NAUSEA   | Y
+---
+
+dataset RELREC
+col STUDYID  type=Char
+col USUBJID  type=Char
+col IDVAR    type=Char
+col IDVARVAL type=Char
+col RELTYPE  type=Char
+col RELID    type=Char
+---
+S1 | S1-001 | AESEQ | 1 |  | R1
+S1 | S1-001 | CMSEQ | 1 |  | R1
+---

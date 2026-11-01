@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SEND-1204 expect=skipped domain=PC
+#note "PLAN-absent-column-referential-targets (AC-P2, column half): COREJ-SEND-1204-pool_undefined-PC.cdt with POOLDEF.POOLID dropped. The Check reads $pooldef_poolids = distinct(POOLID, domain='POOLDEF') negatively, so an absent POOLDEF.POOLID made it true on every candidate record. Requirements.Variables.All gates POOLDEF.POOLID (verdict 2-1' onto COREJ-SEND-3304) -> SKIPPED."
+#library standard=sendig version=3-1-1
+#runLevel Info
+dataset PC
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col POOLID  type=Char
+col PCSEQ   type=Num
+---
+S1 | PC |  | P1 | 1
+S1 | PC |  | P9 | 2
+---
+dataset POOLDEF
+col STUDYID type=Char
+col USUBJID type=Char
+---
+S1 | S1-1
+S1 | S1-2
+---

@@ -1,0 +1,24 @@
+#!RuleTest
+#test COREJ-SDTM-0063 expect=skipped domain=AE
+#note "PLAN-absent-column-referential-targets (AC-P2, column half): COREJ-SDTM-0063-invalid_occur_filter-AE.cdt with FA.FATESTCD dropped. The Check reads $fa_occur_objects = distinct([USUBJID, FAOBJ], domain='FA', filter=(FATESTCD == 'OCCUR')) negatively, but a positive conjunct reads the same absent column and is false, so the rule ran here and stayed SILENT (a guarded non-flood, phase-0 finding 8; a pin, not a red-first). The gate makes the skip of a study without FA.FATESTCD auditable. Requirements.Variables.All gates FA.FATESTCD (verdict 2-1' onto COREJ-SDTM-0023) -> SKIPPED."
+dataset AE
+col STUDYID type=Char
+col USUBJID type=Char
+col AESEQ   type=Num
+col AETERM  type=Char
+col AEPRESP type=Char
+---
+S1 | S1-001 | 1 | HEADACHE | Y
+S1 | S1-001 | 2 | NAUSEA   | Y
+S1 | S1-002 | 1 | RASH     | Y
+---
+
+dataset FA
+col STUDYID  type=Char
+col USUBJID  type=Char
+col FAOBJ    type=Char
+---
+S1 | S1-001 | HEADACHE
+S1 | S1-001 | NAUSEA
+S1 | S1-002 | RASH
+---

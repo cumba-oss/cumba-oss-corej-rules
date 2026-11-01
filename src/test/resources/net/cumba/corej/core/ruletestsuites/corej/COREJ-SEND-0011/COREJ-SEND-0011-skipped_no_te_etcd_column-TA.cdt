@@ -1,0 +1,27 @@
+#!RuleTest
+#test COREJ-SEND-0011 expect=skipped domain=TA
+#note "PLAN-absent-column-referential-targets (AC-P2, column half): COREJ-SEND-0011-etcd_not_in_te-v30-TA.cdt with TE.ETCD dropped. The Check reads $te_etcd = distinct(ETCD, domain='TE') negatively, so an absent TE.ETCD made it true on every candidate record. Requirements.Variables.All gates TE.ETCD (verdict 2-1' onto COREJ-SEND-3304) -> SKIPPED."
+#library standard=sendig version=3-0
+#runLevel Info
+dataset TA
+col STUDYID type=Char
+col DOMAIN  type=Char
+col ARMCD   type=Char
+col ARM     type=Char
+col TAETORD type=Num
+col ETCD    type=Char
+---
+EXP1 | TA | 1 | Control | 1 | SCRN
+EXP1 | TA | 1 | Control | 2 | TRT09
+---
+dataset TE
+col STUDYID type=Char
+col DOMAIN  type=Char
+col ELEMENT type=Char
+col TESTRL  type=Char
+col TEENRL  type=Char
+col TEDUR   type=Char
+---
+EXP1 | TE | Screen | Start |  | P7D
+EXP1 | TE | Vehicle Control | First dose |  | P28D
+---

@@ -1,0 +1,24 @@
+#!RuleTest
+#test COREJ-SEND-1366 expect=skipped domain=PP
+#note "PLAN-absent-column-referential-targets (AC-P2, column half): COREJ-SEND-1366-rftdtc_not_in_pc-PP.cdt with PC.PCRFTDTC dropped. The Check reads $pc_rftdtcs = distinct(PCRFTDTC, domain='PC', group=[USUBJID]) negatively, so an absent PC.PCRFTDTC made it true on every candidate record. Requirements.Variables.All gates PC.PCRFTDTC (verdict 2-1' onto COREJ-SEND-3306) -> SKIPPED."
+#library standard=sendig version=3-1-1
+#runLevel Info
+dataset PP
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col PPSEQ    type=Num
+col PPRFTDTC type=Char
+---
+S1 | PP | S1-1 | 1 | 2017-06-21T09:49:39
+S1 | PP | S1-1 | 2 | 2017-06-20T09:49:39
+---
+dataset PC
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col PCSEQ    type=Num
+---
+S1 | PC | S1-1 | 1
+S1 | PC | S1-2 | 2
+---

@@ -1,0 +1,39 @@
+#!RuleTest
+#test COREJ-SEND-3925 expect=violation domain=TF
+#note "PLAN-absent-column-referential-targets (verdict 1, AC-P1 alternative membership): COREJ-SEND-3925-silent-TF.cdt with dataset CL dropped. The absent alternative ($other_masses = distinct([USUBJID, CLSPID], domain='CL', filter=(not empty(CLSPID)))) is the empty list and its negative read is true, so the rule reduces to the remaining alternative(s): the records that alternative explained now match none and fire (violation; the source scenario was silent). The CL columns stay in their All_Or_None group (confirmation look N1): satisfied when none is present."
+#library standard=sendig version=3-0
+#runLevel Info
+dataset TF
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col TFSEQ    type=Num
+col TFSPID   type=Char
+col TFTESTCD type=Char
+col TFDETECT type=Num
+---
+S1 | TF | D-1 | 1 | M1 | TUMEX | 15
+S1 | TF | D-1 | 2 | M2 | TUMEX | 99
+---
+dataset PM
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col PMSEQ    type=Num
+col PMSPID   type=Char
+col PMTESTCD type=Char
+col PMDTC    type=Char
+---
+S1 | PM | D-1 | 1 | M1 | LENGTH | 2020-01-15
+S1 | PM | D-1 | 2 | M2 | LENGTH | 2020-01-10
+---
+dataset EX
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col EXSEQ   type=Num
+col EXTRT   type=Char
+col EXSTDTC type=Char
+---
+S1 | EX | D-1 | 1 | DRUG | 2020-01-01
+---

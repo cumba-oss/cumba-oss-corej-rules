@@ -1,0 +1,25 @@
+#!RuleTest
+#test COREJ-SEND-1249 expect=skipped domain=PP
+#note "PLAN-absent-column-referential-targets (AC-P2, column half): COREJ-SEND-1249-combo_not_in_pc-PP.cdt with PC.PCNOMDY dropped. The Check reads $pc_nomdy_tptref = distinct([PCNOMDY, PCTPTREF], domain='PC') negatively, so an absent PC.PCNOMDY made it true on every candidate record. Requirements.Variables.All gates PC.PCNOMDY (verdict 2-1' onto COREJ-SEND-3306) -> SKIPPED."
+#library standard=sendig version=3-1-1
+#runLevel Info
+dataset PP
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col PPSEQ    type=Num
+col PPNOMDY  type=Num
+col PPTPTREF type=Char
+---
+S1 | PP | S1-1 | 1 | 1 | Day 1 Dose
+S1 | PP | S1-1 | 2 | 1 | Day 1, Dose 1
+---
+dataset PC
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col PCSEQ    type=Num
+col PCTPTREF type=Char
+---
+S1 | PC | S1-1 | 1 | Day 1, Dose 1
+---

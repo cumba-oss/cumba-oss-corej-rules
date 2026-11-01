@@ -1,0 +1,34 @@
+#!RuleTest
+#test COREJ-SDTM-2082 expect=violation domain=APAE
+#note "PLAN-absent-column-referential-targets (verdict 1, AC-P1 alternative membership): COREJ-SDTM-2082-fires_unknown_subject_32-APAE.cdt with POOLDEF.POOLID dropped. The absent alternative ($pool_ids = distinct(POOLID, domain='POOLDEF')) answers its NVE default and the negative read is true, so the rule reduces to the remaining alternative(s): a record matching none of them still fires (violation, as the source scenario)."
+#library-ref standard=sdtmig version=3-2
+#runLevel Info
+dataset APAE label="Associated Persons Adverse Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col APID type=Char
+col AESEQ type=Num
+col RSUBJID type=Char
+col SREL type=Char
+col AETERM type=Char
+---
+NVM | APAE | NS51 | 1 | NVM10051 | DONOR, ORGAN | HEADACHE
+NVM | APAE | NS52 | 2 | NVM10099 | DONOR, ORGAN | NAUSEA
+---
+
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+---
+NVM | DM | NVM10051
+NVM | DM | NVM10082
+---
+
+dataset POOLDEF label="Pool Definition"
+col STUDYID type=Char
+col USUBJID type=Char
+---
+NVM | NVM10051
+NVM | NVM10082
+---

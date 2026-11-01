@@ -1,0 +1,27 @@
+#!RuleTest
+#test COREJ-SDTM-1085 expect=skipped domain=AG
+#note "PLAN-absent-column-referential-targets (AC-P2, column half): COREJ-SDTM-1085-cmtwin_clascd_arm-AG.cdt with SUPPAG.USUBJID dropped. The Check reads $suppag_ag_subjects = distinct(USUBJID, domain='SUPPAG', filter=(RDOMAIN == 'AG')) negatively, so an absent SUPPAG.USUBJID made it true on every candidate record. the Variables.All_Or_None group [SUPPAG.USUBJID, SUPPAG.RDOMAIN] is only partly present -> SKIPPED (verdict 1: the group, not a gate, guards the column; an absent SUPPAG keeps the rule running, its own finding)."
+dataset AG
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col AGSEQ    type=Num
+col AGTRT    type=Char
+col AGCLASCD type=Char
+---
+S1 | AG | S1-001 | 1 | COMBO A | MULTIPLE
+S1 | AG | S1-002 | 1 | COMBO B | MULTIPLE
+S1 | AG | S1-003 | 1 | NAPROXEN | M01AE
+---
+dataset SUPPAG
+col STUDYID  type=Char
+col RDOMAIN  type=Char
+col IDVAR    type=Char
+col IDVARVAL type=Char
+col QNAM     type=Char
+col QLABEL   type=Char
+col QVAL     type=Char
+---
+S1 | AG | AGSEQ | 1 | AGCLCD1 | Class Code 1 | N02BE
+S1 | AE | AESEQ | 1 | AETRTEM | Treatment Emergent | Y
+---

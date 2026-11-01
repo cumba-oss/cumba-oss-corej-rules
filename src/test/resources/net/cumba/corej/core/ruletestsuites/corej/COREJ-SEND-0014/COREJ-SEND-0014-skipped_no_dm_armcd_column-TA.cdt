@@ -1,0 +1,27 @@
+#!RuleTest
+#test COREJ-SEND-0014 expect=skipped domain=TA
+#note "PLAN-absent-column-referential-targets (AC-P2, column half): COREJ-SEND-0014-arm_without_subject-v311-TA.cdt with DM.ARMCD dropped. The Check reads $dm_armcd = distinct(ARMCD, domain='DM') negatively, so an absent DM.ARMCD made it true on every candidate record. Requirements.Variables.All gates DM.ARMCD (verdict 2-1' onto COREJ-SEND-3306) -> SKIPPED."
+#library standard=sendig version=3-1-1
+#runLevel Info
+dataset TA
+col STUDYID type=Char
+col DOMAIN  type=Char
+col ARMCD   type=Char
+col ARM     type=Char
+col TAETORD type=Num
+col ETCD    type=Char
+---
+EXP1 | TA | 1 | Control | 1 | SCRN
+EXP1 | TA | 1 | Control | 2 | TRT01
+EXP1 | TA | 2 | 100 mg/kg | 1 | SCRN
+EXP1 | TA | 2 | 100 mg/kg | 2 | TRT02
+---
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col ARM     type=Char
+col SETCD   type=Char
+---
+EXP1 | DM | EXP1-1-M01 | Control | 1
+---

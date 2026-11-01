@@ -1,0 +1,25 @@
+#!RuleTest
+#test COREJ-SDTM-0078 expect=skipped domain=AE
+#note "PLAN-absent-column-referential-targets (AC-P2, column half): COREJ-SDTM-0078-invalid_not_in_di-AE.cdt with DI.SPDEVID dropped. The Check reads $di_spdevid = distinct(SPDEVID, domain='DI') negatively, so an absent DI.SPDEVID made it true on every candidate record. Requirements.Variables.All gates DI.SPDEVID (verdict 2-2) -> SKIPPED."
+dataset AE
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col SPDEVID type=Char
+col AETERM type=Char
+---
+S1 | AE | S1-001 | 1 | HipX22 | SPRAIN
+S1 | AE | S1-001 | 2 |  | NAUSEA
+---
+
+dataset DI
+col STUDYID type=Char
+col DOMAIN type=Char
+col DISEQ type=Num
+col DIPARMCD type=Char
+col DIPARM type=Char
+col DIVAL type=Char
+---
+S1 | DI | 1 | DEVTYPE | Device Type | SENSOR
+---
