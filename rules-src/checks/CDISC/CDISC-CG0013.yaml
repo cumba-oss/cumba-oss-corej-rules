@@ -4,7 +4,9 @@ Core:
   Version: "1"
 Description: "Raise an error when a variable present in a dataset is neither among\
   \ the variables permitted by the SDTM Model list of allowed variables for the dataset's\
-  \ general observation class nor in the IG's variable list for the dataset."
+  \ general observation class nor in the IG's variable list for the dataset. In TS\
+  \ the continuation columns TSVAL1 ... TSVALn are not reported (SDTMIG TS Assumption\
+  \ 4 continues a TSVAL longer than 200 characters in them)."
 Executability: "Partially Executable - Possible Underreporting"
 Scope:
   Domains:
@@ -21,6 +23,7 @@ Bindings:
 Check:
   expression: >-
     upper(varname()) not in upper($model_variables) and upper(varname()) not in upper($ig_variables)
+    and not (ds_domain() == "TS" and upper(varname()) =~ /^TSVAL[0-9]+$/)
 Outcome:
   Message: "Variable is in neither the SDTM Model list of allowed variables for the\
     \ observation class nor the IG variable list for the dataset, and should be represented\
@@ -28,6 +31,14 @@ Outcome:
   Output_Variables:
   - "$model_variables"
   - "$ig_variables"
+Source_Proposed:
+  Sheet_Issue: "#459"
+  Class: "ALL"
+  Domain: "ALL"
+  Variable: "GEN"
+  Condition: "Variable is not TSVAL1 ... TSVALn in TS (SDTMIG TS Assumption 4: the\
+    \ continuation of a TSVAL longer than 200 characters)"
+  Rule: "Variable = Model List of Allowed Variables for Observation Class"
 Source:
   Class: "ALL"
   Domain: "ALL"

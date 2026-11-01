@@ -1,0 +1,19 @@
+#!RuleTest
+#test CDISC-CG0013 expect=violation domain=VS
+#note "PACK K rule round G4.4: the TSVALn exemption is TS's own (TS Assumption 4); a TSVAL1 column in VS is still a variable outside the model and IG lists -> one finding."
+#library standard=sdtmig version=3-4
+#library model-column-order VS STUDYID DOMAIN USUBJID VSSEQ VSGRPID VSTESTCD VSTEST VSCAT VSPOS VSORRES VSORRESU
+#expectViolationCount 1
+#expectViolationAt row=8 variable_name=TSVAL1
+dataset VS label="Vital Signs"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col VSSEQ    type=Num  label="Sequence Number"
+col VSTESTCD type=Char label="Vital Signs Test Short Name"
+col VSTEST   type=Char label="Vital Signs Test Name"
+col VSORRES  type=Char label="Result or Finding in Original Units"
+col TSVAL1   type=Char label="Parameter Value 1"
+---
+CDISCPILOT01 | VS | 01-701-1015 | 1 | SYSBP | Systolic Blood Pressure | 120 | X
+---
