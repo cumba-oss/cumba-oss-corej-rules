@@ -1,0 +1,24 @@
+#!RuleTest
+#test CDISC-AD0898 expect=noViolation domain=ADAE
+#note "CR898's condition, second half: the check applies only to a value of AD*.USUBJID that is a value of --.USUBJID. Subject 01-701-1028 has ADAE records with AESEQ 1 and 2 but no AE record at all, so its AESEQ values are not judged: no finding. Subject 01-701-1015's AESEQ 1 matches its AE record."
+#library standard=adamig version=1-2
+#library standard-domains AE CM MH DM LB VS
+dataset ADAE
+col STUDYID type=Char
+col USUBJID type=Char
+col AESEQ   type=Char
+col AETERM  type=Char
+---
+CDISCPILOT01 | 01-701-1015 | 1 | HEADACHE
+CDISCPILOT01 | 01-701-1028 | 1 | NAUSEA
+CDISCPILOT01 | 01-701-1028 | 2 | RASH
+---
+
+dataset AE label="Adverse Events"
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col AESEQ   type=Char
+---
+CDISCPILOT01 | AE | 01-701-1015 | 1
+---

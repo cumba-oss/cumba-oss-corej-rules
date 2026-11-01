@@ -312,7 +312,10 @@ class IntentAbsenceOptOutLintTest
         // `not empty(&DOM&SEQ) and var_exists(&DOM&.&DOM&SEQ) and empty(&DOM&.&DOM&SEQ)`, a flat
         // all of emptiness / existence leaves, so this reading now returns it too (measured: the
         // old AD0898 restored gives 6 again). None of the four intent rules is returned.
-        expectedCounts.put("+var_exists/var_not_exists", 9);
+        // 9 -> 8 on 2026-11-01 (PACK K rule round review A-M2): CDISC-AD0898 gained CR898's
+        // subject half "USUBJID in distinct(USUBJID, domain=...)", a membership leaf, so the flat
+        // all-of-emptiness / existence shape this reading keys on no longer matches it.
+        expectedCounts.put("+var_exists/var_not_exists", 8);
 
         Map<Set<String>, String> readings = new LinkedHashMap<>();
         readings.put(Set.of("empty", "non_empty"), "empty/non_empty");
