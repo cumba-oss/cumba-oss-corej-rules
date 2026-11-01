@@ -190,8 +190,11 @@ every dataset-level finding). Without the key: 961 findings under `Message`.
   over `""` mixed with missings it is row-dependent and does not fold.
 - The key is a **load error** on a rule that can never fold or collapse: no `empty`-family leaf over
   a plain column (outside `Keep_Row_Findings`) **and** every column the check reads is required
-  present by `Requirements.Variables` (`All`, or a one-member `Any` group); a `Sensitivity` other
-  than `Record`; or a check that reads the variable cursor (`varname()`, `value()`).
+  present by `Requirements.Variables` (`All`, or a one-member `Any` group) — a column a foreign
+  reader reads in **another** dataset is no read of the checked one: every argument of a
+  `domain=` call except `group=`, the `filter=` of `referenced_record_count`, the keys of
+  `referenced_key_is_unique`; a `Sensitivity` other than `Record`; or a check that reads the
+  variable cursor (`varname()`, `value()`).
 
 ## `Keep_Row_Findings`
 
