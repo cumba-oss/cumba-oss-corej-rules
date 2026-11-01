@@ -483,6 +483,108 @@ class AbsentTrueLeafDetectorTest
     }
 
 
+    /** A binding {@code $b} of {@code <call>} (the call text as authored). */
+    private static String binding(String call)
+    {
+        return ",\"Bindings\":[{\"name\":\"$b\",\"expression\":\"" + esc(call) + "\"}]";
+    }
+
+
+    /** The referential pairs ({@code REFERENTIAL_*} shapes) of a synthetic rule. */
+    private static List<AbsentTrueLeafDetector.Pair> referential(String check, String extra)
+    {
+        return AbsentTrueLeafDetector
+                .pairs(rule("T-ATL-REF", check, extra, ""), body(check, extra, "")).stream()
+                .filter(p -> p.shape() == AbsentTrueLeafDetector.Shape.REFERENTIAL_TARGET
+                        || p.shape() == AbsentTrueLeafDetector.Shape.REFERENTIAL_FILTER)
+                .toList();
+    }
+
+
+    /**
+     * ⭐ The runner half of the referential widening ({@code PLAN-absent-column-referential-targets}
+     * I1, I2): a two-record {@code TE} reads {@code $b = distinct(ETCD, domain="SE"[, filter=…])}
+     * from an {@code SE} WITHOUT the binding's column — the runner fires on both TE records exactly
+     * when the consumer reads the binding negatively ({@code not in}, or {@code in} under a
+     * {@code not}), and the detector raises {@code SE.<column>} exactly then. The expected column
+     * is written down from the rulings (AC-P3, R-5.22: a positive consumer is false on the
+     * absence), so the runner and the detector cannot agree by both being wrong. Red before the
+     * widening (the detector raised nothing for a target column or an absent-false filter leaf).
+     */
+    @ParameterizedTest(name = "{0} over {1} → floods {2}")
+    @CsvSource(delimiter = '|', value =
+    {
+            "ETCD not in $b|distinct(ETCD, domain='SE')|true|SE.ETCD",
+            "ETCD in $b|distinct(ETCD, domain='SE')|false|SE.ETCD",
+            "not (ETCD in $b)|distinct(ETCD, domain='SE')|true|SE.ETCD",
+            "ETCD not in $b|distinct(USUBJID, domain='SE', filter=(SEUPDES == 'X'))|true|SE.SEUPDES",
+            "ETCD in $b|distinct(USUBJID, domain='SE', filter=(SEUPDES == 'X'))|false|SE.SEUPDES",
+            "ETCD not in $b|distinct(USUBJID, domain='SE', filter=(not empty(SEUPDES)))|true|SE.SEUPDES",
+    })
+    void aReferentialPairAgreesWithTheRunner(String check, String call, boolean expected,
+            String column)
+    {
+        String extra = binding(call.replace('\'', '"'));
+        Rule r = rule("T-ATL-REFRUN", check, extra, "");
+        IDataTable te = MockTable.of().name("TE").col("ETCD", "A", "B").build();
+        IDataTable se = MockTable.of().name("SE").col("USUBJID", "S1", "S2").build();
+        RuleExecutionResult result = RuleRunner.execute(r, te, n -> "SE".equals(n) ? se : null,
+                "TE", null, null, null, 50, null, null, null, Set.of(), Set.of(), Severity.INFO);
+        assertEquals(RuleExecutionStatus.EXECUTED, result.getStatus(),
+                () -> check + ": " + result.getStatusMessage());
+        boolean runnerFloods = result.getViolationCount() == 2;
+        assertEquals(expected, runnerFloods,
+                () -> check + ": the runner fired " + result.getViolationCount() + " time(s)");
+        List<AbsentTrueLeafDetector.Pair> pairs = referential(check, extra);
+        assertEquals(runnerFloods, pairs.stream().anyMatch(p -> p.column().equals(column)),
+                () -> check + ": runner " + runnerFloods + " but detector " + pairs);
+    }
+
+
+    /**
+     * The referential pair kinds as defined (I1, I2, I10): a tuple target raises one pair per
+     * column; a positive filter conjunct is a {@code REFERENTIAL_FILTER} pair, a target that is
+     * also filtered stays one {@code REFERENTIAL_TARGET} pair, a filter alternative inside an
+     * {@code or} raises nothing; a gated target is still raised (the lint, not the detector,
+     * accepts a gate); a binding over the rule's own scoped dataset raises nothing (AC-P7), a
+     * foreign one on the same rule still does.
+     */
+    @Test
+    void referentialPairsClassifyAsDefined()
+    {
+        assertEquals(List.of("SV.USUBJID", "SV.VISIT", "SV.VISITNUM"),
+                referential("tuple(USUBJID, VISIT, VISITNUM) not in $b",
+                        binding("distinct([USUBJID, VISIT, VISITNUM], domain=\"SV\")")).stream()
+                                .map(AbsentTrueLeafDetector.Pair::column).toList());
+        List<AbsentTrueLeafDetector.Pair> filtered = referential("USUBJID not in $b",
+                binding("distinct(USUBJID, domain=\"DS\", filter=(DSDECOD == \"DEATH\""
+                        + " and not empty(USUBJID)))"));
+        assertEquals(List.of("DS.USUBJID:REFERENTIAL_TARGET", "DS.DSDECOD:REFERENTIAL_FILTER"),
+                filtered.stream().map(p -> p.column() + ":" + p.shape()).toList());
+        assertTrue(filtered.stream().allMatch(p -> p.dotted() && p.open() && !p.mfDischarged()),
+                filtered.toString());
+        assertEquals(List.of("DS.USUBJID"),
+                referential("USUBJID not in $b",
+                        binding("distinct(USUBJID, domain=\"DS\", filter=(DSDECOD == \"DEATH\""
+                                + " or DSTERM == \"DEATH\"))")).stream()
+                                        .map(AbsentTrueLeafDetector.Pair::column).toList());
+        String gatedReq = binding("distinct(ETCD, domain=\"SE\")")
+                + ",\"Requirements\":{\"Variables\":{\"All\":[\"ETCD\",\"SE.ETCD\"]}}";
+        List<AbsentTrueLeafDetector.Pair> gated = referential("ETCD not in $b", gatedReq);
+        assertTrue(gated.size() == 1 && gated.get(0).gated() && !gated.get(0).open(),
+                gated.toString());
+        String own = ",\"Scope\":{\"Domains\":{\"Include\":[\"AE\"]}}";
+        assertEquals(List.of(),
+                referential("USUBJID not in $b",
+                        binding("distinct(USUBJID, domain=\"AE\", filter=(AEOUT == \"FATAL\"))")
+                                + own),
+                "a binding over the rule's own scoped dataset (FDA-SD9749's shape, AC-P7)");
+        assertEquals(List.of("DM.USUBJID"),
+                referential("USUBJID not in $b", binding("distinct(USUBJID, domain=\"DM\")") + own)
+                        .stream().map(AbsentTrueLeafDetector.Pair::column).toList());
+    }
+
+
     /** Writes the shipped corpus census to {@code target/atl-census.tsv} (auditable population). */
     @Test
     void theCensusIsWritten() throws IOException

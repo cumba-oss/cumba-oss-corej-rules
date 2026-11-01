@@ -97,10 +97,12 @@ import net.cumba.datatable.testkit.MockTable;
  * table of the filter's domain, under the filter's own type expectations, and an absent-true one is
  * the pair {@code <domain>.<column>} ({@link #foreignFilterPairs}) — no sibling asked of the
  * filter, a per-record root asked of the Check. Until then the pair was out of reach and its row
- * was argued by hand. ⚠ Still out of reach: an absent-FALSE filter leaf (the filter selects
- * nothing, which floods only under a negative reading of the binding, {@code X not in $b}) and the
- * call's TARGET column ({@code distinct(ETCD, domain="SE")} over an SE without ETCD) — both need
- * the consumer's polarity, which a leaf fold does not have;</li>
+ * was argued by hand. An absent-FALSE filter leaf (the filter selects nothing) and the call's
+ * TARGET column ({@code distinct(ETCD, domain="SE")} over an SE without ETCD) flood only under a
+ * negative reading of the binding ({@code X not in $b}), which a leaf fold cannot see: since
+ * {@code PLAN-absent-column-referential-targets} (2026-11-01) {@link #referentialPairs} reads the
+ * consumer's polarity and raises them as {@link Shape#REFERENTIAL_TARGET} /
+ * {@link Shape#REFERENTIAL_FILTER};</li>
  * <li>a leaf over a {@code $}-binding is {@code ColumnTypedNumericReadLintTest}'s population (5d),
  * not this one: a binding is not a column read (its cross-domain {@code filter=} leaves are,
  * above);</li>
@@ -147,7 +149,20 @@ final class AbsentTrueLeafDetector
          * A column-vs-column comparison {@code X op Y}, one pair per side it is absent-true for
          * ({@code SVY OQ12}, VS-Q6).
          */
-        COLUMN_PAIR
+        COLUMN_PAIR,
+        /**
+         * The TARGET column of a cross-domain binding the Check reads negatively
+         * ({@code ETCD not in $se_etcd}, {@code $se_etcd = distinct(ETCD, domain="SE")}): an absent
+         * target makes the binding its NVE default, so {@code not in} is true on every candidate
+         * row ({@code PLAN-absent-column-referential-targets} AC-Q1, AC-P3).
+         */
+        REFERENTIAL_TARGET,
+        /**
+         * A positive {@code filter=} conjunct of such a binding ({@code DSDECOD == "DEATH"}): an
+         * absent column keeps no row, the binding is the empty list and {@code not in} is true on
+         * every candidate row (AC-P3).
+         */
+        REFERENTIAL_FILTER
     }
 
 
@@ -408,8 +423,155 @@ final class AbsentTrueLeafDetector
                     out.put(p.column(), p);
                 }
             }
+            // ⭐ the target and positive filter conjuncts of a negatively consumed cross-domain
+            // binding (PLAN-absent-column-referential-targets I1): flood only through the
+            // consumer's polarity, which the leaf folds above do not have
+            for (Pair p : referentialPairs(rule, root, spec, gates, json))
+            {
+                out.putIfAbsent(p.column(), p);
+            }
         }
         return new ArrayList<>(out.values());
+    }
+
+
+    /**
+     * The referential pairs of {@code root} ({@code PLAN-absent-column-referential-targets} I1,
+     * I10; AC-Q1, AC-P3, AC-P7): for every {@code $}-binding the root reads NEGATIVELY — the right
+     * operand of {@code X not in $b}, or of {@code X in $b} under an odd number of {@code not}s —
+     * whose expression is a call carrying {@code domain="D"}, one {@link Shape#REFERENTIAL_TARGET}
+     * pair {@code D.COL} per target column (the call's first positional argument: a column, or a
+     * list of columns for a tuple), and one {@link Shape#REFERENTIAL_FILTER} pair per POSITIVE
+     * conjunct of its {@code filter=} (a leaf that is false on its column's absence, at the top
+     * level of the filter's {@code and}s) whose column is not already a target. An absent target
+     * answers the binding's NVE default ({@code [""]}), an absent positive filter column keeps no
+     * row ({@code []}); either way {@code not in} is true on every candidate row. A positive
+     * consumer ({@code X in $b}) raises nothing: absent, the leaf is false and the rule silent
+     * (R-5.22). ⚑ A binding over the rule's OWN scoped dataset ({@code domain="AE"} on an
+     * {@code AE}-scoped rule, AC-P7) is not raised: that dataset cannot be absent while the rule
+     * runs on it. As {@link #foreignFilterPairs}, the root must read per record. ⚠ Out of reach: a
+     * filter conjunct inside an {@code or} (one absent alternative does not empty the filter) and a
+     * binding that wraps the call in another function; none is consumed negatively in the corpus at
+     * the widening.
+     */
+    static List<Pair> referentialPairs(Rule rule, Expr root, Rule spec, Set<String> gates,
+            JsonNode json)
+    {
+        if (!rowLevel(root, "", bindings(spec), new HashSet<>()))
+        {
+            return List.of();
+        }
+        Map<String, Expr> raw = new LinkedHashMap<>();
+        for (CompiledBinding b : spec.bindingOrder())
+        {
+            raw.put(bindingName(b.name()), b.expression());
+        }
+        Set<String> own = new HashSet<>();
+        json.path("Scope").path("Domains").path("Include")
+                .forEach(n -> own.add(n.asText().toUpperCase(Locale.ROOT)));
+        List<Leaf> leaves = new ArrayList<>();
+        collect(root, false, leaves);
+        Set<String> negative = new LinkedHashSet<>();
+        for (Leaf leaf : leaves)
+        {
+            if (leaf.expr() instanceof Expr.Binary b
+                    && ((b.op() == Expr.BinOp.NOT_IN && !leaf.negated())
+                            || (b.op() == Expr.BinOp.IN && leaf.negated()))
+                    && b.right() instanceof Expr.Ref r && r.kind() == OperandKind.OPERATION_REF)
+            {
+                negative.add(bindingName(r.name()));
+            }
+        }
+        String text = json.path("Check").toString() + json.path("Bindings").toString();
+        String id = rule.getCore() == null ? "?" : rule.getCore().getId();
+        Map<String, Pair> out = new LinkedHashMap<>();
+        for (String name : negative)
+        {
+            if (!(raw.get(name) instanceof Expr.Call call) || call.args().isEmpty())
+            {
+                continue;
+            }
+            Expr domainArg = call.kwargs()
+                    .get(net.cumba.corej.core.exec.GroupedAggregate.DOMAIN_PARAMETER);
+            String domain = domainArg == null ? null : datasetOf(domainArg);
+            if (domain == null || own.contains(domain.toUpperCase(Locale.ROOT)))
+            {
+                continue;
+            }
+            Set<String> targets = new LinkedHashSet<>();
+            for (Expr t : targetColumns(call.args().get(0)))
+            {
+                if (t instanceof Expr.Ref ref && ref.kind() == OperandKind.COLUMN)
+                {
+                    targets.add(unqualified(ref.name(), domain));
+                }
+            }
+            for (String t : targets)
+            {
+                String column = domain + "." + written(t, text);
+                out.putIfAbsent(column, new Pair(id, column, Shape.REFERENTIAL_TARGET, true,
+                        gates.contains(column.toUpperCase(Locale.ROOT)), false, false, false));
+            }
+            Expr filter = call.kwargs()
+                    .get(net.cumba.corej.core.exec.GroupedAggregate.FILTER_PARAMETER);
+            if (filter == null)
+            {
+                continue;
+            }
+            TypeExpectations expectations = TypeExpectations.of(List.of(filter));
+            EvaluationContext ctx = filterContext(domain, expectations);
+            List<Leaf> conjuncts = new ArrayList<>();
+            topConjuncts(filter, conjuncts);
+            for (Leaf leaf : conjuncts)
+            {
+                Set<String> reads = FoldCapability.readColumnNames(leaf.expr());
+                if (reads.size() != 1)
+                {
+                    continue;
+                }
+                String x = reads.iterator().next();
+                String bare = unqualified(x, domain);
+                if (x.indexOf('*') >= 0 || targets.stream().anyMatch(bare::equalsIgnoreCase)
+                        || absentVerdict(leaf, x, ctx, expectations) != BroadcastFold.Verdict.FALSE)
+                {
+                    continue;
+                }
+                String column = domain + "." + written(bare, text);
+                out.putIfAbsent(column, new Pair(id, column, Shape.REFERENTIAL_FILTER, true,
+                        gates.contains(column.toUpperCase(Locale.ROOT)), false, false, false));
+            }
+        }
+        return new ArrayList<>(out.values());
+    }
+
+
+    /** A call's target operand as a list of expressions: a list literal's members, else itself. */
+    private static List<Expr> targetColumns(Expr target)
+    {
+        if (target instanceof Expr.Lit lit && lit.value() instanceof List<?> members)
+        {
+            List<Expr> out = new ArrayList<>();
+            members.forEach(m -> out.add((Expr) m));
+            return out;
+        }
+        return List.of(target);
+    }
+
+
+    /**
+     * The leaves of {@code e}'s top-level {@code and}s (a leaf inside an {@code or} is skipped).
+     */
+    private static void topConjuncts(Expr e, List<Leaf> out)
+    {
+        switch (e)
+        {
+        case Expr.And and -> and.parts().forEach(p -> topConjuncts(p, out));
+        case Expr.Or _ ->
+        {
+            // one absent alternative does not empty the filter
+        }
+        default -> out.add(new Leaf(e, false));
+        }
     }
 
     /**
@@ -441,14 +603,13 @@ final class AbsentTrueLeafDetector
      * filter=(…)) == 0}) reports a wrong selection once, never per record. The calls are the inline
      * ones of the root and those of every {@code $}-binding it reaches, transitively.
      * <p>
-     * ⚠ Out of reach by design: an absent-FALSE filter leaf ({@code DSDECOD == "DEATH"} on a DS
-     * without {@code DSDECOD}) selects NO record, which floods only where the Check reads the
-     * binding negatively ({@code USUBJID not in $deaths}) — that needs the consumer's polarity, not
-     * a leaf fold; the call's TARGET column (measured 2026-10-26: {@code FDA-SD1379} /
-     * {@code PMDA-SD1379}'s {@code ETCD not in $se_etcd},
+     * ⚠ Not this method's: an absent-FALSE filter leaf ({@code DSDECOD == "DEATH"} on a DS without
+     * {@code DSDECOD}) selects NO record, which floods only where the Check reads the binding
+     * negatively ({@code USUBJID not in $deaths}), and the call's TARGET column (measured
+     * 2026-10-26: {@code FDA-SD1379} / {@code PMDA-SD1379}'s {@code ETCD not in $se_etcd},
      * {@code $se_etcd = distinct(ETCD, domain="SE")}, fires on every TE record of a study whose SE
-     * lacks ETCD) has the same polarity problem; and a {@code filter=} without {@code domain=}
-     * reads the evaluated table and is the leaf walk's.
+     * lacks ETCD) — both need the consumer's polarity, which {@link #referentialPairs} reads; a
+     * {@code filter=} without {@code domain=} reads the evaluated table and is the leaf walk's.
      * </p>
      */
     static List<Pair> foreignFilterPairs(Rule rule, Expr root, Rule spec, Set<String> gates,
