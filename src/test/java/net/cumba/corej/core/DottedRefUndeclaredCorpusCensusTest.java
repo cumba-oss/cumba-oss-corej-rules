@@ -60,7 +60,10 @@ class DottedRefUndeclaredCorpusCensusTest
     // 47 -> 52, COREJ landing (2026-10-25): + the 5 COREJ packages (ADaMIG 1.2 / 1.3, SDTMIG
     // 3.2 / 3.3 / 3.4). 52 -> 55, SEND COREJ unit (PLAN-corej-send-family phase 1, 2026-10-26):
     // + rules-corej-sendig-3-0, -3-1 and -3-1-1.
-    private static final int PACKAGE_COUNT = 55;
+    // 55 -> 49 (PACK K rule round 2026-11-01 G9.3): DRAFT-110004 dropped its SENDIG bindings and
+    // was the only rule of six draft packages (rules-draft-sendig-3-0 / -3-1 / -ar-1-0 / -dart-1-1
+    // / -dart-1-2 / -genetox-1-0), which the build no longer writes.
+    private static final int PACKAGE_COUNT = 49;
 
     /**
      * Floor of rule checks the observer must see over the whole corpus — one per loaded rule;

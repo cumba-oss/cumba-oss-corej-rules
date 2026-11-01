@@ -72,7 +72,9 @@ class PoolDefinitionNotReportedTest
      */
     // 18 -> 21, SEND COREJ unit (PLAN-corej-send-family phase 1, 2026-10-26): COREJ 3 (sendig
     // 3.0 / 3.1 / 3.1.1).
-    private static final int EXPECTED_SEND_PACKAGES = 21;
+    // 21 -> 15 (PACK K rule round 2026-11-01 G9.3): the six draft SEND packages DRAFT-110004 alone
+    // filled (sendig 3.0 / 3.1, -ar 1.0, -dart 1.1 / 1.2, -genetox 1.0) are no longer written.
+    private static final int EXPECTED_SEND_PACKAGES = 15;
 
     private static boolean isSend(RulePackageManifest.Entry entry)
     {
