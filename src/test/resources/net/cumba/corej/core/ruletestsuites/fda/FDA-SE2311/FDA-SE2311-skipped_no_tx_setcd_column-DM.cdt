@@ -1,0 +1,30 @@
+#!RuleTest
+#test FDA-SE2311 expect=skipped domain=DM
+#note "PLAN-absent-column-referential-targets (AC-P2, column half): FDA-SE2311-invalid-DM.cdt with TX.SETCD dropped. The Check reads $tx_setcd = distinct(SETCD, domain='TX') negatively, so an absent TX.SETCD made it true on every candidate record. Requirements.Variables.All gates TX.SETCD (verdict 2-1' onto FDA-SE0056) -> SKIPPED."
+#library standard=sendig version=3-1-1
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col SUBJID  type=Char label="Subject Identifier for the Study"
+col RFSTDTC type=Char label="Subject Reference Start Date/Time"
+col SEX     type=Char label="Sex"
+col SETCD   type=Char label="Set Code"
+---
+S1 | DM | 001 | 001 | 2020-01-01 | M | SET1
+S1 | DM | 002 | 002 | 2020-01-01 | F | SET9
+S1 | DM | 003 | 003 | 2020-01-01 | F |
+---
+
+dataset TX class="TRIAL DESIGN" label="Trial Sets"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col SET      type=Char label="Set Description"
+col TXSEQ    type=Num  label="Sequence Number"
+col TXPARMCD type=Char label="Trial Set Parameter Short Name"
+col TXPARM   type=Char label="Trial Set Parameter"
+col TXVAL    type=Char label="Trial Set Parameter Value"
+---
+S1 | TX | Control | 1 | ARMCD | Planned Arm Code | CTRL
+S1 | TX | High dose | 1 | ARMCD | Planned Arm Code | HIGH
+---

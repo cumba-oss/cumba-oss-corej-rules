@@ -1,0 +1,29 @@
+#!RuleTest
+#test CDISC-SEND-0123 expect=skipped domain=SE
+#note "PLAN-absent-column-referential-targets (AC-P2, column half): CDISC-SEND-0123-invalid-SE.cdt with TE.ETCD dropped. The Check reads $te_etcd = distinct(ETCD, domain='TE') negatively, so an absent TE.ETCD made it true on every candidate record. Requirements.Variables.All gates TE.ETCD (verdict 2-1' onto CDISC-SEND-0012) -> SKIPPED."
+#library standard=sendig version=3-0
+dataset SE label="Subject Elements"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col SESEQ   type=Num  label="Sequence Number"
+col ETCD    type=Char label="Element Code"
+col ELEMENT type=Char label="Description of Element"
+col SESTDTC type=Char label="Start Date/Time of Element"
+---
+S1 | SE | S1-001 | 1 | SCRN    | Screening           | 2024-01-01
+S1 | SE | S1-001 | 2 | TRT     | Treatment           | 2024-01-08
+S1 | SE | S1-001 | 3 | WASHOUT | Unscheduled Washout | 2024-02-05
+S1 | SE | S1-001 | 4 | RECOV   | Recovery            | 2024-02-12
+---
+
+dataset TE label="Trial Elements"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col ELEMENT type=Char label="Description of Element"
+col TESTRL  type=Char label="Rule for Start of Element"
+---
+S1 | TE | Screening | First day of acclimation
+S1 | TE | Treatment | First dose
+S1 | TE | Recovery | Day after last dose
+---

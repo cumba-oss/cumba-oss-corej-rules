@@ -1,0 +1,30 @@
+#!RuleTest
+#test FDA-SE2232 expect=skipped domain=TX
+#note "PLAN-absent-column-referential-targets (AC-P2, column half): FDA-SE2232-invalid-TX.cdt with TA.ARMCD dropped. The Check reads $ta_armcd = distinct(ARMCD, domain='TA') negatively, so an absent TA.ARMCD made it true on every candidate record. Requirements.Variables.All gates TA.ARMCD (verdict 2-1' onto FDA-SE0056) -> SKIPPED."
+#library standard=sendig version=3-1-1
+dataset TX label="Trial Sets"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col SETCD    type=Char label="Set Code"
+col SET      type=Char label="Set Description"
+col TXSEQ    type=Num  label="Sequence Number"
+col TXPARMCD type=Char label="Trial Set Parameter Short Name"
+col TXPARM   type=Char label="Trial Set Parameter"
+col TXVAL    type=Char label="Trial Set Parameter Value"
+---
+STUDY01 | TX | S1 | Control  | 1 | ARMCD  | Planned Arm Code | 1
+STUDY01 | TX | S2 | HighDose | 1 | ARMCD  | Planned Arm Code | 9
+STUDY01 | TX | S2 | HighDose | 2 | TRTDOS | Treatment Dose   | 9
+STUDY01 | TX | S3 | LowDose  | 1 | ARMCD  | Planned Arm Code |
+---
+
+dataset TA label="Trial Arms"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col ARM     type=Char label="Description of Planned Arm"
+col TAETORD type=Num  label="Order of Element within Arm"
+col ETCD    type=Char label="Element Code"
+---
+STUDY01 | TA | Control | 1 | TRT
+STUDY01 | TA | High Dose | 1 | TRT
+---

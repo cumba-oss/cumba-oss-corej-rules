@@ -1,0 +1,33 @@
+#!RuleTest
+#test CDISC-SEND-0236.1 expect=skipped domain=TX
+#note "PLAN-absent-column-referential-targets (AC-P2, column half): CDISC-SEND-0236.1-invalid-TX.cdt with TA.ARMCD dropped. The Check reads $ta_armcd = distinct(ARMCD, domain='TA') negatively, so an absent TA.ARMCD made it true on every candidate record. Requirements.Variables.All gates TA.ARMCD (verdict 2-1' onto CDISC-SEND-0012) -> SKIPPED."
+#library standard=sendig version=3-1-1
+dataset TX label="Trial Sets"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col SETCD    type=Char label="Set Code"
+col SET      type=Char label="Set Description"
+col TXSEQ    type=Num  label="Sequence Number"
+col TXPARMCD type=Char label="Trial Set Parameter Short Name"
+col TXPARM   type=Char label="Trial Set Parameter"
+col TXVAL    type=Char label="Trial Set Parameter Value"
+---
+S1 | TX | C1 | Control  | 1 | ARMCD   | Planned Arm Code           | 1
+S1 | TX | C1 | Control  | 2 | SPECIES | Species                    | RAT
+S1 | TX | L1 | Low Dose | 3 | ARMCD   | Planned Arm Code           | 3
+S1 | TX | L1 | Low Dose | 4 | SPGRPCD | Sponsor-Defined Group Code | 3
+---
+
+dataset TA label="Trial Arms"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col ARM     type=Char label="Description of Planned Arm"
+col TAETORD type=Num  label="Order of Element within Arm"
+col ETCD    type=Char label="Element Code"
+col ELEMENT type=Char label="Description of Element"
+---
+S1 | TA | Control | 1 | SCRN | Screening
+S1 | TA | Control | 2 | CTRL | Vehicle Control
+S1 | TA | High Dose | 1 | SCRN | Screening
+S1 | TA | High Dose | 2 | HD | 100 mg/kg
+---

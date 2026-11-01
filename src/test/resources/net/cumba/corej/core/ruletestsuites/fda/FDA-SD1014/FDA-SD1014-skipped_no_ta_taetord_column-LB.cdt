@@ -1,0 +1,27 @@
+#!RuleTest
+#test FDA-SD1014 expect=skipped domain=LB
+#note "PLAN-absent-column-referential-targets (AC-P2, column half): FDA-SD1014-invalid-LB.cdt with TA.TAETORD dropped. The Check reads $ta_taetord = distinct(TAETORD, domain='TA') negatively, so an absent TA.TAETORD made it true on every candidate record. Requirements.Variables.All gates TA.TAETORD (verdict 2-1' onto FDA-SD0056 / FDA-SE0056) -> SKIPPED."
+#library standard=sdtmig version=3-4
+dataset LB class=FINDINGS label="Laboratory Test Results"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col LBSEQ    type=Num  label="Sequence Number"
+col LBTESTCD type=Char label="Lab Test or Examination Short Name"
+col TAETORD  type=Num  label="Planned Order of Element within Arm"
+---
+S1 | LB | 001 | 1 | ALB | 1
+S1 | LB | 001 | 2 | ALB | 9
+---
+
+dataset TA class="TRIAL DESIGN" label="Trial Arms"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col ARMCD   type=Char label="Planned Arm Code"
+col ARM     type=Char label="Description of Planned Arm"
+col ETCD    type=Char label="Element Code"
+---
+S1 | TA | A | Arm A | SCRN
+S1 | TA | A | Arm A | TRT
+
+---

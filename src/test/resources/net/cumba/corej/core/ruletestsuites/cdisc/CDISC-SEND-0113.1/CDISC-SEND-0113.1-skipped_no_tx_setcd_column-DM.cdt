@@ -1,0 +1,33 @@
+#!RuleTest
+#test CDISC-SEND-0113.1 expect=skipped domain=DM
+#note "PLAN-absent-column-referential-targets (AC-P2, column half): CDISC-SEND-0113.1-invalid-DM.cdt with TX.SETCD dropped. The Check reads $tx_setcd = distinct(SETCD, domain='TX') negatively, so an absent TX.SETCD made it true on every candidate record. Requirements.Variables.All gates TX.SETCD (verdict 2-1' onto CDISC-SEND-0012) -> SKIPPED."
+#library standard=sendig version=3-1-1
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col SUBJID  type=Char label="Subject Identifier for the Study"
+col SEX     type=Char label="Sex"
+col ARMCD   type=Char label="Planned Arm Code"
+col ARM     type=Char label="Description of Planned Arm"
+col SETCD   type=Char label="Set Code"
+---
+S1 | DM | S1-001 | 001 | M | 1 | Control   | C1
+S1 | DM | S1-002 | 002 | F | 2 | High Dose | L1
+S1 | DM | S1-003 | 003 | M | 2 | High Dose |
+---
+
+dataset TX label="Trial Sets"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col SET      type=Char label="Set Description"
+col TXSEQ    type=Num  label="Sequence Number"
+col TXPARMCD type=Char label="Trial Set Parameter Short Name"
+col TXPARM   type=Char label="Trial Set Parameter"
+col TXVAL    type=Char label="Trial Set Parameter Value"
+---
+S1 | TX | Control | 1 | ARMCD | Planned Arm Code | 1
+S1 | TX | Control | 2 | SPGRPCD | Sponsor-Defined Group Code | 1
+S1 | TX | High Dose | 3 | ARMCD | Planned Arm Code | 2
+S1 | TX | High Dose | 4 | SPGRPCD | Sponsor-Defined Group Code | 2
+---

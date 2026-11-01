@@ -1,0 +1,27 @@
+#!RuleTest
+#test FDA-SD1379 expect=skipped domain=TE
+#note "PLAN-absent-column-referential-targets (AC-P2, column half): FDA-SD1379-invalid-TE.cdt with SE.ETCD dropped. The Check reads $se_etcd = distinct(ETCD, domain='SE') negatively, so an absent SE.ETCD made it true on every candidate record. Requirements.Variables.All gates SE.ETCD (verdict 2-1' onto FDA-SD0056 / FDA-SE0056) -> SKIPPED."
+#library standard=sdtmig version=3-4
+dataset TE label="Trial Elements"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col ETCD    type=Char label="Element Code"
+col ELEMENT type=Char label="Description of Element"
+col TESTRL  type=Char label="Rule for Start of Element"
+---
+CDISCPILOT01 | TE | SCRN | Screening | Informed consent
+CDISCPILOT01 | TE | TRT  | Treatment | First dose
+CDISCPILOT01 | TE | FUP  | Follow-up | Last dose
+CDISCPILOT01 | TE |      |           | Unspecified
+---
+
+dataset SE label="Subject Elements"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col SESEQ   type=Num  label="Sequence Number"
+col SESTDTC type=Char label="Start Date/Time of Element"
+---
+CDISCPILOT01 | SE | 01-001 | 1 | 2020-01-01
+CDISCPILOT01 | SE | 01-001 | 2 | 2020-01-08
+---

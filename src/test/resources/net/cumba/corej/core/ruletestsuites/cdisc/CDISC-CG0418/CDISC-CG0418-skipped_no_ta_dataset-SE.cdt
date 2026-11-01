@@ -1,0 +1,32 @@
+#!RuleTest
+#test CDISC-CG0418 expect=skipped domain=SE
+#note "PLAN-absent-column-referential-targets (AC-P2, dataset half): CDISC-CG0418-invalid-SE.cdt with dataset TA dropped. Without TA the binding $ta_taetord = distinct(TAETORD, domain='TA') is the empty list and the negative read was true on every candidate record; no presence rule of this family reports TA, so Requirements.Datasets names TA -> SKIPPED."
+#library standard=sdtmig version=3-4
+dataset SE label="Subject Elements"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col SESEQ   type=Num  label="Sequence Number"
+col ETCD    type=Char label="Element Code"
+col ELEMENT type=Char label="Description of Element"
+col TAETORD type=Num  label="Planned Order of Element within Arm"
+col SESTDTC type=Char label="Start Date/Time of Element"
+---
+S1 | SE | S1-001 | 1 | SCRN | Screening | 1 | 2024-01-01
+S1 | SE | S1-001 | 2 | TRTA | Drug A    | 2 | 2024-01-10
+S1 | SE | S1-001 | 3 | FU   | Follow-up | 3 | 2024-02-10
+S1 | SE | S1-002 | 1 | SCRN | Screening | 1 | 2024-01-02
+S1 | SE | S1-002 | 2 | TRTB | Drug B    | 2 | 2024-01-11
+S1 | SE | S1-002 | 3 | FU   | Follow-up | 4 | 2024-02-11
+---
+
+dataset DM label="Demographics"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col ARMCD   type=Char label="Planned Arm Code"
+col ARM     type=Char label="Description of Planned Arm"
+---
+S1 | DM | S1-001 | A | Drug A
+S1 | DM | S1-002 | B | Drug B
+---

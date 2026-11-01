@@ -1,0 +1,20 @@
+#!RuleTest
+#test CDISC-SEND-0222 expect=skipped domain=TA
+#note "PLAN-absent-column-referential-targets (AC-P2, dataset half): CDISC-SEND-0222-invalid-TA.cdt with dataset TE dropped. Without TE the binding $te_etcd = distinct(ETCD, domain='TE') is the empty list and the negative read was true on every candidate record; no presence rule of this family reports TE, so Requirements.Datasets names TE -> SKIPPED."
+#library standard=sendig version=3-1-1
+dataset TA label="Trial Arms"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col ARMCD   type=Char label="Planned Arm Code"
+col ARM     type=Char label="Description of Planned Arm"
+col TAETORD type=Num  label="Order of Element within Arm"
+col ETCD    type=Char label="Element Code"
+col ELEMENT type=Char label="Description of Element"
+col EPOCH   type=Char label="Epoch"
+---
+S1 | TA | 1 | Control   | 1 | SCRN   | Screening | SCREENING
+S1 | TA | 1 | Control   | 2 | TRT    | Treatment | TREATMENT
+S1 | TA | 2 | High Dose | 1 | SCRN   | Screening | SCREENING
+S1 | TA | 2 | High Dose | 2 | TRT    | Treatment | TREATMENT
+S1 | TA | 2 | High Dose | 3 | RECOV2 | Recovery  | RECOVERY
+---

@@ -1,0 +1,34 @@
+#!RuleTest
+#test CDISC-CG0514 expect=skipped domain=DM
+#note "PLAN-absent-column-referential-targets (AC-P2, column half): CDISC-CG0514-invalid-DM.cdt with TA.ARM dropped. The Check reads $ta_arm = distinct(ARM, domain='TA') negatively, so an absent TA.ARM made it true on every candidate record. Requirements.Variables.All gates TA.ARM (verdict 2-1' onto CDISC-CG0014) -> SKIPPED."
+#library standard=sdtmig version=3-4
+dataset DM label="Demographics"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col ARMCD    type=Char label="Planned Arm Code"
+col ARM      type=Char label="Description of Planned Arm"
+col ACTARMCD type=Char label="Actual Arm Code"
+col ACTARM   type=Char label="Description of Actual Arm"
+col ARMNRS   type=Char label="Reason Arm and/or Actual Arm is Null"
+---
+STUDY01 | DM | S-001 | A | Drug A | A      | Drug A          |
+STUDY01 | DM | S-002 | B | Drug B | C      | Drug C          |
+STUDY01 | DM | S-003 | A | Drug A | AB     | Drug A + Drug B |
+STUDY01 | DM | S-004 | B | Drug B |        |                 | ASSIGNED, NOT TREATED
+---
+
+dataset TA label="Trial Arms"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col ARMCD   type=Char label="Planned Arm Code"
+col TAETORD type=Num  label="Planned Order of Element within Arm"
+col ETCD    type=Char label="Element Code"
+col ELEMENT type=Char label="Description of Element"
+col EPOCH   type=Char label="Epoch"
+---
+STUDY01 | TA | A | 1 | SCRN | Screening | SCREENING
+STUDY01 | TA | A | 2 | DRGA | Drug A | TREATMENT
+STUDY01 | TA | B | 1 | SCRN | Screening | SCREENING
+STUDY01 | TA | B | 2 | DRGB | Drug B | TREATMENT
+---

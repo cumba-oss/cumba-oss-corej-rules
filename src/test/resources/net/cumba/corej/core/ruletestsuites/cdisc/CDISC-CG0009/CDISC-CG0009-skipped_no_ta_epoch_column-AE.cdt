@@ -1,0 +1,31 @@
+#!RuleTest
+#test CDISC-CG0009 expect=skipped domain=AE
+#note "PLAN-absent-column-referential-targets (AC-P2, column half): CDISC-CG0009-invalid-AE.cdt with TA.EPOCH dropped. The Check reads $ta_epoch = distinct(EPOCH, domain='TA') negatively, so an absent TA.EPOCH made it true on every candidate record. Requirements.Variables.All gates TA.EPOCH (verdict 2-1' onto CDISC-CG0014) -> SKIPPED."
+#library standard=sdtmig version=3-4
+dataset AE class=EVENTS label="Adverse Events"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col AESEQ   type=Num  label="Sequence Number"
+col AETERM  type=Char label="Reported Term for the Adverse Event"
+col EPOCH   type=Char label="Epoch"
+---
+S1 | AE | S1-001 | 1 | HEADACHE | TREATMENT
+S1 | AE | S1-001 | 2 | NAUSEA   | FOLLOW-UP
+S1 | AE | S1-002 | 1 | RASH     |
+---
+
+dataset TA class="TRIAL DESIGN" label="Trial Arms"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col ARMCD   type=Char label="Planned Arm Code"
+col ARM     type=Char label="Description of Planned Arm"
+col TAETORD type=Num  label="Planned Order of Element within Arm"
+col ETCD    type=Char label="Element Code"
+col ELEMENT type=Char label="Description of Element"
+---
+S1 | TA | A | Drug A | 1 | SCRN | Screening
+S1 | TA | A | Drug A | 2 | TRTA | Drug A
+S1 | TA | B | Drug B | 1 | SCRN | Screening
+S1 | TA | B | Drug B | 2 | TRTB | Drug B
+---

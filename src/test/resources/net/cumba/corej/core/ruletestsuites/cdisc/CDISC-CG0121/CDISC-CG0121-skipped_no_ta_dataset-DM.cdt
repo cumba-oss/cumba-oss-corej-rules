@@ -1,0 +1,13 @@
+#!RuleTest
+#test CDISC-CG0121 expect=skipped domain=DM
+#note "PLAN-absent-column-referential-targets (AC-P2, dataset half): CDISC-CG0121-valid_mis_cased_reserved_suppressed-DM.cdt with dataset TA dropped. Without TA the binding $ta_arm = distinct(ARM, domain='TA') is the empty list and the negative read was true on every candidate record; no presence rule of this family reports TA, so Requirements.Datasets names TA -> SKIPPED."
+#library standard=sdtmig version=3-2
+dataset DM label="Demographics"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col ARM      type=Char label="Description of Planned Arm"
+---
+CDISCPILOT01 | DM | 01-001 | Placebo
+CDISCPILOT01 | DM | 01-002 | NOT ASSIGNED
+---

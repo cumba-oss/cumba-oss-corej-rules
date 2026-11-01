@@ -1,0 +1,13 @@
+#!RuleTest
+#test CDISC-CG0293 expect=skipped domain=TV
+#note "PLAN-absent-column-referential-targets (AC-P2, dataset half): CDISC-CG0293-invalid-TV.cdt with dataset TA dropped. Without TA the binding $ta_armcd = distinct(ARMCD, domain='TA') is the empty list and the negative read was true on every candidate record; no presence rule of this family reports TA, so Requirements.Datasets names TA -> SKIPPED."
+dataset TV label="Trial Visits"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col VISITNUM type=Num label="Visit Number"
+col VISIT type=Char label="Visit Name"
+col ARMCD type=Char label="Planned Arm Code" format=$ARMCD.
+---
+CDISCPILOT01 | TV | 1 | SCREENING 1 | Scrn
+CDISCPILOT01 | TV | 2 | BASELINE | Pbo
+---

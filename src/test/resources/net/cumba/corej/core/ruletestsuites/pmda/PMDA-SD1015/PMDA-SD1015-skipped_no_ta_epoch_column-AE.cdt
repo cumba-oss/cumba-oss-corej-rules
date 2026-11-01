@@ -1,0 +1,28 @@
+#!RuleTest
+#test PMDA-SD1015 expect=skipped domain=AE
+#note "PLAN-absent-column-referential-targets (AC-P2, column half): PMDA-SD1015-invalid_epoch_not_in_ta-AE.cdt with TA.EPOCH dropped. The Check reads $ta_epoch = distinct(EPOCH, domain='TA') negatively, so an absent TA.EPOCH made it true on every candidate record. Requirements.Variables.All gates TA.EPOCH (verdict 2-1' onto PMDA-SD0056) -> SKIPPED."
+#library standard=sdtmig version=3-4
+dataset AE class=EVENTS label="Adverse Events"
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col AESEQ    type=Num
+col AETERM   type=Char
+col EPOCH    type=Char
+---
+S1 | AE | 001 | 1 | HEADACHE | TREATMENT
+S1 | AE | 001 | 2 | NAUSEA   | FOLLOW-UP
+S1 | AE | 001 | 3 | RASH     |
+---
+
+dataset TA class="TRIAL DESIGN" label="Trial Arms"
+col STUDYID type=Char
+col DOMAIN  type=Char
+col ARMCD   type=Char
+col ARM     type=Char
+col TAETORD type=Num
+col ETCD    type=Char
+---
+S1 | TA | A | Drug A | 1 | SCRN
+S1 | TA | A | Drug A | 2 | TRT
+---
