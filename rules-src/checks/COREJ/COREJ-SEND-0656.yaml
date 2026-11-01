@@ -3,8 +3,9 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise an error when SEENDTC is populated and is after the SESTDTC of\
-  \ the subject's next element in start order."
-Executability: "Partially Executable - Possible Underreporting"
+  \ the subject's next element in start order, or leaves a gap of two or more calendar\
+  \ days before it."
+Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
@@ -18,7 +19,7 @@ Requirements:
 Check:
   expression: >-
     not empty(SEENDTC) and not has_next_corresponding_record(SEENDTC, SESTDTC, by=SESTDTC,
-    relation="<=", within=USUBJID)
+    relation="same_or_next_day", within=USUBJID)
 Outcome:
   Message: "SEENDTC is after the start of this subject's next element; there are no\
     \ gaps or overlaps between elements and a subject must be in only one element\
@@ -28,15 +29,21 @@ Source:
   Class: "Special-Purpose"
   Domain: "SE"
   Variable: "SEENDTC"
-  Plain_Text: "A subject's SEENDTC must be at or before the SESTDTC of the subject's\
-    \ next element."
+  Plain_Text: "A subject's SEENDTC must be immediately before or the same as the SESTDTC\
+    \ of the subject's next element: on the same calendar day or the day before, never\
+    \ after it and never with a gap of days between them."
   Severity: "Error"
-  Rationale: "Immediately before has no measure at the IG's precisions (Example 1\
-    \ ends an element on 2008-01-14 and starts the next on 2008-01-15), so the decidable\
-    \ part is the overlap: an end after the next start puts the subject in two elements\
-    \ at once. The next element is the next by SESTDTC (Assumption 7: SESTDTC gives\
-    \ the chronological order). The last element of a subject has no next and is not\
-    \ judged; an empty SEENDTC is not judged. 3.0's the same as is COREJ-SEND-0657."
+  Rationale: "Immediately before is measured on calendar days, as the IG's precisions\
+    \ allow (Example 1 ends an element on 2008-01-14 and starts the next on 2008-01-15):\
+    \ the end falls on the next element's start day or the day before (relation=\"\
+    same_or_next_day\", EL4); an end after the next start puts the subject in two\
+    \ elements at once, an end two or more days before it leaves a gap. Partial dates\
+    \ the hulls leave open are not reported. 2026-11-01 (PACK K rule round G11.1):\
+    \ was the overlap alone (relation=\"<=\", Possible Underreporting) until the engine\
+    \ gained the relation, as CDISC-SEND-0398 took it. The next element is the next\
+    \ by SESTDTC (Assumption 7: SESTDTC gives the chronological order). The last element\
+    \ of a subject has no next and is not judged; an empty SEENDTC is not judged.\
+    \ 3.0's the same as is COREJ-SEND-0657."
 Standards:
 - Organization: "COREJ"
   Standards:

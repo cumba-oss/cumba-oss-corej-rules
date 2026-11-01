@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SEND-0656 expect=violation domain=SE
+#note "PACK K rule round G11.1 (same_or_next_day): A1 SCRN ends 2008-01-12 and GP1 starts 2008-01-15 - a certain gap of two or more days, against 'no time gaps between elements'; A2 is adjacent (ends the day before) and silent; last elements not judged"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset SE
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col SESEQ   type=Num
+col ETCD    type=Char
+col SESTDTC type=Char
+col SEENDTC type=Char
+---
+ABC | SE | A1 | 1 | SCRN | 2008-01-08 | 2008-01-12
+ABC | SE | A1 | 2 | GP1 | 2008-01-15 | 2008-01-27
+ABC | SE | A2 | 1 | SCRN | 2008-01-08 | 2008-01-14
+ABC | SE | A2 | 2 | GP1 | 2008-01-15 | 2008-01-27
+---
