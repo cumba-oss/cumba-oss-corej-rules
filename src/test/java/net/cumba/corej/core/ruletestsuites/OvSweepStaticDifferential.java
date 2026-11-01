@@ -34,12 +34,12 @@ import net.cumba.corej.core.model.Rule;
 import net.cumba.corej.ruletest.cdt.ruletest.RuleTestCdt;
 import net.cumba.corej.ruletest.cdt.ruletest.RuleTestScenario;
 import net.cumba.datatable.IDataTable;
-import net.cumba.datatable.impl.support.OverlayDataTable;
 import net.cumba.datatable.manager.IDataTableLibraryRef;
 import net.cumba.datatable.manager.IDataTableManager;
 import net.cumba.datatable.manager.IDataTableRef;
 import net.cumba.datatable.manager.ILibraryMemberRef;
 import net.cumba.datatable.manager.local.LocalDataTableManager;
+import net.cumba.datatable.view.OverlayDataTable;
 import org.jspecify.annotations.Nullable;
 
 /**

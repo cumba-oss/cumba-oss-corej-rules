@@ -2,7 +2,7 @@ package net.cumba.corej.core.ruletestsuites;
 
 import java.io.IOException;
 import net.cumba.corej.ruletest.cdt.CdtLoader;
-import net.cumba.datatable.impl.support.OverlayDataTable;
+import net.cumba.datatable.view.OverlayDataTable;
 import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.api.extension.ParameterContext;
 import org.junit.jupiter.api.extension.ParameterResolutionException;

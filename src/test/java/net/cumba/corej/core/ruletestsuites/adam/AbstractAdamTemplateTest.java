@@ -30,7 +30,7 @@ import net.cumba.corej.ruletest.cdt.ruletest.ScenarioDeclaredScopeProvider;
 import net.cumba.datatable.DataTableColumnMeta;
 import net.cumba.datatable.DataTableMeta;
 import net.cumba.datatable.IDataTable;
-import net.cumba.datatable.impl.support.OverlayDataTable;
+import net.cumba.datatable.view.OverlayDataTable;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.DynamicTest;
 

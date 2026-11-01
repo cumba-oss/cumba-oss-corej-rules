@@ -10,9 +10,9 @@ import net.cumba.corej.core.RulePackageLoader;
 import net.cumba.corej.core.model.Rule;
 import net.cumba.corej.core.rulespec.ViolationNormaliser;
 import net.cumba.datatable.IDataTable;
-import net.cumba.datatable.impl.support.OverlayDataTable;
 import net.cumba.datatable.report.Severity;
 import net.cumba.datatable.values.DataValueType;
+import net.cumba.datatable.view.OverlayDataTable;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 

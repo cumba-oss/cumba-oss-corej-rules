@@ -35,7 +35,7 @@ import net.cumba.corej.ruletest.cdt.ruletest.ScenarioRunner.ScenarioEvaluation;
 import net.cumba.corej.ruletest.cdt.ruletest.ScenarioRunner.ScenarioRunResult;
 import net.cumba.corej.ruletest.cdt.ruletest.ScenarioScopeGate;
 import net.cumba.corej.ruletest.cdt.ruletest.SidecarResolver;
-import net.cumba.datatable.impl.support.OverlayDataTable;
+import net.cumba.datatable.view.OverlayDataTable;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.DynamicTest;

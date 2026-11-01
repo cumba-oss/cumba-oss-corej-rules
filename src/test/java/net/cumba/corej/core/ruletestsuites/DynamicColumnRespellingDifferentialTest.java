@@ -40,7 +40,7 @@ import net.cumba.corej.ruletest.cdt.ruletest.RuleTestCdt;
 import net.cumba.corej.ruletest.cdt.ruletest.RuleTestScenario;
 import net.cumba.corej.ruletest.cdt.ruletest.ScenarioRunner;
 import net.cumba.corej.ruletest.cdt.ruletest.ViolationLocationCheck;
-import net.cumba.datatable.impl.support.OverlayDataTable;
+import net.cumba.datatable.view.OverlayDataTable;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;

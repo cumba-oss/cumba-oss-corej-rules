@@ -6,10 +6,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-
 import net.cumba.datatable.IDataTable;
-import net.cumba.datatable.impl.support.OverlayDataTable;
 import net.cumba.datatable.values.DataValueType;
+import net.cumba.datatable.view.OverlayDataTable;
 
 /**
  * Builds {@link IDataTable} instances from {@link SpecSchema.SpecDataset} declarations.

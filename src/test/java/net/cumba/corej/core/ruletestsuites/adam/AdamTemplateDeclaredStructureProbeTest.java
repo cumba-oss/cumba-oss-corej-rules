@@ -14,7 +14,7 @@ import net.cumba.corej.core.model.ClassScope;
 import net.cumba.corej.core.model.DataStructureScope;
 import net.cumba.corej.core.model.Rule;
 import net.cumba.corej.core.model.Scope;
-import net.cumba.datatable.impl.support.OverlayDataTable;
+import net.cumba.datatable.view.OverlayDataTable;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestFactory;
