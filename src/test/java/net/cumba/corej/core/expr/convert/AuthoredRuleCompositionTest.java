@@ -83,8 +83,10 @@ class AuthoredRuleCompositionTest
     // floor re-derived upward): + the 63 rule×package entries of the unit's 55 rules
     // (COREJ-ADAM-0800..0807 in ADaMIG 1.2 + 1.3, 0808..0854 in 1.3; 5 239 + 63 = 5 302 measured),
     // rounded down to the hundred.
+    // PMDA 3_286 -> 3_281 (PACK K rule round 2026-11-01 G3.4): PMDA-SD2248-A parked, five SDTMIG
+    // PMDA packages; the G3.1 / G3.2 version splits move none. 3 281 PMDA entries measured.
     private static final Map<String, Integer> MIN_PER_FAMILY = Map.of("CDISC", 4_800, "FDA", 4_400,
-            "PMDA", 3_286, "DRAFT", 75, "COREJ", 5_300);
+            "PMDA", 3_281, "DRAFT", 75, "COREJ", 5_300);
 
     @Test
     void everyRuleComposesToItsPackagedNodeInEveryPackage() throws IOException
