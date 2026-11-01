@@ -1,0 +1,25 @@
+#!RuleTest
+#test COREJ-SDTM-0075 expect=violation domain=AE
+#note "Owner 2026-11-01 (COREJ: follow the IG where it speaks): SDTMIG 3.4 AE assumption 6a: the non-study treatment 'should be represented in the appropriate Interventions domain ... and linked to the AE record with RELREC'; not gated on RELREC, so the absent column reports every candidate record (possible over-reporting accepted). Earlier text: PLAN-absent-column-referential-targets (AC-P2, column half): COREJ-SDTM-0075-invalid_aecontrt_no_relrec-AE.cdt with RELREC.RDOMAIN dropped. The Check reads $relrec_ae_keys = distinct([USUBJID, IDVARVAL], domain='RELREC', filter=(RDOMAIN == 'AE' and IDVAR == 'AESEQ')) negatively, so an absent RELREC.RDOMAIN made it true on every candidate record. Requirements.Variables.All gates RELREC.RDOMAIN (verdict 2-1' onto COREJ-SDTM-0023) ."
+dataset AE
+col STUDYID  type=Char
+col USUBJID  type=Char
+col AESEQ    type=Num
+col AETERM   type=Char
+col AECONTRT type=Char
+---
+S1 | S1-001 | 1 | HEADACHE | Y
+S1 | S1-001 | 2 | NAUSEA   | Y
+---
+
+dataset RELREC
+col STUDYID  type=Char
+col USUBJID  type=Char
+col IDVAR    type=Char
+col IDVARVAL type=Char
+col RELTYPE  type=Char
+col RELID    type=Char
+---
+S1 | S1-001 | AESEQ | 1 |  | R1
+S1 | S1-001 | CMSEQ | 1 |  | R1
+---

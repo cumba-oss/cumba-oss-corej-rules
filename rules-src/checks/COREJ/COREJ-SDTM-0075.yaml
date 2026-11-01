@@ -17,12 +17,6 @@ Requirements:
     - "AECONTRT:C"
     - "USUBJID"
     - "AESEQ"
-    - "RELREC.IDVAR"
-    - "RELREC.RDOMAIN"
-    - "RELREC.IDVARVAL"
-    - "RELREC.USUBJID"
-  Datasets:
-  - "RELREC"
 Bindings:
 - name: "$relrec_ae_keys"
   expression: "distinct([USUBJID, IDVARVAL], domain=\"RELREC\", filter=(RDOMAIN ==\
@@ -37,11 +31,9 @@ Outcome:
 Source:
   Class: "Events"
   Domain: "AE"
-  Variable: "AECONTRT, USUBJID, AESEQ, RELREC.IDVAR, RELREC.RDOMAIN, RELREC.IDVARVAL,\
-    \ RELREC.USUBJID"
-  Plain_Text: "Where AECONTRT = \"Y\" and the submission carries RELREC, the AE record\
-    \ should be related through RELREC to the Interventions record (CM or PR) that\
-    \ holds the treatment."
+  Variable: "AECONTRT, USUBJID, AESEQ"
+  Plain_Text: "Where AECONTRT = \"Y\", the AE record should be related through RELREC\
+    \ to the Interventions record (CM or PR) that holds the treatment."
   Severity: "Warning"
   Rationale: "A flagged concomitant treatment with nothing to point at leaves an assertion\
     \ and no data; the IG names the target domains and the linking mechanism. Assumption\

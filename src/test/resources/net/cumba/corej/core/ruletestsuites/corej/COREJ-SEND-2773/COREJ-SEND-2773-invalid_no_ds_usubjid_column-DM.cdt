@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SEND-2773 expect=violation domain=DM
+#note "Owner 2026-11-01 (COREJ: follow the IG where it speaks): SENDIG 3.0 DS assumption 1a: 'One record will be created for each subject used in the study'; not gated on DS, so the absent column reports every candidate record (possible over-reporting accepted). Earlier text: PLAN-absent-column-referential-targets (AC-P2, column half): COREJ-SEND-2773-missing-DM.cdt with DS.USUBJID dropped. The Check reads $ds_subjects = distinct(USUBJID, domain='DS') negatively, so an absent DS.USUBJID made it true on every candidate record. Requirements.Variables.All gates DS.USUBJID (verdict 2-1' onto COREJ-SEND-3304) ."
+#library standard=sendig version=3-0
+#runLevel Info
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+S1 | DM | X-1 | 1996-07-02
+S1 | DM | X-2 | 1996-07-02
+---
+dataset DS
+col STUDYID type=Char
+col DOMAIN  type=Char
+col DSSEQ   type=Num
+col DSDECOD type=Char
+---
+S1 | DS | 1 | TERMINAL SACRIFICE
+---

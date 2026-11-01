@@ -1,0 +1,31 @@
+#!RuleTest
+#test COREJ-SDTM-2066 expect=violation domain=SS
+#note "Owner 2026-11-01 (COREJ: follow the IG where it speaks): SDTMIG SS assumption: 'if a subject's survival status is DEAD, the date of death must be stored in DM and within a final disposition record in DS'; not gated on DS, so the absent column reports every candidate record (possible over-reporting accepted). Earlier text: PLAN-absent-column-referential-targets (AC-P2, column half): COREJ-SDTM-2066-fires_no_ds_death_32-SS.cdt with DS.DSDECOD dropped. The Check reads $ds_death_subjects = distinct(USUBJID, domain='DS', filter=(DSDECOD == 'DEATH')) negatively, so an absent DS.DSDECOD made it true on every candidate record. Requirements.Variables.All gates DS.DSDECOD (verdict 2-1' onto COREJ-SDTM-0023) ."
+#library-ref standard=sdtmig version=3-2
+#runLevel Info
+dataset SS label="Subject Status"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SSSEQ type=Num
+col SSTESTCD type=Char
+col SSTEST type=Char
+col SSORRES type=Char
+col SSSTRESC type=Char
+col SSDTC type=Char
+---
+XYZ | SS | XYZ-428-021 | 1 | SURVSTAT | Survival Status | ALIVE | ALIVE | 2010-08-03
+XYZ | SS | XYZ-428-021 | 2 | SURVSTAT | Survival Status | DEAD | DEAD | 2010-09-06
+---
+
+dataset DS label="Disposition"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col DSSEQ type=Num
+col DSTERM type=Char
+col DSCAT type=Char
+col DSSTDTC type=Char
+---
+XYZ | DS | XYZ-428-021 | 1 | COMPLETED | DISPOSITION EVENT | 2010-06-30
+---

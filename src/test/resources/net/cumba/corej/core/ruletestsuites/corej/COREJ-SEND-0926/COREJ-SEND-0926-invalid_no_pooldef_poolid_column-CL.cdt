@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SEND-0926 expect=violation domain=CL
+#note "Owner 2026-11-01 (COREJ: follow the IG where it speaks): SENDIG POOLID CDISC Notes: 'If POOLID is entered, POOLDEF records must exist for each subject'; not gated on POOLDEF, so the absent column reports every candidate record (possible over-reporting accepted). Earlier text: PLAN-absent-column-referential-targets (AC-P2, column half): COREJ-SEND-0926-pool_undefined-CL.cdt with POOLDEF.POOLID dropped. The Check reads $pooldef_poolids = distinct(POOLID, domain='POOLDEF') negatively, so an absent POOLDEF.POOLID made it true on every candidate record. Requirements.Variables.All gates POOLDEF.POOLID (verdict 2-1' onto COREJ-SEND-3304) ."
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+dataset CL
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col POOLID   type=Char
+col CLSEQ    type=Num
+col CLTESTCD type=Char
+---
+ABC1 | CL |  | CAGE1 | 1 | CS
+ABC1 | CL |  | CAGE2 | 1 | CS
+---
+dataset POOLDEF
+col STUDYID type=Char
+col USUBJID type=Char
+---
+ABC1 | ABC1-1001
+ABC1 | ABC1-1002
+---

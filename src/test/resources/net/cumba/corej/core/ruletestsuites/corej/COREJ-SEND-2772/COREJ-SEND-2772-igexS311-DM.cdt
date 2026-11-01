@@ -1,7 +1,8 @@
 #!RuleTest
-#test COREJ-SEND-2772 expect=skipped domain=DM
+#test COREJ-SEND-2772 expect=violation domain=DM
 #note "IG-example stamp: scenarios/igex-bases/DM-SENDIG-3.1.1.body (sha256 fbd9f8f9cd05) — tools/stamp-igex.py; edit the base, not this file"
-# override (scenarios/igex-bases/DM-SENDIG-3.1.1.overrides.tsv): the base carries only DM, and the rule's Requirements.Datasets names DS, so the rule is SKIPPED by its own gate. FIX-JB 2026-10-26 (J-b scenario run): was stamped noViolation and ABORTED by the #library-ref harness rescue (ScenarioRunner REF_NOT_EXECUTED), never asserted; pinned skipped so the run asserts it.
+# override (scenarios/igex-bases/DM-SENDIG-3.1.1.overrides.tsv): Owner 2026-11-01 (COREJ: follow the IG where it speaks; DS assumption 1a: at study completion a record must exist for each subject): the rule is no longer gated on DS, and the base carries only DM, so every DM subject of the example is reported - a deliberate reporter of what the example lacks. Earlier: Requirements.Datasets [DS] withheld the rule.
+#expectViolationCount 6
 # SENDIG 3.1.1 §5.1.1.2 DM Example 1, p. 48 (6 rows, as printed; text layer checked against the census column count). Exp columns all present (RFENDTC, AGEU, ARMCD); SPECIES omitted by the IG (in TS).
 #   Labels: every standard variable carries its SENDIG Library label (metadata-store product, by script; SEND fix pass FIX-D 2026-10-23, review W4-A M1) — the IG prints none.
 #library-ref standard=sendig version=3-1-1

@@ -1,0 +1,25 @@
+#!RuleTest
+#test COREJ-SEND-2746 expect=violation domain=TF
+#note "Owner 2026-11-01 (COREJ: follow the IG where it speaks): SENDIG TF assumption 1: 'Records in this domain are a subset of records in the MI domain' (MI assumption: 'Tumor findings should have a record in this domain'); not gated on MI, so the absent column reports every candidate record (possible over-reporting accepted). Earlier text: PLAN-absent-column-referential-targets (AC-P2, column half): COREJ-SEND-2746-from2427_tumor_without_mi-TF.cdt with MI.MISPEC dropped. The Check reads $mi_specimens = distinct([USUBJID, MISPEC], domain='MI') negatively, so an absent MI.MISPEC made it true on every candidate record. Requirements.Variables.All gates MI.MISPEC (verdict 2-1' onto COREJ-SEND-3304) ."
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+dataset TF
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col TFSEQ    type=Num
+col TFSPEC   type=Char
+col TFSTRESC type=Char
+---
+123 | TF | 123-01 | 1 | UTERUS | SARCOMA, MALIGNANT
+123 | TF | 123-02 | 2 | LIVER | CARCINOMA, HEPATOCELLULAR, MALIGNANT
+---
+dataset MI
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col MISEQ    type=Num
+col MISTRESC type=Char
+---
+123 | MI | 123-01 | 9 | STROMAL SARCOMA, ENDOMETRIAL, MALIGNANT
+---
