@@ -2,15 +2,16 @@ Core:
   Id: "CDISC-SEND-0398"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when End Date/Time of Element (SEENDTC) is blank or not\
-  \ a date, after, or more than one calendar day before, the Start Date/Time of Element\
-  \ (SESTDTC) of the next Element within the subject; one Element must end on or immediately\
-  \ before the next Element starts. Partial dates are compared on the days they can\
-  \ denote: a pair whose dates leave the order and the gap open is not reported. A\
-  \ blank SEENDTC on an Element that is not the subject's last is reported (SENDIG\
-  \ SE Assumption 1: the value of SEENDTC for one element will always be immediately\
-  \ before or the same as the value of SESTDTC for the next element); the last Element\
-  \ is not judged."
+Description: "Raise an error when End Date/Time of Element (SEENDTC) is after, or\
+  \ more than one calendar day before, the Start Date/Time of Element (SESTDTC) of\
+  \ the next Element within the subject, or is blank or cannot be placed on the calendar\
+  \ (not a date, or a date without a year) and differs from that SESTDTC; one Element\
+  \ must end on or immediately before the next Element starts. Partial dates are compared\
+  \ on the days they can denote: a pair whose dates leave the order and the gap open\
+  \ is not reported. A blank SEENDTC (unless the next Element's SESTDTC is blank as\
+  \ well) on an Element that is not the subject's last is reported (SENDIG SE Assumption\
+  \ 1: the value of SEENDTC for one element will always be immediately before or the\
+  \ same as the value of SESTDTC for the next element); the last Element is not judged."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -21,11 +22,13 @@ Check:
     not has_next_corresponding_record(SEENDTC, SESTDTC, by=SESEQ, keep_missings=false,
     relation="same_or_next_day", within=USUBJID)
 Outcome:
-  Message: "SEENDTC is blank or not a date, after, or more than one calendar day before,\
-    \ SESTDTC of the next Element for the subject."
+  Message: "SEENDTC is after, or more than one calendar day before, SESTDTC of the\
+    \ next Element for the subject, or it is blank or cannot be placed on the calendar\
+    \ (not a date, or a date without a year) and differs from that SESTDTC."
   Message_Folded: "SEENDTC, SESEQ, SESTDTC and USUBJID not present in the dataset:\
-    \ SEENDTC is blank or not a date, after, or more than one calendar day before,\
-    \ SESTDTC of the next Element for the subject."
+    \ SEENDTC is after, or more than one calendar day before, SESTDTC of the next\
+    \ Element for the subject, or it is blank or cannot be placed on the calendar\
+    \ (not a date, or a date without a year) and differs from that SESTDTC."
   Output_Variables:
   - "SESTDTC"
 Source:
