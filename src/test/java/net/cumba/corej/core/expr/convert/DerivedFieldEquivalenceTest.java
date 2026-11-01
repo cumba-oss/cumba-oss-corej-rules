@@ -141,11 +141,10 @@ class DerivedFieldEquivalenceTest
             // argued in
             // its catalog entry.
             "COREJ-ADAM-0162", "COREJ-ADAM-0237", "COREJ-ADAM-0275", "COREJ-ADAM-0326",
-            "COREJ-ADAM-0505", "COREJ-SDTM-0029", "COREJ-SDTM-0030", "COREJ-SDTM-0060",
-            "COREJ-SDTM-0077", "COREJ-SDTM-0079", "COREJ-SDTM-0143", "COREJ-SDTM-0236",
-            "COREJ-SDTM-0244", "COREJ-SDTM-0622", "COREJ-SDTM-0852", "COREJ-SDTM-1122",
-            "COREJ-SDTM-1190", "COREJ-SDTM-1191", "COREJ-SDTM-1192", "COREJ-SDTM-1544",
-            "COREJ-SDTM-1545",
+            "COREJ-ADAM-0505", "COREJ-SDTM-0030", "COREJ-SDTM-0079", "COREJ-SDTM-0143",
+            "COREJ-SDTM-0236", "COREJ-SDTM-0244", "COREJ-SDTM-0622", "COREJ-SDTM-0852",
+            "COREJ-SDTM-1122", "COREJ-SDTM-1190", "COREJ-SDTM-1191", "COREJ-SDTM-1192",
+            "COREJ-SDTM-1544", "COREJ-SDTM-1545",
             // SEND COREJ unit (PLAN-corej-send-family phase 1, 2026-10-26), one dataset or study
             // fact per rule: 0625 / 0626 (SPECIES / STRAIN submitted in DM although single-valued
             // across the study - var_is_single_value is a whole-column verdict, the derivation
