@@ -1,0 +1,24 @@
+#!RuleTest
+#test COREJ-SDTM-1405 expect=violation domain=TS
+#note "Rule round 2026-11-01 close fold 2 (LOW-3): TSVAL empty, TSVAL1 populated - the first gap of the series, reported here because the series counts TSVAL itself; COREJ-SDTM-1404 is withheld where the TSVAL column exists, so the record is reported once."
+#expectViolationCount 1
+#expectViolationAt row=2
+#library standard=sdtmig version=3-4
+#runLevel Info
+dataset TS label="Trial Summary"
+col STUDYID type=Char
+col DOMAIN type=Char
+col TSSEQ type=Num
+col TSGRPID type=Char
+col TSPARMCD type=Char
+col TSPARM type=Char
+col TSVAL type=Char
+col TSVALNF type=Char
+col TSVALCD type=Char
+col TSVCDREF type=Char
+col TSVCDVER type=Char
+col TSVAL1 type=Char
+---
+XYZ | TS | 1 |  | TITLE | Trial Title | A Study |  |  |  |  |
+XYZ | TS | 1 |  | OBJPRIM | Trial Primary Objective |  |  |  |  |  | second part of the objective
+---

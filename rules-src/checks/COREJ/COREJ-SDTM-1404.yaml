@@ -2,8 +2,8 @@ Core:
   Id: "COREJ-SDTM-1404"
   Status: "Published"
   Version: "1"
-Description: "Raise a warning when TSVAL1 is populated on a TS record whose TSVAL\
-  \ is empty."
+Description: "Raise a warning when TSVAL1 is populated in a TS dataset that has no\
+  \ TSVAL column."
 Severity: "Warning"
 Executability: "Fully Executable"
 Scope:
@@ -14,6 +14,8 @@ Requirements:
   Variables:
     All:
     - "TSVAL1"
+    None:
+    - "TSVAL"
 Check:
   expression: >-
     not empty(TSVAL1) and empty(TSVAL)
@@ -33,10 +35,14 @@ Source:
   Severity: "Warning"
   Rationale: "The split fills TSVAL first and each continuation column with the next\
     \ 200 characters, so a continuation with an empty TSVAL is text that was not split\
-    \ from TSVAL. A gap further along the series (TSVAL1 empty, TSVAL2 populated)\
-    \ is COREJ-SDTM-1405. Roles: TSVAL the SUBJECT, read ungated (verdict 2-1, Message\
-    \ folded); TSVAL1 a TRIGGER read by a positive leaf, gated. Walked: no IG example\
-    \ prints a continuation column."
+    \ from TSVAL. Where TSVAL is a column, COREJ-SDTM-1405 reports every gap of the\
+    \ series, the first one too: it counts TSVAL itself, so a populated TSVAL1 after\
+    \ an empty TSVAL is its finding, and this rule is withheld there (Variables.None:\
+    \ [TSVAL]) so that no record is reported twice (as COREJ-SDTM-2276 and COREJ-SDTM-2186).\
+    \ It speaks where 1405 cannot: a TS without a TSVAL column that carries continuation\
+    \ text. Roles: TSVAL the SUBJECT, read ungated where absent (verdict 2-1, Message\
+    \ folded), its presence withholding the rule; TSVAL1 a TRIGGER read by a positive\
+    \ leaf, gated. Walked: no IG example prints a continuation column."
 Standards:
 - Organization: "COREJ"
   Standards:

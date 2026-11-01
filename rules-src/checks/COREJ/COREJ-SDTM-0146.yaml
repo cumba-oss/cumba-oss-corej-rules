@@ -31,20 +31,25 @@ Source:
   Plain_Text: "MHPRESP, when populated, must be \"Y\", or another value of the (NY)\
     \ codelist (\"N\", \"U\", \"NA\") that the Define-XML declares for MHPRESP."
   Severity: "Error"
-  Rationale: "The (NY) codelist carries four values and the IG narrows --PRESP to\
-    \ \"Y\" — a narrowing a codelist membership check cannot see (COREJ-SDTM-0112).\
-    \ Q21 (c) reads Q1 (e) onto it: a sponsor's declared value set governs, so \"\
-    N\", \"U\" or \"NA\" is accepted where the Define-XML lists it in MHPRESP's codelist,\
-    \ and anything else — an undeclared NY value, or a value outside {Y, N, U, NA},\
-    \ which Q1 (e) says always fails — stays an ERROR. A Define-XML that binds MHPRESP\
-    \ to no codelist declares nothing, so ERROR stands there too (the empty(var_codelist_coded_values(…\
-    )) arm: the membership test is never asked of a missing list). 2026-10-22: this\
-    \ rule is not SKIPPED without a Define-XML, as was claimed here. The no-Define\
-    \ skip is applied by execution path, not by the provider need: a per-record rule\
-    \ that reads var_*(\"DEFINE\") RUNS without a Define-XML and answers from an empty\
-    \ Define. With no Define-XML the empty(var_codelist_coded_values(…)) arm is true,\
-    \ so an \"N\", \"U\" or \"NA\" stays an ERROR — the Define-free run is this rule's\
-    \ own, and it reports alone; the Define-free twin COREJ-SDTM-0173 is withdrawn."
+  Rationale: "The entry follows the standing ruling Q21 (c): \"The (NY) extension\
+    \ reaches --PRESP where Define-XML declares it, and ERROR stands otherwise.\"\
+    . The (NY) codelist carries four values and the IG narrows --PRESP to \"Y\" —\
+    \ a narrowing a codelist membership check cannot see (COREJ-SDTM-0112). Q21 (c)\
+    \ reads Q1 (e) onto it: a sponsor's declared value set governs, so \"N\", \"U\"\
+    \ or \"NA\" is accepted where the Define-XML lists it in MHPRESP's codelist, and\
+    \ anything else — an undeclared NY value, or a value outside {Y, N, U, NA}, which\
+    \ Q1 (e) says always fails — stays an ERROR. A Define-XML that binds MHPRESP to\
+    \ no codelist declares nothing, so ERROR stands there too (the empty(var_codelist_coded_values(…\
+    )) arm: the membership test is never asked of a missing list). This rule is not\
+    \ SKIPPED without a Define-XML, as was claimed here (Q117 (a); owner 2026-10-21:\
+    \ \"agree to retire the twins. A real validation will have a define anyway.\"\
+    ). The no-Define skip is applied by execution path, not by the provider need:\
+    \ a per-record rule that reads var_*(\"DEFINE\") RUNS without a Define-XML and\
+    \ answers from an empty Define (engine board G-30; measured 2026-10-09: this rule\
+    \ reported 3 ERROR with no Define-XML). With no Define-XML the empty(var_codelist_coded_values(…\
+    )) arm is true, so an \"N\", \"U\" or \"NA\" stays an ERROR — the Define-free\
+    \ run is this rule's own, and it reports alone; the Define-free twin COREJ-SDTM-0173\
+    \ is withdrawn."
 Standards:
 - Organization: "COREJ"
   Standards:

@@ -15,6 +15,7 @@ Requirements:
     - "VISITDY"
     - "VISITNUM"
     - "USUBJID"
+    - "DM.ARMCD"
     All_Or_None:
     - - "USUBJID"
       - "DM.USUBJID"
@@ -45,12 +46,16 @@ Source:
     \ 1, SDTMIG 3.4 p. 408:48–55) — so the records are grouped on [VISITNUM, DM.ARMCD],\
     \ the subject's planned arm read through the DM join: within one arm every subject's\
     \ record of a visit carries the one planned day, a subject's own records included.\
-    \ An absent DM.ARMCD is a constant blank (verdict 1). Not checked against VSDTC\
-    \ — the actual day is VSDY's (COREJ-SDTM-0642). An empty VISITDY is excluded (an\
-    \ unplanned visit has none, CDISC-CG0225), and a record without VISITNUM forms\
-    \ no group (is_inconsistent_across_dataset leaves a blank key out). The study-wide\
-    \ form against TV is COREJ-SDTM-1541's. Roles: VISITDY the SUBJECT; VISITNUM a\
-    \ KEY; DM.ARMCD a KEY, verdict 1 (absent = a constant blank)."
+    \ DM.ARMCD is gated: with no ARMCD column the planned arm is unknown, and the\
+    \ key would pool every arm of a visit and report a conforming arm-specific schedule,\
+    \ while a blank ARMCD cell forms no group (the function leaves a blank key out).\
+    \ The absence of the column is reported by COREJ-SDTM-0115 (DM ARMCD is Exp in\
+    \ 3.3 and 3.4) and COREJ-SDTM-0023 (Req in 3.2). Not checked against VSDTC — the\
+    \ actual day is VSDY's (COREJ-SDTM-0642). An empty VISITDY is excluded (an unplanned\
+    \ visit has none, CDISC-CG0225), and a record without VISITNUM forms no group\
+    \ (is_inconsistent_across_dataset leaves a blank key out). The study-wide form\
+    \ against TV is COREJ-SDTM-1541's. Roles: VISITDY the SUBJECT; VISITNUM a KEY;\
+    \ DM.ARMCD a KEY, gated, verdict 2-1′ (absence reported by COREJ-SDTM-0115 / COREJ-SDTM-0023)."
 Standards:
 - Organization: "COREJ"
   Standards:
