@@ -1,0 +1,26 @@
+#!RuleTest
+#test FDA-SE2240 expect=skipped domain=MA
+#note "PACK K rule round G6.10 (owner agreed 2026-11-01): FDA words SE2240 like SE2241, for an animal's live-phase findings, so the post-mortem domains DD / MA / MI / OM / TF are excluded as in FDA-SE2241. A day-after post-mortem MA record with MAENDTC is not judged (the rule reported it before)."
+#library standard=sendig version=3-1-1
+#library dataset-class MA FINDINGS
+dataset MA class=FINDINGS label="Macroscopic Findings"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col MASEQ    type=Num  label="Sequence Number"
+col MATESTCD type=Char label="Macroscopic Examination Short Name"
+col MAENDTC  type=Char label="End Date/Time of Observation"
+---
+S1 | MA | 001 | 1 | GROSSEX | 2020-01-21
+---
+
+dataset DS label="Disposition"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col DSSEQ   type=Num  label="Sequence Number"
+col DSTERM  type=Char label="Reported Term for the Disposition Event"
+col DSDECOD type=Char label="Standardized Disposition Term"
+col DSSTDTC type=Char label="Start Date/Time of Disposition Event"
+---
+S1 | DS | 001 | 1 | TERMINAL SACRIFICE | TERMINAL SACRIFICE | 2020-01-20

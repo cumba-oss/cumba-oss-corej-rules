@@ -4,7 +4,8 @@ Core:
   Version: "1"
 Description: "Raise an error when TSVAL for a date/duration TSPARMCD is neither a\
   \ valid ISO 8601 date or duration nor an SDTM masked date, in which an unknown component\
-  \ is written as a hyphen placeholder."
+  \ is written as a hyphen placeholder; a blank TSVAL with the null flavour TSVALNF\
+  \ populated is exempt (SENDIG TS Assumption 8)."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -18,7 +19,7 @@ Check:
   expression: >-
     TSPARMCD in ["DOSDUR", "EXPENDTC", "EXPSTDTC", "STSTDTC", "TRMSAC", "DOSENDTC", "DOSSTDTC",
     "INTSAC", "SLENGTH", "RECSAC", "STENDTC"] and not is_valid_date(TSVAL) and not
-    is_valid_duration(TSVAL, negative=false)
+    is_valid_duration(TSVAL, negative=false) and (not empty(TSVAL) or empty(TSVALNF))
 Outcome:
   Message: "TSVAL for a date or duration TSPARMCD is neither a valid ISO 8601 date\
     \ or duration nor an SDTM masked date."

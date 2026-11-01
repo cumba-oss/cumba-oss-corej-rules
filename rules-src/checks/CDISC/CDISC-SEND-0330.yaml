@@ -3,9 +3,20 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise an error when the standardized character result (PCSTRESC) equals\
-  \ 'BLQ' or 'ALQ' but no supplemental numeric interpretation for calculations exists\
-  \ for that PC record."
+  \ 'BLQ' or 'ALQ' but no SUPPPC qualifier PCCALCN (the numeric interpretation for\
+  \ calculations) exists for that PC record; its QLABEL and the units of its QVAL\
+  \ are not checked."
 Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "The Check implements the presence half of the SEND330 row: a PC record\
+    \ whose PCSTRESC is BLQ or ALQ needs a SUPPPC qualifier PCCALCN (read as the merged\
+    \ supplemental column, verified by the scenarios). Not implemented: the reserved\
+    \ QLABEL 'Numeric Interpretation for Calculations', and that QVAL is in the units\
+    \ of PCSTRESU - no accessor reaches a merged qualifier's QLABEL, and the unit\
+    \ agreement is not data-decidable from QVAL. The row's Condition 'the value was\
+    \ utilized for PP computation' is not in the data either (PACK K rule round G6.9,\
+    \ owner agreed 2026-11-01)."
 Scope:
   Domains:
     Include:
