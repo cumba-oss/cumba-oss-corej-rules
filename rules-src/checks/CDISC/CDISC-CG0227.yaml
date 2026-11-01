@@ -3,12 +3,16 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise an error when End Relative to Reference Period (--ENRF) is populated\
-  \ for a subject with an empty Reference End Date/Time (RFENDTC) in the DM dataset."
+  \ for a subject with an empty Reference End Date/Time (RFENDTC) in the DM dataset;\
+  \ MH is excluded, because its MHENRF is anchored on the start of the reference period\
+  \ (RFSTDTC; SDTMIG MH Assumption 5a)."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "ALL"
+    Exclude:
+    - "MH"
 Requirements:
   Variables:
     All:
@@ -31,6 +35,13 @@ Check:
     empty(DM.RFENDTC) and not empty(--ENRF)
 Outcome:
   Message: "--ENRF is populated when RFENDTC in the DM dataset is empty."
+Source_Proposed:
+  Sheet_Issue: "#465"
+  Class: "ALL"
+  Domain: "ALL (not MH: MHENRF is anchored on RFSTDTC, SDTMIG MH Assumption 5a)"
+  Variable: "--ENRF"
+  Condition: "DM.RFENDTC = null"
+  Rule: "--ENRF = null"
 Source:
   Class: "ALL"
   Domain: "ALL"

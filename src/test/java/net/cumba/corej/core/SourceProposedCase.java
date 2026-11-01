@@ -101,8 +101,9 @@ public enum SourceProposedCase
      * <p>
      * ⭐ <b>29 since 2026-11-01</b> (PACK K rule round): {@code CDISC-CG0013} (sheet issue #459,
      * TS's TSVALn continuation exempted per TS Assumption 4), {@code PMDA-AD0339} /
-     * {@code PMDA-AD0137} (#460 / #461, Scope BDS / MDBDS does not reach the sheet's ADAMOTHER).
-     * Each register entry carries the written correction proposal.
+     * {@code PMDA-AD0137} (#460 / #461, Scope BDS / MDBDS does not reach the sheet's ADAMOTHER); 30
+     * with {@code CDISC-CG0227} (#465, MH excluded: MHENRF is anchored on RFSTDTC). Each register
+     * entry carries the written correction proposal.
      * </p>
      *
      * <p>
@@ -115,10 +116,10 @@ public enum SourceProposedCase
     public static final Set<String> CORRECTION_RULES = Set.of("CDISC-AD0167", "CDISC-AD0222",
             "CDISC-AD0346", "CDISC-AD0552", "CDISC-AD0565", "CDISC-AD0566", "CDISC-AD0567",
             "CDISC-AD0568", "CDISC-AD0569", "CDISC-AD0583", "CDISC-AD0587", "CDISC-AD0749",
-            "CDISC-AD0794", "CDISC-CG0013", "CDISC-CG0022", "CDISC-CG0348", "CDISC-CG0625",
-            "CDISC-CG0634", "CDISC-CG0637", "CDISC-CG0647", "CDISC-SEND-0293", "PMDA-AD0137",
-            "PMDA-AD0201", "PMDA-AD0339", "PMDA-AD0482", "PMDA-AD0483", "PMDA-AD0484",
-            "PMDA-AD0485", "PMDA-SD1086");
+            "CDISC-AD0794", "CDISC-CG0013", "CDISC-CG0022", "CDISC-CG0227", "CDISC-CG0348",
+            "CDISC-CG0625", "CDISC-CG0634", "CDISC-CG0637", "CDISC-CG0647", "CDISC-SEND-0293",
+            "PMDA-AD0137", "PMDA-AD0201", "PMDA-AD0339", "PMDA-AD0482", "PMDA-AD0483",
+            "PMDA-AD0484", "PMDA-AD0485", "PMDA-SD1086");
 
     /** The lowest numeric tail that counts as a coreJ-minted id rather than a published one. */
     public static final int MINTED_BAND_FLOOR = 9000;

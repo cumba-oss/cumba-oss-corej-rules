@@ -1,0 +1,23 @@
+#!RuleTest
+#test CDISC-CG0227 expect=skipped domain=MH
+#note "PACK K rule round G7.3 (R-89, owner agreed 2026-11-01, variant: exclude): SDTMIG 3.2 / 3.3 / 3.4 MH Assumption 5a anchors MHENRF on the START of the study reference period (RFSTDTC), not on RFENDTC, so an MH record with MHENRF populated is not judged against an empty RFENDTC. The rule reported it before."
+dataset MH label="Medical History"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col MHSEQ type=Num label="Sequence Number"
+col MHENRF type=Char label="End Relative to Reference Period"
+---
+CDISCPILOT01 | MH | 01-701-1015 | 1 | BEFORE
+CDISCPILOT01 | MH | 01-701-1023 | 1 | DURING/AFTER
+---
+
+dataset DM label=Demographics
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col RFENDTC type=Char label="Subject Reference End Date/Time"
+---
+CDISCPILOT01 | DM | 01-701-1015 |
+CDISCPILOT01 | DM | 01-701-1023 | 2012-09-02
+---
