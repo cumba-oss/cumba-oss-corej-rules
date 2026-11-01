@@ -1,0 +1,16 @@
+#!RuleTest
+#test PMDA-SD1017 expect=skipped domain=SV
+#note "PLAN-absent-column-referential-targets (AC-P2, dataset half): PMDA-SD1017-invalid-SV.cdt with dataset TV dropped. Without TV the binding $tv_visitnum = distinct(VISITNUM, domain='TV') is the empty list and the negative read would be true on every candidate record, but the rule already gates a TV column in Requirements.Variables.All, which skips an absent TV (green before this change: a pin, not a red-first); no presence rule of this family reports TV, and Requirements.Datasets now names TV explicitly (the CDISC-CG9693 precedent gates both) -> SKIPPED."
+#library standard=sdtmig version=3-4
+dataset SV class="SPECIAL PURPOSE" label="Subject Visits"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col VISITNUM type=Num  label="Visit Number"
+col VISIT    type=Char label="Visit Name"
+col SVUPDES  type=Char label="Description of Unplanned Visit"
+---
+S1 | SV | 001 | 1 | SCREENING   |
+S1 | SV | 001 | 9 | EXTRA VISIT |
+S1 | SV | 001 | 8 | UNPLANNED   | Early discontinuation visit
+---

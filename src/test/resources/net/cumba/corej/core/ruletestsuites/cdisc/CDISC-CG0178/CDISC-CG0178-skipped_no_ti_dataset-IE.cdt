@@ -1,0 +1,15 @@
+#!RuleTest
+#test CDISC-CG0178 expect=skipped domain=IE
+#note "PLAN-absent-column-referential-targets (AC-P2, dataset half): CDISC-CG0178-invalid-IE.cdt with dataset TI dropped. Without TI the binding $ti_ietest = distinct(IETEST, domain='TI') is the empty list and the negative read was true on every candidate record; no presence rule of this family reports TI, so Requirements.Datasets names TI -> SKIPPED."
+#library standard=sdtmig version=3-4
+dataset IE class=FINDINGS label="Inclusion/Exclusion Criteria Not Met"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col IESEQ    type=Num  label="Sequence Number"
+col IETESTCD type=Char label="Incl/Excl Criterion Short Name"
+col IETEST   type=Char label="Inclusion/Exclusion Criterion"
+---
+S1 | IE | 001 | 1 | INCL01 | Age 18 or older
+S1 | IE | 002 | 1 | EXCL99 | Undefined criterion
+---
