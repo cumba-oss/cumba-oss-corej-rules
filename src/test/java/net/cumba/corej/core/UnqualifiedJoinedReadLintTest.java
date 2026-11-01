@@ -174,7 +174,9 @@ class UnqualifiedJoinedReadLintTest
     // SDTM 649 -> 658, COREJ increment unit (PLAN-corej-coverage-increment phase 1, 2026-10-26):
     // the DM joins of COREJ-SDTM-2067, 2199 and 2251, each in the three SDTMIG 3.2 / 3.3 / 3.4
     // packages (+9).
-    private static final Map<String, Integer> EXPECTED_REACH = Map.of("ADaM", 251, "SDTM", 658,
+    // SDTM 658 -> 675 (PACK K rule round 2026-11-01 G11.2): the six arm-aware COREJ rules join DM
+    // (1108 in two SDTMIG packages, the other five in three: +17), each reading DM.ARMCD qualified.
+    private static final Map<String, Integer> EXPECTED_REACH = Map.of("ADaM", 251, "SDTM", 675,
             "SEND", 326);
 
     // SEND 6 -> 9 -> 6 on 2026-09-30 (PLAN-rprfdy-offset-tp-join). Phase 4 gave CDISC-SEND-0401/

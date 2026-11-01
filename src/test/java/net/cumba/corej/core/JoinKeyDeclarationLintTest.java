@@ -132,7 +132,10 @@ class JoinKeyDeclarationLintTest
     // 383 -> 386, COREJ increment unit (PLAN-corej-coverage-increment phase 1, 2026-10-26): the
     // keyed DM joins of COREJ-SDTM-2067 [STUDYID, USUBJID], 2199 [USUBJID] and 2251 [USUBJID],
     // each declares its key (the violation list stayed empty).
-    private static final int EXPECTED_ORDINARY = 386; // 200 -> 321, COREJ landing 2026-10-25: 121
+    // 386 -> 392 (PACK K rule round 2026-11-01 G11.2): COREJ-SDTM-1108 / 0817 / 1039 / 1541 / 0654
+    // /
+    // 0873 join DM on USUBJID, each declaring its key bare (USUBJID) and in the All_Or_None group.
+    private static final int EXPECTED_ORDINARY = 392; // 200 -> 321, COREJ landing 2026-10-25: 121
                                                       // COREJ keyed entries, each declares its key
 
     // 11 -> 10 on 2026-10-17 (rule round 2026-10-15-b, batch 4, owner 2026-10-16): FDA-SD1143 was

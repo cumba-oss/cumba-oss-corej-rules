@@ -122,7 +122,9 @@ class WildcardUniversalAbsenceLintTest
     // four rules test a y-template pair - COREJ-ADAM-0835 (DEVGRyN / DEVGRy), 0836 (DEVTYGyN /
     // DEVTYGy), 0837 (MODELGyN / MODELGy), 0854 (REGIONyN / REGIONy); each anchors on the positive
     // var_exists of the code variable (the assertion above stayed green).
-    private static final int EXPECTED_PRESENCE_TEMPLATE_RULES = 183; // 140 -> 170, COREJ landing
+    // 183 -> 182 (PACK K rule round 2026-11-01 G10.2 (a)): COREJ-ADAM-0254 (CRITyFL without CRITy)
+    // withdrawn, its parent COREJ-ADAM-0270 folds the absence.
+    private static final int EXPECTED_PRESENCE_TEMPLATE_RULES = 182; // 140 -> 170, COREJ landing
                                                                      // 2026-10-25: 30 COREJ
                                                                      // presence-template rules
 
