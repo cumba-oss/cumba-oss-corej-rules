@@ -73,8 +73,8 @@ for you.
 1. **A subject whose absence is the defect is not required** (the rule above). Read it
    **ungated** and give the rule [`Message_Folded`](outcome.md#message_folded) — an absent or
    entirely blank subject then reports **once per dataset** instead of once per record. Two cases
-   differ: where the source says *"X present in dataset"*, absence means there is nothing to check
-   and the subject IS required; and where another rule already reports the absence once (a
+   differ: where the source says *"X present in dataset"* (or puts an absent subject out of scope in
+   other words), absence means there is nothing to check and the subject IS required; and where another rule already reports the absence once (a
    presence rule over the same column, in every package this rule ships into), require it and let
    that rule report.
 2. **A subject the fold cannot reach** — tested by `!=`, `not in`, `!~`, a negated function, or
