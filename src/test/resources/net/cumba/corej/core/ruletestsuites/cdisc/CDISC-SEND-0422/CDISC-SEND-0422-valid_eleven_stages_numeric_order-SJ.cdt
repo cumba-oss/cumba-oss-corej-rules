@@ -1,7 +1,7 @@
 #!RuleTest
 #test CDISC-SEND-0422 expect=noViolation domain=SJ
 #library standard=sendig-dart version=1-2
-#note "Eleven stages in file order 1, 10, 11, 2, 3, 4, 5, 6, 7, 8, 9: each SJENDTC equals the next stage's SJSTDTC, a clean chain only in NUMERIC SJSEQ order. Ordered by the key's text (1, 10, 11, 2, ...) under relation <= the 1->10 jump still corresponds, but 11->2 (SJENDTC after the next SJSTDTC) fires; PLAN-by-key-numeric-order (CellOrder by= key)."
+#note "Eleven stages in file order 1, 10, 11, 2, 3, 4, 5, 6, 7, 8, 9: each SJENDTC equals the next stage's SJSTDTC, a clean chain only in NUMERIC SJSEQ order. Ordered by the key's text (1, 10, 11, 2, ...) under relation same_or_next_day both jumps would fire: 1->10 (SJENDTC 2014-01-02 more than one calendar day before the next SJSTDTC 2014-01-10) and 11->2 (SJENDTC 2014-01-12 after the next SJSTDTC 2014-01-02); PLAN-by-key-numeric-order (CellOrder by= key)."
 dataset SJ label="Subject Stages"
 col STUDYID type=Char label="Study Identifier"
 col DOMAIN  type=Char label="Domain Abbreviation"
