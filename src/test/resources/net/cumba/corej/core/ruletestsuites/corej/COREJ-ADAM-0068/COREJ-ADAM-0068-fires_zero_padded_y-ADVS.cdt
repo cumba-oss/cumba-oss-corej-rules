@@ -1,0 +1,15 @@
+#!RuleTest
+#test COREJ-ADAM-0068 expect=violation domain=ADVS
+# G11.3 PIN (written before the run): y is an integer 1-99 NOT zero-padded, so CRIT01 and CRIT01FL are no instance of CRITy / CRITyFL -> 2 ERRORs, one per column.
+#expectViolationCount 2
+dataset ADVS
+col STUDYID  type=Char
+col USUBJID  type=Char
+col PARAMCD  type=Char
+col AVAL     type=Num
+col CRIT01   type=Char
+col CRIT01FL type=Char
+---
+S1 | S1-001 | SYSBP | 120 | SYSBP > 125 | N
+S1 | S1-002 | SYSBP | 130 | SYSBP > 125 | Y
+---

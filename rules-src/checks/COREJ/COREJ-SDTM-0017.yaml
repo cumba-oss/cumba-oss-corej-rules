@@ -3,7 +3,8 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise an error when EGTESTCD is 'QTCFAG' or 'QTCBAG', EGORRES is empty,\
-  \ and EGDRVFL is not 'Y', including when EGDRVFL is empty or absent."
+  \ EGDRVFL is not 'Y' and EGSTAT is not 'NOT DONE', including when EGDRVFL or EGSTAT\
+  \ is empty or absent."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -15,7 +16,7 @@ Requirements:
     - "EGTESTCD:C"
 Check:
   expression: >-
-    EGTESTCD in ["QTCFAG", "QTCBAG"] and empty(EGORRES) and EGDRVFL != "Y"
+    EGTESTCD in ["QTCFAG", "QTCBAG"] and empty(EGORRES) and EGDRVFL != "Y" and EGSTAT != "NOT DONE"
 Outcome:
   Message: "The aggregate QT-corrected result (EGTESTCD 'QTCFAG' or 'QTCBAG') has\
     \ an empty EGORRES and EGDRVFL is not 'Y'; such a result should either be collected\
@@ -27,15 +28,20 @@ Outcome:
     \ derived it, carry EGDRVFL = 'Y'."
   Keep_Row_Findings:
   - "EGDRVFL"
+  - "EGSTAT"
 Source:
   Class: "Findings"
   Domain: "EG"
   Variable: "EGORRES, EGDRVFL, EGTESTCD"
-  Plain_Text: "For a QT-correction test, either EGORRES is populated, or EGDRVFL =\
-    \ \"Y\"."
+  Plain_Text: "For a QT-correction test that was performed (EGSTAT not \"NOT DONE\"\
+    ), either EGORRES is populated, or EGDRVFL = \"Y\"."
   Severity: "Error"
   Rationale: "A QT-corrected value that is neither collected nor flagged as derived\
-    \ has no stated provenance at all."
+    \ has no stated provenance at all. A test recorded as not done has no value to\
+    \ attribute: EGSTAT = \"NOT DONE\" excuses the record, as it does in COREJ-SDTM-0853\
+    \ (the EGSTAT cell's not done), so the two rules no longer disagree on a not-done\
+    \ QTCFAG / QTCBAG record. Roles: EGSTAT an EXEMPTION, verdict 1 (an absent EGSTAT\
+    \ records nothing as not done; read ungated, in Keep row findings)."
 Standards:
 - Organization: "COREJ"
   Standards:

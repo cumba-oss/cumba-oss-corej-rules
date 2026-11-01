@@ -1,5 +1,6 @@
 #!RuleTest
 #test COREJ-ADAM-0208 expect=violation domain=ADLB
+# G13.4 (meta rule round 2026-11-01, O-467): re-keyed on APHASE - the ADLB record carries APHASE (no APHASEN) and ADSL its APHASEw; the old APHASEN-keyed rule skipped this fixture.
 # Row 2: PHSDTM 2020-01-10T08:30:00 but ADSL PH2SDTM is 2020-02-10T09:00:00.
 #expectViolationCount 1
 dataset ADLB
@@ -7,17 +8,19 @@ col STUDYID type=Char
 col USUBJID type=Char
 col PARAMCD type=Char
 col AVAL type=Num
-col APHASEN type=Num
+col APHASE type=Char
 col PHSDTM type=DateTime
 ---
-S1 | S1-001 | ALT | 1 | 1 | 2020-01-10T08:00:00
-S1 | S1-001 | ALT | 2 | 2 | 2020-01-10T08:30:00
+S1 | S1-001 | ALT | 1 | SCREENING | 2020-01-10T08:00:00
+S1 | S1-001 | ALT | 2 | TREATMENT | 2020-01-10T08:30:00
 ---
 dataset ADSL
 col STUDYID type=Char
 col USUBJID type=Char
+col APHASE1 type=Char
+col APHASE2 type=Char
 col PH1SDTM type=DateTime
 col PH2SDTM type=DateTime
 ---
-S1 | S1-001 | 2020-01-10T08:00:00 | 2020-02-10T09:00:00
+S1 | S1-001 | SCREENING | TREATMENT | 2020-01-10T08:00:00 | 2020-02-10T09:00:00
 ---

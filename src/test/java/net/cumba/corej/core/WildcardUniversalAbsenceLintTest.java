@@ -124,7 +124,10 @@ class WildcardUniversalAbsenceLintTest
     // var_exists of the code variable (the assertion above stayed green).
     // 183 -> 182 (PACK K rule round 2026-11-01 G10.2 (a)): COREJ-ADAM-0254 (CRITyFL without CRITy)
     // withdrawn, its parent COREJ-ADAM-0270 folds the absence.
-    private static final int EXPECTED_PRESENCE_TEMPLATE_RULES = 182; // 140 -> 170, COREJ landing
+    // 182 -> 183 (PACK K rule round 2026-11-01 G13.1): COREJ-ADAM-0251's PARCATy / PARCATyN gate
+    // became var_exists tests per pair (the truncated two-digit PARCAyN joined), each disjunct
+    // anchored on the positive var_exists of both members (the assertion above stayed green).
+    private static final int EXPECTED_PRESENCE_TEMPLATE_RULES = 183; // 140 -> 170, COREJ landing
                                                                      // 2026-10-25: 30 COREJ
                                                                      // presence-template rules
 

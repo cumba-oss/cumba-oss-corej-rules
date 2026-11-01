@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-0017 expect=violation domain=EG
+#note "G13.3 PIN (written before the run): with an EGSTAT column, a performed QTCFAG (EGSTAT empty) with empty EGORRES and no EGDRVFL still fires (row 2); the NOT DONE record (row 1) is excused."
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset EG
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col EGSEQ    type=Num
+col EGTESTCD type=Char
+col EGORRES  type=Char
+col EGSTRESC type=Char
+col EGSTAT   type=Char
+col EGDRVFL  type=Char
+---
+S1 | EG | S1-001 | 1 | QTCFAG |  |  | NOT DONE | 
+S1 | EG | S1-002 | 2 | QTCFAG |  | 446 |  | 
+---

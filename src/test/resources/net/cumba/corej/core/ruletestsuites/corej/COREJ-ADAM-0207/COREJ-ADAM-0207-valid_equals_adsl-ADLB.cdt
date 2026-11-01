@@ -1,23 +1,26 @@
 #!RuleTest
 #test COREJ-ADAM-0207 expect=noViolation domain=ADLB
+# G13.4 (meta rule round 2026-11-01, O-467): re-keyed on APHASE - the ADLB record carries APHASE (no APHASEN) and ADSL its APHASEw; the old APHASEN-keyed rule skipped this fixture.
 # PHSTM equals PH1STM/PH2STM; empty PHSTM exempt.
 dataset ADLB
 col STUDYID type=Char
 col USUBJID type=Char
 col PARAMCD type=Char
 col AVAL type=Num
-col APHASEN type=Num
+col APHASE type=Char
 col PHSTM type=Time
 ---
-S1 | S1-001 | ALT | 1 | 1 | 08:00:00
-S1 | S1-001 | ALT | 2 | 2 | 09:00:00
-S1 | S1-001 | ALT | 3 | 2 | 
+S1 | S1-001 | ALT | 1 | SCREENING | 08:00:00
+S1 | S1-001 | ALT | 2 | TREATMENT | 09:00:00
+S1 | S1-001 | ALT | 3 | TREATMENT | 
 ---
 dataset ADSL
 col STUDYID type=Char
 col USUBJID type=Char
+col APHASE1 type=Char
+col APHASE2 type=Char
 col PH1STM type=Time
 col PH2STM type=Time
 ---
-S1 | S1-001 | 08:00:00 | 09:00:00
+S1 | S1-001 | SCREENING | TREATMENT | 08:00:00 | 09:00:00
 ---

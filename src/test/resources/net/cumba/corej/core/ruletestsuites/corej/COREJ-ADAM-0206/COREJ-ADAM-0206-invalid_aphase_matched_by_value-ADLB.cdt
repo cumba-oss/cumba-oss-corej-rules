@@ -1,0 +1,26 @@
+#!RuleTest
+#test COREJ-ADAM-0206 expect=violation domain=ADLB
+# G13.4 PIN (meta rule round 2026-11-01, O-467; written before the run): the ADSL phase is found by VALUE - APHASE1 = TREATMENT, APHASE2 = SCREENING. Row 1 (TREATMENT) equals PH1SDT; row 2 (SCREENING) differs from PH2SDT -> 1 at row 2.
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset ADLB
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL type=Num
+col APHASE type=Char
+col PHSDT type=Date
+---
+S1 | S1-001 | ALT | 1 | TREATMENT | 2020-02-10
+S1 | S1-001 | ALT | 2 | SCREENING | 2020-02-10
+---
+dataset ADSL
+col STUDYID type=Char
+col USUBJID type=Char
+col APHASE1 type=Char
+col APHASE2 type=Char
+col PH1SDT type=Date
+col PH2SDT type=Date
+---
+S1 | S1-001 | TREATMENT | SCREENING | 2020-02-10 | 2020-01-10
+---

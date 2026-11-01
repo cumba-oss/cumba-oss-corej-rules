@@ -3,7 +3,8 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise an error when, on a BDS record, PHSDT and the subject's ADSL PHwSDT\
-  \ for the phase whose index is APHASEN are both populated and differ."
+  \ for the phase whose ADSL APHASEw equals the record's APHASE are both populated\
+  \ and differ."
 Executability: "Fully Executable"
 Scope:
   Data_Structures:
@@ -13,7 +14,7 @@ Requirements:
   Variables:
     All:
     - "USUBJID"
-    - "APHASEN"
+    - "APHASE"
     - "PHSDT"
     All_Or_None:
     - - "USUBJID"
@@ -24,21 +25,26 @@ Match_Datasets:
 - Name: "ADSL"
   Keys:
   - "USUBJID"
-Bindings:
-- name: "$phsdt_adsl"
-  expression: "colref(concat(\"ADSL.PH\", printf(\"%d\", APHASEN), \"SDT\"))"
 Check:
   expression: >-
-    not empty(PHSDT) and not empty($phsdt_adsl) and PHSDT != $phsdt_adsl
+    not empty(PHSDT) and not empty(APHASE) and (APHASE == ADSL.APHASE1 and not empty(ADSL.PH1SDT)
+    and PHSDT != ADSL.PH1SDT or APHASE == ADSL.APHASE2 and not empty(ADSL.PH2SDT) and PHSDT !=
+    ADSL.PH2SDT or APHASE == ADSL.APHASE3 and not empty(ADSL.PH3SDT) and PHSDT != ADSL.PH3SDT or
+    APHASE == ADSL.APHASE4 and not empty(ADSL.PH4SDT) and PHSDT != ADSL.PH4SDT or APHASE ==
+    ADSL.APHASE5 and not empty(ADSL.PH5SDT) and PHSDT != ADSL.PH5SDT or APHASE == ADSL.APHASE6 and
+    not empty(ADSL.PH6SDT) and PHSDT != ADSL.PH6SDT or APHASE == ADSL.APHASE7 and not
+    empty(ADSL.PH7SDT) and PHSDT != ADSL.PH7SDT or APHASE == ADSL.APHASE8 and not empty(ADSL.PH8SDT)
+    and PHSDT != ADSL.PH8SDT or APHASE == ADSL.APHASE9 and not empty(ADSL.PH9SDT) and PHSDT !=
+    ADSL.PH9SDT)
 Outcome:
-  Message: "PHSDT differs from the subject's ADSL PHwSDT for the phase whose index\
-    \ is APHASEN; the record-level phase start date must be consistent with its subject-level\
-    \ counterpart in ADSL."
+  Message: "PHSDT differs from the subject's ADSL PHwSDT for the phase whose ADSL\
+    \ APHASEw equals this record's APHASE; the record-level phase start date must\
+    \ be consistent with its subject-level counterpart in ADSL."
 Source:
   Class: "BASIC DATA STRUCTURE"
-  Variable_or_Item: "PHSDT, APHASEN, ADSL PHwSDT"
+  Variable_or_Item: "PHSDT, APHASE, ADSL APHASEw / PHwSDT"
   Plain_Text: "On a BDS record, a populated PHSDT must equal the subject's ADSL PHwSDT\
-    \ for the phase whose index is APHASEN."
+    \ for the phase whose ADSL APHASEw equals the record's APHASE."
   Severity: "Error"
   Rationale: "The record-level phase start date restates ADSL's for the record's phase;\
     \ two values for one span make every phase-windowed analysis depend on which one\
