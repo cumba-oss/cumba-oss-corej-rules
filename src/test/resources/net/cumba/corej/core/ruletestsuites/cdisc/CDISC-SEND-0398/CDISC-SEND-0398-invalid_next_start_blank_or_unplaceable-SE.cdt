@@ -1,0 +1,20 @@
+#!RuleTest
+#test CDISC-SEND-0398 expect=violation domain=SE
+#library standard=sendig version=3-1-1
+#note "Round confirmation look MED: the END is a valid date but the next Element's SESTDTC is blank (subject S-001) or cannot be placed on the calendar, a date without a year (S-002). A blank or unplaceable cell takes no part in the calendar-day window and identity alone decides (same_or_next_day, check spec 10); 2020-01-01 is not identical to a blank or to ----06-15, so each first Element is reported. The last Elements are not judged."
+#expectViolationCount 2
+#expectViolationAt row=1 USUBJID=S-001
+#expectViolationAt row=3 USUBJID=S-002
+dataset SE label="Subject Elements"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col SESEQ   type=Num  label="Sequence Number"
+col SESTDTC type=Char label="Start Date/Time of Element"
+col SEENDTC type=Char label="End Date/Time of Element"
+---
+STUDY01 | SE | S-001 | 1 | 2019-12-20 | 2020-01-01
+STUDY01 | SE | S-001 | 2 |            | 2020-02-01
+STUDY01 | SE | S-002 | 1 | 2019-12-20 | 2020-01-01
+STUDY01 | SE | S-002 | 2 | ----06-15  | 2020-02-01
+---

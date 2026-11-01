@@ -1,0 +1,20 @@
+#!RuleTest
+#test CDISC-SEND-0422 expect=violation domain=SJ
+#library standard=sendig-dart version=1-2
+#note "Round confirmation look MED: the END is a valid date but the next Repro Stage's SJSTDTC is blank (subject R-001) or cannot be placed on the calendar, a date without a year (R-002). A blank or unplaceable cell takes no part in the calendar-day window and identity alone decides (same_or_next_day, check spec 10); 2020-01-01 is not identical to a blank or to ----06-15, so each first stage is reported. The last stages are not judged."
+#expectViolationCount 2
+#expectViolationAt row=1 USUBJID=R-001
+#expectViolationAt row=3 USUBJID=R-002
+dataset SJ label="Subject Stages"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col SJSEQ   type=Num  label="Sequence Number"
+col SJSTDTC type=Char label="Start Date/Time of Repro Stage"
+col SJENDTC type=Char label="End Date/Time of Repro Stage"
+---
+STUDY01 | SJ | R-001 | 1 | 2019-12-20 | 2020-01-01
+STUDY01 | SJ | R-001 | 2 |            | 2020-02-01
+STUDY01 | SJ | R-002 | 1 | 2019-12-20 | 2020-01-01
+STUDY01 | SJ | R-002 | 2 | ----06-15  | 2020-02-01
+---
