@@ -72,10 +72,11 @@ class CorejFamilyRequirementsLintTest
      * entry as written), consulted for R-4.31 lines only (an R-4.11 / R-7.8 line of the same rule
      * still reds), and asserted both ways: an owed key that no longer violates reds as "drop it".
      * Surfaced by LB1 (the template fallback): each rule reads the column in a typed position its
-     * gate does not declare. The round empties this roster.
+     * gate does not declare. The round empties this roster: emptied 2026-11-01 (PACK K rule round
+     * G10.1) - COREJ-ADAM-0242 / 0243 declare AVAL:N, 0705 TRTEMFL:C, 0707 ONTRTFL:C (and the
+     * catalog generator now reads a template's concrete typed positions as this lint does).
      */
-    static final Set<String> R431_OWED = Set.of("COREJ-ADAM-0242\tAVAL", "COREJ-ADAM-0243\tAVAL",
-            "COREJ-ADAM-0705\tTRTEMFL", "COREJ-ADAM-0707\tONTRTFL");
+    static final Set<String> R431_OWED = Set.of();
 
     private static final Set<Expr.BinOp> COMPARISONS = Set.of(Expr.BinOp.EQ, Expr.BinOp.NEQ,
             Expr.BinOp.LT, Expr.BinOp.GT, Expr.BinOp.LE, Expr.BinOp.GE);
@@ -184,11 +185,13 @@ class CorejFamilyRequirementsLintTest
                 violations(rule("COREJ-T-TPLB", "{\"All\":[\"AVAL\"]}", "", "", template)).size(),
                 "R-4.31 on a template rule: AVAL without :N");
         // R431_OWED is consulted for R-4.31 lines only: an owed (id, entry) pair does not hide an
-        // R-4.11 violation of the same rule
-        assertEquals(1,
+        // R-4.11 violation of the same rule. Since the roster was emptied (2026-11-01, round G10.1)
+        // nothing is owed, so the former owed id shows both lines: R-4.11 (AESEV ungated) and
+        // R-4.31 (AVAL without :N).
+        assertEquals(2,
                 violations(rule("COREJ-ADAM-0242", "{\"All\":[\"AVAL\"]}", "", "",
                         "AESEV == \\\"SEVERE\\\" and AVAL > 1")).size(),
-                "R-4.11 stays visible on an id that owes an R-4.31 entry");
+                "R-4.11 and R-4.31 both visible once nothing is owed");
     }
 
 
