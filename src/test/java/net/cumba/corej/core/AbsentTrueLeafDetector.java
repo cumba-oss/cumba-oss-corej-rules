@@ -494,6 +494,13 @@ final class AbsentTrueLeafDetector
             Expr domainArg = call.kwargs()
                     .get(net.cumba.corej.core.exec.GroupedAggregate.DOMAIN_PARAMETER);
             String domain = domainArg == null ? null : datasetOf(domainArg);
+            // ⚠ AC-P7 is wider than its reasoning (round review B-L1, speculative): it skips the
+            // whole binding when its dataset is in Scope.Domains.Include, although (1) an
+            // own-dataset FILTER column (AEOUT on an AE-scoped rule) can be absent while the
+            // dataset cannot, and (2) a multi-domain Include would also hide a dataset that can
+            // really be absent while the rule runs on another one. Measured 2026-11-01: it hides
+            // only FDA-SD9749 and no multi-domain Include names a domain= dataset - narrow it the
+            // day a second rule meets either case.
             if (domain == null || own.contains(domain.toUpperCase(Locale.ROOT)))
             {
                 continue;
