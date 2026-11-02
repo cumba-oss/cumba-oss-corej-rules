@@ -421,7 +421,7 @@ col DOMAIN  type=Char
 | `#expectViolationAt [row=<N>] [severity=<LEVEL>] [nameOnly=<COL> ...] [COL=value ...]` | no | assert one fired location, optionally the check level it fired at, and the columns it lists by name without a value; repeatable, exact-set match |
 | `#library <kind> ...` | no | inline CDISC-Library metadata (see below) |
 | `#library-include <file.yaml>` | no | pull Library metadata from a YAML sidecar |
-| `#library-ref standard=<id> version=<id> [ct=<pkg> ...] [substandard=<id>] [companion=none]` | no | run against **real** CDISC Library metadata, as held in our unified metadata store (see below); mutually exclusive with `#library` / `#library-include` |
+| `#library-ref standard=<id> version=<id> [ct=<pkg> ...] [product=<adam-product> ...] [substandard=<id>] [companion=none]` | no | run against **real** CDISC Library metadata, as held in our unified metadata store (see below); `product=` adds an ADaM metadata product after the IG; mutually exclusive with `#library` / `#library-include` |
 | `#define <kind> ...` | no | inline synthetic Define-XML metadata — same grammar and merge order as `#library` (see *Real Define-XML sidecar* below) |
 | `#define-include <file.yaml>` | no | pull synthetic Define-XML metadata from a YAML sidecar |
 | `#define-xml <file.xml>` | no | run against a **real** Define-XML sidecar (same directory); serves `define_*` AND `define_vlm_*` accessors; mutually exclusive with `#define` / `#define-include` |
@@ -999,10 +999,10 @@ col AGE     type=Char label="Age"
 CDISCPILOT01 | 01-701-1015 | 56
 ```
 
-Grammar (may span several `#library-ref` lines; `ct=` repeats and accumulates):
+Grammar (may span several `#library-ref` lines; `ct=` and `product=` repeat and accumulate):
 
 ```
-#library-ref standard=<id> version=<id> [ct=<pkgId> ...] [substandard=<id>] [companion=none]
+#library-ref standard=<id> version=<id> [ct=<pkgId> ...] [product=<adam-product> ...] [substandard=<id>] [companion=none]
 ```
 
 - `standard` and `version` are **required**; `standard`, `version` and `ct` are
@@ -1021,6 +1021,18 @@ Grammar (may span several `#library-ref` lines; `ct=` repeats and accumulates):
   wrapped, as in production. `companion=none` opts a scenario out — it then runs on the bare ADaM
   product, the R10 no-companion SKIP path (the way to pin that path). The companion itself can
   never be named in a scenario: it is packaging data, one source of truth.
+- **`product=` adds an ADaM metadata product** beside the IG, the way `--metadata-products`
+  does in a validation run (`PLAN-feature-cdt-multi-product-library-ref`): e.g.
+  `#library-ref standard=adamig version=1-1 product=adam/adam-adae-1-0`. The declared order is
+  `[standard=/version=] + [product=, in written order] + [the packaging's companion]`; the
+  `standard=` / `version=` product keeps every other role (the rule package, the report's
+  conformance). A key is written as `#run-product` writes it — `adam/<id>` (or `tig/<v>/adam`),
+  lower case, a leading `standards/` stripped; a bare id that starts with `adam` (`adam-adae-1-0`)
+  reads as `adam/<id>`. Parse errors, each naming the line: `product=` on a ref whose `standard`
+  is not ADaM, a key that is not an ADaM-family product (`sdtmig-3-4`, `adam/adamct-…`), the
+  primary product itself, the same key twice. ⚠ Declaring an occurrence product
+  (`adam-adae-1-0`) turns the inference of the IG generation's OCCDS product off, exactly as in
+  production: under it a dataset that is not SubClass ADVERSE EVENT has no occurrence structure.
 - `useCase` / `defineVersion` are **not** accepted — neither is a Library input.
 - **Mutually exclusive** with `#library` / `#library-include` (mixing is a parse
   error).
@@ -1043,7 +1055,7 @@ explicitly; nothing sets a system property. ⚠ Until 2026-09-28 the corpus buil
 variable, so both `#library-ref` scenarios skipped on every run
 (`PLAN-cdisc-library-access-cleanup` D1).
 
-**Skip behaviour** — a `#library-ref` scenario is *skipped* (not failed) at one of two gates:
+**Skip behaviour** — a `#library-ref` scenario is *skipped* (not failed) at one of three gates:
 
 1. **Before the rule runs** (`ScenarioLibrarySupport.resolveOrSkip`): there is no store (none
    configured, and the fixture cannot seed one because neither `CDISC_PICKLE_CACHE_DIR` nor
@@ -1051,7 +1063,11 @@ variable, so both `#library-ref` scenarios skipped on every run
    store cannot be opened; or it does not hold the referenced product (IG / declared ADaM
    product) — `resolve()` answers empty. The skip message names which. The product is checked
    **before** the `ct=` pins below, so a store without the product skips rather than fails.
-2. **After the rule ran** (`ScenarioRunner.judge`, `REF_NOT_EXECUTED`): the provider was built
+2. **Before the rule runs, for every `product=`** (`ScenarioRunner.resolveLibrary`,
+   `PRODUCT_NOT_SERVED`): the primary is checked first (when both are missing the skip names
+   it), then each extra product in order; the first one the store lacks stops the scenario,
+   and the message names that product.
+3. **After the rule ran** (`ScenarioRunner.judge`, `REF_NOT_EXECUTED`): the provider was built
    but the rule reported `SKIPPED` (not applied to an `expect=skipped` scenario, whose skip is the
    contract under test); a rule that ERRORED is judged, not skipped.
 
@@ -1067,7 +1083,9 @@ In CI, which seeds the fixture store, both scenarios therefore RUN. Any CT-depen
 must pin a specific `ct=` package id for reproducibility.
 
 Round-trips: writing a `#library-ref` scenario back out
-(`RuleTestCdt.toString`) re-emits the `#library-ref` line verbatim.
+(`RuleTestCdt.toString`) re-emits the `#library-ref` line, one ` product=<key>` per extra
+product after the `ct=` keys, each in its canonical form (a bare id is written back as
+`adam/<id>`).
 
 ### Example: a Library variable-label check
 

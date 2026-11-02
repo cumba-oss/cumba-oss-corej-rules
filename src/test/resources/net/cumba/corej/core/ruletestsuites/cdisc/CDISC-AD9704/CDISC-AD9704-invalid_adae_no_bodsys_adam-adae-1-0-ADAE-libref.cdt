@@ -1,0 +1,16 @@
+#!RuleTest
+#test CDISC-AD9704 expect=violation domain=ADAE
+#note "PLAN-feature-cdt-multi-product-library-ref, on OUR metadata store: ADaMIG 1.1 with the extra product adam-adae-1-0. ADaM ADAE v1.0 publishes one structure, ADAE, whose Req variables are STUDYID, USUBJID, AESEQ, AETERM, AEDECOD, AEBODSYS and AESER; declaring adam-adae-1-0 turns the inference of the IG generation's OCCDS product off (an explicit occurrence product wins), so the AE-subclass ADAE structure governs alone. AESEQ / AETERM make the dataset a single-domain AE one (SubClass ADVERSE EVENT), so ADAE's list is demanded and AEBODSYS is absent -> one violation naming exactly AEBODSYS. Without product= the same data is silent: the inferred OCCDS 1.0 holds --BODSYS as Cond (the twin is -valid_adae_inferred_occds)."
+#library-ref standard=adamig version=1-1 product=adam/adam-adae-1-0
+#expectViolationCount 1
+#expectViolationAt "$missing_required_variables"="[AEBODSYS]"
+dataset ADAE
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col AESEQ type=Num label="Sequence Number"
+col AETERM type=Char label="Reported Term for the Adverse Event"
+col AEDECOD type=Char label="Dictionary-Derived Term"
+col AESER type=Char label="Serious Event"
+---
+CDISCPILOT01 | 01-701-1015 | 1 | HEADACHE | HEADACHE | N
+---

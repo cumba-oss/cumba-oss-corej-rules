@@ -1,0 +1,16 @@
+#!RuleTest
+#test CDISC-AD9704 expect=violation domain=ADAE
+#note "PLAN-feature-cdt-multi-product-library-ref, on OUR metadata store, ADaMIG 1.1 with the extra product adam-adae-1-0: AETERM beside a copied CMTRT and no --SEQ. A copied --TRT without its --SEQ is no multi-domain evidence: the --TERM prefix names the one domain, AE, and the dataset is SubClass ADVERSE EVENT, so ADAE's Req list governs -> one violation naming AESEQ and AEBODSYS. Without product= the inferred OCCDS 1.0 names AESEQ alone (twin -invalid_adae_copied_cmtrt_no_seq_inferred_occds)."
+#library-ref standard=adamig version=1-1 product=adam/adam-adae-1-0
+#expectViolationCount 1
+#expectViolationAt "$missing_required_variables"="[AESEQ, AEBODSYS]"
+dataset ADAE
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col AETERM type=Char label="Reported Term for the Adverse Event"
+col CMTRT type=Char label="Reported Name of Drug, Med, or Therapy"
+col AEDECOD type=Char label="Dictionary-Derived Term"
+col AESER type=Char label="Serious Event"
+---
+CDISCPILOT01 | 01-701-1015 | HEADACHE | ASPIRIN | HEADACHE | N
+---

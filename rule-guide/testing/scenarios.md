@@ -126,7 +126,7 @@ A rule that reads metadata needs it supplied, or it will skip:
 |---|---|
 | `#library standard=sdtmig version=3-4` | inline CDISC-Library metadata |
 | `#library-include <file.yaml>` | the same, from a sidecar |
-| `#library-ref standard=… version=…` | a **real** CDISC Library |
+| `#library-ref standard=… version=… [product=adam/<id> …]` | a **real** CDISC Library; `product=` adds extra ADaM products after the IG |
 | `#define-xml <file.xml>` | a **real** Define-XML sidecar — serves `define_*` and `define_vlm_*` |
 | `#dictionaries dummy` | the checked-in dummy external-dictionary bundle |
 

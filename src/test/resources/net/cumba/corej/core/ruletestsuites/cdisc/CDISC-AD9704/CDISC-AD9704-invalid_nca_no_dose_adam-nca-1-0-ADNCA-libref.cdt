@@ -1,0 +1,23 @@
+#!RuleTest
+#test CDISC-AD9704 expect=violation domain=ADNCA
+#note "PLAN-feature-cdt-multi-product-library-ref, on OUR metadata store, ADaMIG 1.3 with the extra product adam-nca-1-0: a BDS dataset with the relative-time columns NRRLT / ARRLT is SubClass NON-COMPARTMENTAL ANALYSIS, and the ADNCA structure of ADaM NCA v1.0 (that subclass) governs before the IG's base BDS. ADNCA makes PCRFTDT, PCRFTTM, PCRFTDTM, NRRLT, ARRLT, RRLTU, AVALU, DOSEA, DOSEU and AVISIT Req; DOSEA / DOSEU are absent -> one violation naming both. Without product= the IG's base BDS (STUDYID, USUBJID, PARAM, PARAMCD) is all that is demanded (twin -valid_nca_no_dose)."
+#library-ref standard=adamig version=1-3 product=adam/adam-nca-1-0
+#expectViolationCount 1
+#expectViolationAt "$missing_required_variables"="[DOSEA, DOSEU]"
+dataset ADNCA
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col PARAM type=Char label="Parameter"
+col PARAMCD type=Char label="Parameter Code"
+col AVAL type=Num label="Analysis Value"
+col AVALU type=Char label="Analysis Value Unit"
+col NRRLT type=Num label="Nominal Rel Time from Ref Dose"
+col ARRLT type=Num label="Actual Rel Time from Ref Dose"
+col RRLTU type=Char label="Rel Time Unit"
+col PCRFTDT type=Num label="Date of Reference Dose"
+col PCRFTTM type=Num label="Time of Reference Dose"
+col PCRFTDTM type=Num label="Datetime of Reference Dose"
+col AVISIT type=Char label="Analysis Visit"
+---
+CDISCPILOT01 | 01-701-1015 | Concentration of Analyte (ng/mL) | CONC | 12.5 | ng/mL | 1 | 1.05 | h | 20000 | 28800 | 1728028800 | DAY 1
+---
