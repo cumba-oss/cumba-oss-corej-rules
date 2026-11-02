@@ -1421,7 +1421,11 @@ expression: 'not empty(--DTC) and not empty(--ENDTC) and not empty(--DUR) and du
 
 **Missing and empty** — A missing operand yields **that missing value**, identity kept (both missing
 carry their identity; `.A` beside `.B` is `MIS`). `""` or an instant that cannot be placed on the
-calendar yields the plain missing (`MIS`), so `empty(duration_between(…))` is true for it.
+calendar — a value without a year (`-----T07:15`) or an interval with a duration half
+(`2003-12-15T10:00/PT2H`) — yields the plain missing (`MIS`), so `empty(duration_between(…))` is true for it.
+An instant with an omitted hour or minute and a known year is placed by its hull like any partial value:
+from `2020-03-01T09:15` to `2020-03-01T13:-:17` the duration lies in `[PT3H44M18S, PT4H44M17S]`, so
+`duration("PT2H") != duration_between(…)` fires and `duration("PT4H") != …` does not.
 
 ### dy
 
@@ -1518,7 +1522,9 @@ The earliest instant an incomplete value could denote
 expression: 'not empty(MHENDTC) and date(latest_possible(MHENDTC)) >= date(earliest_possible(DM.RFSTDTC))'
 ```
 
-**Missing and empty** — A missing input yields **that missing value**, identity kept (rulings register `D85c`). `""`, and a value that cannot be placed on the calendar — an invalid one, a year-masked date (`--12-15`), an omitted hour, minute or date (`2003-12-15T-:15`, `-----T07:15`) or an interval with a duration half (`2003-12-15T10:00/PT2H`), all of which [`is_valid_date`](#is_valid_date) accepts — yield the plain missing (`MIS`) — never a sentinel date.
+**Missing and empty** — A missing input yields **that missing value**, identity kept (rulings register `D85c`). `""`, and a value that cannot be placed on the calendar — an invalid one, a value without a year (a year-masked date `--12-15`, an omitted date `-----T07:15`) or an interval with a duration half (`2003-12-15T10:00/PT2H`), the last two of which [`is_valid_date`](#is_valid_date) accepts — yield the plain missing (`MIS`) — never a sentinel date.
+
+**An omitted component with a known year** is placed: each unknown component, omitted or truncated, at its minimum. `earliest_possible("2003-12-15T-:15")` (unknown hour) is `2003-12-15T00:15`, `earliest_possible("2003-12-15T13:-:17")` (unknown minute) `2003-12-15T13:00:17`, `earliest_possible("2003---15T07:15")` `2003-01-15T07:15` — rendered at the value's finest present component. A UTC offset shifts the instant as on any date-time (`2003-12-15T-:15+05:30` ⇒ `2003-12-14T18:45`).
 
 **Over a [`duration`](#duration)** — `earliest_possible(duration(X))` / `latest_possible(duration(X))` answer the
 shortest / longest duration `X` could denote, as point durations: `P1M` bounds as `P28D` and `P31D`,
@@ -1618,7 +1624,7 @@ expression: 'not is_complete_date_part(--ENDTC)'
 
 `is_partial_date(x)` → **boolean**
 
-True when the value is calendar-valid but has missing components. Everything [`is_valid_date`](#is_valid_date) accepts that is not complete is partial: a right truncation, a masked or omitted component (`2003---15`, `2003-12-15T-:15`, `-----T07:15`) and an interval of either kind (`2003-01-01/2003-02-15`, `2003-12-15T10:00/PT2H`).
+True when the value is calendar-valid but has missing components. Everything [`is_valid_date`](#is_valid_date) accepts that is not complete is partial: a right truncation, a masked or omitted component (`2003---15`, `2003-12-15T-:15`, `-----T07:15`) and an interval of either kind (`2003-01-01/2003-02-15`, `2003-12-15T10:00/PT2H`). Partial says nothing about placement: `2003-12-15T-:15` is partial and has a hull on its day, `-----T07:15` is partial and has none (see [`earliest_possible`](#earliest_possible)).
 
 | parameter | type | required | description |
 |---|---|---|---|
@@ -1657,7 +1663,7 @@ True when the value is a calendar-valid ISO date at any precision. Its negation 
 
 Not valid: a calendar-impossible component (`2003-02-30`, `…T-:60`), the near-misses of the single-hyphen rule (`T--:15`, `T-15`, `T:-:17`, a trailing `-` where a right truncation is the spelling, `-----` alone), two durations (`PT2H/PT2H`), a bare duration (`PT2H` is a `--DUR` value), a signed duration half (`2003-12-15/-P1D`), a backwards interval, an out-of-range offset (`+01:60`, `+18:01`) and a decimal sign with no digit (`…:45.`).
 
-⚠ **Valid is not placeable.** A duration interval and a value with an omitted hour, minute or date have no position on the calendar: [`earliest_possible`](#earliest_possible) / [`latest_possible`](#latest_possible) answer missing for them, a date comparison against them is unbounded, and `is_partial_date` is true. A rule that needs both instants on the calendar guards with `not empty(earliest_possible(X))`, as `CDISC-CG9709` does.
+⚠ **Valid is not always placeable.** An omitted hour or minute with a known year is placed by its hull — `2003-12-15T-:15` lies in `[2003-12-15T00:15:00, 2003-12-15T23:15:59]`, `2003-12-15T13:-:17` in `[2003-12-15T13:00:17, 2003-12-15T13:59:17]` — and compares, bounds and measures like any partial value. A duration interval and a value without a year (`-----T07:15`, `--12-15`) have no position on the calendar: [`earliest_possible`](#earliest_possible) / [`latest_possible`](#latest_possible) answer missing for them and a date comparison against them is unbounded. `is_partial_date` is true for all of them. A rule that needs both instants on the calendar guards with `not empty(earliest_possible(X))`, as `CDISC-CG9709` does. Because a masked half has a hull, an interval whose masked half is certainly after its other half is backwards and invalid: `2003-12-15T13:-:17/2003-12-15T12:30`; `2003-12-15T-:15/2003-12-15T10:00` is valid (not certainly backwards).
 
 | parameter | type | required | description |
 |---|---|---|---|
@@ -1756,7 +1762,7 @@ Check:
   expression: 'date(earliest_possible(--STDTC)) > latest_possible(--ENDTC)'
 ```
 
-**Missing and empty** — As [`earliest_possible`](#earliest_possible): a missing input yields **that missing value**, identity kept (rulings register `D85c`); `""` and an unplaceable value yield the plain missing (`MIS`). Over a `duration(…)` operand it is the hull's upper end as a point duration (`P1M` ⇒ `P31D`), see there.
+**Missing and empty** — As [`earliest_possible`](#earliest_possible): a missing input yields **that missing value**, identity kept (rulings register `D85c`); `""` and an unplaceable value yield the plain missing (`MIS`). An omitted component with a known year answers its latest instant, each unknown component at its maximum: `latest_possible("2003-12-15T-:15")` is `2003-12-15T23:15`, `latest_possible("2003-12-15T13:-:17")` `2003-12-15T13:59:17`. Over a `duration(…)` operand it is the hull's upper end as a point duration (`P1M` ⇒ `P31D`), see there.
 
 **List form (element-wise)** — over a list at `x` — the cells of several columns ([`values`](#values): `latest_possible(values([X, Y]))`), a per-row list such as `split_by(…)`, or a `$`-list — the function answers **a list of the same length**, each element's latest possible instant, exactly as the scalar call answers it; a missing element answers as the scalar call answers a missing value, in its position, `[]` gives `[]` and a missing list stays that missing. The list is a per-row membership set on the right of `in`, and on the left of `in` it asks whether **any** element is a member; compared with a single value (`==`, `<`, …) it fails the rule's load when the list is known statically — over an unknown-typed `$` value it is the rule's run-time ERROR. `[X, Y]` with bare names is a list of column *names*: read the values with `values([X, Y])`.
 

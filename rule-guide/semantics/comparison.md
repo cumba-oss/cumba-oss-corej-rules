@@ -111,9 +111,14 @@ instants it could denote** — its *hull*, from earliest possible completion to 
 | `2012-06` | any day in June 2012 |
 | `2012` | any day in 2012 |
 | `2012-06--` | a masked day — any day in June 2012 |
-| `----06-15` | a masked year — the 15th of June, any year |
+| `----06-15` | a masked year — the 15th of June, any year: **no hull** |
+| `2003-12-15T-:15` | an omitted hour — minute 15 of some hour of that day: `T00:15:00` to `T23:15:59` |
+| `2003-12-15T13:-:17` | an omitted minute — `T13:00:17` to `T13:59:17` |
+| `-----T07:15` | an omitted date — no year, so **no hull** |
 
-UTC offsets are normalised before any of this.
+Every unknown component, truncated or omitted with a hyphen, takes its minimum for the earliest
+completion and its maximum for the latest. Nothing anchors a value without a year, so it has no
+hull at all. UTC offsets are normalised before any of this.
 
 ### A comparison quantifies over the range
 
@@ -145,6 +150,11 @@ A >= B   → false   (A's lower, 2012-06-01, is not >= 2012-06-15)
 
 All four false, on data that is perfectly valid.
 
+A masked time on a complete day is a range the same way. `date(A) != date(B)` with
+`A = 2003-12-15T-:15` and `B = 2003-12-15` is **false** — the hulls overlap, so the row is not
+reported — while `A != 2003-12-16` and `A < 2003-12-16` are true and `A < 2003-12-15T23:15` is
+false (23:15 is one of A's candidates).
+
 > ⛔ **Do not write `not (A < B)` and expect `A >= B`.** On complete dates they agree. On partial
 > ones they do not, and a rule built on that assumption reports on exactly the rows whose dates
 > were too imprecise to judge — the opposite of what it intended.
@@ -166,8 +176,10 @@ granularity; only an *incomplete* value's precision is uncertainty.
 ### Junk answers false
 
 An operand that cannot be read as a date at any precision — blank, malformed, a stacked
-decoration like `2012-06-15ZZ` — has no hull, and **all six operators answer false** for it. It
-does not error, and it does not fire.
+decoration like `2012-06-15ZZ` — has no hull, and so has a valid value that cannot be placed (a
+year-masked date, `-----T07:15`, an interval with a duration half). The five predicates `<` `>`
+`<=` `>=` `==` answer **false** for it; `!=` answers **true**. It does not
+error.
 
 > **That is why a date rule usually guards its operands.** `is_complete_date(--DTC)`,
 > `is_valid_date(…)` or a `not empty(…)` in front of the comparison states which rows you meant
