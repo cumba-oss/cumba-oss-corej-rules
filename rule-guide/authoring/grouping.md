@@ -137,6 +137,27 @@ Every row of each group whose member set another group shares is a finding; a su
 two different pools is not (the sets differ). A row repeated inside one pool is a different defect
 — `not is_unique_set([POOLID, USUBJID])`.
 
+## Ordering inside a group — a text key that holds numbers
+
+The functions that order a group's rows — [`is_last_in_group`](../reference/functions.md#is_last_in_group),
+[`sequence`](../reference/functions.md#sequence), [`is_sorted_by`](../reference/functions.md#is_sorted_by),
+[`has_next_corresponding_record`](../reference/functions.md#has_next_corresponding_record) and
+[`empty_within_except_last_row`](../reference/functions.md#empty_within_except_last_row) — take
+their order from a `by=` sort key. A character key of numeric text (`VISITNUMC` = `"9"`, `"10"`)
+orders numerically in four of them, because the key is classified over its cells, but **as text**
+in `is_last_in_group` (`"10"` < `"9"`), which orders by the column's type; and a **mixed** key
+(`"9"`, `"10"`, `"UNS"`) is text everywhere. Write the key `num(COL)` to order by the number:
+
+```yaml
+Check:
+  expression: 'is_last_in_group(by=num(VISITNUMC), group=[USUBJID]) and empty(VSSTRESC)'
+```
+
+Each cell is converted as [`num`](../reference/functions.md#num) converts it: `"10"` follows `"9"`,
+`"5"` and `"5.0"` are one number, and a cell that does not convert (`"UNS"`, `""`) is a missing —
+below every number in `is_last_in_group`, placed by `nulls=` in a descriptor
+(`by=[asc(num(VISITNUMC), nulls="last")]`) elsewhere. The finding still reports the cell's own text.
+
 ## What grouping does not do
 
 **It does not filter.** Every row still participates unless `keep_missings` removes it or the

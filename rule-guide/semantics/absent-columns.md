@@ -126,6 +126,17 @@ A rule that declares [`Outcome.Message_Folded`](../authoring/outcome.md#message_
 - [`Keep_Row_Findings`](../authoring/outcome.md#keep_row_findings) keeps the per-record findings on a
   named column; a dataset with no rows never folds or collapses.
 
+Beside the two sits a third shortcut that needs no key: the **single-value fold**. A column that is
+present and holds the **same value on every record** (`""` and a missing are different values, so
+are `.A` and `._`) decides a leaf over it once, on the first record, exactly as an absent column
+does. It only saves the row scan: a Check it decides **false** reports nothing, for every rule, which
+is what every record would answer; a Check it decides **true** goes to the record path and is
+reported there — once under `Message_Folded` when the collapse above applies, per record under
+`Message` otherwise. It never adds a dataset-level finding of its own. It never decides on a dataset
+with no rows, on a joined `J.X` or a SUPP qualifier, on a `Keep_Row_Findings` column, or through a
+call whose answer is not a function of its operands alone (grouped, ordering, enumerated-column,
+cursor and metadata readers, and every read of another dataset).
+
 A rule **without** the key folds nothing: on an absent column it is evaluated
 per record, the column reading as its type default, exactly like a column blank on every record.
 Every corpus rule the fold can decide or the collapse can report carries the key

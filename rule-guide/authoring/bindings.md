@@ -126,6 +126,22 @@ slot (`group=$keys`) or read its values with `values($keys)`; to compare names a
 list"*. In a sort-key list (`is_sorted_by`'s and `sequence`'s `by=`) the spliced names are the keys,
 each ascending — the SQL default a bare column means there.
 
+A **list of sort keys** is a third list form: `$order: [asc(USUBJID), desc(VISITNUM, nulls="last"),
+asc(num(VISITNUMC))]` — a list literal whose members are sort keys, at least one of them a descriptor
+(`asc` / `desc`) or a [`num(COL)`](../reference/functions.md#num) key (a list of bare columns only is
+the name list above, with the same meaning in a `by=` slot). It is legal **only in a `by=` slot**, as
+the whole value (`by=$order`) or as a member of a `by=` list (`by=[$order, asc(AESEQ)]`, its keys
+flattened in place), and it is written in its place at load, so the reader sees the keys as if they
+had been written there — every rule about keys holds unchanged: the single-key readers
+([`is_last_in_group`](../reference/functions.md#is_last_in_group),
+[`has_next_corresponding_record`](../reference/functions.md#has_next_corresponding_record),
+[`empty_within_except_last_row`](../reference/functions.md#empty_within_except_last_row)) take one
+ascending key, `nulls=` takes `"first"` or `"last"`, a `$` member inside a descriptor splices as
+before. Read anywhere else — a value position, another slot (`group=$order`), another binding,
+`Output_Variables` — it fails to load: *"`$order` is a sort-key list: legal only in a by= slot"*. A
+member that is no sort key (`[asc(upper(USUBJID))]`) makes the binding the plain list it then is,
+which a list binding refuses (*"a list binding holds plain literals only"*).
+
 A list of **strings** is values, never names. `$keys: ["STUDYID", "USUBJID"]` read where names are
 spliced — `group=$keys`, `is_unique_set([AETERM, $keys])`, `values($keys)`, `within=$keys`,
 `by=[asc($keys)]`, also through a binding of the binding — fails to load with the hint *"write the

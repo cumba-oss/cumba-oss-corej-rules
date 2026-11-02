@@ -203,7 +203,7 @@ string has its own rule — see [Comparison](../semantics/comparison.md#dates-an
 
 ### Parameter-only types
 
-Three more types exist, and you will only ever meet them in an **argument position**. No column
+Four more types exist, and you will only ever meet them in an **argument position**. No column
 holds one, and no expression computes one:
 
 | type | is | where you see it |
@@ -211,6 +211,7 @@ holds one, and no expression computes one:
 | `column-reference` | a **name**, not the value behind it | a function that takes a column rather than its contents |
 | `dataset-reference` | a **dataset name**, written bare (`domain=DM`) or quoted (`domain="DM"`) | the `domain=` of the grouped functions and `read_value` |
 | `metadata-level` | the closed set `DATA` · `DEFINE` · `LIBRARY` | a parameter selecting which metadata to read |
+| `sort-key` | a column that orders rows: a column reference, `asc(COL)` / `desc(COL)` (with `nulls=`), or `num(COL)` — the column ordered by its converted number | the `by=` of the five ordering readers (`is_last_in_group`, `sequence`, `is_sorted_by`, `has_next_corresponding_record`, `empty_within_except_last_row`), typed `list<sort-key>` |
 
 **`column-reference` is deliberately not a string.** A bare column operand, a backtick-quoted
 name and `varname()` all have this type, and a quoted `"AETERM"` at a column parameter is a load
@@ -220,6 +221,10 @@ it has the dataset.
 
 **`metadata-level` is deliberately not a string either.** It is a closed three-value enum, so a
 misspelling is caught rather than passed through as text nobody matches.
+
+**`sort-key` admits every `column-reference`**, so each spelling a `by=` slot took before still
+loads (`by=AESEQ`, `by=[asc(AESEQ)]`, `by=$keys`); it adds only `num(COL)`. No other slot takes a
+sort key: `num(X)` in `group=` or `within=` is a per-row value there and fails to load.
 
 ### Two things that are not types
 
@@ -575,6 +580,8 @@ the few read by keyword only or by position only that [Arguments](#arguments) li
 | [`max_value_length([name][, unit=, encoding=])`](functions.md#max_value_length) | value | The longest value stored in the column, across all rows — characters, or with `unit="bytes"` bytes once encoded (`encoding=`, default the table's own `Encoding`; none or `MIXED` ⇒ missing) |
 | [`normalize_space(x)`](functions.md#normalize_space) | value | Trims the value and collapses each run of internal whitespace to a single space |
 | [`prefix(x, n)`](functions.md#prefix) | value | The first `n` characters; a shorter value is returned whole |
+| [`put(x, format)`](functions.md#put) | value | The value formatted by **one** printf conversion (`"%05.1f"`, `"%3d"`, `"%-8s"`), root locale; the format is a literal holding that conversion and no other text; a value the conversion cannot take is the plain missing |
+| [`putn(x, format)`](functions.md#putn) | value | `put` for numeric values only: a numeric conversion (`%d %f %e %x`); a text value, even `"3"`, is the plain missing — write `putn(num(X), …)` |
 | [`split_by(x, "delimiter")`](functions.md#split_by) | value | Splits the value on a literal delimiter into a list of tokens |
 | [`starts_with(x, needle)`](functions.md#starts_with) | boolean | True when `x` begins with `needle` |
 | [`substring(x, start[, length])`](functions.md#substring) | value | The substring starting at `start` for `length` characters; 1-based, as in SAS |
@@ -664,6 +671,17 @@ the few read by keyword only or by position only that [Arguments](#arguments) li
 | [`is_sorted_by(target, by=[asc(col)[, nulls=]], within=)`](functions.md#is_sorted_by) | boolean | True when the target is sorted by `by=`; authored under `not`, it fires the whole unsorted group |
 | [`shares_elements_with($a, $b)`](functions.md#shares_elements_with) | boolean | True when the two lists have at least one member in common. Its negation is written `not shares_elements_with($a, $b)`. |
 
+**Numeric sort keys.** A `by=` key may be `num(COL)`, bare or inside `asc` / `desc`
+(`by=[asc(num(VISITNUMC), nulls="last")]`): the rows are ordered by each cell converted as
+[`num`](functions.md#num) converts it. Two cases need it. A **mixed** character key (`"9"`, `"10"`,
+`"UNS"`) is otherwise classified as text as a whole — under `num()` its numbers order by value and
+the cell that does not convert is a missing, placed by `nulls=`. And
+[`is_last_in_group`](functions.md#is_last_in_group) orders a plain character key as text (`"10"` <
+`"9"`) — `by=num(COL)` gives it the numeric order. A key whose every cell is numeric text already
+orders numerically in the other four readers; `num()` changes nothing there. The keys of a `by=`
+may also come from a **sort-key-list binding** (`$order: [asc(USUBJID), desc(num(VISITNUMC))]`),
+legal only in a `by=` slot ([Bindings](../authoring/bindings.md)).
+
 ### Quantifiers over joined rows
 
 The three quantifiers fold a **list of booleans** to one boolean per row. Two things produce such
@@ -743,6 +761,7 @@ quantifier over a scalar predicate is that predicate (`any(p(X))` ≡ `p(X)`, `n
 | [`var_vlm_has_origin([x,] "DEFINE")`](functions.md#var_vlm_has_origin) | value | Whether EVERY value-level entry of the variable has an origin; one answer per variable; `DEFINE` only |
 | [`var_vlm_origin_types([x,] "DEFINE")`](functions.md#var_vlm_origin_types) | value | The distinct origin types of the variable's value-level entries, as a list; one answer per variable; `DEFINE` only |
 | [`var_vlm_origin_types_without_method([x,] "DEFINE")`](functions.md#var_vlm_origin_types_without_method) | value | The distinct origin types of the variable's value-level entries without a method, as a list; one answer per variable; `DEFINE` only |
+| [`var_vlm_origin_types_unexplained([x,] "DEFINE")`](functions.md#var_vlm_origin_types_unexplained) | value | The distinct origin types of the variable's value-level entries with neither a method nor a comment, as a list; one answer per variable; `DEFINE` only |
 | [`var_label([x,] [level])`](functions.md#var_label) | value | The variable's label; available at every level |
 | [`var_length([x,] [level])`](functions.md#var_length) | value | The variable's declared length; available at every level |
 | [`var_mandatory([x,] "DEFINE")`](functions.md#var_mandatory) | value | Whether Define-XML marks the variable mandatory; `DEFINE` only |

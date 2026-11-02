@@ -43,8 +43,10 @@ Check:
 
 **No fold, no collapse.** A record-level rule on no records reports no finding — the absent-column
 fold and the present-but-empty collapse ([`Message_Folded`](../authoring/outcome.md#message_folded))
-never turn that into one. (A column of a 0-row table reads as all-missing and single-valued,
-vacuously; the engine tests the row count before it folds.)
+never turn that into one, and neither does the single-value fold (a column holding one value on
+every record decides its leaf once; [absent columns](absent-columns.md#both-folds-are-opt-in-message_folded)).
+(A column of a 0-row table reads as all-missing and single-valued, vacuously; the engine tests the
+row count before it folds.)
 
 ## What this means when you author
 

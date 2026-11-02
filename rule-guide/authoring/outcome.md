@@ -186,6 +186,14 @@ every dataset-level finding). Without the key: 961 findings under `Message`.
   kept as a promise. The loader does not judge this (it refuses only a shape that can never fold
   or collapse at all, below); the lint does.
 - A dataset with **no rows** never folds or collapses ([zero-row datasets](../semantics/zero-rows.md)).
+- A column that holds **one value on every record** (present, every cell equal to the first under
+  value equality — `""` is not a missing, `.A` is not `._`) lets the engine decide a leaf over it
+  once, on the first record: the **single-value fold**. It needs no key and adds no finding of its
+  own. A Check it decides **false** reports nothing, for every rule — the answer every record gives.
+  A Check it decides **true** is reported as the record path reports it: once under
+  `Message_Folded` where a blank-on-every-record column decided it (the collapse above — the same
+  one finding), per record under `Message` otherwise, so a single-valued guard alone, or a one-record
+  table (where every column holds one value), keeps its per-record findings.
 - `is_missing` is strictly a missing value: over a column of `""` it folds to *false* (no finding);
   over `""` mixed with missings it is row-dependent and does not fold.
 - The key is a **load error** on a rule that can never fold or collapse: no `empty`-family leaf over

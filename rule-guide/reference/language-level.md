@@ -68,6 +68,27 @@ The release commit sets `RELEASED_LEVEL = LEVEL` and copies `language-surface.tx
 `language-surface-released.txt` (both engine twins). From then on the guard holds `LEVEL` at the
 released number until the next surface change raises it by one.
 
+## Level 8 — not yet released
+
+Level 8 is the level after the released level 7; it stays 8 until the next release. What it adds,
+read from the listing's difference to the released one (`language-surface.txt` against
+`language-surface-released.txt`):
+
+| addition | where |
+|---|---|
+| a **numeric sort key** `num(COL)`: the five `by=` slots are typed `list<sort-key>` (a column reference, a descriptor, or `num(COL)`) | [`num`](functions.md#num), [`is_last_in_group`](functions.md#is_last_in_group), [`sequence`](functions.md#sequence), [`is_sorted_by`](functions.md#is_sorted_by), [`has_next_corresponding_record`](functions.md#has_next_corresponding_record), [`empty_within_except_last_row`](functions.md#empty_within_except_last_row) |
+| `put(x, format)` and `putn(x, format)`: one printf conversion, root locale | [`put`](functions.md#put), [`putn`](functions.md#putn) |
+| the DEFINE accessor `var_vlm_origin_types_unexplained`: the origins of value-level entries with neither a method nor a comment | [`var_vlm_origin_types_unexplained`](functions.md#var_vlm_origin_types_unexplained) |
+| `is_increasing_by_date(key, date=, group=, filter=, keep_missings=)` | [`is_increasing_by_date`](functions.md#is_increasing_by_date) |
+| `relation="same_or_next_day"` on `has_next_corresponding_record` | [`has_next_corresponding_record`](functions.md#has_next_corresponding_record) |
+
+Two changes of the same cycle do not move the listing, so they raise nothing, though an author
+meets them: the **sort-key-list binding** (`$order: [asc(USUBJID), asc(num(VISITNUMC))]`, legal only
+in a `by=` slot — [Bindings](../authoring/bindings.md)), a new binding form over keys the listing
+already shows; and the **single-value fold** (a column holding one value on every record decides
+its leaf once — [absent columns](../semantics/absent-columns.md#both-folds-are-opt-in-message_folded)),
+an evaluation shortcut that moves no finding.
+
 ---
 
 **Next:** the [function reference](functions.md) is the part of the surface authors meet most.
