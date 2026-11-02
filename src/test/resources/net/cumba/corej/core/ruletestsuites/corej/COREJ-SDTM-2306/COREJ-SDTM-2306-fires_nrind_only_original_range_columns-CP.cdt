@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-2306 expect=violation domain=CP
+#note "SDTMIG 3.4: only CPORNRLO/CPORNRHI are columns (the other range forms absent, Permissible) and both empty on row 1 with CPNRIND LOW -> 1 finding at row 1; row 2 has a range. An absent range column never makes the rule skip."
+#library standard=sdtmig version=3-4
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset CP class=FINDINGS label="Cell Phenotype Findings"
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col CPSEQ    type=Num
+col CPTESTCD type=Char
+col CPORRES  type=Char
+col CPORNRLO type=Char
+col CPORNRHI type=Char
+col CPNRIND  type=Char
+---
+S1 | CP | S1-001 | 1 | CD4 | 5 |  |  | LOW
+S1 | CP | S1-001 | 2 | CD4 | 20 | 10 | 50 | NORMAL
+---

@@ -1,0 +1,24 @@
+#!RuleTest
+#test COREJ-SDTM-2305 expect=violation domain=IS
+#note "SDTMIG 3.4 ISNRIND cell: the indicator is placed against ISORNRLO/ISORNRHI, ISSTNRLO/ISSTNRHI or ISSTNRC. Row 2 carries ISNRIND HIGH with every range column empty -> 1 finding; row 1 has a range."
+#library standard=sdtmig version=3-4
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset IS class=FINDINGS label="Immunogenicity Specimen Assessments"
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col ISSEQ    type=Num
+col ISTESTCD type=Char
+col ISORRES  type=Char
+col ISORNRLO type=Char
+col ISORNRHI type=Char
+col ISSTNRLO type=Num
+col ISSTNRHI type=Num
+col ISSTNRC  type=Char
+col ISNRIND  type=Char
+---
+S1 | IS | S1-001 | 1 | ADA_BAB | 40 | 10 | 50 | 10 | 50 |  | NORMAL
+S1 | IS | S1-001 | 2 | ADA_BAB | 90 |  |  |  |  |  | HIGH
+---

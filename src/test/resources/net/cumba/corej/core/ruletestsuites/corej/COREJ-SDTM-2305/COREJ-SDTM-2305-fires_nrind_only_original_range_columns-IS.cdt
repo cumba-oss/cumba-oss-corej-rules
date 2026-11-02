@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-2305 expect=violation domain=IS
+#note "SDTMIG 3.4: only ISORNRLO/ISORNRHI are columns (the other range forms absent, Permissible) and both empty on row 1 with ISNRIND LOW -> 1 finding at row 1; row 2 has a range. An absent range column never makes the rule skip."
+#library standard=sdtmig version=3-4
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset IS class=FINDINGS label="Immunogenicity Specimen Assessments"
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col ISSEQ    type=Num
+col ISTESTCD type=Char
+col ISORRES  type=Char
+col ISORNRLO type=Char
+col ISORNRHI type=Char
+col ISNRIND  type=Char
+---
+S1 | IS | S1-001 | 1 | ADA_BAB | 5 |  |  | LOW
+S1 | IS | S1-001 | 2 | ADA_BAB | 20 | 10 | 50 | NORMAL
+---

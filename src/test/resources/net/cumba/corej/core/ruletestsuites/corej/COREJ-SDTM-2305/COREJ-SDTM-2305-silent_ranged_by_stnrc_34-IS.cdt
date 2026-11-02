@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-2305 expect=noViolation domain=IS
+#note "SDTMIG 3.4: a character result placed against ISSTNRC only (row 1), a numeric one against ISORNRLO/HI and ISSTNRLO/HI (row 2) -> silent."
+#library standard=sdtmig version=3-4
+#runLevel Info
+dataset IS class=FINDINGS label="Immunogenicity Specimen Assessments"
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col ISSEQ    type=Num
+col ISTESTCD type=Char
+col ISORRES  type=Char
+col ISORNRLO type=Char
+col ISORNRHI type=Char
+col ISSTNRLO type=Num
+col ISSTNRHI type=Num
+col ISSTNRC  type=Char
+col ISNRIND  type=Char
+---
+S1 | IS | S1-001 | 1 | ADA_BAB | POSITIVE |  |  |  |  | NEGATIVE | ABNORMAL
+S1 | IS | S1-001 | 2 | ADA_BAB | 40 | 10 | 50 | 10 | 50 |  | NORMAL
+---
