@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-1195 expect=violation domain=PC
+#note "GLUC carries PCSTRESU mmol/L on row 1 (PCCAT A); row 2 is the same test with PCCAT blank, numeric and without PCSTRESU -> fires on row 2. The test is the same PCTESTCD whatever its category: under the former seven-member key the blank PCCAT formed its own group, which carries no unit, so row 2 was not reported."
+# PIN (written before the run): violation, 1 finding at row 2 (red first: silent under the former key).
+#runLevel Info
+#library standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset PC class=FINDINGS label="Pharmacokinetics Concentrations"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col PCSEQ    type=Num label="Sequence Number"
+col PCTESTCD type=Char label="Pharmacokinetic Test Short Name"
+col PCCAT    type=Char label="Test Category"
+col PCSPEC   type=Char label="Specimen Type"
+col PCSTRESC type=Char label="Character Result/Finding in Std Format"
+col PCSTRESU type=Char label="Standard Units"
+---
+S1 | PC | 001 | 1 | GLUC | A | SERUM | 5.5 | mmol/L
+S1 | PC | 002 | 1 | GLUC |   | SERUM | 6.1 |
+---

@@ -1,0 +1,55 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2303"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when RFCSTDTC and RFCENDTC are both populated and RFCSTDTC\
+  \ is definitely after RFCENDTC, comparing at the precision both share."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "RFCSTDTC"
+    - "RFCENDTC"
+Check:
+  expression: >-
+    not empty(RFCSTDTC) and not empty(RFCENDTC) and date(RFCSTDTC) > date(RFCENDTC)
+Outcome:
+  Message: "RFCSTDTC is after RFCENDTC; RFCSTDTC and RFCENDTC are the start and the\
+    \ end of one reference period of the subject (challenge-agent reference period),\
+    \ so RFCENDTC cannot precede RFCSTDTC."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "RFCSTDTC, RFCENDTC"
+  Plain_Text: "Where both are populated, RFCENDTC must not be earlier than RFCSTDTC:\
+    \ the two bound one reference period of the subject."
+  Severity: "Error"
+  Rationale: "DM Assumption 10 makes RFCSTDTC and RFCENDTC one pair of reference period\
+    \ variables: the date/time of first exposure to the challenge agent and the date/time\
+    \ of last exposure to the challenge agent bound one period, and a period that\
+    \ ends before it starts is not a period — the interval reading COREJ-SDTM-2271\
+    \ takes from §4.4.3.1 for --STDTC / --ENDTC. The values may be equal (the assumption:\
+    \ the values of the variables may be exactly the same), so only a definite reversal\
+    \ fires. The engine's date() comparison reads a partial date as a range and fires\
+    \ only when the order is definite, so unequal precisions never produce a false\
+    \ finding. One entry per pair, so each pair is reported on its own. SDTMIG 3.3\
+    \ has no challenge-agent pair (its Assumption 10 lists three pairs), so the entry\
+    \ binds 3.4 only. SDTMIG 3.2 has no such assumption and is not bound. Roles: RFCSTDTC\
+    \ and RFCENDTC are OPERANDs (2-2, in Variables.All), as 2271."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2303"
+        Version: "1"
+      Version: "1.0"

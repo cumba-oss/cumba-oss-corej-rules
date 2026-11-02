@@ -1,0 +1,46 @@
+#!RuleTest
+#test COREJ-SDTM-2060 expect=violation domain=FA
+#note "fires (SDTMIG 3.4): FA record 1 is related through RELREC to AE record 1, which is coded (AEDECOD Headache); FAOBJ holds the verbatim AETERM, not the --DECOD the sentence asks for a coded parent. FA record 2 matches its coded parent's AEDECOD and is silent"
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=1 USUBJID=S1-001
+dataset FA class="FINDINGS ABOUT" label="Findings About Events or Interventions"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col FASEQ type=Num
+col FATESTCD type=Char
+col FATEST type=Char
+col FAOBJ type=Char
+col FAORRES type=Char
+---
+S1 | FA | S1-001 | 1 | SEV | Severity/Intensity | HEADACHE | MILD
+S1 | FA | S1-001 | 2 | SEV | Severity/Intensity | Nausea | MILD
+---
+
+dataset AE class="EVENTS" label="Adverse Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEDECOD type=Char
+---
+S1 | AE | S1-001 | 1 | HEADACHE | Headache
+S1 | AE | S1-001 | 2 | NAUSEOUS | Nausea
+---
+
+dataset RELREC class="RELATIONSHIP" label="Related Records"
+col STUDYID type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col IDVAR type=Char
+col IDVARVAL type=Char
+col RELTYPE type=Char
+col RELID type=Char
+---
+S1 | AE | S1-001 | AESEQ | 1 |  | R1
+S1 | FA | S1-001 | FASEQ | 1 |  | R1
+S1 | AE | S1-001 | AESEQ | 2 |  | R2
+S1 | FA | S1-001 | FASEQ | 2 |  | R2
+---

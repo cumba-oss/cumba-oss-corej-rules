@@ -1,0 +1,15 @@
+#!RuleTest
+#test COREJ-SDTM-2304 expect=noViolation domain=DM
+# PIN (written before the run): partial dates whose ranges overlap: row 1 RFICDTC 2016-03 vs RFPENDTC 2016-03-10, row 2 RFICDTC 2016-03-10 vs RFPENDTC 2016-03 (the order is not definite) -> silent.
+#library-ref standard=sdtmig version=3-4
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SUBJID type=Char
+col RFICDTC type=Char
+col RFPENDTC type=Char
+---
+S1 | DM | S1-001 | 001 | 2016-03 | 2016-03-10
+S1 | DM | S1-002 | 002 | 2016-03-10 | 2016-03
+---

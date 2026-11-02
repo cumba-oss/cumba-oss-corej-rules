@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SDTM-2301 expect=violation domain=DM
+# PIN (written before the run): row 2: RFSTDTC 2016-03-10 after RFENDTC 2016-03-05 (definite) -> 1 finding at row 2; row 1 ordered, row 3 RFSTDTC 2016-03 vs RFENDTC 2016-03-15 overlaps (not definite) -> silent.
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SUBJID type=Char
+col RFSTDTC type=Char
+col RFENDTC type=Char
+---
+S1 | DM | S1-001 | 001 | 2016-01-04 | 2016-02-01
+S1 | DM | S1-002 | 002 | 2016-03-10 | 2016-03-05
+S1 | DM | S1-003 | 003 | 2016-03 | 2016-03-15
+---

@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-ADAM-0210 expect=skipped domain=ADLB
+# O-467 PIN (meta rule round 2026-11-02 item 10; written before the run): ADSL carries no APHASEw and no PHwETM, so the ADSL.APHASEw / ADSL.PHwETM template expands to nothing and the rule is skipped - the record carries APHASEN as well, which the APHASEN-keyed rule ran on. Row 2 would differ from a PH2ETM of 09:00:00.
+dataset ADLB
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL type=Num
+col APHASE type=Char
+col APHASEN type=Num
+col PHETM type=Time
+---
+S1 | S1-001 | ALT | 1 | SCREENING | 1 | 08:00:00
+S1 | S1-001 | ALT | 2 | TREATMENT | 2 | 08:30:00
+---
+dataset ADSL
+col STUDYID type=Char
+col USUBJID type=Char
+col TRTSDT type=Date
+---
+S1 | S1-001 | 2020-01-01
+---

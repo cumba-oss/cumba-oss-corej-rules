@@ -5,8 +5,7 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise a warning when --ORRES is numeric and --ORRESU is empty although\
-  \ another record of the same test (same --TESTCD, --CAT, --SCAT, --SPEC and --METHOD)\
-  \ carries --ORRESU."
+  \ another record of the same test (same --TESTCD) carries --ORRESU."
 Severity: "Warning"
 Executability: "Partially Executable - Possible Underreporting"
 Scope:
@@ -24,8 +23,7 @@ Requirements:
     - "--TESTCD"
 Bindings:
 - name: "$units_for_test"
-  expression: "record_count(group=[--TESTCD, --CAT, --SCAT, --SPEC, --METHOD], filter=(not\
-    \ empty(--ORRESU)))"
+  expression: "record_count(group=[--TESTCD], filter=(not empty(--ORRESU)))"
 Check:
   expression: >-
     not empty(--ORRES) and is_numeric(--ORRES) and empty(--ORRESU) and $units_for_test >= 1
@@ -46,9 +44,15 @@ Source:
   Plain_Text: "Where --ORRES holds a number and the same test carries an original\
     \ unit on another record, --ORRESU should be populated."
   Severity: "Warning"
-  Rationale: "The SDTM COREJ-SDTM-1195 shape for the original unit: narrowed to a\
-    \ test that carries --ORRESU elsewhere, so a dimensionless test (a score, a count)\
-    \ is never reported. VS keeps its own instance (COREJ-SEND-1836)."
+  Rationale: "The SDTM COREJ-SDTM-2292 shape: narrowed to a test that carries --ORRESU\
+    \ elsewhere, so a dimensionless test (a score, a count) is never reported. VS\
+    \ keeps its own instance (COREJ-SEND-1836). The count groups on --TESTCD alone,\
+    \ as COREJ-SDTM-2292 and 1195: --TESTCD is Core Req and names the test, whereas\
+    \ a key with routinely empty members (--CAT, --SPEC, --METHOD) splits one test\
+    \ — a blank member forms its own group, so a record whose --CAT is blank is not\
+    \ vouched for by a record of the same test whose --CAT is filled, and the rule\
+    \ under-reports. A filled --SPEC or --METHOD does not make another test either:\
+    \ a numeric result of the test carries its unit whatever the specimen or the method."
 Standards:
 - Organization: "COREJ"
   Standards:

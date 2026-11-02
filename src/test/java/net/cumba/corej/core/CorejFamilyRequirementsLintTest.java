@@ -10,6 +10,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -33,12 +34,19 @@ import org.junit.jupiter.api.Test;
  * {@code Requirements.Datasets} too;</li>
  * <li><b>R-7.8</b>'s {@code COREJ} clause (REQ-5, D2) — an OPERAND pair {@code X op DS.X} is gated
  * on BOTH sides in {@code Requirements.Variables.All}, and carries no {@code Check}-side
- * {@code var_exists("DS.X")}. This AST check reads only a pair with a DOTTED side
- * ({@code operandPair}); a plain column-vs-column leaf ({@code X op Y}, e.g. a generated
- * {@code LBSTNRLO > LBSTNRHI}) is the absent-true detector's — since 2026-10-25 ({@code SVY OQ12},
- * {@code PLAN-value-semantics-ruled-unbuilt} VS3) it folds each side with its column absent
- * ({@code AbsentTrueLeafDetector.Shape.COLUMN_PAIR}). ⚠ Until then this sentence claimed the AST
- * check covered the plain pairs the detector could not fold (D39a) — nothing did;</li>
+ * {@code var_exists("DS.X")}. This AST check reads only a pair with a DOTTED side, or a QUALIFIED
+ * template side ({@code ADSL.PHwSDT}, an {@code OperandKind.WILDCARD_COLUMN} whose name carries a
+ * qualifier — round 2026-11-02 item 10, {@code O-467}), keyed by the template as written
+ * ({@code operandPair}). ⚑ One exception (owner ruling {@code Q359} (a), 2026-11-02): a dotted
+ * operand {@code D.X} read through a forward {@code RELREC} entry ({@code Name: RELREC}, no
+ * {@code Keys}) is not gated when its leg — the conjunction holding the comparison — also carries
+ * {@code D._matched_} and {@code not empty(D.X)}; a gate there would skip every study without
+ * {@code D} ({@code COREJ-SDTM-2060}). A plain column-vs-column leaf ({@code X op Y}, e.g. a
+ * generated {@code LBSTNRLO > LBSTNRHI}) is the absent-true detector's — since 2026-10-25
+ * ({@code SVY OQ12}, {@code PLAN-value-semantics-ruled-unbuilt} VS3) it folds each side with its
+ * column absent ({@code AbsentTrueLeafDetector.Shape.COLUMN_PAIR}). ⚠ Until then this sentence
+ * claimed the AST check covered the plain pairs the detector could not fold (D39a) — nothing
+ * did;</li>
  * <li><b>R-4.11</b> as a MUST (REQ-6, D2) — a column read only by POSITIVE leaves of the top-level
  * conjunction (FALSE on the absent column, the runner's own fold) is in {@code All}; KEYs, marker
  * templates and presence-tested names excluded;</li>
@@ -81,18 +89,23 @@ class CorejFamilyRequirementsLintTest
     private static final Set<Expr.BinOp> COMPARISONS = Set.of(Expr.BinOp.EQ, Expr.BinOp.NEQ,
             Expr.BinOp.LT, Expr.BinOp.GT, Expr.BinOp.LE, Expr.BinOp.GE);
 
+    private static final Map<Expr.BinOp, String> SYMBOLS = Map.of(Expr.BinOp.EQ, "==",
+            Expr.BinOp.NEQ, "!=", Expr.BinOp.LT, "<", Expr.BinOp.GT, ">", Expr.BinOp.LE, "<=",
+            Expr.BinOp.GE, ">=");
+
     @Test
     void theLandedFamilyKeepsItsMusts() throws IOException
     {
         List<String> hits = new ArrayList<>();
         Set<String> walked = new TreeSet<>();
         Set<String> owedHit = new TreeSet<>();
+        List<String> qualifiedTemplatePairs = new ArrayList<>();
         for (RequirementLintSupport.Shipped s : RequirementLintSupport.shipped().values())
         {
             if (s.id().startsWith(FAMILY))
             {
                 walked.add(s.id());
-                hits.addAll(violations(s));
+                hits.addAll(violations(s, qualifiedTemplatePairs));
                 for (String[] line : r431Lines(s))
                 {
                     if (R431_OWED.contains(line[0]))
@@ -111,8 +124,20 @@ class CorejFamilyRequirementsLintTest
         // independently of the walk above (shipped = in a manifest package)
         assertEquals(releasedCorejIds(), walked,
                 "the COREJ rules this lint walked differ from the released COREJ packages");
+        // round 2026-11-02 item 10 (O-467): the qualified-template trigger is not vacuous — the
+        // corpus has such pairs, and the six APHASE-keyed phase-timing rules are among them
+        Set<String> examinedIds = new TreeSet<>();
+        qualifiedTemplatePairs.forEach(p -> examinedIds.add(p.substring(0, p.indexOf('\t'))));
+        assertTrue(!qualifiedTemplatePairs.isEmpty(),
+                "R-7.8 examined no qualified-template operand pair in the COREJ corpus");
+        assertTrue(examinedIds.containsAll(PHASE_TIMING_RULES),
+                "R-7.8 did not examine the qualified-template pairs of " + PHASE_TIMING_RULES
+                        + "; examined: " + examinedIds);
     }
 
+    /** The six rules keyed on APHASE through {@code ADSL.APHASEw} (round 2026-11-02 item 10). */
+    static final Set<String> PHASE_TIMING_RULES = Set.of("COREJ-ADAM-0206", "COREJ-ADAM-0207",
+            "COREJ-ADAM-0208", "COREJ-ADAM-0209", "COREJ-ADAM-0210", "COREJ-ADAM-0211");
 
     /** The COREJ rule ids of every package {@code packages.json} of the release tree lists. */
     static Set<String> releasedCorejIds() throws IOException
@@ -195,7 +220,101 @@ class CorejFamilyRequirementsLintTest
     }
 
 
+    /**
+     * Round 2026-11-02 item 10 ({@code O-467}): a QUALIFIED template operand is an R-7.8 pair side
+     * like a dotted one, keyed by the template as written.
+     */
+    @Test
+    void aQualifiedTemplateOperandIsGatedOnBothSides()
+    {
+        String keys = ",\"All_Or_None\":[[\"USUBJID\",\"ADSL.USUBJID\"]]";
+        String join = ",\"Match_Datasets\":[{\"Name\":\"ADSL\",\"Keys\":[\"USUBJID\"]}]";
+        String check = "not empty(PHSDT) and PHSDT != ADSL.PHwSDT";
+        List<String> pairs = new ArrayList<>();
+        assertEquals(List.of(),
+                violations(rule("COREJ-T-QT",
+                        "{\"All\":[\"USUBJID\",\"PHSDT\",\"ADSL.PHwSDT\"]" + keys + "}",
+                        "[\"ADSL\"]", join, check), pairs),
+                "the qualified template gated in All");
+        assertEquals(List.of("COREJ-T-QT\tPHSDT != ADSL.PHWSDT"), pairs,
+                "the pair is examined as a qualified-template pair");
+        assertEquals(
+                List.of("COREJ-T-QTB: the OPERAND ADSL.PHWSDT of a column-vs-column comparison is"
+                        + " not in Requirements.Variables.All" + R78),
+                violations(rule("COREJ-T-QTB", "{\"All\":[\"USUBJID\",\"PHSDT\"]" + keys + "}",
+                        "[\"ADSL\"]", join, check)),
+                "the qualified template missing from All");
+    }
+
+
+    /**
+     * Owner ruling {@code Q359} (a), 2026-11-02: a dotted operand read through a forward
+     * {@code RELREC} entry is exempt from R-7.8's {@code COREJ} clause only on a leg that carries
+     * {@code D._matched_} AND {@code not empty(D.X)}; either guard missing, or a keyed entry
+     * instead of the forward RELREC one, still reds.
+     */
+    @Test
+    void aForwardRelrecLegGuardedByItsFlagAndValueIsExempt()
+    {
+        String relrec = ",\"Match_Datasets\":[{\"Name\":\"RELREC\"}]";
+        String all = "{\"All\":[\"FAOBJ\"]}";
+        assertEquals(List.of(),
+                violations(rule("COREJ-T-RR", all, "", relrec,
+                        "AE._matched_ and not empty(AE.AEDECOD) and FAOBJ != AE.AEDECOD or"
+                                + " CM._matched_ and empty(CM.CMDECOD) and not empty(CM.CMTRT)"
+                                + " and FAOBJ != CM.CMTRT")),
+                "a forward-RELREC leg with _matched_ and not empty() passes ungated");
+        String red = "COREJ-T-RRB: the OPERAND AE.AEDECOD of a column-vs-column comparison is not"
+                + " in Requirements.Variables.All" + R78;
+        assertEquals(List.of(red.replace("RRB", "RRA")),
+                violations(rule("COREJ-T-RRA", all, "", relrec,
+                        "not empty(AE.AEDECOD) and FAOBJ != AE.AEDECOD")),
+                "the leg without AE._matched_");
+        assertEquals(List.of(red),
+                violations(rule("COREJ-T-RRB", all, "", relrec,
+                        "AE._matched_ and FAOBJ != AE.AEDECOD")),
+                "the leg without not empty(AE.AEDECOD)");
+        assertEquals(List.of(red.replace("RRB", "RRC")),
+                violations(rule("COREJ-T-RRC", all, "", relrec,
+                        "AE._matched_ and not empty(AE.AETERM) and FAOBJ != AE.AEDECOD or"
+                                + " CM._matched_ and not empty(CM.CMTRT) and FAOBJ != CM.CMTRT")),
+                "the leg whose not empty() guards another column (inside an or, so AE.AETERM is no"
+                        + " top-level positive read for R-4.11)");
+        String keyed = ",\"Match_Datasets\":[{\"Name\":\"AE\",\"Keys\":[\"USUBJID\"],\"Join_Type\":\"left\"}]";
+        assertEquals(List.of(red.replace("RRB", "RRK")),
+                violations(rule("COREJ-T-RRK",
+                        "{\"All\":[\"USUBJID\",\"FAOBJ\"],\"All_Or_None\":[[\"USUBJID\","
+                                + "\"AE.USUBJID\"]]}",
+                        "[\"AE\"]", keyed,
+                        "AE._matched_ and not empty(AE.AEDECOD) and FAOBJ != AE.AEDECOD")),
+                "a keyed AE entry is no forward RELREC entry: the dotted operand is gated");
+        // beside a forward RELREC entry, a qualifier that names a keyed entry of its own is read
+        // through that entry, not through RELREC: still gated
+        String both = ",\"Match_Datasets\":[{\"Name\":\"RELREC\"},{\"Name\":\"AE\",\"Keys\":"
+                + "[\"USUBJID\"],\"Join_Type\":\"left\"}]";
+        assertEquals(List.of(red.replace("RRB", "RRM")),
+                violations(rule("COREJ-T-RRM",
+                        "{\"All\":[\"USUBJID\",\"FAOBJ\"],\"All_Or_None\":[[\"USUBJID\","
+                                + "\"AE.USUBJID\"]]}",
+                        "[\"AE\"]", both,
+                        "AE._matched_ and not empty(AE.AEDECOD) and FAOBJ != AE.AEDECOD")),
+                "AE is a keyed entry beside the forward RELREC one: the dotted operand is gated");
+    }
+
+
     static List<String> violations(RequirementLintSupport.Shipped s)
+    {
+        return violations(s, new ArrayList<>());
+    }
+
+
+    /**
+     * The rule's violations; every qualified-template R-7.8 pair examined is added to
+     * {@code qualifiedTemplatePairs} as {@code id TAB left op right} (keys as written,
+     * upper-cased).
+     */
+    static List<String> violations(RequirementLintSupport.Shipped s,
+            List<String> qualifiedTemplatePairs)
     {
         List<String> out = new ArrayList<>();
         JsonNode body = s.body();
@@ -218,8 +337,28 @@ class CorejFamilyRequirementsLintTest
         Set<String> notPositive = new HashSet<>();
         Set<String> positive = new LinkedHashSet<>();
         Set<String> excluded = new HashSet<>();
+        Set<String> otherEntries = new HashSet<>();
+        boolean forwardRelrec = false;
+        for (JsonNode entry : body.path("Match_Datasets"))
+        {
+            String name = entry.path("Name").asText("").toUpperCase(Locale.ROOT);
+            if ("RELREC".equals(name) && entry.path("Keys").isEmpty()
+                    && !entry.path("Child").asBoolean(false))
+            {
+                forwardRelrec = true;
+            }
+            else
+            {
+                otherEntries.add(name);
+            }
+        }
         for (Expr root : AbsentTrueLeafDetector.compiledRoots(probe.spec()))
         {
+            IdentityHashMap<Expr, Set<String>> exempt = new IdentityHashMap<>();
+            if (forwardRelrec)
+            {
+                relrecExempt(root, otherEntries, checkText, exempt);
+            }
             List<Expr> conjuncts = root instanceof Expr.And and ? and.parts() : List.of(root);
             for (AbsentTrueLeafDetector.Leaf leaf : RequirementLintSupport.leaves(root))
             {
@@ -235,7 +374,8 @@ class CorejFamilyRequirementsLintTest
                     }
                     continue;
                 }
-                operandPair(leaf.expr(), all, checkText, s.id(), out);
+                operandPair(leaf.expr(), all, checkText, s.id(), out,
+                        exempt.getOrDefault(leaf.expr(), Set.of()), qualifiedTemplatePairs);
                 keys(leaf.expr(), excluded, checkText);
                 Set<String> reads = FoldCapability.readColumnNames(leaf.expr());
                 boolean topLevel = conjuncts.contains(leaf.expr()) || conjuncts.stream()
@@ -278,26 +418,114 @@ class CorejFamilyRequirementsLintTest
     }
 
 
-    /** R-7.8 COREJ clause: {@code X op DS.X} is gated on both sides. */
+    /**
+     * R-7.8 COREJ clause: {@code X op DS.X} is gated on both sides — a DOTTED side, or a QUALIFIED
+     * template side ({@code ADSL.PHwSDT}), keyed as written; a side in {@code exempt} (the
+     * {@code Q359} (a) forward-RELREC exception, {@link #relrecExempt}) is not asked.
+     */
     private static void operandPair(Expr e, Set<String> all, String checkText, String id,
-            List<String> out)
+            List<String> out, Set<String> exempt, List<String> qualifiedTemplatePairs)
     {
         if (e instanceof Expr.Binary b && COMPARISONS.contains(b.op())
                 && b.left() instanceof Expr.Ref l && b.right() instanceof Expr.Ref r && isColumn(l)
                 && isColumn(r)
-                && (l.kind() == OperandKind.DOTTED_REF || r.kind() == OperandKind.DOTTED_REF))
+                && (l.kind() == OperandKind.DOTTED_REF || r.kind() == OperandKind.DOTTED_REF
+                        || qualifiedTemplate(l) || qualifiedTemplate(r)))
         {
+            if (qualifiedTemplate(l) || qualifiedTemplate(r))
+            {
+                qualifiedTemplatePairs.add(id + "\t" + key(l, checkText) + " " + SYMBOLS.get(b.op())
+                        + " " + key(r, checkText));
+            }
             for (Expr.Ref side : List.of(l, r))
             {
-                String k = RequirementLintSupport
-                        .key(AbsentTrueLeafDetector.written(side.name(), checkText));
-                if (!all.contains(k))
+                String k = key(side, checkText);
+                if (!all.contains(k) && !exempt.contains(k))
                 {
                     out.add(id + ": the OPERAND " + k + " of a column-vs-column comparison is not"
-                            + " in Requirements.Variables.All (R-7.8, a MUST for COREJ)");
+                            + " in Requirements.Variables.All" + R78);
                 }
             }
         }
+    }
+
+    /** The R-7.8 failure message's tail: the MUST and its one exception. */
+    static final String R78 = " (R-7.8, a MUST for COREJ; exempt only: a dotted operand D.X read"
+            + " through a forward RELREC entry on a leg that also carries D._matched_ and"
+            + " not empty(D.X), owner Q359 (a))";
+
+    private static String key(Expr.Ref side, String checkText)
+    {
+        return RequirementLintSupport.key(AbsentTrueLeafDetector.written(side.name(), checkText));
+    }
+
+
+    /** A template operand written with a qualifier: {@code ADSL.PHwSDT}, {@code ADSL.APHASEw}. */
+    private static boolean qualifiedTemplate(Expr.Ref r)
+    {
+        return r.kind() == OperandKind.WILDCARD_COLUMN && r.name().indexOf('.') > 0;
+    }
+
+
+    /**
+     * {@code Q359} (a): for every comparison that is a conjunct of an {@code and} (its leg), the
+     * dotted sides {@code D.X} the leg exempts — {@code D} is no other {@code Match_Datasets} entry
+     * (so it is read through the forward RELREC entry) and the same leg carries {@code D._matched_}
+     * and {@code not empty(D.X)}. Keyed by the comparison node's identity, so an identical
+     * comparison on an unguarded leg is still asked.
+     */
+    private static void relrecExempt(Expr e, Set<String> otherEntries, String checkText,
+            IdentityHashMap<Expr, Set<String>> exempt)
+    {
+        switch (e)
+        {
+        case Expr.And a ->
+        {
+            for (Expr p : a.parts())
+            {
+                if (p instanceof Expr.Binary b && COMPARISONS.contains(b.op()))
+                {
+                    for (Expr side : List.of(b.left(), b.right()))
+                    {
+                        if (side instanceof Expr.Ref ref && ref.kind() == OperandKind.DOTTED_REF)
+                        {
+                            String d = ref.name().substring(0, ref.name().indexOf('.'));
+                            if (!otherEntries.contains(d.toUpperCase(Locale.ROOT))
+                                    && a.parts().stream().anyMatch(q -> isFlag(q, d))
+                                    && a.parts().stream().anyMatch(q -> isNotEmpty(q, ref)))
+                            {
+                                exempt.computeIfAbsent(b, x -> new HashSet<>())
+                                        .add(key(ref, checkText));
+                            }
+                        }
+                    }
+                }
+                relrecExempt(p, otherEntries, checkText, exempt);
+            }
+        }
+        case Expr.Or o -> o.parts().forEach(p -> relrecExempt(p, otherEntries, checkText, exempt));
+        case Expr.Not n -> relrecExempt(n.inner(), otherEntries, checkText, exempt);
+        default ->
+        {
+            // a leaf outside any conjunction is no guarded leg
+        }
+        }
+    }
+
+
+    private static boolean isFlag(Expr e, String qualifier)
+    {
+        return e instanceof Expr.Ref r && r.kind() == OperandKind.MATCHED_FLAG
+                && r.name().equalsIgnoreCase(qualifier + "._matched_");
+    }
+
+
+    private static boolean isNotEmpty(Expr e, Expr.Ref operand)
+    {
+        return e instanceof Expr.Not n && n.inner() instanceof Expr.Call c
+                && "empty".equals(c.name()) && c.args().size() == 1
+                && c.args().getFirst() instanceof Expr.Ref r && r.kind() == operand.kind()
+                && r.name().equalsIgnoreCase(operand.name());
     }
 
 

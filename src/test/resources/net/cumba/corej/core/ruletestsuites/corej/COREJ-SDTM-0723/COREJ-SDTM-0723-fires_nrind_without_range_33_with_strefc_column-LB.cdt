@@ -1,0 +1,25 @@
+#!RuleTest
+#test COREJ-SDTM-0723 expect=violation domain=LB
+#note "SDTMIG 3.3: LBSTREFC is a column but empty on row 1, and no other range form is populated while LBNRIND is ABNORMAL -> 1 finding; row 2 is ranged by LBSTNRC."
+#library standard=sdtmig version=3-3
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset LB class=FINDINGS label="Laboratory Test Results"
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col LBSEQ    type=Num
+col LBTESTCD type=Char
+col LBORRES  type=Char
+col LBORNRLO type=Char
+col LBORNRHI type=Char
+col LBSTNRLO type=Num
+col LBSTNRHI type=Num
+col LBSTNRC  type=Char
+col LBSTREFC type=Char
+col LBNRIND  type=Char
+---
+S1 | LB | S1-001 | 1 | ANISO | 1+ |  |  |  |  |  |  | ABNORMAL
+S1 | LB | S1-001 | 2 | PROT | TRACE |  |  |  |  | NEGATIVE to TRACE |  | NORMAL
+---

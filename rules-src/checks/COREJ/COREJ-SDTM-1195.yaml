@@ -6,8 +6,7 @@ Core:
   Version: "1"
 Description: "Raise a warning when --STRESC holds a numeric value and --STRESU is\
   \ empty although --ORRESU is populated on the record or another record of the same\
-  \ test (same --TESTCD, --OBJ, --TSTDTL, --CAT, --SCAT, --SPEC and --METHOD) carries\
-  \ --STRESU."
+  \ test (same --TESTCD) carries --STRESU."
 Severity: "Warning"
 Executability: "Partially Executable - Possible Underreporting"
 Scope:
@@ -27,8 +26,7 @@ Requirements:
     - "--TESTCD"
 Bindings:
 - name: "$units_for_test"
-  expression: "record_count(group=[--TESTCD, --OBJ, --TSTDTL, --CAT, --SCAT, --SPEC,\
-    \ --METHOD], filter=(not empty(--STRESU)))"
+  expression: "record_count(group=[--TESTCD], filter=(not empty(--STRESU)))"
 Check:
   expression: >-
     not empty(--STRESC) and --STRESC =~ /^-?[0-9]+(\\.[0-9]+)?$/ and empty(--STRESU) and (not
@@ -60,10 +58,16 @@ Source:
     \ with 0774 (CG0425's --ORRESU trigger: the narrowing's only IG reason, the dimensionless\
     \ test, carries no original unit). The trigger is a numeric --STRESC rather than\
     \ --STRESN — the source's form, and the one that also reaches a domain whose numeric\
-    \ copy the sponsor left out. Roles: --STRESU the SUBJECT, gated with Message folded\
-    \ (as 0774: an all-empty --STRESU fires only through the --ORRESU arm); --STRESC\
-    \ a TRIGGER and --TESTCD a KEY (2-2, in Variables.All); --ORRESU a TRIGGER read\
-    \ ungated (an absent one makes its arm false, never true)."
+    \ copy the sponsor left out. The count groups on --TESTCD alone, as 0774 and COREJ-SDTM-2292:\
+    \ --TESTCD is Core Req and names the test, whereas a key with routinely empty\
+    \ members (--CAT, --SPEC, --METHOD) splits one test — a blank member forms its\
+    \ own group, so a record whose --CAT is blank is not vouched for by a record of\
+    \ the same test whose --CAT is filled, and the rule under-reports. A filled --SPEC\
+    \ or --METHOD does not make another test either: a numeric result of the test\
+    \ carries its unit whatever the specimen or the method. Roles: --STRESU the SUBJECT,\
+    \ gated with Message folded (as 0774: an all-empty --STRESU fires only through\
+    \ the --ORRESU arm); --STRESC a TRIGGER and --TESTCD a KEY (2-2, in Variables.All);\
+    \ --ORRESU a TRIGGER read ungated (an absent one makes its arm false, never true)."
 Standards:
 - Organization: "COREJ"
   Standards:

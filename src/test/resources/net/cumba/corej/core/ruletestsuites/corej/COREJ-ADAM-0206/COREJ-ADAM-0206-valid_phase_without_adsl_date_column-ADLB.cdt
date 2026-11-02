@@ -1,0 +1,26 @@
+#!RuleTest
+#test COREJ-ADAM-0206 expect=noViolation domain=ADLB
+# O-467 PIN (meta rule round 2026-11-02 item 10; written before the run): ADSL has three phases but no PH3SDT, so the w = 3 instance of the ADSL.APHASEw / ADSL.PHwSDT template is gated out on its own columns while w = 1 and 2 run. Row 3 (FOLLOW-UP) has no ADSL counterpart to compare; rows 1 and 2 equal PH1SDT / PH2SDT.
+dataset ADLB
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL type=Num
+col APHASE type=Char
+col PHSDT type=Date
+---
+S1 | S1-001 | ALT | 1 | SCREENING | 2020-01-10
+S1 | S1-001 | ALT | 2 | TREATMENT | 2020-02-10
+S1 | S1-001 | ALT | 3 | FOLLOW-UP | 2020-03-01
+---
+dataset ADSL
+col STUDYID type=Char
+col USUBJID type=Char
+col APHASE1 type=Char
+col APHASE2 type=Char
+col APHASE3 type=Char
+col PH1SDT type=Date
+col PH2SDT type=Date
+---
+S1 | S1-001 | SCREENING | TREATMENT | FOLLOW-UP | 2020-01-10 | 2020-02-10
+---

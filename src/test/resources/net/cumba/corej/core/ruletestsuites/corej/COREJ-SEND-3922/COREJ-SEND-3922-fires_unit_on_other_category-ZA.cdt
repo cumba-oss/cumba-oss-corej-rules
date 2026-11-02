@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SEND-3922 expect=violation domain=ZA
+#note "WEIGHT carries ZAORRESU g on row 1 (ZACAT A); row 2 is the same test with ZACAT blank, numeric and without ZAORRESU -> fires on row 2. The test is the same ZATESTCD whatever its category: under the former five-member key the blank ZACAT formed its own group, which carries no unit, so row 2 was not reported."
+# PIN (written before the run): violation, 1 finding at row 2 (red first: silent under the former key).
+#library standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset ZA class=FINDINGS
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col ZASEQ    type=Num
+col ZATESTCD type=Char
+col ZACAT    type=Char
+col ZAORRES  type=Char
+col ZAORRESU type=Char
+---
+S1 | ZA | D-1 | 1 | WEIGHT | A | 12 | g
+S1 | ZA | D-2 | 1 | WEIGHT |   | 13 |
+---

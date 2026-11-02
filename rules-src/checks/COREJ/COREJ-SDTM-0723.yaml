@@ -1,0 +1,85 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-0723"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when LBNRIND is populated and LBORNRLO, LBORNRHI, LBSTNRLO,\
+  \ LBSTNRHI, LBSTNRC and LBSTREFC are all empty or absent."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Overreporting"
+Scope:
+  Domains:
+    Include:
+    - "LB"
+Requirements:
+  Variables:
+    All:
+    - "LBNRIND"
+Check:
+  expression: >-
+    not empty(LBNRIND) and empty(LBORNRLO) and empty(LBORNRHI) and empty(LBSTNRLO) and
+    empty(LBSTNRHI) and empty(LBSTNRC) and empty(LBSTREFC)
+Outcome:
+  Message: "LBNRIND is populated but no reference range is populated in LBORNRLO,\
+    \ LBORNRHI, LBSTNRLO, LBSTNRHI, LBSTNRC or LBSTREFC; LBNRIND indicates where the\
+    \ value falls with respect to the reference range those variables define."
+  Message_Folded: "LBORNRLO, LBORNRHI, LBSTNRLO, LBSTNRHI, LBSTNRC and LBSTREFC absent\
+    \ or not populated in any record of the dataset, and at least one record meets\
+    \ the rest of the condition: LBNRIND is populated but no reference range is populated\
+    \ in LBORNRLO, LBORNRHI, LBSTNRLO, LBSTNRHI, LBSTNRC or LBSTREFC; LBNRIND indicates\
+    \ where the value falls with respect to the reference range those variables define."
+Source:
+  Class: "Findings"
+  Domain: "LB"
+  Variable: "LBNRIND, LBORNRLO, LBORNRHI, LBSTNRLO, LBSTNRHI, LBSTNRC, LBSTREFC"
+  Plain_Text: "Where LBNRIND is populated, at least one of the reference ranges the\
+    \ LBNRIND cell names — LBORNRLO/LBORNRHI, LBSTNRLO/LBSTNRHI, or LBSTNRC — or the\
+    \ reference value LBSTREFC (SDTMIG 3.3) should be populated."
+  Severity: "Warning"
+  Rationale: "The LBNRIND cell defines the indicator against the reference range its\
+    \ three forms carry, so a populated LBNRIND with none of them populated has nothing\
+    \ it is placed against. Qualitative results are not exempt: the cell names LBSTNRC\
+    \ for a character range, and SDTMIG 3.4 LB Example 1 row 18 carries one. At SDTMIG\
+    \ 3.3 the LB table also defines LBSTREFC, a reference value in standard format,\
+    \ Permissible as corrected by SDTMIG 3.4 p. 457; it counts as a fourth form. Where\
+    \ LBSTREFC is not a column (always at SDTMIG 3.2 and 3.4) an absent character\
+    \ column reads as empty, so the conjunct is true and the Check is exactly the\
+    \ five-form one; nothing skips on its absence. A warning, labelled Possible Overreporting:\
+    \ the SDTM model's --NRIND row (SDTM v2.0 p. 27) also admits \"other objective\
+    \ criteria\", which leave no trace in the dataset, and qualitative results with\
+    \ LBNRIND and no range are common in real data. Roles: LBNRIND a TRIGGER read\
+    \ by a positive leaf, gated (R-4.11); the six range columns are alternative SUBJECTs,\
+    \ each read by an empty() leaf over a plain column, read ungated with Message\
+    \ folded (verdict 2-1, R-4.11c; the COREJ-SDTM-0752 VISITNUM/VISITDY shape). With\
+    \ all six absent, or blank on every record, the rule reports one dataset finding\
+    \ where some record carries LBNRIND; otherwise it reports per record. \"LBNRIND\
+    \ is not used to indicate clinical significance\" is not testable (COREJ-SDTM-0762/0763);\
+    \ the LBNRIND codelist half is COREJ-SDTM-0113 (NRIND is extensible)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0723"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0723"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0723"
+        Version: "1"
+      Version: "1.0"

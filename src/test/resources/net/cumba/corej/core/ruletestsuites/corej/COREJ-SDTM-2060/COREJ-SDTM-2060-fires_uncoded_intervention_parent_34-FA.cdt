@@ -1,0 +1,56 @@
+#!RuleTest
+#test COREJ-SDTM-2060 expect=violation domain=FA
+#note "fires (SDTMIG 3.4): FA record 1 is related to CM record 1, whose CMDECOD is empty, so FAOBJ must equal CMTRT (ASPIRIN) and it holds IBUPROFEN; FA record 2 equals its MH parent's MHDECOD and is silent"
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=1 USUBJID=S1-001
+dataset FA class="FINDINGS ABOUT" label="Findings About Events or Interventions"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col FASEQ type=Num
+col FATESTCD type=Char
+col FATEST type=Char
+col FAOBJ type=Char
+col FAORRES type=Char
+---
+S1 | FA | S1-001 | 1 | SEV | Severity/Intensity | IBUPROFEN | MILD
+S1 | FA | S1-001 | 2 | SEV | Severity/Intensity | Asthma | MILD
+---
+
+dataset MH class="EVENTS" label="Medical History"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col MHSEQ type=Num
+col MHTERM type=Char
+col MHDECOD type=Char
+---
+S1 | MH | S1-001 | 1 | ASTHMATIC | Asthma
+---
+
+dataset CM class="INTERVENTIONS" label="Concomitant/Prior Medications"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CMSEQ type=Num
+col CMTRT type=Char
+col CMDECOD type=Char
+---
+S1 | CM | S1-001 | 1 | ASPIRIN | 
+---
+
+dataset RELREC class="RELATIONSHIP" label="Related Records"
+col STUDYID type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col IDVAR type=Char
+col IDVARVAL type=Char
+col RELTYPE type=Char
+col RELID type=Char
+---
+S1 | CM | S1-001 | CMSEQ | 1 |  | R1
+S1 | FA | S1-001 | FASEQ | 1 |  | R1
+S1 | MH | S1-001 | MHSEQ | 1 |  | R2
+S1 | FA | S1-001 | FASEQ | 2 |  | R2
+---

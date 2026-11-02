@@ -1,0 +1,70 @@
+#!RuleTest
+#test COREJ-SDTM-2060 expect=noViolation domain=FA
+#note "silent (SDTMIG 3.4): FA 1 equals its coded AE parent's AEDECOD; FA 2 equals its MH parent's MHTERM where MHDECOD is empty (uncoded); FA 3 equals its uncoded CM parent's CMTRT; FA 4 has no RELREC relationship, so it has no parent and any FAOBJ is accepted"
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 0
+dataset FA class="FINDINGS ABOUT" label="Findings About Events or Interventions"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col FASEQ type=Num
+col FATESTCD type=Char
+col FATEST type=Char
+col FAOBJ type=Char
+col FAORRES type=Char
+---
+S1 | FA | S1-001 | 1 | SEV | Severity/Intensity | Headache | MILD
+S1 | FA | S1-001 | 2 | SEV | Severity/Intensity | ASTHMA | MILD
+S1 | FA | S1-001 | 3 | SEV | Severity/Intensity | ASPIRIN | MILD
+S1 | FA | S1-001 | 4 | SEV | Severity/Intensity | RASH | MILD
+---
+
+dataset AE class="EVENTS" label="Adverse Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEDECOD type=Char
+---
+S1 | AE | S1-001 | 1 | HEADACHE | Headache
+---
+
+dataset MH class="EVENTS" label="Medical History"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col MHSEQ type=Num
+col MHTERM type=Char
+col MHDECOD type=Char
+---
+S1 | MH | S1-001 | 1 | ASTHMA | 
+---
+
+dataset CM class="INTERVENTIONS" label="Concomitant/Prior Medications"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CMSEQ type=Num
+col CMTRT type=Char
+col CMDECOD type=Char
+---
+S1 | CM | S1-001 | 1 | ASPIRIN | 
+---
+
+dataset RELREC class="RELATIONSHIP" label="Related Records"
+col STUDYID type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col IDVAR type=Char
+col IDVARVAL type=Char
+col RELTYPE type=Char
+col RELID type=Char
+---
+S1 | AE | S1-001 | AESEQ | 1 |  | R1
+S1 | FA | S1-001 | FASEQ | 1 |  | R1
+S1 | MH | S1-001 | MHSEQ | 1 |  | R2
+S1 | FA | S1-001 | FASEQ | 2 |  | R2
+S1 | CM | S1-001 | CMSEQ | 1 |  | R3
+S1 | FA | S1-001 | FASEQ | 3 |  | R3
+---

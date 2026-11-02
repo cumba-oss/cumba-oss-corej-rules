@@ -1,0 +1,30 @@
+#!RuleTest
+#test COREJ-ADAM-0206 expect=violation domain=ADLB
+# O-467 PIN (meta rule round 2026-11-02 item 10; written before the run): was skipped_aphase_without_aphasen - the record carries APHASE, not APHASEN, and ADSL three phases APHASE1-3 with PH1SDT-PH3SDT; keyed on APHASE through ADSL.APHASEw the rule runs once per phase and fires (the APHASEN-keyed rule skipped it).
+# Row 2 (TREATMENT): PHSDT 2020-01-11 but ADSL PH2SDT is 2020-02-10; rows 1 and 3 equal PH1SDT / PH3SDT -> 1 at row 2.
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset ADLB
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL type=Num
+col APHASE type=Char
+col PHSDT type=Date
+---
+S1 | S1-001 | ALT | 1 | SCREENING | 2020-01-10
+S1 | S1-001 | ALT | 2 | TREATMENT | 2020-01-11
+S1 | S1-001 | ALT | 3 | FOLLOW-UP | 2020-02-10
+---
+dataset ADSL
+col STUDYID type=Char
+col USUBJID type=Char
+col APHASE1 type=Char
+col APHASE2 type=Char
+col APHASE3 type=Char
+col PH1SDT type=Date
+col PH2SDT type=Date
+col PH3SDT type=Date
+---
+S1 | S1-001 | SCREENING | TREATMENT | FOLLOW-UP | 2020-01-10 | 2020-02-10 | 2020-02-10
+---

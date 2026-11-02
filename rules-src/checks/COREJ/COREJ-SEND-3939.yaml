@@ -1,0 +1,66 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-3939"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a record of the Trial Elements (TE) dataset has\
+  \ ETCD equal to 'UNPLAN'."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TE"
+Requirements:
+  Variables:
+    All:
+    - "ETCD:C"
+Check:
+  expression: >-
+    ETCD == "UNPLAN"
+Outcome:
+  Message: "ETCD is 'UNPLAN' in the Trial Elements (TE) dataset; TE has one record\
+    \ per planned element, and 'UNPLAN' is the ETCD of an element that was not planned,\
+    \ used only in SE."
+Source:
+  Class: "Trial Design"
+  Domain: "TE"
+  Variable: "ETCD"
+  Plain_Text: "TE holds the planned elements, so no TE record carries the unplanned-element\
+    \ code UNPLAN in ETCD."
+  Severity: "Error"
+  Rationale: "TE defines the planned elements of the study, one record each; UNPLAN\
+    \ is by definition the code of an element a subject passed through that was not\
+    \ planned, and it is recorded in SE with SEUPDES describing it. A TE record coded\
+    \ UNPLAN therefore either plans the unplanned or reuses the reserved code for\
+    \ a planned element, and SE's UNPLAN records can no longer be told from the planned\
+    \ ones (COREJ-SEND-0662 admits UNPLAN in SE without looking it up in TE). Literal\
+    \ equality is the one observable form. Roles: ETCD the SUBJECT, read by a positive\
+    \ leaf, gated (Core Req in TE; the leaf is false on the column's absence)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3939"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3939"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3939"
+        Version: "1"
+      Version: "1.0"

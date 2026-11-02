@@ -1,0 +1,97 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2060"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a Findings About record has a parent record, related\
+  \ through RELREC, in an Events or Interventions domain and FAOBJ does not equal\
+  \ the parent's --DECOD (where populated) or else its --TERM or --TRT."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "FA"
+Requirements:
+  Variables:
+    All:
+    - "FAOBJ"
+Match_Datasets:
+- Name: "RELREC"
+Check:
+  expression: >-
+    AE._matched_ and not empty(AE.AEDECOD) and FAOBJ != AE.AEDECOD or AE._matched_ and
+    empty(AE.AEDECOD) and not empty(AE.AETERM) and FAOBJ != AE.AETERM or BE._matched_ and not
+    empty(BE.BEDECOD) and FAOBJ != BE.BEDECOD or BE._matched_ and empty(BE.BEDECOD) and not
+    empty(BE.BETERM) and FAOBJ != BE.BETERM or CE._matched_ and not empty(CE.CEDECOD) and FAOBJ !=
+    CE.CEDECOD or CE._matched_ and empty(CE.CEDECOD) and not empty(CE.CETERM) and FAOBJ != CE.CETERM
+    or DS._matched_ and not empty(DS.DSDECOD) and FAOBJ != DS.DSDECOD or DS._matched_ and
+    empty(DS.DSDECOD) and not empty(DS.DSTERM) and FAOBJ != DS.DSTERM or DV._matched_ and not
+    empty(DV.DVDECOD) and FAOBJ != DV.DVDECOD or DV._matched_ and empty(DV.DVDECOD) and not
+    empty(DV.DVTERM) and FAOBJ != DV.DVTERM or HO._matched_ and not empty(HO.HODECOD) and FAOBJ !=
+    HO.HODECOD or HO._matched_ and empty(HO.HODECOD) and not empty(HO.HOTERM) and FAOBJ != HO.HOTERM
+    or MH._matched_ and not empty(MH.MHDECOD) and FAOBJ != MH.MHDECOD or MH._matched_ and
+    empty(MH.MHDECOD) and not empty(MH.MHTERM) and FAOBJ != MH.MHTERM or AG._matched_ and not
+    empty(AG.AGDECOD) and FAOBJ != AG.AGDECOD or AG._matched_ and empty(AG.AGDECOD) and not
+    empty(AG.AGTRT) and FAOBJ != AG.AGTRT or CM._matched_ and not empty(CM.CMDECOD) and FAOBJ !=
+    CM.CMDECOD or CM._matched_ and empty(CM.CMDECOD) and not empty(CM.CMTRT) and FAOBJ != CM.CMTRT
+    or EC._matched_ and not empty(EC.ECDECOD) and FAOBJ != EC.ECDECOD or EC._matched_ and
+    empty(EC.ECDECOD) and not empty(EC.ECTRT) and FAOBJ != EC.ECTRT or EX._matched_ and not
+    empty(EX.EXDECOD) and FAOBJ != EX.EXDECOD or EX._matched_ and empty(EX.EXDECOD) and not
+    empty(EX.EXTRT) and FAOBJ != EX.EXTRT or ML._matched_ and not empty(ML.MLDECOD) and FAOBJ !=
+    ML.MLDECOD or ML._matched_ and empty(ML.MLDECOD) and not empty(ML.MLTRT) and FAOBJ != ML.MLTRT
+    or PR._matched_ and not empty(PR.PRDECOD) and FAOBJ != PR.PRDECOD or PR._matched_ and
+    empty(PR.PRDECOD) and not empty(PR.PRTRT) and FAOBJ != PR.PRTRT or SU._matched_ and not
+    empty(SU.SUDECOD) and FAOBJ != SU.SUDECOD or SU._matched_ and empty(SU.SUDECOD) and not
+    empty(SU.SUTRT) and FAOBJ != SU.SUTRT
+Outcome:
+  Message: "FAOBJ does not match the parent record related through RELREC; FAOBJ should\
+    \ equal the parent's --DECOD where the parent is coded, and otherwise its --TERM\
+    \ (Events) or --TRT (Interventions)."
+Source:
+  Class: "Findings About"
+  Domain: "FA"
+  Variable: "FAOBJ"
+  Plain_Text: "Where an FA record has a parent record in an Events or Interventions\
+    \ domain, FAOBJ equals the parent's --DECOD when that is populated, and otherwise\
+    \ the parent's --TERM (Events) or --TRT (Interventions)."
+  Severity: "Warning"
+  Rationale: "FAOBJ names the event or intervention the finding is about; when a parent\
+    \ record exists it is that record's topic, verbatim or coded. 3.4 Example 6 (p.\
+    \ 375:13) shows the coded leg: FAOBJ are the values from AEDECOD. Which record\
+    \ is the parent is stated only in RELREC (Assumption 5, \"the relationship should\
+    \ be represented in RELREC\"), and 5a rules out reading it from FAOBJ itself,\
+    \ so the rule reads the parent through the RELREC relationships and never guesses\
+    \ one from a matching value. Roles: FAOBJ the SUBJECT, gated (Req in FA; a study\
+    \ without it is reported absent by the FA required-variable rules); each parent's\
+    \ --DECOD, --TERM and --TRT an OPERAND, read through the RELREC join and never\
+    \ gated (a dotted gate skips every study without that domain and would silence\
+    \ the other thirteen parents)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2060"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2060"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2060"
+        Version: "1"
+      Version: "1.0"

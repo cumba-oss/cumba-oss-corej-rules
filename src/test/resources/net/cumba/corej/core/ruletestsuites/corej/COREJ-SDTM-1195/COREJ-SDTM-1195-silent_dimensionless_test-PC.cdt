@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-1195 expect=noViolation domain=PC
+#note "RATIO is numeric on every record, in two categories and with a blank category, and no record of it carries PCSTRESU or PCORRESU: a dimensionless test -> silent."
+# PIN (written before the run): noViolation.
+#runLevel Info
+#library standard=sdtmig version=3-4
+dataset PC class=FINDINGS label="Pharmacokinetics Concentrations"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col PCSEQ    type=Num label="Sequence Number"
+col PCTESTCD type=Char label="Pharmacokinetic Test Short Name"
+col PCCAT    type=Char label="Test Category"
+col PCORRESU type=Char label="Original Units"
+col PCSTRESC type=Char label="Character Result/Finding in Std Format"
+col PCSTRESU type=Char label="Standard Units"
+---
+S1 | PC | 001 | 1 | RATIO | A |  | 1.2 |
+S1 | PC | 002 | 1 | RATIO | B |  | 0.8 |
+S1 | PC | 003 | 1 | RATIO |   |  | 1.0 |
+---

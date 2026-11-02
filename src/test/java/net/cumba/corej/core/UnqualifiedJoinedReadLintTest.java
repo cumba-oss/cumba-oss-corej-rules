@@ -179,7 +179,10 @@ class UnqualifiedJoinedReadLintTest
     // SEND 326 -> 330 (PACK K rule round 2026-11-01 G12.13): COREJ-SEND-3936 / 3937 join DS on
     // USUBJID in the SENDIG 3.1 and 3.1.1 packages (+4), each reading DS.DSSTDTC / DS.DSSTDY
     // qualified.
-    private static final Map<String, Integer> EXPECTED_REACH = Map.of("ADaM", 251, "SDTM", 675,
+    // SDTM 675 -> 678 (PACK K rule round 2026-11-02 item 16, owner ruling Q359 (a)):
+    // COREJ-SDTM-2060 joins RELREC through its forward entry in the three SDTMIG 3.2 / 3.3 / 3.4
+    // packages (+3), each reading its fourteen parent domains qualified (AE.AEDECOD to SU.SUTRT).
+    private static final Map<String, Integer> EXPECTED_REACH = Map.of("ADaM", 251, "SDTM", 678,
             "SEND", 330);
 
     // SEND 6 -> 9 -> 6 on 2026-09-30 (PLAN-rprfdy-offset-tp-join). Phase 4 gave CDISC-SEND-0401/
