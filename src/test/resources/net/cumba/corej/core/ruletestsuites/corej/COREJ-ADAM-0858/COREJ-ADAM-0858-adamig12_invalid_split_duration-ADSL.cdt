@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-ADAM-0858 expect=violation domain=ADSL
+#note "ADaMIG 1.2: rows 1 and 2 store a duration split into parts (TRTDURD 10 with TRTDURM 3; TRTDURD 12 with TRTDURM 5) -> two findings; row 3 states the whole duration in each unit; row 4 sits on the bound 28 x (2 - 1) = 28 and is silent"
+#library-ref standard=adamig version=1-2
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+#define standard=adamig version=1-2
+dataset ADSL structure=ADSL
+col STUDYID type=Char
+col USUBJID type=Char
+col TRTSDT type=Num
+col TRTEDT type=Num
+col TRTDURD type=Num
+col TRTDURM type=Num
+col TRTDURY type=Num
+---
+S1 | S1-001 | 21915 | 22371 | 10 | 3 | 1
+S1 | S1-002 | 21915 | 22082 | 12 | 5 | 
+S1 | S1-003 | 21915 | 22371 | 457 | 15 | 1.25
+S1 | S1-004 | 21915 | 21942 | 28 | 2 | 
+---

@@ -1,0 +1,75 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2299"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when more than one TR record of a subject with the same\
+  \ TRLNKID, TRTESTCD, VISITNUM and TRDTC has TRACPTFL equal to 'Y'."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TR"
+Requirements:
+  Variables:
+    All:
+    - "TRACPTFL:C"
+    - "TRLNKID"
+    - "VISITNUM"
+    - "TRDTC"
+Check:
+  expression: >-
+    TRACPTFL == "Y" and not empty(TRLNKID) and not empty(VISITNUM) and not empty(TRDTC) and not
+    is_unique_set([USUBJID, TRLNKID, TRTESTCD, VISITNUM, TRDTC, TRACPTFL])
+Outcome:
+  Message: "More than one TR record for the same lesion (TRLNKID), test (TRTESTCD),\
+    \ visit (VISITNUM) and scan date (TRDTC) has TRACPTFL = 'Y'; TRACPTFL identifies\
+    \ the one record accepted among the independent assessments made at the same time\
+    \ point."
+Source:
+  Class: "Findings"
+  Domain: "TR"
+  Variable: "TRACPTFL"
+  Plain_Text: "Among a subject's TR records for one lesion (TRLNKID), one test (TRTESTCD),\
+    \ one visit (VISITNUM) and one scan date (TRDTC), at most one carries TRACPTFL\
+    \ = \"Y\": the flag identifies the one assessment accepted among the independent\
+    \ assessments made at that time point."
+  Severity: "Error"
+  Rationale: "The accepted-record flag selects, among the independent assessments\
+    \ made at one time point, the one that counts; two accepted measurements of the\
+    \ same lesion and test from the same scan leave the selection undecided, and any\
+    \ analysis that selects on the flag counts the lesion twice. The time point is\
+    \ the scan: TRDTC is the date of the scan or image, not the date it was read,\
+    \ so independent readers of one image share it, and VISITNUM places it in its\
+    \ visit. Roles: TRACPTFL the SUBJECT, read by a positive leaf (== \"Y\") and gated\
+    \ (verdict 2-2: an absent flag accepts nothing); TRLNKID, VISITNUM and TRDTC KEYs\
+    \ read by positive leaves, gated (R-4.11); USUBJID and TRTESTCD (Required) unique-set\
+    \ KEYs, ungated (R-4.11a)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2299"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2299"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2299"
+        Version: "1"
+      Version: "1.0"

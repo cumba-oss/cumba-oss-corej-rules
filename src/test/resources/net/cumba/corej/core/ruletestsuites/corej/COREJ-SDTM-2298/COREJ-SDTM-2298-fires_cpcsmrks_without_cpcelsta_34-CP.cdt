@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-2298 expect=violation domain=CP
+#note "fires: row 2 carries CPCSMRKS with CPCELSTA empty -> one finding; row 1 carries neither, row 3 both"
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset CP class="FINDINGS" label="Cell Phenotype Findings"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CPSEQ type=Num
+col CPTESTCD type=Char
+col CPTEST type=Char
+col CPCELSTA type=Char
+col CPCSMRKS type=Char
+---
+S1 | CP | S1-001 | 1 | MONS | Monocytes Sub |  | 
+S1 | CP | S1-001 | 2 | MONS | Monocytes Sub |  | Ki67+
+S1 | CP | S1-001 | 3 | MONS | Monocytes Sub | PROLIFERATING | Ki67+
+---

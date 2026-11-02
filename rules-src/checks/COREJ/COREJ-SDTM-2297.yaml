@@ -1,0 +1,57 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2297"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when CPCELSTA is populated and CPCSMRKS is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CP"
+Requirements:
+  Variables:
+    All:
+    - "CPCELSTA"
+Check:
+  expression: >-
+    not empty(CPCELSTA) and empty(CPCSMRKS)
+Outcome:
+  Message: "CPCELSTA is populated but CPCSMRKS is empty; when a cell state is given\
+    \ in CPCELSTA, CPCSMRKS must also be populated with the marker(s) used to define\
+    \ that cell state."
+  Message_Folded: "CPCSMRKS absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: CPCELSTA is populated\
+    \ but CPCSMRKS is empty; when a cell state is given in CPCELSTA, CPCSMRKS must\
+    \ also be populated with the marker(s) used to define that cell state."
+Source:
+  Class: "Findings"
+  Domain: "CP"
+  Variable: "CPCELSTA, CPCSMRKS"
+  Plain_Text: "On a CP record with a cell state (CPCELSTA), the cell state marker\
+    \ string (CPCSMRKS) is populated: the marker string names the marker(s) that operationally\
+    \ define the cell state."
+  Severity: "Error"
+  Rationale: "A cell state with no marker string leaves the measured subpopulation\
+    \ undefined: the marker string is what classifies the cells into that state, and\
+    \ the CP assumptions require both together. The assumption spells the marker variable\
+    \ CPSCMRKS; the CP specification table defines no such variable, and its Cell\
+    \ State Marker String is CPCSMRKS, which the next assumption names correctly,\
+    \ so the requirement is read as binding CPCSMRKS. Walked by reading: in the CP\
+    \ example tables (Examples 2 and 3) every record that carries a CPCELSTA value\
+    \ carries a CPCSMRKS value, and the records without a cell state carry neither.\
+    \ Roles: CPCELSTA a TRIGGER read by a positive leaf, gated (R-4.11); CPCSMRKS\
+    \ the SUBJECT, verdict 2-1, its leaf empty(CPCSMRKS) a live fold trigger — read\
+    \ ungated with Message folded (R-4.11c)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2297"
+        Version: "1"
+      Version: "1.0"

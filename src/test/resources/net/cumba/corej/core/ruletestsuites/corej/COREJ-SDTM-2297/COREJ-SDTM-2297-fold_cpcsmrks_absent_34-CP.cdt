@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-2297 expect=violation domain=CP
+#note "fold: no CPCSMRKS column, CPCELSTA populated on rows 2 and 3 -> one Message_Folded finding (verdict 2-1), anchored at row 2"
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=2 nameOnly=CPCELSTA
+dataset CP class="FINDINGS" label="Cell Phenotype Findings"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CPSEQ type=Num
+col CPTESTCD type=Char
+col CPTEST type=Char
+col CPCELSTA type=Char
+---
+S1 | CP | S1-001 | 1 | MON | Monocytes | 
+S1 | CP | S1-001 | 2 | MONS | Monocytes Sub | PROLIFERATING
+S1 | CP | S1-001 | 3 | MONS | Monocytes Sub | PROLIFERATING
+---

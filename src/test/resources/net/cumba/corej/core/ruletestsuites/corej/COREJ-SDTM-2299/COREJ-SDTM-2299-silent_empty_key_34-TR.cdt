@@ -1,0 +1,26 @@
+#!RuleTest
+#test COREJ-SDTM-2299 expect=noViolation domain=TR
+#note "silent: two accepted records each where TRDTC (rows 1-2), TRLNKID (rows 3-4) or VISITNUM (rows 5-6) is empty: a record with an empty lesion link, visit or scan date is never reported"
+#library-ref standard=sdtmig version=3-4
+dataset TR class="FINDINGS" label="Tumor/Lesion Results"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col TRSEQ type=Num
+col TRLNKID type=Char
+col TRTESTCD type=Char
+col TRTEST type=Char
+col TRORRES type=Char
+col TREVAL type=Char
+col TREVALID type=Char
+col TRACPTFL type=Char
+col VISITNUM type=Num
+col TRDTC type=Char
+---
+S1 | TR | S1-001 | 1 | T01 | LDIAM | Longest Diameter | 21 | INDEPENDENT ASSESSOR | RADIOLOGIST 1 | Y | 20 | 
+S1 | TR | S1-001 | 2 | T01 | LDIAM | Longest Diameter | 23 | INDEPENDENT ASSESSOR | RADIOLOGIST 2 | Y | 20 | 
+S1 | TR | S1-001 | 3 |  | LDIAM | Longest Diameter | 40 | INDEPENDENT ASSESSOR | RADIOLOGIST 1 | Y | 20 | 2020-03-02
+S1 | TR | S1-001 | 4 |  | LDIAM | Longest Diameter | 41 | INDEPENDENT ASSESSOR | RADIOLOGIST 2 | Y | 20 | 2020-03-02
+S1 | TR | S1-001 | 5 | T02 | LDIAM | Longest Diameter | 15 | INDEPENDENT ASSESSOR | RADIOLOGIST 1 | Y |  | 2020-03-02
+S1 | TR | S1-001 | 6 | T02 | LDIAM | Longest Diameter | 16 | INDEPENDENT ASSESSOR | RADIOLOGIST 2 | Y |  | 2020-03-02
+---

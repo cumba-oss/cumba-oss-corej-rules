@@ -1,0 +1,62 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-0858"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when, in ADSL, TRTDURD and TRTDURM are both populated\
+  \ and TRTDURD is less than 28 times one less than TRTDURM, fewer days than the months\
+  \ stated can hold, indicating that the two variables split one duration into parts."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "SUBJECT LEVEL ANALYSIS DATASET"
+Requirements:
+  Variables:
+    All:
+    - "TRTDURD:N"
+    - "TRTDURM:N"
+Check:
+  expression: >-
+    not empty(TRTDURD) and not empty(TRTDURM) and TRTDURD < (28 * (TRTDURM - 1))
+Outcome:
+  Message: "TRTDURD is shorter than the duration in months stated in TRTDURM could\
+    \ be; TRTDURD and TRTDURM each represent the entire treatment duration in their\
+    \ own unit, not the remainder after the larger unit."
+Source:
+  Class: "SUBJECT LEVEL ANALYSIS DATASET"
+  Variable_or_Item: "TRTDURD, TRTDURM"
+  Plain_Text: "Where TRTDURD and TRTDURM are both populated, each states the whole\
+    \ treatment duration in its own unit, so the days are never fewer than the months\
+    \ could hold under any rounding: at least 28 × (TRTDURM − 1)."
+  Severity: "Error"
+  Rationale: "A duration split into its parts (1 year, 3 months and 10 days stored\
+    \ as 1, 3 and 10) reads in each variable as a different treatment length; the\
+    \ guide rules the split out by stating that each variable holds the entire duration.\
+    \ The guide gives no conversion between days and months, so the rule compares\
+    \ no derived value: it fires only where no derivation could produce the pair.\
+    \ A month has at least 28 days, and subtracting one month absorbs any rounding\
+    \ of the month count (rounding up, a ceiling, a count of calendar-month boundaries),\
+    \ so TRTDURM months of treatment always span at least 28 × (TRTDURM − 1) days.\
+    \ Roles: TRTDURD and TRTDURM OPERANDs compared with each other, gated on both\
+    \ sides (R-7.8, verdict 2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0858"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0858"
+        Version: "1"
+      Version: "1.0"
