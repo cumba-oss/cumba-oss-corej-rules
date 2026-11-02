@@ -4,14 +4,17 @@ Core:
   Id: "FDA-SD1021"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when a character variable value has a leading space,\
-  \ contains a carriage return, or consists entirely of a period ('.'), excluding\
-  \ the COVALn and TSVALn variables."
+Description: "Raise an error when a character variable value of a dataset other than\
+  \ a Supplemental Qualifiers dataset has a leading space, contains a carriage return,\
+  \ or consists entirely of a period ('.'), excluding the COVALn and TSVALn variables."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "ALL"
+    Exclude:
+    - "SUPP--"
+    - "SQ--"
 Check:
   expression: >-
     var_type() == "Char" and upper(varname()) !~ /^(COVAL[0-9]*|TSVAL[0-9]*)$/ and value() =~ /^

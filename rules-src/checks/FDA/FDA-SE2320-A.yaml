@@ -1,0 +1,103 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "FDA-SE2320-A"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when TXPARMCD equals 'SLENGTH' but TXVAL is not empty\
+  \ and is not in ISO 8601 format for a time period (e.g. P2W) in the Trial Sets (TX)\
+  \ domain."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TX"
+Requirements:
+  Variables:
+    All:
+    - "--PARMCD"
+Check:
+  expression: >-
+    --PARMCD == "SLENGTH" and not empty(--VAL) and not is_valid_duration(--VAL, negative=false)
+Outcome:
+  Message: "Invalid TXVAL value for SLENGTH in Trial Sets: TXVAL must be an ISO 8601\
+    \ time period (e.g. P2W) or empty when TXPARMCD equals 'SLENGTH'."
+Source_Proposed:
+  Sheet_Issue: "#481"
+  FDA_Validator_Rule_Message: "Invalid --VAL value for SLENGTH"
+  FDA_Validator_Rule_Description: "TXVAL value must be either ISO 8601 format for\
+    \ time period (e.g. P2W) or null, when TXPARMCD='SLENGTH'."
+  Domains: "TX"
+Source:
+  FDA_Validator_Rule_Message: "Invalid --VAL value for SLENGTH"
+  FDA_Validator_Rule_Description: "TSVAL/TXVAL value must be either ISO 8601 format\
+    \ for time period (e.g. P80Y) or null, when TSPARMCD/TXPARMCD='SLENGTH'."
+  Domains: "TS, TX"
+Standards:
+- Organization: "FDA"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "FDA Validator Rules"
+      Rule_Identifier:
+        Id: "SE2320"
+        Version: "1"
+      Version: "1.6"
+    - Origin: "FDA Business Rules"
+      Rule_Identifier:
+        Id: "FDAB011"
+        Version: "1"
+      Version: "1.5"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "FDA Validator Rules"
+      Rule_Identifier:
+        Id: "SE2320"
+        Version: "1"
+      Version: "1.6"
+    - Origin: "FDA Business Rules"
+      Rule_Identifier:
+        Id: "FDAB011"
+        Version: "1"
+      Version: "1.5"
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "FDA Validator Rules"
+      Rule_Identifier:
+        Id: "SE2320"
+        Version: "1"
+      Version: "1.6"
+    - Origin: "FDA Business Rules"
+      Rule_Identifier:
+        Id: "FDAB011"
+        Version: "1"
+      Version: "1.5"
+  - Name: "SENDIG-AR"
+    Version: "1.0"
+    References:
+    - Origin: "FDA Validator Rules"
+      Rule_Identifier:
+        Id: "SE2320"
+        Version: "1"
+      Version: "1.6"
+    - Origin: "FDA Business Rules"
+      Rule_Identifier:
+        Id: "FDAB011"
+        Version: "1"
+      Version: "1.5"
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "FDA Validator Rules"
+      Rule_Identifier:
+        Id: "SE2320"
+        Version: "1"
+      Version: "1.6"
+    - Origin: "FDA Business Rules"
+      Rule_Identifier:
+        Id: "FDAB011"
+        Version: "1"
+      Version: "1.5"

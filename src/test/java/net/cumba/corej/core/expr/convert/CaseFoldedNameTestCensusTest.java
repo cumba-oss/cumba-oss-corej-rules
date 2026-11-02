@@ -141,7 +141,9 @@ class CaseFoldedNameTestCensusTest
     // 2269 (duration dispatch), 2270 (the --DTC suffix test) and COREJ-SEND-3938 (TSVAL series).
     // 167 -> 168 (round 2026-11-01 close fold, BACKLOG L1): COREJ-SDTM-2295 (the COVAL series,
     // one upper(varname()) =~ site).
-    private static final int EXPECTED_FOLDED_RULES = 168; // 121 -> 148, COREJ landing 2026-10-26:
+    // 168 -> 171 (2026-11-02, R-5.25 scope splits): FDA-SD1021-A, PMDA-SD1021-A (the parents'
+    // COVAL / TSVAL name test, one site each) and PMDA-AD0026-A (the population-flag name test).
+    private static final int EXPECTED_FOLDED_RULES = 171; // 121 -> 148, COREJ landing 2026-10-26:
                                                           // +27, all COREJ rules (121 holds
                                                           // without COREJ, gate at cf1f77c8)
 
@@ -165,7 +167,9 @@ class CaseFoldedNameTestCensusTest
     // run).
     // 293 -> 294 (round 2026-11-01 close fold): COREJ-SDTM-2295 (+1 site; folded literals 294 +
     // 330 = 624).
-    private static final int EXPECTED_FOLDED_SITES = 294; // 221 -> 267, COREJ landing 2026-10-26:
+    // 294 -> 297 (2026-11-02, R-5.25 scope splits): +1 site for each of the three rules above
+    // (folded literals 297 + 330 = 627).
+    private static final int EXPECTED_FOLDED_SITES = 297; // 221 -> 267, COREJ landing 2026-10-26:
                                                           // +46 sites, all in COREJ rules
 
     // 2026-10-16 (PLAN-ct-class-exemption-data-rules C9): +4 rules — FDA/PMDA-CT2001 / -CT2002

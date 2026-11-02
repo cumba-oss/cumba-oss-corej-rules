@@ -4,14 +4,15 @@ Core:
   Id: "FDA-SE2320"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when --PARMCD equals 'SLENGTH' (Study Length) but --VAL\
-  \ is not empty and --VAL is not in ISO 8601 format for a time period (e.g. P80Y)\
-  \ in the Trial Summary (TS) or Trial Sets (TX) domain."
+Description: "Raise an error when TSPARMCD equals 'SLENGTH' (Study Length) but TSVAL\
+  \ is not empty and is not in ISO 8601 format for a time period (e.g. P80Y) in the\
+  \ Trial Summary (TS) domain."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "TS"
+    Exclude:
     - "TX"
 Requirements:
   Variables:
@@ -21,8 +22,8 @@ Check:
   expression: >-
     --PARMCD == "SLENGTH" and not empty(--VAL) and not is_valid_duration(--VAL, negative=false)
 Outcome:
-  Message: "Invalid --VAL value for SLENGTH: --VAL must be in ISO 8601 format for\
-    \ a time period (e.g. P80Y) or empty when --PARMCD equals 'SLENGTH'."
+  Message: "Invalid TSVAL value for SLENGTH: TSVAL must be in ISO 8601 format for\
+    \ a time period (e.g. P80Y) or empty when TSPARMCD equals 'SLENGTH'."
 Source:
   FDA_Validator_Rule_Message: "Invalid --VAL value for SLENGTH"
   FDA_Validator_Rule_Description: "TSVAL/TXVAL value must be either ISO 8601 format\

@@ -1,0 +1,80 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-SEND-0319-A"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the collection date/time (LBDTC), the study day\
+  \ (LBDY), and the nominal day (LBNOMDY) are all not populated in a Laboratory Test\
+  \ Results record; when neither LBDTC nor LBDY is collected, LBNOMDY must be populated."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "LB"
+Check:
+  expression: >-
+    empty(--DTC) and empty(--DY) and empty(--NOMDY)
+Outcome:
+  Message: "LBNOMDY is missing even though neither LBDTC nor LBDY is populated."
+  Message_Folded: "LBDTC, LBDY and LBNOMDY absent or not populated in any record of\
+    \ the dataset, and at least one record meets the rest of the condition: LBNOMDY\
+    \ is missing even though neither LBDTC nor LBDY is populated."
+Source_Proposed:
+  Sheet_Issue: "#485"
+  Class: "FND"
+  Domain: "LB"
+  Variable: "--NOMDY"
+  Plain_Text_Explanation: "If --DTC and --DY were not collected, --NOMDY must be populated."
+  Condition: "--DTC = null AND --DY = null"
+  Rule: "--NOMDY ^= null"
+Source:
+  Class: "FND"
+  Domain: "CL, LB"
+  Variable: "--NOMDY"
+  Plain_Text_Explanation: "If --DTC and --DY were not collected, --NOMDY must be populated."
+  Condition: "--DTC = null AND --DY = null"
+  Rule: "--NOMDY ^= null"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SENDIG-GENETOX"
+    Version: "1.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND319"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND319"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND319"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND319"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND319"
+        Version: "1"
+      Version: "5.0"

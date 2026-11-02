@@ -1,0 +1,56 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-CG0570-A"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when Description of Planned Arm (ARM) in Demographics\
+  \ is 'Screen Failure', 'Not Assigned', 'Unplanned Treatment', or 'Not Treated';\
+  \ for such a subject ARM and ARMCD are null (SDTMIG 3.4 section 5.2, ARMNRS)."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "ARM"
+Check:
+  expression: >-
+    upper(ARM) in ["SCREEN FAILURE", "NOT ASSIGNED", "UNPLANNED TREATMENT", "NOT TREATED"]
+Outcome:
+  Message: "ARM in DM cannot be 'Screen Failure', 'Not Assigned', 'Unplanned Treatment',\
+    \ or 'Not Treated'."
+Source_Proposed:
+  Sheet_Issue: "#483"
+  Class: "SPC"
+  Domain: "DM"
+  Variable: "ARM"
+  Rule: "ARM not in ('Screen Failure', 'Not Assigned', 'Unplanned Treatment', 'Not\
+    \ Treated')"
+Source:
+  Class: "TDM, SPC"
+  Domain: "DM, TA, TV"
+  Variable: "ARM"
+  Rule: "ARM not in ('Screen Failure', 'Not Assigned', 'Unplanned Treatment', 'Not\
+    \ Treated')"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0570"
+        Version: "1"
+      Version: "2.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0570"
+        Version: "1"
+      Version: "2.0"

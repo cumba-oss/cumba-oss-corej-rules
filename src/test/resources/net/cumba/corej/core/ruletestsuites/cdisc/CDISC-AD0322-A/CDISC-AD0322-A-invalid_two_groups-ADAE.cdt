@@ -1,0 +1,15 @@
+#!RuleTest
+#test CDISC-AD0322-A expect=violation domain=ADAE
+#note "Occurrence part: within TRTP=DrugA, TRTPG1 takes two values (High, Low) -> both records fire."
+#expectViolationCount 2
+#expectViolationAt row=1 USUBJID=01-701-1015
+#expectViolationAt row=2 USUBJID=01-701-1023
+dataset ADAE class=OCCDS
+col STUDYID type=Char
+col USUBJID type=Char
+col AETERM  type=Char
+col TRTP    type=Char
+col TRTPG1  type=Char
+---
+CDISCPILOT01 | 01-701-1015 | HEADACHE | DrugA | High
+CDISCPILOT01 | 01-701-1023 | NAUSEA   | DrugA | Low

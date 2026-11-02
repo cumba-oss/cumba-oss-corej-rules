@@ -1,0 +1,64 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-CG0154-A"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when Element Code (ETCD) and Description of Element (ELEMENT)\
+  \ do not have a one-to-one relationship within the Subject Elements domain (SE)."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SE"
+Requirements:
+  Variables:
+    All:
+    - "ELEMENT"
+    - "ETCD"
+Check:
+  expression: >-
+    not is_unique_relationship(ETCD, keys=[ELEMENT]) or not is_unique_relationship(ELEMENT,
+    keys=[ETCD])
+Outcome:
+  Message: "ETCD and ELEMENT do not have a one-to-one relationship within SE."
+Source_Proposed:
+  Sheet_Issue: "#484"
+  Class: "SPC"
+  Domain: "SE"
+  Variable: "ETCD"
+  Condition: "ELEMENT present in dataset and ETCD present in dataset"
+  Rule: "ELEMENT and ETCD have a one-to-one relationship"
+Source:
+  Class: "SPC, TDM"
+  Domain: "SE, TA, TE"
+  Variable: "ETCD"
+  Condition: "ELEMENT present in dataset and ETCD present in dataset"
+  Rule: "ELEMENT and ETCD have a one-to-one relationship"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0154"
+        Version: "1"
+      Version: "2.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0154"
+        Version: "1"
+      Version: "2.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0154"
+        Version: "1"
+      Version: "2.0"

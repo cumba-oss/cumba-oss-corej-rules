@@ -57,10 +57,14 @@ import org.jspecify.annotations.Nullable;
  * happens to spell an id is never touched — <em>and</em> {@code Outcome.Output_Variables} —
  * renaming only one side charges the pair a phantom OV divergence (FDA-SD1307's {@code $HLTSUBJI_N}
  * vs PMDA-SD1307's {@code $HLTSUBJI_N_COUNT}).</li>
- * <li><strong>Sort {@code and}/{@code or} operand lists.</strong> Safe because the engine does not
- * short-circuit a conjunction into a different verdict: every operand is evaluated and combined.
- * R-7.8's "guard placed first" is therefore a readability SHOULD, not an execution requirement.
- * <b>If the engine ever starts short-circuiting, this step becomes unsound.</b></li>
+ * <li><strong>Sort {@code and}/{@code or} operand lists.</strong> The engine does short-circuit:
+ * {@code ExprCompiler.compileAnd} stops once the running row mask is empty and {@code compileOr}
+ * once every row is set, and a part skipped that way neither raises its ERROR nor reads a lazy
+ * binding only it reads. The findings themselves do not depend on the order, so the sort is sound
+ * for the comparison this key serves <em>where no operand can raise an ERROR</em>; with such an
+ * operand, the order decides whether the ERROR is raised, and two rules that differ only in that
+ * order are not interchangeable. R-7.8's "guard placed first" therefore matters for an erroring
+ * operand and is a readability SHOULD otherwise.</li>
  * <li><strong>Flatten nested conjunctions / disjunctions and collapse singletons</strong>
  * ({@code a and (b and c)} ⇒ {@code a and b and c}), applied to the <em>base</em> L1 — not only the
  * guard-stripped variant. Otherwise a grouping-only difference lands in the logic bucket and is

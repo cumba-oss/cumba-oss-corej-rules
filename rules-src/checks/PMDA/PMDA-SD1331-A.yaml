@@ -1,0 +1,124 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "PMDA-SD1331-A"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the Start Date/Time of an intervention or exposure\
+  \ (--STDTC) in an Interventions class domain is after the Date/Time of Collection\
+  \ (--DTC)."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "INTERVENTIONS"
+  Domains:
+    Exclude:
+    - "BE"
+Requirements:
+  Variables:
+    All:
+    - "--DTC"
+Check:
+  expression: >-
+    not empty(--STDTC) and not empty(--DTC) and date(--STDTC) > date(--DTC)
+Outcome:
+  Message: "--STDTC of the intervention is after --DTC"
+Source_Proposed:
+  Sheet_Issue: "#478"
+  Message: "--STDTC is after --DTC"
+  Description: "Start Date/Time of Exposure or Intervention (--STDTC) must be less\
+    \ or equal to Date/Time of Collection (--DTC)."
+  Domains: "INTERVENTIONS"
+  Severity: "Error"
+Source:
+  Message: "--STDTC is after --DTC"
+  Description: "Start Date/Time of Event, Exposure (--STDTC) must be less or equal\
+    \ to Date/Time of Collection(--DTC)."
+  Domains: "INTERVENTIONS, EVENTS (-BE)"
+  Severity: "Error"
+Standards:
+- Organization: "PMDA"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "PMDA Validation Rules"
+      Rule_Identifier:
+        Id: "SD1331"
+        Version: "1"
+      Version: "6.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "PMDA Validation Rules"
+      Rule_Identifier:
+        Id: "SD1331"
+        Version: "1"
+      Version: "6.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "PMDA Validation Rules"
+      Rule_Identifier:
+        Id: "SD1331"
+        Version: "1"
+      Version: "6.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "PMDA Validation Rules"
+      Rule_Identifier:
+        Id: "SD1331"
+        Version: "1"
+      Version: "6.0"
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "PMDA Validation Rules"
+      Rule_Identifier:
+        Id: "SD1331"
+        Version: "1"
+      Version: "6.0"
+- Organization: "FDA"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "FDA Validator Rules"
+      Rule_Identifier:
+        Id: "SD1331"
+        Version: "1"
+      Version: "1.6"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "FDA Validator Rules"
+      Rule_Identifier:
+        Id: "SD1331"
+        Version: "1"
+      Version: "1.6"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "FDA Validator Rules"
+      Rule_Identifier:
+        Id: "SD1331"
+        Version: "1"
+      Version: "1.6"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "FDA Validator Rules"
+      Rule_Identifier:
+        Id: "SD1331"
+        Version: "1"
+      Version: "1.6"
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "FDA Validator Rules"
+      Rule_Identifier:
+        Id: "SD1331"
+        Version: "1"
+      Version: "1.6"
