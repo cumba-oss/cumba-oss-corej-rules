@@ -1,0 +1,13 @@
+#!RuleTest
+#test CDISC-SEND-0129.1 expect=noViolation domain=SE
+#note "SESTDTC's variable-level origin is Derived, with no variable-level method or comment; at the value level ETCD=SCREEN carries a method and ETCD=TRT a comment (no method). Every value is explained - by a method or in the Comments column (SE Assumption 3) - so the variable-level branch reports nothing either: var_vlm_origin_types_unexplained answers [] over a value list that resolves. Sensitivity: var_vlm_has_method and var_vlm_has_comment (every entry) both answer false here, so a rule reading only those reports one finding."
+#library standard=sendig version=3-1-1
+#define-xml CDISC-SEND-0129.1-var-derived-vlm-mixed-method-comment-define.xml
+dataset SE
+col STUDYID  type=Char
+col USUBJID  type=Char
+col ETCD     type=Char
+col SESTDTC  type=Char
+---
+S1 | S1-001 | SCREEN | 2026-01-01
+S1 | S1-001 | TRT | 2026-01-08

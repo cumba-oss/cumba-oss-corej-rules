@@ -9,22 +9,17 @@ Description: "Raise an error when the SESTDTC variable is populated (not blank o
   \ version; the SENDIG terms DERIVED and OTHER are not collected, and NOT AVAILABLE,\
   \ like the Define-XML 2.1 term Not Available, owes no method) but has neither a\
   \ comment (SENDIG SE Assumption 3: explained in the Comments column of the data\
-  \ definition file) nor a derivation Method, at the variable level or, when the variable\
-  \ level carries no origin, for a value-level entry without a method."
-Executability: "Partially Executable - Possible Overreporting"
+  \ definition file) nor a derivation Method, at the variable level (unless every\
+  \ entry of its value list carries one or the other) or, when the variable level\
+  \ carries no origin, for a value-level entry that carries neither."
+Executability: "Partially Executable - Possible Underreporting"
 ExecutabilityHint:
   Category: "partially executable"
-  Detail: "Over-reports a value list that mixes method-explained and comment-explained\
-    \ entries: var_vlm_has_comment and var_vlm_has_method each need EVERY entry, and\
-    \ var_vlm_origin_types_without_method counts a comment-only entry as unexplained,\
-    \ so a value list whose entries are each explained by one or the other still reports\
-    \ (pinned by the invalid_vlm_mixed_method_comment_documented_overreport scenario).\
-    \ It also under-reports: a comment is accepted by its presence alone, whether\
-    \ or not it explains how the start date/time was inferred (SE Assumption 3). A\
-    \ per-entry accessor (origins with neither method nor comment) is an engine item\
-    \ (PLAN-feature-engine-language); it removes the over-report only, so with it\
-    \ the rule becomes Partially Executable - Possible Underreporting (the presence-only\
-    \ comment acceptance stays) (PACK K rule round batch-2 review M1 / L5, 2026-11-01)."
+  Detail: "Under-reports: a comment is accepted by its presence alone, whether or\
+    \ not it explains how the start date/time was inferred (SE Assumption 3). A value\
+    \ list explains the variable when each of its entries carries a method or a comment\
+    \ (var_vlm_origin_types_unexplained), so a list mixing method- and comment-explained\
+    \ entries reports nothing."
 Scope:
   Domains:
     Include:
@@ -37,10 +32,11 @@ Check:
   expression: >-
     equalsIgnoreCase(varname(), "SESTDTC") and not empty(var_name("DEFINE")) and not
     var_is_empty(varname()) and var_has_method("DEFINE") == false and var_has_comment("DEFINE") ==
-    false and var_vlm_has_comment("DEFINE") != true and (not empty(var_origin_type("DEFINE")) and
-    var_origin_type("DEFINE") not in ["Collected", "CRF", "eDT", "COLLECTED", "NOT AVAILABLE",
-    "Not Available"] and var_vlm_has_method("DEFINE") != true or empty(var_origin_type("DEFINE"))
-    and not contains_all($method_not_owed, var_vlm_origin_types_without_method("DEFINE")))
+    false and (not empty(var_origin_type("DEFINE")) and var_origin_type("DEFINE") not in
+    ["Collected", "CRF", "eDT", "COLLECTED", "NOT AVAILABLE", "Not Available"] and
+    (count(var_vlm_origin_types("DEFINE")) == 0 or count(var_vlm_origin_types_unexplained("DEFINE"))
+    > 0) or empty(var_origin_type("DEFINE")) and not contains_all($method_not_owed,
+    var_vlm_origin_types_unexplained("DEFINE")))
 Outcome:
   Message: "SESTDTC has neither a comment nor a method explaining how the Element\
     \ start date/time was determined in the Define-XML document."
