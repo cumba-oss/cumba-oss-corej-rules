@@ -5827,6 +5827,61 @@ missing arguments give the plain missing). `%d` / `%x` of a value that is not a 
 or text) yields the plain missing — never a truncated `1`, unlike the `${APERIOD:%02d}` template,
 which keeps its truncation — and so does a negative value at `%x` (no two's complement).
 
+### put
+
+`put(x, format)` → **text**
+
+Formats one value with one `printf` conversion, always in the root locale — named after SAS's `PUT`,
+with `printf`'s vocabulary for now: `%s %d %f %e %x` with the flags `0 - + space`, a width and a
+precision (`"%05.1f"`, `"%3d"`, `"%-8s"`). It is `printf(format, x)` for exactly one conversion: the
+format holds that conversion and **no other text** — compose text with [`printf`](#printf) or
+`concat`. `%s` renders the cell's own text (as [`str`](#str)). Over a list `x` it formats each element.
+
+| parameter | type | required | description |
+|---|---|---|---|
+| `x` | any | yes | The value |
+| `format` | string | yes | One conversion — a string literal |
+
+**Example**
+
+```yaml
+expression: 'put(APERIOD, "%02d") == "01"'
+```
+
+⛔ **Load errors.** A computed format; any other conversion (`%n`, `%t…`, `%1$s`); no conversion, two
+or more, or text around the one (`"Visit %d"`, `"%d%%"`); a string literal at a numeric conversion and
+a written number that is not whole at `%d` / `%x` (`printf`'s rules) fail the rule at load.
+
+**Missing and empty** — A missing `x` makes the result **that missing value**. A value the conversion
+cannot take — at `%d` / `%x` a number that is not whole, at any numeric conversion a text value (a
+text `"3"` included: write `put(num(X), "%d")`), a negative value at `%x` — yields the plain missing,
+never a truncated number. Comparisons stay true or false: `put(X, "%d") == "3"` is false on such a row
+and `!=` is **true** — guard with `not empty(put(X, "%d"))` where `!=` is meant.
+
+### putn
+
+`putn(x, format)` → **text**
+
+[`put`](#put) for **numeric values only** (SAS's `PUTN`): the format is one **numeric** conversion
+(`%d %f %e %x`), and a text value — a text cell, even numeric text such as `"3"` — yields the plain
+missing; write `putn(num(X), "%d")` for a text column holding numbers.
+
+| parameter | type | required | description |
+|---|---|---|---|
+| `x` | number | yes | The value |
+| `format` | string | yes | One numeric conversion — a string literal |
+
+**Example**
+
+```yaml
+expression: 'putn(AVAL, "%.1f") == "12.5"'
+```
+
+⛔ **Load errors.** As [`put`](#put), and `%s` (*"putn takes a numeric format (%d %f %e %x) — for text
+use put"*) and a string literal value (`putn("3", "%d")`).
+
+**Missing and empty** — As [`put`](#put).
+
 ### str
 
 `str(x)` → **text**
