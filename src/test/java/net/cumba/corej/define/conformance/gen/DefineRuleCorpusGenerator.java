@@ -16,6 +16,7 @@ import java.util.Map;
 import java.util.SequencedMap;
 import java.util.TreeSet;
 import net.cumba.corej.core.CorpusPaths;
+import net.cumba.corej.core.expr.convert.CorpusLicense;
 import net.cumba.corej.define.conformance.rule.ConformanceRule;
 import net.cumba.corej.define.conformance.rule.DefineRulePackage;
 import net.cumba.corej.define.conformance.rule.DefineRulePackageManifest;
@@ -84,6 +85,9 @@ public final class DefineRuleCorpusGenerator
     /** The authored source, module-relative. */
     public static final Path SOURCE = Path.of("rules-define-src", "checks");
 
+    /** The licence file of the Define-XML corpus, copied into the generated tree. */
+    public static final Path LICENSE = Path.of("rules-define-src", "LICENSE");
+
     private DefineRuleCorpusGenerator()
     {
     }
@@ -125,6 +129,7 @@ public final class DefineRuleCorpusGenerator
         }
         Files.writeString(target.resolve(DefineRulePackageManifest.FILE_NAME), result.manifest(),
                 StandardCharsets.UTF_8);
+        CorpusLicense.copyFile(LICENSE, target);
         System.out.println(
                 "[define-gen] " + result.files().size() + " package(s), " + result.placements()
                         + " placements from " + result.sourceCount() + " authored rules");
@@ -204,8 +209,10 @@ public final class DefineRuleCorpusGenerator
             entries.add(new DefineRulePackageManifest.Entry(name, key.family(), key.version(),
                     bucket.getValue().size()));
         }
-        String manifest = mapper.writeValueAsString(
-                new DefineRulePackageManifest("rules-define-src", entries)) + "\n";
+        // the licence section rides on the manifest only — never in a package, which every
+        // engine reads strictly (CorpusLicense)
+        String manifest = CorpusLicense.withLicense(mapper.writeValueAsString(
+                new DefineRulePackageManifest("rules-define-src", entries)) + "\n");
         return new Result(files, manifest, aAuthored.size(), placements);
     }
 

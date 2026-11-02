@@ -37,14 +37,15 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>
  * Per check file it (1) parses the YAML to a tree — <b>dropping comments, and dropping them
- * SILENTLY</b>, which is the agreed behaviour since the rationale lives in the
- * {@code documentation/} prose (⚠ read the comment paragraph below before any corpus-wide run: the
- * agreement has been broken once, and the tool ate the comment without a word); (2) reorders the
- * <strong>top-level</strong> keys into {@link #TOP_ORDER} (any unknown key is placed just before
- * {@code Source}, sorted among the other unknowns, and a drift warning is printed naming it; a
- * straggler {@code Original_*} key is dropped with a warning); (3) preserves every nested object's
- * key order and <em>all</em> array element order exactly; (4) re-emits with the same Jackson YAML
- * writer as {@code RuleStorageSplitter} (deleted in wave 33) /
+ * SILENTLY</b> (all but the licence header, {@link RuleFileHeader}: kept verbatim, written back
+ * where a file lacks it, never counted as a comment), which is the agreed behaviour since the
+ * rationale lives in the {@code documentation/} prose (⚠ read the comment paragraph below before
+ * any corpus-wide run: the agreement has been broken once, and the tool ate the comment without a
+ * word); (2) reorders the <strong>top-level</strong> keys into {@link #TOP_ORDER} (any unknown key
+ * is placed just before {@code Source}, sorted among the other unknowns, and a drift warning is
+ * printed naming it; a straggler {@code Original_*} key is dropped with a warning); (3) preserves
+ * every nested object's key order and <em>all</em> array element order exactly; (4) re-emits with
+ * the same Jackson YAML writer as {@code RuleStorageSplitter} (deleted in wave 33) /
  * {@link OriginalTextBackfill#YAML_WRITE} (double-quoted, folded, no doc-start marker) and a single
  * trailing newline, which recursively normalises quoting and line breaks.
  * </p>
@@ -304,7 +305,10 @@ public final class RuleCanonicalizer
         for (Path file : files)
         {
             String text = Files.readString(file, StandardCharsets.UTF_8);
-            if (hasComment(text))
+            // The licence header (RuleFileHeader) is the one comment a check file keeps: it is
+            // neither counted here nor dropped below — the canonical file is header + body.
+            String body = RuleFileHeader.body(text);
+            if (hasComment(body))
             {
                 comments++;
                 // ⚠⚠ NAMED, never only counted. The rewrite below deletes a YAML comment without
@@ -321,7 +325,7 @@ public final class RuleCanonicalizer
             String canonical;
             try
             {
-                canonical = canonicalize(text, warnings, unknownKeys);
+                canonical = RuleFileHeader.withHeader(canonicalize(body, warnings, unknownKeys));
             }
             catch (RoundTripException e)
             {
@@ -384,6 +388,12 @@ public final class RuleCanonicalizer
     static String canonicalize(String text, List<String> warnings, Set<String> unknownKeys,
             UnaryOperator<String> reprinter)
     {
+        if (RuleFileHeader.hasHeader(text))
+        {
+            // the licence header is kept verbatim, never parsed or re-emitted as a comment
+            return RuleFileHeader.HEADER
+                    + canonicalize(RuleFileHeader.body(text), warnings, unknownKeys, reprinter);
+        }
         JsonNode root;
         try
         {

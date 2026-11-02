@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Stream;
+import net.cumba.corej.core.expr.convert.CorpusLicense;
 import net.cumba.corej.define.conformance.rule.DefineRulePackageManifest;
 import net.cumba.corej.define.conformance.rule.RuleRepository;
 import org.junit.jupiter.api.Test;
@@ -71,6 +72,7 @@ class DefineRuleCorpusRoundTripTest
 
         Set<String> expected = new TreeSet<>(result.files().keySet());
         expected.add(DefineRulePackageManifest.FILE_NAME);
+        expected.add(CorpusLicense.FILE);
 
         Set<String> onDisk = new TreeSet<>();
         try (Stream<Path> files = Files.list(DefineRuleCorpusGenerator.target()))

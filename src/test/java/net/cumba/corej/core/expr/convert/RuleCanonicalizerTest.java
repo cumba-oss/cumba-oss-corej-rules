@@ -606,13 +606,47 @@ class RuleCanonicalizerTest
                   Id: "CORE-1"
                 Standards: []
                 """);
-        // Already-canonical file (Core then Standards, quoted, trailing newline).
-        writeCheck(checks, "CORE-2", "Core:\n  Id: \"CORE-2\"\nStandards: []\n");
+        // Already-canonical file (the licence header, Core then Standards, quoted, trailing
+        // newline).
+        writeCheck(checks, "CORE-2",
+                RuleFileHeader.HEADER + "Core:\n  Id: \"CORE-2\"\nStandards: []\n");
 
         Result r = RuleCanonicalizer.run(checks, true);
         assertEquals(2, r.files());
-        assertEquals(1, r.comments(), "one file had a comment");
+        assertEquals(1, r.comments(), "one file had a comment; the licence header is not one");
         assertEquals(1, r.changed(), "only the commented/uncanonical file differs");
+    }
+
+
+    /**
+     * The licence header ({@link RuleFileHeader}) is the one comment a file walk keeps: written
+     * back where it is missing, kept verbatim where present, never counted, never doubled; any
+     * other comment is still dropped and counted.
+     */
+    @Test
+    void runKeepsOrWritesBackTheLicenseHeader(@TempDir Path dir) throws IOException
+    {
+        Path checks = dir.resolve("checks");
+        String body = "Core:\n  Id: \"CORE-3\"\nStandards: []\n";
+        writeCheck(checks, "CORE-3", body);
+        writeCheck(checks, "CORE-4", RuleFileHeader.HEADER + "# rationale\n" + body);
+
+        Result check = RuleCanonicalizer.run(checks, true);
+        assertEquals(2, check.changed(), "a missing header and a free comment are non-canonical");
+        assertEquals(1, check.comments(), "only the free comment counts");
+
+        RuleCanonicalizer.run(checks, false);
+        String expected = RuleFileHeader.HEADER + body;
+        assertEquals(expected, Files.readString(checks.resolve("CORE").resolve("CORE-3.yaml"),
+                StandardCharsets.UTF_8));
+        assertEquals(expected, Files.readString(checks.resolve("CORE").resolve("CORE-4.yaml"),
+                StandardCharsets.UTF_8));
+        Result again = RuleCanonicalizer.run(checks, true);
+        assertEquals(0, again.changed(), "idempotent");
+        assertEquals(0, again.comments());
+        assertEquals(expected,
+                RuleCanonicalizer.canonicalize(expected, new ArrayList<>(), new LinkedHashSet<>()),
+                "the string form keeps a present header verbatim");
     }
 
     // ---- D27: expression-form Check block layout --------------------------

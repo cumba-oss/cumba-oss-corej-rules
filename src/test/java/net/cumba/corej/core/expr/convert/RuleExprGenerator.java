@@ -146,6 +146,9 @@ public final class RuleExprGenerator
         // family/standard/version from the manifest and never by parsing file names.
         // RulePackageManifest.writeTo is the canonical serialisation.
         manifest.writeTo(exprDir);
+        // The licence section rides on the manifest only (CorpusLicense): injected into the
+        // written file, never a component of the lenient manifest record, which would drop it.
+        CorpusLicense.addTo(exprDir.resolve(RulePackageManifest.FILE_NAME));
         // Retire the stale legacy text manifest (D7): the typed packages.json replaces it.
         Files.deleteIfExists(exprDir.resolve("packages.txt"));
         // Prune any package no longer in the corpus (e.g. the pre-split

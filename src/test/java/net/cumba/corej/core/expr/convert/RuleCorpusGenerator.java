@@ -69,6 +69,9 @@ import net.cumba.corej.core.expr.convert.RuleStorageAssembler.Triple;
 public final class RuleCorpusGenerator
 {
 
+    /** The licence file of the data corpus, copied into both generated trees. */
+    static final Path LICENSE = Path.of("rules-src", "LICENSE");
+
     private RuleCorpusGenerator()
     {
     }
@@ -167,6 +170,9 @@ public final class RuleCorpusGenerator
         RulePackageManifest releaseManifest = new RulePackageManifest("rules-src", releaseEntries);
         ConversionReport releaseReport = RuleExprGenerator.generate(releaseShaped, releaseManifest,
                 releaseDir);
+        // the licence file ships beside every generated manifest
+        CorpusLicense.copyFile(LICENSE, outputDir);
+        CorpusLicense.copyFile(LICENSE, releaseDir);
         System.out.printf(Locale.ROOT, "[release] %s%n", releaseReport);
     }
 
