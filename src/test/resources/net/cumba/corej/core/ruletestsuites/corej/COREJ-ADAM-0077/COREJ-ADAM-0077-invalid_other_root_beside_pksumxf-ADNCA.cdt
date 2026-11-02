@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-ADAM-0077 expect=violation domain=ADNCA
+# 2026-11-02 hand case (ADaMIG 1.3 leg): the PKSUMXFN exclusion takes only that root - PKSUMXFN with PKSUMXF is silent here (COREJ-ADAM-0860 checks it), while ANL01FN without ANL01FL is still reported: one dataset finding
+#library-ref standard=adamig version=1-3
+#expectViolationCount 1
+#define standard=adamig version=1-3
+dataset ADNCA structure=BDS subclass=NCA
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL type=Num
+col NFRLT type=Num
+col AFRLT type=Num
+col PKSUMXF type=Char
+col PKSUMXFN type=Num
+col ANL01FN type=Num
+---
+S1 | S1-001 | CONC | 11 | 0 | 0.5 | Y | 1 | 1
+S1 | S1-002 | CONC | 12 | 0 | 0.5 |  |  | 
+---
