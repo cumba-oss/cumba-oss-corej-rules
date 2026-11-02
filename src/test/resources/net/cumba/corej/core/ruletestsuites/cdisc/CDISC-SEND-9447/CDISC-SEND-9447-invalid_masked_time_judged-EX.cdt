@@ -1,0 +1,20 @@
+#!RuleTest
+#test CDISC-SEND-9447 expect=violation domain=EX
+#note "PLAN-iso-masked-date-bounds MB7 / MB8, the SEND twin of CDISC-CG9709's scenario: a value with an omitted hour or minute (SENDIG 3.1.1 section 4.4.2 p.29) is placed by the hull of its possible instants, so the pair is judged against the duration hull [lower(end) - upper(start), upper(end) - lower(start)]. Row 1: 08:00:00 to 2020-01-01T13:-:17 (an unknown minute, [13:00:17, 13:59:17]) - [PT5H17S, PT5H59M17S], never PT3H -> finding. Row 2: 2020-01-01T-:15 (an unknown hour, [00:15:00, 23:15:59]) to 10:00:00 the same day - the hull [-PT13H15M59S, PT9H45M] holds PT3H -> silent. Row 3: the same unknown hour to 10:00:00 the next day - [PT10H44M1S, PT33H45M], never PT3H -> finding. Red first in the engine, same check: cumba-corej IsoMaskedDateRuleTest.cg9709Guard (the rule's check verbatim through RuleRunner) was red at ae42d784 - under IV3 (a) the masked values had no hull and the earliest_possible guard excluded every row - and is green at b569e8e1."
+#library standard=sendig version=3-1-1
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=3
+dataset EX class=INTERVENTIONS label="Exposure"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col EXSEQ    type=Num  label="Sequence Number"
+col EXTRT    type=Char label="Name of Actual Treatment"
+col EXSTDTC  type=Char label="Start Date/Time of Treatment"
+col EXENDTC  type=Char label="End Date/Time of Treatment"
+col EXDUR    type=Char label="Duration of Treatment"
+---
+S1 | EX | S1-001 | 1 | DRUG X | 2020-01-01T08:00:00 | 2020-01-01T13:-:17  | PT3H
+S1 | EX | S1-001 | 2 | DRUG X | 2020-01-01T-:15     | 2020-01-01T10:00:00 | PT3H
+S1 | EX | S1-001 | 3 | DRUG X | 2020-01-01T-:15     | 2020-01-02T10:00:00 | PT3H

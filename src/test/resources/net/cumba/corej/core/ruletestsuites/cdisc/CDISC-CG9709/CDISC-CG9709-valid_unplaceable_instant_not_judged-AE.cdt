@@ -1,6 +1,6 @@
 #!RuleTest
 #test CDISC-CG9709 expect=noViolation domain=AE
-#note "PLAN-invalid-date-iso-forms IV5 (a): a start or end that is a valid ISO 8601 value but cannot be placed on the calendar is not judged - the rule's intent is 'both instants are on the calendar', and reporting an IG-correct value is the false positive the plan removes. Row 1: an unknown hour (SDTMIG 3.4 section 4.4.3 p.40 row 2) as the start. Row 2: an unknown minute (row 3) as the end. Row 3: a start/duration interval (section 4.4.3.2 p.41) as the start. Row 4: the unknown date (row 6) as the start. Each row's AEDUR disagrees with every placement of the pair, so a guard that let the row through WOULD fire. Row 5 is the planted non-vacuity control: both instants placeable and AEDUR agreeing (silent under either guard). Red first, measured 2026-10-24 at cumba-corej 59c7bdfc with the pre-IV5 guard (is_valid_date and =~ /T/ only): rows 1-4 fired - duration_between answers the missing value for an unplaceable instant and != fires against it; with the earliest_possible guards none does."
+#note "PLAN-invalid-date-iso-forms IV5 (a), as narrowed by PLAN-iso-masked-date-bounds: a start or end that is a valid ISO 8601 value but has no position on the calendar is not judged - the rule's intent is 'both instants are on the calendar'. Row 1: a start/duration interval (SDTMIG 3.4 section 4.4.3.2 p.41) as the start - it keeps no hull (MB9). Row 2: the unknown date (section 4.4.2 p.40 row 6) as the start - no year, no hull (MB2, D26). Each row's AEDUR disagrees with every placement of the pair, so a guard that let the row through WOULD fire. Row 3 is the planted non-vacuity control: both instants placeable and AEDUR agreeing (silent under either guard). The omitted hour and minute (rows 2 and 3 of the section 4.4.2 table) have a hull since PLAN-iso-masked-date-bounds and are judged: CDISC-CG9709-invalid_masked_time_judged-AE."
 #library standard=sdtmig version=3-4
 dataset AE class=EVENTS label="Adverse Events"
 col STUDYID  type=Char label="Study Identifier"
@@ -12,8 +12,6 @@ col AESTDTC  type=Char label="Start Date/Time of Adverse Event"
 col AEENDTC  type=Char label="End Date/Time of Adverse Event"
 col AEDUR    type=Char label="Duration of Adverse Event"
 ---
-S1 | AE | S1-001 | 1 | HEADACHE | 2020-03-01T-:15       | 2020-03-01T11:45 | PT2H
-S1 | AE | S1-001 | 2 | HEADACHE | 2020-03-01T09:15      | 2020-03-01T13:-:17 | PT2H
-S1 | AE | S1-001 | 3 | HEADACHE | 2020-03-01T09:15/PT2H | 2020-03-01T11:45 | PT1H
-S1 | AE | S1-001 | 4 | HEADACHE | -----T07:15           | 2020-03-01T11:45 | PT2H
-S1 | AE | S1-001 | 5 | HEADACHE | 2020-03-02T09:15      | 2020-03-02T11:45 | PT2H30M
+S1 | AE | S1-001 | 1 | HEADACHE | 2020-03-01T09:15/PT2H | 2020-03-01T11:45 | PT1H
+S1 | AE | S1-001 | 2 | HEADACHE | -----T07:15           | 2020-03-01T11:45 | PT2H
+S1 | AE | S1-001 | 3 | HEADACHE | 2020-03-02T09:15      | 2020-03-02T11:45 | PT2H30M
