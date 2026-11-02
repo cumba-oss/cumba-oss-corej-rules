@@ -1,0 +1,28 @@
+#!RuleTest
+#test COREJ-SDTM-2299 expect=violation domain=TR
+#note "fires (SDTMIG 3.4): lesion T01, LDIAM, visit 20, scan date 2020-03-02, both reads by CT SCAN flagged accepted -> rows 1 and 2 reported; the twin of -silent_ct_and_mri_same_date with one method"
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset TR class="FINDINGS" label="Tumor/Lesion Results"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col TRSEQ type=Num
+col TRLNKID type=Char
+col TRTESTCD type=Char
+col TRTEST type=Char
+col TRORRES type=Char
+col TREVAL type=Char
+col TREVALID type=Char
+col TRACPTFL type=Char
+col VISITNUM type=Num
+col TRDTC type=Char
+col TRMETHOD type=Char
+---
+S1 | TR | S1-001 | 1 | T01 | LDIAM | Longest Diameter | 21 | INDEPENDENT ASSESSOR | RADIOLOGIST 1 | Y | 20 | 2020-03-02 | CT SCAN
+S1 | TR | S1-001 | 2 | T01 | LDIAM | Longest Diameter | 23 | INDEPENDENT ASSESSOR | RADIOLOGIST 2 | Y | 20 | 2020-03-02 | CT SCAN
+S1 | TR | S1-001 | 3 | T01 | LDIAM | Longest Diameter | 19 | INDEPENDENT ASSESSOR | RADIOLOGIST 1 | Y | 30 | 2020-05-04 | CT SCAN
+S1 | TR | S1-001 | 4 | T01 | LDIAM | Longest Diameter | 20 | INDEPENDENT ASSESSOR | ADJUDICATOR | N | 30 | 2020-05-04 | CT SCAN
+---

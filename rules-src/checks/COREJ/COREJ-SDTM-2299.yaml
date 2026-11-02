@@ -5,7 +5,7 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise an error when more than one TR record of a subject with the same\
-  \ TRLNKID, TRTESTCD, VISITNUM and TRDTC has TRACPTFL equal to 'Y'."
+  \ TRLNKID, TRTESTCD, TRMETHOD, VISITNUM and TRDTC has TRACPTFL equal to 'Y'."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -21,20 +21,20 @@ Requirements:
 Check:
   expression: >-
     TRACPTFL == "Y" and not empty(TRLNKID) and not empty(VISITNUM) and not empty(TRDTC) and not
-    is_unique_set([USUBJID, TRLNKID, TRTESTCD, VISITNUM, TRDTC, TRACPTFL])
+    is_unique_set([USUBJID, TRLNKID, TRTESTCD, TRMETHOD, VISITNUM, TRDTC, TRACPTFL])
 Outcome:
   Message: "More than one TR record for the same lesion (TRLNKID), test (TRTESTCD),\
-    \ visit (VISITNUM) and scan date (TRDTC) has TRACPTFL = 'Y'; TRACPTFL identifies\
-    \ the one record accepted among the independent assessments made at the same time\
-    \ point."
+    \ method (TRMETHOD), visit (VISITNUM) and scan date (TRDTC) has TRACPTFL = 'Y';\
+    \ TRACPTFL identifies the one record accepted among the independent assessments\
+    \ made at the same time point."
 Source:
   Class: "Findings"
   Domain: "TR"
   Variable: "TRACPTFL"
   Plain_Text: "Among a subject's TR records for one lesion (TRLNKID), one test (TRTESTCD),\
-    \ one visit (VISITNUM) and one scan date (TRDTC), at most one carries TRACPTFL\
-    \ = \"Y\": the flag identifies the one assessment accepted among the independent\
-    \ assessments made at that time point."
+    \ one method (TRMETHOD), one visit (VISITNUM) and one scan date (TRDTC), at most\
+    \ one carries TRACPTFL = \"Y\": the flag identifies the one assessment accepted\
+    \ among the independent assessments made at that time point."
   Severity: "Error"
   Rationale: "The accepted-record flag selects, among the independent assessments\
     \ made at one time point, the one that counts; two accepted measurements of the\
