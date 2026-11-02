@@ -73,6 +73,10 @@ VISITNUM in [1, 2, 3]             # numeric expected
 A mixed list, or a set computed at run time, states nothing and is not type-gated. A computed probe meets a literal
 list as its `==` disjunction does: `coalesce(CHARVAR, "x") in [10, 20]` is an ERROR; a probe with a type of its own
 (`num(…)`, arithmetic) or a list of `date("…")` members is judged by its own family, as `==` would.
+Two answers of a temporal membership follow from that: a mixed pair — a number against an ISO-date member, or
+the reverse — is a member for `in`, as its `==` fires, and `not in` fires on it too, as its `!=` fires (`not in` is
+the conjunction of `!=` over the members, not the negation of `in`); and a missing member is a member by identity,
+as `==` says, so a missing probe is `in` a set that holds one.
 
 ## Numbers
 

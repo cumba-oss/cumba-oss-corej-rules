@@ -1068,8 +1068,14 @@ variable, so both `#library-ref` scenarios skipped on every run
    it), then each extra product in order; the first one the store lacks stops the scenario,
    and the message names that product.
 3. **After the rule ran** (`ScenarioRunner.judge`, `REF_NOT_EXECUTED`): the provider was built
-   but the rule reported `SKIPPED` (not applied to an `expect=skipped` scenario, whose skip is the
-   contract under test); a rule that ERRORED is judged, not skipped.
+   but the rule reported `SKIPPED` **because the store could not serve what it asked**
+   (`SkipReason.storeUnservable()`, the engine's `STORE_UNSERVABLE` cause: no Library metadata, a
+   Library that could not be consulted, a store that answered nothing for a resolved question) —
+   only that skip becomes `REF_NOT_EXECUTED` (not applied to an `expect=skipped` scenario, whose skip
+   is the contract under test). A rule SKIPPED by its own gates — its `Requirements`, its
+   precondition, its levels, an expansion, a Library read whose input resolved nothing to ask — ran
+   on data the store served and is **judged**: an `expect=violation` / `noViolation` scenario fails,
+   naming the gate (`PLAN-engine-limits-unowned` EL-R1). A rule that ERRORED is judged, not skipped.
 
 A **missing CT package is neither**: the store factory substitutes an empty package for it (a
 `WARNING` in the log; an ADaM ref's `sdtmct` fallback is dropped instead) and the rule runs
