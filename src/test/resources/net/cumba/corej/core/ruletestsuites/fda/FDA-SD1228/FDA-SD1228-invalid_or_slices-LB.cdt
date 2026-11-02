@@ -1,0 +1,23 @@
+#!RuleTest
+#test FDA-SD1228 expect=violation domain=LB
+#note "One value-level ItemRef carries two where clauses, LBTESTCD='PH' AND LBSPEC='URINE', and LBTESTCD='PH' AND LBSPEC='GASTRIC FLUID'; Define-XML 2.1 section 5.3.9.2.1 reads them as a logical OR, so either slice binds LBSTRESC to the sponsor codelist ACID/NEUTRAL/ALKALINE. Row 2 (urine slice) and row 3 (gastric slice) submit 'BASIC' -> both fire. Row 4 is in neither slice (blood), row 5 is another test, row 6 is empty."
+#library standard=sdtmig version=3-4
+#define-xml FDA-SD1228-or-define.xml
+#expectViolationCount 2
+#expectViolationAt row=2 variable_name=LBSTRESC variable_value=BASIC
+#expectViolationAt row=3 variable_name=LBSTRESC variable_value=BASIC
+dataset LB class=FINDINGS label="Laboratory Test Results"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col LBSEQ    type=Num  label="Sequence Number"
+col LBTESTCD type=Char label="Lab Test or Examination Short Name"
+col LBSPEC   type=Char label="Specimen Type"
+col LBSTRESC type=Char label="Character Result/Finding in Std Format"
+---
+S1 | LB | 001 | 1 | PH   | URINE         | ACID
+S1 | LB | 001 | 2 | PH   | URINE         | BASIC
+S1 | LB | 001 | 3 | PH   | GASTRIC FLUID | BASIC
+S1 | LB | 001 | 4 | PH   | BLOOD         | BASIC
+S1 | LB | 001 | 5 | GLUC | URINE         | 5.5
+S1 | LB | 001 | 6 | PH   | GASTRIC FLUID |
