@@ -1,0 +1,56 @@
+name: EL2-SINGLE-VALUE-FOLD-NO-EMPTINESS-TRIGGER
+kind: rule
+description: |
+  A guard — the single-value fold: a column PRESENT with the same value on every record (SINGLE_VALUE)
+  decides its leaf once, on the first record. It only short-circuits: a Check it decides FALSE
+  reports nothing (what every record would answer); a Check it decides TRUE is reported by the
+  per-record path, where the present-but-empty collapse reports ONCE under Message_Folded when an
+  emptiness leaf decided it, and every other Check reports per record under Message.
+
+  An opted-in rule whose Check the fold decides TRUE with NO emptiness leaf (the shape of a
+  `not in $binding` check over a column that holds one value): every Message_Folded text states an
+  absence or an emptiness, so one dataset-level finding would say something false. The rule
+  reports per record under Message.
+python_source: engine single-value fold; inline rule
+rule:
+  id: el2-single-value-fold-no-emptiness-trigger
+  Core: {Id: EL2-SINGLE-VALUE-FOLD-NO-EMPTINESS-TRIGGER}
+  Description: "Serious adverse events are listed."
+  Sensitivity: Record
+  Executability: Fully Executable
+  Scope:
+    Domains: {Include: [AE]}
+  Check:
+    expression: 'AESER == "Y"'
+  Outcome:
+    Message: A serious adverse event (per record).
+    Message_Folded: AEOUT is not populated on any serious event of the dataset.
+    Output_Variables: [AESER]
+datasets:
+  AE:
+    row_key: [STUDYID, USUBJID, AESEQ]
+    rows:
+      - {STUDYID: S1, DOMAIN: AE, USUBJID: '001', AESEQ: 1, AESER: 'Y', AEOUT: RECOVERED}
+      - {STUDYID: S1, DOMAIN: AE, USUBJID: '002', AESEQ: 1, AESER: 'Y', AEOUT: FATAL}
+      - {STUDYID: S1, DOMAIN: AE, USUBJID: '003', AESEQ: 1, AESER: 'Y', AEOUT: RECOVERED}
+config:
+  standard: sdtmig
+  standard_version: '3.4'
+expected_status: EXECUTED
+expected_violations:
+  - rule_id: EL2-SINGLE-VALUE-FOLD-NO-EMPTINESS-TRIGGER
+    dataset: AE
+    row_key: {STUDYID: S1, USUBJID: '001', AESEQ: 1}
+    status: SUCCESS
+    output_variables: {AESER: 'Y'}
+  - rule_id: EL2-SINGLE-VALUE-FOLD-NO-EMPTINESS-TRIGGER
+    dataset: AE
+    row_key: {STUDYID: S1, USUBJID: '002', AESEQ: 1}
+    status: SUCCESS
+    output_variables: {AESER: 'Y'}
+  - rule_id: EL2-SINGLE-VALUE-FOLD-NO-EMPTINESS-TRIGGER
+    dataset: AE
+    row_key: {STUDYID: S1, USUBJID: '003', AESEQ: 1}
+    status: SUCCESS
+    output_variables: {AESER: 'Y'}
+expected_errors: []

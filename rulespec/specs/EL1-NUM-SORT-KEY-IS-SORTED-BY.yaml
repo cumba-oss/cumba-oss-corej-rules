@@ -1,0 +1,50 @@
+name: EL1-NUM-SORT-KEY-IS-SORTED-BY
+kind: rule
+description: |
+  `num(COL)` as an `is_sorted_by` key — the key rebuild keeps the numeric flag.
+  Subject 001's `VISITNUMC` mixes numeric text and "UNS", so a plain key orders the whole key as
+  text ("10" < "9" < "UNS"), and `VSSEQ` (1 for "UNS", 2 for "9", 3 for "10") is not sorted by it.
+  `by=[num(VISITNUMC)]` converts per cell: "UNS" is a missing and sorts first (the default
+  `nulls="first"`), then 9, 10 — the order `VSSEQ` follows, so 001 reports nothing. Subject 002
+  is out of numeric order (VSSEQ 1 at visit 2, 2 at visit 1); the negated call fires the whole
+  unsorted group, so both of its records report.
+  Control: a rebuild that dropped the numeric flag would order 001 as text and report it.
+python_source: engine language level 8, numeric sort keys; inline rule, no shipped rule uses num() in by=
+rule:
+  id: el1-num-sort-key-is-sorted-by
+  Core: {Id: EL1-NUM-SORT-KEY-IS-SORTED-BY}
+  Description: "VSSEQ is sorted by the numeric visit number within the subject."
+  Sensitivity: Record
+  Executability: Fully Executable
+  Scope:
+    Domains: {Include: [VS]}
+  Check:
+    expression: 'not is_sorted_by(VSSEQ, by=[num(VISITNUMC)], within=USUBJID)'
+  Outcome:
+    Message: VSSEQ is not sorted by the numeric visit number.
+    Output_Variables: [VISITNUMC]
+datasets:
+  VS:
+    row_key: [STUDYID, USUBJID, VSSEQ]
+    rows:
+      - {STUDYID: S1, DOMAIN: VS, USUBJID: '001', VSSEQ: 3, VISITNUMC: '10'}
+      - {STUDYID: S1, DOMAIN: VS, USUBJID: '001', VSSEQ: 1, VISITNUMC: 'UNS'}
+      - {STUDYID: S1, DOMAIN: VS, USUBJID: '001', VSSEQ: 2, VISITNUMC: '9'}
+      - {STUDYID: S1, DOMAIN: VS, USUBJID: '002', VSSEQ: 1, VISITNUMC: '2'}
+      - {STUDYID: S1, DOMAIN: VS, USUBJID: '002', VSSEQ: 2, VISITNUMC: '1'}
+config:
+  standard: sdtmig
+  standard_version: '3.4'
+expected_status: EXECUTED
+expected_violations:
+  - rule_id: EL1-NUM-SORT-KEY-IS-SORTED-BY
+    dataset: VS
+    row_key: {STUDYID: S1, USUBJID: '002', VSSEQ: 1}
+    status: SUCCESS
+    output_variables: {VISITNUMC: '2'}
+  - rule_id: EL1-NUM-SORT-KEY-IS-SORTED-BY
+    dataset: VS
+    row_key: {STUDYID: S1, USUBJID: '002', VSSEQ: 2}
+    status: SUCCESS
+    output_variables: {VISITNUMC: '1'}
+expected_errors: []

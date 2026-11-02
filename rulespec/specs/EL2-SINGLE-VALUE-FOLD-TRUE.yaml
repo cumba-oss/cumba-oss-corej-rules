@@ -1,0 +1,47 @@
+name: EL2-SINGLE-VALUE-FOLD-TRUE
+kind: rule
+description: |
+  A guard — the single-value fold: a column PRESENT with the same value on every record (SINGLE_VALUE)
+  decides its leaf once, on the first record. It only short-circuits: a Check it decides FALSE
+  reports nothing (what every record would answer); a Check it decides TRUE is reported by the
+  per-record path, where the present-but-empty collapse reports ONCE under Message_Folded when an
+  emptiness leaf decided it, and every other Check reports per record under Message.
+
+  Here AESER is "Y" on every record and AEOUT blank on every record: the fold decides the Check
+  TRUE, the per-record path takes it, and the collapse reports ONE dataset-level finding under
+  Message_Folded, naming the decided columns (AEOUT, AESER) — the same one finding the collapse reported before the fold existed (the fold
+  moves no finding; it is not a red-first test, it pins that the fold leaves this verdict alone).
+python_source: engine single-value fold; inline rule
+rule:
+  id: el2-single-value-fold-true
+  Core: {Id: EL2-SINGLE-VALUE-FOLD-TRUE}
+  Description: "A serious adverse event has its outcome."
+  Sensitivity: Record
+  Executability: Fully Executable
+  Scope:
+    Domains: {Include: [AE]}
+  Check:
+    expression: 'AESER == "Y" and empty(AEOUT)'
+  Outcome:
+    Message: AEOUT is not populated on a serious event (per record).
+    Message_Folded: AEOUT is not populated on any serious event of the dataset.
+    Output_Variables: [AEOUT]
+datasets:
+  AE:
+    row_key: [STUDYID, USUBJID, AESEQ]
+    rows:
+      - {STUDYID: S1, DOMAIN: AE, USUBJID: '001', AESEQ: 1, AESER: 'Y', AEOUT: ''}
+      - {STUDYID: S1, DOMAIN: AE, USUBJID: '002', AESEQ: 1, AESER: 'Y', AEOUT: ''}
+      - {STUDYID: S1, DOMAIN: AE, USUBJID: '003', AESEQ: 1, AESER: 'Y', AEOUT: ''}
+config:
+  standard: sdtmig
+  standard_version: '3.4'
+expected_status: EXECUTED
+expected_violations:
+  - rule_id: EL2-SINGLE-VALUE-FOLD-TRUE
+    dataset: AE
+    row_key: {STUDYID: S1, USUBJID: '001', AESEQ: 1}
+    status: SUCCESS
+    output_variables: {}
+    name_only: [AEOUT, AESER]
+expected_errors: []

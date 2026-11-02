@@ -1,0 +1,61 @@
+name: EL1-NUM-SORT-KEY-LAST-IN-GROUP
+kind: rule
+description: |
+  `num(COL)` as the sort key of `is_last_in_group`: the numeric order of a character key.
+  `is_last_in_group` orders a plain key by its TYPE, so a character `VISITNUMC` orders as text
+  ("9" after "10", "UNS" after both). `by=num(VISITNUMC)` orders by the converted value instead:
+  "10" is the maximum of S1; S2's "UNS" does not convert, so it is a missing, below every number,
+  and "10" is last there too; S3's "5" and "5.0" are one number, so both are last (a tie).
+  The control is the plain key: `by=VISITNUMC` makes S1's "9", S2's "UNS" and S3's "5.0" the last
+  rows (text order) — four rows here would become three different ones.
+python_source: engine language level 8, numeric sort keys; inline rule, no shipped rule uses num() in by=
+rule:
+  id: el1-num-sort-key-last-in-group
+  Core: {Id: EL1-NUM-SORT-KEY-LAST-IN-GROUP}
+  Description: "The last visit of a subject, by the numeric value of a character visit number."
+  Sensitivity: Record
+  Executability: Fully Executable
+  Scope:
+    Domains: {Include: [VS]}
+  Check:
+    expression: 'is_last_in_group(by=num(VISITNUMC), group=[USUBJID])'
+  Outcome:
+    Message: The last visit of the subject.
+    Output_Variables: [VISITNUMC]
+datasets:
+  VS:
+    row_key: [STUDYID, USUBJID, VSSEQ]
+    rows:
+      - {STUDYID: S1, DOMAIN: VS, USUBJID: '001', VSSEQ: 1, VISITNUMC: '9'}
+      - {STUDYID: S1, DOMAIN: VS, USUBJID: '001', VSSEQ: 2, VISITNUMC: '10'}
+      - {STUDYID: S1, DOMAIN: VS, USUBJID: '002', VSSEQ: 1, VISITNUMC: '2'}
+      - {STUDYID: S1, DOMAIN: VS, USUBJID: '002', VSSEQ: 2, VISITNUMC: '10'}
+      - {STUDYID: S1, DOMAIN: VS, USUBJID: '002', VSSEQ: 3, VISITNUMC: 'UNS'}
+      - {STUDYID: S1, DOMAIN: VS, USUBJID: '003', VSSEQ: 1, VISITNUMC: '5'}
+      - {STUDYID: S1, DOMAIN: VS, USUBJID: '003', VSSEQ: 2, VISITNUMC: '5.0'}
+config:
+  standard: sdtmig
+  standard_version: '3.4'
+expected_status: EXECUTED
+expected_violations:
+  - rule_id: EL1-NUM-SORT-KEY-LAST-IN-GROUP
+    dataset: VS
+    row_key: {STUDYID: S1, USUBJID: '001', VSSEQ: 2}
+    status: SUCCESS
+    output_variables: {VISITNUMC: '10'}
+  - rule_id: EL1-NUM-SORT-KEY-LAST-IN-GROUP
+    dataset: VS
+    row_key: {STUDYID: S1, USUBJID: '002', VSSEQ: 2}
+    status: SUCCESS
+    output_variables: {VISITNUMC: '10'}
+  - rule_id: EL1-NUM-SORT-KEY-LAST-IN-GROUP
+    dataset: VS
+    row_key: {STUDYID: S1, USUBJID: '003', VSSEQ: 1}
+    status: SUCCESS
+    output_variables: {VISITNUMC: '5'}
+  - rule_id: EL1-NUM-SORT-KEY-LAST-IN-GROUP
+    dataset: VS
+    row_key: {STUDYID: S1, USUBJID: '003', VSSEQ: 2}
+    status: SUCCESS
+    output_variables: {VISITNUMC: '5.0'}
+expected_errors: []

@@ -1,0 +1,54 @@
+name: EL3-PUT-PUTN
+kind: rule
+description: |
+  `put(x, format)` / `putn(x, format)`: one printf conversion, root locale, per row.
+  The Check reports a standardized text result that neither `put(VSSTRESN, "%d")` nor
+  `putn(VSSTRESN, "%.1f")` reproduces:
+  (VSSTRESN is a DOUBLE column: written 3.0, never 3 — the first value types a spec column, and
+  an integer would make it a LONG one.)
+  - 001: 3 → put "3" equals VSSTRESC → no finding;
+  - 002: 7 → put "7" differs from "7.0", putn "7.0" equals it → no finding;
+  - 003: 3.5 → put at %d cannot take a value that is not whole: the plain missing, never a
+    truncated "3" (which would equal VSSTRESC and hide the row); putn "3.5" differs from "3" →
+    finding;
+  - 004: VSSTRESN missing → both results are that missing, and a missing differs from "3" (`!=` is
+    true over a missing) → finding — a rule meaning "formatted value differs" guards with
+    `not empty(…)` where a missing must not report.
+python_source: engine language level 8, put / putn; inline rule, no shipped rule uses put( or putn(
+rule:
+  id: el3-put-putn
+  Core: {Id: EL3-PUT-PUTN}
+  Description: "VSSTRESC is the formatted value of VSSTRESN."
+  Sensitivity: Record
+  Executability: Fully Executable
+  Scope:
+    Domains: {Include: [VS]}
+  Check:
+    expression: 'put(VSSTRESN, "%d") != VSSTRESC and putn(VSSTRESN, "%.1f") != VSSTRESC'
+  Outcome:
+    Message: VSSTRESC is not the formatted value of VSSTRESN.
+    Output_Variables: [VSSTRESN, VSSTRESC]
+datasets:
+  VS:
+    row_key: [STUDYID, USUBJID, VSSEQ]
+    rows:
+      - {STUDYID: S1, DOMAIN: VS, USUBJID: '001', VSSEQ: 1, VSSTRESN: 3.0, VSSTRESC: '3'}
+      - {STUDYID: S1, DOMAIN: VS, USUBJID: '002', VSSEQ: 1, VSSTRESN: 7.0, VSSTRESC: '7.0'}
+      - {STUDYID: S1, DOMAIN: VS, USUBJID: '003', VSSEQ: 1, VSSTRESN: 3.5, VSSTRESC: '3'}
+      - {STUDYID: S1, DOMAIN: VS, USUBJID: '004', VSSEQ: 1, VSSTRESN: null, VSSTRESC: '3'}
+config:
+  standard: sdtmig
+  standard_version: '3.4'
+expected_status: EXECUTED
+expected_violations:
+  - rule_id: EL3-PUT-PUTN
+    dataset: VS
+    row_key: {STUDYID: S1, USUBJID: '003', VSSEQ: 1}
+    status: SUCCESS
+    output_variables: {VSSTRESN: '3.5', VSSTRESC: '3'}
+  - rule_id: EL3-PUT-PUTN
+    dataset: VS
+    row_key: {STUDYID: S1, USUBJID: '004', VSSEQ: 1}
+    status: SUCCESS
+    output_variables: {VSSTRESN: '.', VSSTRESC: '3'}
+expected_errors: []

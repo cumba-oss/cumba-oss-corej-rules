@@ -1,0 +1,35 @@
+name: EL1-NUM-SORT-KEY-ABSENT
+kind: rule
+description: |
+  An ABSENT column inside a `num()` sort key answers exactly as an absent plain key: the key
+  orders nothing. `is_last_in_group(by=num(VISITNUMC), …)` with no `VISITNUMC` column answers
+  false on every record (no row is last), so the rule reports nothing — never the type-default
+  reading, which would tie every record and make every record last.
+python_source: engine language level 8, numeric sort keys (absent key column); inline rule
+rule:
+  id: el1-num-sort-key-absent
+  Core: {Id: EL1-NUM-SORT-KEY-ABSENT}
+  Description: "The last visit of a subject, by the numeric value of an absent character visit number."
+  Sensitivity: Record
+  Executability: Fully Executable
+  Scope:
+    Domains: {Include: [VS]}
+  Check:
+    expression: 'is_last_in_group(by=num(VISITNUMC), group=[USUBJID])'
+  Outcome:
+    Message: The last visit of the subject.
+    Output_Variables: [VSSEQ]
+datasets:
+  VS:
+    row_key: [STUDYID, USUBJID, VSSEQ]
+    rows:
+      # VISITNUMC is declared nowhere: the key column is absent from the dataset.
+      - {STUDYID: S1, DOMAIN: VS, USUBJID: '001', VSSEQ: 1}
+      - {STUDYID: S1, DOMAIN: VS, USUBJID: '001', VSSEQ: 2}
+      - {STUDYID: S1, DOMAIN: VS, USUBJID: '002', VSSEQ: 1}
+config:
+  standard: sdtmig
+  standard_version: '3.4'
+expected_status: EXECUTED
+expected_violations: []
+expected_errors: []

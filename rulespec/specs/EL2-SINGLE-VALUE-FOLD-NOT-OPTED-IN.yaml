@@ -1,0 +1,53 @@
+name: EL2-SINGLE-VALUE-FOLD-NOT-OPTED-IN
+kind: rule
+description: |
+  A guard — the single-value fold: a column PRESENT with the same value on every record (SINGLE_VALUE)
+  decides its leaf once, on the first record. It only short-circuits: a Check it decides FALSE
+  reports nothing (what every record would answer); a Check it decides TRUE is reported by the
+  per-record path, where the present-but-empty collapse reports ONCE under Message_Folded when an
+  emptiness leaf decided it, and every other Check reports per record under Message.
+
+  The TRUE shape of EL2-SINGLE-VALUE-FOLD-TRUE WITHOUT Message_Folded: the folds and the collapse are
+  opt-in, so the rule reports one finding per record under Message.
+python_source: engine single-value fold; inline rule
+rule:
+  id: el2-single-value-fold-not-opted-in
+  Core: {Id: EL2-SINGLE-VALUE-FOLD-NOT-OPTED-IN}
+  Description: "A serious adverse event has its outcome."
+  Sensitivity: Record
+  Executability: Fully Executable
+  Scope:
+    Domains: {Include: [AE]}
+  Check:
+    expression: 'AESER == "Y" and empty(AEOUT)'
+  Outcome:
+    Message: AEOUT is not populated on a serious event (per record).
+    Output_Variables: [AESER, AEOUT]
+datasets:
+  AE:
+    row_key: [STUDYID, USUBJID, AESEQ]
+    rows:
+      - {STUDYID: S1, DOMAIN: AE, USUBJID: '001', AESEQ: 1, AESER: 'Y', AEOUT: ''}
+      - {STUDYID: S1, DOMAIN: AE, USUBJID: '002', AESEQ: 1, AESER: 'Y', AEOUT: ''}
+      - {STUDYID: S1, DOMAIN: AE, USUBJID: '003', AESEQ: 1, AESER: 'Y', AEOUT: ''}
+config:
+  standard: sdtmig
+  standard_version: '3.4'
+expected_status: EXECUTED
+expected_violations:
+  - rule_id: EL2-SINGLE-VALUE-FOLD-NOT-OPTED-IN
+    dataset: AE
+    row_key: {STUDYID: S1, USUBJID: '001', AESEQ: 1}
+    status: SUCCESS
+    output_variables: {AESER: 'Y', AEOUT: null}
+  - rule_id: EL2-SINGLE-VALUE-FOLD-NOT-OPTED-IN
+    dataset: AE
+    row_key: {STUDYID: S1, USUBJID: '002', AESEQ: 1}
+    status: SUCCESS
+    output_variables: {AESER: 'Y', AEOUT: null}
+  - rule_id: EL2-SINGLE-VALUE-FOLD-NOT-OPTED-IN
+    dataset: AE
+    row_key: {STUDYID: S1, USUBJID: '003', AESEQ: 1}
+    status: SUCCESS
+    output_variables: {AESER: 'Y', AEOUT: null}
+expected_errors: []

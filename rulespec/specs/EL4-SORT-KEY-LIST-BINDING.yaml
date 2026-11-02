@@ -1,0 +1,53 @@
+name: EL4-SORT-KEY-LIST-BINDING
+kind: rule
+description: |
+  A sort-key-list binding: `$order` holds a list of sort keys (a descriptor, a `num()` key), so it
+  is inlined at load into the `by=` slot that reads it, and the reader sees the keys as if written
+  in place — `by=$order` here is `by=[asc(num(VISITNUMC), nulls="last")]`.
+  Subject 001 is in that order (9, 10, then "UNS", which does not convert and sorts last) and
+  reports nothing; subject 002 is not (VSSEQ 1 at visit 2) and its whole group reports.
+  Before the binding existed such a list was a load error ("a list binding holds plain literals
+  only"); read anywhere but a by= slot it still is ("`$order` is a sort-key list: legal only in a
+  by= slot").
+python_source: engine language level 8, sort-key-list bindings; inline rule, no shipped rule binds a sort-key list
+rule:
+  id: el4-sort-key-list-binding
+  Core: {Id: EL4-SORT-KEY-LIST-BINDING}
+  Description: "VSSEQ is sorted by the numeric visit number, unscheduled visits last."
+  Sensitivity: Record
+  Executability: Fully Executable
+  Scope:
+    Domains: {Include: [VS]}
+  Bindings:
+  - name: "$order"
+    expression: '[asc(num(VISITNUMC), nulls="last")]'
+  Check:
+    expression: 'not is_sorted_by(VSSEQ, by=$order, within=USUBJID)'
+  Outcome:
+    Message: VSSEQ is not sorted by the numeric visit number.
+    Output_Variables: [VISITNUMC]
+datasets:
+  VS:
+    row_key: [STUDYID, USUBJID, VSSEQ]
+    rows:
+      - {STUDYID: S1, DOMAIN: VS, USUBJID: '001', VSSEQ: 3, VISITNUMC: 'UNS'}
+      - {STUDYID: S1, DOMAIN: VS, USUBJID: '001', VSSEQ: 2, VISITNUMC: '10'}
+      - {STUDYID: S1, DOMAIN: VS, USUBJID: '001', VSSEQ: 1, VISITNUMC: '9'}
+      - {STUDYID: S1, DOMAIN: VS, USUBJID: '002', VSSEQ: 1, VISITNUMC: '2'}
+      - {STUDYID: S1, DOMAIN: VS, USUBJID: '002', VSSEQ: 2, VISITNUMC: '1'}
+config:
+  standard: sdtmig
+  standard_version: '3.4'
+expected_status: EXECUTED
+expected_violations:
+  - rule_id: EL4-SORT-KEY-LIST-BINDING
+    dataset: VS
+    row_key: {STUDYID: S1, USUBJID: '002', VSSEQ: 1}
+    status: SUCCESS
+    output_variables: {VISITNUMC: '2'}
+  - rule_id: EL4-SORT-KEY-LIST-BINDING
+    dataset: VS
+    row_key: {STUDYID: S1, USUBJID: '002', VSSEQ: 2}
+    status: SUCCESS
+    output_variables: {VISITNUMC: '1'}
+expected_errors: []

@@ -1,0 +1,42 @@
+name: EL2-SINGLE-VALUE-FOLD-ONE-ROW
+kind: rule
+description: |
+  A guard — the single-value fold: a column PRESENT with the same value on every record (SINGLE_VALUE)
+  decides its leaf once, on the first record. It only short-circuits: a Check it decides FALSE
+  reports nothing (what every record would answer); a Check it decides TRUE is reported by the
+  per-record path, where the present-but-empty collapse reports ONCE under Message_Folded when an
+  emptiness leaf decided it, and every other Check reports per record under Message.
+
+  A one-record table makes EVERY column single-valued. The opted-in rule, with no emptiness leaf,
+  reports its one record per record under Message — never a dataset-level finding.
+python_source: engine single-value fold; inline rule
+rule:
+  id: el2-single-value-fold-one-row
+  Core: {Id: EL2-SINGLE-VALUE-FOLD-ONE-ROW}
+  Description: "Serious adverse events are listed."
+  Sensitivity: Record
+  Executability: Fully Executable
+  Scope:
+    Domains: {Include: [AE]}
+  Check:
+    expression: 'AESER == "Y"'
+  Outcome:
+    Message: A serious adverse event (per record).
+    Message_Folded: AEOUT is not populated on any serious event of the dataset.
+    Output_Variables: [AESER]
+datasets:
+  AE:
+    row_key: [STUDYID, USUBJID, AESEQ]
+    rows:
+      - {STUDYID: S1, DOMAIN: AE, USUBJID: '001', AESEQ: 1, AESER: 'Y', AEOUT: RECOVERED}
+config:
+  standard: sdtmig
+  standard_version: '3.4'
+expected_status: EXECUTED
+expected_violations:
+  - rule_id: EL2-SINGLE-VALUE-FOLD-ONE-ROW
+    dataset: AE
+    row_key: {STUDYID: S1, USUBJID: '001', AESEQ: 1}
+    status: SUCCESS
+    output_variables: {AESER: 'Y'}
+expected_errors: []

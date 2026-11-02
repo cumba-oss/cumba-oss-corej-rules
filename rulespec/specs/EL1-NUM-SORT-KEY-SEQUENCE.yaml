@@ -1,0 +1,54 @@
+name: EL1-NUM-SORT-KEY-SEQUENCE
+kind: rule
+description: |
+  `num(COL)` as a `sequence` sort key over a MIXED character key, with `nulls="last"`.
+  A plain key is classified over its cells: subject 001's `VISITNUMC` holds "UNS" beside numeric
+  text, so the whole key orders as text ("10", "9", "UNS"). `asc(num(VISITNUMC), nulls="last")`
+  orders the numbers by value and puts the cell that does not convert ("UNS", a missing after the
+  conversion) last: 9, 10, UNS — the order `VSSEQ` follows, so 001 reports nothing.
+  Subject 002 is out of order under any key (VSSEQ 3 before 2) and reports every record. Subject
+  003's "5" and "5.0" are one number; the tie breaks on the cell's own text ("5" first), as a plain
+  numeric key does.
+  Controls: the plain key (text order) or `nulls="first"` ("UNS" first) each make 001's list
+  non-increasing and add its three records.
+python_source: engine language level 8, numeric sort keys; inline rule, no shipped rule uses num() in by=
+rule:
+  id: el1-num-sort-key-sequence
+  Core: {Id: EL1-NUM-SORT-KEY-SEQUENCE}
+  Description: "VSSEQ follows the numeric visit order, unscheduled visits last."
+  Sensitivity: Record
+  Executability: Fully Executable
+  Scope:
+    Domains: {Include: [VS]}
+  Check:
+    expression: 'not is_increasing(sequence(VSSEQ, group=[USUBJID], by=[asc(num(VISITNUMC), nulls="last")]))'
+  Outcome:
+    Message: VSSEQ does not follow the numeric visit order.
+    Output_Variables: [VISITNUMC]
+datasets:
+  VS:
+    row_key: [STUDYID, USUBJID, VSSEQ]
+    rows:
+      - {STUDYID: S1, DOMAIN: VS, USUBJID: '001', VSSEQ: 3, VISITNUMC: 'UNS'}
+      - {STUDYID: S1, DOMAIN: VS, USUBJID: '001', VSSEQ: 2, VISITNUMC: '10'}
+      - {STUDYID: S1, DOMAIN: VS, USUBJID: '001', VSSEQ: 1, VISITNUMC: '9'}
+      - {STUDYID: S1, DOMAIN: VS, USUBJID: '002', VSSEQ: 3, VISITNUMC: '1'}
+      - {STUDYID: S1, DOMAIN: VS, USUBJID: '002', VSSEQ: 2, VISITNUMC: '2'}
+      - {STUDYID: S1, DOMAIN: VS, USUBJID: '003', VSSEQ: 2, VISITNUMC: '5.0'}
+      - {STUDYID: S1, DOMAIN: VS, USUBJID: '003', VSSEQ: 1, VISITNUMC: '5'}
+config:
+  standard: sdtmig
+  standard_version: '3.4'
+expected_status: EXECUTED
+expected_violations:
+  - rule_id: EL1-NUM-SORT-KEY-SEQUENCE
+    dataset: VS
+    row_key: {STUDYID: S1, USUBJID: '002', VSSEQ: 3}
+    status: SUCCESS
+    output_variables: {VISITNUMC: '1'}
+  - rule_id: EL1-NUM-SORT-KEY-SEQUENCE
+    dataset: VS
+    row_key: {STUDYID: S1, USUBJID: '002', VSSEQ: 2}
+    status: SUCCESS
+    output_variables: {VISITNUMC: '2'}
+expected_errors: []
