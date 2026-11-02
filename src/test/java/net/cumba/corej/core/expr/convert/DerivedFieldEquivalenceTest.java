@@ -111,6 +111,13 @@ class DerivedFieldEquivalenceTest
             // rule without the field); one fact per study, so authored Study (owner 2026-10-16:
             // "admit Study").
             "CDISC-SEND-9450",
+            // 2026-11-02 (the SD1109 EX ladder, owner 2026-11-02): FDA-SD1109 / PMDA-SD1109 report
+            // one study fact - the EX dataset is absent - at the level the TS STYPE / EC trigger
+            // gives. Their Check reads the study through $stype_* bindings over TS, so the
+            // derivation reads Dataset and the unscoped rule fired once per dataset (measured with
+            // the CLI: 21 findings over a 21-dataset study, 1 with the override). Authored Study,
+            // admitted since R-SEND-L1-0009.
+            "FDA-SD1109", "PMDA-SD1109",
             // 2026-10-12 (rule round 2026-10-12, batch D item 2): FDA-SE9704, the FDA arm of
             // CDISC-SEND-9445 (the guarded sister of the --EXCLFL gate on FDA-SE2354). Same shape,
             // same reason: authored Dataset is correct, the derivation would read Record.

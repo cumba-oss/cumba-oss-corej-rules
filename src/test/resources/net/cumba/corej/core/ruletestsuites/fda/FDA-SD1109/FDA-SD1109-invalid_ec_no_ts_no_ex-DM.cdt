@@ -1,0 +1,24 @@
+#!RuleTest
+#test FDA-SD1109 expect=violation domain=DM
+#note "EC is present and there is no TS: the protocol-specified treatment EC records requires EX -> one ERROR finding."
+#library standard=sdtmig version=3-4
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt severity=ERROR
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col SEX     type=Char label="Sex"
+---
+S1 | DM | 001 | M
+---
+dataset EC class=INTERVENTIONS label="Exposure as Collected"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col ECSEQ   type=Num  label="Sequence Number"
+col ECTRT   type=Char label="Name of Treatment"
+---
+S1 | EC | 001 | 1 | TABLET A
+---

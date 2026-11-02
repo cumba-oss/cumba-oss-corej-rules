@@ -4,19 +4,56 @@ Core:
   Id: "PMDA-SD1109"
   Status: "Published"
   Version: "1"
-Description: "Raise a warning when the EX (Exposure) dataset is not present in the\
-  \ study."
+Description: "Raise a warning when the EX (Exposure) dataset is not present although\
+  \ the study includes protocol-specified study treatment: the Trial Summary STYPE\
+  \ parameter is 'INTERVENTIONAL', or the EC (Exposure as Collected) domain is present.\
+  \ Raise an informational finding when EX is not present and the study type cannot\
+  \ be read (no TS dataset, or no STYPE record) and EC is not present. A study whose\
+  \ STYPE is another value and that has no EC is not reported."
 Severity: "Warning"
-Executability: "Fully Executable"
+Sensitivity: "Study"
+Executability: "Partially Executable - Possible Overreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "Without a TS dataset or an STYPE record the study type is unknown, so a\
+    \ missing EX is reported at INFO there: a non-interventional study that submits\
+    \ no TS (or no STYPE) is reported though EX is not required of it."
 Scope:
   Domains:
     Include:
     - "ALL"
+Bindings:
+- name: "$stype_interventional"
+  expression: "record_count(domain=\"TS\", filter=(TSPARMCD == \"STYPE\" and TSVAL\
+    \ == \"INTERVENTIONAL\"))"
+- name: "$stype_records"
+  expression: "record_count(domain=\"TS\", filter=(TSPARMCD == \"STYPE\"))"
 Check:
-  expression: >-
-    not ds_exists("EX")
+  WARNING:
+    expression: >-
+      not ds_exists("EX") and (ds_exists("EC") or $stype_interventional >= 1)
+    Message: "The EX (Exposure) dataset is not present although the study includes protocol-specified\
+      \ study treatment (TS STYPE is 'INTERVENTIONAL', or EC is present)."
+  INFO:
+    expression: >-
+      not ds_exists("EX") and not (ds_exists("EC") or ds_exists("TS") and $stype_records >= 1)
+    Message: "The EX (Exposure) dataset is not present, and the study type cannot be read\
+      \ (no TS dataset or no STYPE record); EX is required when the study includes protocol-specified\
+      \ study treatment."
 Outcome:
   Message: "The EX (Exposure) dataset is not present in the study."
+  Output_Variables:
+  - "!$stype_interventional"
+  - "!$stype_records"
+Source_Proposed:
+  Sheet_Issue: "#488"
+  Message: "Missing EX dataset"
+  Description: "Exposure (EX) dataset should be included in every submission that\
+    \ includes protocol-specified study treatment (TS STYPE = 'INTERVENTIONAL', or\
+    \ EC present; SDTMIG 3.4 EX assumption c). Where TS or STYPE is absent the study\
+    \ type is unknown."
+  Domains: "EX"
+  Severity: "Warning"
 Source:
   Message: "Missing EX dataset"
   Description: "Exposure (EX) dataset should be included in every submission."

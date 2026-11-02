@@ -481,7 +481,10 @@ class GuardPositionLintTest
     // 321 -> 323, PACK K rule round (meta PLAN-adam-run-bound-sdtm-source, 2026-11-01): +2
     // bucket-(c) rows, COREJ-ADAM-0839 / 0855 (read DT through distinct(SPDEVID, domain="DT")
     // only, the SDTMIG-MD reference data).
-    private static final int DOMAIN_CALL_ONLY_RULES = 323; // + cat-c +3 // round merge: + cat-a
+    // 323 -> 325, the SD1109 EX ladder (owner 2026-11-02): +2 bucket-(c) rows, FDA-SD1109 /
+    // PMDA-SD1109 (read TS through record_count(domain="TS", ...) only, the STYPE trigger); no
+    // other row moved (re-derived from the clone's guard-position.tsv).
+    private static final int DOMAIN_CALL_ONLY_RULES = 325; // + cat-c +3 // round merge: + cat-a
                                                            // CG0407, send-obs
                                                            // SEND-0155, edits-sdtm FDA-SD1143
 
@@ -1205,7 +1208,12 @@ class GuardPositionLintTest
         // domain (ownDomains = Scope.Domains.Include) and is no longer foreign; its PC leaf stays.
         // 84 -> 85 on 2026-11-01 (PACK K rule round), tracking kept 11 -> 12 above: CDISC-AD0898's
         // var_exists(&DOM&.USUBJID) leaf.
-        assertEquals(85, naive, "the naive reading's leaf count moved");
+        // 85 -> 88 on 2026-11-02 (the SD1109 EX ladder, owner ruling): FDA-SD1109 / PMDA-SD1109's
+        // ds_exists("EC") trigger leaves and the split sibling FDA-SD1109-A's not ds_exists("EX")
+        // leaf (the parents' own EX leaves were already counted). `kept` does not move: neither
+        // rule reads EC anywhere else. Itemised by a temporary print over the whole corpus, old
+        // rules vs new, then deleted.
+        assertEquals(88, naive, "the naive reading's leaf count moved");
 
         Set<String> spurious = new TreeSet<>(naiveDefects);
         spurious.removeAll(EXPECTED_DEFECTS.keySet());
@@ -1221,7 +1229,14 @@ class GuardPositionLintTest
         // cannot show the clause changing a VERDICT, which is what the exhibit was for. If a
         // future edit brings a foreign presence leaf back into a disjunct, this set going
         // non-empty is exactly the signal it was built to give.
-        assertEquals(Set.of(), spurious,
+        // ⭐ 2026-11-02: the set is non-empty again, by a RULED corpus change - the SD1109 EX ladder
+        // (owner 2026-11-02). Its full rung is `not ds_exists("EX") and (ds_exists("EC") or
+        // $stype_interventional >= 1)`: ds_exists("EC") is the TRIGGER of the requirement (EC holds
+        // protocol-specified treatment, so EX is owed), not a guard of an EC read - the rule reads
+        // EC nowhere else. The naive reading calls it a wrongly-positioned guard and the real
+        // predicate (reads-elsewhere) rightly does not: theWronglyPositionedGuard... stays at its
+        // six known leaves. That is the live verdict exhibit this control lost on 2026-09-12.
+        assertEquals(Set.of("FDA-SD1109|EC", "PMDA-SD1109|EC"), spurious,
                 "the naive reading's false positives moved. They are a control, not a"
                         + " target: a NEW entry here is a foreign presence leaf authored into a"
                         + " disjunct — read the 2026-09-12 note above before touching this pin.");

@@ -297,9 +297,10 @@ class SourceProposedCaseTest
      * existing does not put a rule in this population; the rule must actually diverge from its row.
      */
     @Test
-    void theCorrectionPopulationIsThirtyTwoNamedRulesAndNoneOverlapsAnotherCase() throws IOException
+    void theCorrectionPopulationIsThirtyFourNamedRulesAndNoneOverlapsAnotherCase()
+        throws IOException
     {
-        assertEquals(32, SourceProposedCase.CORRECTION_RULES.size());
+        assertEquals(34, SourceProposedCase.CORRECTION_RULES.size());
         for (String id : SourceProposedCase.CORRECTION_RULES)
         {
             assertFalse(SourceProposedCase.isMintedSibling(id), id + " would classify as SPLIT");
