@@ -18,6 +18,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.regex.Pattern;
+import net.cumba.corej.core.expr.OperandClassifier;
 import net.cumba.corej.core.expr.OperandKind;
 import net.cumba.corej.core.expr.ast.Expr;
 import net.cumba.corej.core.expr.eval.BroadcastFold;
@@ -35,18 +37,18 @@ import org.junit.jupiter.api.Test;
  * <li><b>R-7.8</b>'s {@code COREJ} clause (REQ-5, D2) — an OPERAND pair {@code X op DS.X} is gated
  * on BOTH sides in {@code Requirements.Variables.All}, and carries no {@code Check}-side
  * {@code var_exists("DS.X")}. This AST check reads only a pair with a DOTTED side, or a QUALIFIED
- * template side ({@code ADSL.PHwSDT}, an {@code OperandKind.WILDCARD_COLUMN} whose name carries a
- * qualifier — round 2026-11-02 item 10, {@code O-467}), keyed by the template as written
- * ({@code operandPair}). ⚑ One exception (owner ruling {@code Q359} (a), 2026-11-02): a dotted
- * operand {@code D.X} read through a forward {@code RELREC} entry ({@code Name: RELREC}, no
- * {@code Keys}) is not gated when its leg — the conjunction holding the comparison — also carries
- * {@code D._matched_} and {@code not empty(D.X)}; a gate there would skip every study without
- * {@code D} ({@code COREJ-SDTM-2060}). A plain column-vs-column leaf ({@code X op Y}, e.g. a
- * generated {@code LBSTNRLO > LBSTNRHI}) is the absent-true detector's — since 2026-10-25
- * ({@code SVY OQ12}, {@code PLAN-value-semantics-ruled-unbuilt} VS3) it folds each side with its
- * column absent ({@code AbsentTrueLeafDetector.Shape.COLUMN_PAIR}). ⚠ Until then this sentence
- * claimed the AST check covered the plain pairs the detector could not fold (D39a) — nothing
- * did;</li>
+ * template side (a qualified name whose column half carries a wildcard marker, wherever it sits:
+ * {@code ADSL.PHwSDT}, {@code ADSL.APHASEw} — round 2026-11-02 item 10, {@code O-467}, and its
+ * review L1; {@code qualifiedTemplate}), keyed by the template as written ({@code operandPair}). ⚑
+ * One exception (owner ruling {@code Q359} (a), 2026-11-02): a dotted operand {@code D.X} read
+ * through a forward {@code RELREC} entry ({@code Name: RELREC}, no {@code Keys}) is not gated when
+ * its leg — the conjunction holding the comparison — also carries {@code D._matched_} and
+ * {@code not empty(D.X)}; a gate there would skip every study without {@code D}
+ * ({@code COREJ-SDTM-2060}). A plain column-vs-column leaf ({@code X op Y}, e.g. a generated
+ * {@code LBSTNRLO > LBSTNRHI}) is the absent-true detector's — since 2026-10-25 ({@code SVY OQ12},
+ * {@code PLAN-value-semantics-ruled-unbuilt} VS3) it folds each side with its column absent
+ * ({@code AbsentTrueLeafDetector.Shape.COLUMN_PAIR}). ⚠ Until then this sentence claimed the AST
+ * check covered the plain pairs the detector could not fold (D39a) — nothing did;</li>
  * <li><b>R-4.11</b> as a MUST (REQ-6, D2) — a column read only by POSITIVE leaves of the top-level
  * conjunction (FALSE on the absent column, the runner's own fold) is in {@code All}; KEYs, marker
  * templates and presence-tested names excluded;</li>
@@ -133,6 +135,15 @@ class CorejFamilyRequirementsLintTest
         assertTrue(examinedIds.containsAll(PHASE_TIMING_RULES),
                 "R-7.8 did not examine the qualified-template pairs of " + PHASE_TIMING_RULES
                         + "; examined: " + examinedIds);
+        // review L1 of the round: the TRAILING-marker form ADSL.APHASEw is a qualified template as
+        // well (the engine classifier reads it as DOTTED_REF), and each phase-timing rule's key
+        // operand is examined as one
+        Set<String> trailingIds = new TreeSet<>();
+        qualifiedTemplatePairs.stream().filter(p -> p.contains("ADSL.APHASEW"))
+                .forEach(p -> trailingIds.add(p.substring(0, p.indexOf('\t'))));
+        assertTrue(trailingIds.containsAll(PHASE_TIMING_RULES),
+                "R-7.8 did not examine ADSL.APHASEw as a qualified template in "
+                        + PHASE_TIMING_RULES + "; examined: " + trailingIds);
     }
 
     /** The six rules keyed on APHASE through {@code ADSL.APHASEw} (round 2026-11-02 item 10). */
@@ -244,6 +255,49 @@ class CorejFamilyRequirementsLintTest
                 violations(rule("COREJ-T-QTB", "{\"All\":[\"USUBJID\",\"PHSDT\"]" + keys + "}",
                         "[\"ADSL\"]", join, check)),
                 "the qualified template missing from All");
+        // review L1: a marker that ENDS the name is the same kind of operand
+        String trailing = "not empty(APHASE) and APHASE != ADSL.APHASEw";
+        List<String> tpairs = new ArrayList<>();
+        assertEquals(List.of(),
+                violations(rule("COREJ-T-QTT",
+                        "{\"All\":[\"USUBJID\",\"APHASE\",\"ADSL.APHASEw\"]" + keys + "}",
+                        "[\"ADSL\"]", join, trailing), tpairs),
+                "the trailing-marker template gated in All");
+        assertEquals(List.of("COREJ-T-QTT\tAPHASE != ADSL.APHASEW"), tpairs,
+                "the trailing-marker pair is examined as a qualified-template pair");
+    }
+
+
+    /**
+     * Review L1 of round 2026-11-02: the lint's operand classification. Every QUALIFIED name whose
+     * column half carries a wildcard marker is a template operand, wherever the marker sits; the
+     * engine's {@code OperandClassifier} reads a capture letter that ends the name
+     * ({@code ADSL.APHASEw}) as {@code DOTTED_REF}, one inside it ({@code ADSL.PHwSDT}) as
+     * {@code WILDCARD_COLUMN}. A plain dotted reference, its lower-case spelling, an unqualified
+     * template and the join-match flag are not qualified templates.
+     */
+    @Test
+    void everyQualifiedNameWithAWildcardMarkerIsATemplateOperand()
+    {
+        for (String t : List.of("ADSL.PHwSDT", "ADSL.APHASEw", "ADSL.TRTAGy", "ADSL.APxxSDT",
+                "ADSL.TRTxx", "ADSL.TRTzz", "ADSL.*DT", "SUPP.--STDTC"))
+        {
+            assertTrue(qualifiedTemplate(ref(t)), t + " is a qualified template");
+        }
+        for (String t : List.of("DM.DTHDTC", "dm.dthdtc", "ADSL.TRTSDT", "ADSL.AGE", "PHwSDT",
+                "APHASEw", "AE._matched_", "AESEV"))
+        {
+            assertTrue(!qualifiedTemplate(ref(t)), t + " is no qualified template");
+        }
+        // the engine kinds the lint reconciles: the two marker positions classify differently there
+        assertEquals(OperandKind.WILDCARD_COLUMN, ref("ADSL.PHwSDT").kind());
+        assertEquals(OperandKind.DOTTED_REF, ref("ADSL.APHASEw").kind());
+    }
+
+
+    private static Expr.Ref ref(String token)
+    {
+        return new Expr.Ref(token, OperandClassifier.classify(token, -1));
     }
 
 
@@ -438,8 +492,7 @@ class CorejFamilyRequirementsLintTest
         if (e instanceof Expr.Binary b && COMPARISONS.contains(b.op())
                 && b.left() instanceof Expr.Ref l && b.right() instanceof Expr.Ref r && isColumn(l)
                 && isColumn(r)
-                && (l.kind() == OperandKind.DOTTED_REF || r.kind() == OperandKind.DOTTED_REF
-                        || qualifiedTemplate(l) || qualifiedTemplate(r)))
+                && (dottedRef(l) || dottedRef(r) || qualifiedTemplate(l) || qualifiedTemplate(r)))
         {
             if (qualifiedTemplate(l) || qualifiedTemplate(r))
             {
@@ -470,14 +523,31 @@ class CorejFamilyRequirementsLintTest
 
 
     /**
-     * A template operand written with a qualifier, as the classifier marks it: {@code ADSL.PHwSDT}.
-     * A template whose marker ends the name ({@code ADSL.APHASEw}) classifies as {@code DOTTED_REF}
-     * instead, so it is checked through the dotted-reference path and is not counted here; the
-     * non-vacuity floor counts the marker-inside form only.
+     * A template operand written with a qualifier: a qualified name whose column half carries a
+     * wildcard marker, wherever the marker sits — {@code ADSL.PHwSDT} (the engine classifier's
+     * {@code WILDCARD_COLUMN}) and {@code ADSL.APHASEw} alike. ⚑ The engine reads a capture letter
+     * that ENDS the name as {@code DOTTED_REF} (its {@code ADAM_WILDCARD} pattern wants a character
+     * after the letter); this lint reconciles the two (review L1 of round 2026-11-02), so such an
+     * operand is counted as a qualified-template pair and is never a forward-RELREC dotted side.
      */
-    private static boolean qualifiedTemplate(Expr.Ref r)
+    static boolean qualifiedTemplate(Expr.Ref r)
     {
-        return r.kind() == OperandKind.WILDCARD_COLUMN && r.name().indexOf('.') > 0;
+        int dot = r.name().indexOf('.');
+        if (dot <= 0)
+        {
+            return false;
+        }
+        return r.kind() == OperandKind.WILDCARD_COLUMN || (r.kind() == OperandKind.DOTTED_REF
+                && TRAILING_CAPTURE.matcher(r.name().substring(dot + 1)).find());
+    }
+
+    /** An ADaM capture letter ending an otherwise upper-case column name: {@code APHASEw}. */
+    private static final Pattern TRAILING_CAPTURE = Pattern.compile("[A-Z](xx|zz|y|w)$");
+
+    /** A dotted cross-dataset reference that is no qualified template: {@code DM.DTHDTC}. */
+    private static boolean dottedRef(Expr.Ref r)
+    {
+        return r.kind() == OperandKind.DOTTED_REF && !qualifiedTemplate(r);
     }
 
 
@@ -502,7 +572,7 @@ class CorejFamilyRequirementsLintTest
                 {
                     for (Expr side : List.of(b.left(), b.right()))
                     {
-                        if (side instanceof Expr.Ref ref && ref.kind() == OperandKind.DOTTED_REF)
+                        if (side instanceof Expr.Ref ref && dottedRef(ref))
                         {
                             String d = ref.name().substring(0, ref.name().indexOf('.'));
                             if (!negated && !otherEntries.contains(d.toUpperCase(Locale.ROOT))
