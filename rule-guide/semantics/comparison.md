@@ -173,7 +173,7 @@ This matters because a day-precision hull spans `T00:00:00` to `T23:59:59`, so a
 would make `2026-01-17 >= 2026-01-17` **false**. A complete date is a known point at its own
 granularity; only an *incomplete* value's precision is uncertainty.
 
-### Junk answers false
+### Junk answers false, `!=` answers true
 
 An operand that cannot be read as a date at any precision — blank, malformed, a stacked
 decoration like `2012-06-15ZZ` — has no hull, and so has a valid value that cannot be placed (a

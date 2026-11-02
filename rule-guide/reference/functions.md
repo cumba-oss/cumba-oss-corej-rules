@@ -1656,7 +1656,7 @@ True when the value is a calendar-valid ISO date at any precision. Its negation 
 | form | example | authority |
 |---|---|---|
 | right-truncated date / date-time | `2003`, `2003-12`, `2003-12-15T13` | ISO 8601 "appropriate right truncations" |
-| an omitted component, a single hyphen with the delimiters kept | `2003-12-15T-:15` (unknown hour), `2003-12-15T13:-:17` (unknown minute), `-----T07:15` (unknown date), `2003---15`, `--12-15` | SDTMIG 3.4 §4.4.3 p. 40 — "only a single hyphen is to be used to indicate an omitted component" |
+| an omitted component, a single hyphen with the delimiters kept | `2003-12-15T-:15` (unknown hour), `2003-12-15T13:-:17` (unknown minute), `-----T07:15` (unknown date), `2003---15`, `--12-15` | SDTMIG 3.4 §4.4.2 p. 40 — "only a single hyphen is to be used to indicate an omitted component" |
 | the interval of uncertainty, two date/times that run forward | `2003-12-15T10:00/2003-12-15T10:30` | SDTMIG 3.4 §4.4.2 |
 | the interval with a duration half | `2003-12-15T10:00/PT2H`, `PT2H/2003-12-15T10:00` | SDTMIG 3.4 §4.4.3.2 p. 41 — "the correct ISO 8601 usage" |
 | a UTC offset in range, a fraction of a second with at least one digit | `…T10:30+05:30`, `…T10:30:45.5Z` | ISO 8601 |
@@ -5689,8 +5689,8 @@ expression: 'not empty(DVSTDTC) and date(DVSTDTC) < date(DM.RFICDTC)'
 ```
 
 **Missing and empty** — A missing input yields **that missing value**. A value that cannot be read
-as a date at any precision — `""`, malformed text — is not an error: every comparison over it
-answers false ([Junk answers false](../semantics/comparison.md#junk-answers-false)), so guard it with
+as a date at any precision — `""`, malformed text — is not an error: `<` `>` `<=` `>=` `==` over it
+answer false and `!=` answers true ([Junk answers false, `!=` true](../semantics/comparison.md#junk-answers-false-answers-true)), so guard it with
 `is_valid_date(…)` or `not empty(…)` when that is not what you want.
 
 **List form (element-wise)** — over a list at `x` — the cells of several columns ([`values`](#values): `date(values([X, Y]))`), a per-row list such as `split_by(…)`, or a `$`-list — the function answers **a list of the same length**, each element read as a date; `date(values([X, Y])) in [date("…")]` compares each element by the date rule, a partial date a range, exactly as `date(X) in […]` does, exactly as the scalar call answers it; a missing element answers as the scalar call answers a missing value, in its position, `[]` gives `[]` and a missing list stays that missing. The list is a per-row membership set on the right of `in`, and on the left of `in` it asks whether **any** element is a member; compared with a single value (`==`, `<`, …) it fails the rule's load when the list is known statically — over an unknown-typed `$` value it is the rule's run-time ERROR. `[X, Y]` with bare names is a list of column *names*: read the values with `values([X, Y])`.

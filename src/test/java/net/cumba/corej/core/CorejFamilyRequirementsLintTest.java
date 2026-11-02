@@ -288,6 +288,15 @@ class CorejFamilyRequirementsLintTest
                         "[\"AE\"]", keyed,
                         "AE._matched_ and not empty(AE.AEDECOD) and FAOBJ != AE.AEDECOD")),
                 "a keyed AE entry is no forward RELREC entry: the dotted operand is gated");
+        assertEquals(List.of(red.replace("RRB", "RRN")),
+                violations(rule("COREJ-T-RRN", all, "", relrec,
+                        "not (AE._matched_ and not empty(AE.AEDECOD) and FAOBJ == AE.AEDECOD)")),
+                "a guarded leg under not: the guards are disjuncts there, so it is no exempt leg");
+        assertEquals(List.of(red.replace("RRB", "RRCH")),
+                violations(rule("COREJ-T-RRCH", all, "",
+                        ",\"Match_Datasets\":[{\"Name\":\"RELREC\",\"Child\":true}]",
+                        "AE._matched_ and not empty(AE.AEDECOD) and FAOBJ != AE.AEDECOD")),
+                "a Child RELREC entry is no forward RELREC entry");
         // beside a forward RELREC entry, a qualifier that names a keyed entry of its own is read
         // through that entry, not through RELREC: still gated
         String both = ",\"Match_Datasets\":[{\"Name\":\"RELREC\"},{\"Name\":\"AE\",\"Keys\":"
@@ -357,7 +366,7 @@ class CorejFamilyRequirementsLintTest
             IdentityHashMap<Expr, Set<String>> exempt = new IdentityHashMap<>();
             if (forwardRelrec)
             {
-                relrecExempt(root, otherEntries, checkText, exempt);
+                relrecExempt(root, false, otherEntries, checkText, exempt);
             }
             List<Expr> conjuncts = root instanceof Expr.And and ? and.parts() : List.of(root);
             for (AbsentTrueLeafDetector.Leaf leaf : RequirementLintSupport.leaves(root))
@@ -460,7 +469,12 @@ class CorejFamilyRequirementsLintTest
     }
 
 
-    /** A template operand written with a qualifier: {@code ADSL.PHwSDT}, {@code ADSL.APHASEw}. */
+    /**
+     * A template operand written with a qualifier, as the classifier marks it: {@code ADSL.PHwSDT}.
+     * A template whose marker ends the name ({@code ADSL.APHASEw}) classifies as {@code DOTTED_REF}
+     * instead, so it is checked through the dotted-reference path and is not counted here; the
+     * non-vacuity floor counts the marker-inside form only.
+     */
     private static boolean qualifiedTemplate(Expr.Ref r)
     {
         return r.kind() == OperandKind.WILDCARD_COLUMN && r.name().indexOf('.') > 0;
@@ -471,11 +485,12 @@ class CorejFamilyRequirementsLintTest
      * {@code Q359} (a): for every comparison that is a conjunct of an {@code and} (its leg), the
      * dotted sides {@code D.X} the leg exempts — {@code D} is no other {@code Match_Datasets} entry
      * (so it is read through the forward RELREC entry) and the same leg carries {@code D._matched_}
-     * and {@code not empty(D.X)}. Keyed by the comparison node's identity, so an identical
-     * comparison on an unguarded leg is still asked.
+     * and {@code not empty(D.X)}, in positive polarity (under an odd number of {@code not} the
+     * guards are disjuncts and the leg is not exempt). Keyed by the comparison node's identity, so
+     * an identical comparison on an unguarded leg is still asked.
      */
-    private static void relrecExempt(Expr e, Set<String> otherEntries, String checkText,
-            IdentityHashMap<Expr, Set<String>> exempt)
+    private static void relrecExempt(Expr e, boolean negated, Set<String> otherEntries,
+            String checkText, IdentityHashMap<Expr, Set<String>> exempt)
     {
         switch (e)
         {
@@ -490,7 +505,7 @@ class CorejFamilyRequirementsLintTest
                         if (side instanceof Expr.Ref ref && ref.kind() == OperandKind.DOTTED_REF)
                         {
                             String d = ref.name().substring(0, ref.name().indexOf('.'));
-                            if (!otherEntries.contains(d.toUpperCase(Locale.ROOT))
+                            if (!negated && !otherEntries.contains(d.toUpperCase(Locale.ROOT))
                                     && a.parts().stream().anyMatch(q -> isFlag(q, d))
                                     && a.parts().stream().anyMatch(q -> isNotEmpty(q, ref)))
                             {
@@ -500,11 +515,14 @@ class CorejFamilyRequirementsLintTest
                         }
                     }
                 }
-                relrecExempt(p, otherEntries, checkText, exempt);
+                relrecExempt(p, negated, otherEntries, checkText, exempt);
             }
         }
-        case Expr.Or o -> o.parts().forEach(p -> relrecExempt(p, otherEntries, checkText, exempt));
-        case Expr.Not n -> relrecExempt(n.inner(), otherEntries, checkText, exempt);
+        case Expr.Or o -> o.parts()
+                .forEach(p -> relrecExempt(p, negated, otherEntries, checkText, exempt));
+        // under a negation the two guards are disjuncts, so an absent D.X no longer keeps the leg
+        // false: only a leg in positive polarity carries its guards
+        case Expr.Not n -> relrecExempt(n.inner(), !negated, otherEntries, checkText, exempt);
         default ->
         {
             // a leaf outside any conjunction is no guarded leg
