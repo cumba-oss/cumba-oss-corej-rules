@@ -31,13 +31,13 @@ import org.junit.jupiter.api.Test;
  *
  * <p>
  * The roster is EXACT (memory {@code count-pin-blind-to-rekey}): the ids are the
- * {@code grep -rl 'contains_all\|ordered_subset_of' rules-src} census of 2026-10-18 (36 rules; the
- * Define-XML corpus carries none), so a carrier that disappears or appears is a roster edit with a
- * cause, never a silent count. None of the carriers is a wildcard template
- * ({@link WildcardExpander#isTemplate}); the test asserts that too, because a template's expanded
- * copies compile at the generation seam and a load error there is not this test's to see.
- * {@link #aRefusedCarrierIsNamed()} is the planted control: the same classifier must report a
- * carrier-shaped rule the engine refuses.
+ * {@code grep -rl 'contains_all\|ordered_subset_of' rules-src} census of 2026-10-18 (35 rules (36
+ * until 2026-11-03: CDISC-AD9704 left, PLAN-family-sheet-only-cleanup U1); the Define-XML corpus
+ * carries none), so a carrier that disappears or appears is a roster edit with a cause, never a
+ * silent count. None of the carriers is a wildcard template ({@link WildcardExpander#isTemplate});
+ * the test asserts that too, because a template's expanded copies compile at the generation seam
+ * and a load error there is not this test's to see. {@link #aRefusedCarrierIsNamed()} is the
+ * planted control: the same classifier must report a carrier-shaped rule the engine refuses.
  * </p>
  */
 class SetOperatorCarriersLoadTest

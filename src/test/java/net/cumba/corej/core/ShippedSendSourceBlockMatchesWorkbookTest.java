@@ -224,7 +224,7 @@ class ShippedSendSourceBlockMatchesWorkbookTest
     // checkout, red with exactly these six, each a rowless mint (Source_Proposed, no Source):
     // CDISC-SEND-9446 / -9447 (160b672f, the dur-order rules, #340/#341), CDISC-SEND-9448 /
     // -9449 / -9450 (9f24fff0, PC-to-dose time, extension case, define presence, #342-#344),
-    // CDISC-SEND-0304 (f13ae784, --ORRESU as a CDISC unit synonym, #355). The sheet's ids run
+    // CDISC-SEND-9451 (f13ae784, --ORRESU as a CDISC unit synonym, #355). The sheet's ids run
     // to SEND422; no 94xx row exists. The round's gates passed no flag, so this stayed silent.
     // ⭐ Re-derived 2026-10-12, 4 -> 7 (rule round 2026-10-12, batch C item 2), RUN with
     // -Dcdisc.docs.dir: CDISC-SEND-0149-A (the --EXCLFL sister, #292) is this
@@ -241,7 +241,7 @@ class ShippedSendSourceBlockMatchesWorkbookTest
     // RPRFDY by MAX), sheet issue #277 — a rowless mint with a Source_Proposed block and no Source,
     // the CDISC-SEND-9437 / CDISC-CG9667 shape. RUN with -Dcdisc.docs.dir at that phase, as the
     // guidelines' minting cost list requires (round-2 M1 of the plan).
-    // ⭐ Re-derived 2026-09-19 twice, 8 -> 9 -> 8. Phase 4 added CDISC-SEND-0012-H (the GENETOX arm
+    // ⭐ Re-derived 2026-09-19 twice, 8 -> 9 -> 8. Phase 4 added CDISC-SEND-9442 (the GENETOX arm
     // minted from CORE-009701, GVMETHOD not populated in GV); review round 1 took it back out,
     // because the premise behind it was FALSE and the instrument was to hand. Phase 4 filed the
     // rule as rowless rather than as a SEND12 generic-row split on the ground that ruling I's test

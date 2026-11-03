@@ -2977,7 +2977,7 @@ of a failing record — and so does one whose other conjuncts read only the reco
 To report the record once, anchor the level on a row condition that holds on **one** partner row
 (`<this element contains the visit start> and none(joined(…))`, as `CDISC-CG0218` does); where no
 condition picks one partner, ask through a `$`-set instead of a join (`EPOCH not in $se_epochs`
-with `$se_epochs: distinct(EPOCH, domain="SE", group=[USUBJID])`, as `CDISC-SEND-9448` does). The YAML Check composites `any:` / `all:` (a list of conditions under a
+with `$se_epochs: distinct(EPOCH, domain="SE", group=[USUBJID])`, as `COREJ-SEND-1247` does). The YAML Check composites `any:` / `all:` (a list of conditions under a
 level) are a different thing: they combine whole conditions, they do not range over rows.
 
 ### any

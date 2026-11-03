@@ -164,7 +164,7 @@ public enum SourceProposedCase
      * and is not.
      * </p>
      */
-    // ⭐ 31 -> 32 on 2026-09-19 (review round 1): CDISC-SEND-0012-H, the GENETOX arm minted from
+    // ⭐ 31 -> 32 on 2026-09-19 (review round 1): CDISC-SEND-9442, the GENETOX arm minted from
     // CORE-009701 (GVMETHOD not populated in GV), which phase 4 had filed as a MISSING_ROW on a
     // premise that was FALSE and measurably so. The recorded ground was that GVMETHOD's Core status
     // "could not be read directly" because the CDISC Library cache's genetox RULES endpoint is
@@ -176,7 +176,7 @@ public enum SourceProposedCase
     // test --
     // every
     // variable the rule names is Core = Required -- therefore PASSES, and SEND12 IS published for
-    // SENDIG-GENETOX v1.0 (workbook sheet _GENETOXv1.0_DARTv1.2 row 66). CDISC-SEND-0012-B is the
+    // SENDIG-GENETOX v1.0 (workbook sheet _GENETOXv1.0_DARTv1.2 row 66). CDISC-SEND-9430 is the
     // direct precedent: same shape, GVTESTCD also Req. Sheet issue #272 was withdrawn with the move
     // and the rule gained the row's verbatim six cells as Source plus the own-sheet SEND12
     // reference, so it now resolves like the other 31 rather than sitting in
