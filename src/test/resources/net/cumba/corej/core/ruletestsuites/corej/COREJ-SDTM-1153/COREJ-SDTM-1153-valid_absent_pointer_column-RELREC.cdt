@@ -1,0 +1,37 @@
+#!RuleTest
+#test COREJ-SDTM-1153 expect=noViolation domain=RELREC
+#note "J-a fold R2 MED (by precedent D34 #3 + EF1 (b) point 5): RELREC declares ONE for AE on AELNKID, but this AE carries no AELNKID column at all. An absent column reads the constant blank on every record (D34 #3), so under keep_missings=false every AE record carries a blank pointer component and takes part in no relationship - nothing is judged, the declaration is not contradicted -> silent. Before the fold the dropping policy dropped the COLUMN from the key tuple instead of the records and judged USUBJID alone: the two records of subject 001 read as a duplicate and the ONE row was reported (red first in the engine, ReferencedKeyUniquenessTest.anAbsentPointerColumnIsTheConstantBlankOnEveryRecord: [false] at d28b52ff, [true] since aac78505). Control: COREJ-SDTM-1153-invalid-RELREC (a real duplicate on a present link id fires)."
+#library standard=sdtmig version=3-4
+dataset RELREC label="Related Records"
+col STUDYID  type=Char label="Study Identifier"
+col RDOMAIN  type=Char label="Related Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col IDVAR    type=Char label="Identifying Variable"
+col IDVARVAL type=Char label="Identifying Variable Value"
+col RELTYPE  type=Char label="Relationship Type"
+col RELID    type=Char label="Relationship Identifier"
+---
+S1 | AE |  | AELNKID  |  | ONE  | R1
+S1 | FA |  | FALNKGRP |  | MANY | R1
+---
+
+dataset AE label="Adverse Events"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col AESEQ   type=Num  label="Sequence Number"
+col AETERM  type=Char label="Reported Term for the Adverse Event"
+---
+S1 | AE | 001 | 1 | RASH
+S1 | AE | 001 | 2 | HEADACHE
+---
+
+dataset FA label="Findings About"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col FASEQ    type=Num  label="Sequence Number"
+col FALNKGRP type=Char label="Link Group ID"
+---
+S1 | FA | 001 | 1 | A1
+---

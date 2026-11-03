@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-1193 expect=violation domain=AE
+#note "PLAN-iso-masked-date-bounds MB7 / MB8: a value with an omitted hour or minute (SDTMIG 3.4 section 4.4.2 p.40 rows 2 and 3, 'uncertainty intervals') is placed by the hull of its possible instants, so the pair is judged and duration_between answers the duration hull [lower(end) - upper(start), upper(end) - lower(start)]; != is disjointness. Row 1: 09:15 to 2020-03-01T13:-:17 (an unknown minute, [13:00:17, 13:59:17]) - the duration lies in [PT3H44M18S, PT4H44M17S], never PT2H -> finding. Row 2: 2020-03-01T-:15 (an unknown hour, [00:15:00, 23:15:59]) to 11:45 the next day - [PT12H29M1S, PT35H30M59S], never PT2H -> finding. Row 3: the same unknown hour to 11:45 the same day - the hull [-PT11H30M59S, PT11H30M59S] holds PT2H, so the pair is not certainly inconsistent -> silent (no placement gives exactly two hours, but the rule judges the hull, as for 2012---15). Row 4: row 1's pair with AEDUR PT4H, inside the hull -> silent. Red first in the engine, same check: cumba-corej IsoMaskedDateRuleTest.cg9709Guard (the rule's check verbatim through RuleRunner) was red at ae42d784 - under IV3 (a) the masked values had no hull and the earliest_possible guard excluded every row - and is green at b569e8e1."
+#library standard=sdtmig version=3-4
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset AE class=EVENTS label="Adverse Events"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col AESEQ    type=Num  label="Sequence Number"
+col AETERM   type=Char label="Reported Term for the Adverse Event"
+col AESTDTC  type=Char label="Start Date/Time of Adverse Event"
+col AEENDTC  type=Char label="End Date/Time of Adverse Event"
+col AEDUR    type=Char label="Duration of Adverse Event"
+---
+S1 | AE | S1-001 | 1 | HEADACHE | 2020-03-01T09:15 | 2020-03-01T13:-:17 | PT2H
+S1 | AE | S1-001 | 2 | HEADACHE | 2020-03-01T-:15  | 2020-03-02T11:45   | PT2H
+S1 | AE | S1-001 | 3 | HEADACHE | 2020-03-01T-:15  | 2020-03-01T11:45   | PT2H
+S1 | AE | S1-001 | 4 | HEADACHE | 2020-03-01T09:15 | 2020-03-01T13:-:17 | PT4H

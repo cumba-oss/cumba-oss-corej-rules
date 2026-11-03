@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-SDTM-1193 expect=noViolation domain=AE
+#note "PLAN-invalid-date-iso-forms IV5 (a), as narrowed by PLAN-iso-masked-date-bounds: a start or end that is a valid ISO 8601 value but has no position on the calendar is not judged - the rule's intent is 'both instants are on the calendar'. Row 1: a start/duration interval (SDTMIG 3.4 section 4.4.3.2 p.41) as the start - it keeps no hull (MB9). Row 2: the unknown date (section 4.4.2 p.40 row 6) as the start - no year, no hull (MB2, D26). Each row's AEDUR disagrees with every placement of the pair, so a guard that let the row through WOULD fire. Row 3 is the planted non-vacuity control: both instants placeable and AEDUR agreeing (silent under either guard). The omitted hour and minute (rows 2 and 3 of the section 4.4.2 table) have a hull since PLAN-iso-masked-date-bounds and are judged: COREJ-SDTM-1193-invalid_masked_time_judged-AE."
+#library standard=sdtmig version=3-4
+dataset AE class=EVENTS label="Adverse Events"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col AESEQ    type=Num  label="Sequence Number"
+col AETERM   type=Char label="Reported Term for the Adverse Event"
+col AESTDTC  type=Char label="Start Date/Time of Adverse Event"
+col AEENDTC  type=Char label="End Date/Time of Adverse Event"
+col AEDUR    type=Char label="Duration of Adverse Event"
+---
+S1 | AE | S1-001 | 1 | HEADACHE | 2020-03-01T09:15/PT2H | 2020-03-01T11:45 | PT1H
+S1 | AE | S1-001 | 2 | HEADACHE | -----T07:15           | 2020-03-01T11:45 | PT2H
+S1 | AE | S1-001 | 3 | HEADACHE | 2020-03-02T09:15      | 2020-03-02T11:45 | PT2H30M
