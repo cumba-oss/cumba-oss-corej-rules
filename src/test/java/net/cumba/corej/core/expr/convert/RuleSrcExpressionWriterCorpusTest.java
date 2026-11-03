@@ -157,6 +157,8 @@ class RuleSrcExpressionWriterCorpusTest
     // +1 (round G7.1, R-89, re-taken 2026-11-02): CDISC-CG9668 PARKED - gated as CDISC-CG0407 it
     // equals it (D-18); the engine's conditional presence reporter lets CG0407 report an absent
     // EX on a run where its condition holds, the role the bare CG9668 held until then.
+    // -1 on 2026-11-03 (PLAN-cdisc-family-sheet-only): CDISC-CG9668 itself left the corpus with the
+    // other CDISC-CG9xxx mints.
     private static final Set<String> PARKED = Set.of("CDISC-AD0041", "CDISC-AD0042", "CDISC-AD0043",
             "CDISC-AD0086", "CDISC-AD0163", "CDISC-AD0166", "CDISC-AD0167", "CDISC-AD0352",
             "CDISC-AD0583", "CDISC-AD0587", "CDISC-AD0747", "CDISC-AD0748", "CDISC-AD0749",
@@ -165,16 +167,15 @@ class RuleSrcExpressionWriterCorpusTest
             "CDISC-CG0158", "CDISC-CG0254", "CDISC-CG0285-A", "CDISC-CG0286-A", "CDISC-CG0328",
             "CDISC-CG0361", "CDISC-CG0365", "CDISC-CG0433", "CDISC-CG0552", "CDISC-CG0568",
             "CDISC-CG0622", "CDISC-CG0630", "CDISC-CG0635", "CDISC-CG0636", "CDISC-CG0640",
-            "CDISC-CG0642", "CDISC-CG0643", "CDISC-CG0644", "CDISC-CG9668", "CDISC-SEND-0001-A",
-            "CDISC-SEND-0256", "CDISC-SEND-0258", "CDISC-SEND-0258.1", "CDISC-SEND-0268",
-            "CDISC-SEND-0337", "CDISC-SEND-0364", "DRAFT-900026", "DRAFT-900027", "DRAFT-900030",
-            "DRAFT-900031", "DRAFT-900032", "DRAFT-900037", "DRAFT-900038", "DRAFT-900041",
-            "FDA-SD0063", "FDA-SD2248-A", "FDA-SE2326-A", "PMDA-AD0041", "PMDA-AD0042",
-            "PMDA-AD0043", "PMDA-AD0112-A", "PMDA-AD0163", "PMDA-AD0164", "PMDA-AD0166",
-            "PMDA-AD0170", "PMDA-AD0245", "PMDA-AD0246", "PMDA-AD0250", "PMDA-AD0283",
-            "PMDA-AD0284", "PMDA-AD0289", "PMDA-AD0290", "PMDA-AD0295", "PMDA-AD0296",
-            "PMDA-AD0352", "PMDA-AD0366B", "PMDA-AD1025", "PMDA-AD1026", "PMDA-SD0063",
-            "PMDA-SD2248-A");
+            "CDISC-CG0642", "CDISC-CG0643", "CDISC-CG0644", "CDISC-SEND-0001-A", "CDISC-SEND-0256",
+            "CDISC-SEND-0258", "CDISC-SEND-0258.1", "CDISC-SEND-0268", "CDISC-SEND-0337",
+            "CDISC-SEND-0364", "DRAFT-900026", "DRAFT-900027", "DRAFT-900030", "DRAFT-900031",
+            "DRAFT-900032", "DRAFT-900037", "DRAFT-900038", "DRAFT-900041", "FDA-SD0063",
+            "FDA-SD2248-A", "FDA-SE2326-A", "PMDA-AD0041", "PMDA-AD0042", "PMDA-AD0043",
+            "PMDA-AD0112-A", "PMDA-AD0163", "PMDA-AD0164", "PMDA-AD0166", "PMDA-AD0170",
+            "PMDA-AD0245", "PMDA-AD0246", "PMDA-AD0250", "PMDA-AD0283", "PMDA-AD0284",
+            "PMDA-AD0289", "PMDA-AD0290", "PMDA-AD0295", "PMDA-AD0296", "PMDA-AD0352",
+            "PMDA-AD0366B", "PMDA-AD1025", "PMDA-AD1026", "PMDA-SD0063", "PMDA-SD2248-A");
 
     /**
      * Ordinary authored-text pins for the three formerly-curated expressions. ⚠ These are, and

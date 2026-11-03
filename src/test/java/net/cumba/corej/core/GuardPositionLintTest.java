@@ -484,7 +484,10 @@ class GuardPositionLintTest
     // 323 -> 325, the SD1109 EX ladder (owner 2026-11-02): +2 bucket-(c) rows, FDA-SD1109 /
     // PMDA-SD1109 (read TS through record_count(domain="TS", ...) only, the STYPE trigger); no
     // other row moved (re-derived from the clone's guard-position.tsv).
-    private static final int DOMAIN_CALL_ONLY_RULES = 325; // + cat-c +3 // round merge: + cat-a
+    // 325 -> 320 on 2026-11-03: -5 bucket-(c) rows, CDISC-CG9689 / CG9693 / CG9695 / CG9696 /
+    // CG9697 (their domain= reads, itemised above) left the corpus with the other CDISC-CG9xxx
+    // mints (PLAN-cdisc-family-sheet-only); re-derived from the gate run.
+    private static final int DOMAIN_CALL_ONLY_RULES = 320; // + cat-c +3 // round merge: + cat-a
                                                            // CG0407, send-obs
                                                            // SEND-0155, edits-sdtm FDA-SD1143
 
@@ -1213,7 +1216,9 @@ class GuardPositionLintTest
         // leaf (the parents' own EX leaves were already counted). `kept` does not move: neither
         // rule reads EC anywhere else. Itemised by a temporary print over the whole corpus, old
         // rules vs new, then deleted.
-        assertEquals(88, naive, "the naive reading's leaf count moved");
+        // 88 -> 85 on 2026-11-03: the removed CDISC-CG9xxx mints held three naive-reading leaves
+        // (PLAN-cdisc-family-sheet-only); `kept` does not move. Re-derived from the gate run.
+        assertEquals(85, naive, "the naive reading's leaf count moved");
 
         Set<String> spurious = new TreeSet<>(naiveDefects);
         spurious.removeAll(EXPECTED_DEFECTS.keySet());

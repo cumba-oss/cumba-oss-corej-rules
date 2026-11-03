@@ -129,17 +129,18 @@ class DerivedFieldEquivalenceTest
             "FDA-SE9705", "FDA-SE9706", "FDA-SE9707", "FDA-SE9708", "FDA-SE9709", "FDA-SE9710",
             "PMDA-SD9752", "PMDA-SD9753", "PMDA-SD9754",
             // 2026-10-12 (rule round 2026-10-12, batch E item 1): the CDISC arm of the same
-            // companions, CDISC-CG9686 / CG9687 / CG9688 (SDTMIG 3.2-3.4). Same shape, same
-            // reason: authored Dataset is correct, the derivation would read Record.
-            "CDISC-CG9686", "CDISC-CG9687", "CDISC-CG9688",
+            // companions, CDISC-CG9686 / CG9687 / CG9688 — removed 2026-11-03 with the other
+            // CDISC-CG9xxx mints (PLAN-cdisc-family-sheet-only); their COREJ twins 1190-1192 stay
+            // below.
             // 8 -> 12 on 2026-08-19 (twin-alignment wave TA-6, review H2): the four minted
             // conditional TV presence rules are SCOPED to SV (that is the "visits are in use"
             // condition), so the derivation's certain `Study` verdict would trip the loader's
             // study-sensitivity-needs-unrestricted-scope gate — exactly the case the loader's own
             // message directs to "declare a dataset-level Sensitivity instead". The finding (TV
             // absent while SV is present) attaches to SV, so the authored `Dataset` is correct
-            // and the derivation is documented-wrong for this shape.
-            "CDISC-CG9671", "FDA-SD9713", "PMDA-SD9713",
+            // and the derivation is documented-wrong for this shape. On 2026-11-03 the CDISC one,
+            // CDISC-CG9671, left the CDISC family (PLAN-cdisc-family-sheet-only).
+            "FDA-SD9713", "PMDA-SD9713",
             // COREJ landing 2026-10-25. One dataset fact per rule: guarded absent-column sisters
             // (0030, 0244,
             // 0622, 0852, 1122, 1544, 1545; R-4.11b (e)); presence reporters (0237, 0505); the --DY

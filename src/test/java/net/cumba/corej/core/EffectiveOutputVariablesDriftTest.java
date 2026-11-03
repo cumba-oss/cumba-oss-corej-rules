@@ -144,8 +144,10 @@ class EffectiveOutputVariablesDriftTest
                 roster.add(t);
             }
         }
-        assertTrue(roster.size() >= 2600, "the stripped roster holds only " + roster.size()
-                + " rules; it is the sweep's committed contract (2 631)");
+        // Floor 2600 -> 2590 on 2026-11-03 (PLAN-cdisc-family-sheet-only): parks and the removal of
+        // the CDISC-CG9xxx mints took the roster from the sweep's 2 631 to 2 597 (measured).
+        assertTrue(roster.size() >= 2590, "the stripped roster holds only " + roster.size()
+                + " rules; it is the sweep's committed contract (2 631, less the rules that left)");
         List<String> unpinned = new ArrayList<>();
         for (String id : roster)
         {

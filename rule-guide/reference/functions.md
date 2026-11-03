@@ -1663,7 +1663,7 @@ True when the value is a calendar-valid ISO date at any precision. Its negation 
 
 Not valid: a calendar-impossible component (`2003-02-30`, `…T-:60`), the near-misses of the single-hyphen rule (`T--:15`, `T-15`, `T:-:17`, a trailing `-` where a right truncation is the spelling, `-----` alone), two durations (`PT2H/PT2H`), a bare duration (`PT2H` is a `--DUR` value), a signed duration half (`2003-12-15/-P1D`), a backwards interval, an out-of-range offset (`+01:60`, `+18:01`) and a decimal sign with no digit (`…:45.`).
 
-⚠ **Valid is not always placeable.** An omitted hour or minute with a known year is placed by its hull — `2003-12-15T-:15` lies in `[2003-12-15T00:15:00, 2003-12-15T23:15:59]`, `2003-12-15T13:-:17` in `[2003-12-15T13:00:17, 2003-12-15T13:59:17]` — and compares, bounds and measures like any partial value. A duration interval and a value without a year (`-----T07:15`, `--12-15`) have no position on the calendar: [`earliest_possible`](#earliest_possible) / [`latest_possible`](#latest_possible) answer missing for them and a date comparison against them is unbounded. `is_partial_date` is true for all of them. A rule that needs both instants on the calendar guards with `not empty(earliest_possible(X))`, as `CDISC-CG9709` does. Because a masked half has a hull, an interval whose masked half is certainly after its other half is backwards and invalid: `2003-12-15T13:-:17/2003-12-15T12:30`; `2003-12-15T-:15/2003-12-15T10:00` is valid (not certainly backwards).
+⚠ **Valid is not always placeable.** An omitted hour or minute with a known year is placed by its hull — `2003-12-15T-:15` lies in `[2003-12-15T00:15:00, 2003-12-15T23:15:59]`, `2003-12-15T13:-:17` in `[2003-12-15T13:00:17, 2003-12-15T13:59:17]` — and compares, bounds and measures like any partial value. A duration interval and a value without a year (`-----T07:15`, `--12-15`) have no position on the calendar: [`earliest_possible`](#earliest_possible) / [`latest_possible`](#latest_possible) answer missing for them and a date comparison against them is unbounded. `is_partial_date` is true for all of them. A rule that needs both instants on the calendar guards with `not empty(earliest_possible(X))`, as `COREJ-SDTM-1193` does. Because a masked half has a hull, an interval whose masked half is certainly after its other half is backwards and invalid: `2003-12-15T13:-:17/2003-12-15T12:30`; `2003-12-15T-:15/2003-12-15T10:00` is valid (not certainly backwards).
 
 | parameter | type | required | description |
 |---|---|---|---|
@@ -3526,7 +3526,7 @@ no domain-to-domain relationship either (SENDIG 3.1.1 §8.3) and is dropped the 
 
 ```yaml
 # SDTMIG 3.4 §8.3: a dataset RELREC declares ONE for has at most one record per USUBJID and IDVAR,
-# over the records that carry a value of IDVAR (CDISC-CG9702)
+# over the records that carry a value of IDVAR (COREJ-SDTM-1153)
 Scope: {Domains: {Include: [RELREC]}}
 Check:
   expression: 'RELTYPE == "ONE" and referenced_key_is_unique(RDOMAIN, key_variable=IDVAR, keys=[USUBJID], keep_missings=false) == false'

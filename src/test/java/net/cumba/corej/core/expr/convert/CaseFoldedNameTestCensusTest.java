@@ -143,7 +143,9 @@ class CaseFoldedNameTestCensusTest
     // one upper(varname()) =~ site).
     // 168 -> 171 (2026-11-02, R-5.25 scope splits): FDA-SD1021-A, PMDA-SD1021-A (the parents'
     // COVAL / TSVAL name test, one site each) and PMDA-AD0026-A (the population-flag name test).
-    private static final int EXPECTED_FOLDED_RULES = 171; // 121 -> 148, COREJ landing 2026-10-26:
+    // 171 -> 169 (2026-11-03, PLAN-cdisc-family-sheet-only): CDISC-CG9691 / CG9692 left the corpus
+    // with the other CDISC-CG9xxx mints. Re-derived from the gate run.
+    private static final int EXPECTED_FOLDED_RULES = 169; // 121 -> 148, COREJ landing 2026-10-26:
                                                           // +27, all COREJ rules (121 holds
                                                           // without COREJ, gate at cf1f77c8)
 
@@ -169,7 +171,9 @@ class CaseFoldedNameTestCensusTest
     // 330 = 624).
     // 294 -> 297 (2026-11-02, R-5.25 scope splits): +1 site for each of the three rules above
     // (folded literals 297 + 330 = 627).
-    private static final int EXPECTED_FOLDED_SITES = 297; // 221 -> 267, COREJ landing 2026-10-26:
+    // 297 -> 295 (2026-11-03): the two sites of CDISC-CG9691 / CG9692 (folded literals 295 + 326 =
+    // 621).
+    private static final int EXPECTED_FOLDED_SITES = 295; // 221 -> 267, COREJ landing 2026-10-26:
                                                           // +46 sites, all in COREJ rules
 
     // 2026-10-16 (PLAN-ct-class-exemption-data-rules C9): +4 rules — FDA/PMDA-CT2001 / -CT2002
@@ -202,7 +206,8 @@ class CaseFoldedNameTestCensusTest
     // COREJ-ADAM-0670 (upper(varname()) in [PARAM, AVAL, AVALC]) and COREJ-SDTM-2183
     // (upper(varname()) not in its exemption list).
     // 206 -> 208 (round 2026-11-01 G12): COREJ-SDTM-2267 and COREJ-SDTM-2294.
-    private static final int EXPECTED_FOLDED_MEMBERSHIP_RULES = 208; // 64 -> 184, COREJ landing
+    // 208 -> 207 (2026-11-03, PLAN-cdisc-family-sheet-only): CDISC-CG9707 left the corpus.
+    private static final int EXPECTED_FOLDED_MEMBERSHIP_RULES = 207; // 64 -> 184, COREJ landing
                                                                      // 2026-10-25 (COREJ folds;
                                                                      // every literal in the fold's
                                                                      // case)
@@ -226,7 +231,9 @@ class CaseFoldedNameTestCensusTest
     // upper(varname()) in [...] and COREJ-SDTM-2294's upper(ds_name()) not in (folded literals 293
     // +
     // 330 = 623).
-    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 330; // 160 -> 296, COREJ landing
+    // 330 -> 326 (2026-11-03): CDISC-CG9707's four RS exemption sites went with it (folded
+    // literals 295 + 326 = 621). Re-derived from the gate run.
+    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 326; // 160 -> 296, COREJ landing
                                                                      // 2026-10-25 (COREJ folds;
                                                                      // every literal in the fold's
                                                                      // case)

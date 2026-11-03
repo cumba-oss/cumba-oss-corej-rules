@@ -216,7 +216,7 @@ public enum SourceProposedCase
             java.util.Map.entry("CDISC-SEND-9442", "SEND12"));
 
     /**
-     * The nine rules for which the catalogue genuinely publishes nothing — all of them
+     * The six rules for which the catalogue genuinely publishes nothing — all of them
      * <b>dataset-</b> or <b>record-presence</b> rules, not variable-population ones.
      *
      * <p>
@@ -230,9 +230,10 @@ public enum SourceProposedCase
      * ({@code #101}).
      * </p>
      */
+    // 9 -> 6 on 2026-11-03 (PLAN-cdisc-family-sheet-only): CDISC-CG9667 / CG9668 / CG9671 left the
+    // CDISC family with the other minted CDISC-CG9xxx rules no sheet row backs.
     public static final Set<String> MISSING_ROW_RULES = Set.of("FDA-SD9713", "PMDA-SD9713",
-            "CDISC-CG9671", "CDISC-CG9667", "CDISC-CG9668", "CDISC-SEND-9423", "CDISC-SEND-9424",
-            "CDISC-SEND-9425", "CDISC-AD9701");
+            "CDISC-SEND-9423", "CDISC-SEND-9424", "CDISC-SEND-9425", "CDISC-AD9701");
 
     /**
      * Classifies one rule. {@code rule} is the parsed {@code rules-src} node; {@code id} is its

@@ -161,15 +161,15 @@ class SourceProposedCaseTest
 
 
     /**
-     * ⭐ Only the NINE dataset/record-presence rules are genuinely missing their row (ruling I).
+     * ⭐ Only the SIX dataset/record-presence rules are genuinely missing their row (ruling I).
      * Every one of them is a "this dataset must exist" check, and the catalogue publishes that
      * shape for MB / PC / DM / SUPP-- / RELREC / TM — just not for TS, EX or TV.
      */
     @ParameterizedTest
     @ValueSource(strings =
     {
-            "FDA-SD9713", "PMDA-SD9713", "CDISC-CG9671", "CDISC-CG9667", "CDISC-CG9668",
-            "CDISC-SEND-9423", "CDISC-SEND-9424", "CDISC-SEND-9425", "CDISC-AD9701"
+            "FDA-SD9713", "PMDA-SD9713", "CDISC-SEND-9423", "CDISC-SEND-9424", "CDISC-SEND-9425",
+            "CDISC-AD9701"
     })
     void onlyAPresenceRuleWithNoPublishedRowIsAMissingRow(String id) throws IOException
     {
@@ -202,10 +202,10 @@ class SourceProposedCaseTest
 
 
     @Test
-    void theTwoBandPopulationsPartitionTheFortyOneAndNeitherIsEmpty()
+    void theTwoBandPopulationsPartitionTheThirtyEightAndNeitherIsEmpty()
     {
         assertEquals(32, SourceProposedCase.GENERIC_ROW_SPLITS.size());
-        assertEquals(9, SourceProposedCase.MISSING_ROW_RULES.size());
+        assertEquals(6, SourceProposedCase.MISSING_ROW_RULES.size());
         for (String id : SourceProposedCase.MISSING_ROW_RULES)
         {
             assertFalse(SourceProposedCase.GENERIC_ROW_SPLITS.containsKey(id),
