@@ -62,11 +62,11 @@ tag returns the same bytes.
 
 | Path | What it is |
 |---|---|
-| `rules-src/checks/` | The authored rule corpus — 5 711 YAML checks across the `CDISC` (1 735), `FDA` (814), `PMDA` (930), `COREJ` (2 201) and `DRAFT` (31) families |
+| `rules-src/checks/` | The authored rule corpus — 5 732 YAML checks across the `CDISC` (1 704), `FDA` (819), `PMDA` (937), `COREJ` (2 241) and `DRAFT` (31) families (counted 2026-11-03) |
 | `rules-define-src/` | 411 authored Define-XML conformance rules |
 | `rulespec/specs/` | 988 rule-execution specs, run by `RuleExecutionSpecTest` |
 | `schema/rule-format.schema.json` | Machine-readable schema every generated rule package is validated against |
-| `src/test/resources/.../ruletestsuites/` | 29 787 `.cdt` scenario fixtures |
+| `src/test/resources/.../ruletestsuites/` | 30 543 `.cdt` scenario fixtures (counted 2026-11-03) |
 
 **The generated corpus is not committed.** `mvn install` generates 47 rule packages into
 `target/rules/` and 4 Define-XML packages into `target/rules-define/`, each beside a
