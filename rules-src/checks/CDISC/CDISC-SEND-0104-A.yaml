@@ -1,0 +1,96 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-SEND-0104-A"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the Trial Summary (TS) dataset carries an Age (TSPARMCD\
+  \ AGE) or Age Text (TSPARMCD AGETXT) parameter with a value (TSVAL) but no Age Unit\
+  \ (TSPARMCD AGEU) parameter with a value."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TS"
+Requirements:
+  Variables:
+    All:
+    - "TSPARMCD"
+    - "TSVAL"
+Bindings:
+- name: "$ageu_rows"
+  expression: "record_count(group=[STUDYID], filter=(TSPARMCD == \"AGEU\" and not\
+    \ empty(TSVAL)))"
+Check:
+  expression: >-
+    TSPARMCD in ["AGE", "AGETXT"] and not empty(TSVAL) and $ageu_rows == 0
+Outcome:
+  Message: "The TS parameter AGE or AGETXT is populated but no TS parameter AGEU carries\
+    \ its unit."
+Source_Proposed:
+  Class: "SPC, TDM"
+  Domain: "TS"
+  Variable: "AGEU"
+  Plain_Text_Explanation: "AGEU is the unit associated with AGE or AGETXT.  If either\
+    \ of those variables is populated, AGEU should be populated."
+  Condition: "AGE ^= null OR AGETXT^= null"
+  Rule: "AGEU ^= null"
+Source:
+  Class: "SPC, TDM"
+  Domain: "DM,TS"
+  Variable: "AGEU"
+  Plain_Text_Explanation: "AGEU is the unit associated with AGE or AGETXT.  If either\
+    \ of those variables is populated, AGEU should be populated."
+  Condition: "AGE ^= null OR AGETXT^= null"
+  Rule: "AGEU ^= null"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SENDIG-GENETOX"
+    Version: "1.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND104"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND104"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND104"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND104"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND104"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND104"
+        Version: "1"
+      Version: "5.0"

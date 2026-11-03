@@ -145,7 +145,9 @@ class CaseFoldedNameTestCensusTest
     // COVAL / TSVAL name test, one site each) and PMDA-AD0026-A (the population-flag name test).
     // 171 -> 169 (2026-11-03, PLAN-cdisc-family-sheet-only): CDISC-CG9691 / CG9692 left the corpus
     // with the other CDISC-CG9xxx mints. Re-derived from the gate run.
-    private static final int EXPECTED_FOLDED_RULES = 169; // 121 -> 148, COREJ landing 2026-10-26:
+    // 169 -> 166 on 2026-11-03 (PLAN-family-sheet-only-cleanup U1 + U2): sites of removed mints;
+    // re-derived from the run.
+    private static final int EXPECTED_FOLDED_RULES = 166; // 121 -> 148, COREJ landing 2026-10-26:
                                                           // +27, all COREJ rules (121 holds
                                                           // without COREJ, gate at cf1f77c8)
 
@@ -173,7 +175,9 @@ class CaseFoldedNameTestCensusTest
     // (folded literals 297 + 330 = 627).
     // 297 -> 295 (2026-11-03): the two sites of CDISC-CG9691 / CG9692 (folded literals 295 + 326 =
     // 621).
-    private static final int EXPECTED_FOLDED_SITES = 295; // 221 -> 267, COREJ landing 2026-10-26:
+    // 295 -> 292 on 2026-11-03 (PLAN-family-sheet-only-cleanup U1 + U2): sites of removed mints;
+    // re-derived from the run.
+    private static final int EXPECTED_FOLDED_SITES = 292; // 221 -> 267, COREJ landing 2026-10-26:
                                                           // +46 sites, all in COREJ rules
 
     // 2026-10-16 (PLAN-ct-class-exemption-data-rules C9): +4 rules — FDA/PMDA-CT2001 / -CT2002
@@ -211,7 +215,9 @@ class CaseFoldedNameTestCensusTest
     // CDISC-CG9707
     // came back as CDISC-CG0011 under its sheet row, with its four RS exemption sites (folded
     // literals 295 + 330 = 625); re-derived from the run.
-    private static final int EXPECTED_FOLDED_MEMBERSHIP_RULES = 208; // 64 -> 184, COREJ landing
+    // 208 -> 202 on 2026-11-03 (PLAN-family-sheet-only-cleanup U1 + U2): sites of removed mints;
+    // re-derived from the run.
+    private static final int EXPECTED_FOLDED_MEMBERSHIP_RULES = 202; // 64 -> 184, COREJ landing
                                                                      // 2026-10-25 (COREJ folds;
                                                                      // every literal in the fold's
                                                                      // case)
@@ -237,7 +243,9 @@ class CaseFoldedNameTestCensusTest
     // 330 = 623).
     // 330 -> 326 (2026-11-03): CDISC-CG9707's four RS exemption sites went with it (folded
     // literals 295 + 326 = 621). Re-derived from the gate run.
-    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 330; // 160 -> 296, COREJ landing
+    // 330 -> 324 on 2026-11-03 (PLAN-family-sheet-only-cleanup U1 + U2): sites of removed mints;
+    // re-derived from the run.
+    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 324; // 160 -> 296, COREJ landing
                                                                      // 2026-10-25 (COREJ folds;
                                                                      // every literal in the fold's
                                                                      // case)

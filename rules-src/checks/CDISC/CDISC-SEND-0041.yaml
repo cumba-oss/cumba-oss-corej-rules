@@ -1,0 +1,92 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-SEND-0041"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a value of a variable bound to an extensible CDISC\
+  \ controlled terminology codelist is not a term of that codelist, even ignoring\
+  \ case, and is not in upper case although every term of the codelist is."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Overreporting"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Bindings:
+- name: "$codelist_terms"
+  expression: "var_codelist_coded_values(\"LIBRARY\")"
+- name: "$codelist_terms_upper"
+  expression: "upper($codelist_terms)"
+Check:
+  expression: >-
+    var_codelist_extensible("LIBRARY") == true and not empty($codelist_terms) and not empty(value())
+    and upper(value()) not in upper($codelist_terms) and contains_all($codelist_terms_upper,
+    $codelist_terms) and value() != upper(value())
+Outcome:
+  Message: "The value extends an upper-case controlled terminology codelist but is\
+    \ not in upper case; an extension follows the case convention of the codelist."
+  Output_Variables:
+  - "!$codelist_terms"
+  - "!$codelist_terms_upper"
+Source:
+  Class: "ALL"
+  Domain: "ALL"
+  Variable: "GEN"
+  Plain_Text_Explanation: "If extending a Controlled Terminology list, the case-sensitivity\
+    \ convention of the list should be followed."
+  Condition: "Controlled Terminology list exists for variable and Controlled Terminology\
+    \ list is extended"
+  Rule: "Extended Controlled Terminology term for variable matches the case-sensitivity\
+    \ convention of the Controlled Terminology list being extended"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SENDIG-GENETOX"
+    Version: "1.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND41"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND41"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND41"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND41"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND41"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND41"
+        Version: "1"
+      Version: "5.0"

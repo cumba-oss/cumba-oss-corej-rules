@@ -491,7 +491,9 @@ class GuardPositionLintTest
     // back as CDISC-CG0324 /
     // CG0322 / CG0323 under their sheet rows, with their domain="TA" reads; re-derived from the
     // run.
-    private static final int DOMAIN_CALL_ONLY_RULES = 323; // + cat-c +3 // round merge: + cat-a
+    // 323 -> 322 (PLAN-family-sheet-only-cleanup U1 + U2): a removed SEND mint's domain= read;
+    // re-derived from the run.
+    private static final int DOMAIN_CALL_ONLY_RULES = 322; // + cat-c +3 // round merge: + cat-a
                                                            // CG0407, send-obs
                                                            // SEND-0155, edits-sdtm FDA-SD1143
 
@@ -1222,7 +1224,10 @@ class GuardPositionLintTest
         // rules vs new, then deleted.
         // 88 -> 85 on 2026-11-03: the removed CDISC-CG9xxx mints held three naive-reading leaves
         // (PLAN-cdisc-family-sheet-only); `kept` does not move. Re-derived from the gate run.
-        assertEquals(85, naive, "the naive reading's leaf count moved");
+        // 85 -> 82 on 2026-11-03 (PLAN-family-sheet-only-cleanup U1 + U2): leaves of removed
+        // CDISC-AD97xx / CDISC-SEND-94xx
+        // mints; re-derived from the run.
+        assertEquals(82, naive, "the naive reading's leaf count moved");
 
         Set<String> spurious = new TreeSet<>(naiveDefects);
         spurious.removeAll(EXPECTED_DEFECTS.keySet());

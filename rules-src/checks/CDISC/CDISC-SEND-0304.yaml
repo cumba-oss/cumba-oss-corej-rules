@@ -1,0 +1,87 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-SEND-0304"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when the unit of the original result (--ORRESU) is not\
+  \ a submission value of the CDISC unit codelists (UNIT, PKUNIT, VSRESU), even ignoring\
+  \ case, but is a CDISC synonym of one of their terms."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+Requirements:
+  Variables:
+    All:
+    - "--ORRESU"
+Bindings:
+- name: "$unit_values"
+  expression: "codelist_terms(codelists=[\"UNIT\", \"PKUNIT\", \"VSRESU\"], level=\"\
+    term\", returntype=\"value\")"
+- name: "$unit_synonyms"
+  expression: "codelist_terms(codelists=[\"UNIT\", \"PKUNIT\", \"VSRESU\"], level=\"\
+    term\", returntype=\"synonym\")"
+Check:
+  expression: >-
+    not empty(--ORRESU) and upper(--ORRESU) not in upper($unit_values) and upper(--ORRESU) in
+    upper($unit_synonyms)
+Outcome:
+  Message: "--ORRESU is a synonym of a CDISC unit term but not its submission value;\
+    \ the unit of the original result should be mapped to the synonymous unit on the\
+    \ controlled terminology list."
+Source:
+  Class: "ALL"
+  Domain: "ALL"
+  Variable: "ALL"
+  Plain_Text_Explanation: "If CDISC published Controlled Terminology applies and the\
+    \ collected value is synonymous with a CDISC Submission Value; the synonymous\
+    \ term must be mapped to the CDISC Submission Value."
+  Condition: "CDISC published Controlled Terminology applies AND collected value is\
+    \ synonymous with a CDISC Submission Value"
+  Rule: "The synonymous term must be mapped to the CDISC Submission Value."
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SENDIG-GENETOX"
+    Version: "1.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND304"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND304"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND304"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND304"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND304"
+        Version: "1"
+      Version: "5.0"

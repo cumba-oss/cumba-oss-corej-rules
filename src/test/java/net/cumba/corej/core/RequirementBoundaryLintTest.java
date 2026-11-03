@@ -66,7 +66,8 @@ class RequirementBoundaryLintTest
         // PMDA-SD0041 moved --PRESP from the `not var_exists("--PRESP") or` disjunct to
         // Requirements.Variables.All (verdict 2-1'); the leaves are gone, not unread.
         // 723 -> 721 (batch C item 2): CDISC-SEND-0149 and FDA-SE2354 moved --EXCLFL the same way
-        // (verdict 2-1, guarded sister CDISC-SEND-9445). 721 -> 720 (batch C item 5): CDISC-CG0553
+        // (verdict 2-1, guarded sister CDISC-SEND-0149-A). 721 -> 720 (batch C item 5):
+        // CDISC-CG0553
         // reads empty(--DRVFL), the sheet's Condition, in place of `not var_exists or != "Y"`.
         // 720 -> 716 (item 8a): CDISC-CG0348's four arms became one; its four `not var_exists`
         // leaves (two --STAT, two --DRVFL) were each contained in the remaining arm.

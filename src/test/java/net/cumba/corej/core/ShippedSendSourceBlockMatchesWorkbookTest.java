@@ -215,20 +215,21 @@ class ShippedSendSourceBlockMatchesWorkbookTest
      * {@code Source} block and none is owed. Pinned exactly (not as a floor) so a rule that
      * <em>should</em> resolve and silently stops cannot hide among them.
      */
-    private static final List<String> MINTED_WITHOUT_A_SHEET_ROW = List.of("CDISC-SEND-9423",
-            "CDISC-SEND-9424", "CDISC-SEND-9425", "CDISC-SEND-9438", "CDISC-SEND-9443",
-            "CDISC-SEND-9444", "CDISC-SEND-9445", "CDISC-SEND-9446", "CDISC-SEND-9447",
-            "CDISC-SEND-9448", "CDISC-SEND-9449", "CDISC-SEND-9450", "CDISC-SEND-9451");
+    // ⭐ 13 -> 0 on 2026-11-03 (PLAN-family-sheet-only-cleanup U2, owner D4): every minted SEND rule
+    // a row is home to took that row's id (CDISC-SEND-0397-A, -0149-A, -0041, -0304), the homeless
+    // nine left the corpus. Every SEND rule now resolves to a sheet row; a new mint reds this pin.
+    private static final List<String> MINTED_WITHOUT_A_SHEET_ROW = List.of();
     // ⭐ Re-derived 2026-10-18, 7 -> 13 (PLAN-retire-data-symlink-paths phase 0, repairing a pin
     // rule round 2026-10-15-b owed): RUN with -Dcdisc.docs.dir against the meta cdisc-docs
     // checkout, red with exactly these six, each a rowless mint (Source_Proposed, no Source):
     // CDISC-SEND-9446 / -9447 (160b672f, the dur-order rules, #340/#341), CDISC-SEND-9448 /
     // -9449 / -9450 (9f24fff0, PC-to-dose time, extension case, define presence, #342-#344),
-    // CDISC-SEND-9451 (f13ae784, --ORRESU as a CDISC unit synonym, #355). The sheet's ids run
+    // CDISC-SEND-0304 (f13ae784, --ORRESU as a CDISC unit synonym, #355). The sheet's ids run
     // to SEND422; no 94xx row exists. The round's gates passed no flag, so this stayed silent.
     // ⭐ Re-derived 2026-10-12, 4 -> 7 (rule round 2026-10-12, batch C item 2), RUN with
-    // -Dcdisc.docs.dir: CDISC-SEND-9445 (the --EXCLFL sister, #292) is this
-    // wave's mint. The run before the edit was already red with two owed entries: CDISC-SEND-9438,
+    // -Dcdisc.docs.dir: CDISC-SEND-0149-A (the --EXCLFL sister, #292) is this
+    // wave's mint. The run before the edit was already red with two owed entries:
+    // CDISC-SEND-0397-A,
     // the one absent-column sister KEPT on 2026-10-07 (the 9 -> 4 re-derivation below dropped it
     // with the five retired ones), and CDISC-SEND-9444 (#290, minted earlier in this round).
     // ⭐ Re-derived 2026-10-07, 9 -> 4 (PLAN-message-folded-corpus-alignment): the five
@@ -240,7 +241,7 @@ class ShippedSendSourceBlockMatchesWorkbookTest
     // RPRFDY by MAX), sheet issue #277 — a rowless mint with a Source_Proposed block and no Source,
     // the CDISC-SEND-9437 / CDISC-CG9667 shape. RUN with -Dcdisc.docs.dir at that phase, as the
     // guidelines' minting cost list requires (round-2 M1 of the plan).
-    // ⭐ Re-derived 2026-09-19 twice, 8 -> 9 -> 8. Phase 4 added CDISC-SEND-9442 (the GENETOX arm
+    // ⭐ Re-derived 2026-09-19 twice, 8 -> 9 -> 8. Phase 4 added CDISC-SEND-0012-H (the GENETOX arm
     // minted from CORE-009701, GVMETHOD not populated in GV); review round 1 took it back out,
     // because the premise behind it was FALSE and the instrument was to hand. Phase 4 filed the
     // rule as rowless rather than as a SEND12 generic-row split on the ground that ruling I's test

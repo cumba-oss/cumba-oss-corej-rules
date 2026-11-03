@@ -168,8 +168,7 @@ class SourceProposedCaseTest
     @ParameterizedTest
     @ValueSource(strings =
     {
-            "FDA-SD9713", "PMDA-SD9713", "CDISC-SEND-9423", "CDISC-SEND-9424", "CDISC-SEND-9425",
-            "CDISC-AD9701"
+            "FDA-SD9713", "PMDA-SD9713"
     })
     void onlyAPresenceRuleWithNoPublishedRowIsAMissingRow(String id) throws IOException
     {
@@ -192,7 +191,7 @@ class SourceProposedCaseTest
     @ValueSource(strings =
     {
             "FDA-SD9701", "FDA-SD9712", "FDA-SE9702", "PMDA-SD9701", "PMDA-SD9712",
-            "CDISC-SEND-9430", "CDISC-SEND-9436"
+            "CDISC-SEND-0012-B", "CDISC-SEND-0012-G"
     })
     void aBandRuleOperationalisingAGenericRowIsASplit(String id) throws IOException
     {
@@ -208,8 +207,12 @@ class SourceProposedCaseTest
         // letter-sibling name CDISC-CG0014-C, which the suffix rule classes; the guard is replaced
         // by
         // a positive band guard once the last 9### split is re-keyed (the plan's review M7).
-        assertEquals(31, SourceProposedCase.GENERIC_ROW_SPLITS.size());
-        assertEquals(6, SourceProposedCase.MISSING_ROW_RULES.size());
+        // 31 -> 24 the same day (U2): the seven SEND12 splits took the names CDISC-SEND-0012-B ..
+        // -H.
+        assertEquals(24, SourceProposedCase.GENERIC_ROW_SPLITS.size());
+        assertEquals(2, SourceProposedCase.MISSING_ROW_RULES.size()); // 6 -> 2: AD9701 (U1),
+                                                                      // SEND-9423-9425 (U2) left
+                                                                      // (U1)
         for (String id : SourceProposedCase.MISSING_ROW_RULES)
         {
             assertFalse(SourceProposedCase.GENERIC_ROW_SPLITS.containsKey(id),
@@ -217,7 +220,7 @@ class SourceProposedCaseTest
         }
         // every generic-row split names one of the published generic rows, and no other (CG0014
         // left the set 2026-11-03 with CDISC-CG0014-C, PLAN-family-sheet-only-cleanup U0)
-        assertEquals(java.util.Set.of("SD0002", "SEND12"),
+        assertEquals(java.util.Set.of("SD0002"),
                 java.util.Set.copyOf(SourceProposedCase.GENERIC_ROW_SPLITS.values()));
     }
 
@@ -225,7 +228,7 @@ class SourceProposedCaseTest
     @ParameterizedTest
     @CsvSource(
     {
-            "FDA-SD9701, 9701", "CDISC-SEND-9436, 9436", "FDA-SD0008C, 8", "FDA-SD2247-A, 2247",
+            "FDA-SD9701, 9701", "CDISC-SEND-0012-G, 12", "FDA-SD0008C, 8", "FDA-SD2247-A, 2247",
             "CDISC-AD0039, 39", "PMDA-SD2247A, 2247"
     })
     void theNumericTailReadsPastBothSuffixShapes(String id, int tail)

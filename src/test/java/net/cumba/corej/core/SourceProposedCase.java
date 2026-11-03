@@ -164,7 +164,7 @@ public enum SourceProposedCase
      * and is not.
      * </p>
      */
-    // ⭐ 31 -> 32 on 2026-09-19 (review round 1): CDISC-SEND-9442, the GENETOX arm minted from
+    // ⭐ 31 -> 32 on 2026-09-19 (review round 1): CDISC-SEND-0012-H, the GENETOX arm minted from
     // CORE-009701 (GVMETHOD not populated in GV), which phase 4 had filed as a MISSING_ROW on a
     // premise that was FALSE and measurably so. The recorded ground was that GVMETHOD's Core status
     // "could not be read directly" because the CDISC Library cache's genetox RULES endpoint is
@@ -176,7 +176,7 @@ public enum SourceProposedCase
     // test --
     // every
     // variable the rule names is Core = Required -- therefore PASSES, and SEND12 IS published for
-    // SENDIG-GENETOX v1.0 (workbook sheet _GENETOXv1.0_DARTv1.2 row 66). CDISC-SEND-9430 is the
+    // SENDIG-GENETOX v1.0 (workbook sheet _GENETOXv1.0_DARTv1.2 row 66). CDISC-SEND-0012-B is the
     // direct precedent: same shape, GVTESTCD also Req. Sheet issue #272 was withdrawn with the move
     // and the rule gained the row's verbatim six cells as Source plus the own-sheet SEND12
     // reference, so it now resolves like the other 31 rather than sitting in
@@ -205,14 +205,7 @@ public enum SourceProposedCase
             java.util.Map.entry("PMDA-SD9709", "SD0002"),
             java.util.Map.entry("PMDA-SD9710", "SD0002"),
             java.util.Map.entry("PMDA-SD9711", "SD0002"),
-            java.util.Map.entry("PMDA-SD9712", "SD0002"),
-            java.util.Map.entry("CDISC-SEND-9430", "SEND12"),
-            java.util.Map.entry("CDISC-SEND-9431", "SEND12"),
-            java.util.Map.entry("CDISC-SEND-9433", "SEND12"),
-            java.util.Map.entry("CDISC-SEND-9434", "SEND12"),
-            java.util.Map.entry("CDISC-SEND-9435", "SEND12"),
-            java.util.Map.entry("CDISC-SEND-9436", "SEND12"),
-            java.util.Map.entry("CDISC-SEND-9442", "SEND12"));
+            java.util.Map.entry("PMDA-SD9712", "SD0002"));
 
     /**
      * The six rules for which the catalogue genuinely publishes nothing — all of them
@@ -231,8 +224,7 @@ public enum SourceProposedCase
      */
     // 9 -> 6 on 2026-11-03 (PLAN-cdisc-family-sheet-only): CDISC-CG9667 / CG9668 / CG9671 left the
     // CDISC family with the other minted CDISC-CG9xxx rules no sheet row backs.
-    public static final Set<String> MISSING_ROW_RULES = Set.of("FDA-SD9713", "PMDA-SD9713",
-            "CDISC-SEND-9423", "CDISC-SEND-9424", "CDISC-SEND-9425", "CDISC-AD9701");
+    public static final Set<String> MISSING_ROW_RULES = Set.of("FDA-SD9713", "PMDA-SD9713");
 
     /**
      * Classifies one rule. {@code rule} is the parsed {@code rules-src} node; {@code id} is its

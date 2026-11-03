@@ -93,24 +93,21 @@ class DerivedFieldEquivalenceTest
             "CDISC-CG0077", "CDISC-CG0535", "CDISC-SEND-0153", "CDISC-SEND-0249.1",
             // 2026-10-07 (PLAN-message-folded-corpus-alignment): the 42 R-4.11c absent-column
             // sisters left this list with the sisters (their parents report the absence under
-            // Outcome.Message_Folded). CDISC-SEND-9438 is the ONE sister kept — it reports the
+            // Outcome.Message_Folded). CDISC-SEND-0397-A is the ONE sister kept — it reports the
             // joint absence of the exemption columns FXSTRESC / FXSTAT, which its parent
             // CDISC-SEND-0397's Any gate skips (the parent reports FXRESCAT's own absence under
             // its Message_Folded since rule round 2026-10-15-b), so that dataset-level absence is
             // the sister's, with its authored Sensitivity.
-            "CDISC-SEND-9438",
-            // 2026-10-12 (rule round 2026-10-12, batch C item 2): CDISC-SEND-9445, the guarded
+            "CDISC-SEND-0397-A",
+            // 2026-10-12 (rule round 2026-10-12, batch C item 2): CDISC-SEND-0149-A, the guarded
             // sister of the --EXCLFL gate on CDISC-SEND-0149 / FDA-SE2354. The parents' leaf
             // --EXCLFL != "Y" is no Message_Folded trigger (R-4.11b (e)), so the absent column is
             // the sister's one dataset-level fact; its trigger not empty(--REASEX) is per record,
             // so the derivation would read Record. Authored Dataset is correct.
-            "CDISC-SEND-9445",
-            // 2026-10-17 (rule round 2026-10-15-b, batch 2, R-SEND-L1-0009): CDISC-SEND-9450, no
-            // Define-XML supplied with the study - not define_available(). The Check reads no
-            // column and uses no operation, so the derivation ABSTAINS (generation refuses the
-            // rule without the field); one fact per study, so authored Study (owner 2026-10-16:
-            // "admit Study").
-            "CDISC-SEND-9450",
+            "CDISC-SEND-0149-A",
+            // CDISC-SEND-9450 (no Define-XML supplied, authored Study) left the corpus 2026-11-03
+            // (PLAN-family-sheet-only-cleanup U2: no SEND row is its home); COREJ-SEND-3019 below
+            // carries its check.
             // 2026-11-02 (the SD1109 EX ladder, owner 2026-11-02): FDA-SD1109 / PMDA-SD1109 report
             // one study fact - the EX dataset is absent - at the level the TS STYPE / EC trigger
             // gives. Their Check reads the study through $stype_* bindings over TS, so the
@@ -119,7 +116,8 @@ class DerivedFieldEquivalenceTest
             // admitted since R-SEND-L1-0009.
             "FDA-SD1109", "PMDA-SD1109",
             // 2026-10-12 (rule round 2026-10-12, batch D item 2): FDA-SE9704, the FDA arm of
-            // CDISC-SEND-9445 (the guarded sister of the --EXCLFL gate on FDA-SE2354). Same shape,
+            // CDISC-SEND-0149-A (the guarded sister of the --EXCLFL gate on FDA-SE2354). Same
+            // shape,
             // same reason: authored Dataset is correct, the derivation would read Record.
             "FDA-SE9704",
             // 2026-10-12 (rule round 2026-10-12, batch D item 4a): the nine study-day presence

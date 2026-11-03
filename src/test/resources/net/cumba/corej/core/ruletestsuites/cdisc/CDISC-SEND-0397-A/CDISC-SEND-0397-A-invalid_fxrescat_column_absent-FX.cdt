@@ -1,0 +1,13 @@
+#!RuleTest
+#test CDISC-SEND-0397-A expect=violation domain=FX
+#note "The FXRESCAT column is absent along with both exemption columns. Was expect=skipped while Requirements.Variables.All [FXRESCAT] gated the sister; the round-close review of rule round 2026-10-15-b (fold item 13) drops that gate by the parent's precedent (batch 5 #5, PLAN-requirements-doctrine D1 / M2-D24: a requirement is never for the thing whose absence IS the defect): with no FXRESCAT and no exemption column, no record carries a Result Category and none can be excused. The absent FXRESCAT decides every record, so the rule (Sensitivity Dataset) reports ONCE."
+#library standard=sendig-dart version=1-2
+#expectViolationCount 1
+dataset FX class=FINDINGS label="Fetal Pathology Findings"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col FXSEQ    type=Num  label="Sequence Number"
+col FXTESTCD type=Char label="Fetal Pathology Test Short Name"
+---
+S1 | FX | 001 | 1 | FPEXAM

@@ -44,11 +44,11 @@ class SetOperatorCarriersLoadTest
 {
 
     /** The shipped carriers of a set operator, by id (census 2026-10-18, {@code rules-src}). */
-    static final List<String> CARRIERS = List.of("CDISC-AD9704", "CDISC-CG0014", "CDISC-CG0016",
-            "CDISC-CG0330", "CDISC-CG0664", "CDISC-SEND-0012", "CDISC-SEND-0013", "CDISC-SEND-0048",
+    static final List<String> CARRIERS = List.of("CDISC-CG0014", "CDISC-CG0016", "CDISC-CG0330",
+            "CDISC-CG0664", "CDISC-SEND-0012", "CDISC-SEND-0013", "CDISC-SEND-0048",
             "CDISC-SEND-0049", "CDISC-SEND-0056", "CDISC-SEND-0057", "CDISC-SEND-0057-A",
             "CDISC-SEND-0057-B", "CDISC-SEND-0111", "CDISC-SEND-0112.1", "CDISC-SEND-0129.1",
-            "CDISC-SEND-0282", "CDISC-SEND-0393", "CDISC-SEND-9449", "DRAFT-900021", "DRAFT-900024",
+            "CDISC-SEND-0282", "CDISC-SEND-0393", "CDISC-SEND-0041", "DRAFT-900021", "DRAFT-900024",
             "FDA-CT2002-A", "FDA-SD0054", "FDA-SD0056", "FDA-SD0057", "FDA-SD0061", "FDA-SD1079",
             "FDA-SE0056", "FDA-SE0057", "PMDA-AD0047", "PMDA-AD0253", "PMDA-SD0054", "PMDA-SD0056",
             "PMDA-SD0057", "PMDA-SD0061", "PMDA-SD1079");
