@@ -229,7 +229,11 @@ final class CompositeMetadataProvider implements MetadataProvider
         {
             net.cumba.corej.core.exec.QualifierLabel fromMock = mock
                     .getModelQualifierLabel(aFragment);
-            if (fromMock instanceof net.cumba.corej.core.exec.QualifierLabel.Label)
+            // a mock's label wins; without a store, any served answer of the mock (a label or
+            // not-a-qualifier) is the answer — only UNSERVABLE falls through (review (ii) L2)
+            if (fromMock instanceof net.cumba.corej.core.exec.QualifierLabel.Label
+                    || (stored == null
+                            && !(fromMock instanceof net.cumba.corej.core.exec.QualifierLabel.Unservable)))
             {
                 return fromMock;
             }

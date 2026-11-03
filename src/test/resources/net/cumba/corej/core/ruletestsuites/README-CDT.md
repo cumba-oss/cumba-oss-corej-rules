@@ -782,6 +782,7 @@ assert `"My Label"` against `"Other Label"`.
 #library domain-variables      DOMAIN NAME:ROLE NAME:ROLE ...
 #library model-variables       DOMAIN NAME:ROLE NAME:ROLE ...
 #library model-class-variables CLASS NAME:ROLE NAME:ROLE ...
+#library model-qualifier-label  FRAGMENT "LABEL"
 #library codelist-extensible    CODELIST true|false
 #library codelist-term-mappings CODELIST SUBMITTED=Decoded SUBMITTED=Decoded ...
 #library variable-metadata      DOMAIN VAR key=value key=value ...
@@ -909,6 +910,16 @@ most recent additions.
   line at all (no Library provider) and a `#library` that lacks the package the
   rows name.
 
+- **`model-qualifier-label`** (2026-11-03, `PLAN-corej-engine-sdtm-increment-gaps`
+  G-400) declares the SDTM model's label of one Events / Interventions qualifier
+  `--FRAGMENT`, the input of `model_qualifier_label(FATESTCD)`
+  (`#library model-qualifier-label SEV "Severity/Intensity"`), one line per
+  fragment, the fragment exact (case-sensitive). ⚠ **None declared ⇒ the model is
+  not served, and a rule calling `model_qualifier_label` is SKIPPED**; once one
+  line is declared, an undeclared fragment is not a qualifier (the function's
+  computed missing). A line without both tokens, with a third, or with a blank
+  label fails the scenario load. A scenario expresses a two-class disagreement
+  (`DECOD`, `LOC`, `MODIFY`) by leaving the fragment undeclared.
 - **`model-class-variables`** (EC-85) declares the SDTM model's variable table
   for *one general observation **class*** — what
   `MetadataProvider.getModelVariablesForClass(class)` serves, and the input of a

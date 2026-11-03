@@ -3998,7 +3998,7 @@ The label the SDTM **model** gives the Events or Interventions qualifier `--<fra
 |---|---|---|---|
 | `fragment` | text | yes | The qualifier's name without `--`, usually the column `FATESTCD` |
 
-A **registry function**, read per row (the lists are looked up once per distinct fragment). Only a qualifier the FA domain may borrow answers: a model variable restricted to another domain (`--METHOD`, *EX domain only*) is not one. It needs the CDISC Library: without one, or when the bound IG names no SDTM model the metadata store holds, the rule is **SKIPPED** (*"Rule skipped — no Library access"* resp. *"Rule skipped — library returned no data for model_qualifier_label"*), never an empty pass.
+A **registry function**, read per row (the label is looked up once per distinct fragment). Only a qualifier the FA domain may borrow answers: a model variable restricted to another domain (`--METHOD`, *EX domain only*) is not one. It needs the CDISC Library: without one, or when the bound IG names no SDTM model the metadata store holds, the rule is **SKIPPED** (*"Rule skipped — no Library access"* resp. *"Rule skipped — library returned no data for model_qualifier_label"*), never an empty pass.
 
 **Example**
 
@@ -4011,7 +4011,7 @@ Check:
 
 The example above is the complete call.
 
-**When there is nothing to answer** — a **missing** value, never an empty text: a fragment that is not an Events / Interventions qualifier (a Findings test code, a sponsor code, a blank), and a fragment whose Events and Interventions variables carry **different** labels — `DECOD`, `LOC` and `MODIFY` (and in the SDTMIG 3.3 model `PRESP`) — where one record cannot be judged against one label. A missing `FATESTCD` answers that missing. Guard with `not empty(…)`, as in the example, so none of these is a finding.
+**When there is nothing to answer** — a **missing** value, never an empty text: a fragment that is not an Events / Interventions qualifier (a Findings test code, a sponsor code, a blank), and a fragment whose Events and Interventions variables carry **different** labels — `DECOD`, `LOC` and `MODIFY`, and in the SDTMIG 3.3 and SDTMIG-MD 1.1 models `PRESP`, whose two labels differ only in capitalisation (*Pre-specified* / *Pre-Specified*; the comparison stays exact) — where one record cannot be judged against one label. A missing `FATESTCD` answers that missing. Guard with `not empty(…)`, as in the example, so none of these is a finding.
 
 
 ### natural_key_variables
