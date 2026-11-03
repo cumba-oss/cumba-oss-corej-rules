@@ -45,6 +45,11 @@ duplicate: select both and the report carries the same problem twice, once under
 The data browser's check offers the `COREJ` packages but never pre-selects one, and its **Rule
 Packages** field names the standards and versions that have both.
 
+**Coverage** (re-derived 2026-11-03 from the packaged `rules-corej-*.json` manifests against the
+metadata store's dataset lists): every dataset that SDTMIG 3.2 (46 datasets), 3.3 (59) and 3.4 (63)
+and SENDIG 3.0 (28), 3.1 and 3.1.1 (30 each) define has domain-specific `COREJ` rules. Some
+datasets have only a few; for those, the class and general rules carry the rest.
+
 ## ⚠ Which rules am I actually running?
 
 The archive's version is the *corpus* version — it answers "can this be reproduced", not "which

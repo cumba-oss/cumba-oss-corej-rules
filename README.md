@@ -13,6 +13,11 @@ SENDIG 3.0 / 3.1 / 3.1.1, one `rules-corej-<standard>-<version>` package each. �
 packages deliberately **duplicate** the other families' for the same standard and
 version: select one family per standard and version.
 
+**Coverage** (re-derived 2026-11-03 from the packaged `rules-corej-*.json` manifests against the
+metadata store's dataset lists): every dataset that SDTMIG 3.2 (46 datasets), 3.3 (59) and 3.4 (63)
+and SENDIG 3.0 (28), 3.1 and 3.1.1 (30 each) define has domain-specific `COREJ` rules. Some
+datasets have only a few; for those, the class and general rules carry the rest.
+
 Licensed under the **GNU Affero General Public License v3.0 only**
 (see [`LICENSE`](LICENSE)).
 
@@ -62,11 +67,11 @@ tag returns the same bytes.
 
 | Path | What it is |
 |---|---|
-| `rules-src/checks/` | The authored rule corpus — 5 709 YAML checks across the `CDISC` (1 698), `FDA` (802), `PMDA` (937), `COREJ` (2 241) and `DRAFT` (31) families (counted 2026-11-03) |
+| `rules-src/checks/` | The authored rule corpus — 6 055 YAML checks across the `CDISC` (1 698), `FDA` (802), `PMDA` (937), `COREJ` (2 587) and `DRAFT` (31) families (counted 2026-11-03) |
 | `rules-define-src/` | 411 authored Define-XML conformance rules |
 | `rulespec/specs/` | 988 rule-execution specs, run by `RuleExecutionSpecTest` |
 | `schema/rule-format.schema.json` | Machine-readable schema every generated rule package is validated against |
-| `src/test/resources/.../ruletestsuites/` | 30 446 `.cdt` scenario fixtures (counted 2026-11-03) |
+| `src/test/resources/.../ruletestsuites/` | 33 304 `.cdt` scenario fixtures (counted 2026-11-03) |
 
 **The generated corpus is not committed.** `mvn install` generates 47 rule packages into
 `target/rules/` and 4 Define-XML packages into `target/rules-define/`, each beside a
