@@ -487,7 +487,11 @@ class GuardPositionLintTest
     // 325 -> 320 on 2026-11-03: -5 bucket-(c) rows, CDISC-CG9689 / CG9693 / CG9695 / CG9696 /
     // CG9697 (their domain= reads, itemised above) left the corpus with the other CDISC-CG9xxx
     // mints (PLAN-cdisc-family-sheet-only); re-derived from the gate run.
-    private static final int DOMAIN_CALL_ONLY_RULES = 320; // + cat-c +3 // round merge: + cat-a
+    // 320 -> 323 the same day (PLAN-family-sheet-only-cleanup U0): CG9695 / CG9696 / CG9697 came
+    // back as CDISC-CG0324 /
+    // CG0322 / CG0323 under their sheet rows, with their domain="TA" reads; re-derived from the
+    // run.
+    private static final int DOMAIN_CALL_ONLY_RULES = 323; // + cat-c +3 // round merge: + cat-a
                                                            // CG0407, send-obs
                                                            // SEND-0155, edits-sdtm FDA-SD1143
 

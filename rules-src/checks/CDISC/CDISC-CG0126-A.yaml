@@ -1,0 +1,48 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-CG0126-A"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when Planned Arm Code (ARMCD) carries one of the reserved\
+  \ non-treatment codes but does not spell it as the SDTMIG spells it (for example\
+  \ 'Scrnfail' or 'scrnfail' instead of 'SCRNFAIL')."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "ARMCD"
+Check:
+  expression: >-
+    upper(ARMCD) in ["SCRNFAIL", "NOTASSGN"] and ARMCD not in ["SCRNFAIL", "NOTASSGN"]
+Outcome:
+  Message: "ARMCD carries a reserved non-treatment code that is not spelled as the\
+    \ SDTMIG spells it."
+Source_Proposed:
+  Sheet_Issue: "#276"
+  Class: "SPC"
+  Domain: "DM"
+  Variable: "ARMCD"
+  Condition: "ARMCD matches a reserved code ignoring case"
+  Rule: "ARMCD is spelled exactly as the IG spells the reserved code"
+Source:
+  Class: "SPC"
+  Domain: "DM"
+  Variable: "ARMCD"
+  Condition: "ARMCD not in ('SCRNFAIL', 'NOTASSGN')"
+  Rule: "ARMCD in TA.ARMCD"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0126"
+        Version: "1"
+      Version: "2.0"

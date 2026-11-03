@@ -1,0 +1,69 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-CG0250"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when, within one arm of the Trial Arms (TA) dataset,\
+  \ the records carrying one EPOCH value are not one contiguous block of the arm's\
+  \ elements in TAETORD order: an EPOCH value that resumes after another EPOCH has\
+  \ intervened names two epochs with one name."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TA"
+Requirements:
+  Variables:
+    All:
+    - "ARMCD"
+    - "TAETORD"
+    - "EPOCH"
+Bindings:
+- name: "$epoch_runs"
+  expression: "collapse_runs(sequence(EPOCH, group=[ARMCD], by=[asc(TAETORD)], filter=(not\
+    \ empty(EPOCH))))"
+- name: "$epochs"
+  expression: "distinct(EPOCH, filter=(not empty(EPOCH)), group=[ARMCD])"
+Check:
+  expression: >-
+    count($epoch_runs) != count($epochs)
+Outcome:
+  Message: "An EPOCH value of this arm is not one contiguous block in TAETORD order;\
+    \ values of EPOCH must be different for different epochs."
+  Output_Variables:
+  - "ARMCD"
+  - "TAETORD"
+Source:
+  Class: "TDM"
+  Domain: "TA"
+  Variable: "EPOCH"
+  Rule: "Each value of EPOCH is not associated with more than one conceptual trial\
+    \ period"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0250"
+        Version: "1"
+      Version: "2.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0250"
+        Version: "1"
+      Version: "2.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0250"
+        Version: "1"
+      Version: "2.0"

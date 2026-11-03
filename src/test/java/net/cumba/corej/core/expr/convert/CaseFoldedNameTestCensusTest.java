@@ -207,7 +207,10 @@ class CaseFoldedNameTestCensusTest
     // (upper(varname()) not in its exemption list).
     // 206 -> 208 (round 2026-11-01 G12): COREJ-SDTM-2267 and COREJ-SDTM-2294.
     // 208 -> 207 (2026-11-03, PLAN-cdisc-family-sheet-only): CDISC-CG9707 left the corpus.
-    private static final int EXPECTED_FOLDED_MEMBERSHIP_RULES = 207; // 64 -> 184, COREJ landing
+    // 207 -> 208 and sites 326 -> 330 on 2026-11-03 (PLAN-family-sheet-only-cleanup U0: the four
+    // case backstops restored as CDISC-CG0118-A / 0121-A / 0125-A / 0126-A); re-derived from the
+    // run.
+    private static final int EXPECTED_FOLDED_MEMBERSHIP_RULES = 208; // 64 -> 184, COREJ landing
                                                                      // 2026-10-25 (COREJ folds;
                                                                      // every literal in the fold's
                                                                      // case)
@@ -233,7 +236,7 @@ class CaseFoldedNameTestCensusTest
     // 330 = 623).
     // 330 -> 326 (2026-11-03): CDISC-CG9707's four RS exemption sites went with it (folded
     // literals 295 + 326 = 621). Re-derived from the gate run.
-    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 326; // 160 -> 296, COREJ landing
+    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 330; // 160 -> 296, COREJ landing
                                                                      // 2026-10-25 (COREJ folds;
                                                                      // every literal in the fold's
                                                                      // case)

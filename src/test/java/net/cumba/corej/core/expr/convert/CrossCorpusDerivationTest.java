@@ -143,9 +143,11 @@ class CrossCorpusDerivationTest
             "FDA-SE9705", "FDA-SE9706", "FDA-SE9707", "FDA-SE9708", "FDA-SE9709", "FDA-SE9710",
             "PMDA-SD9752", "PMDA-SD9753", "PMDA-SD9754",
             // 2026-10-12 (rule round 2026-10-12, batch E item 1): the CDISC arm of the same
-            // companions, CDISC-CG9686 / CG9687 / CG9688 — removed 2026-11-03 with the other
-            // CDISC-CG9xxx mints (PLAN-cdisc-family-sheet-only); their COREJ twins 1190-1192 stay
-            // below.
+            // companions, CDISC-CG9686 / CG9687 / CG9688 (SDTMIG 3.2-3.4); removed 2026-11-03 with
+            // the
+            // other CDISC-CG9xxx mints and restored the same day under their sheet rows CG0007 /
+            // CG0221 / CG0223 (PLAN-family-sheet-only-cleanup U0). Same shape, same verdict.
+            "CDISC-CG0007-A", "CDISC-CG0221-A", "CDISC-CG0223-A",
             // ⛔ 2026-09-19 (PLAN-retire-core-family phase 6): the five CORE entries went with the
             // family — CORE-000212 / -000365 / -000929 / -009705 / -009707. Kept in step with
             // DerivedFieldEquivalenceTest, the authored-corpus half, where the same five went and

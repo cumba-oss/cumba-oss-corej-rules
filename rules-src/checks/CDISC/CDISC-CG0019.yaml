@@ -1,0 +1,59 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-CG0019"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when records are not unique for the combination of Key\
+  \ Variables declared in the Define-XML."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Bindings:
+- name: "$define_key_variables"
+  expression: "define_key_variables()"
+Check:
+  expression: >-
+    not empty($define_key_variables) and not is_unique_set([STUDYID, $define_key_variables])
+Outcome:
+  Message: "Records are not unique for the combination of Key Variables declared in\
+    \ the Define-XML."
+  Message_Folded: "STUDYID not present in the dataset: Records are not unique for\
+    \ the combination of Key Variables declared in the Define-XML."
+  Output_Variables:
+  - "$define_key_variables"
+Source:
+  Class: "ALL"
+  Domain: "ALL"
+  Variable: "GEN"
+  Rule: "Each record is unique per sponsor defined key variables as documented in\
+    \ the define.xml"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0019"
+        Version: "1"
+      Version: "2.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0019"
+        Version: "1"
+      Version: "2.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0019"
+        Version: "1"
+      Version: "2.0"

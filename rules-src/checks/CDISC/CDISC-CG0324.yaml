@@ -1,0 +1,71 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-CG0324"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when the Rule for End of Element (TEENRL) contains the\
+  \ name or code of an arm of the Trial Arms (TA) dataset (names and codes of fewer\
+  \ than three characters are not probed)."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Overreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "\"Refer to an arm\" is detected as an ARM or ARMCD value of TA occurring\
+    \ inside TEENRL as text, case-insensitively; a value of fewer than three characters\
+    \ is not probed (it would match ordinary words). A TEENRL that names a drug spelled\
+    \ like an arm description is reported too."
+Scope:
+  Domains:
+    Include:
+    - "TE"
+Requirements:
+  Variables:
+    All:
+    - "TEENRL"
+  Datasets:
+  - "TA"
+Bindings:
+- name: "$arms"
+  expression: "union(distinct(upper(ARM), domain=\"TA\", filter=(len(ARM) >= 3)),\
+    \ distinct(upper(ARMCD), domain=\"TA\", filter=(len(ARMCD) >= 3)))"
+Check:
+  expression: >-
+    contains_any(TEENRL, $arms, case_sensitive=false)
+Outcome:
+  Message: "TEENRL refers to an arm; the TA dataset, not TE, describes where the subject\
+    \ moves next."
+  Output_Variables:
+  - "ETCD"
+Source:
+  Class: "TDM"
+  Domain: "TE"
+  Variable: "TEENRL"
+  Rule: "TEENRL value does not refer to any specific ARM"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0324"
+        Version: "1"
+      Version: "2.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0324"
+        Version: "1"
+      Version: "2.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0324"
+        Version: "1"
+      Version: "2.0"

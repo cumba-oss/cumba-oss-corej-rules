@@ -1,0 +1,18 @@
+#!RuleTest
+#test CDISC-CG0169-A expect=violation domain=CO
+#note "The dataset-level sister of CDISC-CG0169 (owner 2026-10-16, rule round 2026-10-15-b batch 3 #12; CG9687 shape): COVAL1 is present in CO but populated on no record while every comment is short -> ONE finding for the dataset (Sensitivity Dataset), the authority's literal case (CG0169 Condition 'No comment > 200 characters', Rule 'COVALn not present in dataset'; CO assumption 3). CG0169 itself is silent here (it judges a populated COVAL1 against a short COVAL)."
+#library standard=sdtmig version=3-4
+#expectViolationCount 1
+dataset CO label="Comments"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col RDOMAIN  type=Char label="Related Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col COSEQ    type=Num  label="Sequence Number"
+col COVAL    type=Char label="Comment"
+col COVAL1   type=Char label="Comment"
+---
+S1 | CO | AE | 001 | 1 | Short comment | 
+S1 | CO | AE | 002 | 2 | Another short comment | 
+S1 | CO |    | 003 | 3 | A general comment | 
+---

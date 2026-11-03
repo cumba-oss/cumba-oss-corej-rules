@@ -1,0 +1,75 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-CG0011"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a non-empty value is not a term in the non-extensible\
+  \ CDISC controlled terminology codelist the CDISC Library defines for the variable;\
+  \ a term matched only ignoring letter case is reported here too. On an RS clinical-classification\
+  \ record (RSCAT a term of the bound CT's CCCAT codelist) RSCAT, the instrument's\
+  \ own RSTESTCD / RSTEST terms and - unless RSTESTCD is an oncology response test\
+  \ code - RSSTRESC are not judged against the Library's oncology lists."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Bindings:
+- name: "$cc_categories"
+  expression: "ct_class_terms(ct_class=\"Clinical Classification\", ct_role=\"Category\"\
+    )"
+- name: "$cc_test_codes"
+  expression: "ct_class_terms(ct_class=\"Clinical Classification\", ct_role=\"Test\
+    \ Code\")"
+- name: "$cc_test_names"
+  expression: "ct_class_terms(ct_class=\"Clinical Classification\", ct_role=\"Test\
+    \ Name\")"
+- name: "$onc_test_codes"
+  expression: "var_codelist_coded_values(\"RSTESTCD\", \"LIBRARY\")"
+Check:
+  expression: >-
+    var_codelist_extensible("LIBRARY") == false and not empty(var_codelist_coded_values("LIBRARY"))
+    and not empty(value()) and value() not in var_codelist_coded_values("LIBRARY") and not (RSCAT in
+    $cc_categories and (upper(varname()) == "RSCAT" or upper(varname()) == "RSSTRESC" and RSTESTCD
+    not in $onc_test_codes or upper(varname()) == "RSTESTCD" and value() in $cc_test_codes or
+    upper(varname()) == "RSTEST" and value() in $cc_test_names))
+Outcome:
+  Message: "The value is not a term in the non-extensible CDISC controlled terminology\
+    \ codelist the CDISC Library defines for this variable."
+  Output_Variables:
+  - "!RSCAT"
+  - "!$onc_test_codes"
+Source:
+  Class: "ALL"
+  Domain: "ALL"
+  Variable: "GEN"
+  Rule: "Variable Format = SDTM-specified controlled terminology and format guidelines\
+    \ for variables, when provided"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0011"
+        Version: "1"
+      Version: "2.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0011"
+        Version: "1"
+      Version: "2.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0011"
+        Version: "1"
+      Version: "2.0"

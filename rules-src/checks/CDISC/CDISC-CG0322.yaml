@@ -1,0 +1,74 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-CG0322"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when an element appears in more than one arm of the\
+  \ Trial Arms (TA) dataset and its description (ELEMENT) contains the name or code\
+  \ of an arm (names and codes of fewer than three characters are not probed)."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Overreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "\"Refer to an arm\" is detected as an ARM or ARMCD value of TA occurring\
+    \ inside ELEMENT as text, case-insensitively; a value of fewer than three characters\
+    \ is not probed (it would match ordinary words). An element description that names\
+    \ a drug spelled like an arm description of another arm is reported too."
+Scope:
+  Domains:
+    Include:
+    - "TE"
+Requirements:
+  Variables:
+    All:
+    - "ETCD"
+    - "ELEMENT"
+  Datasets:
+  - "TA"
+Bindings:
+- name: "$arms"
+  expression: "union(distinct(upper(ARM), domain=\"TA\", filter=(len(ARM) >= 3)),\
+    \ distinct(upper(ARMCD), domain=\"TA\", filter=(len(ARMCD) >= 3)))"
+- name: "$element_arms"
+  expression: "distinct(ARMCD, domain=\"TA\", filter=(not empty(ARMCD)), group=[ETCD])"
+Check:
+  expression: >-
+    count($element_arms) > 1 and contains_any(ELEMENT, $arms, case_sensitive=false)
+Outcome:
+  Message: "The element appears in more than one arm, and ELEMENT refers to an arm."
+  Output_Variables:
+  - "ETCD"
+Source:
+  Class: "TDM"
+  Domain: "TE, TA"
+  Variable: "ELEMENT"
+  Condition: "ELEMENT is associated with > 1 ARM"
+  Rule: "ELEMENT value does not refer to any specific ARM"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0322"
+        Version: "1"
+      Version: "2.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0322"
+        Version: "1"
+      Version: "2.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0322"
+        Version: "1"
+      Version: "2.0"

@@ -1,40 +1,44 @@
 # Copyright (C) 2025-2026 P-300.com
 # SPDX-License-Identifier: AGPL-3.0-only
 Core:
-  Id: "CDISC-CG9670"
+  Id: "CDISC-CG0221-A"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when USUBJID is not populated"
+Description: "Raise an error when Study Day of Start of Observation (--STDY) is populated\
+  \ on at least one record but Start Date/Time of Observation (--STDTC) is not present\
+  \ in the dataset; --STDY is to be null unless the date portion of --STDTC is complete,\
+  \ so without the column every populated value is unsupported."
+Sensitivity: "Dataset"
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
-    - "SE"
+    - "ALL"
 Requirements:
   Variables:
+    None:
+    - "--STDTC"
     All:
-    - "USUBJID"
+    - "--STDY"
 Check:
   expression: >-
-    empty(USUBJID)
+    not empty(--STDY)
 Outcome:
-  Message: "USUBJID is empty"
-  Message_Folded: "USUBJID not populated in any record of the dataset: USUBJID is\
-    \ empty"
-  Output_Variables:
-  - "USUBJID"
+  Message: "--STDY is populated but --STDTC is not present in the dataset."
 Source_Proposed:
+  Sheet_Issue: "#296"
   Class: "ALL"
-  Domain: "SE"
-  Variable: "USUBJID"
-  Condition: ""
-  Rule: "USUBJID ^= null"
+  Domain: "ALL"
+  Variable: "--STDTC"
+  Condition: "--STDY ^= null"
+  Rule: "--STDTC present in dataset"
 Source:
   Class: "ALL"
   Domain: "ALL"
-  Variable: "GEN"
-  Condition: "Variable Core Status = Required"
-  Rule: "Variable present in dataset and ^= null"
+  Variable: "--STDY"
+  Condition: "--STDTC or DM.RFSTDTC does not contain complete values in their date\
+    \ portion"
+  Rule: "--STDY = null"
 Standards:
 - Organization: "CDISC"
   Standards:
@@ -43,7 +47,7 @@ Standards:
     References:
     - Origin: "SDTM and SDTMIG Conformance Rules"
       Rule_Identifier:
-        Id: "CG0014"
+        Id: "CG0221"
         Version: "1"
       Version: "2.0"
   - Name: "SDTMIG"
@@ -51,7 +55,7 @@ Standards:
     References:
     - Origin: "SDTM and SDTMIG Conformance Rules"
       Rule_Identifier:
-        Id: "CG0014"
+        Id: "CG0221"
         Version: "1"
       Version: "2.0"
   - Name: "SDTMIG"
@@ -59,6 +63,6 @@ Standards:
     References:
     - Origin: "SDTM and SDTMIG Conformance Rules"
       Rule_Identifier:
-        Id: "CG0014"
+        Id: "CG0221"
         Version: "1"
       Version: "2.0"

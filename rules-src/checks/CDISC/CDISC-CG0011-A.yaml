@@ -1,0 +1,77 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-CG0011-A"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable value matches a term in the extensible\
+  \ CDISC controlled terminology codelist the CDISC Library defines for the variable\
+  \ only when letter case is ignored, i.e. the value differs from the published term\
+  \ solely by case; terms from controlled terminology are to be in the case of the\
+  \ source codelist. A value outside a non-extensible codelist, in any case, is the\
+  \ membership rule's finding."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Bindings:
+- name: "$coded_values"
+  expression: "var_codelist_coded_values(\"LIBRARY\")"
+Check:
+  expression: >-
+    var_codelist_extensible("LIBRARY") == true and not empty($coded_values) and not empty(value())
+    and upper(value()) in upper($coded_values) and value() not in $coded_values
+Outcome:
+  Message: "The value matches a term of the extensible CDISC controlled terminology\
+    \ codelist only when case is ignored; terms from controlled terminology are to\
+    \ be in the case of the source codelist."
+Source_Proposed:
+  Sheet_Issue: "#323"
+  Class: "ALL"
+  Domain: "ALL"
+  Variable: "GEN"
+  Plain_Text_Explanation: "Terms from controlled terminology should be in the case\
+    \ that appears the source codelist or code system (e.g., CDISC codelist or external\
+    \ code system such as MedDRA) (SDTMIG 3.3 section 4.3.2 Controlled Terminology\
+    \ Text Case; SDTMIG 3.4 section 4.3.2 alike). It is recommended that controlled\
+    \ terminology be submitted in upper case text for all cases other than those described\
+    \ as exceptions below. The text case used in the definition of the controlled\
+    \ terminology in the Define-XML should match the text case used in the data (SDTMIG\
+    \ 3.2 section 4.1.3.2)."
+  Condition: "An extensible CDISC controlled terminology codelist applies to the variable\
+    \ and the value matches one of its terms ignoring case"
+  Rule: "Variable value matches the case of the controlled terminology term"
+Source:
+  Class: "ALL"
+  Domain: "ALL"
+  Variable: "GEN"
+  Rule: "Variable Format = SDTM-specified controlled terminology and format guidelines\
+    \ for variables, when provided"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0011"
+        Version: "1"
+      Version: "2.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0011"
+        Version: "1"
+      Version: "2.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0011"
+        Version: "1"
+      Version: "2.0"

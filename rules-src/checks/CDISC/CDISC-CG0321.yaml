@@ -1,0 +1,60 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-CG0321"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the class declared in the Define-XML for a custom\
+  \ dataset is not based on one of the SDTM general observation classes (EVENTS, FINDINGS,\
+  \ INTERVENTIONS)."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Exclude:
+    - "SUPP--"
+    - "SQ--"
+    - "AP--"
+    - "APRELSUB"
+Bindings:
+- name: "$domain_is_custom"
+  expression: "domain_is_custom()"
+Check:
+  expression: >-
+    $domain_is_custom == true and not empty(ds_class("DEFINE")) and upper(ds_class("DEFINE")) not in
+    ["EVENTS", "FINDINGS", "INTERVENTIONS"]
+Outcome:
+  Message: "The class of a custom dataset is not one of the SDTM general observation\
+    \ classes (EVENTS, FINDINGS, INTERVENTIONS)."
+Source:
+  Class: "ALL"
+  Domain: "ALL"
+  Variable: "GEN"
+  Condition: "Custom domain present in study"
+  Rule: "Custom domain is based on one of the observation classes"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0321"
+        Version: "1"
+      Version: "2.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0321"
+        Version: "1"
+      Version: "2.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0321"
+        Version: "1"
+      Version: "2.0"

@@ -191,8 +191,8 @@ class SourceProposedCaseTest
     @ParameterizedTest
     @ValueSource(strings =
     {
-            "FDA-SD9701", "FDA-SD9712", "FDA-SE9702", "PMDA-SD9701", "PMDA-SD9712", "CDISC-CG9670",
-            "CDISC-SEND-9430", "CDISC-SEND-9436"
+            "FDA-SD9701", "FDA-SD9712", "FDA-SE9702", "PMDA-SD9701", "PMDA-SD9712",
+            "CDISC-CG0014-C", "CDISC-SEND-9430", "CDISC-SEND-9436"
     })
     void aBandRuleOperationalisingAGenericRowIsASplit(String id) throws IOException
     {

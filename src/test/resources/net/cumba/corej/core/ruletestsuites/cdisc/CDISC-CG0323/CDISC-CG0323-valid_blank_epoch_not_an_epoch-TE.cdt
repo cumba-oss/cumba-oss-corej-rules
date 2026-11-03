@@ -1,0 +1,32 @@
+#!RuleTest
+#test CDISC-CG0323 expect=noViolation domain=TE
+#note "PLAN-value-semantics-ruled-unbuilt VS-Q3 / VS-Q4 (owner 2026-10-24): distinct keeps a blank member since SVY OQ7, so both epoch lists read filter=(not empty(EPOCH)) - an empty EPOCH on a TA record (its emptiness is another rule's) is neither an epoch of the element nor an epoch name: a blank member of the contains_any list would be a substring of every ELEMENT. Element T appears in the one epoch TREATMENT and its ELEMENT 'Drug A' names no epoch -> silent. Without the filters the empty EPOCH is a second epoch of T and a needle every ELEMENT contains, so row 2 fires."
+#library standard=sdtmig version=3-4
+dataset TE class="TRIAL DESIGN" label="Trial Elements"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col ETCD    type=Char label="Element Code"
+col ELEMENT type=Char label="Description of Element"
+col TESTRL  type=Char label="Rule for Start of Element"
+col TEENRL  type=Char label="Rule for End of Element"
+col TEDUR   type=Char label="Planned Duration of Element"
+---
+EX | TE | SCRN | Screen | Informed consent     | 2 weeks after start of Element | P14D
+EX | TE | T    | Drug A | First dose of drug A | 2 weeks after start of Element | P14D
+---
+
+dataset TA class="TRIAL DESIGN" label="Trial Arms"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col ARMCD   type=Char label="Planned Arm Code"
+col ARM     type=Char label="Description of Planned Arm"
+col TAETORD type=Num  label="Planned Order of Element within Arm"
+col ETCD    type=Char label="Element Code"
+col ELEMENT type=Char label="Description of Element"
+col EPOCH   type=Char label="Epoch"
+---
+EX | TA | A | Arm A | 1 | SCRN | Screen | SCREENING
+EX | TA | A | Arm A | 2 | T    | Drug A | TREATMENT
+EX | TA | B | Arm B | 1 | SCRN | Screen | SCREENING
+EX | TA | B | Arm B | 2 | T    | Drug A |
+---

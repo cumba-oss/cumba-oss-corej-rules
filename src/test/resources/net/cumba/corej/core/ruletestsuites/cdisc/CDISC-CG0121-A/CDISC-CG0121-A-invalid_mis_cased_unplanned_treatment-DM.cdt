@@ -1,0 +1,16 @@
+#!RuleTest
+#test CDISC-CG0121-A expect=violation domain=DM
+#note "The 'Unplanned Treatment' arm, added 2026-10-17 (owner ruling 2026-10-16, round 2026-10-15-b batch 1 #1: the rule covers all four reserved values). Row 1 'Unplanned Treatment' is the IG spelling -> silent. Row 2 'UNPLANNED TREATMENT' (CT casing) and row 3 'Unplanned treatment' match only ignoring case -> both fire. Row 4 is an ordinary arm -> silent. Under the two-value rule this file found nothing."
+#library standard=sdtmig version=3-2
+#expectViolationCount 2
+dataset DM label="Demographics"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col ARM   type=Char label="Description of Planned Arm"
+---
+CDISCPILOT01 | DM | 01-001 | Unplanned Treatment
+CDISCPILOT01 | DM | 01-002 | UNPLANNED TREATMENT
+CDISCPILOT01 | DM | 01-003 | Unplanned treatment
+CDISCPILOT01 | DM | 01-004 | Placebo
+---

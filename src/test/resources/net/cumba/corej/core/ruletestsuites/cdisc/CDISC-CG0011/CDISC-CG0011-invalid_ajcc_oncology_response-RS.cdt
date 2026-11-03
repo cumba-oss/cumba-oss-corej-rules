@@ -1,0 +1,30 @@
+#!RuleTest
+#test CDISC-CG0011 expect=violation domain=RS
+#note "Batch 4 Q1 (d) (owner 2026-10-16): the RSSTRESC exemption holds only when RSTESTCD is not an oncology response test code (ONCRTSCD, read from the LIBRARY as $onc_test_codes). Row 1 is an AJCC V8 record (RSCAT a CCCAT term) whose RSTESTCD OVRLRESP IS an oncology response test code and whose RSSTRESC 'XYZ' is no ONCRSR term -> one finding on RSSTRESC (the hole the shipped exemption left). Row 2: a staging record with a sponsor RSTESTCD (TNMSTG) under AJCC V8 - RSSTRESC stays exempt (not an oncology response test), and TNMSTG itself is no CC test code -> the RSTESTCD finding of row 2 is the modelled non-extensible ONCRTSCD list's, as in FDA-CT2001."
+#library standard=sdtmig version=3-4
+#library variable-metadata RS RSTESTCD codelist=ONCRTSCD codelist_extensible=false codelist_coded_values="[\"OVRLRESP\",\"TRGRESP\"]"
+#library variable-metadata RS RSTEST codelist=ONCRTS codelist_extensible=false codelist_coded_values="[\"Overall Response\",\"Target Response\"]"
+#library variable-metadata RS RSSTRESC codelist=ONCRSR codelist_extensible=false codelist_coded_values="[\"CR\",\"PR\",\"SD\",\"PD\"]"
+#library codelist-terms CCCAT "HAMD 17" "AJCC V8"
+#library codelist-meta CCCAT ccode=C118971 pref="CDISC Clinical Classification Category Terminology"
+#library codelist-terms HAMD1TC HAMD101 HAMD102
+#library codelist-meta HAMD1TC ccode=C100138 pref="CDISC Clinical Classification HAMD 17 Test Code Terminology"
+#library codelist-terms HAMD1TN "HAMD1-Depressed Mood" "HAMD1-Agitation"
+#library codelist-meta HAMD1TN ccode=C100137 pref="CDISC Clinical Classification HAMD 17 Test Name Terminology"
+#expectViolationCount 2
+#expectViolationAt variable_name=RSSTRESC variable_value=XYZ
+#expectViolationAt variable_name=RSTESTCD variable_value=TNMSTG
+dataset RS label="Disease Response and Clin Classification"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col RSSEQ    type=Num  label="Sequence Number"
+col RSTESTCD type=Char label="Assessment Short Name"
+col RSTEST   type=Char label="Assessment Name"
+col RSCAT    type=Char label="Category for Assessment"
+col RSORRES  type=Char label="Result or Finding in Original Units"
+col RSSTRESC type=Char label="Character Result/Finding in Std Format"
+---
+S1 | RS | 001 | 1 | OVRLRESP | Overall Response | AJCC V8 | XYZ | XYZ
+S1 | RS | 001 | 2 | TNMSTG | Overall Response | AJCC V8 | IIIA | IIIA
+---

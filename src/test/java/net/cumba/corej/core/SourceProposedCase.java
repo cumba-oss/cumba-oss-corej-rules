@@ -206,7 +206,7 @@ public enum SourceProposedCase
             java.util.Map.entry("PMDA-SD9710", "SD0002"),
             java.util.Map.entry("PMDA-SD9711", "SD0002"),
             java.util.Map.entry("PMDA-SD9712", "SD0002"),
-            java.util.Map.entry("CDISC-CG9670", "CG0014"),
+            java.util.Map.entry("CDISC-CG0014-C", "CG0014"),
             java.util.Map.entry("CDISC-SEND-9430", "SEND12"),
             java.util.Map.entry("CDISC-SEND-9431", "SEND12"),
             java.util.Map.entry("CDISC-SEND-9433", "SEND12"),

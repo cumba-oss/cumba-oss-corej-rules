@@ -1,0 +1,72 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-CG0323"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when an element appears in more than one epoch of the\
+  \ Trial Arms (TA) dataset and its description (ELEMENT) contains an EPOCH value\
+  \ of TA."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Overreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "\"Refer to an epoch\" is detected as an EPOCH value of TA occurring inside\
+    \ ELEMENT as text, case-insensitively. An epoch named by a common word (TREATMENT)\
+    \ matches every ELEMENT containing the word, although the IG uses such words generically."
+Scope:
+  Domains:
+    Include:
+    - "TE"
+Requirements:
+  Variables:
+    All:
+    - "ETCD"
+    - "ELEMENT"
+  Datasets:
+  - "TA"
+Bindings:
+- name: "$epochs"
+  expression: "distinct(upper(EPOCH), domain=\"TA\", filter=(not empty(EPOCH)))"
+- name: "$element_epochs"
+  expression: "distinct(EPOCH, domain=\"TA\", filter=(not empty(EPOCH)), group=[ETCD])"
+Check:
+  expression: >-
+    count($element_epochs) > 1 and contains_any(ELEMENT, $epochs, case_sensitive=false)
+Outcome:
+  Message: "The element appears in more than one epoch, and ELEMENT refers to an epoch."
+  Output_Variables:
+  - "ETCD"
+Source:
+  Class: "TDM"
+  Domain: "TE, TA"
+  Variable: "ELEMENT"
+  Condition: "ELEMENT is associated with > 1 EPOCH"
+  Rule: "ELEMENT value does not refer to any specific EPOCH"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0323"
+        Version: "1"
+      Version: "2.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0323"
+        Version: "1"
+      Version: "2.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0323"
+        Version: "1"
+      Version: "2.0"

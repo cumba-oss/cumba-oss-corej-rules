@@ -1,0 +1,68 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-CG0007-A"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when Collection Study Day (--DY) is populated on at least\
+  \ one record but Collection Study Date/Time (--DTC) is not present in the dataset;\
+  \ --DY is to be null unless the date portion of --DTC is complete, so without the\
+  \ column every populated value is unsupported."
+Sensitivity: "Dataset"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Requirements:
+  Variables:
+    None:
+    - "--DTC"
+    All:
+    - "--DY"
+Check:
+  expression: >-
+    not empty(--DY)
+Outcome:
+  Message: "--DY is populated but --DTC is not present in the dataset."
+Source_Proposed:
+  Sheet_Issue: "#296"
+  Class: "ALL"
+  Domain: "ALL"
+  Variable: "--DTC"
+  Condition: "--DY ^= null"
+  Rule: "--DTC present in dataset"
+Source:
+  Class: "ALL"
+  Domain: "ALL"
+  Variable: "--DY"
+  Condition: "The date portion of --DTC ^= complete date or the date portion of DM.RFSTDTC\
+    \ ^= complete date"
+  Rule: "--DY = null"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0007"
+        Version: "1"
+      Version: "2.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0007"
+        Version: "1"
+      Version: "2.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0007"
+        Version: "1"
+      Version: "2.0"

@@ -1,0 +1,68 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-CG0223-A"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when Study Day of End of Observation (--ENDY) is populated\
+  \ on at least one record but End Date/Time of Observation (--ENDTC) is not present\
+  \ in the dataset; --ENDY is to be null unless the date portion of --ENDTC is complete,\
+  \ so without the column every populated value is unsupported."
+Sensitivity: "Dataset"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Requirements:
+  Variables:
+    None:
+    - "--ENDTC"
+    All:
+    - "--ENDY"
+Check:
+  expression: >-
+    not empty(--ENDY)
+Outcome:
+  Message: "--ENDY is populated but --ENDTC is not present in the dataset."
+Source_Proposed:
+  Sheet_Issue: "#296"
+  Class: "ALL"
+  Domain: "ALL"
+  Variable: "--ENDTC"
+  Condition: "--ENDY ^= null"
+  Rule: "--ENDTC present in dataset"
+Source:
+  Class: "ALL"
+  Domain: "ALL"
+  Variable: "--ENDY"
+  Condition: "--ENDTC or DM.RFSTDTC does not contain complete values in their date\
+    \ portion"
+  Rule: "--ENDY = null"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0223"
+        Version: "1"
+      Version: "2.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0223"
+        Version: "1"
+      Version: "2.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0223"
+        Version: "1"
+      Version: "2.0"
