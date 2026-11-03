@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import java.nio.file.Path;
 import java.util.Map;
 import java.util.Optional;
+import net.cumba.cdisc.metadata.store.pickle.PickleCache;
 import net.cumba.corej.core.rulespec.PickleCacheLocator;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeEach;

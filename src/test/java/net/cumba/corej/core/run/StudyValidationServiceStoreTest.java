@@ -8,6 +8,7 @@ import static org.mockito.Mockito.mock;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Set;
+import net.cumba.cdisc.metadata.store.CtSelection;
 import net.cumba.corej.core.metadata.store.StoreMetadataProviderFactory;
 import net.cumba.corej.core.rulespec.MetadataStoreFixture;
 import net.cumba.datatable.manager.IDataTableManager;

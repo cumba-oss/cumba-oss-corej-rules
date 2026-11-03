@@ -6,12 +6,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
-import net.cumba.corej.core.metadata.pickle.LocalPickleSource;
-import net.cumba.corej.core.metadata.store.MetadataStore;
-import net.cumba.corej.core.metadata.store.MetadataStoreWriter;
+import net.cumba.cdisc.metadata.store.MetadataStore;
+import net.cumba.cdisc.metadata.store.MetadataStoreWriter;
+import net.cumba.cdisc.metadata.store.pickle.LocalPickleSource;
+import net.cumba.cdisc.metadata.store.seed.PickleStoreSeeder;
+import net.cumba.cdisc.metadata.store.seed.StoreSeedOptions;
 import net.cumba.corej.core.metadata.store.StoreMetadataProviderFactory;
-import net.cumba.corej.core.metadata.store.seed.PickleStoreSeeder;
-import net.cumba.corej.core.metadata.store.seed.StoreSeedOptions;
 import org.jspecify.annotations.Nullable;
 
 /**

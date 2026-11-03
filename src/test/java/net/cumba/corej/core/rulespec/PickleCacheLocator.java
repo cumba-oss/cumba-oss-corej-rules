@@ -3,7 +3,7 @@ package net.cumba.corej.core.rulespec;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Optional;
-import net.cumba.corej.core.metadata.pickle.PickleCache;
+import net.cumba.cdisc.metadata.store.pickle.PickleCache;
 
 /**
  * Single resolution point for the Python-engine pickle corpus this module's tests seed their

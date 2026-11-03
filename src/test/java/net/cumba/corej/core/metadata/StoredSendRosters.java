@@ -7,10 +7,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
-import net.cumba.corej.core.metadata.store.MetadataStore;
-import net.cumba.corej.core.metadata.store.StoredClass;
-import net.cumba.corej.core.metadata.store.StoredDataset;
-import net.cumba.corej.core.metadata.store.StoredProduct;
+import net.cumba.cdisc.metadata.store.MetadataStore;
+import net.cumba.cdisc.metadata.store.StoredClass;
+import net.cumba.cdisc.metadata.store.StoredDataset;
+import net.cumba.cdisc.metadata.store.StoredProduct;
 import net.cumba.corej.core.rulespec.MetadataStoreFixture;
 
 /**

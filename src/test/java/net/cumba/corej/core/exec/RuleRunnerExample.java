@@ -7,12 +7,12 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-
 import net.cumba.corej.core.CorpusPaths;
 import net.cumba.corej.core.RulePackageLoader;
 import net.cumba.corej.core.model.Rule;
 import net.cumba.corej.core.model.RulePackage;
 import net.cumba.datatable.IDataTable;
+import net.cumba.datatable.study.SplitDatasets;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -104,7 +104,7 @@ public final class RuleRunnerExample
             // three-argument ScopeMatcher.describeDomainMismatch and does not have this gap;
             // real callers with a table in hand should do the same.
             if (ScopeMatcher.describeDomainMismatch(rule, domainName,
-                    SplitDatasetUtil.unsplitName(domainName)) != null)
+                    SplitDatasets.unsplitName(domainName)) != null)
             {
                 continue; // skip rules not applicable to this domain
             }

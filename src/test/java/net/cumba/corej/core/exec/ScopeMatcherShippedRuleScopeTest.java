@@ -13,6 +13,7 @@ import net.cumba.corej.core.RulePackageLoader;
 import net.cumba.corej.core.model.Rule;
 import net.cumba.corej.core.model.RulePackage;
 import net.cumba.datatable.IDataTable;
+import net.cumba.datatable.study.SplitDatasets;
 import net.cumba.datatable.testkit.MockTable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -48,9 +49,9 @@ import org.junit.jupiter.params.provider.CsvSource;
  * <p>
  * ⚠ The premise <i>"none of these domains is a split"</i> is false. {@code SUPPQUAL} is a split on
  * <b>both</b> derivations and they disagree on the base — the name heuristic
- * ({@code SplitDatasetUtil.unsplitName}) reads it as a SUPP letter split and answers
- * {@code SUPPQUA}; the data answers {@code SUPP} + row-0 {@code RDOMAIN}. That disagreement is the
- * defect class this guard exists for, so the data-derived answer is the one asserted.
+ * ({@code SplitDatasets.unsplitName}) reads it as a SUPP letter split and answers {@code SUPPQUA};
+ * the data answers {@code SUPP} + row-0 {@code RDOMAIN}. That disagreement is the defect class this
+ * guard exists for, so the data-derived answer is the one asserted.
  * </p>
  *
  * <p>
@@ -148,7 +149,7 @@ class ScopeMatcherShippedRuleScopeTest
         assertNotEquals("SUPPQUAL", engineBase("SUPPQUAL"), "so SUPPQUAL is a split dataset");
         // runbook W1b unit CL (coordinator D8): the NAME heuristic no longer cuts the generic
         // SUPPQUAL to SUPPQUA — it calls it no split at all, which still disagrees with the data
-        assertEquals("SUPPQUAL", SplitDatasetUtil.unsplitName("SUPPQUAL"),
+        assertEquals("SUPPQUAL", SplitDatasets.unsplitName("SUPPQUAL"),
                 "and the NAME heuristic answers something else again — the disagreement is the "
                         + "reason this guard must ask on the data-derived path");
         // SUPPAE is not a split on either derivation: RDOMAIN=AE reproduces the name.

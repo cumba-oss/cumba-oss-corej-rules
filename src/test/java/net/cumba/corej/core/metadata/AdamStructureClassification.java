@@ -2,7 +2,7 @@ package net.cumba.corej.core.metadata;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
-import net.cumba.corej.core.metadata.store.StoredDataStructure;
+import net.cumba.cdisc.metadata.store.StoredDataStructure;
 import org.jspecify.annotations.Nullable;
 
 /**

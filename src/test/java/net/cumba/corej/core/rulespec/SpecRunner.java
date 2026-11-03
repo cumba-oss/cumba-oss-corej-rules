@@ -12,6 +12,7 @@ import java.util.Set;
 import java.util.TreeSet;
 import net.cumba.corej.core.exec.DatasetIdentity;
 import net.cumba.corej.core.exec.DatasetResolver;
+import net.cumba.corej.core.exec.DefineFirstPreference;
 import net.cumba.corej.core.exec.MetadataProvider;
 import net.cumba.corej.core.exec.RuleExecutionResult;
 import net.cumba.corej.core.exec.RuleExecutionStatus;
@@ -304,7 +305,7 @@ public final class SpecRunner
         // substitution prefix (`String domainPrefix = cdiscDomain;`, :1125 →
         // `RuleRunnerCalls.execute(
         // rule, table, resolver, domainPrefix, …)`, :1228). The resolver reads the row-0 DOMAIN
-        // value first and falls back to `SplitDatasetUtil.unsplitName(memberName)`.
+        // value first and falls back to `SplitDatasets.unsplitName(memberName)`.
         //
         // ⚠ For a SPLIT dataset the member name and the domain code DIFFER — FAAE carrying
         // DOMAIN=FA has code FA — and this harness used to hand the member name (the spec's
@@ -572,7 +573,7 @@ public final class SpecRunner
         // Fix #235: mirrors RuleRunner's structure/subclass gate call-for-call — the declared
         // def:Class tier (from library_mocks.classes, when it names an ADaM data structure) plus
         // the Fix #179 set-valued detectAll, under the same corej.defineFirst preference.
-        boolean defineFirst = AdamDataStructureDetector.defineFirstPreference();
+        boolean defineFirst = DefineFirstPreference.get();
         String declaredClass = libraryProvider == null ? null
                 : libraryProvider.getDeclaredDatasetClass(primaryDomain);
         List<String> declaredSubClasses = libraryProvider == null ? List.of()

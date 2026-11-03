@@ -3,9 +3,8 @@ package net.cumba.corej.core.ruletestsuites;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Optional;
-
+import net.cumba.cdisc.metadata.store.StoreFormatException;
 import net.cumba.corej.core.exec.MetadataProvider;
-import net.cumba.corej.core.metadata.store.StoreFormatException;
 import net.cumba.corej.core.metadata.store.StoreMetadataProviderFactory;
 import net.cumba.corej.core.rulespec.MetadataStoreFixture;
 import net.cumba.corej.ruletest.cdt.ruletest.RuleTestScenario;
