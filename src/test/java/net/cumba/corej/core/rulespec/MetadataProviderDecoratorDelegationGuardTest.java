@@ -519,10 +519,19 @@ class MetadataProviderDecoratorDelegationGuardTest
             // as if the IG allowed nothing, with nothing red. Every decorator forwards it.
             capability("getCodelistsOfClass(String, String)",
                     "(?<![\\w.])List<(?:[\\w.]+\\.)?ICodeList>\\s+%s\\s*\\(\\s*String\\s+(\\w+)"
-                            + "\\s*,\\s*String\\s+(\\w+)\\s*\\)"));
+                            + "\\s*,\\s*String\\s+(\\w+)\\s*\\)"),
+            // PLAN-corej-engine-sdtm-increment-gaps G-351: the instrument-keyed lookup. Empty is
+            // an answer, so a decorator inheriting it silently turns every instrument rule off.
+            capability("getCodelistsOfInstrument(String, String, String)",
+                    "(?<![\\w.])List<(?:[\\w.]+\\.)?ICodeList>\\s+%s\\s*\\(\\s*String\\s+(\\w+)"
+                            + "\\s*,\\s*String\\s+(\\w+)\\s*,\\s*String\\s+(\\w+)\\s*\\)"),
+            // G-400: the model qualifier label. The default is UNSERVABLE (a SKIP), so an
+            // inheriting decorator would SKIP every FA label rule its base could answer.
+            capability("getModelQualifierLabel(String)",
+                    "(?<![\\w.])(?:[\\w.]+\\.)?QualifierLabel\\s+%s\\s*\\(\\s*String\\s+(\\w+)\\s*\\)"));
 
     /** Floor on the capability set itself, so an accidental deletion reds. */
-    private static final int MIN_CAPABILITIES = 29;
+    private static final int MIN_CAPABILITIES = 31;
 
     /** Floor on the interface's own default count, so a truncated parse cannot pass. */
     private static final int MIN_INTERFACE_DEFAULTS = 27;

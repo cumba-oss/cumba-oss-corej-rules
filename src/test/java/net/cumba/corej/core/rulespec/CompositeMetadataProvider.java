@@ -200,6 +200,45 @@ final class CompositeMetadataProvider implements MetadataProvider
     }
 
 
+    // PLAN-corej-engine-sdtm-increment-gaps G-351: the same precedence for one instrument's lists;
+    // inheriting the empty default would silently turn every instrument= rule off here.
+    @Override
+    public List<net.cumba.datatable.metadata.ICodeList> getCodelistsOfInstrument(String aQrsClass,
+            String aRole, String aCategoryValue)
+    {
+        if (mock != null)
+        {
+            List<net.cumba.datatable.metadata.ICodeList> fromMock = mock
+                    .getCodelistsOfInstrument(aQrsClass, aRole, aCategoryValue);
+            if (!fromMock.isEmpty())
+            {
+                return fromMock;
+            }
+        }
+        return stored != null ? stored.getCodelistsOfInstrument(aQrsClass, aRole, aCategoryValue)
+                : List.of();
+    }
+
+
+    // G-400: a spec mock's label wins; otherwise the store-backed library answers, and without one
+    // the label cannot be served. Inheriting the UNSERVABLE default would SKIP every FA label rule.
+    @Override
+    public net.cumba.corej.core.exec.QualifierLabel getModelQualifierLabel(String aFragment)
+    {
+        if (mock != null)
+        {
+            net.cumba.corej.core.exec.QualifierLabel fromMock = mock
+                    .getModelQualifierLabel(aFragment);
+            if (fromMock instanceof net.cumba.corej.core.exec.QualifierLabel.Label)
+            {
+                return fromMock;
+            }
+        }
+        return stored != null ? stored.getModelQualifierLabel(aFragment)
+                : net.cumba.corej.core.exec.QualifierLabel.UNSERVABLE;
+    }
+
+
     /**
      * ⚠⚠ Delegated — the sibling of the codelist accessors above ({@link #getCodelistTerms},
      * {@link #getCodelist}), and the one that was missed. The interface default is {@code Map.of()}
