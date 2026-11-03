@@ -1,8 +1,7 @@
 package net.cumba.corej.core.metadata;
 
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
 import net.cumba.cdisc.metadata.store.StoredDataStructure;
+import net.cumba.cdisc.metadata.store.standards.AdamStructures;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -11,21 +10,18 @@ import org.jspecify.annotations.Nullable;
  * ({@code UnqualifiedJoinedReadLintTest}, {@code PLAN-unqualified-joined-column-gate}).
  *
  * <p>
- * ⭐ <b>Calls the engine, copies nothing.</b> The structure token and the subclass are decided by
- * three product-keyed maps in {@link MetadataLibraryProvider} ({@code ADAM_CLASS_ALIASES},
- * {@code STRUCTURE_CLASS_OVERRIDES}, {@code SUBCLASS_OVERRIDES}). A copy of them would drift the
- * moment an entry is added there — which is how a first version of the lint came to copy two of the
- * three and miss {@code adam-adae-1-0}'s {@code ADVERSE EVENT} subclass. So this class lives in the
- * engine's package: {@link MetadataLibraryProvider#structureTokenOf} is package-private and is
- * called directly; {@code subClassOf} is private and is called reflectively, which fails loudly
- * ({@link NoSuchMethodException}) if it is ever renamed, rather than silently answering the
- * published value. No engine API is widened for a test.
+ * ⭐ <b>Calls the authority, copies nothing.</b> The structure token and the subclass are decided by
+ * three product-keyed maps in the metadata store's {@link AdamStructures}
+ * ({@code ADAM_CLASS_ALIASES}, {@code STRUCTURE_CLASS_OVERRIDES}, {@code SUBCLASS_OVERRIDES}),
+ * which the engine reads through its standards view. A copy of them would drift the moment an entry
+ * is added there — which is how a first version of the lint came to copy two of the three and miss
+ * {@code adam-adae-1-0}'s {@code ADVERSE EVENT} subclass. So this class calls
+ * {@link AdamStructures#structureTokenOf} and {@link AdamStructures#subClassOf} directly, both
+ * public; no engine API is widened for a test.
  * </p>
  */
 public final class AdamStructureClassification
 {
-
-    private static final Method SUB_CLASS_OF = subClassOf();
 
     private AdamStructureClassification()
     {
@@ -34,7 +30,7 @@ public final class AdamStructureClassification
 
     /**
      * The canonical structure token the engine maps {@code aStructure} onto, or {@code null} when
-     * it maps to none ({@code MetadataLibraryProvider.structureTokenOf}).
+     * it maps to none ({@link AdamStructures#structureTokenOf}).
      *
      * @param aCacheKey
      *            the publishing product's {@code standards/...} key
@@ -44,14 +40,14 @@ public final class AdamStructureClassification
      */
     public static @Nullable String structureToken(String aCacheKey, StoredDataStructure aStructure)
     {
-        return MetadataLibraryProvider.structureTokenOf(aCacheKey, aStructure);
+        return AdamStructures.structureTokenOf(aCacheKey, aStructure);
     }
 
 
     /**
      * The canonical subclass the engine reads for {@code aStructure} — its override when the
-     * product publishes none ({@code MetadataLibraryProvider.subClassOf}), else the published value
-     * — or {@code null} for a base structure.
+     * product publishes none ({@link AdamStructures#subClassOf}), else the published value — or
+     * {@code null} for a base structure.
      *
      * @param aCacheKey
      *            the publishing product's {@code standards/...} key
@@ -61,31 +57,6 @@ public final class AdamStructureClassification
      */
     public static @Nullable String subClass(String aCacheKey, StoredDataStructure aStructure)
     {
-        try
-        {
-            return (String) SUB_CLASS_OF.invoke(null, aCacheKey, aStructure);
-        }
-        catch (IllegalAccessException | InvocationTargetException e)
-        {
-            throw new IllegalStateException("MetadataLibraryProvider.subClassOf failed", e);
-        }
-    }
-
-
-    private static Method subClassOf()
-    {
-        try
-        {
-            Method method = MetadataLibraryProvider.class.getDeclaredMethod("subClassOf",
-                    String.class, StoredDataStructure.class);
-            method.setAccessible(true);
-            return method;
-        }
-        catch (NoSuchMethodException e)
-        {
-            throw new IllegalStateException("MetadataLibraryProvider.subClassOf(String,"
-                    + " StoredDataStructure) is gone — the lint reads ADaM subclasses through it;"
-                    + " follow the rename here", e);
-        }
+        return AdamStructures.subClassOf(aCacheKey, aStructure);
     }
 }
