@@ -138,18 +138,19 @@ evaluates.
 
 A rule that reads [`codetable_terms`](../reference/functions.md#codetable_terms) is judged only when
 the scenario declares the codetable pairings it needs, one `#codetable` line per pairing, after a
-`#library-ref` that binds a CT:
+`#library-ref` that binds a CT (the key values below are invented; a codetable's own pairings never
+appear in an example):
 
 ```
 #library-ref standard=sdtmig version=3-4 ct=sdtmct-2026-03-27
-#codetable DD edition=2023-06-30 domain=DD key=DDTESTCD value=AUTOPIND codelist=C66742 terms=N,U,Y
-#codetable DD edition=2023-06-30 domain=DD key=DDTESTCD value=LOCDTH codelist=C127262 terms=*
-#codetable SC edition=2026-03-27 domain=SC key=SCTESTCD value=EGESTAGE codelist=C66781 terms=DAYS,WEEKS role=unit
+#codetable DD edition=2023-06-30 domain=DD key=DDTESTCD value=XXTEST2 codelist=C66742 terms=N,U,Y
+#codetable DD edition=2023-06-30 domain=DD key=DDTESTCD value=XXTEST3 codelist=C127262 terms=*
+#codetable SC edition=2026-03-27 domain=SC key=SCTESTCD value=XXTEST5 codelist=C66781 terms=DAYS,WEEKS role=unit
 ```
 
 - `value=` is the key tuple, one value per `key=` variable in the same order; `terms=` the listed
   terms, or `*` for the whole codelist of the bound CT. A list holding a space is quoted as a whole
-  (`terms="MARRIED,NEVER MARRIED"`, `value="RECIST 1.1",OVRLRESP`); a term holding a comma is quoted on
+  (`terms="MARRIED,NEVER MARRIED"`, `value="XXCAT 1.1",XXTEST4`); a term holding a comma is quoted on
   its own inside the quoted list (`terms="\"Q AXIS, LEFT AXIS DEVIATION\",NORMAL"`).
 - `<ID>` is one of `CV DD EG GF GI IG MK ONCOLOGY RE RP SC SR SS TS UR VS`.
 - `role=` is `result` (the default), `unit`, or `unclassified` (never answered; it empties its tuple).

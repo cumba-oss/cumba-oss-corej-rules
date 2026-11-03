@@ -766,14 +766,15 @@ caught (the twin would stop firing).
 
 Rules using `codetable_terms(codetable=, key=, role=)` read the CDISC codetables a user seeds into the
 metadata store. The corpus fixture store seeds none, so a scenario declares the pairings it needs, one
-line per pairing (`ScenarioCodetables`, lane ENG2-CORE G-350):
+line per pairing (`ScenarioCodetables`, lane ENG2-CORE G-350). The key values below (`XXTEST2`, …) are
+invented: a codetable's own pairings are CDISC members-only content and never appear in an example.
 
 ```
 #library-ref standard=sdtmig version=3-4 ct=sdtmct-2026-03-27
-#codetable DD edition=2023-06-30 domain=DD key=DDTESTCD value=AUTOPIND codelist=C66742 terms=N,U,Y
-#codetable DD edition=2023-06-30 domain=DD key=DDTESTCD value=LOCDTH codelist=C127262 terms=*
-#codetable ONCOLOGY edition=2026-03-27 domain=RS key=RSCAT,RSTESTCD value="RECIST 1.1",OVRLRESP codelist=C96785 terms=*
-#codetable SC edition=2026-03-27 domain=SC key=SCTESTCD value=EGESTAGE codelist=C66781 terms=DAYS,WEEKS role=unit
+#codetable DD edition=2023-06-30 domain=DD key=DDTESTCD value=XXTEST2 codelist=C66742 terms=N,U,Y
+#codetable DD edition=2023-06-30 domain=DD key=DDTESTCD value=XXTEST3 codelist=C127262 terms=*
+#codetable ONCOLOGY edition=2026-03-27 domain=RS key=RSCAT,RSTESTCD value="XXCAT 1.1",XXTEST4 codelist=C96785 terms=*
+#codetable SC edition=2026-03-27 domain=SC key=SCTESTCD value=XXTEST5 codelist=C66781 terms=DAYS,WEEKS role=unit
 ```
 
 - One line pairs the key tuple `value=` (one value per `key=` variable, same order) with the listed
@@ -782,7 +783,7 @@ line per pairing (`ScenarioCodetables`, lane ENG2-CORE G-350):
   unknown key is refused. `edition` is `yyyy-MM-dd`, `codelist` a C-code, each `key` a variable name, and the
   `key` / `value` counts agree. `<ID>`, `domain=` and `key=` are upper-cased; values and terms keep their case.
 - Lists split on `,`; a list holding a space is quoted, as a whole (`terms="MARRIED,NEVER MARRIED"`) or per
-  item (`value="RECIST 1.1",OVRLRESP`). An item holding a comma is quoted on its own, inside the quoted list:
+  item (`value="XXCAT 1.1",XXTEST4`). An item holding a comma is quoted on its own, inside the quoted list:
   `terms="\"Q AXIS, LEFT AXIS DEVIATION\",NORMAL"` reads the two terms `Q AXIS, LEFT AXIS DEVIATION` and
   `NORMAL` (`\"` and `\\` escape inside such an item). An unquoted item with a space beside a comma is
   refused (that is a comma term missing its own quotes), as are an empty item and an unterminated item quote.

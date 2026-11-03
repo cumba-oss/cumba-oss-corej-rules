@@ -5144,7 +5144,7 @@ codetable folder into the metadata store beside the CT packages (desktop *Codeta
 |---|---|---|---|
 | `codetable` | string | yes | The codetable's id, a string literal of the closed list `CV DD EG GF GI IG MK ONCOLOGY RE RP SC SR SS TS UR VS`. Any other value fails to load |
 | `key` | column reference, or a list of column references | yes | The key column(s) the codetable's sheet is keyed by, bare names in the sheet's order: `key=DDTESTCD`, or `key=[RSCAT, RSTESTCD]` for a per-criterion sheet. A quoted name is a load error |
-| `role` | string | no | `"result"` (the default) answers the result codelists' terms; `"unit"` the unit codelists' terms (`AGEDTH` → `DAYS`, `YEARS`, …) |
+| `role` | string | no | `"result"` (the default) answers the result codelists' terms; `"unit"` the unit codelists' terms (`XXTEST1` → `DAYS`, `YEARS`, …) |
 
 **The edition in force** is the newest edition of the codetable dated **on or before the run's bound CT** (the head
 of the CT selection): a codetable pairs codelists of one CT release, so a run on `sdtmct-2025-09-26` reads the
