@@ -62,7 +62,7 @@ tag returns the same bytes.
 
 | Path | What it is |
 |---|---|
-| `rules-src/checks/` | The authored rule corpus — 5 732 YAML checks across the `CDISC` (1 704), `FDA` (819), `PMDA` (937), `COREJ` (2 241) and `DRAFT` (31) families (counted 2026-11-03) |
+| `rules-src/checks/` | The authored rule corpus — 5 726 YAML checks across the `CDISC` (1 698), `FDA` (819), `PMDA` (937), `COREJ` (2 241) and `DRAFT` (31) families (counted 2026-11-03) |
 | `rules-define-src/` | 411 authored Define-XML conformance rules |
 | `rulespec/specs/` | 988 rule-execution specs, run by `RuleExecutionSpecTest` |
 | `schema/rule-format.schema.json` | Machine-readable schema every generated rule package is validated against |
