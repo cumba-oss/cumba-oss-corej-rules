@@ -89,8 +89,12 @@ class AuthoredRuleCompositionTest
     // defines no --DY / --STDY in Events / Interventions). 69 DRAFT entries measured.
     // COREJ 5_300 -> 5_200 (same round, G10.2): COREJ-SDTM-0029 / 0060 / 0077 withdrawn (-6
     // entries, 5 297 measured), rounded down to the hundred like the other floors.
+    // COREJ 5_200 -> 6_100 on 2026-11-03 (meta PLAN-corej-sdtm-gap-increment phase B, a policy
+    // floor re-derived upward): + the rule×package entries of the unit's 346 rules
+    // (COREJ-SDTM-2500..3249 in SDTMIG 3.2 / 3.3 / 3.4, one per bound version), rounded down to
+    // the hundred.
     private static final Map<String, Integer> MIN_PER_FAMILY = Map.of("CDISC", 4_800, "FDA", 4_400,
-            "PMDA", 3_281, "DRAFT", 69, "COREJ", 5_200);
+            "PMDA", 3_281, "DRAFT", 69, "COREJ", 6_100);
 
     @Test
     void everyRuleComposesToItsPackagedNodeInEveryPackage() throws IOException

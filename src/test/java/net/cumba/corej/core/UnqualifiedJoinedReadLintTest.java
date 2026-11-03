@@ -184,7 +184,10 @@ class UnqualifiedJoinedReadLintTest
     // packages (+3), each reading its fourteen parent domains qualified (AE.AEDECOD to SU.SUTRT).
     // SDTM 678 -> 665, SEND 330 -> 325 (PLAN-family-sheet-only-cleanup U3, 2026-11-03): the joined
     // (rule, package) pairs of the removed FDA mints; re-derived from the run.
-    private static final Map<String, Integer> EXPECTED_REACH = Map.of("ADaM", 251, "SDTM", 665,
+    // SDTM 665 -> 722 (COREJ SDTM gap increment (PLAN-corej-sdtm-gap-increment phase B,
+    // 2026-11-03)): the joined (rule, package)
+    // pairs of the unit's new rules, none reading a bare joined column; re-derived from the run.
+    private static final Map<String, Integer> EXPECTED_REACH = Map.of("ADaM", 251, "SDTM", 722,
             "SEND", 325);
 
     // SEND 6 -> 9 -> 6 on 2026-09-30 (PLAN-rprfdy-offset-tp-join). Phase 4 gave CDISC-SEND-0401/
@@ -211,7 +214,10 @@ class UnqualifiedJoinedReadLintTest
     // (CO, its POOLDEF -> DM join) reads VISITDY bare in all three SENDIG packages and POOLID in
     // sendig-3-0, which no scoped dataset defines - itemised by a probe print 2026-10-26; each is
     // cleared by the join / declaration tests below (FLAGS stay 0).
-    private static final Map<String, Integer> EXPECTED_CANDIDATES = Map.of("ADaM", 5, "SDTM", 22,
+    // SDTM 22 -> 24, COREJ SDTM gap increment (PLAN-corej-sdtm-gap-increment phase B,
+    // 2026-11-03): two (rule, package, bare read) candidates of the unit's new rules, each cleared
+    // by the join / declaration tests below (FLAGS stay 0); re-derived from the run.
+    private static final Map<String, Integer> EXPECTED_CANDIDATES = Map.of("ADaM", 5, "SDTM", 24,
             "SEND", 6);
 
     private static final Map<String, Integer> EXPECTED_UNRESOLVED = Map.ofEntries(

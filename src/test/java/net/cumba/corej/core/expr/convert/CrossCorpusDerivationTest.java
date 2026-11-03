@@ -193,7 +193,15 @@ class CrossCorpusDerivationTest
             // from the per-record count binding); 0655, no relative timing variable although a
             // subject, device and parameter repeats (one dataset fact; the derivation reads Record
             // from is_unique_set over the key columns).
-            "COREJ-ADAM-0647", "COREJ-ADAM-0655"
+            "COREJ-ADAM-0647", "COREJ-ADAM-0655",
+            // COREJ SDTM gap increment (PLAN-corej-sdtm-gap-increment phase B, 2026-11-03): the
+            // guarded --REASND / --STAT sisters of the CV, MK, NV, OE, RE, DA, ML and MO
+            // "--REASND populated => --STAT = NOT DONE" rules (R-4.11b (e), the 0244 / 0622 / 0852
+            // shape): the finding is that the --STAT column is absent, one dataset-level fact,
+            // while the trigger not empty(--REASND) is per record, so the derivation would read
+            // Record. Authored Dataset is correct.
+            "COREJ-SDTM-2806", "COREJ-SDTM-2817", "COREJ-SDTM-2828", "COREJ-SDTM-2839",
+            "COREJ-SDTM-2857", "COREJ-SDTM-3109", "COREJ-SDTM-3120", "COREJ-SDTM-3142"
     // 12 -> 15 on 2026-09-07 (R-4.11b, the --STRESU presence sisters): the finding is that
     // the --STRESU COLUMN is absent — one dataset-level fact — while the existential
     // witness is a per-record leaf, so the derivation reads `Record` and the per-record

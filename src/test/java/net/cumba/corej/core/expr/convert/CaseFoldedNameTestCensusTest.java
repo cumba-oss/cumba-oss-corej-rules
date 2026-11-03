@@ -217,7 +217,10 @@ class CaseFoldedNameTestCensusTest
     // literals 295 + 330 = 625); re-derived from the run.
     // 208 -> 202 on 2026-11-03 (PLAN-family-sheet-only-cleanup U1 + U2): sites of removed mints;
     // re-derived from the run.
-    private static final int EXPECTED_FOLDED_MEMBERSHIP_RULES = 202; // 64 -> 184, COREJ landing
+    // 202 -> 243 on 2026-11-03 (COREJ SDTM gap increment (PLAN-corej-sdtm-gap-increment phase B,
+    // 2026-11-03)): the
+    // upper(varname()) memberships of the unit's new rules; re-derived from the run.
+    private static final int EXPECTED_FOLDED_MEMBERSHIP_RULES = 243; // 64 -> 184, COREJ landing
                                                                      // 2026-10-25 (COREJ folds;
                                                                      // every literal in the fold's
                                                                      // case)
@@ -245,7 +248,10 @@ class CaseFoldedNameTestCensusTest
     // literals 295 + 326 = 621). Re-derived from the gate run.
     // 330 -> 324 on 2026-11-03 (PLAN-family-sheet-only-cleanup U1 + U2): sites of removed mints;
     // re-derived from the run.
-    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 324; // 160 -> 296, COREJ landing
+    // 324 -> 365 on 2026-11-03 (COREJ SDTM gap increment (PLAN-corej-sdtm-gap-increment phase B,
+    // 2026-11-03)): sites of the
+    // unit's new rules (folded literals 292 + 365 = 657); re-derived from the run.
+    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 365; // 160 -> 296, COREJ landing
                                                                      // 2026-10-25 (COREJ folds;
                                                                      // every literal in the fold's
                                                                      // case)

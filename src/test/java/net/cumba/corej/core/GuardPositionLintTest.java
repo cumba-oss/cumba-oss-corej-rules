@@ -495,7 +495,10 @@ class GuardPositionLintTest
     // re-derived from the run.
     // 322 -> 319 (PLAN-family-sheet-only-cleanup U3): the domain= reads of FDA-SD9741 (DS),
     // FDA-SD9745 and FDA-SD9748 (EX) left with their rules; re-derived from the run.
-    private static final int DOMAIN_CALL_ONLY_RULES = 319; // + cat-c +3 // round merge: + cat-a
+    // 319 -> 328 (COREJ SDTM gap increment (PLAN-corej-sdtm-gap-increment phase B, 2026-11-03)):
+    // the domain= reads of the unit's new
+    // COREJ-SDTM-25xx-32xx rules (bucket (c), never flagged); re-derived from the run.
+    private static final int DOMAIN_CALL_ONLY_RULES = 328; // + cat-c +3 // round merge: + cat-a
                                                            // CG0407, send-obs
                                                            // SEND-0155, edits-sdtm FDA-SD1143
 
@@ -1231,7 +1234,10 @@ class GuardPositionLintTest
         // mints; re-derived from the run.
         // 82 -> 79 on 2026-11-03 (PLAN-family-sheet-only-cleanup U3): the leaves of the removed
         // FDA mints; re-derived from the run.
-        assertEquals(79, naive, "the naive reading's leaf count moved");
+        // 79 -> 84 on 2026-11-03 (COREJ SDTM gap increment (PLAN-corej-sdtm-gap-increment phase B,
+        // 2026-11-03)): leaves of the
+        // unit's new rules; re-derived from the run.
+        assertEquals(84, naive, "the naive reading's leaf count moved");
 
         Set<String> spurious = new TreeSet<>(naiveDefects);
         spurious.removeAll(EXPECTED_DEFECTS.keySet());
