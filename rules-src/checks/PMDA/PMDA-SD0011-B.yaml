@@ -1,0 +1,65 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "PMDA-SD0011-B"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when Planned Arm Code (ARMCD) equals 'SCRNFAIL' and Description\
+  \ of Planned Arm (ARM) carries 'Screen Failure' in another letter case (for example\
+  \ 'SCREEN FAILURE') instead of the SDTMIG spelling."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "ARMCD"
+    - "ARM"
+Check:
+  expression: >-
+    upper(ARMCD) == "SCRNFAIL" and upper(ARM) == "SCREEN FAILURE" and ARM != "Screen Failure"
+Outcome:
+  Message: "ARM is not spelled 'Screen Failure' when ARMCD equals 'SCRNFAIL'."
+Source_Proposed:
+  Sheet_Issue: "#322"
+  Message: "ARM is not spelled 'Screen Failure' when ARMCD equals 'SCRNFAIL'"
+  Description: "Description of Planned Arm (ARM) must be spelled exactly 'Screen Failure',\
+    \ as the SDTMIG spells it, when Arm Code (ARMCD) is 'SCRNFAIL'; a value that matches\
+    \ it only ignoring letter case is not the reserved value."
+  Domains: "DM"
+  Severity: "Error"
+Source:
+  Message: "ARM is not 'Screen Failure' when ARMCD equals 'SCRNFAIL', or vice versa"
+  Description: "Description of Arm (ARM) must equal 'Screen Failure' when Arm Code\
+    \ (ARMCD) is 'SCRNFAIL', and vice versa."
+  Domains: "DM, TA"
+  Severity: "Error"
+Standards:
+- Organization: "PMDA"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "PMDA Validation Rules"
+      Rule_Identifier:
+        Id: "SD0011"
+        Version: "1"
+      Version: "6.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "PMDA Validation Rules"
+      Rule_Identifier:
+        Id: "SD0011"
+        Version: "1"
+      Version: "6.0"
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "PMDA Validation Rules"
+      Rule_Identifier:
+        Id: "SD0011"
+        Version: "1"
+      Version: "6.0"

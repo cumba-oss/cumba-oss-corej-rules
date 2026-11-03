@@ -103,12 +103,10 @@ class QualifiedScopeVariableLintTest
      * </p>
      */
     private static final Set<String> EXPECTED_RESOLVER_ONLY = Set.of(
-            // 2026-11-01 (PACK K rule round, VS3): FDA-SD9747 reads the PC record its PP record is
-            // related to through RELREC (Match_Datasets RELREC, the resolver) and gates PC.PCTEST;
-            // the qualifier names the dataset the Check reads
-            "FDA-SD9747|PC.PCTEST", "CDISC-AD0640|AE.AETRTEM", "CDISC-AD0641|AE.AESTDY",
-            "CDISC-AD0642|AE.AEENDY", "CDISC-AD0643|AE.AEDUR", "CDISC-AD0644|AE.AESEV",
-            "CDISC-AD0645|AE.AETOXGR",
+            // FDA-SD9747|PC.PCTEST (2026-11-01) left 2026-11-03 with its rule (meta
+            // PLAN-family-sheet-only-cleanup U3)
+            "CDISC-AD0640|AE.AETRTEM", "CDISC-AD0641|AE.AESTDY", "CDISC-AD0642|AE.AEENDY",
+            "CDISC-AD0643|AE.AEDUR", "CDISC-AD0644|AE.AESEV", "CDISC-AD0645|AE.AETOXGR",
             // the non-pooled split siblings (PLAN-join-key-one-side-absent-drop QK17, owner
             // 2026-10-11) name POOLDEF only in
             // Requirements.Variables.None — the gate "the study defines no pools" — and never read

@@ -1,0 +1,65 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "FDA-SD0053-B"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when Planned Arm Code (ARMCD) equals 'NOTASSGN' and Description\
+  \ of Planned Arm (ARM) carries 'Not Assigned' in another letter case (for example\
+  \ 'NOT ASSIGNED') instead of the SDTMIG spelling."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "ARMCD"
+    - "ARM"
+Check:
+  expression: >-
+    upper(ARMCD) == "NOTASSGN" and upper(ARM) == "NOT ASSIGNED" and ARM != "Not Assigned"
+Outcome:
+  Message: "ARM is not spelled 'Not Assigned' when ARMCD equals 'NOTASSGN'."
+Source_Proposed:
+  Sheet_Issue: "#321"
+  FDA_Validator_Rule_Message: "ARM is not spelled 'Not Assigned' when ARMCD equals\
+    \ 'NOTASSGN'"
+  FDA_Validator_Rule_Description: "Description of Planned Arm (ARM) must be spelled\
+    \ exactly 'Not Assigned', as the SDTMIG spells it, when Arm Code (ARMCD) is 'NOTASSGN';\
+    \ a value that matches it only ignoring letter case is not the reserved value."
+  Domains: "DM"
+Source:
+  FDA_Validator_Rule_Message: "ARM is not 'Not Assigned', when ARMCD equals 'NOTASSGN',\
+    \ or vice versa"
+  FDA_Validator_Rule_Description: "Description of Arm (ARM) must equal 'Not Assigned',\
+    \ when Arm Code (ARMCD) is 'NOTASSGN', and vice versa."
+  Domains: "DM, TA"
+Standards:
+- Organization: "FDA"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "FDA Validator Rules"
+      Rule_Identifier:
+        Id: "SD0053"
+        Version: "1"
+      Version: "1.6"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "FDA Validator Rules"
+      Rule_Identifier:
+        Id: "SD0053"
+        Version: "1"
+      Version: "1.6"
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "FDA Validator Rules"
+      Rule_Identifier:
+        Id: "SD0053"
+        Version: "1"
+      Version: "1.6"

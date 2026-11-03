@@ -1,0 +1,76 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "FDA-SD1085-A"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when Study Day of Collection (--DY) is populated on at\
+  \ least one record but Date/Time of Collection (--DTC) is not present in the dataset;\
+  \ the study day may only be populated when --DTC is provided, so without the column\
+  \ every populated value is unsupported."
+Sensitivity: "Dataset"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Requirements:
+  Variables:
+    None:
+    - "--DTC"
+    All:
+    - "--DY"
+Check:
+  expression: >-
+    not empty(--DY)
+Outcome:
+  Message: "--DY is populated but --DTC is not present in the dataset."
+Source_Proposed:
+  Sheet_Issue: "#294"
+  FDA_Validator_Rule_Message: "Missing --DTC variable, when --DY is populated"
+  FDA_Validator_Rule_Description: "Date/Time of Collection (--DTC) variable should\
+    \ be included into dataset, when Study Day of Collection (--DY) is populated."
+  Domains: "ALL"
+Source:
+  FDA_Validator_Rule_Message: "--DY variable value is imputed"
+  FDA_Validator_Rule_Description: "Collection Study Day (--DY) variable value should\
+    \ not be imputed. It may be only populated, when both Collection Study Date/Time\
+    \ (--DTC) and Subject Reference Start Date/Time (RFSTDTC) variables values are\
+    \ provided and both of them include complete date part."
+  Domains: "CO, DI, DM, DR, SE, SM, SV, INTERVENTIONS, EVENTS, FINDINGS, FINDINGS\
+    \ ABOUT"
+Standards:
+- Organization: "FDA"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "FDA Validator Rules"
+      Rule_Identifier:
+        Id: "SD1085"
+        Version: "1"
+      Version: "1.6"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "FDA Validator Rules"
+      Rule_Identifier:
+        Id: "SD1085"
+        Version: "1"
+      Version: "1.6"
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "FDA Validator Rules"
+      Rule_Identifier:
+        Id: "SD1085"
+        Version: "1"
+      Version: "1.6"
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "FDA Validator Rules"
+      Rule_Identifier:
+        Id: "SD1085"
+        Version: "1"
+      Version: "1.6"

@@ -96,13 +96,12 @@ class ScopeMatcherShippedRuleScopeTest
             "rules-cdisc-sendig-3-1-1.json, CDISC-SEND-0289.1, RE",
             "rules-cdisc-sendig-3-1.json,   CDISC-SEND-0289,   RE",
             "rules-fda-sendig-3-0.json,     FDA-SE2306,        RE",
-            // Re-pointed 2026-09-19 (PLAN-retire-core-family phase 6): CORE-000792 -> its
-            // phase-4 mint FDA-SD9737. Verified, not assumed: measured over the whole authored
-            // corpus, FDA-SD9737 is the ONLY surviving rule whose Domains.Include contains SU,
-            // and it carries CORE-000792's scope ["AG","CM","SU"] and Check
-            // (not is_unique_relationship(--CLAS, --CLASCD)) verbatim, in sdtmig 3.2/3.3/3.4.
-            // ⇒ the SU case this row exists for is preserved, not dropped.
-            "rules-fda-sdtmig-3-4.json,     FDA-SD9737,        SU"
+            // Re-pointed 2026-11-03 (meta PLAN-family-sheet-only-cleanup U3): FDA-SD9737, the
+            // phase-4 mint this row named since 2026-09-19, left the FDA family (no sheet row);
+            // its check lives on in COREJ-SDTM-0386 / 0911 / 1084, and COREJ-SDTM-0911 is the SU
+            // arm (Domains.Include ["SU"], sdtmig 3.2/3.3/3.4). The SU case this row exists for is
+            // preserved, not dropped.
+            "rules-corej-sdtmig-3-4.json,   COREJ-SDTM-0911,   SU"
     })
     void shippedRule_selectsOnlyItsOwnDomain(String pkgFile, String coreId, String domain)
         throws IOException

@@ -1,0 +1,77 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "FDA-SD2003-A"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when Description of Actual Arm (ACTARM) carries one of\
+  \ the reserved non-treatment values but does not spell it as the SDTMIG spells it\
+  \ (for example 'SCREEN FAILURE' or 'Screen failure' instead of 'Screen Failure')."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "ACTARM"
+Check:
+  expression: >-
+    upper(ACTARM) in ["SCREEN FAILURE", "NOT ASSIGNED", "NOT TREATED", "UNPLANNED TREATMENT"] and
+    ACTARM not in ["Screen Failure", "Not Assigned", "Not Treated", "Unplanned Treatment"]
+Outcome:
+  Message: "ACTARM carries a reserved non-treatment value that is not spelled as the\
+    \ SDTMIG spells it."
+Source_Proposed:
+  Sheet_Issue: "#321"
+  FDA_Validator_Rule_Message: "ACTARM reserved value is not spelled as the SDTMIG\
+    \ spells it"
+  FDA_Validator_Rule_Description: "Description of Actual Arm (ACTARM) that matches\
+    \ a reserved non-treatment value ignoring letter case must be spelled exactly\
+    \ as the SDTMIG spells it (Screen Failure, Not Assigned, Not Treated, Unplanned\
+    \ Treatment)."
+  Domains: "DM"
+Source:
+  FDA_Validator_Rule_Message: "Invalid value for ACTARM"
+  FDA_Validator_Rule_Description: "Description of Actual Arm (ACTARM) values should\
+    \ match entries in the Trial Arms (TA) dataset, except for subjects who failed\
+    \ screening ('Screen Failure'), or were not fully assigned to an Arm ('Not Assigned'),\
+    \ or randomized, but not treated ('Not Treated') or received non-planned treatment\
+    \ ('Unplanned Treatment')."
+  Domains: "DM"
+Standards:
+- Organization: "FDA"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "FDA Validator Rules"
+      Rule_Identifier:
+        Id: "SD2003"
+        Version: "1"
+      Version: "1.6"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "FDA Validator Rules"
+      Rule_Identifier:
+        Id: "SD2003"
+        Version: "1"
+      Version: "1.6"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "FDA Validator Rules"
+      Rule_Identifier:
+        Id: "SD2003"
+        Version: "1"
+      Version: "1.6"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "FDA Validator Rules"
+      Rule_Identifier:
+        Id: "SD2003"
+        Version: "1"
+      Version: "1.6"

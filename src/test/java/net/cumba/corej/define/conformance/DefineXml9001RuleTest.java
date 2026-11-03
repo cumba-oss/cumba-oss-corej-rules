@@ -29,7 +29,8 @@ import org.w3c.dom.Document;
  * {@code DEFINE-XML-9001} (minted, rule round 2026-10-12, owner item C2b; sheet issue #291): a SEND
  * Define-XML's variable descriptions ({@code ItemDef}) and comments ({@code def:CommentDef}) use
  * "subject" rather than "animal" (SENDIG 3.1.1 section 4.2.3), the SENDIG's own labels exempt. The
- * data-label half is {@code CDISC-SEND-9444}.
+ * data-label half is {@code COREJ-SEND-3315} (SENDIG 3.0 / 3.1 / 3.1.1; {@code CDISC-SEND-9444}
+ * until it left the CDISC family 2026-11-03).
  *
  * <p>
  * Since {@code PLAN-define-rule-library-label} the exemption is the CDISC Library label of the

@@ -1,0 +1,82 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "FDA-SE2354-A"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when Reason for Exclusion from Statistics (--REASEX)\
+  \ is populated on at least one record but the Exclude from Statistics (--EXCLFL)\
+  \ variable is not present in the dataset; --EXCLFL should be set to 'Y' when --REASEX\
+  \ is populated, so without the column no populated reason is flagged."
+Sensitivity: "Dataset"
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+Requirements:
+  Variables:
+    None:
+    - "--EXCLFL"
+    All:
+    - "--REASEX"
+Check:
+  expression: >-
+    not empty(--REASEX)
+Outcome:
+  Message: "--REASEX is populated but --EXCLFL is not present in the dataset."
+Source_Proposed:
+  Sheet_Issue: "#293"
+  FDA_Validator_Rule_Message: "Missing --EXCLFL variable, when --REASEX is provided"
+  FDA_Validator_Rule_Description: "Exclude from Statistics (--EXCLFL) should be present\
+    \ in the dataset when Reason for Exclusion from Statistics (--REASEX) is populated\
+    \ on any record."
+  Domains: "FINDINGS"
+Source:
+  FDA_Validator_Rule_Message: "Missing value for --EXCLFL, when --REASEX is provided"
+  FDA_Validator_Rule_Description: "Exclude from Statistics (--EXCLFL) should be set\
+    \ to 'Y', when Reason for Exclusion from Statistics (--REASEX) is populated."
+  Domains: "FINDINGS"
+Standards:
+- Organization: "FDA"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "FDA Validator Rules"
+      Rule_Identifier:
+        Id: "SE2354"
+        Version: "1"
+      Version: "1.6"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "FDA Validator Rules"
+      Rule_Identifier:
+        Id: "SE2354"
+        Version: "1"
+      Version: "1.6"
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "FDA Validator Rules"
+      Rule_Identifier:
+        Id: "SE2354"
+        Version: "1"
+      Version: "1.6"
+  - Name: "SENDIG-AR"
+    Version: "1.0"
+    References:
+    - Origin: "FDA Validator Rules"
+      Rule_Identifier:
+        Id: "SE2354"
+        Version: "1"
+      Version: "1.6"
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "FDA Validator Rules"
+      Rule_Identifier:
+        Id: "SE2354"
+        Version: "1"
+      Version: "1.6"

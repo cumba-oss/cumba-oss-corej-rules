@@ -1,0 +1,76 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "FDA-SD1089-A"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when Study Day of Start of Observation (--STDY) is populated\
+  \ on at least one record but Start Date/Time of Observation (--STDTC) is not present\
+  \ in the dataset; the study day may only be populated when --STDTC is provided,\
+  \ so without the column every populated value is unsupported."
+Sensitivity: "Dataset"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Exclude:
+    - "DM"
+Requirements:
+  Variables:
+    None:
+    - "--STDTC"
+    All:
+    - "--STDY"
+Check:
+  expression: >-
+    not empty(--STDY)
+Outcome:
+  Message: "--STDY is populated but --STDTC is not present in the dataset."
+Source_Proposed:
+  Sheet_Issue: "#294"
+  FDA_Validator_Rule_Message: "Missing --STDTC variable, when --STDY is populated"
+  FDA_Validator_Rule_Description: "Start Date/Time of Observation (--STDTC) variable\
+    \ should be included into dataset, when Study Day of Start of Observation (--STDY)\
+    \ is populated."
+  Domains: "ALL (-DM)"
+Source:
+  FDA_Validator_Rule_Message: "--STDY variable value is imputed"
+  FDA_Validator_Rule_Description: "Study Day of Start (--STDY) variable value should\
+    \ be not be imputed. It may be only populated, when both Start Study Date/Time\
+    \ (--STDTC) and Subject Reference Start Date/Time (RFSTDTC) variables values are\
+    \ provided, and both of them include complete date part."
+  Domains: "SE, SM, SV, INTERVENTIONS, EVENTS, FINDINGS, FINDINGS ABOUT"
+Standards:
+- Organization: "FDA"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "FDA Validator Rules"
+      Rule_Identifier:
+        Id: "SD1089"
+        Version: "1"
+      Version: "1.6"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "FDA Validator Rules"
+      Rule_Identifier:
+        Id: "SD1089"
+        Version: "1"
+      Version: "1.6"
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "FDA Validator Rules"
+      Rule_Identifier:
+        Id: "SD1089"
+        Version: "1"
+      Version: "1.6"
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "FDA Validator Rules"
+      Rule_Identifier:
+        Id: "SD1089"
+        Version: "1"
+      Version: "1.6"

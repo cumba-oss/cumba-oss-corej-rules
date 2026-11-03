@@ -1,0 +1,16 @@
+#!RuleTest
+#test PMDA-SD0053-B expect=noViolation domain=DM
+#note "ARMCD NOTASSGN with ARM spelled 'Not Assigned' as the SDTMIG spells it; row 2 is the other reserved code spelled correctly; row 3 is an ordinary arm -> no finding. A mis-cased 'NOT ASSIGNED' under another ARMCD (row 4) is not this row's case (the code does not say NOTASSGN) -> silent."
+#library standard=sdtmig version=3-2
+dataset DM label="Demographics"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col ARMCD    type=Char label="Planned Arm Code"
+col ARM      type=Char label="Description of Planned Arm"
+---
+CDISCPILOT01 | DM | 01-001 | NOTASSGN | Not Assigned
+CDISCPILOT01 | DM | 01-002 | SCRNFAIL | Screen Failure
+CDISCPILOT01 | DM | 01-003 | PBO | Placebo
+CDISCPILOT01 | DM | 01-004 | PBO | NOT ASSIGNED
+---

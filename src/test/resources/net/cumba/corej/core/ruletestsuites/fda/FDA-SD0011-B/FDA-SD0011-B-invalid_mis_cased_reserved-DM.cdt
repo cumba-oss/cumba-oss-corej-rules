@@ -1,0 +1,18 @@
+#!RuleTest
+#test FDA-SD0011-B expect=violation domain=DM
+#note "The FDA case backstop of the 2026-09-22 upper() alignment (owner 2026-10-16, rule round 2026-10-15-b batch 1 #2), split 2026-11-03 from FDA-SD9756 by row SD0011 (PLAN-family-sheet-only-cleanup U3): FDA-SD0011 folds case, and read literally a mis-cased value is not 'Screen Failure'. Row 1 is the IG spelling -> silent; rows 2 and 3 ('SCREEN FAILURE', 'Screen failure') carry ARMCD SCRNFAIL and match only ignoring case -> two findings. Row 4 ('NOT ASSIGNED' under NOTASSGN) is the NOTASSGN sibling's case -> silent here; row 5 is an ordinary arm -> silent."
+#library standard=sdtmig version=3-2
+#expectViolationCount 2
+dataset DM label="Demographics"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col ARMCD    type=Char label="Planned Arm Code"
+col ARM      type=Char label="Description of Planned Arm"
+---
+CDISCPILOT01 | DM | 01-001 | SCRNFAIL | Screen Failure
+CDISCPILOT01 | DM | 01-002 | SCRNFAIL | SCREEN FAILURE
+CDISCPILOT01 | DM | 01-003 | SCRNFAIL | Screen failure
+CDISCPILOT01 | DM | 01-004 | NOTASSGN | NOT ASSIGNED
+CDISCPILOT01 | DM | 01-005 | PBO | Placebo
+---

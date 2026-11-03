@@ -1,0 +1,82 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "PMDA-SD0066-A"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when Planned Arm Code (ARMCD) carries one of the reserved\
+  \ non-treatment codes but does not spell it as the SDTMIG spells it (for example\
+  \ 'Scrnfail' or 'scrnfail' instead of 'SCRNFAIL')."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "ARMCD"
+Check:
+  expression: >-
+    upper(ARMCD) in ["SCRNFAIL", "NOTASSGN"] and ARMCD not in ["SCRNFAIL", "NOTASSGN"]
+Outcome:
+  Message: "ARMCD carries a reserved non-treatment code that is not spelled as the\
+    \ SDTMIG spells it."
+Source_Proposed:
+  Sheet_Issue: "#322"
+  Message: "ARMCD reserved code is not spelled as the SDTMIG spells it"
+  Description: "Planned Arm Code (ARMCD) that matches a reserved non-treatment code\
+    \ ignoring letter case must be spelled exactly as the SDTMIG spells it (SCRNFAIL,\
+    \ NOTASSGN)."
+  Domains: "DM"
+  Severity: "Error"
+Source:
+  Message: "Invalid ARMCD"
+  Description: "Planned Arm Code (ARMCD) values should match entries in the Trial\
+    \ Arms (TA) dataset, except for subjects who failed screening (ARMCD = 'SCRNFAIL')\
+    \ or were not fully assigned to an Arm (ARMCD = 'NOTASSGN')."
+  Domains: "DM"
+  Severity: "Error"
+Standards:
+- Organization: "PMDA"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "PMDA Validation Rules"
+      Rule_Identifier:
+        Id: "SD0066"
+        Version: "1"
+      Version: "6.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "PMDA Validation Rules"
+      Rule_Identifier:
+        Id: "SD0066"
+        Version: "1"
+      Version: "6.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "PMDA Validation Rules"
+      Rule_Identifier:
+        Id: "SD0066"
+        Version: "1"
+      Version: "6.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "PMDA Validation Rules"
+      Rule_Identifier:
+        Id: "SD0066"
+        Version: "1"
+      Version: "6.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "PMDA Validation Rules"
+      Rule_Identifier:
+        Id: "SD0066"
+        Version: "1"
+      Version: "6.0"

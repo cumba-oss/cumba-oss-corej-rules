@@ -182,8 +182,10 @@ class UnqualifiedJoinedReadLintTest
     // SDTM 675 -> 678 (PACK K rule round 2026-11-02 item 16, owner ruling Q359 (a)):
     // COREJ-SDTM-2060 joins RELREC through its forward entry in the three SDTMIG 3.2 / 3.3 / 3.4
     // packages (+3), each reading its fourteen parent domains qualified (AE.AEDECOD to SU.SUTRT).
-    private static final Map<String, Integer> EXPECTED_REACH = Map.of("ADaM", 251, "SDTM", 678,
-            "SEND", 330);
+    // SDTM 678 -> 665, SEND 330 -> 325 (PLAN-family-sheet-only-cleanup U3, 2026-11-03): the joined
+    // (rule, package) pairs of the removed FDA mints; re-derived from the run.
+    private static final Map<String, Integer> EXPECTED_REACH = Map.of("ADaM", 251, "SDTM", 665,
+            "SEND", 325);
 
     // SEND 6 -> 9 -> 6 on 2026-09-30 (PLAN-rprfdy-offset-tp-join). Phase 4 gave CDISC-SEND-0401/
     // 0402/0403 read_value(RPRFDY, domain="TP", group=[DM.RPATHCD, RPHASE], mode="MAX"), and the

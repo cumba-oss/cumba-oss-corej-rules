@@ -1,0 +1,62 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "FDA-SD1389-A"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when End Day of Obs Rel to Exposure (--XENDY) is populated\
+  \ on at least one record but the dataset carries neither End Date/Time of Observation\
+  \ (--ENDTC) nor --ENDY; the relative study day may only be populated when --ENDTC\
+  \ is provided, so without the column every populated value is unsupported. Where\
+  \ --ENDY is present, the absent --ENDTC is reported by the --ENDY presence rule."
+Sensitivity: "Dataset"
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "INTERVENTIONS"
+    - "EVENTS"
+    - "FINDINGS"
+    - "FINDINGS ABOUT"
+  Domains:
+    Exclude:
+    - "FA"
+Requirements:
+  Variables:
+    None:
+    - "--ENDTC"
+    - "--ENDY"
+    All:
+    - "--XENDY"
+Check:
+  expression: >-
+    not empty(--XENDY)
+Outcome:
+  Message: "--XENDY is populated but neither --ENDTC nor --ENDY is present in the\
+    \ dataset."
+Source_Proposed:
+  Sheet_Issue: "#294"
+  FDA_Validator_Rule_Message: "Missing --ENDTC variable, when --XENDY is populated\
+    \ and --ENDY is not present"
+  FDA_Validator_Rule_Description: "End Date/Time of Observation (--ENDTC) variable\
+    \ should be included into dataset, when End Day of Obs Rel to Exposure (--XENDY)\
+    \ is populated. Where --ENDY is present, the --ENDY presence row reports it."
+  Domains: "INTERVENTIONS, EVENTS, FINDINGS, FINDINGS ABOUT (-FA)"
+Source:
+  FDA_Validator_Rule_Message: "--XENDY variable value is imputed"
+  FDA_Validator_Rule_Description: "End Day of Obs Relative to Exposure (--XENDY) variable\
+    \ value should not be imputed. It may only be populated, when both End Date/Time\
+    \ of Observation (--ENDTC) and Date/Time of First Study Treatment (RFXSTDTC) variables\
+    \ values are provided and both of them include complete date parts."
+  Domains: "INTERVENTIONS, FINDINGS, EVENTS, FINDINGS ABOUT"
+Standards:
+- Organization: "FDA"
+  Standards:
+  - Name: "SENDIG-AR"
+    Version: "1.0"
+    References:
+    - Origin: "FDA Validator Rules"
+      Rule_Identifier:
+        Id: "SD1389"
+        Version: "1"
+      Version: "1.6"

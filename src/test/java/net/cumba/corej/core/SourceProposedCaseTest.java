@@ -8,7 +8,6 @@ import static net.cumba.corej.core.SourceProposedCase.SPLIT;
 import static net.cumba.corej.core.SourceProposedCase.classify;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -161,67 +160,70 @@ class SourceProposedCaseTest
 
 
     /**
-     * ⭐ Only the SIX dataset/record-presence rules are genuinely missing their row (ruling I).
-     * Every one of them is a "this dataset must exist" check, and the catalogue publishes that
-     * shape for MB / PC / DM / SUPP-- / RELREC / TM — just not for TS, EX or TV.
+     * A band id without a {@code Source} is a MISSING_ROW — the classifier's case for a mint the
+     * catalogue publishes no row for. Synthetic ids: since 2026-11-03 the corpus holds none (the
+     * last, {@code FDA-SD9713} / {@code PMDA-SD9713}, left their families with meta
+     * PLAN-family-sheet-only-cleanup U3), which {@code SourceProposedGuardTest} asserts through
+     * {@link SourceProposedCase#bandViolations}.
      */
     @ParameterizedTest
     @ValueSource(strings =
     {
-            "FDA-SD9713", "PMDA-SD9713"
+            "FDA-SD9001", "PMDA-SD9713"
     })
-    void onlyAPresenceRuleWithNoPublishedRowIsAMissingRow(String id) throws IOException
+    void aBandIdWithNoPublishedRowIsAMissingRow(String id) throws IOException
     {
         assertEquals(MISSING_ROW, classify(withoutSource(id), id));
     }
 
 
     /**
-     * ⛔⛔ The 32 variable-population rules in the same band are <b>splits</b>, not missing rows —
-     * the ruling that stopped 32 escalations against rows that exist. Each operationalises a
-     * generic published row so it can run without the CDISC Library.
-     *
-     * <p>
-     * ⚠ Both directions matter here, which is why this test asserts against the near-twin: {@code
-     * FDA-SD9713} sits in the same band, in the same family, with the same absent {@code Source} —
-     * and is a MISSING_ROW, because it is a dataset-presence rule with no published counterpart.
-     * </p>
+     * ⛔⛔ The single-variable splits of a generic <i>"required variables cannot be null"</i> row are
+     * <b>splits</b>, not missing rows (owner ruling I, 2026-08-26 — the ruling that stopped 32
+     * escalations against rows that exist). Since 2026-11-03 they carry {@code <row>-<letter>}
+     * names (FDA / PMDA {@code SD0002-A} …, {@code CDISC-SEND-0012-B} …), so the sibling suffix
+     * classes them and names the row they split; the near-twin in the band ({@code FDA-SD9701},
+     * their old spelling) would now be a missing row.
      */
     @ParameterizedTest
     @ValueSource(strings =
     {
-            "FDA-SD9701", "FDA-SD9712", "FDA-SE9702", "PMDA-SD9701", "PMDA-SD9712",
+            "FDA-SD0002-A", "FDA-SD0002-K", "FDA-SD0002-M", "PMDA-SD0002-A", "PMDA-SD0002-K",
             "CDISC-SEND-0012-B", "CDISC-SEND-0012-G"
     })
-    void aBandRuleOperationalisingAGenericRowIsASplit(String id) throws IOException
+    void aGenericRowSplitIsASplitAndNamesItsRow(String id) throws IOException
     {
         assertEquals(SPLIT, classify(withoutSource(id), id));
-        assertNotNull(SourceProposedCase.parentOf(id), id + " must name the row it splits");
+        assertEquals(id.substring(0, id.length() - 2), SourceProposedCase.parentOf(id));
+        assertEquals(MISSING_ROW, classify(withoutSource("FDA-SD9701"), "FDA-SD9701"));
     }
 
 
+    /**
+     * The positive band guard (meta PLAN-family-sheet-only-cleanup review M7), both directions on
+     * synthetic populations — the planted controls of the corpus assertion: a new mint and a lost
+     * published row each red it; the published rows alone, plus out-of-scope band ids and ordinary
+     * ids, are clean.
+     */
     @Test
-    void theTwoBandPopulationsPartitionTheThirtyEightAndNeitherIsEmpty()
+    void theBandGuardSeesANewMintAndALostPublishedRow()
     {
-        // 32 -> 31 on 2026-11-03 (PLAN-family-sheet-only-cleanup U0): CDISC-CG9670 took the
-        // letter-sibling name CDISC-CG0014-C, which the suffix rule classes; the guard is replaced
-        // by
-        // a positive band guard once the last 9### split is re-keyed (the plan's review M7).
-        // 31 -> 24 the same day (U2): the seven SEND12 splits took the names CDISC-SEND-0012-B ..
-        // -H.
-        assertEquals(24, SourceProposedCase.GENERIC_ROW_SPLITS.size());
-        assertEquals(2, SourceProposedCase.MISSING_ROW_RULES.size()); // 6 -> 2: AD9701 (U1),
-                                                                      // SEND-9423-9425 (U2) left
-                                                                      // (U1)
-        for (String id : SourceProposedCase.MISSING_ROW_RULES)
-        {
-            assertFalse(SourceProposedCase.GENERIC_ROW_SPLITS.containsKey(id),
-                    id + " is in both band populations");
-        }
-        // every generic-row split names one of the published generic rows, and no other (CG0014
-        // left the set 2026-11-03 with CDISC-CG0014-C, PLAN-family-sheet-only-cleanup U0)
-        assertEquals(java.util.Set.of("SD0002"),
-                java.util.Set.copyOf(SourceProposedCase.GENERIC_ROW_SPLITS.values()));
+        java.util.List<String> clean = new java.util.ArrayList<>(
+                SourceProposedCase.PUBLISHED_BAND_ROWS);
+        clean.addAll(java.util.List.of("CORE-009706", "COREJ-SDTM-9990", "DRAFT-900026",
+                "FDA-SD0002-A", "PMDA-SD2247A", "CDISC-SEND-0243.1"));
+        assertEquals(java.util.List.of(), SourceProposedCase.bandViolations(clean));
+
+        java.util.List<String> minted = new java.util.ArrayList<>(clean);
+        minted.add("FDA-SD9701");
+        minted.add("CDISC-CG9670");
+        assertEquals(java.util.List.of("minted: CDISC-CG9670", "minted: FDA-SD9701"),
+                SourceProposedCase.bandViolations(minted));
+
+        java.util.List<String> lost = new java.util.ArrayList<>(clean);
+        lost.remove("PMDA-AD9999-A");
+        assertEquals(java.util.List.of("missing: PMDA-AD9999-A"),
+                SourceProposedCase.bandViolations(lost));
     }
 
 

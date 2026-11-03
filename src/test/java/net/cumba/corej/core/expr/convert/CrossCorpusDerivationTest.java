@@ -132,17 +132,20 @@ class CrossCorpusDerivationTest
             // the CLI: 21 findings over a 21-dataset study, 1 with the override). Authored Study,
             // admitted since R-SEND-L1-0009.
             "FDA-SD1109", "PMDA-SD1109",
-            // 2026-10-12 (rule round 2026-10-12, batch D item 2): FDA-SE9704, the FDA arm of
+            // 2026-10-12 (rule round 2026-10-12, batch D item 2): FDA-SE2354-A, the FDA arm of
             // CDISC-SEND-0149-A (the guarded sister of the --EXCLFL gate on FDA-SE2354). Same
             // shape,
             // same reason: authored Dataset is correct, the derivation would read Record.
-            "FDA-SE9704",
+            "FDA-SE2354-A",
             // 2026-10-12 (rule round 2026-10-12, batch D item 4a): the nine study-day presence
             // companions. The finding is that the date COLUMN is absent, one dataset-level fact;
             // the trigger not empty(--DY) (or a --CH*DY / --X*DY) is per record, so the
             // derivation would read Record. Authored Dataset is correct.
-            "FDA-SE9705", "FDA-SE9706", "FDA-SE9707", "FDA-SE9708", "FDA-SE9709", "FDA-SE9710",
-            "PMDA-SD9752", "PMDA-SD9753", "PMDA-SD9754",
+            // split 2026-11-03 by row (PLAN-family-sheet-only-cleanup U3, FD5): FDA-SE9705 / 9706 /
+            // 9707 -> SD1387-A + SD1390-A, SD1388-A + SD1391-A, SD1389-A + SD1392-A.
+            "FDA-SD1387-A", "FDA-SD1390-A", "FDA-SD1388-A", "FDA-SD1391-A", "FDA-SD1389-A",
+            "FDA-SD1392-A", "FDA-SD1085-A", "FDA-SD1089-A", "FDA-SD1093-A", "PMDA-SD1085-A",
+            "PMDA-SD1089-A", "PMDA-SD1093-A",
             // 2026-10-12 (rule round 2026-10-12, batch E item 1): the CDISC arm of the same
             // companions, CDISC-CG9686 / CG9687 / CG9688 (SDTMIG 3.2-3.4); removed 2026-11-03 with
             // the
@@ -158,7 +161,7 @@ class CrossCorpusDerivationTest
             // presence mints author `Dataset` because the derivation's `Study` would trip the
             // loader's unrestricted-scope gate; see DerivedFieldEquivalenceTest. The CDISC one,
             // CDISC-CG9671, left the CDISC family 2026-11-03 (PLAN-cdisc-family-sheet-only).
-            "FDA-SD9713", "PMDA-SD9713",
+            // ⛔ 2026-11-03: FDA-SD9713 / PMDA-SD9713 left their families too (no sheet row, U3).
             // COREJ landing 2026-10-25. One dataset fact per rule: guarded absent-column sisters
             // (0030, 0244,
             // 0622, 0852, 1122, 1544, 1545; R-4.11b (e)); presence reporters (0237, 0505); the --DY
@@ -179,7 +182,7 @@ class CrossCorpusDerivationTest
             // CDISC-SEND-9450); 3028
             // (a dataset's declared Define key against its own column list - one fact per dataset,
             // the derivation reads Study); 3625 / 3626 (the --STDY / --ENDY presence sisters, ports
-            // of FDA-SE9709 / SE9710, SEND twins of COREJ-SDTM-1191 / 1192).
+            // of FDA-SD1089-A / SE9710, SEND twins of COREJ-SDTM-1191 / 1192).
             "COREJ-SEND-0625", "COREJ-SEND-0626", "COREJ-SEND-3019", "COREJ-SEND-3028",
             "COREJ-SEND-3625", "COREJ-SEND-3626",
             // COREJ increment unit (PLAN-corej-coverage-increment phase 1, 2026-10-26): the MDBDS

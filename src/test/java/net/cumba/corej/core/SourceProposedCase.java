@@ -129,102 +129,65 @@ public enum SourceProposedCase
     public static final int MINTED_BAND_FLOOR = 9000;
 
     /**
-     * ⭐ The 32 minted-band rules that operationalise a <b>generic</b> published row, mapped to the
-     * row each one cites (owner ruling I, 2026-08-26 — plan §5.1, reading 1).
+     * ⭐ The authority-family {@code 9###} band is <b>exactly the rows the authorities publish</b>:
+     * FDA {@code SD9999}, PMDA {@code SD9999}, PMDA {@code AD9999} and its minted sibling {@code
+     * PMDA-AD9999-A} (owner ruling A, 2026-08-25: their {@code Source} blocks are the published
+     * rows). A positive roster (meta PLAN-family-sheet-only-cleanup review M7), asserted against
+     * the corpus by {@code SourceProposedGuardTest.theMintedBandHoldsOnlyThePublishedRows}: a new
+     * {@code 9###} mint in a publisher family reds it, as does a published row leaving.
      *
      * <p>
-     * <b>Why these are splits and not missing rows.</b> Each authority publishes exactly one
-     * <em>"required variables cannot be null"</em> row — FDA {@code SD0002}, PMDA {@code SD0002},
-     * SDTMIG {@code CG0014}, SEND {@code SEND12} — and <b>every</b> variable these rules name is
-     * {@code Core = Req}, so the requirement <em>is</em> published; it is written once,
-     * generically, rather than once per variable. Measured against the four workbooks 2026-08-26.
-     * </p>
-     *
-     * <p>
-     * ⛔ <b>Filing them as "the catalogue publishes no such row" would have been 32 escalations
-     * against rows that exist</b> — withdrawn ruling 6's failure at ten times the scale.
-     * </p>
-     *
-     * <p>
-     * ⚑ <b>The house had already split this very row twice.</b> {@code CDISC-CG0014-B} and
-     * {@code CDISC-SEND-0012-A} are minted siblings of the same generic rules: the row's
-     * {@code Rule} cell reads <i>"Variable present in dataset and ^= null"</i> — two conjuncts —
-     * and the corpus expresses them as two rules. These 32 continue that pattern, narrowed to one
-     * named variable so they can run <b>without the CDISC Library</b>: the generic rule is
-     * {@code varname() in $required_variables and empty(value())}, and {@code required_variables}
-     * is library-gated ({@code OperationInliner} wraps it in {@code library_available() and
-     * available(…)}), so it SKIPs offline where these do not.
-     * </p>
-     *
-     * <p>
-     * ⚠ <b>Enumerated rather than derived, deliberately.</b> The mechanical proxy that would derive
-     * it — "is in the band and cites an id other than its own" — cannot be written honestly for the
-     * SEND family, whose corpus ids ({@code CDISC-SEND-0012}) and sheet ids ({@code SEND12}) do not
-     * correspond by prefix. A list that a reviewer can check beats a heuristic that looks general
-     * and is not.
+     * ⚑ History. Until 2026-11-03 the band also held the coreJ mints — the dataset-presence rules
+     * the catalogue genuinely publishes no row for ({@code MISSING_ROW_RULES}, last {@code
+     * FDA-SD9713} / {@code PMDA-SD9713}) and the 32 single-variable splits of the generic
+     * <i>"required variables cannot be null"</i> rows ({@code GENERIC_ROW_SPLITS}: FDA / PMDA
+     * {@code SD0002}, SDTMIG {@code CG0014}, SEND {@code SEND12}; owner ruling I, 2026-08-26).
+     * Owner D4 (2026-11-03) moved every mint with a sheet home to that row — the splits took {@code
+     * <row>-<letter>} names, which {@link #isMintedSibling} classes — and the homeless left their
+     * families, so both rosters emptied and were removed (review M6). A mint that is not a sibling
+     * now has no place in a publisher family (memory {@code cdisc-family-sheet-conformance-only}:
+     * new rule ideas go to {@code COREJ}).
      * </p>
      */
-    // ⭐ 31 -> 32 on 2026-09-19 (review round 1): CDISC-SEND-9442, the GENETOX arm minted from
-    // CORE-009701 (GVMETHOD not populated in GV), which phase 4 had filed as a MISSING_ROW on a
-    // premise that was FALSE and measurably so. The recorded ground was that GVMETHOD's Core status
-    // "could not be read directly" because the CDISC Library cache's genetox RULES endpoint is
-    // empty -- but that is the wrong endpoint. The IG METADATA one,
-    // api_mdr_sendig_genetox-1-0%3Fexpand%3Dtrue.json.gz -> GV -> datasetVariables -> GVMETHOD,
-    // carries "core": "Req" (role Record Qualifier, ordinal 25) — read on 2026-09-19 from the
-    // then-current CDISC Library API cache; CrossStandardCollapseCorpusTest pins exactly this field
-    // as a hard-coded set transcribed from that cache on 2026-08-11 and reads nothing. Ruling I's
-    // test --
-    // every
-    // variable the rule names is Core = Required -- therefore PASSES, and SEND12 IS published for
-    // SENDIG-GENETOX v1.0 (workbook sheet _GENETOXv1.0_DARTv1.2 row 66). CDISC-SEND-9430 is the
-    // direct precedent: same shape, GVTESTCD also Req. Sheet issue #272 was withdrawn with the move
-    // and the rule gained the row's verbatim six cells as Source plus the own-sheet SEND12
-    // reference, so it now resolves like the other 31 rather than sitting in
-    // ShippedSendSourceBlockMatchesWorkbookTest.MINTED_WITHOUT_A_SHEET_ROW.
-    public static final java.util.Map<String, String> GENERIC_ROW_SPLITS = java.util.Map.ofEntries(
-            java.util.Map.entry("FDA-SD9701", "SD0002"),
-            java.util.Map.entry("FDA-SD9702", "SD0002"),
-            java.util.Map.entry("FDA-SD9703", "SD0002"),
-            java.util.Map.entry("FDA-SD9704", "SD0002"),
-            java.util.Map.entry("FDA-SD9705", "SD0002"),
-            java.util.Map.entry("FDA-SD9707", "SD0002"),
-            java.util.Map.entry("FDA-SD9708", "SD0002"),
-            java.util.Map.entry("FDA-SD9709", "SD0002"),
-            java.util.Map.entry("FDA-SD9710", "SD0002"),
-            java.util.Map.entry("FDA-SD9711", "SD0002"),
-            java.util.Map.entry("FDA-SD9712", "SD0002"),
-            java.util.Map.entry("FDA-SE9701", "SD0002"),
-            java.util.Map.entry("FDA-SE9702", "SD0002"),
-            java.util.Map.entry("PMDA-SD9701", "SD0002"),
-            java.util.Map.entry("PMDA-SD9702", "SD0002"),
-            java.util.Map.entry("PMDA-SD9703", "SD0002"),
-            java.util.Map.entry("PMDA-SD9704", "SD0002"),
-            java.util.Map.entry("PMDA-SD9705", "SD0002"),
-            java.util.Map.entry("PMDA-SD9707", "SD0002"),
-            java.util.Map.entry("PMDA-SD9708", "SD0002"),
-            java.util.Map.entry("PMDA-SD9709", "SD0002"),
-            java.util.Map.entry("PMDA-SD9710", "SD0002"),
-            java.util.Map.entry("PMDA-SD9711", "SD0002"),
-            java.util.Map.entry("PMDA-SD9712", "SD0002"));
+    public static final Set<String> PUBLISHED_BAND_ROWS = Set.of("FDA-SD9999", "PMDA-SD9999",
+            "PMDA-AD9999", "PMDA-AD9999-A");
 
     /**
-     * The six rules for which the catalogue genuinely publishes nothing — all of them
-     * <b>dataset-</b> or <b>record-presence</b> rules, not variable-population ones.
+     * The ids of {@code corpusIds} that break {@link #PUBLISHED_BAND_ROWS} in either direction,
+     * sorted: an in-scope id in the {@code 9###} band that is not a published row ({@code "minted:
+     * <id>"}), and a published row the corpus no longer carries ({@code "missing: <id>"}).
+     * Out-of-scope families ({@code CORE}, {@code COREJ}, {@code DRAFT}) are not a publisher's
+     * band.
      *
-     * <p>
-     * Evidence, by run over {@code SDTMIG Conformance Rules v2.0} (1 315 rows): the sheet publishes
-     * dataset-presence rows for <b>MB</b> ({@code CG0191}), <b>PC</b> ({@code CG0318}), <b>DM</b>
-     * ({@code CG0368}), <b>SUPP--</b> ({@code CG0373}), <b>RELREC</b> ({@code CG0374}) and
-     * <b>TM</b> ({@code CG0501}/{@code CG0502}) — and <b>none for TS, EX or TV</b>. Its
-     * TV-referencing rows ({@code CG0031}/{@code CG0032}/{@code CG0033},
-     * {@code CG0213}/{@code CG0215}/{@code CG0655}/ {@code CG0657}) all <em>presuppose</em> TV
-     * rather than requiring it. SEND publishes no dataset-presence rule at all, for any domain
-     * ({@code #101}).
-     * </p>
+     * @param corpusIds
+     *            every {@code Core.Id} of the authored corpus
+     * @return the violations, empty when the band is exactly the published rows
      */
-    // 9 -> 6 on 2026-11-03 (PLAN-cdisc-family-sheet-only): CDISC-CG9667 / CG9668 / CG9671 left the
-    // CDISC family with the other minted CDISC-CG9xxx rules no sheet row backs.
-    public static final Set<String> MISSING_ROW_RULES = Set.of("FDA-SD9713", "PMDA-SD9713");
+    public static java.util.List<String> bandViolations(java.util.Collection<String> corpusIds)
+    {
+        java.util.TreeSet<String> out = new java.util.TreeSet<>();
+        Set<String> seen = new java.util.HashSet<>();
+        for (String id : corpusIds)
+        {
+            if (!isOutOfScope(id) && numericTail(id) >= MINTED_BAND_FLOOR)
+            {
+                seen.add(id);
+                if (!PUBLISHED_BAND_ROWS.contains(id))
+                {
+                    out.add("minted: " + id);
+                }
+            }
+        }
+        for (String id : PUBLISHED_BAND_ROWS)
+        {
+            if (!seen.contains(id))
+            {
+                out.add("missing: " + id);
+            }
+        }
+        return java.util.List.copyOf(out);
+    }
+
 
     /**
      * Classifies one rule. {@code rule} is the parsed {@code rules-src} node; {@code id} is its
@@ -247,17 +210,11 @@ public enum SourceProposedCase
         {
             return SPLIT;
         }
-        // ⭐ A minted-band rule that operationalises a GENERIC published row is a SPLIT, not a
-        // missing row (owner ruling I, 2026-08-26). Checked before the band test, because the two
-        // populations are both "9### with no Source today" and only the cited row tells them apart.
-        if (GENERIC_ROW_SPLITS.containsKey(id))
-        {
-            return SPLIT;
-        }
-        // MISSING_ROW is the minted band MINUS the three ids whose rows the authority does publish
-        // (FDA-SD9999, PMDA-SD9999, PMDA-AD9999 — owner ruling A, 2026-08-25, which WITHDREW the
-        // ruling that had called their Source blocks fabricated) and MINUS the 32 above. Carrying a
-        // Source is what excludes the three, so that test is never a name list.
+        // MISSING_ROW is the minted band MINUS the ids whose rows the authority does publish
+        // (PUBLISHED_BAND_ROWS — owner ruling A, 2026-08-25, which WITHDREW the ruling that had
+        // called their Source blocks fabricated). Carrying a Source is what excludes them, so this
+        // test is never a name list. Since 2026-11-03 the corpus holds no MISSING_ROW rule
+        // (bandViolations); the case stays for the classifier's totality.
         if (numericTail(id) >= MINTED_BAND_FLOOR && !rule.hasNonNull("Source"))
         {
             return MISSING_ROW;
@@ -300,16 +257,12 @@ public enum SourceProposedCase
 
     /**
      * The row a split was split out of: the parent rule's {@code Core.Id} for a minted {@code -A}
-     * sibling, and the cited <b>sheet</b> id for one of the 30 generic-row splits. {@code null} for
-     * every other id.
+     * sibling, {@code null} for every other id (the generic-row splits took sibling names
+     * 2026-11-03, see {@link #PUBLISHED_BAND_ROWS}).
      */
     public static String parentOf(String id)
     {
-        if (isMintedSibling(id))
-        {
-            return id.substring(0, id.length() - 2);
-        }
-        return GENERIC_ROW_SPLITS.get(id);
+        return isMintedSibling(id) ? id.substring(0, id.length() - 2) : null;
     }
 
 

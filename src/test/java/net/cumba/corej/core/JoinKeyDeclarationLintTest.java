@@ -137,7 +137,10 @@ class JoinKeyDeclarationLintTest
     // 0873 join DM on USUBJID, each declaring its key bare (USUBJID) and in the All_Or_None group.
     // 392 -> 394 (PACK K rule round 2026-11-01 G12.13): COREJ-SEND-3936 / 3937 join DS on USUBJID,
     // each declaring its key (the violation list stayed empty).
-    private static final int EXPECTED_ORDINARY = 394; // 200 -> 321, COREJ landing 2026-10-25: 121
+    // 394 -> 389 (PLAN-family-sheet-only-cleanup U3, 2026-11-03): the keyed entries of the removed
+    // FDA mints (FDA-SD9741 / 9742 / 9745 / 9747 / 9749 ...) left with them; re-derived from the
+    // run.
+    private static final int EXPECTED_ORDINARY = 389; // 200 -> 321, COREJ landing 2026-10-25: 121
                                                       // COREJ keyed entries, each declares its key
 
     // 11 -> 10 on 2026-10-17 (rule round 2026-10-15-b, batch 4, owner 2026-10-16): FDA-SD1143 was

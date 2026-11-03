@@ -253,8 +253,9 @@ class ReleasedRuleFieldFidelityTest
                 roster.add(t);
             }
         }
-        // 2 631 -> 2 599 on 2026-10-07: 32 retired absent-column sisters left the roster.
-        assertTrue(roster.size() >= 2590,
+        // 2 631 -> 2 599 on 2026-10-07: 32 retired absent-column sisters left the roster; 2 578
+        // on 2026-11-03 after the CDISC-CG9xxx and FDA mints left (PLAN-family-sheet-only-cleanup).
+        assertTrue(roster.size() >= 2570,
                 "the stripped roster holds only " + roster.size() + " rules (committed: 2 631)");
 
         Set<String> found = new TreeSet<>();

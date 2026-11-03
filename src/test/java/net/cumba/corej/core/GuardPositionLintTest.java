@@ -493,7 +493,9 @@ class GuardPositionLintTest
     // run.
     // 323 -> 322 (PLAN-family-sheet-only-cleanup U1 + U2): a removed SEND mint's domain= read;
     // re-derived from the run.
-    private static final int DOMAIN_CALL_ONLY_RULES = 322; // + cat-c +3 // round merge: + cat-a
+    // 322 -> 319 (PLAN-family-sheet-only-cleanup U3): the domain= reads of FDA-SD9741 (DS),
+    // FDA-SD9745 and FDA-SD9748 (EX) left with their rules; re-derived from the run.
+    private static final int DOMAIN_CALL_ONLY_RULES = 319; // + cat-c +3 // round merge: + cat-a
                                                            // CG0407, send-obs
                                                            // SEND-0155, edits-sdtm FDA-SD1143
 
@@ -1227,7 +1229,9 @@ class GuardPositionLintTest
         // 85 -> 82 on 2026-11-03 (PLAN-family-sheet-only-cleanup U1 + U2): leaves of removed
         // CDISC-AD97xx / CDISC-SEND-94xx
         // mints; re-derived from the run.
-        assertEquals(82, naive, "the naive reading's leaf count moved");
+        // 82 -> 79 on 2026-11-03 (PLAN-family-sheet-only-cleanup U3): the leaves of the removed
+        // FDA mints; re-derived from the run.
+        assertEquals(79, naive, "the naive reading's leaf count moved");
 
         Set<String> spurious = new TreeSet<>(naiveDefects);
         spurious.removeAll(EXPECTED_DEFECTS.keySet());

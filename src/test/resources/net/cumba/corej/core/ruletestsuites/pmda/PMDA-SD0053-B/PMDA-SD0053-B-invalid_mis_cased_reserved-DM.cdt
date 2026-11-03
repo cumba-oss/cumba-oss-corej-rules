@@ -1,0 +1,18 @@
+#!RuleTest
+#test PMDA-SD0053-B expect=violation domain=DM
+#note "The PMDA case backstop of the 2026-09-22 upper() alignment (owner 2026-10-16, rule round 2026-10-15-b batch 1 #2), split 2026-11-03 from PMDA-SD9756 by row SD0053 (PLAN-family-sheet-only-cleanup U3): PMDA-SD0053 folds case, and read literally a mis-cased value is not 'Not Assigned'. Row 1 is the IG spelling -> silent; rows 2 and 3 ('NOT ASSIGNED', 'not assigned') carry ARMCD NOTASSGN and match only ignoring case -> two findings. Row 4 ('SCREEN FAILURE' under SCRNFAIL) is the SCRNFAIL sibling's case -> silent here; row 5 is an ordinary arm -> silent."
+#library standard=sdtmig version=3-2
+#expectViolationCount 2
+dataset DM label="Demographics"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col ARMCD    type=Char label="Planned Arm Code"
+col ARM      type=Char label="Description of Planned Arm"
+---
+CDISCPILOT01 | DM | 01-001 | NOTASSGN | Not Assigned
+CDISCPILOT01 | DM | 01-002 | NOTASSGN | NOT ASSIGNED
+CDISCPILOT01 | DM | 01-003 | NOTASSGN | not assigned
+CDISCPILOT01 | DM | 01-004 | SCRNFAIL | SCREEN FAILURE
+CDISCPILOT01 | DM | 01-005 | PBO | Placebo
+---
