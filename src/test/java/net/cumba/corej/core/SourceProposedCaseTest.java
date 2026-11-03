@@ -215,8 +215,9 @@ class SourceProposedCaseTest
             assertFalse(SourceProposedCase.GENERIC_ROW_SPLITS.containsKey(id),
                     id + " is in both band populations");
         }
-        // every generic-row split names one of the four published generic rows, and no other
-        assertEquals(java.util.Set.of("SD0002", "CG0014", "SEND12"),
+        // every generic-row split names one of the published generic rows, and no other (CG0014
+        // left the set 2026-11-03 with CDISC-CG0014-C, PLAN-family-sheet-only-cleanup U0)
+        assertEquals(java.util.Set.of("SD0002", "SEND12"),
                 java.util.Set.copyOf(SourceProposedCase.GENERIC_ROW_SPLITS.values()));
     }
 
