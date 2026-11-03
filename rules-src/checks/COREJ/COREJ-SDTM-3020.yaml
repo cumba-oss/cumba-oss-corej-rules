@@ -1,0 +1,51 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3020"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when SCSTRESC is populated and is not a response the\
+  \ SC codetable allows for the record's SCTESTCD."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SC"
+Requirements:
+  Variables:
+    All:
+    - "SCSTRESC"
+    - "SCTESTCD"
+Bindings:
+- name: "$sc_responses"
+  expression: "codetable_terms(codetable=\"SC\", key=SCTESTCD)"
+Check:
+  expression: >-
+    count($sc_responses) > 0 and not empty(SCSTRESC) and SCSTRESC not in $sc_responses
+Outcome:
+  Message: "SCSTRESC is not a response the SC codetable allows for this SCTESTCD;\
+    \ the associations between SC tests and response codelists are described in the\
+    \ SC codetable."
+Source:
+  Class: "Findings"
+  Domain: "SC"
+  Variable: "SCSTRESC"
+  Plain_Text: "Where the SC codetable associates a response codelist with the record's\
+    \ SCTESTCD, SCSTRESC is a term of that codelist."
+  Severity: "Error"
+  Rationale: "As RS COREJ-SDTM-2524 and TU COREJ-SDTM-2510: the codetable is the only\
+    \ statement of which response codelist goes with which test. 3.2 and 3.3 name\
+    \ no SC codetable, so 3.4 only. The codelist binding of SCSTRESC itself is the\
+    \ general CT entries' (Q102 (a)). Roles: SCSTRESC the SUBJECT, SCTESTCD the KEY;\
+    \ both gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3020"
+        Version: "1"
+      Version: "1.0"

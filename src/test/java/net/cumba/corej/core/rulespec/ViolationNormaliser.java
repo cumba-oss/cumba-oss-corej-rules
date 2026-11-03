@@ -123,10 +123,11 @@ public final class ViolationNormaliser
         for (String col : rowKeyColumns)
         {
             int idx = meta.getColumnIndex(col);
-            // Out-of-range row covers the dataset-level-on-empty-dataset case: there is no row to
-            // read, so the key column resolves to null. Mirrors the Python adapter's
-            // _row_key_from_engine_error, which returns {col: None} when row >= len(df).
-            if (idx < 0 || row >= table.getRowCount())
+            // No row to read, so the key column resolves to null: a dataset verdict carries no row
+            // (Violation.NO_ROW, D-ROW0 — PLAN-corej-engine-sdtm-increment-gaps unit 2), and an
+            // out-of-range row is the dataset-level-on-empty-dataset case. Mirrors the Python
+            // adapter's _row_key_from_engine_error, which returns {col: None} when row >= len(df).
+            if (idx < 0 || row < 0 || row >= table.getRowCount())
             {
                 map.put(col, null);
                 continue;

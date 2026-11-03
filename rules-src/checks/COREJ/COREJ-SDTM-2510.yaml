@@ -1,0 +1,50 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2510"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when TUORRES is populated and is not a result the Oncology\
+  \ codetable allows for the record's TUTESTCD."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TU"
+Requirements:
+  Variables:
+    All:
+    - "TUORRES"
+    - "TUTESTCD"
+Bindings:
+- name: "$oncology_results"
+  expression: "codetable_terms(codetable=\"ONCOLOGY\", key=TUTESTCD)"
+Check:
+  expression: >-
+    count($oncology_results) > 0 and not empty(TUORRES) and TUORRES not in $oncology_results
+Outcome:
+  Message: "TUORRES is not a result the Oncology codetable allows for this TUTESTCD;\
+    \ for these tests CDISC CT includes the codelist of allowed results, and the codetable\
+    \ states which codelist goes with which test."
+Source:
+  Class: "Findings"
+  Domain: "TU"
+  Variable: "TUORRES"
+  Plain_Text: "Where CDISC CT publishes a result codelist for the record's TUTESTCD\
+    \ (the Oncology codetable), TUORRES is a term of that codelist."
+  Severity: "Error"
+  Rationale: "The IG binds the result of these tests to the codelist the codetable\
+    \ pairs with the test; a result outside it is not a CDISC term for that test.\
+    \ 3.2 and 3.3 send TUORRES to no codetable, so 3.4 only. Roles: TUORRES the SUBJECT,\
+    \ TUTESTCD the KEY; both gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2510"
+        Version: "1"
+      Version: "1.0"

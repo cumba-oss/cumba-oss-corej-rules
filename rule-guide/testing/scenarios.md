@@ -129,9 +129,42 @@ A rule that reads metadata needs it supplied, or it will skip:
 | `#library-ref standard=… version=… [product=adam/<id> …]` | a **real** CDISC Library; `product=` adds extra ADaM products after the IG |
 | `#define-xml <file.xml>` | a **real** Define-XML sidecar — serves `define_*` and `define_vlm_*` |
 | `#dictionaries dummy` | the checked-in dummy external-dictionary bundle |
+| `#codetable <ID> edition=… domain=… key=… value=… codelist=… terms=…` | one CDISC codetable pairing, served to [`codetable_terms`](../reference/functions.md#codetable_terms) — needs `#library-ref` |
 
 `#runLevel <LEVEL>` sets the run's severity threshold — the weakest check level the scenario
 evaluates.
+
+### Codetables
+
+A rule that reads [`codetable_terms`](../reference/functions.md#codetable_terms) is judged only when
+the scenario declares the codetable pairings it needs, one `#codetable` line per pairing, after a
+`#library-ref` that binds a CT:
+
+```
+#library-ref standard=sdtmig version=3-4 ct=sdtmct-2026-03-27
+#codetable DD edition=2023-06-30 domain=DD key=DDTESTCD value=AUTOPIND codelist=C66742 terms=N,U,Y
+#codetable DD edition=2023-06-30 domain=DD key=DDTESTCD value=LOCDTH codelist=C127262 terms=*
+#codetable SC edition=2026-03-27 domain=SC key=SCTESTCD value=EGESTAGE codelist=C66781 terms=DAYS,WEEKS role=unit
+```
+
+- `value=` is the key tuple, one value per `key=` variable in the same order; `terms=` the listed
+  terms, or `*` for the whole codelist of the bound CT. A list holding a space is quoted as a whole
+  (`terms="MARRIED,NEVER MARRIED"`, `value="RECIST 1.1",OVRLRESP`); a term holding a comma is quoted on
+  its own inside the quoted list (`terms="\"Q AXIS, LEFT AXIS DEVIATION\",NORMAL"`).
+- `<ID>` is one of `CV DD EG GF GI IG MK ONCOLOGY RE RP SC SR SS TS UR VS`.
+- `role=` is `result` (the default), `unit`, or `unclassified` (never answered; it empties its tuple).
+- The lines **replace** the store's codetables for the scenario. Without any line the store has
+  none, and the rule is **skipped** (not seeded).
+- ⚠ The edition in force is the newest one dated **on or before the bound CT** (`ct=`): an edition
+  dated after it leaves the rule **skipped**. So declare an edition no later than the `ct=` date to
+  have the rule judged, and pin the later one with an `expect=skipped` case.
+- ⚠ Only a pairing with a **non-extensible** codelist of the bound CT is judged; an extensible one
+  answers the empty list. A firing case needs a non-extensible pairing (NY, C66742).
+- ⚠ A `#library-ref` scenario that expects `violation` / `noViolation` but whose rule is skipped
+  for a codetable reason **fails**: the `#codetable` lines and `ct=` are the scenario's own input, so a
+  forgotten line, a misdated edition or a codelist the CT lacks is a fixture error. Pin an
+  `expect=skipped` case's arm with `#expect-skip-reason "<substring>"` — `"is dated on or before the
+  bound CT"` for an edition after `ct=`, `"no codetables are seeded"` for no line at all.
 
 ### ADaM structure and subclass
 

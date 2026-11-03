@@ -1,0 +1,51 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3021"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when RPSTRESC is populated and is not a response the\
+  \ RP codetable allows for the record's RPTESTCD."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RP"
+Requirements:
+  Variables:
+    All:
+    - "RPSTRESC"
+    - "RPTESTCD"
+Bindings:
+- name: "$rp_responses"
+  expression: "codetable_terms(codetable=\"RP\", key=RPTESTCD)"
+Check:
+  expression: >-
+    count($rp_responses) > 0 and not empty(RPSTRESC) and RPSTRESC not in $rp_responses
+Outcome:
+  Message: "RPSTRESC is not a response the RP codetable allows for this RPTESTCD;\
+    \ the associations between RP tests and response codelists are described in the\
+    \ RP codetable."
+Source:
+  Class: "Findings"
+  Domain: "RP"
+  Variable: "RPSTRESC"
+  Plain_Text: "Where the RP codetable associates a response codelist with the record's\
+    \ RPTESTCD, RPSTRESC is a term of that codelist."
+  Severity: "Error"
+  Rationale: "As RS COREJ-SDTM-2524 and TU COREJ-SDTM-2510: the codetable is the only\
+    \ statement of which response codelist goes with which test. 3.2 and 3.3 name\
+    \ no RP codetable, so 3.4 only. The codelist binding of RPSTRESC itself is the\
+    \ general CT entries' (Q102 (a)). Roles: RPSTRESC the SUBJECT, RPTESTCD the KEY;\
+    \ both gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3021"
+        Version: "1"
+      Version: "1.0"

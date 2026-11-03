@@ -1,0 +1,62 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3026"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when QSTEST is not a term of the Questionnaire Test Name\
+  \ codelist of the instrument named in QSCAT."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "QS"
+Requirements:
+  Variables:
+    All:
+    - "QSCAT"
+    - "QSTEST"
+Bindings:
+- name: "$qs_categories"
+  expression: "ct_class_terms(ct_class=\"Questionnaire\", ct_role=\"Category\")"
+- name: "$instrument_test_names"
+  expression: "ct_class_terms(ct_class=\"Questionnaire\", ct_role=\"Test Name\", instrument=QSCAT)"
+Check:
+  expression: >-
+    QSCAT in $qs_categories and not empty($instrument_test_names) and not empty(QSTEST) and QSTEST
+    not in $instrument_test_names
+Outcome:
+  Message: "QSTEST is not a term of the test-name codelist of the instrument named\
+    \ in QSCAT; controlled terminology for QSTEST is published in separate codelists\
+    \ for each instrument."
+Source:
+  Class: "Findings"
+  Domain: "QS"
+  Variable: "QSTEST"
+  Plain_Text: "Where QSCAT names a CDISC questionnaire instrument with a published\
+    \ QSTEST codelist, QSTEST is a term of that instrument's codelist."
+  Severity: "Error"
+  Rationale: "The per-instrument half of the QSTEST arm of QS:R-QS-006 (R-a2 M2):\
+    \ the union arm (COREJ-SDTM-3023) cannot see a test name borrowed from another\
+    \ instrument, and the TESTCD/TEST pairing entries compare the two columns only\
+    \ within the data. Roles: QSTEST the SUBJECT, QSCAT the KEY selecting the codelist;\
+    \ both gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3026"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3026"
+        Version: "1"
+      Version: "1.0"

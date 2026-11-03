@@ -25,6 +25,13 @@ supports to a map lookup.
 > pinned there by `DummyMeddraFixtureTest`). Never hand-edit it: change the engine's synthetic set,
 > regenerate, and copy the file here.
 
+> ⭐ **`hgnc.json` is the HGNC excerpt** (`PLAN-corej-engine-sdtm-increment-gaps` G-355, 2026-11-03): the
+> `HgncConverter` output (`cumba-datatable-dictionary`) of its CC0 test fixture — 18 approved symbols copied
+> from `hgnc_complete_set.txt` (genenames.org, downloaded 2026-11-03; HGNC data are CC0,
+> <https://www.genenames.org/about/license/>), levels `HGNC` (symbols) and `HGNCID`, pairs `hgnc`. Approved
+> symbols only: an alias or a previous symbol (`HER2`, `NEU`, `HER-2/NEU`) is no value of it, which
+> `COREJ-SDTM-2667`'s firing scenario pins. Never hand-edit it: regenerate it from the converter.
+
 ---
 
 ## 1. The house format

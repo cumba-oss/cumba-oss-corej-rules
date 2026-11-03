@@ -417,6 +417,7 @@ col DOMAIN  type=Char
 | `#test <coreId> expect=violation\|noViolation\|skipped\|executionError domain=<NAME>` | yes | rule to run (by `Core.Id`), expected verdict, and the *primary* dataset (matched case-insensitively to a `dataset` name in the file) |
 | `#note "<text>"` | no | human-readable description |
 | `#expect-execution-error "<substring>"` | no | assert the engine's error message contains `<substring>`; requires `expect=executionError` (see *The `executionError` verdict*) |
+| `#expect-skip-reason "<substring>"` | no | assert the engine's reason for not running the rule (or the scope gate's mismatch) contains `<substring>`; requires `expect=skipped`; not with `#expect-abort` |
 | `#expectViolationCount <N>` | no | assert the rule fires exactly `N` times (see *Asserting where a rule fires*) |
 | `#expectViolationAt [row=<N>] [severity=<LEVEL>] [nameOnly=<COL> ...] [COL=value ...]` | no | assert one fired location, optionally the check level it fired at, and the columns it lists by name without a value; repeatable, exact-set match |
 | `#library <kind> ...` | no | inline CDISC-Library metadata (see below) |
@@ -431,6 +432,7 @@ col DOMAIN  type=Char
 | `#expect-ct-mismatch "<substring>"` | no | the completed run carries a `CT_Declaration_Mismatch` note containing `<substring>`; rejected together with `#expect-abort` |
 | `#run-product <product>` | no | the metadata product a run-level CT-selection scenario runs on, canonical and lower-case without the `standards/` prefix (e.g. `sendig/3-1-1`, `adam/adamig-1-3`, `tig/1-0/sdtm`); absent means `sdtmig/3-4`. It sets the run's rule package and store product, and with them the CT roots consumed and the Trial Summary family read. Ignored by the per-rule runner |
 | `#dictionaries dummy` | no | run with the checked-in dummy external-dictionary bundle (see below) |
+| `#codetable <ID> edition=<yyyy-MM-dd> domain=<D> key=<VAR>[,<VAR>…] value=<v>[,<v>…] codelist=<C-code> terms=<t>[,<t>…]\|* [role=result\|unit\|unclassified]` | no | one CDISC codetable pairing served to `codetable_terms`; repeatable; requires `#library-ref`; the lines replace the store's codetables part for the scenario (see *Codetables* below) |
 | `#runLevel <LEVEL>` | no | the **run severity threshold** for this scenario — the weakest check level it evaluates (see *Check levels and the run threshold*) |
 | `#reported-absent <DS> [<DS> ...]` | no | datasets that are **absent and whose absence the run reports** (2026-10-17): they become the engine's `reportedDatasets` for the rule-level run, so a rule reading a listed dataset is silenced (SKIPPED, or its reading branch dropped) while a rule that does not read it still runs. ⚠ Every listed name must be one the family package's **bare presence rules** report: production derives the set from the run's rules (`AbsentDatasetSkip.reportedDatasets` — an unscoped rule whose whole Check is `not ds_exists("<DS>")`, e.g. `FDA-SD1115` for TS), and the factory fails a scenario listing any other name. Names are upper-cased; an empty list, a name given twice, a second directive, or a dataset the scenario itself supplies — exactly, or as a split domain / supplemental family (`LBCH` + `LBHE` supply `LB`, `SUPPAE1` + `SUPPAE2` supply `SUPPAE`) — is a load error. Ignored by the run-level CT-selection runner |
 
@@ -759,6 +761,58 @@ via its `dictionary_available` gate — which makes an undirectived
 `expect=noViolation` scenario pass vacuously. Always pair a `noViolation`
 dictionary scenario with an `expect=violation` twin so a missing bundle is
 caught (the twin would stop firing).
+
+### Codetables (`#codetable`)
+
+Rules using `codetable_terms(codetable=, key=, role=)` read the CDISC codetables a user seeds into the
+metadata store. The corpus fixture store seeds none, so a scenario declares the pairings it needs, one
+line per pairing (`ScenarioCodetables`, lane ENG2-CORE G-350):
+
+```
+#library-ref standard=sdtmig version=3-4 ct=sdtmct-2026-03-27
+#codetable DD edition=2023-06-30 domain=DD key=DDTESTCD value=AUTOPIND codelist=C66742 terms=N,U,Y
+#codetable DD edition=2023-06-30 domain=DD key=DDTESTCD value=LOCDTH codelist=C127262 terms=*
+#codetable ONCOLOGY edition=2026-03-27 domain=RS key=RSCAT,RSTESTCD value="RECIST 1.1",OVRLRESP codelist=C96785 terms=*
+#codetable SC edition=2026-03-27 domain=SC key=SCTESTCD value=EGESTAGE codelist=C66781 terms=DAYS,WEEKS role=unit
+```
+
+- One line pairs the key tuple `value=` (one value per `key=` variable, same order) with the listed
+  `terms=` of codelist `codelist=`, or with the **whole** codelist (`terms=*`, expanded through the bound CT).
+- The keys are fixed: `edition domain key value codelist terms role`, all but `role` required; a duplicate or
+  unknown key is refused. `edition` is `yyyy-MM-dd`, `codelist` a C-code, each `key` a variable name, and the
+  `key` / `value` counts agree. `<ID>`, `domain=` and `key=` are upper-cased; values and terms keep their case.
+- Lists split on `,`; a list holding a space is quoted, as a whole (`terms="MARRIED,NEVER MARRIED"`) or per
+  item (`value="RECIST 1.1",OVRLRESP`). An item holding a comma is quoted on its own, inside the quoted list:
+  `terms="\"Q AXIS, LEFT AXIS DEVIATION\",NORMAL"` reads the two terms `Q AXIS, LEFT AXIS DEVIATION` and
+  `NORMAL` (`\"` and `\\` escape inside such an item). An unquoted item with a space beside a comma is
+  refused (that is a comma term missing its own quotes), as are an empty item and an unterminated item quote.
+- `<ID>` must be one of the known codetable ids (`CV DD EG GF GI IG MK ONCOLOGY RE RP SC SR SS TS UR VS`).
+- `role=` is `result` by default; `unit` pairings answer only `role="unit"`; `unclassified` pairings are never
+  answered and empty their tuple under every role.
+- Lines with the same (`ID`, `edition`) form one edition, lines with the same (`domain`, `key` set) one sheet.
+  They **replace** the store's codetables part for that scenario; a `#library-ref` scenario with no
+  `#codetable` line reads the store's own part (the fixture has none ⇒ the rule is SKIPPED, not seeded).
+- `#codetable` without `#library-ref` is refused: a hermetic `#library` serves no codetables.
+
+What the rule is judged against:
+
+- **The edition in force** is the newest edition dated **on or before the bound CT** (the `ct=` of
+  `#library-ref`). An edition dated after it is not in force ⇒ SKIPPED. A judged scenario therefore declares an
+  edition no later than its `ct=` date; pin the later edition with an `expect=skipped` case. The fixture's newest
+  SDTM CT is `sdtmct-2026-03-27`, so the 2026-09-25 ONCOLOGY / SC / RP codetables are declared at 2026-03-27 in
+  the corpus scenarios (their terms are the 2026-09-25 files').
+- **Only a non-extensible codelist is judged:** a tuple answers its terms only when every RESULT codelist paired
+  with it is non-extensible in the bound CT; an extensible pairing (or an `unclassified` line on the tuple)
+  answers `[]`. A firing scenario needs a non-extensible pairing (NY, C66742). A codelist the bound CT lacks
+  ⇒ SKIPPED.
+- ⚠ **A codetable SKIP under `expect=violation` / `noViolation` fails the scenario** (`VERDICT`: "… declares
+  expect=violation but the rule never executed: SKIPPED: Rule skipped — codetable_terms: <reason>"). In a
+  `#library-ref` scenario the codetable part and the CT are the scenario's own input (`#codetable` lines,
+  `ct=`), so a forgotten line, an edition after the bound CT or a codelist the CT lacks is a fixture error,
+  not an unavailable store (review REV-A H1; it used to abort as `REF_NOT_EXECUTED`). Only a provider that
+  serves no codetables at all still aborts. An `expect=skipped` case pins its arm with
+  `#expect-skip-reason "<substring>"`, e.g. `#expect-skip-reason "is dated on or before the bound CT"` for
+  an edition after `ct=`, `"no codetables are seeded"` for no line at all.
 
 ### Supplying CDISC-Library metadata
 

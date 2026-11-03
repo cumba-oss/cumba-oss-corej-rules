@@ -1,0 +1,26 @@
+#!RuleTest
+#test COREJ-SDTM-3034 expect=noViolation domain=FT
+#note "ENG2-CORPUS 2026-11-03: row 2 names a sponsor instrument, no term of the FTCAT codelist, so it is not judged (SDTMIG 3.3 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library standard=sdtmig version=3-3
+#library codelist-meta FTCAT ccode=C115304 pref="CDISC Functional Test Category Terminology"
+#library codelist-meta T25FWTC ccode=C900011 pref="CDISC Functional Test T25FW Test Code Terminology"
+#library codelist-meta T25FWTN ccode=C900012 pref="CDISC Functional Test T25FW Test Name Terminology"
+#library codelist-terms FTCAT "TIMED 25-FOOT WALK" "9-HOLE PEG TEST"
+#library codelist-term-synonyms FTCAT "TIMED 25-FOOT WALK" T25FW
+#library codelist-term-synonyms FTCAT "9-HOLE PEG TEST" NHPT
+#library codelist-terms T25FWTC W250101 W250102
+#library codelist-terms T25FWTN "W2501-Time to Complete 25-Foot Walk" "W2501-Assistive Device Used"
+#expectViolationCount 0
+dataset FT class="FINDINGS" label="Functional Tests"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col FTSEQ type=Num
+col FTTESTCD type=Char
+col FTTEST type=Char
+col FTCAT type=Char
+---
+S1 | FT | S1-01 | 1 | W250101 | W2501-Time to Complete 25-Foot Walk | TIMED 25-FOOT WALK
+S1 | FT | S1-01 | 2 | SPN0101 | SPN01-Sponsor Item | SPONSOR SCALE
+---

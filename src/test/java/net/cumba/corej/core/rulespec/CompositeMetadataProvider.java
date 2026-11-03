@@ -220,6 +220,29 @@ final class CompositeMetadataProvider implements MetadataProvider
     }
 
 
+    // PLAN-corej-engine-sdtm-increment-gaps G-350: a spec mock's served pairings win; otherwise the
+    // store-backed library answers. Inheriting the NO_LOOKUP default would SKIP every
+    // codetable_terms rule its store could answer (unit 1's chain-A lesson, U2-42).
+    @Override
+    public net.cumba.corej.core.exec.CodetableAnswer getCodetableTerms(String aCodetable,
+            String aDomain, List<String> aKeyVariables,
+            net.cumba.cdisc.metadata.store.CodetableRole aRole)
+    {
+        if (mock != null)
+        {
+            net.cumba.corej.core.exec.CodetableAnswer fromMock = mock.getCodetableTerms(aCodetable,
+                    aDomain, aKeyVariables, aRole);
+            if (fromMock instanceof net.cumba.corej.core.exec.CodetableAnswer.Pairings
+                    || stored == null)
+            {
+                return fromMock;
+            }
+        }
+        return stored != null ? stored.getCodetableTerms(aCodetable, aDomain, aKeyVariables, aRole)
+                : net.cumba.corej.core.exec.CodetableAnswer.NO_LOOKUP;
+    }
+
+
     // G-400: a spec mock's label wins; otherwise the store-backed library answers, and without one
     // the label cannot be served. Inheriting the UNSERVABLE default would SKIP every FA label rule.
     @Override

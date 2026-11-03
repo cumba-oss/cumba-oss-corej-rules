@@ -528,10 +528,16 @@ class MetadataProviderDecoratorDelegationGuardTest
             // G-400: the model qualifier label. The default is UNSERVABLE (a SKIP), so an
             // inheriting decorator would SKIP every FA label rule its base could answer.
             capability("getModelQualifierLabel(String)",
-                    "(?<![\\w.])(?:[\\w.]+\\.)?QualifierLabel\\s+%s\\s*\\(\\s*String\\s+(\\w+)\\s*\\)"));
+                    "(?<![\\w.])(?:[\\w.]+\\.)?QualifierLabel\\s+%s\\s*\\(\\s*String\\s+(\\w+)\\s*\\)"),
+            // G-350: the codetable pairings. The default is NO_LOOKUP (a SKIP), so an inheriting
+            // decorator would SKIP every codetable_terms rule its base could answer (U2-42).
+            capability("getCodetableTerms(String, String, List<String>, CodetableRole)",
+                    "(?<![\\w.])(?:[\\w.]+\\.)?CodetableAnswer\\s+%s\\s*\\(\\s*String\\s+(\\w+)"
+                            + "\\s*,\\s*String\\s+(\\w+)\\s*,\\s*List<String>\\s+(\\w+)\\s*,"
+                            + "\\s*(?:[\\w.]+\\.)?CodetableRole\\s+(\\w+)\\s*\\)"));
 
     /** Floor on the capability set itself, so an accidental deletion reds. */
-    private static final int MIN_CAPABILITIES = 31;
+    private static final int MIN_CAPABILITIES = 32;
 
     /** Floor on the interface's own default count, so a truncated parse cannot pass. */
     private static final int MIN_INTERFACE_DEFAULTS = 27;

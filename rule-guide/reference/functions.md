@@ -2709,7 +2709,7 @@ form (`has_next_corresponding_record(…)` not under `not`) fails to load
 |---|---|---|---|
 | `name` | column reference — or `duration(COL)` | yes | The column read on the current record. Written as `duration(COL)` on **both** operands, the cells are compared as [durations](#duration) — under `relation="<="` / `">="` the hull order, under the default the hull equality, so `P1W` corresponds to `P7D`; on one operand only it is a load error. Unmarked, the cells compare as today (text identity, widened by `relation=`'s numeric / date reading), whatever they contain; a `$`-binding that holds a bare column is written in its place at load |
 | `value` | column reference — or `duration(COL)` | yes | The column read on the next record, marked exactly as `name` is; a `$`-binding that holds a bare column is written in its place at load |
-| `within` | one column reference, or a one-element list | yes | The column that partitions the rows — a list of two or more columns, or the empty `within=[]`, is a load error (*"… requires a single within column"*). May be a `$`-reference to a dataset-level string or one-element list of column names, or the expression such a binding holds, written in place — spliced as [`record_count`](#record_count)'s `group=` splices it (a per-row binding or expression is a load error; two or more spliced names make the rule ERROR: the slot takes one column). |
+| `within` | one column reference, or a list of column references | yes | The column(s) that partition the rows: `within=USUBJID`, or a composite key `within=[USUBJID, VISITNUM, CPTPTREF]` — the rows group by every member's value together. The empty `within=[]` is a load error. An absent member drops out of the key (`within=[USUBJID, XX]` on a dataset without `XX` groups as `within=USUBJID`; every member absent = one group). A missing member value leaves the row in **no** group, unless `keep_missings=true`, which keeps each missing marker as a value (distinct markers, distinct groups). May be a `$`-reference to a dataset-level string or list of column names, or the expression such a binding holds, written in place — spliced as [`record_count`](#record_count)'s `group=` splices it (a per-row binding or expression is a load error); two or more spliced names form the composite key. |
 | `by` | one column reference or `num(COL)`, or a one-element list `[asc(COL)]` / `[COL]` | yes | The sort key, ascending: exactly one column (`by=AESEQ` or `by=[asc(AESEQ)]`), **required** (a call without it fails to load) — `desc(…)`, two keys or a `nulls=` placement fail to load (*"… is not supported for …"*). The rows are ordered as [`sequence`](#sequence) and [`is_sorted_by`](#is_sorted_by) order a sort key: the key is **classified over the group's cells** — numeric when every present cell is a number (`AESEQ` `9` before `10`, in a character column of numeric text too), else ISO dates and datetimes part by part with a UTC offset applied first, then other text, after every dated value — and a blank (`""`, whitespace only) or missing key cell sorts **first**; a tie keeps file order. This is not [`is_last_in_group`](#is_last_in_group)'s order (by the column's type, a character column as text). The retired spelling `ordering=` fails to load with the hint *"ordering= is retired — write by=…"*. Written **by keyword only** — a positional key (`not has_next_corresponding_record(…, AESEQ)`) fails to load with the hint *"has_next_corresponding_record takes its sort key by keyword — write by=AESEQ"*. May be a `$`-reference to a dataset-level string or one-element list of column names, or the expression such a binding holds, written in place — spliced as [`record_count`](#record_count)'s `group=` splices it (a per-row binding or expression is a load error; two or more spliced names make the rule ERROR: the slot takes one column). The key may be **`num(COL)`** (`by=num(VISITNUMC)` or `by=[asc(num(VISITNUMC))]`, [`num`](#num)): the rows are ordered by each cell's converted value, a cell that does not convert (`"UNS"`, `""`) sorting first with the missings; an absent column inside `num()` orders nothing. A sort-key-list binding holding its one ascending key is written in place at load ([Bindings](../authoring/bindings.md)). |
 | `relation` | string | no | How a record must relate to the next one: `"=="` (the default), `"<="`, `">="` or `"same_or_next_day"`, applied **in disjunction with** identity (it only widens what corresponds). The comparison is chosen **once from the two columns' declared types** (under `"<="` / `">="`; owner ruling `SVY OQ9`, 2026-10-16): two numeric columns compare as numbers, two character columns as ISO dates under the date hull rule (numeric-looking text is not compared as numbers), a numeric column beside a character one is a rule ERROR naming both; a column blank in every row takes no part in that choice, and a column of a kindless type (`BOOLEAN`) keeps identity alone. Only when both operands are written `duration(COL)` — durations under the duration hull rule. `"same_or_next_day"` reads two ISO 8601 dates on **calendar days**: the next record's value must fall on or after the current value, at the latest on the next calendar day — the pair corresponds unless the date hulls show a **certain overlap** (the current value certainly after the next one) or a **certain gap** (every day the next value can denote lies two or more calendar days after every day the current value can denote). So `2020-01-01` → `2020-01-02` and `2020-01-01T08:00` → `2020-01-02T20:00` correspond, `2020-01-01` → `2020-01-03` and `2020-01` → `2020-03-05` do not, and `2020-01` → `2020-01-15` corresponds (the dates leave it open). A missing, blank or unpositionable cell (`UNKNOWN`, `----06-15`) takes no part in the comparison — identity alone decides. Two character columns are required: two numeric columns are a rule ERROR naming both (a number has no calendar day), a numeric column beside a character one too, a column blank in every row takes no part whatever its declared type; `duration(…)` on the operands with this spelling fails to load |
 | `keep_missings` | boolean | no | Whether a row with a missing key stays in its group |
@@ -5128,6 +5128,56 @@ Check:
 ```
 
 **When there is nothing to answer** — **the empty list**, never a SKIP (unlike `codelist_terms`): no CT bound, or no codelist of that class and role in it (every SEND run has no Clinical Classification codelist). An exemption written as `value() in $list` then never applies, and the rule runs exactly as it would without it. With `instrument=`, a record whose `--CAT` is missing or blank, names a sponsor instrument (no term of the category codelist), or an instrument whose synonym names no list, reads the empty list too — guard with `not empty($tc)` so such a record is no finding.
+
+
+### codetable_terms
+
+`codetable_terms(codetable=, key=, role=)` → **value (a list, per row)**
+
+The terms a CDISC **codetable** pairs with the record's test code: the CDISC codetable files (DD, SC, RP, the
+Oncology tables, …) state which codelist goes with which `--TESTCD`, and this function answers, per record, the
+terms the codetable lists for the record's key value. The codetables are **user-supplied**: the user seeds the
+codetable folder into the metadata store beside the CT packages (desktop *Codetables folder*, CLI
+`--codetables-dir`, REST `corej.cache-seed.codetables-dir`).
+
+| parameter | type | required | description |
+|---|---|---|---|
+| `codetable` | string | yes | The codetable's id, a string literal of the closed list `CV DD EG GF GI IG MK ONCOLOGY RE RP SC SR SS TS UR VS`. Any other value fails to load |
+| `key` | column reference, or a list of column references | yes | The key column(s) the codetable's sheet is keyed by, bare names in the sheet's order: `key=DDTESTCD`, or `key=[RSCAT, RSTESTCD]` for a per-criterion sheet. A quoted name is a load error |
+| `role` | string | no | `"result"` (the default) answers the result codelists' terms; `"unit"` the unit codelists' terms (`AGEDTH` → `DAYS`, `YEARS`, …) |
+
+**The edition in force** is the newest edition of the codetable dated **on or before the run's bound CT** (the head
+of the CT selection): a codetable pairs codelists of one CT release, so a run on `sdtmct-2025-09-26` reads the
+codetable edition of that date or before, never a later one. Keep the earlier editions in the codetable folder.
+
+**What the list holds**, per record:
+
+- the terms of every codelist the edition pairs with the record's key tuple, under the role asked for — **only when
+  every result codelist paired with the tuple is non-extensible in the bound CT**. A tuple paired with an extensible
+  codelist answers **the empty list**: a sponsor term added to an extensible codelist is lawful where the study
+  declares it, so a published-list check would flag every lawful extension;
+- a pairing that names the whole codelist answers its terms in the bound CT;
+- **the empty list** for a missing key value, an absent key column, a key tuple the codetable does not pair, or a
+  tuple with only other-role, extensible or unclassified pairings.
+
+Guard on the empty list, so an unpaired test is no finding:
+
+```yaml
+Bindings:
+- name: "$dd_results"
+  expression: 'codetable_terms(codetable="DD", key=DDTESTCD)'
+Check:
+  expression: >-
+    count($dd_results) > 0 and not empty(DDSTRESC) and DDSTRESC not in $dd_results
+```
+
+**When it cannot answer**, the rule is **SKIPPED** (*"Rule skipped — codetable_terms: &lt;reason&gt;"*), never
+passed: no codetables seeded, a codetables part written by an older build, no edition of the codetable in the
+store, no edition dated on or before the bound CT, no CT bound, or a codelist the edition names that the bound CT
+lacks. The first three reasons also land once in the report header (`Codetables`).
+
+A **library function**: the codetable is read once per rule and dataset, and each record looks up its own key
+tuple in it. Scenarios supply the pairings with `#codetable` ([scenarios](../testing/scenarios.md#codetables)).
 
 
 ### define_available

@@ -1,0 +1,53 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3032"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when FTTESTCD is not a term of the Functional Test Test\
+  \ Code codelist of the instrument named in FTCAT."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "FT"
+Requirements:
+  Variables:
+    All:
+    - "FTCAT"
+    - "FTTESTCD"
+Bindings:
+- name: "$ft_categories"
+  expression: "ct_class_terms(ct_class=\"Functional Test\", ct_role=\"Category\")"
+- name: "$instrument_test_codes"
+  expression: "ct_class_terms(ct_class=\"Functional Test\", ct_role=\"Test Code\"\
+    , instrument=FTCAT)"
+Check:
+  expression: >-
+    FTCAT in $ft_categories and not empty($instrument_test_codes) and not empty(FTTESTCD) and
+    FTTESTCD not in $instrument_test_codes
+Outcome:
+  Message: "FTTESTCD is not a term of the test-code codelist of the instrument named\
+    \ in FTCAT; controlled terminology for FTTESTCD is published in separate codelists\
+    \ for each instrument."
+Source:
+  Class: "Findings"
+  Domain: "FT"
+  Variable: "FTTESTCD"
+  Plain_Text: "Where FTCAT names a CDISC functional test instrument with a published\
+    \ FTTESTCD codelist, FTTESTCD is a term of that instrument's codelist."
+  Severity: "Error"
+  Rationale: "The per-instrument half of FT:R-FT-006: the union arm (COREJ-SDTM-3030\
+    \ / COREJ-SDTM-3031) cannot see a code borrowed from another instrument. Roles:\
+    \ FTTESTCD the SUBJECT, FTCAT the KEY selecting the codelist; both gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3032"
+        Version: "1"
+      Version: "1.0"

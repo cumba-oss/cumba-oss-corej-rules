@@ -1,0 +1,54 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2667"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when GFSYM is populated on a GF record without NHOID\
+  \ and is not a symbol of the user-supplied HGNC dictionary."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "GF"
+Requirements:
+  Variables:
+    All:
+    - "GFSYM"
+Bindings:
+- name: "$gfsym_hgnc_valid"
+  expression: "valid_external_dictionary_value(GFSYM, external_dictionary_type=\"\
+    hgnc\", dictionary_term_type=\"HGNC\")"
+Check:
+  expression: >-
+    not empty(GFSYM) and empty(NHOID) and $gfsym_hgnc_valid == false
+Outcome:
+  Message: "GFSYM is not a symbol of the HUGO Gene Nomenclature Committee (HGNC) list;\
+    \ for human genetic data the standard nomenclature in GFSYM must be obtained from\
+    \ the HGNC genomic symbol list."
+  Keep_Row_Findings:
+  - "NHOID"
+Source:
+  Class: "Findings"
+  Domain: "GF"
+  Variable: "GFSYM"
+  Plain_Text: "On a GF record about the subject's own genome (no NHOID), a populated\
+    \ GFSYM is a symbol of the HGNC genomic symbol list."
+  Severity: "Error"
+  Rationale: "The IG names the dictionary GFSYM's human symbols come from; a symbol\
+    \ outside it is not standard nomenclature. Human data are the records without\
+    \ NHOID: Assumption 2a makes NHOID the marker of a non-host-organism record. Roles:\
+    \ GFSYM the SUBJECT, gated; NHOID an EXEMPTION read ungated, kept per row (Keep_Row_Findings):\
+    \ an absent NHOID marks no record as non-host, so every record is human data and\
+    \ each one is judged on its own GFSYM."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2667"
+        Version: "1"
+      Version: "1.0"

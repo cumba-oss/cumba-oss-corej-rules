@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-2667 expect=violation domain=GF
+#note "D-SPEC 2026-11-03: un-held (G-355): HER-2/NEU is not the HGNC symbol (ERBB2 is); the dummy bundle holds the HGNC excerpt (EGFR, ERBB2; never the alias HER-2/NEU) (SDTMIG 3.4 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-4
+#dictionaries dummy
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset GF class="FINDINGS" label="Genomics Findings"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col GFSEQ type=Num
+col GFTESTCD type=Char
+col GFTEST type=Char
+col GFORRES type=Char
+col GFSYM type=Char
+col NHOID type=Char
+---
+S1 | GF | S1-01 | 1 | SNV | Single Nucleotide Variation | MUTATED | EGFR | 
+S1 | GF | S1-01 | 2 | CNV | Copy Number Variation | GAIN | HER-2/NEU | 
+---
