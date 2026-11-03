@@ -206,7 +206,6 @@ public enum SourceProposedCase
             java.util.Map.entry("PMDA-SD9710", "SD0002"),
             java.util.Map.entry("PMDA-SD9711", "SD0002"),
             java.util.Map.entry("PMDA-SD9712", "SD0002"),
-            java.util.Map.entry("CDISC-CG0014-C", "CG0014"),
             java.util.Map.entry("CDISC-SEND-9430", "SEND12"),
             java.util.Map.entry("CDISC-SEND-9431", "SEND12"),
             java.util.Map.entry("CDISC-SEND-9433", "SEND12"),
@@ -309,7 +308,7 @@ public enum SourceProposedCase
 
     /**
      * The row a split was split out of: the parent rule's {@code Core.Id} for a minted {@code -A}
-     * sibling, and the cited <b>sheet</b> id for one of the 31 generic-row splits. {@code null} for
+     * sibling, and the cited <b>sheet</b> id for one of the 30 generic-row splits. {@code null} for
      * every other id.
      */
     public static String parentOf(String id)

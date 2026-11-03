@@ -192,7 +192,7 @@ class SourceProposedCaseTest
     @ValueSource(strings =
     {
             "FDA-SD9701", "FDA-SD9712", "FDA-SE9702", "PMDA-SD9701", "PMDA-SD9712",
-            "CDISC-CG0014-C", "CDISC-SEND-9430", "CDISC-SEND-9436"
+            "CDISC-SEND-9430", "CDISC-SEND-9436"
     })
     void aBandRuleOperationalisingAGenericRowIsASplit(String id) throws IOException
     {
@@ -204,7 +204,11 @@ class SourceProposedCaseTest
     @Test
     void theTwoBandPopulationsPartitionTheThirtyEightAndNeitherIsEmpty()
     {
-        assertEquals(32, SourceProposedCase.GENERIC_ROW_SPLITS.size());
+        // 32 -> 31 on 2026-11-03 (PLAN-family-sheet-only-cleanup U0): CDISC-CG9670 took the
+        // letter-sibling name CDISC-CG0014-C, which the suffix rule classes; the guard is replaced
+        // by
+        // a positive band guard once the last 9### split is re-keyed (the plan's review M7).
+        assertEquals(31, SourceProposedCase.GENERIC_ROW_SPLITS.size());
         assertEquals(6, SourceProposedCase.MISSING_ROW_RULES.size());
         for (String id : SourceProposedCase.MISSING_ROW_RULES)
         {
