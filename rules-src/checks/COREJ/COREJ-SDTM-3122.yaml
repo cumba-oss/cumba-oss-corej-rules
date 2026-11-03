@@ -1,0 +1,57 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3122"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when MLSTDTC carries a time of day and MLENDTC holds\
+  \ the same value as MLSTDTC."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Overreporting"
+Scope:
+  Domains:
+    Include:
+    - "ML"
+Requirements:
+  Variables:
+    All:
+    - "MLSTDTC:C"
+    - "MLENDTC"
+Check:
+  expression: >-
+    MLSTDTC =~ /T[0-9]{2}:[0-9]{2}/ and MLENDTC == MLSTDTC
+Outcome:
+  Message: "MLENDTC equals MLSTDTC; a meal occurs over an interval of time, and a\
+    \ start date/time collected alone should not be copied to MLENDTC."
+Source:
+  Class: "Interventions"
+  Domain: "ML"
+  Variable: "MLENDTC"
+  Plain_Text: "Where MLSTDTC carries a time of day, MLENDTC does not repeat it."
+  Severity: "Warning"
+  Rationale: "The assumption treats consumption as an interval and forbids copying\
+    \ a lone start into the end. Data cannot show whether an end was collected, so\
+    \ the check reads the copy's trace: an end identical to a start that carries a\
+    \ time of day, an interval of no length. Two date-only values may be a collected\
+    \ start date and a collected end date of the same day, so they are not judged.\
+    \ Roles: MLENDTC the SUBJECT and MLSTDTC the TRIGGER, read by positive leaves\
+    \ and gated (2-2: without either there is no copy)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3122"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3122"
+        Version: "1"
+      Version: "1.0"

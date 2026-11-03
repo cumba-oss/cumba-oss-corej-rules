@@ -1,0 +1,52 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2801"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when CV records with the same CVTEST do not all carry\
+  \ the same CVTESTCD."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CV"
+Requirements:
+  Variables:
+    All:
+    - "CVTESTCD"
+    - "CVTEST"
+Check:
+  expression: >-
+    not empty(CVTEST) and is_inconsistent_across_dataset(CVTESTCD, keys=[CVTEST])
+Outcome:
+  Message: "CVTESTCD differs between CV records that share the same CVTEST; CVTESTCD\
+    \ is the short name of the test in CVTEST, so one test has one short name."
+Source:
+  Class: "Findings"
+  Domain: "CV"
+  Variable: "CVTESTCD"
+  Plain_Text: "CV records that share CVTEST carry the same CVTESTCD."
+  Severity: "Error"
+  Rationale: "The other direction of COREJ-SDTM-2800: one test coded two ways splits\
+    \ one test in two. EG COREJ-SDTM-0844 is the same shape. Roles: CVTESTCD the SUBJECT,\
+    \ CVTEST the KEY; both gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2801"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2801"
+        Version: "1"
+      Version: "1.0"

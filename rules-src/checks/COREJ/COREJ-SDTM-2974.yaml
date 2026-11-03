@@ -1,0 +1,53 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2974"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when FTREPNUM is populated with a value below 1."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "FT"
+Requirements:
+  Variables:
+    All:
+    - "FTREPNUM:N"
+Check:
+  expression: >-
+    not empty(FTREPNUM) and FTREPNUM < 1
+Outcome:
+  Message: "FTREPNUM is below 1; the first trial of a task is numbered 1, the second\
+    \ 2, and so forth."
+Source:
+  Class: "Findings"
+  Domain: "FT"
+  Variable: "FTREPNUM"
+  Plain_Text: "A populated FTREPNUM is at least 1."
+  Severity: "Warning"
+  Rationale: "The numbering starts at 1 and counts up, so a value below 1 numbers\
+    \ no trial. The arm that a repeated group lacks its 1 is not authored: the grouping\
+    \ is \"within a given timeframe\" whose granularity \"can vary\" (the FTREPNUM\
+    \ cell, 3.4 p. 320:55–56), so no key is sound without the sponsor's design. Roles:\
+    \ FTREPNUM the SUBJECT, gated and read numerically (2-2, :N)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2974"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2974"
+        Version: "1"
+      Version: "1.0"

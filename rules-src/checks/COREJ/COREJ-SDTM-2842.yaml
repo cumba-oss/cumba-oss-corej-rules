@@ -1,0 +1,68 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2842"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when more than one OE record for a subject has the same\
+  \ combination of FOCID, OETESTCD, OETSTDTL, OECAT, OESCAT, OEMETHOD, OELOC, OELAT,\
+  \ OEDIR, OEPORTOT, VISITNUM, OETPTREF, OETPTNUM, OETPT, OEREPNUM, OEEVAL, OEEVALID\
+  \ and OEDRVFL, a variable absent from the dataset being left out of the combination."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "OE"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "OETESTCD"
+    - "VISITNUM"
+Check:
+  expression: >-
+    not is_unique_set([USUBJID, FOCID, OETESTCD, OETSTDTL, OECAT, OESCAT, OEMETHOD, OELOC, OELAT,
+    OEDIR, OEPORTOT, VISITNUM, OETPTREF, OETPTNUM, OETPT, OEREPNUM, OEEVAL, OEEVALID, OEDRVFL])
+Outcome:
+  Message: "More than one OE record for this subject has the same focus, test, method,\
+    \ location, visit, time point, repetition number and evaluator; OE holds one record\
+    \ per ophthalmic finding per method per location, per time point per visit per\
+    \ subject, so repeated measurements should be told apart by OEREPNUM or the time\
+    \ point variables."
+Source:
+  Class: "Findings"
+  Domain: "OE"
+  Variable: "OETESTCD, OEMETHOD, OELOC, VISITNUM, OEREPNUM"
+  Plain_Text: "Two OE records for one subject do not agree on focus, test, test detail,\
+    \ category, method, location (OELOC, OELAT, OEDIR, OEPORTOT), visit, time point,\
+    \ repetition number, evaluator and derived flag."
+  Severity: "Error"
+  Rationale: "The structure statement is the dataset's granularity, the per-domain\
+    \ shape of VS COREJ-SDTM-0603. The key carries every dimension the statement names\
+    \ (finding = test + detail + category, method, location with its three qualifiers\
+    \ and FOCID, time point, visit, subject) and every dimension the OE table adds\
+    \ for a repeat (OEREPNUM, whose cell makes it \"the incidence number of a test\
+    \ that is repeated\"), an evaluator (OEEVAL, OEEVALID: the OEACPTFL cell admits\
+    \ several assessors of one result) and a derived record (OEDRVFL). So the census\
+    \ row R-OE-031 (OEREPNUM distinguishes repeats uniquely) is this entry's constraint.\
+    \ Roles: USUBJID, OETESTCD (Req) and VISITNUM (Exp) gated KEYs (as 0603); the\
+    \ others unique-set KEYs, an absent one left out."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2842"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2842"
+        Version: "1"
+      Version: "1.0"

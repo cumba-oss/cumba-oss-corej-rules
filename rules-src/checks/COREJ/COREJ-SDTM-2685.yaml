@@ -1,0 +1,64 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2685"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PCREASND is populated and PCSTAT is empty, absent\
+  \ or not 'NOT DONE'."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PC"
+Requirements:
+  Variables:
+    All:
+    - "PCREASND"
+Check:
+  expression: >-
+    not empty(PCREASND) and (empty(PCSTAT) or PCSTAT != "NOT DONE")
+Outcome:
+  Message: "PCREASND is populated but PCSTAT is not 'NOT DONE'; PCREASND is used in\
+    \ conjunction with PCSTAT when its value is 'NOT DONE'."
+  Message_Folded: "PCSTAT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: PCREASND is populated but\
+    \ PCSTAT is not 'NOT DONE'; PCREASND is used in conjunction with PCSTAT when its\
+    \ value is 'NOT DONE'."
+Source:
+  Class: "Findings"
+  Domain: "PC"
+  Variable: "PCSTAT"
+  Plain_Text: "Where PCREASND is populated, PCSTAT = \"NOT DONE\"."
+  Severity: "Error"
+  Rationale: "A reason for not doing a test on a record that is not marked not done\
+    \ contradicts itself. The pilot RS COREJ-SDTM-2515 shape: the absent PCSTAT folds\
+    \ to one dataset finding, no guarded sister. Roles: PCSTAT the SUBJECT, read ungated\
+    \ with Message folded (2-1); PCREASND the TRIGGER, gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2685"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2685"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2685"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,63 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2866"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when RESTREFN is populated, RESTRESU is empty, and the\
+  \ same test carries a unit in RESTRESU on another record."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RE"
+Requirements:
+  Variables:
+    All:
+    - "RESTREFN"
+    - "RESTRESU"
+    - "RETESTCD"
+Bindings:
+- name: "$std_units_for_test"
+  expression: "record_count(group=[RETESTCD], filter=(not empty(RESTRESU)))"
+Check:
+  expression: >-
+    not empty(RESTREFN) and empty(RESTRESU) and $std_units_for_test >= 1
+Outcome:
+  Message: "RESTRESU is empty although RESTREFN is populated and the same test (RETESTCD)\
+    \ carries a unit in RESTRESU on another record; RESTRESU is the standardized unit\
+    \ for RESTRESC, RESTRESN and RESTREFN."
+  Message_Folded: "RESTRESU not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: RESTRESU is empty although RESTREFN\
+    \ is populated and the same test (RETESTCD) carries a unit in RESTRESU on another\
+    \ record; RESTRESU is the standardized unit for RESTRESC, RESTRESN and RESTREFN."
+Source:
+  Class: "Findings"
+  Domain: "RE"
+  Variable: "RESTRESU"
+  Plain_Text: "Where RESTREFN is populated and the test carries a unit in RESTRESU\
+    \ on some record, RESTRESU is populated."
+  Severity: "Warning"
+  Rationale: "The standard-unit twin of COREJ-SDTM-2865; the result arm is the general\
+    \ COREJ-SDTM-1195's. Roles: RESTRESU the SUBJECT, gated with Message folded in\
+    \ the gated form; RESTREFN a TRIGGER and RETESTCD the KEY, gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2866"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2866"
+        Version: "1"
+      Version: "1.0"

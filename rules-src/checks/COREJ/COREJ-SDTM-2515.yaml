@@ -1,0 +1,59 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2515"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when RSREASND is populated and RSSTAT is empty, absent\
+  \ or not 'NOT DONE'."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RS"
+Requirements:
+  Variables:
+    All:
+    - "RSREASND"
+Check:
+  expression: >-
+    not empty(RSREASND) and (empty(RSSTAT) or RSSTAT != "NOT DONE")
+Outcome:
+  Message: "RSREASND is populated but RSSTAT is not 'NOT DONE'; RSREASND is used in\
+    \ conjunction with RSSTAT when its value is 'NOT DONE'."
+  Message_Folded: "RSSTAT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: RSREASND is populated but\
+    \ RSSTAT is not 'NOT DONE'; RSREASND is used in conjunction with RSSTAT when its\
+    \ value is 'NOT DONE'."
+Source:
+  Class: "Findings"
+  Domain: "RS"
+  Variable: "RSSTAT"
+  Plain_Text: "Where RSREASND is populated, RSSTAT = \"NOT DONE\"."
+  Severity: "Error"
+  Rationale: "A reason for not doing an assessment on a record that is not marked\
+    \ not done contradicts itself. The SEND lesson-6 shape (model COREJ-SEND-0908;\
+    \ EG 0851/0852 as one entry): the absent RSSTAT folds to one dataset finding,\
+    \ no guarded sister. 3.2's RSREASND cell names TRSTAT (p. 271:13–14, an IG slip:\
+    \ RS has no TRSTAT), so its text does not state this for RS and there is no 3.2\
+    \ leg (C-951 drafted). Roles: RSSTAT the SUBJECT, read ungated with Message folded\
+    \ (2-1); RSREASND the TRIGGER, gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2515"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2515"
+        Version: "1"
+      Version: "1.0"

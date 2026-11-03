@@ -1,0 +1,57 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2838"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when OEREASND is populated and OESTAT is not 'NOT DONE',\
+  \ including when OESTAT is empty."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "OE"
+Requirements:
+  Variables:
+    All:
+    - "OEREASND"
+    - "OESTAT:C"
+Check:
+  expression: >-
+    not empty(OEREASND) and OESTAT != "NOT DONE"
+Outcome:
+  Message: "OEREASND is populated but OESTAT is not 'NOT DONE'; OEREASND is used in\
+    \ conjunction with OESTAT when its value is 'NOT DONE'."
+Source:
+  Class: "Findings"
+  Domain: "OE"
+  Variable: "OESTAT, OEREASND"
+  Plain_Text: "Where OEREASND is populated, OESTAT is \"NOT DONE\"."
+  Severity: "Error"
+  Rationale: "The per-domain shape of VS COREJ-SDTM-0621 (GI-D7; no general Findings\
+    \ entry states it): a reason for a test not done, on a record that does not say\
+    \ it was not done, means the two columns came from different sources. The converse\
+    \ (NOT DONE requires a reason) is not stated. The census row's other arm (no result\
+    \ under NOT DONE) is the general COREJ-SDTM-1533's. Roles: OEREASND a TRIGGER,\
+    \ gated; OESTAT the SUBJECT, whose leaf != \"NOT DONE\" is not a fold trigger,\
+    \ so it is gated here and its absence beside a populated OEREASND is reported\
+    \ once per dataset by the guarded sister COREJ-SDTM-2839 (R-4.11b (e))."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2838"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2838"
+        Version: "1"
+      Version: "1.0"

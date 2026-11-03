@@ -1,0 +1,71 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2850"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when TAETORD is populated and OEDTC has a complete date\
+  \ portion and lies strictly inside the date range of one of the subject's Subject\
+  \ Elements records whose TAETORD differs from the OE record's TAETORD."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "OE"
+Requirements:
+  Variables:
+    All:
+    - "TAETORD"
+    - "OEDTC"
+    - "USUBJID"
+    - "SE.TAETORD"
+    - "SE.SESTDTC"
+    - "SE.SEENDTC"
+    All_Or_None:
+    - - "USUBJID"
+      - "SE.USUBJID"
+  Datasets:
+  - "SE"
+Match_Datasets:
+- Name: "SE"
+  Keys:
+  - "USUBJID"
+Check:
+  expression: >-
+    not empty(TAETORD) and is_complete_date_part(OEDTC) and not empty(SE.SESTDTC) and not
+    empty(SE.SEENDTC) and date(OEDTC) > date(SE.SESTDTC) and date(OEDTC) < date(SE.SEENDTC) and
+    TAETORD != SE.TAETORD
+Outcome:
+  Message: "TAETORD differs from the TAETORD of the subject's element in SE whose\
+    \ dates contain OEDTC; TAETORD in OE gives the planned order of the element in\
+    \ which the assessment was made."
+Source:
+  Class: "Findings"
+  Domain: "OE"
+  Variable: "TAETORD"
+  Plain_Text: "Where TAETORD is populated, it is the TAETORD of the subject's element\
+    \ whose SE date range contains OEDTC."
+  Severity: "Error"
+  Rationale: "The per-domain shape of EG COREJ-SDTM-0875 (GI-D7; no general TAETORD\
+    \ entry exists): the assessment was made at OEDTC, and the subject's element at\
+    \ that date is SE's. Roles: TAETORD the SUBJECT and OEDTC an OPERAND, read by\
+    \ positive leaves and gated (2-2); the SE columns OPERANDs through the join."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2850"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2850"
+        Version: "1"
+      Version: "1.0"

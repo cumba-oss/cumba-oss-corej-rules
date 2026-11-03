@@ -1,0 +1,55 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2701"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a reference-range limit is populated on an IS record\
+  \ whose result in the same units is populated and not numeric."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "IS"
+Requirements:
+  Variables:
+    Any:
+    - "ISORNRLO"
+    - "ISORNRHI"
+    - "ISSTNRLO"
+    - "ISSTNRHI"
+Check:
+  expression: >-
+    (not empty(ISORNRLO) or not empty(ISORNRHI)) and not empty(ISORRES) and ISORRES !~ /^(<|>|< |>
+    )?(-?((\\d+(\\.\\d+)?)|(\\.\\d+)))$/ or (not empty(ISSTNRLO) or not empty(ISSTNRHI)) and not
+    empty(ISSTRESC) and ISSTRESC !~ /^(<|>|< |> )?(-?((\\d+(\\.\\d+)?)|(\\.\\d+)))$/
+Outcome:
+  Message: "A reference-range limit is populated on a record whose result is not continuous\
+    \ (not numeric); the IS range limits should be populated only for continuous results."
+Source:
+  Class: "Findings"
+  Domain: "IS"
+  Variable: "ISORNRLO, ISORNRHI, ISSTNRLO, ISSTNRHI"
+  Plain_Text: "An original-unit range limit (ISORNRLO, ISORNRHI) is populated only\
+    \ where ISORRES is numeric, and a standard-unit limit (ISSTNRLO, ISSTNRHI) only\
+    \ where ISSTRESC is numeric."
+  Severity: "Warning"
+  Rationale: "A numeric range placed against a qualitative result (\"POSITIVE\", \"\
+    REACTIVE\") has nothing to bound; the character range of such a result is ISSTNRC.\
+    \ A continuous result is read as a numeric one: ISORRES for the original-unit\
+    \ pair, ISSTRESC for the standard-unit pair. An empty result is not judged (a\
+    \ not-done record). Roles: the four limits TRIGGERs (any one gates); ISORRES /\
+    \ ISSTRESC OPERANDs read ungated (an absent result column judges nothing: its\
+    \ leaf not empty(...) is false)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2701"
+        Version: "1"
+      Version: "1.0"

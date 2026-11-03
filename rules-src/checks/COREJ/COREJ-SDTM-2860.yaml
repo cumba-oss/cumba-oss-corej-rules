@@ -1,0 +1,65 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2860"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when more than one RE record for a subject has the same\
+  \ combination of SPDEVID, RETESTCD, RETSTDTL, RECAT, RESCAT, REPOS, RELOC, RELAT,\
+  \ REDIR, REMETHOD, VISITNUM, RETPTREF, RETPTNUM, RETPT, REREPNUM, REEVAL, REEVALID\
+  \ and REDRVFL, a variable absent from the dataset being left out of the combination."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RE"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "RETESTCD"
+    - "VISITNUM"
+Check:
+  expression: >-
+    not is_unique_set([USUBJID, SPDEVID, RETESTCD, RETSTDTL, RECAT, RESCAT, REPOS, RELOC, RELAT,
+    REDIR, REMETHOD, VISITNUM, RETPTREF, RETPTNUM, RETPT, REREPNUM, REEVAL, REEVALID, REDRVFL])
+Outcome:
+  Message: "More than one RE record for this subject has the same test, device, location,\
+    \ method, visit, time point, repetition number and evaluator; RE holds one record\
+    \ per finding or result per time point per visit per subject, so repeated measurements\
+    \ should be told apart by REREPNUM or the time point variables."
+Source:
+  Class: "Findings"
+  Domain: "RE"
+  Variable: "RETESTCD, VISITNUM, REREPNUM"
+  Plain_Text: "Two RE records for one subject do not agree on device, test, category,\
+    \ position, location, method, visit, time point, repetition number, evaluator\
+    \ and derived flag."
+  Severity: "Error"
+  Rationale: "The structure statement is the dataset's granularity, the per-domain\
+    \ shape of VS COREJ-SDTM-0603. The key carries every dimension the statement names\
+    \ and every qualifier the RE table offers that can tell two findings apart (the\
+    \ device SPDEVID, position, location, method), the repeat (REREPNUM, \"the instance\
+    \ number of a test that is repeated\", so the census row R-RE-029 is this entry's\
+    \ constraint), the evaluator and the derived flag. Roles: USUBJID, RETESTCD (Req)\
+    \ and VISITNUM (Exp) gated KEYs (as 0603); the others unique-set KEYs, an absent\
+    \ one left out."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2860"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2860"
+        Version: "1"
+      Version: "1.0"

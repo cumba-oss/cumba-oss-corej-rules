@@ -1,0 +1,51 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3137"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an informational issue when the MO dataset contains a qualifier\
+  \ MO names as generally not used."
+Severity: "Info"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MO"
+Check:
+  expression: >-
+    upper(varname()) in ["MOMODIFY", "MOBODSYS", "MOFAST", "MOORNRLO", "MOORNRHI", "MOSTNRLO",
+    "MOSTNRHI", "MOLOINC"]
+Outcome:
+  Message: "MO contains a qualifier the IG says would not generally be used in MO\
+    \ (one of MOMODIFY, MOBODSYS, MOFAST, MOORNRLO, MOORNRHI, MOSTNRLO, MOSTNRHI,\
+    \ MOLOINC); include it only where the study collected that information."
+Source:
+  Class: "Findings"
+  Domain: "MO"
+  Variable: "every variable of the dataset"
+  Plain_Text: "MO carries none of MOMODIFY, MOBODSYS, MOFAST, MOORNRLO, MOORNRHI,\
+    \ MOSTNRLO, MOSTNRHI and MOLOINC unless the study collected that information."
+  Severity: "Info"
+  Rationale: "The per-domain shape of VS COREJ-SDTM-0608 (one finding per present\
+    \ column). Every bound version lists the same eight names, so one rule binds them.\
+    \ Roles: the dataset's column list, read by the variable cursor (no record read)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3137"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3137"
+        Version: "1"
+      Version: "1.0"

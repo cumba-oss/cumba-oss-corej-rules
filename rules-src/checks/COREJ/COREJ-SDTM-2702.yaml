@@ -1,0 +1,49 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2702"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ISSTNRLO is greater than ISSTNRHI, or numeric ISORNRLO\
+  \ is greater than numeric ISORNRHI."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "IS"
+Requirements:
+  Variables:
+    Any:
+    - "ISORNRLO"
+    - "ISSTNRLO:N"
+Check:
+  expression: >-
+    not empty(ISSTNRLO) and not empty(ISSTNRHI) and ISSTNRLO > ISSTNRHI or is_numeric(ISORNRLO) and
+    is_numeric(ISORNRHI) and num(ISORNRLO) > num(ISORNRHI)
+Outcome:
+  Message: "The reference range is inverted (its lower end is greater than its upper\
+    \ end); ISORNRLO / ISSTNRLO is the lower end and ISORNRHI / ISSTNRHI the upper\
+    \ end of the reference range."
+Source:
+  Class: "Findings"
+  Domain: "IS"
+  Variable: "ISORNRLO, ISORNRHI, ISSTNRLO, ISSTNRHI"
+  Plain_Text: "Where both limits of a range are populated (numeric), the lower end\
+    \ is not greater than the upper end: ISSTNRLO ≤ ISSTNRHI, and ISORNRLO ≤ ISORNRHI."
+  Severity: "Error"
+  Rationale: "A range whose lower end lies above its upper end contains no value.\
+    \ The original-unit limits are character (Char), so they are compared only where\
+    \ both are numeric. The range variables are new in IS at 3.4 (the 3.2 / 3.3 tables\
+    \ have none), so 3.4 only. Roles: the four limits SUBJECTS (Exp), read by positive\
+    \ leaves; an absent limit compares nothing."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2702"
+        Version: "1"
+      Version: "1.0"

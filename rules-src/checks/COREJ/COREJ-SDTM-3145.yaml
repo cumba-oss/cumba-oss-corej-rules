@@ -1,0 +1,61 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3145"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when MOORRES is empty, MOSTAT is not 'NOT DONE' and\
+  \ MODRVFL is not 'Y', including when MOORRES, MOSTAT or MODRVFL is absent."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MO"
+Check:
+  expression: >-
+    empty(MOORRES) and MOSTAT != "NOT DONE" and MODRVFL != "Y"
+Outcome:
+  Message: "MOORRES is empty on a record whose MOSTAT is not 'NOT DONE' and whose\
+    \ MODRVFL is not 'Y'; MOORRES should always be populated, except when MOSTAT is\
+    \ 'NOT DONE' or the record is derived."
+  Message_Folded: "MOORRES absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: MOORRES is empty on a record\
+    \ whose MOSTAT is not 'NOT DONE' and whose MODRVFL is not 'Y'; MOORRES should\
+    \ always be populated, except when MOSTAT is 'NOT DONE' or the record is derived."
+  Keep_Row_Findings:
+  - "MOSTAT"
+  - "MODRVFL"
+Source:
+  Class: "Findings"
+  Domain: "MO"
+  Variable: "MOORRES, MOSTAT, MODRVFL"
+  Plain_Text: "MOORRES should be populated, except where MOSTAT is \"NOT DONE\" or\
+    \ the record is derived (MODRVFL = \"Y\")."
+  Severity: "Warning"
+  Rationale: "The per-domain shape of VS COREJ-SDTM-0623 (GI-D7; no general Findings\
+    \ entry states it): the general sentence names the only two licensed reasons for\
+    \ an empty MOORRES, and MOORRES is Core Exp in MO's table at every bound version.\
+    \ The census row (a derived record may carry an empty MOORRES, the MODRVFL cell)\
+    \ is this entry's exemption leaf. Roles: MOORRES the SUBJECT, read ungated with\
+    \ Message folded (2-1); MOSTAT and MODRVFL EXEMPTIONS whose absent reading is\
+    \ intended (verdict 1, Keep row findings)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3145"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3145"
+        Version: "1"
+      Version: "1.0"

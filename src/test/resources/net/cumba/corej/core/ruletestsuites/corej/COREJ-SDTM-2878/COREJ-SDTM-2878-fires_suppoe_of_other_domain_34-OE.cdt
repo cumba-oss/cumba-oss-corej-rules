@@ -1,0 +1,32 @@
+#!RuleTest
+#test COREJ-SDTM-2878 expect=violation domain=OE
+#note "D-PHYS 2026-11-03: a SUPPOE row whose RDOMAIN is not OE does not count (the filter leaf) (SDTMIG 3.4 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset OE class="FINDINGS" label="Ophthalmic Examinations"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col OESEQ type=Num
+col OETESTCD type=Char
+col OETEST type=Char
+col OELOC type=Char
+col OELAT type=Char
+col OEDIR type=Char
+---
+S1 | OE | S1-01 | 1 | NUMLCOR | Number of Letters Correct | LENS | RIGHT | MULTIPLE
+---
+dataset SUPPOE class="RELATIONSHIP" label="Supplemental Qualifiers for OE"
+col STUDYID type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col IDVAR type=Char
+col IDVARVAL type=Char
+col QNAM type=Char
+col QLABEL type=Char
+col QVAL type=Char
+---
+S1 | AE | S1-01 | AESEQ | 1 | AETRTEM | Treatment Emergent | Y
+---

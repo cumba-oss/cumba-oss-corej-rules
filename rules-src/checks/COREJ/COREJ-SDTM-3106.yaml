@@ -1,0 +1,65 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3106"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when DASTRESC holds a numeric value and DASTRESN is\
+  \ empty or absent."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DA"
+Requirements:
+  Variables:
+    All:
+    - "DASTRESC"
+Check:
+  expression: >-
+    not empty(DASTRESC) and is_numeric(DASTRESC) and empty(DASTRESN)
+Outcome:
+  Message: "DASTRESN is empty although DASTRESC holds a numeric value; numeric results\
+    \ should also be stored in numeric format in DASTRESN."
+  Message_Folded: "DASTRESN absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: DASTRESN is empty although\
+    \ DASTRESC holds a numeric value; numeric results should also be stored in numeric\
+    \ format in DASTRESN."
+Source:
+  Class: "Findings"
+  Domain: "DA"
+  Variable: "DASTRESN"
+  Plain_Text: "Where DASTRESC holds a numeric value, DASTRESN should be populated."
+  Severity: "Warning"
+  Rationale: "The per-domain shape of VS COREJ-SDTM-0614 (GI-D7; no general entry\
+    \ exists): analysis reads DASTRESN, and a numeric result held only as text is\
+    \ invisible to it. Roles: DASTRESN the SUBJECT, read ungated with Message folded\
+    \ (2-1); DASTRESC a TRIGGER read by positive leaves, gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3106"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3106"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3106"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,62 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2848"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when more than one OE record of a subject for the same\
+  \ focus, test, method, location, visit, time point and repetition carries OEACPTFL\
+  \ equal to 'Y'."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "OE"
+Requirements:
+  Variables:
+    All:
+    - "OEACPTFL:C"
+Check:
+  expression: >-
+    OEACPTFL == "Y" and not is_unique_set([USUBJID, FOCID, OETESTCD, OETSTDTL, OECAT, OESCAT,
+    OEMETHOD, OELOC, OELAT, OEDIR, OEPORTOT, VISITNUM, OETPTREF, OETPTNUM, OETPT, OEREPNUM,
+    OEACPTFL])
+Outcome:
+  Message: "More than one evaluation of this result carries OEACPTFL = 'Y'; where\
+    \ more than one assessor evaluates a result, the flag identifies the one record\
+    \ accepted as the evaluation."
+Source:
+  Class: "Findings"
+  Domain: "OE"
+  Variable: "OEACPTFL"
+  Plain_Text: "Among the OE records of one subject that assess the same result (focus,\
+    \ test, detail, category, method, location, visit, time point, repetition), at\
+    \ most one carries OEACPTFL = \"Y\"."
+  Severity: "Error"
+  Rationale: "The flag identifies the accepted record among several evaluations of\
+    \ one result; two accepted evaluations of one result leave it unresolved. The\
+    \ shape of TR COREJ-SDTM-2299: the key is the structure key of COREJ-SDTM-2842\
+    \ without the evaluator columns (the evaluations being chosen between) and with\
+    \ the flag itself, so only flagged records can collide. The census row's second\
+    \ arm (no flag where only one evaluation exists) is not stated by the cell, which\
+    \ describes the case of several assessors and forbids nothing in the other. Roles:\
+    \ OEACPTFL the SUBJECT and a KEY, gated (2-2); the others unique-set KEYs."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2848"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2848"
+        Version: "1"
+      Version: "1.0"

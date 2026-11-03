@@ -1,0 +1,58 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2962"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when QSCAT names a CDISC questionnaire instrument and\
+  \ QSTEST is in no bound CDISC Questionnaire Test Name codelist."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "QS"
+Requirements:
+  Variables:
+    All:
+    - "QSCAT"
+    - "QSTEST"
+Bindings:
+- name: "$qs_categories"
+  expression: "ct_class_terms(ct_class=\"Questionnaire\", ct_role=\"Category\")"
+- name: "$qs_test_names"
+  expression: "ct_class_terms(ct_class=\"Questionnaire\", ct_role=\"Test Name\")"
+Check:
+  expression: >-
+    QSCAT in $qs_categories and not empty(QSTEST) and QSTEST not in $qs_test_names
+Outcome:
+  Message: "QSTEST is in no published Questionnaire Test Name codelist although QSCAT\
+    \ names a CDISC instrument; controlled terminology for QSTEST is published in\
+    \ separate codelists for each instrument."
+Source:
+  Class: "Findings"
+  Domain: "QS"
+  Variable: "QSTEST"
+  Plain_Text: "Where QSCAT is a term of a bound CDISC Questionnaire Category codelist,\
+    \ QSTEST is a term of some bound CDISC Questionnaire Test Name codelist."
+  Severity: "Warning"
+  Rationale: "The class-union arm of QS:R-QS-006 (A2-D2): a QSTEST outside every published\
+    \ Questionnaire Test Name codelist cannot belong to the instrument QSCAT names.\
+    \ A CDISC instrument record is recognised by QSCAT: a term of a bound codelist\
+    \ whose QRS class is Questionnaire and role Category (ct_class_terms, empty —\
+    \ never SKIP — where none is bound, so the rule is inert without CT and a sponsor\
+    \ instrument is not judged). 3.2 sends QSTESTCD / QSTEST to the QS terminology,\
+    \ the same published per-instrument lists. The per-instrument half (a QSTEST borrowed\
+    \ from another instrument) needs a per-record codelist and is the held COREJ-SDTM-3025\
+    \ (G-351). Roles: QSTEST the SUBJECT and QSCAT the TRIGGER, both gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2962"
+        Version: "1"
+      Version: "1.0"

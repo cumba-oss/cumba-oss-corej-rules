@@ -1,0 +1,30 @@
+#!RuleTest
+#test COREJ-SDTM-3129 expect=violation domain=ML
+#note "D-EVT 2026-11-03: fires mids not in sm (SDTMIG 3.3 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-3
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset ML class="INTERVENTIONS" label="Meal Data"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col MLSEQ type=Num
+col MLTRT type=Char
+col MIDS type=Char
+---
+S1 | ML | S1-01 | 1 | SNACK | HYPO1
+S1 | ML | S1-01 | 2 | NUTRITIONAL DRINK | HYPO2
+---
+dataset SM class="SPECIAL PURPOSE" label="Subject Disease Milestones"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SMSEQ type=Num
+col MIDS type=Char
+col MIDSTYPE type=Char
+col SMSTDTC type=Char
+---
+S1 | SM | S1-01 | 1 | HYPO1 | HYPOGLYCEMIC EVENT | 2015-06-03T19:20
+S1 | SM | S1-02 | 1 | HYPO1 | HYPOGLYCEMIC EVENT | 2015-09-03T10:00
+---

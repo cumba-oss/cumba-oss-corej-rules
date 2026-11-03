@@ -1,0 +1,53 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2821"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when VISITDY is populated on a MK record and is not\
+  \ an integer."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MK"
+Requirements:
+  Variables:
+    All:
+    - "VISITDY"
+Check:
+  expression: >-
+    not empty(VISITDY) and not is_integer(VISITDY)
+Outcome:
+  Message: "VISITDY is not an integer; the planned study day of the visit should be\
+    \ an integer."
+Source:
+  Class: "Findings"
+  Domain: "MK"
+  Variable: "VISITDY"
+  Plain_Text: "A populated VISITDY should be a whole number of days."
+  Severity: "Warning"
+  Rationale: "MK's own VISITDY cell states the integer form at both versions (other\
+    \ domains' cells do not). No general entry states it; the Trial Visits agreement\
+    \ is the general COREJ-SDTM-1541's, a different Check. Roles: VISITDY the SUBJECT,\
+    \ read by a positive leaf and gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2821"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2821"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,72 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2720"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an informational issue when VISIT is populated and both VISITNUM\
+  \ and VISITDY are empty or absent on a PC record."
+Severity: "Info"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PC"
+Requirements:
+  Variables:
+    All:
+    - "VISIT"
+Check:
+  expression: >-
+    not empty(VISIT) and empty(VISITNUM) and empty(VISITDY)
+Outcome:
+  Message: "VISIT is populated but neither VISITNUM nor VISITDY is; VISIT may be used\
+    \ in addition to VISITNUM and/or VISITDY, and VISITNUM is the numeric version\
+    \ of VISIT used for sorting."
+  Message_Folded: "VISITNUM and VISITDY absent or not populated in any record of the\
+    \ dataset, and at least one record meets the rest of the condition: VISIT is populated\
+    \ but neither VISITNUM nor VISITDY is; VISIT may be used in addition to VISITNUM\
+    \ and/or VISITDY, and VISITNUM is the numeric version of VISIT used for sorting."
+Source:
+  Class: "Findings"
+  Domain: "PC"
+  Variable: "VISITNUM, VISITDY"
+  Plain_Text: "VISIT is permitted in addition to VISITNUM and/or VISITDY; a record\
+    \ with VISIT populated and neither of them is outside the permission."
+  Severity: "Info"
+  Rationale: "The house per-domain shape of EG COREJ-SDTM-0872 / AG 1107 (A6-R1, GI-D7),\
+    \ copied with its rung and warrant: the PC VISIT cell permits VISIT in addition\
+    \ to VISITNUM and/or VISITDY, so a record with VISIT alone falls outside the permission;\
+    \ VISITNUM is Core Exp. Not VISIT ⇒ VISITNUM at ERROR (the earlier form of this\
+    \ entry, R-a1 H1): the cell's and/or accepts VISIT beside VISITDY alone, and the\
+    \ VISITNUM cell's Numeric version of VISIT defines the number, it does not require\
+    \ it beside every VISIT. Roles: the two companions are alternative SUBJECTs read\
+    \ by empty leaves, ungated with Message folded, which names both; VISIT is a TRIGGER\
+    \ read positively, gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2720"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2720"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2720"
+        Version: "1"
+      Version: "1.0"

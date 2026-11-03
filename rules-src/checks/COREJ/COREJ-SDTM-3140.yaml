@@ -1,0 +1,55 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3140"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MOORRESU is populated and MOORRES is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MO"
+Requirements:
+  Variables:
+    All:
+    - "MOORRESU"
+Check:
+  expression: >-
+    not empty(MOORRESU) and empty(MOORRES)
+Outcome:
+  Message: "MOORRESU is populated but MOORRES is not; MOORRESU is the unit for MOORRES,\
+    \ so a unit needs a result."
+  Message_Folded: "MOORRES absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: MOORRESU is populated but\
+    \ MOORRES is not; MOORRESU is the unit for MOORRES, so a unit needs a result."
+Source:
+  Class: "Findings"
+  Domain: "MO"
+  Variable: "MOORRES"
+  Plain_Text: "Where MOORRESU is populated, MOORRES is populated."
+  Severity: "Error"
+  Rationale: "A unit of no result qualifies nothing (Q80); the original-units mirror\
+    \ of the general COREJ-SDTM-1534 (--STRESC is populated where --STRESU is), which\
+    \ covers the census row's standard-units arm. No general entry states the original-units\
+    \ arm. Roles: MOORRES the SUBJECT, read ungated with Message folded (2-1); MOORRESU\
+    \ the TRIGGER, gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3140"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3140"
+        Version: "1"
+      Version: "1.0"

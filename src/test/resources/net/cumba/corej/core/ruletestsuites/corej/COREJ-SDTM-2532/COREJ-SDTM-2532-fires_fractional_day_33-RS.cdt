@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-2532 expect=violation domain=RS
+#note "P1 2026-11-03: A6-R2: a fractional study day with a partial date, which 1502 cannot judge (SDTMIG 3.3 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-3
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset RS class="FINDINGS" label="Disease Response and Clin Classification"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RSSEQ type=Num
+col RSTESTCD type=Char
+col RSDTC type=Char
+col RSDY type=Num
+---
+S1 | RS | S1-01 | 1 | OVRLRESP | 2020-01-10 | 8
+S1 | RS | S1-01 | 2 | OVRLRESP | 2020-01 | 8.5
+---

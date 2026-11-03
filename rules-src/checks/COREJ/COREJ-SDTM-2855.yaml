@@ -1,0 +1,54 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2855"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when RESTRESN is populated, RESTRESC holds a numeric\
+  \ value, and RESTRESN does not equal the numeric value of RESTRESC."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RE"
+Requirements:
+  Variables:
+    All:
+    - "RESTRESN:N"
+    - "RESTRESC"
+Check:
+  expression: >-
+    not empty(RESTRESN) and is_numeric(RESTRESC) and RESTRESN != num(RESTRESC)
+Outcome:
+  Message: "RESTRESN does not equal the numeric value of RESTRESC; RESTRESN is copied\
+    \ in numeric format from RESTRESC, so the two must agree."
+Source:
+  Class: "Findings"
+  Domain: "RE"
+  Variable: "RESTRESN"
+  Plain_Text: "Where RESTRESN is populated and RESTRESC holds a numeric value, RESTRESN\
+    \ equals that value."
+  Severity: "Error"
+  Rationale: "The per-domain shape of VS COREJ-SDTM-0615: \"copied … from\" states\
+    \ an equality, and two standard-result columns that disagree give two answers\
+    \ to one measurement. num(RESTRESC) reads the text as a number, so \"2.18\" and\
+    \ 2.18 compare equal. Roles: both columns read by positive leaves and gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2855"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2855"
+        Version: "1"
+      Version: "1.0"

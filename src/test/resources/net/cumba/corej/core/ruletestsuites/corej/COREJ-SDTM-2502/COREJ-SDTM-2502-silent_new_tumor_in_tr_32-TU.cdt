@@ -1,0 +1,32 @@
+#!RuleTest
+#test COREJ-SDTM-2502 expect=noViolation domain=TU
+#note "P1 2026-11-03: silent new tumor in tr (SDTMIG 3.2 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-2
+#expectViolationCount 0
+dataset TU class="FINDINGS" label="Tumor/Lesion Identification"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col TUSEQ type=Num
+col TULNKID type=Char
+col TUTESTCD type=Char
+col TUTEST type=Char
+col TUORRES type=Char
+col TUSTRESC type=Char
+---
+S1 | TU | S1-01 | 1 | NEW01 | TUMIDENT | Tumor Identification | NEW | NEW
+S1 | TU | S1-01 | 2 | T02 | TUMIDENT | Tumor Identification | TARGET | TARGET
+---
+dataset TR class="FINDINGS" label="Tumor/Lesion Results"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col TRSEQ type=Num
+col TRLNKID type=Char
+col TRTESTCD type=Char
+col TRTEST type=Char
+col TRORRES type=Char
+---
+S1 | TR | S1-01 | 1 | NEW01 | TUMSTATE | Tumor State | PRESENT
+---

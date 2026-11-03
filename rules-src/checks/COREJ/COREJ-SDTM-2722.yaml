@@ -1,0 +1,44 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2722"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when GFDY is populated and is not an integer."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "GF"
+Requirements:
+  Variables:
+    All:
+    - "GFDY"
+Check:
+  expression: >-
+    not empty(GFDY) and not is_integer(GFDY)
+Outcome:
+  Message: "GFDY is not an integer; the study day of the specimen collection is measured\
+    \ in integer days."
+Source:
+  Class: "Findings"
+  Domain: "GF"
+  Variable: "GFDY"
+  Plain_Text: "GFDY, when populated, must be a whole number of days."
+  Severity: "Error"
+  Rationale: "The house per-domain shape of VS COREJ-SDTM-0644 / EG 0863 (A6-R2, GI-D7):\
+    \ the half of the study-day constraint that needs no DM. A fractional study day\
+    \ is wrong whatever the reference, and the general COREJ-SDTM-1502 (the algorithm)\
+    \ cannot run where DM is absent or a date is partial; it is a different Check.\
+    \ Roles: GFDY the SUBJECT, read by a positive leaf and gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2722"
+        Version: "1"
+      Version: "1.0"

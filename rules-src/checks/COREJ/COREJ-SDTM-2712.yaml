@@ -1,0 +1,56 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2712"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MBLAT is populated and MBLOC is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MB"
+Requirements:
+  Variables:
+    All:
+    - "MBLAT"
+Check:
+  expression: >-
+    not empty(MBLAT) and empty(MBLOC)
+Outcome:
+  Message: "MBLAT is populated but MBLOC is empty; MBLAT is a qualifier for the specimen\
+    \ collection location in MBLOC, so the location must be given wherever MBLAT is."
+  Message_Folded: "MBLOC absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: MBLAT is populated but\
+    \ MBLOC is empty; MBLAT is a qualifier for the specimen collection location in\
+    \ MBLOC, so the location must be given wherever MBLAT is."
+Source:
+  Class: "Findings"
+  Domain: "MB"
+  Variable: "MBLOC"
+  Plain_Text: "Where MBLAT is populated, MBLOC is populated."
+  Severity: "Error"
+  Rationale: "A laterality of nothing qualifies nothing. The pilot TU COREJ-SDTM-2506\
+    \ shape (no general --LAT entry exists, O-950); unlike TU's cell, the MBLAT cell\
+    \ names only the location, so no specimen exemption. MBDIR is the general COREJ-SDTM-2197's.\
+    \ Roles: MBLOC the SUBJECT, read ungated with Message folded (2-1); MBLAT the\
+    \ TRIGGER, gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2712"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2712"
+        Version: "1"
+      Version: "1.0"

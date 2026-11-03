@@ -1,0 +1,27 @@
+#!RuleTest
+#test COREJ-SDTM-3113 expect=noViolation domain=DD
+#note "IG-example stamp: scenarios/igex-bases/DD-3.3.body (sha256 95410da37ea9) — tools/stamp-igex.py; edit the base, not this file"
+# SDTMIG 3.3 §6.3.2 (DD) Examples 1-2 (p. 178:20-179); built by lane D-EVT 2026-11-03 from the text layer (method/SCENARIOS.md, Q119 (a)).
+# Exp columns DDORRES, DDSTRESC, DDDTC present; the last row is Example 2's DD record (it repeats Example 1 row 1 for the same subject); the AE, DS and RELREC tables of Example 2 are not carried. The repeat is merge-born (Example 2 is its own study): no DD rule judges record uniqueness, so it moves no stamp; a uniqueness rule would need the split of A6-R10 (review R-b2 L7).
+#library-ref standard=sdtmig version=3-3
+#runLevel Info
+dataset DD class="FINDINGS" label="Death Details"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col DDSEQ type=Num
+col DDTESTCD type=Char
+col DDTEST type=Char
+col DDORRES type=Char
+col DDSTRESC type=Char
+col DDDTC type=Char
+---
+ABC123 | DD | ABC12301001 | 1 | PRCDTH | Primary Cause of Death | SUDDEN CARDIAC DEATH | SUDDEN CARDIAC DEATH | 2011-01-12
+ABC123 | DD | ABC12301001 | 2 | LOCDTH | Location of Death | HOME | HOME | 2011-01-12
+ABC123 | DD | ABC12301002 | 1 | PRCDTH | Primary Cause of Death | UNKNOWN | UNKNOWN | 2011-03-15
+ABC123 | DD | ABC12301002 | 2 | LOCDTH | Location of Death | UNKNOWN | UNKNOWN | 2011-03-15
+ABC123 | DD | ABC12301023 | 1 | PRCDTH | Primary Cause of Death | CARDIAC ARRHYTHMIA | CARDIAC ARRHYTHMIA | 2011-09-09
+ABC123 | DD | ABC12301023 | 2 | SECDTH | Secondary Cause of Death | CHF | CONGESTIVE HEART FAILURE | 2011-09-09
+ABC123 | DD | ABC12301023 | 3 | LOCDTH | Location of Death | MEMORIAL HOSPITAL | HOSPITAL | 2011-09-09
+ABC123 | DD | ABC12301001 | 1 | PRCDTH | Primary Cause of Death | SUDDEN CARDIAC DEATH | SUDDEN CARDIAC DEATH | 2011-01-12
+---

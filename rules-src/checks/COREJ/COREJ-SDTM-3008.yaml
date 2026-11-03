@@ -1,0 +1,65 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3008"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when more than one UR record for a subject (USUBJID)\
+  \ has the same combination of URTESTCD, URLOC, URLAT, URDIR, URPORTOT, URMETHOD,\
+  \ VISITNUM, URTPTREF, URTPTNUM, URREPNUM, UREVAL, UREVALID, URDRVFL, a variable\
+  \ absent from the dataset being left out of the combination and an empty value matching\
+  \ only an empty value of the same kind."
+Executability: "Partially Executable - Possible Overreporting"
+Scope:
+  Domains:
+    Include:
+    - "UR"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "URTESTCD"
+    - "VISITNUM"
+Check:
+  expression: >-
+    not is_unique_set([USUBJID, URTESTCD, URLOC, URLAT, URDIR, URPORTOT, URMETHOD, VISITNUM,
+    URTPTREF, URTPTNUM, URREPNUM, UREVAL, UREVALID, URDRVFL])
+Outcome:
+  Message: "More than one UR record for this subject has the same URTESTCD, URLOC,\
+    \ URLAT, URDIR, URPORTOT, URMETHOD, VISITNUM, URTPTREF, URTPTNUM, URREPNUM, UREVAL,\
+    \ UREVALID, URDRVFL; One record per finding per location per per visit per subject\
+    \ — repeated records should be told apart by their timing or qualifier variables."
+Source:
+  Class: "Findings"
+  Domain: "UR"
+  Variable: "URTESTCD, URLOC"
+  Plain_Text: "Two UR records for one subject must not agree on URTESTCD, URLOC, URLAT,\
+    \ URDIR, URPORTOT, URMETHOD, VISITNUM, URTPTREF, URTPTNUM, URREPNUM, UREVAL, UREVALID,\
+    \ URDRVFL."
+  Severity: "Error"
+  Rationale: "The structure statement (printed per location per per visit, a doubled\
+    \ word) makes the location part of the record's identity: the UR examples report\
+    \ one kidney length per side. The location members are the location qualifiers\
+    \ (--LOC, --LAT, --DIR, --PORTOT), the method and evaluator members keep distinct\
+    \ findings apart, and the time-point members are §4.4.10's (VS COREJ-SDTM-0603).\
+    \ Every extra member only loosens the key, never stricter. Roles: USUBJID, URTESTCD\
+    \ and VISITNUM gated KEYs; the rest ungated members (an absent one is dropped)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3008"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3008"
+        Version: "1"
+      Version: "1.0"

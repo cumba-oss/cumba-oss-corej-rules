@@ -1,0 +1,61 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2809"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when CVLAT is populated and CVLOC is empty or absent\
+  \ and no specimen is given in CVSPEC."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CV"
+Requirements:
+  Variables:
+    All:
+    - "CVLAT"
+Check:
+  expression: >-
+    not empty(CVLAT) and empty(CVLOC) and empty(CVSPEC)
+Outcome:
+  Message: "CVLAT is populated but neither CVLOC nor CVSPEC is; CVLAT is a qualifier\
+    \ for anatomical location or specimen further detailing laterality, so a location\
+    \ or a specimen must be present for it to qualify."
+  Message_Folded: "CVLOC absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: CVLAT is populated but\
+    \ neither CVLOC nor CVSPEC is; CVLAT is a qualifier for anatomical location or\
+    \ specimen further detailing laterality, so a location or a specimen must be present\
+    \ for it to qualify."
+  Keep_Row_Findings:
+  - "CVSPEC"
+Source:
+  Class: "Findings"
+  Domain: "CV"
+  Variable: "CVLOC"
+  Plain_Text: "Where CVLAT is populated, CVLOC (or a specimen in CVSPEC) is populated."
+  Severity: "Error"
+  Rationale: "A laterality of nothing qualifies nothing (Q80). The per-domain shape\
+    \ of VS COREJ-SDTM-0631 and TU COREJ-SDTM-2506; the --DIR arm of the census row\
+    \ is the general COREJ-SDTM-2197's (Findings, CV not excluded, 3.2–3.4), and no\
+    \ general --LAT entry exists. Roles: CVLOC the SUBJECT, read ungated with Message\
+    \ folded (2-1); CVLAT the TRIGGER, gated; CVSPEC an EXEMPTION (verdict 1)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2809"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2809"
+        Version: "1"
+      Version: "1.0"

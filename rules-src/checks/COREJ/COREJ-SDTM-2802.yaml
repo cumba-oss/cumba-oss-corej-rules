@@ -1,0 +1,52 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2802"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an informational issue when the CV dataset contains a qualifier\
+  \ CV names as generally not used."
+Severity: "Info"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CV"
+Check:
+  expression: >-
+    upper(varname()) in ["CVMODIFY", "CVBODSYS", "CVFAST", "CVORNRLO", "CVORNRHI", "CVSTNRLO",
+    "CVSTNRHI", "CVLOINC"]
+Outcome:
+  Message: "CV contains a qualifier the IG says would not generally be used in CV\
+    \ (one of CVMODIFY, CVBODSYS, CVFAST, CVORNRLO, CVORNRHI, CVSTNRLO, CVSTNRHI,\
+    \ CVLOINC); include it only where the study collected that information."
+Source:
+  Class: "Findings"
+  Domain: "CV"
+  Variable: "every variable of the dataset"
+  Plain_Text: "CV carries none of CVMODIFY, CVBODSYS, CVFAST, CVORNRLO, CVORNRHI,\
+    \ CVSTNRLO, CVSTNRHI and CVLOINC unless the study collected that information."
+  Severity: "Info"
+  Rationale: "The per-domain shape of VS COREJ-SDTM-0608 and TU COREJ-SDTM-2507 (one\
+    \ finding per present column, R-5.25 reason 2). 3.3 and 3.4 list the same eight\
+    \ names, so one rule binds both. Roles: the dataset's column list, read by the\
+    \ variable cursor (no record read)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2802"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2802"
+        Version: "1"
+      Version: "1.0"

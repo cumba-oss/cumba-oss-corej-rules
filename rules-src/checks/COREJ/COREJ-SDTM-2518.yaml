@@ -1,0 +1,50 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2518"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an informational issue when the RS dataset contains a qualifier\
+  \ both RS use cases name as generally not used."
+Severity: "Info"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RS"
+Check:
+  expression: >-
+    upper(varname()) in ["RSPOS", "RSBODSYS", "RSORNRLO", "RSORNRHI", "RSSTNRLO", "RSSTNRHI",
+    "RSNRIND", "RSXFN", "RSLOINC", "RSSPEC", "RSSPCCND", "RSFAST", "RSTOX", "RSTOXGR", "RSSEV"]
+Outcome:
+  Message: "RS contains a qualifier the IG says would not generally be used in RS\
+    \ in either use case (one of RSPOS, RSBODSYS, RSORNRLO, RSORNRHI, RSSTNRLO, RSSTNRHI,\
+    \ RSNRIND, RSXFN, RSLOINC, RSSPEC, RSSPCCND, RSFAST, RSTOX, RSTOXGR, RSSEV); include\
+    \ it only where the study collected that information."
+Source:
+  Class: "Findings"
+  Domain: "RS"
+  Variable: "every variable of the dataset"
+  Plain_Text: "RS carries none of RSPOS, RSBODSYS, RSORNRLO, RSORNRHI, RSSTNRLO, RSSTNRHI,\
+    \ RSNRIND, RSXFN, RSLOINC, RSSPEC, RSSPCCND, RSFAST, RSTOX, RSTOXGR, RSSEV unless\
+    \ the study collected that information."
+  Severity: "Info"
+  Rationale: "The VS COREJ-SDTM-0608 shape. 3.4 gives one list per use case, and a\
+    \ column-presence test cannot tell which use case a dataset's records belong to,\
+    \ so this rule flags only the fifteen names both lists share: --LOC is on the\
+    \ QRS list only, and the disease-response list's --STNRC appears on the QRS list\
+    \ as --STRNC, which names no SDTM variable (C-950 drafted) and is not read as\
+    \ --STNRC here. 3.3's single list is COREJ-SDTM-2519 (a different value set, Q102\
+    \ (c)); 3.2's RS assumptions carry no list. Roles: the dataset's column list,\
+    \ read by the variable cursor."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2518"
+        Version: "1"
+      Version: "1.0"

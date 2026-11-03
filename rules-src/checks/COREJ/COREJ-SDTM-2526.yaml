@@ -1,0 +1,75 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2526"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when TRLNKID is populated and RELREC holds neither a\
+  \ dataset-level relationship for TR on TRLNKID nor a relationship for this subject\
+  \ and TRLNKID value."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TR"
+Requirements:
+  Variables:
+    All:
+    - "TRLNKID"
+    - "USUBJID"
+Bindings:
+- name: "$tr_links"
+  expression: "distinct([USUBJID, IDVARVAL], domain=\"RELREC\", filter=(RDOMAIN ==\
+    \ \"TR\" and IDVAR == \"TRLNKID\"))"
+- name: "$tr_dataset_links"
+  expression: "record_count(domain=\"RELREC\", filter=(RDOMAIN == \"TR\" and IDVAR\
+    \ == \"TRLNKID\" and empty(USUBJID)))"
+Check:
+  expression: >-
+    not empty(TRLNKID) and $tr_dataset_links == 0 and tuple(USUBJID, TRLNKID) not in $tr_links
+Outcome:
+  Message: "TRLNKID is populated but no RELREC relationship supports it; the organization\
+    \ of data across TU and TR requires a RELREC relationship (TR on TRLNKID, dataset-to-dataset\
+    \ or for this subject and value)."
+Source:
+  Class: "Findings"
+  Domain: "TR"
+  Variable: "TRLNKID"
+  Plain_Text: "Where TRLNKID is populated, RELREC holds a relationship for it: a dataset-level\
+    \ relationship for TR on TRLNKID, or a record-level one for the subject and value."
+  Severity: "Error"
+  Rationale: "TRLNKID is half of the TU↔TR link; RELREC states what it links (the\
+    \ IG's own example ships TU/TULNKID ONE and TR/TRLNKID MANY, 3.4 p. 356:23–27).\
+    \ Scoped to TR, whose records carry the link; hosted with the TU↔TR links (GI-D4).\
+    \ A RELREC record for TR on TRLNKID with no USUBJID (the dataset-to-dataset link\
+    \ the assumption calls most appropriate) supports every value; a record-level\
+    \ one supports its own; a study with no RELREC dataset supports none. The lookup\
+    \ is the COREJ-SDTM-2520 shape. Roles: TRLNKID the SUBJECT, read by a positive\
+    \ leaf and gated (2-2: an absent TRLNKID links nothing); USUBJID the KEY."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2526"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2526"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2526"
+        Version: "1"
+      Version: "1.0"

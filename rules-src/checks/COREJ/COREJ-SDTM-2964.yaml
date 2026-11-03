@@ -1,0 +1,56 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2964"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when FT records with the same FTCAT and FTTESTCD do not\
+  \ all carry the same FTTEST."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "FT"
+Requirements:
+  Variables:
+    All:
+    - "FTTEST"
+    - "FTTESTCD"
+Check:
+  expression: >-
+    not empty(FTTESTCD) and is_inconsistent_across_dataset(FTTEST, keys=[FTCAT, FTTESTCD])
+Outcome:
+  Message: "FTTEST differs between FT records that share the same FTCAT and FTTESTCD;\
+    \ FTTESTCD is the short name of the test in FTTEST, so one short name names one\
+    \ test within one instrument (FTCAT)."
+Source:
+  Class: "Findings"
+  Domain: "FT"
+  Variable: "FTTEST"
+  Plain_Text: "FT records that share FTCAT and FTTESTCD carry the same FTTEST."
+  Severity: "Error"
+  Rationale: "The per-domain TESTCD/TEST pairing (GI-D7; the TU COREJ-SDTM-2503 shape):\
+    \ no general entry pairs the two columns. The test codes of a functional test\
+    \ come from each instrument's own codelist (the FTTESTCD cell), so the pairing\
+    \ is asserted within one instrument (FTCAT, the RS COREJ-SDTM-2511 shape); that\
+    \ is never stricter than the cell. Roles: FTTEST the SUBJECT, FTTESTCD the KEY,\
+    \ both gated; FTCAT an ungated KEY (an absent FTCAT reads as one category)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2964"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2964"
+        Version: "1"
+      Version: "1.0"

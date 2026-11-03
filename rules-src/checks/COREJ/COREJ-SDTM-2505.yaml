@@ -1,0 +1,67 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2505"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when two or more TU records of the same subject and evaluator\
+  \ carry the same TULNKID."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TU"
+Requirements:
+  Variables:
+    All:
+    - "TULNKID"
+Check:
+  expression: >-
+    not empty(TULNKID) and not is_unique_set([USUBJID, TUEVAL, TUEVALID, TULNKID])
+Outcome:
+  Message: "More than one TU record of this subject and evaluator (TUEVAL, TUEVALID)\
+    \ carries this TULNKID; a tumor/lesion is identified once, and its identification\
+    \ must not be repeated for every visit."
+Source:
+  Class: "Findings"
+  Domain: "TU"
+  Variable: "TULNKID"
+  Plain_Text: "Within a subject, a populated TULNKID occurs on one TU record per evaluator\
+    \ (TUEVAL, TUEVALID): the identification is made once and not repeated at later\
+    \ visits."
+  Severity: "Error"
+  Rationale: "TU holds the identification; TR holds the repeated assessments. A second\
+    \ TU record for the same lesion and evaluator duplicates the location and classification\
+    \ and leaves the TR link ambiguous. The post-baseline records the assumption admits\
+    \ (a new lesion, a split, a re-baseline set) each carry their own new identifier\
+    \ (the TULNKID cell gives \"a unique code for each identified tumor/lesion\"),\
+    \ so none is reported. An indicator record with an empty TULNKID is not judged.\
+    \ Roles: TULNKID the SUBJECT, read by a positive leaf and gated (2-2); USUBJID,\
+    \ TUEVAL, TUEVALID unique-set KEYs (an absent evaluator column reads as one evaluator)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2505"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2505"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2505"
+        Version: "1"
+      Version: "1.0"

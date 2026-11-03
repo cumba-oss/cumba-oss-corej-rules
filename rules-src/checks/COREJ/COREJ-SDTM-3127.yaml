@@ -1,0 +1,72 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3127"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EPOCH is populated, MLSTDTC has a complete date\
+  \ portion strictly inside a Subject Elements element of the subject, and EPOCH differs\
+  \ from that element's EPOCH."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "ML"
+Requirements:
+  Variables:
+    All:
+    - "EPOCH"
+    - "MLSTDTC"
+    - "USUBJID"
+    - "SE.EPOCH"
+    - "SE.SESTDTC"
+    - "SE.SEENDTC"
+    All_Or_None:
+    - - "USUBJID"
+      - "SE.USUBJID"
+  Datasets:
+  - "SE"
+Match_Datasets:
+- Name: "SE"
+  Keys:
+  - "USUBJID"
+Check:
+  expression: >-
+    not empty(EPOCH) and is_complete_date_part(MLSTDTC) and not empty(SE.SESTDTC) and not
+    empty(SE.SEENDTC) and date(MLSTDTC) > date(SE.SESTDTC) and date(MLSTDTC) < date(SE.SEENDTC) and
+    EPOCH != SE.EPOCH
+Outcome:
+  Message: "EPOCH does not match the epoch of the subject's element (SE) in which\
+    \ MLSTDTC falls; EPOCH is the epoch associated with the start date/time of the\
+    \ meal."
+Source:
+  Class: "Interventions"
+  Domain: "ML"
+  Variable: "EPOCH"
+  Plain_Text: "Where EPOCH is populated and MLSTDTC falls strictly inside one of the\
+    \ subject's SE elements, EPOCH equals that element's epoch."
+  Severity: "Error"
+  Rationale: "The per-domain shape of EG COREJ-SDTM-0874 (GI-D7; no general EPOCH\
+    \ entry exists): the cell ties EPOCH to the start date/time of the meal, and SE\
+    \ places that date in an element. A date on an element boundary belongs to both\
+    \ and is not judged. Roles: EPOCH the SUBJECT and MLSTDTC an OPERAND, both read\
+    \ by positive leaves and gated (2-2); the SE columns OPERANDs through the join."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3127"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3127"
+        Version: "1"
+      Version: "1.0"

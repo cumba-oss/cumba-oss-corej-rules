@@ -1,0 +1,59 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2968"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when FTORRES is empty or absent on a FT record whose\
+  \ FTSTAT is not 'NOT DONE' and whose FTDRVFL is not 'Y'."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "FT"
+Check:
+  expression: >-
+    empty(FTORRES) and FTSTAT != "NOT DONE" and FTDRVFL != "Y"
+Outcome:
+  Message: "FTORRES is empty on a record whose FTSTAT is not 'NOT DONE' and whose\
+    \ FTDRVFL is not 'Y'; FTORRES should always be populated, except when FTSTAT is\
+    \ 'NOT DONE' or the record is derived."
+  Message_Folded: "FTORRES absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: FTORRES is empty on a record\
+    \ whose FTSTAT is not 'NOT DONE' and whose FTDRVFL is not 'Y'; FTORRES should\
+    \ always be populated, except when FTSTAT is 'NOT DONE' or the record is derived."
+  Keep_Row_Findings:
+  - "FTSTAT"
+  - "FTDRVFL"
+Source:
+  Class: "Findings"
+  Domain: "FT"
+  Variable: "FTORRES"
+  Plain_Text: "FTORRES is populated unless FTSTAT = \"NOT DONE\" or the record is\
+    \ derived (FTDRVFL = \"Y\")."
+  Severity: "Warning"
+  Rationale: "The general sentence names the only two licensed reasons for an empty\
+    \ result. The per-domain shape of EG COREJ-SDTM-0853 and RS COREJ-SDTM-2514 (GI-D7;\
+    \ no general entry carries it). FT carries both exemption columns. Roles: FTORRES\
+    \ the SUBJECT, read ungated with Message folded (2-1; Core Exp); FTSTAT and FTDRVFL\
+    \ EXEMPTIONS (verdict 1, Keep row findings)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2968"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2968"
+        Version: "1"
+      Version: "1.0"

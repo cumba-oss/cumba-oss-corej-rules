@@ -1,0 +1,57 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3002"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when URSTRESC holds a numeric value and URSTRESN is\
+  \ empty or absent."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "UR"
+Requirements:
+  Variables:
+    All:
+    - "URSTRESC"
+Check:
+  expression: >-
+    not empty(URSTRESC) and is_numeric(URSTRESC) and empty(URSTRESN)
+Outcome:
+  Message: "URSTRESN is empty although URSTRESC holds a numeric value; URSTRESN should\
+    \ store all numeric results, copied in numeric format from URSTRESC."
+  Message_Folded: "URSTRESN absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: URSTRESN is empty although\
+    \ URSTRESC holds a numeric value; URSTRESN should store all numeric results, copied\
+    \ in numeric format from URSTRESC."
+Source:
+  Class: "Findings"
+  Domain: "UR"
+  Variable: "URSTRESN"
+  Plain_Text: "Where URSTRESC holds a numeric value, URSTRESN is populated."
+  Severity: "Warning"
+  Rationale: "The per-domain shape of EG COREJ-SDTM-0846 and RS COREJ-SDTM-2513 (GI-D7;\
+    \ no general entry carries it): a numeric result present only as text is invisible\
+    \ to analysis. Roles: URSTRESN the SUBJECT, read ungated with Message folded (2-1;\
+    \ Perm, so no Exp reporter backs the fold); URSTRESC the TRIGGER, gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3002"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3002"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,42 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3019"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when RPBLFL or RPDRVFL is populated with a value other\
+  \ than 'Y'."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RP"
+Check:
+  expression: >-
+    upper(varname()) in ["RPBLFL", "RPDRVFL"] and not empty(value()) and value() != "Y"
+Outcome:
+  Message: "RPBLFL or RPDRVFL holds a value other than 'Y'; the value should be 'Y'\
+    \ or empty."
+Source:
+  Class: "Findings"
+  Domain: "RP"
+  Variable: "RPBLFL, RPDRVFL"
+  Plain_Text: "RPBLFL and RPDRVFL are \"Y\" or empty."
+  Severity: "Warning"
+  Rationale: "The per-domain 3.2 leg beside the general COREJ-SDTM-2266, which binds\
+    \ 3.3 and 3.4 only (A2-D1, GI-D7): RP's own 3.2 cells state the value set, so\
+    \ the domain entry binds 3.2 beside the general one. 3.2's RP has no RPLOBXFL.\
+    \ Roles: the two flag columns, read by the variable cursor (absent: nothing to\
+    \ judge)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3019"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,42 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3143"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when MOBLFL or MODRVFL is populated with a value other\
+  \ than 'Y'."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MO"
+Check:
+  expression: >-
+    upper(varname()) in ["MOBLFL", "MODRVFL"] and not empty(value()) and value() != "Y"
+Outcome:
+  Message: "MOBLFL or MODRVFL holds a value other than 'Y'; the value should be 'Y'\
+    \ or empty."
+Source:
+  Class: "Findings"
+  Domain: "MO"
+  Variable: "MOBLFL, MODRVFL"
+  Plain_Text: "A populated MOBLFL or MODRVFL is \"Y\"."
+  Severity: "Warning"
+  Rationale: "The 3.2 leg of the general COREJ-SDTM-2266 (Findings, 3.3 and 3.4 only,\
+    \ A2-D1): at 3.2 no general or class entry reaches MO with it, so the domain carries\
+    \ its own, in 2266's shape. MO 3.2 has no MOLOBXFL. Both MO cells state the value\
+    \ set at 3.2 (the MOBLFL cell is quoted under Ground). Roles: the dataset's two\
+    \ flag columns, read by the variable cursor."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3143"
+        Version: "1"
+      Version: "1.0"

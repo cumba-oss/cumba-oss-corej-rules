@@ -1,0 +1,61 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2989"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when more than one SC record for a subject (USUBJID)\
+  \ with a populated VISITNUM has the same combination of SCTESTCD, VISITNUM, SCTPTREF,\
+  \ SCTPTNUM, SCREPNUM, a variable absent from the dataset being left out of the combination\
+  \ and an empty value matching only an empty value of the same kind."
+Executability: "Partially Executable - Possible Overreporting"
+Scope:
+  Domains:
+    Include:
+    - "SC"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "SCTESTCD"
+    - "VISITNUM"
+Check:
+  expression: >-
+    not empty(VISITNUM) and not is_unique_set([USUBJID, SCTESTCD, VISITNUM, SCTPTREF, SCTPTNUM,
+    SCREPNUM])
+Outcome:
+  Message: "More than one SC record for this subject has the same SCTESTCD, VISITNUM,\
+    \ SCTPTREF, SCTPTNUM, SCREPNUM; One record per characteristic per visit per subject\
+    \ — repeated records should be told apart by their timing or qualifier variables."
+Source:
+  Class: "Findings"
+  Domain: "SC"
+  Variable: "SCTESTCD, VISITNUM"
+  Plain_Text: "Two SC records for one subject with a populated VISITNUM must not agree\
+    \ on SCTESTCD, VISITNUM, SCTPTREF, SCTPTNUM, SCREPNUM; a record with no visit\
+    \ is not judged."
+  Severity: "Error"
+  Rationale: "At 3.4 the structure has \"changed to allow multiple records per test\"\
+    \ (p. 342:5–7) and the statement adds the visit. VISITNUM is gated as in VS COREJ-SDTM-0603:\
+    \ without it records of several visits would collide; the 3.2/3.3 once-per-subject\
+    \ entry is COREJ-SDTM-2988. The time-point members are §4.4.10's (as 0603). Roles:\
+    \ USUBJID, SCTESTCD and VISITNUM gated KEYs; SCTPTREF, SCTPTNUM and SCREPNUM ungated\
+    \ members. A record with an empty VISITNUM is not judged (A6-R10, decided by FIX-B\
+    \ under Q140): VISITNUM is Perm in 3.4 SC, the statement keys the record on its\
+    \ visit, and 3.4 says SC Assumption 1, p. 341:28: Subject characteristics may\
+    \ be collected periodically over time. — Example 3 (p. 342) records one characteristic\
+    \ once a year with no VISITNUM at all. A record with no visit carries nothing\
+    \ the per-visit key could separate, so an empty VISITNUM is read like an absent\
+    \ one (which the gate skips): judging it would make records the IG's own example\
+    \ prints collide (R-b2 M1)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2989"
+        Version: "1"
+      Version: "1.0"

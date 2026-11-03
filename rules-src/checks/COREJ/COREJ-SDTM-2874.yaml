@@ -1,0 +1,63 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2874"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an informational issue when VISIT is populated and both VISITNUM\
+  \ and VISITDY are empty or absent on a NV record."
+Severity: "Info"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "NV"
+Requirements:
+  Variables:
+    All:
+    - "VISIT"
+Check:
+  expression: >-
+    not empty(VISIT) and empty(VISITNUM) and empty(VISITDY)
+Outcome:
+  Message: "VISIT is populated but neither VISITNUM nor VISITDY is; VISIT may be used\
+    \ in addition to VISITNUM and/or VISITDY, and VISITNUM is the numeric version\
+    \ of VISIT used for sorting."
+  Message_Folded: "VISITNUM and VISITDY absent or not populated in any record of the\
+    \ dataset, and at least one record meets the rest of the condition: VISIT is populated\
+    \ but neither VISITNUM nor VISITDY is; VISIT may be used in addition to VISITNUM\
+    \ and/or VISITDY, and VISITNUM is the numeric version of VISIT used for sorting."
+Source:
+  Class: "Findings"
+  Domain: "NV"
+  Variable: "VISITNUM, VISITDY"
+  Plain_Text: "VISIT is permitted in addition to VISITNUM and/or VISITDY; a record\
+    \ with VISIT populated and neither of them is outside the permission."
+  Severity: "Info"
+  Rationale: "The house per-domain entry of EG COREJ-SDTM-0872 and AG COREJ-SDTM-1107\
+    \ (A6-R1, GI-D7): NV's own VISIT cell permits VISIT in addition to VISITNUM and/or\
+    \ VISITDY at both versions, so a record with VISIT alone falls outside the permission.\
+    \ Not VISIT ⇒ VISITNUM at ERROR: the cell's and/or accepts VISIT beside VISITDY\
+    \ alone (R-a1 H1). The Trial Visits agreements are the general COREJ-SDTM-1541\
+    \ / 2246 / 2248's, different Checks. Roles: the two companions are alternative\
+    \ SUBJECTs read by empty leaves, ungated with Message folded, which names both;\
+    \ VISIT is a TRIGGER read positively, gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2874"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2874"
+        Version: "1"
+      Version: "1.0"

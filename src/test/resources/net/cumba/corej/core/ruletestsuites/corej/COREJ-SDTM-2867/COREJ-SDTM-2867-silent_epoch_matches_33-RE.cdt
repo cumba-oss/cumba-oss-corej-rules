@@ -1,0 +1,35 @@
+#!RuleTest
+#test COREJ-SDTM-2867 expect=noViolation domain=RE
+#note "D-PHYS 2026-11-03: silent epoch matches (SDTMIG 3.3 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-3
+#expectViolationCount 0
+dataset RE class="FINDINGS" label="Respiratory System Findings"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RESEQ type=Num
+col RETESTCD type=Char
+col RETEST type=Char
+col REDTC type=Char
+col EPOCH type=Char
+---
+S1 | RE | S1-01 | 1 | FEV1 | Forced Expiratory Volume in 1 Second | 2020-01-10 | SCREENING
+S1 | RE | S1-01 | 2 | FEV1 | Forced Expiratory Volume in 1 Second | 2020-03-01 | TREATMENT
+S1 | RE | S1-01 | 3 | FEV1 | Forced Expiratory Volume in 1 Second | 2020-01-20 | SCREENING
+---
+dataset SE class="SPECIAL PURPOSE" label="Subject Elements"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SESEQ type=Num
+col ETCD type=Char
+col ELEMENT type=Char
+col SESTDTC type=Char
+col SEENDTC type=Char
+col EPOCH type=Char
+col TAETORD type=Num
+---
+S1 | SE | S1-01 | 1 | SCRN | Screening | 2020-01-01 | 2020-01-20 | SCREENING | 1
+S1 | SE | S1-01 | 2 | TRT | Treatment | 2020-01-20 | 2020-06-30 | TREATMENT | 2
+---

@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-2989 expect=violation domain=SC
+#note "D-QRS 2026-11-03: fires characteristic twice in visit (SDTMIG 3.4 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset SC class="FINDINGS" label="Subject Characteristics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SCSEQ type=Num
+col SCTESTCD type=Char
+col SCTEST type=Char
+col SCORRES type=Char
+col VISITNUM type=Num
+---
+S1 | SC | S1-01 | 1 | EGESTAGE | Estimated Gestational Age | 100 | 10
+S1 | SC | S1-01 | 2 | EGESTAGE | Estimated Gestational Age | 101 | 10
+S1 | SC | S1-01 | 3 | EGESTAGE | Estimated Gestational Age | 135 | 11
+---

@@ -1,0 +1,52 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3136"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MO records with the same MOTEST do not all carry\
+  \ the same MOTESTCD."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MO"
+Requirements:
+  Variables:
+    All:
+    - "MOTESTCD"
+    - "MOTEST"
+Check:
+  expression: >-
+    not empty(MOTEST) and is_inconsistent_across_dataset(MOTESTCD, keys=[MOTEST])
+Outcome:
+  Message: "MOTESTCD differs between MO records that share the same MOTEST; MOTESTCD\
+    \ is the short name of the test in MOTEST, so one test has one short name."
+Source:
+  Class: "Findings"
+  Domain: "MO"
+  Variable: "MOTESTCD"
+  Plain_Text: "MO records that share MOTEST carry the same MOTESTCD."
+  Severity: "Error"
+  Rationale: "The other direction of COREJ-SDTM-3135: one test coded two ways splits\
+    \ one test in two; EG COREJ-SDTM-0844 is the same shape. Roles: MOTESTCD the SUBJECT,\
+    \ MOTEST the KEY; both gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3136"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3136"
+        Version: "1"
+      Version: "1.0"

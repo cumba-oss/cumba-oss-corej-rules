@@ -1,0 +1,63 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2511"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when RS records with the same RSCAT and RSTESTCD do not\
+  \ all carry the same RSTEST."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RS"
+Requirements:
+  Variables:
+    All:
+    - "RSTEST"
+    - "RSTESTCD"
+Check:
+  expression: >-
+    not empty(RSTESTCD) and is_inconsistent_across_dataset(RSTEST, keys=[RSCAT, RSTESTCD])
+Outcome:
+  Message: "RSTEST differs between RS records that share the same RSCAT and RSTESTCD;\
+    \ RSTESTCD is the short name of the test in RSTEST, so one short name names one\
+    \ test within its criterion or instrument."
+Source:
+  Class: "Findings"
+  Domain: "RS"
+  Variable: "RSTEST"
+  Plain_Text: "RS records that share RSCAT and RSTESTCD carry the same RSTEST."
+  Severity: "Error"
+  Rationale: "The TU COREJ-SDTM-2503 shape with RSCAT in the key: from 3.3 RS carries\
+    \ clinical classifications whose test codes come from each instrument's own codelist\
+    \ (3.4 p. 330:9–13), so the pairing is asserted within one criterion or instrument;\
+    \ that is never stricter than the cell. Roles: RSTEST the SUBJECT, RSTESTCD and\
+    \ RSCAT KEYs (an absent RSCAT reads as one category)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2511"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2511"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2511"
+        Version: "1"
+      Version: "1.0"

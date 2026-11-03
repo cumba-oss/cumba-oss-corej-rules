@@ -1,0 +1,57 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2988"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when more than one SC record for a subject (USUBJID)\
+  \ has the same combination of SCTESTCD, a variable absent from the dataset being\
+  \ left out of the combination and an empty value matching only an empty value of\
+  \ the same kind."
+Executability: "Partially Executable - Possible Overreporting"
+Scope:
+  Domains:
+    Include:
+    - "SC"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "SCTESTCD"
+Check:
+  expression: >-
+    not is_unique_set([USUBJID, SCTESTCD])
+Outcome:
+  Message: "More than one SC record for this subject has the same SCTESTCD; One record\
+    \ per characteristic per subject — repeated records should be told apart by their\
+    \ timing or qualifier variables."
+Source:
+  Class: "Findings"
+  Domain: "SC"
+  Variable: "SCTESTCD"
+  Plain_Text: "Two SC records for one subject must not agree on SCTESTCD."
+  Severity: "Error"
+  Rationale: "The structure statement makes a characteristic a once-per-subject fact\
+    \ at 3.2 and 3.3 (3.3 SC Assumption 2, p. 309:65: Subject Characteristics consists\
+    \ of data that is collected once per subject (per test)). 3.4 changed the structure\
+    \ to one record per characteristic per visit (COREJ-SDTM-2989; 3.4 p. 342:5–7).\
+    \ Roles: USUBJID and SCTESTCD the gated KEYs."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2988"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2988"
+        Version: "1"
+      Version: "1.0"

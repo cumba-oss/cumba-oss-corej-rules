@@ -1,0 +1,57 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3151"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an informational issue when the DA dataset contains a qualifier\
+  \ DA names as generally not used."
+Severity: "Info"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DA"
+Check:
+  expression: >-
+    upper(varname()) in ["DAMODIFY", "DAPOS", "DABODSYS", "DAORNRLO", "DAORNRHI", "DASTNRLO",
+    "DASTNRHI", "DASTNRC", "DANRIND", "DARESCAT", "DAXFN", "DANAM", "DALOINC", "DASPEC", "DASPCCND",
+    "DAMETHOD", "DABLFL", "DAFAST", "DATOX", "DATOXGR", "DASEV"]
+Outcome:
+  Message: "DA contains a qualifier the IG says would not generally be used in DA\
+    \ (one of DAMODIFY, DAPOS, DABODSYS, DAORNRLO, DAORNRHI, DASTNRLO, DASTNRHI, DASTNRC,\
+    \ DANRIND, DARESCAT, DAXFN, DANAM, DALOINC, DASPEC, DASPCCND, DAMETHOD, DABLFL,\
+    \ DAFAST, DATOX, DATOXGR, DASEV); include it only where the study collected that\
+    \ information."
+Source:
+  Class: "Findings"
+  Domain: "DA"
+  Variable: "every variable of the dataset"
+  Plain_Text: "DA carries none of DAMODIFY, DAPOS, DABODSYS, DAORNRLO, DAORNRHI, DASTNRLO,\
+    \ DASTNRHI, DASTNRC, DANRIND, DARESCAT, DAXFN, DANAM, DALOINC, DASPEC, DASPCCND,\
+    \ DAMETHOD, DABLFL, DAFAST, DATOX, DATOXGR and DASEV unless the study collected\
+    \ that information."
+  Severity: "Info"
+  Rationale: "The per-domain shape of VS COREJ-SDTM-0608 (one finding per present\
+    \ column). Every bound version lists the same twenty-one names (the nineteenth\
+    \ printed name, --DRVRL, names no variable), so one rule binds them. Roles: the\
+    \ dataset's column list, read by the variable cursor (no record read)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3151"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3151"
+        Version: "1"
+      Version: "1.0"

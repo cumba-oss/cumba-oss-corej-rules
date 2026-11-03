@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-2690 expect=noViolation domain=PC
+#note "D-SPEC 2026-11-03: another subject's Day 1 Dose has its own date (SDTMIG 3.3 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-3
+#expectViolationCount 0
+dataset PC class="FINDINGS" label="Pharmacokinetics Concentrations"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col PCSEQ type=Num
+col PCTESTCD type=Char
+col PCTEST type=Char
+col PCTPTREF type=Char
+col PCRFTDTC type=Char
+---
+S1 | PC | S1-01 | 1 | DRGA | Drug A | Day 1 Dose | 2020-01-01T08:00
+S1 | PC | S1-01 | 2 | DRGA | Drug A | Day 11 Dose | 2020-01-11T08:00
+S1 | PC | S1-02 | 3 | DRGA | Drug A | Day 1 Dose | 2020-02-01T09:00
+---

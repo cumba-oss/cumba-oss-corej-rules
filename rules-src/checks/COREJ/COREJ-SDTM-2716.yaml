@@ -1,0 +1,48 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2716"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the MB dataset contains NHOID."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MB"
+Check:
+  expression: >-
+    upper(varname()) == "NHOID"
+Outcome:
+  Message: "MB contains NHOID; the variable NHOID is not allowed for use in the MB\
+    \ domain."
+Source:
+  Class: "Findings"
+  Domain: "MB"
+  Variable: "NHOID"
+  Plain_Text: "MB does not carry NHOID."
+  Severity: "Error"
+  Rationale: "MB identifies organisms; the organism of a susceptibility test is identified\
+    \ in MS by NHOID (3.3 MB Assumption 4, p. 204:8), and the IG keeps the variable\
+    \ out of MB. 3.2 has no NHOID at all. One finding per dataset through the variable\
+    \ cursor (the COREJ-SDTM-0608 form, a single name). Roles: the dataset's column\
+    \ list, read by the variable cursor (no record read)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2716"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2716"
+        Version: "1"
+      Version: "1.0"

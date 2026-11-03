@@ -1,0 +1,59 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3130"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an ML record has MIDS populated and the study has\
+  \ no Subject Disease Milestones (SM) dataset."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ML"
+Requirements:
+  Variables:
+    All:
+    - "MIDS"
+Bindings:
+- name: "$ml_mids_rows"
+  expression: "record_count(filter=(not empty(MIDS)))"
+Check:
+  expression: >-
+    not ds_exists("SM") and $ml_mids_rows > 0
+Outcome:
+  Message: "ML records carry MIDS but the study has no SM dataset; the subject's disease\
+    \ milestones that MIDS names are summarized in SM, so SM must be submitted."
+Source:
+  Class: "Interventions"
+  Domain: "ML"
+  Variable: "MIDS"
+  Plain_Text: "A study whose ML dataset has a record with MIDS populated also submits\
+    \ the SM dataset."
+  Severity: "Error"
+  Rationale: "The dataset-level arm of COREJ-SDTM-3129, which skips without SM: with\
+    \ no SM dataset every MIDS of ML names nothing, and one finding says so. COREJ-SDTM-2260\
+    \ reports a missing TM beside a milestone timing variable, a different dataset.\
+    \ Presence-shaped: B4 owes its MintedParentageLintTest.COREJ_PRESENCE_NOT_A_SISTER\
+    \ / minted-rule-parentage.tsv row. Roles: MIDS the TRIGGER, read only inside the\
+    \ count's filter and gated (2-2); the SM dataset's presence the SUBJECT, read\
+    \ by ds_exists."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3130"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3130"
+        Version: "1"
+      Version: "1.0"

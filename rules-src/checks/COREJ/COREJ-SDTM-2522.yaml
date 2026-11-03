@@ -1,0 +1,67 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2522"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a TR record has TRLNKGRP populated and the study\
+  \ has no RS dataset."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TR"
+Requirements:
+  Variables:
+    All:
+    - "TRLNKGRP"
+Bindings:
+- name: "$tr_lnkgrp_rows"
+  expression: "record_count(filter=(not empty(TRLNKGRP)))"
+Check:
+  expression: >-
+    not ds_exists("RS") and $tr_lnkgrp_rows > 0
+Outcome:
+  Message: "TR records carry TRLNKGRP but the study has no RS dataset; TRLNKGRP groups\
+    \ the measurements used in the assessment of a response record in RS, so RS must\
+    \ be submitted."
+Source:
+  Class: "Findings"
+  Domain: "TR"
+  Variable: "TRLNKGRP"
+  Plain_Text: "A study whose TR dataset has a record with TRLNKGRP populated also\
+    \ submits the RS dataset."
+  Severity: "Error"
+  Rationale: "TRLNKGRP is defined by the RS record it feeds; with no RS dataset the\
+    \ grouping points at nothing. Hosted with the RS entries, beside the RS triage\
+    \ (GI-D4), scoped to TR, the dataset whose records carry the dangling link. Presence-shaped,\
+    \ the COREJ-SDTM-2501 shape (B4 owes its MintedParentageLintTest row). Roles:\
+    \ TRLNKGRP the TRIGGER, read inside the count's filter and gated (2-2); the RS\
+    \ dataset's presence the SUBJECT."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2522"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2522"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2522"
+        Version: "1"
+      Version: "1.0"

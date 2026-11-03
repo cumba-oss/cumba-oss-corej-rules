@@ -1,0 +1,62 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2999"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when SROBJ is empty or absent on an SR record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SR"
+Check:
+  expression: >-
+    empty(SROBJ)
+Outcome:
+  Message: "SROBJ is empty; SR is a Findings About domain, and when --OBJ is included\
+    \ in a domain it must be populated for all records (SROBJ names the test material\
+    \ of each response record)."
+  Message_Folded: "SROBJ absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: SROBJ is empty; SR is a\
+    \ Findings About domain, and when --OBJ is included in a domain it must be populated\
+    \ for all records (SROBJ names the test material of each response record)."
+Source:
+  Class: "Findings About"
+  Domain: "SR"
+  Variable: "SROBJ"
+  Plain_Text: "SROBJ is populated on every SR record."
+  Severity: "Error"
+  Rationale: "SR is the Findings About domain of dermal responses (3.2 SR Assumption\
+    \ 1; 3.4 SR Assumption 3: SROBJ is needed to represent the test material for each\
+    \ response record), and the FA guidance makes --OBJ populated on every record;\
+    \ SROBJ is also Req in every version's table. The per-domain shape of DS DSTERM\
+    \ (a Required variable populated). Roles: SROBJ the SUBJECT, read ungated with\
+    \ Message folded (2-1; Core Req, so COREJ-SDTM-0023 also reports its absence)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2999"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2999"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2999"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,60 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2845"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when OESTNRC is populated, OESTRESC holds a numeric value,\
+  \ and the record carries OESTNRLO or OESTNRHI."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "OE"
+Requirements:
+  Variables:
+    All:
+    - "OESTNRC"
+    - "OESTRESC"
+    Any:
+    - "OESTNRLO"
+    - "OESTNRHI"
+Check:
+  expression: >-
+    not empty(OESTNRC) and is_numeric(OESTRESC) and (not empty(OESTNRLO) or not empty(OESTNRHI))
+Outcome:
+  Message: "OESTNRC is populated on a record with a numeric reference range (numeric\
+    \ OESTRESC with OESTNRLO or OESTNRHI); OESTNRC is the normal or reference range\
+    \ for results stored in OESTRESC that are character in ordinal or categorical\
+    \ scale, and a continuous result takes OESTNRLO and OESTNRHI."
+Source:
+  Class: "Findings"
+  Domain: "OE"
+  Variable: "OESTNRC"
+  Plain_Text: "OESTNRC is not populated on a record whose OESTRESC is numeric and\
+    \ that carries a numeric reference range (OESTNRLO, OESTNRHI)."
+  Severity: "Error"
+  Rationale: "The cell defines OESTNRC for character results only; the numeric range\
+    \ has its own columns (OESTNRLO, OESTNRHI, \"Lower end of normal range … for standardized\
+    \ results\"). A character range beside a numeric result is a range of the wrong\
+    \ kind. Roles: OESTNRC the SUBJECT and OESTRESC a TRIGGER, both read by positive\
+    \ leaves and gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2845"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2845"
+        Version: "1"
+      Version: "1.0"

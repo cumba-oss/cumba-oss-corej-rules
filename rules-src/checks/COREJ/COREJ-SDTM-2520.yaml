@@ -1,0 +1,76 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2520"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when RSLNKGRP is populated and RELREC holds neither a\
+  \ dataset-level relationship for RS on RSLNKGRP nor a relationship for this subject\
+  \ and RSLNKGRP value."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RS"
+Requirements:
+  Variables:
+    All:
+    - "RSLNKGRP"
+    - "USUBJID"
+Bindings:
+- name: "$rs_lnkgrp_links"
+  expression: "distinct([USUBJID, IDVARVAL], domain=\"RELREC\", filter=(RDOMAIN ==\
+    \ \"RS\" and IDVAR == \"RSLNKGRP\"))"
+- name: "$rs_lnkgrp_dataset_links"
+  expression: "record_count(domain=\"RELREC\", filter=(RDOMAIN == \"RS\" and IDVAR\
+    \ == \"RSLNKGRP\" and empty(USUBJID)))"
+Check:
+  expression: >-
+    not empty(RSLNKGRP) and $rs_lnkgrp_dataset_links == 0 and tuple(USUBJID, RSLNKGRP) not in
+    $rs_lnkgrp_links
+Outcome:
+  Message: "RSLNKGRP is populated but no RELREC relationship supports it; records\
+    \ should exist in RELREC for RS on RSLNKGRP (dataset-to-dataset, or for this subject\
+    \ and value) to support the link to the contributing records."
+Source:
+  Class: "Findings"
+  Domain: "RS"
+  Variable: "RSLNKGRP"
+  Plain_Text: "Where RSLNKGRP is populated, RELREC holds a relationship for it: a\
+    \ dataset-level relationship for RS on RSLNKGRP, or a record-level one for the\
+    \ subject and value."
+  Severity: "Error"
+  Rationale: "The link group is only half a relationship; RELREC states what it links\
+    \ to. TR's assumption names the dataset-to-dataset link as the most appropriate\
+    \ (3.4 p. 352:23–26), so a RELREC record for RS on RSLNKGRP with no USUBJID supports\
+    \ every value, and a record-level one supports its own. A study with no RELREC\
+    \ dataset supports none. The RELREC lookup is the COREJ-SDTM-0075 shape. Roles:\
+    \ RSLNKGRP the SUBJECT, read by a positive leaf and gated (2-2: an absent RSLNKGRP\
+    \ links nothing); USUBJID the KEY."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2520"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2520"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2520"
+        Version: "1"
+      Version: "1.0"

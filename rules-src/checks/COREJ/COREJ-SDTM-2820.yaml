@@ -1,0 +1,61 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2820"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MKLAT is populated and MKLOC is empty or absent\
+  \ and no specimen is given in MKSPEC."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MK"
+Requirements:
+  Variables:
+    All:
+    - "MKLAT"
+Check:
+  expression: >-
+    not empty(MKLAT) and empty(MKLOC) and empty(MKSPEC)
+Outcome:
+  Message: "MKLAT is populated but neither MKLOC nor MKSPEC is; MKLAT is a qualifier\
+    \ for anatomical location or specimen further detailing laterality, so a location\
+    \ or a specimen must be present for it to qualify."
+  Message_Folded: "MKLOC absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: MKLAT is populated but\
+    \ neither MKLOC nor MKSPEC is; MKLAT is a qualifier for anatomical location or\
+    \ specimen further detailing laterality, so a location or a specimen must be present\
+    \ for it to qualify."
+  Keep_Row_Findings:
+  - "MKSPEC"
+Source:
+  Class: "Findings"
+  Domain: "MK"
+  Variable: "MKLOC"
+  Plain_Text: "Where MKLAT is populated, MKLOC (or a specimen in MKSPEC) is populated."
+  Severity: "Error"
+  Rationale: "A laterality of nothing qualifies nothing (Q80). The per-domain shape\
+    \ of VS COREJ-SDTM-0631 and TU COREJ-SDTM-2506; the --DIR arm of the census row\
+    \ is the general COREJ-SDTM-2197's (Findings, MK not excluded, 3.2–3.4), and no\
+    \ general --LAT entry exists. Roles: MKLOC the SUBJECT, read ungated with Message\
+    \ folded (2-1); MKLAT the TRIGGER, gated; MKSPEC an EXEMPTION (verdict 1)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2820"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2820"
+        Version: "1"
+      Version: "1.0"

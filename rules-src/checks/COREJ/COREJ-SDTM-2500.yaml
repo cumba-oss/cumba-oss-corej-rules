@@ -1,0 +1,77 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2500"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a TR record's TRLNKID is populated and no TU record\
+  \ of the same subject has that value in TULNKID."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TR"
+Requirements:
+  Variables:
+    All:
+    - "TRLNKID"
+    - "USUBJID"
+    - "TU.USUBJID"
+    - "TU.TULNKID"
+  Datasets:
+  - "TU"
+Bindings:
+- name: "$tu_lnkid"
+  expression: "distinct(TULNKID, domain=\"TU\", group=[USUBJID])"
+Check:
+  expression: >-
+    not empty(TRLNKID) and TRLNKID not in $tu_lnkid
+Outcome:
+  Message: "TRLNKID does not match the TULNKID of any TU record of this subject; TRLNKID\
+    \ links the assessment result to the tumor/lesion identification record in TU,\
+    \ so a TU record with the same TULNKID must exist."
+Source:
+  Class: "Findings"
+  Domain: "TR"
+  Variable: "TRLNKID"
+  Plain_Text: "A populated TRLNKID on a TR record equals the TULNKID of a TU record\
+    \ of the same subject."
+  Severity: "Error"
+  Rationale: "The TR record is the one that is wrong (GI-D4): its link points at no\
+    \ identification, so its lesion has no location, method or classification and\
+    \ no response can be traced to it. 3.4 states the requirement outright; 3.2 and\
+    \ 3.3 state it in the TRLNKID cell, which defines the value as the link to the\
+    \ identification record in TU. The split-lesion case does not exempt a record:\
+    \ where collection does not support separate split records, the IG keeps the split\
+    \ assessments in TR under the parent tumor (3.4 p. 347:38–41), whose TU record\
+    \ exists. The lookup is per subject (a TULNKID is unique within a subject, not\
+    \ across subjects). Roles: TRLNKID the SUBJECT, read by positive leaves and gated\
+    \ (2-2: a TR without TRLNKID links nothing); USUBJID the KEY; the TU columns the\
+    \ OPERAND set, gated with Datasets: [TU] (a TR without TU is COREJ-SDTM-2501's)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2500"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2500"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2500"
+        Version: "1"
+      Version: "1.0"

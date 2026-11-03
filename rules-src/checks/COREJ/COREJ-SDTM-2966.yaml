@@ -1,0 +1,57 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2966"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when FTSTRESC holds a numeric value and FTSTRESN is\
+  \ empty or absent."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "FT"
+Requirements:
+  Variables:
+    All:
+    - "FTSTRESC"
+Check:
+  expression: >-
+    not empty(FTSTRESC) and is_numeric(FTSTRESC) and empty(FTSTRESN)
+Outcome:
+  Message: "FTSTRESN is empty although FTSTRESC holds a numeric value; FTSTRESN should\
+    \ store all numeric results, copied in numeric format from FTSTRESC."
+  Message_Folded: "FTSTRESN absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: FTSTRESN is empty although\
+    \ FTSTRESC holds a numeric value; FTSTRESN should store all numeric results, copied\
+    \ in numeric format from FTSTRESC."
+Source:
+  Class: "Findings"
+  Domain: "FT"
+  Variable: "FTSTRESN"
+  Plain_Text: "Where FTSTRESC holds a numeric value, FTSTRESN is populated."
+  Severity: "Warning"
+  Rationale: "The per-domain shape of EG COREJ-SDTM-0846 and RS COREJ-SDTM-2513 (GI-D7;\
+    \ no general entry carries it): a numeric result present only as text is invisible\
+    \ to analysis. Roles: FTSTRESN the SUBJECT, read ungated with Message folded (2-1;\
+    \ Perm, so no Exp reporter backs the fold); FTSTRESC the TRIGGER, gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2966"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2966"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,66 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3029"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when QSTPTNUM is populated and QSTPT is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "QS"
+Requirements:
+  Variables:
+    All:
+    - "QSTPTNUM"
+Check:
+  expression: >-
+    not empty(QSTPTNUM) and empty(QSTPT)
+Outcome:
+  Message: "QSTPTNUM is populated but QSTPT is empty; QSTPTNUM is the numerical version\
+    \ of QSTPT, so a time-point number needs its time-point name."
+  Message_Folded: "QSTPT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: QSTPTNUM is populated but\
+    \ QSTPT is empty; QSTPTNUM is the numerical version of QSTPT, so a time-point\
+    \ number needs its time-point name."
+Source:
+  Class: "Findings"
+  Domain: "QS"
+  Variable: "QSTPT"
+  Plain_Text: "Where QSTPTNUM is populated, QSTPT is populated."
+  Severity: "Error"
+  Rationale: "The per-domain shape of BS COREJ-SDTM-2658 / PC 2688 (A6-R5): QS's own\
+    \ cell defines QSTPTNUM as the numerical version of QSTPT at every version, so\
+    \ a number with no time point is the numeric version of nothing. Only this direction\
+    \ is stated; a QSTPT without its number is not reported (QSTPTNUM is Perm). The\
+    \ general COREJ-SDTM-2263 / 2264 compare the two where both are populated. Roles:\
+    \ QSTPT the SUBJECT, read ungated with Message folded (2-1); QSTPTNUM the TRIGGER,\
+    \ gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3029"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3029"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3029"
+        Version: "1"
+      Version: "1.0"

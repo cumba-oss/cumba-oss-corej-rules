@@ -1,0 +1,53 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2730"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when organism records of one subject that name the same\
+  \ organism carry different MBSPID values."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Overreporting"
+Scope:
+  Domains:
+    Include:
+    - "MB"
+Requirements:
+  Variables:
+    All:
+    - "MBTESTCD:C"
+    - "MBSPID"
+    - "MBSTRESC"
+Check:
+  expression: >-
+    MBTESTCD == "ORGANISM" and not empty(MBSPID) and not empty(MBSTRESC) and upper(MBSTRESC) !=
+    "NO GROWTH" and is_inconsistent_across_dataset(MBSPID, keys=[USUBJID, MBSTRESC])
+Outcome:
+  Message: "MBSPID differs between records of this subject that name the same organism;\
+    \ MBSPID would remain the same each time the same organism is identified in a\
+    \ new specimen."
+Source:
+  Class: "Findings"
+  Domain: "MB"
+  Variable: "MBSPID"
+  Plain_Text: "Within a subject, the organism records (MBTESTCD = \"ORGANISM\") that\
+    \ identify the same organism (MBSTRESC) carry the same MBSPID."
+  Severity: "Warning"
+  Rationale: "The second sentence of MB Assumption 2 (the converse of COREJ-SDTM-2719):\
+    \ the same organism keeps its MBSPID across specimens (the assumption's example:\
+    \ 01 at visit 10 and again at visit 30 for STAPHYLOCOCCUS AUREUS). \"The same\
+    \ organism\" is read from the species name in MBSTRESC, which cannot tell two\
+    \ isolates of one species apart (R-a1 M4), hence Executability. \"NO GROWTH\"\
+    \ identifies no organism and is left out. 3.2 only, as 2719. Roles: MBSPID the\
+    \ SUBJECT, USUBJID and MBSTRESC KEYs, MBTESTCD the TRIGGER; all gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2730"
+        Version: "1"
+      Version: "1.0"

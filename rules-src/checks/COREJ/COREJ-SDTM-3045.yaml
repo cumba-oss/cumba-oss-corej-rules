@@ -1,0 +1,60 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3045"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when RPDY is populated and is not an integer."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RP"
+Requirements:
+  Variables:
+    All:
+    - "RPDY"
+Check:
+  expression: >-
+    not empty(RPDY) and not is_integer(RPDY)
+Outcome:
+  Message: "RPDY is not an integer; the study day is expressed in integer days."
+Source:
+  Class: "Findings"
+  Domain: "RP"
+  Variable: "RPDY"
+  Plain_Text: "A populated RPDY is a whole number of days."
+  Severity: "Error"
+  Rationale: "The half of the study-day constraint that needs no DM, the per-domain\
+    \ shape of VS COREJ-SDTM-0644 / EG 0863 (A6-R2, GI-D7): a fractional study day\
+    \ is wrong whatever the reference. The algorithm half is the general COREJ-SDTM-1502,\
+    \ a different Check that also reaches RP (it fires only where both dates are complete\
+    \ and DM is present, R-c M1). Roles: RPDY the SUBJECT, read by a positive leaf\
+    \ and gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3045"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3045"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3045"
+        Version: "1"
+      Version: "1.0"

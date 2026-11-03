@@ -1,0 +1,48 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2985"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an informational issue when the SC dataset contains a qualifier\
+  \ SC names as generally not used."
+Severity: "Info"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SC"
+Check:
+  expression: >-
+    upper(varname()) in ["SCMODIFY", "SCPOS", "SCBODSYS", "SCORNRLO", "SCORNRHI", "SCSTNRLO",
+    "SCSTNRHI", "SCSTNRC", "SCNRIND", "SCRESCAT", "SCXFN", "SCNAM", "SCLOINC", "SCSPEC", "SCSPCCND",
+    "SCMETHOD", "SCBLFL", "SCLOBXFL", "SCFAST", "SCDRVFL", "SCTOX", "SCTOXGR", "SCSEV"]
+Outcome:
+  Message: "SC contains a qualifier the IG says would not generally be used in SC\
+    \ (one of SCMODIFY, SCPOS, SCBODSYS, SCORNRLO, SCORNRHI, SCSTNRLO, SCSTNRHI, SCSTNRC,\
+    \ SCNRIND, SCRESCAT, SCXFN, SCNAM, SCLOINC, SCSPEC, SCSPCCND, SCMETHOD, SCBLFL,\
+    \ SCLOBXFL, SCFAST, SCDRVFL, SCTOX, SCTOXGR, SCSEV); include it only where the\
+    \ study collected that information."
+Source:
+  Class: "Findings"
+  Domain: "SC"
+  Variable: "every variable of the dataset"
+  Plain_Text: "SC carries none of SCMODIFY, SCPOS, SCBODSYS, SCORNRLO, SCORNRHI, SCSTNRLO,\
+    \ SCSTNRHI, SCSTNRC, SCNRIND, SCRESCAT, SCXFN, SCNAM, SCLOINC, SCSPEC, SCSPCCND,\
+    \ SCMETHOD, SCBLFL, SCLOBXFL, SCFAST, SCDRVFL, SCTOX, SCTOXGR, SCSEV unless the\
+    \ study collected that information."
+  Severity: "Info"
+  Rationale: "The VS COREJ-SDTM-0608 / RS COREJ-SDTM-2518 shape (GI-D7, Q102 (c):\
+    \ a differing list is its own entry). 3.3's list of twenty-three. Roles: the dataset's\
+    \ column list, read by the variable cursor."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2985"
+        Version: "1"
+      Version: "1.0"

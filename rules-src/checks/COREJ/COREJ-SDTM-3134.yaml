@@ -1,0 +1,63 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3134"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when more than one MO record for a subject has the same\
+  \ combination of MOTESTCD, MOCAT, MOSCAT, MOPOS, MOMETHOD, MOANMETH, MOLOC, MOLAT,\
+  \ MODIR, MOPORTOT, VISITNUM, MOTPTREF, MOTPTNUM, MOTPT, MOEVAL and MODRVFL, a variable\
+  \ absent from the dataset being left out of the combination."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MO"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "MOTESTCD"
+    - "VISITNUM"
+Check:
+  expression: >-
+    not is_unique_set([USUBJID, MOTESTCD, MOCAT, MOSCAT, MOPOS, MOMETHOD, MOANMETH, MOLOC, MOLAT,
+    MODIR, MOPORTOT, VISITNUM, MOTPTREF, MOTPTNUM, MOTPT, MOEVAL, MODRVFL])
+Outcome:
+  Message: "More than one MO record for this subject has the same test, location,\
+    \ visit, time point and evaluator; MO holds one record per morphology finding\
+    \ per location per time point per visit per subject."
+Source:
+  Class: "Findings"
+  Domain: "MO"
+  Variable: "MOTESTCD, MOLOC, VISITNUM, MOTPTNUM"
+  Plain_Text: "Two MO records for one subject do not agree on test, category, position,\
+    \ method, analysis method, location (MOLOC, MOLAT, MODIR, MOPORTOT), visit, time\
+    \ point, evaluator and derived flag."
+  Severity: "Error"
+  Rationale: "The structure statement is the dataset's granularity, the per-domain\
+    \ shape of VS COREJ-SDTM-0603 and OE COREJ-SDTM-2842. The key carries every dimension\
+    \ the statement names (finding = test + category, location with its three qualifiers,\
+    \ time point, visit, subject) and every dimension MO's table adds that can tell\
+    \ two findings apart: position, method, analysis method, an evaluator (MOEVAL)\
+    \ and a derived record (MODRVFL). Roles: USUBJID, MOTESTCD (Req) and VISITNUM\
+    \ (Exp) gated KEYs (as 0603); the others unique-set KEYs, an absent one left out."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3134"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3134"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,85 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2517"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when RSEVAL is empty on an RS record that is not a clinical-classification\
+  \ record and whose RSCAT has another record naming an evaluator other than the investigator."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RS"
+Requirements:
+  Variables:
+    All:
+    - "RSEVAL"
+Bindings:
+- name: "$rs_independent_categories"
+  expression: "distinct(RSCAT, filter=(not empty(RSEVAL) and upper(RSEVAL) != \"INVESTIGATOR\"\
+    ))"
+- name: "$cc_test_codes"
+  expression: "ct_class_terms(ct_class=\"Clinical Classification\", ct_role=\"Test\
+    \ Code\")"
+Check:
+  expression: >-
+    empty(RSEVAL) and RSCAT in $rs_independent_categories and RSTESTCD not in $cc_test_codes
+Outcome:
+  Message: "RSEVAL is empty although the RS dataset includes data from an independent\
+    \ assessor; RSEVAL should then be populated on every record, with 'INVESTIGATOR'\
+    \ on the investigator's rows."
+  Message_Folded: "RSEVAL not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: RSEVAL is empty although the RS\
+    \ dataset includes data from an independent assessor; RSEVAL should then be populated\
+    \ on every record, with 'INVESTIGATOR' on the investigator's rows."
+Source:
+  Class: "Findings"
+  Domain: "RS"
+  Variable: "RSEVAL"
+  Plain_Text: "Where an RS record of a criterion or instrument (RSCAT) carries an\
+    \ evaluator other than \"INVESTIGATOR\" in RSEVAL, every RS record of that RSCAT\
+    \ that is not a clinical-classification record has RSEVAL populated."
+  Severity: "Warning"
+  Rationale: "As TU COREJ-SDTM-2508, judged within one criterion or instrument (RSCAT):\
+    \ the independent assessor's data are recognised by a populated RSEVAL other than\
+    \ \"INVESTIGATOR\" (in any letter case) on a record of the same RSCAT, which needs\
+    \ no CT, so a missing codelist never makes the rule stricter. Per version: at\
+    \ 3.4 RSEVAL must not be used on clinical-classification records (QRS assumption\
+    \ 8, COREJ-SDTM-2187), so their RSCAT never has independent-assessor data and\
+    \ they are not judged (the IG's own GCS example, p. 339, beside the RECIST independent\
+    \ assessor of Example 2, is silent); the test-code exclusion (ct_class_terms,\
+    \ empty, never SKIP) removes them as well where the codelist is bound. At 3.3\
+    \ an evaluator on clinical-classification data is allowed (RS assumption 9) and\
+    \ at 3.2 RS has no clinical classifications: both exclusions only narrow the rule\
+    \ there, never stricter. Roles: RSEVAL the SUBJECT and its own trigger through\
+    \ the distinct set, gated (2-2, as 2508); RSCAT an ungated key (an absent RSCAT\
+    \ reads as one category); RSTESTCD (Required) an ungated exemption key."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2517"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2517"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2517"
+        Version: "1"
+      Version: "1.0"

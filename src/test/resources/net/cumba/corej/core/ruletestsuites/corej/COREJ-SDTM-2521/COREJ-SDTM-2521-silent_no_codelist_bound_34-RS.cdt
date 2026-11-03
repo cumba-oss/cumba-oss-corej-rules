@@ -1,0 +1,30 @@
+#!RuleTest
+#test COREJ-SDTM-2521 expect=noViolation domain=RS
+#note "P1 2026-11-03: no CC codelist bound: inert, never stricter (SDTMIG 3.4 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 0
+dataset RS class="FINDINGS" label="Disease Response and Clin Classification"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RSSEQ type=Num
+col RSTESTCD type=Char
+col RSTEST type=Char
+col RSCAT type=Char
+col RSORRES type=Char
+col VISITNUM type=Num
+col RSDTC type=Char
+---
+S1 | RS | S1-01 | 1 | HAMD101 | HAMD1-Depressed Mood | HAMD 17 | 2 | 1 | 2020-01-05
+S1 | RS | S1-01 | 2 | HAMD101 | HAMD1-Depressed Mood | HAMD 17 | 1 | 2 | 2020-02-05
+---
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RFXSTDTC type=Char
+---
+S1 | DM | S1-01 | 2020-01-10
+S1 | DM | S1-02 | 2020-01-10
+---

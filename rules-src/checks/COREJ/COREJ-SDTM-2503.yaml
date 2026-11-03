@@ -1,0 +1,62 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2503"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when TU records with the same TUTESTCD do not all carry\
+  \ the same TUTEST."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TU"
+Requirements:
+  Variables:
+    All:
+    - "TUTEST"
+    - "TUTESTCD"
+Check:
+  expression: >-
+    not empty(TUTESTCD) and is_inconsistent_across_dataset(TUTEST, keys=[TUTESTCD])
+Outcome:
+  Message: "TUTEST differs between TU records that share the same TUTESTCD; TUTESTCD\
+    \ is the short name of the test in TUTEST, so one short name names one test."
+Source:
+  Class: "Findings"
+  Domain: "TU"
+  Variable: "TUTEST"
+  Plain_Text: "TU records that share TUTESTCD carry the same TUTEST."
+  Severity: "Error"
+  Rationale: "One code naming two tests merges two tests under one code. The per-domain\
+    \ shape of EG COREJ-SDTM-0843 (GI-D7; no general entry reaches TU with it). The\
+    \ codelist halves of the row are the general CT entries' (COREJ-SDTM-0112, 0113,\
+    \ 1194, Q102 (a)). Roles: TUTEST the SUBJECT, TUTESTCD the KEY; both Required,\
+    \ gated as the EG instance."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2503"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2503"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2503"
+        Version: "1"
+      Version: "1.0"

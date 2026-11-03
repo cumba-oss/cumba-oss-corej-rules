@@ -1,0 +1,51 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2808"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when CVDY is populated and is not an integer."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CV"
+Requirements:
+  Variables:
+    All:
+    - "CVDY"
+Check:
+  expression: >-
+    not empty(CVDY) and not is_integer(CVDY)
+Outcome:
+  Message: "CVDY is not an integer; the study day is expressed in integer days."
+Source:
+  Class: "Findings"
+  Domain: "CV"
+  Variable: "CVDY"
+  Plain_Text: "A populated CVDY is a whole number of days."
+  Severity: "Error"
+  Rationale: "The half of the study-day constraint that needs no DM, the per-domain\
+    \ shape of VS COREJ-SDTM-0644: a fractional study day is wrong whatever the reference.\
+    \ The algorithm half is the general COREJ-SDTM-1502, a different Check that also\
+    \ reaches CV; a day zero with complete dates is 1502's too (the algorithm never\
+    \ yields 0). Roles: CVDY the SUBJECT, read by a positive leaf and gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2808"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2808"
+        Version: "1"
+      Version: "1.0"

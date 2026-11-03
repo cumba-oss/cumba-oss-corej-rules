@@ -1,0 +1,52 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2655"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when BSORRES is empty or absent on a BS record whose\
+  \ BSSTAT is not 'NOT DONE' and whose BSDRVFL is not 'Y'."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "BS"
+Check:
+  expression: >-
+    empty(BSORRES) and BSSTAT != "NOT DONE" and BSDRVFL != "Y"
+Outcome:
+  Message: "BSORRES is empty on a record whose BSSTAT is not 'NOT DONE' and whose\
+    \ BSDRVFL is not 'Y'; BSORRES should always be populated, except when BSSTAT is\
+    \ 'NOT DONE' or the record is derived."
+  Message_Folded: "BSORRES absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: BSORRES is empty on a record\
+    \ whose BSSTAT is not 'NOT DONE' and whose BSDRVFL is not 'Y'; BSORRES should\
+    \ always be populated, except when BSSTAT is 'NOT DONE' or the record is derived."
+  Keep_Row_Findings:
+  - "BSSTAT"
+  - "BSDRVFL"
+Source:
+  Class: "Findings"
+  Domain: "BS"
+  Variable: "BSORRES"
+  Plain_Text: "BSORRES is populated unless BSSTAT = \"NOT DONE\" or the record is\
+    \ derived (BSDRVFL = \"Y\")."
+  Severity: "Warning"
+  Rationale: "The general sentence names the only two licensed reasons for an empty\
+    \ result. The per-domain shape of EG COREJ-SDTM-0853 and the pilot RS COREJ-SDTM-2514\
+    \ (GI-D7; no general entry carries it). A dataset without BSDRVFL has no derived\
+    \ record, so the exemption reads the absent column as not derived. Roles: BSORRES\
+    \ the SUBJECT, read ungated with Message folded (2-1); BSSTAT and BSDRVFL EXEMPTIONS\
+    \ (verdict 1, Keep row findings)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2655"
+        Version: "1"
+      Version: "1.0"

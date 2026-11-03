@@ -1,0 +1,68 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2994"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when SRORRES is empty or absent on a SR record whose\
+  \ SRSTAT is not 'NOT DONE' and whose SRDRVFL is not 'Y'."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SR"
+Check:
+  expression: >-
+    empty(SRORRES) and SRSTAT != "NOT DONE" and SRDRVFL != "Y"
+Outcome:
+  Message: "SRORRES is empty on a record whose SRSTAT is not 'NOT DONE' and whose\
+    \ SRDRVFL is not 'Y'; SRORRES should always be populated, except when SRSTAT is\
+    \ 'NOT DONE' or the record is derived."
+  Message_Folded: "SRORRES absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: SRORRES is empty on a record\
+    \ whose SRSTAT is not 'NOT DONE' and whose SRDRVFL is not 'Y'; SRORRES should\
+    \ always be populated, except when SRSTAT is 'NOT DONE' or the record is derived."
+  Keep_Row_Findings:
+  - "SRSTAT"
+  - "SRDRVFL"
+Source:
+  Class: "Findings About"
+  Domain: "SR"
+  Variable: "SRORRES"
+  Plain_Text: "SRORRES is populated unless SRSTAT = \"NOT DONE\" or the record is\
+    \ derived (SRDRVFL = \"Y\")."
+  Severity: "Warning"
+  Rationale: "The general sentence names the only two licensed reasons for an empty\
+    \ result. The per-domain shape of EG COREJ-SDTM-0853 and RS COREJ-SDTM-2514 (GI-D7;\
+    \ no general entry carries it). SR's table has no SRDRVFL; a sponsor may add it\
+    \ as a Findings qualifier, and an absent SRDRVFL means no derived record. Roles:\
+    \ SRORRES the SUBJECT, read ungated with Message folded (2-1; Core Exp); SRSTAT\
+    \ and SRDRVFL EXEMPTIONS (verdict 1, Keep row findings)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2994"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2994"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2994"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,48 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2668"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when GFTESTCD or GFTEST contains the record's GFSYM\
+  \ value."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Overreporting"
+Scope:
+  Domains:
+    Include:
+    - "GF"
+Requirements:
+  Variables:
+    All:
+    - "GFSYM"
+Check:
+  expression: >-
+    not empty(GFSYM) and (contains(GFTESTCD, GFSYM, case_sensitive=false) or contains(GFTEST, GFSYM,
+    case_sensitive=false))
+Outcome:
+  Message: "GFTESTCD or GFTEST contains the genomic symbol in GFSYM; genomic names\
+    \ and symbols are represented in GFSYM, and GFTESTCD and GFTEST should not include\
+    \ them."
+Source:
+  Class: "Findings"
+  Domain: "GF"
+  Variable: "GFTESTCD, GFTEST"
+  Plain_Text: "GFTESTCD and GFTEST do not include the genomic symbol the record carries\
+    \ in GFSYM."
+  Severity: "Warning"
+  Rationale: "Assumption 5 puts the locus in GFSYM and keeps the test generic (a test\
+    \ of \"mutation\", not \"EGFR mutation\"). The record's own GFSYM is the only\
+    \ genomic symbol a record carries, so the check reads the test against it. Roles:\
+    \ GFSYM the TRIGGER and needle, gated; GFTESTCD / GFTEST the SUBJECTS (Required)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2668"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,66 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2690"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PC records of one subject with the same PCTPTREF\
+  \ carry different PCRFTDTC values."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PC"
+Requirements:
+  Variables:
+    All:
+    - "PCTPTREF"
+    - "PCRFTDTC"
+Check:
+  expression: >-
+    not empty(PCTPTREF) and not empty(PCRFTDTC) and is_inconsistent_across_dataset(PCRFTDTC,
+    keys=[USUBJID, PCTPTREF])
+Outcome:
+  Message: "PC records of this subject with the same PCTPTREF carry different reference\
+    \ date/times (PCRFTDTC); when PK profiles have different zero times, their PCTPTREF\
+    \ values must be different."
+Source:
+  Class: "Findings"
+  Domain: "PC"
+  Variable: "PCRFTDTC"
+  Plain_Text: "Within a subject, the records that share a PCTPTREF value carry the\
+    \ same PCRFTDTC."
+  Severity: "Error"
+  Rationale: "PCTPTREF names the \"zero\" time of a profile and PCRFTDTC is its date/time\
+    \ (the PCRFTDTC cell: the reference time point described by PCTPTREF). Different\
+    \ zero times must carry different PCTPTREF values, so one value of a subject has\
+    \ one zero time. The sentence stands in the example's preface at every version,\
+    \ as a requirement on PCTPTREF, not as a feature of the example data. Roles: PCRFTDTC\
+    \ the SUBJECT, PCTPTREF and USUBJID the KEYs; both gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2690"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2690"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2690"
+        Version: "1"
+      Version: "1.0"

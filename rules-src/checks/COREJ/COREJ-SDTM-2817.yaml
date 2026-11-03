@@ -1,0 +1,56 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2817"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MK does not contain MKSTAT although MKREASND is\
+  \ populated on at least one record."
+Sensitivity: "Dataset"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MK"
+Requirements:
+  Variables:
+    All:
+    - "MKREASND"
+    None:
+    - "MKSTAT"
+Check:
+  expression: >-
+    not empty(MKREASND)
+Outcome:
+  Message: "MKSTAT is absent from MK although MKREASND is populated on at least one\
+    \ record; MKREASND is used in conjunction with MKSTAT when its value is 'NOT DONE',\
+    \ so MK must carry MKSTAT."
+Source:
+  Class: "Findings"
+  Domain: "MK"
+  Variable: "MKSTAT"
+  Plain_Text: "Where any record's MKREASND is populated, the MK dataset carries MKSTAT."
+  Severity: "Error"
+  Rationale: "The guarded sister of COREJ-SDTM-2816 (R-4.11b (e)), the shape of VS\
+    \ COREJ-SDTM-0622: the parent's SUBJECT leaf is not a live Message_Folded trigger,\
+    \ so the fold cannot express this report. Landing owes the sister's minted-rule-parentage.tsv\
+    \ row (parent COREJ-SDTM-2816) and its SENSITIVITY_OVERRIDES entry (B4)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2817"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2817"
+        Version: "1"
+      Version: "1.0"

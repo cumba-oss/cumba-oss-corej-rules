@@ -1,0 +1,60 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2832"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when NVCAT is 'VISUAL EVOKED POTENTIAL' and NVMETHOD\
+  \ is not 'EEG'."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "NV"
+Requirements:
+  Variables:
+    All:
+    - "NVCAT"
+    - "NVMETHOD:C"
+Check:
+  expression: >-
+    upper(NVCAT) == "VISUAL EVOKED POTENTIAL" and NVMETHOD != "EEG"
+Outcome:
+  Message: "NVMETHOD is not 'EEG' on a visual evoked-potential record (NVCAT = 'VISUAL\
+    \ EVOKED POTENTIAL'); the nature of VEP testing is such that NVMETHOD should be\
+    \ equal to 'EEG'."
+Source:
+  Class: "Findings"
+  Domain: "NV"
+  Variable: "NVMETHOD"
+  Plain_Text: "Where NVCAT is \"VISUAL EVOKED POTENTIAL\", NVMETHOD should be \"EEG\"\
+    ."
+  Severity: "Warning"
+  Rationale: "The IG states the method of a VEP test as a fact of the test (\"the\
+    \ nature of VEP testing is such that\"), not as the example's choice, and in the\
+    \ same sentence names the category that marks the record. A VEP record is recognised\
+    \ by that category. Roles: NVMETHOD the SUBJECT and NVCAT the TRIGGER, both gated\
+    \ (2-2: the sentence presupposes the method is represented; an absent NVMETHOD\
+    \ states no method). NVCAT is sponsor-defined free text, so it is compared upper-cased:\
+    \ \"Visual Evoked Potential\" is the same category (R-a1 L1); NVMETHOD is a CT-coded\
+    \ column and stays a literal comparison."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2832"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2832"
+        Version: "1"
+      Version: "1.0"

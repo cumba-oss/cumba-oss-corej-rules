@@ -1,0 +1,50 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3125"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MLENDY is populated and is not an integer."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ML"
+Requirements:
+  Variables:
+    All:
+    - "MLENDY"
+Check:
+  expression: >-
+    not empty(MLENDY) and not is_integer(MLENDY)
+Outcome:
+  Message: "MLENDY is not an integer; the study day is expressed in integer days."
+Source:
+  Class: "Interventions"
+  Domain: "ML"
+  Variable: "MLENDY"
+  Plain_Text: "A populated MLENDY is a whole number of days."
+  Severity: "Error"
+  Rationale: "The half of the study-day constraint that needs no DM, the per-domain\
+    \ shape of VS COREJ-SDTM-0644: a fractional study day is wrong whatever the reference.\
+    \ The algorithm half is the general COREJ-SDTM-1504, a different Check that also\
+    \ reaches ML. Roles: MLENDY the SUBJECT, read by a positive leaf and gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3125"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3125"
+        Version: "1"
+      Version: "1.0"

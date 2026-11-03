@@ -1,0 +1,36 @@
+#!RuleTest
+#test COREJ-SDTM-2521 expect=noViolation domain=RS
+#note "P1 2026-11-03: silent assessed once (SDTMIG 3.4 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library standard=sdtmig version=3-4
+#library codelist-meta CCCAT ccode=C118971 pref="CDISC Clinical Classification Category Terminology"
+#library codelist-meta HAMD1TC ccode=C100138 pref="CDISC Clinical Classification HAMD 17 Test Code Terminology"
+#library codelist-meta HAMD1TN ccode=C100137 pref="CDISC Clinical Classification HAMD 17 Test Name Terminology"
+#library codelist-terms CCCAT "HAMD 17"
+#library codelist-terms HAMD1TC HAMD101 HAMD102
+#library codelist-terms HAMD1TN "HAMD1-Depressed Mood" "HAMD1-Agitation"
+#expectViolationCount 0
+dataset RS class="FINDINGS" label="Disease Response and Clin Classification"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RSSEQ type=Num
+col RSTESTCD type=Char
+col RSTEST type=Char
+col RSCAT type=Char
+col RSORRES type=Char
+col VISITNUM type=Num
+col RSDTC type=Char
+---
+S1 | RS | S1-01 | 1 | HAMD101 | HAMD1-Depressed Mood | HAMD 17 | 2 | 1 | 2020-01-05
+S1 | RS | S1-02 | 2 | HAMD101 | HAMD1-Depressed Mood | HAMD 17 | 1 | 1 | 2020-01-05
+---
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RFXSTDTC type=Char
+---
+S1 | DM | S1-01 | 2020-01-10
+S1 | DM | S1-02 | 2020-01-10
+---

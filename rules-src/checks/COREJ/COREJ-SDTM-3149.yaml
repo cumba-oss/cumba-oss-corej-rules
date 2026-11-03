@@ -1,0 +1,65 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3149"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when the study submits MO and Procedures (PR) and no\
+  \ RELREC relationship (RELID) joins MO records to PR records."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Overreporting"
+Scope:
+  Domains:
+    Include:
+    - "MO"
+Requirements:
+  Datasets:
+  - "PR"
+  - "RELREC"
+Bindings:
+- name: "$mo_relids"
+  expression: "distinct(RELID, domain=\"RELREC\", filter=(RDOMAIN == \"MO\"))"
+- name: "$pr_relids"
+  expression: "distinct(RELID, domain=\"RELREC\", filter=(RDOMAIN == \"PR\"))"
+Check:
+  expression: >-
+    not shares_elements_with($mo_relids, $pr_relids)
+Outcome:
+  Message: "MO and PR are both submitted but no RELREC relationship links MO records\
+    \ to PR records; when data about a procedure that produced morphology findings\
+    \ is collected, the link between the findings and the procedure should be recorded\
+    \ in RELREC."
+Source:
+  Class: "Findings"
+  Domain: "MO"
+  Variable: "RELREC"
+  Plain_Text: "Where the study submits MO and PR, RELREC holds at least one relationship\
+    \ that joins MO records to PR records."
+  Severity: "Warning"
+  Rationale: "The assumption sends procedure data to PR and the MO↔PR link to RELREC.\
+    \ Which MO record a procedure produced is not in the data (the MO-g1 PART, UNDECIDABLE),\
+    \ so the check is dataset-level: PR submitted beside MO is the evidence that procedure\
+    \ data was collected, and no shared RELID between an MO and a PR relationship\
+    \ means no finding is linked to any procedure. A RELREC row for MO or PR with\
+    \ no USUBJID (a dataset-level link) counts. A study with MO and PR and no RELREC\
+    \ is the presence twin COREJ-SDTM-3150. Roles: RELREC's RDOMAIN and RELID read\
+    \ through distinct (dataset-level OPERANDs); the MO records none."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3149"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3149"
+        Version: "1"
+      Version: "1.0"

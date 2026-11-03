@@ -1,0 +1,47 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2972"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an informational issue when the FT dataset contains a qualifier\
+  \ FT names as generally not used."
+Severity: "Info"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "FT"
+Check:
+  expression: >-
+    upper(varname()) in ["FTPOS", "FTBODSYS", "FTORNRLO", "FTORNRHI", "FTSTNRLO", "FTSTNRHI",
+    "FTNRIND", "FTXFN", "FTLOINC", "FTSPEC", "FTSPCCND", "FTLOC", "FTFAST", "FTTOX", "FTTOXGR",
+    "FTSEV"]
+Outcome:
+  Message: "FT contains a qualifier the IG says would not generally be used in FT\
+    \ (one of FTPOS, FTBODSYS, FTORNRLO, FTORNRHI, FTSTNRLO, FTSTNRHI, FTNRIND, FTXFN,\
+    \ FTLOINC, FTSPEC, FTSPCCND, FTLOC, FTFAST, FTTOX, FTTOXGR, FTSEV); include it\
+    \ only where the study collected that information."
+Source:
+  Class: "Findings"
+  Domain: "FT"
+  Variable: "every variable of the dataset"
+  Plain_Text: "FT carries none of FTPOS, FTBODSYS, FTORNRLO, FTORNRHI, FTSTNRLO, FTSTNRHI,\
+    \ FTNRIND, FTXFN, FTLOINC, FTSPEC, FTSPCCND, FTLOC, FTFAST, FTTOX, FTTOXGR, FTSEV\
+    \ unless the study collected that information."
+  Severity: "Info"
+  Rationale: "The VS COREJ-SDTM-0608 / RS COREJ-SDTM-2518 shape (GI-D7, Q102 (c):\
+    \ a differing list is its own entry). 3.4's QRS list (seventeen names, --STRNC\
+    \ not read, RS C-950): sixteen are flagged. Roles: the dataset's column list,\
+    \ read by the variable cursor."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2972"
+        Version: "1"
+      Version: "1.0"

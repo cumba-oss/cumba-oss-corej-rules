@@ -1,0 +1,58 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2814"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when MKSTRESC holds a numeric value and MKSTRESN is\
+  \ empty or absent."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MK"
+Requirements:
+  Variables:
+    All:
+    - "MKSTRESC"
+Check:
+  expression: >-
+    not empty(MKSTRESC) and is_numeric(MKSTRESC) and empty(MKSTRESN)
+Outcome:
+  Message: "MKSTRESN is empty although MKSTRESC holds a numeric value; numeric results\
+    \ should also be stored in numeric format in MKSTRESN."
+  Message_Folded: "MKSTRESN absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: MKSTRESN is empty although\
+    \ MKSTRESC holds a numeric value; numeric results should also be stored in numeric\
+    \ format in MKSTRESN."
+Source:
+  Class: "Findings"
+  Domain: "MK"
+  Variable: "MKSTRESN"
+  Plain_Text: "Where MKSTRESC holds a numeric value, MKSTRESN should be populated."
+  Severity: "Warning"
+  Rationale: "The per-domain shape of VS COREJ-SDTM-0614 (GI-D7; no general entry\
+    \ exists): analysis reads MKSTRESN, and a numeric result present only as text\
+    \ is invisible to it. The census row's other arm (every finding reaches MKSTRESC)\
+    \ is the general COREJ-SDTM-1532's. Roles: MKSTRESN the SUBJECT, read ungated\
+    \ with Message folded (2-1); MKSTRESC a TRIGGER read by positive leaves, gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2814"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2814"
+        Version: "1"
+      Version: "1.0"

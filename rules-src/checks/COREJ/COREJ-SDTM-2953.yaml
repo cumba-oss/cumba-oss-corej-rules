@@ -1,0 +1,72 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2953"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when QSSTRESC is empty or absent on a QS record whose\
+  \ QSSTRESN is populated or whose QSDRVFL is 'Y'."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "QS"
+Requirements:
+  Variables:
+    All:
+    - "QSSTRESN"
+Check:
+  expression: >-
+    empty(QSSTRESC) and (not empty(QSSTRESN) or QSDRVFL == "Y")
+Outcome:
+  Message: "QSSTRESC is empty although QSSTRESN holds a result or the record is derived\
+    \ (QSDRVFL = 'Y'); QSSTRESN is copied in numeric format from QSSTRESC, and a derived\
+    \ record carries its derived value in QSSTRESC."
+  Message_Folded: "QSSTRESC absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: QSSTRESC is empty although\
+    \ QSSTRESN holds a result or the record is derived (QSDRVFL = 'Y'); QSSTRESN is\
+    \ copied in numeric format from QSSTRESC, and a derived record carries its derived\
+    \ value in QSSTRESC."
+Source:
+  Class: "Findings"
+  Domain: "QS"
+  Variable: "QSSTRESC"
+  Plain_Text: "Where QSSTRESN is populated, or QSDRVFL = \"Y\", QSSTRESC is populated."
+  Severity: "Error"
+  Rationale: "The cells name QSSTRESC as the source of QSSTRESN and as the home of\
+    \ a derived value; a record with either and no QSSTRESC has lost the result every\
+    \ non-numeric consumer reads. The per-domain shape of EG COREJ-SDTM-0845 without\
+    \ its QSORRES trigger, which the general COREJ-SDTM-1532 already carries for QS\
+    \ (Findings, QS not excluded): one finding per record, never two. The converse\
+    \ is not authored: a character result populates QSSTRESC with QSSTRESN empty.\
+    \ Roles: QSSTRESC the SUBJECT, read ungated with Message folded (2-1; Core Exp);\
+    \ QSSTRESN the TRIGGER, gated; QSDRVFL an exemption-free TRIGGER read ungated\
+    \ (an absent QSDRVFL reads empty, never \"Y\": no derived record; the EG 0845\
+    \ J-b form)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2953"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2953"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2953"
+        Version: "1"
+      Version: "1.0"

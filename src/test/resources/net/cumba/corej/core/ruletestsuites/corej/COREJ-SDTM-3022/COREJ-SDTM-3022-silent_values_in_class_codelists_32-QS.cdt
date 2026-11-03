@@ -1,0 +1,24 @@
+#!RuleTest
+#test COREJ-SDTM-3022 expect=noViolation domain=QS
+#note "D-QRS 2026-11-03: silent values in class codelists (SDTMIG 3.2 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library standard=sdtmig version=3-2
+#library codelist-meta QSCAT ccode=C100129 pref="CDISC Questionnaire Category Terminology"
+#library codelist-meta GAD02TC ccode=C900001 pref="CDISC Questionnaire GAD-7 Version 2 Test Code Terminology"
+#library codelist-meta GAD02TN ccode=C900002 pref="CDISC Questionnaire GAD-7 Version 2 Test Name Terminology"
+#library codelist-terms QSCAT "GAD-7 V2" "PHQ-9"
+#library codelist-terms GAD02TC GAD0201 GAD0202
+#library codelist-terms GAD02TN "GAD02-Feeling Nervous" "GAD02-Not Able to Stop Worrying"
+#expectViolationCount 0
+dataset QS class="FINDINGS" label="Questionnaires"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col QSSEQ type=Num
+col QSTESTCD type=Char
+col QSTEST type=Char
+col QSCAT type=Char
+---
+S1 | QS | S1-01 | 1 | GAD0201 | GAD02-Feeling Nervous | GAD-7 V2
+S1 | QS | S1-01 | 2 | GAD0202 | GAD02-Not Able to Stop Worrying | GAD-7 V2
+---

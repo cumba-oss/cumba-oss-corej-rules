@@ -1,0 +1,56 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2957"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an informational issue when the QS dataset contains a qualifier\
+  \ QS names as generally not used."
+Severity: "Info"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "QS"
+Check:
+  expression: >-
+    upper(varname()) in ["QSPOS", "QSBODSYS", "QSORNRLO", "QSORNRHI", "QSSTNRLO", "QSSTNRHI",
+    "QSNRIND", "QSXFN", "QSLOINC", "QSSPEC", "QSSPCCND", "QSLOC", "QSFAST", "QSTOX", "QSTOXGR",
+    "QSSEV"]
+Outcome:
+  Message: "QS contains a qualifier the IG says would not generally be used in QS\
+    \ (one of QSPOS, QSBODSYS, QSORNRLO, QSORNRHI, QSSTNRLO, QSSTNRHI, QSNRIND, QSXFN,\
+    \ QSLOINC, QSSPEC, QSSPCCND, QSLOC, QSFAST, QSTOX, QSTOXGR, QSSEV); include it\
+    \ only where the study collected that information."
+Source:
+  Class: "Findings"
+  Domain: "QS"
+  Variable: "every variable of the dataset"
+  Plain_Text: "QS carries none of QSPOS, QSBODSYS, QSORNRLO, QSORNRHI, QSSTNRLO, QSSTNRHI,\
+    \ QSNRIND, QSXFN, QSLOINC, QSSPEC, QSSPCCND, QSLOC, QSFAST, QSTOX, QSTOXGR, QSSEV\
+    \ unless the study collected that information."
+  Severity: "Info"
+  Rationale: "The VS COREJ-SDTM-0608 / RS COREJ-SDTM-2518 shape (GI-D7, Q102 (c):\
+    \ a differing list is its own entry). The lists of 3.2 and 3.4 are the same seventeen\
+    \ names; --STRNC names no SDTM variable (RS C-950) and is not read as --STNRC,\
+    \ so sixteen are flagged. 3.3's list differs (COREJ-SDTM-2958). Roles: the dataset's\
+    \ column list, read by the variable cursor."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2957"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2957"
+        Version: "1"
+      Version: "1.0"

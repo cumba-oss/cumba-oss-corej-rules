@@ -1,0 +1,48 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2650"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an informational issue when the BS dataset contains a qualifier\
+  \ BS names as generally not used."
+Severity: "Info"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "BS"
+Check:
+  expression: >-
+    upper(varname()) in ["BSPOS", "BSSTNRHI", "BSSTNRC", "BSNRIND", "BSLEAD", "BSCSTATE",
+    "BSACPTFL", "BSFAST", "BSTOX", "BSTOXGR", "BSSEV", "BSDTHREL"]
+Outcome:
+  Message: "BS contains a variable the IG says would not generally be used in BS (one\
+    \ of BSPOS, BSSTNRHI, BSSTNRC, BSNRIND, BSLEAD, BSCSTATE, BSACPTFL, BSFAST, BSTOX,\
+    \ BSTOXGR, BSSEV, BSDTHREL); include it only where the study collected that information."
+Source:
+  Class: "Findings"
+  Domain: "BS"
+  Variable: "every variable of the dataset"
+  Plain_Text: "BS carries none of BSPOS, BSSTNRHI, BSSTNRC, BSNRIND, BSLEAD, BSCSTATE,\
+    \ BSACPTFL, BSFAST, BSTOX, BSTOXGR, BSSEV, BSDTHREL unless the study collected\
+    \ that information."
+  Severity: "Info"
+  Rationale: "The per-domain shape of VS COREJ-SDTM-0608 / 0609 (one finding per present\
+    \ column, R-5.25 reason 2); one entry per value set. Three names on the list,\
+    \ --ORNLO, --ORNHI and --STRNLO, name no SDTM variable (C-955 drafted) and are\
+    \ not read as --ORNRLO / --ORNRHI / --STNRLO (the pilot's --STRNC precedent, C-950);\
+    \ the twelve that name variables are flagged. BSDTHREL is also COREJ-SDTM-1512's\
+    \ (§2.7, ERROR). Roles: the dataset's column list, read by the variable cursor\
+    \ (no record read)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2650"
+        Version: "1"
+      Version: "1.0"

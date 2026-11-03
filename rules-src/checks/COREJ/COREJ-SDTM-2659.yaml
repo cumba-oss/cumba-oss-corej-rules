@@ -1,0 +1,49 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2659"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an informational issue when the GF dataset contains a qualifier\
+  \ GF names as generally not used."
+Severity: "Info"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "GF"
+Check:
+  expression: >-
+    upper(varname()) in ["GFPOS", "GFBODSYS", "GFORNRLO", "GFORNRHI", "GFSTNRLO", "GFSTNRHI",
+    "GFSTNRC", "GFNRIND", "GFCHRON", "GFDISTR", "GFANTREG", "GFLOC", "GFLAT", "GFDIR", "GFPORTOT",
+    "GFLEAD", "GFCSTATE", "GFSPCCND", "GFFAST", "GFTOX", "GFTOXGR", "GFSEV"]
+Outcome:
+  Message: "GF contains a variable the IG says would not generally be used in GF (one\
+    \ of GFPOS, GFBODSYS, GFORNRLO, GFORNRHI, GFSTNRLO, GFSTNRHI, GFSTNRC, GFNRIND,\
+    \ GFCHRON, GFDISTR, GFANTREG, GFLOC, GFLAT, GFDIR, GFPORTOT, GFLEAD, GFCSTATE,\
+    \ GFSPCCND, GFFAST, GFTOX, GFTOXGR, GFSEV); include it only where the study collected\
+    \ that information."
+Source:
+  Class: "Findings"
+  Domain: "GF"
+  Variable: "every variable of the dataset"
+  Plain_Text: "GF carries none of GFPOS, GFBODSYS, GFORNRLO, GFORNRHI, GFSTNRLO, GFSTNRHI,\
+    \ GFSTNRC, GFNRIND, GFCHRON, GFDISTR, GFANTREG, GFLOC, GFLAT, GFDIR, GFPORTOT,\
+    \ GFLEAD, GFCSTATE, GFSPCCND, GFFAST, GFTOX, GFTOXGR, GFSEV unless the study collected\
+    \ that information."
+  Severity: "Info"
+  Rationale: "The per-domain shape of VS COREJ-SDTM-0608 / 0609 (one finding per present\
+    \ column, R-5.25 reason 2); one entry per value set. ORNRHI is printed without\
+    \ its two dashes and is read as --ORNRHI (a print slip, not a different name).\
+    \ Roles: the dataset's column list, read by the variable cursor (no record read)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2659"
+        Version: "1"
+      Version: "1.0"

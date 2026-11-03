@@ -1,0 +1,56 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2861"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when REDRVFL is 'Y' and RESTRESC is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RE"
+Requirements:
+  Variables:
+    All:
+    - "REDRVFL:C"
+Check:
+  expression: >-
+    REDRVFL == "Y" and empty(RESTRESC)
+Outcome:
+  Message: "REDRVFL is 'Y' but RESTRESC is empty; a derived record may leave REORRES\
+    \ empty only with RESTRESC holding the derived value."
+  Message_Folded: "RESTRESC absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: REDRVFL is 'Y' but\
+    \ RESTRESC is empty; a derived record may leave REORRES empty only with RESTRESC\
+    \ holding the derived value."
+Source:
+  Class: "Findings"
+  Domain: "RE"
+  Variable: "RESTRESC"
+  Plain_Text: "A derived record (REDRVFL = \"Y\") carries its derived value in RESTRESC."
+  Severity: "Error"
+  Rationale: "The per-domain shape of VS COREJ-SDTM-0628: the sentence licenses an\
+    \ empty REORRES on condition that the derived value is in RESTRESC, and a derived\
+    \ record empty in both has no result at all (COREJ-SDTM-2858 exempts it). Roles:\
+    \ RESTRESC the SUBJECT, read ungated with Message folded (2-1); REDRVFL the TRIGGER,\
+    \ gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2861"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2861"
+        Version: "1"
+      Version: "1.0"

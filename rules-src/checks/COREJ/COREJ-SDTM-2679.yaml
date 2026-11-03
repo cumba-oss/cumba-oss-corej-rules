@@ -1,0 +1,41 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2679"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when MIBLFL is populated with a value other than 'Y'."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MI"
+Check:
+  expression: >-
+    upper(varname()) in ["MIBLFL"] and not empty(value()) and value() != "Y"
+Outcome:
+  Message: "MIBLFL holds a value other than 'Y'; the MI table says the value should\
+    \ be 'Y' or empty."
+Source:
+  Class: "Findings"
+  Domain: "MI"
+  Variable: "MIBLFL"
+  Plain_Text: "MIBLFL holds \"Y\" or nothing."
+  Severity: "Warning"
+  Rationale: "The SDTMIG 3.2 leg the general entry COREJ-SDTM-2266 does not bind (A2-D1):\
+    \ 2266 binds 3.3 and 3.4 only, and the MI 3.2 table states the value set in its\
+    \ own cell. The cell narrows the (NY) codelist to one value, so \"N\" is the case\
+    \ this rule exists for. One entry over the flags, dispatched on the variable name\
+    \ as 2266. Roles: the flag columns, read by the variable cursor."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2679"
+        Version: "1"
+      Version: "1.0"

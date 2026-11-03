@@ -1,0 +1,49 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2731"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when GFTPTNUM is populated and GFTPT is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "GF"
+Requirements:
+  Variables:
+    All:
+    - "GFTPTNUM"
+Check:
+  expression: >-
+    not empty(GFTPTNUM) and empty(GFTPT)
+Outcome:
+  Message: "GFTPTNUM is populated but GFTPT is empty; GFTPTNUM is the numerical version\
+    \ of GFTPT, so a time-point number needs its time-point name."
+  Message_Folded: "GFTPT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: GFTPTNUM is populated but\
+    \ GFTPT is empty; GFTPTNUM is the numerical version of GFTPT, so a time-point\
+    \ number needs its time-point name."
+Source:
+  Class: "Findings"
+  Domain: "GF"
+  Variable: "GFTPT"
+  Plain_Text: "Where GFTPTNUM is populated, GFTPT is populated."
+  Severity: "Error"
+  Rationale: "The cell defines GFTPTNUM as the numerical version of GFTPT: a number\
+    \ with no time point is the numeric version of nothing. Only this direction is\
+    \ stated; a GFTPT without its number is not reported (GFTPTNUM is Perm). The general\
+    \ COREJ-SDTM-2263 / 2264 compare the two where both are populated. Authored per\
+    \ domain under A6-R5 (O-956 struck). Roles: GFTPT the SUBJECT, read ungated with\
+    \ Message folded (2-1); GFTPTNUM the TRIGGER, gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2731"
+        Version: "1"
+      Version: "1.0"

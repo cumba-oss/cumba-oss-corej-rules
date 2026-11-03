@@ -1,0 +1,65 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3129"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MIDS is populated on an ML record and no Subject\
+  \ Disease Milestones (SM) record of the same subject has that MIDS."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ML"
+Requirements:
+  Variables:
+    All:
+    - "MIDS"
+    - "USUBJID"
+    - "SM.USUBJID"
+    - "SM.MIDS"
+  Datasets:
+  - "SM"
+Bindings:
+- name: "$sm_mids"
+  expression: "distinct([USUBJID, MIDS], domain=\"SM\")"
+Check:
+  expression: >-
+    not empty(MIDS) and tuple(USUBJID, MIDS) not in $sm_mids
+Outcome:
+  Message: "MIDS names no disease milestone of this subject in SM; MIDS holds the\
+    \ name of a disease milestone for this subject, and the subject's disease milestones\
+    \ are summarized in SM."
+Source:
+  Class: "Interventions"
+  Domain: "ML"
+  Variable: "MIDS"
+  Plain_Text: "A populated MIDS on an ML record is the MIDS of an SM record of the\
+    \ same subject."
+  Severity: "Error"
+  Rationale: "MIDS anchors the meal to a disease milestone of this subject, and the\
+    \ occurrences of a subject's milestones are SM's; a MIDS with no SM record of\
+    \ the subject anchors the meal to nothing. The lookup is per subject: instance\
+    \ names such as HYPO1 repeat across subjects. A study with MIDS and no SM is the\
+    \ presence twin COREJ-SDTM-3130. Roles: MIDS the SUBJECT, read by a positive leaf\
+    \ and gated (2-2: an absent MIDS anchors nothing); USUBJID the KEY; the SM columns\
+    \ the OPERAND set, gated with Datasets: [SM]."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3129"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3129"
+        Version: "1"
+      Version: "1.0"

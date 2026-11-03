@@ -1,0 +1,61 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3050"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when URTPTNUM is populated and URTPT is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "UR"
+Requirements:
+  Variables:
+    All:
+    - "URTPTNUM"
+Check:
+  expression: >-
+    not empty(URTPTNUM) and empty(URTPT)
+Outcome:
+  Message: "URTPTNUM is populated but URTPT is empty; URTPTNUM is the numeric version\
+    \ of the planned time point, so a time-point number needs its time-point name."
+  Message_Folded: "URTPT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: URTPTNUM is populated but\
+    \ URTPT is empty; URTPTNUM is the numeric version of the planned time point, so\
+    \ a time-point number needs its time-point name."
+Source:
+  Class: "Findings"
+  Domain: "UR"
+  Variable: "URTPT"
+  Plain_Text: "Where URTPTNUM is populated, URTPT is populated."
+  Severity: "Error"
+  Rationale: "The cell defines URTPTNUM as the numeric version of the planned time\
+    \ point, and the planned time point is what URTPT holds (URTPT is the domain's\
+    \ Planned Time Point Name; A6-R15: both cell wordings, \"Numerical version of\
+    \ --TPT\" and \"Numeric version of planned time point used in sorting\", state\
+    \ --TPTNUM as the numeric version of --TPT): a number with no time point is the\
+    \ numeric version of nothing. Only this direction is stated; a URTPT without its\
+    \ number is not reported (URTPTNUM is Perm). The per-domain shape of BS COREJ-SDTM-2658\
+    \ / RS 2534 (A6-R15, GI-D7); the general COREJ-SDTM-2263 / 2264 compare the two\
+    \ where both are populated. UR exists at 3.3 and 3.4 only. Roles: URTPT the SUBJECT,\
+    \ read ungated with Message folded (2-1); URTPTNUM the TRIGGER, gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3050"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3050"
+        Version: "1"
+      Version: "1.0"

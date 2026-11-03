@@ -1,0 +1,66 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2674"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when MISTRESC holds a numeric value and MISTRESN is\
+  \ empty or absent."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MI"
+Requirements:
+  Variables:
+    All:
+    - "MISTRESC"
+Check:
+  expression: >-
+    not empty(MISTRESC) and is_numeric(MISTRESC) and empty(MISTRESN)
+Outcome:
+  Message: "MISTRESN is empty although MISTRESC holds a numeric value; numeric results\
+    \ should also be stored in numeric format in MISTRESN."
+  Message_Folded: "MISTRESN absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: MISTRESN is empty although\
+    \ MISTRESC holds a numeric value; numeric results should also be stored in numeric\
+    \ format in MISTRESN."
+Source:
+  Class: "Findings"
+  Domain: "MI"
+  Variable: "MISTRESN"
+  Plain_Text: "Where MISTRESC holds a numeric value, MISTRESN is populated."
+  Severity: "Warning"
+  Rationale: "The per-domain shape of EG COREJ-SDTM-0846 and pilot RS 2513: a numeric\
+    \ result present only as text is invisible to analysis. A censored value (\"<0.1\"\
+    ) is not numeric and is not reported (§4.5.1 keeps it in --STRESC with --STRESN\
+    \ empty). Roles: MISTRESN the SUBJECT, read ungated with Message folded (2-1);\
+    \ MISTRESC the TRIGGER, gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2674"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2674"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2674"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,63 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2864"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when RESTREFC is populated, REORREF is empty or absent,\
+  \ and REDRVFL is not 'Y'."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RE"
+Requirements:
+  Variables:
+    All:
+    - "RESTREFC"
+Check:
+  expression: >-
+    not empty(RESTREFC) and empty(REORREF) and REDRVFL != "Y"
+Outcome:
+  Message: "RESTREFC is populated but REORREF is empty on a record that is not derived;\
+    \ RESTREFC is the reference value copied or derived from REORREF in a standard\
+    \ format."
+  Message_Folded: "REORREF absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: RESTREFC is populated but\
+    \ REORREF is empty on a record that is not derived; RESTREFC is the reference\
+    \ value copied or derived from REORREF in a standard format."
+  Keep_Row_Findings:
+  - "REDRVFL"
+Source:
+  Class: "Findings"
+  Domain: "RE"
+  Variable: "REORREF"
+  Plain_Text: "Where RESTREFC is populated on a record that is not derived, REORREF\
+    \ is populated."
+  Severity: "Error"
+  Rationale: "A standard reference copied or derived from an original reference that\
+    \ is not there has no source. The other direction (REORREF populated, RESTREFC\
+    \ empty) is the general COREJ-SDTM-2185's, a different Check binding Findings\
+    \ at 3.3 and 3.4. A derived record is exempt, as §4.5.1.1 exempts it from the\
+    \ original result: the distinction between original and standard values does not\
+    \ apply to it. Roles: REORREF the SUBJECT, read ungated with Message folded (2-1);\
+    \ RESTREFC the TRIGGER, gated; REDRVFL an EXEMPTION (verdict 1)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2864"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2864"
+        Version: "1"
+      Version: "1.0"

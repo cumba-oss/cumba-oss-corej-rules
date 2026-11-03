@@ -1,0 +1,60 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3144"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MOLAT is populated and MOLOC is empty or absent\
+  \ and no specimen is given in MOSPEC."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MO"
+Requirements:
+  Variables:
+    All:
+    - "MOLAT"
+Check:
+  expression: >-
+    not empty(MOLAT) and empty(MOLOC) and empty(MOSPEC)
+Outcome:
+  Message: "MOLAT is populated but neither MOLOC nor MOSPEC is; MOLAT qualifies the\
+    \ laterality of a location or specimen, so a location or a specimen must be present\
+    \ for it to qualify."
+  Message_Folded: "MOLOC absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: MOLAT is populated but\
+    \ neither MOLOC nor MOSPEC is; MOLAT qualifies the laterality of a location or\
+    \ specimen, so a location or a specimen must be present for it to qualify."
+  Keep_Row_Findings:
+  - "MOSPEC"
+Source:
+  Class: "Findings"
+  Domain: "MO"
+  Variable: "MOLOC"
+  Plain_Text: "Where MOLAT is populated, MOLOC (or a specimen in MOSPEC) is populated."
+  Severity: "Error"
+  Rationale: "A laterality of nothing qualifies nothing (Q80). The per-domain shape\
+    \ of VS COREJ-SDTM-0631; the census row's --DIR and --PORTOT arms are the general\
+    \ COREJ-SDTM-2197 and COREJ-SDTM-1540 (Findings, MO not excluded, 3.2–3.4), and\
+    \ no general --LAT entry exists. Roles: MOLOC the SUBJECT, read ungated with Message\
+    \ folded (2-1); MOLAT the TRIGGER, gated; MOSPEC an EXEMPTION (verdict 1)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3144"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3144"
+        Version: "1"
+      Version: "1.0"

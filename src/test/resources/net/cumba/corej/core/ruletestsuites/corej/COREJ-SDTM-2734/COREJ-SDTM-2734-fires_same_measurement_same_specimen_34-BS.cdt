@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-2734 expect=violation domain=BS
+#note "D-SPEC 2026-11-03: R-c2 W1: two VOLUME records for one biospecimen (SDTMIG 3.4 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset BS class="FINDINGS" label="Biospecimen Findings"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col BSSEQ type=Num
+col BSREFID type=Char
+col BSTESTCD type=Char
+col BSTEST type=Char
+col BSORRES type=Char
+---
+S1 | BS | S1-01 | 1 | SP01 | VOLUME | Volume | 5
+S1 | BS | S1-01 | 2 | SP01 | VOLUME | Volume | 6
+S1 | BS | S1-01 | 3 | SP01 | RIN | RNA Integrity Number | 8
+---

@@ -1,0 +1,61 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2717"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MBTESTCD is 'MCORGIDN' and MBORRES is populated\
+  \ with a value that is not a term of the Microorganism codelist."
+Executability: "Partially Executable - Possible Overreporting"
+Scope:
+  Domains:
+    Include:
+    - "MB"
+Requirements:
+  Variables:
+    All:
+    - "MBTESTCD:C"
+    - "MBORRES"
+Bindings:
+- name: "$microorg"
+  expression: "codelist_terms(codelists=[\"MICROORG\"], level=\"term\", returntype=\"\
+    value\")"
+Check:
+  expression: >-
+    MBTESTCD == "MCORGIDN" and not empty(MBORRES) and MBORRES not in $microorg
+Outcome:
+  Message: "MBORRES on a non-targeted identification record (MBTESTCD = 'MCORGIDN')\
+    \ is not a term of the Microorganism codelist (C85491); in this scenario MBORRES\
+    \ is populated with values from that codelist."
+Source:
+  Class: "Findings"
+  Domain: "MB"
+  Variable: "MBORRES"
+  Plain_Text: "On a non-targeted identification record (MBTESTCD = \"MCORGIDN\"),\
+    \ a populated MBORRES is a term of the Microorganism codelist (C85491)."
+  Severity: "Error"
+  Rationale: "A value-level codelist binding the specification table cannot carry\
+    \ (MBORRES has no codelist of its own): the assumption names the test code that\
+    \ selects it. codelist_terms SKIPs where the bound CT lacks MICROORG, so the rule\
+    \ is never stricter without the CT (feedback_bound_ct_only). 3.2 has no MCORGIDN\
+    \ (its organism test is ORGANISM), so no 3.2 leg. Roles: MBORRES the SUBJECT,\
+    \ gated; MBTESTCD the TRIGGER, gated (:C)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2717"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2717"
+        Version: "1"
+      Version: "1.0"

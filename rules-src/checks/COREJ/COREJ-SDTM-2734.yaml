@@ -1,0 +1,51 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2734"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when more than one BS record for a subject has the same\
+  \ populated BSREFID and the same BSTESTCD."
+Executability: "Partially Executable - Possible Overreporting"
+Scope:
+  Domains:
+    Include:
+    - "BS"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "BSREFID"
+    - "BSTESTCD"
+Check:
+  expression: >-
+    not empty(BSREFID) and not is_unique_set([USUBJID, BSREFID, BSTESTCD])
+Outcome:
+  Message: "More than one BS record for this subject has the same BSREFID and BSTESTCD;\
+    \ BS holds one record per measurement per biospecimen identifier per subject."
+Source:
+  Class: "Findings"
+  Domain: "BS"
+  Variable: "BSREFID, BSTESTCD"
+  Plain_Text: "Two BS records of one subject with the same biospecimen identifier\
+    \ (BSREFID, populated) do not carry the same measurement (BSTESTCD)."
+  Severity: "Error"
+  Rationale: "The structure statement is the dataset's granularity, the per-domain\
+    \ shape of VS COREJ-SDTM-0603 (house readings: SC 2988, OE 2842, RE 2860, MO 3134):\
+    \ it names three dimensions, the measurement (BSTESTCD, as 0603 reads \"vital\
+    \ sign measurement\"), the biospecimen identifier (BSREFID) and the subject. BS\
+    \ Example 1 (p. 199:5–36) agrees: four tests on one BSREFID, each its own BSTESTCD.\
+    \ A record with no BSREFID names no biospecimen and is not judged (only narrows).\
+    \ BS exists at 3.4 only. Roles: USUBJID (Req), BSTESTCD (Req) and BSREFID (Exp)\
+    \ gated unique-set KEYs; BSREFID also read by a positive leaf."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2734"
+        Version: "1"
+      Version: "1.0"

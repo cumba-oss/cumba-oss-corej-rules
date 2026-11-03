@@ -1,0 +1,65 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2688"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PCTPTNUM is populated and PCTPT is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PC"
+Requirements:
+  Variables:
+    All:
+    - "PCTPTNUM"
+Check:
+  expression: >-
+    not empty(PCTPTNUM) and empty(PCTPT)
+Outcome:
+  Message: "PCTPTNUM is populated but PCTPT is empty; PCTPTNUM is the numerical version\
+    \ of PCTPT, so a time-point number needs its time-point name."
+  Message_Folded: "PCTPT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: PCTPTNUM is populated but\
+    \ PCTPT is empty; PCTPTNUM is the numerical version of PCTPT, so a time-point\
+    \ number needs its time-point name."
+Source:
+  Class: "Findings"
+  Domain: "PC"
+  Variable: "PCTPT"
+  Plain_Text: "Where PCTPTNUM is populated, PCTPT is populated."
+  Severity: "Error"
+  Rationale: "The cell defines PCTPTNUM as the numerical version of PCTPT: a number\
+    \ with no time point is the numeric version of nothing. Only this direction is\
+    \ stated; a PCTPT without its number is not reported (PCTPTNUM is Perm). The general\
+    \ COREJ-SDTM-2263 / 2264 compare the two where both are populated. Authored per\
+    \ domain under A6-R5 (O-956 struck). Roles: PCTPT the SUBJECT, read ungated with\
+    \ Message folded (2-1); PCTPTNUM the TRIGGER, gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2688"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2688"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2688"
+        Version: "1"
+      Version: "1.0"

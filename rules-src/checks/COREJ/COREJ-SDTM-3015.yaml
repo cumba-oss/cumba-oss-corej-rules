@@ -1,0 +1,64 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3015"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when RPREASND is populated and RPSTAT is empty, absent\
+  \ or not 'NOT DONE'."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RP"
+Requirements:
+  Variables:
+    All:
+    - "RPREASND"
+Check:
+  expression: >-
+    not empty(RPREASND) and (empty(RPSTAT) or RPSTAT != "NOT DONE")
+Outcome:
+  Message: "RPREASND is populated but RPSTAT is not 'NOT DONE'; RPREASND is used in\
+    \ conjunction with RPSTAT when its value is 'NOT DONE'."
+  Message_Folded: "RPSTAT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: RPREASND is populated but\
+    \ RPSTAT is not 'NOT DONE'; RPREASND is used in conjunction with RPSTAT when its\
+    \ value is 'NOT DONE'."
+Source:
+  Class: "Findings"
+  Domain: "RP"
+  Variable: "RPSTAT"
+  Plain_Text: "Where RPREASND is populated, RPSTAT = \"NOT DONE\"."
+  Severity: "Error"
+  Rationale: "A reason for not doing a test on a record that is not marked not done\
+    \ contradicts itself. The RS COREJ-SDTM-2515 shape: an absent RPSTAT folds to\
+    \ one dataset finding, no guarded sister. Roles: RPSTAT the SUBJECT, read ungated\
+    \ with Message folded (2-1); RPREASND the TRIGGER, gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3015"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3015"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3015"
+        Version: "1"
+      Version: "1.0"

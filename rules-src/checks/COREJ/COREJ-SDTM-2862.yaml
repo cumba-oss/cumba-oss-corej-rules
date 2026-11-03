@@ -1,0 +1,56 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2862"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when REORREF is populated and REORRES is populated but\
+  \ is not a numeric value."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RE"
+Requirements:
+  Variables:
+    All:
+    - "REORREF"
+    - "REORRES:C"
+Check:
+  expression: >-
+    not empty(REORREF) and not empty(REORRES) and REORRES !~ /^(<|>|< |>
+    )?(-?((\\d+(\\.\\d+)?)|(\\.\\d+)))$/
+Outcome:
+  Message: "REORREF is populated although REORRES is not a continuous result; the\
+    \ reference result should be collected only for continuous results."
+Source:
+  Class: "Findings"
+  Domain: "RE"
+  Variable: "REORREF"
+  Plain_Text: "REORREF is populated only on a record whose REORRES is a continuous\
+    \ (numeric) result."
+  Severity: "Warning"
+  Rationale: "The cell restricts the reference result to continuous measurements.\
+    \ The shape of LB COREJ-SDTM-0717 (the same pattern, a leading < or > still continuous).\
+    \ A record with no result is not judged here. Roles: REORREF the SUBJECT and REORRES\
+    \ a TRIGGER, both read by positive leaves and gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2862"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2862"
+        Version: "1"
+      Version: "1.0"

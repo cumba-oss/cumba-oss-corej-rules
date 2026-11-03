@@ -1,0 +1,60 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3114"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when DD records with the same DDTEST do not all carry\
+  \ the same DDTESTCD."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DD"
+Requirements:
+  Variables:
+    All:
+    - "DDTESTCD"
+    - "DDTEST"
+Check:
+  expression: >-
+    not empty(DDTEST) and is_inconsistent_across_dataset(DDTESTCD, keys=[DDTEST])
+Outcome:
+  Message: "DDTESTCD differs between DD records that share the same DDTEST; DDTESTCD\
+    \ is the short name of the test in DDTEST, so one test has one short name."
+Source:
+  Class: "Findings"
+  Domain: "DD"
+  Variable: "DDTESTCD"
+  Plain_Text: "DD records that share DDTEST carry the same DDTESTCD."
+  Severity: "Error"
+  Rationale: "The other direction of COREJ-SDTM-3113: one test coded two ways splits\
+    \ one test in two; EG COREJ-SDTM-0844 is the same shape. Roles: DDTESTCD the SUBJECT,\
+    \ DDTEST the KEY; both gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3114"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3114"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3114"
+        Version: "1"
+      Version: "1.0"

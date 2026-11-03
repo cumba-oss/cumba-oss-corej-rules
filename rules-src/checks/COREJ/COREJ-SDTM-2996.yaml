@@ -1,0 +1,63 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2996"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when SRORRESU is populated and SRORRES is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SR"
+Requirements:
+  Variables:
+    All:
+    - "SRORRESU"
+Check:
+  expression: >-
+    not empty(SRORRESU) and empty(SRORRES)
+Outcome:
+  Message: "SRORRES is empty although SRORRESU is populated; SRORRESU is the unit\
+    \ for SRORRES, so a unit needs a result."
+  Message_Folded: "SRORRES absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: SRORRES is empty although\
+    \ SRORRESU is populated; SRORRESU is the unit for SRORRES, so a unit needs a result."
+Source:
+  Class: "Findings About"
+  Domain: "SR"
+  Variable: "SRORRES"
+  Plain_Text: "Where SRORRESU is populated, SRORRES is populated."
+  Severity: "Error"
+  Rationale: "A unit of no result qualifies nothing. The per-domain shape of EG COREJ-SDTM-0848\
+    \ and RS COREJ-SDTM-2525 (GI-D7): the standard-unit arm is COREJ-SDTM-1534's,\
+    \ which reaches SR (Findings, SR not excluded), and no general entry carries the\
+    \ original-unit arm. Roles: SRORRES the SUBJECT, read ungated with Message folded\
+    \ (2-1; Core Exp); SRORRESU the TRIGGER, gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2996"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2996"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2996"
+        Version: "1"
+      Version: "1.0"

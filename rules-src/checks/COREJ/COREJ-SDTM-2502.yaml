@@ -1,0 +1,77 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2502"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a TU record has TUORRES equal to 'NEW' and no TR\
+  \ record of the same subject has its TULNKID in TRLNKID."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TU"
+Requirements:
+  Variables:
+    All:
+    - "TUORRES:C"
+    - "TULNKID"
+    - "USUBJID"
+    - "TR.USUBJID"
+    - "TR.TRLNKID"
+  Datasets:
+  - "TR"
+Bindings:
+- name: "$tr_lnkid"
+  expression: "distinct(TRLNKID, domain=\"TR\", group=[USUBJID])"
+Check:
+  expression: >-
+    TUORRES == "NEW" and not empty(TULNKID) and TULNKID not in $tr_lnkid
+Outcome:
+  Message: "This new tumor (TUORRES = 'NEW') has no TR record with TRLNKID equal to\
+    \ its TULNKID; when a new tumor is identified, a record must be included in both\
+    \ TU and TR."
+Source:
+  Class: "Findings"
+  Domain: "TU"
+  Variable: "TULNKID"
+  Plain_Text: "A TU record identifying a new tumor (TUORRES = \"NEW\") whose TULNKID\
+    \ is populated has at least one TR record of the same subject with that value\
+    \ in TRLNKID."
+  Severity: "Error"
+  Rationale: "The TU record is the one that is wrong here: a new tumor is a sign of\
+    \ progression, and with no TR record the response derivation never sees it. The\
+    \ new tumor is recognised by TUORRES = \"NEW\", the value every version's assumption\
+    \ names for it (3.4 p. 348:14). The 3.3 minted candidate (R33-TU-001) adds the\
+    \ minimum TR record (TRTESTCD = \"TUMSTATE\", TRORRES = \"PRESENT\"); that sentence\
+    \ says would contain, a description of the minimum, so only the record's existence\
+    \ is checked. Roles: TUORRES the TRIGGER (positive leaf, gated, :C); TULNKID the\
+    \ KEY of the lookup (positive leaf, gated, 2-2); the TR columns the OPERAND set,\
+    \ gated with Datasets: [TR]."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2502"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2502"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2502"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,59 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2967"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when FTSTRESC is empty or absent on a FT record whose\
+  \ FTSTRESN is populated."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "FT"
+Requirements:
+  Variables:
+    All:
+    - "FTSTRESN"
+Check:
+  expression: >-
+    empty(FTSTRESC) and not empty(FTSTRESN)
+Outcome:
+  Message: "FTSTRESC is empty although FTSTRESN holds a result; FTSTRESN is copied\
+    \ in numeric format from FTSTRESC, so the character result must be there too."
+  Message_Folded: "FTSTRESC absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: FTSTRESC is empty although\
+    \ FTSTRESN holds a result; FTSTRESN is copied in numeric format from FTSTRESC,\
+    \ so the character result must be there too."
+Source:
+  Class: "Findings"
+  Domain: "FT"
+  Variable: "FTSTRESC"
+  Plain_Text: "Where FTSTRESN is populated, FTSTRESC is populated."
+  Severity: "Error"
+  Rationale: "The cells name FTSTRESC as the source of FTSTRESN; a record with either\
+    \ and no FTSTRESC has lost the result every non-numeric consumer reads. The per-domain\
+    \ shape of EG COREJ-SDTM-0845 without its FTORRES trigger, which the general COREJ-SDTM-1532\
+    \ already carries for FT (Findings, FT not excluded): one finding per record,\
+    \ never two. The converse is not authored: a character result populates FTSTRESC\
+    \ with FTSTRESN empty. Roles: FTSTRESC the SUBJECT, read ungated with Message\
+    \ folded (2-1; Core Exp); FTSTRESN the TRIGGER, gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2967"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2967"
+        Version: "1"
+      Version: "1.0"

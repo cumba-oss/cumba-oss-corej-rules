@@ -1,0 +1,55 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2997"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an informational issue when the SR dataset contains a qualifier\
+  \ SR names as generally not used."
+Severity: "Info"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SR"
+Check:
+  expression: >-
+    upper(varname()) in ["SRPOS", "SRBODSYS", "SRORNRLO", "SRORNRHI", "SRSTNRLO", "SRSTNRHI",
+    "SRNRIND", "SRRESCAT", "SRXFN", "SRLOINC", "SRSPCCND", "SRFAST", "SRTOX", "SRTOXGR", "SRSEV"]
+Outcome:
+  Message: "SR contains a qualifier the IG says would not generally be used in SR\
+    \ (one of SRPOS, SRBODSYS, SRORNRLO, SRORNRHI, SRSTNRLO, SRSTNRHI, SRNRIND, SRRESCAT,\
+    \ SRXFN, SRLOINC, SRSPCCND, SRFAST, SRTOX, SRTOXGR, SRSEV); include it only where\
+    \ the study collected that information."
+Source:
+  Class: "Findings About"
+  Domain: "SR"
+  Variable: "every variable of the dataset"
+  Plain_Text: "SR carries none of SRPOS, SRBODSYS, SRORNRLO, SRORNRHI, SRSTNRLO, SRSTNRHI,\
+    \ SRNRIND, SRRESCAT, SRXFN, SRLOINC, SRSPCCND, SRFAST, SRTOX, SRTOXGR, SRSEV unless\
+    \ the study collected that information."
+  Severity: "Info"
+  Rationale: "The VS COREJ-SDTM-0608 / RS COREJ-SDTM-2518 shape (GI-D7, Q102 (c):\
+    \ a differing list is its own entry). The 3.2 and 3.3 lists are the same sixteen\
+    \ names; --STRNC names no SDTM variable (RS C-950), so fifteen are flagged. 3.4\
+    \ spells --STNRC (COREJ-SDTM-2998). Roles: the dataset's column list, read by\
+    \ the variable cursor."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2997"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2997"
+        Version: "1"
+      Version: "1.0"

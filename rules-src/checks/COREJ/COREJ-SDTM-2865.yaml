@@ -1,0 +1,66 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2865"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when REORREF holds a numeric value, REORRESU is empty,\
+  \ and the same test carries a unit in REORRESU on another record."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RE"
+Requirements:
+  Variables:
+    All:
+    - "REORREF"
+    - "REORRESU"
+    - "RETESTCD"
+Bindings:
+- name: "$units_for_test"
+  expression: "record_count(group=[RETESTCD], filter=(not empty(REORRESU)))"
+Check:
+  expression: >-
+    not empty(REORREF) and is_numeric(REORREF) and empty(REORRESU) and $units_for_test >= 1
+Outcome:
+  Message: "REORRESU is empty although REORREF holds a numeric value and the same\
+    \ test (RETESTCD) carries a unit in REORRESU on another record; REORRESU is the\
+    \ unit for REORRES and REORREF."
+  Message_Folded: "REORRESU not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: REORRESU is empty although REORREF\
+    \ holds a numeric value and the same test (RETESTCD) carries a unit in REORRESU\
+    \ on another record; REORRESU is the unit for REORRES and REORREF."
+Source:
+  Class: "Findings"
+  Domain: "RE"
+  Variable: "REORRESU"
+  Plain_Text: "Where REORREF holds a numeric value and the test carries a unit in\
+    \ REORRESU on some record, REORRESU is populated."
+  Severity: "Warning"
+  Rationale: "The reference-result arm of the general COREJ-SDTM-2292 (which reaches\
+    \ RE for REORRES): REORRESU is the unit of both columns, so a numeric reference\
+    \ without it cannot be compared with the result it references. Narrowed, as 2292,\
+    \ to a test that has a unit on some record. Roles: REORRESU the SUBJECT, gated\
+    \ with Message folded in the gated form; REORREF a TRIGGER and RETESTCD the KEY,\
+    \ gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2865"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2865"
+        Version: "1"
+      Version: "1.0"

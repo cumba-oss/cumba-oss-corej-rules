@@ -1,0 +1,56 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2670"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an informational issue when the MI dataset contains a qualifier\
+  \ MI names as generally not used."
+Severity: "Info"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MI"
+Check:
+  expression: >-
+    upper(varname()) in ["MIPOS", "MIMODIFY", "MIORNRLO", "MIORNRHI", "MISTNRLO", "MISTNRHI",
+    "MISTNRC", "MINRIND", "MILEAD", "MICSTATE", "MIBLFL", "MIFAST", "MIDRVFL", "MILLOQ", "MIULOQ"]
+Outcome:
+  Message: "MI contains a variable the IG says would not generally be used in MI (one\
+    \ of MIPOS, MIMODIFY, MIORNRLO, MIORNRHI, MISTNRLO, MISTNRHI, MISTNRC, MINRIND,\
+    \ MILEAD, MICSTATE, MIBLFL, MIFAST, MIDRVFL, MILLOQ, MIULOQ); include it only\
+    \ where the study collected that information."
+Source:
+  Class: "Findings"
+  Domain: "MI"
+  Variable: "every variable of the dataset"
+  Plain_Text: "MI carries none of MIPOS, MIMODIFY, MIORNRLO, MIORNRHI, MISTNRLO, MISTNRHI,\
+    \ MISTNRC, MINRIND, MILEAD, MICSTATE, MIBLFL, MIFAST, MIDRVFL, MILLOQ, MIULOQ\
+    \ unless the study collected that information."
+  Severity: "Info"
+  Rationale: "The per-domain shape of VS COREJ-SDTM-0608 / 0609 (one finding per present\
+    \ column, R-5.25 reason 2); one entry per value set. 3.3 and 3.4 list the same\
+    \ fifteen names; 3.2's eighteen are COREJ-SDTM-2671. MIBLFL is on the list though\
+    \ the MI table carries it: the list is a hedged non-obligation, so flagging a\
+    \ present MIBLFL at INFO contradicts nothing. Roles: the dataset's column list,\
+    \ read by the variable cursor (no record read)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2670"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2670"
+        Version: "1"
+      Version: "1.0"

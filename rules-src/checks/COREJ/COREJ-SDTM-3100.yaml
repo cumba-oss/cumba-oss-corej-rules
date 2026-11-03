@@ -1,0 +1,65 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3100"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an informational issue when the DV dataset contains a qualifier\
+  \ DV names as generally not used."
+Severity: "Info"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DV"
+Check:
+  expression: >-
+    upper(varname()) in ["DVPRESP", "DVOCCUR", "DVSTAT", "DVREASND", "DVBODSYS", "DVLOC", "DVSEV",
+    "DVSER", "DVACN", "DVACNOTH", "DVREL", "DVRELNST", "DVPATT", "DVOUT", "DVSCAN", "DVSCONG",
+    "DVSDISAB", "DVSDTH", "DVSHOSP", "DVSLIFE", "DVSOD", "DVSMIE", "DVCONTRT", "DVTOXGR"]
+Outcome:
+  Message: "DV contains a qualifier the IG says would not generally be used in DV\
+    \ (one of DVPRESP, DVOCCUR, DVSTAT, DVREASND, DVBODSYS, DVLOC, DVSEV, DVSER, DVACN,\
+    \ DVACNOTH, DVREL, DVRELNST, DVPATT, DVOUT, DVSCAN, DVSCONG, DVSDISAB, DVSDTH,\
+    \ DVSHOSP, DVSLIFE, DVSOD, DVSMIE, DVCONTRT, DVTOXGR); include it only where the\
+    \ study collected that information."
+Source:
+  Class: "Events"
+  Domain: "DV"
+  Variable: "every variable of the dataset"
+  Plain_Text: "DV carries none of DVPRESP, DVOCCUR, DVSTAT, DVREASND, DVBODSYS, DVLOC,\
+    \ DVSEV, DVSER, DVACN, DVACNOTH, DVREL, DVRELNST, DVPATT, DVOUT, DVSCAN, DVSCONG,\
+    \ DVSDISAB, DVSDTH, DVSHOSP, DVSLIFE, DVSOD, DVSMIE, DVCONTRT and DVTOXGR unless\
+    \ the study collected that information."
+  Severity: "Info"
+  Rationale: "The per-domain shape of VS COREJ-SDTM-0608 (one finding per present\
+    \ column). Every bound version lists the same twenty-four names, so one rule binds\
+    \ them. Roles: the dataset's column list, read by the variable cursor (no record\
+    \ read)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3100"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3100"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3100"
+        Version: "1"
+      Version: "1.0"

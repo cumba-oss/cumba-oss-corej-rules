@@ -1,0 +1,72 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2878"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when OEDIR is 'MULTIPLE' and the subject has no supplemental\
+  \ qualifier record for OE in SUPPOE (or the submission has no SUPPOE dataset)."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "OE"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "OEDIR:C"
+    All_Or_None:
+    - - "SUPPOE.USUBJID"
+      - "SUPPOE.RDOMAIN"
+Bindings:
+- name: "$suppoe_oe_subjects"
+  expression: "distinct(USUBJID, domain=\"SUPPOE\", filter=(RDOMAIN == \"OE\"))"
+Check:
+  expression: >-
+    OEDIR == "MULTIPLE" and USUBJID not in $suppoe_oe_subjects
+Outcome:
+  Message: "OEDIR is 'MULTIPLE' but the subject has no SUPPOE record to hold the individual\
+    \ directionality values; when multiple values exist the value 'MULTIPLE' is used\
+    \ and SUPP-- should be used to store the individual responses."
+Source:
+  Class: "Findings"
+  Domain: "OE"
+  Variable: "OEDIR"
+  Plain_Text: "Where OEDIR is \"MULTIPLE\" because several directionality values apply,\
+    \ the individual values should be stored in SUPPOE."
+  Severity: "Warning"
+  Rationale: "The per-domain shape of CM COREJ-SDTM-0387, AG 1085 and SU 0912 (GI-D7),\
+    \ on the same §4.2.8.3 sentence: \"MULTIPLE\" stands in for values stored elsewhere,\
+    \ and with no SUPPOE record the values it stands for are lost. OE Example 1 Row\
+    \ 3 works this very case (3.4 p. 301:62–63, OEDIR=\"MULTIPLE\" and indicates multiple\
+    \ directionality values are applicable; 3.3 p. 250:49–51). Subject-level, deliberately,\
+    \ as 0387: §4.2.8.3 only recommends that the QNAM reference the variable, and\
+    \ a SUPPOE record may point at its parent through any IDVAR, so neither is a sound\
+    \ key; the rule fires only when the subject has no SUPPOE record for OE. With\
+    \ no SUPPOE dataset the binding is the empty set, so the rule reports there too,\
+    \ and SUPPOE is not declared in Requirements.Datasets (R-4.28 (c)). OEDIR is the\
+    \ one OE non-result qualifier whose cell or example names the value; the general\
+    \ sentence for every other qualifier is O-963's. Roles: OEDIR the TRIGGER (gated,\
+    \ :C); USUBJID the KEY; SUPPOE.USUBJID / SUPPOE.RDOMAIN read through the binding\
+    \ (All_Or_None)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2878"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2878"
+        Version: "1"
+      Version: "1.0"

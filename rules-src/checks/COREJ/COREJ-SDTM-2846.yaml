@@ -1,0 +1,65 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2846"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when OERESCAT is populated, a normal range is provided,\
+  \ and OENRIND is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "OE"
+Requirements:
+  Variables:
+    All:
+    - "OERESCAT"
+    Any:
+    - "OEORNRLO"
+    - "OEORNRHI"
+    - "OESTNRLO"
+    - "OESTNRHI"
+    - "OESTNRC"
+Check:
+  expression: >-
+    not empty(OERESCAT) and empty(OENRIND) and (not empty(OEORNRLO) or not empty(OEORNRHI) or not
+    empty(OESTNRLO) or not empty(OESTNRHI) or not empty(OESTNRC))
+Outcome:
+  Message: "OERESCAT is populated and a normal range is given but OENRIND is empty;\
+    \ OERESCAT is not meant to replace OENRIND where normal ranges are provided."
+  Message_Folded: "OENRIND absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: OERESCAT is populated and\
+    \ a normal range is given but OENRIND is empty; OERESCAT is not meant to replace\
+    \ OENRIND where normal ranges are provided."
+Source:
+  Class: "Findings"
+  Domain: "OE"
+  Variable: "OENRIND"
+  Plain_Text: "Where a normal range is provided (OEORNRLO, OEORNRHI, OESTNRLO, OESTNRHI\
+    \ or OESTNRC) and OERESCAT is populated, OENRIND is populated as well."
+  Severity: "Error"
+  Rationale: "A record that categorises its result in OERESCAT, has a normal range,\
+    \ and leaves OENRIND empty used the category in place of the range indicator,\
+    \ which is what the cell says it is not for. Roles: OENRIND the SUBJECT, read\
+    \ ungated with Message folded (2-1); OERESCAT a TRIGGER, gated; the range columns\
+    \ TRIGGERS read by positive leaves, gated as a set (Variables.Any)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2846"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2846"
+        Version: "1"
+      Version: "1.0"

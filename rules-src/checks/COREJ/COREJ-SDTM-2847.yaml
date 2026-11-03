@@ -1,0 +1,52 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2847"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when OEACPTFL is populated with a value other than 'Y'."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "OE"
+Requirements:
+  Variables:
+    All:
+    - "OEACPTFL:C"
+Check:
+  expression: >-
+    not empty(OEACPTFL) and OEACPTFL != "Y"
+Outcome:
+  Message: "OEACPTFL holds a value other than 'Y'; the accepted record flag is expected\
+    \ to be 'Y' or empty."
+Source:
+  Class: "Findings"
+  Domain: "OE"
+  Variable: "OEACPTFL"
+  Plain_Text: "A populated OEACPTFL is \"Y\"."
+  Severity: "Warning"
+  Rationale: "OE's own OEACPTFL cell states the value set, which the TU and RS cells\
+    \ do not state for theirs. The general COREJ-SDTM-2266 reaches OE for --LOBXFL,\
+    \ --BLFL and --DRVFL only, a different Check. Roles: OEACPTFL the SUBJECT, read\
+    \ by positive leaves and gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2847"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2847"
+        Version: "1"
+      Version: "1.0"

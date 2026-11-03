@@ -1,0 +1,55 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2719"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when organism records of one subject share an MBSPID\
+  \ but identify different organisms in MBSTRESC."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MB"
+Requirements:
+  Variables:
+    All:
+    - "MBTESTCD:C"
+    - "MBSPID"
+    - "MBSTRESC"
+Check:
+  expression: >-
+    MBTESTCD == "ORGANISM" and not empty(MBSPID) and not empty(MBSTRESC) and upper(MBSTRESC) !=
+    "NO GROWTH" and is_inconsistent_across_dataset(MBSTRESC, keys=[USUBJID, MBSPID])
+Outcome:
+  Message: "MBSTRESC differs between organism records of this subject that share the\
+    \ same MBSPID; MBSPID is used to uniquely identify an organism, so one MBSPID\
+    \ names one organism."
+Source:
+  Class: "Findings"
+  Domain: "MB"
+  Variable: "MBSPID"
+  Plain_Text: "Within a subject, the organism records (MBTESTCD = \"ORGANISM\") that\
+    \ share one MBSPID identify the same organism (MBSTRESC)."
+  Severity: "Error"
+  Rationale: "At 3.2 MBSPID is the organism's identifier (the assumption's first sentence):\
+    \ one MBSPID names one organism, so two organism records of one subject with one\
+    \ MBSPID and different organisms contradict it. The organism is read from MBSTRESC\
+    \ on the ORGANISM records (Assumption 3, p. 191:29); a \"NO GROWTH\" result identifies\
+    \ no organism and is left out. The converse (the same organism keeps its MBSPID\
+    \ across specimens) is the assumption's second sentence, COREJ-SDTM-2730 at WARNING:\
+    \ \"the same organism\" is the sponsor's judgement, which a species name in MBSTRESC\
+    \ does not carry (R-a1 M4). 3.3 and 3.4 drop the assumption (MBSPID is a sponsor\
+    \ reference number there), so 3.2 only. Roles: MBSTRESC the SUBJECT, USUBJID and\
+    \ MBSPID KEYs, MBTESTCD the TRIGGER; all gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2719"
+        Version: "1"
+      Version: "1.0"

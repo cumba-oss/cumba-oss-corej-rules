@@ -1,0 +1,55 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3131"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when two or more records of the Trial Disease Milestones\
+  \ (TM) dataset have the same MIDSTYPE."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TM"
+Requirements:
+  Variables:
+    All:
+    - "MIDSTYPE"
+Check:
+  expression: >-
+    not is_unique_set([MIDSTYPE])
+Outcome:
+  Message: "Another TM record has the same MIDSTYPE; TM holds one record per disease\
+    \ milestone type, so each MIDSTYPE is defined once."
+Source:
+  Class: "Trial Design"
+  Domain: "TM"
+  Variable: "MIDSTYPE"
+  Plain_Text: "No two records of TM carry the same MIDSTYPE."
+  Severity: "Error"
+  Rationale: "The structure statement makes the milestone type the record's key, the\
+    \ shape of TE COREJ-SDTM-2106: two records with one MIDSTYPE either define one\
+    \ type twice or give two definitions (TMDEF) and two repetition indicators (TMRPT)\
+    \ to one type, which leaves SM's once-only test (COREJ-SDTM-2016) with two answers.\
+    \ GI-D5 triage: no TM-reading entry (1130, 2016–2018, 2260, 2261) states it. Roles:\
+    \ MIDSTYPE the SUBJECT and KEY, Req topic, gated (2-1′: COREJ-SDTM-0023 reports\
+    \ its absence)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3131"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3131"
+        Version: "1"
+      Version: "1.0"

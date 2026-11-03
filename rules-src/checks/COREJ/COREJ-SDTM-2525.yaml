@@ -1,0 +1,55 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2525"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when RSORRESU is populated and RSORRES is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RS"
+Requirements:
+  Variables:
+    All:
+    - "RSORRESU"
+Check:
+  expression: >-
+    not empty(RSORRESU) and empty(RSORRES)
+Outcome:
+  Message: "RSORRES is empty although RSORRESU is populated; RSORRESU is the unit\
+    \ for RSORRES, so a unit needs a result."
+  Message_Folded: "RSORRES absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: RSORRES is empty although\
+    \ RSORRESU is populated; RSORRESU is the unit for RSORRES, so a unit needs a result."
+Source:
+  Class: "Findings"
+  Domain: "RS"
+  Variable: "RSORRES"
+  Plain_Text: "Where RSORRESU is populated, RSORRES is populated."
+  Severity: "Error"
+  Rationale: "A unit of no result qualifies nothing. The per-domain shape of EG COREJ-SDTM-0848\
+    \ (GI-D7): the standard-unit arm is COREJ-SDTM-1534's, which reaches RS, and no\
+    \ general entry carries the original-unit arm. 3.2's RS has no RSORRESU. Roles:\
+    \ RSORRES the SUBJECT, read ungated with Message folded (2-1; Core Exp); RSORRESU\
+    \ the TRIGGER, gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2525"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2525"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,54 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2804"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when CVSTRESN is populated, CVSTRESC holds a numeric\
+  \ value, and CVSTRESN does not equal the numeric value of CVSTRESC."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CV"
+Requirements:
+  Variables:
+    All:
+    - "CVSTRESN:N"
+    - "CVSTRESC"
+Check:
+  expression: >-
+    not empty(CVSTRESN) and is_numeric(CVSTRESC) and CVSTRESN != num(CVSTRESC)
+Outcome:
+  Message: "CVSTRESN does not equal the numeric value of CVSTRESC; CVSTRESN is copied\
+    \ in numeric format from CVSTRESC, so the two must agree."
+Source:
+  Class: "Findings"
+  Domain: "CV"
+  Variable: "CVSTRESN"
+  Plain_Text: "Where CVSTRESN is populated and CVSTRESC holds a numeric value, CVSTRESN\
+    \ equals that value."
+  Severity: "Error"
+  Rationale: "The per-domain shape of VS COREJ-SDTM-0615: \"copied … from\" states\
+    \ an equality, and two standard-result columns that disagree give two answers\
+    \ to one measurement. num(CVSTRESC) reads the text as a number, so \"2.18\" and\
+    \ 2.18 compare equal. Roles: both columns read by positive leaves and gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2804"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2804"
+        Version: "1"
+      Version: "1.0"

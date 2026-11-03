@@ -1,0 +1,58 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2979"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when SC records with the same SCTEST do not all carry\
+  \ the same SCTESTCD."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SC"
+Requirements:
+  Variables:
+    All:
+    - "SCTESTCD"
+    - "SCTEST"
+Check:
+  expression: >-
+    not empty(SCTEST) and is_inconsistent_across_dataset(SCTESTCD, keys=[SCTEST])
+Outcome:
+  Message: "SCTESTCD differs between SC records that share the same SCTEST; SCTESTCD\
+    \ is the short name of the test in SCTEST, so one test has one short name."
+Source:
+  Class: "Findings"
+  Domain: "SC"
+  Variable: "SCTESTCD"
+  Plain_Text: "SC records that share SCTEST carry the same SCTESTCD."
+  Severity: "Error"
+  Rationale: "The other direction of COREJ-SDTM-2978 (R-5.25)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2979"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2979"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2979"
+        Version: "1"
+      Version: "1.0"

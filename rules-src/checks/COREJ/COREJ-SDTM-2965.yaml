@@ -1,0 +1,51 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2965"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when FT records with the same FTCAT and FTTEST do not\
+  \ all carry the same FTTESTCD."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "FT"
+Requirements:
+  Variables:
+    All:
+    - "FTTESTCD"
+    - "FTTEST"
+Check:
+  expression: >-
+    not empty(FTTEST) and is_inconsistent_across_dataset(FTTESTCD, keys=[FTCAT, FTTEST])
+Outcome:
+  Message: "FTTESTCD differs between FT records that share the same FTCAT and FTTEST;\
+    \ FTTESTCD is the short name of the test in FTTEST, so one test has one short\
+    \ name within one instrument (FTCAT)."
+Source:
+  Class: "Findings"
+  Domain: "FT"
+  Variable: "FTTESTCD"
+  Plain_Text: "FT records that share FTCAT and FTTEST carry the same FTTESTCD."
+  Severity: "Error"
+  Rationale: "The other direction of COREJ-SDTM-2964 (R-5.25)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2965"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2965"
+        Version: "1"
+      Version: "1.0"

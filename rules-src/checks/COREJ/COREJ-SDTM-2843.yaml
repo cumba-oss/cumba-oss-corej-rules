@@ -1,0 +1,54 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2843"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when OELOC is empty or absent on an OE record."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "OE"
+Check:
+  expression: >-
+    empty(OELOC)
+Outcome:
+  Message: "OELOC is empty; whether or not FOCID is used, --LOC and --LAT should be\
+    \ populated in records related to the eyes, and every OE record is."
+  Message_Folded: "OELOC absent or not populated in any record of the dataset: OELOC\
+    \ is empty; whether or not FOCID is used, --LOC and --LAT should be populated\
+    \ in records related to the eyes, and every OE record is."
+Source:
+  Class: "Findings"
+  Domain: "OE"
+  Variable: "OELOC"
+  Plain_Text: "OELOC should be populated on every OE record: every OE record relates\
+    \ to the eyes."
+  Severity: "Warning"
+  Rationale: "Assumption 2 asks for location and laterality on every record related\
+    \ to the eyes, with or without FOCID; OE holds only ophthalmic findings (its overview:\
+    \ the visual system). OELOC is also Core Exp in OE's 3.3 table. The two columns\
+    \ are separate entries so that each is reported, and folded, on its own; COREJ-SDTM-2844\
+    \ is the other. Roles: OELOC the SUBJECT, read ungated with Message folded (2-1);\
+    \ no other column is read."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2843"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2843"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,65 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2528"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a TU record has TUORRES equal to 'NEW' and the study\
+  \ has no TR dataset."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TU"
+Requirements:
+  Variables:
+    All:
+    - "TUORRES:C"
+Bindings:
+- name: "$tu_new_rows"
+  expression: "record_count(filter=(TUORRES == \"NEW\"))"
+Check:
+  expression: >-
+    not ds_exists("TR") and $tu_new_rows > 0
+Outcome:
+  Message: "TU identifies a new tumor (TUORRES = 'NEW') but the study has no TR dataset;\
+    \ when a new tumor is identified, a record must be included in both TU and TR."
+Source:
+  Class: "Findings"
+  Domain: "TU"
+  Variable: "TUORRES"
+  Plain_Text: "A study whose TU dataset has a record with TUORRES = \"NEW\" also submits\
+    \ the TR dataset."
+  Severity: "Error"
+  Rationale: "The dataset-level arm of COREJ-SDTM-2502, which skips without TR (REV-P1\
+    \ M4): with no TR dataset every new tumor lacks its TR record, and one finding\
+    \ says so. Presence-shaped, the COREJ-SDTM-2501 shape (B4 owes its MintedParentageLintTest\
+    \ row). Roles: TUORRES the TRIGGER, read inside the count's filter and gated (2-2,\
+    \ :C); the TR dataset's presence the SUBJECT."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2528"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2528"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2528"
+        Version: "1"
+      Version: "1.0"

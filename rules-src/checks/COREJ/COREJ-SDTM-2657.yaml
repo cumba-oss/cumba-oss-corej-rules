@@ -1,0 +1,42 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2657"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the BS dataset contains BSANTREG."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "BS"
+Check:
+  expression: >-
+    upper(varname()) == "BSANTREG"
+Outcome:
+  Message: "BS contains BSANTREG; to use BS with the SDTMIG, BSANTREG is removed and\
+    \ its values go to a supplemental qualifier that further qualifies BSLOC."
+Source:
+  Class: "Findings"
+  Domain: "BS"
+  Variable: "BSANTREG"
+  Plain_Text: "BS does not carry BSANTREG."
+  Severity: "Error"
+  Rationale: "BS was copied from the provisional SDTMIG-PGx with a SEND variable,\
+    \ and Assumption 4 tells the SDTMIG user to remove it (the region goes to a supplemental\
+    \ qualifier on BSLOC). The BSANTREG row of the 3.4 table is the copied SEND row\
+    \ the assumption overrides; Q20 (b): the assumption is the more specific statement.\
+    \ One finding per dataset through the variable cursor (the COREJ-SDTM-0608 form,\
+    \ a single name). Roles: the dataset's column list, read by the variable cursor\
+    \ (no record read)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2657"
+        Version: "1"
+      Version: "1.0"

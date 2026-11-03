@@ -1,0 +1,43 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2661"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when GF records with the same GFTEST do not all carry\
+  \ the same GFTESTCD."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "GF"
+Requirements:
+  Variables:
+    All:
+    - "GFTESTCD"
+    - "GFTEST"
+Check:
+  expression: >-
+    not empty(GFTEST) and is_inconsistent_across_dataset(GFTESTCD, keys=[GFTEST])
+Outcome:
+  Message: "GFTESTCD differs between GF records that share the same GFTEST; GFTESTCD\
+    \ is the short name of the test in GFTEST, so one test has one short name."
+Source:
+  Class: "Findings"
+  Domain: "GF"
+  Variable: "GFTESTCD"
+  Plain_Text: "GF records that share GFTEST carry the same GFTESTCD."
+  Severity: "Error"
+  Rationale: "The other direction of COREJ-SDTM-2660 (R-5.25): one test coded two\
+    \ ways splits one test in two. EG COREJ-SDTM-0844 is the same shape."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2661"
+        Version: "1"
+      Version: "1.0"

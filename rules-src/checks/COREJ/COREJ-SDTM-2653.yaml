@@ -1,0 +1,50 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2653"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when BSSTRESC holds a numeric value and BSSTRESN is\
+  \ empty or absent."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "BS"
+Requirements:
+  Variables:
+    All:
+    - "BSSTRESC"
+Check:
+  expression: >-
+    not empty(BSSTRESC) and is_numeric(BSSTRESC) and empty(BSSTRESN)
+Outcome:
+  Message: "BSSTRESN is empty although BSSTRESC holds a numeric value; numeric results\
+    \ should also be stored in numeric format in BSSTRESN."
+  Message_Folded: "BSSTRESN absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: BSSTRESN is empty although\
+    \ BSSTRESC holds a numeric value; numeric results should also be stored in numeric\
+    \ format in BSSTRESN."
+Source:
+  Class: "Findings"
+  Domain: "BS"
+  Variable: "BSSTRESN"
+  Plain_Text: "Where BSSTRESC holds a numeric value, BSSTRESN is populated."
+  Severity: "Warning"
+  Rationale: "The per-domain shape of EG COREJ-SDTM-0846 and pilot RS 2513: a numeric\
+    \ result present only as text is invisible to analysis. A censored value (\"<0.1\"\
+    ) is not numeric and is not reported (§4.5.1 keeps it in --STRESC with --STRESN\
+    \ empty). Roles: BSSTRESN the SUBJECT, read ungated with Message folded (2-1);\
+    \ BSSTRESC the TRIGGER, gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2653"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,56 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3150"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when the study submits MO and Procedures (PR) and has\
+  \ no RELREC dataset."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Overreporting"
+Scope:
+  Domains:
+    Include:
+    - "MO"
+Requirements:
+  Datasets:
+  - "PR"
+Bindings:
+- name: "$mo_rows"
+  expression: "record_count()"
+Check:
+  expression: >-
+    not ds_exists("RELREC") and $mo_rows > 0
+Outcome:
+  Message: "MO and PR are both submitted but the study has no RELREC dataset; the\
+    \ link between morphology findings and the procedure that produced them should\
+    \ be recorded in RELREC."
+Source:
+  Class: "Findings"
+  Domain: "MO"
+  Variable: "RELREC"
+  Plain_Text: "A study that submits MO and PR also submits RELREC."
+  Severity: "Warning"
+  Rationale: "The dataset-level arm of COREJ-SDTM-3149, which skips without RELREC.\
+    \ Presence-shaped: B4 owes its MintedParentageLintTest.COREJ_PRESENCE_NOT_A_SISTER\
+    \ / minted-rule-parentage.tsv row. Roles: the RELREC dataset's presence the SUBJECT,\
+    \ read by ds_exists."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3150"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3150"
+        Version: "1"
+      Version: "1.0"

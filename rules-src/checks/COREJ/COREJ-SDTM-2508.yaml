@@ -1,0 +1,77 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2508"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when TUEVAL is empty on a TU record of a dataset in\
+  \ which another record names an evaluator other than the investigator."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TU"
+Requirements:
+  Variables:
+    All:
+    - "TUEVAL"
+Bindings:
+- name: "$tu_independent"
+  expression: "distinct(TUEVAL, filter=(not empty(TUEVAL) and upper(TUEVAL) != \"\
+    INVESTIGATOR\"))"
+Check:
+  expression: >-
+    empty(TUEVAL) and count($tu_independent) > 0
+Outcome:
+  Message: "TUEVAL is empty although the TU dataset includes data from an independent\
+    \ assessor; TUEVAL should then be populated on every record, with 'INVESTIGATOR'\
+    \ on the investigator's rows."
+  Message_Folded: "TUEVAL not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: TUEVAL is empty although the TU\
+    \ dataset includes data from an independent assessor; TUEVAL should then be populated\
+    \ on every record, with 'INVESTIGATOR' on the investigator's rows."
+Source:
+  Class: "Findings"
+  Domain: "TU"
+  Variable: "TUEVAL"
+  Plain_Text: "Where any TU record carries an evaluator other than \"INVESTIGATOR\"\
+    \ in TUEVAL, every TU record has TUEVAL populated (the investigator's rows with\
+    \ \"INVESTIGATOR\")."
+  Severity: "Warning"
+  Rationale: "Once two kinds of evaluator are mixed, an empty TUEVAL no longer means\
+    \ the investigator, and selecting one evaluator's identifications breaks. An independent\
+    \ assessor's data is recognised by a populated TUEVAL other than \"INVESTIGATOR\"\
+    \ in any letter case (the cell's own value for the investigator's rows). The TUEVALID→\
+    TUEVAL pairing is COREJ-SDTM-2276/2296's; the codelist is the general CT entries'.\
+    \ Roles: TUEVAL the SUBJECT and, through the distinct set, its own trigger; gated\
+    \ (2-2: an absent TUEVAL names no independent assessor, so the condition cannot\
+    \ arise); Message folded in the gated form, because the lint's collapse census\
+    \ cannot decide the empty leaf (MessageFoldedCoverageLintTest)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2508"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2508"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2508"
+        Version: "1"
+      Version: "1.0"

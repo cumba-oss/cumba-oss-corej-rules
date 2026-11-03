@@ -1,0 +1,58 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3030"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when FTCAT names a CDISC functional test instrument and\
+  \ FTTESTCD is in no bound CDISC Functional Test Test Code codelist."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "FT"
+Requirements:
+  Variables:
+    All:
+    - "FTCAT"
+    - "FTTESTCD"
+Bindings:
+- name: "$ft_categories"
+  expression: "ct_class_terms(ct_class=\"Functional Test\", ct_role=\"Category\")"
+- name: "$ft_test_codes"
+  expression: "ct_class_terms(ct_class=\"Functional Test\", ct_role=\"Test Code\")"
+Check:
+  expression: >-
+    FTCAT in $ft_categories and not empty(FTTESTCD) and FTTESTCD not in $ft_test_codes
+Outcome:
+  Message: "FTTESTCD is in no published Functional Test Test Code codelist although\
+    \ FTCAT names a CDISC instrument; controlled terminology for FTTESTCD is published\
+    \ in separate codelists for each instrument."
+Source:
+  Class: "Findings"
+  Domain: "FT"
+  Variable: "FTTESTCD"
+  Plain_Text: "Where FTCAT is a term of a bound CDISC Functional Test Category codelist,\
+    \ FTTESTCD is a term of some bound CDISC Functional Test Test Code codelist."
+  Severity: "Error"
+  Rationale: "The class-union arm of FT:R-FT-006 (A2-D2): a FTTESTCD outside every\
+    \ published Functional Test Test Code codelist cannot belong to the instrument\
+    \ FTCAT names. A CDISC instrument record is recognised by FTCAT: a term of a bound\
+    \ codelist whose QRS class is Functional Test and role Category (ct_class_terms,\
+    \ empty — never SKIP — where none is bound, so the rule is inert without CT and\
+    \ a sponsor instrument is not judged). 3.3's cell says questionnaire for the functional\
+    \ test's own codelists (the same published per-instrument lists). The per-instrument\
+    \ half (a FTTESTCD borrowed from another instrument) needs a per-record codelist\
+    \ and is the held COREJ-SDTM-3032 (G-351). Roles: FTTESTCD the SUBJECT and FTCAT\
+    \ the TRIGGER, both gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3030"
+        Version: "1"
+      Version: "1.0"

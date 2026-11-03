@@ -1,0 +1,66 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3101"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when DV records with the same DVTERM do not all carry\
+  \ the same DVDECOD."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DV"
+Requirements:
+  Variables:
+    All:
+    - "DVDECOD"
+    - "DVTERM"
+Check:
+  expression: >-
+    not empty(DVTERM) and not empty(DVDECOD) and is_inconsistent_across_dataset(DVDECOD,
+    keys=[DVTERM])
+Outcome:
+  Message: "DVDECOD differs between DV records that share the same DVTERM; DVTERM\
+    \ values map to the controlled terminology in DVDECOD, so one deviation term maps\
+    \ to one coded term."
+Source:
+  Class: "Events"
+  Domain: "DV"
+  Variable: "DVDECOD"
+  Plain_Text: "DV records that share DVTERM carry the same DVDECOD."
+  Severity: "Warning"
+  Rationale: "The DVTERM cell states that the verbatim deviation term maps to the\
+    \ coded term: a mapping gives one coded value per verbatim value, so two coded\
+    \ values for one verbatim term mean the coding was applied inconsistently. Read\
+    \ across the dataset (all subjects), as the coding of a verbatim term does not\
+    \ depend on the subject. Roles: DVDECOD the SUBJECT (Perm), DVTERM the KEY (Req);\
+    \ both gated (2-2: an absent DVDECOD codes nothing)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3101"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3101"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3101"
+        Version: "1"
+      Version: "1.0"

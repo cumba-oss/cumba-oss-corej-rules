@@ -1,0 +1,55 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3115"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an informational issue when the DD dataset contains a qualifier\
+  \ DD names as generally not used."
+Severity: "Info"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DD"
+Check:
+  expression: >-
+    upper(varname()) in ["DDMODIFY", "DDPOS", "DDBODSYS", "DDORNRLO", "DDORNRHI", "DDSTNRLO",
+    "DDSTNRHI", "DDSTNRC", "DDNRIND", "DDNAM", "DDLOINC", "DDSPEC", "DDSPCCND", "DDLOBXFL",
+    "DDBLFL", "DDFAST", "DDDRVFL", "DDTOX", "DDTOXGR", "DDSEV"]
+Outcome:
+  Message: "DD contains a qualifier the IG says would not generally be used in DD\
+    \ (one of DDMODIFY, DDPOS, DDBODSYS, DDORNRLO, DDORNRHI, DDSTNRLO, DDSTNRHI, DDSTNRC,\
+    \ DDNRIND, DDNAM, DDLOINC, DDSPEC, DDSPCCND, DDLOBXFL, DDBLFL, DDFAST, DDDRVFL,\
+    \ DDTOX, DDTOXGR, DDSEV); include it only where the study collected that information."
+Source:
+  Class: "Findings"
+  Domain: "DD"
+  Variable: "every variable of the dataset"
+  Plain_Text: "DD carries none of DDMODIFY, DDPOS, DDBODSYS, DDORNRLO, DDORNRHI, DDSTNRLO,\
+    \ DDSTNRHI, DDSTNRC, DDNRIND, DDNAM, DDLOINC, DDSPEC, DDSPCCND, DDLOBXFL, DDBLFL,\
+    \ DDFAST, DDDRVFL, DDTOX, DDTOXGR and DDSEV unless the study collected that information."
+  Severity: "Info"
+  Rationale: "The per-domain shape of VS COREJ-SDTM-0608 (one finding per present\
+    \ column). Every bound version lists the same twenty names (3.3 reading --RESCAT\
+    \ out by its own table, see Inference), so one rule binds them. Roles: the dataset's\
+    \ column list, read by the variable cursor (no record read)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3115"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3115"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,49 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2666"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when GFSYMTYP is populated and GFSYM is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "GF"
+Requirements:
+  Variables:
+    All:
+    - "GFSYMTYP"
+Check:
+  expression: >-
+    not empty(GFSYMTYP) and empty(GFSYM)
+Outcome:
+  Message: "GFSYMTYP is populated but GFSYM is empty; GFSYMTYP describes the type\
+    \ of genomic entity represented by the published symbol in GFSYM, so the symbol\
+    \ must be given wherever its type is."
+  Message_Folded: "GFSYM absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: GFSYMTYP is populated but\
+    \ GFSYM is empty; GFSYMTYP describes the type of genomic entity represented by\
+    \ the published symbol in GFSYM, so the symbol must be given wherever its type\
+    \ is."
+Source:
+  Class: "Findings"
+  Domain: "GF"
+  Variable: "GFSYM"
+  Plain_Text: "Where GFSYMTYP is populated, GFSYM is populated."
+  Severity: "Error"
+  Rationale: "A symbol type with no symbol describes nothing. The GFSYMTYP codelist\
+    \ (SYMTYPGF) and the GFSYM binding are the general CT entries' (Q102 (a)). Roles:\
+    \ GFSYM the SUBJECT, read ungated with Message folded (2-1); GFSYMTYP the TRIGGER,\
+    \ gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2666"
+        Version: "1"
+      Version: "1.0"

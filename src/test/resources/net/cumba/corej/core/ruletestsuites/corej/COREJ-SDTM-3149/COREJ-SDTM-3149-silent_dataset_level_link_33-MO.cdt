@@ -1,0 +1,41 @@
+#!RuleTest
+#test COREJ-SDTM-3149 expect=noViolation domain=MO
+#note "FIX-C 2026-11-03: a dataset-to-dataset RELREC link (no USUBJID) counts; MO and PR carry the MOLNKID / PRLNKID the link names (R-b2 L4) (SDTMIG 3.3 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-3
+#expectViolationCount 0
+dataset MO class="FINDINGS" label="Morphology"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col MOSEQ type=Num
+col MOTESTCD type=Char
+col MOTEST type=Char
+col MOLNKID type=Char
+---
+S1 | MO | S1-01 | 1 | VOLUME | Volume | L1
+S1 | MO | S1-01 | 2 | INTP | Interpretation | L1
+---
+dataset PR class="INTERVENTIONS" label="Procedures"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col PRSEQ type=Num
+col PRTRT type=Char
+col PRSTDTC type=Char
+col PRLNKID type=Char
+---
+S1 | PR | S1-01 | 1 | MRI | 2020-01-10 | L1
+---
+dataset RELREC class="RELATIONSHIP" label="Related Records"
+col STUDYID type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col IDVAR type=Char
+col IDVARVAL type=Char
+col RELTYPE type=Char
+col RELID type=Char
+---
+S1 | MO |  | MOLNKID |  | ONE | R1
+S1 | PR |  | PRLNKID |  | MANY | R1
+---

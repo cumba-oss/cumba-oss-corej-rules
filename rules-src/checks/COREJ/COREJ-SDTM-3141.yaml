@@ -1,0 +1,56 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3141"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MOREASND is populated and MOSTAT is not 'NOT DONE',\
+  \ including when MOSTAT is empty."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MO"
+Requirements:
+  Variables:
+    All:
+    - "MOREASND"
+    - "MOSTAT:C"
+Check:
+  expression: >-
+    not empty(MOREASND) and MOSTAT != "NOT DONE"
+Outcome:
+  Message: "MOREASND is populated but MOSTAT is not 'NOT DONE'; MOREASND is used in\
+    \ conjunction with MOSTAT when its value is 'NOT DONE'."
+Source:
+  Class: "Findings"
+  Domain: "MO"
+  Variable: "MOSTAT, MOREASND"
+  Plain_Text: "Where MOREASND is populated, MOSTAT is \"NOT DONE\"."
+  Severity: "Error"
+  Rationale: "The per-domain shape of VS COREJ-SDTM-0621 (GI-D7; no general entry\
+    \ states it for MO): a reason for something not done, on a record that does not\
+    \ say it was not done, means the two columns came from different sources. The\
+    \ converse (NOT DONE requires a reason) is not stated. Roles: MOREASND a TRIGGER,\
+    \ gated; MOSTAT the SUBJECT, whose leaf != \"NOT DONE\" is not a fold trigger,\
+    \ so it is gated here and its absence beside a populated MOREASND is reported\
+    \ once per dataset by the guarded sister COREJ-SDTM-3142 (R-4.11b (e))."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3141"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3141"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,65 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2980"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when SCSTRESC holds a numeric value and SCSTRESN is\
+  \ empty or absent."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SC"
+Requirements:
+  Variables:
+    All:
+    - "SCSTRESC"
+Check:
+  expression: >-
+    not empty(SCSTRESC) and is_numeric(SCSTRESC) and empty(SCSTRESN)
+Outcome:
+  Message: "SCSTRESN is empty although SCSTRESC holds a numeric value; SCSTRESN should\
+    \ store all numeric results, copied in numeric format from SCSTRESC."
+  Message_Folded: "SCSTRESN absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: SCSTRESN is empty although\
+    \ SCSTRESC holds a numeric value; SCSTRESN should store all numeric results, copied\
+    \ in numeric format from SCSTRESC."
+Source:
+  Class: "Findings"
+  Domain: "SC"
+  Variable: "SCSTRESN"
+  Plain_Text: "Where SCSTRESC holds a numeric value, SCSTRESN is populated."
+  Severity: "Warning"
+  Rationale: "The per-domain shape of EG COREJ-SDTM-0846 and RS COREJ-SDTM-2513 (GI-D7;\
+    \ no general entry carries it): a numeric result present only as text is invisible\
+    \ to analysis. Roles: SCSTRESN the SUBJECT, read ungated with Message folded (2-1;\
+    \ Perm, so no Exp reporter backs the fold); SCSTRESC the TRIGGER, gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2980"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2980"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2980"
+        Version: "1"
+      Version: "1.0"

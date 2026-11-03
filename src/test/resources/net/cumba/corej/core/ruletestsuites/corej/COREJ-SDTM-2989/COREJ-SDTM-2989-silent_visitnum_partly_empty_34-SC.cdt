@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-2989 expect=noViolation domain=SC
+#note "D-QRS 2026-11-03: SC 3.4 Examples 2 + 3 as one study: the gestational-age records carry VISITNUM, the yearly MARISTAT records of subject 305 leave it empty and are not judged (A6-R10); fires 3 under the pre-fix Check (SDTMIG 3.4 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 0
+dataset SC class="FINDINGS" label="Subject Characteristics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SCSEQ type=Num
+col SCTESTCD type=Char
+col SCTEST type=Char
+col SCORRES type=Char
+col VISITNUM type=Num
+---
+S1 | SC | 101 | 1 | EGESTAGE | Estimated Gestational Age | 100 | 10
+S1 | SC | 101 | 2 | EGESTAGE | Estimated Gestational Age | 135 | 11
+S1 | SC | 305 | 1 | MARISTAT | Marital Status | NEVER MARRIED | 
+S1 | SC | 305 | 2 | MARISTAT | Marital Status | DOMESTIC PARTNER | 
+S1 | SC | 305 | 3 | MARISTAT | Marital Status | MARRIED | 
+---

@@ -1,0 +1,67 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-2501"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a TR record has TRLNKID populated and the study\
+  \ has no TU dataset."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TR"
+Requirements:
+  Variables:
+    All:
+    - "TRLNKID"
+Bindings:
+- name: "$tr_linked_rows"
+  expression: "record_count(filter=(not empty(TRLNKID)))"
+Check:
+  expression: >-
+    not ds_exists("TU") and $tr_linked_rows > 0
+Outcome:
+  Message: "TR records carry TRLNKID but the study has no TU dataset; TRLNKID links\
+    \ each assessment to its tumor/lesion identification record in TU, so TU must\
+    \ be submitted."
+Source:
+  Class: "Findings"
+  Domain: "TR"
+  Variable: "TRLNKID"
+  Plain_Text: "A study whose TR dataset has a record with TRLNKID populated also submits\
+    \ the TU dataset."
+  Severity: "Error"
+  Rationale: "The dataset-level arm of COREJ-SDTM-2500, which skips without TU: with\
+    \ no TU dataset every linked TR record points at nothing, and one finding says\
+    \ so. Presence-shaped (GI-D4): B4 owes its MintedParentageLintTest.COREJ_PRESENCE_NOT_A_SISTER\
+    \ / minted-rule-parentage.tsv row. Roles: TRLNKID the TRIGGER, read only inside\
+    \ the count's filter and gated (2-2); the TU dataset's presence the SUBJECT, read\
+    \ by ds_exists."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2501"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2501"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2501"
+        Version: "1"
+      Version: "1.0"

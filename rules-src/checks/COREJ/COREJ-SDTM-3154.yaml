@@ -1,0 +1,58 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3154"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MOTPTNUM is populated and MOTPT is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MO"
+Requirements:
+  Variables:
+    All:
+    - "MOTPTNUM"
+Check:
+  expression: >-
+    not empty(MOTPTNUM) and empty(MOTPT)
+Outcome:
+  Message: "MOTPTNUM is populated but MOTPT is empty; MOTPTNUM is the numerical version\
+    \ of MOTPT, so a time-point number needs its time-point name."
+  Message_Folded: "MOTPT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: MOTPTNUM is populated but\
+    \ MOTPT is empty; MOTPTNUM is the numerical version of MOTPT, so a time-point\
+    \ number needs its time-point name."
+Source:
+  Class: "Findings"
+  Domain: "MO"
+  Variable: "MOTPT"
+  Plain_Text: "Where MOTPTNUM is populated, MOTPT is populated."
+  Severity: "Error"
+  Rationale: "The cell defines MOTPTNUM as the numerical version of MOTPT: a number\
+    \ with no time point is the numeric version of nothing (Q80). Only this direction\
+    \ is stated by MO's own cells; the converse (both --TPT and --TPTNUM) is the general\
+    \ timing statement of the IG's time-point section, not an MO cell. The per-domain\
+    \ shape of EG COREJ-SDTM-0866 / PC COREJ-SDTM-2688; the general COREJ-SDTM-2263\
+    \ / 2264 compare the two where both are populated. Roles: MOTPT the SUBJECT, read\
+    \ ungated with Message folded (2-1); MOTPTNUM the TRIGGER, gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3154"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3154"
+        Version: "1"
+      Version: "1.0"
