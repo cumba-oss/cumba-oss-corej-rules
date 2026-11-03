@@ -3988,6 +3988,32 @@ expression: 'ends_with(varname(), "DT", case_sensitive=false) and not empty(labe
 
 **An ADaMIG 1.1 run and ADAE.** ADaMIG 1.1 publishes no occurrence structure; the OCCDS product of the IG's own generation is added for the run (OCCDS 1.0 for ADaMIG 1.1, OCCDS 1.1 for 1.2 and 1.3) unless a product publishing one is declared with `-mp`, and the run log names it. Nothing is added for ADaMIG 1.0 or a TIG leg.
 
+### model_qualifier_label
+
+`model_qualifier_label(fragment)` → **value (text, per row)**
+
+The label the SDTM **model** gives the Events or Interventions qualifier `--<fragment>`, for the run's bound IG — what a Findings About record must carry as `FATEST` when its `FATESTCD` borrows that qualifier (SDTMIG FA: `FATESTCD = "SEV"` ⇒ `FATEST = "Severity/Intensity"`). The fragment is written without its `--`.
+
+| parameter | type | required | description |
+|---|---|---|---|
+| `fragment` | text | yes | The qualifier's name without `--`, usually the column `FATESTCD` |
+
+A **registry function**, read per row (the lists are looked up once per distinct fragment). Only a qualifier the FA domain may borrow answers: a model variable restricted to another domain (`--METHOD`, *EX domain only*) is not one. It needs the CDISC Library: without one, or when the bound IG names no SDTM model the metadata store holds, the rule is **SKIPPED** (*"Rule skipped — no Library access"* resp. *"Rule skipped — library returned no data for model_qualifier_label"*), never an empty pass.
+
+**Example**
+
+```yaml
+Check:
+  expression: >-
+    not empty(model_qualifier_label(FATESTCD)) and
+    FATEST != model_qualifier_label(FATESTCD)
+```
+
+The example above is the complete call.
+
+**When there is nothing to answer** — a **missing** value, never an empty text: a fragment that is not an Events / Interventions qualifier (a Findings test code, a sponsor code, a blank), and a fragment whose Events and Interventions variables carry **different** labels — `DECOD`, `LOC` and `MODIFY` (and in the SDTMIG 3.3 model `PRESP`) — where one record cannot be judged against one label. A missing `FATESTCD` answers that missing. Guard with `not empty(…)`, as in the example, so none of these is a finding.
+
+
 ### natural_key_variables
 
 `natural_key_variables()` → **value (a list)**
@@ -5063,7 +5089,7 @@ See also [`ct_class_terms`](#ct_class_terms), which reads codelists by their QRS
 
 ### ct_class_terms
 
-`ct_class_terms(ct_class=, ct_role=)` → **value (a list)**
+`ct_class_terms(ct_class=, ct_role=, instrument=)` → **value (a list; per row with `instrument=`)**
 
 The term submission values of every codelist of the run's **bound** controlled terminology whose CDISC QRS class and role equal the arguments, as one de-duplicated list in CT order. The class and role are read from the codelist's NCI preferred term: `"CDISC Clinical Classification HAMD 17 Test Code Terminology"` is class `Clinical Classification`, role `Test Code`. Built for **class exemptions**: since SDTMIG 3.3 the RS dataset holds clinical classifications, each instrument with its own codelists, while the Library binds `RSTESTCD` / `RSTEST` / `RSSTRESC` to the oncology lists only.
 
@@ -5071,6 +5097,7 @@ The term submission values of every codelist of the run's **bound** controlled t
 |---|---|---|---|
 | `ct_class` | string | yes | The QRS class: `"Clinical Classification"`, `"Questionnaire"` or `"Functional Test"`. Any other value fails to load |
 | `ct_role` | string | yes | The role inside the instrument: `"Test Code"`, `"Test Name"`, `"Original Response"`, `"Character Response"` or `"Category"`. Any other value fails to load |
+| `instrument` | column | no | The record's category column (`QSCAT`, `FTCAT`, `RSCAT`): answers only **that record's instrument's** lists, per row. Allowed only with `ct_role="Test Code"` or `"Test Name"`; with any other role the rule fails to load |
 
 A **registry function** and an **aggregate**: one list for the dataset, computed once per rule and dataset and read by every row. Both parameters are read once per call and must be string literals of their closed vocabularies. It answers submission values only — for a C-code question use `codelist_terms(…, returntype="code")`. It reads only the CT the run bound (the run's CT selection); it never picks a package on its own. It needs the CDISC Library: without one the rule is **SKIPPED** (*"Rule skipped — no Library access"*).
 
@@ -5090,7 +5117,17 @@ Check:
 
 The example above is the complete call.
 
-**When there is nothing to answer** — **the empty list**, never a SKIP (unlike `codelist_terms`): no CT bound, or no codelist of that class and role in it (every SEND run has no Clinical Classification codelist). An exemption written as `value() in $list` then never applies, and the rule runs exactly as it would without it.
+**One instrument per record — `instrument=`.** Without it the list is the union over **every** instrument of the class. With `instrument=<the --CAT column>` the function answers **per row**: each record reads the terms of its own instrument only, so a PHQ-9 record carrying a GAD-7 test code is found. The instrument's lists are found through the bound CT itself: the record's `--CAT` value is looked up (exactly, as loaded) in the class's category codelist (`QSCAT` for Questionnaire, `FTCAT` for Functional Test, `CCCAT` for Clinical Classification), and that term's CDISC synonyms name the lists — `<synonym>TC` for Test Code, `<synonym>TN` for Test Name (synonym `PHQ01` ⇒ `PHQ01TC` / `PHQ01TN`). ⚠ This is a CT **convention**, measured on the CT (it holds for every Test Code and Test Name list of `sdtmct-2026-03-27` but one: `FACT-ICM V4`, whose synonym `FAC104` names no list, so its records answer the empty list); it is not offered for the response roles.
+
+```yaml
+Bindings:
+- name: "$tc"
+  expression: 'ct_class_terms(ct_class="Questionnaire", ct_role="Test Code", instrument=QSCAT)'
+Check:
+  expression: 'not empty($tc) and QSTESTCD not in $tc'
+```
+
+**When there is nothing to answer** — **the empty list**, never a SKIP (unlike `codelist_terms`): no CT bound, or no codelist of that class and role in it (every SEND run has no Clinical Classification codelist). An exemption written as `value() in $list` then never applies, and the rule runs exactly as it would without it. With `instrument=`, a record whose `--CAT` is missing or blank, names a sponsor instrument (no term of the category codelist), or an instrument whose synonym names no list, reads the empty list too — guard with `not empty($tc)` so such a record is no finding.
 
 
 ### define_available
