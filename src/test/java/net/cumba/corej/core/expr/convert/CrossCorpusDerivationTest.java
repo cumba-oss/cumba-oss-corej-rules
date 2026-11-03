@@ -132,7 +132,8 @@ class CrossCorpusDerivationTest
             // the CLI: 21 findings over a 21-dataset study, 1 with the override). Authored Study,
             // admitted since R-SEND-L1-0009.
             "FDA-SD1109", "PMDA-SD1109",
-            // 2026-10-12 (rule round 2026-10-12, batch D item 2): FDA-SE2354-A, the FDA arm of
+            // 2026-10-12 (rule round 2026-10-12, batch D item 2): FDA-SE9704 (since 2026-11-03
+            // FDA-SE2354-A), the FDA arm of
             // CDISC-SEND-0149-A (the guarded sister of the --EXCLFL gate on FDA-SE2354). Same
             // shape,
             // same reason: authored Dataset is correct, the derivation would read Record.
@@ -182,7 +183,7 @@ class CrossCorpusDerivationTest
             // CDISC-SEND-9450); 3028
             // (a dataset's declared Define key against its own column list - one fact per dataset,
             // the derivation reads Study); 3625 / 3626 (the --STDY / --ENDY presence sisters, ports
-            // of FDA-SD1089-A / SE9710, SEND twins of COREJ-SDTM-1191 / 1192).
+            // of FDA-SD1089-A / -SD1093-A, SEND twins of COREJ-SDTM-1191 / 1192).
             "COREJ-SEND-0625", "COREJ-SEND-0626", "COREJ-SEND-3019", "COREJ-SEND-3028",
             "COREJ-SEND-3625", "COREJ-SEND-3626",
             // COREJ increment unit (PLAN-corej-coverage-increment phase 1, 2026-10-26): the MDBDS
