@@ -165,13 +165,13 @@ public final class StubMetadataProvider implements MetadataProvider
      * <p>
      * ⚑ <b>Why this exists.</b> A probe on the 3-arg {@code execute} overload has no way to
      * declare, so its fixture has to be shaped until
-     * {@link net.cumba.corej.core.metadata.AdamDataStructureDetector} /
-     * {@link net.cumba.corej.core.metadata.AdamSubclassDetector} happen to infer the structure the
-     * rule is scoped to — an {@code AETERM} column no {@code Check} reads, a {@code PARAMCD} that
-     * exists only to say "this is BDS". That is <em>make-the-data-true</em>, which the ADaM
-     * structure work explicitly rejected: a conformance engine validates data against what the
-     * sponsor declared and reports the mismatch, it does not quietly re-declare on the sponsor's
-     * behalf.
+     * {@link net.cumba.cdisc.metadata.store.standards.AdamDataStructureDetector} /
+     * {@link net.cumba.cdisc.metadata.store.standards.AdamSubclassDetector} happen to infer the
+     * structure the rule is scoped to — an {@code AETERM} column no {@code Check} reads, a
+     * {@code PARAMCD} that exists only to say "this is BDS". That is <em>make-the-data-true</em>,
+     * which the ADaM structure work explicitly rejected: a conformance engine validates data
+     * against what the sponsor declared and reports the mismatch, it does not quietly re-declare on
+     * the sponsor's behalf.
      * </p>
      *
      * @param datasetName

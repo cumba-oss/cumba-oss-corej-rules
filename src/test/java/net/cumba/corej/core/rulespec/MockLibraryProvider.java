@@ -2,9 +2,8 @@ package net.cumba.corej.core.rulespec;
 
 import java.util.List;
 import java.util.Map;
-
+import net.cumba.cdisc.metadata.store.standards.AdamDataStructureDetector;
 import net.cumba.corej.core.exec.MetadataProvider;
-import net.cumba.corej.core.metadata.AdamDataStructureDetector;
 
 /**
  * Test {@link MetadataProvider} backed by a {@link SpecSchema.SpecMocks} payload.
