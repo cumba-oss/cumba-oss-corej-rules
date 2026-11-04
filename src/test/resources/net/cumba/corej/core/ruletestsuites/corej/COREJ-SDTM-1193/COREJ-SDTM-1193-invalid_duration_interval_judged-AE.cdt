@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-1193 expect=violation domain=AE
+#note "PLAN-iso-duration-interval-bounds DI-1 / DI-9: an interval with a duration half (SDTMIG 3.4 section 4.4.3.2 p.41, 'Interval with Uncertainty': YYYY-MM-DDThh:mm:ss/PnYnMnDTnHnMnS, and PnYnMnDTnHnMnS/YYYY-MM-DDThh:mm:ss for a duration before an end) denotes one instant between its date half and the date half moved by the duration, so it has a hull and the pair is judged; duration_between answers [lower(end) - upper(start), upper(end) - lower(start)] and != is disjointness. Row 1: start 2020-03-01T09:15/PT2H (the hull [09:15:00, 11:15:59]) to 11:45 - the duration lies in [PT29M1S, PT2H30M59S], never PT5H -> finding. Row 2: start 09:15 to the end PT30M/2020-03-01T11:45 (the hull [11:15:00, 11:45:59]) - [PT1H59M1S, PT2H30M59S], never PT3H -> finding. Red first: at the engine before PLAN-iso-duration-interval-bounds the duration interval had no hull and the earliest_possible guard excluded both rows (0 findings)."
+#library standard=sdtmig version=3-4
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset AE class=EVENTS label="Adverse Events"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col AESEQ    type=Num  label="Sequence Number"
+col AETERM   type=Char label="Reported Term for the Adverse Event"
+col AESTDTC  type=Char label="Start Date/Time of Adverse Event"
+col AEENDTC  type=Char label="End Date/Time of Adverse Event"
+col AEDUR    type=Char label="Duration of Adverse Event"
+---
+S1 | AE | S1-001 | 1 | HEADACHE | 2020-03-01T09:15/PT2H | 2020-03-01T11:45       | PT5H
+S1 | AE | S1-001 | 2 | HEADACHE | 2020-03-01T09:15      | PT30M/2020-03-01T11:45 | PT3H

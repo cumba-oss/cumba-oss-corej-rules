@@ -1,0 +1,15 @@
+#!RuleTest
+#test COREJ-SEND-3603 expect=noViolation domain=EX
+#note "PLAN-iso-duration-interval-bounds DI-10, the SEND twin of COREJ-SDTM-1193's scenario: the rule judges only instants whose own date part carries a time (the rule-round ruling of 2026-10-16). A date-only start/duration interval, 2020-03-01/PT2H, holds a T only in its duration (PT2H); the time legs read a T between a digit or hyphen and a digit or hyphen, which a duration's T (after P or a designator letter) never is, so the row is not judged. Its hull to 2020-03-02T11:45 gives [PT9H45M1S, P1DT11H45M59S], which does not hold PT1H: under the earlier time legs (=~ /T/) the row fired. Red first: at the engine that places the interval with those legs, 1 finding; 0 with the new legs."
+#library standard=sendig version=3-1-1
+dataset EX class=INTERVENTIONS label="Exposure"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col EXSEQ    type=Num  label="Sequence Number"
+col EXTRT    type=Char label="Name of Actual Treatment"
+col EXSTDTC  type=Char label="Start Date/Time of Treatment"
+col EXENDTC  type=Char label="End Date/Time of Treatment"
+col EXDUR    type=Char label="Duration of Treatment"
+---
+S1 | EX | S1-001 | 1 | DRUG X | 2020-03-01/PT2H | 2020-03-02T11:45 | PT1H

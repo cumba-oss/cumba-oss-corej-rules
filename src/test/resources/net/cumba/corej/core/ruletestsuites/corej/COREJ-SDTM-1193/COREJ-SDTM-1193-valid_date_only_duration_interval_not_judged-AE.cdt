@@ -1,0 +1,15 @@
+#!RuleTest
+#test COREJ-SDTM-1193 expect=noViolation domain=AE
+#note "PLAN-iso-duration-interval-bounds DI-10: the rule judges only instants whose own date part carries a time (the rule-round ruling of 2026-10-16). A date-only start/duration interval, 2020-03-01/PT2H, holds a T only in its duration (PT2H); the time legs read a T between a digit or hyphen and a digit or hyphen, which a duration's T (after P or a designator letter) never is, so the row is not judged. Its hull [2020-03-01T00:00:00, 2020-03-02T01:59:59] to 2020-03-02T11:45 gives [PT9H45M1S, P1DT11H45M59S], which does not hold PT1H: under the earlier time legs (=~ /T/) the row fired. Red first: at the engine that places the interval with those legs, 1 finding; 0 with the new legs."
+#library standard=sdtmig version=3-4
+dataset AE class=EVENTS label="Adverse Events"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col AESEQ    type=Num  label="Sequence Number"
+col AETERM   type=Char label="Reported Term for the Adverse Event"
+col AESTDTC  type=Char label="Start Date/Time of Adverse Event"
+col AEENDTC  type=Char label="End Date/Time of Adverse Event"
+col AEDUR    type=Char label="Duration of Adverse Event"
+---
+S1 | AE | S1-001 | 1 | HEADACHE | 2020-03-01/PT2H | 2020-03-02T11:45 | PT1H

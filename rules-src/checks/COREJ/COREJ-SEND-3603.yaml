@@ -22,8 +22,8 @@ Requirements:
 Check:
   expression: >-
     not empty(--DUR) and is_valid_duration(--DUR) and is_valid_date(--STDTC) and not
-    empty(earliest_possible(--STDTC)) and --STDTC =~ /T/ and is_valid_date(--ENDTC) and not
-    empty(earliest_possible(--ENDTC)) and --ENDTC =~ /T/ and duration(--DUR) !=
+    empty(earliest_possible(--STDTC)) and --STDTC =~ /[\\d-]T[\\d-]/ and is_valid_date(--ENDTC) and
+    not empty(earliest_possible(--ENDTC)) and --ENDTC =~ /[\\d-]T[\\d-]/ and duration(--DUR) !=
     duration_between(--STDTC, --ENDTC)
 Outcome:
   Message: "--DUR is not the time between --STDTC and --ENDTC; the duration is the\
@@ -45,7 +45,14 @@ Source:
     \ is --STDTC (§4.4.4 lists it beside --DTC), the classes the port binds. Each\
     \ date guard is followed by not empty(earliest_possible(…)), the IV5 (a) guard:\
     \ a valid start or end without a position on the calendar is not judged (the order\
-    \ of COREJ-SDTM-1193)."
+    \ of COREJ-SDTM-1193); an interval with a duration half (2020-01-01T08:00:00/PT2H)\
+    \ has one since PLAN-iso-duration-interval-bounds and is judged by its hull. The\
+    \ time legs read the value's text: =~ /[\\\\d-]T[\\\\d-]/ asks for a T between\
+    \ a digit or a hyphen and a digit or a hyphen — the date part's own time designator\
+    \ (2003-12-15T10:00, 2003----T07, -----T07:15); the T of a duration (PT2H, P1DT2H)\
+    \ follows P or a designator letter and does not count, so a date-only interval\
+    \ with a duration half (2003-12-15/PT2H) is not judged (the 2026-10-16 ruling:\
+    \ judge only instants carrying a time)."
 Standards:
 - Organization: "COREJ"
   Standards:

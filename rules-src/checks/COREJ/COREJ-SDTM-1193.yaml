@@ -22,8 +22,8 @@ Requirements:
 Check:
   expression: >-
     not empty(--DUR) and is_valid_duration(--DUR) and is_valid_date(--STDTC) and not
-    empty(earliest_possible(--STDTC)) and --STDTC =~ /T/ and is_valid_date(--ENDTC) and not
-    empty(earliest_possible(--ENDTC)) and --ENDTC =~ /T/ and duration(--DUR) !=
+    empty(earliest_possible(--STDTC)) and --STDTC =~ /[\\d-]T[\\d-]/ and is_valid_date(--ENDTC) and
+    not empty(earliest_possible(--ENDTC)) and --ENDTC =~ /[\\d-]T[\\d-]/ and duration(--DUR) !=
     duration_between(--STDTC, --ENDTC)
 Outcome:
   Message: "--DUR differs from the time between --STDTC and --ENDTC; the duration\
@@ -45,8 +45,13 @@ Source:
     \ hour-precision pair is judged against the whole range its precision allows,\
     \ and a pair whose dates carry no time is not judged at all, because the IG does\
     \ not say whether two dates bound a whole-day count taken inclusively or their\
-    \ ISO difference. Roles: --STDTC, --ENDTC and --DUR are OPERANDs read by positive\
-    \ leaves (2-2, in Variables.All)."
+    \ ISO difference. The time legs read the value's text: =~ /[\\\\d-]T[\\\\d-]/\
+    \ asks for a T between a digit or a hyphen and a digit or a hyphen — the date\
+    \ part's own time designator (2003-12-15T10:00, 2003----T07, -----T07:15); the\
+    \ T of a duration (PT2H, P1DT2H) follows P or a designator letter and does not\
+    \ count, so a date-only interval with a duration half (2003-12-15/PT2H) is not\
+    \ judged (the 2026-10-16 ruling: judge only instants carrying a time). Roles:\
+    \ --STDTC, --ENDTC and --DUR are OPERANDs read by positive leaves (2-2, in Variables.All)."
 Standards:
 - Organization: "COREJ"
   Standards:

@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SEND-3603 expect=violation domain=EX
+#note "PLAN-iso-duration-interval-bounds DI-1 / DI-9, the SEND twin of COREJ-SDTM-1193's scenario: an interval with a duration half (valid in SEND under IV4 (a), one validity everywhere; its shape is SDTMIG 3.4 section 4.4.3.2's) denotes one instant between its date half and the date half moved by the duration, so it has a hull and the pair is judged; duration_between answers [lower(end) - upper(start), upper(end) - lower(start)] and != is disjointness. Row 1: start 2020-03-01T09:15/PT2H to 11:45 - [PT29M1S, PT2H30M59S], never PT5H -> finding. Row 2: start 09:15 to the end PT30M/2020-03-01T11:45 - [PT1H59M1S, PT2H30M59S], never PT3H -> finding. Row 3 (moved here from COREJ-SEND-3603-valid_unplaceable_instant_not_judged-EX, where it was not judged while the interval had no hull): start 2020-01-01T08:00:00/PT2H (the hull [08:00:00, 10:00:00]) to 10:00:00 - [PT0S, PT2H], never PT3H -> finding. Red first: at the engine before PLAN-iso-duration-interval-bounds the duration interval had no hull and the earliest_possible guard excluded all three rows (0 findings)."
+#library standard=sendig version=3-1-1
+#expectViolationCount 3
+#expectViolationAt row=1
+#expectViolationAt row=2
+#expectViolationAt row=3
+dataset EX class=INTERVENTIONS label="Exposure"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col EXSEQ    type=Num  label="Sequence Number"
+col EXTRT    type=Char label="Name of Actual Treatment"
+col EXSTDTC  type=Char label="Start Date/Time of Treatment"
+col EXENDTC  type=Char label="End Date/Time of Treatment"
+col EXDUR    type=Char label="Duration of Treatment"
+---
+S1 | EX | S1-001 | 1 | DRUG X | 2020-03-01T09:15/PT2H    | 2020-03-01T11:45       | PT5H
+S1 | EX | S1-001 | 2 | DRUG X | 2020-03-01T09:15         | PT30M/2020-03-01T11:45 | PT3H
+S1 | EX | S1-001 | 3 | DRUG X | 2020-01-01T08:00:00/PT2H | 2020-01-01T10:00:00    | PT3H

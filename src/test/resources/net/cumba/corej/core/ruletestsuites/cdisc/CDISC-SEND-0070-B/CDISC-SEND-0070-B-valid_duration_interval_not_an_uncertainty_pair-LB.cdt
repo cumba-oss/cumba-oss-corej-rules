@@ -1,0 +1,16 @@
+#!RuleTest
+#test CDISC-SEND-0070-B expect=noViolation domain=LB
+#note "PLAN-iso-duration-interval-bounds DI-Q2 (a), owner 2026-11-03: an interval with a duration half (SDTMIG 3.4 section 4.4.3.2 p.41, start/duration and duration/end; valid in SEND under IV4 (a)) is a start or an end plus the time elapsed, not a beginning and an end, so the Rule (the level of completeness for the beginning and the end of the interval of uncertainty are the same) has nothing to compare and the function answers false. Read as text the halves fired or stayed silent by length coincidence: rows 1 and 2 (16 vs 4 characters) fired, row 3 (2003-12-15 vs P1Y2M3DT4H, 10 vs 10) did not. Row 4 is a well-formed date/date interval of equal precision (silent before and after). Red first: rows 1 and 2 fired at the engine before PLAN-iso-duration-interval-bounds."
+#library standard=sendig version=3-1-1
+dataset LB class=FINDINGS label="Laboratory Test Results"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col LBSEQ    type=Num  label="Sequence Number"
+col LBTESTCD type=Char label="Test Short Name"
+col LBENDTC  type=Char label="End Date/Time of Specimen Collection"
+---
+S1 | LB | 001 | 1 | ALB | 2003-12-15T10:00/PT2H
+S1 | LB | 001 | 2 | ALB | PT2H/2003-12-15T10:00
+S1 | LB | 001 | 3 | ALB | 2003-12-15/P1Y2M3DT4H
+S1 | LB | 001 | 4 | ALB | 2003-12-15/2003-12-16
