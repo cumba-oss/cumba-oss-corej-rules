@@ -21,9 +21,10 @@ Requirements:
     - "--DUR"
 Check:
   expression: >-
-    not empty(--DUR) and is_valid_duration(--DUR) and is_valid_date(--STDTC) and --STDTC =~ /T/ and
-    is_valid_date(--ENDTC) and --ENDTC =~ /T/ and duration(--DUR) != duration_between(--STDTC,
-    --ENDTC)
+    not empty(--DUR) and is_valid_duration(--DUR) and is_valid_date(--STDTC) and not
+    empty(earliest_possible(--STDTC)) and --STDTC =~ /T/ and is_valid_date(--ENDTC) and not
+    empty(earliest_possible(--ENDTC)) and --ENDTC =~ /T/ and duration(--DUR) !=
+    duration_between(--STDTC, --ENDTC)
 Outcome:
   Message: "--DUR is not the time between --STDTC and --ENDTC; the duration is the\
     \ quantity of time equal to the difference between the two instants that bound\
@@ -41,9 +42,10 @@ Source:
     \ 2013-08-20 to 2013-08-24 as a 5-day duration — and duration_between reads a\
     \ partial date/time as the range it denotes, != firing only on a definite difference).\
     \ The IG names --DTC/--ENDTC, the Findings pair; the Events/Interventions start\
-    \ is --STDTC (§4.4.4 lists it beside --DTC), the classes the port binds. PLAN-invalid-date-iso-forms\
-    \ IV5 (a) changes this guard to a placeable value when it lands (a valid but unplaceable\
-    \ masked time would otherwise fire)."
+    \ is --STDTC (§4.4.4 lists it beside --DTC), the classes the port binds. Each\
+    \ date guard is followed by not empty(earliest_possible(…)), the IV5 (a) guard:\
+    \ a valid start or end without a position on the calendar is not judged (the order\
+    \ of COREJ-SDTM-1193)."
 Standards:
 - Organization: "COREJ"
   Standards:
