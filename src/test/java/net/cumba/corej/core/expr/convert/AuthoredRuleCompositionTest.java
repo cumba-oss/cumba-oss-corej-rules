@@ -95,8 +95,8 @@ class AuthoredRuleCompositionTest
     // the hundred.
     // COREJ 6_100 -> 6_500 on 2026-11-04 (meta PLAN-corej-sdtm-thin-domain-increment phase B, a
     // policy floor re-derived upward): + the 421 rule×package entries of the unit's 200 rules
-    // (COREJ-SDTM-3250..3743, one per bound SDTMIG version; after the landing fold); 6 560
-    // measured, rounded down to the hundred.
+    // (COREJ-SDTM-3250..3743, one per bound SDTMIG version; after the landing fold), rounded
+    // down to the hundred.
     // COREJ 6_500 -> 7_400 on 2026-11-04 (meta PLAN-corej-cdash-family phase B, a policy floor
     // re-derived upward): + the 855 rule×package entries of the unit's 336 COREJ-CDASH rules (one
     // per bound CDASHIG version: 2.1 248, 2.2 287, 2.3 320); 7 415 measured, rounded down to the
