@@ -9,7 +9,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -740,7 +739,7 @@ class GuardPositionLintTest
         report.add("# bucket\trule_id\torg\tdataset(s)\toperator\tpath\tnegated\tmitigated");
         report.addAll(defectRows.stream().sorted().toList());
         report.addAll(domainCallOnlyRows.stream().sorted().toList());
-        Files.write(REPORT, report, StandardCharsets.UTF_8);
+        LfOutput.writeLinesIfChanged(REPORT, report);
 
         assertEquals(new TreeSet<>(EXPECTED_DEFECTS.keySet()), new TreeSet<>(defects.keySet()),
                 "the wrongly-positioned-guard population moved. A leaf below an `any` does not"

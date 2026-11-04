@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -14,6 +13,7 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Stream;
 import net.cumba.corej.core.CorpusPaths;
+import net.cumba.corej.core.LfOutput;
 import net.cumba.corej.core.RulePackageLoader;
 import net.cumba.corej.core.expr.CheckExpressionParser;
 import net.cumba.corej.core.expr.ast.Expr;
@@ -154,7 +154,7 @@ class AbsentColumnExposureReportTest
         out.add("corpus\tpackage\trule\tcolumn\top\tpolarity\twrapper\tdomains");
         out.addAll(rows);
         Files.createDirectories(REPORT.getParent());
-        Files.write(REPORT, out, StandardCharsets.UTF_8);
+        Files.write(REPORT, LfOutput.linesBytes(out));
     }
 
 

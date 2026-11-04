@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Stream;
+import net.cumba.corej.core.LfOutput;
 import net.cumba.corej.core.model.CheckCondition;
 import net.cumba.corej.core.model.Rule;
 
@@ -168,7 +169,7 @@ final class SilencingGuardCorpusScan
         sorted.sort(null);
         Path out = Path.of("target", resource.replace(".txt", ".actual.txt"));
         Files.createDirectories(out.getParent());
-        Files.write(out, sorted, StandardCharsets.UTF_8);
+        Files.write(out, LfOutput.linesBytes(sorted));
         return out.toAbsolutePath();
     }
 }

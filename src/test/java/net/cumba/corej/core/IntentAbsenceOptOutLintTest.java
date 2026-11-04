@@ -209,7 +209,7 @@ class IntentAbsenceOptOutLintTest
         report.add("# derived by IntentAbsenceOptOutLintTest (Fix #207) — do not hand-edit");
         report.add("# rule_id\torg\tforeign_datasets");
         report.addAll(rows.stream().sorted().toList());
-        Files.write(REPORT, report, StandardCharsets.UTF_8);
+        LfOutput.writeLinesIfChanged(REPORT, report);
 
         assertEquals(new TreeSet<>(EXPECTED.keySet()), new TreeSet<>(actual.keySet()),
                 "the intent opt-out population moved. It is the set of rules SKIP must never be"

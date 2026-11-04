@@ -16,6 +16,7 @@ import java.util.Map;
 import java.util.SequencedMap;
 import java.util.TreeSet;
 import net.cumba.corej.core.CorpusPaths;
+import net.cumba.corej.core.LfOutput;
 import net.cumba.corej.core.expr.convert.CorpusLicense;
 import net.cumba.corej.define.conformance.rule.ConformanceRule;
 import net.cumba.corej.define.conformance.rule.DefineRulePackage;
@@ -166,6 +167,7 @@ public final class DefineRuleCorpusGenerator
         // defaultPropertyInclusion(Value) is what the shorthand delegates to; Value.construct
         // (NON_NULL, NON_NULL) reproduces its value/content pair exactly.
         ObjectMapper mapper = JsonMapper.builder().enable(SerializationFeature.INDENT_OUTPUT)
+                .defaultPrettyPrinter(LfOutput.prettyPrinter())
                 .defaultPropertyInclusion(JsonInclude.Value.construct(JsonInclude.Include.NON_NULL,
                         JsonInclude.Include.NON_NULL))
                 .build();
