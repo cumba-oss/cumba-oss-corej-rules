@@ -9,14 +9,17 @@ rules written directly from the implementation guides, grounded section by secti
 never stricter than the guide (bar a small class of data-integrity assertions that no single
 sentence states, which report as warnings) — SDTMIG 3.2 / 3.3 / 3.4, ADaMIG 1.2 / 1.3 (including the
 ADaM sub-documents OCCDS, medical devices, NCA, popPK and TTE, which bind ADaMIG) and
-SENDIG 3.0 / 3.1 / 3.1.1, one `rules-corej-<standard>-<version>` package each. ⚠ Its
-packages deliberately **duplicate** the other families' for the same standard and
-version: select one family per standard and version.
+SENDIG 3.0 / 3.1 / 3.1.1, and CDASHIG 2.1 / 2.2 / 2.3 (`COREJ-CDASH-nnnn`, rules on collected
+data in CDASH shape), one `rules-corej-<standard>-<version>` package each (11). ⚠ Its SDTMIG,
+ADaMIG and SENDIG packages deliberately **duplicate** the other families' for the same standard
+and version: select one family per standard and version. No other family has a CDASHIG package,
+so the CDASHIG packages overlap with nothing.
 
 **Coverage** (re-derived 2026-11-03 from the packaged `rules-corej-*.json` manifests against the
 metadata store's dataset lists): every dataset that SDTMIG 3.2 (46 datasets), 3.3 (59) and 3.4 (63)
 and SENDIG 3.0 (28), 3.1 and 3.1.1 (30 each) define has domain-specific `COREJ` rules. Some
-datasets have only a few; for those, the class and general rules carry the rest.
+datasets have only a few; for those, the class and general rules carry the rest. The measure
+covers SDTMIG and SENDIG only; it is not derived for the CDASHIG packages.
 
 Licensed under the **GNU Affero General Public License v3.0 only**
 (see [`LICENSE`](LICENSE)).
@@ -67,11 +70,11 @@ tag returns the same bytes.
 
 | Path | What it is |
 |---|---|
-| `rules-src/checks/` | The authored rule corpus — 6 269 YAML checks across the `CDISC` (1 698), `FDA` (802), `PMDA` (937), `COREJ` (2 801) and `DRAFT` (31) families (counted 2026-11-04) |
+| `rules-src/checks/` | The authored rule corpus — 6 605 YAML checks across the `CDISC` (1 698), `FDA` (802), `PMDA` (937), `COREJ` (3 137) and `DRAFT` (31) families (counted 2026-11-04, after the CDASHIG landing) |
 | `rules-define-src/` | 411 authored Define-XML conformance rules |
 | `rulespec/specs/` | 988 rule-execution specs, run by `RuleExecutionSpecTest` |
 | `schema/rule-format.schema.json` | Machine-readable schema every generated rule package is validated against |
-| `src/test/resources/.../ruletestsuites/` | 35 472 `.cdt` scenario fixtures (counted 2026-11-04) |
+| `src/test/resources/.../ruletestsuites/` | 40 118 `.cdt` scenario fixtures (counted 2026-11-04, after the CDASHIG landing) |
 
 **The generated corpus is not committed.** `mvn install` generates 47 rule packages into
 `target/rules/` and 4 Define-XML packages into `target/rules-define/`, each beside a

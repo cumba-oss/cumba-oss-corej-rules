@@ -105,9 +105,11 @@ Standards:
 
 The three `Version` fields keep their meanings: `3.1.1` is the standard, `1` the rule, and `1.0`
 the version of the `COREJ` rule list. Each (Name, Version) puts the rule into a
-`rules-corej-<standard>-<version>` package — SDTMIG 3.2 / 3.3 / 3.4, ADaMIG 1.2 / 1.3 and SENDIG
-3.0 / 3.1 / 3.1.1 today. Those packages sit beside the CDISC, FDA and PMDA packages of the same
-standard and version, and a user selects one family or the other: the overlap is deliberate.
+`rules-corej-<standard>-<version>` package — SDTMIG 3.2 / 3.3 / 3.4, ADaMIG 1.2 / 1.3, SENDIG
+3.0 / 3.1 / 3.1.1 and CDASHIG 2.1 / 2.2 / 2.3 today. Those packages sit beside the CDISC, FDA and
+PMDA packages of the same standard and version, and a user selects one family or the other: the
+overlap is deliberate. CDASHIG has no publisher package; its `COREJ` rules check collected data in
+CDASH shape, not SDTM submission data.
 
 Every `COREJ` rule is **grounded**: each version it lists has its own citation, naming the
 document, section and passage the requirement comes from, and a rule stricter than the guide
@@ -120,7 +122,7 @@ but it may be a **related CDISC document of the same standard family**:
 
 | the rule's subject is defined in | the rule binds | its citation's `Document` names |
 |---|---|---|
-| the implementation guide | that guide (`SDTMIG`, `ADaMIG`, `SENDIG`) | the guide, e.g. `SDTMIG v3.4` |
+| the implementation guide | that guide (`SDTMIG`, `ADaMIG`, `SENDIG`, `CDASHIG`) | the guide, e.g. `SDTMIG v3.4` |
 | an ADaM sub-document — OCCDS, medical devices, non-compartmental analysis, population PK, time-to-event | **`ADaMIG`**, at the versions the sub-document supports | the sub-document, e.g. `ADaMIG-OCCDS v1.1`, `ADaMIG-NCA v1.0` |
 | the SDTM implementation guide for associated persons | **`SDTMIG`** | `SDTMIG-AP v1.0` |
 | the SDTM model rather than its implementation guide | the guide | the model, e.g. `SDTM v2.0` |

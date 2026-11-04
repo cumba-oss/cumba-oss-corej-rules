@@ -34,14 +34,14 @@ It is prefixed with the rule's family — the organisation the requirement comes
 | `CDISC-` | CDISC conformance rules (SDTM, SEND, ADaM) |
 | `FDA-` | FDA validator rules |
 | `PMDA-` | PMDA validation rules |
-| `COREJ-` | rules this project writes from the implementation guides themselves (SDTM, ADaM, SEND) |
+| `COREJ-` | rules this project writes from the implementation guides themselves (SDTM, ADaM, SEND, CDASH) |
 | `DRAFT-` | house-authored proposals, not yet promoted |
 
 The rest of the identifier is the published rule identifier from that source, so `CDISC-CG0270`
 is CDISC's `CG0270`. A rule with no upstream identifier — a `DRAFT` — takes a minted number.
 
 A `COREJ` rule has no upstream identifier either: its id is minted per standard family —
-`COREJ-SDTM-0001`, `COREJ-ADAM-0001`, `COREJ-SEND-0001` — and the same id is its
+`COREJ-SDTM-0001`, `COREJ-ADAM-0001`, `COREJ-SEND-0001`, `COREJ-CDASH-0001` — and the same id is its
 `Rule_Identifier` (see [Standards and release](standards.md#corej-rules)). `COREJ` rules and
 their scenarios are generated into this corpus from the project's rule catalog, so **a fix to one
 is made in the catalog and generated again** — never by editing `rules-src/checks/COREJ/` or its

@@ -30,10 +30,12 @@ rules this project writes directly from the implementation guides — one rule p
 guide states, each citing the section it is grounded on, nothing stricter than the guide (the
 exception is a small class of data-integrity assertions, such as an end date before its start
 date, which no single sentence states and which report as warnings). Their
-ids are `COREJ-SDTM-nnnn`, `COREJ-ADAM-nnnn` and `COREJ-SEND-nnnn`; they are not renumbered
-publisher rules, so a `COREJ` finding carries no CDISC, FDA or PMDA rule id. The packages are
-`rules-corej-<standard>-<version>.json`, for SDTMIG 3.2, 3.3 and 3.4, ADaMIG 1.2 and 1.3, and
-SENDIG 3.0, 3.1 and 3.1.1. Rules grounded in a related CDISC document of the same standard family
+ids are `COREJ-SDTM-nnnn`, `COREJ-ADAM-nnnn`, `COREJ-SEND-nnnn` and `COREJ-CDASH-nnnn`; they are
+not renumbered publisher rules, so a `COREJ` finding carries no CDISC, FDA or PMDA rule id. The
+packages are `rules-corej-<standard>-<version>.json`, for SDTMIG 3.2, 3.3 and 3.4, ADaMIG 1.2 and
+1.3, SENDIG 3.0, 3.1 and 3.1.1, and CDASHIG 2.1, 2.2 and 2.3. The CDASHIG packages check
+**collected data in CDASH shape** (for example an EDC export), not SDTM submission data: select one
+for data that follows CDASHIG, never for an SDTM submission. Rules grounded in a related CDISC document of the same standard family
 (an ADaM sub-document such as OCCDS or the medical-device IG, or the SDTMIG for associated
 persons) belong to the implementation guide's own package and name that document in their
 citation.
@@ -42,13 +44,15 @@ citation.
 `COREJ` rules check the same requirement as a CDISC, FDA or PMDA rule, and nothing removes the
 duplicate: select both and the report carries the same problem twice, once under each rule id.
 **Select one family per standard and version** — the `COREJ` package, or the publisher packages.
+No publisher family has a CDASHIG package, so the CDASHIG packages overlap with nothing.
 The data browser's check offers the `COREJ` packages but never pre-selects one, and its **Rule
 Packages** field names the standards and versions that have both.
 
 **Coverage** (re-derived 2026-11-03 from the packaged `rules-corej-*.json` manifests against the
 metadata store's dataset lists): every dataset that SDTMIG 3.2 (46 datasets), 3.3 (59) and 3.4 (63)
 and SENDIG 3.0 (28), 3.1 and 3.1.1 (30 each) define has domain-specific `COREJ` rules. Some
-datasets have only a few; for those, the class and general rules carry the rest.
+datasets have only a few; for those, the class and general rules carry the rest. The measure
+covers SDTMIG and SENDIG only; it is not derived for the CDASHIG packages.
 
 ## ⚠ Which rules am I actually running?
 
