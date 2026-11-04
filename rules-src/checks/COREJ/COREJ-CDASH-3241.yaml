@@ -1,0 +1,54 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-3241"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when SADCHLLT holds a dechallenge result and AEACN on\
+  \ the same record is 'DOSE NOT CHANGED', 'NOT APPLICABLE' or 'UNKNOWN'."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "SA"
+Requirements:
+  Variables:
+    All:
+    - "SADCHLLT"
+    - "AEACN"
+Check:
+  expression: >-
+    not empty(SADCHLLT) and not contains(upper(SADCHLLT), "NOT APPLICABLE") and upper(AEACN) in
+    ["DOSE NOT CHANGED", "NOT APPLICABLE", "UNKNOWN"]
+Outcome:
+  Message: "SADCHLLT holds a dechallenge result but AEACN says the dose or drug was\
+    \ not changed; dechallenge is applicable only if Action Taken with Study Drug\
+    \ indicates a change in dose or drug."
+Source:
+  Class: "Events"
+  Domain: "SA"
+  Variable: "SADCHLLT"
+  Plain_Text: "Where AEACN is \"Dose Not Changed\", \"Not Applicable\" or \"Unknown\"\
+    \ (any case), SADCHLLT holds no dechallenge result (it is empty or a not-applicable\
+    \ answer)."
+  Severity: "Error"
+  Rationale: "A dechallenge is the withdrawal or reduction of the study treatment,\
+    \ so it has a result only where the action taken changed the dose or the drug;\
+    \ the cell names the three action answers that rule it out. A dechallenge answer\
+    \ that itself says not applicable conforms and is not read. The SA field set carries\
+    \ no identifier of its adverse event record, so the action taken is read only\
+    \ where the serious adverse event form exports AEACN beside the dechallenge result;\
+    \ elsewhere the record is not judged. The answers are compared in any case because\
+    \ the cell prints them in mixed case. AEACN is the AE field, not a field of the\
+    \ 2.3 SAE field set: the rule runs only on an SAE export that carries it."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3241"
+        Version: "1"
+      Version: "1.0"

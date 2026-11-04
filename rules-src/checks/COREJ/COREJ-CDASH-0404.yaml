@@ -1,0 +1,76 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0404"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ECYN is 'N' and the same subject (STUDYID, SITEID,\
+  \ SUBJID) has an EC record with ECSTDAT populated that reports a dose taken (ECOCCUR\
+  \ empty or 'Y', ECMOOD not 'SCHEDULED')."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EC"
+Requirements:
+  Variables:
+    All:
+    - "ECYN:C"
+    - "ECSTDAT"
+    - "STUDYID"
+    - "SITEID"
+    - "SUBJID"
+Bindings:
+- name: "$ec_doses"
+  expression: "record_count(filter=(not empty(ECSTDAT) and (empty(ECOCCUR) or ECOCCUR\
+    \ == \"Y\") and ECMOOD != \"SCHEDULED\"), group=[STUDYID, SITEID, SUBJID])"
+Check:
+  expression: >-
+    ECYN == "N" and $ec_doses > 0
+Outcome:
+  Message: "ECYN is 'N' but this subject has a dose recorded in the EC data; ECYN\
+    \ verifies that the other exposure fields were deliberately left blank, so it\
+    \ must be 'Y' or the dose records must be removed."
+Source:
+  Class: "Interventions"
+  Domain: "EC"
+  Variable: "ECYN"
+  Plain_Text: "Where ECYN is \"N\" for a subject, the subject has no EC record reporting\
+    \ a dose taken."
+  Severity: "Error"
+  Rationale: "ECYN exists to confirm that a blank exposure form is a true \"nothing\
+    \ taken\" answer; an \"N\" beside a recorded dose contradicts the record it is\
+    \ meant to verify. A dose taken is an EC record with ECSTDAT populated that is\
+    \ not a scheduled (intended) record (ECMOOD not \"SCHEDULED\") and whose ECOCCUR\
+    \ is empty or \"Y\"; a record answered \"N\" in ECOCCUR is the standard representation\
+    \ of a dose not taken (assumption 6), and a scheduled record is an intended dose,\
+    \ so neither counts. Subjects are keyed by STUDYID, SITEID and SUBJID: CDASH collects\
+    \ no USUBJID, and the SUBJID row defines it as \"A unique subject identifier within\
+    \ a site and a study\"."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0404"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0404"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0404"
+        Version: "1"
+      Version: "1.0"

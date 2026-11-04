@@ -1,0 +1,58 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-2024"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when the OE dataset has any of the fields OEMODIFY,\
+  \ OENSPCES, OEPOS, OEBODSYS, OEORREF, OESTREFC, OESTREFN, OECHRON, OEDISTR, OEANTREG,\
+  \ OELEAD, OEFAST, OETOX, OETOXGR, OELLOQ, OEULOQ."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "OE"
+Check:
+  expression: >-
+    var_exists("OEMODIFY") or var_exists("OENSPCES") or var_exists("OEPOS") or
+    var_exists("OEBODSYS") or var_exists("OEORREF") or var_exists("OESTREFC") or
+    var_exists("OESTREFN") or var_exists("OECHRON") or var_exists("OEDISTR") or
+    var_exists("OEANTREG") or var_exists("OELEAD") or var_exists("OEFAST") or var_exists("OETOX") or
+    var_exists("OETOXGR") or var_exists("OELLOQ") or var_exists("OEULOQ")
+Outcome:
+  Message: "The OE dataset has a qualifier that would generally not be used in OE\
+    \ (one of OEMODIFY, OENSPCES, OEPOS, OEBODSYS, OEORREF, OESTREFC, OESTREFN, OECHRON,\
+    \ OEDISTR, OEANTREG, OELEAD, OEFAST, OETOX, OETOXGR, OELLOQ, OEULOQ)."
+Source:
+  Class: "Findings"
+  Domain: "OE"
+  Variable: "OEMODIFY, OENSPCES, OEPOS, OEBODSYS, OEORREF, OESTREFC, OESTREFN, OECHRON,\
+    \ OEDISTR, OEANTREG, OELEAD, OEFAST, OETOX, OETOXGR, OELLOQ, OEULOQ"
+  Plain_Text: "The OE dataset has none of the fields OEMODIFY, OENSPCES, OEPOS, OEBODSYS,\
+    \ OEORREF, OESTREFC, OESTREFN, OECHRON, OEDISTR, OEANTREG, OELEAD, OEFAST, OETOX,\
+    \ OETOXGR, OELLOQ, OEULOQ."
+  Severity: "Warning"
+  Rationale: "The assumption admits any Findings qualifier in OE but lists 16 that\
+    \ an OE finding generally has no use for; an OE dataset carrying one of them is\
+    \ reported once, as a warning, because the list is hedged (\"generally\"). None\
+    \ of them is a collected OE field of the version."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2024"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2024"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,79 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-2627"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when TRLNKID is populated on a TR record and no TU record\
+  \ of the same subject (STUDYID, SITEID, SUBJID) has that value in TULNKID."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TR"
+Requirements:
+  Variables:
+    All:
+    - "TRLNKID"
+    - "STUDYID"
+    - "SITEID"
+    - "SUBJID"
+    - "TU.TULNKID"
+    - "TU.STUDYID"
+    - "TU.SITEID"
+    - "TU.SUBJID"
+  Datasets:
+  - "TU"
+Bindings:
+- name: "$tu_lnkids"
+  expression: "distinct(TULNKID, domain=\"TU\", group=[STUDYID, SITEID, SUBJID])"
+Check:
+  expression: >-
+    not empty(TRLNKID) and TRLNKID not in $tu_lnkids
+Outcome:
+  Message: "TRLNKID does not match the TULNKID of any TU record of this subject; TULNKID\
+    \ and TRLNKID contain the same unique code to link each identified tumor/lesion\
+    \ and its results."
+Source:
+  Class: "Findings"
+  Domain: "TR"
+  Variable: "TRLNKID"
+  Plain_Text: "A populated TRLNKID on a TR record equals the TULNKID of a TU record\
+    \ of the same subject."
+  Severity: "Error"
+  Rationale: "The link code is assigned when a lesion is identified in TU and reused\
+    \ at later visits to collect its assessments, so a TR result whose code matches\
+    \ no identified lesion of the subject cannot be tied to a lesion. The TR record\
+    \ is the one that is wrong, so the rule is scoped to TR. The TRLNKID question\
+    \ asks for one identifier, so a value is read whole. A TR collection that carries\
+    \ the link under the TU field name (the TRLNKID row says it may be collected as\
+    \ TULNKID) has no TRLNKID column and is not read. Subjects are keyed by STUDYID,\
+    \ SITEID and SUBJID: CDASH collects no USUBJID. A TR dataset with no TU dataset\
+    \ at all is COREJ-CDASH-2625."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2627"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2627"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2627"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,59 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-4222"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a collected time field (a name ending in TIM) holds\
+  \ a time with an \"am\" or \"pm\" designation."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    upper(varname()) =~ /TIM$/ and value() =~ /(?i)[0-9][ ]*[ap][.]?m[.]?$/
+Outcome:
+  Message: "This collected time carries an \"am\" or \"pm\" designation; times are\
+    \ held in the database on a 24-hour clock (a subject-completed 12-hour time is\
+    \ transformed to a 24-hour clock in the database)."
+Source:
+  Domain: "ALL"
+  Variable: "every collected time field (a field name ending in TIM)"
+  Plain_Text: "A collected time field holds a 24-hour time: no value carries an \"\
+    am\" or \"pm\" designation."
+  Severity: "Warning"
+  Rationale: "Site-recorded times are collected on a 24-hour clock, and the one 12-hour\
+    \ case the recommendation allows, a subject-completed time, is transformed to\
+    \ a 24-hour clock in the database: so no time in the database keeps an \"am\"\
+    \ or \"pm\" designation. Only fields whose CDASHIG name ends in TIM (AESTTIM,\
+    \ VSTIM) are read; every collected time field of CDASHIG 2.1–2.3 is so named."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4222"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4222"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4222"
+        Version: "1"
+      Version: "1.0"

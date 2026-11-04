@@ -1,0 +1,64 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0820"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when CMDOSE or CMDOSTOT is populated and CMDOSU is empty\
+  \ or absent."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "CM"
+Check:
+  expression: >-
+    (not empty(CMDOSE) or not empty(CMDOSTOT)) and empty(CMDOSU)
+Outcome:
+  Message: "CMDOSE or CMDOSTOT holds a dose but CMDOSU is empty; when a dose amount\
+    \ is collected its unit must be collected as well."
+  Message_Folded: "CMDOSU absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: CMDOSE or CMDOSTOT holds\
+    \ a dose but CMDOSU is empty; when a dose amount is collected its unit must be\
+    \ collected as well."
+  Keep_Row_Findings:
+  - "CMDOSE"
+  - "CMDOSTOT"
+Source:
+  Class: "Interventions"
+  Domain: "CM"
+  Variable: "CMDOSU"
+  Plain_Text: "Where CMDOSE or CMDOSTOT is populated, CMDOSU is populated on the same\
+    \ record."
+  Severity: "Error"
+  Rationale: "A dose amount without its unit states no dose. The dose-description\
+    \ field CMDSTXT is not read: it may hold a text that is no amount, so a unit is\
+    \ not shown to apply (under-reporting); the IG's own example CRF collects the\
+    \ dose in CMDSTXT beside CMDOSU. A dataset without CMDOSU at all is reported once."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0820"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0820"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0820"
+        Version: "1"
+      Version: "1.0"

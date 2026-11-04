@@ -1,0 +1,71 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0010"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when AETERM reports an event (AEOCCUR empty or 'Y')\
+  \ and AEACN is empty in a dataset that collects AEACN."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+Requirements:
+  Variables:
+    All:
+    - "AETERM"
+    - "AEACN"
+Check:
+  expression: >-
+    not empty(AETERM) and (empty(AEOCCUR) or AEOCCUR == "Y") and empty(AEACN)
+Outcome:
+  Message: "AEACN is empty for this adverse event; a response to the action taken\
+    \ with study treatment is expected for every adverse event."
+  Message_Folded: "AEACN not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: AEACN is empty for this adverse\
+    \ event; a response to the action taken with study treatment is expected for every\
+    \ adverse event."
+  Keep_Row_Findings:
+  - "AEOCCUR"
+Source:
+  Class: "Events"
+  Domain: "AE"
+  Variable: "AEACN"
+  Plain_Text: "In a dataset that collects AEACN, every record reporting an event in\
+    \ AETERM has AEACN populated."
+  Severity: "Warning"
+  Rationale: "The assumption expects an answer for every adverse event. The AEACN\
+    \ row's permission (the second Ground quote of each version) excuses an AE CRF\
+    \ that does not collect AEACN at all because the information is collected elsewhere:\
+    \ such a dataset has no AEACN field, so a dataset without AEACN is not judged.\
+    \ A dataset that carries AEACN empty on every record is reported once. A prespecified\
+    \ term answered \"N\" or \"U\" in AEOCCUR is no adverse event."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0010"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0010"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0010"
+        Version: "1"
+      Version: "1.0"

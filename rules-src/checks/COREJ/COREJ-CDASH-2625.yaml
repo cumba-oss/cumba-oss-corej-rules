@@ -1,0 +1,60 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-2625"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when TR holds records and no TU dataset is present (one\
+  \ finding for the dataset)."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TR"
+Bindings:
+- name: "$tr_records"
+  expression: "record_count()"
+Check:
+  expression: >-
+    not ds_exists("TU") and $tr_records > 0
+Outcome:
+  Message: "TR holds records but no TU dataset is present; when the TR domain is used,\
+    \ there must be a corresponding TU domain present."
+Source:
+  Class: "Findings"
+  Domain: "TR"
+  Variable: "TR"
+  Plain_Text: "Where TR records are collected, a TU dataset is present in the same\
+    \ export."
+  Severity: "Error"
+  Rationale: "TR assessments refer to lesions identified in TU through the link identifier,\
+    \ so results without the identification records cannot be tied to a lesion. The\
+    \ finding is the absence of TU, so it is reported once for the TR dataset, not\
+    \ on every record."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2625"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2625"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2625"
+        Version: "1"
+      Version: "1.0"

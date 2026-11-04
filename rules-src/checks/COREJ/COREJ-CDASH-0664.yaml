@@ -1,0 +1,52 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0664"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when MLMOOD is populated with a value other than 'PERFORMED'."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ML"
+Requirements:
+  Variables:
+    All:
+    - "MLMOOD:C"
+Check:
+  expression: >-
+    not empty(MLMOOD) and MLMOOD != "PERFORMED"
+Outcome:
+  Message: "MLMOOD holds a value other than 'PERFORMED'; ML collects food actually\
+    \ consumed, so the mood of every ML record is PERFORMED."
+Source:
+  Class: "Interventions"
+  Domain: "ML"
+  Variable: "MLMOOD"
+  Plain_Text: "A populated MLMOOD holds \"PERFORMED\"."
+  Severity: "Warning"
+  Rationale: "ML collects consumption, never a schedule, so the only mood an ML record\
+    \ can have is PERFORMED; the same assumption explains that MLMOOD is therefore\
+    \ left out of the metadata table. A sponsor field MLMOOD holding \"SCHEDULED\"\
+    \ records planned meals in a domain defined for food consumed."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0664"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0664"
+        Version: "1"
+      Version: "1.0"

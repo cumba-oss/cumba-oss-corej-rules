@@ -1,0 +1,63 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-3094"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when HOONGO is 'Y' and HOENDAT is populated."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "HO"
+Requirements:
+  Variables:
+    All:
+    - "HOONGO:C"
+    - "HOENDAT"
+Check:
+  expression: >-
+    HOONGO == "Y" and not empty(HOENDAT)
+Outcome:
+  Message: "HOENDAT is populated although HOONGO is 'Y'; for an ongoing healthcare\
+    \ encounter the end date is left blank."
+Source:
+  Class: "Events"
+  Domain: "HO"
+  Variable: "HOENDAT"
+  Plain_Text: "Where HOONGO is \"Y\", HOENDAT is empty."
+  Severity: "Warning"
+  Rationale: "A healthcare encounter is either ongoing or has ended; both answers\
+    \ on one record contradict each other, and HOONGO is the confirmation that the\
+    \ end date was deliberately left blank. The cell expects one of the two answers\
+    \ but not both; the IG's example CRFs repeat it as an instruction to leave the\
+    \ end date blank for an ongoing encounter. The same cell's format clause is a\
+    \ CRF instruction (Q140), so no structure test is written."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3094"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3094"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3094"
+        Version: "1"
+      Version: "1.0"

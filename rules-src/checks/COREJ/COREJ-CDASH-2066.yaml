@@ -1,0 +1,43 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-2066"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when the NV dataset has any of the fields NVMODIFY,\
+  \ NVBODSYS, NVLOINC, NVTOX, NVTOXGR."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "NV"
+Check:
+  expression: >-
+    var_exists("NVMODIFY") or var_exists("NVBODSYS") or var_exists("NVLOINC") or var_exists("NVTOX")
+    or var_exists("NVTOXGR")
+Outcome:
+  Message: "The NV dataset has a qualifier that would generally not be used in NV\
+    \ (one of NVMODIFY, NVBODSYS, NVLOINC, NVTOX, NVTOXGR)."
+Source:
+  Class: "Findings"
+  Domain: "NV"
+  Variable: "NVMODIFY, NVBODSYS, NVLOINC, NVTOX, NVTOXGR"
+  Plain_Text: "The NV dataset has none of the fields NVMODIFY, NVBODSYS, NVLOINC,\
+    \ NVTOX, NVTOXGR."
+  Severity: "Warning"
+  Rationale: "The assumption admits any Findings qualifier in NV but lists 5 that\
+    \ an NV finding generally has no use for; an NV dataset carrying one of them is\
+    \ reported once, as a warning, because the list is hedged (\"generally\"). None\
+    \ of them is a collected NV field of the version."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2066"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,52 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-2416"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MKRES is 'ABNORMAL' and MKDESC is empty on the same\
+  \ record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MK"
+Requirements:
+  Variables:
+    All:
+    - "MKRES"
+    - "MKDESC"
+Check:
+  expression: >-
+    upper(MKRES) == "ABNORMAL" and empty(MKDESC)
+Outcome:
+  Message: "MKRES is 'ABNORMAL' but MKDESC is empty; all abnormal findings are recorded\
+    \ in the description field."
+  Message_Folded: "MKDESC not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: MKRES is 'ABNORMAL' but MKDESC is\
+    \ empty; all abnormal findings are recorded in the description field."
+Source:
+  Class: "Findings"
+  Domain: "MK"
+  Variable: "MKDESC"
+  Plain_Text: "Where MKRES is \"ABNORMAL\" (any case) and the dataset collects MKDESC,\
+    \ MKDESC is populated on the same record."
+  Severity: "Error"
+  Rationale: "MKRES and MKDESC are a question and its follow-up: the result is asked\
+    \ as normal or abnormal and the abnormality is described in MKDESC, whose value\
+    \ becomes the reported result of an abnormal finding (the second quote). An abnormal\
+    \ answer with no description leaves the finding unrecorded. A dataset that collects\
+    \ MKRES with standardized values and no MKDESC field (the other MKRES layout)\
+    \ is not read; the case of MKRES is ignored because the CRF prints the answers\
+    \ in mixed case."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2416"
+        Version: "1"
+      Version: "1.0"

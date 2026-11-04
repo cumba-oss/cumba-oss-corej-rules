@@ -1,0 +1,45 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-3222"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when DSCAT is 'PROTOCOL MILESTONE' and EPOCH is populated."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DS"
+Requirements:
+  Variables:
+    All:
+    - "DSCAT:C"
+    - "EPOCH"
+Check:
+  expression: >-
+    DSCAT == "PROTOCOL MILESTONE" and not empty(EPOCH)
+Outcome:
+  Message: "EPOCH is populated on a protocol milestone record; EPOCH would only be\
+    \ populated for disposition events and not for protocol milestones."
+Source:
+  Class: "Events"
+  Domain: "DS"
+  Variable: "EPOCH"
+  Plain_Text: "Where DSCAT is \"PROTOCOL MILESTONE\", EPOCH is empty."
+  Severity: "Warning"
+  Rationale: "A protocol milestone is a point in time that belongs to no epoch (the\
+    \ second quote), so the epoch field is for disposition events. CDASHIG 2.2 and\
+    \ 2.3 add a protocol milestone field set whose EPOCH row lets a milestone collected\
+    \ more than once carry an epoch, so those versions are a separate entry."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3222"
+        Version: "1"
+      Version: "1.0"

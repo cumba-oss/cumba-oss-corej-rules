@@ -1,0 +1,72 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0607"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EXYN is 'Y' and the same subject (STUDYID, SITEID,\
+  \ SUBJID) has no EX record with EXSTDAT populated."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EX"
+Requirements:
+  Variables:
+    All:
+    - "EXYN:C"
+    - "EXSTDAT"
+    - "STUDYID"
+    - "SITEID"
+    - "SUBJID"
+Bindings:
+- name: "$ex_doses"
+  expression: "record_count(filter=(not empty(EXSTDAT)), group=[STUDYID, SITEID, SUBJID])"
+Check:
+  expression: >-
+    EXYN == "Y" and $ex_doses == 0
+Outcome:
+  Message: "EXYN is 'Y' but no dose with a start date in EXSTDAT is recorded for this\
+    \ subject; when the answer is Yes the details of the study treatment taken must\
+    \ be recorded."
+Source:
+  Class: "Interventions"
+  Domain: "EX"
+  Variable: "EXYN"
+  Plain_Text: "Where EXYN is \"Y\" for a subject, the subject has at least one EX\
+    \ record with EXSTDAT populated."
+  Severity: "Error"
+  Rationale: "The completion instruction ties a \"Yes\" to the exposure details: a\
+    \ \"Y\" with no dose recorded leaves the doses missing, the gap EXYN is meant\
+    \ to expose. A dose record is a record with the exposure start date EXSTDAT populated:\
+    \ EXSTDAT is the one Highly Recommended field of the EX table beyond the identifiers,\
+    \ so every recorded administration carries it. Subjects are keyed by STUDYID,\
+    \ SITEID and SUBJID: CDASH collects no USUBJID, and the SUBJID row defines it\
+    \ as \"A unique subject identifier within a site and a study\"."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0607"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0607"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0607"
+        Version: "1"
+      Version: "1.0"

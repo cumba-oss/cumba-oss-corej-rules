@@ -1,0 +1,63 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-1439"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MSSCAT is populated and MSCAT is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MS"
+Requirements:
+  Variables:
+    All:
+    - "MSSCAT"
+Check:
+  expression: >-
+    not empty(MSSCAT) and empty(MSCAT)
+Outcome:
+  Message: "MSSCAT is populated but MSCAT is empty; MSSCAT can only be used if there\
+    \ is an MSCAT."
+  Message_Folded: "MSCAT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: MSSCAT is populated but\
+    \ MSCAT is empty; MSSCAT can only be used if there is an MSCAT."
+Source:
+  Class: "Findings"
+  Domain: "MS"
+  Variable: "MSCAT"
+  Plain_Text: "Where MSSCAT is populated, MSCAT is populated on the same record."
+  Severity: "Error"
+  Rationale: "The subcategory field is usable only beside a category: a populated\
+    \ MSSCAT on a record whose MSCAT is empty breaks the first half of the sentence.\
+    \ A dataset with MSSCAT and no MSCAT column at all breaks it on every record,\
+    \ so it is reported once for the dataset. Whether the value is a true subcategorization\
+    \ is COREJ-CDASH-1440."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1439"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1439"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1439"
+        Version: "1"
+      Version: "1.0"

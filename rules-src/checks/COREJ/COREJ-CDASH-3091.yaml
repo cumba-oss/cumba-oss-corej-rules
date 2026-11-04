@@ -1,0 +1,71 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-3091"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when HOOCCUR is populated and HOPRESP is empty in a dataset\
+  \ that carries HOPRESP."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "HO"
+Requirements:
+  Variables:
+    All:
+    - "HOOCCUR"
+    - "HOPRESP"
+Check:
+  expression: >-
+    not empty(HOOCCUR) and empty(HOPRESP)
+Outcome:
+  Message: "HOOCCUR is populated but HOPRESP is empty; HOOCCUR is used only for prespecified\
+    \ healthcare encounters, and HOPRESP should be 'Y' for every prespecified one."
+  Message_Folded: "HOPRESP not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: HOOCCUR is populated but HOPRESP\
+    \ is empty; HOOCCUR is used only for prespecified healthcare encounters, and HOPRESP\
+    \ should be 'Y' for every prespecified one."
+Source:
+  Class: "Events"
+  Domain: "HO"
+  Variable: "HOPRESP"
+  Plain_Text: "In a dataset that carries HOPRESP, a record with HOOCCUR populated\
+    \ has HOPRESP populated (\"Y\")."
+  Severity: "Error"
+  Rationale: "HOOCCUR answers the occurrence of a prespecified healthcare encounter\
+    \ and is not used for one collected as free text (the HOPRESP row); HOPRESP is\
+    \ empty exactly for the healthcare encounters reported as free text (the second).\
+    \ A record with HOOCCUR populated and HOPRESP empty therefore breaks one of the\
+    \ two statements, whichever field is wrong. Where the dataset carries no HOPRESP\
+    \ the record is not judged: the HOPRESP row lets the field be added only when\
+    \ the SDTM-based dataset is created, or omitted where everything was collected\
+    \ as free text. A dataset that carries HOPRESP empty on every record is reported\
+    \ once."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3091"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3091"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3091"
+        Version: "1"
+      Version: "1.0"

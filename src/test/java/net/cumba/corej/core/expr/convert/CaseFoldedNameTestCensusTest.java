@@ -150,7 +150,10 @@ class CaseFoldedNameTestCensusTest
     // 166 -> 168 (COREJ SDTM thin-domain increment, PLAN-corej-sdtm-thin-domain-increment phase B,
     // 2026-11-04):
     // the upper(varname()) name tests of the unit's new rules; re-derived from the run.
-    private static final int EXPECTED_FOLDED_RULES = 168; // 121 -> 148, COREJ landing 2026-10-26:
+    // 168 -> 173 (COREJ-CDASH unit, meta PLAN-corej-cdash-family phase B, 2026-11-04): the
+    // upper(varname()) name tests of COREJ-CDASH-4040, 4044, 4218, 4222, 4232; re-derived from the
+    // run.
+    private static final int EXPECTED_FOLDED_RULES = 173; // 121 -> 148, COREJ landing 2026-10-26:
                                                           // +27, all COREJ rules (121 holds
                                                           // without COREJ, gate at cf1f77c8)
 
@@ -183,7 +186,11 @@ class CaseFoldedNameTestCensusTest
     // 292 -> 294 (COREJ SDTM thin-domain increment, PLAN-corej-sdtm-thin-domain-increment phase B,
     // 2026-11-04):
     // sites of the unit's new rules; re-derived from the run.
-    private static final int EXPECTED_FOLDED_SITES = 294; // 221 -> 267, COREJ landing 2026-10-26:
+    // 294 -> 299 (COREJ-CDASH unit, meta PLAN-corej-cdash-family phase B, 2026-11-04): one site in
+    // each of COREJ-CDASH-4040, 4044, 4218, 4222, 4232 (folded literals 299 + 394 = 693);
+    // re-derived
+    // from the run.
+    private static final int EXPECTED_FOLDED_SITES = 299; // 221 -> 267, COREJ landing 2026-10-26:
                                                           // +46 sites, all in COREJ rules
 
     // 2026-10-16 (PLAN-ct-class-exemption-data-rules C9): +4 rules — FDA/PMDA-CT2001 / -CT2002

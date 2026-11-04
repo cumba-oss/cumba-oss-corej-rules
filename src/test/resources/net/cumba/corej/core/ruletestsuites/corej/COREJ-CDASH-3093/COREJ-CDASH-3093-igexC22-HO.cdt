@@ -1,0 +1,30 @@
+#!RuleTest
+#test COREJ-CDASH-3093 expect=noViolation domain=HO
+#note "IG-example stamp: scenarios/cdash-bases/HO-CDASHIG-2.2.body (sha256 2baae8a546e4) — tools/stamp-igex.py; edit the base, not this file"
+# CDASHIG 2.2 §8.2.6 pp. 172-184 (HO - Healthcare Encounters), built by lane A-16 2026-11-03: the HO field list of the version, its HR fields (STUDYID, SITEID, SUBJID, HOTERM) plus every field the HO-scoped rules read, in the field-list order. The example CRFs print CRF metadata and permissible values only, so the records are synthetic (Q119 (a)): subject 001 answers HOYN Y and has a prespecified hospital stay (ended, linked to an adverse event), an ongoing intensive care stay, a prespecified rehabilitation stay that did not occur (HOOCCUR N) and a free-text outpatient visit with a standardized term and a collected duration; subject 002 answers HOYN N. HOTERM HOSPITAL, ICU and REHABILITATION FACILITY and HOCAT HOSPITALIZATION are the terms of the HO examples; the other values are synthetic.
+#library standard=cdashig version=2-2
+#runLevel Info
+dataset HO
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col HOYN type=Char
+col HOCAT type=Char
+col HOSCAT type=Char
+col HOOCCUR type=Char
+col HOPRESP type=Char
+col HOTERM type=Char
+col HODECOD type=Char
+col HOSTDAT type=Char
+col HOENDAT type=Char
+col HOCDUR type=Char
+col HOCDURU type=Char
+col HOONGO type=Char
+col HOAENO type=Char
+---
+CDASH01 | 01 | 001 | Y | HOSPITALIZATION | INPATIENT | Y | Y | HOSPITAL |  | 10-MAR-2020 | 15-MAR-2020 |  |  |  | 1
+CDASH01 | 01 | 001 | Y | HOSPITALIZATION |  | Y | Y | ICU |  | 11-MAR-2020 |  |  |  | Y | 
+CDASH01 | 01 | 001 | Y |  |  | N | Y | REHABILITATION FACILITY |  |  |  |  |  |  | 
+CDASH01 | 01 | 001 | Y | OUTPATIENT |  |  |  | OTHER | PROVIDER OFFICE - PRIVATE | 20-MAR-2020 | 20-MAR-2020 | 2 | HOURS |  | 
+CDASH01 | 01 | 002 | N |  |  |  |  |  |  |  |  |  |  |  | 
+---

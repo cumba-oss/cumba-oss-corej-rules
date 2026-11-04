@@ -1,0 +1,62 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-2455"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when SRPERF is 'N' and SRORRES is populated on the same\
+  \ record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SR"
+Requirements:
+  Variables:
+    All:
+    - "SRPERF:C"
+    - "SRORRES"
+Check:
+  expression: >-
+    SRPERF == "N" and not empty(SRORRES)
+Outcome:
+  Message: "SRPERF is 'N' but SRORRES holds a result; a test answered not performed\
+    \ carries no result."
+Source:
+  Class: "Findings About"
+  Domain: "SR"
+  Variable: "SRPERF"
+  Plain_Text: "Where SRPERF is \"N\" on a record, SRORRES on that record is empty."
+  Severity: "Error"
+  Rationale: "SRPERF exists to confirm that a missing result is truly missing; an\
+    \ \"N\" beside a result on the same record contradicts the result it is meant\
+    \ to explain. SRPERF may be asked once for a group of tests, so only the record\
+    \ that carries the \"N\" is read: results on other records of the group are not\
+    \ judged."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2455"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2455"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2455"
+        Version: "1"
+      Version: "1.0"

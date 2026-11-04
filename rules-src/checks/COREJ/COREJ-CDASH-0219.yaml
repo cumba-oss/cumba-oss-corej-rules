@@ -1,0 +1,82 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0219"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when RFICDAT is populated and the same subject (STUDYID,\
+  \ SITEID, SUBJID) has a DS record with DSDECOD 'INFORMED CONSENT OBTAINED' and DSSTDAT\
+  \ populated."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "RFICDAT"
+    - "STUDYID"
+    - "SITEID"
+    - "SUBJID"
+    - "DS.STUDYID"
+    - "DS.SITEID"
+    - "DS.SUBJID"
+    - "DS.DSDECOD"
+    - "DS.DSSTDAT"
+  Datasets:
+  - "DS"
+Bindings:
+- name: "$ic_ds_dates"
+  expression: "record_count(domain=\"DS\", filter=(DSDECOD == \"INFORMED CONSENT OBTAINED\"\
+    \ and not empty(DSSTDAT)), group=[STUDYID, SITEID, SUBJID])"
+Check:
+  expression: >-
+    not empty(RFICDAT) and $ic_ds_dates > 0
+Outcome:
+  Message: "RFICDAT is populated and the informed-consent date of this subject is\
+    \ also collected in DSSTDAT of the Disposition (DS) record INFORMED CONSENT OBTAINED;\
+    \ collected in RFICDAT, the date should not also be collected in DS."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "RFICDAT"
+  Plain_Text: "Where RFICDAT is populated for a subject, the subject has no DS informed-consent\
+    \ record (DSDECOD \"INFORMED CONSENT OBTAINED\") with DSSTDAT populated."
+  Severity: "Warning"
+  Rationale: "The consent date is collected once: in RFICDAT, or as the start date\
+    \ of the DS informed-consent milestone, not both. The DS record is recognised\
+    \ by its coded milestone term, which the DS section names; a DS consent record\
+    \ identified only by its verbatim term, or a DS dataset without DSDECOD, is not\
+    \ read (under-reporting). A run holding DM without DS does not judge the subject:\
+    \ the IG does not make the absence of DS a finding. Subjects are keyed by STUDYID,\
+    \ SITEID and SUBJID: CDASH collects no USUBJID, and the SUBJID row defines it\
+    \ as \"A unique subject identifier within a site and a study\"."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0219"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0219"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0219"
+        Version: "1"
+      Version: "1.0"

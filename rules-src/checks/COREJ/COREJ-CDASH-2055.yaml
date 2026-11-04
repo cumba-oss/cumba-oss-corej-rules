@@ -1,0 +1,45 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-2055"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when NVSTAT is NOT DONE and NVORRES is populated on the\
+  \ same record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "NV"
+Requirements:
+  Variables:
+    All:
+    - "NVSTAT"
+    - "NVORRES"
+Check:
+  expression: >-
+    upper(NVSTAT) == "NOT DONE" and not empty(NVORRES)
+Outcome:
+  Message: "NVSTAT is NOT DONE but NVORRES holds a result; NVSTAT indicates that the\
+    \ data are not available."
+Source:
+  Class: "Findings"
+  Domain: "NV"
+  Variable: "NVSTAT"
+  Plain_Text: "Where NVSTAT is \"NOT DONE\" (in any case) on a record, NVORRES on\
+    \ that record is empty."
+  Severity: "Error"
+  Rationale: "NVSTAT says that the data of the record are not available; a result\
+    \ on the same record says they are. Only the record that carries the status is\
+    \ read."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2055"
+        Version: "1"
+      Version: "1.0"

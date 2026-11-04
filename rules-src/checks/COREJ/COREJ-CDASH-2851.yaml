@@ -1,0 +1,66 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-2851"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PEPERF is 'N' and PERES on the same record holds\
+  \ a result other than NOT DONE."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PE"
+Requirements:
+  Variables:
+    All:
+    - "PEPERF:C"
+    - "PERES"
+Check:
+  expression: >-
+    PEPERF == "N" and not empty(PERES) and upper(PERES) != "NOT DONE"
+Outcome:
+  Message: "PEPERF is 'N' but PERES holds an examination result; PEPERF verifies that\
+    \ missing results are confirmed missing, so an examination answered not performed\
+    \ carries no result."
+Source:
+  Class: "Findings"
+  Domain: "PE"
+  Variable: "PEPERF"
+  Plain_Text: "Where PEPERF is \"N\" on a record, PERES on that record is empty or\
+    \ records that the body system was not done."
+  Severity: "Error"
+  Rationale: "PEPERF asks whether the physical examination was performed at the subject\
+    \ level and exists to confirm that missing results are truly missing; an \"N\"\
+    \ beside a normal or abnormal result on the same record contradicts the result\
+    \ it is meant to explain. PERES also records which body systems were not examined\
+    \ (the third quote), so a \"NOT DONE\" in PERES agrees with the \"N\" and is not\
+    \ reported; the value is compared without regard to case. Only the record that\
+    \ carries the \"N\" is read."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2851"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2851"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2851"
+        Version: "1"
+      Version: "1.0"

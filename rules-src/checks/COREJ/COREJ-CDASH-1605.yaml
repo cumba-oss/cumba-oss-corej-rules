@@ -1,0 +1,60 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-1605"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when the MI dataset has any of the fields MIPOS, MIMODIFY,\
+  \ MIORNRLO, MIORNRHI or MILEAD."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MI"
+Check:
+  expression: >-
+    var_exists("MIPOS") or var_exists("MIMODIFY") or var_exists("MIORNRLO") or
+    var_exists("MIORNRHI") or var_exists("MILEAD")
+Outcome:
+  Message: "The MI dataset has one or more of the fields MIPOS, MIMODIFY, MIORNRLO,\
+    \ MIORNRHI and MILEAD; these variables are generally not used for the MI domain."
+Source:
+  Class: "Findings"
+  Domain: "MI"
+  Variable: "MIPOS, MIMODIFY, MIORNRLO, MIORNRHI, MILEAD"
+  Plain_Text: "The MI dataset has none of the fields MIPOS, MIMODIFY, MIORNRLO, MIORNRHI\
+    \ and MILEAD."
+  Severity: "Warning"
+  Rationale: "The assumption names the Findings variables that the MI domain generally\
+    \ does without (position, modified term, reference range limits, lead); none is\
+    \ in the MI field list of either scenario. A collected MI dataset that defines\
+    \ one of them is reported once. The hedge \"generally\" leaves room for a justified\
+    \ use, hence the warning."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1605"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1605"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1605"
+        Version: "1"
+      Version: "1.0"

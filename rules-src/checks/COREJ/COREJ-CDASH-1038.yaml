@@ -1,0 +1,61 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-1038"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the PR dataset has a Findings result or test field\
+  \ (PRORRES, PRORRESU, PRTESTCD or PRTEST)."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "PR"
+Check:
+  expression: >-
+    var_exists("PRORRES") or var_exists("PRORRESU") or var_exists("PRTESTCD") or
+    var_exists("PRTEST")
+Outcome:
+  Message: "The PR dataset carries a Findings result or test field (PRORRES, PRORRESU,\
+    \ PRTESTCD or PRTEST); measurements obtained from procedures are to be represented\
+    \ in the appropriate Findings domain."
+Source:
+  Class: "Interventions"
+  Domain: "PR"
+  Variable: "PRORRES, PRORRESU, PRTESTCD, PRTEST"
+  Plain_Text: "The PR dataset has none of the Findings fields PRORRES, PRORRESU, PRTESTCD\
+    \ and PRTEST: measurements obtained from procedures belong in a Findings domain."
+  Severity: "Error"
+  Rationale: "PR holds the details of the procedure (what, when, where); a result\
+    \ of it (the endoscopy's microscopic findings, in the description's example) is\
+    \ a Findings record. A result or test field built on the PR prefix shows measurements\
+    \ kept in PR. Other ways of keeping a measurement in PR (a free-text field, a\
+    \ sponsor field name) are not seen (under-reporting). The finding is about the\
+    \ dataset, once."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1038"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1038"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1038"
+        Version: "1"
+      Version: "1.0"

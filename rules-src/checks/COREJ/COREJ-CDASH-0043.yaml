@@ -1,0 +1,62 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0043"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the AE dataset has neither the AESER field nor any\
+  \ of the seriousness-type fields."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+Check:
+  expression: >-
+    not var_exists("AESER") and not var_exists("AESCAN") and not var_exists("AESCONG") and not
+    var_exists("AESDISAB") and not var_exists("AESDTH") and not var_exists("AESHOSP") and not
+    var_exists("AESLIFE") and not var_exists("AESOD") and not var_exists("AESMIE")
+Outcome:
+  Message: "The AE dataset has neither AESER nor any seriousness-type field (AESCAN,\
+    \ AESCONG, AESDISAB, AESDTH, AESHOSP, AESLIFE, AESOD, AESMIE); either AESER or\
+    \ the seriousness-type fields must be collected on the AE CRF."
+Source:
+  Class: "Events"
+  Domain: "AE"
+  Variable: "AESER, AESCAN, AESCONG, AESDISAB, AESDTH, AESHOSP, AESLIFE, AESOD, AESMIE"
+  Plain_Text: "The AE dataset has AESER or the seriousness-type fields."
+  Severity: "Error"
+  Rationale: "Without AESER or the seriousness types the dataset cannot show which\
+    \ events were serious. Only the case with none of the nine fields is reported:\
+    \ the row does not list \"all the SAE-type fields\", and assumption 7 names eight\
+    \ of which two (AESCAN, AESOD) are available only under earlier guidelines, so\
+    \ which set is all depends on the study; a dataset holding some of the types and\
+    \ no AESER is not judged (under-reporting). The finding is about the dataset,\
+    \ once."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0043"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0043"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0043"
+        Version: "1"
+      Version: "1.0"

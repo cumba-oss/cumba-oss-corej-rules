@@ -1,0 +1,26 @@
+#!RuleTest
+#test COREJ-CDASH-4486 expect=noViolation domain=PE
+#note "IG-example stamp: scenarios/cdash-bases/PE-CDASHIG-2.3.body (sha256 8b4fdc781072) — tools/stamp-igex.py; edit the base, not this file"
+# CDASHIG 2.3 §8.3.17 pp. 406-416 (PE - Physical Examination (Scenarios 2 and 3)), built by lane A-15 2026-11-03: the domain field list, its HR fields (STUDYID, SITEID, SUBJID, PETEST, PERES, PEDESC) plus every field the PE-scoped rules read, in the version order. The example CRFs print CRF metadata and permissible values only, so the records are synthetic (Q119 (a)): subject 001 has a normal skin examination, an abnormal heart examination with its description and a coded modified text, and lungs not examined; subject 002 answered PEPERF N and has no body-system result. PECAT GENERAL is the example the PECAT row names; body systems, results, descriptions, the subcategory, visits and dates are synthetic.
+#library standard=cdashig version=2-3
+#runLevel Info
+dataset PE
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col VISIT type=Char
+col VISDAT type=Char
+col PEPERF type=Char
+col PECAT type=Char
+col PESCAT type=Char
+col PEDAT type=Char
+col PETEST type=Char
+col PERES type=Char
+col PEDESC type=Char
+col PEMODIFY type=Char
+---
+CDASH01 | 01 | 001 | SCREENING | 15-JAN-2020 | Y | GENERAL |  | 15-JAN-2020 | Skin | Normal |  | 
+CDASH01 | 01 | 001 | SCREENING | 15-JAN-2020 | Y | GENERAL | CARDIOVASCULAR | 15-JAN-2020 | Heart | Abnormal | SOFT SYSTOLIC MURMUR | SYSTOLIC MURMUR
+CDASH01 | 01 | 001 | SCREENING | 15-JAN-2020 | Y | GENERAL |  | 15-JAN-2020 | Lungs | Not Done |  | 
+CDASH01 | 01 | 002 | SCREENING | 16-JAN-2020 | N | GENERAL |  |  |  |  |  | 
+---

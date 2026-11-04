@@ -1,0 +1,62 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-5205"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PCPERF is 'N' and PCORRES is populated on the same\
+  \ record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PC"
+Requirements:
+  Variables:
+    All:
+    - "PCPERF:C"
+    - "PCORRES"
+Check:
+  expression: >-
+    PCPERF == "N" and not empty(PCORRES)
+Outcome:
+  Message: "PCPERF is 'N' but PCORRES holds a result; PCPERF confirms that missing\
+    \ results are missing, so a sample answered not collected carries no result."
+Source:
+  Class: "Findings"
+  Domain: "PC"
+  Variable: "PCPERF"
+  Plain_Text: "Where PCPERF is \"N\" on a record, PCORRES on that record is empty."
+  Severity: "Error"
+  Rationale: "PCPERF exists to confirm that a missing result is truly missing; an\
+    \ \"N\" beside a result on the same record contradicts the result it is meant\
+    \ to explain. The same cell lets PCPERF be asked at form level or per sample,\
+    \ so a form-level PCPERF held on another record is not read: only the record that\
+    \ carries the \"N\" is judged."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-5205"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-5205"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-5205"
+        Version: "1"
+      Version: "1.0"

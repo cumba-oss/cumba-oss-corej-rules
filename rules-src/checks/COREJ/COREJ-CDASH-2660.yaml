@@ -1,0 +1,65 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-2660"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when RSEVALID is populated and RSEVAL is empty or absent."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RS"
+Requirements:
+  Variables:
+    All:
+    - "RSEVALID"
+Check:
+  expression: >-
+    not empty(RSEVALID) and empty(RSEVAL)
+Outcome:
+  Message: "RSEVALID is populated but RSEVAL is empty; values of RSEVALID attribute\
+    \ a row to a particular assessor of the role identified in RSEVAL."
+  Message_Folded: "RSEVAL absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: RSEVALID is populated but\
+    \ RSEVAL is empty; values of RSEVALID attribute a row to a particular assessor\
+    \ of the role identified in RSEVAL."
+Source:
+  Class: "Findings"
+  Domain: "RS"
+  Variable: "RSEVAL"
+  Plain_Text: "Where RSEVALID is populated on a record, RSEVAL names the role the\
+    \ identified assessor plays on that record."
+  Severity: "Warning"
+  Rationale: "The identifier tells apart assessors who play the role named in RSEVAL;\
+    \ an identifier on a record without a role attributes the row to an assessor of\
+    \ no stated role. A collection with RSEVALID and no RSEVAL column breaks it on\
+    \ every such record and is reported once."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2660"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2660"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2660"
+        Version: "1"
+      Version: "1.0"

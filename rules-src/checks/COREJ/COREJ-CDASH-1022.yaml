@@ -1,0 +1,59 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-1022"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PRITRPYN is 'N' and PRCINTD is populated."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PR"
+Requirements:
+  Variables:
+    All:
+    - "PRITRPYN:C"
+    - "PRCINTD"
+Check:
+  expression: >-
+    PRITRPYN == "N" and not empty(PRCINTD)
+Outcome:
+  Message: "PRITRPYN is 'N' but an interruption duration is recorded in PRCINTD; the\
+    \ two answers contradict each other."
+Source:
+  Class: "Interventions"
+  Domain: "PR"
+  Variable: "PRCINTD"
+  Plain_Text: "Where PRITRPYN is \"N\", PRCINTD is empty on the same record."
+  Severity: "Error"
+  Rationale: "PRITRPYN gives the definitive answer on interruption and is the cleaning\
+    \ companion of the interruption duration; a duration recorded beside a \"not interrupted\"\
+    \ answer is the inconsistency it exists to expose."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1022"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1022"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1022"
+        Version: "1"
+      Version: "1.0"

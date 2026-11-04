@@ -1,0 +1,85 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-4037"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when DTHDAT is populated on this record and the same\
+  \ subject (STUDYID, SITEID, SUBJID) has DTHDAT populated in another of the AE, DD\
+  \ and DM datasets."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+    - "DD"
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "DTHDAT"
+    - "STUDYID"
+    - "SITEID"
+    - "SUBJID"
+Bindings:
+- name: "$ae_dth"
+  expression: "record_count(domain=\"AE\", filter=(not empty(DTHDAT)), group=[STUDYID,\
+    \ SITEID, SUBJID])"
+- name: "$dd_dth"
+  expression: "record_count(domain=\"DD\", filter=(not empty(DTHDAT)), group=[STUDYID,\
+    \ SITEID, SUBJID])"
+- name: "$dm_dth"
+  expression: "record_count(domain=\"DM\", filter=(not empty(DTHDAT)), group=[STUDYID,\
+    \ SITEID, SUBJID])"
+- name: "$own_dth"
+  expression: "record_count(filter=(not empty(DTHDAT)), group=[STUDYID, SITEID, SUBJID])"
+Check:
+  expression: >-
+    not empty(DTHDAT) and (($ae_dth + $dd_dth) + $dm_dth) > $own_dth
+Outcome:
+  Message: "DTHDAT is populated on this record and the death date of the subject is\
+    \ also collected on another form (AE, DD or DM); the death date should only be\
+    \ collected once."
+Source:
+  Class: "Events, Findings, Special-Purpose"
+  Domain: "AE, DD, DM"
+  Variable: "DTHDAT"
+  Plain_Text: "Where DTHDAT is populated on a record of AE, DD or DM, the same subject\
+    \ has no populated DTHDAT in another of these three datasets."
+  Severity: "Warning"
+  Rationale: "The death date is a CDASH Model timing field the sponsor may place on\
+    \ any CRF, and the IG asks for it once. A subject with a populated death date\
+    \ in more than one of the AE, DD and DM datasets has it collected twice, and each\
+    \ such record is reported in its own dataset. A second death date in the same\
+    \ dataset is the domain's own entry; a death date in DS beside one of these is\
+    \ reported on the DS record by the DS entries; a sponsor form outside the IG's\
+    \ datasets is out of scope. Subjects are keyed by STUDYID, SITEID and SUBJID:\
+    \ CDASH collects no USUBJID."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4037"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4037"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4037"
+        Version: "1"
+      Version: "1.0"

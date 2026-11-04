@@ -1,0 +1,60 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-1212"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when LBSCAT is populated and LBCAT is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "LB"
+Requirements:
+  Variables:
+    All:
+    - "LBSCAT"
+Check:
+  expression: >-
+    not empty(LBSCAT) and empty(LBCAT)
+Outcome:
+  Message: "LBSCAT is populated but LBCAT is empty; LBSCAT can only be used where\
+    \ there is an LBCAT."
+  Message_Folded: "LBCAT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: LBSCAT is populated but\
+    \ LBCAT is empty; LBSCAT can only be used where there is an LBCAT."
+Source:
+  Class: "Findings"
+  Domain: "LB"
+  Variable: "LBCAT"
+  Plain_Text: "Where LBSCAT is populated, LBCAT is populated on the same record."
+  Severity: "Error"
+  Rationale: "A subcategory without its category classifies nothing. The subcategorization\
+    \ half of the same sentence is COREJ-CDASH-1213."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1212"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1212"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1212"
+        Version: "1"
+      Version: "1.0"

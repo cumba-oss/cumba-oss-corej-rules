@@ -1,0 +1,66 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-2624"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when TULOCDTL is populated and TULOC is empty."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TU"
+Requirements:
+  Variables:
+    All:
+    - "TULOCDTL"
+Check:
+  expression: >-
+    not empty(TULOCDTL) and empty(TULOC)
+Outcome:
+  Message: "TULOCDTL is populated but TULOC is empty; TULOCDTL is not meant to replace\
+    \ TULOC, TULAT, and/or TUDIR."
+  Message_Folded: "TULOC absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: TULOCDTL is populated but\
+    \ TULOC is empty; TULOCDTL is not meant to replace TULOC, TULAT, and/or TUDIR."
+Source:
+  Class: "Findings"
+  Domain: "TU"
+  Variable: "TULOC"
+  Plain_Text: "Where TULOCDTL is populated, TULOC is populated on the same record:\
+    \ the detail distinguishes lesions within a location and does not replace it."
+  Severity: "Error"
+  Rationale: "The location detail is for lesions the location qualifiers cannot tell\
+    \ apart; a detail on a record with no anatomical location stands in for the location,\
+    \ which the cell rules out. A collection that holds location details and no TULOC\
+    \ column, or TULOC empty on every record, uses the detail in place of the location\
+    \ and is reported once. The second half of the sentence, a detail used as the\
+    \ free-text description of an \"Other\" location, needs a judgement on the text\
+    \ and is not looked for."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2624"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2624"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2624"
+        Version: "1"
+      Version: "1.0"

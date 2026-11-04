@@ -1,0 +1,60 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0407"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ECSCAT is populated and ECCAT is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EC"
+Requirements:
+  Variables:
+    All:
+    - "ECSCAT"
+Check:
+  expression: >-
+    not empty(ECSCAT) and empty(ECCAT)
+Outcome:
+  Message: "ECSCAT is populated but ECCAT is empty; ECSCAT can only be used where\
+    \ there is an ECCAT."
+  Message_Folded: "ECCAT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: ECSCAT is populated but\
+    \ ECCAT is empty; ECSCAT can only be used where there is an ECCAT."
+Source:
+  Class: "Interventions"
+  Domain: "EC"
+  Variable: "ECCAT"
+  Plain_Text: "Where ECSCAT is populated, ECCAT is populated on the same record."
+  Severity: "Error"
+  Rationale: "A subcategory without its category classifies nothing. The subcategorization\
+    \ half of the same sentence is COREJ-CDASH-0408."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0407"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0407"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0407"
+        Version: "1"
+      Version: "1.0"

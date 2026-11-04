@@ -1,0 +1,51 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0670"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when MLPRESP is populated with a value other than 'Y'."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ML"
+Requirements:
+  Variables:
+    All:
+    - "MLPRESP:C"
+Check:
+  expression: >-
+    not empty(MLPRESP) and MLPRESP != "Y"
+Outcome:
+  Message: "MLPRESP holds a value other than 'Y'; MLPRESP should be 'Y' for a prespecified\
+    \ intervention and empty for one reported as free text."
+Source:
+  Class: "Interventions"
+  Domain: "ML"
+  Variable: "MLPRESP"
+  Plain_Text: "A populated MLPRESP holds \"Y\"."
+  Severity: "Warning"
+  Rationale: "The field is a hidden default of \"Y\" on prespecified items, and the\
+    \ second sentence leaves free-text items empty; any other value, \"N\" included,\
+    \ is neither."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0670"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0670"
+        Version: "1"
+      Version: "1.0"

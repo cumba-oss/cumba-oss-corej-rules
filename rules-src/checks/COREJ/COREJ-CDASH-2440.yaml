@@ -1,0 +1,63 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-2440"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when SCSCAT is populated and SCCAT is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SC"
+Requirements:
+  Variables:
+    All:
+    - "SCSCAT"
+Check:
+  expression: >-
+    not empty(SCSCAT) and empty(SCCAT)
+Outcome:
+  Message: "SCSCAT is populated but SCCAT is empty; SCSCAT can only be used if there\
+    \ is an SCCAT."
+  Message_Folded: "SCCAT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: SCSCAT is populated but\
+    \ SCCAT is empty; SCSCAT can only be used if there is an SCCAT."
+Source:
+  Class: "Findings"
+  Domain: "SC"
+  Variable: "SCCAT"
+  Plain_Text: "Where SCSCAT is populated, SCCAT is populated on the same record."
+  Severity: "Error"
+  Rationale: "The subcategory field is usable only beside a category: a populated\
+    \ SCSCAT on a record whose SCCAT is empty breaks the first half of the sentence.\
+    \ A dataset with SCSCAT and no SCCAT column at all breaks it on every record,\
+    \ so it is reported once for the dataset. Whether the value is a true subcategorization\
+    \ is a separate entry."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2440"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2440"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2440"
+        Version: "1"
+      Version: "1.0"

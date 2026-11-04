@@ -1,0 +1,74 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-5601"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when TUYN is 'Y' and the same subject has no TU record\
+  \ with TULNKID or TUORRES populated."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TU"
+Requirements:
+  Variables:
+    All:
+    - "TUYN:C"
+    - "TULNKID"
+    - "TUORRES"
+    - "STUDYID"
+    - "SITEID"
+    - "SUBJID"
+Bindings:
+- name: "$tu_ids"
+  expression: "record_count(filter=(not empty(TULNKID) or not empty(TUORRES)), group=[STUDYID,\
+    \ SITEID, SUBJID])"
+Check:
+  expression: >-
+    TUYN == "Y" and $tu_ids == 0
+Outcome:
+  Message: "TUYN is 'Y' but the subject has no identified tumor or lesion; if Yes,\
+    \ the appropriate details are included where indicated on the CRF."
+Source:
+  Class: "Findings"
+  Domain: "TU"
+  Variable: "TUYN"
+  Plain_Text: "Where TUYN is \"Y\", the same subject (STUDYID, SITEID, SUBJID) has\
+    \ at least one TU record identifying a tumor or lesion (TULNKID or TUORRES populated)."
+  Severity: "Error"
+  Rationale: "A \"Yes\" to whether tumors or lesions were identified obliges the site\
+    \ to record the identification details, and the field is meant to confirm that\
+    \ missing evaluations are truly missing; a subject with a Yes and no identified\
+    \ lesion on any TU record leaves the details out. Whichever lesion category the\
+    \ question was asked for, a Yes needs at least one identification, so the records\
+    \ are counted over the subject. Subjects are keyed by STUDYID, SITEID and SUBJID:\
+    \ CDASH collects no USUBJID, and the SUBJID row defines it as \"A unique subject\
+    \ identifier within a site and a study\"."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-5601"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-5601"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-5601"
+        Version: "1"
+      Version: "1.0"

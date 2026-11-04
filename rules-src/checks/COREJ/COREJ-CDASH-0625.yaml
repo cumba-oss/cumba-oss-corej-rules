@@ -1,0 +1,61 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0625"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EXITRPYN is 'N' and an interruption duration is\
+  \ recorded in EXCINTD on the same record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EX"
+Requirements:
+  Variables:
+    All:
+    - "EXITRPYN:C"
+    - "EXCINTD"
+Check:
+  expression: >-
+    EXITRPYN == "N" and not empty(EXCINTD)
+Outcome:
+  Message: "EXITRPYN is 'N' but an interruption duration is recorded in EXCINTD; a\
+    \ duration of interruption is recorded only where the exposure was interrupted."
+Source:
+  Class: "Interventions"
+  Domain: "EX"
+  Variable: "EXCINTD"
+  Plain_Text: "Where EXITRPYN is \"N\", EXCINTD is empty on the same record."
+  Severity: "Error"
+  Rationale: "EXITRPYN answers whether the exposure was interrupted and is collected\
+    \ to clean the interruption duration recorded in EXCINTD, whose question is asked\
+    \ only \"If the dose was interrupted\". A duration beside a \"No\" answers a question\
+    \ that does not arise."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0625"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0625"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0625"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,61 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0624"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EXDOSADJ is 'N' and EXADJ is populated on the same\
+  \ record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EX"
+Requirements:
+  Variables:
+    All:
+    - "EXDOSADJ:C"
+    - "EXADJ"
+Check:
+  expression: >-
+    EXDOSADJ == "N" and not empty(EXADJ)
+Outcome:
+  Message: "EXDOSADJ is 'N' but a reason for dose adjustment is recorded in EXADJ;\
+    \ EXDOSADJ verifies that EXADJ was deliberately left blank."
+Source:
+  Class: "Interventions"
+  Domain: "EX"
+  Variable: "EXADJ"
+  Plain_Text: "Where EXDOSADJ is \"N\", EXADJ is empty on the same record."
+  Severity: "Error"
+  Rationale: "EXDOSADJ answers whether the dose was adjusted and verifies that the\
+    \ reason field was left blank on purpose; a reason beside a \"No\" contradicts\
+    \ the answer. A \"Yes\" without a reason is not judged: the same cell lets the\
+    \ sponsor collect the adjustment without its reason (the second quote)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0624"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0624"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0624"
+        Version: "1"
+      Version: "1.0"

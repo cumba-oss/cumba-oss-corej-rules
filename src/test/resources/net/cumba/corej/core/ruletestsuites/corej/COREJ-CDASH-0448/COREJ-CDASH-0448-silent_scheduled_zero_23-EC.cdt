@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-CDASH-0448 expect=noViolation domain=EC
+#note "FIX-R1 2026-11-04: a zero on a SCHEDULED record is an intended dose, not the forbidden alternative (EC/EX assumptions 5, 6b) (CDASHIG 2.3 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library standard=cdashig version=2-3
+#expectViolationCount 0
+dataset EC
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col ECTRT type=Char
+col ECMOOD type=Char
+col ECSTDAT type=Char
+col ECOCCUR type=Char
+col ECDSTXT type=Char
+---
+S1 | 01 | 001 | DRUG A | SCHEDULED | 15-JAN-2020 |  | 0
+S1 | 01 | 001 | DRUG A | PERFORMED | 15-JAN-2020 | Y | 2
+---

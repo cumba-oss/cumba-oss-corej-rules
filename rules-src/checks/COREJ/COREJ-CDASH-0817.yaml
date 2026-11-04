@@ -1,0 +1,59 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0817"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when CMDOSE is populated with a value that is not a number."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CM"
+Requirements:
+  Variables:
+    All:
+    - "CMDOSE"
+Check:
+  expression: >-
+    not empty(CMDOSE) and not is_numeric(CMDOSE)
+Outcome:
+  Message: "CMDOSE is not a number; CMDOSE is the dose given at one time represented\
+    \ as a numeric value, and a dose that is not numeric is recorded in CMDSTXT."
+Source:
+  Class: "Interventions"
+  Domain: "CM"
+  Variable: "CMDOSE"
+  Plain_Text: "A populated CMDOSE is a numeric value."
+  Severity: "Error"
+  Rationale: "The definition makes CMDOSE a numeric value and the row's data type\
+    \ is Num; a text such as a range or \"1-2\" belongs in the dose-description field\
+    \ CMDSTXT, which the CMDOSE notes name for non-numeric entries. 2.2 prints the\
+    \ same note across a page break, so its leg cites the definition alone."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0817"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0817"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0817"
+        Version: "1"
+      Version: "1.0"

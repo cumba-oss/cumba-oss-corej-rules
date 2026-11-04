@@ -1,0 +1,74 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-3002"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MHYN is 'Y' and the same subject (STUDYID, SITEID,\
+  \ SUBJID) has no MH record that reports a medical condition or event."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MH"
+Requirements:
+  Variables:
+    All:
+    - "MHYN:C"
+    - "MHTERM"
+    - "STUDYID"
+    - "SITEID"
+    - "SUBJID"
+Bindings:
+- name: "$mh_events"
+  expression: "record_count(filter=(not empty(MHTERM) and (empty(MHOCCUR) or MHOCCUR\
+    \ == \"Y\")), group=[STUDYID, SITEID, SUBJID])"
+Check:
+  expression: >-
+    MHYN == "Y" and $mh_events == 0
+Outcome:
+  Message: "MHYN is 'Y' but no medical condition or event is recorded for this subject;\
+    \ when the answer is Yes the details must be recorded where indicated on the CRF."
+Source:
+  Class: "Events"
+  Domain: "MH"
+  Variable: "MHYN"
+  Plain_Text: "Where MHYN is \"Y\" for a subject, the subject has at least one MH\
+    \ record that reports a medical condition or event."
+  Severity: "Error"
+  Rationale: "The completion instruction ties a \"Yes\" to the details: a \"Y\" with\
+    \ nothing recorded leaves the reported medical history missing, the very gap MHYN\
+    \ is meant to expose. A medical condition or event is a record whose MHTERM is\
+    \ populated and whose MHOCCUR is empty (a spontaneously reported medical condition\
+    \ or event) or \"Y\" (a prespecified medical condition or event that occurred);\
+    \ a prespecified term answered \"N\" or \"U\" in MHOCCUR reports none, so a subject\
+    \ whose prespecified list is all \"N\" may answer MHYN \"N\". Subjects are keyed\
+    \ by STUDYID, SITEID and SUBJID: CDASH collects no USUBJID, and the SUBJID row\
+    \ defines it as \"A unique subject identifier within a site and a study\"."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3002"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3002"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3002"
+        Version: "1"
+      Version: "1.0"

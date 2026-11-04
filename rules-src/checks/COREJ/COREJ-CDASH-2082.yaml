@@ -1,0 +1,56 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-2082"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when OELOC is collected and empty on an OE record."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "OE"
+Requirements:
+  Variables:
+    All:
+    - "OELOC"
+Check:
+  expression: >-
+    empty(OELOC)
+Outcome:
+  Message: "An OE record has no location; --LOC should be populated in records related\
+    \ to the eyes."
+  Message_Folded: "OELOC not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: An OE record has no location; --LOC\
+    \ should be populated in records related to the eyes."
+Source:
+  Class: "Findings"
+  Domain: "OE"
+  Variable: "OELOC"
+  Plain_Text: "Where OELOC is collected, every OE record has it populated."
+  Severity: "Warning"
+  Rationale: "Every OE record is a record related to the eyes, so each carries a location.\
+    \ OELOC need not be collected at all (the second quote: it is prepopulated as\
+    \ \"EYE\"), so a collection without an OELOC column is not read; where the column\
+    \ is present an empty location is reported. The laterality half of the sentence\
+    \ is COREJ-CDASH-2022."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2082"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2082"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,67 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0023"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AEDECOD is populated with a value that is not a\
+  \ Preferred Term of the MedDRA dictionary supplied for the run."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+Requirements:
+  Variables:
+    All:
+    - "AEDECOD"
+Bindings:
+- name: "$decod_valid"
+  expression: "valid_external_dictionary_value(AEDECOD, external_dictionary_type=\"\
+    meddra\", dictionary_term_type=\"PT\", case_sensitive=false)"
+Check:
+  expression: >-
+    not empty(AEDECOD) and $decod_valid == false
+Outcome:
+  Message: "AEDECOD is not a valid MedDRA Preferred Term; AEDECOD is equivalent to\
+    \ the Preferred Term in MedDRA, so its value must be a Preferred Term of the MedDRA\
+    \ version used for coding."
+Source:
+  Class: "Events"
+  Domain: "AE"
+  Variable: "AEDECOD"
+  Plain_Text: "Where the events are coded in MedDRA, a populated AEDECOD is a Preferred\
+    \ Term of the MedDRA dictionary."
+  Severity: "Error"
+  Rationale: "The cell pins the hierarchy level (PT); a value valid only at another\
+    \ level, or no MedDRA term at all, is a coding defect. The value is judged only\
+    \ where a MedDRA dictionary is supplied with the data (nothing is judged otherwise),\
+    \ which is also how the condition coded in MedDRA (assumption 4c) is met: a study\
+    \ coded in another dictionary supplies no MedDRA file."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0023"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0023"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0023"
+        Version: "1"
+      Version: "1.0"

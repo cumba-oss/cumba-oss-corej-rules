@@ -1,0 +1,53 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-4801"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when NVRES is ABNORMAL and NVDESC is empty in a dataset\
+  \ that collects NVDESC."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "NV"
+Requirements:
+  Variables:
+    All:
+    - "NVRES"
+    - "NVDESC"
+Check:
+  expression: >-
+    upper(NVRES) == "ABNORMAL" and empty(NVDESC)
+Outcome:
+  Message: "NVRES is ABNORMAL but NVDESC is empty; the site records all abnormal findings\
+    \ for the neurology test in NVDESC."
+  Message_Folded: "NVDESC not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: NVRES is ABNORMAL but NVDESC is\
+    \ empty; the site records all abnormal findings for the neurology test in NVDESC."
+Source:
+  Class: "Findings"
+  Domain: "NV"
+  Variable: "NVDESC"
+  Plain_Text: "In a dataset that collects NVDESC, a record whose NVRES is \"ABNORMAL\"\
+    \ has NVDESC populated."
+  Severity: "Error"
+  Rationale: "NVRES and NVDESC are the normal / abnormal question and its follow-up\
+    \ description (the second quote), and the completion instruction asks the site\
+    \ to record every abnormal finding in the space provided; an \"ABNORMAL\" with\
+    \ no description leaves the finding unstated. Where the CRF asks no follow-up\
+    \ question, NVDESC is not collected and the dataset is not judged; one that carries\
+    \ it empty on every record is reported once. The value is compared without regard\
+    \ to case. The other Findings domains that collect the pair (CV, MK, PE, RE, UR)\
+    \ state the same check in their own entries."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4801"
+        Version: "1"
+      Version: "1.0"

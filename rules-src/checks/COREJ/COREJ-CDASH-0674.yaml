@@ -1,0 +1,65 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0674"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MLYN is 'N' and the same subject (STUDYID, SITEID,\
+  \ SUBJID) has an ML record with MLTRT populated that reports a meal taken."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ML"
+Requirements:
+  Variables:
+    All:
+    - "MLYN:C"
+    - "MLTRT"
+    - "STUDYID"
+    - "SITEID"
+    - "SUBJID"
+Bindings:
+- name: "$ml_meals"
+  expression: "record_count(filter=(not empty(MLTRT) and (empty(MLOCCUR) or MLOCCUR\
+    \ == \"Y\")), group=[STUDYID, SITEID, SUBJID])"
+Check:
+  expression: >-
+    MLYN == "N" and $ml_meals > 0
+Outcome:
+  Message: "MLYN is 'N' but this subject has a meal or food product recorded in MLTRT;\
+    \ MLYN verifies that the other fields were deliberately left blank, so it must\
+    \ be 'Y' or the meal records must be removed."
+Source:
+  Class: "Interventions"
+  Domain: "ML"
+  Variable: "MLYN"
+  Plain_Text: "Where MLYN is \"N\" for a subject, the subject has no ML record with\
+    \ MLTRT populated that reports a meal taken."
+  Severity: "Error"
+  Rationale: "MLYN exists to confirm that an empty meal log is a true \"nothing taken\"\
+    \ answer; an \"N\" beside a recorded meal contradicts the record it is meant to\
+    \ verify. A meal is a record whose MLTRT is populated and whose MLOCCUR is empty\
+    \ (a meal reported as free text) or \"Y\" (a prespecified item that was taken);\
+    \ a prespecified item answered \"N\" in MLOCCUR is no meal. Subjects are keyed\
+    \ by STUDYID, SITEID and SUBJID: CDASH collects no USUBJID, and the SUBJID row\
+    \ defines it as \"A unique subject identifier within a site and a study\"."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0674"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0674"
+        Version: "1"
+      Version: "1.0"

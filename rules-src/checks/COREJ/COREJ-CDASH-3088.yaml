@@ -1,0 +1,75 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-3088"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when HOYN is 'Y' and the same subject (STUDYID, SITEID,\
+  \ SUBJID) has no HO record that reports a healthcare encounter."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "HO"
+Requirements:
+  Variables:
+    All:
+    - "HOYN:C"
+    - "STUDYID"
+    - "SITEID"
+    - "SUBJID"
+Bindings:
+- name: "$ho_events"
+  expression: "record_count(filter=((not empty(HOTERM) or not empty(HODECOD)) and\
+    \ (empty(HOOCCUR) or HOOCCUR == \"Y\")), group=[STUDYID, SITEID, SUBJID])"
+Check:
+  expression: >-
+    HOYN == "Y" and $ho_events == 0
+Outcome:
+  Message: "HOYN is 'Y' but no healthcare encounter is recorded for this subject;\
+    \ when the answer is Yes the details must be recorded where indicated on the CRF."
+Source:
+  Class: "Events"
+  Domain: "HO"
+  Variable: "HOYN"
+  Plain_Text: "Where HOYN is \"Y\" for a subject, the subject has at least one HO\
+    \ record that reports a healthcare encounter."
+  Severity: "Error"
+  Rationale: "The completion instruction ties a \"Yes\" to the details: a \"Y\" with\
+    \ nothing recorded leaves the reported healthcare encounters missing, the very\
+    \ gap HOYN is meant to expose. A healthcare encounter is a record whose HOTERM\
+    \ or HODECOD is populated and whose HOOCCUR is empty (a spontaneously reported\
+    \ healthcare encounter) or \"Y\" (a prespecified healthcare encounter that occurred);\
+    \ a prespecified term answered \"N\" or \"U\" in HOOCCUR reports none, so a subject\
+    \ whose prespecified list is all \"N\" may answer HOYN \"N\". HOTERM and HODECOD\
+    \ are read in the count without a gate: the CRF uses either or both of them, and\
+    \ an absent one reads empty. Subjects are keyed by STUDYID, SITEID and SUBJID:\
+    \ CDASH collects no USUBJID, and the SUBJID row defines it as \"A unique subject\
+    \ identifier within a site and a study\"."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3088"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3088"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3088"
+        Version: "1"
+      Version: "1.0"

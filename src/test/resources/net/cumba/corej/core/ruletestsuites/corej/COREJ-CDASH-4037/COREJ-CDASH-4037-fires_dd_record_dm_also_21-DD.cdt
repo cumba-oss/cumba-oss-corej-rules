@@ -1,0 +1,28 @@
+#!RuleTest
+#test COREJ-CDASH-4037 expect=violation domain=DD
+#note "G-1 2026-11-03: fires dd record dm also (CDASHIG 2.1 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library standard=cdashig version=2-1
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset DD
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col DDTEST type=Char
+col DDORRES type=Char
+col DTHDAT type=Char
+---
+S1 | 01 | 001 | Primary Cause of Death | STROKE | UN-MAR-2021
+S1 | 01 | 002 | Primary Cause of Death | SEPSIS | 04-APR-2021
+---
+dataset DM
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col SEX type=Char
+col DTHDAT type=Char
+---
+S1 | 01 | 001 | M | UN-MAR-2021
+S1 | 01 | 002 | F | 
+---

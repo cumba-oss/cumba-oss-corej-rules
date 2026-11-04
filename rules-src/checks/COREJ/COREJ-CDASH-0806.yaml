@@ -1,0 +1,62 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0806"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when CMSCAT is populated and CMCAT is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CM"
+Requirements:
+  Variables:
+    All:
+    - "CMSCAT"
+Check:
+  expression: >-
+    not empty(CMSCAT) and empty(CMCAT)
+Outcome:
+  Message: "CMSCAT is populated but CMCAT is empty; CMSCAT is a sub-division of the\
+    \ CMCAT values, so a CMSCAT value needs a CMCAT value."
+  Message_Folded: "CMCAT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: CMSCAT is populated but\
+    \ CMCAT is empty; CMSCAT is a sub-division of the CMCAT values, so a CMSCAT value\
+    \ needs a CMCAT value."
+Source:
+  Class: "Interventions"
+  Domain: "CM"
+  Variable: "CMCAT"
+  Plain_Text: "Where CMSCAT is populated, CMCAT is populated on the same record."
+  Severity: "Error"
+  Rationale: "A subcategory is defined as a sub-division of the category values; a\
+    \ subcategory on a record with no category subdivides nothing. Whether the value\
+    \ is a true sub-division is COREJ-CDASH-0807."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0806"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0806"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0806"
+        Version: "1"
+      Version: "1.0"

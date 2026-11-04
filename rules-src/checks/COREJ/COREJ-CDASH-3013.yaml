@@ -1,0 +1,71 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-3013"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MHOCCUR is populated and MHPRESP is empty in a dataset\
+  \ that carries MHPRESP."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MH"
+Requirements:
+  Variables:
+    All:
+    - "MHOCCUR"
+    - "MHPRESP"
+Check:
+  expression: >-
+    not empty(MHOCCUR) and empty(MHPRESP)
+Outcome:
+  Message: "MHOCCUR is populated but MHPRESP is empty; MHOCCUR is used only for prespecified\
+    \ medical history, and MHPRESP should be 'Y' for every prespecified one."
+  Message_Folded: "MHPRESP not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: MHOCCUR is populated but MHPRESP\
+    \ is empty; MHOCCUR is used only for prespecified medical history, and MHPRESP\
+    \ should be 'Y' for every prespecified one."
+Source:
+  Class: "Events"
+  Domain: "MH"
+  Variable: "MHPRESP"
+  Plain_Text: "In a dataset that carries MHPRESP, a record with MHOCCUR populated\
+    \ has MHPRESP populated (\"Y\")."
+  Severity: "Error"
+  Rationale: "MHOCCUR answers the occurrence of a prespecified medical condition or\
+    \ event and is not used for one collected as free text (the MHPRESP row); MHPRESP\
+    \ is empty exactly for the medical history reported as free text (the second).\
+    \ A record with MHOCCUR populated and MHPRESP empty therefore breaks one of the\
+    \ two statements, whichever field is wrong. Where the dataset carries no MHPRESP\
+    \ the record is not judged: the MHPRESP row lets the field be added only when\
+    \ the SDTM-based dataset is created, or omitted where everything was collected\
+    \ as free text. A dataset that carries MHPRESP empty on every record is reported\
+    \ once."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3013"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3013"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3013"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,47 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-3249"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when GESTAGE is populated and GESTAGEU is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SA"
+Requirements:
+  Variables:
+    All:
+    - "GESTAGE"
+Check:
+  expression: >-
+    not empty(GESTAGE) and empty(GESTAGEU)
+Outcome:
+  Message: "GESTAGE holds a gestational period but GESTAGEU is empty; the unit is\
+    \ needed to complete the SAE form."
+  Message_Folded: "GESTAGEU absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: GESTAGE holds a gestational\
+    \ period but GESTAGEU is empty; the unit is needed to complete the SAE form."
+Source:
+  Class: "Events"
+  Domain: "SA"
+  Variable: "GESTAGEU"
+  Plain_Text: "Where GESTAGE is populated, GESTAGEU is populated on the same record."
+  Severity: "Error"
+  Rationale: "The gestational period is a number (its row types it Num) and is read\
+    \ with its unit; the unit field is needed for the form sent to drug safety, so\
+    \ a period without a unit leaves the form incomplete. A dataset with GESTAGE and\
+    \ no GESTAGEU field breaks this on every record that holds a period, so it is\
+    \ reported once for the dataset."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3249"
+        Version: "1"
+      Version: "1.0"

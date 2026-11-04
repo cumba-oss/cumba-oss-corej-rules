@@ -1,0 +1,64 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-2241"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when FAEVALID is populated and FAEVAL is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "FA"
+Requirements:
+  Variables:
+    All:
+    - "FAEVALID"
+Check:
+  expression: >-
+    not empty(FAEVALID) and empty(FAEVAL)
+Outcome:
+  Message: "FAEVALID is populated but FAEVAL is empty; FAEVALID is used in conjunction\
+    \ with FAEVAL and distinguishes evaluators within the role FAEVAL records."
+  Message_Folded: "FAEVAL absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: FAEVALID is populated but\
+    \ FAEVAL is empty; FAEVALID is used in conjunction with FAEVAL and distinguishes\
+    \ evaluators within the role FAEVAL records."
+Source:
+  Class: "Findings About"
+  Domain: "FA"
+  Variable: "FAEVAL"
+  Plain_Text: "A record with FAEVALID populated has FAEVAL populated."
+  Severity: "Error"
+  Rationale: "The evaluator identifier adds a level of detail to the evaluator role:\
+    \ it tells apart evaluators who share the role in FAEVAL, so an identifier on\
+    \ a record with no role details nothing. The identifier is used in conjunction\
+    \ with FAEVAL, so a dataset that collects FAEVALID with no FAEVAL column, or with\
+    \ FAEVAL empty on every record, is reported once."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2241"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2241"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2241"
+        Version: "1"
+      Version: "1.0"

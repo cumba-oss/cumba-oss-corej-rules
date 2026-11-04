@@ -1,0 +1,61 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-1412"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MBPERF is 'N' and MBORRES is populated on the same\
+  \ record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MB"
+Requirements:
+  Variables:
+    All:
+    - "MBPERF:C"
+    - "MBORRES"
+Check:
+  expression: >-
+    MBPERF == "N" and not empty(MBORRES)
+Outcome:
+  Message: "MBPERF is 'N' but MBORRES holds a result; MBPERF confirms that missing\
+    \ results are missing, so a test answered not performed carries no result."
+Source:
+  Class: "Findings"
+  Domain: "MB"
+  Variable: "MBPERF"
+  Plain_Text: "Where MBPERF is \"N\" on a record, MBORRES on that record is empty."
+  Severity: "Error"
+  Rationale: "MBPERF exists to confirm that a missing result is truly missing; an\
+    \ \"N\" beside a result on the same record contradicts the result it is meant\
+    \ to explain. MBPERF may be asked once for a whole panel, so only the record that\
+    \ carries the \"N\" is read: results on other records of the panel are not judged."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1412"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1412"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1412"
+        Version: "1"
+      Version: "1.0"

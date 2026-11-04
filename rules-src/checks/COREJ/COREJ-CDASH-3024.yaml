@@ -1,0 +1,70 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-3024"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MHPTCD and MHDECOD are both populated and MHPTCD\
+  \ is not the MedDRA code of the term in MHDECOD in the dictionary supplied for the\
+  \ run."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MH"
+Requirements:
+  Variables:
+    All:
+    - "MHPTCD"
+    - "MHDECOD"
+Bindings:
+- name: "$pt_pair"
+  expression: "valid_external_dictionary_code_term_pair(MHPTCD, MHDECOD, external_dictionary_type=\"\
+    meddra\", case_sensitive=false)"
+Check:
+  expression: >-
+    not empty(MHPTCD) and not empty(MHDECOD) and $pt_pair == false
+Outcome:
+  Message: "MHPTCD is not the MedDRA code of the term in MHDECOD; both are derived\
+    \ from the dictionary for the same preferred term, so the code must decode to\
+    \ the term."
+Source:
+  Class: "Events"
+  Domain: "MH"
+  Variable: "MHPTCD"
+  Plain_Text: "Where the history is coded in MedDRA and both are populated, MHPTCD\
+    \ is the MedDRA code of the preferred term named in MHDECOD."
+  Severity: "Error"
+  Rationale: "The two definition cells derive the code and the text of the same preferred\
+    \ term from the dictionary; a code that decodes to another term means one of the\
+    \ two was coded or transcribed wrongly. The pair is judged only where a MedDRA\
+    \ dictionary is supplied with the data (nothing is judged otherwise), which is\
+    \ also how the condition that the items use MedDRA coding is met; a pair with\
+    \ a blank half is not judged."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3024"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3024"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3024"
+        Version: "1"
+      Version: "1.0"

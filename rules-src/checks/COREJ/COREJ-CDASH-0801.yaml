@@ -1,0 +1,80 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0801"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when CMYN is 'N' and the same subject (STUDYID, SITEID,\
+  \ SUBJID) has a CM record with CMTRT populated that reports a medication taken and\
+  \ is not a prior medication that stopped."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "CM"
+Requirements:
+  Variables:
+    All:
+    - "CMYN:C"
+    - "CMTRT"
+    - "STUDYID"
+    - "SITEID"
+    - "SUBJID"
+Bindings:
+- name: "$cm_meds"
+  expression: "record_count(filter=(not empty(CMTRT) and (empty(CMOCCUR) or CMOCCUR\
+    \ == \"Y\") and (CMPRIOR != \"Y\" or CMONGO == \"Y\")), group=[STUDYID, SITEID,\
+    \ SUBJID])"
+Check:
+  expression: >-
+    CMYN == "N" and $cm_meds > 0
+Outcome:
+  Message: "CMYN is 'N' but this subject has a medication recorded in CMTRT; CMYN\
+    \ verifies that the other CM fields were deliberately left blank, so it must be\
+    \ 'Y' or the medication records must be removed."
+Source:
+  Class: "Interventions"
+  Domain: "CM"
+  Variable: "CMYN"
+  Plain_Text: "Where CMYN is \"N\" for a subject, the subject has no CM record with\
+    \ CMTRT populated that reports a medication taken, other than a prior medication\
+    \ not marked as ongoing."
+  Severity: "Error"
+  Rationale: "CMYN exists to confirm that a blank medication log is a true \"none\
+    \ taken\" answer; an \"N\" beside a recorded medication contradicts the record\
+    \ it is meant to verify. A medication is a record whose CMTRT is populated and\
+    \ whose CMOCCUR is empty (a medication reported in answer to the open question)\
+    \ or \"Y\" (a prespecified medication that was taken); a prespecified medication\
+    \ answered \"N\" or \"U\" in CMOCCUR was not taken. The CMYN question may be asked\
+    \ about concomitant medications only, so a record marked prior (CMPRIOR \"Y\"\
+    ) and not marked ongoing is not counted: such a medication may have stopped before\
+    \ the study and does not contradict the answer. Subjects are keyed by STUDYID,\
+    \ SITEID and SUBJID: CDASH collects no USUBJID, and the SUBJID row defines it\
+    \ as \"A unique subject identifier within a site and a study\"."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0801"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0801"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0801"
+        Version: "1"
+      Version: "1.0"

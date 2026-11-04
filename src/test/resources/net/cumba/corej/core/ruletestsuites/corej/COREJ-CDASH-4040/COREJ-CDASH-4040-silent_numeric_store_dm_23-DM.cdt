@@ -1,0 +1,16 @@
+#!RuleTest
+#test COREJ-CDASH-4040 expect=noViolation domain=DM
+#note "G-1 2026-11-03: a date stored as a bare number (0 is 01-JAN-1960 as a SAS date) is not split into components (CDASHIG 2.3 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library standard=cdashig version=2-3
+#expectViolationCount 0
+dataset DM
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col SEX type=Char
+col BRTHDAT type=Char
+---
+S1 | 01 | 001 | M | 0
+S1 | 01 | 002 | F | UN-UNK-1960
+---

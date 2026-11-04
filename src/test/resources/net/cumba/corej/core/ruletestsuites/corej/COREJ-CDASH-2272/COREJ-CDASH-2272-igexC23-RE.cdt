@@ -1,0 +1,28 @@
+#!RuleTest
+#test COREJ-CDASH-2272 expect=noViolation domain=RE
+#note "IG-example stamp: scenarios/cdash-bases/RE-CDASHIG-2.3.body (sha256 f88351b3601f) — tools/stamp-igex.py; edit the base, not this file"
+# CDASHIG 2.3 §8.3.19 pp. 417-431 (RE - Respiratory System Findings), built by lane A-12 2026-11-03: the RE field list of the version, its HR fields (STUDYID, SITEID, SUBJID, RETEST, REORRES) plus every field the RE-scoped rules read, in the field-list order. The example CRFs print CRF metadata and permissible values only, so the records are synthetic (Q119 (a)): subject 001 has two spirometry results before bronchodilator, subject 002 answered REPERF N and has no result, subject 003 has an abnormal auscultation with its description and location, subject 004 an OTHER auscultation result with its detail. RECAT Reversibility Assessment and the test names Forced Vital Capacity and Forced Expiratory Volume in 1 Second are the pre-populated value and question terms of RE Examples 1 and 2 (Respiratory Assessment, Reversibility Assessment); the results, RESCAT, the auscultation test and its values and the location values are synthetic.
+#library standard=cdashig version=2-3
+#runLevel Info
+dataset RE
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col REPERF type=Char
+col RETEST type=Char
+col RECAT type=Char
+col RESCAT type=Char
+col REORRES type=Char
+col RERES type=Char
+col REDESC type=Char
+col RERESOTH type=Char
+col RELOC type=Char
+col RELAT type=Char
+col REDIR type=Char
+---
+CDASH01 | 01 | 001 | Y | Forced Vital Capacity | Reversibility Assessment | PRE-BRONCHODILATOR | 3.9 |  |  |  |  |  | 
+CDASH01 | 01 | 001 | Y | Forced Expiratory Volume in 1 Second | Reversibility Assessment | PRE-BRONCHODILATOR | 2.8 |  |  |  |  |  | 
+CDASH01 | 01 | 002 | N | Forced Vital Capacity | Reversibility Assessment |  |  |  |  |  |  |  | 
+CDASH01 | 01 | 003 | Y | Auscultation |  |  |  | ABNORMAL | CRACKLES |  | LUNG | LEFT | LOWER
+CDASH01 | 01 | 004 | Y | Auscultation |  |  |  | OTHER |  | PROLONGED EXPIRATION | LUNG | RIGHT | 
+---

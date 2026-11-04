@@ -1,0 +1,60 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0037"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AERLNSYN is 'N' and AERELNST is populated."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+Requirements:
+  Variables:
+    All:
+    - "AERLNSYN:C"
+    - "AERELNST"
+Check:
+  expression: >-
+    AERLNSYN == "N" and not empty(AERELNST)
+Outcome:
+  Message: "AERELNST is populated although AERLNSYN is 'N'; AERLNSYN verifies that\
+    \ AERELNST was deliberately left blank, so one of the two is wrong."
+Source:
+  Class: "Events"
+  Domain: "AE"
+  Variable: "AERELNST"
+  Plain_Text: "Where AERLNSYN is \"N\", AERELNST is empty."
+  Severity: "Error"
+  Rationale: "AERLNSYN is the Yes/No companion of the free-text field AERELNST (the\
+    \ relationship of the event to a non-study treatment); an \"N\" beside a populated\
+    \ description contradicts the verification it exists for. The CDASH Model states\
+    \ the companion role for the field; this IG row applies it (CF2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0037"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0037"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0037"
+        Version: "1"
+      Version: "1.0"

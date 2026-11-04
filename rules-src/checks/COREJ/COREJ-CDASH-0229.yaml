@@ -1,0 +1,60 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0229"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when BRTHYY is populated and is not four digits."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "BRTHYY:C"
+Check:
+  expression: >-
+    not empty(BRTHYY) and (len(BRTHYY) != 4 or BRTHYY =~ /\\D/)
+Outcome:
+  Message: "BRTHYY is not a four-digit year; record the subject's year of birth as\
+    \ a four-digit year (YYYY)."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "BRTHYY"
+  Plain_Text: "A populated BRTHYY consists of four digits."
+  Severity: "Error"
+  Rationale: "The year of birth is recorded unambiguously, and the completion instruction\
+    \ names the form: a four-digit year. A two-digit year is the ambiguity the definition\
+    \ excludes, and a value with a non-digit is no year. Whether a four-digit value\
+    \ is a plausible year of birth, and whether it fits the month and day collected,\
+    \ is not judged here."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0229"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0229"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0229"
+        Version: "1"
+      Version: "1.0"

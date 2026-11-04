@@ -1,0 +1,57 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-4044"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a field whose name ends in DAT holds a time of day."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    ends_with(upper(varname()), "DAT") and value() =~ /(^|[ T])[0-9]{1,2}:[0-9]{2}/
+Outcome:
+  Message: "This date field holds a time of day; CDASH uses separate data collection\
+    \ fields for dates and times."
+Source:
+  Domain: "ALL"
+  Variable: "every field whose name ends in DAT"
+  Plain_Text: "A populated field whose name ends in DAT holds no time of day (an hour\
+    \ and minute after a space or a T, or on its own)."
+  Severity: "Error"
+  Rationale: "CDASH collects the date and the time of an observation in separate fields\
+    \ (--DAT and --TIM), and joins them only when the SDTM date is derived. A time\
+    \ written into the date field (a date and time in one value, or an ISO date-time)\
+    \ breaks the separation. The time is recognised by its hour and minute after a\
+    \ space or a T, or at the start of the value, so a date written with colons between\
+    \ its parts is not read as a time."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4044"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4044"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4044"
+        Version: "1"
+      Version: "1.0"

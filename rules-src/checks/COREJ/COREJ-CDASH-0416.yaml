@@ -1,0 +1,63 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0416"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when ECFAST is populated on a record whose ECMOOD is\
+  \ populated with a value other than 'PERFORMED'."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EC"
+Requirements:
+  Variables:
+    All:
+    - "ECFAST"
+    - "ECMOOD:C"
+Check:
+  expression: >-
+    not empty(ECFAST) and not empty(ECMOOD) and ECMOOD != "PERFORMED"
+Outcome:
+  Message: "ECFAST is populated on a record whose ECMOOD is not 'PERFORMED'; the fasting\
+    \ status would only be populated on a performed dose record."
+Source:
+  Class: "Interventions"
+  Domain: "EC"
+  Variable: "ECFAST"
+  Plain_Text: "Where ECMOOD is populated with a value other than \"PERFORMED\", ECFAST\
+    \ is empty."
+  Severity: "Warning"
+  Rationale: "Fasting before a dose is a fact of a dose taken; a scheduled record\
+    \ describes an intended dose. A record with ECMOOD empty is not judged here (its\
+    \ missing mood is the ECMOOD rule's finding), and a dataset without ECMOOD is\
+    \ not judged."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0416"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0416"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0416"
+        Version: "1"
+      Version: "1.0"

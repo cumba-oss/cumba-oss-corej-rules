@@ -1,0 +1,75 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0405"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ECYN is 'Y' and the same subject (STUDYID, SITEID,\
+  \ SUBJID) has no EC record with ECSTDAT populated that reports a dose taken (ECOCCUR\
+  \ empty or 'Y', ECMOOD not 'SCHEDULED')."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EC"
+Requirements:
+  Variables:
+    All:
+    - "ECYN:C"
+    - "ECSTDAT"
+    - "STUDYID"
+    - "SITEID"
+    - "SUBJID"
+Bindings:
+- name: "$ec_doses"
+  expression: "record_count(filter=(not empty(ECSTDAT) and (empty(ECOCCUR) or ECOCCUR\
+    \ == \"Y\") and ECMOOD != \"SCHEDULED\"), group=[STUDYID, SITEID, SUBJID])"
+Check:
+  expression: >-
+    ECYN == "Y" and $ec_doses == 0
+Outcome:
+  Message: "ECYN is 'Y' but no dose taken is recorded in the EC data for this subject;\
+    \ when the answer is Yes the details of the study treatment taken must be recorded."
+Source:
+  Class: "Interventions"
+  Domain: "EC"
+  Variable: "ECYN"
+  Plain_Text: "Where ECYN is \"Y\" for a subject, the subject has at least one EC\
+    \ record reporting a dose taken."
+  Severity: "Error"
+  Rationale: "The completion instruction ties a \"Yes\" to the dosing details: a \"\
+    Y\" with no dose recorded leaves the exposure the subject reported missing. A\
+    \ dose taken is an EC record with ECSTDAT populated that is not a scheduled (intended)\
+    \ record (ECMOOD not \"SCHEDULED\") and whose ECOCCUR is empty or \"Y\"; a record\
+    \ answered \"N\" in ECOCCUR is the standard representation of a dose not taken\
+    \ (assumption 6), and a scheduled record is an intended dose, so neither counts.\
+    \ Subjects are keyed by STUDYID, SITEID and SUBJID: CDASH collects no USUBJID,\
+    \ and the SUBJID row defines it as \"A unique subject identifier within a site\
+    \ and a study\"."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0405"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0405"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0405"
+        Version: "1"
+      Version: "1.0"

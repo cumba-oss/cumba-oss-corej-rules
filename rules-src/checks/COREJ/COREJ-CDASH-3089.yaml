@@ -1,0 +1,60 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-3089"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when HOSCAT is populated and HOCAT is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "HO"
+Requirements:
+  Variables:
+    All:
+    - "HOSCAT"
+Check:
+  expression: >-
+    not empty(HOSCAT) and empty(HOCAT)
+Outcome:
+  Message: "HOSCAT is populated but HOCAT is empty; HOSCAT can only be used where\
+    \ there is an HOCAT."
+  Message_Folded: "HOCAT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: HOSCAT is populated but\
+    \ HOCAT is empty; HOSCAT can only be used where there is an HOCAT."
+Source:
+  Class: "Events"
+  Domain: "HO"
+  Variable: "HOCAT"
+  Plain_Text: "Where HOSCAT is populated, HOCAT is populated on the same record."
+  Severity: "Error"
+  Rationale: "A subcategory without its category classifies nothing. The subcategorization\
+    \ half of the same sentence is COREJ-CDASH-3090."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3089"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3089"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3089"
+        Version: "1"
+      Version: "1.0"

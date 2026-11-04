@@ -1,0 +1,67 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-2854"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PERES is ABNORMAL and PEDESC is empty in a dataset\
+  \ that collects PEDESC."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PE"
+Requirements:
+  Variables:
+    All:
+    - "PERES"
+    - "PEDESC"
+Check:
+  expression: >-
+    upper(PERES) == "ABNORMAL" and empty(PEDESC)
+Outcome:
+  Message: "PERES is ABNORMAL but PEDESC is empty; the site records all abnormal findings\
+    \ for the body system in PEDESC."
+  Message_Folded: "PEDESC not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: PERES is ABNORMAL but PEDESC is\
+    \ empty; the site records all abnormal findings for the body system in PEDESC."
+Source:
+  Class: "Findings"
+  Domain: "PE"
+  Variable: "PEDESC"
+  Plain_Text: "In a dataset that collects PEDESC, a record whose PERES is \"ABNORMAL\"\
+    \ has PEDESC populated."
+  Severity: "Error"
+  Rationale: "PERES and PEDESC are the normal / abnormal question and its follow-up\
+    \ description, and the completion instruction asks the site to record every abnormal\
+    \ finding in the space provided; an \"ABNORMAL\" with no description leaves the\
+    \ finding unstated. Where the CRF asks no follow-up question, PEDESC is not collected\
+    \ and the dataset is not judged; one that carries it empty on every record is\
+    \ reported once. The value is compared without regard to case."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2854"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2854"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2854"
+        Version: "1"
+      Version: "1.0"

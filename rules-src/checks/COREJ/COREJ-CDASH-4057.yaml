@@ -1,0 +1,70 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-4057"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when CMDECOD is populated and both CMROUTE and CMLOC\
+  \ are empty or absent."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "CM"
+Requirements:
+  Variables:
+    All:
+    - "CMDECOD"
+Check:
+  expression: >-
+    not empty(CMDECOD) and empty(CMROUTE) and empty(CMLOC)
+Outcome:
+  Message: "CMDECOD is populated but neither CMROUTE nor CMLOC is populated; when\
+    \ medications are to be coded, the route or anatomical location should be collected\
+    \ along with the medication name."
+  Message_Folded: "CMROUTE, CMLOC absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: CMDECOD is populated\
+    \ but neither CMROUTE nor CMLOC is populated; when medications are to be coded,\
+    \ the route or anatomical location should be collected along with the medication\
+    \ name."
+Source:
+  Class: "Interventions"
+  Domain: "CM"
+  Variable: "CMROUTE, CMLOC"
+  Plain_Text: "Where CMDECOD is populated on a CM record, CMROUTE or CMLOC is populated\
+    \ on the same record."
+  Severity: "Warning"
+  Rationale: "The route (or the anatomical location) tells apart forms of one ingredient\
+    \ that code differently, the IG's example being a topical against an oral betamethasone.\
+    \ A medication with a coded name (CMDECOD populated) is one the sponsor codes;\
+    \ a medication not yet coded, or a dataset without CMDECOD, is not read (under-reporting).\
+    \ CMLOC is not a field of the CM metadata table, so a dataset usually carries\
+    \ the route alone; either field satisfies the sentence."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4057"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4057"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4057"
+        Version: "1"
+      Version: "1.0"

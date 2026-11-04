@@ -1,0 +1,51 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-2842"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when URRES is ABNORMAL and URDESC is empty in a dataset\
+  \ that collects URDESC."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "UR"
+Requirements:
+  Variables:
+    All:
+    - "URRES"
+    - "URDESC"
+Check:
+  expression: >-
+    upper(URRES) == "ABNORMAL" and empty(URDESC)
+Outcome:
+  Message: "URRES is ABNORMAL but URDESC is empty; the site records all abnormal findings\
+    \ for the urinary test in URDESC."
+  Message_Folded: "URDESC not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: URRES is ABNORMAL but URDESC is\
+    \ empty; the site records all abnormal findings for the urinary test in URDESC."
+Source:
+  Class: "Findings"
+  Domain: "UR"
+  Variable: "URDESC"
+  Plain_Text: "In a dataset that collects URDESC, a record whose URRES is \"ABNORMAL\"\
+    \ has URDESC populated."
+  Severity: "Error"
+  Rationale: "URRES and URDESC are the normal / abnormal question and its follow-up\
+    \ description, and the completion instruction asks the site to record every abnormal\
+    \ finding in the space provided; an \"ABNORMAL\" with no description leaves the\
+    \ finding unstated. Where the CRF asks no follow-up question, URDESC is not collected\
+    \ and the dataset is not judged; one that carries it empty on every record is\
+    \ reported once. The value is compared without regard to case."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2842"
+        Version: "1"
+      Version: "1.0"

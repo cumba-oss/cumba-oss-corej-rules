@@ -1,0 +1,70 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-3233"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when DDYN is 'N' and the same subject has a DD record\
+  \ with DDORRES populated."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DD"
+Requirements:
+  Variables:
+    All:
+    - "DDYN:C"
+    - "DDORRES"
+    - "STUDYID"
+    - "SITEID"
+    - "SUBJID"
+Bindings:
+- name: "$dd_results"
+  expression: "record_count(filter=(not empty(DDORRES)), group=[STUDYID, SITEID, SUBJID])"
+Check:
+  expression: >-
+    DDYN == "N" and $dd_results > 0
+Outcome:
+  Message: "DDYN is 'N' but the subject has a death detail result; the answer verifies\
+    \ that all other fields on the CRF were deliberately left blank."
+Source:
+  Class: "Findings"
+  Domain: "DD"
+  Variable: "DDYN"
+  Plain_Text: "Where DDYN is \"N\", the same subject (STUDYID, SITEID, SUBJID) has\
+    \ no DD record with DDORRES populated."
+  Severity: "Error"
+  Rationale: "DDYN asks whether any death detail assessments were collected, and a\
+    \ \"No\" is the confirmation that the rest of the form was left blank on purpose;\
+    \ a result for the same subject contradicts it. The question is asked once for\
+    \ the form, so the results are counted over the subject's records. Subjects are\
+    \ keyed by STUDYID, SITEID and SUBJID: CDASH collects no USUBJID, and the SUBJID\
+    \ row defines it as \"A unique subject identifier within a site and a study\"."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3233"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3233"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3233"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,61 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0851"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AGOCCUR is populated and AGPRESP is empty in a dataset\
+  \ that carries AGPRESP."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AG"
+Requirements:
+  Variables:
+    All:
+    - "AGOCCUR"
+    - "AGPRESP"
+Check:
+  expression: >-
+    not empty(AGOCCUR) and empty(AGPRESP)
+Outcome:
+  Message: "AGOCCUR is populated but AGPRESP is empty; AGOCCUR reports the occurrence\
+    \ of a prespecified procedure agent only and is not used for agents reported as\
+    \ free text."
+  Message_Folded: "AGPRESP not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: AGOCCUR is populated but AGPRESP\
+    \ is empty; AGOCCUR reports the occurrence of a prespecified procedure agent only\
+    \ and is not used for agents reported as free text."
+Source:
+  Class: "Interventions"
+  Domain: "AG"
+  Variable: "AGPRESP"
+  Plain_Text: "In a dataset that carries AGPRESP, a record with AGOCCUR populated\
+    \ has AGPRESP populated (\"Y\")."
+  Severity: "Error"
+  Rationale: "AGOCCUR answers whether a prespecified agent was administered and is\
+    \ not used for agents reported as free text; AGPRESP is \"Y\" exactly for the\
+    \ prespecified ones. A record with AGOCCUR populated and AGPRESP empty breaks\
+    \ one of the two cells. Where the dataset carries no AGPRESP the record is not\
+    \ judged: the field may be added only when the SDTM dataset is created (second\
+    \ Ground quote)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0851"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0851"
+        Version: "1"
+      Version: "1.0"

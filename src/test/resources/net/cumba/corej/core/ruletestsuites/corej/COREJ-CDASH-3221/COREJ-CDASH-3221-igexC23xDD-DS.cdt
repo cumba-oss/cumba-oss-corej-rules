@@ -1,0 +1,53 @@
+#!RuleTest
+#test COREJ-CDASH-3221 expect=violation domain=DS
+#note "FIX-R4 2026-11-04 two-dataset stamp: scenarios/cdash-bases/DS-CDASHIG-2.3.body joined with the DD dataset of DD-CDASHIG-2.3.body (scratch); pin derived before the run: the DD base records subject 002's death date (20-JUN-2020) and so does the DS base: the joined bases collect it on both forms, which the rule reports once on the DS record"
+# override (DS-CDASHIG-2.3.overrides.tsv): the DD base records subject 002's death date (20-JUN-2020) and so does the DS base: the joined bases collect it on both forms, which the rule reports once on the DS record
+#expectViolationCount 1
+# CDASHIG 2.3 §8.2.4 pp. 194-207 (DS - Disposition), built by lane A-17 2026-11-03: the DS field list of the version (HR fields and every field the DS-scoped rules read), in the version order. The example CRFs print CRF metadata and permissible values only, so the records are synthetic (Q119 (a)): subject 001 has the informed consent and randomization milestones (no epoch), an unblinding other event and a discontinuation for an adverse event; subject 002 died (death date collected once); subject 003 completed and continues into the open label epoch; subject 004 discontinued for an "Other" reason given in DSTERM. Categories, decodes, epochs and Yes / No answers are the permissible values of DS Examples 1-3; verbatim terms, subcategories, dates and times are synthetic. — FIX-R4 2026-11-04 scratch join: the dataset DD of scenarios/cdash-bases/DD-CDASHIG-2.3.body appended for the two-dataset rules
+#library standard=cdashig version=2-3
+#runLevel Info
+dataset DS
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col DSCAT type=Char
+col DSSCAT type=Char
+col EPOCH type=Char
+col DSDECOD type=Char
+col DSTERM type=Char
+col DSSTDAT type=Char
+col DSSTTIM type=Char
+col DSUNBLND type=Char
+col DTHDAT type=Char
+col DSCONT type=Char
+col DSNEXT type=Char
+---
+CDASH01 | 01 | 001 | PROTOCOL MILESTONE |  |  | INFORMED CONSENT OBTAINED | INFORMED CONSENT OBTAINED | 10-JAN-2020 | 09:30 |  |  |  | 
+CDASH01 | 01 | 001 | PROTOCOL MILESTONE |  |  | RANDOMIZED | RANDOMIZED | 17-JAN-2020 |  |  |  |  | 
+CDASH01 | 01 | 001 | OTHER EVENT |  |  | TREATMENT UNBLINDED | Unblinded for a serious adverse event | 01-MAR-2020 |  | Y |  |  | 
+CDASH01 | 01 | 001 | DISPOSITION EVENT | STUDY TREATMENT | BLINDED TREATMENT | ADVERSE EVENT | Myocardial infarction | 01-MAR-2020 |  |  |  | N | 
+CDASH01 | 01 | 002 | DISPOSITION EVENT | STUDY PARTICIPATION | FOLLOW-UP | DEATH | DEATH | 20-JUN-2020 |  |  | 20-JUN-2020 |  | 
+CDASH01 | 01 | 003 | DISPOSITION EVENT |  | BLINDED TREATMENT | COMPLETED | COMPLETED | 30-JUN-2020 |  |  |  | Y | OPEN LABEL TREATMENT
+CDASH01 | 01 | 004 | DISPOSITION EVENT |  | BLINDED TREATMENT | OTHER | Moved away | 02-JUL-2020 |  |  |  |  | 
+---
+dataset DD
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col VISIT type=Char
+col VISDAT type=Char
+col DDYN type=Char
+col DDCAT type=Char
+col DDSCAT type=Char
+col DDDAT type=Char
+col DDSPID type=Char
+col DTHDAT type=Char
+col DDTEST type=Char
+col DDORRES type=Char
+col DDRESCAT type=Char
+col DDEVAL type=Char
+---
+CDASH01 | 01 | 002 | DEATH | 25-JUN-2020 | Y | CAUSE OF DEATH | PRIMARY | 25-JUN-2020 | 1 | 20-JUN-2020 | Primary Cause of Death | Myocardial infarction |  | INVESTIGATOR
+CDASH01 | 01 | 002 | DEATH | 25-JUN-2020 |  | CIRCUMSTANCES |  | 25-JUN-2020 | 2 | 20-JUN-2020 | Location of Death | Hospital |  | INVESTIGATOR
+CDASH01 | 01 | 005 | DEATH | 28-JUN-2020 | N |  |  |  |  |  |  |  |  | 
+---

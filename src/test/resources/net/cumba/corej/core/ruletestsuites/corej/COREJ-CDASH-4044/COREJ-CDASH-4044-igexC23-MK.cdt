@@ -1,0 +1,33 @@
+#!RuleTest
+#test COREJ-CDASH-4044 expect=noViolation domain=MK
+#note "IG-example stamp: scenarios/cdash-bases/MK-CDASHIG-2.3.body (sha256 810d6bc4d351) — tools/stamp-igex.py; edit the base, not this file"
+# CDASHIG 2.3 §8.3.12 pp. 351-361 (MK - Musculoskeletal System Findings), built by lane A-13 2026-11-03: the MK field list of the version, its HR fields (STUDYID, SITEID, SUBJID, MKTEST, MKORRES) plus every field the MK-scoped rules read, in the version order. The example CRFs print CRF metadata and permissible values only, so the records are synthetic (Q119 (a)): subject 001 has a 68-joint count at week 4 (a tender shoulder, a non-swollen elbow, a wrist not evaluable and marked not done without a result), subject 002 answered MKPERF N and has no result, subject 003 has a normal / abnormal result described in MKDESC and an "Other" result specified in MKRESOTH. The MKLOC and MKLAT values, the Yes / No results, the Not Done status and the Joint Not Evaluable reason are the permissible values of MK Example 1 (Swollen/Tender Joint Count Assessment); test names, categories, the MKRES / MKDESC / MKRESOTH values, visits and dates are synthetic.
+#library standard=cdashig version=2-3
+#runLevel Info
+dataset MK
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col VISIT type=Char
+col VISDAT type=Char
+col MKPERF type=Char
+col MKDAT type=Char
+col MKTEST type=Char
+col MKCAT type=Char
+col MKSCAT type=Char
+col MKORRES type=Char
+col MKRES type=Char
+col MKDESC type=Char
+col MKRESOTH type=Char
+col MKSTAT type=Char
+col MKREASND type=Char
+col MKLOC type=Char
+col MKLAT type=Char
+---
+CDASH01 | 01 | 001 | WEEK 4 | 15-JAN-2020 | Y | 15-JAN-2020 | Tender Joint Indicator | JOINT COUNT | 68-JOINT COUNT | Yes |  |  |  |  |  | Shoulder Joint | Right
+CDASH01 | 01 | 001 | WEEK 4 | 15-JAN-2020 | Y | 15-JAN-2020 | Swollen Joint Indicator | JOINT COUNT | 68-JOINT COUNT | No |  |  |  |  |  | Elbow Joint | Left
+CDASH01 | 01 | 001 | WEEK 4 | 15-JAN-2020 | Y | 15-JAN-2020 | Tender Joint Indicator | JOINT COUNT | 68-JOINT COUNT |  |  |  |  | Not Done | Joint Not Evaluable | Wrist Joint | Right
+CDASH01 | 01 | 002 | WEEK 4 | 16-JAN-2020 | N |  | Tender Joint Indicator | JOINT COUNT |  |  |  |  |  |  |  |  | 
+CDASH01 | 01 | 003 | WEEK 4 | 16-JAN-2020 | Y | 16-JAN-2020 | Limb Movement | GENERAL EXAMINATION |  |  | ABNORMAL | Reduced flexion of the left knee |  |  |  |  | 
+CDASH01 | 01 | 003 | WEEK 4 | 16-JAN-2020 | Y | 16-JAN-2020 | Gait | GENERAL EXAMINATION |  |  | OTHER |  | Antalgic gait |  |  |  | 
+---

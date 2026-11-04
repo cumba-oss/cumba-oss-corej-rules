@@ -1,0 +1,64 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-2077"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when RPYN is 'N' and RPORRES is populated on the same\
+  \ record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RP"
+Requirements:
+  Variables:
+    All:
+    - "RPYN:C"
+    - "RPORRES"
+Check:
+  expression: >-
+    RPYN == "N" and not empty(RPORRES)
+Outcome:
+  Message: "RPYN is 'N' but RPORRES holds a result; RPYN verifies that the other fields\
+    \ of the CRF were deliberately left blank."
+Source:
+  Class: "Findings"
+  Domain: "RP"
+  Variable: "RPYN"
+  Plain_Text: "Where RPYN is \"N\" on a record, RPORRES on that record is empty."
+  Severity: "Error"
+  Rationale: "RPYN answers whether there are reproductive system findings; a \"No\"\
+    \ verifies that the other fields of the form were left blank on purpose, so a\
+    \ result beside it contradicts the answer. The sentence is about one CRF, and\
+    \ RP is collected visit by visit, so only the record that carries both is read:\
+    \ where RPYN is collected once per form on a record of its own, the results of\
+    \ the form are not compared with it, since no collected field identifies the form\
+    \ a record belongs to."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2077"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2077"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2077"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,62 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-1014"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PRONGO is 'Y' and PRENDAT is populated."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PR"
+Requirements:
+  Variables:
+    All:
+    - "PRONGO:C"
+    - "PRENDAT"
+Check:
+  expression: >-
+    PRONGO == "Y" and not empty(PRENDAT)
+Outcome:
+  Message: "PRONGO is 'Y' but an end date is recorded in PRENDAT; for a procedure\
+    \ that has not ended the end date is left blank."
+Source:
+  Class: "Interventions"
+  Domain: "PR"
+  Variable: "PRENDAT"
+  Plain_Text: "Where PRONGO is \"Y\", PRENDAT is empty on the same record."
+  Severity: "Error"
+  Rationale: "PRONGO \"Y\" records that the procedure had not ended when the data\
+    \ were collected, the case in which the end date is left blank; an end date beside\
+    \ it contradicts the flag. The other direction (an empty PRENDAT without PRONGO\
+    \ \"Y\") is not reported: an empty end date also stands for a procedure started\
+    \ and stopped on one day or an end date determined elsewhere in the CRF, as the\
+    \ PRENDAT row allows."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1014"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1014"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1014"
+        Version: "1"
+      Version: "1.0"

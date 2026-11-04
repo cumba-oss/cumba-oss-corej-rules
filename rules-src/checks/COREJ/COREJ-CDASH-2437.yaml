@@ -1,0 +1,71 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-2437"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the same subject (STUDYID, SITEID, SUBJID) has more\
+  \ than one SC record with a result for the same SCTEST."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SC"
+Requirements:
+  Variables:
+    All:
+    - "SCTEST"
+    - "SCORRES"
+    - "STUDYID"
+    - "SITEID"
+    - "SUBJID"
+Bindings:
+- name: "$sc_results"
+  expression: "record_count(filter=(not empty(SCTEST) and not empty(SCORRES)), group=[STUDYID,\
+    \ SITEID, SUBJID, SCTEST])"
+Check:
+  expression: >-
+    not empty(SCTEST) and not empty(SCORRES) and $sc_results > 1
+Outcome:
+  Message: "This subject has more than one SC result for the same subject characteristic;\
+    \ SC data are collected only once per subject."
+Source:
+  Class: "Findings"
+  Domain: "SC"
+  Variable: "SCTEST"
+  Plain_Text: "Within a subject (STUDYID, SITEID, SUBJID), no two SC records hold\
+    \ a result for the same SCTEST."
+  Severity: "Error"
+  Rationale: "Subject characteristics are taken once for each subject, so a second\
+    \ result for the same characteristic of the same subject is a second collection.\
+    \ Every record of such a subject and characteristic is reported. Records without\
+    \ a result (a characteristic not collected) are not counted. Subjects are keyed\
+    \ by STUDYID, SITEID and SUBJID: the SUBJID row defines it as unique within a\
+    \ site and a study."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2437"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2437"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2437"
+        Version: "1"
+      Version: "1.0"

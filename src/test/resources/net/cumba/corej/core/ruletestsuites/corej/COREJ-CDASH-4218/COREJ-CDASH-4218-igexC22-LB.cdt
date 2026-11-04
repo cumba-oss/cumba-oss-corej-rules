@@ -1,0 +1,41 @@
+#!RuleTest
+#test COREJ-CDASH-4218 expect=noViolation domain=LB
+#note "IG-example stamp: scenarios/cdash-bases/LB-CDASHIG-2.2.body (sha256 93b3675d4463) — tools/stamp-igex.py; edit the base, not this file"
+# CDASHIG 2.2 §8.3.6 pp. 234-252 (LB - Laboratory Test Results), built by lane A-06 2026-11-03: the union of the LB scenario field sets at 2.2 (HR: LBCLSIG, LBORRES, LBPERF, LBTEST, SITEID, STUDYID, SUBJID), which holds every field the LB-scoped rules read, in scenario order. The LB example CRFs print CRF metadata only: subject 001 has a chemistry panel (sodium normal, calcium high with a toxicity grade and description, both with reference limits and a specimen ID) and a urinalysis colour without a unit, dated by the visit only, with a free-text specimen condition; subject 002 has a glucose with a non-standard collected unit and a hematology panel answered LBPERF N with no date. LBCAT CHEMISTRY is the value the example CRF pre-populates; every other value is synthetic (Q119 (a)).
+#library standard=cdashig version=2-2
+#runLevel Info
+dataset LB
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col VISIT type=Char
+col VISDAT type=Char
+col LBPERF type=Char
+col LBDAT type=Char
+col LBTIM type=Char
+col LBCAT type=Char
+col LBSCAT type=Char
+col LBTPT type=Char
+col LBCOND type=Char
+col LBSPCCND type=Char
+col LBFAST type=Char
+col LBTEST type=Char
+col LBORRES type=Char
+col LBORRESU type=Char
+col LBCRESU type=Char
+col LBTOXGR type=Char
+col LBTOX type=Char
+col LBORNRLO type=Char
+col LBORNRHI type=Char
+col LBNRIND type=Char
+col LBCLSIG type=Char
+col LBNAM type=Char
+col LBREFID type=Char
+col LBMETHOD type=Char
+---
+CDASH01 | 01 | 001 | WEEK 1 | 15-JAN-2020 | Y | 15-JAN-2020 | 08:30 | CHEMISTRY | ELECTROLYTES |  | Y |  | Y | Sodium | 140 | mmol/L |  |  |  | 135 | 145 | NORMAL | N | SITE LAB A | SPEC-0001 | 
+CDASH01 | 01 | 001 | WEEK 1 | 15-JAN-2020 | Y | 15-JAN-2020 | 08:30 | CHEMISTRY | ELECTROLYTES |  | Y |  | Y | Calcium | 2.9 | mmol/L |  | 2 | HYPERCALCEMIA | 2.1 | 2.6 | HIGH | Y | SITE LAB A | SPEC-0001 | 
+CDASH01 | 01 | 001 | WEEK 1 | 15-JAN-2020 | Y |  | 09:10 | URINALYSIS |  |  |  | HEMOLYZED |  | Color | YELLOW |  |  |  |  |  |  |  | N | SITE LAB A | SPEC-0002 | DIPSTICK
+CDASH01 | 01 | 002 | WEEK 1 | 16-JAN-2020 | Y | 16-JAN-2020 |  | CHEMISTRY |  |  |  |  | N | Glucose | 108 | mg/dL | mg/dL |  |  |  |  | HIGH | N | SITE LAB A |  | 
+CDASH01 | 01 | 002 | WEEK 1 | 16-JAN-2020 | N |  |  | HEMATOLOGY |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+---

@@ -1,0 +1,48 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-4803"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --STAT is populated with a value other than NOT\
+  \ DONE."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "FA"
+    - "RE"
+Requirements:
+  Variables:
+    All:
+    - "--STAT"
+Check:
+  expression: >-
+    not empty(--STAT) and upper(--STAT) != "NOT DONE"
+Outcome:
+  Message: "--STAT holds a value other than NOT DONE; the completion status is used\
+    \ only when the response value is collected as NOT DONE or left empty."
+Source:
+  Class: "Findings, Findings About"
+  Domain: "FA, RE"
+  Variable: "--STAT"
+  Plain_Text: "A populated --STAT holds \"NOT DONE\" (in any case)."
+  Severity: "Error"
+  Rationale: "The completion status records only that a test was not done: each domain's\
+    \ --STAT row restricts it to a response collected as NOT DONE or nothing, so any\
+    \ other value (a \"completed\", a result) is misplaced. The rule belongs to the\
+    \ Findings and Findings About classes: it reads the domains whose --STAT row states\
+    \ the restriction at CDASHIG 2.2 and whose own entries do not (NV and MK carry\
+    \ theirs). The site records \"Not Done\", so the value is compared without regard\
+    \ to case."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4803"
+        Version: "1"
+      Version: "1.0"

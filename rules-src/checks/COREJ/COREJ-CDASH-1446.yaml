@@ -1,0 +1,61 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-1446"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MSPERF is 'N' and MSORRES is populated on the same\
+  \ record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MS"
+Requirements:
+  Variables:
+    All:
+    - "MSPERF:C"
+    - "MSORRES"
+Check:
+  expression: >-
+    MSPERF == "N" and not empty(MSORRES)
+Outcome:
+  Message: "MSPERF is 'N' but MSORRES holds a result; MSPERF confirms that missing\
+    \ results are missing, so a test answered not performed carries no result."
+Source:
+  Class: "Findings"
+  Domain: "MS"
+  Variable: "MSPERF"
+  Plain_Text: "Where MSPERF is \"N\" on a record, MSORRES on that record is empty."
+  Severity: "Error"
+  Rationale: "MSPERF exists to confirm that a missing result is truly missing; an\
+    \ \"N\" beside a result on the same record contradicts the result it is meant\
+    \ to explain. MSPERF may be asked once for a whole panel, so only the record that\
+    \ carries the \"N\" is read: results on other records of the panel are not judged."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1446"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1446"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1446"
+        Version: "1"
+      Version: "1.0"

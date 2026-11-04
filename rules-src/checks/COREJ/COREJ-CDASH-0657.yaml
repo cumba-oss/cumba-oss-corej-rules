@@ -1,0 +1,72 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0657"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when two DA records of the same subject (STUDYID, SITEID,\
+  \ SUBJID) carry the same DAGRPID."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DA"
+Requirements:
+  Variables:
+    All:
+    - "DAGRPID"
+    - "STUDYID"
+    - "SITEID"
+    - "SUBJID"
+Bindings:
+- name: "$grp_records"
+  expression: "record_count(filter=(not empty(DAGRPID)), group=[STUDYID, SITEID, SUBJID,\
+    \ DAGRPID])"
+Check:
+  expression: >-
+    not empty(DAGRPID) and $grp_records > 1
+Outcome:
+  Message: "DAGRPID is shared by another DA record of this subject; each horizontal\
+    \ record has a unique group identifier that ties together the tests collected\
+    \ on it."
+Source:
+  Class: "Findings"
+  Domain: "DA"
+  Variable: "DAGRPID"
+  Plain_Text: "No two records of the same subject carry the same DAGRPID."
+  Severity: "Error"
+  Rationale: "DAGRPID belongs to the denormalized option, where one record holds the\
+    \ tests collected together, and the dataset judged is that horizontal one (a normalized\
+    \ dataset keeping DAGRPID on each test row is outside the sentence); the completion\
+    \ instruction asks for a unique identifier, so a value repeated on another record\
+    \ of the subject ties two records into one group. Uniqueness is judged within\
+    \ the subject, the narrowest reading of \"unique\". Subjects are keyed by STUDYID,\
+    \ SITEID and SUBJID: CDASH collects no USUBJID, and the SUBJID row defines it\
+    \ as \"A unique subject identifier within a site and a study\"."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0657"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0657"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0657"
+        Version: "1"
+      Version: "1.0"

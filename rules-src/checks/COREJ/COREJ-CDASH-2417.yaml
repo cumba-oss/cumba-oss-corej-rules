@@ -1,0 +1,50 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-2417"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MKRES is 'OTHER' and MKRESOTH is empty on the same\
+  \ record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MK"
+Requirements:
+  Variables:
+    All:
+    - "MKRES"
+    - "MKRESOTH"
+Check:
+  expression: >-
+    upper(MKRES) == "OTHER" and empty(MKRESOTH)
+Outcome:
+  Message: "MKRES is 'OTHER' but MKRESOTH is empty; more detail is provided for an\
+    \ \"Other\" result."
+  Message_Folded: "MKRESOTH not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: MKRES is 'OTHER' but MKRESOTH is\
+    \ empty; more detail is provided for an \"Other\" result."
+Source:
+  Class: "Findings"
+  Domain: "MK"
+  Variable: "MKRESOTH"
+  Plain_Text: "Where MKRES is \"OTHER\" (any case) and the dataset collects MKRESOTH,\
+    \ MKRESOTH is populated on the same record."
+  Severity: "Error"
+  Rationale: "MKRESOTH is the \"Specify Other\" field of a standardized MKRES list\
+    \ that includes \"OTHER\" (the second quote), and the site is told to give the\
+    \ detail of an \"Other\" result there. An \"OTHER\" answer with no detail leaves\
+    \ the result unrecorded. A dataset without MKRESOTH does not use that layout and\
+    \ is not read."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2417"
+        Version: "1"
+      Version: "1.0"

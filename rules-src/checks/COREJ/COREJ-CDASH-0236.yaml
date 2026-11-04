@@ -1,0 +1,68 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0236"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when AGE is populated and DMDAT is empty in a dataset\
+  \ that collects DMDAT."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "AGE"
+    - "DMDAT"
+Check:
+  expression: >-
+    not empty(AGE) and empty(DMDAT)
+Outcome:
+  Message: "AGE is populated but DMDAT is empty; when the age is collected, the date\
+    \ of collection is recommended to be recorded as well."
+  Message_Folded: "DMDAT not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: AGE is populated but DMDAT is empty;\
+    \ when the age is collected, the date of collection is recommended to be recorded\
+    \ as well."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "DMDAT"
+  Plain_Text: "In a dataset that collects DMDAT, every record with AGE populated has\
+    \ DMDAT populated."
+  Severity: "Warning"
+  Rationale: "An age is a fact at a date: it may need recalculating for analysis,\
+    \ so the date it was collected travels with it. The DMDAT row lets the date be\
+    \ taken from the visit date instead (the second quote): such a CRF has no DMDAT\
+    \ field, so a dataset without DMDAT is not judged. A dataset that carries DMDAT\
+    \ empty on every record is reported once."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0236"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0236"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0236"
+        Version: "1"
+      Version: "1.0"

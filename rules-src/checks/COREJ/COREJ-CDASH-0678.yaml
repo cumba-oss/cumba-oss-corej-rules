@@ -1,0 +1,49 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0678"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MLDOSE is populated with a value that is not a number."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ML"
+Requirements:
+  Variables:
+    All:
+    - "MLDOSE"
+Check:
+  expression: >-
+    not empty(MLDOSE) and not is_numeric(MLDOSE)
+Outcome:
+  Message: "MLDOSE holds a value that is not a number; MLDOSE is used for numeric\
+    \ entries only, and a non-numeric quantity is collected in MLDSTXT."
+Source:
+  Class: "Interventions"
+  Domain: "ML"
+  Variable: "MLDOSE"
+  Plain_Text: "A populated MLDOSE is a number."
+  Severity: "Error"
+  Rationale: "MLDOSE is the numeric quantity field; a range or a text quantity belongs\
+    \ in the text field MLDSTXT."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0678"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0678"
+        Version: "1"
+      Version: "1.0"

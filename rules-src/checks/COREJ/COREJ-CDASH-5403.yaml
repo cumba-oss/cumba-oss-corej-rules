@@ -1,0 +1,51 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-5403"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when NVRES is 'ABNORMAL' and NVDESC is empty on the same\
+  \ record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "NV"
+Requirements:
+  Variables:
+    All:
+    - "NVRES"
+    - "NVDESC"
+Check:
+  expression: >-
+    upper(NVRES) == "ABNORMAL" and empty(NVDESC)
+Outcome:
+  Message: "NVRES is 'ABNORMAL' but NVDESC is empty; all abnormal findings are recorded\
+    \ in the description field."
+  Message_Folded: "NVDESC not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: NVRES is 'ABNORMAL' but NVDESC is\
+    \ empty; all abnormal findings are recorded in the description field."
+Source:
+  Class: "Findings"
+  Domain: "NV"
+  Variable: "NVDESC"
+  Plain_Text: "Where NVRES is \"ABNORMAL\" (any case) and the dataset collects NVDESC,\
+    \ NVDESC is populated on the same record."
+  Severity: "Error"
+  Rationale: "NVRES and NVDESC are a question and its follow-up: the result is asked\
+    \ as normal or abnormal and the abnormality is described in NVDESC. An abnormal\
+    \ answer with no description leaves the finding unrecorded. A dataset that collects\
+    \ NVRES with standardized values and no NVDESC field (the other NVRES layout)\
+    \ is not read; the case of NVRES is ignored because the CRF prints the answers\
+    \ in mixed case."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-5403"
+        Version: "1"
+      Version: "1.0"

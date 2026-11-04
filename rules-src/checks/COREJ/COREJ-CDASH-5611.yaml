@@ -1,0 +1,69 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-5611"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when CEPTCD and CEDECOD are both populated and CEPTCD\
+  \ is not the MedDRA code of the term in CEDECOD in the dictionary supplied for the\
+  \ run."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CE"
+Requirements:
+  Variables:
+    All:
+    - "CEPTCD"
+    - "CEDECOD"
+Bindings:
+- name: "$pt_pair"
+  expression: "valid_external_dictionary_code_term_pair(CEPTCD, CEDECOD, external_dictionary_type=\"\
+    meddra\", case_sensitive=false)"
+Check:
+  expression: >-
+    not empty(CEPTCD) and not empty(CEDECOD) and $pt_pair == false
+Outcome:
+  Message: "CEPTCD is not the MedDRA code of the term in CEDECOD; both are derived\
+    \ from the dictionary for the same preferred term, so the code must decode to\
+    \ the term."
+Source:
+  Class: "Events"
+  Domain: "CE"
+  Variable: "CEPTCD"
+  Plain_Text: "Where the clinical events are coded in MedDRA and both are populated,\
+    \ CEPTCD is the MedDRA code of the preferred term named in CEDECOD."
+  Severity: "Error"
+  Rationale: "The two definition cells derive the code and the text of the same preferred\
+    \ term from the dictionary; a code that decodes to another term means one of the\
+    \ two was coded or transcribed wrongly. The pair is judged only where a MedDRA\
+    \ dictionary is supplied with the data (nothing is judged otherwise); a pair with\
+    \ a blank half is not judged."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-5611"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-5611"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-5611"
+        Version: "1"
+      Version: "1.0"

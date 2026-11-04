@@ -1,0 +1,67 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-1020"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when PRDSTXT holds a bare number and PRDOSU is empty\
+  \ or absent."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "PR"
+Requirements:
+  Variables:
+    All:
+    - "PRDSTXT:C"
+Check:
+  expression: >-
+    PRDSTXT =~ /^[0-9]+([.][0-9]+)?$/ and empty(PRDOSU)
+Outcome:
+  Message: "PRDSTXT holds a numeric dose but PRDOSU is empty; when the amount of a\
+    \ procedure is collected, the unit should be collected as well."
+  Message_Folded: "PRDOSU absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: PRDSTXT holds a numeric\
+    \ dose but PRDOSU is empty; when the amount of a procedure is collected, the unit\
+    \ should be collected as well."
+Source:
+  Class: "Interventions"
+  Domain: "PR"
+  Variable: "PRDOSU"
+  Plain_Text: "Where PRDSTXT holds a bare number, PRDOSU is populated on the same\
+    \ record."
+  Severity: "Warning"
+  Rationale: "A bare number as a dose (\"2\") cannot be read without its unit, so\
+    \ it is a case where the unit applies; a text entry (\"2 TABLETS\", a range, a\
+    \ word) may carry its unit or be one where no unit applies, as \"(as applicable)\"\
+    \ allows, and is not judged (under-reporting). A dataset holding numeric doses\
+    \ without the unit field is reported once."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1020"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1020"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1020"
+        Version: "1"
+      Version: "1.0"

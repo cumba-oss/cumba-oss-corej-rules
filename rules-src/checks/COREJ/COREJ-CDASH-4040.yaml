@@ -1,0 +1,61 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-4040"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a field whose name ends in DAT holds a date with\
+  \ a component made only of zeros (a zero-filled day, month or year)."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    ends_with(upper(varname()), "DAT") and value() =~ /[^0-9]/ and value() =~
+    /(^|[^0-9])0+([^0-9]|$)/
+Outcome:
+  Message: "This date field holds a component made only of zeros; incomplete dates\
+    \ must remain incomplete, with no imputation and no zero-filling of missing components."
+Source:
+  Domain: "ALL"
+  Variable: "every field whose name ends in DAT"
+  Plain_Text: "A populated field whose name ends in DAT and that is not a bare number\
+    \ has no date component made only of zeros."
+  Severity: "Error"
+  Rationale: "An incomplete date keeps its unknown components unknown; a component\
+    \ of zero (a day 00, a month 00, a year 0000) is not a date component at all,\
+    \ so it can only be the zero-filling the sentence forbids, in any date format\
+    \ (DD-MON-YYYY, a local format, an ISO-like form). Every field whose name ends\
+    \ in DAT is read, the CDASH root for dates. A value made of digits only is not\
+    \ read: a date stored as a number (the IG names a SAS date as a legitimate store)\
+    \ is not split into components. An imputed component that looks real (a day 01\
+    \ or 15 for an unknown day) cannot be told from a known one."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4040"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4040"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4040"
+        Version: "1"
+      Version: "1.0"

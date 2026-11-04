@@ -1,0 +1,61 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0413"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ECMOOD is 'SCHEDULED' and ECOCCUR is populated."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EC"
+Requirements:
+  Variables:
+    All:
+    - "ECMOOD:C"
+    - "ECOCCUR"
+Check:
+  expression: >-
+    ECMOOD == "SCHEDULED" and not empty(ECOCCUR)
+Outcome:
+  Message: "ECOCCUR is populated on a record whose ECMOOD is 'SCHEDULED'; ECOCCUR\
+    \ is not applicable to a scheduled (intended) dose record."
+Source:
+  Class: "Interventions"
+  Domain: "EC"
+  Variable: "ECOCCUR"
+  Plain_Text: "Where ECMOOD is \"SCHEDULED\", ECOCCUR is empty."
+  Severity: "Error"
+  Rationale: "A scheduled record is an intended dose; whether a dose was taken is\
+    \ answered on the performed record (Example 3 maps the collected ECOCCUR only\
+    \ where ECMOOD is \"PERFORMED\"). The scheduled value is compared as the BRDGMOOD\
+    \ submission value \"SCHEDULED\". The assumption's generally is a lower rung;\
+    \ the higher is taken (Q134)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0413"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0413"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0413"
+        Version: "1"
+      Version: "1.0"

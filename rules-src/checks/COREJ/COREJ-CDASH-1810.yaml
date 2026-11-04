@@ -1,0 +1,78 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-1810"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when VSPERF is 'Y' on a record naming a test in VSTEST,\
+  \ VSORRES is empty or absent, and VSSTAT is empty."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "VS"
+Requirements:
+  Variables:
+    All:
+    - "VSPERF:C"
+    - "VSTEST"
+    - "VSSTAT"
+Check:
+  expression: >-
+    VSPERF == "Y" and not empty(VSTEST) and empty(VSORRES) and empty(VSSTAT)
+Outcome:
+  Message: "VSPERF is 'Y' and VSTEST names a test but VSORRES is empty and VSSTAT\
+    \ does not mark the test as not done; if vital signs were collected, the details\
+    \ indicated on the CRF are included."
+  Message_Folded: "VSORRES absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: VSPERF is 'Y' and VSTEST\
+    \ names a test but VSORRES is empty and VSSTAT does not mark the test as not done;\
+    \ if vital signs were collected, the details indicated on the CRF are included."
+Source:
+  Class: "Findings"
+  Domain: "VS"
+  Variable: "VSORRES"
+  Plain_Text: "Where VSPERF is \"Y\" on a record that names a test in VSTEST, VSORRES\
+    \ holds the result, unless VSSTAT marks that test as not done."
+  Severity: "Error"
+  Rationale: "A \"Yes\" in VSPERF says the vital signs were collected, and the instruction\
+    \ asks the site to include the details then; on a record that names a test, the\
+    \ detail every VS CRF indicates is the result (VSORRES is the result field of\
+    \ each test). A single test of a performed panel that was not done is marked in\
+    \ VSSTAT, the not-done box for each measurement, and is not reported. A panel-level\
+    \ record answered \"Y\" with no test named carries no test detail and is not read.\
+    \ VSPERF may be asked for the whole panel and VSSTAT for each test, so a panel\
+    \ answered \"Y\" in which one test was not done is told apart only by VSSTAT:\
+    \ a collection without VSSTAT is not read, since it has no per-test not-done field\
+    \ to explain an empty result. That also leaves out a collection that asks VSPERF\
+    \ for each test and carries no VSSTAT, where an empty result on a test answered\
+    \ \"Y\" is a missing result: the rule does not report it (under-reporting). A\
+    \ collection that carries VSSTAT but no VSORRES column, or VSORRES empty on every\
+    \ record, holds no result for any test and is reported once for the dataset."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1810"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1810"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1810"
+        Version: "1"
+      Version: "1.0"

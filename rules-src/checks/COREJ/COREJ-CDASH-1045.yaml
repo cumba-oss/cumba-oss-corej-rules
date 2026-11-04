@@ -1,0 +1,61 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-1045"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when SUPRESP is populated with a value other than 'Y'."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SU"
+Requirements:
+  Variables:
+    All:
+    - "SUPRESP:C"
+Check:
+  expression: >-
+    not empty(SUPRESP) and SUPRESP != "Y"
+Outcome:
+  Message: "SUPRESP holds a value other than 'Y'; SUPRESP should be 'Y' for a solicited\
+    \ (prespecified) substance and empty for one reported as free text."
+Source:
+  Class: "Interventions"
+  Domain: "SU"
+  Variable: "SUPRESP"
+  Plain_Text: "A populated SUPRESP holds \"Y\"."
+  Severity: "Warning"
+  Rationale: "The field is defaulted (prepopulated) to \"Y\" where the use of a specific\
+    \ substance is solicited (the first and third Ground quotes), and a study that\
+    \ also collects free-text substances leaves it empty for those (the second). In\
+    \ every case the values are \"Y\" and empty, so any other value, \"N\" included,\
+    \ is neither."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1045"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1045"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1045"
+        Version: "1"
+      Version: "1.0"

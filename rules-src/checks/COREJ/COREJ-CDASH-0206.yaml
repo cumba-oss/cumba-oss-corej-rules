@@ -1,0 +1,63 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0206"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AGETXT is populated and AGE is populated on the\
+  \ same record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "AGETXT"
+    - "AGE"
+Check:
+  expression: >-
+    not empty(AGETXT) and not empty(AGE)
+Outcome:
+  Message: "AGETXT is populated although AGE holds the age of this subject; AGETXT\
+    \ is used only when no more than an age range or age description can be determined."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "AGETXT"
+  Plain_Text: "Where AGE is populated, AGETXT is empty on the same record."
+  Severity: "Error"
+  Rationale: "The age text field is for the rare subject whose age can only be given\
+    \ as a range or a description; a record whose AGE holds the age is not such a\
+    \ case, so AGETXT beside it records the same fact a second, less precise way.\
+    \ The CDASH Model note on AGETXT states the same pairing; the IG passage above\
+    \ is its ground. AGETXT is a CDASH Model field that the DM metadata table does\
+    \ not list, so the rule runs only where a study adds it."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0206"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0206"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0206"
+        Version: "1"
+      Version: "1.0"

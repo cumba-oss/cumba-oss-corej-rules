@@ -1,0 +1,66 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0431"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ECDOSADJ is 'Y' and ECADJ is empty in a dataset\
+  \ that collects ECADJ."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EC"
+Requirements:
+  Variables:
+    All:
+    - "ECDOSADJ:C"
+    - "ECADJ"
+Check:
+  expression: >-
+    ECDOSADJ == "Y" and empty(ECADJ)
+Outcome:
+  Message: "ECDOSADJ is 'Y' but no reason for the dose change is recorded in ECADJ;\
+    \ when there was a change in dosing, the reason for change must be recorded."
+  Message_Folded: "ECADJ not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: ECDOSADJ is 'Y' but no reason for\
+    \ the dose change is recorded in ECADJ; when there was a change in dosing, the\
+    \ reason for change must be recorded."
+Source:
+  Class: "Interventions"
+  Domain: "EC"
+  Variable: "ECADJ"
+  Plain_Text: "In a dataset that collects ECADJ, a record with ECDOSADJ \"Y\" has\
+    \ ECADJ populated."
+  Severity: "Error"
+  Rationale: "\"Y\" says the dose changed, and the completion instruction asks for\
+    \ the reason. The ECDOSADJ row lets a sponsor collect the Yes/No without the reason\
+    \ (the second Ground quote): such a dataset has no ECADJ field and is not judged.\
+    \ A dataset that carries ECADJ empty on every record is reported once."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0431"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0431"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0431"
+        Version: "1"
+      Version: "1.0"

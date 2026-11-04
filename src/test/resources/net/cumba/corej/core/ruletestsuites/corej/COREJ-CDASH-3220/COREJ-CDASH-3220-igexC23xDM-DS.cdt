@@ -1,0 +1,61 @@
+#!RuleTest
+#test COREJ-CDASH-3220 expect=noViolation domain=DS
+#note "FIX-R4 2026-11-04 two-dataset stamp: scenarios/cdash-bases/DS-CDASHIG-2.3.body joined with the DM dataset of DM-CDASHIG-2.3.body (scratch); pin derived before the run: the DM base carries no death date for subject 002 (its death date is subject 003's, whose DS records carry none)"
+# CDASHIG 2.3 §8.2.4 pp. 194-207 (DS - Disposition), built by lane A-17 2026-11-03: the DS field list of the version (HR fields and every field the DS-scoped rules read), in the version order. The example CRFs print CRF metadata and permissible values only, so the records are synthetic (Q119 (a)): subject 001 has the informed consent and randomization milestones (no epoch), an unblinding other event and a discontinuation for an adverse event; subject 002 died (death date collected once); subject 003 completed and continues into the open label epoch; subject 004 discontinued for an "Other" reason given in DSTERM. Categories, decodes, epochs and Yes / No answers are the permissible values of DS Examples 1-3; verbatim terms, subcategories, dates and times are synthetic. — FIX-R4 2026-11-04 scratch join: the dataset DM of scenarios/cdash-bases/DM-CDASHIG-2.3.body appended for the two-dataset rules
+#library standard=cdashig version=2-3
+#runLevel Info
+dataset DS
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col DSCAT type=Char
+col DSSCAT type=Char
+col EPOCH type=Char
+col DSDECOD type=Char
+col DSTERM type=Char
+col DSSTDAT type=Char
+col DSSTTIM type=Char
+col DSUNBLND type=Char
+col DTHDAT type=Char
+col DSCONT type=Char
+col DSNEXT type=Char
+---
+CDASH01 | 01 | 001 | PROTOCOL MILESTONE |  |  | INFORMED CONSENT OBTAINED | INFORMED CONSENT OBTAINED | 10-JAN-2020 | 09:30 |  |  |  | 
+CDASH01 | 01 | 001 | PROTOCOL MILESTONE |  |  | RANDOMIZED | RANDOMIZED | 17-JAN-2020 |  |  |  |  | 
+CDASH01 | 01 | 001 | OTHER EVENT |  |  | TREATMENT UNBLINDED | Unblinded for a serious adverse event | 01-MAR-2020 |  | Y |  |  | 
+CDASH01 | 01 | 001 | DISPOSITION EVENT | STUDY TREATMENT | BLINDED TREATMENT | ADVERSE EVENT | Myocardial infarction | 01-MAR-2020 |  |  |  | N | 
+CDASH01 | 01 | 002 | DISPOSITION EVENT | STUDY PARTICIPATION | FOLLOW-UP | DEATH | DEATH | 20-JUN-2020 |  |  | 20-JUN-2020 |  | 
+CDASH01 | 01 | 003 | DISPOSITION EVENT |  | BLINDED TREATMENT | COMPLETED | COMPLETED | 30-JUN-2020 |  |  |  | Y | OPEN LABEL TREATMENT
+CDASH01 | 01 | 004 | DISPOSITION EVENT |  | BLINDED TREATMENT | OTHER | Moved away | 02-JUL-2020 |  |  |  |  | 
+---
+dataset DM
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col BRTHDD type=Char
+col BRTHMO type=Char
+col BRTHYY type=Char
+col BRTHTIM type=Char
+col AGE type=Char
+col AGEU type=Char
+col DMDAT type=Char
+col SEX type=Char
+col ETHNIC type=Char
+col CETHNIC type=Char
+col RACE type=Char
+col CRACE type=Char
+col RACEOTH type=Char
+col AGETXT type=Char
+col CAGETXT type=Char
+col RFICDAT type=Char
+col DTHDAT type=Char
+col RACE1 type=Char
+col RACE2 type=Char
+col CRACE1 type=Char
+col CRACE2 type=Char
+---
+CDASH01 | 01 | 001 | 15 | JAN | 1975 |  |  |  |  | F | NOT HISPANIC OR LATINO |  | WHITE |  |  |  |  | 05-JAN-2020 |  |  |  |  | 
+CDASH01 | 01 | 002 |  |  |  |  | 42 | YEARS | 10-JAN-2020 | M | HISPANIC OR LATINO | MEXICAN | MULTIPLE | MULTIPLE |  |  |  |  |  | ASIAN | WHITE | JAPANESE | EUROPEAN
+CDASH01 | 01 | 003 |  |  | 1990 |  |  |  |  | F | NOT REPORTED |  | ASIAN |  |  |  |  |  | 12-MAR-2021 |  |  |  | 
+CDASH01 | 01 | 004 |  |  |  |  |  |  |  | M | NOT HISPANIC OR LATINO |  | BLACK OR AFRICAN AMERICAN |  |  | 18-25 |  |  |  |  |  |  | 
+---

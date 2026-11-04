@@ -1,0 +1,50 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0850"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when AGPRESP is populated with a value other than 'Y'."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AG"
+Requirements:
+  Variables:
+    All:
+    - "AGPRESP:C"
+Check:
+  expression: >-
+    not empty(AGPRESP) and AGPRESP != "Y"
+Outcome:
+  Message: "AGPRESP holds a value other than 'Y'; AGPRESP is 'Y' for a prespecified\
+    \ procedure agent and empty for an agent reported as free text."
+Source:
+  Class: "Interventions"
+  Domain: "AG"
+  Variable: "AGPRESP"
+  Plain_Text: "A populated AGPRESP holds \"Y\"."
+  Severity: "Warning"
+  Rationale: "The field marks a prespecified agent with its default \"Y\"; an agent\
+    \ reported as free text leaves it empty. Any other value, \"N\" included, is neither."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0850"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0850"
+        Version: "1"
+      Version: "1.0"

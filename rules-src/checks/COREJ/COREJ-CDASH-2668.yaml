@@ -1,0 +1,54 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-2668"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when RSORRES holds a result containing the word unequivocal,\
+  \ in any letter case."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RS"
+Requirements:
+  Variables:
+    All:
+    - "RSORRES:C"
+Check:
+  expression: >-
+    RSORRES =~ /(?i)unequivocal/
+Outcome:
+  Message: "RSORRES records an unequivocal progression as its own result; Unequivocal\
+    \ PD is considered synonymous with PD and should be recorded accordingly."
+Source:
+  Class: "Findings"
+  Domain: "RS"
+  Variable: "RSORRES"
+  Plain_Text: "A response of unequivocal progressive disease is recorded as PD; RSORRES\
+    \ does not hold an \"unequivocal\" result."
+  Severity: "Warning"
+  Rationale: "The response scale has no separate \"unequivocal\" grade: an unequivocal\
+    \ progression of non-target disease is progressive disease and is recorded with\
+    \ the PD term. A result that spells out \"unequivocal\" keeps a value the scale\
+    \ does not have. 2.1 prints no oncology response example."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2668"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2668"
+        Version: "1"
+      Version: "1.0"

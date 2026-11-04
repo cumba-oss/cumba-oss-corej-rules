@@ -1,0 +1,60 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0006"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AESCAT is populated and AECAT is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+Requirements:
+  Variables:
+    All:
+    - "AESCAT"
+Check:
+  expression: >-
+    not empty(AESCAT) and empty(AECAT)
+Outcome:
+  Message: "AESCAT is populated but AECAT is empty; AESCAT can only be used where\
+    \ there is an AECAT."
+  Message_Folded: "AECAT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: AESCAT is populated but\
+    \ AECAT is empty; AESCAT can only be used where there is an AECAT."
+Source:
+  Class: "Events"
+  Domain: "AE"
+  Variable: "AECAT"
+  Plain_Text: "Where AESCAT is populated, AECAT is populated on the same record."
+  Severity: "Error"
+  Rationale: "A subcategory without its category classifies nothing. The subcategorization\
+    \ half of the same sentence is COREJ-CDASH-0007."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0006"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0006"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0006"
+        Version: "1"
+      Version: "1.0"

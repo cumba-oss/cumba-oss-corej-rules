@@ -1,0 +1,71 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-3434"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when DVYN is 'N' and the same subject (STUDYID, SITEID,\
+  \ SUBJID) has a DV record with DVDECOD or DVTERM populated."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DV"
+Requirements:
+  Variables:
+    All:
+    - "DVYN:C"
+    - "STUDYID"
+    - "SITEID"
+    - "SUBJID"
+Bindings:
+- name: "$dv_records"
+  expression: "record_count(filter=(not empty(DVDECOD) or not empty(DVTERM)), group=[STUDYID,\
+    \ SITEID, SUBJID])"
+Check:
+  expression: >-
+    DVYN == "N" and $dv_records > 0
+Outcome:
+  Message: "DVYN is 'N' but this subject has a protocol deviation recorded; No is\
+    \ entered only if no protocol deviation occurred."
+Source:
+  Class: "Events"
+  Domain: "DV"
+  Variable: "DVYN"
+  Plain_Text: "Where DVYN is \"N\" for a subject, the subject has no DV record with\
+    \ DVDECOD or DVTERM populated."
+  Severity: "Error"
+  Rationale: "A \"No\" says no deviation occurred and exists to confirm that the rest\
+    \ of the DV form was deliberately left blank (the second quote); a recorded deviation\
+    \ for the same subject contradicts it. A recorded deviation is a DV record with\
+    \ DVDECOD or DVTERM populated (either field may be the one the CRF uses); a dataset\
+    \ that carries only one of them is read through that one. Subjects are keyed by\
+    \ STUDYID, SITEID and SUBJID: CDASH collects no USUBJID, and the SUBJID row defines\
+    \ it as \"A unique subject identifier within a site and a study\"."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3434"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3434"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3434"
+        Version: "1"
+      Version: "1.0"

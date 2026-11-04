@@ -1,0 +1,77 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-2658"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when RSEVAL is empty on a record and another record\
+  \ of the same study and RSCAT names an evaluator other than the investigator."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RS"
+Requirements:
+  Variables:
+    All:
+    - "RSEVAL"
+    - "STUDYID"
+    - "RSCAT"
+Bindings:
+- name: "$rs_other_evaluators"
+  expression: "record_count(filter=(not empty(RSEVAL) and upper(RSEVAL) != \"INVESTIGATOR\"\
+    ), group=[STUDYID, RSCAT])"
+Check:
+  expression: >-
+    empty(RSEVAL) and $rs_other_evaluators > 0
+Outcome:
+  Message: "RSEVAL is empty although an evaluator other than the investigator contributes\
+    \ data for this response category; RSEVAL should leave no record empty when data\
+    \ from one or more evaluators are used in a study."
+  Message_Folded: "RSEVAL not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: RSEVAL is empty although an evaluator\
+    \ other than the investigator contributes data for this response category; RSEVAL\
+    \ should leave no record empty when data from one or more evaluators are used\
+    \ in a study."
+Source:
+  Class: "Findings"
+  Domain: "RS"
+  Variable: "RSEVAL"
+  Plain_Text: "Within one study and response category, where any record names an evaluator\
+    \ other than the investigator in RSEVAL, no record leaves RSEVAL empty."
+  Severity: "Warning"
+  Rationale: "RSEVAL may stay empty only while the investigator provides all the data\
+    \ (second quote); once another evaluator's data are used, an empty RSEVAL leaves\
+    \ a response unattributed. A study where every populated RSEVAL names the investigator\
+    \ is not read. The records are compared within one response category (RSCAT),\
+    \ because the same row restricts RSEVAL to subjective results and a study may\
+    \ combine a subjectively assessed criterion with an objectively derived classification;\
+    \ a collection without RSCAT is not read."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2658"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2658"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2658"
+        Version: "1"
+      Version: "1.0"

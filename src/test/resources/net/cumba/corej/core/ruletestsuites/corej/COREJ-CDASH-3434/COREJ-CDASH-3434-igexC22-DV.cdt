@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-CDASH-3434 expect=noViolation domain=DV
+#note "IG-example stamp: scenarios/cdash-bases/DV-CDASHIG-2.2.body (sha256 e6e9eeed72b3) — tools/stamp-igex.py; edit the base, not this file"
+# CDASHIG 2.2 §8.2.5 pp. 168-172 (DV - Protocol Deviations), built by lane A-18 2026-11-03: the domain field list, its HR fields (STUDYID, SITEID, SUBJID) plus every field the DV-scoped rules read, in the version order. The example CRFs print CRF metadata and permissible values only, so the records are synthetic (Q119 (a)): subject 001 answered DVYN N and has no deviation; subject 002 answered DVYN Y and has two deviations, one coded Other with its Specify text in DVTERM and one coded Study Drug Non-Compliance (both DVDECOD terms printed by the DV example CRF). Categories, the subcategory and the Specify text are synthetic.
+#library standard=cdashig version=2-2
+#runLevel Info
+dataset DV
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col DVCAT type=Char
+col DVSCAT type=Char
+col DVYN type=Char
+col DVDECOD type=Char
+col DVTERM type=Char
+---
+CDASH01 | 01 | 001 |  |  | N |  | 
+CDASH01 | 01 | 002 | PROCEDURES | VISIT WINDOW | Y | Other | VISIT OUT OF WINDOW
+CDASH01 | 01 | 002 | STUDY DRUG |  | Y | Study Drug Non-Compliance | Study Drug Non-Compliance
+---

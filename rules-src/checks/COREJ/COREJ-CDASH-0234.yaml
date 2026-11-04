@@ -1,0 +1,68 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0234"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AGE is populated and AGEU is empty in a dataset\
+  \ that collects AGEU."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "AGE"
+    - "AGEU"
+Check:
+  expression: >-
+    not empty(AGE) and empty(AGEU)
+Outcome:
+  Message: "AGE is populated but AGEU is empty; when the age is captured, the age\
+    \ unit must be known to make the age value meaningful."
+  Message_Folded: "AGEU not populated in any record of the dataset, and at least one\
+    \ record meets the rest of the condition: AGE is populated but AGEU is empty;\
+    \ when the age is captured, the age unit must be known to make the age value meaningful."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "AGEU"
+  Plain_Text: "In a dataset that collects AGEU, every record with AGE populated has\
+    \ AGEU populated."
+  Severity: "Error"
+  Rationale: "An age without its unit cannot be read. The AGEU row lets the unit be\
+    \ preprinted on the CRF instead of collected (the second quote): such a CRF has\
+    \ no AGEU field, so a dataset without AGEU is not judged. A dataset that carries\
+    \ AGEU empty on every record is reported once. The AGE row asks for the same pairing\
+    \ at the lower rung (the third quote). The CDASH Model note on AGEU repeats the\
+    \ AGEU row. The AGE row's should be associated is a lower rung; the higher is\
+    \ taken (Q134)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0234"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0234"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0234"
+        Version: "1"
+      Version: "1.0"

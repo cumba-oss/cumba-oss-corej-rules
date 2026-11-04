@@ -1,0 +1,49 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-2247"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when the RE dataset has any of the fields REMODIFY,\
+  \ REBODSYS, REFAST."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RE"
+Check:
+  expression: >-
+    var_exists("REMODIFY") or var_exists("REBODSYS") or var_exists("REFAST")
+Outcome:
+  Message: "The RE dataset has a qualifier that would generally not be used in RE\
+    \ (one of REMODIFY, REBODSYS, REFAST)."
+Source:
+  Class: "Findings"
+  Domain: "RE"
+  Variable: "REMODIFY, REBODSYS, REFAST"
+  Plain_Text: "The RE dataset has none of the fields REMODIFY, REBODSYS, REFAST."
+  Severity: "Warning"
+  Rationale: "The assumption admits any Findings qualifier in RE but lists 3 that\
+    \ an RE finding generally has no use for; an RE dataset carrying one of them is\
+    \ reported once, as a warning, because the list is hedged (\"generally\"). None\
+    \ of them is a collected RE field of the version."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2247"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2247"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,66 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-4056"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when CMDECOD is populated and CMINDC is empty or absent."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "CM"
+Requirements:
+  Variables:
+    All:
+    - "CMDECOD"
+Check:
+  expression: >-
+    not empty(CMDECOD) and empty(CMINDC)
+Outcome:
+  Message: "CMDECOD is populated but CMINDC is empty; when medications are to be coded,\
+    \ the indication should be collected along with the medication name."
+  Message_Folded: "CMINDC absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: CMDECOD is populated but\
+    \ CMINDC is empty; when medications are to be coded, the indication should be\
+    \ collected along with the medication name."
+Source:
+  Class: "Interventions"
+  Domain: "CM"
+  Variable: "CMINDC"
+  Plain_Text: "Where CMDECOD is populated on a CM record, CMINDC is populated on the\
+    \ same record."
+  Severity: "Warning"
+  Rationale: "Dictionaries derive the standardized name from the medication taken\
+    \ and the reason it was taken, so the indication is collected with each medication\
+    \ that is coded. A medication with a coded name (CMDECOD populated) is one the\
+    \ sponsor codes; a medication not yet coded, or a dataset without CMDECOD, is\
+    \ not read (under-reporting). A dataset without CMINDC is reported once."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4056"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4056"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4056"
+        Version: "1"
+      Version: "1.0"

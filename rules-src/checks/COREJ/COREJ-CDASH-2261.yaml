@@ -1,0 +1,59 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-2261"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when RERES is OTHER and RERESOTH is empty in a dataset\
+  \ that collects RERESOTH."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RE"
+Requirements:
+  Variables:
+    All:
+    - "RERES"
+    - "RERESOTH"
+Check:
+  expression: >-
+    upper(RERES) == "OTHER" and empty(RERESOTH)
+Outcome:
+  Message: "RERES is OTHER but RERESOTH is empty; the site provides more detail for\
+    \ the \"Other\" result in RERESOTH."
+  Message_Folded: "RERESOTH not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: RERES is OTHER but RERESOTH is empty;\
+    \ the site provides more detail for the \"Other\" result in RERESOTH."
+Source:
+  Class: "Findings"
+  Domain: "RE"
+  Variable: "RERESOTH"
+  Plain_Text: "In a dataset that collects RERESOTH, a record whose RERES is \"OTHER\"\
+    \ has RERESOTH populated."
+  Severity: "Error"
+  Rationale: "RERESOTH is the specify field of an \"OTHER\" choice in RERES (its question\
+    \ asks for the detail when other is selected), and the completion instruction\
+    \ asks the site to provide that detail; an \"OTHER\" with no detail leaves the\
+    \ result unstated. RERESOTH is used only where RERES offers \"OTHER\", so a dataset\
+    \ without RERESOTH is not judged; one that carries it empty on every record is\
+    \ reported once. The value is compared without regard to case."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2261"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2261"
+        Version: "1"
+      Version: "1.0"

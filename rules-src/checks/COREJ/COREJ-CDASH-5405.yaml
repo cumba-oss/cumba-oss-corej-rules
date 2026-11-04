@@ -1,0 +1,62 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-5405"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when FASTAT is populated and FAORRES is populated on\
+  \ the same record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "FA"
+Requirements:
+  Variables:
+    All:
+    - "FASTAT"
+    - "FAORRES"
+Check:
+  expression: >-
+    not empty(FASTAT) and not empty(FAORRES)
+Outcome:
+  Message: "FASTAT is populated but FAORRES holds a result; FASTAT is used only when\
+    \ the response value is collected as not done or left empty."
+Source:
+  Class: "Findings About"
+  Domain: "FA"
+  Variable: "FASTAT"
+  Plain_Text: "Where FASTAT is populated on a record, FAORRES on that record is empty."
+  Severity: "Error"
+  Rationale: "FASTAT records that a test was not done, per test, beside or instead\
+    \ of the FAPERF question; it belongs only on a record whose response is not done\
+    \ or missing, so a populated FASTAT beside a result contradicts the result. FASTAT\
+    \ is asked per test, so a not-done status on one test says nothing about the other\
+    \ tests of the assessment, and no FAPERF answer is read."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-5405"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-5405"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-5405"
+        Version: "1"
+      Version: "1.0"

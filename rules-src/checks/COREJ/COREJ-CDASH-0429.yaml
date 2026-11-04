@@ -1,0 +1,62 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0429"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when ECDOSADJ is populated on a record whose ECMOOD\
+  \ is populated."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EC"
+Requirements:
+  Variables:
+    All:
+    - "ECDOSADJ"
+    - "ECMOOD"
+Check:
+  expression: >-
+    not empty(ECDOSADJ) and not empty(ECMOOD)
+Outcome:
+  Message: "ECDOSADJ is populated on a record that uses ECMOOD; when ECMOOD is used,\
+    \ ECDOSADJ should not be used."
+Source:
+  Class: "Interventions"
+  Domain: "EC"
+  Variable: "ECDOSADJ"
+  Plain_Text: "A record with ECMOOD populated does not carry ECDOSADJ."
+  Severity: "Warning"
+  Rationale: "Under ECMOOD a dose change shows as a scheduled record beside the performed\
+    \ one, so a separate adjusted flag duplicates or contradicts it. Only a record\
+    \ carrying values in both fields is reported: a column present but never filled\
+    \ is not use of the field."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0429"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0429"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0429"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,69 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-3217"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when DTHDAT is populated on more than one DS record\
+  \ of the same subject (STUDYID, SITEID, SUBJID)."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "DS"
+Requirements:
+  Variables:
+    All:
+    - "DTHDAT"
+    - "STUDYID"
+    - "SITEID"
+    - "SUBJID"
+Bindings:
+- name: "$death_dates"
+  expression: "record_count(filter=(not empty(DTHDAT)), group=[STUDYID, SITEID, SUBJID])"
+Check:
+  expression: >-
+    not empty(DTHDAT) and $death_dates > 1
+Outcome:
+  Message: "DTHDAT is populated on more than one DS record of this subject; the death\
+    \ date should only be collected once."
+Source:
+  Class: "Events"
+  Domain: "DS"
+  Variable: "DTHDAT"
+  Plain_Text: "A subject has DTHDAT populated on at most one DS record."
+  Severity: "Warning"
+  Rationale: "A death is recorded once; a death date on two disposition records of\
+    \ one subject (asked on the form of each epoch) is a second collection, and two\
+    \ different dates contradict each other. The death date on DS beside one on the\
+    \ AE, DM or DD form is read by the DS cross-form entries. Subjects are keyed by\
+    \ STUDYID, SITEID and SUBJID: CDASH collects no USUBJID, and the SUBJID row defines\
+    \ it as \"A unique subject identifier within a site and a study\"."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3217"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3217"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3217"
+        Version: "1"
+      Version: "1.0"

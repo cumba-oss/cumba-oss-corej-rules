@@ -1,0 +1,65 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0442"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ECPSTRG is populated and ECPSTRGU is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EC"
+Requirements:
+  Variables:
+    All:
+    - "ECPSTRG"
+Check:
+  expression: >-
+    not empty(ECPSTRG) and empty(ECPSTRGU)
+Outcome:
+  Message: "ECPSTRG is populated but its unit ECPSTRGU is empty; the unit of the strength\
+    \ or concentration must be recorded."
+  Message_Folded: "ECPSTRGU absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: ECPSTRG is populated\
+    \ but its unit ECPSTRGU is empty; the unit of the strength or concentration must\
+    \ be recorded."
+Source:
+  Class: "Interventions"
+  Domain: "EC"
+  Variable: "ECPSTRGU"
+  Plain_Text: "A record with ECPSTRG populated has ECPSTRGU populated."
+  Severity: "Error"
+  Rationale: "A strength or concentration without its unit cannot be read. ECPSTRG\
+    \ and ECPSTRGU appear only in the example CRF (not in the EC metadata table),\
+    \ so only a dataset that implements the strength field is judged. The example\
+    \ instruction to record the unit states no exception, so a dataset with strengths\
+    \ and no ECPSTRGU column, or with ECPSTRGU empty on every record, is reported\
+    \ once."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0442"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0442"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0442"
+        Version: "1"
+      Version: "1.0"

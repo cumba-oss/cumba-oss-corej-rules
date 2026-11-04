@@ -1,0 +1,54 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-1261"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when the GF dataset has any of the fields GFPOS, GFBODSYS,\
+  \ GFORNRLO, GFORNRHI, GFSTNRLO, GFSTNRHI, GFSTNRC, GFNRIND, GFCHRON, GFDISTR, GFANTREG,\
+  \ GFLOC, GFLAT, GFDIR, GFPORTOT, GFLEAD, GFCSTATE, GFSPCCND, GFFAST, GFTOX, GFTOXGR,\
+  \ GFSEV."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "GF"
+Check:
+  expression: >-
+    var_exists("GFPOS") or var_exists("GFBODSYS") or var_exists("GFORNRLO") or
+    var_exists("GFORNRHI") or var_exists("GFSTNRLO") or var_exists("GFSTNRHI") or
+    var_exists("GFSTNRC") or var_exists("GFNRIND") or var_exists("GFCHRON") or var_exists("GFDISTR")
+    or var_exists("GFANTREG") or var_exists("GFLOC") or var_exists("GFLAT") or var_exists("GFDIR")
+    or var_exists("GFPORTOT") or var_exists("GFLEAD") or var_exists("GFCSTATE") or
+    var_exists("GFSPCCND") or var_exists("GFFAST") or var_exists("GFTOX") or var_exists("GFTOXGR")
+    or var_exists("GFSEV")
+Outcome:
+  Message: "The GF dataset has a field that would generally not be used in GF (one\
+    \ of GFPOS, GFBODSYS, the reference range fields, GFNRIND, GFCHRON, GFDISTR, GFANTREG,\
+    \ the location fields, GFLEAD, GFCSTATE, GFSPCCND, GFFAST, GFTOX, GFTOXGR, GFSEV)."
+Source:
+  Class: "Findings"
+  Domain: "GF"
+  Variable: "GFPOS, GFBODSYS, GFORNRLO, GFORNRHI, GFSTNRLO, GFSTNRHI, GFSTNRC, GFNRIND,\
+    \ GFCHRON, GFDISTR, GFANTREG, GFLOC, GFLAT, GFDIR, GFPORTOT, GFLEAD, GFCSTATE,\
+    \ GFSPCCND, GFFAST, GFTOX, GFTOXGR, GFSEV"
+  Plain_Text: "The GF dataset has none of the fields GFPOS, GFBODSYS, GFORNRLO, GFORNRHI,\
+    \ GFSTNRLO, GFSTNRHI, GFSTNRC, GFNRIND, GFCHRON, GFDISTR, GFANTREG, GFLOC, GFLAT,\
+    \ GFDIR, GFPORTOT, GFLEAD, GFCSTATE, GFSPCCND, GFFAST, GFTOX, GFTOXGR, GFSEV."
+  Severity: "Warning"
+  Rationale: "The assumption lists Findings qualifiers that a genomic finding generally\
+    \ has no use for; a GF dataset carrying one of them is reported once, as a warning,\
+    \ because the list is hedged (\"generally\"). The list prints the reference range\
+    \ upper limit as \"ORNRHI,--\", read as --ORNRHI."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1261"
+        Version: "1"
+      Version: "1.0"

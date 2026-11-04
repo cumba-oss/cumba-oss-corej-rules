@@ -1,0 +1,57 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-3096"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when HOONGO is 'Y' and HOCDUR or HOCDURU is populated."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "HO"
+Requirements:
+  Variables:
+    All:
+    - "HOONGO:C"
+Check:
+  expression: >-
+    HOONGO == "Y" and (not empty(HOCDUR) or not empty(HOCDURU))
+Outcome:
+  Message: "HOCDUR or HOCDURU is populated although HOONGO is 'Y'; for an ongoing\
+    \ encounter the duration and duration unit should be left blank."
+  Keep_Row_Findings:
+  - "HOCDUR"
+  - "HOCDURU"
+Source:
+  Class: "Events"
+  Domain: "HO"
+  Variable: "HOCDUR, HOCDURU"
+  Plain_Text: "Where HOONGO is \"Y\", HOCDUR and HOCDURU are empty."
+  Severity: "Warning"
+  Rationale: "An encounter still in progress has no completed duration; the example\
+    \ CRF's instruction pairs the ongoing answer with blank duration fields. Duration\
+    \ and unit are collected together (the HOCDURU row: used only if duration was\
+    \ collected), so both are read ungated and either one populated is reported; a\
+    \ collection without a duration field has nothing to report. CDASHIG 2.1 prints\
+    \ no such instruction."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3096"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3096"
+        Version: "1"
+      Version: "1.0"

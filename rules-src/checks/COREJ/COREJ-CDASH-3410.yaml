@@ -1,0 +1,72 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-3410"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when IETESTCD is populated and IECAT is empty in a dataset\
+  \ that collects IECAT."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "IE"
+Requirements:
+  Variables:
+    All:
+    - "IETESTCD"
+    - "IECAT"
+Bindings:
+- name: "$iecat_used"
+  expression: "record_count(filter=(not empty(IECAT)))"
+Check:
+  expression: >-
+    not empty(IETESTCD) and empty(IECAT) and $iecat_used > 0
+Outcome:
+  Message: "IETESTCD is populated but IECAT is empty; the site indicates whether the\
+    \ criterion exception was related to inclusion or exclusion."
+  Message_Folded: "IECAT not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: IETESTCD is populated but IECAT\
+    \ is empty; the site indicates whether the criterion exception was related to\
+    \ inclusion or exclusion."
+Source:
+  Class: "Findings"
+  Domain: "IE"
+  Variable: "IECAT"
+  Plain_Text: "In a dataset that collects IECAT, a record with IETESTCD populated\
+    \ has IECAT populated."
+  Severity: "Error"
+  Rationale: "Where the form asks for the category, the instruction asks the site\
+    \ to mark inclusion or exclusion for each exception; an exception record with\
+    \ the category left empty is incomplete. The same row lets the category be carried\
+    \ inside the criterion identifier instead (the second quote): such a collection\
+    \ has no IECAT field and is not judged, and one that exports the field empty on\
+    \ every record is the same design and is not judged either; only an exception\
+    \ left uncategorized among categorized ones is reported."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3410"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3410"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3410"
+        Version: "1"
+      Version: "1.0"

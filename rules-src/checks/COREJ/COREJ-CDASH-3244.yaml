@@ -1,0 +1,51 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-3244"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when SAERCAT is 'NULLIFICATION' and NULAREAS is empty\
+  \ or absent."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "SA"
+Requirements:
+  Variables:
+    All:
+    - "SAERCAT"
+Check:
+  expression: >-
+    upper(SAERCAT) in ["NULLIFICATION", "NULLIFIED"] and empty(NULAREAS)
+Outcome:
+  Message: "SAERCAT says the report was nullified but NULAREAS is empty; if a site\
+    \ nullifies a case, the NULAREAS variable must be populated."
+  Message_Folded: "NULAREAS absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: SAERCAT says the report\
+    \ was nullified but NULAREAS is empty; if a site nullifies a case, the NULAREAS\
+    \ variable must be populated."
+Source:
+  Class: "Events"
+  Domain: "SA"
+  Variable: "NULAREAS"
+  Plain_Text: "Where SAERCAT says the report was nullified, NULAREAS is populated\
+    \ on the same record."
+  Severity: "Error"
+  Rationale: "The report category says whether a report is the original, an amendment\
+    \ or a nullification, and a nullified case needs its reason. The category is sponsor-defined\
+    \ (the same cell lets it be derived), so only the values \"NULLIFICATION\" and\
+    \ \"NULLIFIED\", compared in any case, are read as a nullification; another spelling\
+    \ goes unread. A dataset that records a nullification and has no NULAREAS field\
+    \ breaks the sentence on every such record, so it is reported once for the dataset."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3244"
+        Version: "1"
+      Version: "1.0"

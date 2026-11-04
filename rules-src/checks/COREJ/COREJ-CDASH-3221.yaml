@@ -1,0 +1,82 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-3221"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when DTHDAT is populated on a DS record and the same\
+  \ subject (STUDYID, SITEID, SUBJID) has DTHDAT populated on a Death Details (DD)\
+  \ record."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "DS"
+Requirements:
+  Variables:
+    All:
+    - "DTHDAT"
+    - "STUDYID"
+    - "SITEID"
+    - "SUBJID"
+    - "DD.STUDYID"
+    - "DD.SITEID"
+    - "DD.SUBJID"
+    - "DD.DTHDAT"
+  Datasets:
+  - "DD"
+Bindings:
+- name: "$dd_death_dates"
+  expression: "record_count(domain=\"DD\", filter=(not empty(DTHDAT)), group=[STUDYID,\
+    \ SITEID, SUBJID])"
+Check:
+  expression: >-
+    not empty(DTHDAT) and $dd_death_dates > 0
+Outcome:
+  Message: "DTHDAT is populated on this DS record and the death date of the subject\
+    \ is also collected in DD; the same disposition data should not be collected both\
+    \ on a domain-specific form and on a DS form."
+Source:
+  Class: "Events"
+  Domain: "DS"
+  Variable: "DTHDAT"
+  Plain_Text: "Where DTHDAT is populated on a DS record, the same subject has no DD\
+    \ record with DTHDAT populated."
+  Severity: "Warning"
+  Rationale: "The death date is disposition data the CDASH Model lets the sponsor\
+    \ collect on any CRF, the DS form included, and the assumption asks for it once\
+    \ in a study (the second quote). A death date on the DS form beside one on the\
+    \ Death Details form of the same subject is a second collection, and the DS record\
+    \ is the one the assumption reads as the duplicate. A run that holds DS without\
+    \ DD, or an DD dataset without DTHDAT, is not judged: the IG does not make either\
+    \ a finding. Subjects are keyed by STUDYID, SITEID and SUBJID: CDASH collects\
+    \ no USUBJID, and the SUBJID row defines it as \"A unique subject identifier within\
+    \ a site and a study\"."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3221"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3221"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3221"
+        Version: "1"
+      Version: "1.0"

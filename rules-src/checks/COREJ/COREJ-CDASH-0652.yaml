@@ -1,0 +1,64 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0652"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when DAORRES is populated and DATEST is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DA"
+Requirements:
+  Variables:
+    All:
+    - "DAORRES"
+Check:
+  expression: >-
+    not empty(DAORRES) and empty(DATEST)
+Outcome:
+  Message: "DAORRES is populated but DATEST is empty; the test name is required to\
+    \ identify which test the result is for."
+  Message_Folded: "DATEST absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: DAORRES is populated but\
+    \ DATEST is empty; the test name is required to identify which test the result\
+    \ is for."
+Source:
+  Class: "Findings"
+  Domain: "DA"
+  Variable: "DATEST"
+  Plain_Text: "Where DAORRES is populated, DATEST is populated on the same record."
+  Severity: "Error"
+  Rationale: "In the normalized collection a result is one record and only DATEST\
+    \ says what was measured (dispensed or returned amount); a result without it cannot\
+    \ be read. The denormalized option carries the test in the field name and has\
+    \ no DAORRES field, so it is not judged. A dataset that collects DAORRES without\
+    \ any DATEST field is reported once."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0652"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0652"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0652"
+        Version: "1"
+      Version: "1.0"

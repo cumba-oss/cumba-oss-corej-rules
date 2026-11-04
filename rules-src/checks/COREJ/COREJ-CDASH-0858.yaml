@@ -1,0 +1,66 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0858"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when an AG record reports an agent administered (AGTRT\
+  \ populated, AGOCCUR empty or 'Y') and has neither AGENDAT populated nor AGONGO\
+  \ = 'Y'."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AG"
+Requirements:
+  Variables:
+    All:
+    - "AGTRT"
+    - "AGONGO:C"
+    - "AGENDAT"
+Check:
+  expression: >-
+    not empty(AGTRT) and (empty(AGOCCUR) or AGOCCUR == "Y") and empty(AGENDAT) and AGONGO != "Y"
+Outcome:
+  Message: "This procedure agent has neither an end date in AGENDAT nor AGONGO = 'Y';\
+    \ every recorded procedure agent should have either an end date or be checked\
+    \ as ongoing."
+  Message_Folded: "AGENDAT not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: This procedure agent has neither\
+    \ an end date in AGENDAT nor AGONGO = 'Y'; every recorded procedure agent should\
+    \ have either an end date or be checked as ongoing."
+  Keep_Row_Findings:
+  - "AGOCCUR"
+Source:
+  Class: "Interventions"
+  Domain: "AG"
+  Variable: "AGENDAT, AGONGO"
+  Plain_Text: "In a dataset that carries both AGENDAT and AGONGO, an AG record reporting\
+    \ an agent administered has AGENDAT populated or AGONGO = \"Y\"."
+  Severity: "Warning"
+  Rationale: "A recorded agent either stopped (end date) or continues (ongoing). The\
+    \ two permissions of the same rows bound the rule: no Ongoing field where ongoing\
+    \ agents are not permitted, and no End Date field where the end date follows from\
+    \ other dates (an agent given once ends on its start date), so a dataset without\
+    \ either field is not judged. A prespecified agent answered \"N\" or \"U\" in\
+    \ AGOCCUR was not administered. The other half (\"but not both\") is COREJ-CDASH-0859."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0858"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0858"
+        Version: "1"
+      Version: "1.0"

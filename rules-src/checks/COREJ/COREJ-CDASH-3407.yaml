@@ -1,0 +1,65 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-3407"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when one IETESTCD is recorded with more than one IETEST,\
+  \ or one IETEST with more than one IETESTCD."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "IE"
+Requirements:
+  Variables:
+    All:
+    - "IETESTCD"
+    - "IETEST"
+Check:
+  expression: >-
+    not is_unique_relationship(IETESTCD, keys=[IETEST])
+Outcome:
+  Message: "IETESTCD and IETEST are not one-to-one; there should be a unique IETESTCD\
+    \ for each unique criterion text in IETEST."
+Source:
+  Class: "Findings"
+  Domain: "IE"
+  Variable: "IETESTCD"
+  Plain_Text: "Each unique criterion text in IETEST has one unique IETESTCD, and each\
+    \ IETESTCD names one criterion text."
+  Severity: "Warning"
+  Rationale: "A criterion is identified by its code, and a code by its text: one code\
+    \ recorded with two texts, or one text with two codes, leaves the exception ambiguous.\
+    \ A criterion amended mid-study gets a new code (the overview's INCL003A / INCL003B),\
+    \ so the relationship holds across the study. Records with either field empty\
+    \ are not read; a collection without IETEST (the recommended design records only\
+    \ the code) is not judged. Matching the values against the trial design is COREJ-CDASH-3408."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3407"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3407"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3407"
+        Version: "1"
+      Version: "1.0"

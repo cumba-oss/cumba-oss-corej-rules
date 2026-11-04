@@ -1,0 +1,71 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0449"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ECDOSE holds zero on an EC record whose ECMOOD is\
+  \ not 'SCHEDULED', unless ECTRT is 'PLACEBO' and ECOCCUR is not 'N'."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EC"
+Requirements:
+  Variables:
+    All:
+    - "ECDOSE:C"
+Check:
+  expression: >-
+    ECDOSE =~ /^0+([.]0+)?$/ and ECMOOD != "SCHEDULED" and (ECTRT != "PLACEBO" or ECOCCUR == "N")
+Outcome:
+  Message: "ECDOSE holds zero on a record that is not a scheduled record; a dose amount\
+    \ must not be set to zero to indicate a dose not taken, not given or missed: record\
+    \ ECOCCUR = 'N' instead."
+Source:
+  Class: "Interventions"
+  Domain: "EC"
+  Variable: "ECDOSE"
+  Plain_Text: "On an EC record that is not a scheduled record, ECDOSE does not hold\
+    \ zero as the indication of a dose not taken, not given or missed: such a dose\
+    \ is represented by ECOCCUR \"N\"; a placebo record of zero is a dose unless ECOCCUR\
+    \ is \"N\"."
+  Severity: "Error"
+  Rationale: "Assumption 7 forbids a zero used as the indication of a dose not taken,\
+    \ not given or missed, and assumption 6c makes ECOCCUR \"N\" the standard representation\
+    \ of such a dose. A scheduled record states an intended dose, to which ECOCCUR\
+    \ does not apply (assumptions 5 and 6b), so its zero is not the forbidden alternative\
+    \ and it is not judged. A placebo record of zero is a dose given, not a missed\
+    \ one, unless ECOCCUR says \"N\". On any other record the zero is the alternative\
+    \ representation the assumption forbids, whether ECOCCUR is empty, \"Y\" or absent.\
+    \ ECMOOD, ECTRT and ECOCCUR are read ungated: a dataset without ECMOOD has no\
+    \ scheduled records, and one without ECTRT has no placebo records. ECDOSE is the\
+    \ numeric dose field of Example 3 (not in the EC metadata table); only a dataset\
+    \ carrying it is judged."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0449"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0449"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0449"
+        Version: "1"
+      Version: "1.0"

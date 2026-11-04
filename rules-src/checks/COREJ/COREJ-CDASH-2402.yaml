@@ -1,0 +1,49 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-2402"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when the MK dataset has any of the fields MKMODIFY,\
+  \ MKBODSYS, MKLOINC, MKTOX, MKTOXGR, MKFAST, MKORNRLO, MKORNRHI, MKSTNRLO, MKSTNRHI,\
+  \ MKORREF, MKSTREFC, MKSTREFN."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MK"
+Check:
+  expression: >-
+    var_exists("MKMODIFY") or var_exists("MKBODSYS") or var_exists("MKLOINC") or var_exists("MKTOX")
+    or var_exists("MKTOXGR") or var_exists("MKFAST") or var_exists("MKORNRLO") or
+    var_exists("MKORNRHI") or var_exists("MKSTNRLO") or var_exists("MKSTNRHI") or
+    var_exists("MKORREF") or var_exists("MKSTREFC") or var_exists("MKSTREFN")
+Outcome:
+  Message: "The MK dataset has a qualifier that would generally not be used in MK\
+    \ (one of MKMODIFY, MKBODSYS, MKLOINC, MKTOX, MKTOXGR, MKFAST, the reference range\
+    \ fields, MKORREF, MKSTREFC, MKSTREFN)."
+Source:
+  Class: "Findings"
+  Domain: "MK"
+  Variable: "MKMODIFY, MKBODSYS, MKLOINC, MKTOX, MKTOXGR, MKFAST, MKORNRLO, MKORNRHI,\
+    \ MKSTNRLO, MKSTNRHI, MKORREF, MKSTREFC, MKSTREFN"
+  Plain_Text: "The MK dataset has none of the fields MKMODIFY, MKBODSYS, MKLOINC,\
+    \ MKTOX, MKTOXGR, MKFAST, MKORNRLO, MKORNRHI, MKSTNRLO, MKSTNRHI, MKORREF, MKSTREFC,\
+    \ MKSTREFN."
+  Severity: "Warning"
+  Rationale: "The assumption admits any Findings qualifier in MK but lists thirteen\
+    \ that a musculoskeletal finding generally has no use for; an MK dataset carrying\
+    \ one of them is reported once, as a warning, because the list is hedged (\"generally\"\
+    )."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2402"
+        Version: "1"
+      Version: "1.0"

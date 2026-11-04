@@ -1,0 +1,28 @@
+#!RuleTest
+#test COREJ-CDASH-3220 expect=violation domain=DS
+#note "A-17 2026-11-03: fires death date also in dm (CDASHIG 2.1 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library standard=cdashig version=2-1
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset DS
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col DSCAT type=Char
+col DSDECOD type=Char
+col DTHDAT type=Char
+---
+S1 | 01 | 001 | DISPOSITION EVENT | DEATH | 15-MAR-2021
+S1 | 01 | 002 | DISPOSITION EVENT | DEATH | 20-MAR-2021
+---
+dataset DM
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col SEX type=Char
+col DTHDAT type=Char
+---
+S1 | 01 | 001 | F | 15-MAR-2021
+S1 | 01 | 002 | F | 
+---

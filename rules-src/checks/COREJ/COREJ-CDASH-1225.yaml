@@ -1,0 +1,66 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-1225"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when LBTOX is populated and LBTOXGR is empty on the same\
+  \ record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "LB"
+Requirements:
+  Variables:
+    All:
+    - "LBTOX"
+    - "LBTOXGR"
+Check:
+  expression: >-
+    not empty(LBTOX) and empty(LBTOXGR)
+Outcome:
+  Message: "LBTOX is populated but LBTOXGR is empty; LBTOX is the description of the\
+    \ toxicity that LBTOXGR quantifies, so the grade should be recorded with it."
+  Message_Folded: "LBTOXGR not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: LBTOX is populated but LBTOXGR is\
+    \ empty; LBTOX is the description of the toxicity that LBTOXGR quantifies, so\
+    \ the grade should be recorded with it."
+Source:
+  Class: "Findings"
+  Domain: "LB"
+  Variable: "LBTOXGR"
+  Plain_Text: "Where the LB dataset carries both fields and LBTOX is populated on\
+    \ a record, LBTOXGR is populated on that record."
+  Severity: "Error"
+  Rationale: "LBTOX is defined as the description of the toxicity LBTOXGR grades,\
+    \ so a description recorded without its grade leaves the graded toxicity half-collected.\
+    \ The third quote lets a sponsor leave toxicity grades off the CRF, so the rule\
+    \ runs only where the dataset carries the LBTOXGR field."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1225"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1225"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1225"
+        Version: "1"
+      Version: "1.0"

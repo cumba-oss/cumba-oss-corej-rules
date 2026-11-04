@@ -1,0 +1,30 @@
+#!RuleTest
+#test COREJ-CDASH-3210 expect=noViolation domain=DS
+#note "IG-example stamp: scenarios/cdash-bases/DS-CDASHIG-2.2.body (sha256 996043f6a9bd) — tools/stamp-igex.py; edit the base, not this file"
+# CDASHIG 2.2 §8.2.4 pp. 155-168 (DS - Disposition), built by lane A-17 2026-11-03: the DS field list of the version (HR fields and every field the DS-scoped rules read), in the version order. The example CRFs print CRF metadata and permissible values only, so the records are synthetic (Q119 (a)): subject 001 has the informed consent and randomization milestones (no epoch), an unblinding other event and a discontinuation for an adverse event; subject 002 died (death date collected once); subject 003 completed and continues into the open label epoch; subject 004 discontinued for an "Other" reason given in DSTERM. Categories, decodes, epochs and Yes / No answers are the permissible values of DS Examples 1-3; verbatim terms, subcategories, dates and times are synthetic.
+#library standard=cdashig version=2-2
+#runLevel Info
+dataset DS
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col DSCAT type=Char
+col DSSCAT type=Char
+col EPOCH type=Char
+col DSDECOD type=Char
+col DSTERM type=Char
+col DSSTDAT type=Char
+col DSSTTIM type=Char
+col DSUNBLND type=Char
+col DTHDAT type=Char
+col DSCONT type=Char
+col DSNEXT type=Char
+---
+CDASH01 | 01 | 001 | PROTOCOL MILESTONE |  |  | INFORMED CONSENT OBTAINED | INFORMED CONSENT OBTAINED | 10-JAN-2020 | 09:30 |  |  |  | 
+CDASH01 | 01 | 001 | PROTOCOL MILESTONE |  |  | RANDOMIZED | RANDOMIZED | 17-JAN-2020 |  |  |  |  | 
+CDASH01 | 01 | 001 | OTHER EVENT |  |  | TREATMENT UNBLINDED | Unblinded for a serious adverse event | 01-MAR-2020 |  | Y |  |  | 
+CDASH01 | 01 | 001 | DISPOSITION EVENT | STUDY TREATMENT | BLINDED TREATMENT | ADVERSE EVENT | Myocardial infarction | 01-MAR-2020 |  |  |  | N | 
+CDASH01 | 01 | 002 | DISPOSITION EVENT | STUDY PARTICIPATION | FOLLOW-UP | DEATH | DEATH | 20-JUN-2020 |  |  | 20-JUN-2020 |  | 
+CDASH01 | 01 | 003 | DISPOSITION EVENT |  | BLINDED TREATMENT | COMPLETED | COMPLETED | 30-JUN-2020 |  |  |  | Y | OPEN LABEL TREATMENT
+CDASH01 | 01 | 004 | DISPOSITION EVENT |  | BLINDED TREATMENT | OTHER | Moved away | 02-JUL-2020 |  |  |  |  | 
+---

@@ -1,0 +1,42 @@
+#!RuleTest
+#test COREJ-CDASH-4232 expect=noViolation domain=MH
+#note "IG-example stamp: scenarios/cdash-bases/MH-CDASHIG-2.2.body (sha256 46de1d70e4f4) — tools/stamp-igex.py; edit the base, not this file"
+# CDASHIG 2.2 §8.2.7 pp. 184-192 (MH - Medical History), built by lane A-16 2026-11-03: the MH field list of the version, its HR fields (STUDYID, SITEID, SUBJID, MHTERM) plus every field the MH-scoped rules read, in the field-list order. The example CRFs print CRF metadata and permissible values only, so the records are synthetic (Q119 (a)): subject 001 answers MHYN Y and has a spontaneously reported condition (coded, ongoing, with an event date type), an occurred prespecified condition (MHOCCUR Y, MHPRESP Y, ongoing), a prespecified condition that did not occur (MHOCCUR N) and an ended condition with a location and its qualifiers; subject 002 answers MHYN N and has no record of a condition. Coded values are the MedDRA terms and codes of one hierarchy path; codelist values are submission values of the codelists the table names; terms, dates and categories are synthetic.
+#library standard=cdashig version=2-2
+#runLevel Info
+dataset MH
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col MHYN type=Char
+col MHCAT type=Char
+col MHSCAT type=Char
+col MHDAT type=Char
+col MHEVDTYP type=Char
+col MHTERM type=Char
+col MHOCCUR type=Char
+col MHPRESP type=Char
+col MHONGO type=Char
+col MHSTDAT type=Char
+col MHENDAT type=Char
+col MHLOC type=Char
+col MHLAT type=Char
+col MHDIR type=Char
+col MHPORTOT type=Char
+col MHDECOD type=Char
+col MHLLT type=Char
+col MHLLTCD type=Char
+col MHPTCD type=Char
+col MHHLT type=Char
+col MHHLTCD type=Char
+col MHHLGT type=Char
+col MHHLGTCD type=Char
+col MHSOC type=Char
+col MHSOCCD type=Char
+---
+CDASH01 | 01 | 001 | Y | GENERAL |  | 05-JAN-2021 | DIAGNOSIS | MIGRAINE |  |  | Y | 2010 |  |  |  |  |  | Headache | Headache | 10019211 | 10019211 | Headaches NEC | 10019231 | Headaches | 10019233 | Nervous system disorders | 10029205
+CDASH01 | 01 | 001 | Y | CARDIAC | HYPERTENSION HISTORY | 05-JAN-2021 |  | HYPERTENSION | Y | Y | Y |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+CDASH01 | 01 | 001 | Y | CARDIAC |  | 05-JAN-2021 |  | ANGINA | N | Y |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+CDASH01 | 01 | 001 | Y | GENERAL |  | 05-JAN-2021 |  | ECZEMA |  |  |  | UN-JUN-2015 | 15-MAR-2018 | ARM | LEFT | ANTERIOR | PARTIAL |  |  |  |  |  |  |  |  |  | 
+CDASH01 | 01 | 002 | N |  |  | 06-JAN-2021 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+---

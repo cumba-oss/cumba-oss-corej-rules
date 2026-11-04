@@ -1,0 +1,61 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-3015"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when MHONGO is 'Y' and MHENDAT is populated."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MH"
+Requirements:
+  Variables:
+    All:
+    - "MHONGO:C"
+    - "MHENDAT"
+Check:
+  expression: >-
+    MHONGO == "Y" and not empty(MHENDAT)
+Outcome:
+  Message: "MHENDAT is populated although MHONGO is 'Y'; for an ongoing medical condition\
+    \ or event the end date is left blank."
+Source:
+  Class: "Events"
+  Domain: "MH"
+  Variable: "MHENDAT"
+  Plain_Text: "Where MHONGO is \"Y\", MHENDAT is empty."
+  Severity: "Warning"
+  Rationale: "A medical condition or event is either ongoing or has ended; both answers\
+    \ on one record contradict each other, and MHONGO is the confirmation that the\
+    \ end date was deliberately left blank. The same cell's format clause is a CRF\
+    \ instruction (Q140), so no structure test is written."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3015"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3015"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3015"
+        Version: "1"
+      Version: "1.0"

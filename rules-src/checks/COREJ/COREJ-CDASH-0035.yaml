@@ -1,0 +1,60 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0035"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AEACNOYN is 'N' and AEACNOTH is populated."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+Requirements:
+  Variables:
+    All:
+    - "AEACNOYN:C"
+    - "AEACNOTH"
+Check:
+  expression: >-
+    AEACNOYN == "N" and not empty(AEACNOTH)
+Outcome:
+  Message: "AEACNOTH is populated although AEACNOYN is 'N'; AEACNOYN verifies that\
+    \ AEACNOTH was deliberately left blank, so one of the two is wrong."
+Source:
+  Class: "Events"
+  Domain: "AE"
+  Variable: "AEACNOTH"
+  Plain_Text: "Where AEACNOYN is \"N\", AEACNOTH is empty."
+  Severity: "Error"
+  Rationale: "AEACNOYN is the Yes/No companion of the free-text field AEACNOTH (the\
+    \ other action taken in response to the event); an \"N\" beside a populated description\
+    \ contradicts the verification it exists for. The CDASH Model states the companion\
+    \ role for the field; this IG row applies it (CF2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0035"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0035"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0035"
+        Version: "1"
+      Version: "1.0"

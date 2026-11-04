@@ -1,0 +1,74 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-3235"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when the DD records of the same subject (STUDYID, SITEID,\
+  \ SUBJID) carry more than one distinct DTHDAT."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "DD"
+Requirements:
+  Variables:
+    All:
+    - "DTHDAT"
+    - "STUDYID"
+    - "SITEID"
+    - "SUBJID"
+Bindings:
+- name: "$dd_death_dates"
+  expression: "distinct(DTHDAT, filter=(not empty(DTHDAT)), group=[STUDYID, SITEID,\
+    \ SUBJID])"
+Check:
+  expression: >-
+    not empty(DTHDAT) and count($dd_death_dates) > 1
+Outcome:
+  Message: "The DD records of this subject carry more than one death date; the death\
+    \ date should only be collected once."
+Source:
+  Class: "Findings"
+  Domain: "DD"
+  Variable: "DTHDAT"
+  Plain_Text: "The DD records of a subject with DTHDAT populated all carry the same\
+    \ death date."
+  Severity: "Warning"
+  Rationale: "A death is recorded once. DD is a Findings domain whose export repeats\
+    \ a form-level field on every test record, so the same death date on several records\
+    \ of one subject is one collection; two different dates show a second collection\
+    \ that contradicts the first. Two collections of the same date cannot be told\
+    \ from one repeated value (under-reporting). The death date on DD beside one on\
+    \ the DS form is read by the DS entry; DD beside AE or DM is not read here. Subjects\
+    \ are keyed by STUDYID, SITEID and SUBJID: CDASH collects no USUBJID, and the\
+    \ SUBJID row defines it as \"A unique subject identifier within a site and a study\"\
+    ."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3235"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3235"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3235"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,86 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-4403"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a dataset holds records and no DM dataset is present\
+  \ (one finding for the dataset)."
+Executability: "Partially Executable - Possible Overreporting"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+    - "CE"
+    - "DS"
+    - "DV"
+    - "HO"
+    - "MH"
+    - "SA"
+    - "CM"
+    - "EC"
+    - "EX"
+    - "PR"
+    - "SU"
+    - "AG"
+    - "ML"
+    - "DA"
+    - "DD"
+    - "EG"
+    - "IE"
+    - "LB"
+    - "MB"
+    - "MI"
+    - "MS"
+    - "PC"
+    - "PE"
+    - "RP"
+    - "RS"
+    - "SC"
+    - "TR"
+    - "TU"
+    - "VS"
+    - "OE"
+    - "RE"
+    - "CP"
+    - "CV"
+    - "GF"
+    - "MK"
+    - "NV"
+    - "UR"
+    - "FA"
+    - "SR"
+    - "CO"
+Bindings:
+- name: "$records"
+  expression: "record_count()"
+Check:
+  expression: >-
+    not ds_exists("DM") and $records > 0
+Outcome:
+  Message: "The dataset holds records but no DM dataset is present; each study must\
+    \ include the Demographics (DM) domain."
+Source:
+  Class: "Events, Findings, Findings About, Interventions, Special-Purpose"
+  Domain: "AE, CE, DS, DV, HO, MH, SA, CM, EC, EX, PR, SU, AG, ML, DA, DD, EG, IE,\
+    \ LB, MB, MI, MS, PC, PE, RP, RS, SC, TR, TU, VS, OE, RE, CP, CV, GF, MK, NV,\
+    \ UR, FA, SR, CO"
+  Variable: "DM"
+  Plain_Text: "Where a dataset of the study holds records, a DM dataset is present\
+    \ in the same collection."
+  Severity: "Error"
+  Rationale: "The Demographics domain is the one domain every study carries: it identifies\
+    \ the subjects whose records every other domain holds. The finding is the absence\
+    \ of DM, so it is reported once for each dataset that holds records, not on every\
+    \ record; the DM dataset itself is outside the scope."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4403"
+        Version: "1"
+      Version: "1.0"

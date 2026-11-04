@@ -1,0 +1,61 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-1011"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when PRPRESP is populated with a value other than 'Y'."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PR"
+Requirements:
+  Variables:
+    All:
+    - "PRPRESP:C"
+Check:
+  expression: >-
+    not empty(PRPRESP) and PRPRESP != "Y"
+Outcome:
+  Message: "PRPRESP holds a value other than 'Y'; PRPRESP should be 'Y' for a prespecified\
+    \ procedure and empty for a procedure reported as free text."
+Source:
+  Class: "Interventions"
+  Domain: "PR"
+  Variable: "PRPRESP"
+  Plain_Text: "A populated PRPRESP holds \"Y\"."
+  Severity: "Warning"
+  Rationale: "The field is defaulted to \"Y\" for a prespecified procedure in every\
+    \ study (the first Ground quote), and a study that also collects free-text procedures\
+    \ leaves it empty for those (the second); a study collecting only free text does\
+    \ not use the field. In every case the values are \"Y\" and empty, so any other\
+    \ value, \"N\" included, is neither."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1011"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1011"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1011"
+        Version: "1"
+      Version: "1.0"

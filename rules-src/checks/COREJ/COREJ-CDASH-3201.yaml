@@ -1,0 +1,57 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-3201"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when DSCAT is populated with a value other than 'DISPOSITION\
+  \ EVENT', 'PROTOCOL MILESTONE' or 'OTHER EVENT'."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DS"
+Requirements:
+  Variables:
+    All:
+    - "DSCAT:C"
+Check:
+  expression: >-
+    not empty(DSCAT) and DSCAT not in ["DISPOSITION EVENT", "PROTOCOL MILESTONE", "OTHER EVENT"]
+Outcome:
+  Message: "DSCAT is not one of DISPOSITION EVENT, PROTOCOL MILESTONE or OTHER EVENT;\
+    \ the controlled terminology for DSCAT consists of these three values."
+Source:
+  Class: "Events"
+  Domain: "DS"
+  Variable: "DSCAT"
+  Plain_Text: "A populated DSCAT is one of \"DISPOSITION EVENT\", \"PROTOCOL MILESTONE\"\
+    \ and \"OTHER EVENT\"."
+  Severity: "Error"
+  Rationale: "The DS overview prints the whole term set of the category (\"consists\
+    \ of\"), so a category outside the three values is not a DS category. The values\
+    \ are compared as printed: the category is usually a heading or a prepopulated\
+    \ value, not typed by the site. CDASHIG 2.1 names the three categories only as\
+    \ what DSCAT distinguishes and prints no term set, so the 2.1 restriction is the\
+    \ codelist entry's. At 2.2 and 2.3 the codelist entry COREJ-CDASH-3204 would judge\
+    \ the same records once the CT reaches the run; the two then agree, since the\
+    \ printed set is the codelist's."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3201"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3201"
+        Version: "1"
+      Version: "1.0"

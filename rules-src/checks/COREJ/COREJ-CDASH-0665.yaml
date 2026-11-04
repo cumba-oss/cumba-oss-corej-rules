@@ -1,0 +1,57 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0665"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MLDOSE is populated and MLDOSU is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ML"
+Requirements:
+  Variables:
+    All:
+    - "MLDOSE"
+Check:
+  expression: >-
+    not empty(MLDOSE) and empty(MLDOSU)
+Outcome:
+  Message: "MLDOSE is populated but MLDOSU is empty; when the quantity of a meal or\
+    \ food product is collected, its unit must be collected as well."
+  Message_Folded: "MLDOSU absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: MLDOSE is populated but\
+    \ MLDOSU is empty; when the quantity of a meal or food product is collected, its\
+    \ unit must be collected as well."
+Source:
+  Class: "Interventions"
+  Domain: "ML"
+  Variable: "MLDOSU"
+  Plain_Text: "Where MLDOSE is populated, MLDOSU is populated on the same record."
+  Severity: "Error"
+  Rationale: "A numeric quantity without a unit cannot be read; the IG's own example\
+    \ CRFs carry the unit beside the amount (a prepopulated percent unit, or fluid\
+    \ ounces and millilitres for infant feeding). Only the numeric quantity MLDOSE\
+    \ is judged: a text quantity in MLDSTXT may be one for which a unit does not apply\
+    \ (\"if applicable\"). A dataset that collects MLDOSE without any MLDOSU field\
+    \ is reported once."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0665"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0665"
+        Version: "1"
+      Version: "1.0"

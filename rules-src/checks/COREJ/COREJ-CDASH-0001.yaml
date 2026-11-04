@@ -1,0 +1,74 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0001"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AEYN is 'N' and the same subject (STUDYID, SITEID,\
+  \ SUBJID) has an AE record with AETERM populated that reports an event."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+Requirements:
+  Variables:
+    All:
+    - "AEYN:C"
+    - "AETERM"
+    - "STUDYID"
+    - "SITEID"
+    - "SUBJID"
+Bindings:
+- name: "$ae_events"
+  expression: "record_count(filter=(not empty(AETERM) and (empty(AEOCCUR) or AEOCCUR\
+    \ == \"Y\")), group=[STUDYID, SITEID, SUBJID])"
+Check:
+  expression: >-
+    AEYN == "N" and $ae_events > 0
+Outcome:
+  Message: "AEYN is 'N' but this subject has an adverse event recorded in AETERM;\
+    \ AEYN verifies that the other AE fields were deliberately left blank, so it must\
+    \ be 'Y' or the event records must be removed."
+Source:
+  Class: "Events"
+  Domain: "AE"
+  Variable: "AEYN"
+  Plain_Text: "Where AEYN is \"N\" for a subject, the subject has no AE record with\
+    \ AETERM populated that reports an event."
+  Severity: "Error"
+  Rationale: "AEYN exists to confirm that a blank AE log is a true \"no events\" answer;\
+    \ an \"N\" beside a recorded event contradicts the record it is meant to verify.\
+    \ An adverse event is a record whose AETERM is populated and whose AEOCCUR is\
+    \ empty (a spontaneously reported event) or \"Y\" (a prespecified event that occurred);\
+    \ a prespecified term answered \"N\" or \"U\" in AEOCCUR is no event, so a subject\
+    \ whose prespecified list is all \"N\" may answer AEYN \"N\". Subjects are keyed\
+    \ by STUDYID, SITEID and SUBJID: CDASH collects no USUBJID, and the SUBJID row\
+    \ defines it as \"A unique subject identifier within a site and a study\"."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0001"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0001"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0001"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,61 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0649"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when DAPERF is 'N' and a result is recorded in DAORRES\
+  \ on the same record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DA"
+Requirements:
+  Variables:
+    All:
+    - "DAPERF:C"
+    - "DAORRES"
+Check:
+  expression: >-
+    DAPERF == "N" and not empty(DAORRES)
+Outcome:
+  Message: "DAPERF is 'N' but an accountability result is recorded in DAORRES; DAPERF\
+    \ verifies that missing results are confirmed missing."
+Source:
+  Class: "Findings"
+  Domain: "DA"
+  Variable: "DAORRES"
+  Plain_Text: "Where DAPERF is \"N\", DAORRES is empty on the same record."
+  Severity: "Error"
+  Rationale: "DAPERF confirms that a missing accountability result is missing on purpose;\
+    \ a result beside a \"No\" contradicts the answer. Only the record that carries\
+    \ both is judged: where DAPERF is collected once per CRF page on its own record,\
+    \ the results of the page are not compared with it."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0649"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0649"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0649"
+        Version: "1"
+      Version: "1.0"

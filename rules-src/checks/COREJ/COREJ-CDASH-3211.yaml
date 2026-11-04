@@ -1,0 +1,66 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-3211"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when DSDECOD is 'OTHER' and DSTERM is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DS"
+Requirements:
+  Variables:
+    All:
+    - "DSDECOD"
+Check:
+  expression: >-
+    upper(DSDECOD) == "OTHER" and empty(DSTERM)
+Outcome:
+  Message: "DSDECOD is 'OTHER' but DSTERM is empty; if Other is selected from the\
+    \ Status list, the verbatim reason is provided."
+  Message_Folded: "DSTERM absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: DSDECOD is 'OTHER' but\
+    \ DSTERM is empty; if Other is selected from the Status list, the verbatim reason\
+    \ is provided."
+Source:
+  Class: "Events"
+  Domain: "DS"
+  Variable: "DSTERM"
+  Plain_Text: "Where DSDECOD is \"OTHER\" (any case), DSTERM is populated on the same\
+    \ record."
+  Severity: "Error"
+  Rationale: "DSTERM is the Specify field of the status list: when the site selects\
+    \ Other, the verbatim reason goes into DSTERM. An \"Other\" status with no reason\
+    \ leaves the disposition unexplained. A DS dataset that offers Other in DSDECOD\
+    \ but has no DSTERM field lacks the Specify field the instruction needs, and is\
+    \ reported once for the dataset. The status is compared in any case because the\
+    \ example CRFs print the list in mixed case."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3211"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3211"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3211"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,68 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-2616"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when TUORRES holds an identification result and TUMETHOD\
+  \ is empty."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TU"
+Requirements:
+  Variables:
+    All:
+    - "TUMETHOD"
+    - "TUORRES"
+Check:
+  expression: >-
+    not empty(TUORRES) and empty(TUMETHOD)
+Outcome:
+  Message: "TUORRES holds an identification result but TUMETHOD is empty; at a minimum,\
+    \ the primary method of identification should be entered."
+  Message_Folded: "TUMETHOD not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: TUORRES holds an identification\
+    \ result but TUMETHOD is empty; at a minimum, the primary method of identification\
+    \ should be entered."
+Source:
+  Class: "Findings"
+  Domain: "TU"
+  Variable: "TUMETHOD"
+  Plain_Text: "Where a TU collection carries TUMETHOD, a record holding an identification\
+    \ result in TUORRES has TUMETHOD populated."
+  Severity: "Warning"
+  Rationale: "The method field is optional for a study, but where the sponsor collects\
+    \ it the primary method of each identification is the minimum to enter; an identification\
+    \ result with no method breaks that. A collection without a TUMETHOD field is\
+    \ not read. Secondary methods are the sponsor's choice and are not looked for;\
+    \ the consistency half of the sentence is COREJ-CDASH-2617."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2616"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2616"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2616"
+        Version: "1"
+      Version: "1.0"

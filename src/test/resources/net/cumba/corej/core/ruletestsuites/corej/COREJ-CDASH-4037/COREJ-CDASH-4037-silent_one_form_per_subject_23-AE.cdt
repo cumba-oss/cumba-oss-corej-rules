@@ -1,0 +1,47 @@
+#!RuleTest
+#test COREJ-CDASH-4037 expect=noViolation domain=AE
+#note "G-1 2026-11-03: two AE records of one subject (the AE entry), another subject in DD, the same subject number at another site in DM, and a DS death date (the DS entries) are not reported here (CDASHIG 2.3 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library standard=cdashig version=2-3
+#expectViolationCount 0
+dataset AE
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col AETERM type=Char
+col DTHDAT type=Char
+---
+S1 | 01 | 001 | Myocardial infarction | 12-MAR-2021
+S1 | 01 | 001 | Cardiac arrest | 12-MAR-2021
+S1 | 02 | 003 | Sepsis | 05-MAY-2021
+---
+dataset DD
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col DDTEST type=Char
+col DDORRES type=Char
+col DTHDAT type=Char
+---
+S1 | 01 | 002 | Primary Cause of Death | STROKE | 04-APR-2021
+S1 | 01 | 001 | Primary Cause of Death | MYOCARDIAL INFARCTION | 
+---
+dataset DM
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col SEX type=Char
+col DTHDAT type=Char
+---
+S1 | 01 | 001 | M | 
+S1 | 03 | 003 | F | 05-MAY-2021
+---
+dataset DS
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col DSDECOD type=Char
+col DTHDAT type=Char
+---
+S1 | 01 | 001 | DEATH | 12-MAR-2021
+---

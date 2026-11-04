@@ -1,0 +1,65 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-2610"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when TUEVALID is populated and TUEVAL is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TU"
+Requirements:
+  Variables:
+    All:
+    - "TUEVALID"
+Check:
+  expression: >-
+    not empty(TUEVALID) and empty(TUEVAL)
+Outcome:
+  Message: "TUEVALID is populated but TUEVAL is empty; TUEVAL must be collected or\
+    \ defaulted when TUEVALID is collected."
+  Message_Folded: "TUEVAL absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: TUEVALID is populated but\
+    \ TUEVAL is empty; TUEVAL must be collected or defaulted when TUEVALID is collected."
+Source:
+  Class: "Findings"
+  Domain: "TU"
+  Variable: "TUEVAL"
+  Plain_Text: "Where TUEVALID is populated on a record, TUEVAL is populated on that\
+    \ record (collected or defaulted)."
+  Severity: "Error"
+  Rationale: "The evaluator identifier tells apart several evaluators of one role,\
+    \ and the role is TUEVAL; the assumption makes the role obligatory whenever an\
+    \ identifier is collected, either collected or defaulted by the sponsor. A defaulted\
+    \ role is still a value in the export, so an empty TUEVAL beside a populated TUEVALID\
+    \ breaks it; a dataset with TUEVALID and no TUEVAL column breaks it on every such\
+    \ record and is reported once."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2610"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2610"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2610"
+        Version: "1"
+      Version: "1.0"

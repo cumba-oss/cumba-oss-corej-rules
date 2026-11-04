@@ -1,0 +1,38 @@
+#!RuleTest
+#test COREJ-CDASH-3249 expect=noViolation domain=SA
+#note "IG-example stamp: scenarios/cdash-bases/SA-CDASHIG-2.3.body (sha256 2af2b923b3fd) — tools/stamp-igex.py; edit the base, not this file"
+# CDASHIG 2.3 §8.2.8 pp. 235-238 (SA - Serious Adverse Events), built by lane A-17 2026-11-03: the SA field list of the version (HR fields and every field the SA-scoped rules read), in the version order. The example CRFs print CRF metadata and permissible values only, so the records are synthetic (Q119 (a)): subject 001 has an SAE with a positive dechallenge after the drug was withdrawn; subject 006 has a nullified report with its reason, no dechallenge (dose not changed) and a gestational period with its unit. Dechallenge, rechallenge and report category values are terms of the store codelists; the site, investigator, dates and times are synthetic (the IG prints no SA example CRF).
+#library standard=cdashig version=2-3
+#runLevel Info
+dataset SA
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col SASTTIM type=Char
+col SAENTIM type=Char
+col SADCHLLT type=Char
+col SARCHLLT type=Char
+col SANARR type=Char
+col SACSLTRS type=Char
+col SACSLTAE type=Char
+col SACSTSCR type=Char
+col SACSTMTH type=Char
+col INVMNAM type=Char
+col SITEPC type=Char
+col SITEST type=Char
+col SITEC type=Char
+col SITES type=Char
+col SITETEL type=Char
+col SITEFAX type=Char
+col AWARDAT type=Char
+col INVTL type=Char
+col INVEMAIL type=Char
+col SAERCAT type=Char
+col GESTAGE type=Char
+col GESTAGEU type=Char
+col AEACN type=Char
+col NULAREAS type=Char
+---
+CDASH01 | 01 | 001 | 08:15 | 18:40 | POSITIVE DECHALLENGE | NOT APPLICABLE RECHALLENGE | Admitted for chest pain | Related |  | Investigator |  | J | 10115 | Berlin | Berlin | Main Street 1 | 3012345678 | 3012345679 | 03-MAR-2020 | Dr | pi@site01.example | ORIGINAL |  |  | DRUG WITHDRAWN | 
+CDASH01 | 01 | 006 |  |  | NOT APPLICABLE DECHALLENGE | NOT APPLICABLE RECHALLENGE |  | Not related |  |  |  |  | 10115 | Berlin | Berlin | Main Street 1 | 3012345678 |  | 12-APR-2020 | Dr |  | NULLIFICATION | 20 | WEEKS | DOSE NOT CHANGED | Duplicate report
+---

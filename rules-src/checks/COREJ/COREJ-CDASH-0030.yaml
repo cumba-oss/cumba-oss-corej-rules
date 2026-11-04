@@ -1,0 +1,64 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0030"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AEONGO is 'Y' and AEENDAT is populated."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+Requirements:
+  Variables:
+    All:
+    - "AEONGO:C"
+    - "AEENDAT"
+Check:
+  expression: >-
+    AEONGO == "Y" and not empty(AEENDAT)
+Outcome:
+  Message: "AEENDAT is populated although AEONGO is 'Y'; for an ongoing adverse event\
+    \ the end date is left blank."
+Source:
+  Class: "Events"
+  Domain: "AE"
+  Variable: "AEENDAT"
+  Plain_Text: "Where AEONGO is \"Y\", AEENDAT is empty."
+  Severity: "Error"
+  Rationale: "An event is either ongoing or has ended; both answers on one record\
+    \ contradict each other, and AEONGO exists to confirm that the end date was deliberately\
+    \ left blank (AEONGO row). The ongoing status is read from AEONGO alone: the IG\
+    \ lets it be determined from the outcome in some cases, but names no outcome value\
+    \ for it. The same cell's format clause (\"using this format (DD-MON-YYYY)\")\
+    \ is a CRF instruction for the site: the date best practice makes DD-MON-YYYY\
+    \ an example of an unambiguous format (\"such as\") and allows local-language\
+    \ and calendar forms, so no structure test is written."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0030"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0030"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0030"
+        Version: "1"
+      Version: "1.0"

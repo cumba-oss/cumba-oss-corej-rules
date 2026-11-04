@@ -1,0 +1,75 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-1622"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PCDAT is empty and PCDATFL is empty on a PC record\
+  \ that is not marked as not collected (PCSTAT empty and PCPERF not 'N')."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PC"
+Requirements:
+  Variables:
+    All:
+    - "PCDAT"
+Check:
+  expression: >-
+    empty(PCDAT) and empty(PCDATFL) and empty(PCSTAT) and (empty(PCPERF) or PCPERF != "N")
+Outcome:
+  Message: "PCDAT and PCDATFL are both empty for a PK sample that is not marked as\
+    \ not collected; if the collection date is left blank, PCDATFL must be populated\
+    \ or the sample flagged as not collected."
+  Message_Folded: "PCDAT not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: PCDAT and PCDATFL are both empty\
+    \ for a PK sample that is not marked as not collected; if the collection date\
+    \ is left blank, PCDATFL must be populated or the sample flagged as not collected."
+  Keep_Row_Findings:
+  - "PCDATFL"
+  - "PCSTAT"
+  - "PCPERF"
+Source:
+  Class: "Findings"
+  Domain: "PC"
+  Variable: "PCDAT"
+  Plain_Text: "In a dataset that carries PCDAT, a record with PCDAT empty has PCDATFL\
+    \ populated or is marked as not collected (PCPERF \"N\", or PCSTAT populated)."
+  Severity: "Error"
+  Rationale: "The PCDAT and PCDATFL instructions mirror each other (the first two\
+    \ Ground quotes): a blank date stands for \"same as the previous specimen\" only\
+    \ when the flag says so, else the sample must be flagged as not collected. The\
+    \ VISDAT permission (the third quote) lets a study take the date from the visit\
+    \ instead of a PCDAT field, so a dataset without PCDAT is not judged. A PCSTAT\
+    \ \"Not Done\" record is excused like PCPERF \"N\": both say the sample was not\
+    \ collected (Example 1 collects PCSTAT and no PCPERF). PCDATFL is absent from\
+    \ the interval scenario, where a blank date is then excused only by the not-collected\
+    \ markers. A dataset whose PCDAT is never populated is reported once."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1622"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1622"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1622"
+        Version: "1"
+      Version: "1.0"

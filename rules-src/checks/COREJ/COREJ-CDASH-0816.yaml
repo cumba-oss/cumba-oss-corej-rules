@@ -1,0 +1,80 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0816"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when CMMHNO is populated on a concomitant medication\
+  \ record and no MH record of the same subject (STUDYID, SITEID, SUBJID) has that\
+  \ value in MHSPID."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "CM"
+Requirements:
+  Variables:
+    All:
+    - "CMMHNO:C"
+    - "STUDYID"
+    - "SITEID"
+    - "SUBJID"
+    - "MH.MHSPID"
+    - "MH.STUDYID"
+    - "MH.SITEID"
+    - "MH.SUBJID"
+  Datasets:
+  - "MH"
+Bindings:
+- name: "$mh_spids"
+  expression: "distinct(MHSPID, domain=\"MH\", group=[STUDYID, SITEID, SUBJID])"
+Check:
+  expression: >-
+    not empty(CMMHNO) and CMMHNO !~ /[,;&\\x2F\\s]/ and CMMHNO not in $mh_spids
+Outcome:
+  Message: "CMMHNO does not match the MHSPID of any MH record of this subject; CMMHNO\
+    \ refers to the medical history identifier MHSPID, so an MH record of the same\
+    \ subject with that MHSPID must exist."
+Source:
+  Class: "Interventions"
+  Domain: "CM"
+  Variable: "CMMHNO"
+  Plain_Text: "A populated CMMHNO on a CM record equals the MHSPID of an MH record\
+    \ of the same subject."
+  Severity: "Error"
+  Rationale: "The MHSPID row defines MHSPID as the identifier CMMHNO refers to; a\
+    \ CMMHNO naming no medical history identifier of the subject links the medication\
+    \ to no condition. The CM record is the one that is wrong, so the rule is scoped\
+    \ to CM. The CMMHNO question text asks for the identifier of the \"medical history\
+    \ event(s)\" (second Ground quote), so one value may name several conditions;\
+    \ the IG names no separator, so a value holding a comma, semicolon, slash, ampersand\
+    \ or space is not judged rather than read as one identifier. Subjects are keyed\
+    \ by STUDYID, SITEID and SUBJID: CDASH collects no USUBJID, and the SUBJID row\
+    \ defines it as \"A unique subject identifier within a site and a study\"."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0816"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0816"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0816"
+        Version: "1"
+      Version: "1.0"

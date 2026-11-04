@@ -1,0 +1,56 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-2026"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when OEEVALID is populated and OEEVAL is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "OE"
+Requirements:
+  Variables:
+    All:
+    - "OEEVALID"
+Check:
+  expression: >-
+    not empty(OEEVALID) and empty(OEEVAL)
+Outcome:
+  Message: "OEEVALID is populated but OEEVAL is empty; the evaluator identifier distinguishes\
+    \ evaluators with the same role recorded in OEEVAL."
+  Message_Folded: "OEEVAL absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: OEEVALID is populated but\
+    \ OEEVAL is empty; the evaluator identifier distinguishes evaluators with the\
+    \ same role recorded in OEEVAL."
+Source:
+  Class: "Findings"
+  Domain: "OE"
+  Variable: "OEEVAL"
+  Plain_Text: "Where OEEVALID is populated, OEEVAL is populated on the same record."
+  Severity: "Error"
+  Rationale: "The evaluator identifier tells apart evaluators who share the role recorded\
+    \ in OEEVAL; without a role on the record there is no role whose evaluators it\
+    \ could distinguish. A dataset with OEEVALID and no OEEVAL column at all is reported\
+    \ once for the dataset. A dataset that carries OEEVAL empty on every record is\
+    \ reported once as well (the FA 2241 form)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2026"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2026"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,64 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-2457"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when SRORRES is populated and SROBJ is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SR"
+Requirements:
+  Variables:
+    All:
+    - "SRORRES"
+Check:
+  expression: >-
+    not empty(SRORRES) and empty(SROBJ)
+Outcome:
+  Message: "SRORRES holds a skin response result but SROBJ is empty; record the name\
+    \ of the antigen administered to elicit the skin response."
+  Message_Folded: "SROBJ absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: SRORRES holds a skin response\
+    \ result but SROBJ is empty; record the name of the antigen administered to elicit\
+    \ the skin response."
+Source:
+  Class: "Findings About"
+  Domain: "SR"
+  Variable: "SROBJ"
+  Plain_Text: "Where SRORRES is populated, SROBJ (the antigen administered to elicit\
+    \ the response) is populated on the same record."
+  Severity: "Error"
+  Rationale: "A skin response is a finding about the antigen that elicited it: the\
+    \ site records that antigen in SROBJ, and a result with no antigen cannot be attributed\
+    \ to the intervention it is a finding about. A record without a result (a test\
+    \ not performed) is not read."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2457"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2457"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2457"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,70 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-2864"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PEMODIFY is populated and PEDESC is empty in a dataset\
+  \ that collects PEDESC."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "PE"
+Requirements:
+  Variables:
+    All:
+    - "PEMODIFY"
+    - "PEDESC"
+Check:
+  expression: >-
+    not empty(PEMODIFY) and empty(PEDESC)
+Outcome:
+  Message: "PEMODIFY is populated but PEDESC is empty; PEMODIFY is used only when\
+    \ the reported abnormalities are coded to a dictionary, and this record reports\
+    \ no abnormality."
+  Message_Folded: "PEDESC not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: PEMODIFY is populated but PEDESC\
+    \ is empty; PEMODIFY is used only when the reported abnormalities are coded to\
+    \ a dictionary, and this record reports no abnormality."
+Source:
+  Class: "Findings"
+  Domain: "PE"
+  Variable: "PEMODIFY"
+  Plain_Text: "In a dataset that collects PEDESC, a record with PEMODIFY populated\
+    \ has PEDESC populated."
+  Severity: "Error"
+  Rationale: "The modified text exists only for a reported abnormality that was coded,\
+    \ and the abnormal findings are collected in PEDESC (the second quote) and carried\
+    \ into PEORRES. A PEMODIFY on a record with no abnormality text has nothing that\
+    \ could have been coded. Where the collection records the finding in a single\
+    \ PEORRES field instead of PERES and PEDESC, PEDESC is not collected and the dataset\
+    \ is not judged; one that carries PEDESC empty on every record is reported once.\
+    \ A modified text beside an abnormality that was never coded is not detected."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2864"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2864"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2864"
+        Version: "1"
+      Version: "1.0"

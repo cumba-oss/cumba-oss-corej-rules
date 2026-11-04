@@ -1,0 +1,59 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-2262"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when RERES is ABNORMAL and REDESC is empty in a dataset\
+  \ that collects REDESC."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RE"
+Requirements:
+  Variables:
+    All:
+    - "RERES"
+    - "REDESC"
+Check:
+  expression: >-
+    upper(RERES) == "ABNORMAL" and empty(REDESC)
+Outcome:
+  Message: "RERES is ABNORMAL but REDESC is empty; the site records all abnormal findings\
+    \ for the respiratory test in REDESC."
+  Message_Folded: "REDESC not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: RERES is ABNORMAL but REDESC is\
+    \ empty; the site records all abnormal findings for the respiratory test in REDESC."
+Source:
+  Class: "Findings"
+  Domain: "RE"
+  Variable: "REDESC"
+  Plain_Text: "In a dataset that collects REDESC, a record whose RERES is \"ABNORMAL\"\
+    \ has REDESC populated."
+  Severity: "Error"
+  Rationale: "RERES and REDESC are the normal / abnormal question and its follow-up\
+    \ description, and the completion instruction asks the site to record every abnormal\
+    \ finding in the space provided; an \"ABNORMAL\" with no description leaves the\
+    \ finding unstated. Where the CRF asks no follow-up question, REDESC is not collected\
+    \ and the dataset is not judged; one that carries it empty on every record is\
+    \ reported once. The value is compared without regard to case."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2262"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2262"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,67 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0436"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ECDIR is populated and ECLOC is empty in a dataset\
+  \ that collects ECLOC."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EC"
+Requirements:
+  Variables:
+    All:
+    - "ECDIR"
+    - "ECLOC"
+Check:
+  expression: >-
+    not empty(ECDIR) and empty(ECLOC)
+Outcome:
+  Message: "ECDIR is populated but ECLOC is empty; ECDIR further describes the anatomical\
+    \ location recorded in ECLOC, which must be populated."
+  Message_Folded: "ECLOC not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: ECDIR is populated but ECLOC is\
+    \ empty; ECDIR further describes the anatomical location recorded in ECLOC, which\
+    \ must be populated."
+Source:
+  Class: "Interventions"
+  Domain: "EC"
+  Variable: "ECLOC"
+  Plain_Text: "In a dataset that collects ECLOC, a record with ECDIR populated has\
+    \ ECLOC populated."
+  Severity: "Error"
+  Rationale: "A directionality qualifies a location; without the location it describes\
+    \ nothing. The ECLOC row lets the location be collected or preprinted, so a dataset\
+    \ without ECLOC is not judged (a preprinted site may not reach the export). A\
+    \ dataset that carries ECLOC empty on every record is reported once. EC has no\
+    \ ECPORTOT field."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0436"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0436"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0436"
+        Version: "1"
+      Version: "1.0"

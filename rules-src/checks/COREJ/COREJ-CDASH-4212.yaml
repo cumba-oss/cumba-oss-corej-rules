@@ -1,0 +1,77 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-4212"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an AE or CE record reports an event that occurred\
+  \ and neither the end date (--ENDAT) is populated nor the ongoing field (--ONGO)\
+  \ is 'Y'."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+    - "CE"
+Requirements:
+  Variables:
+    All:
+    - "--TERM"
+    - "--ENDAT"
+    - "--ONGO:C"
+Check:
+  expression: >-
+    not empty(--TERM) and (empty(--OCCUR) or --OCCUR == "Y") and empty(--ENDAT) and --ONGO != "Y"
+Outcome:
+  Message: "This event has neither an end date in --ENDAT nor --ONGO = 'Y'; for the\
+    \ data to be clean, one of the two responses must be present."
+  Message_Folded: "--ENDAT not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: This event has neither an end date\
+    \ in --ENDAT nor --ONGO = 'Y'; for the data to be clean, one of the two responses\
+    \ must be present."
+  Keep_Row_Findings:
+  - "--OCCUR"
+Source:
+  Class: "Events"
+  Domain: "AE, CE"
+  Variable: "--ENDAT, --ONGO"
+  Plain_Text: "In an AE or CE dataset that carries both the end date and the \"Check\
+    \ if ongoing\" field, a record reporting an event that occurred has the end date\
+    \ populated or the ongoing field \"Y\"."
+  Severity: "Error"
+  Rationale: "The \"Check if ongoing\" use case pairs an end date with a single \"\
+    Yes\" box: a blank end date is clean only when the box confirms the event is ongoing,\
+    \ so a record with neither answer is not clean. The rule reads the Events class\
+    \ datasets whose own text does not state it, AE and CE (MH and HO state it in\
+    \ their own entries); the other half of the sentence, an ongoing event with an\
+    \ end date, is each domain's own entry. Only an event that occurred is read: a\
+    \ prespecified item answered \"N\" (or \"U\") in --OCCUR has no end date to give.\
+    \ The use case exists only where both fields are collected, so a dataset without\
+    \ either is not read."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4212"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4212"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4212"
+        Version: "1"
+      Version: "1.0"

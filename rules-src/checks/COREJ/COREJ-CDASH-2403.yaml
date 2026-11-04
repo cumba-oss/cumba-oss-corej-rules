@@ -1,0 +1,46 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-2403"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MKPERF is 'N' and MKORRES is populated on the same\
+  \ record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MK"
+Requirements:
+  Variables:
+    All:
+    - "MKPERF:C"
+    - "MKORRES"
+Check:
+  expression: >-
+    MKPERF == "N" and not empty(MKORRES)
+Outcome:
+  Message: "MKPERF is 'N' but MKORRES holds a result; a test answered not performed\
+    \ carries no result."
+Source:
+  Class: "Findings"
+  Domain: "MK"
+  Variable: "MKPERF"
+  Plain_Text: "Where MKPERF is \"N\" on a record, MKORRES on that record is empty."
+  Severity: "Error"
+  Rationale: "MKPERF records whether a planned measurement, test or observation was\
+    \ performed, and a negative answer maps to a not-done status; an \"N\" beside\
+    \ a result on the same record contradicts the result. MKPERF may be asked once\
+    \ for a whole musculoskeletal assessment, so only the record that carries the\
+    \ \"N\" is read: results on other records are not judged."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2403"
+        Version: "1"
+      Version: "1.0"

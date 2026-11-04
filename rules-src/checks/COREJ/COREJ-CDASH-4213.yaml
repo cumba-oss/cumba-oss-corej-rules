@@ -1,0 +1,71 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-4213"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a PR record reports a procedure performed and neither\
+  \ PRENDAT is populated nor PRONGO is 'Y'."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PR"
+Requirements:
+  Variables:
+    All:
+    - "PRTRT"
+    - "PRENDAT"
+    - "PRONGO:C"
+Check:
+  expression: >-
+    not empty(PRTRT) and (empty(PROCCUR) or PROCCUR == "Y") and empty(PRENDAT) and PRONGO != "Y"
+Outcome:
+  Message: "This procedure has neither an end date in PRENDAT nor PRONGO = 'Y'; for\
+    \ the data to be clean, one of the two responses must be present."
+  Message_Folded: "PRENDAT not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: This procedure has neither an end\
+    \ date in PRENDAT nor PRONGO = 'Y'; for the data to be clean, one of the two responses\
+    \ must be present."
+  Keep_Row_Findings:
+  - "PROCCUR"
+Source:
+  Class: "Interventions"
+  Domain: "PR"
+  Variable: "PRENDAT, PRONGO"
+  Plain_Text: "In a PR dataset that carries both PRENDAT and PRONGO, a record reporting\
+    \ a procedure performed has PRENDAT populated or PRONGO \"Y\"."
+  Severity: "Error"
+  Rationale: "The \"Check if ongoing\" use case pairs an end date with a single \"\
+    Yes\" box: a blank end date is clean only when the box confirms the procedure\
+    \ is ongoing. PR's own text states the other half (an ongoing procedure has no\
+    \ end date); this half is the general recommendation's. Only a procedure that\
+    \ occurred is read: a prespecified procedure answered \"N\" (or \"U\") in PROCCUR\
+    \ has no end date to give."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4213"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4213"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4213"
+        Version: "1"
+      Version: "1.0"

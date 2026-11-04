@@ -1,0 +1,60 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-3058"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when CEONGO is 'Y' and CEENDAT is populated."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CE"
+Requirements:
+  Variables:
+    All:
+    - "CEONGO:C"
+    - "CEENDAT"
+Check:
+  expression: >-
+    CEONGO == "Y" and not empty(CEENDAT)
+Outcome:
+  Message: "CEENDAT is populated although CEONGO is 'Y'; for an ongoing clinical event\
+    \ the end date is left blank."
+Source:
+  Class: "Events"
+  Domain: "CE"
+  Variable: "CEENDAT"
+  Plain_Text: "Where CEONGO is \"Y\", CEENDAT is empty."
+  Severity: "Error"
+  Rationale: "A clinical event is either ongoing or has ended; both answers on one\
+    \ record contradict each other, and CEONGO is the confirmation that the end date\
+    \ was deliberately left blank. The same cell's format clause is a CRF instruction\
+    \ (Q140), so no structure test is written."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3058"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3058"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3058"
+        Version: "1"
+      Version: "1.0"

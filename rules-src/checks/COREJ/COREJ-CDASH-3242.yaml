@@ -1,0 +1,50 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-3242"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when SADCHLLT answers that dechallenge is not applicable\
+  \ and SARCHLLT on the same record holds a rechallenge result."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "SA"
+Requirements:
+  Variables:
+    All:
+    - "SADCHLLT"
+    - "SARCHLLT"
+Check:
+  expression: >-
+    contains(upper(SADCHLLT), "NOT APPLICABLE") and not empty(SARCHLLT) and not
+    contains(upper(SARCHLLT), "NOT APPLICABLE")
+Outcome:
+  Message: "SARCHLLT holds a rechallenge result but SADCHLLT says dechallenge is not\
+    \ applicable; rechallenge is applicable only if dechallenge occurred."
+Source:
+  Class: "Events"
+  Domain: "SA"
+  Variable: "SARCHLLT"
+  Plain_Text: "Where SADCHLLT answers that dechallenge is not applicable, SARCHLLT\
+    \ holds no rechallenge result (it is empty or a not-applicable answer)."
+  Severity: "Error"
+  Rationale: "A rechallenge restarts a treatment that was withdrawn or reduced, so\
+    \ it follows a dechallenge. The record that answers the dechallenge as not applicable\
+    \ says no dechallenge occurred, and a rechallenge result beside it contradicts\
+    \ that. An empty dechallenge answer is not read as \"no dechallenge\" (the result\
+    \ may be missing), and a rechallenge answer that itself says not applicable conforms.\
+    \ AEACN is the AE field, not a field of the 2.3 SAE field set: the rule runs only\
+    \ on an SAE export that carries it."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3242"
+        Version: "1"
+      Version: "1.0"

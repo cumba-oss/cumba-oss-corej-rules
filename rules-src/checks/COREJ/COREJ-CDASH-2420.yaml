@@ -1,0 +1,46 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-2420"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MKSTAT is populated and MKORRES is populated on\
+  \ the same record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MK"
+Requirements:
+  Variables:
+    All:
+    - "MKSTAT"
+    - "MKORRES"
+Check:
+  expression: >-
+    not empty(MKSTAT) and not empty(MKORRES)
+Outcome:
+  Message: "MKSTAT is populated but MKORRES holds a result; MKSTAT is used only when\
+    \ the response value is collected as not done or left empty."
+Source:
+  Class: "Findings"
+  Domain: "MK"
+  Variable: "MKSTAT"
+  Plain_Text: "Where MKSTAT is populated on a record, MKORRES on that record is empty."
+  Severity: "Error"
+  Rationale: "MKSTAT records that a test was not done, per test, beside or instead\
+    \ of the MKPERF question; it belongs only on a record whose response is not done\
+    \ or missing, so a populated MKSTAT beside a result contradicts the result. Unlike\
+    \ MKPERF, MKSTAT is asked per test, so a not-done status on one test says nothing\
+    \ about the other tests of the assessment."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2420"
+        Version: "1"
+      Version: "1.0"

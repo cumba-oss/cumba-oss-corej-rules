@@ -1,0 +1,77 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-1039"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when SUYN is 'N' and the same subject (STUDYID, SITEID,\
+  \ SUBJID) has an SU record of the same SUCAT with SUTRT populated whose SUNCF is\
+  \ empty or not 'NEVER'."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SU"
+Requirements:
+  Variables:
+    All:
+    - "SUYN:C"
+    - "SUTRT"
+    - "SUCAT"
+    - "STUDYID"
+    - "SITEID"
+    - "SUBJID"
+Bindings:
+- name: "$su_used"
+  expression: "record_count(filter=(not empty(SUTRT) and (empty(SUNCF) or SUNCF !=\
+    \ \"NEVER\")), group=[STUDYID, SITEID, SUBJID, SUCAT])"
+Check:
+  expression: >-
+    SUYN == "N" and $su_used > 0
+Outcome:
+  Message: "SUYN is 'N' but this subject has a substance use of the same category\
+    \ recorded in the SU data; SUYN verifies that the other substance use fields were\
+    \ deliberately left blank, so it must be 'Y' or the use records must be removed."
+Source:
+  Class: "Interventions"
+  Domain: "SU"
+  Variable: "SUYN"
+  Plain_Text: "Where SUYN is \"N\" for a subject and substance category (SUCAT), the\
+    \ subject has no SU record of use in that category."
+  Severity: "Error"
+  Rationale: "SUYN confirms that a blank substance-use form is a true \"none used\"\
+    \ answer. The question is asked per form (Example 1 asks it under the preprinted\
+    \ category \"Recreational Drugs\"), so a use is compared within the same SUCAT;\
+    \ a subject answering \"N\" for one category may use another, and a dataset without\
+    \ SUCAT cannot tell the forms apart and is not judged. A use is an SU record with\
+    \ SUTRT populated whose SUNCF is empty or not \"NEVER\" (a \"NEVER\" answer records\
+    \ non-use). Subjects are keyed by STUDYID, SITEID and SUBJID: CDASH collects no\
+    \ USUBJID, and the SUBJID row defines it as \"A unique subject identifier within\
+    \ a site and a study\"."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1039"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1039"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1039"
+        Version: "1"
+      Version: "1.0"

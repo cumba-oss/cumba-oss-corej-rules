@@ -1,0 +1,63 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0609"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EXSCAT is populated and EXCAT is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EX"
+Requirements:
+  Variables:
+    All:
+    - "EXSCAT"
+Check:
+  expression: >-
+    not empty(EXSCAT) and empty(EXCAT)
+Outcome:
+  Message: "EXSCAT is populated but EXCAT is empty; EXSCAT can only be used where\
+    \ there is an EXCAT."
+  Message_Folded: "EXCAT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: EXSCAT is populated but\
+    \ EXCAT is empty; EXSCAT can only be used where there is an EXCAT."
+Source:
+  Class: "Interventions"
+  Domain: "EX"
+  Variable: "EXCAT"
+  Plain_Text: "Where EXSCAT is populated, EXCAT is populated on the same record."
+  Severity: "Error"
+  Rationale: "A subcategory without its category classifies nothing. A dataset that\
+    \ carries EXSCAT without a EXCAT field uses the subcategory without a category,\
+    \ so EXCAT is read ungated, and its absence, or a EXCAT empty on every record,\
+    \ is reported once per dataset. The subcategorization half of the same sentence\
+    \ is COREJ-CDASH-0610."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0609"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0609"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0609"
+        Version: "1"
+      Version: "1.0"

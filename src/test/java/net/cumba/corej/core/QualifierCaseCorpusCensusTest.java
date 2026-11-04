@@ -57,7 +57,9 @@ class QualifierCaseCorpusCensusTest
     // 55 -> 49 (PACK K rule round 2026-11-01 G9.3): DRAFT-110004 dropped its SENDIG bindings and
     // was the only rule of six draft packages (rules-draft-sendig-3-0 / -3-1 / -ar-1-0 / -dart-1-1
     // / -dart-1-2 / -genetox-1-0), which the build no longer writes.
-    private static final int PACKAGE_COUNT = 49;
+    // 49 -> 52, COREJ-CDASH unit (meta PLAN-corej-cdash-family phase B): + corej-cdashig-2-1 / 2-2
+    // / 2-3.
+    private static final int PACKAGE_COUNT = 52;
 
     /**
      * Floor of rule checks the observer must see over the whole corpus — one per loaded rule;

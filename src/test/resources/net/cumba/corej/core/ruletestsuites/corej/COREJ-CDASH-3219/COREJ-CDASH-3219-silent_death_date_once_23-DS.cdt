@@ -1,0 +1,28 @@
+#!RuleTest
+#test COREJ-CDASH-3219 expect=noViolation domain=DS
+#note "A-17 2026-11-03: a death date in DS only, the same SUBJID at another site, and a death date in AE only are not reported (CDASHIG 2.3 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library standard=cdashig version=2-3
+#expectViolationCount 0
+dataset DS
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col DSCAT type=Char
+col DSDECOD type=Char
+col DTHDAT type=Char
+---
+S1 | 01 | 001 | DISPOSITION EVENT | DEATH | 15-MAR-2021
+S1 | 01 | 003 | DISPOSITION EVENT | COMPLETED | 
+---
+dataset AE
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col AETERM type=Char
+col DTHDAT type=Char
+---
+S1 | 01 | 001 | Myocardial infarction | 
+S1 | 02 | 001 | Myocardial infarction | 15-MAR-2021
+S1 | 01 | 003 | Myocardial infarction | 18-MAR-2021
+---

@@ -1,0 +1,58 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-1023"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PRDOSADJ is 'N' and PRADJ is populated."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PR"
+Requirements:
+  Variables:
+    All:
+    - "PRDOSADJ:C"
+    - "PRADJ"
+Check:
+  expression: >-
+    PRDOSADJ == "N" and not empty(PRADJ)
+Outcome:
+  Message: "PRDOSADJ is 'N' but a reason for adjustment is recorded in PRADJ; PRDOSADJ\
+    \ verifies that PRADJ was deliberately left blank, so one of the two is wrong."
+Source:
+  Class: "Interventions"
+  Domain: "PR"
+  Variable: "PRADJ"
+  Plain_Text: "Where PRDOSADJ is \"N\", PRADJ is empty on the same record."
+  Severity: "Error"
+  Rationale: "PRDOSADJ \"N\" confirms that the reason field was left blank on purpose;\
+    \ a reason beside it contradicts the answer it verifies."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1023"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1023"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1023"
+        Version: "1"
+      Version: "1.0"

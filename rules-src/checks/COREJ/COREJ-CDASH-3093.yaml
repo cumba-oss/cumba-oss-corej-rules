@@ -1,0 +1,56 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-3093"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the HO dataset has neither the HOTERM nor the HODECOD\
+  \ field."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "HO"
+Check:
+  expression: >-
+    not var_exists("HOTERM") and not var_exists("HODECOD")
+Outcome:
+  Message: "The HO dataset has neither HOTERM nor HODECOD; sponsors must use either\
+    \ HODECOD or HOTERM to collect the healthcare encounter."
+Source:
+  Class: "Events"
+  Domain: "HO"
+  Variable: "HOTERM, HODECOD"
+  Plain_Text: "The HO dataset has at least one of the fields HOTERM and HODECOD."
+  Severity: "Error"
+  Rationale: "The cell requires one of the two fields that name the encounter (a verbatim\
+    \ term or a sponsor-defined standardized term); a collected HO dataset with neither\
+    \ names no encounter at all. The finding is about the dataset, once; both fields\
+    \ together are permitted by the same sentence."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3093"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3093"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3093"
+        Version: "1"
+      Version: "1.0"

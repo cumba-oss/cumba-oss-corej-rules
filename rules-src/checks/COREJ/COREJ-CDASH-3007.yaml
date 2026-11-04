@@ -1,0 +1,60 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-3007"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MHEVDTYP is 'PRIMARY DIAGNOSIS' or 'SECONDARY DIAGNOSIS'."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MH"
+Requirements:
+  Variables:
+    All:
+    - "MHEVDTYP:C"
+Check:
+  expression: >-
+    MHEVDTYP in ["PRIMARY DIAGNOSIS", "SECONDARY DIAGNOSIS"]
+Outcome:
+  Message: "MHEVDTYP holds PRIMARY DIAGNOSIS or SECONDARY DIAGNOSIS; these terms rank\
+    \ a diagnosis and do not define the date type, so they cannot be a value of MHEVDTYP."
+Source:
+  Class: "Events"
+  Domain: "MH"
+  Variable: "MHEVDTYP"
+  Plain_Text: "MHEVDTYP does not hold \"PRIMARY DIAGNOSIS\" or \"SECONDARY DIAGNOSIS\"\
+    ."
+  Severity: "Error"
+  Rationale: "MHEVDTYP names the aspect of the condition by which its start or end\
+    \ date is defined (diagnosis, symptoms, relapse, infection); the two ranking terms\
+    \ the cell excludes define no date. The cell names the two values, so the check\
+    \ compares the collected value with them as written."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3007"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3007"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3007"
+        Version: "1"
+      Version: "1.0"

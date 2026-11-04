@@ -1,0 +1,46 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-2841"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when URPERF is 'N' and URORRES is populated on the same\
+  \ record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "UR"
+Requirements:
+  Variables:
+    All:
+    - "URPERF:C"
+    - "URORRES"
+Check:
+  expression: >-
+    URPERF == "N" and not empty(URORRES)
+Outcome:
+  Message: "URPERF is 'N' but URORRES holds a result; URPERF records that the planned\
+    \ assessment was not performed, so the record carries no result."
+Source:
+  Class: "Findings"
+  Domain: "UR"
+  Variable: "URPERF"
+  Plain_Text: "Where URPERF is \"N\" on a record, URORRES on that record is empty."
+  Severity: "Error"
+  Rationale: "URPERF answers whether the planned measurement, test or observation\
+    \ was performed; an \"N\" beside a result on the same record says the assessment\
+    \ both was and was not performed. URPERF may be asked once for a group of tests,\
+    \ so only the record that carries the \"N\" is read: results on other records\
+    \ of the group are not judged."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2841"
+        Version: "1"
+      Version: "1.0"

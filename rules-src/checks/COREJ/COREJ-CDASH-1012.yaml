@@ -1,0 +1,61 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-1012"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PROCCUR is populated on a record whose PRPRESP is\
+  \ not 'Y'."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PR"
+Requirements:
+  Variables:
+    All:
+    - "PROCCUR"
+    - "PRPRESP:C"
+Check:
+  expression: >-
+    not empty(PROCCUR) and PRPRESP != "Y"
+Outcome:
+  Message: "PROCCUR is populated on a procedure that was not prespecified (PRPRESP\
+    \ not 'Y'); PROCCUR is not used for spontaneously reported procedures."
+Source:
+  Class: "Interventions"
+  Domain: "PR"
+  Variable: "PROCCUR"
+  Plain_Text: "Where PROCCUR is populated, PRPRESP is \"Y\" on the same record."
+  Severity: "Error"
+  Rationale: "PROCCUR answers whether a solicited procedure happened; a procedure\
+    \ the site reported spontaneously has no solicitation to answer, and PRPRESP is\
+    \ the field that marks a procedure as prespecified (\"Y\") or free text (empty).\
+    \ A dataset without PRPRESP cannot tell the two apart and is not judged."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1012"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1012"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1012"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,60 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0827"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when CMONGO is 'Y' and CMENDAT is populated."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CM"
+Requirements:
+  Variables:
+    All:
+    - "CMONGO:C"
+    - "CMENDAT"
+Check:
+  expression: >-
+    CMONGO == "Y" and not empty(CMENDAT)
+Outcome:
+  Message: "CMENDAT is populated although CMONGO is 'Y'; for a medication the subject\
+    \ has not stopped taking the end date is left blank."
+Source:
+  Class: "Interventions"
+  Domain: "CM"
+  Variable: "CMENDAT"
+  Plain_Text: "Where CMONGO is \"Y\", CMENDAT is empty."
+  Severity: "Error"
+  Rationale: "A medication is either ongoing or has stopped; both answers on one record\
+    \ contradict each other, and the CMONGO notes say \"but not both\". The ongoing\
+    \ status is read from CMONGO alone. The CMONGO cells' should be left blank is\
+    \ a lower rung; the higher is taken (Q134)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0827"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0827"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0827"
+        Version: "1"
+      Version: "1.0"

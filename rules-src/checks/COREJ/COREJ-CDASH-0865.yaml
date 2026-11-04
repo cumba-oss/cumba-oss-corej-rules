@@ -1,0 +1,52 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0865"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when AGINDC is populated on an AG record."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AG"
+Requirements:
+  Variables:
+    All:
+    - "AGINDC"
+Check:
+  expression: >-
+    not empty(AGINDC)
+Outcome:
+  Message: "AGINDC is populated in AG; an indication would not generally be collected\
+    \ for a procedure agent, which is not administered with any therapeutic intent."
+Source:
+  Class: "Interventions"
+  Domain: "AG"
+  Variable: "AGINDC"
+  Plain_Text: "An AG record has no indication in AGINDC."
+  Severity: "Warning"
+  Rationale: "A procedure agent is given to make a procedure possible, not to treat\
+    \ a condition, so an indication on an AG record suggests a medication recorded\
+    \ in the wrong domain. The 2.2 text names the class variable --INDIC; the Interventions\
+    \ indication field is --INDC (CMINDC), which 2.3 prints, so both legs read AGINDC."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0865"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0865"
+        Version: "1"
+      Version: "1.0"

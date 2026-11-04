@@ -1,0 +1,60 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-3053"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when CESCAT is populated and CECAT is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CE"
+Requirements:
+  Variables:
+    All:
+    - "CESCAT"
+Check:
+  expression: >-
+    not empty(CESCAT) and empty(CECAT)
+Outcome:
+  Message: "CESCAT is populated but CECAT is empty; CESCAT can only be used where\
+    \ there is an CECAT."
+  Message_Folded: "CECAT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: CESCAT is populated but\
+    \ CECAT is empty; CESCAT can only be used where there is an CECAT."
+Source:
+  Class: "Events"
+  Domain: "CE"
+  Variable: "CECAT"
+  Plain_Text: "Where CESCAT is populated, CECAT is populated on the same record."
+  Severity: "Error"
+  Rationale: "A subcategory without its category classifies nothing. The subcategorization\
+    \ half of the same sentence is COREJ-CDASH-3054."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3053"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3053"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3053"
+        Version: "1"
+      Version: "1.0"

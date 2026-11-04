@@ -1,0 +1,80 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0032"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PRAENO is populated on a procedure record and no\
+  \ AE record of the same subject (STUDYID, SITEID, SUBJID) has that value in AESPID."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "PR"
+Requirements:
+  Variables:
+    All:
+    - "PRAENO:C"
+    - "STUDYID"
+    - "SITEID"
+    - "SUBJID"
+    - "AE.AESPID"
+    - "AE.STUDYID"
+    - "AE.SITEID"
+    - "AE.SUBJID"
+  Datasets:
+  - "AE"
+Bindings:
+- name: "$ae_spids"
+  expression: "distinct(AESPID, domain=\"AE\", group=[STUDYID, SITEID, SUBJID])"
+Check:
+  expression: >-
+    not empty(PRAENO) and PRAENO !~ /[,;&\\x2F\\s]/ and PRAENO not in $ae_spids
+Outcome:
+  Message: "PRAENO does not match the AESPID of any AE record of this subject; PRAENO\
+    \ refers to the AE identifier AESPID, so an AE record of the same subject with\
+    \ that AESPID must exist."
+Source:
+  Class: "Interventions"
+  Domain: "PR"
+  Variable: "PRAENO"
+  Plain_Text: "A populated PRAENO on a PR record equals the AESPID of an AE record\
+    \ of the same subject."
+  Severity: "Error"
+  Rationale: "The AESPID row defines AESPID as the identifier PRAENO refers to; a\
+    \ PRAENO naming no AE identifier of the subject links the procedure to no adverse\
+    \ event. The PR record is the one that is wrong, so the rule is scoped to PR.\
+    \ The PRAENO question text asks for the identifier of the \"adverse event(s)\"\
+    \ (second Ground quote), so one value may name several events; the IG names no\
+    \ separator, so a value holding a comma, semicolon, slash, ampersand or space\
+    \ is not judged (under-reporting) rather than read as one identifier. Subjects\
+    \ are keyed by STUDYID, SITEID and SUBJID: CDASH collects no USUBJID, and the\
+    \ SUBJID row defines it as \"A unique subject identifier within a site and a study\"\
+    ."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0032"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0032"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0032"
+        Version: "1"
+      Version: "1.0"

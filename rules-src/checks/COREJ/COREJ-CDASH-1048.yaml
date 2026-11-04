@@ -1,0 +1,63 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-1048"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when SUCDUR is populated on a record whose SUSTDAT and\
+  \ SUENDAT are both populated."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "SU"
+Requirements:
+  Variables:
+    All:
+    - "SUCDUR"
+    - "SUSTDAT"
+    - "SUENDAT"
+Check:
+  expression: >-
+    not empty(SUCDUR) and not empty(SUSTDAT) and not empty(SUENDAT)
+Outcome:
+  Message: "SUCDUR is populated beside both a start date (SUSTDAT) and an end date\
+    \ (SUENDAT); the duration is only collected where the start and end dates are\
+    \ not collected."
+Source:
+  Class: "Interventions"
+  Domain: "SU"
+  Variable: "SUCDUR"
+  Plain_Text: "A record with SUSTDAT and SUENDAT both populated has SUCDUR empty."
+  Severity: "Error"
+  Rationale: "The duration is the alternative to the two dates. A record carrying\
+    \ both dates shows that the CRF collected them, so a duration on that record is\
+    \ collected where the cell says it is not. A CRF that collects the dates and the\
+    \ duration but leaves one date blank on a record is not seen (under-reporting)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1048"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1048"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1048"
+        Version: "1"
+      Version: "1.0"

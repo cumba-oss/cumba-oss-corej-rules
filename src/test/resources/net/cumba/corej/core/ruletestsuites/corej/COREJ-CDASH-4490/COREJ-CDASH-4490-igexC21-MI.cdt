@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-CDASH-4490 expect=noViolation domain=MI
+#note "IG-example stamp: scenarios/cdash-bases/MI-CDASHIG-2.1.body (sha256 7ea6efafe8a4) — tools/stamp-igex.py; edit the base, not this file"
+# CDASHIG 2.1 §8.3.9 pp. 313-326 (MI - Microscopic Findings), built by lane A-08 2026-11-03: the HR fields of MI at 2.1 (STUDYID, SITEID, SUBJID, MITEST, MIORRES) plus every MI field the lane's rules read, in the IG order. the MI example CRFs (Central Processing histopathology-lung, Local Processing PD-L1) print CRF metadata only, so every value is synthetic (Q119 (a)) after their pre-populated values (MICAT HISTOPATHOLOGY; MITEST Programmed Death Ligand 1, MISPEC TISSUE, MILOC LUNG, MIMETHOD IHC, MIORRESU %): subject 001 has a local PD-L1 result with a subcategory, subject 002 one without. No MIPOS / MIMODIFY / MIORNRLO / MIORNRHI / MILEAD (assumption 5).
+#library standard=cdashig version=2-1
+#runLevel Info
+dataset MI
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col MIDAT type=Char
+col MICAT type=Char
+col MISCAT type=Char
+col MITEST type=Char
+col MIORRES type=Char
+col MIORRESU type=Char
+col MISPEC type=Char
+col MILOC type=Char
+col MIMETHOD type=Char
+---
+CDASH01 | 01 | 001 | 15-JAN-2020 | HISTOPATHOLOGY | IMMUNOHISTOCHEMISTRY | Programmed Death Ligand 1 | 10 | % | TISSUE | LUNG | IHC
+CDASH01 | 01 | 002 | 16-JAN-2020 | HISTOPATHOLOGY |  | Programmed Death Ligand 1 | 55 | % | TISSUE | LUNG | IHC
+---

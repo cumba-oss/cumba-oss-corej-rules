@@ -1,0 +1,80 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-1026"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PRMHNO is populated on a procedure record and no\
+  \ MH record of the same subject (STUDYID, SITEID, SUBJID) has that value in MHSPID."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "PR"
+Requirements:
+  Variables:
+    All:
+    - "PRMHNO:C"
+    - "STUDYID"
+    - "SITEID"
+    - "SUBJID"
+    - "MH.MHSPID"
+    - "MH.STUDYID"
+    - "MH.SITEID"
+    - "MH.SUBJID"
+  Datasets:
+  - "MH"
+Bindings:
+- name: "$mh_spids"
+  expression: "distinct(MHSPID, domain=\"MH\", group=[STUDYID, SITEID, SUBJID])"
+Check:
+  expression: >-
+    not empty(PRMHNO) and PRMHNO !~ /[,;&\\s\/]/ and PRMHNO not in $mh_spids
+Outcome:
+  Message: "PRMHNO does not match the MHSPID of any medical history record of this\
+    \ subject; PRMHNO refers to the medical history identifier MHSPID, so an MH record\
+    \ of the same subject with that MHSPID must exist."
+Source:
+  Class: "Interventions"
+  Domain: "PR"
+  Variable: "PRMHNO"
+  Plain_Text: "A populated PRMHNO on a PR record equals the MHSPID of an MH record\
+    \ of the same subject."
+  Severity: "Error"
+  Rationale: "The MHSPID row defines MHSPID as the identifier PRMHNO refers to; a\
+    \ PRMHNO naming no medical history identifier of the subject links the procedure\
+    \ to no condition. The PR record is the one that is wrong, so the rule is scoped\
+    \ to PR. The PRMHNO question text asks for the identifier of the \"medical history\
+    \ event(s)\" (second Ground quote), so one value may name several events; the\
+    \ IG names no separator, so a value holding a comma, semicolon, space, slash or\
+    \ ampersand is not judged (under-reporting) rather than read as one identifier.\
+    \ An export without MH is normal for CDASH and is not judged. Subjects are keyed\
+    \ by STUDYID, SITEID and SUBJID: CDASH collects no USUBJID, and the SUBJID row\
+    \ defines it as \"A unique subject identifier within a site and a study\"."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1026"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1026"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1026"
+        Version: "1"
+      Version: "1.0"

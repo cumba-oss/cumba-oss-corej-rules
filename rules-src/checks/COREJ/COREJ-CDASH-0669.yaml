@@ -1,0 +1,46 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0669"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when MLREASOC holds 'NOT ANSWERED', 'NOT DONE', 'NOT\
+  \ COMPLETED' or 'UNKNOWN'."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ML"
+Requirements:
+  Variables:
+    All:
+    - "MLREASOC:C"
+Check:
+  expression: >-
+    MLREASOC in ["NOT ANSWERED", "NOT DONE", "NOT COMPLETED", "UNKNOWN"]
+Outcome:
+  Message: "MLREASOC holds a not-answered, not-done, not-completed or unknown value;\
+    \ the status and reason-not-done variables should be used instead."
+Source:
+  Class: "Interventions"
+  Domain: "ML"
+  Variable: "MLREASOC"
+  Plain_Text: "MLREASOC does not hold \"NOT ANSWERED\", \"NOT DONE\", \"NOT COMPLETED\"\
+    \ or \"UNKNOWN\"."
+  Severity: "Warning"
+  Rationale: "The 2.2 cell quotes the four values MLREASOC should not hold; the check\
+    \ reads them as quoted, without the stray space and full stop the cell prints\
+    \ inside two of them. A reason worded otherwise is not seen, and 2.3 states the\
+    \ concepts without values (COREJ-CDASH-0668)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0669"
+        Version: "1"
+      Version: "1.0"

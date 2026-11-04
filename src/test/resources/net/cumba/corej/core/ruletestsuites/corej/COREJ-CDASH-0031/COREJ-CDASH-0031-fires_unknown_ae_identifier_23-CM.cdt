@@ -1,0 +1,27 @@
+#!RuleTest
+#test COREJ-CDASH-0031 expect=violation domain=CM
+#note "A-AE 2026-11-03: fires unknown ae identifier (CDASHIG 2.3 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library standard=cdashig version=2-3
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset CM
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col CMTRT type=Char
+col CMAENO type=Char
+---
+S1 | 01 | 001 | IBUPROFEN | 1
+S1 | 01 | 001 | PARACETAMOL | 3
+---
+dataset AE
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col AESPID type=Char
+col AETERM type=Char
+---
+S1 | 01 | 001 | 1 | HEADACHE
+S1 | 01 | 001 | 2 | NAUSEA
+---

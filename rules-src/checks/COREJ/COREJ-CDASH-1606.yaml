@@ -1,0 +1,61 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-1606"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MISCAT is populated and MICAT is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MI"
+Requirements:
+  Variables:
+    All:
+    - "MISCAT"
+Check:
+  expression: >-
+    not empty(MISCAT) and empty(MICAT)
+Outcome:
+  Message: "MISCAT is populated but MICAT is empty; MISCAT can only be used where\
+    \ there is an MICAT."
+  Message_Folded: "MICAT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: MISCAT is populated but\
+    \ MICAT is empty; MISCAT can only be used where there is an MICAT."
+Source:
+  Class: "Findings"
+  Domain: "MI"
+  Variable: "MICAT"
+  Plain_Text: "Where MISCAT is populated, MICAT is populated on the same record."
+  Severity: "Error"
+  Rationale: "A subcategory without its category classifies nothing; both MI scenarios\
+    \ carry the same sentence. A dataset without MICAT is reported once. The subcategorization\
+    \ half of the same sentence is COREJ-CDASH-1607."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1606"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1606"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1606"
+        Version: "1"
+      Version: "1.0"

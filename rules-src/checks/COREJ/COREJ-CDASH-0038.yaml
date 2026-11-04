@@ -1,0 +1,64 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0038"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AERLNSYN is 'Y' and AERELNST is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+Requirements:
+  Variables:
+    All:
+    - "AERLNSYN:C"
+Check:
+  expression: >-
+    AERLNSYN == "Y" and empty(AERELNST)
+Outcome:
+  Message: "AERLNSYN is 'Y' but AERELNST is empty; when the answer is Yes the relationship\
+    \ to non-study treatment is described in AERELNST."
+  Message_Folded: "AERELNST absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: AERLNSYN is 'Y' but\
+    \ AERELNST is empty; when the answer is Yes the relationship to non-study treatment\
+    \ is described in AERELNST."
+Source:
+  Class: "Events"
+  Domain: "AE"
+  Variable: "AERELNST"
+  Plain_Text: "Where AERLNSYN is \"Y\", AERELNST is populated."
+  Severity: "Error"
+  Rationale: "The completion instruction asks for the description whenever the answer\
+    \ is Yes; a \"Y\" with an empty AERELNST leaves the relationship to non-study\
+    \ treatment undescribed. The AERLNSYN row makes the Yes/No the verification that\
+    \ AERELNST was deliberately left blank, so a dataset with Yes answers and no AERELNST\
+    \ column, or AERELNST empty on every record, is reported once."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0038"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0038"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0038"
+        Version: "1"
+      Version: "1.0"

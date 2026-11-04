@@ -1,0 +1,82 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-3097"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when HOAENO is populated on a healthcare encounter record\
+  \ and no AE record of the same subject (STUDYID, SITEID, SUBJID) has that value\
+  \ in AESPID."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "HO"
+Requirements:
+  Variables:
+    All:
+    - "HOAENO:C"
+    - "STUDYID"
+    - "SITEID"
+    - "SUBJID"
+    - "AE.AESPID"
+    - "AE.STUDYID"
+    - "AE.SITEID"
+    - "AE.SUBJID"
+  Datasets:
+  - "AE"
+Bindings:
+- name: "$ae_spids"
+  expression: "distinct(AESPID, domain=\"AE\", group=[STUDYID, SITEID, SUBJID])"
+Check:
+  expression: >-
+    not empty(HOAENO) and HOAENO !~ /[,;\\s\/&]/ and HOAENO not in $ae_spids
+Outcome:
+  Message: "HOAENO does not match the AESPID of any AE record of this subject; HOAENO\
+    \ identifies the adverse event that precipitated the encounter, so an AE record\
+    \ of the same subject with that identifier must exist."
+Source:
+  Class: "Events"
+  Domain: "HO"
+  Variable: "HOAENO"
+  Plain_Text: "A populated HOAENO on an HO record equals the AESPID of an AE record\
+    \ of the same subject."
+  Severity: "Error"
+  Rationale: "HOAENO holds the identifier of the adverse event that precipitated the\
+    \ encounter; the identifier a collected AE record carries is AESPID, so a HOAENO\
+    \ naming no AE identifier of the subject links the encounter to no event. The\
+    \ HO record is the one that is wrong, so the rule is scoped to HO and judged only\
+    \ where the AE dataset is present. The question text asks for the identifier of\
+    \ the \"adverse event(s)\", so one value may name several events; the IG names\
+    \ no separator, so a value holding a comma, semicolon, space, slash or ampersand\
+    \ is not judged (under-reporting) rather than read as one identifier. Subjects\
+    \ are keyed by STUDYID, SITEID and SUBJID: CDASH collects no USUBJID, and the\
+    \ SUBJID row defines it as \"A unique subject identifier within a site and a study\"\
+    ."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3097"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3097"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3097"
+        Version: "1"
+      Version: "1.0"

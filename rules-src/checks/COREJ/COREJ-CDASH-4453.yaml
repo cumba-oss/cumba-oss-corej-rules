@@ -1,0 +1,65 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-4453"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when --STAT is populated with a value other than 'NOT\
+  \ DONE'."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DA"
+    - "DD"
+    - "EG"
+    - "IE"
+    - "LB"
+    - "MB"
+    - "MI"
+    - "MS"
+    - "PC"
+    - "PE"
+    - "RP"
+    - "RS"
+    - "SC"
+    - "TR"
+    - "TU"
+    - "VS"
+    - "OE"
+    - "SR"
+Requirements:
+  Variables:
+    All:
+    - "--STAT"
+Check:
+  expression: >-
+    not empty(--STAT) and upper(--STAT) != "NOT DONE"
+Outcome:
+  Message: "--STAT holds a value other than \"NOT DONE\"; --STAT is intended to collect\
+    \ a simple \"NOT DONE\" checkbox."
+Source:
+  Class: "Findings, Findings About"
+  Domain: "DA, DD, EG, IE, LB, MB, MI, MS, PC, PE, RP, RS, SC, TR, TU, VS, OE, SR"
+  Variable: "--STAT"
+  Plain_Text: "Where --STAT is populated on a Findings record, its value is \"NOT\
+    \ DONE\" (any case)."
+  Severity: "Warning"
+  Rationale: "The Findings class (and SR): the not-done field is a single checkbox\
+    \ whose one value is \"NOT DONE\"; any other value (a \"Y\", a reason, a result)\
+    \ uses the field for something it does not collect. The case is ignored because\
+    \ some example CRFs print the value in mixed case. CDASHIG 2.1 has no such sentence;\
+    \ this entry binds CDASHIG 2.2 and its sister binds 2.3 (COREJ-CDASH-4454). FA\
+    \ and RE state it in their own --STAT rows at a higher rung and are COREJ-CDASH-4803's."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4453"
+        Version: "1"
+      Version: "1.0"

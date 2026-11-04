@@ -1,0 +1,68 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0204"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when BRTHMO or BRTHDD is populated and BRTHYY is empty\
+  \ or absent."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Check:
+  expression: >-
+    empty(BRTHYY) and (not empty(BRTHMO) or not empty(BRTHDD))
+Outcome:
+  Message: "A part of the date of birth (BRTHMO or BRTHDD) is collected but BRTHYY\
+    \ is empty; the year of birth is collected at a minimum whenever the date of birth\
+    \ is collected."
+  Message_Folded: "BRTHYY absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: A part of the date of birth\
+    \ (BRTHMO or BRTHDD) is collected but BRTHYY is empty; the year of birth is collected\
+    \ at a minimum whenever the date of birth is collected."
+  Keep_Row_Findings:
+  - "BRTHMO"
+  - "BRTHDD"
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "BRTHYY"
+  Plain_Text: "Where the month or the day of birth is collected, BRTHYY is populated\
+    \ on the same record."
+  Severity: "Warning"
+  Rationale: "The section admits a complete date of birth, or, under privacy concerns,\
+    \ a reduced one whose minimum is the year; where neither can be collected the\
+    \ age is collected instead. No admitted design records a month or a day of birth\
+    \ without its year, so a record carrying BRTHMO or BRTHDD without BRTHYY falls\
+    \ below the minimum. A date of birth collected in the single field BRTHDAT is\
+    \ not read: whether its year part is known needs a reader of collected dates."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0204"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0204"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0204"
+        Version: "1"
+      Version: "1.0"

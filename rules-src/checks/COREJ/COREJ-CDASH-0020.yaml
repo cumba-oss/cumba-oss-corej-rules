@@ -1,0 +1,71 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0020"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when AEOCCUR is populated and AEPRESP is empty in a\
+  \ dataset that carries AEPRESP."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+Requirements:
+  Variables:
+    All:
+    - "AEOCCUR"
+    - "AEPRESP"
+Check:
+  expression: >-
+    not empty(AEOCCUR) and empty(AEPRESP)
+Outcome:
+  Message: "AEOCCUR is populated but AEPRESP is empty; AEOCCUR is used only for prespecified\
+    \ adverse events, and AEPRESP should be 'Y' for every prespecified event."
+  Message_Folded: "AEPRESP not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: AEOCCUR is populated but AEPRESP\
+    \ is empty; AEOCCUR is used only for prespecified adverse events, and AEPRESP\
+    \ should be 'Y' for every prespecified event."
+Source:
+  Class: "Events"
+  Domain: "AE"
+  Variable: "AEPRESP"
+  Plain_Text: "In a dataset that carries AEPRESP, a record with AEOCCUR populated\
+    \ has AEPRESP populated (\"Y\")."
+  Severity: "Warning"
+  Rationale: "AEOCCUR answers the occurrence of a prespecified event and \"should\
+    \ not be used for spontaneously reported adverse events\" (the second Ground quote);\
+    \ AEPRESP is empty exactly for the spontaneously reported ones. A record with\
+    \ AEOCCUR populated and AEPRESP empty therefore breaks one of the two statements,\
+    \ whichever of the two fields is wrong. Where the dataset carries no AEPRESP the\
+    \ record is not judged: the AEPRESP row lets the field be omitted where all events\
+    \ were free text (the third Ground quote), and the field may be added only when\
+    \ the SDTM-based dataset is created (the first)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0020"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0020"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0020"
+        Version: "1"
+      Version: "1.0"

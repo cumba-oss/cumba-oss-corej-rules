@@ -1,0 +1,69 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-1618"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PCTIM is empty or absent on a PC record that is\
+  \ not marked as not collected (PCSTAT empty and PCPERF not 'N')."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PC"
+Check:
+  expression: >-
+    empty(PCTIM) and empty(PCSTAT) and (empty(PCPERF) or PCPERF != "N")
+Outcome:
+  Message: "PCTIM is empty for a PK sample that is not marked as not collected; the\
+    \ time of collection of each sample is recorded on the CRF."
+  Message_Folded: "PCTIM absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: PCTIM is empty for a PK\
+    \ sample that is not marked as not collected; the time of collection of each sample\
+    \ is recorded on the CRF."
+  Keep_Row_Findings:
+  - "PCSTAT"
+  - "PCPERF"
+Source:
+  Class: "Findings"
+  Domain: "PC"
+  Variable: "PCTIM"
+  Plain_Text: "Every PC sample record not marked as not collected (PCSTAT populated,\
+    \ or PCPERF \"N\") has PCTIM populated."
+  Severity: "Error"
+  Rationale: "The time of collection is recorded for each sample at a fixed time point,\
+    \ and is the start time of an interval collection (the second Ground quote), so\
+    \ a sample record without a time has lost the timing the PK analysis rests on.\
+    \ A sample not collected is excused: PCSTAT is the \"Not Done\" checkbox of the\
+    \ sample (its only term is NOT DONE, so any value excuses the record) and PCPERF\
+    \ \"N\" is the \"not collected\" answer; a dataset without these fields excuses\
+    \ nothing. A dataset without PCTIM is reported once. The date half of the same\
+    \ sentence is the PCDAT / PCDATFL rule; the protocol reference of the paragraph\
+    \ is COREJ-CDASH-1619."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1618"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1618"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1618"
+        Version: "1"
+      Version: "1.0"

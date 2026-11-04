@@ -1,0 +1,28 @@
+#!RuleTest
+#test COREJ-CDASH-0606 expect=noViolation domain=EX
+#note "IG-example stamp: scenarios/cdash-bases/EX-CDASHIG-2.3.body (sha256 6596f4154ba4) — tools/stamp-igex.py; edit the base, not this file"
+# CDASHIG 2.3 §8.1.4 pp. 103-113 (EX), built by lane A-03 2026-11-03: the HR fields of EX at 2.3 (STUDYID, SITEID, SUBJID, EXSTDAT) plus every field the EX-scoped rules read, in the IG order. The example CRFs print CRF metadata only, so every value is synthetic (Q119 (a)): subject 001 answers EXYN Y and has two dose records (the second adjusted for an adverse event and interrupted for 2 hours); subject 002 answers EXYN N. Yes/No values are NY submission values.
+#library standard=cdashig version=2-3
+#runLevel Info
+dataset EX
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col EXYN type=Char
+col EXCAT type=Char
+col EXSCAT type=Char
+col EXTRT type=Char
+col EXSTDAT type=Char
+col EXDSTXT type=Char
+col EXDOSU type=Char
+col EXDOSADJ type=Char
+col EXADJ type=Char
+col EXITRPYN type=Char
+col EXCINTD type=Char
+col EXCINTDU type=Char
+---
+CDASH01 | 01 | 001 | Y |  |  |  |  |  |  |  |  |  |  | 
+CDASH01 | 01 | 001 |  | STUDY DRUG | CAPSULE | DRUG A | 15-JAN-2020 | 200 | mg | N |  | N |  | 
+CDASH01 | 01 | 001 |  | STUDY DRUG | CAPSULE | DRUG A | 16-JAN-2020 | 100 | mg | Y | ADVERSE EVENT | Y | 2 | HOURS
+CDASH01 | 01 | 002 | N |  |  |  |  |  |  |  |  |  |  | 
+---

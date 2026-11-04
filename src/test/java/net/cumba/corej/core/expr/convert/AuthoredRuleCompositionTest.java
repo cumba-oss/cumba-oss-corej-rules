@@ -97,8 +97,12 @@ class AuthoredRuleCompositionTest
     // policy floor re-derived upward): + the 421 rule×package entries of the unit's 200 rules
     // (COREJ-SDTM-3250..3743, one per bound SDTMIG version; after the landing fold); 6 560
     // measured, rounded down to the hundred.
+    // COREJ 6_500 -> 7_400 on 2026-11-04 (meta PLAN-corej-cdash-family phase B, a policy floor
+    // re-derived upward): + the 855 rule×package entries of the unit's 336 COREJ-CDASH rules (one
+    // per bound CDASHIG version: 2.1 248, 2.2 287, 2.3 320); 7 415 measured, rounded down to the
+    // hundred.
     private static final Map<String, Integer> MIN_PER_FAMILY = Map.of("CDISC", 4_800, "FDA", 4_400,
-            "PMDA", 3_281, "DRAFT", 69, "COREJ", 6_500);
+            "PMDA", 3_281, "DRAFT", 69, "COREJ", 7_400);
 
     @Test
     void everyRuleComposesToItsPackagedNodeInEveryPackage() throws IOException

@@ -1,0 +1,77 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-3405"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when IEYN is 'Y' and the same subject (STUDYID, SITEID,\
+  \ SUBJID) has an IE record of a criterion that was not met."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "IE"
+Requirements:
+  Variables:
+    All:
+    - "IEYN:C"
+    - "IETESTCD"
+    - "STUDYID"
+    - "SITEID"
+    - "SUBJID"
+Bindings:
+- name: "$ie_exceptions"
+  expression: "record_count(filter=(not empty(IETESTCD) and (empty(IEORRES) or IECAT\
+    \ == \"INCLUSION\" and IEORRES == \"N\" or IECAT == \"EXCLUSION\" and IEORRES\
+    \ == \"Y\")), group=[STUDYID, SITEID, SUBJID])"
+Check:
+  expression: >-
+    IEYN == "Y" and $ie_exceptions > 0
+Outcome:
+  Message: "IEYN is 'Y' but this subject has a criterion exception recorded in IETESTCD;\
+    \ Yes is recorded only if all eligibility criteria were met."
+Source:
+  Class: "Findings"
+  Domain: "IE"
+  Variable: "IEYN"
+  Plain_Text: "Where IEYN is \"Y\" for a subject, the subject has no IE record of\
+    \ a criterion that was not met."
+  Severity: "Error"
+  Rationale: "A \"Yes\" says every criterion was met, and an exception record says\
+    \ one was not; the two cannot both be true for one subject. An exception is a\
+    \ record with IETESTCD populated and either no IEORRES (the recommended design,\
+    \ which records only unmet criteria) or an IEORRES that records the criterion\
+    \ as not met (an inclusion criterion answered \"N\", an exclusion criterion answered\
+    \ \"Y\"); a criterion that was met, recorded under the full-list design, is no\
+    \ exception. A full-list record whose category is not collected (IECAT absent\
+    \ or empty) and whose IEORRES is populated cannot be read as met or unmet and\
+    \ is not counted. Subjects are keyed by STUDYID, SITEID and SUBJID: CDASH collects\
+    \ no USUBJID, and the SUBJID row defines it as \"A unique subject identifier within\
+    \ a site and a study\"."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3405"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3405"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3405"
+        Version: "1"
+      Version: "1.0"

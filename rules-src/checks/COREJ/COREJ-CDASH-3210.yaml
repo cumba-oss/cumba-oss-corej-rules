@@ -1,0 +1,67 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-3210"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the DS dataset holds a disposition event record\
+  \ and has neither a DSTERM nor a DSDECOD field."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "DS"
+Requirements:
+  Variables:
+    All:
+    - "DSCAT:C"
+Bindings:
+- name: "$disposition_events"
+  expression: "record_count(filter=(DSCAT == \"DISPOSITION EVENT\"))"
+Check:
+  expression: >-
+    not var_exists("DSTERM") and not var_exists("DSDECOD") and $disposition_events > 0
+Outcome:
+  Message: "The DS dataset holds disposition events but has neither DSTERM nor DSDECOD;\
+    \ either DSTERM or DSDECOD must be on the CRF."
+Source:
+  Class: "Events"
+  Domain: "DS"
+  Variable: "DSTERM, DSDECOD"
+  Plain_Text: "A DS dataset with at least one record whose DSCAT is \"DISPOSITION\
+    \ EVENT\" has a DSTERM or a DSDECOD field."
+  Severity: "Error"
+  Rationale: "The sentence stands in the rows of the disposition event field set:\
+    \ the status of a subject is asked as a coded list, as free text, or both, so\
+    \ a disposition form collects at least one of the two. Protocol milestones may\
+    \ be collected with neither (the informed consent example CRF collects the category\
+    \ and the date only), so only a dataset that holds a disposition event record\
+    \ is read, once for the dataset. A dataset without DSCAT does not say which records\
+    \ are disposition events and is not read."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3210"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3210"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3210"
+        Version: "1"
+      Version: "1.0"

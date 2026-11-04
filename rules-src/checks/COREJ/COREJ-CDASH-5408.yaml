@@ -1,0 +1,78 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-5408"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EGAENO is populated with a single identifier and\
+  \ the same subject (STUDYID, SITEID, SUBJID) has no AE record."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "EG"
+Requirements:
+  Variables:
+    All:
+    - "EGAENO:C"
+    - "STUDYID"
+    - "SITEID"
+    - "SUBJID"
+    - "AE.STUDYID"
+    - "AE.SITEID"
+    - "AE.SUBJID"
+  Datasets:
+  - "AE"
+Bindings:
+- name: "$ae_n"
+  expression: "record_count(domain=\"AE\", group=[STUDYID, SITEID, SUBJID])"
+Check:
+  expression: >-
+    not empty(EGAENO) and EGAENO !~ /[,;\\s\/&]/ and $ae_n == 0
+Outcome:
+  Message: "EGAENO is populated but this subject has no adverse event record; EGAENO\
+    \ links the clinically significant ECG finding to the AE that was reported, so\
+    \ an AE record of the subject must exist."
+Source:
+  Class: "Findings"
+  Domain: "EG"
+  Variable: "EGAENO"
+  Plain_Text: "Where EGAENO is populated on an EG record, the same subject has at\
+    \ least one AE record."
+  Severity: "Error"
+  Rationale: "EGAENO identifies the adverse event reported for a clinically significant\
+    \ ECG finding, so a populated EGAENO says the subject has an adverse event. A\
+    \ subject with no AE record at all breaks the link whatever AE field holds the\
+    \ identifier. Which AE field that is the IG does not say, so the identifier itself\
+    \ is not matched (COREJ-CDASH-1865): the rule under-reports a link to a wrong\
+    \ event of a subject who has other events. A value holding a comma, semicolon,\
+    \ space, slash or ampersand may name several events and is not read. A collected-data\
+    \ export often holds only some domains, so the rule runs only where the AE dataset\
+    \ is present. Subjects are keyed by STUDYID, SITEID and SUBJID."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-5408"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-5408"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-5408"
+        Version: "1"
+      Version: "1.0"

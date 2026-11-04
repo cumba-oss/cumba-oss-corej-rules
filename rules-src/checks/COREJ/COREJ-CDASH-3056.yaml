@@ -1,0 +1,48 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-3056"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when the CE dataset has neither the CEOCCUR nor the\
+  \ CESTDAT field."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CE"
+Check:
+  expression: >-
+    not var_exists("CEOCCUR") and not var_exists("CESTDAT")
+Outcome:
+  Message: "The CE dataset has neither CEOCCUR nor CESTDAT; either or both of them\
+    \ should appear on the CE CRF so that when or if an event occurred is known."
+Source:
+  Class: "Events"
+  Domain: "CE"
+  Variable: "CEOCCUR, CESTDAT"
+  Plain_Text: "The CE dataset has at least one of the fields CEOCCUR and CESTDAT."
+  Severity: "Warning"
+  Rationale: "The assumption asks for one of the two fields on the CE CRF; a collected\
+    \ CE dataset with neither records neither whether nor when an event occurred.\
+    \ The finding is about the dataset, once. CDASHIG 2.1 has no such sentence."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3056"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3056"
+        Version: "1"
+      Version: "1.0"

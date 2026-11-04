@@ -1,0 +1,71 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-3062"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when CEOCCUR is populated and CEPRESP is empty in a\
+  \ dataset that carries CEPRESP."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CE"
+Requirements:
+  Variables:
+    All:
+    - "CEOCCUR"
+    - "CEPRESP"
+Check:
+  expression: >-
+    not empty(CEOCCUR) and empty(CEPRESP)
+Outcome:
+  Message: "CEOCCUR is populated but CEPRESP is empty; CEOCCUR is used only for prespecified\
+    \ clinical events, and CEPRESP should be 'Y' for every prespecified one."
+  Message_Folded: "CEPRESP not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: CEOCCUR is populated but CEPRESP\
+    \ is empty; CEOCCUR is used only for prespecified clinical events, and CEPRESP\
+    \ should be 'Y' for every prespecified one."
+Source:
+  Class: "Events"
+  Domain: "CE"
+  Variable: "CEPRESP"
+  Plain_Text: "In a dataset that carries CEPRESP, a record with CEOCCUR populated\
+    \ has CEPRESP populated (\"Y\")."
+  Severity: "Warning"
+  Rationale: "CEOCCUR answers the occurrence of a prespecified clinical event and\
+    \ is not used for one collected as free text (the CEPRESP row); CEPRESP is empty\
+    \ exactly for the clinical events reported as free text (the second). A record\
+    \ with CEOCCUR populated and CEPRESP empty therefore breaks one of the two statements,\
+    \ whichever field is wrong. Where the dataset carries no CEPRESP the record is\
+    \ not judged: the CEPRESP row lets the field be added only when the SDTM-based\
+    \ dataset is created, or omitted where everything was collected as free text.\
+    \ A dataset that carries CEPRESP empty on every record is reported once."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3062"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3062"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3062"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,73 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-1205"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when an LB record not answered 'N' in LBPERF has LBDAT\
+  \ empty and VISDAT empty or absent, in a dataset that collects LBDAT."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "LB"
+Requirements:
+  Variables:
+    All:
+    - "LBDAT"
+Check:
+  expression: >-
+    empty(LBDAT) and empty(VISDAT) and LBPERF != "N"
+Outcome:
+  Message: "This LB record has neither a specimen collection date (LBDAT) nor a visit\
+    \ date (VISDAT); a complete collection date is expected, taken from LBDAT or from\
+    \ the visit date."
+  Message_Folded: "LBDAT not populated in any record of the dataset and VISDAT absent\
+    \ or not populated in any record of the dataset, and at least one record meets\
+    \ the rest of the condition: This LB record has neither a specimen collection\
+    \ date (LBDAT) nor a visit date (VISDAT); a complete collection date is expected,\
+    \ taken from LBDAT or from the visit date."
+  Keep_Row_Findings:
+  - "LBPERF"
+Source:
+  Class: "Findings"
+  Domain: "LB"
+  Variable: "LBDAT, VISDAT"
+  Plain_Text: "Where the LB dataset carries LBDAT, every record not answered \"N\"\
+    \ in LBPERF has LBDAT or VISDAT populated."
+  Severity: "Warning"
+  Rationale: "The collection date is expected on every specimen record; the two permissions\
+    \ quoted beside it let the date come from the visit date instead of a separate\
+    \ LBDAT, so a record is reported only where neither is populated. A record answered\
+    \ \"N\" in LBPERF had no specimen collected and is not judged. A dataset that\
+    \ carries no LBDAT field (the sponsor takes every date from the visit) is not\
+    \ judged either, since the visit date may sit on another form. The completeness\
+    \ half of the same sentence is COREJ-CDASH-1206."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1205"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1205"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1205"
+        Version: "1"
+      Version: "1.0"

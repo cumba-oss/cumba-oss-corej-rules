@@ -1,0 +1,59 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0433"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ECITRPYN is 'N' and ECCINTD is populated."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EC"
+Requirements:
+  Variables:
+    All:
+    - "ECITRPYN:C"
+    - "ECCINTD"
+Check:
+  expression: >-
+    ECITRPYN == "N" and not empty(ECCINTD)
+Outcome:
+  Message: "ECITRPYN is 'N' but an interruption duration is recorded in ECCINTD; the\
+    \ two answers contradict each other."
+Source:
+  Class: "Interventions"
+  Domain: "EC"
+  Variable: "ECCINTD"
+  Plain_Text: "Where ECITRPYN is \"N\", ECCINTD is empty on the same record."
+  Severity: "Error"
+  Rationale: "ECITRPYN is the cleaning companion of the interruption duration; a duration\
+    \ recorded beside a \"not interrupted\" answer is the inconsistency it exists\
+    \ to expose."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0433"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0433"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0433"
+        Version: "1"
+      Version: "1.0"
