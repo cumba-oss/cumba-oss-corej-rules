@@ -1,0 +1,60 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3556"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the dataset has a record with USUBJID populated\
+  \ and the study has no SE dataset (one finding per dataset)."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Bindings:
+- name: "$n"
+  expression: "record_count(filter=(not empty(USUBJID)))"
+Check:
+  expression: >-
+    not ds_exists("SE") and $n > 0
+Outcome:
+  Message: "The study has subjects in Demographics but no Subject Elements (SE) dataset;\
+    \ submission of SE is strongly recommended, as it provides information needed\
+    \ by reviewers to place observations in context within the study."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "the SE dataset"
+  Plain_Text: "Where DM holds a record with USUBJID populated, the study submits SE."
+  Severity: "Error"
+  Rationale: "The recommendation is study-wide, so the rule reads DM, the one dataset\
+    \ every study with subjects has. Roles: the dataset list; DM.USUBJID counted.\
+    \ The presence shape: not ds_exists(...) beside a record count, one finding per\
+    \ dataset."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3556"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3556"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3556"
+        Version: "1"
+      Version: "1.0"

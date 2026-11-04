@@ -1,0 +1,65 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3734"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PARENT names a specimen of the subject and LEVEL\
+  \ is not that specimen's LEVEL plus 1."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RELSPEC"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "REFID"
+    - "PARENT"
+    - "LEVEL:N"
+Bindings:
+- name: "$parent_records"
+  expression: "record_count(domain=\"RELSPEC\", group=[USUBJID, {left: PARENT, right:\
+    \ REFID}])"
+- name: "$parent_levelled"
+  expression: "record_count(domain=\"RELSPEC\", group=[USUBJID, {left: PARENT, right:\
+    \ REFID}], filter=(not empty(LEVEL)))"
+- name: "$parent_level"
+  expression: "read_value(LEVEL, domain=\"RELSPEC\", group=[USUBJID, {left: PARENT,\
+    \ right: REFID}], mode=\"MAX\")"
+Check:
+  expression: >-
+    not empty(PARENT) and not empty(LEVEL) and $parent_records == 1 and $parent_levelled == 1 and
+    LEVEL != ($parent_level + 1)
+Outcome:
+  Message: "LEVEL is not one more than the LEVEL of the parent specimen; LEVEL is\
+    \ the generation number of the sample, counted from the collected sample as the\
+    \ first generation."
+Source:
+  Class: "Relationship"
+  Domain: "RELSPEC"
+  Variable: "LEVEL"
+  Plain_Text: "LEVEL is one more than the LEVEL of the parent specimen."
+  Severity: "Error"
+  Rationale: "A generation number counts the steps from the collected sample, so a\
+    \ child is one generation below its parent (RELSPEC Example 1 and BE Example 2:\
+    \ 1, 2, 3, 4). A parent whose own LEVEL is blank gives the child nothing to be\
+    \ one more than: the relation is undetermined there and the defect is the parent's\
+    \ (LEVEL is Req), so a child is judged only where its PARENT names exactly one\
+    \ record of the subject ($parent_records) and that record has a populated LEVEL\
+    \ ($parent_levelled, the same count over records with a populated LEVEL); a blank-LEVEL\
+    \ parent, or a parent REFID that names more than one record, leaves the child\
+    \ not judged (Q140). Roles: LEVEL the SUBJECT, PARENT and REFID KEYS of the sided\
+    \ self-read; all gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3734"
+        Version: "1"
+      Version: "1.0"

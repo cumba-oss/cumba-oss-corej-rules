@@ -1,0 +1,64 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3722"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MIDS is populated on a record of a dataset other\
+  \ than SM and ML and the SM dataset has no record of that subject with that MIDS."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Exclude:
+    - "SM"
+    - "ML"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "MIDS"
+    - "SM.MIDS"
+  Datasets:
+  - "SM"
+Bindings:
+- name: "$sm_mids"
+  expression: "distinct(MIDS, domain=\"SM\", group=[USUBJID])"
+Check:
+  expression: >-
+    not empty(MIDS) and MIDS not in $sm_mids
+Outcome:
+  Message: "MIDS names no disease milestone of the subject in SM; MIDS is populated\
+    \ with the name of a disease milestone for this subject, whose timing SM records."
+Source:
+  Domain: "ALL except SM, ML"
+  Variable: "MIDS"
+  Plain_Text: "A populated MIDS in a dataset other than SM and ML is a MIDS value\
+    \ of the same subject's SM records."
+  Severity: "Error"
+  Rationale: "MIDS outside SM is a timing anchor that names one of the subject's disease\
+    \ milestones, and the IG represents the timing of that milestone in SM (§4.4.11,\
+    \ quoted); a name SM does not carry for the subject anchors nothing. SM Example\
+    \ 1 shows MH and CE records carrying MIDS DIAG, HYPO1, HYPO2, each an SM record\
+    \ of the subject. The presence arm (MIDS populated, no SM at all) is COREJ-SDTM-3723.\
+    \ ML is excluded: the ML entries COREJ-SDTM-3129 / 3130 state the same check there.\
+    \ Roles: MIDS the SUBJECT, USUBJID the KEY, SM.MIDS the OPERAND through the per-subject\
+    \ read; all gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3722"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3722"
+        Version: "1"
+      Version: "1.0"

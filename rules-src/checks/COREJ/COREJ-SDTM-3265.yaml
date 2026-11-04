@@ -1,0 +1,54 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3265"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when CPTEST contains \"Sub\" and CPSBMRKS, CPCELSTA and\
+  \ CPCSMRKS are all empty or absent."
+Executability: "Partially Executable - Possible Overreporting"
+Scope:
+  Domains:
+    Include:
+    - "CP"
+Requirements:
+  Variables:
+    All:
+    - "CPTEST"
+Check:
+  expression: >-
+    contains(upper(CPTEST), "SUB") and empty(CPSBMRKS) and empty(CPCELSTA) and empty(CPCSMRKS)
+Outcome:
+  Message: "CPTEST carries the \"Sub\" suffix but CPSBMRKS, CPCELSTA and CPCSMRKS\
+    \ are all empty; the suffix denotes a subset of the cell population, which the\
+    \ sublineage marker string or the cell state and its marker string define."
+  Message_Folded: "CPSBMRKS, CPCELSTA and CPCSMRKS absent or not populated in any\
+    \ record of the dataset, and at least one record meets the rest of the condition:\
+    \ CPTEST carries the \"Sub\" suffix but CPSBMRKS, CPCELSTA and CPCSMRKS are all\
+    \ empty; the suffix denotes a subset of the cell population, which the sublineage\
+    \ marker string or the cell state and its marker string define."
+Source:
+  Class: "Findings"
+  Domain: "CP"
+  Variable: "CPSBMRKS, CPCELSTA, CPCSMRKS"
+  Plain_Text: "Where CPTEST contains the \"Sub\" suffix, at least one of CPSBMRKS,\
+    \ CPCELSTA and CPCSMRKS is populated: the suffix denotes a subset that those variables\
+    \ define."
+  Severity: "Error"
+  Rationale: "A \"Sub\" test with none of the three strings names a subset and leaves\
+    \ it undefined, so two different subsets of one population cannot be told apart\
+    \ (assumption 5: the four values together identify the test). The converse of\
+    \ COREJ-SDTM-3264, a rule of its own (R-4.29). Roles: the three strings alternative\
+    \ SUBJECTs, each read by an empty() leaf ungated, with Message folded (2-1); CPTEST\
+    \ the TRIGGER (Req), read by a positive leaf and gated (R-4.11)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3265"
+        Version: "1"
+      Version: "1.0"

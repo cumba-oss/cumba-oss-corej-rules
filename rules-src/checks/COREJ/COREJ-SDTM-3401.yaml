@@ -1,0 +1,60 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3401"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when FA records with the same FATEST do not all carry\
+  \ the same FATESTCD."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "FA"
+Requirements:
+  Variables:
+    All:
+    - "FATESTCD"
+    - "FATEST"
+Check:
+  expression: >-
+    not empty(FATEST) and is_inconsistent_across_dataset(FATESTCD, keys=[FATEST])
+Outcome:
+  Message: "FATESTCD differs between FA records that share the same FATEST; FATESTCD\
+    \ is the short name of the test in FATEST, so one test has one short name."
+Source:
+  Class: "Findings About"
+  Domain: "FA"
+  Variable: "FATESTCD"
+  Plain_Text: "FA records that share FATEST carry the same FATESTCD."
+  Severity: "Error"
+  Rationale: "The other direction of COREJ-SDTM-3400 (R-5.25): one test coded two\
+    \ ways splits one test in two. EG COREJ-SDTM-0844 is the same shape. Roles: FATESTCD\
+    \ the SUBJECT, FATEST the KEY; both gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3401"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3401"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3401"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,33 @@
+#!RuleTest
+#test COREJ-SDTM-3738 expect=noViolation domain=RELSUB
+#note "IG-example hand scenario: scenarios/igex-bases/RELSUB-3.4-ex2.body (sha256 eb5df6d946f0) — LANE-T-EVT/scripts/b-bases.py; pin derived from the Check before the run"
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+#expectViolationCount 0
+dataset RELSUB label="Related Subjects"
+col STUDYID type=Char
+col USUBJID type=Char
+col RSUBJID type=Char
+col SREL type=Char
+---
+HEM021 | HEM021-001 | HEM021-002 | MOTHER, BIOLOGICAL
+HEM021 | HEM021-001 | HEM021-003 | MOTHER, BIOLOGICAL
+HEM021 | HEM021-002 | HEM021-001 | CHILD, BIOLOGICAL
+HEM021 | HEM021-002 | HEM021-003 | TWIN, DIZYGOTIC
+HEM021 | HEM021-003 | HEM021-001 | CHILD, BIOLOGICAL
+HEM021 | HEM021-003 | HEM021-002 | TWIN, DIZYGOTIC
+---
+
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col BRTHDTC type=Char
+col AGE type=Num
+col AGEU type=Char
+col SEX type=Char
+---
+HEM021 | DM | HEM021-001 | 1941-05-16 | 60 | YEARS | F
+HEM021 | DM | HEM021-002 | 1965-04-12 | 35 | YEARS | M
+HEM021 | DM | HEM021-003 | 1965-04-12 | 35 | YEARS | M
+---

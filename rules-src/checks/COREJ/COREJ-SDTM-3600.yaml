@@ -1,0 +1,64 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3600"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable of the TI dataset is not a variable of\
+  \ the TI specification table."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TI"
+Check:
+  expression: >-
+    upper(varname()) not in ["STUDYID", "DOMAIN", "IETESTCD", "IETEST", "IECAT", "IESCAT", "TIRL",
+    "TIVERS"]
+Outcome:
+  Message: "This variable is not a variable of the TI specification table (STUDYID,\
+    \ DOMAIN, IETESTCD, IETEST, IECAT, IESCAT, TIRL, TIVERS); the SDTM does not allow\
+    \ the addition of new variables."
+Source:
+  Class: "Trial Design"
+  Domain: "TI"
+  Variable: "every variable of the dataset"
+  Plain_Text: "The TI dataset carries only STUDYID, DOMAIN, IETESTCD, IETEST, IECAT,\
+    \ IESCAT, TIRL, TIVERS."
+  Severity: "Error"
+  Rationale: "A trial design dataset takes no sponsor variable: the model allows no\
+    \ new variable and the sponsor adds no variable beyond the first three bullets,\
+    \ which grant identifiers, timing and qualifier variables to the general observation\
+    \ classes only. The list is the TI specification table, identical at SDTMIG 3.2,\
+    \ 3.3, 3.4; the TI assumptions admit no further variable. The list agrees with\
+    \ the TI table of the SDTM model of the version (SDTM v1.4 §3.3.1; SDTM v1.7 §\
+    3.2; SDTM v2.0 §5.1.5). The general COREJ-SDTM-1522 reaches only the three general\
+    \ observation classes. As a literal the list needs no Library roster. One finding\
+    \ per extra variable. Roles: the variable cursor (each column) the SUBJECT."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3600"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3600"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3600"
+        Version: "1"
+      Version: "1.0"

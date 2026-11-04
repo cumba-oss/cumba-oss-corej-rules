@@ -498,7 +498,11 @@ class GuardPositionLintTest
     // 319 -> 328 (COREJ SDTM gap increment (PLAN-corej-sdtm-gap-increment phase B, 2026-11-03)):
     // the domain= reads of the unit's new
     // COREJ-SDTM-25xx-32xx rules (bucket (c), never flagged); re-derived from the run.
-    private static final int DOMAIN_CALL_ONLY_RULES = 328; // + cat-c +3 // round merge: + cat-a
+    // 328 -> 349 (COREJ SDTM thin-domain increment, PLAN-corej-sdtm-thin-domain-increment phase B,
+    // 2026-11-04):
+    // the domain= reads of the unit's new COREJ-SDTM-3415..3742 rules (bucket (c)); re-derived from
+    // the run (generated/derivation/guard-position.tsv header).
+    private static final int DOMAIN_CALL_ONLY_RULES = 349; // + cat-c +3 // round merge: + cat-a
                                                            // CG0407, send-obs
                                                            // SEND-0155, edits-sdtm FDA-SD1143
 
@@ -1237,7 +1241,10 @@ class GuardPositionLintTest
         // 79 -> 84 on 2026-11-03 (COREJ SDTM gap increment (PLAN-corej-sdtm-gap-increment phase B,
         // 2026-11-03)): leaves of the
         // unit's new rules; re-derived from the run.
-        assertEquals(84, naive, "the naive reading's leaf count moved");
+        // 84 -> 93 on 2026-11-04 (PLAN-corej-sdtm-thin-domain-increment phase B, after the
+        // landing fold): naive-reading leaves of the unit's new rules, all excluded by the
+        // reads-elsewhere clause (kept stays 12); measured from the run.
+        assertEquals(93, naive, "the naive reading's leaf count moved");
 
         Set<String> spurious = new TreeSet<>(naiveDefects);
         spurious.removeAll(EXPECTED_DEFECTS.keySet());

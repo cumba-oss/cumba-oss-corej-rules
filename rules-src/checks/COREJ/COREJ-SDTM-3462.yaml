@@ -1,0 +1,57 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3462"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MSGRPID is populated and the subject has no MB record\
+  \ with that MBGRPID."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MS"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "MSGRPID"
+    - "MB.USUBJID"
+    - "MB.MBGRPID"
+  Datasets:
+  - "MB"
+Bindings:
+- name: "$mb_grpids"
+  expression: "distinct(MBGRPID, domain=\"MB\", group=[USUBJID])"
+Check:
+  expression: >-
+    not empty(MSGRPID) and MSGRPID not in $mb_grpids
+Outcome:
+  Message: "MSGRPID matches no MBGRPID of the subject in MB; in MS, MSGRPID links\
+    \ the finding to its organism in MB, which carries the same group value."
+Source:
+  Class: "Findings"
+  Domain: "MS"
+  Variable: "MSGRPID"
+  Plain_Text: "A populated MSGRPID equals the MBGRPID of an MB record of the same\
+    \ subject: the organism the susceptibility finding is about."
+  Severity: "Error"
+  Rationale: "At SDTMIG 3.2 MSGRPID is Req and names the MB organism of the finding;\
+    \ MB Assumption 5 gives the organism the same value in MBGRPID. An MSGRPID with\
+    \ no MB organism of that value links the finding to no organism found in MB. The\
+    \ organism-level arm COREJ-SDTM-3431 leaves to 3.2's own link (its Authority gap\
+    \ covers 3.3 / 3.4); the subject level is 3431, the dataset level 2064. Roles:\
+    \ MSGRPID the SUBJECT and USUBJID the KEY, gated (2-2); the MB group values read\
+    \ through the lookup, MB.USUBJID / MB.MBGRPID required (an MB without its link\
+    \ column cannot be judged — the house shape of COREJ-SDTM-3129's SM.MIDS)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3462"
+        Version: "1"
+      Version: "1.0"

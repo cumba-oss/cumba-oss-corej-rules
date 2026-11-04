@@ -1,0 +1,24 @@
+#!RuleTest
+#test COREJ-SDTM-3444 expect=violation domain=PP
+#note "T-FND 2026-11-03: PPDRVFL = N is no exemption (SDTMIG 3.4 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset PP class="FINDINGS" label="Pharmacokinetics Parameters"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col PPSEQ type=Num
+col PPTESTCD type=Char
+col PPTEST type=Char
+col PPCAT type=Char
+col PPORRES type=Char
+col PPSTRESC type=Char
+col PPSTAT type=Char
+col PPREASND type=Char
+col PPDRVFL type=Char
+---
+S1 | PP | S1-01 | 1 | CMAX | Max Conc | DRUG A | 44.5 | 44.5 |  |  | 
+S1 | PP | S1-01 | 2 | CMAX | Max Conc | DRUG A |  | 44.5 |  |  | N
+---

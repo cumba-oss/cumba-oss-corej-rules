@@ -1,0 +1,37 @@
+#!RuleTest
+#test COREJ-SDTM-3445 expect=noViolation domain=PP
+#note "IG-example hand scenario: scenarios/igex-bases/PP-3.4-ex2.body (sha256 0d233cf37752) — LANE-FIX-D/scripts/pp.py; pin derived from the Check before the run"
+#expectViolationCount 0
+# SDTMIG 3.4 §6.3.5.9.2 PP Example 2 (pp.xpt p. 274:6-39; suppPP p. 274:41 left out) as printed; built by lane FIX-D 2026-11-03 (thin A6 bases pass, Q119 (a), A6-R10: each PP example is its own study table, its own table, NOT stamped; hand scenarios <ID>-ig34ex2-PP.cdt).
+#   Every Exp column of PP (PPCAT, PPORRES, PPORRESU, PPSTRESC, PPSTRESN, PPSTRESU, PPSPEC, PPRFTDTC) is printed; no synthetic value. PPGRPID as the text layer prints it (DRUGA_DAY1); the PC dataset the RELREC names is not printed. As printed: PPSEQ restarts at 1 for rows 6-7; PPRFID, PPFAST, PPNOMDY carried.
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+dataset PP class="FINDINGS" label="Pharmacokinetics Parameters"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col PPSEQ type=Num
+col PPRFID type=Char
+col PPTESTCD type=Char
+col PPTEST type=Char
+col PPCAT type=Char
+col PPSCAT type=Char
+col PPORRES type=Char
+col PPORRESU type=Char
+col PPSTRESC type=Char
+col PPSTRESN type=Num
+col PPSTRESU type=Char
+col PPSPEC type=Char
+col PPANMETH type=Char
+col PPFAST type=Char
+col PPNOMDY type=Num
+col PPRFTDTC type=Char
+---
+ABC-123 | PP | 123-1001 | 1 | B2222 | AUCINT | AUC from T1 to T2 | DRUG PARENT | NCA | 154.1 | h*ng/L | 154.1 | 154.1 | h*ng/L | PLASMA | LIN-LOG TRAPEZOIDAL METHOD | Y | 1 | 2001-02-01T12:00
+ABC-123 | PP | 123-1001 | 2 | B2222 | AUCINT | AUC from T1 to T2 | DRUG METABOLITE 1 | NCA | 144.5 | h*ng/L | 144.5 | 144.5 | h*ng/L | PLASMA | LIN-LOG TRAPEZOIDAL METHOD | Y | 1 | 2001-02-01T12:00
+ABC-123 | PP | 123-1001 | 3 | B2222 | AUCINT | AUC from T1 to T2 | DRUG METABOLITE 2 | NCA | 294.7 | h*ng/L | 294.7 | 294.7 | h*ng/L | PLASMA | LIN-LOG TRAPEZOIDAL METHOD | Y | 1 | 2001-02-01T12:00
+ABC-123 | PP | 123-1001 | 4 | B2222 | RAAUC | Ratio AUC | DRUG METABOLITE 1 | NCA | 1.07 |  | 1.07 | 1.07 |  | PLASMA | DRUG METABOLITE 1 TO DRUG PARENT | Y | 1 | 2001-02-01T12:00
+ABC-123 | PP | 123-1001 | 5 | B2222 | RAAUC | Ratio AUC | DRUG METABOLITE 2 | NCA | 0.52 |  | 0.52 | 0.52 |  | PLASMA | DRUG METABOLITE 2 TO METABOLITE 1 | Y | 1 | 2001-02-01T12:00
+ABC-123 | PP | 123-1001 | 1 | B2222 | AUCIFO | AUC Infinity Obs | DRUG PARENT | NCA | 520 | h*ng/L | 520 | 520 | h*ng/L | PLASMA | LIN-LOG TRAPEZOIDAL METHOD | Y | 1 | 2001-02-01T12:00
+ABC-123 | PP | 123-1001 | 2 | B2222 | AUCIFP | AUC Infinity Pred | DRUG PARENT | NCA | 510 | h*ng/L | 510 | 510 | h*ng/L | PLASMA | LIN-LOG TRAPEZOIDAL METHOD | Y | 1 | 2001-02-01T12:00
+---

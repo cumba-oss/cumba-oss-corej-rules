@@ -1,0 +1,61 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3454"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an informational issue when the SS dataset contains a qualifier\
+  \ SS names as generally not used."
+Severity: "Info"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SS"
+Check:
+  expression: >-
+    upper(varname()) in ["SSMODIFY", "SSPOS", "SSBODSYS", "SSORRESU", "SSORNRLO", "SSORNRHI",
+    "SSSTRESN", "SSSTRESU", "SSSTNRLO", "SSSTNRHI", "SSSTNRC", "SSNRIND", "SSRESCAT", "SSXFN",
+    "SSNAM", "SSLOINC", "SSSPEC", "SSSPCCND", "SSLOC", "SSMETHOD", "SSBLFL", "SSFAST", "SSDRVFL",
+    "SSTOX", "SSTOXGR", "SSSEV"]
+Outcome:
+  Message: "SS contains a qualifier the IG says would not generally be used in SS\
+    \ (one of SSMODIFY, SSPOS, SSBODSYS, SSORRESU, SSORNRLO, SSORNRHI, SSSTRESN, SSSTRESU,\
+    \ SSSTNRLO, SSSTNRHI, SSSTNRC, SSNRIND, SSRESCAT, SSXFN, SSNAM, SSLOINC, SSSPEC,\
+    \ SSSPCCND, SSLOC, SSMETHOD, SSBLFL, SSFAST, SSDRVFL, SSTOX, SSTOXGR, SSSEV);\
+    \ include it only where the study collected that information."
+Source:
+  Class: "Findings"
+  Domain: "SS"
+  Variable: "every variable of the dataset"
+  Plain_Text: "SS carries none of SSMODIFY, SSPOS, SSBODSYS, SSORRESU, SSORNRLO, SSORNRHI,\
+    \ SSSTRESN, SSSTRESU, SSSTNRLO, SSSTNRHI, SSSTNRC, SSNRIND, SSRESCAT, SSXFN, SSNAM,\
+    \ SSLOINC, SSSPEC, SSSPCCND, SSLOC, SSMETHOD, SSBLFL, SSFAST, SSDRVFL, SSTOX,\
+    \ SSTOXGR and SSSEV unless the study collected that information."
+  Severity: "Info"
+  Rationale: "The per-domain shape of VS COREJ-SDTM-0608 / the gap's TU COREJ-SDTM-2507\
+    \ (one finding per present column). 3.4 lists twenty-six names; 3.3 lists the\
+    \ same twenty-six and --STAT, but SS's own 3.3 table defines SSSTAT (\"Used to\
+    \ indicate a status assessment was not done\"), the more specific statement (Q20\
+    \ (b)), so --STAT is not flagged and one rule binds both versions. 3.2's SS assumptions\
+    \ carry no such list (read: pp. 253–254). Roles: the dataset's column list, read\
+    \ by the variable cursor (no record read)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3454"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3454"
+        Version: "1"
+      Version: "1.0"

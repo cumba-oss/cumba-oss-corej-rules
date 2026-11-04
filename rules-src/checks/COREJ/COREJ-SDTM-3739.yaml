@@ -1,0 +1,54 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3739"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when RELSUB populates POOLID and the submission has no\
+  \ POOLDEF dataset (one finding per dataset)."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RELSUB"
+Requirements:
+  Variables:
+    All:
+    - "POOLID"
+Bindings:
+- name: "$n_poolid"
+  expression: "record_count(filter=(not empty(POOLID)))"
+Check:
+  expression: >-
+    not ds_exists("POOLDEF") and $n_poolid > 0
+Outcome:
+  Message: "RELSUB populates POOLID but the submission has no POOLDEF dataset; if\
+    \ POOLID is submitted, the POOLDEF dataset must be submitted."
+Source:
+  Class: "Relationship"
+  Domain: "RELSUB"
+  Variable: "POOLID"
+  Plain_Text: "A submission whose RELSUB populates POOLID includes a POOLDEF dataset."
+  Severity: "Error"
+  Rationale: "The assumption makes POOLDEF the companion of any submitted pool identifier.\
+    \ Reported once per dataset; a POOLID column with no value submits no pool and\
+    \ is silent. Roles: POOLID the TRIGGER, gated; the absence of POOLDEF is the finding."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3739"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3739"
+        Version: "1"
+      Version: "1.0"

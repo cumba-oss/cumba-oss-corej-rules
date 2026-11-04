@@ -1,0 +1,47 @@
+#!RuleTest
+#test COREJ-SDTM-3552 expect=noViolation domain=SE
+#note "FIX-B 2026-11-03: R-a1 H1 input: the subject received the planned elements in reverse order, TAETORD populated with the planned orders and EPOCH chronological (the sponsor decides); fires under the pre-fix rule (SDTMIG 3.3 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-3
+#expectViolationCount 0
+dataset SE class="SPECIAL PURPOSE" label="Subject Elements"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SESEQ type=Num
+col ETCD type=Char
+col ELEMENT type=Char
+col SESTDTC type=Char
+col SEENDTC type=Char
+col TAETORD type=Num
+col EPOCH type=Char
+---
+S1 | SE | S1-01 | 1 | TRTB | Treatment B | 2020-01-15 | 2020-02-12 | 3 | TREATMENT
+S1 | SE | S1-01 | 2 | TRTA | Treatment A | 2020-02-12 | 2020-03-12 | 2 | TREATMENT B
+---
+dataset TA class="TRIAL DESIGN" label="Trial Arms"
+col STUDYID type=Char
+col DOMAIN type=Char
+col ARMCD type=Char
+col ARM type=Char
+col TAETORD type=Num
+col ETCD type=Char
+col ELEMENT type=Char
+col EPOCH type=Char
+---
+S1 | TA | A | Drug A | 1 | SCRN | Screen | SCREENING
+S1 | TA | A | Drug A | 2 | TRTA | Treatment A | TREATMENT
+S1 | TA | A | Drug A | 3 | TRTB | Treatment B | TREATMENT B
+---
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col ARMCD type=Char
+col ARM type=Char
+col RFSTDTC type=Char
+col RFXSTDTC type=Char
+col RFICDTC type=Char
+---
+S1 | DM | S1-01 | A | Drug A | 2020-01-15 | 2020-01-15 | 2020-01-01
+---

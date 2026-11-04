@@ -1,0 +1,55 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3464"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a RELREC record with RDOMAIN 'MS' and IDVAR 'MSGRPID'\
+  \ shares its USUBJID and RELID with a RELREC record of another RDOMAIN."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RELREC"
+Requirements:
+  Variables:
+    All:
+    - "RDOMAIN:C"
+    - "IDVAR"
+    - "RELID"
+Bindings:
+- name: "$rel_domains"
+  expression: "distinct(RDOMAIN, group=[USUBJID, RELID])"
+Check:
+  expression: >-
+    RDOMAIN == "MS" and upper(IDVAR) == "MSGRPID" and count($rel_domains) > 1
+Outcome:
+  Message: "This RELREC relationship links MS records identified by MSGRPID to another\
+    \ domain; in SDTMIG 3.3, --GRPID should not be used to link records between domains\
+    \ (MS, MB and other domains link by other variables, e.g. --LNKID or --REFID)."
+Source:
+  Class: "Relationship"
+  Domain: "RELREC"
+  Variable: "IDVAR"
+  Plain_Text: "A RELREC record that identifies MS records by MSGRPID belongs to no\
+    \ relationship that also holds a record of another domain."
+  Severity: "Warning"
+  Rationale: "The MS assumption at 3.3 withdraws the 3.2 practice of relating MS to\
+    \ MB by the group identifier; the general RELREC text allows --GRPID as IDVAR,\
+    \ but the specific statement governs (Q20 (b)). The relationship is the RELREC\
+    \ record's, so the check is hosted there. SDTMIG 3.4 carries no such sentence\
+    \ (no leg), and 3.2 prescribes the link (COREJ-SDTM-3462). Roles: RDOMAIN and\
+    \ IDVAR TRIGGERs, RELID the KEY, gated (2-2); the relationship's domains read\
+    \ through the lookup."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3464"
+        Version: "1"
+      Version: "1.0"

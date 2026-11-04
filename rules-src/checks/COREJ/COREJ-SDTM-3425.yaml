@@ -1,0 +1,45 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3425"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an informational issue when the MS dataset contains a qualifier\
+  \ MS names as generally not used."
+Severity: "Info"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MS"
+Check:
+  expression: >-
+    upper(varname()) in ["MSMODIFY", "MSBODSYS", "MSTOX", "MSTOXGR", "MSSEV"]
+Outcome:
+  Message: "MS contains a qualifier the IG says would not generally be used in MS\
+    \ (one of MSMODIFY, MSBODSYS, MSTOX, MSTOXGR, MSSEV); include it only where the\
+    \ study collected that information."
+Source:
+  Class: "Findings"
+  Domain: "MS"
+  Variable: "every variable of the dataset"
+  Plain_Text: "MS carries none of MSMODIFY, MSBODSYS, MSTOX, MSTOXGR and MSSEV unless\
+    \ the study collected that information."
+  Severity: "Info"
+  Rationale: "The per-domain shape of VS COREJ-SDTM-0608 / the gap's TU COREJ-SDTM-2507\
+    \ (one finding per present column). SDTMIG 3.4's MS table carries no MSMODIFY,\
+    \ so all five names stand; at 3.3 the table defines MSMODIFY and the list is four\
+    \ names (COREJ-SDTM-3460, Q20 (b)). SDTMIG 3.2's MS assumptions carry no MS list\
+    \ (its list names MB), so no 3.2 leg. Roles: the dataset's column list, read by\
+    \ the variable cursor (no record read)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3425"
+        Version: "1"
+      Version: "1.0"

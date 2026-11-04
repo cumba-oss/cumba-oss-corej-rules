@@ -1,0 +1,70 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3578"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when ARMCD is empty on a TV record and another TV record\
+  \ has ARMCD populated."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TV"
+Requirements:
+  Variables:
+    All:
+    - "ARMCD"
+Bindings:
+- name: "$n_armcd"
+  expression: "record_count(filter=(not empty(ARMCD)))"
+Check:
+  expression: >-
+    empty(ARMCD) and $n_armcd > 0
+Outcome:
+  Message: "ARMCD is empty on this TV record although other TV records carry ARMCD;\
+    \ ARMCD is either blank for all TV records (one schedule) or populated for all\
+    \ records."
+  Message_Folded: "ARMCD not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: ARMCD is empty on this TV record\
+    \ although other TV records carry ARMCD; ARMCD is either blank for all TV records\
+    \ (one schedule) or populated for all records."
+Source:
+  Class: "Trial Design"
+  Domain: "TV"
+  Variable: "ARMCD"
+  Plain_Text: "Where any TV record carries ARMCD, every TV record does."
+  Severity: "Warning"
+  Rationale: "Assumption 1 allows two structures: ARMCD blank for all records (one\
+    \ schedule) or populated for all records (a schedule by arm, near-duplicates included).\
+    \ A TV with some records keyed to an arm and others not is neither. Roles: ARMCD\
+    \ the SUBJECT, gated (an absent ARMCD is the all-blank structure); the record\
+    \ count of populated ARMCD the condition."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3578"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3578"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3578"
+        Version: "1"
+      Version: "1.0"

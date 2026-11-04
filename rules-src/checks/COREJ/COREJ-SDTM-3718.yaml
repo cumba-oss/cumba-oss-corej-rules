@@ -1,0 +1,65 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3718"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when HODUR is populated and both HOSTDTC and HOENDTC\
+  \ are complete dates."
+Executability: "Partially Executable - Possible Overreporting"
+Scope:
+  Domains:
+    Include:
+    - "HO"
+Requirements:
+  Variables:
+    All:
+    - "HODUR"
+    - "HOSTDTC"
+    - "HOENDTC"
+Check:
+  expression: >-
+    not empty(HODUR) and is_complete_date(HOSTDTC) and is_complete_date(HOENDTC)
+Outcome:
+  Message: "HODUR is populated although HOSTDTC and HOENDTC are both complete; HODUR\
+    \ is used only when the duration was collected on the CRF and not derived from\
+    \ the start and end date/times."
+Source:
+  Class: "Events"
+  Domain: "HO"
+  Variable: "HODUR"
+  Plain_Text: "HODUR is not populated beside a complete HOSTDTC and a complete HOENDTC,\
+    \ from which the duration would be derived."
+  Severity: "Error"
+  Rationale: "Used only if restricts on a condition — what the CRF collected — that\
+    \ is not in the data; the observable proxy is a populated HODUR beside complete\
+    \ start and end dates (Inference). The per-domain shape of AE COREJ-SDTM-0087\
+    \ (TH-D5; the general COREJ-SDTM-2267 checks the duration format, a different\
+    \ Check). Roles: HODUR the SUBJECT, HOSTDTC and HOENDTC OPERANDS, all gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3718"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3718"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3718"
+        Version: "1"
+      Version: "1.0"

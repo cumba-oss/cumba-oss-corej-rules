@@ -1,0 +1,52 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3728"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when OI records with the same OIPARMCD do not all carry\
+  \ the same OIPARM."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "OI"
+Requirements:
+  Variables:
+    All:
+    - "OIPARM"
+    - "OIPARMCD"
+Check:
+  expression: >-
+    not empty(OIPARMCD) and is_inconsistent_across_dataset(OIPARM, keys=[OIPARMCD])
+Outcome:
+  Message: "OIPARM differs between OI records that share the same OIPARMCD; OIPARMCD\
+    \ is the short name of the taxon OIPARM names, so one short name names one taxon."
+Source:
+  Class: "Study Reference"
+  Domain: "OI"
+  Variable: "OIPARM"
+  Plain_Text: "OI records that share OIPARMCD carry the same OIPARM."
+  Severity: "Error"
+  Rationale: "One code naming two taxa merges two ranks under one code. The per-domain\
+    \ shape of TR COREJ-SDTM-3250 / 3251 (TESTCD/TEST). Roles: OIPARM the SUBJECT,\
+    \ OIPARMCD the KEY; both Required, gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3728"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3728"
+        Version: "1"
+      Version: "1.0"

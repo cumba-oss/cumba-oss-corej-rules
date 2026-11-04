@@ -13,12 +13,17 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Stream;
 import net.cumba.corej.core.exec.Distinct;
 import net.cumba.corej.core.exec.EvaluationContext;
+import net.cumba.corej.core.exec.MetadataProvider;
+import net.cumba.corej.core.exec.ModelQualifierLabel;
+import net.cumba.corej.core.exec.QualifierLabel;
 import net.cumba.corej.core.exec.RecordCount;
 import net.cumba.corej.core.exec.RuleSpecialiser;
+import net.cumba.corej.core.expr.ExpressionPrinter;
 import net.cumba.corej.core.expr.OperandKind;
 import net.cumba.corej.core.expr.ast.Expr;
 import net.cumba.corej.core.expr.eval.BroadcastFold;
@@ -902,6 +907,96 @@ final class AbsentTrueLeafDetector
         return absentVerdict(leaf, x, ctx, expectations) == BroadcastFold.Verdict.TRUE;
     }
 
+    /** The fixed label {@link #CENSUS_LABELS} answers for every qualifier fragment. */
+    static final String CENSUS_LABEL = "Census Qualifier Label";
+
+    /**
+     * The census's stand-in CDISC Library: it serves the SDTM model's qualifier labels only (one
+     * fixed, non-blank label for every fragment) and nothing else — every other lookup answers
+     * empty, and {@link #absentVerdict} attaches it only to a leaf that reads
+     * {@code model_qualifier_label}. T2 round 1 M1 of meta
+     * {@code PLAN-corej-sdtm-thin-domain-increment}, replacing a catch that turned every
+     * provider-backed leaf UNKNOWN.
+     */
+    static final MetadataProvider CENSUS_LABELS = new MetadataProvider()
+    {
+
+        @Override
+        public QualifierLabel getModelQualifierLabel(String aFragment)
+        {
+            return new QualifierLabel.Label(CENSUS_LABEL);
+        }
+
+
+        @Override
+        public List<String> getRequiredVariables(String domain)
+        {
+            return List.of();
+        }
+
+
+        @Override
+        public List<String> getExpectedVariables(String domain)
+        {
+            return List.of();
+        }
+
+
+        @Override
+        public List<String> getColumnOrder(String domain)
+        {
+            return List.of();
+        }
+
+
+        @Override
+        public boolean isDomainCustom(String domain)
+        {
+            return false;
+        }
+
+
+        @Override
+        public List<String> getCodelistTerms(String codelistCode)
+        {
+            return List.of();
+        }
+
+
+        @Override
+        public Map<String, String> getVariableMetadata(String domain, String variable)
+        {
+            return Map.of();
+        }
+
+
+        @Override
+        public List<Map<String, String>> getDomainVariables(String domain)
+        {
+            return List.of();
+        }
+
+
+        @Override
+        public Map<String, String> getDatasetMetadata(String domain)
+        {
+            return Map.of();
+        }
+
+
+        @Override
+        public Optional<Boolean> isCodelistExtensible(String codelistName)
+        {
+            return Optional.empty();
+        }
+
+
+        @Override
+        public String getStandard()
+        {
+            return "";
+        }
+    };
 
     /**
      * The leaf's verdict with its one column {@code x} absent, after its polarity: TRUE (it fires
@@ -924,6 +1019,19 @@ final class AbsentTrueLeafDetector
             Set<String> numeric = new HashSet<>(ctx.getNumericExpectedColumns());
             numeric.add(STAND_IN);
             c = ctx.toBuilder().numericExpectedColumns(numeric).build();
+        }
+        if (c.getLibraryProvider() == null
+                && ExpressionPrinter.print(e).contains(ModelQualifierLabel.NAME + "("))
+        {
+            // ⭐ A leaf reading model_qualifier_label (COREJ-SDTM-3417, the first corpus reader of
+            // G-400; meta PLAN-corej-sdtm-thin-domain-increment, T2 round 1 M1) needs a CDISC
+            // Library answer, which the census context does not carry. CENSUS_LABELS answers every
+            // fragment with one fixed label, the shape of a served model, so the absent arm decides
+            // like any other comparison (FATEST != model_qualifier_label(FATESTCD) with FATEST
+            // absent reads "" - FATEST is character, D76 - and "" != "label" is TRUE). Scoped to
+            // this function only: any other library call still meets no provider and fails the
+            // census loudly, never a silent UNKNOWN.
+            c = c.toBuilder().libraryProvider(CENSUS_LABELS).build();
         }
         BroadcastFold.Verdict v = BroadcastFold.fold(e, c, false);
         if (!leaf.negated() || v == BroadcastFold.Verdict.UNKNOWN)

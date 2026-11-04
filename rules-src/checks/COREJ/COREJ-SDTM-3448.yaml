@@ -1,0 +1,76 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3448"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when PPRFTDTC is populated and equals none of the PCRFTDTC\
+  \ values of the subject's PC records."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "PP"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "PPRFTDTC"
+    - "PC.USUBJID"
+    - "PC.PCRFTDTC"
+  Datasets:
+  - "PC"
+Bindings:
+- name: "$pc_rftdtc"
+  expression: "distinct(PCRFTDTC, domain=\"PC\", group=[USUBJID], filter=(not empty(PCRFTDTC)))"
+Check:
+  expression: >-
+    not empty(PPRFTDTC) and count($pc_rftdtc) > 0 and PPRFTDTC not in $pc_rftdtc
+Outcome:
+  Message: "PPRFTDTC matches no PCRFTDTC of the subject's PC records; the values in\
+    \ PPRFTDTC should be the same as that in PCRFTDTC for the related records."
+Source:
+  Class: "Findings"
+  Domain: "PP"
+  Variable: "PPRFTDTC"
+  Plain_Text: "Where PPRFTDTC is populated and the subject has PC records with PCRFTDTC,\
+    \ PPRFTDTC is one of those reference date/times."
+  Severity: "Warning"
+  Rationale: "PPRFTDTC is the reference time point of the PC records a parameter was\
+    \ calculated from; one that no PC record of the subject carries points at no profile.\
+    \ A subject whose PC records carry no PCRFTDTC is not judged. The analyte arm\
+    \ (PPCAT against PCTEST at the same reference) is COREJ-SDTM-1199; the dataset\
+    \ arm (PC absent) is COREJ-SDTM-2201. The lookup reads populated PCRFTDTC values\
+    \ only, so a subject whose PC records leave PCRFTDTC blank has an empty set and\
+    \ the count(…) > 0 conjunct keeps it silent. Roles: PPRFTDTC the SUBJECT, USUBJID\
+    \ the KEY, both gated (2-2); PC.USUBJID and PC.PCRFTDTC the OPERAND set, gated\
+    \ with Datasets: [PC] (2-2, the COREJ-SDTM-2500 / 2502 form: a PC without PCRFTDTC\
+    \ gives the rule nothing to compare)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3448"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3448"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3448"
+        Version: "1"
+      Version: "1.0"

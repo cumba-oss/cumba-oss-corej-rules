@@ -1,0 +1,62 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3264"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when CPSBMRKS, CPCELSTA or CPCSMRKS is populated and\
+  \ CPTEST does not contain \"Sub\"."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CP"
+Requirements:
+  Variables:
+    All:
+    - "CPTEST"
+Check:
+  expression: >-
+    (not empty(CPSBMRKS) or not empty(CPCELSTA) or not empty(CPCSMRKS)) and not
+    contains(upper(CPTEST), "SUB")
+Outcome:
+  Message: "CPSBMRKS, CPCELSTA or CPCSMRKS is populated but CPTEST does not carry\
+    \ the \"Sub\" suffix; when any of them is populated, CPTEST must be the test name\
+    \ variant with the \"Sub\" suffix, denoting a subpopulation of the cell type named\
+    \ in CPTEST."
+Source:
+  Class: "Findings"
+  Domain: "CP"
+  Variable: "CPTEST"
+  Plain_Text: "Where any of CPSBMRKS, CPCELSTA or CPCSMRKS is populated, CPTEST contains\
+    \ the \"Sub\" suffix."
+  Severity: "Error"
+  Rationale: "A subpopulation reported under the parent population's name reads as\
+    \ the whole population. The CPTEST cell says the same (p. 200:57–62: the three\
+    \ variables \"are additionally populated and the value in CPTEST is suffixed with\
+    \ \"Sub\"\"). The test is the IG's word containing: a ratio test carries the suffix\
+    \ on its numerator cell (Example 2 Lym Sub/Lym), so the name is not anchored at\
+    \ its end (Q140); the token is spelled \"SUB\", as in COREJ-SDTM-3265. The suffix\
+    \ is tested case-blind (upper), so a CT spelling difference in case is not reported\
+    \ here. Roles: CPTEST the SUBJECT (Req), gated (2-1′: an absent CPTEST is reported\
+    \ by the Req-presence rule COREJ-SDTM-0023; ungated, its absence made not contains(upper(CPTEST),\
+    \ \"SUB\") true on every record with a marker string); CPSBMRKS, CPCELSTA, CPCSMRKS\
+    \ alternative TRIGGERs, each read by a positive leaf (an absent column populates\
+    \ nothing, so its arm is false; no gate needed, verdict 2-2). Assumption 5 is\
+    \ read as governing the quantitative single-marker expression form of Assumption\
+    \ 6 b as well: the Example 5 narrative (p. 214:164–165) places row 3 under that\
+    \ guidance, which sets the CPTEST / CPMRKSTR form and not the \"Sub\" obligation,\
+    \ and Example 6 shows the conforming encoding of expression tests on a subpopulation\
+    \ (cell-state columns blank, the population in CPMRKSTR / CPSPTSTD), so the reading\
+    \ is not stricter than the IG."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3264"
+        Version: "1"
+      Version: "1.0"

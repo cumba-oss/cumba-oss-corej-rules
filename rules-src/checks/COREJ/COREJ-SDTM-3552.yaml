@@ -1,0 +1,107 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3552"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when the subject follows the planned sequence of elements\
+  \ of the planned arm and EPOCH differs from the TA EPOCH at the record's TAETORD."
+Severity: "Warning"
+Executability: "Partially Executable"
+Scope:
+  Domains:
+    Include:
+    - "SE"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "SESTDTC"
+    - "ETCD"
+    - "TAETORD"
+    - "EPOCH"
+    - "DM.ARMCD"
+    - "TA.ARMCD"
+    - "TA.TAETORD"
+    - "TA.ETCD"
+    - "TA.EPOCH"
+    All_Or_None:
+    - - "USUBJID"
+      - "DM.USUBJID"
+  Datasets:
+  - "DM"
+  - "TA"
+Match_Datasets:
+- Name: "DM"
+  Keys:
+  - "USUBJID"
+Bindings:
+- name: "$ta_etcd"
+  expression: "distinct([ARMCD, TAETORD, ETCD], domain=\"TA\")"
+- name: "$ta_epoch"
+  expression: "distinct([ARMCD, TAETORD, EPOCH], domain=\"TA\")"
+- name: "$n_se"
+  expression: "record_count(group=[USUBJID])"
+- name: "$n_ord"
+  expression: "record_count(group=[USUBJID], filter=(not empty(TAETORD)))"
+- name: "$max_ord"
+  expression: "max(TAETORD, group=[USUBJID])"
+- name: "$ord"
+  expression: "sequence(TAETORD, group=[USUBJID], by=[asc(SESTDTC)])"
+Check:
+  expression: >-
+    not empty(TAETORD) and not empty(EPOCH) and not empty(DM.ARMCD) and $n_ord == $n_se and $max_ord
+    == $n_se and is_increasing($ord) and tuple(DM.ARMCD, TAETORD, ETCD) in $ta_etcd and
+    tuple(DM.ARMCD, TAETORD, EPOCH) not in $ta_epoch
+Outcome:
+  Message: "EPOCH differs from the epoch Trial Arms gives this planned position of\
+    \ the subject's arm, and the subject follows the planned sequence of elements;\
+    \ for such subjects EPOCH in SE matches TA."
+Source:
+  Class: "Special-Purpose"
+  Domain: "SE"
+  Variable: "EPOCH"
+  Plain_Text: "For a subject who follows the planned sequence of elements of the planned\
+    \ arm (DM.ARMCD) — every SE record of the subject carries TAETORD, the TAETORD\
+    \ values run 1, 2, … in chronological (SESTDTC) order, and the record's ETCD is\
+    \ the element TA places at its TAETORD — a populated EPOCH is the epoch TA gives\
+    \ that position."
+  Severity: "Warning"
+  Rationale: "The assumption ties SE EPOCH to TA only for subjects who follow the\
+    \ planned sequence and leaves every other case to the sponsor, so the rule judges\
+    \ a record only when its subject follows the plan: no element of the subject is\
+    \ unplanned or out of place (TAETORD populated on every record), the planned orders\
+    \ ascend in the chronological order SESTDTC gives, from 1 without a gap (a subject\
+    \ who stopped early still follows the plan), and the record's element is TA's\
+    \ element at its position. A subject who passed through the planned elements in\
+    \ another order (SE Example 1, subject 790) is the sponsor's case and is silent.\
+    \ Roles: EPOCH the SUBJECT and TAETORD the KEY, both gated (2-2); SESTDTC, ETCD\
+    \ OPERANDs of the per-subject gate, gated; DM.ARMCD the arm key through the join;\
+    \ TA.* OPERANDs."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3552"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3552"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3552"
+        Version: "1"
+      Version: "1.0"

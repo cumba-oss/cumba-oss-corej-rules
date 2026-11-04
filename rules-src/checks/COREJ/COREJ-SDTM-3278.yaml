@@ -1,0 +1,50 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3278"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when CPDRVFL is 'Y' and CPCOLSRT is populated."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "CP"
+Requirements:
+  Variables:
+    All:
+    - "CPCOLSRT"
+    - "CPDRVFL:C"
+Check:
+  expression: >-
+    CPDRVFL == "Y" and not empty(CPCOLSRT)
+Outcome:
+  Message: "This record is flagged derived (CPDRVFL = 'Y') and carries a summary result\
+    \ type in CPCOLSRT; a summary result derived using individual source data records\
+    \ should be represented in ADaM, and CPCOLSRT indicates the type of a collected\
+    \ summary result."
+Source:
+  Class: "Findings"
+  Domain: "CP"
+  Variable: "CPCOLSRT"
+  Plain_Text: "A CP record flagged derived (CPDRVFL = \"Y\") does not carry CPCOLSRT:\
+    \ a summary result derived from individual source records belongs in ADaM, and\
+    \ CPCOLSRT types collected summary results."
+  Severity: "Warning"
+  Rationale: "The CPCOLSRT cell admits collected summaries (CRF, external vendor)\
+    \ to SDTM and sends derived ones to ADaM. A record that says both derived (CPDRVFL)\
+    \ and summary (CPCOLSRT) is the derived summary the cell sends away. Roles: CPDRVFL\
+    \ the TRIGGER and CPCOLSRT the SUBJECT, both read by positive leaves and gated\
+    \ (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3278"
+        Version: "1"
+      Version: "1.0"

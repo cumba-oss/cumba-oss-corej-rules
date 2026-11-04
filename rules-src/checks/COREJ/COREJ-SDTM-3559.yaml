@@ -1,0 +1,66 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3559"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when SVSTDTC or SVENDTC is empty or absent on an SV record\
+  \ whose SVOCCUR is not 'N'."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SV"
+Check:
+  expression: >-
+    (empty(SVSTDTC) or empty(SVENDTC)) and SVOCCUR != "N"
+Outcome:
+  Message: "SVSTDTC or SVENDTC is empty on a visit that is not recorded as not occurred\
+    \ (SVOCCUR = 'N'); the date/times of a visit must be included in the SV table."
+  Message_Folded: "SVSTDTC or SVENDTC absent or not populated in any record of the\
+    \ dataset, and at least one record meets the rest of the condition: SVSTDTC or\
+    \ SVENDTC is empty on a visit that is not recorded as not occurred (SVOCCUR =\
+    \ 'N'); the date/times of a visit must be included in the SV table."
+  Keep_Row_Findings:
+  - "SVOCCUR"
+Source:
+  Class: "Special-Purpose"
+  Domain: "SV"
+  Variable: "SVSTDTC, SVENDTC"
+  Plain_Text: "SVSTDTC and SVENDTC are populated on every SV record, except a planned\
+    \ visit that did not occur (SVOCCUR = \"N\")."
+  Severity: "Error"
+  Rationale: "The assumption makes the date/times of every visit part of SV; a record\
+    \ of a visit without them does not say when the visit was. 3.4 adds records for\
+    \ planned visits that did not occur (SVOCCUR = \"N\"), which have no date/times\
+    \ of their own (Assumption 16, Example 1 row 4), so that leaf exempts them; at\
+    \ 3.2 / 3.3 SV has no SVOCCUR and the exemption reads empty. Roles: SVSTDTC, SVENDTC\
+    \ the SUBJECTs, read ungated with Message folded (2-1; Core Exp); SVOCCUR the\
+    \ EXEMPTION (verdict 1, Keep row findings)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3559"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3559"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3559"
+        Version: "1"
+      Version: "1.0"

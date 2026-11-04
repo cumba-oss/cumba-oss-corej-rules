@@ -1,0 +1,77 @@
+#!RuleTest
+#test COREJ-SDTM-3422 expect=skipped domain=MS
+#note "IG-example stamp: scenarios/igex-bases/MS-3.3.body (sha256 7f8a840f42d9) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/igex-bases/MS-3.3.overrides.tsv): SDTMIG 3.3 MS example: Requirements.Variables.All MSSTRESN not in the example; the rule is withheld (computed by LANE-FIX-D/scripts/ms.py). Firing and silent cases are hand-written.
+# SDTMIG 3.3 §6.3.7.3 MB/MS Example 1 (mb.xpt p. 210:9, ms.xpt pp. 210:62-211:49, relrec.xpt p. 211:52) as printed; built by lane FIX-D 2026-11-03 (thin-domain increment A6 bases pass, Q119 (a), A6-R10: each MS example is its own study table with its own column set, the stamped base).
+#   The Exp columns MSAGENT, MSORRES, MSSTRESC are printed; VISITNUM (Exp) is printed by no MS example and is carried EMPTY (no synthetic value). As printed: the 3.3 table names the numeric-result column MSTRESN (not MSSTRESN), carried Char under that name; no MSSTRESN column (C-1040). RELREC as printed (USUBJID and IDVARVAL empty: a dataset-level relationship). BE, BS, SUPP--, RELSPEC and DI tables of the example are read by no MS rule and are left out.
+#library-ref standard=sdtmig version=3-3
+#runLevel Info
+dataset MS class="FINDINGS" label="Microbiology Susceptibility"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col NHOID type=Char
+col MSGRPID type=Char
+col MSSEQ type=Num
+col MSREFID type=Char
+col MSLNKID type=Char
+col MSTESTCD type=Char
+col MSTEST type=Char
+col MSAGENT type=Char
+col MSCONC type=Num
+col MSCONCU type=Char
+col MSORRES type=Char
+col MSORRESU type=Char
+col MSSTRESC type=Char
+col MSTRESN type=Char
+col MSSTRESU type=Char
+col MSNAM type=Char
+col MSMETHOD type=Char
+col MSDTC type=Char
+col VISITNUM type=Num
+---
+ABC | MS | ABC-001-002 | ENTEROCOCCUS FAECALIS | 1 | 1 | SPEC01 | 1 | MIC | Minimum Inhibitory Concentration | Sponsor Drug |  |  | 0.25 | ug/dL | 0.25 | 0.25 | ug/dL | CENTRAL LAB ABC | EPSILOMETER | 2005-06-19T08:00 | 
+ABC | MS | ABC-001-002 | ENTEROCOCCUS FAECALIS | 1 | 2 | SPEC01 | 1 | MICROSUS | Microbial Susceptibility | Sponsor Drug |  |  | SUSCEPTIBLE |  | SUSCEPTIBLE |  |  | CENTRAL LAB ABC | EPSILOMETER | 2005-06-19T08:00 | 
+ABC | MS | ABC-001-002 | ENTEROCOCCUS FAECALIS | 2 | 3 | SPEC01 | 1 | MIC | Minimum Inhibitory Concentration | Amoxicillin |  |  | 1 | ug/dL | 1 | 1 | ug/dL | CENTRAL LAB ABC | EPSILOMETER | 2005-06-19T08:00 | 
+ABC | MS | ABC-001-002 | ENTEROCOCCUS FAECALIS | 2 | 4 | SPEC01 | 1 | MICROSUS | Microbial Susceptibility | Amoxicillin |  |  | RESISTANT |  | RESISTANT |  |  | CENTRAL LAB ABC | EPSILOMETER | 2005-06-19T08:00 | 
+ABC | MS | ABC-001-002 | ENTEROCOCCUS FAECALIS |  | 5 | SPEC01 | 2 | MICROSUS | Microbial Susceptibility | Sponsor Drug | 0.5 | ug/dL | SUSCEPTIBLE |  | SUSCEPTIBLE |  |  | LOCAL LAB XYZ | MACRO BROTH DILUTION | 2005-06-19T08:00 | 
+ABC | MS | ABC-001-002 | ENTEROCOCCUS FAECALIS |  | 6 | SPEC01 | 2 | MICROSUS | Microbial Susceptibility | Amoxicillin | 0.5 | ug/dL | RESISTANT |  | RESISTANT |  |  | LOCAL LAB XYZ | MACRO BROTH DILUTION | 2005-06-19T08:00 | 
+ABC | MS | ABC-001-002 | ENTEROCOCCUS FAECALIS | 3 | 7 | SPEC01 | 2 | DIAZOINH | Diameter of the Zone of Inhibition | Sponsor Drug |  |  | 23 | mm | 23 | 23 | mm | LOCAL LAB XYZ | DISK DIFFUSION | 2005-06-26T08:00 | 
+ABC | MS | ABC-001-002 | ENTEROCOCCUS FAECALIS | 3 | 8 | SPEC01 | 2 | MICROSUS | Microbial Susceptibility | Sponsor Drug |  |  | SUSCEPTIBLE |  | SUSCEPTIBLE |  |  | LOCAL LAB XYZ | DISK DIFFUSION | 2005-06-26T08:00 | 
+ABC | MS | ABC-001-002 | ENTEROCOCCUS FAECALIS | 4 | 9 | SPEC01 | 2 | DIAZOINH | Diameter of the Zone of Inhibition | Amoxicillin |  |  | 25 | mm |  | 25 | mm | LOCAL LAB XYZ | DISK DIFFUSION | 2005-06-26T08:00 | 
+ABC | MS | ABC-001-002 | ENTEROCOCCUS FAECALIS | 4 | 10 | SPEC01 | 2 | MICROSUS | Microbial Susceptibility | Amoxicillin |  |  | RESISTANT |  | RESISTANT |  |  | LOCAL LAB XYZ | DISK DIFFUSION | 2005-06-26T08:00 | 
+---
+dataset MB class="FINDINGS" label="Microbiology Specimen"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col MBSEQ type=Num
+col MBLNKID type=Char
+col MBREFID type=Char
+col MBTESTCD type=Char
+col MBTEST type=Char
+col MBORRES type=Char
+col MBSTRESC type=Char
+col MBNAM type=Char
+col MBSPEC type=Char
+col MBLOC type=Char
+col MBMETHOD type=Char
+col VISITNUM type=Num
+col VISIT type=Char
+col MBDTC type=Char
+---
+ABC | MB | ABC-001-002 | 1 | 1 | SPEC01 | MCORGIDN | Microbial Organism Identification | ENTEROCOCCUS FAECALIS | ENTEROCOCCUS FAECALIS | CENTRAL LAB ABC | FLUID | SKIN | MICROBIAL CULTURE, SOLID | 1 | VISIT 1 | 2005-07-21T08:00
+ABC | MB | ABC-001-002 | 2 | 2 | SPEC01 | MCORGIDN | Microbial Organism Identification | ENTEROCOCCUS FAECALIS | ENTEROCOCCUS FAECALIS | LOCAL LAB XYZ | FLUID | SKIN | MICROBIAL CULTURE, SOLID | 1 | VISIT 1 | 2005-07-21T08:00
+---
+dataset RELREC class="RELATIONSHIP" label="Related Records"
+col STUDYID type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col IDVAR type=Char
+col IDVARVAL type=Char
+col RELTYPE type=Char
+col RELID type=Char
+---
+ABC | MB |  | MBLNKID |  | ONE | A
+ABC | MS |  | MSLNKID |  | MANY | A
+---

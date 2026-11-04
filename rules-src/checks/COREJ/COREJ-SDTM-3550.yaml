@@ -1,0 +1,72 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3550"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ELEMENT is populated, TE defines the element of\
+  \ the record's ETCD, and ELEMENT differs from the TE ELEMENT of that ETCD."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SE"
+Requirements:
+  Variables:
+    All:
+    - "ETCD"
+    - "ELEMENT"
+    - "TE.ETCD"
+    - "TE.ELEMENT"
+  Datasets:
+  - "TE"
+Bindings:
+- name: "$te_element"
+  expression: "distinct(ELEMENT, domain=\"TE\", group=[{left: ETCD, right: ETCD}])"
+Check:
+  expression: >-
+    not empty(ELEMENT) and count($te_element) > 0 and ELEMENT not in $te_element
+Outcome:
+  Message: "ELEMENT differs from the name Trial Elements (TE) gives the element of\
+    \ this ETCD; ELEMENT is the name of the element, and TE defines the terms SE references."
+Source:
+  Class: "Special-Purpose"
+  Domain: "SE"
+  Variable: "ELEMENT"
+  Plain_Text: "Where ELEMENT is populated and TE defines the element coded by ETCD,\
+    \ ELEMENT is the name TE gives that element."
+  Severity: "Error"
+  Rationale: "SE names the element a subject passed through; TE defines each element\
+    \ once, with its code and its name, and SE references those terms. A populated\
+    \ SE ELEMENT that is not the TE name of the element its ETCD codes names a different\
+    \ element than the code. An ETCD TE does not define (or UNPLAN) is COREJ-SDTM-2002's\
+    \ / 2004's, so the rule reads only codes TE defines. The pairing inside one dataset\
+    \ is COREJ-SDTM-2000. Roles: ELEMENT the SUBJECT, read by a positive leaf and\
+    \ gated (2-2); ETCD the KEY; TE.ETCD, TE.ELEMENT OPERANDs of the lookup."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3550"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3550"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3550"
+        Version: "1"
+      Version: "1.0"

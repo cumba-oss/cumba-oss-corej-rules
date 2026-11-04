@@ -1,0 +1,47 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3461"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --OBJ is \"OTHER\"."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS ABOUT"
+Requirements:
+  Variables:
+    All:
+    - "--OBJ"
+Check:
+  expression: >-
+    upper(--OBJ) == "OTHER"
+Outcome:
+  Message: "--OBJ is \"OTHER\"; when the event or intervention is collected in an\
+    \ \"Other, specify\" field, --OBJ holds the parent's term, the coded value or\
+    \ the specified value, not the placeholder."
+Source:
+  Class: "FINDINGS ABOUT"
+  Domain: "ALL"
+  Variable: "--OBJ"
+  Plain_Text: "--OBJ holds the name of the event or intervention the finding is about,\
+    \ never the placeholder \"OTHER\"."
+  Severity: "Error"
+  Rationale: "The --OBJ sibling of COREJ-SDTM-2189 / 2190 (--TRT / --TERM): the section's\
+    \ decision tree (Decision Tree for Populating --OBJ, the figure on p. 34) sends\
+    \ --OBJ to the parent's --DECOD, the parent's topic value, the coded value or\
+    \ the verbatim specified value, each a name of the event or intervention; none\
+    \ of its branches yields the CRF placeholder. SDTMIG 3.2 and 3.3 carry no --OBJ\
+    \ \"Specify\" text, so no leg there. Roles: --OBJ the SUBJECT, gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3461"
+        Version: "1"
+      Version: "1.0"

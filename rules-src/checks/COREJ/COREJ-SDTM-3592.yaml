@@ -1,0 +1,69 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3592"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when TIVERS is empty on a TI record and another TI record\
+  \ has TIVERS populated."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TI"
+Requirements:
+  Variables:
+    All:
+    - "TIVERS"
+Bindings:
+- name: "$n_tivers"
+  expression: "record_count(filter=(not empty(TIVERS)))"
+Check:
+  expression: >-
+    empty(TIVERS) and $n_tivers > 0
+Outcome:
+  Message: "TIVERS is empty on this TI record although other TI records carry a criteria\
+    \ version; with amended criteria each complete set is in TI and TIVERS distinguishes\
+    \ the versions."
+  Message_Folded: "TIVERS not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: TIVERS is empty on this TI record\
+    \ although other TI records carry a criteria version; with amended criteria each\
+    \ complete set is in TI and TIVERS distinguishes the versions."
+Source:
+  Class: "Trial Design"
+  Domain: "TI"
+  Variable: "TIVERS"
+  Plain_Text: "Where any TI record carries TIVERS, every TI record does."
+  Severity: "Error"
+  Rationale: "With more than one version every record belongs to a complete set, and\
+    \ TIVERS is what distinguishes the sets; a record without TIVERS in a versioned\
+    \ TI belongs to no set. With one version TIVERS may be omitted for all records\
+    \ (the TIVERS cell). Roles: TIVERS the SUBJECT, gated (an absent TIVERS is the\
+    \ one-version structure); the record count of populated TIVERS the condition."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3592"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3592"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3592"
+        Version: "1"
+      Version: "1.0"

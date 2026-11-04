@@ -1,0 +1,62 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3726"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when NHOID is populated on a record of a dataset other\
+  \ than OI and the OI dataset carries no record with that NHOID."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Exclude:
+    - "OI"
+Requirements:
+  Variables:
+    All:
+    - "NHOID"
+    - "OI.NHOID"
+  Datasets:
+  - "OI"
+Bindings:
+- name: "$oi_nhoid"
+  expression: "distinct(NHOID, domain=\"OI\")"
+Check:
+  expression: >-
+    not empty(NHOID) and NHOID not in $oi_nhoid
+Outcome:
+  Message: "NHOID names no non-host organism of the OI dataset; NHOID is the study-specific\
+    \ identifier OI establishes, through which the organism's identity is determined\
+    \ by merging on NHOID."
+Source:
+  Domain: "ALL except OI"
+  Variable: "NHOID"
+  Plain_Text: "A populated NHOID in a dataset other than OI is an NHOID value of the\
+    \ OI dataset."
+  Severity: "Warning"
+  Rationale: "OI is a study reference: it establishes the study-specific identifiers\
+    \ that tabulated data use, and NHOID in another dataset is read by merging with\
+    \ OI. An identifier OI does not carry merges with nothing. The shape of the SPDEVID\
+    \ / DI rule COREJ-SDTM-0078. The presence arm (NHOID populated, no OI) is COREJ-SDTM-3727.\
+    \ Roles: NHOID the SUBJECT, OI.NHOID the OPERAND through the read; both gated\
+    \ (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3726"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3726"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,42 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3735"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when LEVEL is populated with a value that is not an integer\
+  \ of at least 1."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RELSPEC"
+Requirements:
+  Variables:
+    All:
+    - "LEVEL:N"
+Check:
+  expression: >-
+    not empty(LEVEL) and (not is_integer(LEVEL) or LEVEL < 1)
+Outcome:
+  Message: "LEVEL is not a positive integer; LEVEL is the generation number of the\
+    \ sample, with the collected sample as the first generation."
+Source:
+  Class: "Relationship"
+  Domain: "RELSPEC"
+  Variable: "LEVEL"
+  Plain_Text: "LEVEL is a positive integer."
+  Severity: "Error"
+  Rationale: "A generation number counts from 1, the collected sample. Roles: LEVEL\
+    \ the SUBJECT, read by positive leaves and gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3735"
+        Version: "1"
+      Version: "1.0"

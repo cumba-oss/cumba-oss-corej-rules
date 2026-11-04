@@ -1,0 +1,52 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3275"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when CPORRES is empty or absent on a CP record whose\
+  \ CPSTAT is not 'NOT DONE' and whose CPDRVFL is not 'Y'."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CP"
+Check:
+  expression: >-
+    empty(CPORRES) and CPSTAT != "NOT DONE" and CPDRVFL != "Y"
+Outcome:
+  Message: "CPORRES is empty on a record whose CPSTAT is not 'NOT DONE' and whose\
+    \ CPDRVFL is not 'Y'; CPORRES should always be populated, except when CPSTAT is\
+    \ 'NOT DONE' or the record is derived."
+  Message_Folded: "CPORRES absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: CPORRES is empty on a record\
+    \ whose CPSTAT is not 'NOT DONE' and whose CPDRVFL is not 'Y'; CPORRES should\
+    \ always be populated, except when CPSTAT is 'NOT DONE' or the record is derived."
+  Keep_Row_Findings:
+  - "CPSTAT"
+  - "CPDRVFL"
+Source:
+  Class: "Findings"
+  Domain: "CP"
+  Variable: "CPORRES"
+  Plain_Text: "CPORRES is populated unless CPSTAT = \"NOT DONE\" or the record is\
+    \ derived (CPDRVFL = \"Y\")."
+  Severity: "Warning"
+  Rationale: "The general sentence names the only two licensed reasons for an empty\
+    \ result. The per-domain shape of EG COREJ-SDTM-0853 (TH-D5; no general entry\
+    \ carries it). CP's own CPDRVFL cell states the derived-record exemption for CPORRES.\
+    \ Roles: CPORRES the SUBJECT, read ungated with Message folded (2-1; Core Exp);\
+    \ CPSTAT and CPDRVFL EXEMPTIONS (verdict 1, Keep row findings; an absent CPDRVFL\
+    \ means no derived record)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3275"
+        Version: "1"
+      Version: "1.0"

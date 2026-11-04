@@ -1,0 +1,55 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3724"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable of the SM dataset is not one of the variables\
+  \ of the SM specification table."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SM"
+Check:
+  expression: >-
+    upper(varname()) not in ["STUDYID", "DOMAIN", "USUBJID", "SMSEQ", "MIDS", "MIDSTYPE", "SMSTDTC",
+    "SMENDTC", "SMSTDY", "SMENDY"]
+Outcome:
+  Message: "This variable is not a variable of the SM specification table (STUDYID,\
+    \ DOMAIN, USUBJID, SMSEQ, MIDS, MIDSTYPE, SMSTDTC, SMENDTC, SMSTDY, SMENDY); SM\
+    \ carries no other variables."
+Source:
+  Class: "Special-Purpose"
+  Domain: "SM"
+  Variable: "every variable of the dataset"
+  Plain_Text: "The SM dataset carries only STUDYID, DOMAIN, USUBJID, SMSEQ, MIDS,\
+    \ MIDSTYPE, SMSTDTC, SMENDTC, SMSTDY, SMENDY."
+  Severity: "Error"
+  Rationale: "A special-purpose dataset takes no sponsor variable (the model allows\
+    \ no new variable) and no further Timing variable unless its assumptions say so;\
+    \ SM's assumptions add none. A2-D3: the general COREJ-SDTM-1522 reaches only the\
+    \ three general observation classes. The list is the specification table ∪ the\
+    \ variables its assumptions admit (none) ∪ the dataset's own identifier allowance\
+    \ (none), identical at every bound version; as a literal it needs no Library roster.\
+    \ One finding per extra variable. Roles: the variable cursor (each column) the\
+    \ SUBJECT."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3724"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3724"
+        Version: "1"
+      Version: "1.0"

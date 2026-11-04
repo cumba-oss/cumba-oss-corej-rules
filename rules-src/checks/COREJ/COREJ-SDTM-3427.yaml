@@ -1,0 +1,55 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3427"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MSCONCU is populated and MSCONC is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MS"
+Requirements:
+  Variables:
+    All:
+    - "MSCONCU"
+Check:
+  expression: >-
+    not empty(MSCONCU) and empty(MSCONC)
+Outcome:
+  Message: "MSCONC is empty although MSCONCU is populated; MSCONCU is the unit of\
+    \ the agent concentration listed in MSCONC."
+  Message_Folded: "MSCONC absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: MSCONC is empty although\
+    \ MSCONCU is populated; MSCONCU is the unit of the agent concentration listed\
+    \ in MSCONC."
+Source:
+  Class: "Findings"
+  Domain: "MS"
+  Variable: "MSCONC"
+  Plain_Text: "Where MSCONCU is populated, MSCONC is populated."
+  Severity: "Error"
+  Rationale: "A unit with no concentration is the unit of nothing (the gap's RS COREJ-SDTM-2525\
+    \ shape, for the agent concentration). The other direction (a concentration without\
+    \ its unit) is not stated by any MS cell or assumption. Roles: MSCONC the SUBJECT,\
+    \ read ungated with Message folded (2-1; Core Perm); MSCONCU the TRIGGER, gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3427"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3427"
+        Version: "1"
+      Version: "1.0"

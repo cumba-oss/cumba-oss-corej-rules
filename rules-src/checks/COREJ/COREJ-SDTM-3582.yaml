@@ -1,0 +1,69 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3582"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when VISITDY is populated on a record whose VISITNUM\
+  \ is not a planned visit of Trial Visits."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Exclude:
+    - "TV"
+    - "SV"
+Requirements:
+  Variables:
+    All:
+    - "VISITNUM"
+    - "VISITDY"
+    - "TV.VISITNUM"
+  Datasets:
+  - "TV"
+Bindings:
+- name: "$tv_visitnum"
+  expression: "distinct(VISITNUM, domain=\"TV\")"
+Check:
+  expression: >-
+    not empty(VISITDY) and not empty(VISITNUM) and VISITNUM not in $tv_visitnum
+Outcome:
+  Message: "VISITDY is populated on a record of an unplanned visit (its VISITNUM is\
+    \ not in TV); VISITDY must not be populated for unplanned visits."
+Source:
+  Domain: "ALL except TV, SV"
+  Variable: "VISITDY"
+  Plain_Text: "Where VISITNUM is populated and is not a VISITNUM of TV, VISITDY is\
+    \ empty."
+  Severity: "Error"
+  Rationale: "TV Assumption 6 identifies an unplanned visit by a VISITNUM TV does\
+    \ not hold, and the general visit text forbids VISITDY on it. SV carries its own\
+    \ entries (COREJ-SDTM-2028 / 2036) and is excluded; TV defines the planned visits\
+    \ and is excluded. Roles: VISITDY the SUBJECT and VISITNUM the KEY, both read\
+    \ by positive leaves and gated (2-2); TV.VISITNUM the OPERAND."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3582"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3582"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3582"
+        Version: "1"
+      Version: "1.0"

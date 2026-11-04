@@ -1,0 +1,66 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3403"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when two records of the FA domain, in the same or in\
+  \ different split datasets, share USUBJID and FASEQ."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "FA"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "FASEQ"
+Bindings:
+- name: "$fa_seq_n"
+  expression: "record_count(domain=\"FA\", group=[USUBJID, FASEQ])"
+Check:
+  expression: >-
+    not empty(USUBJID) and not empty(FASEQ) and $fa_seq_n > 1
+Outcome:
+  Message: "FASEQ is not unique within USUBJID across the datasets of the split FA\
+    \ domain; FASEQ must be unique within USUBJID for all records across the split\
+    \ datasets."
+Source:
+  Class: "Findings About"
+  Domain: "FA"
+  Variable: "FASEQ"
+  Plain_Text: "Within USUBJID, no two records of the FA domain share FASEQ, counting\
+    \ every dataset the FA domain is split into (FACE, FAMH, …)."
+  Severity: "Error"
+  Rationale: "The general COREJ-SDTM-1501 reads one dataset at a time, so two split\
+    \ FA datasets that reuse a sequence number pass it; record_count(domain=\"FA\"\
+    , …) reads the split domain whole. Within one dataset this rule and 1501 report\
+    \ the same pair. Roles: FASEQ the SUBJECT and USUBJID the KEY, both gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3403"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3403"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3403"
+        Version: "1"
+      Version: "1.0"

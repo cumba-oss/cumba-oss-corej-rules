@@ -1,0 +1,32 @@
+#!RuleTest
+#test COREJ-SDTM-3448 expect=noViolation domain=PP
+#note "T-FND 2026-11-03: silent reference in pc (SDTMIG 3.4 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 0
+dataset PP class="FINDINGS" label="Pharmacokinetics Parameters"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col PPSEQ type=Num
+col PPTESTCD type=Char
+col PPTEST type=Char
+col PPCAT type=Char
+col PPORRES type=Char
+col PPRFTDTC type=Char
+---
+S1 | PP | S1-01 | 1 | CMAX | Max Conc | DRUG A | 44.5 | 2001-02-01T08:00
+S1 | PP | S1-01 | 2 | CMAX | Max Conc | DRUG A | 46.0 | 2001-02-11T08:00
+---
+dataset PC class="FINDINGS" label="Pharmacokinetics Concentrations"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col PCSEQ type=Num
+col PCTESTCD type=Char
+col PCTEST type=Char
+col PCRFTDTC type=Char
+---
+S1 | PC | S1-01 | 1 | DRUGA | Drug A | 2001-02-01T08:00
+S1 | PC | S1-01 | 2 | DRUGA | Drug A | 2001-02-11T08:00
+---

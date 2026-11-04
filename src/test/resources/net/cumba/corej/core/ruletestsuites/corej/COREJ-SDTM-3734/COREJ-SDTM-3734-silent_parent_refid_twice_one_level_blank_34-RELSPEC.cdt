@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SDTM-3734 expect=noViolation domain=RELSPEC
+#note "FIX-C 2026-11-04: REFID SPC-001 names two records of the subject, one with LEVEL 1 and one with LEVEL blank: the parent of SPC-001-A is not one record, so its generation is undetermined and SPC-001-A (LEVEL 3) is not judged (SDTMIG 3.4 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 0
+dataset RELSPEC label="Related Specimens"
+col STUDYID type=Char
+col USUBJID type=Char
+col REFID type=Char
+col SPEC type=Char
+col PARENT type=Char
+col LEVEL type=Num
+---
+S1 | S1-01 | SPC-001 | TISSUE |  | 1
+S1 | S1-01 | SPC-001 | TISSUE |  | 
+S1 | S1-01 | SPC-001-A | DNA | SPC-001 | 3
+---

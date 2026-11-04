@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-3464 expect=violation domain=RELREC
+#note "FIX-A 2026-11-03: relationship R1 links MS by MSGRPID to MB (row 2); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-3
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset RELREC class="RELATIONSHIP" label="Related Records"
+col STUDYID type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col IDVAR type=Char
+col IDVARVAL type=Char
+col RELTYPE type=Char
+col RELID type=Char
+---
+S1 | MB | S1-01 | MBGRPID | 1 |  | R1
+S1 | MS | S1-01 | MSGRPID | 1 |  | R1
+---

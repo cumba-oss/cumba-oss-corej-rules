@@ -1,0 +1,53 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3721"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when two SM records of the same subject carry the same\
+  \ MIDS."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SM"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "MIDS"
+Check:
+  expression: >-
+    not is_unique_set([USUBJID, MIDS])
+Outcome:
+  Message: "MIDS is not unique within the subject; SM holds one record per disease\
+    \ milestone per subject."
+Source:
+  Class: "Special-Purpose"
+  Domain: "SM"
+  Variable: "MIDS"
+  Plain_Text: "SM holds one record per disease milestone (MIDS) per subject."
+  Severity: "Error"
+  Rationale: "The dataset structure names its key: a disease milestone (MIDS, the\
+    \ topic) per subject. The structure-uniqueness shape of OI COREJ-SDTM-2282. SM\
+    \ Example 1 (both versions) carries DIAG, HYPO1, HYPO2 for subject 001 and DIAG\
+    \ for 002. Roles: MIDS the SUBJECT, USUBJID the KEY, both gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3721"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3721"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,64 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3588"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when TDANCVAR is not a valid ADaM variable name."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TD"
+Requirements:
+  Variables:
+    All:
+    - "TDANCVAR:C"
+Check:
+  expression: >-
+    not empty(TDANCVAR) and TDANCVAR !~ /^[A-Za-z][A-Za-z0-9_]{0,7}$/
+Outcome:
+  Message: "TDANCVAR is not a valid ADaM variable name; anchor date variable names\
+    \ should adhere to ADaM variable naming conventions (at most 8 characters, a letter\
+    \ first, then letters, underscores and numerals)."
+Source:
+  Class: "Trial Design"
+  Domain: "TD"
+  Variable: "TDANCVAR"
+  Plain_Text: "A populated TDANCVAR is an ADaM variable name: at most 8 characters,\
+    \ starting with a letter, of letters, underscores and numerals only."
+  Severity: "Warning"
+  Rationale: "TD names the convention and the ADaMIG states it (an accepted related\
+    \ document, Q144). The letters are matched in either case: the ADaM convention\
+    \ lists A–Z, and a lower-case name is a case question of the transport format,\
+    \ not of naming. The assumption's other sentence (each anchor variable exists\
+    \ in ADSL) reads an ADaM dataset, which an SDTM run does not load; the rule states\
+    \ the naming sentence only. Roles: TDANCVAR the SUBJECT, gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3588"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3588"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3588"
+        Version: "1"
+      Version: "1.0"

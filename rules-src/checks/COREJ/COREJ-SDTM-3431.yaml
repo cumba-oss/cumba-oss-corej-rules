@@ -1,0 +1,70 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3431"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an MS record belongs to a subject who has no record\
+  \ in MB."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "MS"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "MB.USUBJID"
+  Datasets:
+  - "MB"
+Bindings:
+- name: "$mb_subjects"
+  expression: "distinct(USUBJID, domain=\"MB\")"
+Check:
+  expression: >-
+    not empty(USUBJID) and USUBJID not in $mb_subjects
+Outcome:
+  Message: "The subject of this MS record has no MB record; MS represents susceptibility\
+    \ testing on the organisms identified in MB, one record per test per organism\
+    \ found in MB."
+Source:
+  Class: "Findings"
+  Domain: "MS"
+  Variable: "USUBJID"
+  Plain_Text: "The subject of every MS record has at least one MB record: an MS record\
+    \ is a susceptibility test on an organism found in MB."
+  Severity: "Error"
+  Rationale: "The structure line defines an MS record by an organism found in MB;\
+    \ a subject with MS records and no MB record has none. The dataset-level twin\
+    \ (MB absent altogether) is COREJ-SDTM-2064. Roles: USUBJID the KEY, gated (2-2);\
+    \ MB.USUBJID the OPERAND set, read through the lookup and gated with Datasets:\
+    \ [MB] (2-2, the COREJ-SDTM-2500 / 2502 form: an MB without USUBJID names no subject,\
+    \ and ungated every MS record would be reported against it)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3431"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3431"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3431"
+        Version: "1"
+      Version: "1.0"

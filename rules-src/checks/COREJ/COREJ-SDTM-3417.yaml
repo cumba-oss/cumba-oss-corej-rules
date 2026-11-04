@@ -1,0 +1,73 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3417"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when FATESTCD (other than OCCUR) names an Events or\
+  \ Interventions qualifier and FATEST differs from that qualifier's label."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Overreporting"
+Scope:
+  Domains:
+    Include:
+    - "FA"
+Requirements:
+  Variables:
+    All:
+    - "FATESTCD:C"
+    - "FATEST"
+Check:
+  expression: >-
+    FATESTCD != "OCCUR" and not empty(model_qualifier_label(FATESTCD)) and FATEST !=
+    model_qualifier_label(FATESTCD)
+Outcome:
+  Message: "FATEST is not the label of the Events or Interventions qualifier that\
+    \ FATESTCD names; FATESTCD and FATEST should be the same as the variable name\
+    \ and variable label in the corresponding event or intervention domain."
+Source:
+  Class: "Findings About"
+  Domain: "FA"
+  Variable: "FATEST"
+  Plain_Text: "Where FA represents a finding about a part of the event or intervention\
+    \ and FATESTCD is the name (without prefix) of an Events or Interventions qualifier\
+    \ variable, FATEST is that variable's label; the occurrence test of a pre-specified\
+    \ event (FATESTCD = \"OCCUR\") is not judged."
+  Severity: "Warning"
+  Rationale: "The assumption pairs FATESTCD with the qualifier's name and FATEST with\
+    \ its label, and §6.4.3, to which it refers, names the qualifier by FATESTCD and\
+    \ prints each code beside its qualifier's label (SEV Severity/Intensity, TOXGR\
+    \ Toxicity Grade; 3.4 p. 364:25–28, 3.3 p. 331:43–46); a qualifier test carrying\
+    \ another label hides which qualifier it is. The assumption holds only where FA\
+    \ represents a finding about a part of the event or intervention; §6.4.1 also\
+    \ sends whole-event findings to FA (Criterion 2, and Criterion 3's answers about\
+    \ the occurrence of pre-specified events, 3.4 p. 362:33–34: \"All answers to probing\
+    \ questions about the occurrence of pre-specified adverse events can be stored\
+    \ in the FA domain.\"), so the condition is kept by its one decidable proxy: the\
+    \ occurrence test OCCUR, the form Criterion 3 records take, is excluded. model_qualifier_label(FATESTCD)\
+    \ answers the label of the Events / Interventions qualifier --<FATESTCD>, a MissingValue\
+    \ for a code that names no qualifier or whose two class labels differ (DECOD,\
+    \ LOC, MODIFY), and SKIPs where the library cannot serve the model; the not empty(…\
+    ) leaf is the existence half (a code that names no qualifier is silent). SDTMIG\
+    \ 3.2 states only the name half (\"the name of the variable should be used as\
+    \ the value of FATESTCD\", p. 280:39–40), never the label, so no 3.2 leg. Roles:\
+    \ FATEST the SUBJECT, FATESTCD the KEY; both gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3417"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3417"
+        Version: "1"
+      Version: "1.0"

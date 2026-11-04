@@ -1,0 +1,62 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3587"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the planned assessment interval minimum is longer\
+  \ than the planned interval or the maximum, or the planned interval is longer than\
+  \ the maximum."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TD"
+Check:
+  expression: >-
+    is_valid_duration(TDMINPAI) and is_valid_duration(TDTGTPAI) and duration(TDMINPAI) >
+    duration(TDTGTPAI) or is_valid_duration(TDTGTPAI) and is_valid_duration(TDMAXPAI) and
+    duration(TDTGTPAI) > duration(TDMAXPAI) or is_valid_duration(TDMINPAI) and
+    is_valid_duration(TDMAXPAI) and duration(TDMINPAI) > duration(TDMAXPAI)
+Outcome:
+  Message: "The planned assessment interval is outside its allowed range: TDMINPAI\
+    \ is the lower and TDMAXPAI the upper limit of the allowed range for the planned\
+    \ interval TDTGTPAI."
+Source:
+  Class: "Trial Design"
+  Domain: "TD"
+  Variable: "TDMINPAI, TDTGTPAI, TDMAXPAI"
+  Plain_Text: "Where the durations are valid, TDMINPAI ≤ TDTGTPAI ≤ TDMAXPAI (and\
+    \ TDMINPAI ≤ TDMAXPAI)."
+  Severity: "Error"
+  Rationale: "A lower limit of a range is not above its upper limit, and the planned\
+    \ interval lies within its allowed range. Durations are compared as durations,\
+    \ so P1M and P30D are compared by the engine's duration reading. Roles: the three\
+    \ columns alternative SUBJECTs, read by positive leaves (is_valid_duration)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3587"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3587"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3587"
+        Version: "1"
+      Version: "1.0"

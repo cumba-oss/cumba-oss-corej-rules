@@ -1,0 +1,62 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3590"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when TI records with the same IETESTCD do not all carry\
+  \ the same IETEST."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TI"
+Requirements:
+  Variables:
+    All:
+    - "IETEST"
+    - "IETESTCD"
+Check:
+  expression: >-
+    not empty(IETESTCD) and is_inconsistent_across_dataset(IETEST, keys=[IETESTCD])
+Outcome:
+  Message: "IETEST differs between TI records that share the same IETESTCD; IETESTCD\
+    \ is the short name of IETEST, and a changed criterion takes a new IETESTCD rather\
+    \ than a new version."
+Source:
+  Class: "Trial Design"
+  Domain: "TI"
+  Variable: "IETEST"
+  Plain_Text: "TI records that share IETESTCD carry the same IETEST."
+  Severity: "Error"
+  Rationale: "Across TIVERS too: Assumption 3 says individual criteria have no versions,\
+    \ so a criterion whose text changes between versions takes a new code (the 3.4\
+    \ example's INCL02A). The per-domain shape of EG COREJ-SDTM-0843. Roles: IETEST\
+    \ the SUBJECT, IETESTCD the KEY; both gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3590"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3590"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3590"
+        Version: "1"
+      Version: "1.0"

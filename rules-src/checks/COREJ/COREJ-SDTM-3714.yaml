@@ -1,0 +1,49 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3714"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when BEDTC is definitely later than BESTDTC on a BE record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "BE"
+Requirements:
+  Variables:
+    All:
+    - "BEDTC"
+    - "BESTDTC"
+Check:
+  expression: >-
+    not empty(BEDTC) and not empty(BESTDTC) and date(BEDTC) > date(BESTDTC)
+Outcome:
+  Message: "BEDTC is later than BESTDTC; BEDTC holds the date/time of collection of\
+    \ the specimen the event acts on, and an action on a specimen cannot start before\
+    \ the specimen was collected."
+Source:
+  Class: "Events"
+  Domain: "BE"
+  Variable: "BEDTC"
+  Plain_Text: "An action on a specimen does not start before the specimen was collected:\
+    \ BEDTC is not after BESTDTC."
+  Severity: "Error"
+  Rationale: "Every BE record is an action on an existing specimen, and BEDTC is that\
+    \ specimen's (or its parent's) collection date/time, so the action starts at or\
+    \ after it; the collection event itself starts at BEDTC (Examples 1 and 2, row\
+    \ 1). The engine's date() comparison reads a partial value as a range and fires\
+    \ only on a definite order (Example 1 prints BEDTC as a date and BESTDTC with\
+    \ a time on the same day: silent). Roles: BEDTC the SUBJECT and BESTDTC the OPERAND,\
+    \ both gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3714"
+        Version: "1"
+      Version: "1.0"

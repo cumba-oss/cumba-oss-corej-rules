@@ -1,0 +1,48 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3558"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when SVPRESP is 'Y' and SVOCCUR is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SV"
+Requirements:
+  Variables:
+    All:
+    - "SVPRESP:C"
+Check:
+  expression: >-
+    SVPRESP == "Y" and empty(SVOCCUR)
+Outcome:
+  Message: "SVOCCUR is empty on a planned visit (SVPRESP = 'Y'); for planned visits,\
+    \ SVOCCUR indicates whether the visit occurred."
+  Message_Folded: "SVOCCUR absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: SVOCCUR is empty on a planned\
+    \ visit (SVPRESP = 'Y'); for planned visits, SVOCCUR indicates whether the visit\
+    \ occurred."
+Source:
+  Class: "Special-Purpose"
+  Domain: "SV"
+  Variable: "SVOCCUR"
+  Plain_Text: "Where SVPRESP = \"Y\", SVOCCUR is populated."
+  Severity: "Error"
+  Rationale: "The planned-visit half of Assumption 4: SVOCCUR is the occurrence record\
+    \ of a planned visit, so a planned visit without it records nothing about whether\
+    \ it happened. The unplanned half (SVOCCUR empty) is COREJ-SDTM-2032. 3.2 / 3.3\
+    \ have no SVPRESP / SVOCCUR. Roles: SVOCCUR the SUBJECT, read ungated with Message\
+    \ folded (2-1; Core Exp); SVPRESP the TRIGGER, gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3558"
+        Version: "1"
+      Version: "1.0"

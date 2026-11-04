@@ -1,0 +1,59 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3723"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a dataset other than SM and ML populates MIDS and\
+  \ the submission has no SM dataset (one finding per dataset)."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Exclude:
+    - "SM"
+    - "ML"
+Requirements:
+  Variables:
+    All:
+    - "MIDS"
+Bindings:
+- name: "$n_mids"
+  expression: "record_count(filter=(not empty(MIDS)))"
+Check:
+  expression: >-
+    not ds_exists("SM") and $n_mids > 0
+Outcome:
+  Message: "This dataset populates MIDS but the submission has no SM dataset; MIDS\
+    \ is populated with the name of a disease milestone for the subject, whose timing\
+    \ SM records."
+Source:
+  Domain: "ALL except SM, ML"
+  Variable: "MIDS"
+  Plain_Text: "A submission in which a dataset other than SM and ML populates MIDS\
+    \ includes an SM dataset."
+  Severity: "Error"
+  Rationale: "The presence twin of COREJ-SDTM-3722: that rule needs SM to read and\
+    \ is withheld without it, so a submission with milestone names and no SM would\
+    \ report nothing. Reported once per dataset. The SM-needs-TM arm is the general\
+    \ COREJ-SDTM-2260. ML is excluded: the ML entries COREJ-SDTM-3129 / 3130 state\
+    \ the same check there. Roles: MIDS the TRIGGER, gated; the absence of SM is the\
+    \ finding."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3723"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3723"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,32 @@
+#!RuleTest
+#test COREJ-SDTM-3571 expect=violation domain=IE
+#note "T-TDM 2026-11-03: fires ietest not ti (SDTMIG 3.4 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset IE class="FINDINGS" label="Inclusion/Exclusion Criteria Not Met"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col IESEQ type=Num
+col IETESTCD type=Char
+col IETEST type=Char
+col IECAT type=Char
+col IEORRES type=Char
+col IESTRESC type=Char
+---
+S1 | IE | S1-01 | 1 | INCL01 | Age 18 or greater | INCLUSION | N | N
+S1 | IE | S1-02 | 1 | EXCL01 | Pregnant | EXCLUSION | Y | Y
+---
+dataset TI class="TRIAL DESIGN" label="Trial Inclusion/Exclusion Criteria"
+col STUDYID type=Char
+col DOMAIN type=Char
+col IETESTCD type=Char
+col IETEST type=Char
+col IECAT type=Char
+col TIVERS type=Char
+---
+S1 | TI | INCL01 | Age 18 or greater | INCLUSION | 1
+S1 | TI | EXCL01 | Pregnant or lactating | EXCLUSION | 1
+---

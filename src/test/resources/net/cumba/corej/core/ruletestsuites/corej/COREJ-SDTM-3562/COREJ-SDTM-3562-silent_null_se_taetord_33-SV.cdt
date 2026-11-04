@@ -1,0 +1,38 @@
+#!RuleTest
+#test COREJ-SDTM-3562 expect=noViolation domain=SV
+#note "FIX-B 2026-11-03: the visit starts inside an unplanned SE element whose TAETORD is empty: no value to compare (SDTMIG 3.3 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-3
+#expectViolationCount 0
+dataset SV class="SPECIAL PURPOSE" label="Subject Visits"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col VISITNUM type=Num
+col VISIT type=Char
+col VISITDY type=Num
+col SVSTDTC type=Char
+col SVENDTC type=Char
+col SVUPDES type=Char
+col TAETORD type=Num
+---
+S1 | SV | S1-01 | 1 | SCREENING | -14 | 2020-01-01 | 2020-01-01 |  | 1
+S1 | SV | S1-01 | 2 | DAY 1 | 1 | 2020-01-15 | 2020-01-15 |  | 1
+S1 | SV | S1-01 | 3 | WEEK 2 | 15 | 2020-01-29 | 2020-01-29 |  | 2
+S1 | SV | S1-01 | 4 | WEEK 4 | 32 | 2020-02-15 | 2020-02-15 |  | 2
+---
+dataset SE class="SPECIAL PURPOSE" label="Subject Elements"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SESEQ type=Num
+col ETCD type=Char
+col SESTDTC type=Char
+col SEENDTC type=Char
+col TAETORD type=Num
+col EPOCH type=Char
+---
+S1 | SE | S1-01 | 1 | SCRN | 2020-01-01 | 2020-01-15 | 1 | SCREENING
+S1 | SE | S1-01 | 2 | TRTA | 2020-01-15 | 2020-02-12 | 2 | TREATMENT
+S1 | SE | S1-01 | 3 | UNPLAN | 2020-02-12 | 2020-02-26 |  | 
+---

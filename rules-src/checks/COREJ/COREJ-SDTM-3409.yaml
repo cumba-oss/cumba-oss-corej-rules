@@ -1,0 +1,71 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3409"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when FAORRES is empty or absent on a FA record whose\
+  \ FASTAT is not 'NOT DONE' and whose FADRVFL is not 'Y'."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "FA"
+Check:
+  expression: >-
+    empty(FAORRES) and FASTAT != "NOT DONE" and FADRVFL != "Y"
+Outcome:
+  Message: "FAORRES is empty on a record whose FASTAT is not 'NOT DONE' and whose\
+    \ FADRVFL is not 'Y'; FAORRES should always be populated, except when FASTAT is\
+    \ 'NOT DONE' or the record is derived."
+  Message_Folded: "FAORRES absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: FAORRES is empty on a record\
+    \ whose FASTAT is not 'NOT DONE' and whose FADRVFL is not 'Y'; FAORRES should\
+    \ always be populated, except when FASTAT is 'NOT DONE' or the record is derived."
+  Keep_Row_Findings:
+  - "FASTAT"
+  - "FADRVFL"
+Source:
+  Class: "Findings About"
+  Domain: "FA"
+  Variable: "FAORRES"
+  Plain_Text: "FAORRES is populated unless FASTAT = \"NOT DONE\" or the record is\
+    \ derived (FADRVFL = \"Y\")."
+  Severity: "Warning"
+  Rationale: "The general sentence names the only two licensed reasons for an empty\
+    \ result. The per-domain shape of EG COREJ-SDTM-0853 (TH-D5; no general entry\
+    \ carries it). FA's table carries no FADRVFL at any version, so the derived arm\
+    \ only matters where a sponsor adds the model's --DRVFL; the leaf is kept because\
+    \ the general sentence names it. FASTAT's own cell (FASTAT empty where FAORRES\
+    \ holds a result) is the other direction, the general COREJ-SDTM-1533's. Roles:\
+    \ FAORRES the SUBJECT, read ungated with Message folded (2-1; Core Exp); FASTAT\
+    \ and FADRVFL EXEMPTIONS (verdict 1, Keep row findings; an absent FADRVFL means\
+    \ no derived record)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3409"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3409"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3409"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,58 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3740"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when POOLID is populated on a RELSUB record and POOLDEF\
+  \ carries no record with that POOLID."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "RELSUB"
+Requirements:
+  Variables:
+    All:
+    - "POOLID"
+    - "POOLDEF.POOLID"
+  Datasets:
+  - "POOLDEF"
+Bindings:
+- name: "$pooldef_poolid"
+  expression: "distinct(POOLID, domain=\"POOLDEF\")"
+Check:
+  expression: >-
+    not empty(POOLID) and POOLID not in $pooldef_poolid
+Outcome:
+  Message: "POOLID names no pool of the POOLDEF dataset; if POOLID is entered, POOLDEF\
+    \ records must exist for each subject in the pool."
+Source:
+  Class: "Relationship"
+  Domain: "RELSUB"
+  Variable: "POOLID"
+  Plain_Text: "A populated POOLID of RELSUB is a POOLID value of the POOLDEF dataset."
+  Severity: "Error"
+  Rationale: "A pool with no POOLDEF record has no member, while the cell requires\
+    \ a POOLDEF record for each subject in it. The member half (which subjects) is\
+    \ POOLDEF's own content. The USUBJID half of the cell is COREJ-SDTM-2131. Roles:\
+    \ POOLID the SUBJECT, POOLDEF.POOLID the OPERAND; both gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3740"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3740"
+        Version: "1"
+      Version: "1.0"

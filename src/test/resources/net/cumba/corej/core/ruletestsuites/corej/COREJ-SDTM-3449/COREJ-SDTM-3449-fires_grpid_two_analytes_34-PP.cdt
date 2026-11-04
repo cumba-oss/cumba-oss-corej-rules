@@ -1,0 +1,34 @@
+#!RuleTest
+#test COREJ-SDTM-3449 expect=violation domain=PP
+#note "T-FND 2026-11-03: fires grpid two analytes (SDTMIG 3.4 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=3
+dataset PP class="FINDINGS" label="Pharmacokinetics Parameters"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col PPSEQ type=Num
+col PPGRPID type=Char
+col PPTESTCD type=Char
+col PPTEST type=Char
+col PPCAT type=Char
+col PPRFTDTC type=Char
+---
+S1 | PP | S1-01 | 1 | DAY1 | CMAX | Max Conc | DRUG A PARENT | 2001-02-01T08:00
+S1 | PP | S1-01 | 2 | DAY1 | TMAX | Time of CMAX | DRUG A PARENT | 2001-02-01T08:00
+S1 | PP | S1-01 | 3 | DAY1 | CMAX | Max Conc | DRUG A METABOLITE | 2001-02-01T08:00
+---
+dataset RELREC class="RELATIONSHIP" label="Related Records"
+col STUDYID type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col IDVAR type=Char
+col IDVARVAL type=Char
+col RELTYPE type=Char
+col RELID type=Char
+---
+S1 | PC |  | PCGRPID |  | MANY | A
+S1 | PP |  | PPGRPID |  | MANY | A
+---

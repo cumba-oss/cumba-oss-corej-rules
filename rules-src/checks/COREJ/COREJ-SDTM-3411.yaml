@@ -1,0 +1,60 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3411"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when the FA dataset contains a qualifier FA names as\
+  \ generally not used."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "FA"
+Check:
+  expression: >-
+    upper(varname()) in ["FABODSYS", "FAMODIFY", "FASEV", "FATOXGR"]
+Outcome:
+  Message: "FA contains a qualifier the IG says should generally not be used in FA\
+    \ (one of FABODSYS, FAMODIFY, FASEV, FATOXGR); include it only where the study\
+    \ collected that information."
+Source:
+  Class: "Findings About"
+  Domain: "FA"
+  Variable: "every variable of the dataset"
+  Plain_Text: "FA carries none of FABODSYS, FAMODIFY, FASEV and FATOXGR unless the\
+    \ study collected that information."
+  Severity: "Warning"
+  Rationale: "The per-domain shape of VS COREJ-SDTM-0608 / the gap's TU COREJ-SDTM-2507\
+    \ (one finding per present column). The four names are the same at 3.2, 3.3 and\
+    \ 3.4, so one rule binds all three. A FATESTCD value \"SEV\" is a test, not the\
+    \ column FASEV, and is not read. Roles: the dataset's column list, read by the\
+    \ variable cursor (no record read)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3411"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3411"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3411"
+        Version: "1"
+      Version: "1.0"

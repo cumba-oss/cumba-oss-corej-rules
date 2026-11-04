@@ -143,7 +143,11 @@ class JoinKeyDeclarationLintTest
     // 389 -> 418 (COREJ SDTM gap increment (PLAN-corej-sdtm-gap-increment phase B, 2026-11-03)):
     // the keyed entries of the unit's
     // new rules, each declaring its key (the violation list stayed empty); re-derived from the run.
-    private static final int EXPECTED_ORDINARY = 418; // 200 -> 321, COREJ landing 2026-10-25: 121
+    // 418 -> 430 (COREJ SDTM thin-domain increment, PLAN-corej-sdtm-thin-domain-increment phase B,
+    // 2026-11-04):
+    // the keyed entries of the unit's new rules, each declaring its key (the violation list stayed
+    // empty); re-derived from the run.
+    private static final int EXPECTED_ORDINARY = 430; // 200 -> 321, COREJ landing 2026-10-25: 121
                                                       // COREJ keyed entries, each declares its key
 
     // 11 -> 10 on 2026-10-17 (rule round 2026-10-15-b, batch 4, owner 2026-10-16): FDA-SD1143 was

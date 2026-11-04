@@ -1,0 +1,65 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3741"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when RSUBJID is populated, is no USUBJID of DM, and is\
+  \ no POOLID of a POOLDEF dataset (or the submission has none)."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RELSUB"
+Requirements:
+  Variables:
+    All:
+    - "RSUBJID"
+    - "DM.USUBJID"
+  Datasets:
+  - "DM"
+Bindings:
+- name: "$dm_usubjid"
+  expression: "distinct(USUBJID, domain=\"DM\")"
+- name: "$pooldef_poolid"
+  expression: "distinct(POOLID, domain=\"POOLDEF\")"
+Check:
+  expression: >-
+    not empty(RSUBJID) and RSUBJID not in $dm_usubjid and RSUBJID not in $pooldef_poolid
+Outcome:
+  Message: "RSUBJID names neither a subject in DM nor a pool in POOLDEF; RSUBJID must\
+    \ be a USUBJID value present in DM, or the POOLID of the related pool."
+Source:
+  Class: "Relationship"
+  Domain: "RELSUB"
+  Variable: "RSUBJID"
+  Plain_Text: "A populated RSUBJID is a USUBJID of DM, or a POOLID of POOLDEF."
+  Severity: "Error"
+  Rationale: "Assumption 5 names DM; the RSUBJID cell of the same version also admits\
+    \ the POOLID of a related pool. The Check reports only what both statements exclude\
+    \ (an identifier that is neither), so it is never stricter than the cell (Q140).\
+    \ The shape of CDISC-CG0367. Roles: RSUBJID the SUBJECT, DM.USUBJID and POOLDEF.POOLID\
+    \ OPERANDS; DM gated, POOLDEF ungated and unguarded: a domain= read of an absent\
+    \ POOLDEF answers the empty list, so an RSUBJID that is no DM subject is reported\
+    \ where the submission has no POOLDEF without a ds_exists arm: with no POOLDEF\
+    \ there is no pool to relate to, and the identifier must then be a DM subject\
+    \ (CDISC-CG0367 has the same shape without one)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3741"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3741"
+        Version: "1"
+      Version: "1.0"

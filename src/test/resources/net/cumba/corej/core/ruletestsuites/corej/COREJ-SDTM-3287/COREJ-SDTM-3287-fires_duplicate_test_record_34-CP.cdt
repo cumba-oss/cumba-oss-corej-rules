@@ -1,0 +1,24 @@
+#!RuleTest
+#test COREJ-SDTM-3287 expect=violation domain=CP
+#note "FIX-A 2026-11-03: rows 1-2 agree on every key member; pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset CP class="FINDINGS" label="Cell Phenotype Findings"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CPSEQ type=Num
+col CPTESTCD type=Char
+col CPTEST type=Char
+col CPCELSTA type=Char
+col CPSPEC type=Char
+col VISITNUM type=Num
+col CPORRES type=Char
+---
+S1 | CP | S1-01 | 1 | LYM | Lymphocytes |  | BLOOD | 1 | 25
+S1 | CP | S1-01 | 2 | LYM | Lymphocytes |  | BLOOD | 1 | 27
+S1 | CP | S1-01 | 3 | LYM | Lymphocytes |  | BLOOD | 2 | 26
+---

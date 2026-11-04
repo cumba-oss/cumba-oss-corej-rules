@@ -1,0 +1,75 @@
+#!RuleTest
+#test COREJ-SDTM-3732 expect=noViolation domain=RELSPEC
+#note "IG-example stamp: scenarios/igex-bases/RELSPEC-3.4.body (sha256 844bfab54331) — tools/stamp-igex.py; edit the base, not this file"
+# SDTMIG 3.4 RELSPEC Example 1 (§8.8 p. 440) + the RELSPEC and BE tables of BE Example 2 (pp. 146-147) and MS Example 3 (pp. 260-261), as printed; built by lane T-EVT 2026-11-03 (SDTM thin-domain increment, Q119 (a)). Three studies with disjoint subjects. The BE rows let the RELSPEC-scoped BE-against-parent rules walk the IG's own specimen genealogy; the RELSPEC Example 1 study prints no BE table.
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+dataset RELSPEC label="Related Specimens"
+col STUDYID type=Char
+col USUBJID type=Char
+col REFID type=Char
+col SPEC type=Char
+col PARENT type=Char
+col LEVEL type=Num
+---
+ABC-123 | 001-01 | SPC-001 | TISSUE |  | 1
+ABC-123 | 001-01 | SPC-001-A | TISSUE | SPC-001 | 2
+ABC-123 | 001-01 | SPC-001-B | TISSUE | SPC-001 | 2
+ABC-123 | 001-01 | SPC-001-B-1 | DNA | SPC-001-B | 3
+ABC-123 | 001-01 | SPC-003 | TISSUE |  | 1
+ABC-123 | 001-01 | SPC-003-A | RNA | SPC-003 | 2
+3441271 | MU-298 | 298B1 | BLOOD |  | 1
+3441271 | MU-298 | 298B1-1 | PLASMA | 298B1 | 2
+3441271 | MU-298 | 298R1-1R0 | RNA | 298B1-1 | 3
+3441271 | MU-298 | 298R1-1R1 | RNA | 298R1-1R0 | 4
+3441271 | MU-298 | 298R1-1R2 | RNA | 298R1-1R0 | 4
+3441271 | MU-298 | 298R1-1R3 | RNA | 298R1-1R0 | 4
+ABC | ABC-01-101 | 100 | LAVAGE FLUID |  | 1
+ABC | ABC-01-101 | 100.1 | LAVAGE FLUID | 100 | 2
+ABC | ABC-01-101 | 100.2 | LAVAGE FLUID | 100 | 2
+ABC | ABC-01-101 | 100.3 | LAVAGE FLUID | 100 | 2
+ABC | ABC-01-101 | 100.4 | LAVAGE FLUID | 100 | 2
+ABC | ABC-01-101 | 100.5 | LAVAGE FLUID | 100 | 2
+---
+
+dataset BE label="Biospecimen Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SPDEVID type=Char
+col BESEQ type=Num
+col BEREFID type=Char
+col BELNKID type=Char
+col BETERM type=Char
+col BEDECOD type=Char
+col BEPARTY type=Char
+col BEPRTYID type=Char
+col BECAT type=Char
+col BELOC type=Char
+col VISITNUM type=Num
+col VISIT type=Char
+col BEDTC type=Char
+col BESTDTC type=Char
+col BEENDTC type=Char
+---
+3441271 | BE | MU-298 |  | 1 | 298B1 |  | Collecting | COLLECTING | SITE | 05 | COLLECTION |  | 2 |  | 2010-04-01T11:50 | 2010-04-01T11:50 | 
+3441271 | BE | MU-298 | 293USHE8 | 2 | 298B1-1 |  | Extracting | EXTRACTING | SITE | 05 | EXTRACTION |  | 2 |  | 2010-04-01T11:50 | 2010-04-01T12:10 | 
+3441271 | BE | MU-298 |  | 3 | 298B1-1 |  | Shipping | SHIPPING | ABC LAB |  | TRANSPORT |  | 2 |  | 2010-04-01T11:50 | 2010-04-01T15:00 | 2010-04-02T8:00
+3441271 | BE | MU-298 | PURKIT | 4 | 298R1-1R0 |  | Extracting | EXTRACTING | ABC LAB |  | EXTRACTION |  | 2 |  | 2010-04-01T11:50 | 2010-04-02T9:00 | 2010-04-05T13:50
+3441271 | BE | MU-298 |  | 5 | 298R1-1R1 |  | Aliquoting | ALIQUOTING | ABC LAB |  | PREPARATION |  | 2 |  | 2010-04-01T11:50 | 2010-04-05T13:50 | 
+3441271 | BE | MU-298 |  | 6 | 298R1-1R2 |  | Aliquoting | ALIQUOTING | ABC LAB |  | PREPARATION |  | 2 |  | 2010-04-01T11:50 | 2010-04-05T13:50 | 
+3441271 | BE | MU-298 |  | 7 | 298R1-1R3 |  | Aliquoted | ALIQUOTING | ABC LAB |  | PREPARATION |  | 2 |  | 2010-04-01T11:50 | 2010-04-05T13:50 | 
+3441271 | BE | MU-298 |  | 8 | 298R1-1R1 |  | Sequenced | SEQUENCING | ABC LAB |  | PREPARATION |  | 2 |  | 2010-04-01T11:50 | 2010-04-05T13:50 | 2010-04-06T10:30
+3441271 | BE | MU-298 |  | 9 | 298R1-1R2 |  | Frozen | FREEZING | ABC LAB |  | PREPARATION |  | 2 |  | 2010-04-01T11:50 | 2010-04-05T13:50 | 
+3441271 | BE | MU-298 |  | 10 | 298R1-1R3 |  | Frozen | FREEZING | ABC LAB |  | PREPARATION |  | 2 |  | 2010-04-01T11:50 | 2010-04-05T13:50 | 
+ABC | BE | ABC-01-101 |  | 1 | 100 |  | Collecting |  |  |  | COLLECTION |  |  |  | 2011-01-17T06:00 | 2011-01-17T06:00 | 
+ABC | BE | ABC-01-101 |  | 2 | 100.1 |  | Aliquoting |  |  |  | PREPARATION |  |  |  | 2011-01-17T06:00 | 2011-01-17T09:00 | 
+ABC | BE | ABC-01-101 |  | 3 | 100.2 |  | Aliquoting |  |  |  | PREPARATION |  |  |  | 2011-01-17T06:00 | 2011-01-17T09:00 | 
+ABC | BE | ABC-01-101 |  | 4 | 100.3 |  | Aliquoting |  |  |  | PREPARATION |  |  |  | 2011-01-17T06:00 | 2011-01-17T09:00 | 
+ABC | BE | ABC-01-101 |  | 5 | 100.4 |  | Aliquoting |  |  |  | PREPARATION |  |  |  | 2011-01-17T06:00 | 2011-01-17T09:00 | 
+ABC | BE | ABC-01-101 |  | 6 | 100.5 |  | Aliquoting |  |  |  | PREPARATION |  |  |  | 2011-01-17T06:00 | 2011-01-17T09:00 | 
+ABC | BE | ABC-01-101 |  | 7 | 100.3 | 1 | Culturing |  |  |  | CULTURE |  |  |  | 2011-01-17T06:00 | 2011-01-17T09:30 | 2011-02-02T09:00
+ABC | BE | ABC-01-101 |  | 8 | 100.4 | 2 | Culturing |  |  |  | CULTURE |  |  |  | 2011-01-17T06:00 | 2011-02-02T10:00 | 2011-02-21T09:00
+ABC | BE | ABC-01-101 |  | 9 | 100.5 | 3 | Culturing |  |  |  | CULTURE |  |  |  | 2011-01-17T06:00 | 2011-02-02T10:00 | 2011-02-22T09:00
+ABC | BE | ABC-01-101 |  | 10 | 100.1 |  | Concentrating |  |  |  | PREPARATION |  |  |  | 2011-01-17T06:00 | 2011-01-17T09:15 | 
+---

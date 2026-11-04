@@ -1,0 +1,39 @@
+#!RuleTest
+#test COREJ-SDTM-3562 expect=violation domain=SV
+#note "T-TDM 2026-11-03: fires taetord not at start (SDTMIG 3.4 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=3
+dataset SV class="SPECIAL PURPOSE" label="Subject Visits"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col VISITNUM type=Num
+col VISIT type=Char
+col SVPRESP type=Char
+col SVOCCUR type=Char
+col VISITDY type=Num
+col SVSTDTC type=Char
+col SVENDTC type=Char
+col SVUPDES type=Char
+col TAETORD type=Num
+---
+S1 | SV | S1-01 | 1 | SCREENING | Y | Y | -14 | 2020-01-01 | 2020-01-01 |  | 1
+S1 | SV | S1-01 | 2 | DAY 1 | Y | Y | 1 | 2020-01-15 | 2020-01-15 |  | 1
+S1 | SV | S1-01 | 3 | WEEK 2 | Y | Y | 15 | 2020-01-29 | 2020-01-29 |  | 1
+---
+dataset SE class="SPECIAL PURPOSE" label="Subject Elements"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SESEQ type=Num
+col ETCD type=Char
+col SESTDTC type=Char
+col SEENDTC type=Char
+col TAETORD type=Num
+col EPOCH type=Char
+---
+S1 | SE | S1-01 | 1 | SCRN | 2020-01-01 | 2020-01-15 | 1 | SCREENING
+S1 | SE | S1-01 | 2 | TRTA | 2020-01-15 | 2020-02-12 | 2 | TREATMENT
+---

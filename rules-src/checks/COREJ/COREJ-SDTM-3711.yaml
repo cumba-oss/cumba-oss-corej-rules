@@ -1,0 +1,50 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3711"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when BE records of the same subject and BEREFID carry\
+  \ different VISITNUM values."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "BE"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "BEREFID"
+    - "VISITNUM"
+Check:
+  expression: >-
+    not empty(BEREFID) and not empty(VISITNUM) and is_inconsistent_across_dataset(VISITNUM,
+    keys=[USUBJID, BEREFID])
+Outcome:
+  Message: "VISITNUM differs between BE records of the same specimen (BEREFID); the\
+    \ visit variables of every BE record refer to the visit in which the originally\
+    \ collected specimen was collected."
+Source:
+  Class: "Events"
+  Domain: "BE"
+  Variable: "VISITNUM"
+  Plain_Text: "The BE records of one specimen (one BEREFID of a subject) carry one\
+    \ VISITNUM."
+  Severity: "Error"
+  Rationale: "The events of one specimen happen over days (freezing, shipping, thawing),\
+    \ but every record names the visit of the original collection, so one specimen\
+    \ has one VISITNUM. The across-generation arm (a derived specimen and its parent)\
+    \ is COREJ-SDTM-3708. BE Examples 1 and 2 carry one visit per specimen. Roles:\
+    \ VISITNUM the SUBJECT, USUBJID and BEREFID KEYS, all gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3711"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,60 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3583"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the dataset has a record with VISITDY populated\
+  \ and the study has no TV dataset (one finding per dataset)."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Exclude:
+    - "TV"
+Bindings:
+- name: "$n"
+  expression: "record_count(filter=(not empty(VISITDY)))"
+Check:
+  expression: >-
+    not ds_exists("TV") and $n > 0
+Outcome:
+  Message: "The dataset has a populated VISITDY but the study has no Trial Visits\
+    \ (TV) dataset; values of VISITDY must be those defined in TV."
+Source:
+  Domain: "ALL except TV"
+  Variable: "the TV dataset"
+  Plain_Text: "Where the dataset holds a record with VISITDY populated, the study\
+    \ submits TV."
+  Severity: "Error"
+  Rationale: "A populated VISITDY is a planned visit (VISITDY must not be populated\
+    \ for unplanned visits), and the values of a planned visit must be those TV defines;\
+    \ without TV no VISITDY can be. The presence twin of COREJ-SDTM-1541 and 3582,\
+    \ which SKIP without TV. Roles: the dataset list; VISITDY counted. The presence\
+    \ shape: not ds_exists(...) beside a record count, one finding per dataset."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3583"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3583"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3583"
+        Version: "1"
+      Version: "1.0"

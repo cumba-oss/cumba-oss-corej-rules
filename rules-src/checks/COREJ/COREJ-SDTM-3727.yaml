@@ -1,0 +1,56 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3727"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a dataset other than OI populates NHOID and the\
+  \ submission has no OI dataset (one finding per dataset)."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Exclude:
+    - "OI"
+Requirements:
+  Variables:
+    All:
+    - "NHOID"
+Bindings:
+- name: "$n_nhoid"
+  expression: "record_count(filter=(not empty(NHOID)))"
+Check:
+  expression: >-
+    not ds_exists("OI") and $n_nhoid > 0
+Outcome:
+  Message: "This dataset populates NHOID but the submission has no OI dataset; NHOID\
+    \ is the study-specific identifier OI establishes, through which the organism's\
+    \ identity is determined."
+Source:
+  Domain: "ALL except OI"
+  Variable: "NHOID"
+  Plain_Text: "A submission in which a dataset other than OI populates NHOID includes\
+    \ an OI dataset."
+  Severity: "Warning"
+  Rationale: "The presence twin of COREJ-SDTM-3726, which needs OI to read and is\
+    \ withheld without it; the shape of COREJ-SDTM-0079 (DI) in the once-per-dataset\
+    \ form. Roles: NHOID the TRIGGER, gated; the absence of OI is the finding."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3727"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3727"
+        Version: "1"
+      Version: "1.0"

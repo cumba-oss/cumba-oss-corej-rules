@@ -1,0 +1,43 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3736"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PARENT equals REFID on a RELSPEC record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RELSPEC"
+Requirements:
+  Variables:
+    All:
+    - "REFID"
+    - "PARENT"
+Check:
+  expression: >-
+    not empty(PARENT) and PARENT == REFID
+Outcome:
+  Message: "PARENT equals REFID; PARENT identifies the REFID of the parent of the\
+    \ specimen, and a specimen is not its own parent."
+Source:
+  Class: "Relationship"
+  Domain: "RELSPEC"
+  Variable: "PARENT"
+  Plain_Text: "A specimen is not its own parent."
+  Severity: "Error"
+  Rationale: "A self-parent is a loop in the genealogy; COREJ-SDTM-3731 finds the\
+    \ parent (itself) and is silent. Roles: PARENT the SUBJECT, REFID the OPERAND;\
+    \ both gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3736"
+        Version: "1"
+      Version: "1.0"

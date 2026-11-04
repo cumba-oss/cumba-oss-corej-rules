@@ -1,0 +1,61 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3579"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a TV record has exactly one of ARMCD and ARM populated."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TV"
+Requirements:
+  Variables:
+    All:
+    - "ARMCD"
+    - "ARM"
+Check:
+  expression: >-
+    not empty(ARMCD) and empty(ARM) or empty(ARMCD) and not empty(ARM)
+Outcome:
+  Message: "Only one of ARMCD and ARM is populated on this TV record; ARMCD and ARM\
+    \ are populated together for a schedule by arm and both left blank for one schedule."
+Source:
+  Class: "Trial Design"
+  Domain: "TV"
+  Variable: "ARMCD, ARM"
+  Plain_Text: "On each TV record, ARMCD and ARM are both populated or both blank."
+  Severity: "Warning"
+  Rationale: "The assumption populates ARMCD and ARM together, and the ARMCD and ARM\
+    \ cells leave both blank for one schedule; a record with a code and no name, or\
+    \ a name and no code, is neither. Roles: ARMCD, ARM alternative SUBJECTs, gated\
+    \ (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3579"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3579"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3579"
+        Version: "1"
+      Version: "1.0"

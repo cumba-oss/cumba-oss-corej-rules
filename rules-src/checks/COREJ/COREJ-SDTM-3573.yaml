@@ -1,0 +1,71 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3573"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when the date of IEDTC is later than the date of the\
+  \ subject's first study treatment (DM.RFXSTDTC)."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "IE"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "IEDTC"
+    - "DM.RFXSTDTC"
+    All_Or_None:
+    - - "USUBJID"
+      - "DM.USUBJID"
+  Datasets:
+  - "DM"
+Match_Datasets:
+- Name: "DM"
+  Keys:
+  - "USUBJID"
+Check:
+  expression: >-
+    is_complete_date_part(IEDTC) and is_complete_date_part(DM.RFXSTDTC) and date(IEDTC) >
+    date(DM.RFXSTDTC)
+Outcome:
+  Message: "IEDTC is later than the subject's first study treatment (DM.RFXSTDTC);\
+    \ IE documents the exceptions at the time eligibility for study entry is determined,\
+    \ not deviations during the study."
+Source:
+  Class: "Findings"
+  Domain: "IE"
+  Variable: "IEDTC"
+  Plain_Text: "Where IEDTC and DM.RFXSTDTC hold complete dates, the date of IEDTC\
+    \ is not later than the date of DM.RFXSTDTC."
+  Severity: "Warning"
+  Rationale: "Eligibility for study entry is determined before entry, at the latest\
+    \ immediately before randomization; a criterion exception collected after the\
+    \ first dose of study treatment is a deviation incurred during the study, which\
+    \ the same assumption sends to DV. SDTMIG 3.2 has no leg: its IE definition stores\
+    \ every violated criterion \"even if … the subject was admitted by mistake\",\
+    \ which admits an exception found after dosing. Dates are compared by their date\
+    \ parts, so a same-day collection is silent. Roles: IEDTC the SUBJECT and DM.RFXSTDTC\
+    \ the OPERAND through the join, both read by positive leaves and gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3573"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3573"
+        Version: "1"
+      Version: "1.0"

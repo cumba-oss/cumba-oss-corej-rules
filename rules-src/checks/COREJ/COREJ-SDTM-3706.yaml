@@ -1,0 +1,50 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3706"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when BE records of the same subject and BEREFID carry\
+  \ different BEDTC values."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "BE"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "BEREFID"
+    - "BEDTC"
+Check:
+  expression: >-
+    not empty(BEREFID) and not empty(BEDTC) and is_inconsistent_across_dataset(BEDTC, keys=[USUBJID,
+    BEREFID])
+Outcome:
+  Message: "BEDTC differs between BE records of the same specimen (BEREFID); BEDTC\
+    \ holds the date/time of collection of the specimen, which is one date/time for\
+    \ the specimen."
+Source:
+  Class: "Events"
+  Domain: "BE"
+  Variable: "BEDTC"
+  Plain_Text: "The BE records of one specimen (one BEREFID of a subject) carry one\
+    \ BEDTC."
+  Severity: "Error"
+  Rationale: "Every BE record of a specimen describes an action on that one specimen,\
+    \ and BEDTC is the date/time the specimen was collected (for a derived specimen,\
+    \ its parent's, Assumption 6b), so two values for one BEREFID cannot both be its\
+    \ collection date/time. BE Examples 1 and 2 carry one BEDTC per specimen. Roles:\
+    \ BEDTC the SUBJECT, USUBJID and BEREFID KEYS, all gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3706"
+        Version: "1"
+      Version: "1.0"

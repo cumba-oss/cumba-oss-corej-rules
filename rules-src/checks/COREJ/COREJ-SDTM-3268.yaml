@@ -1,0 +1,50 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3268"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when CPSBMRKS contains \",\", \"|\" or a space, or more\
+  \ than one \"/\"."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "CP"
+Requirements:
+  Variables:
+    All:
+    - "CPSBMRKS:C"
+Check:
+  expression: >-
+    contains_any(CPSBMRKS, [",", "|", " "]) or CPSBMRKS =~ /\/.*\//
+Outcome:
+  Message: "CPSBMRKS contains a list delimiter (\",\", \"|\" or a space) or more than\
+    \ one \"/\"; marker strings do not separate individual markers with delimiting\
+    \ characters, and \"/\" only separates the numerator from the denominator."
+Source:
+  Class: "Findings"
+  Domain: "CP"
+  Variable: "CPSBMRKS"
+  Plain_Text: "A populated CPSBMRKS (the sublineage marker string) contains no \"\
+    ,\", \"\\|\" or a space between markers, and at most one \"/\", the separator\
+    \ of a numerator from a denominator."
+  Severity: "Error"
+  Rationale: "Assumption 8 gives the formatting of the three marker string variables\
+    \ (CPMRKSTR, CPSBMRKS, CPCSMRKS); a list delimiter splits one marker string into\
+    \ several, and a second solidus gives a ratio two denominators. Only the observable\
+    \ arms are checked: the comma and pipe delimiters and the space, and more than\
+    \ one \"/\". The hyphen is the expression-level symbol (\"CD8-\"), so punctuation\
+    \ within a marker is not observable. Roles: CPSBMRKS the SUBJECT, read by positive\
+    \ leaves and gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3268"
+        Version: "1"
+      Version: "1.0"

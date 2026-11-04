@@ -1,0 +1,54 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3266"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when CPMRKSTR is empty or absent on a CP record whose\
+  \ CPCAT is IMMUNOPHENOTYPING or whose CPTEST ends with \"Expression\"."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "CP"
+Check:
+  expression: >-
+    empty(CPMRKSTR) and (upper(CPCAT) == "IMMUNOPHENOTYPING" or ends_with(upper(CPTEST),
+    " EXPRESSION"))
+Outcome:
+  Message: "CPMRKSTR is empty on an immunophenotyping or single-marker expression\
+    \ record; for these use cases CPMRKSTR is expected to be populated with the full\
+    \ marker string that operationally defines the test."
+  Message_Folded: "CPMRKSTR absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: CPMRKSTR is empty on\
+    \ an immunophenotyping or single-marker expression record; for these use cases\
+    \ CPMRKSTR is expected to be populated with the full marker string that operationally\
+    \ defines the test."
+Source:
+  Class: "Findings"
+  Domain: "CP"
+  Variable: "CPMRKSTR"
+  Plain_Text: "On an immunophenotyping record (CPCAT = \"IMMUNOPHENOTYPING\") or a\
+    \ quantitative single-marker expression record (CPTEST ending in \"Expression\"\
+    ), CPMRKSTR is populated."
+  Severity: "Warning"
+  Rationale: "Assumption 6 states the expectation for two of its three use cases (6a\
+    \ immunophenotyping, 6b quantitative single-marker expression); 6c (e.g. target/receptor\
+    \ occupancy) states none, so those records are not judged. The use case is \"\
+    generally conveyed by the CPCAT and/or CPSCAT value(s)\" (p. 205:24): immunophenotyping\
+    \ is recognised by the CPCAT value the CPCAT cell itself names (p. 202:43), single-marker\
+    \ expression by the CPTEST form 6b.i prescribes. Roles: CPMRKSTR the SUBJECT,\
+    \ read ungated with Message folded (2-1; Core Exp); CPCAT and CPTEST TRIGGERs\
+    \ read by positive leaves (an absent CPCAT reads as missing, its arm false)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3266"
+        Version: "1"
+      Version: "1.0"

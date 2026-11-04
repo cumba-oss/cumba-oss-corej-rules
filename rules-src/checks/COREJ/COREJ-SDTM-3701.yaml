@@ -1,0 +1,49 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3701"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when BEPRTYID is populated and BEPARTY is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "BE"
+Requirements:
+  Variables:
+    All:
+    - "BEPRTYID"
+Check:
+  expression: >-
+    not empty(BEPRTYID) and empty(BEPARTY)
+Outcome:
+  Message: "BEPRTYID is populated but BEPARTY is empty; BEPRTYID identifies the specific\
+    \ accountable party and is used in conjunction with BEPARTY, the type of that\
+    \ party."
+  Message_Folded: "BEPARTY absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: BEPRTYID is populated but\
+    \ BEPARTY is empty; BEPRTYID identifies the specific accountable party and is\
+    \ used in conjunction with BEPARTY, the type of that party."
+Source:
+  Class: "Events"
+  Domain: "BE"
+  Variable: "BEPARTY"
+  Plain_Text: "Where BEPRTYID is populated, BEPARTY is populated."
+  Severity: "Error"
+  Rationale: "BEPRTYID names the specific party within the kind of party BEPARTY states;\
+    \ without BEPARTY the identifier has no type. The reverse is licensed: Assumption\
+    \ 4 lets BEPRTYID be empty where BEPARTY suffices (Example 1 row 5, ABC LAB),\
+    \ so only this direction is checked. Roles: BEPARTY the SUBJECT, read ungated\
+    \ with Message folded (2-1; Core Perm); BEPRTYID the TRIGGER, gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3701"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,49 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3459"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when MSMODIFY is populated and MSAGENT is empty or absent."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MS"
+Requirements:
+  Variables:
+    All:
+    - "MSMODIFY"
+Check:
+  expression: >-
+    not empty(MSMODIFY) and empty(MSAGENT)
+Outcome:
+  Message: "MSMODIFY is populated but MSAGENT is empty; MSMODIFY contains the modified\
+    \ text of MSAGENT, so it needs the agent it modifies."
+  Message_Folded: "MSAGENT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: MSMODIFY is populated but\
+    \ MSAGENT is empty; MSMODIFY contains the modified text of MSAGENT, so it needs\
+    \ the agent it modifies."
+Source:
+  Class: "Findings"
+  Domain: "MS"
+  Variable: "MSAGENT"
+  Plain_Text: "Where MSMODIFY is populated, MSAGENT is populated."
+  Severity: "Warning"
+  Rationale: "In SDTMIG 3.3 MS carries MSMODIFY as the modified text of MSAGENT, not\
+    \ of a topic variable; a modified agent name with no agent modifies nothing. MSMODIFY\
+    \ is gone from 3.4 and absent from 3.2's MS table, so 3.3 only. Roles: MSAGENT\
+    \ the SUBJECT, read ungated with Message folded (2-1; Core Exp); MSMODIFY the\
+    \ TRIGGER, gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3459"
+        Version: "1"
+      Version: "1.0"

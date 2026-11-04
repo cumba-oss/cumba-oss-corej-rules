@@ -1,0 +1,57 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3585"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when two or more TD records carry the same TDORDER."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TD"
+Requirements:
+  Variables:
+    All:
+    - "TDORDER"
+Check:
+  expression: >-
+    not empty(TDORDER) and not is_unique_set([TDORDER])
+Outcome:
+  Message: "TDORDER is the same on more than one TD record; TDORDER ensures ordinal\
+    \ sequencing of the planned assessment schedules within the trial."
+Source:
+  Class: "Trial Design"
+  Domain: "TD"
+  Variable: "TDORDER"
+  Plain_Text: "Each TDORDER value occurs on one TD record."
+  Severity: "Error"
+  Rationale: "An ordinal sequence places each schedule at its own position; two schedules\
+    \ at one position are not sequenced. Roles: TDORDER the KEY, gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3585"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3585"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3585"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,26 @@
+#!RuleTest
+#test COREJ-SDTM-3742 expect=violation domain=RELSUB
+#note "T-EVT 2026-11-03: fires one direction only (SDTMIG 3.3 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-3
+#expectViolationCount 1
+#expectViolationAt row=3
+dataset RELSUB label="Related Subjects"
+col STUDYID type=Char
+col USUBJID type=Char
+col RSUBJID type=Char
+col SREL type=Char
+---
+S1 | S1-01 | S1-02 | MOTHER, BIOLOGICAL
+S1 | S1-02 | S1-01 | CHILD, BIOLOGICAL
+S1 | S1-01 | S1-03 | MOTHER, BIOLOGICAL
+---
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+---
+S1 | DM | S1-01
+S1 | DM | S1-02
+S1 | DM | S1-03
+---

@@ -1,0 +1,49 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3279"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when CPREASND is populated and CPSTAT is empty, absent\
+  \ or not 'NOT DONE'."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CP"
+Requirements:
+  Variables:
+    All:
+    - "CPREASND"
+Check:
+  expression: >-
+    not empty(CPREASND) and (empty(CPSTAT) or CPSTAT != "NOT DONE")
+Outcome:
+  Message: "CPREASND is populated but CPSTAT is not 'NOT DONE'; CPREASND is used in\
+    \ conjunction with CPSTAT when its value is 'NOT DONE'."
+  Message_Folded: "CPSTAT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: CPREASND is populated but\
+    \ CPSTAT is not 'NOT DONE'; CPREASND is used in conjunction with CPSTAT when its\
+    \ value is 'NOT DONE'."
+Source:
+  Class: "Findings"
+  Domain: "CP"
+  Variable: "CPSTAT"
+  Plain_Text: "Where CPREASND is populated, CPSTAT = \"NOT DONE\"."
+  Severity: "Error"
+  Rationale: "A reason for not doing an assessment on a record that is not marked\
+    \ not done contradicts itself. The per-domain shape of EG COREJ-SDTM-0851 (TH-D5)\
+    \ in the form of the gap's RS COREJ-SDTM-2515: the absent CPSTAT folds to one\
+    \ dataset finding. Roles: CPSTAT the SUBJECT, read ungated with Message folded\
+    \ (2-1); CPREASND the TRIGGER, gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3279"
+        Version: "1"
+      Version: "1.0"

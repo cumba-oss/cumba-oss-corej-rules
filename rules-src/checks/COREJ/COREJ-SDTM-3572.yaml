@@ -1,0 +1,73 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3572"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when IECAT is populated, TI defines the record's IETESTCD,\
+  \ and IECAT differs from the TI IECAT of that IETESTCD."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "IE"
+Requirements:
+  Variables:
+    All:
+    - "IETESTCD"
+    - "IECAT"
+    - "TI.IETESTCD"
+    - "TI.IECAT"
+  Datasets:
+  - "TI"
+Bindings:
+- name: "$ti_iecat"
+  expression: "distinct(IECAT, domain=\"TI\", group=[{left: IETESTCD, right: IETESTCD}])"
+Check:
+  expression: >-
+    not empty(IECAT) and count($ti_iecat) > 0 and IECAT not in $ti_iecat
+Outcome:
+  Message: "IECAT in IE differs from the IECAT Trial Inclusion/Exclusion Criteria\
+    \ (TI) gives this IETESTCD; TI holds the complete list of criteria, and the IE\
+    \ prefix ensures consistency with it."
+Source:
+  Class: "Findings"
+  Domain: "IE"
+  Variable: "IECAT"
+  Plain_Text: "Where IECAT is populated and TI defines the record's IETESTCD, IECAT\
+    \ is the category TI gives that criterion."
+  Severity: "Error"
+  Rationale: "TI is the complete list of the criteria an IE record names, and a criterion\
+    \ keeps its IETESTCD only while its text is unchanged (TI Assumption 3: a changed\
+    \ criterion takes a new IETESTCD), so the IE record of one IETESTCD carries the\
+    \ category TI gives it. COREJ-SDTM-2043 / 2044 test that IE's values occur in\
+    \ TI at all; this entry pairs them per criterion. An IETESTCD TI lacks is 2043's\
+    \ and is not judged here. Roles: IECAT the SUBJECT, read by a positive leaf and\
+    \ gated (2-2); IETESTCD the KEY; TI.* OPERANDs of the lookup."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3572"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3572"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3572"
+        Version: "1"
+      Version: "1.0"

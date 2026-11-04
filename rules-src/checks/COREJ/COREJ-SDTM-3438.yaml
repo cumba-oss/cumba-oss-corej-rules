@@ -1,0 +1,45 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3438"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when MSSPCUFL is populated with a value other than 'N'."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MS"
+Requirements:
+  Variables:
+    All:
+    - "MSSPCUFL:C"
+Check:
+  expression: >-
+    not empty(MSSPCUFL) and MSSPCUFL != "N"
+Outcome:
+  Message: "MSSPCUFL holds a value other than 'N'; it is 'N' if the specimen is not\
+    \ usable for the test and empty if it is usable."
+Source:
+  Class: "Findings"
+  Domain: "MS"
+  Variable: "MSSPCUFL"
+  Plain_Text: "A populated MSSPCUFL is \"N\": the specimen is flagged only when it\
+    \ is not usable."
+  Severity: "Warning"
+  Rationale: "The general COREJ-SDTM-1537 (--SPCUFL \"N\" or empty) binds SDTMIG 3.4,\
+    \ where MS carries no MSSPCUFL; SDTMIG 3.3 is the only version whose MS table\
+    \ has it, so MS gets the 3.3 leg per dataset, in the form the general entry has.\
+    \ Roles: MSSPCUFL the SUBJECT, gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3438"
+        Version: "1"
+      Version: "1.0"

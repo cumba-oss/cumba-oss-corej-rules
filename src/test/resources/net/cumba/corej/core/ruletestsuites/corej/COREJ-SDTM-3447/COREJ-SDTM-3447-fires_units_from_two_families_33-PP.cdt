@@ -1,0 +1,28 @@
+#!RuleTest
+#test COREJ-SDTM-3447 expect=violation domain=PP
+#note "T-FND 2026-11-03: weight-normalized original (PKUWKG) with a non-normalized standard unit (PKUNIT) (SDTMIG 3.3 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library standard=sdtmig version=3-3
+#library codelist-terms PKUNIT h ug/L L/h h*mg/L
+#library codelist-terms PKUDMG h*ug/L/mg L/h/mg
+#library codelist-terms PKUDUG h*ng/L/ug L/h/ug
+#library codelist-terms PKUWG h*ug/L/g L/h/g
+#library codelist-terms PKUWKG h*ug/L/kg L/h/kg mL/min/kg
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset PP class="FINDINGS" label="Pharmacokinetics Parameters"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col PPSEQ type=Num
+col PPTESTCD type=Char
+col PPTEST type=Char
+col PPCAT type=Char
+col PPORRES type=Char
+col PPORRESU type=Char
+col PPSTRESC type=Char
+col PPSTRESU type=Char
+---
+S1 | PP | S1-01 | 1 | CMAX | Max Conc | DRUG A | 1.68 | L/h | 1.68 | L/h
+S1 | PP | S1-01 | 2 | CLO | Total CL Obs | DRUG A | 0.02 | L/h/kg | 0.02 | L/h
+---

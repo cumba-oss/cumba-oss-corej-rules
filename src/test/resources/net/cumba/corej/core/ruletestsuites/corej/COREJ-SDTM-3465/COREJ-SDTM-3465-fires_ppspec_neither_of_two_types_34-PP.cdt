@@ -1,0 +1,49 @@
+#!RuleTest
+#test COREJ-SDTM-3465 expect=violation domain=PP
+#note "FIX-E 2026-11-03: PPSPEC PLASMA on a parameter whose related PC records are SERUM and URINE (row 1; one finding per differing related type, 2); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=1
+dataset PP class="FINDINGS" label="Pharmacokinetics Parameters"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col PPSEQ type=Num
+col PPTESTCD type=Char
+col PPTEST type=Char
+col PPCAT type=Char
+col PPORRES type=Char
+col PPSPEC type=Char
+---
+S1 | PP | S1-01 | 1 | CLR | Renal CL | DRUG A | 1.2 | PLASMA
+---
+
+dataset PC class="FINDINGS" label="Pharmacokinetics Concentrations"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col PCSEQ type=Num
+col PCTESTCD type=Char
+col PCTEST type=Char
+col PCORRES type=Char
+col PCSPEC type=Char
+---
+S1 | PC | S1-01 | 1 | DRUGA | Drug A | 12 | SERUM
+S1 | PC | S1-01 | 2 | DRUGA | Drug A | 30 | URINE
+---
+
+dataset RELREC class="RELATIONSHIP" label="Related Records"
+col STUDYID type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col IDVAR type=Char
+col IDVARVAL type=Char
+col RELTYPE type=Char
+col RELID type=Char
+---
+S1 | PP | S1-01 | PPSEQ | 1 |  | R1
+S1 | PC | S1-01 | PCSEQ | 1 |  | R1
+S1 | PC | S1-01 | PCSEQ | 2 |  | R1
+---

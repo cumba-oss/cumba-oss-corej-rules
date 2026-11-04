@@ -1,0 +1,56 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3429"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MSLAT is populated and MSLOC and MSSPEC are empty\
+  \ or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MS"
+Requirements:
+  Variables:
+    All:
+    - "MSLAT"
+Check:
+  expression: >-
+    not empty(MSLAT) and empty(MSLOC) and empty(MSSPEC)
+Outcome:
+  Message: "MSLAT is populated but MSLOC and MSSPEC are both empty; MSLAT is a qualifier\
+    \ for the anatomical location or specimen, further detailing laterality."
+  Message_Folded: "MSLOC and MSSPEC absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: MSLAT is populated\
+    \ but MSLOC and MSSPEC are both empty; MSLAT is a qualifier for the anatomical\
+    \ location or specimen, further detailing laterality."
+Source:
+  Class: "Findings"
+  Domain: "MS"
+  Variable: "MSLOC"
+  Plain_Text: "Where MSLAT is populated, MSLOC or MSSPEC is populated."
+  Severity: "Error"
+  Rationale: "A laterality qualifies a location or a specimen; with neither it qualifies\
+    \ nothing. The general COREJ-SDTM-2197 carries the MSDIR half (MS not excluded);\
+    \ no general entry carries --LAT. Roles: MSLOC and MSSPEC alternative SUBJECTs,\
+    \ read ungated with Message folded (2-1); MSLAT the TRIGGER, gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3429"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3429"
+        Version: "1"
+      Version: "1.0"

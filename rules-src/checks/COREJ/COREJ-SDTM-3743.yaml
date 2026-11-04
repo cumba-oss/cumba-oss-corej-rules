@@ -1,0 +1,58 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3743"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the HO dataset carries one of HOSTRTPT and HOSTTPT\
+  \ and not the other."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "HO"
+Check:
+  expression: >-
+    var_exists("HOSTRTPT") and not var_exists("HOSTTPT") or var_exists("HOSTTPT") and not
+    var_exists("HOSTRTPT")
+Outcome:
+  Message: "The HO dataset carries only one of HOSTRTPT and HOSTTPT; HOSTRTPT identifies\
+    \ the start of the encounter relative to the reference time point HOSTTPT describes,\
+    \ so each column needs the other."
+Source:
+  Class: "Events"
+  Domain: "HO"
+  Variable: "HOSTRTPT, HOSTTPT"
+  Plain_Text: "The HO dataset carries HOSTRTPT and HOSTTPT both or neither."
+  Severity: "Error"
+  Rationale: "The column twin of COREJ-SDTM-3719 in the per-domain shape of CE COREJ-SDTM-0259:\
+    \ 3719 needs both columns and is withheld when one is absent, so a dataset carrying\
+    \ only one would report nothing. Each cell defines its variable through the other.\
+    \ Roles: the presence of each column, read by var_exists; no value is read."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3743"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3743"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3743"
+        Version: "1"
+      Version: "1.0"

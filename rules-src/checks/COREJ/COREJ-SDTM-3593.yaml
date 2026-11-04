@@ -1,0 +1,52 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3593"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when VISIT is populated and VISITNUM and VISITDY are\
+  \ both empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TV"
+Requirements:
+  Variables:
+    All:
+    - "VISIT"
+Check:
+  expression: >-
+    not empty(VISIT) and empty(VISITNUM) and empty(VISITDY)
+Outcome:
+  Message: "VISIT is populated but VISITNUM and VISITDY are both empty; VISIT is used\
+    \ in addition to VISITNUM and/or VISITDY as a text description of the clinical\
+    \ encounter."
+  Message_Folded: "VISITNUM and VISITDY absent or not populated in any record of the\
+    \ dataset, and at least one record meets the rest of the condition: VISIT is populated\
+    \ but VISITNUM and VISITDY are both empty; VISIT is used in addition to VISITNUM\
+    \ and/or VISITDY as a text description of the clinical encounter."
+Source:
+  Class: "Trial Design"
+  Domain: "TV"
+  Variable: "VISIT"
+  Plain_Text: "Where VISIT is populated, VISITNUM or VISITDY is populated: VISIT is\
+    \ used in addition to them, not instead."
+  Severity: "Error"
+  Rationale: "The 3.4 leg of the TV VISIT house entry (COREJ-SDTM-3584 binds 3.2 /\
+    \ 3.3): the 3.4 cell reads \"Used in addition to VISITNUM and/or VISITDY\" with\
+    \ no May, so it is definitional. TV's VISITNUM is Req, so the rule reports only\
+    \ a record that breaks the Req as well. COREJ-SDTM-1541 / 2246 / 2248 compare\
+    \ visits against Trial Visits and do not state it. Roles: VISIT the TRIGGER, gated;\
+    \ VISITNUM and VISITDY alternative SUBJECTs read ungated with Message folded (2-1)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3593"
+        Version: "1"
+      Version: "1.0"

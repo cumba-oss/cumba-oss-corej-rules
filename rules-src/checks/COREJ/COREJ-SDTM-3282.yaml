@@ -1,0 +1,62 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3282"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when, within one subject, visit and CPTPTREF, the next\
+  \ record in CPTPTNUM order has a planned elapsed time (CPELTM) earlier than this\
+  \ record's."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "CP"
+Requirements:
+  Variables:
+    All:
+    - "CPTPTNUM"
+    - "CPELTM"
+    - "CPTPTREF"
+    - "VISITNUM"
+Check:
+  expression: >-
+    is_valid_duration(CPELTM, negative=true) and not has_next_corresponding_record(duration(CPELTM),
+    duration(CPELTM), by=CPTPTNUM, relation="<=", within=[USUBJID, VISITNUM, CPTPTREF])
+Outcome:
+  Message: "The next time point in CPTPTNUM order has an earlier planned elapsed time\
+    \ (CPELTM) within this subject, visit and CPTPTREF; when CPTPT is an elapsed time\
+    \ relative to CPTPTREF, CPTPTNUM values should be assigned in ascending order\
+    \ relative to CPTPTREF."
+Source:
+  Class: "Findings"
+  Domain: "CP"
+  Variable: "CPELTM"
+  Plain_Text: "Within a subject's visit and time-point reference (CPTPTREF), taking\
+    \ the records in CPTPTNUM order, the planned elapsed time CPELTM of the next record\
+    \ is not earlier than this record's: the time-point numbers ascend with the elapsed\
+    \ time."
+  Severity: "Warning"
+  Rationale: "A time-point number that sorts a later time point first breaks the one\
+    \ purpose the cell gives it (\"to aid in sorting\"). The elapsed-time representation\
+    \ is recognised by a valid CPELTM, the planned elapsed time from the same CPTPTREF\
+    \ (p. 204:32). Elapsed times are compared as durations, never as text (PT4H sorts\
+    \ before PT5M as text); two durations the duration family cannot order (P1M against\
+    \ P30D) give no finding. Records of one time point share a number and an elapsed\
+    \ time, so ties are silent. The shape of the TD entry COREJ-SDTM-1136. The census\
+    \ reach claim (COREJ-SDTM-2249 / 2250) was refuted by A1b: those read the presence\
+    \ of CPTPTREF, not the order. Roles: CPELTM the SUBJECT (read through duration(),\
+    \ gated, 2-2); CPTPTNUM the sort KEY, CPTPTREF, VISITNUM and USUBJID the grouping\
+    \ KEYs; all gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3282"
+        Version: "1"
+      Version: "1.0"

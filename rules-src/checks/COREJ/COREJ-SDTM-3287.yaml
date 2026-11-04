@@ -1,0 +1,60 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3287"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when two or more CP records of a subject share USUBJID,\
+  \ CPTESTCD, the test-defining variables CPSBMRKS, CPCELSTA, CPCSMRKS, CPTSTCND,\
+  \ CPCNDAGT, CPBDAGNT, CPABCLID, CPMRKSTR, CPGATE, CPGATDEF, CPSPTSTD, CPTSTPNL,\
+  \ CPRESSCL and CPRESTYP, CPSPEC, VISITNUM, CPTPTREF, CPTPTNUM, CPTPT, CPREPNUM,\
+  \ CPCOLSRT and CPDRVFL."
+Executability: "Partially Executable - Possible Overreporting"
+Scope:
+  Domains:
+    Include:
+    - "CP"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "CPTESTCD"
+Check:
+  expression: >-
+    not is_unique_set([USUBJID, CPTESTCD, CPSBMRKS, CPCELSTA, CPCSMRKS, CPTSTCND, CPCNDAGT,
+    CPBDAGNT, CPABCLID, CPMRKSTR, CPGATE, CPGATDEF, CPSPTSTD, CPTSTPNL, CPRESSCL, CPRESTYP, CPSPEC,
+    VISITNUM, CPTPTREF, CPTPTNUM, CPTPT, CPREPNUM, CPCOLSRT, CPDRVFL])
+Outcome:
+  Message: "Two or more CP records of this subject agree on the test and every variable\
+    \ that defines it, the specimen, the time point and the visit; CP holds one record\
+    \ per test per specimen per timepoint per visit per subject."
+Source:
+  Class: "Findings"
+  Domain: "CP"
+  Variable: "CPTESTCD, CPSPEC, VISITNUM, CPTPTNUM"
+  Plain_Text: "No two CP records of a subject agree on the test code, on every variable\
+    \ the IG names as defining the test, on the specimen, on the time point and on\
+    \ the visit."
+  Severity: "Error"
+  Rationale: "The structure line's dimensions are the test, the specimen, the time\
+    \ point, the visit and the subject. Which variables make up the test is the overview's\
+    \ enumeration of the variables available \"to fully define a test\" (--SBMRKS,\
+    \ --CELSTA, --CSMRKS, --TSTCND, --CNDAGT, --BNDAGT, --ABCLID, --MRKSTR, --GATE,\
+    \ --GATEDEF, --SPTSTD, --TSTPNL, --RESSCL, --RESTYP), so a finding is two records\
+    \ equal on everything the IG lets a test be defined by. The VS COREJ-SDTM-0603\
+    \ shape: the time-point members, the repetition number and the derived flag join\
+    \ the key, and so does CPCOLSRT, which the CP cell gives a collected summary record\
+    \ of its own beside the values it summarises; and a member absent from the dataset\
+    \ leaves the combination. Roles: USUBJID and CPTESTCD KEYs, gated (2-2); the other\
+    \ members KEYs that leave the key when absent."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3287"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-3264 expect=violation domain=CP
+#note "FIX-A 2026-11-03: ratio test name without Sub but CPCELSTA populated (row 1); row 2 carries it; pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset CP class="FINDINGS" label="Cell Phenotype Findings"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CPSEQ type=Num
+col CPTESTCD type=Char
+col CPTEST type=Char
+col CPORRES type=Char
+col CPSBMRKS type=Char
+col CPCELSTA type=Char
+col CPCSMRKS type=Char
+---
+S1 | CP | S1-01 | 1 | LYMLYM | Lym/Lym | 12 |  | APOPTOTIC | ANXV+
+S1 | CP | S1-01 | 2 | LYMSBLY | Lym Sub/Lym | 12 |  | APOPTOTIC | ANXV+
+---

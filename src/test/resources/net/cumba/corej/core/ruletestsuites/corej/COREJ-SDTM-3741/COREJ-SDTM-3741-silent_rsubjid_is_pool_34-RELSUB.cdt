@@ -1,0 +1,30 @@
+#!RuleTest
+#test COREJ-SDTM-3741 expect=noViolation domain=RELSUB
+#note "T-EVT 2026-11-03: the cell admits the POOLID of a related pool (SDTMIG 3.4 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 0
+dataset RELSUB label="Related Subjects"
+col STUDYID type=Char
+col USUBJID type=Char
+col RSUBJID type=Char
+col SREL type=Char
+---
+S1 | S1-01 | P1 | POOL MEMBER
+---
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+---
+S1 | DM | S1-01
+S1 | DM | S1-02
+S1 | DM | S1-03
+---
+dataset POOLDEF label="Pool Definition"
+col STUDYID type=Char
+col POOLID type=Char
+col USUBJID type=Char
+---
+S1 | P1 | S1-02
+---

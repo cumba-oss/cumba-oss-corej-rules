@@ -1,0 +1,54 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3432"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MSEVLINT and MSEVINTX are both populated on an MS\
+  \ record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MS"
+Requirements:
+  Variables:
+    All:
+    - "MSEVLINT"
+    - "MSEVINTX"
+Check:
+  expression: >-
+    not empty(MSEVLINT) and not empty(MSEVINTX)
+Outcome:
+  Message: "MSEVLINT and MSEVINTX are both populated; MSEVINTX is the evaluation interval\
+    \ where it is not able to be represented in ISO 8601 format, and MSEVLINT holds\
+    \ it in ISO 8601."
+Source:
+  Class: "Findings"
+  Domain: "MS"
+  Variable: "MSEVINTX"
+  Plain_Text: "MSEVLINT and MSEVINTX are not both populated: MSEVINTX carries an evaluation\
+    \ interval only where it cannot be represented in ISO 8601."
+  Severity: "Error"
+  Rationale: "The cell defines MSEVINTX by the impossibility of the ISO 8601 form;\
+    \ an interval MSEVLINT already holds in ISO 8601 is by that representable. Roles:\
+    \ MSEVINTX the SUBJECT and MSEVLINT the TRIGGER, both positive leaves, gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3432"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3432"
+        Version: "1"
+      Version: "1.0"

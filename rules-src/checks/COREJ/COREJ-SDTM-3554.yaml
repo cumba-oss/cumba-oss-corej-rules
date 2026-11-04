@@ -1,0 +1,61 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3554"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when the dataset has a record with USUBJID populated\
+  \ and the study has no TE dataset (one finding per dataset)."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SE"
+Bindings:
+- name: "$n"
+  expression: "record_count(filter=(not empty(USUBJID)))"
+Check:
+  expression: >-
+    not ds_exists("TE") and $n > 0
+Outcome:
+  Message: "The study has a Subject Elements dataset but no Trial Elements (TE) dataset;\
+    \ TE should also be submitted, as it defines the design and the terms referenced\
+    \ by SE."
+Source:
+  Class: "Special-Purpose"
+  Domain: "SE"
+  Variable: "the TE dataset"
+  Plain_Text: "Where SE holds a record with USUBJID populated, the study submits TE."
+  Severity: "Warning"
+  Rationale: "SE references the elements TE defines; without TE the ETCD values of\
+    \ SE are undefined and COREJ-SDTM-2002 / 3550 cannot read them. Roles: the dataset\
+    \ list; USUBJID counted (a record of the subject-level dataset). The presence\
+    \ shape: not ds_exists(...) beside a record count, one finding per dataset."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3554"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3554"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3554"
+        Version: "1"
+      Version: "1.0"

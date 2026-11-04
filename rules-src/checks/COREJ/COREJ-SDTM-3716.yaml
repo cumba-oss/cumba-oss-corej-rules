@@ -1,0 +1,66 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3716"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an informational issue when a variable of the HO dataset is one\
+  \ of the 20 qualifiers the SDTMIG says would generally not be used in HO."
+Severity: "Info"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "HO"
+Check:
+  expression: >-
+    upper(varname()) in ["HOSER", "HOACN", "HOACNOTH", "HOREL", "HORELNST", "HOSCAN", "HOSCONG",
+    "HOSDISAB", "HOSDTH", "HOSHOSP", "HOSLIFE", "HOSOD", "HOSMIE", "HOBODSYS", "HOLOC", "HOSEV",
+    "HOTOX", "HOTOXGR", "HOPATT", "HOCONTRT"]
+Outcome:
+  Message: "This variable is one of the qualifiers the SDTMIG says would generally\
+    \ not be used in HO (seriousness, action, causality, body system, location, severity,\
+    \ toxicity, pattern and treatment-given qualifiers); check whether it belongs\
+    \ in this dataset."
+Source:
+  Class: "Events"
+  Domain: "HO"
+  Variable: "HOSER, HOACN, HOACNOTH, HOREL, HORELNST, HOSCAN, HOSCONG, HOSDISAB, HOSDTH,\
+    \ HOSHOSP, HOSLIFE, HOSOD, HOSMIE, HOBODSYS, HOLOC, HOSEV, HOTOX, HOTOXGR, HOPATT,\
+    \ HOCONTRT"
+  Plain_Text: "The HO dataset would generally not contain HOSER, HOACN, HOACNOTH,\
+    \ HOREL, HORELNST, HOSCAN, HOSCONG, HOSDISAB, HOSDTH, HOSHOSP, HOSLIFE, HOSOD,\
+    \ HOSMIE, HOBODSYS, HOLOC, HOSEV, HOTOX, HOTOXGR, HOPATT, HOCONTRT."
+  Severity: "Info"
+  Rationale: "The per-domain shape of MH COREJ-SDTM-0134 (TH-D5; no general or class\
+    \ entry carries the list): the IG hedges (\"would generally not be used\"), so\
+    \ the rule only surfaces the column. One finding per present variable. Roles:\
+    \ each listed column a SUBJECT whose presence is the finding, read by the variable\
+    \ cursor."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3716"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3716"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3716"
+        Version: "1"
+      Version: "1.0"

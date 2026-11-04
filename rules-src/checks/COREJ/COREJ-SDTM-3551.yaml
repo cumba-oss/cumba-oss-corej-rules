@@ -1,0 +1,87 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3551"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when TAETORD is populated, Trial Arms defines that order\
+  \ for the subject's planned arm, and the element TA places there is not the record's\
+  \ ETCD."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "SE"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "ETCD"
+    - "TAETORD"
+    - "DM.ARMCD"
+    - "TA.ARMCD"
+    - "TA.TAETORD"
+    - "TA.ETCD"
+    All_Or_None:
+    - - "USUBJID"
+      - "DM.USUBJID"
+  Datasets:
+  - "DM"
+  - "TA"
+Match_Datasets:
+- Name: "DM"
+  Keys:
+  - "USUBJID"
+Bindings:
+- name: "$ta_pos"
+  expression: "distinct([ARMCD, TAETORD], domain=\"TA\")"
+- name: "$ta_etcd"
+  expression: "distinct([ARMCD, TAETORD, ETCD], domain=\"TA\")"
+Check:
+  expression: >-
+    not empty(TAETORD) and not empty(DM.ARMCD) and tuple(DM.ARMCD, TAETORD) in $ta_pos and
+    tuple(DM.ARMCD, TAETORD, ETCD) not in $ta_etcd
+Outcome:
+  Message: "TAETORD does not give the planned order of this element in the subject's\
+    \ assigned arm: in TA, that position of the arm holds a different element."
+Source:
+  Class: "Special-Purpose"
+  Domain: "SE"
+  Variable: "TAETORD"
+  Plain_Text: "Where TAETORD is populated and TA defines that position for the subject's\
+    \ planned arm (DM.ARMCD), the element at that position is the record's ETCD."
+  Severity: "Error"
+  Rationale: "TAETORD in SE is defined as the planned order of the element within\
+    \ the subject's assigned arm, so the TA record of that arm at that order names\
+    \ the same element. Assumption 6 leaves TAETORD empty for an unplanned element\
+    \ or one out of place, so an empty TAETORD is never judged (COREJ-SDTM-2005 reports\
+    \ a populated one on UNPLAN). The assigned arm is DM.ARMCD. Roles: TAETORD the\
+    \ SUBJECT, ETCD the OPERAND, both gated (2-2); DM.ARMCD the KEY through the join;\
+    \ TA.* OPERANDs of the lookup."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3551"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3551"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3551"
+        Version: "1"
+      Version: "1.0"

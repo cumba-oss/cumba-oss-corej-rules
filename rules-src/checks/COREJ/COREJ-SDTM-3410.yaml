@@ -1,0 +1,39 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3410"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when FABLFL is populated with a value other than 'Y'."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "FA"
+Check:
+  expression: >-
+    upper(varname()) in ["FABLFL"] and not empty(value()) and value() != "Y"
+Outcome:
+  Message: "FABLFL holds a value other than 'Y'; the value should be 'Y' or empty."
+Source:
+  Class: "Findings About"
+  Domain: "FA"
+  Variable: "FABLFL"
+  Plain_Text: "A populated FABLFL holds \"Y\"."
+  Severity: "Warning"
+  Rationale: "The general COREJ-SDTM-2266 binds 3.3 and 3.4 only (A2-D1, never widened);\
+    \ FA's own 3.2 FABLFL cell states the same value set, so FA gets the 3.2 leg per\
+    \ dataset. FALOBXFL and FADRVFL are not in FA's 3.2 table. Roles: FABLFL the SUBJECT,\
+    \ read by the variable cursor."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3410"
+        Version: "1"
+      Version: "1.0"

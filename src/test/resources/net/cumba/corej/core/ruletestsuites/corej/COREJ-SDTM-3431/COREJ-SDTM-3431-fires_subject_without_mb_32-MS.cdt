@@ -1,0 +1,31 @@
+#!RuleTest
+#test COREJ-SDTM-3431 expect=violation domain=MS
+#note "T-FND 2026-11-03: fires subject without mb (SDTMIG 3.2 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-2
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset MS class="FINDINGS" label="Microbiology Susceptibility"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col MSSEQ type=Num
+col MSTESTCD type=Char
+col MSTEST type=Char
+col MSAGENT type=Char
+col MSORRES type=Char
+---
+S1 | MS | S1-01 | 1 | MIC | Minimum Inhibitory Concentration | Penicillin | 0.5
+S1 | MS | S1-02 | 1 | MIC | Minimum Inhibitory Concentration | Penicillin | 2
+---
+dataset MB class="FINDINGS" label="Microbiology Specimen"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col MBSEQ type=Num
+col MBTESTCD type=Char
+col MBTEST type=Char
+col MBORRES type=Char
+---
+S1 | MB | S1-01 | 1 | MCORGIDN | Microbial Organism Identification | ENTEROCOCCUS FAECALIS
+---

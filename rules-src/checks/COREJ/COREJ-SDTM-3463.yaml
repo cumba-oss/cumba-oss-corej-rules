@@ -1,0 +1,54 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3463"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MSLLOQ and MSULOQ are both populated and MSLLOQ\
+  \ is greater than MSULOQ."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MS"
+Requirements:
+  Variables:
+    All:
+    - "MSLLOQ:N"
+    - "MSULOQ:N"
+Check:
+  expression: >-
+    not empty(MSLLOQ) and not empty(MSULOQ) and MSLLOQ > MSULOQ
+Outcome:
+  Message: "MSLLOQ is greater than MSULOQ; the two are the lower and the upper limit\
+    \ of quantitation of one assay."
+Source:
+  Class: "Findings"
+  Domain: "MS"
+  Variable: "MSLLOQ, MSULOQ"
+  Plain_Text: "Where both are populated, MSLLOQ is not greater than MSULOQ."
+  Severity: "Error"
+  Rationale: "The cells give the pair the roles of the lower and the upper limit of\
+    \ one quantitation range; an inverted range contradicts them. The order arm of\
+    \ VS COREJ-SDTM-0636 and LB 0721 / 0722; equal limits are not reported. SDTMIG\
+    \ 3.2's MS table has neither column. Roles: MSLLOQ and MSULOQ SUBJECTs, both gated\
+    \ (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3463"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3463"
+        Version: "1"
+      Version: "1.0"

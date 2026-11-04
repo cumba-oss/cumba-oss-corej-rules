@@ -1,0 +1,54 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3428"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when MSRESCAT holds SUSCEPTIBLE, INTERMEDIATE or RESISTANT."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "MS"
+Requirements:
+  Variables:
+    All:
+    - "MSRESCAT"
+Check:
+  expression: >-
+    upper(MSRESCAT) in ["SUSCEPTIBLE", "INTERMEDIATE", "RESISTANT"]
+Outcome:
+  Message: "MSRESCAT holds a susceptibility interpretation (SUSCEPTIBLE, INTERMEDIATE\
+    \ or RESISTANT); MSRESCAT should no longer be used for this purpose, so that susceptibility\
+    \ results are represented consistently."
+Source:
+  Class: "Findings"
+  Domain: "MS"
+  Variable: "MSRESCAT"
+  Plain_Text: "MSRESCAT is not \"SUSCEPTIBLE\", \"INTERMEDIATE\" or \"RESISTANT\"\
+    : a susceptibility result is represented in the result variables, not categorized\
+    \ in MSRESCAT."
+  Severity: "Warning"
+  Rationale: "The cell names the purpose it retires: categorizing a susceptibility\
+    \ result as SUSCEPTIBLE, INTERMEDIATE or RESISTANT, the SDTMIG 3.2 use. 3.2 prescribed\
+    \ exactly that use, so no 3.2 leg. Roles: MSRESCAT the SUBJECT, gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3428"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3428"
+        Version: "1"
+      Version: "1.0"

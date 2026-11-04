@@ -1,0 +1,76 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3597"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable of the SV dataset is neither a variable\
+  \ of the SV specification table, nor an identifier its assumptions name, nor a Timing\
+  \ variable of the SDTM model of the version."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SV"
+Check:
+  expression: >-
+    upper(varname()) not in ["STUDYID", "DOMAIN", "USUBJID", "VISITNUM", "VISIT", "SVPRESP",
+    "SVOCCUR", "SVREASOC", "SVCNTMOD", "SVEPCHGI", "VISITDY", "SVSTDTC", "SVENDTC", "SVSTDY",
+    "SVENDY", "SVUPDES", "SVSEQ", "SVGRPID", "SVREFID", "SVSPID", "TAETORD", "EPOCH", "RPHASE",
+    "RPPLDY", "RPPLSTDY", "RPPLENDY", "SVDTC", "SVDY", "SVNOMDY", "SVNOMLBL", "SVRPDY", "SVRPSTDY",
+    "SVRPENDY", "SVXDY", "SVXSTDY", "SVXENDY", "SVCHDY", "SVCHSTDY", "SVCHENDY", "SVDUR", "SVSTRF",
+    "SVENRF", "SVEVLINT", "SVEVINTX", "SVSTRTPT", "SVSTTPT", "SVENRTPT", "SVENTPT", "MIDS",
+    "RELMIDS", "MIDSDTC", "SVSTINT", "SVENINT", "SVDETECT", "SVPTFL", "SVPDUR"] and upper(varname())
+    not in ["SVTPT", "SVTPTNUM", "SVELTM", "SVTPTREF", "SVRFTDTC"]
+Outcome:
+  Message: "This variable is not a variable of the SV specification table, an identifier\
+    \ the assumptions name, or a Timing variable of the SDTM model (STUDYID, DOMAIN,\
+    \ USUBJID, VISITNUM, VISIT, SVPRESP, SVOCCUR, SVREASOC, SVCNTMOD, SVEPCHGI, VISITDY,\
+    \ SVSTDTC, SVENDTC, SVSTDY, SVENDY, SVUPDES, SVSEQ, SVGRPID, SVREFID, SVSPID,\
+    \ TAETORD, EPOCH, RPHASE, RPPLDY, RPPLSTDY, RPPLENDY, SVDTC, SVDY, SVNOMDY, SVNOMLBL,\
+    \ SVRPDY, SVRPSTDY, SVRPENDY, SVXDY, SVXSTDY, SVXENDY, SVCHDY, SVCHSTDY, SVCHENDY,\
+    \ SVDUR, SVSTRF, SVENRF, SVEVLINT, SVEVINTX, SVSTRTPT, SVSTTPT, SVENRTPT, SVENTPT,\
+    \ MIDS, RELMIDS, MIDSDTC, SVSTINT, SVENINT, SVDETECT, SVPTFL, SVPDUR); the SDTM\
+    \ does not allow the addition of new variables."
+Source:
+  Class: "Special-Purpose"
+  Domain: "SV"
+  Variable: "every variable of the dataset"
+  Plain_Text: "The SV dataset carries only STUDYID, DOMAIN, USUBJID, VISITNUM, VISIT,\
+    \ SVPRESP, SVOCCUR, SVREASOC, SVCNTMOD, SVEPCHGI, VISITDY, SVSTDTC, SVENDTC, SVSTDY,\
+    \ SVENDY, SVUPDES, SVSEQ, SVGRPID, SVREFID, SVSPID, TAETORD, EPOCH, RPHASE, RPPLDY,\
+    \ RPPLSTDY, RPPLENDY, SVDTC, SVDY, SVNOMDY, SVNOMLBL, SVRPDY, SVRPSTDY, SVRPENDY,\
+    \ SVXDY, SVXSTDY, SVXENDY, SVCHDY, SVCHSTDY, SVCHENDY, SVDUR, SVSTRF, SVENRF,\
+    \ SVEVLINT, SVEVINTX, SVSTRTPT, SVSTTPT, SVENRTPT, SVENTPT, MIDS, RELMIDS, MIDSDTC,\
+    \ SVSTINT, SVENINT, SVDETECT, SVPTFL, SVPDUR (the time-point variables are COREJ-SDTM-3563's)."
+  Severity: "Error"
+  Rationale: "A special-purpose dataset takes no sponsor variable: the model allows\
+    \ no new variable and the sponsor adds no variable beyond the first three bullets,\
+    \ which grant identifiers, timing and qualifier variables to the general observation\
+    \ classes only; a timing variable is added only where the dataset's assumptions\
+    \ say so. The list is the SV specification table at SDTMIG 3.4 with the identifier\
+    \ variables its assumptions name (SVSEQ, SVGRPID, SVREFID, SVSPID) and every Timing\
+    \ variable of the SDTM model (SDTM v2.0 §3.1.5, All Observation Classes—Timing\
+    \ Variables, pp. 34–40), prefixed SV where the model writes --: TAETORD, EPOCH,\
+    \ RPHASE, RPPLDY, RPPLSTDY, RPPLENDY, SVDTC, SVDY, SVNOMDY, SVNOMLBL, SVRPDY,\
+    \ SVRPSTDY, SVRPENDY, SVXDY, SVXSTDY, SVXENDY, SVCHDY, SVCHSTDY, SVCHENDY, SVDUR,\
+    \ SVSTRF, SVENRF, SVEVLINT, SVEVINTX, SVSTRTPT, SVSTTPT, SVENRTPT, SVENTPT, MIDS,\
+    \ RELMIDS, MIDSDTC, SVSTINT, SVENINT, SVDETECT, SVPTFL, SVPDUR; the five time-point\
+    \ variables the assumptions rule out (SVTPT, SVTPTNUM, SVELTM, SVTPTREF, SVRFTDTC)\
+    \ are COREJ-SDTM-3563's, at its own rung, and are not reported here. The list\
+    \ is the SV table of the SDTM model of the version (SDTM v2.0 §3.2.3.3) together\
+    \ with every Timing variable that model defines. The general COREJ-SDTM-1522 reaches\
+    \ only the three general observation classes. As a literal the list needs no Library\
+    \ roster. One finding per extra variable. Roles: the variable cursor (each column)\
+    \ the SUBJECT."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3597"
+        Version: "1"
+      Version: "1.0"

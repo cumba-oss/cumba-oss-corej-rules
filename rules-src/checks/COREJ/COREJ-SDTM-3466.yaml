@@ -1,0 +1,64 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3466"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when two or more SS records share USUBJID, SSTESTCD and\
+  \ VISITNUM."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SS"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "SSTESTCD"
+    - "VISITNUM"
+Check:
+  expression: >-
+    not is_unique_set([USUBJID, SSTESTCD, VISITNUM])
+Outcome:
+  Message: "Two or more SS records of this subject share SSTESTCD and VISITNUM; SS\
+    \ holds one record per status per visit per subject."
+Source:
+  Class: "Findings"
+  Domain: "SS"
+  Variable: "SSTESTCD, VISITNUM"
+  Plain_Text: "No two SS records of a subject share SSTESTCD and VISITNUM."
+  Severity: "Error"
+  Rationale: "The structure statement is the dataset's granularity (VS COREJ-SDTM-0603,\
+    \ IE 3567, SM 3721): the status test, the visit and the subject. SS names its\
+    \ tests by SSTESTCD, so the test member is closed; SS carries no time-point or\
+    \ derived-flag member at any version (its tables have none, and --DRVFL is among\
+    \ the qualifiers generally not used). Roles: USUBJID, SSTESTCD and VISITNUM KEYs,\
+    \ gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3466"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3466"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3466"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,62 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3577"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when two or more TV records carry the same VISITNUM and\
+  \ the same ARMCD (or both a blank ARMCD)."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TV"
+Requirements:
+  Variables:
+    All:
+    - "VISITNUM"
+Check:
+  expression: >-
+    not empty(VISITNUM) and not is_unique_set([VISITNUM, ARMCD])
+Outcome:
+  Message: "TV has more than one record for this VISITNUM and ARMCD; Trial Visits\
+    \ holds one record per planned visit per arm."
+Source:
+  Class: "Trial Design"
+  Domain: "TV"
+  Variable: "VISITNUM, ARMCD"
+  Plain_Text: "Each (VISITNUM, ARMCD) pair occurs on one TV record; with ARMCD blank\
+    \ (one schedule for all arms), each VISITNUM once."
+  Severity: "Error"
+  Rationale: "The structure names both dimensions of the key, the planned visit (VISITNUM)\
+    \ and the arm (ARMCD); Assumption 1 reduces it to \"One Record per Planned Visit\"\
+    \ when ARMCD is blank for all records, which the same key reads as a blank arm.\
+    \ Roles: VISITNUM the KEY, gated; ARMCD a KEY read as a value (a blank arm is\
+    \ one member)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3577"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3577"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3577"
+        Version: "1"
+      Version: "1.0"

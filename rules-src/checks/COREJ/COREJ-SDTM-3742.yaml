@@ -1,0 +1,68 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3742"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a RELSUB record relates a subject to another DM\
+  \ subject and no RELSUB record relates the second subject back to the first."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "RELSUB"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "RSUBJID"
+    - "DM.USUBJID"
+  Datasets:
+  - "DM"
+Bindings:
+- name: "$dm_usubjid"
+  expression: "distinct(USUBJID, domain=\"DM\")"
+- name: "$reciprocal"
+  expression: "record_count(domain=\"RELSUB\", group=[{left: RSUBJID, right: USUBJID},\
+    \ {left: USUBJID, right: RSUBJID}])"
+Check:
+  expression: >-
+    not empty(USUBJID) and not empty(RSUBJID) and RSUBJID in $dm_usubjid and $reciprocal == 0
+Outcome:
+  Message: "The relationship has no reciprocal RELSUB record (USUBJID and RSUBJID\
+    \ exchanged); every relationship between 2 study subjects is represented as 2\
+    \ directional relationships."
+Source:
+  Class: "Relationship"
+  Domain: "RELSUB"
+  Variable: "RSUBJID"
+  Plain_Text: "For a RELSUB record relating subject A (USUBJID) to subject B (RSUBJID),\
+    \ RELSUB has a record relating B to A."
+  Severity: "Error"
+  Rationale: "The reciprocal is a sided group= read of RELSUB itself ({left: RSUBJID,\
+    \ right: USUBJID}, {left: USUBJID, right: RSUBJID}). Only subject-to-subject relationships\
+    \ are judged (RSUBJID a DM subject), as the assumption names; a pool relationship\
+    \ is not. The SREL of the reciprocal (\"the same relationship, but from the viewpoint\
+    \ of each subject\") is not judged: no record or codelist attribute pairs a term\
+    \ with its inverse. The IG's own RELSUB example (both versions) records every\
+    \ pair both ways. Roles: USUBJID and RSUBJID the KEYS of the self-read, DM.USUBJID\
+    \ the OPERAND; all gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3742"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3742"
+        Version: "1"
+      Version: "1.0"

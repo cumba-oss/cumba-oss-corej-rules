@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SDTM-3701 expect=violation domain=BE
+#note "FIX-C 2026-11-03 (A6 fix): BEPARTY absent: one dataset-level finding (Message folded); two qualifying records, one finding (Message folded, not one per row) (SDTMIG 3.4 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 1
+dataset BE class="EVENTS" label="Biospecimen Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col BESEQ type=Num
+col BEREFID type=Char
+col BETERM type=Char
+col BEPRTYID type=Char
+---
+S1 | BE | S1-01 | 1 | R1 | Collecting | 01
+S1 | BE | S1-01 | 2 | R1 | Shipping | ABC01
+---

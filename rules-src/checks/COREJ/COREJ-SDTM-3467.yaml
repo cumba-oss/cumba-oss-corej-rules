@@ -1,0 +1,67 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3467"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when FATESTCD is empty on an FA record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "FA"
+Requirements:
+  Variables:
+    All:
+    - "FATESTCD"
+Check:
+  expression: >-
+    empty(FATESTCD)
+Outcome:
+  Message: "FATESTCD is empty; in conjunction with FAOBJ it describes the topic of\
+    \ the observation, so it is required to be populated for every record."
+  Message_Folded: "FATESTCD not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: FATESTCD is empty; in conjunction\
+    \ with FAOBJ it describes the topic of the observation, so it is required to be\
+    \ populated for every record."
+Source:
+  Class: "Findings About"
+  Domain: "FA"
+  Variable: "FATESTCD"
+  Plain_Text: "Every FA record has FATESTCD populated: in conjunction with FAOBJ it\
+    \ describes the topic of the observation."
+  Severity: "Error"
+  Rationale: "A record with no FATESTCD has no test, so with FAOBJ it describes no\
+    \ topic. FATESTCD is Required at every version; its absence as a column is the\
+    \ general COREJ-SDTM-0023's finding, so this entry reads populated values only.\
+    \ The FATESTCD half of COREJ-SDTM-3402's sentence, split by subject column (R-5.25,\
+    \ R-4.29). Roles: FATESTCD the SUBJECT, gated (2-1′, reporter COREJ-SDTM-0023);\
+    \ Message folded in the gated form, so a column empty in every record reports\
+    \ once per dataset."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3467"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3467"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3467"
+        Version: "1"
+      Version: "1.0"

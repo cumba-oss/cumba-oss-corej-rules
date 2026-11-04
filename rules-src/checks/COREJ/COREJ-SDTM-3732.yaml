@@ -1,0 +1,44 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3732"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when LEVEL is 1 and PARENT is populated."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RELSPEC"
+Requirements:
+  Variables:
+    All:
+    - "LEVEL:N"
+    - "PARENT"
+Check:
+  expression: >-
+    LEVEL == 1 and not empty(PARENT)
+Outcome:
+  Message: "LEVEL is 1 but PARENT is populated; the collected sample is the first\
+    \ generation, and a specimen with a parent is a derived sample."
+Source:
+  Class: "Relationship"
+  Domain: "RELSPEC"
+  Variable: "PARENT"
+  Plain_Text: "A first-generation specimen has no PARENT."
+  Severity: "Error"
+  Rationale: "The first generation is the collected sample, and a collected sample\
+    \ has no parent: a LEVEL 1 specimen with a PARENT is either a collected sample\
+    \ with a false parent or a derived sample with a false generation. Roles: PARENT\
+    \ the SUBJECT, LEVEL the TRIGGER; both gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3732"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,34 @@
+#!RuleTest
+#test COREJ-SDTM-3582 expect=noViolation domain=VS
+#note "T-TDM 2026-11-03: silent planned and bare unplanned (SDTMIG 3.3 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-3
+#expectViolationCount 0
+dataset VS class="FINDINGS" label="Vital Signs"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col VSSEQ type=Num
+col VSTESTCD type=Char
+col VSTEST type=Char
+col VSORRES type=Char
+col VISITNUM type=Num
+col VISIT type=Char
+col VISITDY type=Num
+---
+S1 | VS | S1-01 | 1 | SYSBP | Systolic Blood Pressure | 120 | 1 | SCREENING | -14
+S1 | VS | S1-01 | 2 | SYSBP | Systolic Blood Pressure | 125 | 99 | UNSCHEDULED | 
+---
+dataset TV class="TRIAL DESIGN" label="Trial Visits"
+col STUDYID type=Char
+col DOMAIN type=Char
+col VISITNUM type=Num
+col VISIT type=Char
+col VISITDY type=Num
+col ARMCD type=Char
+col ARM type=Char
+---
+S1 | TV | 1 | SCREENING | -14 |  | 
+S1 | TV | 2 | DAY 1 | 1 |  | 
+S1 | TV | 3 | WEEK 2 | 15 |  | 
+---

@@ -1,0 +1,48 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3272"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when CPABCLID is populated and CPBDAGNT is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CP"
+Requirements:
+  Variables:
+    All:
+    - "CPABCLID"
+Check:
+  expression: >-
+    not empty(CPABCLID) and empty(CPBDAGNT)
+Outcome:
+  Message: "CPABCLID is populated but CPBDAGNT is empty; CPABCLID identifies the antibody\
+    \ clone that confers specificity for the binding agent specified in CPBDAGNT,\
+    \ so the binding agent must be given."
+  Message_Folded: "CPBDAGNT absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: CPABCLID is populated\
+    \ but CPBDAGNT is empty; CPABCLID identifies the antibody clone that confers specificity\
+    \ for the binding agent specified in CPBDAGNT, so the binding agent must be given."
+Source:
+  Class: "Findings"
+  Domain: "CP"
+  Variable: "CPBDAGNT"
+  Plain_Text: "Where CPABCLID is populated, CPBDAGNT is populated."
+  Severity: "Error"
+  Rationale: "An antibody clone for an unnamed binding agent confers specificity for\
+    \ nothing: the CPABCLID cell defines the clone by the binding agent \"specified\
+    \ in CPBDAGNT\". Roles: CPBDAGNT the SUBJECT, read ungated with Message folded\
+    \ (2-1); CPABCLID the TRIGGER, gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3272"
+        Version: "1"
+      Version: "1.0"

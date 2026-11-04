@@ -1,0 +1,53 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3733"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PARENT is empty and LEVEL is populated with a value\
+  \ other than 1."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RELSPEC"
+Requirements:
+  Variables:
+    All:
+    - "LEVEL:N"
+    - "PARENT"
+Check:
+  expression: >-
+    empty(PARENT) and not empty(LEVEL) and LEVEL != 1
+Outcome:
+  Message: "PARENT is empty but LEVEL is not 1; a specimen without a parent is the\
+    \ collected sample, the first generation, and every other generation is a derived\
+    \ sample with a parent."
+  Message_Folded: "PARENT not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: PARENT is empty but LEVEL is not\
+    \ 1; a specimen without a parent is the collected sample, the first generation,\
+    \ and every other generation is a derived sample with a parent."
+Source:
+  Class: "Relationship"
+  Domain: "RELSPEC"
+  Variable: "LEVEL"
+  Plain_Text: "A specimen without a PARENT is of the first generation."
+  Severity: "Error"
+  Rationale: "The IG gives a blank PARENT one meaning, the highest-level (collected)\
+    \ sample, and gives that sample LEVEL 1; RELSPEC Example 1 classifies every other\
+    \ combination as a derived sample, which PARENT exists to link to its parent.\
+    \ PARENT's Core Exp makes the column expected, not its blank free: the blank already\
+    \ states a fact (highest level), so a derived generation with a blank PARENT records\
+    \ a false one rather than a missing one. Roles: LEVEL the SUBJECT, PARENT the\
+    \ TRIGGER; both gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3733"
+        Version: "1"
+      Version: "1.0"

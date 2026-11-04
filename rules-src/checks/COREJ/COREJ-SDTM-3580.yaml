@@ -1,0 +1,70 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3580"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ARM is populated, TA defines the record's ARMCD,\
+  \ and ARM differs from the TA ARM of that ARMCD."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TV"
+Requirements:
+  Variables:
+    All:
+    - "ARMCD"
+    - "ARM"
+    - "TA.ARMCD"
+    - "TA.ARM"
+  Datasets:
+  - "TA"
+Bindings:
+- name: "$ta_arm"
+  expression: "distinct(ARM, domain=\"TA\", group=[{left: ARMCD, right: ARMCD}])"
+Check:
+  expression: >-
+    not empty(ARM) and count($ta_arm) > 0 and ARM not in $ta_arm
+Outcome:
+  Message: "ARM in TV differs from the name Trial Arms (TA) gives the arm of this\
+    \ ARMCD; TA contains each planned arm of the trial with its code and name."
+Source:
+  Class: "Trial Design"
+  Domain: "TV"
+  Variable: "ARM"
+  Plain_Text: "Where ARM is populated and TA defines the record's ARMCD, ARM is the\
+    \ name TA gives that arm."
+  Severity: "Error"
+  Rationale: "TA defines each planned arm, code and name; TV keys its visits to those\
+    \ arms, so the TV name of an arm is TA's. COREJ-SDTM-2103 / 2104 test that TV's\
+    \ ARMCD and ARM occur in TA at all; this entry pairs them per arm (an ARMCD TA\
+    \ lacks is 2103's). Roles: ARM the SUBJECT, read by a positive leaf and gated\
+    \ (2-2); ARMCD the KEY; TA.* OPERANDs of the lookup."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3580"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3580"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3580"
+        Version: "1"
+      Version: "1.0"

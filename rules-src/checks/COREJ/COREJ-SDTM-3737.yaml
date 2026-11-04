@@ -1,0 +1,52 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3737"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable of the RELSUB dataset is not one of the\
+  \ variables of the RELSUB specification table."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RELSUB"
+Check:
+  expression: >-
+    upper(varname()) not in ["STUDYID", "USUBJID", "POOLID", "RSUBJID", "SREL"]
+Outcome:
+  Message: "This variable is not a variable of the RELSUB specification table (STUDYID,\
+    \ USUBJID, POOLID, RSUBJID, SREL); RELSUB carries no other variables."
+Source:
+  Class: "Relationship"
+  Domain: "RELSUB"
+  Variable: "every variable of the dataset"
+  Plain_Text: "The RELSUB dataset carries only STUDYID, USUBJID, POOLID, RSUBJID,\
+    \ SREL."
+  Severity: "Error"
+  Rationale: "The model allows no new variable, and the RELSUB model dataset is its\
+    \ five variables (SDTM v2.0 §6.4, v1.7 §4.1.4, the same list as the IG table).\
+    \ A2-D3: COREJ-SDTM-1522 does not reach a relationship dataset. The list is the\
+    \ specification table ∪ the variables its assumptions admit (none) ∪ the dataset's\
+    \ own identifier allowance (none), identical at every bound version; as a literal\
+    \ it needs no Library roster. One finding per extra variable. Roles: the variable\
+    \ cursor (each column) the SUBJECT."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3737"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3737"
+        Version: "1"
+      Version: "1.0"

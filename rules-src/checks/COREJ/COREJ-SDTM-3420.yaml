@@ -1,0 +1,60 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3420"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MS records with the same MSTEST do not all carry\
+  \ the same MSTESTCD."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MS"
+Requirements:
+  Variables:
+    All:
+    - "MSTESTCD"
+    - "MSTEST"
+Check:
+  expression: >-
+    not empty(MSTEST) and is_inconsistent_across_dataset(MSTESTCD, keys=[MSTEST])
+Outcome:
+  Message: "MSTESTCD differs between MS records that share the same MSTEST; MSTESTCD\
+    \ is the short name of the test in MSTEST, so one test has one short name."
+Source:
+  Class: "Findings"
+  Domain: "MS"
+  Variable: "MSTESTCD"
+  Plain_Text: "MS records that share MSTEST carry the same MSTESTCD."
+  Severity: "Error"
+  Rationale: "The other direction of COREJ-SDTM-3419 (R-5.25): one test coded two\
+    \ ways splits one test in two. EG COREJ-SDTM-0844 is the same shape. Roles: MSTESTCD\
+    \ the SUBJECT, MSTEST the KEY; both gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3420"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3420"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3420"
+        Version: "1"
+      Version: "1.0"

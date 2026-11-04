@@ -1,0 +1,61 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3567"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when two or more IE records of one subject carry the\
+  \ same IETESTCD."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "IE"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "IETESTCD"
+Check:
+  expression: >-
+    not empty(IETESTCD) and not is_unique_set([USUBJID, IETESTCD])
+Outcome:
+  Message: "The subject has more than one IE record for this IETESTCD; IE holds one\
+    \ record per inclusion/exclusion criterion not met per subject."
+Source:
+  Class: "Findings"
+  Domain: "IE"
+  Variable: "IETESTCD"
+  Plain_Text: "Within a subject, each IETESTCD occurs on one IE record."
+  Severity: "Error"
+  Rationale: "The structure names both dimensions of the key, the criterion (its short\
+    \ name IETESTCD) and the subject. A changed criterion takes a new IETESTCD (TI\
+    \ Assumption 3), so a repeated IETESTCD within a subject is one criterion recorded\
+    \ twice. Roles: USUBJID and IETESTCD the KEY, gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3567"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3567"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3567"
+        Version: "1"
+      Version: "1.0"

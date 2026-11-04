@@ -1,0 +1,61 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3589"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when IETESTCD is longer than 8 characters, starts with\
+  \ a number, or contains a character other than a letter, a number or an underscore."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TI"
+Requirements:
+  Variables:
+    All:
+    - "IETESTCD:C"
+Check:
+  expression: >-
+    not empty(IETESTCD) and IETESTCD !~ /^[A-Za-z_][A-Za-z0-9_]{0,7}$/
+Outcome:
+  Message: "IETESTCD is not a valid short name; it cannot be longer than 8 characters,\
+    \ start with a number, or contain characters other than letters, numbers or underscores."
+Source:
+  Class: "Trial Design"
+  Domain: "TI"
+  Variable: "IETESTCD"
+  Plain_Text: "A populated IETESTCD is at most 8 characters, does not start with a\
+    \ number, and holds only letters, numbers and underscores."
+  Severity: "Error"
+  Rationale: "The per-domain form of the general --TESTCD entry COREJ-SDTM-1530, which\
+    \ reaches only the Findings class (TI is Trial Design). The cell allows a leading\
+    \ underscore (only a number is excluded), so the pattern admits one. Roles: IETESTCD\
+    \ the SUBJECT, gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3589"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3589"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3589"
+        Version: "1"
+      Version: "1.0"

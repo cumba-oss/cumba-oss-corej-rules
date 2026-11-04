@@ -1,0 +1,56 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3260"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an informational issue when the TR dataset contains a qualifier\
+  \ TR names as generally not used."
+Severity: "Info"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TR"
+Check:
+  expression: >-
+    upper(varname()) in ["TRPOS", "TRBODSYS", "TRORNRLO", "TRORNRHI", "TRSTNRLO", "TRSTNRHI",
+    "TRSTNRC", "TRNRIND", "TRXFN", "TRLOINC", "TRSPEC", "TRSPCCND", "TRFAST", "TRTOX", "TRTOXGR",
+    "TRSEV"]
+Outcome:
+  Message: "TR contains a qualifier the IG says would not generally be used in TR\
+    \ (one of TRPOS, TRBODSYS, TRORNRLO, TRORNRHI, TRSTNRLO, TRSTNRHI, TRSTNRC, TRNRIND,\
+    \ TRXFN, TRLOINC, TRSPEC, TRSPCCND, TRFAST, TRTOX, TRTOXGR, TRSEV); include it\
+    \ only where the study collected that information."
+Source:
+  Class: "Findings"
+  Domain: "TR"
+  Variable: "every variable of the dataset"
+  Plain_Text: "TR carries none of TRPOS, TRBODSYS, TRORNRLO, TRORNRHI, TRSTNRLO, TRSTNRHI,\
+    \ TRSTNRC, TRNRIND, TRXFN, TRLOINC, TRSPEC, TRSPCCND, TRFAST, TRTOX, TRTOXGR and\
+    \ TRSEV unless the study collected that information."
+  Severity: "Info"
+  Rationale: "The per-domain shape of VS COREJ-SDTM-0608 / the gap's TU COREJ-SDTM-2507\
+    \ (one finding per present column). 3.3 and 3.4 list the same sixteen names, so\
+    \ one rule binds both. 3.2's TR assumptions carry no such list (read: assumptions\
+    \ 1–7, pp. 264–265), so no 3.2 leg. Roles: the dataset's column list, read by\
+    \ the variable cursor (no record read)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3260"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3260"
+        Version: "1"
+      Version: "1.0"

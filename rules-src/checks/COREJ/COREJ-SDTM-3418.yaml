@@ -1,0 +1,62 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3418"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a SUPPFA… dataset holds a record whose RDOMAIN is\
+  \ populated and is not 'FA'."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SUPP--"
+Requirements:
+  Variables:
+    All:
+    - "RDOMAIN:C"
+Check:
+  expression: >-
+    prefix(upper(ds_name()), 6) == "SUPPFA" and not empty(RDOMAIN) and RDOMAIN != "FA"
+Outcome:
+  Message: "RDOMAIN is not 'FA' in a supplemental qualifier dataset of the split FA\
+    \ domain; within each supplemental qualifier dataset of a split FA dataset, RDOMAIN\
+    \ is 'FA'."
+Source:
+  Domain: "SUPP--"
+  Variable: "RDOMAIN"
+  Plain_Text: "In a supplemental qualifier dataset of the FA domain or of one of its\
+    \ split datasets (SUPPFA…), a populated RDOMAIN is \"FA\"."
+  Severity: "Error"
+  Rationale: "A split FA dataset keeps DOMAIN \"FA\", so its supplemental qualifiers\
+    \ name FA as their parent domain, never the parent Events or Interventions domain\
+    \ of the split (suppface.xpt names FA, not CE). The 4-character RDOMAIN the same\
+    \ section allows belongs to a dataset-level RELREC, not to a SUPP-- dataset. Roles:\
+    \ RDOMAIN the SUBJECT, gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3418"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3418"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3418"
+        Version: "1"
+      Version: "1.0"

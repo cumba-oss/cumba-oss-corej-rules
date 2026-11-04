@@ -1,0 +1,46 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3702"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when BEENDTC is populated with the same value as BESTDTC."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "BE"
+Requirements:
+  Variables:
+    All:
+    - "BESTDTC"
+    - "BEENDTC"
+Check:
+  expression: >-
+    not empty(BEENDTC) and BEENDTC == BESTDTC
+Outcome:
+  Message: "BEENDTC equals BESTDTC; when the end date/time of the biospecimen event\
+    \ is the same as its start date/time, BEENDTC is left empty."
+Source:
+  Class: "Events"
+  Domain: "BE"
+  Variable: "BEENDTC"
+  Plain_Text: "BEENDTC does not repeat BESTDTC: an event whose end date/time is its\
+    \ start date/time leaves BEENDTC empty."
+  Severity: "Error"
+  Rationale: "BE states the representation of an instantaneous event: the start alone.\
+    \ BE Example 1 row 1 and Example 2 row 1 (collection at one instant) carry BESTDTC\
+    \ and no BEENDTC. The test is the literal value; a start and an end written at\
+    \ different precisions are different values and are not judged. Roles: BEENDTC\
+    \ the SUBJECT and BESTDTC the OPERAND, both gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3702"
+        Version: "1"
+      Version: "1.0"

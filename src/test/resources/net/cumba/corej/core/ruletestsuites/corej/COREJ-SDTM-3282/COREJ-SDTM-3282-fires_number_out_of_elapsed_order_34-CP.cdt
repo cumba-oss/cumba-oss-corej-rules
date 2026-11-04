@@ -1,0 +1,25 @@
+#!RuleTest
+#test COREJ-SDTM-3282 expect=violation domain=CP
+#note "P1 2026-11-03: the cell example renumbered out of order: the record numbered 2 (PT4H) is followed by 3 (PT1H) (SDTMIG 3.4 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset CP class="FINDINGS" label="Cell Phenotype Findings"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CPSEQ type=Num
+col CPTESTCD type=Char
+col CPTEST type=Char
+col CPORRES type=Char
+col VISITNUM type=Num
+col CPTPT type=Char
+col CPTPTNUM type=Num
+col CPELTM type=Char
+col CPTPTREF type=Char
+---
+S1 | CP | S1-01 | 1 | MONO | Monocytes | 30 | 1 | 5 minutes post | 1 | PT5M | PREVIOUS DOSE
+S1 | CP | S1-01 | 2 | MONO | Monocytes | 31 | 1 | 4 hours post | 2 | PT4H | PREVIOUS DOSE
+S1 | CP | S1-01 | 3 | MONO | Monocytes | 29 | 1 | 1 hour post | 3 | PT1H | PREVIOUS DOSE
+---

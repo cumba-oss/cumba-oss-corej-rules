@@ -1,0 +1,64 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3253"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when TRSTRESN is populated, TRSTRESC holds a numeric\
+  \ value, and the two differ."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TR"
+Requirements:
+  Variables:
+    All:
+    - "TRSTRESN:N"
+    - "TRSTRESC"
+Check:
+  expression: >-
+    not empty(TRSTRESN) and is_numeric(TRSTRESC) and TRSTRESN != num(TRSTRESC)
+Outcome:
+  Message: "TRSTRESN differs from the numeric value of TRSTRESC; TRSTRESN is copied\
+    \ in numeric format from TRSTRESC."
+Source:
+  Class: "Findings"
+  Domain: "TR"
+  Variable: "TRSTRESN"
+  Plain_Text: "Where TRSTRESN is populated and TRSTRESC is numeric, TRSTRESN equals\
+    \ the numeric value of TRSTRESC."
+  Severity: "Error"
+  Rationale: "The per-domain shape of EG COREJ-SDTM-0847 (TH-D5): the cell defines\
+    \ TRSTRESN as TRSTRESC \"copied in numeric format\", so two different numbers\
+    \ are two results. The standardization exception of the TR assumptions (a collected\
+    \ \"TOO SMALL TO MEASURE\" standardized to 5) keeps TRSTRESC and TRSTRESN equal\
+    \ and is silent here. Roles: TRSTRESN the SUBJECT and TRSTRESC the OPERAND, both\
+    \ read by positive leaves and gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3253"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3253"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3253"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,80 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3465"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when PPSPEC is populated and the PC records related\
+  \ to the PP record through RELREC hold more than one PCSPEC value; reported on each\
+  \ related PC specimen type that differs from PPSPEC."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "PP"
+Requirements:
+  Variables:
+    All:
+    - "PPSPEC"
+Match_Datasets:
+- Name: "RELREC"
+Check:
+  expression: >-
+    not empty(PPSPEC) and PC._matched_ and not empty(PC.PCSPEC) and PC.PCSPEC != PPSPEC and
+    has_multiple_values_for(PC.PCSPEC, PPSEQ, within=[USUBJID])
+Outcome:
+  Message: "PPSPEC is populated, but the PC concentrations related to this parameter\
+    \ through RELREC are of more than one specimen type (this one differs from PPSPEC);\
+    \ where several specimen types are used for a calculation, PPSPEC should be left\
+    \ blank."
+Source:
+  Class: "Findings"
+  Domain: "PP"
+  Variable: "PPSPEC"
+  Plain_Text: "Where RELREC relates the PP record to PC records whose populated PCSPEC\
+    \ values are more than one specimen type, PPSPEC is blank: the parameter was calculated\
+    \ from several specimen types."
+  Severity: "Warning"
+  Rationale: "When the sponsor documents the concentrations through RELREC, the PC\
+    \ records related to a PP record are the concentrations used. Two specimen types\
+    \ among them make a populated PPSPEC contradict the cell's \"this field should\
+    \ be left blank\". A single related type other than PPSPEC is not reported: no\
+    \ version states that PPSPEC equals the related PCSPEC (A6-R17; the cell \"Defines\
+    \ the type of specimen used for a measurement\" defines the variable). The IG's\
+    \ own PC–PP relating examples (3.2 §PP pp. 225–227, 3.3 §6.3.11.3, 3.4 §6.3.5.9.3)\
+    \ relate PLASMA concentrations to PLASMA parameters only; walked as hand cases\
+    \ (3.3 / 3.4 Example 1 Method D silent; 3.2 Example 1 Method A not judged, its\
+    \ PP table carrying no PPSPEC). Without a RELREC relationship (metadata documentation)\
+    \ the record is not judged. The COREJ-SDTM-2060 shape through the RELREC relationships\
+    \ (Q359 (a)). Roles: PPSPEC the SUBJECT, gated (2-2); PC.PCSPEC an OPERAND through\
+    \ the relationship, read under PC._matched_ and not empty(…); has_multiple_values_for(PC.PCSPEC,\
+    \ PPSEQ, within=[USUBJID]) counts the related types per PP record (blank types\
+    \ excluded)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3465"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3465"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3465"
+        Version: "1"
+      Version: "1.0"

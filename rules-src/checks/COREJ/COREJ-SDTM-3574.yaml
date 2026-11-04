@@ -1,0 +1,60 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3574"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the dataset has a record with USUBJID populated\
+  \ and the study has no TI dataset (one finding per dataset)."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "IE"
+Bindings:
+- name: "$n"
+  expression: "record_count(filter=(not empty(USUBJID)))"
+Check:
+  expression: >-
+    not ds_exists("TI") and $n > 0
+Outcome:
+  Message: "The study has an IE dataset but no Trial Inclusion/Exclusion Criteria\
+    \ (TI) dataset; the complete list of inclusion/exclusion criteria is held in TI."
+Source:
+  Class: "Findings"
+  Domain: "IE"
+  Variable: "the TI dataset"
+  Plain_Text: "Where IE holds a record with USUBJID populated, the study submits TI."
+  Severity: "Error"
+  Rationale: "The presence twin of COREJ-SDTM-2043 / 2044 / 3571 / 3572, which SKIP\
+    \ without TI: the IE assumption places the complete list of criteria an IE record\
+    \ names in TI, so an IE record whose criteria no TI defines names criteria the\
+    \ submission does not define. Roles: the dataset list; USUBJID counted. The presence\
+    \ shape: not ds_exists(...) beside a record count, one finding per dataset."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3574"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3574"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3574"
+        Version: "1"
+      Version: "1.0"

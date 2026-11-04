@@ -1,0 +1,54 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3426"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MSCONC is populated and MSAGENT is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MS"
+Requirements:
+  Variables:
+    All:
+    - "MSCONC"
+Check:
+  expression: >-
+    not empty(MSCONC) and empty(MSAGENT)
+Outcome:
+  Message: "MSAGENT is empty although MSCONC is populated; MSCONC is the concentration\
+    \ of the agent listed in MSAGENT."
+  Message_Folded: "MSAGENT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: MSAGENT is empty although\
+    \ MSCONC is populated; MSCONC is the concentration of the agent listed in MSAGENT."
+Source:
+  Class: "Findings"
+  Domain: "MS"
+  Variable: "MSAGENT"
+  Plain_Text: "Where MSCONC is populated, MSAGENT is populated."
+  Severity: "Error"
+  Rationale: "A concentration of no agent is the concentration of nothing; the cell\
+    \ defines MSCONC by MSAGENT. SDTMIG 3.2's MS table has neither column. Roles:\
+    \ MSAGENT the SUBJECT, read ungated with Message folded (2-1; Core Exp); MSCONC\
+    \ the TRIGGER, gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3426"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3426"
+        Version: "1"
+      Version: "1.0"

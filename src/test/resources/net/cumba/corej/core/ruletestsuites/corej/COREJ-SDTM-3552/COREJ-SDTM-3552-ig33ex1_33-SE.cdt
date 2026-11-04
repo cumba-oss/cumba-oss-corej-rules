@@ -1,0 +1,73 @@
+#!RuleTest
+#test COREJ-SDTM-3552 expect=noViolation domain=SE
+#note "FIX-B 2026-11-03: SDTMIG 3.3 SE Example 1 (pp. 77-78) verbatim (SE as printed, its DM table as printed — at 3.4 the same columns, pp. 82:37–83:5, values carried from 3.3); TA is synthetic, built from the narrative (arm IO = IV-ORAL, arm OI = ORAL-IV, four epochs); STUDYID EX1 invented as in the base; subject 790 deviates as at 3.2, subject 791 carries TAETORD 1, 3: pinned silent (fires under the pre-fix rule) (SDTMIG 3.3 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-3
+#expectViolationCount 0
+dataset SE class="SPECIAL PURPOSE" label="Subject Elements"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SESEQ type=Num
+col ETCD type=Char
+col SESTDTC type=Char
+col SEENDTC type=Char
+col SEUPDES type=Char
+col TAETORD type=Num
+col EPOCH type=Char
+---
+EX1 | SE | 789 | 1 | SCREEN | 2006-06-01 | 2006-06-03T10:32 |  | 1 | SCREENING
+EX1 | SE | 789 | 2 | IV | 2006-06-03T10:32 | 2006-06-10T09:47 |  | 2 | TREATMENT 1
+EX1 | SE | 789 | 3 | ORAL | 2006-06-10T09:47 | 2006-06-17 |  | 3 | TREATMENT 2
+EX1 | SE | 789 | 4 | FOLLOWUP | 2006-06-17 | 2006-06-17 |  | 4 | FOLLOW-UP
+EX1 | SE | 790 | 1 | SCREEN | 2006-06-01 | 2006-06-03T10:14 |  | 1 | SCREENING
+EX1 | SE | 790 | 2 | IV | 2006-06-03T10:14 | 2006-06-10T10:32 |  | 3 | TREATMENT 1
+EX1 | SE | 790 | 3 | ORAL | 2006-06-10T10:32 | 2006-06-17 |  | 2 | TREATMENT 2
+EX1 | SE | 790 | 4 | FOLLOWUP | 2006-06-17 | 2006-06-17 |  | 4 | FOLLOW-UP
+EX1 | SE | 791 | 1 | SCREEN | 2006-06-01 | 2006-06-03T10:17 |  | 1 | SCREENING
+EX1 | SE | 791 | 2 | IV | 2006-06-03T10:17 | 2006-06-7 |  | 3 | TREATMENT 1
+---
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SUBJID type=Char
+col RFSTDTC type=Char
+col RFENDTC type=Char
+col SITEID type=Char
+col INVNAM type=Char
+col BIRTHDTC type=Char
+col AGE type=Num
+col AGEU type=Char
+col SEX type=Char
+col RACE type=Char
+col ETHNIC type=Char
+col ARMCD type=Char
+col ARM type=Char
+col ACTARMCD type=Char
+col ACTARM type=Char
+col COUNTRY type=Char
+---
+EX1 | DM | 789 | 001 | 2006-06-03 | 2006-06-17 | 01 | SMITH, J | 1948-12-13 | 57 | YEARS | M | WHITE | HISPANIC OR LATINO | IO | IV-ORAL | IO | IV-ORAL | USA
+EX1 | DM | 790 | 002 | 2006-06-03 | 2006-06-17 | 01 | SMITH, J | 1955-03-22 | 51 | YEARS | M | WHITE | NOT HISPANIC OR LATINO | OI | ORAL-IV | IO | IV-ORAL | USA
+EX1 | DM | 791 | 003 | 2006-06-03 | 2006-06-07 | 01 | SMITH, J | 1956-07-17 | 49 | YEARS | M | WHITE | NOT HISPANIC OR LATINO | IO | IV-ORAL | IO | IV-ORAL | USA
+---
+dataset TA class="TRIAL DESIGN" label="Trial Arms"
+col STUDYID type=Char
+col DOMAIN type=Char
+col ARMCD type=Char
+col ARM type=Char
+col TAETORD type=Num
+col ETCD type=Char
+col ELEMENT type=Char
+col EPOCH type=Char
+---
+EX1 | TA | IO | IV-ORAL | 1 | SCREEN | Screen | SCREENING
+EX1 | TA | IO | IV-ORAL | 2 | IV | IV | TREATMENT 1
+EX1 | TA | IO | IV-ORAL | 3 | ORAL | Oral | TREATMENT 2
+EX1 | TA | IO | IV-ORAL | 4 | FOLLOWUP | Follow-up | FOLLOW-UP
+EX1 | TA | OI | ORAL-IV | 1 | SCREEN | Screen | SCREENING
+EX1 | TA | OI | ORAL-IV | 2 | ORAL | Oral | TREATMENT 1
+EX1 | TA | OI | ORAL-IV | 3 | IV | IV | TREATMENT 2
+EX1 | TA | OI | ORAL-IV | 4 | FOLLOWUP | Follow-up | FOLLOW-UP
+---

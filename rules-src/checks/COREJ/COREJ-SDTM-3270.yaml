@@ -1,0 +1,51 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3270"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when CPGATE contains \"viable\" (any case) and CPGATDEF\
+  \ is empty or absent."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "CP"
+Requirements:
+  Variables:
+    All:
+    - "CPGATE"
+Check:
+  expression: >-
+    contains(upper(CPGATE), "VIABLE") and empty(CPGATDEF)
+Outcome:
+  Message: "CPGATE states viability but CPGATDEF is empty; if viability is explicitly\
+    \ stated in CPGATE, the marker(s) used to designate viability are included in\
+    \ CPGATDEF."
+  Message_Folded: "CPGATDEF absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: CPGATE states viability\
+    \ but CPGATDEF is empty; if viability is explicitly stated in CPGATE, the marker(s)\
+    \ used to designate viability are included in CPGATDEF."
+Source:
+  Class: "Findings"
+  Domain: "CP"
+  Variable: "CPGATDEF"
+  Plain_Text: "Where CPGATE explicitly states viability (it contains \"VIABLE\"),\
+    \ CPGATDEF is populated: the marker(s) used to designate viability are included\
+    \ in the gate definition."
+  Severity: "Error"
+  Rationale: "A gate that claims viable cells with no gate definition hides the marker\
+    \ that made the claim. The check reads the observable half: an empty CPGATDEF\
+    \ cannot include the viability marker. Roles: CPGATDEF the SUBJECT, read ungated\
+    \ with Message folded (2-1); CPGATE the TRIGGER, gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3270"
+        Version: "1"
+      Version: "1.0"

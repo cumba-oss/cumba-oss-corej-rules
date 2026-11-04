@@ -1,0 +1,58 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3565"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an informational issue when the IE dataset contains a qualifier\
+  \ IE names as generally not used."
+Severity: "Info"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "IE"
+Check:
+  expression: >-
+    upper(varname()) in ["IEMODIFY", "IEPOS", "IEBODSYS", "IEORRESU", "IEORNRLO", "IEORNRHI",
+    "IESTRESN", "IESTRESU", "IESTNRLO", "IESTNRHI", "IESTNRC", "IENRIND", "IERESCAT", "IEXFN",
+    "IENAM", "IELOINC", "IESPEC", "IESPCCND", "IELOC", "IEMETHOD", "IEBLFL", "IELOBXFL", "IEFAST",
+    "IEDRVFL", "IETOX", "IETOXGR", "IESEV", "IESTAT"]
+Outcome:
+  Message: "IE contains a qualifier the IG says would generally not be used in IE\
+    \ (one of IEMODIFY, IEPOS, IEBODSYS, IEORRESU, IEORNRLO, IEORNRHI, IESTRESN, IESTRESU,\
+    \ IESTNRLO, IESTNRHI, IESTNRC, IENRIND, IERESCAT, IEXFN, IENAM, IELOINC, IESPEC,\
+    \ IESPCCND, IELOC, IEMETHOD, IEBLFL, IELOBXFL, IEFAST, IEDRVFL, IETOX, IETOXGR,\
+    \ IESEV, IESTAT)."
+Source:
+  Class: "Findings"
+  Domain: "IE"
+  Variable: "every variable of the dataset"
+  Plain_Text: "IE carries none of IEMODIFY, IEPOS, IEBODSYS, IEORRESU, IEORNRLO, IEORNRHI,\
+    \ IESTRESN, IESTRESU, IESTNRLO, IESTNRHI, IESTNRC, IENRIND, IERESCAT, IEXFN, IENAM,\
+    \ IELOINC, IESPEC, IESPCCND, IELOC, IEMETHOD, IEBLFL, IELOBXFL, IEFAST, IEDRVFL,\
+    \ IETOX, IETOXGR, IESEV, IESTAT unless the study collected that information."
+  Severity: "Info"
+  Rationale: "The per-domain shape of VS COREJ-SDTM-0608 / TR 3260 (one finding per\
+    \ present column). 3.3 and 3.4 list the same 28 names (with --LOBXFL), so one\
+    \ rule binds both; 3.2's list has 27 (no --LOBXFL) and is COREJ-SDTM-3566. Roles:\
+    \ the dataset's column list, read by the variable cursor (no record read)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3565"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3565"
+        Version: "1"
+      Version: "1.0"

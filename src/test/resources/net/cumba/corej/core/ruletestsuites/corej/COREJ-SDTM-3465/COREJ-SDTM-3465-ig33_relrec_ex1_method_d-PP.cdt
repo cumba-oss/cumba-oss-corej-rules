@@ -1,0 +1,116 @@
+#!RuleTest
+#test COREJ-SDTM-3465 expect=noViolation domain=PP
+#note "FIX-E 2026-11-03: IG hand case: SDTMIG 3.3 §6.3.11.3 pp. 279-281, PC-PP Relating Records, Example 1 Method D (one to one, PCSEQ and PPSEQ), PC / PP / RELREC rows verbatim in the columns kept (PCGRPID / PPGRPID = the Example 1 columns); every related PCSPEC is PLASMA = PPSPEC; RELREC rows naming PPSEQ 4 and 11 address no PP record (the IG PP table skips them); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-3
+#expectViolationCount 0
+dataset PP class="FINDINGS" label="Pharmacokinetics Parameters"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col PPSEQ type=Num
+col PPGRPID type=Char
+col PPTESTCD type=Char
+col PPORRES type=Char
+col PPORRESU type=Char
+col PPSPEC type=Char
+---
+ABC-123 | PP | ABC-123-0001 | 1 | DY1DRGX | TMAX | 1.87 | h | PLASMA
+ABC-123 | PP | ABC-123-0001 | 2 | DY1DRGX | CMAX | 44.5 | ng/mL | PLASMA
+ABC-123 | PP | ABC-123-0001 | 3 | DY1DRGX | AUCALL | 294.7 | h*ug/mL | PLASMA
+ABC-123 | PP | ABC-123-0001 | 5 | DY1DRGX | LAMZHL | 4.69 | h | PLASMA
+ABC-123 | PP | ABC-123-0001 | 6 | DY1DRGX | VZO | 10.9 | L | PLASMA
+ABC-123 | PP | ABC-123-0001 | 7 | DY1DRGX | CLO | 1.68 | L/h | PLASMA
+ABC-123 | PP | ABC-123-0001 | 8 | DY8DRGX | TMAX | 1.91 | h | PLASMA
+ABC-123 | PP | ABC-123-0001 | 9 | DY8DRGX | CMAX | 46.0 | ng/mL | PLASMA
+ABC-123 | PP | ABC-123-0001 | 10 | DY8DRGX | AUCALL | 289.0 | h*ug/mL | PLASMA
+ABC-123 | PP | ABC-123-0001 | 12 | DY8DRGX | LAMZHL | 4.50 | h | PLASMA
+ABC-123 | PP | ABC-123-0001 | 13 | DY8DRGX | VZO | 10.7 | L | PLASMA
+ABC-123 | PP | ABC-123-0001 | 14 | DY8DRGX | CLO | 1.75 | L/h | PLASMA
+---
+
+dataset PC class="FINDINGS" label="Pharmacokinetics Concentrations"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col PCSEQ type=Num
+col PCGRPID type=Char
+col PCREFID type=Char
+col PCORRES type=Char
+col PCORRESU type=Char
+col PCSPEC type=Char
+---
+ABC-123 | PC | ABC-123-0001 | 1 | DY1_DRGX | 123-0001-01 | 9 | ug/mL | PLASMA
+ABC-123 | PC | ABC-123-0001 | 2 | DY1_DRGX | 123-0001-02 | 20 | ug/mL | PLASMA
+ABC-123 | PC | ABC-123-0001 | 3 | DY1_DRGX | 123-0001-03 | 31 | ug/mL | PLASMA
+ABC-123 | PC | ABC-123-0001 | 4 | DY1_DRGX | 123-0001-04 | 38 | ug/mL | PLASMA
+ABC-123 | PC | ABC-123-0001 | 5 | DY1_DRGX | 123-0001-05 | 45 | ug/mL | PLASMA
+ABC-123 | PC | ABC-123-0001 | 6 | DY1_DRGX | 123-0001-06 | 48 | ug/mL | PLASMA
+ABC-123 | PC | ABC-123-0001 | 7 | DY1_DRGX | 123-0001-07 | 41 | ug/mL | PLASMA
+ABC-123 | PC | ABC-123-0001 | 8 | DY1_DRGX | 123-0001-08 | 35 | ug/mL | PLASMA
+ABC-123 | PC | ABC-123-0001 | 9 | DY1_DRGX | 123-0001-09 | 31 | ug/mL | PLASMA
+ABC-123 | PC | ABC-123-0001 | 10 | DY1_DRGX | 123-0001-10 | 25 | ug/mL | PLASMA
+ABC-123 | PC | ABC-123-0001 | 11 | DY1_DRGX | 123-0001-11 | 18 | ug/mL | PLASMA
+ABC-123 | PC | ABC-123-0001 | 12 | DY1_DRGX | 123-0001-12 | 12 | ug/mL | PLASMA
+ABC-123 | PC | ABC-123-0001 | 13 | DY8_DRGX | 123-0002-13 | 10 | ug/mL | PLASMA
+ABC-123 | PC | ABC-123-0001 | 14 | DY8_DRGX | 123-0002-14 | 21 | ug/mL | PLASMA
+ABC-123 | PC | ABC-123-0001 | 15 | DY8_DRGX | 123-0002-15 | 32 | ug/mL | PLASMA
+ABC-123 | PC | ABC-123-0001 | 16 | DY8_DRGX | 123-0002-16 | 39 | ug/mL | PLASMA
+ABC-123 | PC | ABC-123-0001 | 17 | DY8_DRGX | 123-0002-17 | 46 | ug/mL | PLASMA
+ABC-123 | PC | ABC-123-0001 | 18 | DY8_DRGX | 123-0002-18 | 48 | ug/mL | PLASMA
+ABC-123 | PC | ABC-123-0001 | 19 | DY8_DRGX | 123-0002-19 | 40 | ug/mL | PLASMA
+ABC-123 | PC | ABC-123-0001 | 20 | DY8_DRGX | 123-0002-20 | 35 | ug/mL | PLASMA
+ABC-123 | PC | ABC-123-0001 | 21 | DY8_DRGX | 123-0002-21 | 30 | ug/mL | PLASMA
+ABC-123 | PC | ABC-123-0001 | 22 | DY8_DRGX | 123-0002-22 | 24 | ug/mL | PLASMA
+ABC-123 | PC | ABC-123-0001 | 23 | DY8_DRGX | 123-0002-23 | 17 | ug/mL | PLASMA
+ABC-123 | PC | ABC-123-0001 | 24 | DY8_DRGX | 123-0002-24 | 11 | ug/mL | PLASMA
+---
+
+dataset RELREC class="RELATIONSHIP" label="Related Records"
+col STUDYID type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col IDVAR type=Char
+col IDVARVAL type=Char
+col RELTYPE type=Char
+col RELID type=Char
+---
+ABC-123 | PC | ABC-123-0001 | PCSEQ | 1 |  | 1
+ABC-123 | PC | ABC-123-0001 | PCSEQ | 2 |  | 1
+ABC-123 | PC | ABC-123-0001 | PCSEQ | 3 |  | 1
+ABC-123 | PC | ABC-123-0001 | PCSEQ | 4 |  | 1
+ABC-123 | PC | ABC-123-0001 | PCSEQ | 5 |  | 1
+ABC-123 | PC | ABC-123-0001 | PCSEQ | 6 |  | 1
+ABC-123 | PC | ABC-123-0001 | PCSEQ | 7 |  | 1
+ABC-123 | PC | ABC-123-0001 | PCSEQ | 8 |  | 1
+ABC-123 | PC | ABC-123-0001 | PCSEQ | 9 |  | 1
+ABC-123 | PC | ABC-123-0001 | PCSEQ | 10 |  | 1
+ABC-123 | PC | ABC-123-0001 | PCSEQ | 11 |  | 1
+ABC-123 | PC | ABC-123-0001 | PCSEQ | 12 |  | 1
+ABC-123 | PP | ABC-123-0001 | PPSEQ | 1 |  | 1
+ABC-123 | PP | ABC-123-0001 | PPSEQ | 2 |  | 1
+ABC-123 | PP | ABC-123-0001 | PPSEQ | 3 |  | 1
+ABC-123 | PP | ABC-123-0001 | PPSEQ | 4 |  | 1
+ABC-123 | PP | ABC-123-0001 | PPSEQ | 5 |  | 1
+ABC-123 | PP | ABC-123-0001 | PPSEQ | 6 |  | 1
+ABC-123 | PP | ABC-123-0001 | PPSEQ | 7 |  | 1
+ABC-123 | PC | ABC-123-0001 | PCSEQ | 13 |  | 2
+ABC-123 | PC | ABC-123-0001 | PCSEQ | 14 |  | 2
+ABC-123 | PC | ABC-123-0001 | PCSEQ | 15 |  | 2
+ABC-123 | PC | ABC-123-0001 | PCSEQ | 16 |  | 2
+ABC-123 | PC | ABC-123-0001 | PCSEQ | 17 |  | 2
+ABC-123 | PC | ABC-123-0001 | PCSEQ | 18 |  | 2
+ABC-123 | PC | ABC-123-0001 | PCSEQ | 19 |  | 2
+ABC-123 | PC | ABC-123-0001 | PCSEQ | 20 |  | 2
+ABC-123 | PC | ABC-123-0001 | PCSEQ | 21 |  | 2
+ABC-123 | PC | ABC-123-0001 | PCSEQ | 22 |  | 2
+ABC-123 | PC | ABC-123-0001 | PCSEQ | 23 |  | 2
+ABC-123 | PC | ABC-123-0001 | PCSEQ | 24 |  | 2
+ABC-123 | PP | ABC-123-0001 | PPSEQ | 8 |  | 2
+ABC-123 | PP | ABC-123-0001 | PPSEQ | 9 |  | 2
+ABC-123 | PP | ABC-123-0001 | PPSEQ | 10 |  | 2
+ABC-123 | PP | ABC-123-0001 | PPSEQ | 11 |  | 2
+ABC-123 | PP | ABC-123-0001 | PPSEQ | 12 |  | 2
+ABC-123 | PP | ABC-123-0001 | PPSEQ | 13 |  | 2
+ABC-123 | PP | ABC-123-0001 | PPSEQ | 14 |  | 2
+---

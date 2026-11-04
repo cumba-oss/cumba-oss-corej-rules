@@ -1,0 +1,75 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3457"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EPOCH is populated, SSDTC is a complete date strictly\
+  \ inside a Subject Elements element of the subject, and EPOCH differs from that\
+  \ element's EPOCH."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "SS"
+Requirements:
+  Variables:
+    All:
+    - "EPOCH"
+    - "SSDTC"
+    - "USUBJID"
+    - "SE.EPOCH"
+    - "SE.SESTDTC"
+    - "SE.SEENDTC"
+    All_Or_None:
+    - - "USUBJID"
+      - "SE.USUBJID"
+  Datasets:
+  - "SE"
+Match_Datasets:
+- Name: "SE"
+  Keys:
+  - "USUBJID"
+Check:
+  expression: >-
+    not empty(EPOCH) and is_complete_date_part(SSDTC) and not empty(SE.SESTDTC) and not
+    empty(SE.SEENDTC) and date(SSDTC) > date(SE.SESTDTC) and date(SSDTC) < date(SE.SEENDTC) and not
+    empty(SE.EPOCH) and EPOCH != SE.EPOCH
+Outcome:
+  Message: "EPOCH does not match the epoch of the subject's element (SE) in which\
+    \ SSDTC falls; EPOCH is the epoch associated with the date/time of the subject\
+    \ status assessment."
+Source:
+  Class: "Findings"
+  Domain: "SS"
+  Variable: "EPOCH"
+  Plain_Text: "Where EPOCH is populated and SSDTC falls strictly inside one of the\
+    \ subject's SE elements, EPOCH equals that element's epoch."
+  Severity: "Error"
+  Rationale: "The per-domain shape of EG COREJ-SDTM-0874 (A6-R4; no general EPOCH\
+    \ entry exists): SS's EPOCH cell ties EPOCH to the date/time of the subject status\
+    \ assessment, which SSDTC carries. A date on an element boundary belongs to both\
+    \ and is not judged. An element whose EPOCH is empty is not compared: SE's EPOCH\
+    \ is Perm and the sponsor decides what value, if any, an unplanned element carries,\
+    \ so a populated EPOCH beside an empty one is no finding (A6-R1; D34 #5-2). Roles:\
+    \ EPOCH the SUBJECT and SSDTC an OPERAND, both read by positive leaves and gated\
+    \ (2-2); the SE columns OPERANDs through the join."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3457"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3457"
+        Version: "1"
+      Version: "1.0"

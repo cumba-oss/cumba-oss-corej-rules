@@ -1,0 +1,57 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3586"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when TDORDER or TDNUMRPT is populated with a value that\
+  \ is not an integer."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TD"
+Check:
+  expression: >-
+    not empty(TDORDER) and not is_integer(TDORDER) or not empty(TDNUMRPT) and not
+    is_integer(TDNUMRPT)
+Outcome:
+  Message: "TDORDER or TDNUMRPT is not an integer; TDORDER is an ordinal sequence\
+    \ number and TDNUMRPT a number of assessments."
+Source:
+  Class: "Trial Design"
+  Domain: "TD"
+  Variable: "TDORDER, TDNUMRPT"
+  Plain_Text: "A populated TDORDER and a populated TDNUMRPT are whole numbers."
+  Severity: "Error"
+  Rationale: "An ordinal position and a count of assessments are whole numbers. Whether\
+    \ either must be positive no cell says, so only the integer arm is checked. Roles:\
+    \ TDORDER, TDNUMRPT alternative SUBJECTs, read by positive leaves (an absent column\
+    \ states no number)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3586"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3586"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3586"
+        Version: "1"
+      Version: "1.0"

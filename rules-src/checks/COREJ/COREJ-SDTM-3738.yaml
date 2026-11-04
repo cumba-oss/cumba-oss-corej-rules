@@ -1,0 +1,55 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3738"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the RELSUB dataset has no POOLID variable and USUBJID\
+  \ is empty or absent on a record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RELSUB"
+Check:
+  expression: >-
+    not var_exists("POOLID") and empty(USUBJID)
+Outcome:
+  Message: "USUBJID is empty on a RELSUB record of a dataset that does not use POOLID;\
+    \ if a study does not include the use of POOLID, USUBJID must be populated in\
+    \ every record."
+  Message_Folded: "USUBJID absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: USUBJID is empty on a RELSUB\
+    \ record of a dataset that does not use POOLID; if a study does not include the\
+    \ use of POOLID, USUBJID must be populated in every record."
+Source:
+  Class: "Relationship"
+  Domain: "RELSUB"
+  Variable: "USUBJID"
+  Plain_Text: "Where the RELSUB dataset carries no POOLID, USUBJID is populated in\
+    \ every record."
+  Severity: "Error"
+  Rationale: "Assumption 4 is the no-pool case of the one-of rule: COREJ-SDTM-2144\
+    \ (USUBJID or POOLID populated) is gated on POOLID and withheld when the column\
+    \ is absent, which is exactly the case this assumption names. A POOLID column\
+    \ present but never populated is 2144's. Roles: USUBJID the SUBJECT, read ungated\
+    \ with Message folded (2-1); POOLID an EXEMPTION read by var_exists."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3738"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3738"
+        Version: "1"
+      Version: "1.0"

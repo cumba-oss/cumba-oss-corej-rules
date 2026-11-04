@@ -1,0 +1,64 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3256"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when TRORRESU is populated and TRORRES is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TR"
+Requirements:
+  Variables:
+    All:
+    - "TRORRESU"
+Check:
+  expression: >-
+    not empty(TRORRESU) and empty(TRORRES)
+Outcome:
+  Message: "TRORRES is empty although TRORRESU is populated; TRORRESU is the unit\
+    \ for TRORRES, so a unit needs a result."
+  Message_Folded: "TRORRES absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: TRORRES is empty although\
+    \ TRORRESU is populated; TRORRESU is the unit for TRORRES, so a unit needs a result."
+Source:
+  Class: "Findings"
+  Domain: "TR"
+  Variable: "TRORRES"
+  Plain_Text: "Where TRORRESU is populated, TRORRES is populated: TRORRESU is the\
+    \ unit of TRORRES."
+  Severity: "Error"
+  Rationale: "A unit with no result is the unit of nothing. The per-domain shape of\
+    \ the gap's RS COREJ-SDTM-2525; the other arm of the row (a numeric result without\
+    \ its unit) is the general COREJ-SDTM-2292 (Findings, TR not excluded, 3.2–3.4),\
+    \ and TRSTRESU → TRSTRESC is COREJ-SDTM-1534. Roles: TRORRES the SUBJECT, read\
+    \ ungated with Message folded (2-1; Core Exp); TRORRESU the TRIGGER, gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3256"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3256"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3256"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,66 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3707"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a RELSPEC record names a PARENT and the BEDTC that\
+  \ BE carries for the specimen (BEREFID = REFID) differs from the BEDTC BE carries\
+  \ for the parent (BEREFID = PARENT)."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "RELSPEC"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "REFID"
+    - "PARENT"
+    - "BE.BEREFID"
+    - "BE.BEDTC"
+  Datasets:
+  - "BE"
+Bindings:
+- name: "$child_bedtc"
+  expression: "read_value(BEDTC, domain=\"BE\", group=[USUBJID, {left: REFID, right:\
+    \ BEREFID}], mode=\"MAX\")"
+- name: "$parent_bedtc"
+  expression: "read_value(BEDTC, domain=\"BE\", group=[USUBJID, {left: PARENT, right:\
+    \ BEREFID}], mode=\"MAX\")"
+Check:
+  expression: >-
+    not empty(PARENT) and not empty($child_bedtc) and not empty($parent_bedtc) and $child_bedtc !=
+    $parent_bedtc
+Outcome:
+  Message: "The BEDTC of this derived specimen in BE differs from the BEDTC of its\
+    \ parent specimen (RELSPEC PARENT); BEDTC values for extracted or otherwise derived\
+    \ specimens are copied from that of the parent specimen."
+Source:
+  Class: "Relationship"
+  Domain: "RELSPEC"
+  Variable: "BE.BEDTC (read through RELSPEC)"
+  Plain_Text: "For a RELSPEC specimen with a PARENT, the BE BEDTC of the specimen\
+    \ equals the BE BEDTC of its parent."
+  Severity: "Error"
+  Rationale: "The assumption states the copy for every derived specimen. BE Example\
+    \ 2 (pp. 146–147, with its RELSPEC table) carries one BEDTC through four generations.\
+    \ Placement: the BE record of the derived specimen is the wrong one, but the parent\
+    \ is known only through RELSPEC, and a sided group= member takes plain columns\
+    \ only, so the comparison is made on the RELSPEC record that links the two (each\
+    \ side read with read_value(…, domain=\"BE\", group=[USUBJID, {left: …, right:\
+    \ BEREFID}], mode=\"MAX\")); COREJ-SDTM-3706 keeps each specimen's own records\
+    \ consistent, so the maximum is the specimen's value. Roles: PARENT and REFID\
+    \ KEYS, the BE column an OPERAND through the two reads; all gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3707"
+        Version: "1"
+      Version: "1.0"

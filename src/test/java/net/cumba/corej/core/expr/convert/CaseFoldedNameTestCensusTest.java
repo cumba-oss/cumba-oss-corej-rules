@@ -147,7 +147,10 @@ class CaseFoldedNameTestCensusTest
     // with the other CDISC-CG9xxx mints. Re-derived from the gate run.
     // 169 -> 166 on 2026-11-03 (PLAN-family-sheet-only-cleanup U1 + U2): sites of removed mints;
     // re-derived from the run.
-    private static final int EXPECTED_FOLDED_RULES = 166; // 121 -> 148, COREJ landing 2026-10-26:
+    // 166 -> 168 (COREJ SDTM thin-domain increment, PLAN-corej-sdtm-thin-domain-increment phase B,
+    // 2026-11-04):
+    // the upper(varname()) name tests of the unit's new rules; re-derived from the run.
+    private static final int EXPECTED_FOLDED_RULES = 168; // 121 -> 148, COREJ landing 2026-10-26:
                                                           // +27, all COREJ rules (121 holds
                                                           // without COREJ, gate at cf1f77c8)
 
@@ -177,7 +180,10 @@ class CaseFoldedNameTestCensusTest
     // 621).
     // 295 -> 292 on 2026-11-03 (PLAN-family-sheet-only-cleanup U1 + U2): sites of removed mints;
     // re-derived from the run.
-    private static final int EXPECTED_FOLDED_SITES = 292; // 221 -> 267, COREJ landing 2026-10-26:
+    // 292 -> 294 (COREJ SDTM thin-domain increment, PLAN-corej-sdtm-thin-domain-increment phase B,
+    // 2026-11-04):
+    // sites of the unit's new rules; re-derived from the run.
+    private static final int EXPECTED_FOLDED_SITES = 294; // 221 -> 267, COREJ landing 2026-10-26:
                                                           // +46 sites, all in COREJ rules
 
     // 2026-10-16 (PLAN-ct-class-exemption-data-rules C9): +4 rules — FDA/PMDA-CT2001 / -CT2002
@@ -220,7 +226,10 @@ class CaseFoldedNameTestCensusTest
     // 202 -> 243 on 2026-11-03 (COREJ SDTM gap increment (PLAN-corej-sdtm-gap-increment phase B,
     // 2026-11-03)): the
     // upper(varname()) memberships of the unit's new rules; re-derived from the run.
-    private static final int EXPECTED_FOLDED_MEMBERSHIP_RULES = 243; // 64 -> 184, COREJ landing
+    // 243 -> 268 (COREJ SDTM thin-domain increment, PLAN-corej-sdtm-thin-domain-increment phase B,
+    // 2026-11-04):
+    // the upper(varname()) memberships of the unit's new rules; re-derived from the run.
+    private static final int EXPECTED_FOLDED_MEMBERSHIP_RULES = 268; // 64 -> 184, COREJ landing
                                                                      // 2026-10-25 (COREJ folds;
                                                                      // every literal in the fold's
                                                                      // case)
@@ -251,7 +260,10 @@ class CaseFoldedNameTestCensusTest
     // 324 -> 365 on 2026-11-03 (COREJ SDTM gap increment (PLAN-corej-sdtm-gap-increment phase B,
     // 2026-11-03)): sites of the
     // unit's new rules (folded literals 292 + 365 = 657); re-derived from the run.
-    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 365; // 160 -> 296, COREJ landing
+    // 365 -> 394 (COREJ SDTM thin-domain increment, PLAN-corej-sdtm-thin-domain-increment phase B,
+    // 2026-11-04):
+    // sites of the unit's new rules (folded literals 294 + 394 = 688); re-derived from the run.
+    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 394; // 160 -> 296, COREJ landing
                                                                      // 2026-10-25 (COREJ folds;
                                                                      // every literal in the fold's
                                                                      // case)

@@ -1,0 +1,59 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3563"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when the SV dataset contains a variable that supports\
+  \ time points (SVTPT, SVTPTNUM, SVELTM, SVTPTREF, SVRFTDTC)."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SV"
+Check:
+  expression: >-
+    upper(varname()) in ["SVTPT", "SVTPTNUM", "SVELTM", "SVTPTREF", "SVRFTDTC"]
+Outcome:
+  Message: "SV contains a time-point variable (one of SVTPT, SVTPTNUM, SVELTM, SVTPTREF,\
+    \ SVRFTDTC); it would be inappropriate to add the variables that support time\
+    \ points, because the topic of this dataset is visits."
+Source:
+  Class: "Special-Purpose"
+  Domain: "SV"
+  Variable: "every variable of the dataset"
+  Plain_Text: "SV carries none of SVTPT, SVTPTNUM, SVELTM, SVTPTREF, SVRFTDTC."
+  Severity: "Warning"
+  Rationale: "The SV assumptions name the five time-point variables and rule them\
+    \ out of the dataset; the same sentence stands at every version. The house shape\
+    \ of the per-domain \"not used\" lists (TR COREJ-SDTM-3260), one finding per present\
+    \ column. Roles: the dataset's column list, read by the variable cursor (no record\
+    \ read)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3563"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3563"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3563"
+        Version: "1"
+      Version: "1.0"

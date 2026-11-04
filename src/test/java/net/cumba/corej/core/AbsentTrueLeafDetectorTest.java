@@ -186,6 +186,25 @@ class AbsentTrueLeafDetectorTest
     }
 
 
+    /**
+     * T2 round 1 M1 (meta {@code PLAN-corej-sdtm-thin-domain-increment}): a leaf reading
+     * {@code model_qualifier_label} folds against the census's stand-in Library
+     * ({@link AbsentTrueLeafDetector#CENSUS_LABELS}) and decides like any comparison — the
+     * COREJ-SDTM-3417 shape with FATEST absent is {@code MIS != "label"}, absent-true, while the
+     * positive form stays silent. Before, the fold met no provider and the leaf read UNKNOWN: both
+     * cases came out "no pair".
+     */
+    @Test
+    void aModelQualifierLabelLeafFoldsAgainstTheCensusLibrary()
+    {
+        String gate = ",\"Requirements\":{\"Variables\":{\"All\":[\"FATESTCD\"]}}";
+        assertOpen("FATEST != model_qualifier_label(FATESTCD) and ZZROW == \"a\"", gate, "FATEST",
+                true);
+        assertOpen("FATEST == model_qualifier_label(FATESTCD) and ZZROW == \"a\"", gate, "FATEST",
+                false);
+    }
+
+
     private static void assertOpen(String check, String extra, String column, boolean open)
     {
         List<AbsentTrueLeafDetector.Pair> pairs = AbsentTrueLeafDetector

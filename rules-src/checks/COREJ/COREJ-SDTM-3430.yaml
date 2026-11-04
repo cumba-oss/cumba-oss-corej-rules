@@ -1,0 +1,42 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3430"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when MSBLFL or MSDRVFL is populated with a value other\
+  \ than 'Y'."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MS"
+Check:
+  expression: >-
+    upper(varname()) in ["MSBLFL", "MSDRVFL"] and not empty(value()) and value() != "Y"
+Outcome:
+  Message: "MSBLFL or MSDRVFL holds a value other than 'Y'; the value should be 'Y'\
+    \ or empty."
+Source:
+  Class: "Findings"
+  Domain: "MS"
+  Variable: "MSBLFL, MSDRVFL"
+  Plain_Text: "A populated MSBLFL or MSDRVFL holds \"Y\"."
+  Severity: "Warning"
+  Rationale: "The general COREJ-SDTM-2266 binds 3.3 and 3.4 only (A2-D1, never widened);\
+    \ MS's own 3.2 MSBLFL and MSDRVFL cells state the same value set, so MS gets the\
+    \ 3.2 leg per dataset. MSLOBXFL is not in MS's 3.2 table; MSFAST's \"Y\", \"N\"\
+    , \"U\" is its NY codelist's (Q102 (a)). Roles: MSBLFL and MSDRVFL SUBJECTs, read\
+    \ by the variable cursor."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3430"
+        Version: "1"
+      Version: "1.0"

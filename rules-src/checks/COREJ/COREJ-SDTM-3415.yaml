@@ -1,0 +1,80 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3415"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when an FAAE record with FATESTCD 'OCCUR' and FAORRES\
+  \ 'Y' names in FAOBJ an event for which the subject has no AE record (by AETERM\
+  \ or AEDECOD)."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "FA"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "FATESTCD:C"
+    - "FAORRES:C"
+    - "FAOBJ"
+  Datasets:
+  - "AE"
+Bindings:
+- name: "$ae_terms"
+  expression: "distinct(AETERM, domain=\"AE\", group=[USUBJID])"
+- name: "$ae_decods"
+  expression: "distinct(AEDECOD, domain=\"AE\", group=[USUBJID])"
+Check:
+  expression: >-
+    upper(ds_name()) == "FAAE" and FATESTCD == "OCCUR" and FAORRES == "Y" and upper(FAOBJ) not in
+    upper($ae_terms) and upper(FAOBJ) not in upper($ae_decods)
+Outcome:
+  Message: "An FAAE occurrence record answered 'Y' has no AE record of the subject\
+    \ with that event as AETERM or AEDECOD; for each 'Y' response to a probing question\
+    \ there should be a record in the AE domain."
+Source:
+  Class: "Findings About"
+  Domain: "FA"
+  Variable: "FAOBJ"
+  Plain_Text: "In the FAAE dataset, an occurrence record (FATESTCD = \"OCCUR\") answered\
+    \ \"Y\" has an AE record of the subject whose AETERM or AEDECOD is its FAOBJ."
+  Severity: "Warning"
+  Rationale: "The IG sends every answer to an AE probing question to FAAE and requires\
+    \ an AE record for every \"Y\"; FAOBJ of a record with an AE parent matches the\
+    \ parent's AETERM or, coded, its AEDECOD (case-folded here). SDTMIG 3.2 and 3.3\
+    \ state the same constraint (\"for each positive response … there should be a\
+    \ record reflected in the AE domain\"); they store the answers in the Findings\
+    \ About domain, whose split dataset about AE is named FAAE by the same versions'\
+    \ naming rule, so the check reads that dataset at every version. The missing-dataset\
+    \ arm is COREJ-SDTM-3416. Roles: FAOBJ the SUBJECT, FATESTCD / FAORRES TRIGGERs,\
+    \ all gated; AETERM / AEDECOD read through the AE lookups."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3415"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3415"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3415"
+        Version: "1"
+      Version: "1.0"

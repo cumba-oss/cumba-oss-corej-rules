@@ -1,0 +1,74 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3449"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when RELREC relates PP by PPGRPID and the PP records\
+  \ of one subject's PPGRPID value carry more than one PPCAT or more than one PPRFTDTC."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PP"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "PPGRPID"
+    - "PPCAT"
+    - "PPRFTDTC"
+  Datasets:
+  - "RELREC"
+Bindings:
+- name: "$pp_grpid_links"
+  expression: "record_count(domain=\"RELREC\", filter=(RDOMAIN == \"PP\" and IDVAR\
+    \ == \"PPGRPID\"))"
+Check:
+  expression: >-
+    $pp_grpid_links > 0 and not empty(PPGRPID) and (is_inconsistent_across_dataset(PPCAT,
+    keys=[USUBJID, PPGRPID]) or is_inconsistent_across_dataset(PPRFTDTC, keys=[USUBJID, PPGRPID]))
+Outcome:
+  Message: "PP records with the same PPGRPID carry different analytes (PPCAT) or reference\
+    \ time points (PPRFTDTC); where --GRPID relates PC and PP, each combination of\
+    \ analyte and reference time point has its own --GRPID value."
+Source:
+  Class: "Findings"
+  Domain: "PP"
+  Variable: "PPGRPID"
+  Plain_Text: "Where RELREC relates PP records by PPGRPID, the PP records of one PPGRPID\
+    \ value share PPCAT (the analyte) and PPRFTDTC (the reference time point)."
+  Severity: "Error"
+  Rationale: "The analyte and the reference time point are part of the natural key\
+    \ of both datasets, and the surrogate --GRPID stands for it; one PPGRPID spanning\
+    \ two analytes or two references relates the wrong PC records. \"In this relationship\"\
+    \ — RELREC relating PP by PPGRPID — is the condition, so a PPGRPID used only to\
+    \ group within PP is not judged. Roles: PPGRPID the SUBJECT, PPCAT / PPRFTDTC\
+    \ OPERANDs, USUBJID the KEY, all gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3449"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3449"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3449"
+        Version: "1"
+      Version: "1.0"

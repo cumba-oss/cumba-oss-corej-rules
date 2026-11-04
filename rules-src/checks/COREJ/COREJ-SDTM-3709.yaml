@@ -1,0 +1,67 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3709"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a RELSPEC record names a PARENT and the VISIT that\
+  \ BE carries for the specimen (BEREFID = REFID) differs from the VISIT BE carries\
+  \ for the parent (BEREFID = PARENT)."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "RELSPEC"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "REFID"
+    - "PARENT"
+    - "BE.BEREFID"
+    - "BE.VISIT"
+  Datasets:
+  - "BE"
+Bindings:
+- name: "$child_visit"
+  expression: "read_value(VISIT, domain=\"BE\", group=[USUBJID, {left: REFID, right:\
+    \ BEREFID}], mode=\"MAX\")"
+- name: "$parent_visit"
+  expression: "read_value(VISIT, domain=\"BE\", group=[USUBJID, {left: PARENT, right:\
+    \ BEREFID}], mode=\"MAX\")"
+Check:
+  expression: >-
+    not empty(PARENT) and not empty($child_visit) and not empty($parent_visit) and $child_visit !=
+    $parent_visit
+Outcome:
+  Message: "The VISIT of this derived specimen in BE differs from the VISIT of its\
+    \ parent specimen (RELSPEC PARENT); the visit variables of every BE record refer\
+    \ to the visit in which the originally collected specimen was collected."
+Source:
+  Class: "Relationship"
+  Domain: "RELSPEC"
+  Variable: "BE.VISIT (read through RELSPEC)"
+  Plain_Text: "For a RELSPEC specimen with a PARENT, the BE VISIT of the specimen\
+    \ equals the BE VISIT of its parent."
+  Severity: "Error"
+  Rationale: "The visit of every record is the visit of the originally collected specimen,\
+    \ so a derived specimen carries its parent's VISIT, generation by generation (the\
+    \ across-generation arm; the within-specimen arm is COREJ-SDTM-3712). Placement:\
+    \ the BE record of the derived specimen is the wrong one, but the parent is known\
+    \ only through RELSPEC, and a sided group= member takes plain columns only, so\
+    \ the comparison is made on the RELSPEC record that links the two (each side read\
+    \ with read_value(…, domain=\"BE\", group=[USUBJID, {left: …, right: BEREFID}],\
+    \ mode=\"MAX\")); COREJ-SDTM-3706 keeps each specimen's own records consistent,\
+    \ so the maximum is the specimen's value. Roles: PARENT and REFID KEYS, the BE\
+    \ column an OPERAND through the two reads; all gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3709"
+        Version: "1"
+      Version: "1.0"

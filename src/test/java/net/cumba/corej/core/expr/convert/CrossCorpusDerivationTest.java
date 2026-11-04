@@ -16,6 +16,8 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.stream.Stream;
 import net.cumba.corej.core.CheckExprUnits;
 import net.cumba.corej.core.CorpusPaths;
@@ -307,6 +309,20 @@ class CrossCorpusDerivationTest
                 id + " [rules/] loader-derived Sensitivity");
     }
 
+    /**
+     * The rules whose Check inlines a <b>per-record</b> CDISC Library call and so get the loader's
+     * {@code library_available()} gate (engine {@code PLAN-corej-engine-sdtm-increment-gaps} G-415,
+     * ENG-D31: such a call gets no {@code available(<call>)} term, only the provider-absent gate).
+     * The spec's own form for {@code model_qualifier_label} is inline, so this injection is the
+     * designed SKIP, not a generator inlining a declared operation. Exact, asserted both ways, and
+     * keyed by package and id, so a gate lost in one package reds. {@code COREJ-SDTM-3417} (FA-013,
+     * the first corpus reader of G-400, SDTMIG 3.3 / 3.4) joined with meta
+     * {@code PLAN-corej-sdtm-thin-domain-increment} phase B, 2026-11-04 (keyed by package: T2 round
+     * 1 L2).
+     */
+    private static final Set<String> LIBRARY_GATE_INJECTED = Set.of(
+            "rules-corej-sdtmig-3-3.json COREJ-SDTM-3417",
+            "rules-corej-sdtmig-3-4.json COREJ-SDTM-3417");
 
     /**
      * &sect;6 acceptance, in its post-{@code rules-legacy} form: every entry of every shipped
@@ -326,7 +342,8 @@ class CrossCorpusDerivationTest
      * <p>
      * This also keeps the load-health half of the original scan, which never depended on
      * {@code rules-legacy} at all: zero load errors, zero load warnings, and no loader-injected
-     * precondition gates on the shipped corpus.
+     * precondition gates on the shipped corpus beyond the exact {@link #LIBRARY_GATE_INJECTED}
+     * roster (the per-record library calls' {@code library_available()} gate, G-415).
      * </p>
      */
     @Test
@@ -343,6 +360,7 @@ class CrossCorpusDerivationTest
 
         List<String> diffs = new ArrayList<>();
         List<String> loadErrors = new ArrayList<>();
+        Set<String> injectedLibraryGates = new TreeSet<>();
         int entries = 0;
         for (Path pkgFile : packages)
         {
@@ -373,13 +391,21 @@ class CrossCorpusDerivationTest
                     loadErrors
                             .add(pkgFile.getFileName() + " " + id + ": [warning] " + otherWarnings);
                 }
-                if (rule.getInjectedPreconditionGates() != null)
+                String gateKey = pkgFile.getFileName() + " " + id;
+                if (rule.getInjectedPreconditionGates() != null
+                        && LIBRARY_GATE_INJECTED.contains(gateKey)
+                        && "library_available()".equals(rule.getInjectedPreconditionGates()))
+                {
+                    injectedLibraryGates.add(gateKey);
+                }
+                else if (rule.getInjectedPreconditionGates() != null)
                 {
                     // The loader injects availability gates only into a Check that INLINES a
-                    // library/define/dictionary operation call. The shipped corpus inlines none —
-                    // and carries zero Preconditions of any kind — so zero injections here is the
-                    // expected result, and an injection means the generator started inlining an
-                    // availability-dependent call without baking in OperationInliner's gate.
+                    // library/define/dictionary operation call. The shipped corpus inlines none
+                    // but the per-record library calls of LIBRARY_GATE_INJECTED (handled above,
+                    // their designed library_available() gate) — and carries zero Preconditions of
+                    // any kind — so any other injection here means the generator started inlining
+                    // an availability-dependent call without baking in OperationInliner's gate.
                     //
                     // ⚠ KDICT-F1: this assertion is NOT evidence that the shipped rules are gated.
                     // It used to be commented "the shipped corpus carries OperationInliner's gates
@@ -410,6 +436,10 @@ class CrossCorpusDerivationTest
         assertEquals(List.of(), loadErrors,
                 "stripping the derived fields must not break loading, and the shipped corpus"
                         + " must carry zero load warnings");
+        assertEquals(LIBRARY_GATE_INJECTED, injectedLibraryGates,
+                "the rules whose inline per-record library call gets the loader's"
+                        + " library_available() gate (G-415) moved: a roster id that no longer"
+                        + " gets it is stale, a new one is a rule inlining a library call");
         assertEquals(List.of(), diffs,
                 "the derivation must complete on every shipped rule — an abstention leaves the"
                         + " field null and the engine then routes the rule as an untyped rule,"

@@ -1,0 +1,58 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3445"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an informational issue when the PP dataset contains a qualifier\
+  \ PP names as generally not used."
+Severity: "Info"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PP"
+Check:
+  expression: >-
+    upper(varname()) in ["PPBODSYS", "PPSEV"]
+Outcome:
+  Message: "PP contains a qualifier the IG says would not generally be used in PP\
+    \ (one of PPBODSYS, PPSEV); include it only where the study collected that information."
+Source:
+  Class: "Findings"
+  Domain: "PP"
+  Variable: "every variable of the dataset"
+  Plain_Text: "PP carries none of PPBODSYS and PPSEV unless the study collected that\
+    \ information."
+  Severity: "Info"
+  Rationale: "The per-domain shape of VS COREJ-SDTM-0608 / the gap's TU COREJ-SDTM-2507\
+    \ (one finding per present column). The two names are the same at 3.2, 3.3 and\
+    \ 3.4, so one rule binds all three. Roles: the dataset's column list, read by\
+    \ the variable cursor (no record read)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3445"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3445"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3445"
+        Version: "1"
+      Version: "1.0"
