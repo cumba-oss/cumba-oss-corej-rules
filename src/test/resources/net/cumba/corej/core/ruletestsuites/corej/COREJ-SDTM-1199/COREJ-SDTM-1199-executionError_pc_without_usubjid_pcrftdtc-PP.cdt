@@ -1,0 +1,30 @@
+#!RuleTest
+#test COREJ-SDTM-1199 expect=executionError domain=PP
+#expect-execution-error "group= over 'PC' has no usable key"
+#note "PLAN-structural-group-key-check QK18 (3): PC without USUBJID/PCRFTDTC - every group= member of distinct(PCTEST, domain=PC) (USUBJID and the sided PPRFTDTC/PCRFTDTC) is then on the evaluated PP side only, so no key member is on both sides and the rule ERRORs (never an aggregate over the whole of PC). Derived from COREJ-SDTM-1199-invalid-PP.cdt with PC.USUBJID, PC.PCRFTDTC removed."
+#library standard=sdtmig version=3-4
+dataset PP class=FINDINGS label="Pharmacokinetics Parameters"
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col PPSEQ    type=Num
+col PPTESTCD type=Char
+col PPCAT    type=Char
+col PPRFTDTC type=Char
+---
+ABC-123 | PP | ABC-123-0001 | 1 | TMAX | DRUG B        | 2001-02-01T08:00
+ABC-123 | PP | ABC-123-0001 | 2 | TMAX | DRUG A PARENT | 2001-02-01T08:00
+ABC-123 | PP | ABC-123-0001 | 3 | TMAX | DRUG B        | 2001-03-01T08:00
+ABC-123 | PP | ABC-123-0002 | 1 | TMAX | DRUG A PARENT | 2001-02-01T08:00
+---
+dataset PC class=FINDINGS label="Pharmacokinetics Concentrations"
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col PCSEQ    type=Num
+col PCTESTCD type=Char
+col PCTEST   type=Char
+col PCSPEC   type=Char
+---
+ABC-123 | PC | 1 | DRGA_PAR | Drug A Parent | PLASMA
+ABC-123 | PC | 1 | DRGB     | Drug B        | PLASMA
+---

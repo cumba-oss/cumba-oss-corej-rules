@@ -1,0 +1,39 @@
+#!RuleTest
+#test COREJ-SEND-0623 expect=executionError domain=DM
+#expect-execution-error "group= over 'TX' has no usable key"
+#note "PLAN-structural-group-key-check QK18 (3): TX without SETCD - every group= member of read_value(TXVAL, domain=TX, group=[SETCD]) (SETCD) is then on the evaluated DM side only, so no key member is on both sides and the rule ERRORs (never an aggregate over the whole of TX). Derived from COREJ-SEND-0623-set_without-DM.cdt with TX.SETCD removed."
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col SETCD   type=Char
+col STRAIN  type=Char
+---
+ABC | DM | A1 | 1 | 
+ABC | DM | A2 | 2 | 
+ABC | DM | A3 | 2 | WISTAR
+---
+dataset TS
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col TSSEQ    type=Num
+col TSPARMCD type=Char
+col TSPARM   type=Char
+col TSVAL    type=Char
+---
+ABC | TS | 1 | SSTYP | Study Type | TOXICITY
+---
+dataset TX
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col SET      type=Char
+col TXSEQ    type=Num
+col TXPARMCD type=Char
+col TXPARM   type=Char
+col TXVAL    type=Char
+---
+ABC | TX | Control | 1 | STRAIN | Strain | WISTAR
+ABC | TX | Treated | 1 | SPLRNAM | Supplier | ACME
+---

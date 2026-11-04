@@ -1,0 +1,49 @@
+#!RuleTest
+#test COREJ-SDTM-0004 expect=executionError domain=DM
+#expect-execution-error "group= over 'SE' has no usable key"
+#note "PLAN-structural-group-key-check QK18 (3): SE without USUBJID - every group= member of sequence(ETCD, domain=SE, group=[USUBJID]) (USUBJID) is then on the evaluated DM side only, so no key member is on both sides and the rule ERRORs (never an aggregate over the whole of SE). Derived from COREJ-SDTM-0004-r20_fires-DM.cdt with SE.USUBJID removed."
+dataset DM
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col ARMCD    type=Char
+col ACTARMCD type=Char
+---
+S1 | DM | S1-001 | A | A
+S1 | DM | S1-002 | A | A
+S1 | DM | S1-003 | SCRNFAIL | SCRNFAIL
+S1 | DM | S1-004 | A | A
+---
+
+dataset SE
+col STUDYID type=Char
+col DOMAIN  type=Char
+col SESEQ   type=Num
+col ETCD    type=Char
+col SESTDTC type=Char
+---
+S1 | SE | 1 | SCRN | 2020-01-01
+S1 | SE | 2 | TRTA | 2020-01-10
+S1 | SE | 1 | SCRN | 2020-01-02
+S1 | SE | 2 | TRTB | 2020-01-11
+S1 | SE | 1 | SCRN | 2020-01-03
+S1 | SE | 3 | TRTA | 2020-01-15
+S1 | SE | 2 | UNPLAN | 2020-01-08
+---
+
+dataset TA
+col STUDYID type=Char
+col DOMAIN  type=Char
+col ARMCD   type=Char
+col ARM     type=Char
+col TAETORD type=Num
+col ETCD    type=Char
+col EPOCH   type=Char
+---
+S1 | TA | A | Drug A | 1 | SCRN | SCREENING
+S1 | TA | A | Drug A | 2 | TRTA | TREATMENT
+S1 | TA | A | Drug A | 3 | FU | FOLLOW-UP
+S1 | TA | B | Drug B | 1 | SCRN | SCREENING
+S1 | TA | B | Drug B | 2 | TRTB | TREATMENT
+S1 | TA | B | Drug B | 3 | FU | FOLLOW-UP
+---

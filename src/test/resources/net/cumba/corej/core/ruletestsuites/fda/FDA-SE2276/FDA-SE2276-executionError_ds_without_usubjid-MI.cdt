@@ -1,6 +1,7 @@
 #!RuleTest
-#test FDA-SE2276 expect=noViolation domain=MI
-#note "PLAN-join-key-one-side-absent-drop QK18 (3) (owner 2026-10-11): DS without USUBJID does NOT reach the QK16 ERROR for FDA-SE2276 - the Check's leading `USUBJID in $ds_usubjid` reads distinct(USUBJID, domain=\"DS\"), which holds no subject when DS lacks the column, so the conjunct is false on every record and the grouped DS extreme (group=[USUBJID]) is never read. Pinned as the measured answer: silent, no ERROR. Why it is data-dependent here (owner QK19, 2026-10-11): FDA-SE2276 has a rule-level Grouping, whose path has no absent-column fold reading the bindings up front, so the lazy grouped binding is read only behind the and short-circuit (E2) - the same Check without the Grouping ERRORs on this shape (measured on FDA-SE2270). A gate declaring DS.USUBJID would turn it into a SKIP."
+#test FDA-SE2276 expect=executionError domain=MI
+#expect-execution-error "group= over 'DS' has no usable key"
+#note "PLAN-structural-group-key-check QK19 (b) (owner 2026-10-11 / 2026-11-02): DS without USUBJID - the max_date(..., domain=\"DS\", group=[USUBJID]) key has its only member on the evaluated side only, so the rule ERRORs (REG-Q4 QK16 (b)). The key is decided from the datasets' columns before any record is judged, so the Check's leading `USUBJID in $ds_usubjid` (false on every record when DS lacks USUBJID) no longer hides it behind the and short-circuit on the rule-level Grouping path. Was the QK18 (3) pin valid_ds_without_usubjid_unreached (silent). A gate declaring DS.USUBJID would turn it into a SKIP."
 #library standard=sendig version=3-1-1
 dataset MI label="Microscopic Findings"
 col STUDYID  type=Char label="Study Identifier"

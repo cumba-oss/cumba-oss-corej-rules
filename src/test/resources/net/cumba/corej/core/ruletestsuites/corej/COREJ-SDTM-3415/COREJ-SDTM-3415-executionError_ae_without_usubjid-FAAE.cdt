@@ -1,0 +1,31 @@
+#!RuleTest
+#test COREJ-SDTM-3415 expect=executionError domain=FAAE
+#expect-execution-error "group= over 'AE' has no usable key"
+#note "PLAN-structural-group-key-check QK18 (3): AE without USUBJID - every group= member of distinct(AETERM, domain=AE, group=[USUBJID]) (USUBJID) is then on the evaluated FAAE side only, so no key member is on both sides and the rule ERRORs (never an aggregate over the whole of AE). Derived from COREJ-SDTM-3415-fires_yes_without_ae_32-FAAE.cdt with AE.USUBJID removed."
+#runLevel Info
+#library-ref standard=sdtmig version=3-2
+dataset FAAE class="FINDINGS ABOUT" label="Findings About Adverse Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col FASEQ type=Num
+col FATESTCD type=Char
+col FATEST type=Char
+col FAOBJ type=Char
+col FAORRES type=Char
+col FASTAT type=Char
+---
+S1 | FA | S1-01 | 1 | OCCUR | Occurrence Indicator | Headache | Y | 
+S1 | FA | S1-01 | 2 | OCCUR | Occurrence Indicator | Nausea | Y | 
+---
+
+dataset AE class="EVENTS" label="Adverse Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEDECOD type=Char
+col AEPRESP type=Char
+---
+S1 | AE | 1 | Headache | Headache | Y
+---

@@ -1,0 +1,43 @@
+#!RuleTest
+#test COREJ-SEND-3926 expect=executionError domain=TF
+#expect-execution-error "group= over 'POOLDEF' has no usable key"
+#note "PLAN-structural-group-key-check QK18 (3): POOLDEF without USUBJID - every group= member of the outer min_date(..., domain=POOLDEF, group=[USUBJID]) of the pool first-dose reader (USUBJID) is then on the evaluated TF side only, so no key member is on both sides and the rule ERRORs (never an aggregate over the whole of POOLDEF), POOLDEF.POOLID and EX.POOLID being removed with it because the All_Or_None pool group would otherwise SKIP the rule (the outer pool reader is this rule's only carrier call). Derived from COREJ-SEND-3926-fire_pooled-TF.cdt with POOLDEF.USUBJID, POOLDEF.POOLID removed, EX.POOLID removed."
+#library standard=sendig version=3-1-1
+#runLevel Info
+dataset TF
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col TFSEQ type=Num
+col TFSPID type=Char
+col TFTESTCD type=Char
+col TFDETECT type=Num
+---
+S1 | TF | D-2 | 1 | M1 | TUMEX | 66
+---
+dataset DS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col DSSEQ type=Num
+col DSDECOD type=Char
+col DSSTDTC type=Char
+---
+S1 | DS | D-2 | 1 | TERMINAL SACRIFICE | 2020-03-01
+---
+dataset EX
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col EXSEQ type=Num
+col EXTRT type=Char
+col EXSTDTC type=Char
+---
+S1 | EX |  | 1 | DRUG | 2020-01-01
+---
+dataset POOLDEF
+col STUDYID type=Char
+---
+S1
+S1
+---

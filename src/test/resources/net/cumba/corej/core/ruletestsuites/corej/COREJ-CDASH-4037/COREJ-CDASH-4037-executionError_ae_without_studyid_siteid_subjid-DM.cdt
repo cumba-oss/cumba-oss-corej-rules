@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-CDASH-4037 expect=executionError domain=DM
+#expect-execution-error "group= over 'AE' has no usable key"
+#note "PLAN-structural-group-key-check QK18 (3): AE without STUDYID/SITEID/SUBJID - every group= member of record_count(domain=AE) (STUDYID, SITEID, SUBJID) is then on the evaluated DM side only, so no key member is on both sides and the rule ERRORs (never an aggregate over the whole of AE). Derived from COREJ-CDASH-4037-fires_dm_record_ae_also_23-DM.cdt with AE.STUDYID, AE.SITEID, AE.SUBJID removed."
+#runLevel Info
+#library standard=cdashig version=2-3
+dataset DM
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col SEX type=Char
+col DTHDAT type=Char
+---
+S1 | 01 | 001 | M | 12-MAR-2021
+---
+dataset AE
+col AETERM type=Char
+col DTHDAT type=Char
+---
+Myocardial infarction | 12-MAR-2021
+---

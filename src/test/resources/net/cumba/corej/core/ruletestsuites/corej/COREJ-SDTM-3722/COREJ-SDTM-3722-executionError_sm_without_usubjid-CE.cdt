@@ -1,0 +1,28 @@
+#!RuleTest
+#test COREJ-SDTM-3722 expect=executionError domain=CE
+#expect-execution-error "group= over 'SM' has no usable key"
+#note "PLAN-structural-group-key-check QK18 (3): SM without USUBJID - every group= member of distinct(MIDS, domain=SM, group=[USUBJID]) (USUBJID) is then on the evaluated CE side only, so no key member is on both sides and the rule ERRORs (never an aggregate over the whole of SM). Derived from COREJ-SDTM-3722-fires_mids_not_in_sm_33-CE.cdt with SM.USUBJID removed."
+#runLevel Info
+#library-ref standard=sdtmig version=3-3
+dataset CE class="EVENTS" label="Clinical Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CESEQ type=Num
+col CETERM type=Char
+col MIDS type=Char
+---
+S1 | CE | S1-01 | 1 | HYPOGLYCEMIC EVENT | HYPO1
+S1 | CE | S1-01 | 2 | HYPOGLYCEMIC EVENT | HYPO2
+---
+dataset SM label="Subject Disease Milestones"
+col STUDYID type=Char
+col DOMAIN type=Char
+col SMSEQ type=Num
+col MIDS type=Char
+col MIDSTYPE type=Char
+col SMSTDTC type=Char
+---
+S1 | SM | 1 | DIAG | DIAGNOSIS | 2005-10
+S1 | SM | 2 | HYPO1 | HYPOGLYCEMIC EVENT | 2013-09-01T11:00
+---

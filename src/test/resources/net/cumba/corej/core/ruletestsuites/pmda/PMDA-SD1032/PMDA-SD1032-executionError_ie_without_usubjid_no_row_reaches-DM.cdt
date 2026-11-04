@@ -1,0 +1,26 @@
+#!RuleTest
+#test PMDA-SD1032 expect=executionError domain=DM
+#expect-execution-error "group= over 'IE' has no usable key"
+#note "PLAN-structural-group-key-check QK19 (b): IE without USUBJID as in the source, with the DM rows changed so that no row passes the conjuncts before $ie_record_count (upper(ARMCD) == SCRNFAIL) and the grouped read over IE is never reached by any row - the rule still ERRORs, because the degenerate key is now decided from the datasets' columns before any row is judged, not from which rows reach the call (on the pre-change engine this data answered noViolation silently). Derived from PMDA-SD1032-executionError_ie_without_usubjid-DM.cdt with DM rows 001 and 002 changed from ARMCD SCRNFAIL to A, so no subject is a screen failure."
+#library standard=sdtmig version=3-2
+dataset DM label="Demographics"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col ARMCD    type=Char label="Planned Arm Code"
+col ARM      type=Char label="Description of Planned Arm"
+---
+S1 | DM | 001 | A        | Drug A
+S1 | DM | 002 | A        | Drug A
+S1 | DM | 003 | A        | Drug A
+---
+
+dataset IE label="Inclusion/Exclusion Criteria Not Met"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col IESEQ    type=Num  label="Sequence Number"
+col IETESTCD type=Char label="Inclusion/Exclusion Criterion Short Name"
+col IEORRES  type=Char label="I/E Criterion Original Result"
+---
+S1 | IE | 1 | INCL01 | Y
+---

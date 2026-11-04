@@ -1,0 +1,25 @@
+#!RuleTest
+#test PMDA-SD1318 expect=executionError domain=DS
+#expect-execution-error "group= over 'DV' has no usable key"
+#note "PLAN-structural-group-key-check QK19 (b): DV without USUBJID as in the source, with the DS rows changed so that no row passes the conjuncts before $dv_count ($ds_pv_count >= 1 or $ds_pd_count >= 1) and the grouped read over DV is never reached by any row - the rule still ERRORs, because the degenerate key is now decided from the datasets' columns before any row is judged, not from which rows reach the call (on the pre-change engine this data answered noViolation silently). Derived from PMDA-SD1318-executionError_dv_without_usubjid-DS.cdt with DS row 001 changed from PROTOCOL VIOLATION to ADVERSE EVENT, so no subject has a protocol violation or deviation DS record."
+#library standard=sdtmig version=3-4
+dataset DS label="Disposition"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col DSSEQ   type=Num  label="Sequence Number"
+col DSTERM  type=Char label="Reported Term for the Disposition Event"
+col DSDECOD type=Char label="Standardized Disposition Term"
+---
+S1 | DS | 001 | 1 | Adverse event      | ADVERSE EVENT
+S1 | DS | 002 | 1 | Completed          | COMPLETED
+---
+
+dataset DV label="Protocol Deviations"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col DVSEQ   type=Num  label="Sequence Number"
+col DVTERM  type=Char label="Protocol Deviation Term"
+---
+S1 | DV | 1 | Visit outside window
+---

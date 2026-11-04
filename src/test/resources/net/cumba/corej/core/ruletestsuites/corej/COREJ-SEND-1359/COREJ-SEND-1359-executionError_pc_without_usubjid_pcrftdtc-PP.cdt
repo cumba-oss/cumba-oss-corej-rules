@@ -1,0 +1,26 @@
+#!RuleTest
+#test COREJ-SEND-1359 expect=executionError domain=PP
+#expect-execution-error "group= over 'PC' has no usable key"
+#note "PLAN-structural-group-key-check QK18 (3): PC without USUBJID/PCRFTDTC - every group= member of distinct(PCTEST, domain=PC) (USUBJID and the sided PPRFTDTC/PCRFTDTC) is then on the evaluated PP side only, so no key member is on both sides and the rule ERRORs (never an aggregate over the whole of PC). Derived from COREJ-SEND-1359-cat_not_analyte-PP.cdt with PC.USUBJID, PC.PCRFTDTC removed."
+#library standard=sendig version=3-1-1
+#runLevel Info
+dataset PP
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col PPSEQ    type=Num
+col PPCAT    type=Char
+col PPRFTDTC type=Char
+---
+S1 | PP | S1-1 | 1 | DRUG B | 2017-06-20T09:49:39
+S1 | PP | S1-1 | 2 | XYZ-123 | 2017-06-20T09:49:39
+---
+dataset PC
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col PCSEQ    type=Num
+col PCTEST   type=Char
+---
+S1 | PC | 1 | XYZ-123
+S1 | PC | 2 | XYZ-345
+---

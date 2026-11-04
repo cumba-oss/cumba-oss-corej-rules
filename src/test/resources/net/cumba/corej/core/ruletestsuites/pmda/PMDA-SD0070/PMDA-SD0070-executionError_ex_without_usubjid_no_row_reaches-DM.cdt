@@ -1,0 +1,29 @@
+#!RuleTest
+#test PMDA-SD0070 expect=executionError domain=DM
+#expect-execution-error "group= over 'EX' has no usable key"
+#note "PLAN-structural-group-key-check QK19 (b): EX without USUBJID as in the source, with the DM rows changed so that no row passes the conjuncts before $ex_record_count (upper(ARMCD) != SCRNFAIL / NOTASSGN and ACTARMCD != NOTTRT) and the grouped read over EX is never reached by any row - the rule still ERRORs, because the degenerate key is now decided from the datasets' columns before any row is judged, not from which rows reach the call (on the pre-change engine this data answered noViolation silently). Derived from PMDA-SD0070-executionError_ex_without_usubjid-DM.cdt with DM rows 001 and 005 changed to ARMCD SCRNFAIL / NOTASSGN (002, 003 already excluded, 004 excluded by ACTARMCD NOTTRT)."
+#library standard=sdtmig version=3-4
+dataset DM label="Demographics"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col ARMCD    type=Char label="Planned Arm Code"
+col ARM      type=Char label="Description of Planned Arm"
+col ACTARMCD type=Char label="Actual Arm Code"
+col ACTARM   type=Char label="Description of Actual Arm"
+---
+S1 | DM | 001 | SCRNFAIL | Screen Failure | SCRNFAIL | Screen Failure
+S1 | DM | 002 | SCRNFAIL | Screen Failure | SCRNFAIL | Screen Failure
+S1 | DM | 003 | NOTASSGN | Not Assigned   | NOTASSGN | Not Assigned
+S1 | DM | 004 | A        | Drug A         | NOTTRT   | Not Treated
+S1 | DM | 005 | NOTASSGN | Not Assigned   | NOTASSGN | Not Assigned
+---
+
+dataset EX label="Exposure"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col EXSEQ   type=Num  label="Sequence Number"
+col EXTRT   type=Char label="Name of Actual Treatment"
+---
+S1 | EX | 1 | DRUG A
+---

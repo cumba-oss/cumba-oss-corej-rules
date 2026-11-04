@@ -1,0 +1,45 @@
+#!RuleTest
+#test COREJ-SEND-3924 expect=executionError domain=TF
+#expect-execution-error "group= over 'POOLDEF' has no usable key"
+#note "PLAN-structural-group-key-check QK18 (3) / QK19 (b): POOLDEF without USUBJID - the pool reader min_date(min_date(EXSTDTC, domain=\"EX\", group=[POOLID]), domain=\"POOLDEF\", group=[USUBJID]) has its outer key's only member on the evaluated side only, so the rule ERRORs from the datasets' columns before any record is judged. Derived from COREJ-SEND-3924-fire_pooled-TF.cdt with POOLDEF.USUBJID removed, with POOLDEF.POOLID and EX.POOLID (their All_Or_None group; the inner EX key then has its only member absent on both sides, EC-44)."
+# FIX-D PIN (derived from the Check and the IG before the run): violation 1
+#library standard=sendig version=3-1-1
+#runLevel Info
+dataset TF
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col TFSEQ type=Num
+col TFSPID type=Char
+col TFTESTCD type=Char
+col TFDETECT type=Num
+---
+S1 | TF | D-2 | 1 | M1 | TUMEX | 25
+---
+dataset CL
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CLSEQ type=Num
+col CLSPID type=Char
+col CLTESTCD type=Char
+col CLDTC type=Char
+---
+S1 | CL | D-2 | 1 | M1 | MASS | 2020-01-20
+---
+dataset EX
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col EXSEQ type=Num
+col EXTRT type=Char
+col EXSTDTC type=Char
+---
+S1 | EX |  | 1 | DRUG | 2020-01-01
+---
+dataset POOLDEF
+col STUDYID type=Char
+---
+S1
+S1
+---

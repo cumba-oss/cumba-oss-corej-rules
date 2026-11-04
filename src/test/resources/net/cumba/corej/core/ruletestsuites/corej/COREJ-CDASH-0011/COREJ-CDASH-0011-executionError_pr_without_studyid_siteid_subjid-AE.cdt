@@ -1,0 +1,29 @@
+#!RuleTest
+#test COREJ-CDASH-0011 expect=executionError domain=AE
+#expect-execution-error "group= over 'PR' has no usable key"
+#note "PLAN-structural-group-key-check QK18 (3): PR without STUDYID/SITEID/SUBJID - every group= member of record_count(domain=PR) (STUDYID, SITEID, SUBJID) is then on the evaluated AE side only, so no key member is on both sides and the rule ERRORs (never an aggregate over the whole of PR). Derived from COREJ-CDASH-0011-fires_no_cm_or_pr_23-AE.cdt with PR.STUDYID, PR.SITEID, PR.SUBJID removed; PR dataset added (copied from COREJ-CDASH-0011-silent_pr_record_cm_present_23-AE.cdt)."
+#runLevel Info
+#library standard=cdashig version=2-3
+dataset AE
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col AETERM type=Char
+col AECONTRT type=Char
+---
+S1 | 01 | 001 | HEADACHE | Y
+S1 | 01 | 002 | NAUSEA | Y
+---
+dataset CM
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col CMTRT type=Char
+---
+S1 | 01 | 002 | ONDANSETRON
+---
+dataset PR
+col PRTRT type=Char
+---
+SKIN BIOPSY
+---
