@@ -1,0 +1,67 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-3420"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when IEORRES is populated with a value that is not a\
+  \ term of the NY codelist."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "IE"
+Requirements:
+  Variables:
+    All:
+    - "IEORRES"
+Bindings:
+- name: "$ieorres_terms"
+  expression: "codelist_terms(codelists=[\"NY\"], level=\"term\", returntype=\"value\"\
+    )"
+Check:
+  expression: >-
+    not empty(IEORRES) and IEORRES not in $ieorres_terms
+Outcome:
+  Message: "IEORRES is not a term of the CDISC codelist NY; IEORRES uses the CDISC\
+    \ Controlled Terminology its metadata row names."
+Source:
+  Class: "Findings"
+  Domain: "IE"
+  Variable: "IEORRES"
+  Plain_Text: "A populated IEORRES is a term of the CDISC Controlled Terminology codelist\
+    \ bound to it (NY)."
+  Severity: "Error"
+  Rationale: "The IEORRES row names the codelist NY; the codelist is published CT,\
+    \ versioned outside the IG, and the IG prints no term list for it, so a literal\
+    \ value list would be a copy of a moving codelist. The codelist is named in the\
+    \ subset / CDASH codelist column; a subset term is still a term of NY. The check\
+    \ reads the terms from the CT the run binds; where that CT lacks the codelist\
+    \ the rule is skipped, never judged against an empty list."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3420"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3420"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3420"
+        Version: "1"
+      Version: "1.0"

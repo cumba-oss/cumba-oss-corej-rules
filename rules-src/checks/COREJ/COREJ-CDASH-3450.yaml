@@ -1,0 +1,65 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-3450"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a collected comment field of CO is not named by\
+  \ a CDASH-conforming convention."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CO"
+Bindings:
+- name: "$co_fields"
+  expression: "variable_names()"
+Check:
+  expression: >-
+    "&VAR&" not in $co_fields and "&VAR&" !~ /^COVAL\\d*$/
+Outcome:
+  Message: "A collected comment field is not named by a CDASH-conforming convention;\
+    \ comments should be collected through a variable naming convention that conforms\
+    \ to CDASH."
+Expansion:
+- token: "&VAR&"
+  over: "all_variables"
+Source:
+  Class: "Special-Purpose"
+  Domain: "CO"
+  Variable: "COVAL"
+  Plain_Text: "A collected comment field is named by a variable naming convention\
+    \ that conforms to CDASH (COVAL may be used in any CRF)."
+  Severity: "Warning"
+  Rationale: "A naming convention is judged against the CDASH field list and naming\
+    \ rules of the domain, which the run reads from the CDASHIG metadata table of\
+    \ its version (variable_names() for CO). Comment fields collected within other\
+    \ CRFs are outside a CO rule's scope."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3450"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3450"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3450"
+        Version: "1"
+      Version: "1.0"

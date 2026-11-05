@@ -1,8 +1,8 @@
 #!RuleTest
 #test COREJ-CDASH-1439 expect=noViolation domain=MS
-#note "IG-example stamp: scenarios/cdash-bases/MS-CDASHIG-2.3.body (sha256 07cd120e4c5f) — tools/stamp-igex.py; edit the base, not this file"
-# CDASHIG 2.3 §8.3.13 pp. 361-371 (MS - Microbiology Susceptibility), built by lane A-07 2026-11-03: the Local Processing scenario field set, its HR fields (STUDYID, SITEID, SUBJID, MSTEST, MSORRES) plus every field the MS-scoped rules read, in the scenario order. The example CRFs print CRF metadata and permissible values only, so the records are synthetic (Q119 (a)): subject 001 has two susceptibility results on one specimen (isoniazid sensitive, rifampicin resistant), subject 002 answered MSPERF N and has no result. NHOID, MSCAT, MSTEST, the MSAGENT values, MSCONCU and the MSORRES values are the permissible or pre-populated values of MS Example 1 (Tuberculosis Drug Susceptibility); MSSCAT, the concentrations, MSSPEC, visits and dates are synthetic.
-#library standard=cdashig version=2-3
+#note "IG-example stamp: scenarios/cdash-bases/MS-CDASHIG-2.3.body (sha256 7e8618aba48a) — tools/stamp-igex.py; edit the base, not this file"
+# CDASHIG 2.3 §8.3.13 pp. 361-371 (MS - Microbiology Susceptibility), built by lane A-07 2026-11-03: the Local Processing scenario field set, its HR fields (STUDYID, SITEID, SUBJID, MSTEST, MSORRES) plus every field the MS-scoped rules read, in the scenario order. The example CRFs print CRF metadata and permissible values only, so the records are synthetic (Q119 (a)): subject 001 has two susceptibility results on one specimen (isoniazid sensitive, rifampicin resistant), subject 002 answered MSPERF N and has no result. NHOID, MSCAT, MSTEST, the MSAGENT values, MSCONCU and the MSORRES values are the permissible or pre-populated values of MS Example 1 (Tuberculosis Drug Susceptibility); MSSCAT, the concentrations, MSSPEC, visits and dates are synthetic. P9 2026-11-05: MSCLSIG appended (fields the CT rules read; a synthetic term of the codelist on the records whose topic field is populated).
+#library-ref standard=cdashig version=2-3 ct=cdashct-2025-03-28 ct=sdtmct-2025-03-28
 #runLevel Info
 dataset MS
 col STUDYID type=Char
@@ -21,8 +21,9 @@ col MSCONC type=Char
 col MSCONCU type=Char
 col MSORRES type=Char
 col MSSPEC type=Char
+col MSCLSIG type=Char
 ---
-CDASH01 | 01 | 001 | Mycobacterium tuberculosis | VISIT 1 | 15-JAN-2020 | Y | 15-JAN-2020 | TUBERCULOSIS DRUG SUSCEPTIBILITY | FIRST LINE | Drug Susceptibility | Isoniazid | 0.1 | ug/mL | Sensitive | SPUTUM
-CDASH01 | 01 | 001 | Mycobacterium tuberculosis | VISIT 1 | 15-JAN-2020 | Y | 15-JAN-2020 | TUBERCULOSIS DRUG SUSCEPTIBILITY | FIRST LINE | Drug Susceptibility | Rifampicin | 1.0 | ug/mL | Resistant | SPUTUM
-CDASH01 | 01 | 002 |  | VISIT 1 | 16-JAN-2020 | N |  | TUBERCULOSIS DRUG SUSCEPTIBILITY |  | Drug Susceptibility |  |  |  |  | 
+CDASH01 | 01 | 001 | Mycobacterium tuberculosis | VISIT 1 | 15-JAN-2020 | Y | 15-JAN-2020 | TUBERCULOSIS DRUG SUSCEPTIBILITY | FIRST LINE | Drug Susceptibility | Isoniazid | 0.1 | ug/mL | Sensitive | SPUTUM | N
+CDASH01 | 01 | 001 | Mycobacterium tuberculosis | VISIT 1 | 15-JAN-2020 | Y | 15-JAN-2020 | TUBERCULOSIS DRUG SUSCEPTIBILITY | FIRST LINE | Drug Susceptibility | Rifampicin | 1.0 | ug/mL | Resistant | SPUTUM | N
+CDASH01 | 01 | 002 |  | VISIT 1 | 16-JAN-2020 | N |  | TUBERCULOSIS DRUG SUSCEPTIBILITY |  | Drug Susceptibility |  |  |  |  | | N
 ---

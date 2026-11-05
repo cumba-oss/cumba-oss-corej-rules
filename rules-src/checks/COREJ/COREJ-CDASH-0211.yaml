@@ -1,0 +1,70 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0211"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when RACE is populated with a value that is not a term\
+  \ of the RACE codelist."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "RACE"
+Bindings:
+- name: "$race_terms"
+  expression: "codelist_terms(codelists=[\"RACE\"], level=\"term\", returntype=\"\
+    value\")"
+Check:
+  expression: >-
+    not empty(RACE) and RACE not in $race_terms and upper(RACE) not in ["BLACK", "MULTIPLE"]
+Outcome:
+  Message: "RACE is not a term of the CDISC Race codelist (RACE); RACE holds the FDA\
+    \ race designations, and a more detailed race categorization is recorded in CRACE."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "RACE"
+  Plain_Text: "A populated RACE is a term of the CDISC Controlled Terminology codelist\
+    \ bound to it (RACE), or \"Black\" where the data are collected outside the US."
+  Severity: "Error"
+  Rationale: "The RACE row binds RACE to the RACE codelist and reserves it for the\
+    \ FDA designations; finer categorizations go to CRACE (the CRACE row). The five\
+    \ names the row prints are not the whole value set: the RACE row itself lets RACE\
+    \ take MULTIPLE where suffixed race fields are used, outside the US \"Black\"\
+    \ replaces \"Black or African American\" (the second quote), and the codelist\
+    \ carries further published terms; so a literal five-value list would report conforming\
+    \ values. The codelist is published CT, versioned outside the IG. The check reads\
+    \ the terms from the CT the run binds; where that CT lacks the codelist the rule\
+    \ is skipped, never judged against an empty list."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0211"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0211"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0211"
+        Version: "1"
+      Version: "1.0"

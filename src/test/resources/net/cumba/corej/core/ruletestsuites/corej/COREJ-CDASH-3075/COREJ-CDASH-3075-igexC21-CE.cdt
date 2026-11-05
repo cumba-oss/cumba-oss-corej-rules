@@ -1,8 +1,8 @@
 #!RuleTest
 #test COREJ-CDASH-3075 expect=noViolation domain=CE
-#note "IG-example stamp: scenarios/cdash-bases/CE-CDASHIG-2.1.body (sha256 7c5103a2399f) — tools/stamp-igex.py; edit the base, not this file"
-# CDASHIG 2.1 §8.2.3 pp. 162-181 (CE - Clinical Events), built by lane A-16 2026-11-03: the CE field list of the version, its HR fields (STUDYID, SITEID, SUBJID, CETERM) plus every field the CE-scoped rules read, in the field-list order. The example CRFs print CRF metadata and permissible values only, so the records are synthetic (Q119 (a)): subject 001 answers CEYN Y and has a spontaneously reported event with start and end dates and dictionary codes, a prespecified event that did not occur (CEOCCUR N) and an occurred prespecified event that is ongoing; subject 002 answers CEYN N. Codes are MedDRA codes of one hierarchy path; terms, categories and dates are synthetic.
-#library standard=cdashig version=2-1
+#note "IG-example stamp: scenarios/cdash-bases/CE-CDASHIG-2.1.body (sha256 4ee57dee4adb) — tools/stamp-igex.py; edit the base, not this file"
+# CDASHIG 2.1 §8.2.3 pp. 162-181 (CE - Clinical Events), built by lane A-16 2026-11-03: the CE field list of the version, its HR fields (STUDYID, SITEID, SUBJID, CETERM) plus every field the CE-scoped rules read, in the field-list order. The example CRFs print CRF metadata and permissible values only, so the records are synthetic (Q119 (a)): subject 001 answers CEYN Y and has a spontaneously reported event with start and end dates and dictionary codes, a prespecified event that did not occur (CEOCCUR N) and an occurred prespecified event that is ongoing; subject 002 answers CEYN N. Codes are MedDRA codes of one hierarchy path; terms, categories and dates are synthetic. P9 2026-11-05: CELLT, CEHLT, CEHLGT, CESOC appended (fields the CT rules read; a synthetic term of the codelist on the records whose topic field is populated).
+#library-ref standard=cdashig version=2-1 ct=cdashct-2025-03-28 ct=sdtmct-2025-03-28
 #runLevel Info
 dataset CE
 col STUDYID type=Char
@@ -23,9 +23,13 @@ col CEPTCD type=Char
 col CEHLTCD type=Char
 col CEHLGTCD type=Char
 col CESOCCD type=Char
+col CELLT type=Char
+col CEHLT type=Char
+col CEHLGT type=Char
+col CESOC type=Char
 ---
-CDASH01 | 01 | 001 | MIGRAINE | AURA | Y | MIGRAINE WITH AURA |  |  | 10-MAR-2020 |  | 11-MAR-2020 | Headache | 10019211 | 10019211 | 10019231 | 10019233 | 10029205
-CDASH01 | 01 | 001 | MIGRAINE |  | Y | SEIZURE | N | Y |  |  |  |  |  |  |  |  | 
-CDASH01 | 01 | 001 | MIGRAINE |  | Y | FEVER | Y | Y | 12-MAR-2020 | Y |  |  |  |  |  |  | 
-CDASH01 | 01 | 002 |  |  | N |  |  |  |  |  |  |  |  |  |  |  | 
+CDASH01 | 01 | 001 | MIGRAINE | AURA | Y | MIGRAINE WITH AURA |  |  | 10-MAR-2020 |  | 11-MAR-2020 | Headache | 10019211 | 10019211 | 10019231 | 10019233 | 10029205 |  |  |  |
+CDASH01 | 01 | 001 | MIGRAINE |  | Y | SEIZURE | N | Y |  |  |  |  |  |  |  |  | |  |  |  |
+CDASH01 | 01 | 001 | MIGRAINE |  | Y | FEVER | Y | Y | 12-MAR-2020 | Y |  |  |  |  |  |  | |  |  |  |
+CDASH01 | 01 | 002 |  |  | N |  |  |  |  |  |  |  |  |  |  |  | |  |  |  |
 ---

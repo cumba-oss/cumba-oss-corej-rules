@@ -1,0 +1,60 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-2002"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when FOCID is populated with a value that is not a term\
+  \ of the OEFOCUS codelist."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "OE"
+Requirements:
+  Variables:
+    All:
+    - "FOCID"
+Bindings:
+- name: "$focid_terms"
+  expression: "codelist_terms(codelists=[\"OEFOCUS\"], level=\"term\", returntype=\"\
+    value\")"
+Check:
+  expression: >-
+    not empty(FOCID) and FOCID not in $focid_terms
+Outcome:
+  Message: "FOCID is not a term of the CDISC Ophthalmic Focus of Study-Specific Interest\
+    \ codelist (OEFOCUS); FOCID uses the CDISC Controlled Terminology its metadata\
+    \ row names."
+Source:
+  Class: "Findings"
+  Domain: "OE"
+  Variable: "FOCID"
+  Plain_Text: "A populated FOCID is a term of the CDISC Controlled Terminology codelist\
+    \ bound to it (OEFOCUS)."
+  Severity: "Error"
+  Rationale: "The FOCID row names the codelist OEFOCUS, published CT versioned outside\
+    \ the IG. The OE assumptions name three of its terms as the values recommended\
+    \ for the eyes (COREJ-CDASH-2003), but they do not print the codelist itself,\
+    \ so a literal value list would be a copy of a moving codelist. The check reads\
+    \ the terms from the CT the run binds; where that CT lacks the codelist the rule\
+    \ is skipped, never judged against an empty list."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2002"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2002"
+        Version: "1"
+      Version: "1.0"

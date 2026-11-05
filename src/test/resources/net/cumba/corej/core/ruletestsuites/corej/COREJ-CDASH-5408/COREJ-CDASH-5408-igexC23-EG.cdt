@@ -1,9 +1,9 @@
 #!RuleTest
 #test COREJ-CDASH-5408 expect=skipped domain=EG
-#note "IG-example stamp: scenarios/cdash-bases/EG-CDASHIG-2.3.body (sha256 576d81ab5fb8) — tools/stamp-igex.py; edit the base, not this file"
+#note "IG-example stamp: scenarios/cdash-bases/EG-CDASHIG-2.3.body (sha256 b1d5e68adc50) — tools/stamp-igex.py; edit the base, not this file"
 # override (scenarios/cdash-bases/EG-CDASHIG-2.3.overrides.tsv): Requirements not met by the one-dataset EG base: EGAENO, AE.STUDYID, AE.SITEID, AE.SUBJID, AE absent
-# CDASHIG 2.3 §8.3.6 pp. 273-291 (EG - ECG Test Results), built by lane A-10 2026-11-03: the Local Reading scenario field set, its HR fields (STUDYID, SITEID, SUBJID, EGPERF, EGTEST, EGORRES) plus every field the EG-scoped rules read, in the list order. The example CRFs print CRF metadata and permissible values only, so the records are synthetic (Q119 (a)): subject 001 has a locally read 12-lead ECG with two aggregate intervals and an overall interpretation, subject 002 answered EGPERF N and has no result. EGMETHOD, EGPOS, the unit msecs, the interval test names and the interpretation Normal are the permissible or printed values of EG Example 2 (ECG Local Reading); results, EGCAT, EGSCAT, visits and dates are synthetic.
-#library standard=cdashig version=2-3
+# CDASHIG 2.3 §8.3.6 pp. 273-291 (EG - ECG Test Results), built by lane A-10 2026-11-03: the Local Reading scenario field set, its HR fields (STUDYID, SITEID, SUBJID, EGPERF, EGTEST, EGORRES) plus every field the EG-scoped rules read, in the list order. The example CRFs print CRF metadata and permissible values only, so the records are synthetic (Q119 (a)): subject 001 has a locally read 12-lead ECG with two aggregate intervals and an overall interpretation, subject 002 answered EGPERF N and has no result. EGMETHOD, EGPOS, the unit msecs, the interval test names and the interpretation Normal are the permissible or printed values of EG Example 2 (ECG Local Reading); results, EGCAT, EGSCAT, visits and dates are synthetic. P9 2026-11-05: EGCLSIG appended (fields the CT rules read; a synthetic term of the codelist on the records whose topic field is populated).
+#library-ref standard=cdashig version=2-3 ct=cdashct-2025-03-28 ct=sdtmct-2025-03-28
 #runLevel Info
 dataset EG
 col STUDYID type=Char
@@ -20,9 +20,10 @@ col EGDAT type=Char
 col EGTEST type=Char
 col EGORRES type=Char
 col EGORRESU type=Char
+col EGCLSIG type=Char
 ---
-CDASH01 | 01 | 001 | VISIT 1 | 15-JAN-2020 | ECG | INTERVALS | Y | 12 Lead Standard | Supine | 15-JAN-2020 | PR Interval, Aggregate | 160 | msecs
-CDASH01 | 01 | 001 | VISIT 1 | 15-JAN-2020 | ECG | INTERVALS | Y | 12 Lead Standard | Supine | 15-JAN-2020 | QRS Duration, Aggregate | 92 | msecs
-CDASH01 | 01 | 001 | VISIT 1 | 15-JAN-2020 | ECG |  | Y | 12 Lead Standard | Supine | 15-JAN-2020 | Interpretation | Normal | 
-CDASH01 | 01 | 002 | VISIT 1 | 16-JAN-2020 | ECG |  | N |  |  |  | PR Interval, Aggregate |  | 
+CDASH01 | 01 | 001 | VISIT 1 | 15-JAN-2020 | ECG | INTERVALS | Y | 12 Lead Standard | Supine | 15-JAN-2020 | PR Interval, Aggregate | 160 | msecs | N
+CDASH01 | 01 | 001 | VISIT 1 | 15-JAN-2020 | ECG | INTERVALS | Y | 12 Lead Standard | Supine | 15-JAN-2020 | QRS Duration, Aggregate | 92 | msecs | N
+CDASH01 | 01 | 001 | VISIT 1 | 15-JAN-2020 | ECG |  | Y | 12 Lead Standard | Supine | 15-JAN-2020 | Interpretation | Normal | | N
+CDASH01 | 01 | 002 | VISIT 1 | 16-JAN-2020 | ECG |  | N |  |  |  | PR Interval, Aggregate |  | | N
 ---

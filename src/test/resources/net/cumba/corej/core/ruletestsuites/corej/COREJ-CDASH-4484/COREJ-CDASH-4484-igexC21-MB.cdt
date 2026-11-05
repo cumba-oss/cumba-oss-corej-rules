@@ -1,8 +1,8 @@
 #!RuleTest
 #test COREJ-CDASH-4484 expect=noViolation domain=MB
-#note "IG-example stamp: scenarios/cdash-bases/MB-CDASHIG-2.1.body (sha256 0c858d639bb8) — tools/stamp-igex.py; edit the base, not this file"
-# CDASHIG 2.1 §8.3.7 pp. 291-303 (MB - Microbiology Specimen), built by lane A-07 2026-11-03: the Local Processing scenario field set, its HR fields (STUDYID, SITEID, SUBJID, MBTEST, MBORRES) plus every field the MB-scoped rules read, in the scenario order. The example CRFs print CRF metadata and permissible values only, so the records are synthetic (Q119 (a)): subject 001 has two cultures at two visits (an organism identified in sputum, no growth in a throat swab), subject 002 answered MBPERF N and has no result, subject 003 has an identification with a partial collection date. MBCAT, the MBSPEC and MBMETHOD values and the NO GROWTH result are the permissible values of MB Example 1 (Acute Respiratory Infection-Pathogen Testing); MBTEST is the test name its mapping prints; organism names, MBSCAT, visits and dates are synthetic.
-#library standard=cdashig version=2-1
+#note "IG-example stamp: scenarios/cdash-bases/MB-CDASHIG-2.1.body (sha256 317956406642) — tools/stamp-igex.py; edit the base, not this file"
+# CDASHIG 2.1 §8.3.7 pp. 291-303 (MB - Microbiology Specimen), built by lane A-07 2026-11-03: the Local Processing scenario field set, its HR fields (STUDYID, SITEID, SUBJID, MBTEST, MBORRES) plus every field the MB-scoped rules read, in the scenario order. The example CRFs print CRF metadata and permissible values only, so the records are synthetic (Q119 (a)): subject 001 has two cultures at two visits (an organism identified in sputum, no growth in a throat swab), subject 002 answered MBPERF N and has no result, subject 003 has an identification with a partial collection date. MBCAT, the MBSPEC and MBMETHOD values and the NO GROWTH result are the permissible values of MB Example 1 (Acute Respiratory Infection-Pathogen Testing); MBTEST is the test name its mapping prints; organism names, MBSCAT, visits and dates are synthetic. P9 2026-11-05: MBCLSIG appended (fields the CT rules read; a synthetic term of the codelist on the records whose topic field is populated).
+#library-ref standard=cdashig version=2-1 ct=cdashct-2025-03-28 ct=sdtmct-2025-03-28
 #runLevel Info
 dataset MB
 col STUDYID type=Char
@@ -19,9 +19,10 @@ col MBORRES type=Char
 col MBORRESU type=Char
 col MBSPEC type=Char
 col MBMETHOD type=Char
+col MBCLSIG type=Char
 ---
-CDASH01 | 01 | 001 | VISIT 1 | 15-JAN-2020 | Y | 15-JAN-2020 | ACUTE RESPIRATORY INFECTION | BACTERIAL PATHOGENS | Microbial Organism Identification | STREPTOCOCCUS PNEUMONIAE |  | Sputum | CULTURE
-CDASH01 | 01 | 001 | VISIT 2 | 22-JAN-2020 | Y | 22-JAN-2020 | ACUTE RESPIRATORY INFECTION |  | Microbial Organism Identification | NO GROWTH |  | Throat swab | CULTURE
-CDASH01 | 01 | 002 | VISIT 1 | 16-JAN-2020 | N |  | ACUTE RESPIRATORY INFECTION |  | Microbial Organism Identification |  |  |  | 
-CDASH01 | 01 | 003 | VISIT 1 | 16-JAN-2020 | Y | UN-JAN-2020 | ACUTE RESPIRATORY INFECTION |  | Microbial Organism Identification | HAEMOPHILUS INFLUENZAE |  | Nasal/NP Swab | CULTURE
+CDASH01 | 01 | 001 | VISIT 1 | 15-JAN-2020 | Y | 15-JAN-2020 | ACUTE RESPIRATORY INFECTION | BACTERIAL PATHOGENS | Microbial Organism Identification | STREPTOCOCCUS PNEUMONIAE |  | Sputum | CULTURE | N
+CDASH01 | 01 | 001 | VISIT 2 | 22-JAN-2020 | Y | 22-JAN-2020 | ACUTE RESPIRATORY INFECTION |  | Microbial Organism Identification | NO GROWTH |  | Throat swab | CULTURE | N
+CDASH01 | 01 | 002 | VISIT 1 | 16-JAN-2020 | N |  | ACUTE RESPIRATORY INFECTION |  | Microbial Organism Identification |  |  |  | | N
+CDASH01 | 01 | 003 | VISIT 1 | 16-JAN-2020 | Y | UN-JAN-2020 | ACUTE RESPIRATORY INFECTION |  | Microbial Organism Identification | HAEMOPHILUS INFLUENZAE |  | Nasal/NP Swab | CULTURE | N
 ---

@@ -1,8 +1,8 @@
 #!RuleTest
 #test COREJ-CDASH-0043 expect=noViolation domain=AE
-#note "IG-example stamp: scenarios/cdash-bases/AE-CDASHIG-2.1.body (sha256 22e8ded4521c) — tools/stamp-igex.py; edit the base, not this file"
-# CDASHIG 2.1 §8.2.2 pp. 135-162 (AE - Adverse Events), built by lane A-AE 2026-11-03: the HR fields of AE at 2.1 (STUDYID, SITEID, SUBJID, AETERM, AESTDAT, AEREL) plus every field the AE-scoped rules read, in the IG order. The AE example CRF prints CRF metadata only, so every value is synthetic (Q119 (a)): subject 001 answers AEYN Y and has a spontaneous event, an occurred prespecified event (AEOCCUR Y, AEPRESP Y, ongoing) and a prespecified event that did not occur (AEOCCUR N); subject 002 answers AEYN N. Coded values are MedDRA PT names; codelist values are submission values of the codelists the table names.
-#library standard=cdashig version=2-1
+#note "IG-example stamp: scenarios/cdash-bases/AE-CDASHIG-2.1.body (sha256 cfda254d1e9a) — tools/stamp-igex.py; edit the base, not this file"
+# CDASHIG 2.1 §8.2.2 pp. 135-162 (AE - Adverse Events), built by lane A-AE 2026-11-03: the HR fields of AE at 2.1 (STUDYID, SITEID, SUBJID, AETERM, AESTDAT, AEREL) plus every field the AE-scoped rules read, in the IG order. The AE example CRF prints CRF metadata only, so every value is synthetic (Q119 (a)): subject 001 answers AEYN Y and has a spontaneous event, an occurred prespecified event (AEOCCUR Y, AEPRESP Y, ongoing) and a prespecified event that did not occur (AEOCCUR N); subject 002 answers AEYN N. Coded values are MedDRA PT names; codelist values are submission values of the codelists the table names. P9 2026-11-05: AEOUT appended (fields the CT rules read; a synthetic term of the codelist on the records whose topic field is populated).
+#library-ref standard=cdashig version=2-1 ct=cdashct-2025-03-28 ct=sdtmct-2025-03-28
 #runLevel Info
 dataset AE
 col STUDYID type=Char
@@ -30,10 +30,11 @@ col AERELNST type=Char
 col AECONTRT type=Char
 col AEDECOD type=Char
 col AEACNOYN type=Char
+col AEOUT type=Char
 ---
-CDASH01 | 01 | 001 | Y |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
-CDASH01 | 01 | 001 |  | GENERAL |  | 1 | HEADACHE |  |  | 15-JAN-2020 |  | 17-JAN-2020 | MILD | N | N |  | NOT RELATED | DOSE NOT CHANGED |  | N |  | N | Headache | N
-CDASH01 | 01 | 001 |  | SPECIAL INTEREST | CARDIOVASCULAR | 2 | HYPERTENSION | Y | Y | UN-FEB-2020 | Y |  | MODERATE | N | N |  | POSSIBLY RELATED | DOSE REDUCED | TREATMENT UNBLINDED | N |  | N | Hypertension | Y
-CDASH01 | 01 | 001 |  | SPECIAL INTEREST | CARDIOVASCULAR | 3 | TACHYCARDIA | N | Y |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
-CDASH01 | 01 | 002 | N |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+CDASH01 | 01 | 001 | Y |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | |
+CDASH01 | 01 | 001 |  | GENERAL |  | 1 | HEADACHE |  |  | 15-JAN-2020 |  | 17-JAN-2020 | MILD | N | N |  | NOT RELATED | DOSE NOT CHANGED |  | N |  | N | Headache | N | FATAL
+CDASH01 | 01 | 001 |  | SPECIAL INTEREST | CARDIOVASCULAR | 2 | HYPERTENSION | Y | Y | UN-FEB-2020 | Y |  | MODERATE | N | N |  | POSSIBLY RELATED | DOSE REDUCED | TREATMENT UNBLINDED | N |  | N | Hypertension | Y | FATAL
+CDASH01 | 01 | 001 |  | SPECIAL INTEREST | CARDIOVASCULAR | 3 | TACHYCARDIA | N | Y |  |  |  |  |  |  |  |  |  |  |  |  |  |  | | FATAL
+CDASH01 | 01 | 002 | N |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | |
 ---

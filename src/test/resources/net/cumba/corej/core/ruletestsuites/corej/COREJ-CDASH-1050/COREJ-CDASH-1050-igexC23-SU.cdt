@@ -1,0 +1,30 @@
+#!RuleTest
+#test COREJ-CDASH-1050 expect=noViolation domain=SU
+#note "IG-example stamp: scenarios/cdash-bases/SU-CDASHIG-2.3.body (sha256 c62f61eeb808) — tools/stamp-igex.py; edit the base, not this file"
+# CDASHIG 2.3 §8.1.7 pp. 145-156 (SU), built by lane A-05 2026-11-03: the HR fields of SU at 2.3 (STUDYID, SITEID, SUBJID, SUTRT) plus every SU-table field the SU rules read, in the IG order. The SU example CRFs (Example 1 recreational drugs, Example 2 alcohol) print CRF metadata only; the SUCAT, SUTRT, SUNCF, SUDOSFRQ and SUCDURU values follow their preprinted / permissible values (ALCOHOL, RECREATIONAL DRUGS, BEER, WINE, NEVER / CURRENT / FORMER, QD, EVERY WEEK, YEARS), every other value is synthetic (Q119 (a)): subject 001 smokes cigarettes (duration, no dates), formerly drank beer (dates, no duration) and answers SUYN N for recreational drugs; subject 002 never drank wine and answers SUYN Y with a current recreational drug use.
+#library-ref standard=cdashig version=2-3 ct=cdashct-2025-03-28 ct=sdtmct-2025-03-28
+#runLevel Info
+dataset SU
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col SUTRT type=Char
+col SUCAT type=Char
+col SUSCAT type=Char
+col SUPRESP type=Char
+col SUYN type=Char
+col SUNCF type=Char
+col SUDSTXT type=Char
+col SUDOSFRQ type=Char
+col SUSTDAT type=Char
+col SUENDAT type=Char
+col SUCDUR type=Char
+col SUCDURU type=Char
+---
+CDASH01 | 01 | 001 | CIGARETTES | TOBACCO | SMOKED | Y |  | CURRENT | 1-2 | QD |  |  | 10 | YEARS
+CDASH01 | 01 | 001 | BEER | ALCOHOL |  | Y |  | FORMER | 2 | EVERY WEEK | 01-JAN-2000 | 01-JAN-2015 |  | 
+CDASH01 | 01 | 001 |  | RECREATIONAL DRUGS |  |  | N |  |  |  |  |  |  | 
+CDASH01 | 01 | 002 | WINE | ALCOHOL |  | Y |  | NEVER |  |  |  |  |  | 
+CDASH01 | 01 | 002 |  | RECREATIONAL DRUGS |  |  | Y |  |  |  |  |  |  | 
+CDASH01 | 01 | 002 | CANNABIS | RECREATIONAL DRUGS |  |  |  | CURRENT |  | EVERY WEEK |  |  |  | 
+---

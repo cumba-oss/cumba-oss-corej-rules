@@ -35,7 +35,7 @@ not renumbered publisher rules, so a `COREJ` finding carries no CDISC, FDA or PM
 packages are `rules-corej-<standard>-<version>.json`, for SDTMIG 3.2, 3.3 and 3.4, ADaMIG 1.2 and
 1.3, SENDIG 3.0, 3.1 and 3.1.1, and CDASHIG 2.1, 2.2 and 2.3. The CDASHIG packages check
 **collected data in CDASH shape** (for example an EDC export), not SDTM submission data: select one
-for data that follows CDASHIG, never for an SDTM submission. Rules grounded in a related CDISC document of the same standard family
+for data that follows CDASHIG, never for an SDTM submission. A CDASHIG run reads the CDASHIG metadata of its version (field order, data types, the CDASH core and the codelist of each field) and binds its CDASH and its SDTM controlled terminology together, so the CDASHIG rules that check a field against its codelist need both CT packages in the run. Rules grounded in a related CDISC document of the same standard family
 (an ADaM sub-document such as OCCDS or the medical-device IG, or the SDTMIG for associated
 persons) belong to the implementation guide's own package and name that document in their
 citation.

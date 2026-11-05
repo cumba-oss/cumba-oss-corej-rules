@@ -1,0 +1,78 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-4253"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a Highly Recommended field, or an applicable Recommended/Conditional\
+  \ field, is absent from the collected data."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Bindings:
+- name: "$hr_fields"
+  expression: "get_column_order_from_library(core=[\"HR\"])"
+- name: "$hr_fields_upper"
+  expression: "upper($hr_fields)"
+- name: "$dataset_fields"
+  expression: "get_column_order_from_dataset()"
+- name: "$dataset_fields_upper"
+  expression: "upper($dataset_fields)"
+- name: "$hr_fields_absent_upper"
+  expression: "minus($hr_fields_upper, subtract=$dataset_fields_upper)"
+Check:
+  expression: >-
+    not contains_all($dataset_fields_upper, $hr_fields_upper)
+Outcome:
+  Message: "A Highly Recommended field, or a Recommended/Conditional field whose condition\
+    \ applies, is absent; all such fields must be present in the CRF or operational\
+    \ database."
+  Output_Variables:
+  - "!$dataset_fields_upper"
+  - "!$hr_fields_upper"
+  - "!$hr_fields_absent_upper"
+Source:
+  Domain: "ALL"
+  Variable: "every field of the domain at the version, by its core designation"
+  Plain_Text: "Each Highly Recommended field of a domain, and each Recommended/Conditional\
+    \ field whose condition applies, is present in the CRF or the operational database."
+  Severity: "Error"
+  Rationale: "The rule is about field presence, not population (the core designations\
+    \ impose no rule that a field be populated). The field list and each field's core\
+    \ designation are CDASHIG metadata per domain and version, which the run reads\
+    \ from the CDASHIG metadata table of the domain and version (get_column_order_from_library(core=[\"\
+    HR\"]), the core verbatim); and the condition of a Recommended/Conditional field\
+    \ is prose in its Implementation Notes (\"if collected\", \"if applicable\").\
+    \ A literal per-domain field list in a Check would copy the metadata tables. Where\
+    \ a domain's own text names fields that must appear, the domain entries check\
+    \ them. The Highly Recommended half is checked; a domain CDASHIG publishes only\
+    \ per scenario has no domain field table, so the rule is skipped there."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4253"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4253"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4253"
+        Version: "1"
+      Version: "1.0"

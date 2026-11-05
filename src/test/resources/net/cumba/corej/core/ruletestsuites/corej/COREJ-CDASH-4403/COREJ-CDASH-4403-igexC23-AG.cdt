@@ -1,10 +1,10 @@
 #!RuleTest
 #test COREJ-CDASH-4403 expect=violation domain=AG
-#note "IG-example stamp: scenarios/cdash-bases/AG-CDASHIG-2.3.body (sha256 e3f039f1c244) — tools/stamp-igex.py; edit the base, not this file"
-# override (audits/corej-cdash-2026-11-03/FIX-R5/STAMP-OVERRIDES.tsv): FIX-R5: one-domain base, not the study's collection: the DM dataset is absent, one dataset-level finding (DEFECTS A22)
+#note "IG-example stamp: scenarios/cdash-bases/AG-CDASHIG-2.3.body (sha256 52d18d0034af) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/cdash-bases/AG-CDASHIG-2.3.overrides.tsv): FIX-R5: one-domain base, not the study's collection: the DM dataset is absent, one dataset-level finding (DEFECTS A22)
 #expectViolationCount 1
-# CDASHIG 2.3 §8.1.2 pp. 64-75 (AG - Procedure Agents), built by lane A-04 2026-11-03: the HR fields of AG at 2.3 (STUDYID, SITEID, SUBJID, AGTRT) plus every field the AG-scoped rules read, in the IG order. The AG example CRFs print CRF metadata and permissible values only, so every value is synthetic (Q119 (a)): subject 001 answers AGYN Y and was given the prespecified standardized meal of a mixed meal tolerance test (AGTRT, AGDSTXT 100% and AGDOSU % as Example 1 prints them) and a contrast agent for an MRI (Example 2; the agent name, dose and route are synthetic); subject 002 answers AGYN N and has the prespecified meal answered N in AGOCCUR.
-#library standard=cdashig version=2-3
+# CDASHIG 2.3 §8.1.2 pp. 64-75 (AG - Procedure Agents), built by lane A-04 2026-11-03: the HR fields of AG at 2.3 (STUDYID, SITEID, SUBJID, AGTRT) plus every field the AG-scoped rules read, in the IG order. The AG example CRFs print CRF metadata and permissible values only, so every value is synthetic (Q119 (a)): subject 001 answers AGYN Y and was given the prespecified standardized meal of a mixed meal tolerance test (AGTRT, AGDSTXT 100% and AGDOSU % as Example 1 prints them) and a contrast agent for an MRI (Example 2; the agent name, dose and route are synthetic); subject 002 answers AGYN N and has the prespecified meal answered N in AGOCCUR. P9 2026-11-05: AGPRIOR appended (fields the CT rules read; a synthetic term of the codelist on the records whose topic field is populated).
+#library-ref standard=cdashig version=2-3 ct=cdashct-2025-03-28 ct=sdtmct-2025-03-28
 #runLevel Info
 dataset AG
 col STUDYID type=Char
@@ -21,10 +21,11 @@ col AGROUTE type=Char
 col AGSTDAT type=Char
 col AGONGO type=Char
 col AGENDAT type=Char
+col AGPRIOR type=Char
 ---
-CDASH01 | 01 | 001 | Y |  |  |  |  |  |  |  |  |  | 
-CDASH01 | 01 | 001 |  | STANDARDIZED MEAL | Y | Y |  | 100% | % |  | 15-JAN-2020 |  | 15-JAN-2020
-CDASH01 | 01 | 001 |  | GADOLINIUM |  |  | 15 |  | mL | INTRAVENOUS | 16-JAN-2020 |  | 16-JAN-2020
-CDASH01 | 01 | 002 | N |  |  |  |  |  |  |  |  |  | 
-CDASH01 | 01 | 002 |  | STANDARDIZED MEAL | Y | N |  |  |  |  |  |  | 
+CDASH01 | 01 | 001 | Y |  |  |  |  |  |  |  |  |  | |
+CDASH01 | 01 | 001 |  | STANDARDIZED MEAL | Y | Y |  | 100% | % |  | 15-JAN-2020 |  | 15-JAN-2020 | N
+CDASH01 | 01 | 001 |  | GADOLINIUM |  |  | 15 |  | mL | INTRAVENOUS | 16-JAN-2020 |  | 16-JAN-2020 | N
+CDASH01 | 01 | 002 | N |  |  |  |  |  |  |  |  |  | |
+CDASH01 | 01 | 002 |  | STANDARDIZED MEAL | Y | N |  |  |  |  |  |  | | N
 ---

@@ -1,0 +1,68 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0240"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ETHNIC is populated with a value that is not a term\
+  \ of the ETHNIC codelist."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "ETHNIC"
+Bindings:
+- name: "$ethnic_terms"
+  expression: "codelist_terms(codelists=[\"ETHNIC\"], level=\"term\", returntype=\"\
+    value\")"
+Check:
+  expression: >-
+    not empty(ETHNIC) and ETHNIC not in $ethnic_terms
+Outcome:
+  Message: "ETHNIC is not a term of the CDISC Ethnicity codelist (ETHNIC, C66790);\
+    \ ETHNIC takes the exact values of that non-extensible codelist, and other ethnicity\
+    \ values go to CETHNIC."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "ETHNIC"
+  Plain_Text: "A populated ETHNIC is a term of the non-extensible CDISC Controlled\
+    \ Terminology codelist ETHNIC (C66790)."
+  Severity: "Error"
+  Rationale: "The ETHNIC row reserves the field for the exact values of a non-extensible\
+    \ codelist, the OMB ethnicity categories the FDA recommends (the second quote);\
+    \ more detailed values go to CETHNIC. The IG prints the codelist's values only\
+    \ as CRF choices, not as the value set, and the codelist is versioned outside\
+    \ the IG. The check reads the terms from the CT the run binds; where that CT lacks\
+    \ the codelist the rule is skipped, never judged against an empty list."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0240"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0240"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0240"
+        Version: "1"
+      Version: "1.0"

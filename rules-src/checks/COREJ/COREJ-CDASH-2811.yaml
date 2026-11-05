@@ -1,0 +1,50 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-2811"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when CVPERF is populated with a value that is not a term\
+  \ of the NY codelist."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CV"
+Requirements:
+  Variables:
+    All:
+    - "CVPERF"
+Bindings:
+- name: "$cvperf_terms"
+  expression: "codelist_terms(codelists=[\"NY\"], level=\"term\", returntype=\"value\"\
+    )"
+Check:
+  expression: >-
+    not empty(CVPERF) and CVPERF not in $cvperf_terms
+Outcome:
+  Message: "CVPERF is not a term of the CDISC codelist NY; CVPERF uses the CDISC Controlled\
+    \ Terminology its metadata row names."
+Source:
+  Class: "Findings"
+  Domain: "CV"
+  Variable: "CVPERF"
+  Plain_Text: "A populated CVPERF is a term of the CDISC Controlled Terminology codelist\
+    \ bound to it (NY)."
+  Severity: "Error"
+  Rationale: "The CVPERF row names the codelist NY; the codelist is published CT,\
+    \ versioned outside the IG, and the IG prints no term list for it, so a literal\
+    \ value list would be a copy of a moving codelist. The check reads the terms from\
+    \ the CT the run binds; where that CT lacks the codelist the rule is skipped,\
+    \ never judged against an empty list."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2811"
+        Version: "1"
+      Version: "1.0"

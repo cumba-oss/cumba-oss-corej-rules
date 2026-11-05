@@ -1,0 +1,69 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0443"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an EC field with a CDISC codelist in the CDASHIG\
+  \ metadata table holds a value that is not a term of that codelist."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "EC"
+Check:
+  expression: >-
+    var_codelist_extensible("LIBRARY") == false and not empty(var_codelist_coded_values("LIBRARY"))
+    and not empty(value()) and value() not in var_codelist_coded_values("LIBRARY")
+Outcome:
+  Message: "This EC field holds a value that is not a term of the CDISC codelist the\
+    \ CDASHIG metadata table names for it; the CDISC Controlled Terminology in the\
+    \ metadata tables must be used."
+Source:
+  Class: "Interventions"
+  Domain: "EC"
+  Variable: "EPOCH, ECYN, ECPRESP, ECOCCUR, ECMOOD, ECFAST, ECDOSFRM, ECDOSU, ECDOSFRQ,\
+    \ ECROUTE, ECDOSADJ, ECITRPYN, ECCINTDU, ECLOC, ECLAT, ECDIR, ECVAMTU, ECFLRTU,\
+    \ ECTRTCMP"
+  Plain_Text: "Each EC field for which the CDASHIG metadata table names a CDISC codelist\
+    \ is collected with terms of that codelist."
+  Severity: "Error"
+  Rationale: "The EC metadata table names a codelist for each field listed under Variable:\
+    \ EPOCH (EPOCH), ECYN (NY), ECPRESP (NY), ECOCCUR (NY), ECMOOD (BRDGMOOD), ECFAST\
+    \ (NY), ECDOSFRM (FRM), ECDOSU (UNIT), ECDOSFRQ (FREQ), ECROUTE (ROUTE), ECDOSADJ\
+    \ (NY), ECITRPYN (NY), ECCINTDU (UNIT), ECLOC (LOC), ECLAT (LAT), ECDIR (DIR),\
+    \ ECVAMTU (UNIT), ECFLRTU (UNIT), ECTRTCMP (NY); where a CDASH subset codelist\
+    \ is named as well (EXDOSFRM, EXDOSU, EXDOSFRQ, EXROUTE, the interruption and\
+    \ infusion units) its terms are terms of the parent. The codelists are versioned\
+    \ CT outside the IG, so a literal value list would be our copy of a moving codelist.\
+    \ The check reads each field's codelist from the CDASHIG metadata table of the\
+    \ run's version and its terms from the CT the run binds. A field bound to an extensible\
+    \ codelist is not judged: a term the study adds to an extensible codelist as needed\
+    \ conforms, and those additions are study metadata no collected field carries."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0443"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0443"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0443"
+        Version: "1"
+      Version: "1.0"

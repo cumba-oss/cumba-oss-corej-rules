@@ -1,10 +1,10 @@
 #!RuleTest
 #test COREJ-CDASH-4402 expect=violation domain=PE
-#note "IG-example stamp: scenarios/cdash-bases/PE-CDASHIG-2.2.body (sha256 2481b5650e5e) — tools/stamp-igex.py; edit the base, not this file"
-# override (audits/corej-cdash-2026-11-03/FIX-R5/STAMP-OVERRIDES.tsv): FIX-R5: one-domain base, not the study's collection: the DM dataset is absent, one dataset-level finding (DEFECTS A22)
+#note "IG-example stamp: scenarios/cdash-bases/PE-CDASHIG-2.2.body (sha256 7a4c704d273c) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/cdash-bases/PE-CDASHIG-2.2.overrides.tsv): FIX-R5: one-domain base, not the study's collection: the DM dataset is absent, one dataset-level finding (DEFECTS A22)
 #expectViolationCount 1
-# CDASHIG 2.2 §8.3.11 pp. 294-303 (PE - Physical Examination (Scenarios 2 and 3)), built by lane A-15 2026-11-03: the domain field list, its HR fields (STUDYID, SITEID, SUBJID, PETEST, PERES, PEDESC) plus every field the PE-scoped rules read, in the version order. The example CRFs print CRF metadata and permissible values only, so the records are synthetic (Q119 (a)): subject 001 has a normal skin examination, an abnormal heart examination with its description and a coded modified text, and lungs not examined; subject 002 answered PEPERF N and has no body-system result. PECAT GENERAL is the example the PECAT row names; body systems, results, descriptions, the subcategory, visits and dates are synthetic.
-#library standard=cdashig version=2-2
+# CDASHIG 2.2 §8.3.11 pp. 294-303 (PE - Physical Examination (Scenarios 2 and 3)), built by lane A-15 2026-11-03: the domain field list, its HR fields (STUDYID, SITEID, SUBJID, PETEST, PERES, PEDESC) plus every field the PE-scoped rules read, in the version order. The example CRFs print CRF metadata and permissible values only, so the records are synthetic (Q119 (a)): subject 001 has a normal skin examination, an abnormal heart examination with its description and a coded modified text, and lungs not examined; subject 002 answered PEPERF N and has no body-system result. PECAT GENERAL is the example the PECAT row names; body systems, results, descriptions, the subcategory, visits and dates are synthetic. P9 2026-11-05: PECLSIG appended (fields the CT rules read; a synthetic term of the codelist on the records whose topic field is populated).
+#library-ref standard=cdashig version=2-2 ct=cdashct-2025-03-28 ct=sdtmct-2025-03-28
 #runLevel Info
 dataset PE
 col STUDYID type=Char
@@ -20,9 +20,10 @@ col PETEST type=Char
 col PERES type=Char
 col PEDESC type=Char
 col PEMODIFY type=Char
+col PECLSIG type=Char
 ---
-CDASH01 | 01 | 001 | SCREENING | 15-JAN-2020 | Y | GENERAL |  | 15-JAN-2020 | Skin | Normal |  | 
-CDASH01 | 01 | 001 | SCREENING | 15-JAN-2020 | Y | GENERAL | CARDIOVASCULAR | 15-JAN-2020 | Heart | Abnormal | SOFT SYSTOLIC MURMUR | SYSTOLIC MURMUR
-CDASH01 | 01 | 001 | SCREENING | 15-JAN-2020 | Y | GENERAL |  | 15-JAN-2020 | Lungs | Not Done |  | 
-CDASH01 | 01 | 002 | SCREENING | 16-JAN-2020 | N | GENERAL |  |  |  |  |  | 
+CDASH01 | 01 | 001 | SCREENING | 15-JAN-2020 | Y | GENERAL |  | 15-JAN-2020 | Skin | Normal |  | | N
+CDASH01 | 01 | 001 | SCREENING | 15-JAN-2020 | Y | GENERAL | CARDIOVASCULAR | 15-JAN-2020 | Heart | Abnormal | SOFT SYSTOLIC MURMUR | SYSTOLIC MURMUR | N
+CDASH01 | 01 | 001 | SCREENING | 15-JAN-2020 | Y | GENERAL |  | 15-JAN-2020 | Lungs | Not Done |  | | N
+CDASH01 | 01 | 002 | SCREENING | 16-JAN-2020 | N | GENERAL |  |  |  |  |  | |
 ---

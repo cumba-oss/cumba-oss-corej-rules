@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-CDASH-0443 expect=violation domain=EC
+#note "P9 2026-11-05: CDASHIG 2.2 leg on the metadata store (CDASH provider, bound CT cdashct and sdtmct 2025-03-28); pin derived from the Check, the field table and the CT before the run: ECYN (NY, non-extensible) MAYBE is no term on row 2"
+#library-ref standard=cdashig version=2-2 ct=cdashct-2025-03-28 ct=sdtmct-2025-03-28
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset EC
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col ECTRT type=Char
+col ECYN type=Char
+col ECDOSU type=Char
+---
+S1 | 01 | 001 | X | Y |
+S1 | 01 | 002 | X | MAYBE |
+---
