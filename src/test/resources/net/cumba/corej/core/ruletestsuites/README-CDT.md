@@ -266,6 +266,10 @@ dataset EG cdash_scenario="Central Reading with Investigator Assessment"
   the rule is out of scope.
 - **Without a `#library-ref`** there is no roster: a declaration is taken at its word, an
   undeclared dataset is out of scope.
+- **A name the `#library-ref` version's roster lacks** (a misspelling, a scenario of another
+  version or domain) **fails the scenario** with code `SCENARIO`, whatever its `expect=` and
+  whatever the rule's scope — a validation run aborts on such a `--cdash-scenario`. It is never
+  read as "declared in another scenario".
 - The axis is judged by the scenario pre-gate **after** the scenario's library is resolved
   (`ScenarioScopeGate.describeScenarioMismatch`, called by `ScenarioRunner`), so an out-of-scenario
   primary dataset passes only `expect=skipped`, exactly as for the other scope axes. A validation

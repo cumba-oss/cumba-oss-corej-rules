@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-CDASH-4005 expect=violation domain=LB
+#note "E9c pack review L6 2026-11-05: LB, a scenario-only domain, declared in Central Processing (no column tells it apart); the added field XXCOLL holds a collected date (row 2) and its name does not end in DAT. variable_names() is the IG's whole vocabulary, read without the placement, so 4005 answers here placed or not (measured: the declaration removed, it still fires) (CDASHIG 2.2 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=cdashig version=2-2 ct=cdashct-2025-03-28 ct=sdtmct-2025-03-28
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset LB cdash_scenario="Central Processing"
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col LBREFID type=Char
+col XXCOLL type=Char
+---
+S1 | 01 | 001 | R1 |
+S1 | 01 | 002 | R2 | UN-JAN-2020
+---

@@ -204,7 +204,9 @@ run does:
 
 A dataset that is neither declared nor inferable is out of scope, so the scenario needs
 `expect=skipped`, as for every other scope axis. Without a `#library-ref` there is no CDASHIG
-roster: a declaration is then taken at its word, and an undeclared dataset is out of scope.
+roster: a declaration is then taken at its word, and an undeclared dataset is out of scope. With
+one, a declared name its roster lacks fails the scenario, whatever its `expect=`, as a validation
+run aborts on it; pin the scope gate a skipped scenario expects with `#expect-skip-reason`.
 
 ### Decode charset
 

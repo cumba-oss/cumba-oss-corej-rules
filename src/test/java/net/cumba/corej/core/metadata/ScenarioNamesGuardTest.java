@@ -11,6 +11,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
+import java.util.function.Function;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import net.cumba.corej.core.CorpusPaths;
 import net.cumba.corej.core.RulePackageLoader;
@@ -42,6 +46,14 @@ import org.junit.jupiter.api.Test;
  * A version the IG lacks a scenario at is listed in {@link #NOT_AT_VERSION} (entry → versions),
  * never silently passed; it is empty while no shipped rule needs one.
  * </p>
+ *
+ * <p>
+ * Pack review M2 / L8: the {@code .cdt} fixtures' {@code cdash_scenario=} declarations are judged
+ * the same way — against the roster of the scenario's {@code #library-ref} CDASHIG version, the
+ * dataset's name as its domain — and both checks assert how many entries they judged, so a dropped
+ * scope (a loader that stops reading {@code Scenarios}, a fixture walk that finds no declaration)
+ * reds instead of passing on nothing.
+ * </p>
  */
 class ScenarioNamesGuardTest
 {
@@ -51,6 +63,16 @@ class ScenarioNamesGuardTest
 
     /** {@code DOMAIN: "name"} → the CDASHIG versions whose package may carry it unserved. */
     private static final Map<String, Set<String>> NOT_AT_VERSION = Map.of();
+
+    /** The suites' root: the {@code .cdt} fixtures whose declarations are judged. */
+    private static final Path SUITES = Path
+            .of("src/test/resources/net/cumba/corej/core/ruletestsuites");
+
+    private static final Pattern LIBRARY_REF = Pattern
+            .compile("(?m)^#library-ref\\s+.*\\bstandard=cdashig\\s+version=(\\S+)");
+
+    private static final Pattern DECLARATION = Pattern
+            .compile("(?m)^dataset\\s+(\\S+)\\s+.*\\bcdash_scenario=\"([^\"]*)\"");
 
     private static StoreMetadataProviderFactory factory()
     {
@@ -80,6 +102,14 @@ class ScenarioNamesGuardTest
     }
 
 
+    /** How many {@code Scope.Scenarios} entries {@code aRule} carries (L8: the judged count). */
+    static int scenarioEntries(Rule aRule)
+    {
+        return aRule.getScope() == null || aRule.getScope().getScenarios() == null ? 0
+                : aRule.getScope().getScenarios().size();
+    }
+
+
     /**
      * The entries of {@code aRule} the roster lacks, as {@code DOMAIN: "name"}.
      *
@@ -101,6 +131,46 @@ class ScenarioNamesGuardTest
             if (aRoster.domain(e.getDomain()).flatMap(d -> d.scenario(e.getScenario())).isEmpty())
             {
                 out.add(e.getDomain() + ": \"" + e.getScenario() + "\"");
+            }
+        }
+        return out;
+    }
+
+
+    /**
+     * The {@code cdash_scenario=} declarations of one {@code .cdt} text its CDASHIG roster lacks,
+     * as {@code DOMAIN: "name"}; each judged declaration is added to {@code aJudged}. A declaration
+     * without a CDASHIG {@code #library-ref} is reported too: the harness would take it at its
+     * word.
+     *
+     * @param aCdt
+     *            the scenario text
+     * @param aRosters
+     *            the roster of a CDASHIG version ({@code 2-3})
+     * @param aJudged
+     *            receives every judged declaration
+     * @return the unknown declarations, in order
+     */
+    static List<String> unknownDeclarations(String aCdt,
+            Function<String, CdashScenarioRoster> aRosters, List<String> aJudged)
+    {
+        List<String> out = new ArrayList<>();
+        Matcher ref = LIBRARY_REF.matcher(aCdt);
+        String version = ref.find() ? ref.group(1) : null;
+        Matcher m = DECLARATION.matcher(aCdt);
+        while (m.find())
+        {
+            String domain = m.group(1).toUpperCase(java.util.Locale.ROOT);
+            String entry = domain + ": \"" + m.group(2) + "\"";
+            aJudged.add(entry);
+            if (version == null)
+            {
+                out.add(entry + " (no CDASHIG #library-ref: nothing binds a roster)");
+            }
+            else if (aRosters.apply(version).domain(domain).flatMap(d -> d.scenario(m.group(2)))
+                    .isEmpty())
+            {
+                out.add(entry + " is no scenario of cdashig/" + version);
             }
         }
         return out;
@@ -139,11 +209,66 @@ class ScenarioNamesGuardTest
 
 
     @Test
+    void aPlantedFixtureMisspellingIsReported()
+    {
+        StoreMetadataProviderFactory f = factory();
+        List<String> judged = new ArrayList<>();
+        String cdt = """
+                #!RuleTest
+                #test X expect=skipped domain=EG
+                #library-ref standard=cdashig version=2-3
+                dataset EG cdash_scenario="Local reading"
+                col STUDYID type=Char
+                dataset LB cdash_scenario="Local Processing"
+                col STUDYID type=Char
+                """;
+        assertEquals(List.of("EG: \"Local reading\" is no scenario of cdashig/2-3"),
+                unknownDeclarations(cdt, v -> roster(f, v), judged));
+        assertEquals(2, judged.size(), "both declarations judged: " + judged);
+        assertEquals(List
+                .of("EG: \"Local Reading\" (no CDASHIG #library-ref: nothing binds a" + " roster)"),
+                unknownDeclarations("""
+                        #!RuleTest
+                        dataset EG cdash_scenario="Local Reading"
+                        """, v -> roster(f, v), new ArrayList<>()));
+    }
+
+
+    @Test
+    void everyFixtureDeclarationNamesAScenarioOfItsLibraryRefVersion() throws IOException
+    {
+        StoreMetadataProviderFactory f = factory();
+        Map<String, CdashScenarioRoster> rosters = new java.util.HashMap<>();
+        List<String> failures = new ArrayList<>();
+        List<String> judged = new ArrayList<>();
+        try (Stream<Path> files = Files.walk(SUITES))
+        {
+            for (Path file : files.filter(p -> p.getFileName().toString().endsWith(".cdt")).sorted()
+                    .toList())
+            {
+                for (String u : unknownDeclarations(Files.readString(file),
+                        v -> rosters.computeIfAbsent(v, x -> roster(f, x)), judged))
+                {
+                    failures.add(SUITES.relativize(file) + ": " + u);
+                }
+            }
+        }
+        // L8: the walk judged declarations, and every distinct one the corpus ships (measured
+        // 2026-11-05: four names over EG, LB, GF, MI, PC) — a dropped scope cannot pass on nothing
+        assertTrue(judged.size() >= 33, "fixture declarations judged: " + judged.size());
+        assertTrue(new TreeSet<>(judged).size() >= 6,
+                "distinct DOMAIN: \"name\" declarations judged: " + new TreeSet<>(judged));
+        assertEquals(List.of(), failures);
+    }
+
+
+    @Test
     void everyShippedScenarioEntryExistsInEveryCdashigVersionItsPackageBinds() throws IOException
     {
         StoreMetadataProviderFactory f = factory();
         List<String> failures = new ArrayList<>();
         int packages = 0;
+        int judged = 0;
         try (Stream<Path> files = Files.list(CorpusPaths.rules()))
         {
             for (Path file : files.filter(p -> p.getFileName().toString().startsWith("rules-"))
@@ -162,6 +287,7 @@ class ScenarioNamesGuardTest
                     CdashScenarioRoster r = roster(f, version);
                     for (Rule rule : pkg.getRules().values())
                     {
+                        judged += scenarioEntries(rule);
                         for (String entry : unknownEntries(rule, r))
                         {
                             if (!NOT_AT_VERSION.getOrDefault(entry, Set.of()).contains(version))
@@ -175,6 +301,10 @@ class ScenarioNamesGuardTest
             }
         }
         assertFalse(packages == 0, "no CDASHIG package found under " + CorpusPaths.rules());
+        // L8: entries were judged, not only packages found — a loader that dropped Scenarios (or
+        // a corpus whose carriers lost the key) would otherwise pass on zero entries. The floor is
+        // COREJ-CDASH-1871's one entry in each of the three CDASHIG packages (2026-11-05).
+        assertTrue(judged >= 3, "Scope.Scenarios entries judged: " + judged);
         assertEquals(List.of(), failures);
     }
 }
