@@ -64,6 +64,11 @@ class CaseFoldedNameTestCensusTest
             // SEND COREJ unit 2026-10-26: the COREJ twin of CDISC-SEND-0030 (SENDIG 4.2.1, variable
             // names in upper case: varname() =~ /.*[a-z]/)
             "COREJ-SEND-3310",
+            // CDASHIG scenarios landing (meta PLAN-corej-engine-cdash-scenarios P5, 2026-11-05):
+            // COREJ-CDASH-5949 folds its name test (upper(varname()) =~ /…_DASCAT$/); its unfolded
+            // prefix(varname(), …) BUILDS the partner [DATESTCD]_DACAT name in the dataset's own
+            // spelling for colref(...), a name construction, not a comparison
+            "COREJ-CDASH-5949",
             // (CDISC-AD0018 / CDISC-AD0709 / PMDA-AD0018 left 2026-09-28: their carve-out tests
             // the LIBRARY name, var_name("LIBRARY") !~ /[a-z]/, which isName does not count)
             // no letter in the pattern: varname() !~ /[0-9]/
@@ -156,7 +161,10 @@ class CaseFoldedNameTestCensusTest
     // 173 -> 175 (CDASH collected dates, meta PLAN-corej-engine-cdash-dates-scenarios P5,
     // 2026-11-05): the upper(varname()) !~ /DAT$/ name tests of COREJ-CDASH-4005 and 4043;
     // re-derived from the run.
-    private static final int EXPECTED_FOLDED_RULES = 175; // 121 -> 148, COREJ landing 2026-10-26:
+    // 175 -> 176 (CDASHIG scenarios, meta PLAN-corej-engine-cdash-scenarios P5, 2026-11-05): the
+    // upper(varname()) =~ /^[A-Z][A-Z0-9]{0,7}_DASCAT$/ name test of COREJ-CDASH-5949; re-derived
+    // from the run.
+    private static final int EXPECTED_FOLDED_RULES = 176; // 121 -> 148, COREJ landing 2026-10-26:
                                                           // +27, all COREJ rules (121 holds
                                                           // without COREJ, gate at cf1f77c8)
 
@@ -196,7 +204,9 @@ class CaseFoldedNameTestCensusTest
     // 299 -> 301 (CDASH collected dates, meta PLAN-corej-engine-cdash-dates-scenarios P5,
     // 2026-11-05): one site in each of COREJ-CDASH-4005, 4043 (folded literals 301 + 395 = 696);
     // re-derived from the run.
-    private static final int EXPECTED_FOLDED_SITES = 301; // 221 -> 267, COREJ landing 2026-10-26:
+    // 301 -> 302 (CDASHIG scenarios, meta PLAN-corej-engine-cdash-scenarios P5, 2026-11-05): the
+    // one site of COREJ-CDASH-5949 (folded literals 302 + 395 = 697); re-derived from the run.
+    private static final int EXPECTED_FOLDED_SITES = 302; // 221 -> 267, COREJ landing 2026-10-26:
                                                           // +46 sites, all in COREJ rules
 
     // 2026-10-16 (PLAN-ct-class-exemption-data-rules C9): +4 rules — FDA/PMDA-CT2001 / -CT2002

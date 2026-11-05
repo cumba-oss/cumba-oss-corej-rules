@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-CDASH-5949 expect=violation domain=DA
+#note "E9c P5 2026-11-05: RETAMT_DASCAT populated with RETAMT_DACAT empty (row 2); DISPAMT_DASCAT populated with no DISPAMT_DACAT field (row 3) (CDASHIG 2.2 leg); pin derived from the Check, the store field tables and the CT before the run"
+#runLevel Info
+#library standard=cdashig version=2-2
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=3
+dataset DA
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col RETAMT_DACAT type=Char
+col RETAMT_DASCAT type=Char
+col DISPAMT_DASCAT type=Char
+---
+S1 | 01 | 001 | STUDY MEDICATION | DRUG A |
+S1 | 01 | 002 |  | DRUG B |
+S1 | 01 | 003 | RESCUE MEDICATION |  | DRUG A
+---

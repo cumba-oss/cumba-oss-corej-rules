@@ -1,0 +1,82 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-1871"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an investigator-assessment EG collection records\
+  \ an abnormal ECG without a clinical significance assessment."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "EG"
+  Scenarios:
+  - Domain: "EG"
+    Scenario: "Central Reading with Investigator Assessment"
+Requirements:
+  Variables:
+    All:
+    - "INTP_EGORRES"
+    - "EGCLSIG"
+Check:
+  expression: >-
+    upper(colref("INTP_EGORRES")) == "ABNORMAL" and empty(EGCLSIG)
+Outcome:
+  Message: "An abnormal ECG has no clinical significance assessment; in the investigator-assessment\
+    \ scenario the sites complete a CRF page of clinical significance for any abnormal\
+    \ or unexpected values."
+  Message_Folded: "EGCLSIG not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: An abnormal ECG has no clinical\
+    \ significance assessment; in the investigator-assessment scenario the sites complete\
+    \ a CRF page of clinical significance for any abnormal or unexpected values."
+Source:
+  Class: "Findings"
+  Domain: "EG"
+  Variable: "EGCLSIG, INTP_EGORRES"
+  Plain_Text: "Where the investigator-assessment CRF includes the clinical significance\
+    \ assessment, the site completes it for any abnormal or unexpected ECG values."
+  Severity: "Error"
+  Rationale: "The obligation holds in one collection scenario only: in Local Reading\
+    \ the clinical significance field is optional and the site may record an interpretation\
+    \ without assessing it. So the rule is scoped to the scenario (Scope.Scenarios):\
+    \ it runs on an EG dataset declared in Central Reading with Investigator Assessment,\
+    \ or inferred there because it carries every field that tells the scenario apart\
+    \ (EGAENO, EGEVAL, EGMHNO, INTP_EGORRES); an EG dataset in another scenario, or\
+    \ in none, is not judged. The abnormal values themselves arrive in the central\
+    \ electronic file, not in the CDASH export; only the overall interpretation is\
+    \ on the CRF, and the IG's example CRF collects it with the NORMABNM terms (Normal;\
+    \ Abnormal). So the check reads a record whose overall interpretation is ABNORMAL\
+    \ (any letter case) and whose clinical significance is not recorded; INTP_EGORRES\
+    \ is read by name (colref), since an operand holding an underscore is no column\
+    \ reference in the rule language. The sentence holds where the CRF includes site\
+    \ assessment of clinical significance, so EGCLSIG is read only where the dataset\
+    \ carries it; an absent EGCLSIG, a Highly Recommended field of the scenario, is\
+    \ COREJ-CDASH-4253's finding."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1871"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1871"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1871"
+        Version: "1"
+      Version: "1.0"
