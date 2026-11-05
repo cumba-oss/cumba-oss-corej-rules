@@ -83,6 +83,11 @@ DM.RFSTDTC       # qualified — a column of a joined dataset
 &DOM&.&DOM&SEQ   # templated — an expansion token, replaced before the rule runs
 ```
 
+A plain name is led by an upper-case letter and may hold digits and underscores (`AESTDTC`,
+`INTP_EGORRES`). A bare word led by a lower-case letter is a [builtin](#4-a-builtin) when the engine
+registers it, and otherwise fails the rule's load, naming the nearest builtin — no CDISC column
+name is lower-case led.
+
 The differences are about **naming**, not about what the operand is:
 
 **Qualification says which dataset.** `DM.RFSTDTC` reads the column from a dataset brought in by
