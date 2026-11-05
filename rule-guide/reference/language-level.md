@@ -81,13 +81,17 @@ read from the listing's difference to the released one (`language-surface.txt` a
 | the DEFINE accessor `var_vlm_origin_types_unexplained`: the origins of value-level entries with neither a method nor a comment | [`var_vlm_origin_types_unexplained`](functions.md#var_vlm_origin_types_unexplained) |
 | `is_increasing_by_date(key, date=, group=, filter=, keep_missings=)` | [`is_increasing_by_date`](functions.md#is_increasing_by_date) |
 | `relation="same_or_next_day"` on `has_next_corresponding_record` | [`has_next_corresponding_record`](functions.md#has_next_corresponding_record) |
+| the scope key `Scenarios` (`SCOPE` gains `Scenarios`; its entries take `Domain` and `Scenario`): the CDASHIG scenario a dataset was collected in | [`Scenarios`](../authoring/scope.md#scenarios) |
 
 Two changes of the same cycle do not move the listing, so they raise nothing, though an author
 meets them: the **sort-key-list binding** (`$order: [asc(USUBJID), asc(num(VISITNUMC))]`, legal only
 in a `by=` slot — [Bindings](../authoring/bindings.md)), a new binding form over keys the listing
 already shows; and the **single-value fold** (a column holding one value on every record decides
 its leaf once — [absent columns](../semantics/absent-columns.md#both-folds-are-opt-in-message_folded)),
-an evaluation shortcut that moves no finding.
+an evaluation shortcut that moves no finding. Nor does the **operand classification** of
+2026-11-05: the built-in registry decides first and an upper-case name holding an underscore
+(`INTP_EGORRES`) is a plain column ([expression syntax](expression-syntax.md)) — a change in which
+names load, not in the surface, so the level stays 8.
 
 ---
 

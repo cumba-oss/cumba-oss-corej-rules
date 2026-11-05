@@ -365,7 +365,8 @@ one rule file serves several versions — and the rule is `SKIPPED` on that vers
    declaration wins over the columns.
 2. **Inferred.** Otherwise the dataset is in a scenario when it carries **every** field that tells
    that scenario apart — the fields no sibling scenario and no domain-level field has. A template
-   field such as `[EGTESTCD]_EGORRES` is carried by any one column like `INTP_EGORRES`.
+   field such as `[VSTESTCD]_VSORRES` is carried by any one column like `SYSBP_VSORRES`; a literal
+   field such as `INTP_EGORRES` by its name.
 3. **Unknown.** Neither: the rule is `SKIPPED` — it never runs on a guess. A scenario that no
    field tells apart (LB *Central Processing*, EG *Central Reading*) can only be declared.
 

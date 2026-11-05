@@ -199,8 +199,8 @@ run does:
   ```
 
 - **by its columns** — with a `#library-ref` binding a CDASHIG, a dataset carrying every field that
-  tells the scenario apart (for that EG scenario: `EGEVAL`, `EGMHNO`, `EGAENO` and an
-  `INTP_EGORRES`-shaped column) is placed without a declaration.
+  tells the scenario apart (for that EG scenario: `EGEVAL`, `EGMHNO`, `EGAENO` and
+  `INTP_EGORRES`) is placed without a declaration.
 
 A dataset that is neither declared nor inferable is out of scope, so the scenario needs
 `expect=skipped`, as for every other scope axis. Without a `#library-ref` there is no CDASHIG

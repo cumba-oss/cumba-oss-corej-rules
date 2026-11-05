@@ -84,9 +84,10 @@ DM.RFSTDTC       # qualified — a column of a joined dataset
 ```
 
 A plain name is led by an upper-case letter and may hold digits and underscores (`AESTDTC`,
-`INTP_EGORRES`). A bare word led by a lower-case letter is a [builtin](#4-a-builtin) when the engine
-registers it, and otherwise fails the rule's load, naming the nearest builtin — no CDISC column
-name is lower-case led.
+`INTP_EGORRES`). A bare word led by a lower-case letter or an underscore is a [builtin](#4-a-builtin)
+when the engine registers it, and otherwise fails the rule's load, naming the nearest builtin when
+one is close — no CDISC column name is led that way. The registry decides first, so an upper-case
+name is a column whatever it holds.
 
 The differences are about **naming**, not about what the operand is:
 

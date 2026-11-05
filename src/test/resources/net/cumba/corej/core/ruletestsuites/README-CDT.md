@@ -262,7 +262,8 @@ dataset EG cdash_scenario="Central Reading with Investigator Assessment"
 - **Without a declaration** the scenario is **inferred** when a `#library-ref` binds a CDASHIG:
   the dataset is placed when it carries every field of the scenario's distinguishing set (the
   fields no sibling scenario and no domain-level field has; a template field `[XXTESTCD]_YYY` is
-  carried by one column matching `^[A-Z][A-Z0-9]{0,7}_YYY$`). Otherwise the placement is unknown and
+  carried by one column matching `^[A-Z][A-Z0-9]{0,7}_YYY$`, a literal field such as `INTP_EGORRES`
+  by its name, ignoring letter case). Otherwise the placement is unknown and
   the rule is out of scope.
 - **Without a `#library-ref`** there is no roster: a declaration is taken at its word, an
   undeclared dataset is out of scope.
