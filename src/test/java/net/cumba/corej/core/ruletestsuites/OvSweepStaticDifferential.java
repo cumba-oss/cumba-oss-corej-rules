@@ -95,7 +95,7 @@ public final class OvSweepStaticDifferential
     private static final Path SCENARIOS = PROJECT_DIR
             .resolve("src/test/resources/net/cumba/corej/core/ruletestsuites");
 
-    private static final List<String> FAMILIES = List.of("cdisc", "corej", "draft", "fda", "pmda");
+    private static final List<String> FAMILIES = CorpusPaths.scenarioFamilies();
 
     /** The SDTM templates the plan names for the study arm of (c). */
     private static final Set<String> STUDY_TEMPLATES = Set.of("CDISC-CG0031", "CDISC-CG0033",

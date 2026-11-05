@@ -1,6 +1,9 @@
 package net.cumba.corej.core;
 
 import java.nio.file.Path;
+import java.util.List;
+import java.util.Locale;
+import java.util.stream.Stream;
 
 /**
  * The one place that resolves where the <em>generated</em> rule corpora live.
@@ -66,6 +69,49 @@ public final class CorpusPaths
 
     /** The rule family that is authored and tested here but never released. */
     public static final String UNRELEASED_FAMILY = "DRAFT";
+
+    /**
+     * {@code PLAN-engine-corpus-unowned-gaps} UG-6 (UG-D7): THE roster of rule families — the
+     * released ones (COREJ ships, catalog {@code Q142}). Every hand-written family list of the
+     * corpus tests reads this roster, and {@code CorpusFamilyRosterTest} requires the family
+     * directories on disk ({@code rules-src/checks/*}, the scenario family directories) to equal
+     * {@link #RELEASED_FAMILIES} ∪ {@link #UNRELEASED_FAMILIES}, the two disjoint — so a sixth
+     * family reds there instead of being skipped by every gate, and the release split
+     * ({@code RuleCorpusGenerator}) refuses a family in neither roster instead of shipping it.
+     */
+    public static final List<String> RELEASED_FAMILIES = List.of("CDISC", "COREJ", "FDA", "PMDA");
+
+    /** UG-6: the families authored and tested here but never released (UG-D7). */
+    public static final List<String> UNRELEASED_FAMILIES = List.of(UNRELEASED_FAMILY);
+
+    /**
+     * UG-6: the publisher families — the released families minus our own {@code COREJ}; the scope
+     * of the provenance registers (owner LB-Q1: COREJ and DRAFT are named exclusions there).
+     */
+    public static final List<String> PUBLISHER_FAMILIES = List.of("CDISC", "FDA", "PMDA");
+
+    /**
+     * UG-6: every family, released and unreleased, sorted by name.
+     *
+     * @return {@code CDISC, COREJ, DRAFT, FDA, PMDA}
+     */
+    public static List<String> families()
+    {
+        return Stream.concat(RELEASED_FAMILIES.stream(), UNRELEASED_FAMILIES.stream()).sorted()
+                .toList();
+    }
+
+
+    /**
+     * UG-6: {@link #families()} lower-cased — the scenario family directory names.
+     *
+     * @return {@code cdisc, corej, draft, fda, pmda}
+     */
+    public static List<String> scenarioFamilies()
+    {
+        return families().stream().map(f -> f.toLowerCase(Locale.ROOT)).toList();
+    }
+
 
     private CorpusPaths()
     {

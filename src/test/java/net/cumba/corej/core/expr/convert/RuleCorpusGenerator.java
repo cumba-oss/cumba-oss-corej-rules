@@ -159,10 +159,17 @@ public final class RuleCorpusGenerator
         List<RulePackageManifest.Entry> releaseEntries = new ArrayList<>();
         for (RulePackageManifest.Entry e : entries)
         {
-            if (!CorpusPaths.UNRELEASED_FAMILY.equals(e.family()))
+            // UG-6 (UG-D7): a family in neither roster fails the generation, never ships by default
+            if (CorpusPaths.RELEASED_FAMILIES.contains(e.family()))
             {
                 releaseShaped.put(e.file(), nativeShaped.get(e.file()));
                 releaseEntries.add(e);
+            }
+            else if (!CorpusPaths.UNRELEASED_FAMILIES.contains(e.family()))
+            {
+                throw new IllegalStateException("rule family " + e.family() + " of " + e.file()
+                        + " is in neither CorpusPaths.RELEASED_FAMILIES nor UNRELEASED_FAMILIES:"
+                        + " name it in one before it is generated");
             }
         }
         System.out.printf(Locale.ROOT, "[release] %d of %d packages (%s excluded)%n",

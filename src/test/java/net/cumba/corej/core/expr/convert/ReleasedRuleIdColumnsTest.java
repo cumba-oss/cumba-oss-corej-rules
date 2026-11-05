@@ -79,7 +79,7 @@ class ReleasedRuleIdColumnsTest
      * {@code fda_rule_id} in every report, {@code pmda_rule_id} in the v2 JSON report and the xlsx
      * ({@code PLAN-report-v2-rule-metadata}).
      */
-    private static final List<String> ORGANIZATIONS = List.of("CDISC", "FDA", "PMDA");
+    private static final List<String> ORGANIZATIONS = CorpusPaths.PUBLISHER_FAMILIES;
 
     /**
      * LB4 (catalog G-21 (b), {@code PLAN-corpus-lint-blind-spots} D-L5, owner LB-Q1 2026-10-30):

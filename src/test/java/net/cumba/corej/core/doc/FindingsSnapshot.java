@@ -109,8 +109,12 @@ public final class FindingsSnapshot
     /** The standard / version the fixture study is validated against. */
     public static final String VERSION = "3-4";
 
-    /** Every family the manifest carries for {@link #STANDARD}. */
-    public static final List<String> FAMILIES = List.of("CDISC", "COREJ", "DRAFT", "FDA", "PMDA");
+    /**
+     * Every family the manifest carries for {@link #STANDARD}: the corpus roster (UG-6,
+     * {@code CorpusPaths.families()}); {@code CorpusFamilyRosterTest} checks it against the
+     * generated manifest's {@code sdtmig-3-4} packages in every build, not only in this opt-in run.
+     */
+    public static final List<String> FAMILIES = CorpusPaths.families();
 
     /**
      * The rule packages this snapshot runs, named explicitly now that Plan 2 removed the

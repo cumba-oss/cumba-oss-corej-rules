@@ -86,7 +86,7 @@ class AuthoredGuardTaxonomyGateTest
      * (the inventory's scope), but a parked candidate carries the same hazard and the arms report
      * nothing on it today, so narrowing the population would only buy blindness.
      */
-    private static final List<String> FAMILIES = List.of("CDISC", "COREJ", "DRAFT", "FDA", "PMDA");
+    private static final List<String> FAMILIES = CorpusPaths.families();
 
     /**
      * Operators whose positive unit establishes that a column is present (the retired lint's
