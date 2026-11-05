@@ -344,11 +344,11 @@ class PmdaLibraryRulesTest
     /**
      * PLAN-stopped-rule-engine-fixes item 2 (SR2 / SR3 / SR7 / T8): the SHIPPED PMDA-DD0118 with
      * its {@code exempt:} block. RS since SDTMIG 3.3 holds clinical classifications, each with its
-     * own instrument codelist (SDTMIG 3.3 RSTESTCD: "For Clinical Classifications (when RSCAT is a
-     * term in codelist CCCAT), QRS Naming Rules apply. These instruments have individual dedicated
-     * terminology codelists"), while the Library assigns RSTESTCD the oncology list C96782 only.
-     * With a CT bound that classes HAMD-17's list, RS 3.3 is silent; RS 3.2 (Disease Response
-     * only), the wrong role (RSTESTCD on the Test NAME list) and a run without CT still fire.
+     * own instrument codelist (SDTMIG 3.3 RSTESTCD notes: a clinical classification, RSCAT a CCCAT
+     * term, follows the QRS naming rules and has a dedicated codelist of its own), while the
+     * Library assigns RSTESTCD the oncology list C96782 only. With a CT bound that classes
+     * HAMD-17's list, RS 3.3 is silent; RS 3.2 (Disease Response only), the wrong role (RSTESTCD on
+     * the Test NAME list) and a run without CT still fire.
      */
     @Test
     void dd0118ExemptsAClinicalClassificationCodelistOnRsSince33WhenCtIsBound()
@@ -381,7 +381,7 @@ class PmdaLibraryRulesTest
                         .get("PMDA-DD0118").findings().size(),
                 "the Test NAME list on RSTESTCD is a mismatch (T8: the role is matched too)");
         // rule round 2026-10-15 (owner): RSSTRESC takes the instrument's Standardized Character
-        // Response list (SDTMIG 3.3 RSSTRESC: "For Clinical Classifications, this may be a score";
+        // Response list (SDTMIG 3.3 RSSTRESC notes allow a score for a clinical classification;
         // the Library assigns the oncology list C96785 only)
         assertEquals(List.of("C96785"), new StubLibraryProvider().variableCodelistCCodes("SDTMIG",
                 "3.3", "RS", "RSSTRESC"));

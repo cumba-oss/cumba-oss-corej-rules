@@ -62,7 +62,7 @@ class CaseFoldedNameTestCensusTest
             // naming rules: the subject IS the letter case / characters of the name
             "CDISC-AD0014", "CDISC-AD0015", "CDISC-SEND-0030", "PMDA-AD0013",
             // SEND COREJ unit 2026-10-26: the COREJ twin of CDISC-SEND-0030 (SENDIG 4.2.1, variable
-            // names "must be represented in uppercase": varname() =~ /.*[a-z]/)
+            // names in upper case: varname() =~ /.*[a-z]/)
             "COREJ-SEND-3310",
             // (CDISC-AD0018 / CDISC-AD0709 / PMDA-AD0018 left 2026-09-28: their carve-out tests
             // the LIBRARY name, var_name("LIBRARY") !~ /[a-z]/, which isName does not count)

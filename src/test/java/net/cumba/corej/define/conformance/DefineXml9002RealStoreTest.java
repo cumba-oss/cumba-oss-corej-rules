@@ -110,8 +110,8 @@ class DefineXml9002RealStoreTest
     @Test
     void theNotesOfTheDeclaredVersionAreCompared()
     {
-        // SENDIG 3.0 publishes BWTESTCD's Notes alike but BWSTRESC's otherwise ("for all findings
-        // or derived from ... stored in numeric format"), so only BWTESTCD's copy is one there
+        // SENDIG 3.0 publishes BWTESTCD's Notes alike but BWSTRESC's otherwise (its note on
+        // numeric findings differs), so only BWTESTCD's copy is one there
         Path define = RealStoreDefineRun.variant(DEFINE_21, tempDir, "Version=\"3.1.1\"",
                 "Version=\"3.0\"");
         try (DefineStoreBinding binding = DefineStoreBinding.resolve(define, List.of(), store()))

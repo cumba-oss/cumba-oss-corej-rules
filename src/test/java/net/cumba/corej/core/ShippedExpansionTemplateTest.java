@@ -155,8 +155,8 @@ class ShippedExpansionTemplateTest
         // parsed source keeps the assertion on what expansion actually owes. ⚑ 2026-10-17 (rule
         // round 2026-10-15-b, catalog T15): the template gained "not empty(&DOM&SEQ)" - a derived
         // record with a blank --SEQ has no parent - so the bound text gains "not empty(AESEQ)".
-        // ⚑ 2026-11-01 (PLAN-cdisc-ad9706-mdbds-scope AD3 / AD-P4): CR898's condition ("a value of
-        // AD*.USUBJID that is a value of --.USUBJID") joined the template in full - its presence
+        // ⚑ 2026-11-01 (PLAN-cdisc-ad9706-mdbds-scope AD3 / AD-P4): CR898's condition (every
+        // AD*.USUBJID is also a --.USUBJID) joined the template in full - its presence
         // half "not empty(USUBJID) and var_exists(&DOM&.USUBJID)" (a device-only row or a parent
         // without USUBJID is outside it) and, after the round review (A-M2), its subject half
         // "USUBJID in distinct(USUBJID, domain=\"&DOM&\")": the token binds the domain= literal

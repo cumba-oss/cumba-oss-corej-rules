@@ -192,7 +192,7 @@ abstract class AbstractAdamRuleTest
             // ⚠⚠ addColumn's default is STRING, and a synthetic table that declares EVERY column
             // Char is a fixture that lies about the standard. ADaM's convention pairs a character
             // flag `xxxFL` with a NUMERIC `xxxFN` (0/1) — CDISC-AD0006's own message says so
-            // ("a variable with a suffix of FN is populated with a value other than 0 or 1").
+            // (an FN-suffixed variable may hold only 0 or 1).
             // Measured 2026-09-14: with everything Char, 24 `CDISC-AD0006-*FN` template tests were
             // passing VACUOUSLY — the rule ERRORED on the column-type gate, RuleRunner's
             // "__error__" sentinel made hasViolations() true, and `assertTrue(hasViolations())`

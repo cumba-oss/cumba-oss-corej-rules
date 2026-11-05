@@ -30,8 +30,8 @@ import org.w3c.dom.Document;
 /**
  * {@code DEFINE-XML-9002} (minted, rule round 2026-10-15-b batch 2; sheet issue #345): the
  * {@code def:CommentDef} a SEND variable's {@code ItemDef} references does not merely copy the
- * SENDIG's CDISC Notes for the variable (SENDIG 3.1.1 section 3.2.2: "Comments are not to be used
- * just to copy the CDISC Notes"). The kind {@code library_variable_description_copied} compares the
+ * SENDIG's CDISC Notes for the variable (SENDIG 3.1.1 section 3.2.2 rules out a comment that only
+ * repeats the CDISC Notes). The kind {@code library_variable_description_copied} compares the
  * comment's English text with the Library description, whitespace collapsed, letter case kept; the
  * rule's {@code when:} holds it to a SEND define (SDTMIG has no such sentence).
  *

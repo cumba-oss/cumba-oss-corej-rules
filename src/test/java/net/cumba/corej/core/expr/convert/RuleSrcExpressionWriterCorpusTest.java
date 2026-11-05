@@ -139,8 +139,8 @@ class RuleSrcExpressionWriterCorpusTest
     // ⭐ -2 the same day (batch 9 #31, lane fix9): CDISC-AD0493 / AD0494 UN-PARKED as multi-severity
     // flag rules in the Q25 (d) shape - Y and null pass, N at INFO, any other value at ERROR.
     // ⭐ +2 on 2026-10-25 (rule round PLAN-corpus-shipped-rule-defects items 6 and 13):
-    // CDISC-SEND-0337 PARKED (its Condition "measurement is made over a planned assessment
-    // interval" is not in the data) and CDISC-CG0110 PARKED as the duplicate of CDISC-CG0111
+    // CDISC-SEND-0337 PARKED (its Condition, a measurement over a planned assessment
+    // interval, is not in the data) and CDISC-CG0110 PARKED as the duplicate of CDISC-CG0111
     // (D-18 tie-break). +1 the same day (item 7): CDISC-SEND-0258.1 PARKED - its Check selected
     // the study comment SENDIG 3.1 / 3.1.1 permit, and nothing data-decidable is left. +2 (item
     // 14): CDISC-CG0285-A / CG0286-A PARKED - a complete date no authority asks for; read as

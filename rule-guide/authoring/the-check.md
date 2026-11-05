@@ -140,7 +140,7 @@ links to (`WARNING`). Its two rungs are written as **disjoint** conditions, so n
 engine's rule that a finding a stricter level already reported is not reported again by a weaker one.
 
 A third case is **a requirement whose trigger the data may not show**. `FDA-SD1109` / `PMDA-SD1109` ask for the EX
-dataset, which SDTMIG 3.4 requires *"for all studies that include protocol-specified study treatment"* (EX
+dataset, which SDTMIG 3.4 requires of every study with protocol-specified study treatment (EX
 assumption c). The study shows that through the Trial Summary STYPE parameter (`INTERVENTIONAL`; a parameter the
 FDA Study Data Technical Conformance Guide makes required) or through the EC domain, which holds protocol-specified
 treatment as collected. Either signal and no EX is reported at the rule's full level; no TS, or no STYPE record, and

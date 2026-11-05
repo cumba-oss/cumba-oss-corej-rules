@@ -272,7 +272,7 @@ class ShippedSendSourceBlockMatchesWorkbookTest
     // split sibling carries its parent's row verbatim and resolves to it.
     // ⭐ Re-derived 2026-08-26, 9 -> 3 (plans/done/PLAN-source-proposed-block.md ruling I). The six
     // CDISC-SEND-943x rules LEFT this set: they operationalise the generic published row SEND12
-    // ("Variable Core Status = Required" / "Variable present in dataset and ^= null"), every
+    // (a Required variable must be present and populated), every
     // variable they name is Core=Req, and their citation was repaired so they now resolve to it.
     // ⚑ The three that remain are the genuinely rowless ones - DM / TS / EX dataset-PRESENCE rules,
     // for which the SEND catalogue publishes no row of any kind (sheet issue #101). That this set
