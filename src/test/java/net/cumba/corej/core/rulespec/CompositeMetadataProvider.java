@@ -145,6 +145,28 @@ final class CompositeMetadataProvider implements MetadataProvider
     }
 
 
+    /** CE-Q1 (PLAN-corej-engine-cdash-metadata): the mock's IG fields by core, else the store's. */
+    @Override
+    public List<String> getColumnOrderOfCores(String domain, java.util.Set<String> cores)
+    {
+        List<String> fromMock = mock != null ? mock.getColumnOrderOfCores(domain, cores)
+                : List.of();
+        return !fromMock.isEmpty() || stored == null ? fromMock
+                : stored.getColumnOrderOfCores(domain, cores);
+    }
+
+
+    /** C-8b: a refusal of either provider stands — the mock's first, then the store's. */
+    @Override
+    public @Nullable String libraryReadRefusal(net.cumba.corej.core.exec.LibraryRead read,
+            String domain)
+    {
+        String fromMock = mock != null ? mock.libraryReadRefusal(read, domain) : null;
+        return fromMock != null || stored == null ? fromMock
+                : stored.libraryReadRefusal(read, domain);
+    }
+
+
     @Override
     public List<String> getCodelistTerms(String codelistCode)
     {

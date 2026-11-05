@@ -1462,9 +1462,14 @@ class UnqualifiedJoinedReadLintTest
         private List<LibraryDataset> sdtmDatasets(String aPrimary)
         {
             int slash = aPrimary.indexOf('/');
-            MetadataProvider provider = factory
-                    .forSdtm(aPrimary.substring(0, slash), aPrimary.substring(slash + 1), List.of())
-                    .orElse(null);
+            String standard = aPrimary.substring(0, slash);
+            String version = aPrimary.substring(slash + 1);
+            // PLAN-corej-engine-cdash-metadata P2: a CDASHIG primary is read in the store's CDASH
+            // mode (forCdash), as a run serves it — forSdtm refuses a non-SDTM-family key since
+            // C-3b, and before it served the CDASH product as if it were an SDTMIG
+            MetadataProvider provider = (standard.startsWith("cdash")
+                    ? factory.forCdash(standard, version, List.of(), List.of())
+                    : factory.forSdtm(standard, version, List.of())).orElse(null);
             List<LibraryDataset> out = new ArrayList<>();
             List<String> names = provider == null ? null : provider.getStandardDatasetNames();
             if (provider == null || names == null)

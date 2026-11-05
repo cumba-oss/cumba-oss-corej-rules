@@ -180,6 +180,7 @@ The options you will reach for while developing a rule:
 | `--output <file>` | where the report goes (it defaults to a timestamped name) |
 | `--output-format <fmt>` | repeatable; `json` unless you say otherwise |
 | `--severity-level <level>` | the run threshold — the weakest check level evaluated |
+| `--dataset-domain NAME=DOMAIN` | declare the CDISC domain of a dataset whose name is not its domain code and that has no DOMAIN column (repeatable); a row-0 DOMAIN cell and a Define declaration win |
 
 `--rules-dir` is what points the validator at a corpus you just built, rather than the one
 shipped in the bundle. `COREJ_RULES_DIR` and the `corej.rules.dir` system property set the same

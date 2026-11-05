@@ -45,6 +45,58 @@ library lookups are exceptions and SKIP the rule instead; their section says so.
 > down. If the rule should not run at all when a dataset is missing, that is
 > [`Requirements.Datasets`](../authoring/requirements.md), not something the function decides.
 
+## The CDISC Library by standard
+
+A library call reads the implementation guide of the run's standard from the metadata store: SDTMIG, SENDIG and
+ADaMIG, and **CDASHIG** (every CDASHIG version the store holds). What a library call can answer depends on that
+standard.
+
+**The core vocabulary is the standard's own.** [`var_core("LIBRARY")`](#var_core) and
+[`get_column_order_from_library(core=[…])`](#get_column_order_from_library) read the core as the run's IG states it,
+never mapped onto another standard's values:
+
+| run's standard | core values |
+|---|---|
+| SDTMIG, SENDIG (and a TIG SDTM or SEND leg) | `Req`, `Exp`, `Perm` |
+| CDASHIG (and a TIG CDASH leg) | `HR`, `R/C`, `O`, verbatim as CDASHIG states them |
+| ADaMIG | `core=` is not served: in an ADaM package it fails to load |
+
+A `core=` value outside the package standard's vocabulary fails to load (*"… not a core value that standard serves;
+expected one of [HR, O, R/C]"*). A package that declares no primary standard is checked against all six values.
+
+**A CDASH run serves CDASHIG's metadata, and no SDTM core, model or class walk.** On a CDASH run the library answers
+CDASHIG's field order, labels, data types and codelists. CDASHIG mostly references SDTM controlled terminology, so a
+CDASH run binds its CDASH CT and its SDTM CT together. A read CDASHIG has no answer for is refused **per call**: the
+rule is **SKIPPED** with the reason, never answered with an empty list, and every other library read of the same run
+still answers.
+
+- [`required_variables()`](#required_variables) and [`expected_variables()`](#expected_variables) **fail to load** in
+  a package whose standard is CDASHIG, because CDASHIG states no `Req` or `Exp` core: *"required_variables() in a
+  package of standard cdashig/2-3: CDASHIG states no Req / Exp core (its cores are HR, R/C and O), so the call has no
+  answer on a CDASH run — list the IG's fields by its own core with get_column_order_from_library(core=[...])"*. A rule
+  of another package that reaches a CDASH run **SKIPs** with the same reason.
+- `get_column_order_from_library()` (with or without `core=`) and every `"LIBRARY"` variable accessor (`var_core`,
+  `var_label`, …) **SKIP** on a **scenario-only domain**. Such a domain has no domain-level field table, because
+  CDASHIG publishes its fields per scenario only (in CDASHIG 2.3: DM, DS, EG, GF, LB, MB, MI, MS, PC, PE and SA). The
+  reason reads *"… publishes no domain-level field table for DM (its fields exist only in scenarios), and the dataset
+  is placed in no scenario"*. A domain CDASHIG does not define SKIPs the same way: *"… defines no domain XX, and a
+  CDASH run reads no model to walk"*.
+- The SDTM model walks ([`get_model_column_order()`](#get_model_column_order),
+  [`get_model_filtered_variables`](#get_model_filtered_variables),
+  [`get_permitted_column_order()`](#get_permitted_column_order),
+  [`get_parent_model_column_order`](#get_parent_model_column_order)) **SKIP**: *"… binds no SDTM model, so a model walk
+  has no answer on a CDASH run"*.
+
+**A standard the store does not serve has no Library.** On a run whose standard the metadata store does not serve
+(a TIG selection, a custom package, a package naming no standard), every library-dependent rule is **SKIPPED** and
+the reason names the cause: *"Rule skipped — standard tig 1-0 is not served by the metadata store for this run, and
+required_variables may not be answered from a non-library source"*. The report's `Library_Metadata_Basis` line names
+the same cause. The same
+reason is given when the call is written inline and guarded by the injected
+[`library_available()`](#library_available) gate.
+Data-only rules on the same run still answer. A store that is configured but cannot be read says *"the CDISC Library
+could not be consulted"*, and a run with no Library at all says *"Rule skipped — no Library access"*.
+
 ## The target of `distinct`: one column, or a list of columns
 
 `distinct` is the one function whose single positional argument decides the **shape** of its
@@ -3723,6 +3775,8 @@ The example above is the complete call.
 
 The variables the CDISC Library marks Expected for this dataset, as a list — for an ADaM dataset, the expected variables of its detected data structure(s), naming templates substituted against the dataset's own columns, and `--` and domain-prefixed names resolved as [`required_variables()`](#required_variables) describes.
 
+⚠ **Not on a CDASH run.** CDASHIG states no `Exp` core, so the call fails to load in a CDASHIG package and SKIPs the rule anywhere else; list the IG's fields by CDASHIG's own core with [`get_column_order_from_library(core=[…])`](#get_column_order_from_library) ([The CDISC Library by standard](#the-cdisc-library-by-standard)).
+
 A **registry function**. It takes **no column target** — the `name` / `names` rows of the retired operation are gone, and `expected_variables(X)` fails to load. It is an **aggregate**: one list for the dataset, computed once per rule and dataset and read by every row. It needs the CDISC Library: without one the rule is **SKIPPED** (*"Rule skipped — no Library access"*).
 
 **Example**
@@ -3765,9 +3819,13 @@ The example above is the complete call.
 
 ### get_column_order_from_library
 
-`get_column_order_from_library()` → **value (a list)**
+`get_column_order_from_library(core=)` → **value (a list)**
 
 The column order the CDISC Library publishes for this dataset, as a list — the IG's variable order for the dataset's domain, resolved over its class's model variables (below), the "expected" side of an ordering check.
+
+| parameter | type | required | description |
+|---|---|---|---|
+| `core` | list of strings | no | Only the IG's fields of these core values, in the IG's order and **not** intersected with the dataset's columns (an absent field of that core is listed) — a list literal compared verbatim with the core the run's IG serves: `Req` / `Exp` / `Perm` on SDTMIG and SENDIG, `HR` / `R/C` / `O` on CDASHIG (as CDASHIG states them). A value outside the package standard's vocabulary fails to load; on an ADaM run the keyword is not served. An order with no field of those cores is the empty list. |
 
 A **registry function**. It takes **no column target** — the `name` / `names` rows of the retired operation are gone, and `get_column_order_from_library(X)` fails to load. It is an **aggregate**: one list for the dataset, computed once per rule and dataset and read by every row. It needs the CDISC Library: without one the rule is **SKIPPED** (*"Rule skipped — no Library access"*).
 
@@ -3779,7 +3837,7 @@ Bindings:
   expression: 'get_column_order_from_library()'
 ```
 
-The example above is the complete call. ⚠ **It is not the IG's list alone.** For a dataset of the Events, Interventions, Findings or Findings About class the list is the **resolved** walk: the model's identifiers, the class variables and the timing variables, with the IG's own rows taking each name's place — so every model variable of the class is in it, whether or not the IG lists it for the domain. For the IG-only list (*"which variables does the implementation guide specify for this domain?"*), read the IG rows through their `core` attribute, which only IG rows carry: [`get_dataset_filtered_variables(key_name="core", key_value=…)`](#get_dataset_filtered_variables) for `Req`, `Exp` and `Perm` — as `FDA-SD1076` / `PMDA-SD1076` do (a model variable the IG does not list for the domain). Until rule round 2026-10-15 those two rules compared against this list and could never report on a store-backed run. For an ADaM dataset the list is the governing data structure's (ADSL, BDS, OCCDS …), selected as `Scope.Data_Structures` detects it, with its naming templates substituted against the dataset's columns (`TRTxxP` → the dataset's `TRT01P`) as `required_variables()` substitutes them. Its `--` and domain-prefixed names resolve as [`required_variables()`](#required_variables) describes. The ADaM stem rules `CDISC-AD0503`–`AD0520` do not read it: they read their stem's phrase through [`label_template("LIBRARY", stem="*SDT")`](#label_template).
+The example above is the complete call. ⚠ **It is not the IG's list alone.** For a dataset of the Events, Interventions, Findings or Findings About class the list is the **resolved** walk: the model's identifiers, the class variables and the timing variables, with the IG's own rows taking each name's place — so every model variable of the class is in it, whether or not the IG lists it for the domain. For the IG-only list (*"which variables does the implementation guide specify for this domain?"*), read the IG rows through their `core` attribute, which only IG rows carry: [`get_dataset_filtered_variables(key_name="core", key_value=…)`](#get_dataset_filtered_variables) for `Req`, `Exp` and `Perm` — as `FDA-SD1076` / `PMDA-SD1076` do (a model variable the IG does not list for the domain). Until rule round 2026-10-15 those two rules compared against this list and could never report on a store-backed run. For an ADaM dataset the list is the governing data structure's (ADSL, BDS, OCCDS …), selected as `Scope.Data_Structures` detects it, with its naming templates substituted against the dataset's columns (`TRTxxP` → the dataset's `TRT01P`) as `required_variables()` substitutes them. Its `--` and domain-prefixed names resolve as [`required_variables()`](#required_variables) describes. The ADaM stem rules `CDISC-AD0503`–`AD0520` do not read it: they read their stem's phrase through [`label_template("LIBRARY", stem="*SDT")`](#label_template). On a **CDASH run** the list is CDASHIG's own field order for the domain, with no model walk; with `core=["HR"]` it lists the domain's highly recommended fields, present or not. On a domain whose fields CDASHIG publishes per scenario only, the call SKIPs the rule ([The CDISC Library by standard](#the-cdisc-library-by-standard)).
 
 **When there is nothing to answer** — ⚠ **the rule is SKIPPED** for that dataset, an exception to the totality rule above: an absent or empty column order is *library not available* (*"Rule skipped — library returned no data for get_column_order_from_library"*). To keep a rule answering when the IG has no list for the dataset, bind [`get_dataset_filtered_variables()`](#get_dataset_filtered_variables) instead — the same IG-resolved list intersected with the dataset's columns, which answers the empty set.
 
@@ -4043,6 +4101,8 @@ The example above is the complete call.
 
 The variables the CDISC Library marks Required (`Req`) for this dataset, as a list — for an ADaM dataset, the required variables of its detected data structure(s), naming templates substituted against the dataset's own columns.
 
+⚠ **Not on a CDASH run.** CDASHIG states no `Req` core, so the call fails to load in a CDASHIG package and SKIPs the rule anywhere else; list the IG's fields by CDASHIG's own core with [`get_column_order_from_library(core=[…])`](#get_column_order_from_library) ([The CDISC Library by standard](#the-cdisc-library-by-standard)).
+
 **An ADaM occurrence dataset's domain-bound names.** An occurrence structure publishes the variables it copies from an SDTM domain as `--` names (`--SEQ`, `--TERM`), and the base OCCDS structures mix the AE and CM conventions (`CMTRT` and `AESER` are both Required in OCCDS 1.0). The dataset's **source domains** come from the occurrence variables it carries, as ADaMIG-OCCDS says (*"the 2-letter prefix of the variable name is the SDTM domain name"*), never from its name: a domain is named only by its sequence or topic variable — every column named a two-letter prefix plus `SEQ`, `TERM` or `TRT` (letter case ignored) names its prefix, so `AESEQ` and `AETERM` both name `AE` — while a `--DECOD` column alone names nothing (an ADSL `DCDECOD` copied onto an `ADAE` does not make it a two-domain dataset), and neither do `ASEQ`, `SRCSEQ` or timing variables. With **one** domain a `--` name resolves to it and is listed whether or not the column is present: an `ADAE` with `AETERM` and no `AESEQ` is asked for `AESEQ`. With **several** (a multi-domain dataset, for which the IG offers `--SEQ` per domain or `SRCDOM` / `SRCSEQ`) or **none**, no `--` name is listed: the function never names a variable it cannot tie to one domain. A name that carries a domain's prefix — its published description opens with that domain's source token (`CMTRT`: `CM.CMTRT`) — is left out only when the dataset's occurrence variables name other domains and not that one, so an `ADAE` whose variables name `AE` is not asked for `CMTRT`; a dataset with no occurrence variable at all is still asked for every such name, so a missing column never hides its own requirement. ADSL, BDS and TTE publish no such names.
 
 A **registry function**. It takes **no column target** — the `name` / `names` rows of the retired operation are gone, and `required_variables(X)` fails to load. It is an **aggregate**: one list for the dataset, computed once per rule and dataset and read by every row. It needs the CDISC Library: without one the rule is **SKIPPED** (*"Rule skipped — no Library access"*).
@@ -4168,7 +4228,7 @@ expression: 'var_codelist_extensible("LIBRARY") == true'
 
 `var_core([x,] level)` → **value**
 
-The variable's core designation — Required, Expected or Permissible; `DEFINE` and `LIBRARY` only
+The variable's core designation — Required, Expected or Permissible; `DEFINE` and `LIBRARY` only. At `LIBRARY` it is the core the run's IG states: `Req` / `Exp` / `Perm` on SDTMIG and SENDIG, `HR` / `R/C` / `O` on CDASHIG ([The CDISC Library by standard](#the-cdisc-library-by-standard))
 
 | parameter | type | required | description |
 |---|---|---|---|
@@ -5420,7 +5480,7 @@ Code↔decode pairing against an external dictionary: `true` on a row whose code
 
 Both column parameters are **column references**; a quoted name (`external_dictionary_term_variable="TSVAL"`) is a string literal and fails to load, and a call without the term column fails to load. The dictionary type must be a string literal: the function declares the dictionary it needs from it, so a rule whose dictionary is not loaded reports **SKIPPED** — never a finding, never a silent pass — before any row is read, and a run's provider forecast lists the type.
 
-**On MedDRA the level of each column decides the lookup.** `valid_external_dictionary_code_term_pair(--PTCD, --DECOD, external_dictionary_type="meddra")` is `true` when the code in `--PTCD` is a MedDRA **PT** code and `--DECOD` is that PT's name. The levels are derived from the two column names when the rule loads (`--PTCD` is the PT code level, `--DECOD` the PT, as for `valid_external_dictionary_hierarchy`), and the dictionary is read at the code column's level only — so an LLT code with that LLT's name (a mis-coded PT) is `false` even where the LLT name is also a PT name, and so is an HLT code with its HLT name. **Code↔term pairs are built at the PT level only** (`--PTCD` with `--DECOD`). **Any other pairing fails to load**: a column that names no MedDRA level (`--TERM`, `--BODSYS`, a `$`-binding or a computed operand), a code column that is not the term column's code level (`(--DECOD, --PTCD)`, `(--PTCD, --LLT)`, the same level twice), and a level no pair is built at (`(--LLTCD, --LLT)`, `(--HLTCD, --HLT)`, `(--SOCCD, --SOC)`). A numeric code column (an XPT or CSV numeric, a Dataset-JSON `integer`) is read as its integral text (`10019211`). **The MedDRA house file must be house format 2** (the dictionary converter writes the PT code → name map, `decodes.PTCD`). On a file installed by an earlier release the rule reports **SKIPPED** with the reason — *"external dictionary meddra cannot answer the PTCD ↔ PT code↔term pair: its house file has no decodes.PTCD section — it was converted before house format 2; re-install meddra to re-convert it"* — while the file's membership and hierarchy rules still answer, and the run's `Dictionary_Basis` names the file. Re-installing MedDRA re-converts it. ⚠ The level-scoped read, its load errors and the re-install SKIP are **MedDRA's only**: every other `external_dictionary_type` pairs code and term from that dictionary's code↔decode tables at any column, as before.
+**On MedDRA the level of each column decides the lookup.** `valid_external_dictionary_code_term_pair(--PTCD, --DECOD, external_dictionary_type="meddra")` is `true` when the code in `--PTCD` is a MedDRA **PT** code and `--DECOD` is that PT's name. The levels are derived from the two column names when the rule loads (`--PTCD` is the PT code level, `--DECOD` the PT, as for `valid_external_dictionary_hierarchy`), and the dictionary is read at the code column's level only — so an LLT code with that LLT's name (a mis-coded PT) is `false` even where the LLT name is also a PT name, and so is an HLT code with its HLT name. **Code↔term pairs are built at all five MedDRA code levels**, each read at its own level only: `(--LLTCD, --LLT)`, `(--PTCD, --DECOD)`, `(--HLTCD, --HLT)`, `(--HLGTCD, --HLGT)` and `(--SOCCD, --SOC)`. So `(--LLTCD, --LLT)` is `false` for an LLT code carrying another LLT's name or its PT's name. **Any other pairing fails to load**: a column that names no MedDRA level (`--TERM`, `--BODSYS` / `--BDSYCD`, a `$`-binding or a computed operand), and a code column that is not the term column's code level (`(--DECOD, --PTCD)`, `(--PTCD, --LLT)`, `(--LLTCD, --DECOD)`, the same level twice). A numeric code column (an XPT or CSV numeric, a Dataset-JSON `integer`) is read as its integral text (`10019211`). **The MedDRA house file must be house format 2** (the dictionary converter writes a code → name map per code level, `decodes.LLTCD` … `decodes.SOCCD`). On a file installed by an earlier release the rule reports **SKIPPED** with the reason — *"external dictionary meddra cannot answer the PTCD ↔ PT code↔term pair: its house file has no decodes.PTCD section — it was converted before house format 2; re-install meddra to re-convert it"*, and likewise at the other code levels — while the file's membership and hierarchy rules still answer, and the run's `Dictionary_Basis` names the file. Re-installing MedDRA re-converts it. ⚠ The level-scoped read, its load errors and the re-install SKIP are **MedDRA's only**: every other `external_dictionary_type` pairs code and term from that dictionary's code↔decode tables at any column, as before.
 
 **Example**
 
@@ -5777,7 +5837,7 @@ expression: 'not empty(DVSTDTC) and date(DVSTDTC) < date(DM.RFICDTC)'
 
 **Missing and empty** — A missing input yields **that missing value**. A value that cannot be read
 as a date at any precision — `""`, malformed text — is not an error: `<` `>` `<=` `>=` `==` over it
-answer false and `!=` answers true ([Junk answers false, `!=` true](../semantics/comparison.md#junk-answers-false-answers-true)), so guard it with
+answer false and `!=` answers true ([Junk answers false, `!=` true](../semantics/comparison.md#junk-answers-false--answers-true)), so guard it with
 `is_valid_date(…)` or `not empty(…)` when that is not what you want.
 
 **List form (element-wise)** — over a list at `x` — the cells of several columns ([`values`](#values): `date(values([X, Y]))`), a per-row list such as `split_by(…)`, or a `$`-list — the function answers **a list of the same length**, each element read as a date; `date(values([X, Y])) in [date("…")]` compares each element by the date rule, a partial date a range, exactly as `date(X) in […]` does, exactly as the scalar call answers it; a missing element answers as the scalar call answers a missing value, in its position, `[]` gives `[]` and a missing list stays that missing. The list is a per-row membership set on the right of `in`, and on the left of `in` it asks whether **any** element is a member; compared with a single value (`==`, `<`, …) it fails the rule's load when the list is known statically — over an unknown-typed `$` value it is the rule's run-time ERROR. `[X, Y]` with bare names is a list of column *names*: read the values with `values([X, Y])`.

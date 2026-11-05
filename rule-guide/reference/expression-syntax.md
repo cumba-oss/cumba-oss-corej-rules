@@ -748,7 +748,7 @@ quantifier over a scalar predicate is that predicate (`any(p(X))` ≡ `p(X)`, `n
 | [`var_codelist_coded_values([x,] level)`](functions.md#var_codelist_coded_values) | value | The submission values of the bound codelist's terms, as a list; `DEFINE` and `LIBRARY` only |
 | [`var_codelist_extended_values([x,] "DEFINE")`](functions.md#var_codelist_extended_values) | value | The sponsor-added values of an extended codelist, as a list; `DEFINE` only |
 | [`var_codelist_extensible([x,] "LIBRARY")`](functions.md#var_codelist_extensible) | value | Whether the bound codelist is extensible; `LIBRARY` only |
-| [`var_core([x,] level)`](functions.md#var_core) | value | The variable's core designation — Required, Expected or Permissible; `DEFINE` and `LIBRARY` only |
+| [`var_core([x,] level)`](functions.md#var_core) | value | The variable's core designation — Required, Expected or Permissible (`HR` / `R/C` / `O` at `LIBRARY` on a CDASH run); `DEFINE` and `LIBRARY` only |
 | [`var_external_dictionary([x,] "DEFINE")`](functions.md#var_external_dictionary) | value | The external dictionary the variable is coded against; `DEFINE` only |
 | [`var_external_dictionary_version([x,] "DEFINE")`](functions.md#var_external_dictionary_version) | value | The version of that external dictionary; `DEFINE` only |
 | [`var_format([x,] [level])`](functions.md#var_format) | value | The variable's display format; `DATA` and `DEFINE` only |
