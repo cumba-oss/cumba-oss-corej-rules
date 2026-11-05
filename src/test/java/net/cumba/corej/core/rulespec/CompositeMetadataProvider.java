@@ -167,6 +167,52 @@ final class CompositeMetadataProvider implements MetadataProvider
     }
 
 
+    /**
+     * PLAN-corej-engine-cdash-scenarios DS-D3: the store's CDASH scenario roster when it binds one,
+     * else the mock's (a mock binds none).
+     */
+    @Override
+    public net.cumba.corej.core.exec.CdashScenarioRoster cdashScenarioRoster()
+    {
+        net.cumba.corej.core.exec.CdashScenarioRoster fromStore = stored != null
+                ? stored.cdashScenarioRoster()
+                : net.cumba.corej.core.exec.CdashScenarioRoster.NONE;
+        return fromStore.isBound() || mock == null ? fromStore : mock.cdashScenarioRoster();
+    }
+
+
+    /** DS-D14: the placed refusal, composed as the unplaced one. */
+    @Override
+    public @Nullable String libraryReadRefusal(net.cumba.corej.core.exec.LibraryRead read,
+            String domain, net.cumba.corej.core.exec.CdashPlacement placement)
+    {
+        String fromMock = mock != null ? mock.libraryReadRefusal(read, domain, placement) : null;
+        return fromMock != null || stored == null ? fromMock
+                : stored.libraryReadRefusal(read, domain, placement);
+    }
+
+
+    /** DS-D14: the placed column order, composed as the unplaced one. */
+    @Override
+    public List<String> getColumnOrder(String domain,
+            net.cumba.corej.core.exec.CdashPlacement placement)
+    {
+        return firstNonEmptyList(p -> p.getColumnOrder(domain, placement), mock, stored);
+    }
+
+
+    /** DS-D14: the placed fields by core, composed as the unplaced one. */
+    @Override
+    public List<String> getColumnOrderOfCores(String domain, java.util.Set<String> cores,
+            net.cumba.corej.core.exec.CdashPlacement placement)
+    {
+        List<String> fromMock = mock != null ? mock.getColumnOrderOfCores(domain, cores, placement)
+                : List.of();
+        return !fromMock.isEmpty() || stored == null ? fromMock
+                : stored.getColumnOrderOfCores(domain, cores, placement);
+    }
+
+
     @Override
     public List<String> getCodelistTerms(String codelistCode)
     {
@@ -453,6 +499,16 @@ final class CompositeMetadataProvider implements MetadataProvider
     public Map<String, String> getVariableMetadata(String domain, String variable)
     {
         return firstNonEmptyMap(p -> p.getVariableMetadata(domain, variable), mock, stored);
+    }
+
+
+    /** DS-D14: the placed variable read, composed as the unplaced one. */
+    @Override
+    public Map<String, String> getVariableMetadata(String domain, String variable,
+            net.cumba.corej.core.exec.CdashPlacement placement)
+    {
+        return firstNonEmptyMap(p -> p.getVariableMetadata(domain, variable, placement), mock,
+                stored);
     }
 
 

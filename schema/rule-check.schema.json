@@ -127,7 +127,7 @@
         "object",
         "null"
       ],
-      "description": "Which datasets the rule is ABOUT - selection, never a verdict (plans/PLAN-scope-requirements-split.md section 4.1). Classes, Domains, Datasets, Data_Structures, Subclasses, Use_Case. Untyped apart from Datasets, matching rule-format.schema.json. Scope itself is closed: its six keys are declared, so an unknown sibling of them fails here as it fails at load; an unknown key INSIDE one of them is the loader's to reject (PLAN-rule-unknown-keys-gate T1-9). Scope carries NO Variables block: it retired to Requirements.Variables (Include -> All, Exclude -> None) and a surviving one is a load error on a corpus rule (loader gate R1), because the engine model no longer binds it and the restriction would simply disappear.",
+      "description": "Which datasets the rule is ABOUT - selection, never a verdict (plans/PLAN-scope-requirements-split.md section 4.1). Classes, Domains, Datasets, Data_Structures, Subclasses, Scenarios, Use_Case. Untyped apart from Datasets and Scenarios, matching rule-format.schema.json. Scope itself is closed: its seven keys are declared, so an unknown sibling of them fails here as it fails at load; an unknown key INSIDE one of them is the loader's to reject (PLAN-rule-unknown-keys-gate T1-9). Scope carries NO Variables block: it retired to Requirements.Variables (Include -> All, Exclude -> None) and a surviving one is a load error on a corpus rule (loader gate R1), because the engine model no longer binds it and the restriction would simply disappear.",
       "additionalProperties": false,
       "properties": {
         "Classes": {
@@ -148,6 +148,28 @@
         },
         "Subclasses": {
           "description": "The ADaM subclass axis: Include / Exclude lists of Define-XML 2.1 subclass tokens (ADVERSE EVENT, TIME-TO-EVENT, NON-COMPARTMENTAL ANALYSIS, ...; an unknown token is a load error), judged against the dataset's resolved subclasses (a declared def:SubClass first, else column and name signals). Include needs a detected subclass; Exclude rejects only a positive match."
+        },
+        "Scenarios": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["Domain", "Scenario"],
+            "properties": {
+              "Domain": {
+                "type": "string",
+                "pattern": "^[A-Z][A-Z0-9]$",
+                "description": "The scenario's domain code (EG, LB, VS, ...)."
+              },
+              "Scenario": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The CDASHIG scenario name exactly as the metadata store spells it, case-sensitive (Central Reading with Investigator Assessment, VS - Implementation Options: HorizontalGeneric)."
+              }
+            }
+          },
+          "description": "The CDASHIG scenario axis: the scenarios, per domain, a dataset must be placed in. A dataset is placed by declaration first (--cdash-scenario, a .cdt cdash_scenario=), else when it carries every field that tells the scenario apart from its siblings and the domain's field table; a placement that cannot be inferred, a domain with no entry and a scenario the run's CDASHIG version lacks all SKIP the rule. A scenario-scoped rule is never study-level."
         }
       }
     },

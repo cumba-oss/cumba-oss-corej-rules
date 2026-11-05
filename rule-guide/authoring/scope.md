@@ -1,6 +1,6 @@
 # Scope
 
-<!-- Grounded: Scope.java (six axes; Use_Case is a single String; the spaced "Data Structures" is retired, PLAN-language-retirements R2;
+<!-- Grounded: Scope.java (seven axes; Use_Case is a single String; the spaced "Data Structures" is retired, PLAN-language-retirements R2;
      Scope.Variables rejected by loader gate R1; unknown keys -> gate R2),
      DomainScope (Include/Exclude/include_split_datasets), ClassScope, DataStructureScope,
      SubclassScope, DatasetScope (no split re-test, no include_split_datasets),
@@ -9,7 +9,10 @@
      case-insensitive, absent-matches-all; wired in by PLAN-use-case-scope-filter: first axis of
      DatasetRuleResolver.describeScopeSkip, and LibraryValidator's anchor pass), RulePackageLoader
      validateUseCaseShape (R-4.10 / R-4.10a load error), StudyValidationParams (single-code input).
-     Vocabularies and the Include+Exclude measurement taken from rules-src/checks 2026-09-21. -->
+     Vocabularies and the Include+Exclude measurement taken from rules-src/checks 2026-09-21.
+     Scenarios (PLAN-corej-engine-cdash-scenarios): ScenarioScope, RulePackageLoader.checkScenarioList
+     (load errors), CdashPlacement (declared first, else the whole distinguishing set, else unknown),
+     ScopeMatcher.describeScenarioMismatch (the SKIP reasons), StudyRuleClassifier (never study-level). -->
 
 `Scope` decides **which datasets the rule is offered**.
 
@@ -83,6 +86,7 @@ Two further axes cut across both:
 | axis | selects by |
 |---|---|
 | `Datasets` | the dataset **name**, exactly |
+| `Scenarios` | the CDASHIG **scenario** a dataset was collected in |
 | `Use_Case` | an externally supplied use case |
 
 **Every axis you give must be satisfied.** They narrow; they do not offer alternatives. Mixing
@@ -331,6 +335,51 @@ Use_Case: "INDH, PROD"
 > execution instead of running, and the error names the value — plus the spelling to write,
 > when one exists — so the author sees it at load.
 
+## `Scenarios`
+
+```yaml
+Scope:
+  Scenarios:
+    - Domain: EG
+      Scenario: "Central Reading with Investigator Assessment"
+```
+
+Some CDASHIG domains come as several **scenarios**, each with its own field table — EG's *Central
+Reading*, *Local Reading* and *Central Reading with Investigator Assessment*, LB's central and
+local processing, VS's horizontal *VS - Implementation Options: HorizontalGeneric*. A rule about
+one scenario's fields names it here. The axis is a **list of entries**, not `Include` / `Exclude`:
+each entry is one domain code and one scenario name, and a dataset is in scope when it is
+**placed** in one of the entries of its own domain.
+
+Write the scenario name **exactly** as the metadata store spells it — case matters, and a `:` or
+`/` inside the name needs no escaping. An empty list, an entry without `Domain` or `Scenario`, a
+domain that is not a two-character code, a name with leading or trailing blanks, or the same entry
+twice is a load error. A name the run's CDASHIG version does not have is **not** a load error —
+one rule file serves several versions — and the rule is `SKIPPED` on that version instead.
+
+### How a dataset is placed
+
+1. **Declared.** Whoever runs the validation can say which scenario a dataset was collected in:
+   `--cdash-scenario LB=LB:"Central Processing"` on the CLI, or `cdash_scenario="Central
+   Processing"` on a `.cdt` dataset header (see [CDASHIG scenario](../testing/scenarios.md#cdashig-scenario)). A
+   declaration wins over the columns.
+2. **Inferred.** Otherwise the dataset is in a scenario when it carries **every** field that tells
+   that scenario apart — the fields no sibling scenario and no domain-level field has. A template
+   field such as `[EGTESTCD]_EGORRES` is carried by any one column like `INTP_EGORRES`.
+3. **Unknown.** Neither: the rule is `SKIPPED` — it never runs on a guess. A scenario that no
+   field tells apart (LB *Central Processing*, EG *Central Reading*) can only be declared.
+
+Each `SKIPPED` row says why: the domain has no entry, the run binds no CDASHIG, the scenario is not
+inferable (with the missing fields named), the dataset is declared in another scenario, or the
+version lacks the scenario.
+
+> ⚠ **A sparse export stays unknown.** A horizontal VS export that carries only some of the
+> distinguishing fields is not placed, even if a person can see what it is. Declare it.
+
+A scenario-scoped rule is never study-level, and its `LIBRARY` reads on a scenario-only domain
+answer from the placed scenario's field table — also inside a `Match_Datasets` filter or an
+aggregate, where the dataset being read is placed on its own.
+
 ## Things that are not scope
 
 > ⛔ **`Scope.Variables` does not exist.** A rule that writes one is **rejected on load**. Variable
@@ -341,7 +390,7 @@ Use_Case: "INDH, PROD"
 > Restricting rows is the [check's](the-check.md) job, or a
 > [precondition's](the-check.md#precondition).
 
-Any key under `Scope` that is not one of the six axes is recorded by the loader and reported, so a
+Any key under `Scope` that is not one of the seven axes is recorded by the loader and reported, so a
 misspelled axis fails loudly rather than binding to nothing and leaving the rule unscoped.
 
 ---

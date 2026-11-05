@@ -85,7 +85,7 @@ VALUE | VALUE | VALUE
 Required first non-comment line. Grammar:
 
 ```
-dataset <name> [class=<class>] [structure=<structure>] [subclass=<subclass>] [label="<label>"] [uri=<uri>] [<other-key>=<value>]
+dataset <name> [class=<class>] [structure=<structure>] [subclass=<subclass>] [cdash_scenario="<scenario>"] [label="<label>"] [uri=<uri>] [<other-key>=<value>]
 ```
 
 - **`<name>`** (required): the dataset name (e.g. `ADLBC`, `ADSL`, `DM`)
@@ -103,6 +103,9 @@ dataset <name> [class=<class>] [structure=<structure>] [subclass=<subclass>] [la
   `class="DEVICE LEVEL ANALYSIS DATASET"`.
 - **`structure=<structure>`** / **`subclass=<subclass>`** (optional): the two ADaM scope
   axes, declared explicitly. See [ADaM structure / subclass](#adam-structure--subclass)
+  below.
+- **`cdash_scenario="<scenario>"`** (optional): the CDASHIG scenario the dataset was collected
+  in, for the `Scope.Scenarios` axis. See [CDASHIG scenario](#cdashig-scenario-cdash_scenario)
   below.
 - **`label=<label>`** (optional): dataset label; use quotes if it contains spaces
 - **`uri=<uri>`** (optional): the dataset's **source location**. See
@@ -241,6 +244,33 @@ Worked examples: `cdisc/CDISC-AD0261/*-declared-scope.cdt`,
 case: a rule that tests for the absence of the column the heuristic keys on),
 plus
 `ScenarioDeclaredScopeProviderTest` for the `corej.defineFirst` half.
+
+#### CDASHIG scenario (`cdash_scenario=`)
+
+A rule carrying `Scope.Scenarios` runs only on a dataset **placed** in one of its scenarios
+(`ScopeMatcher.describeScenarioMismatch`, `CdashPlacement`). `cdash_scenario=` is the scenario's
+stand-in for the run's `--cdash-scenario NAME=DOMAIN:SCENARIO`: it rides on the table metadata key
+`cdash_scenario` and **declares** the dataset's scenario, by the store's exact, case-sensitive name
+(quote it — every scenario name has spaces):
+
+```
+dataset EG cdash_scenario="Central Reading with Investigator Assessment"
+```
+
+- **Precedence — the declaration WINS.** A declared dataset is in that scenario and in no other,
+  whatever its columns say.
+- **Without a declaration** the scenario is **inferred** when a `#library-ref` binds a CDASHIG:
+  the dataset is placed when it carries every field of the scenario's distinguishing set (the
+  fields no sibling scenario and no domain-level field has; a template field `[XXTESTCD]_YYY` is
+  carried by one column matching `^[A-Z][A-Z0-9]{0,7}_YYY$`). Otherwise the placement is unknown and
+  the rule is out of scope.
+- **Without a `#library-ref`** there is no roster: a declaration is taken at its word, an
+  undeclared dataset is out of scope.
+- The axis is judged by the scenario pre-gate **after** the scenario's library is resolved
+  (`ScenarioScopeGate.describeScenarioMismatch`, called by `ScenarioRunner`), so an out-of-scenario
+  primary dataset passes only `expect=skipped`, exactly as for the other scope axes. A validation
+  run judges the axis in `DatasetRuleResolver` from the same key, and a `LIBRARY` read on a placed
+  dataset of a scenario-only domain answers from the scenario's field table in both.
 
 ### Column definitions
 

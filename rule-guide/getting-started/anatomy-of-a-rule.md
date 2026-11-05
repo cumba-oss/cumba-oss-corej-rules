@@ -182,10 +182,11 @@ is a rule nobody can act on. `Detail` is where the substance goes.
 *participation*, never a verdict — a dataset excluded here is not judged, which is different from
 being judged and found conforming.
 
-**`Scope`** selects the datasets the rule is *about*, on six axes in two families. `Classes`
+**`Scope`** selects the datasets the rule is *about*, on seven axes. `Classes`
 (broad) and `Domains` (narrow) are **SDTM / SEND**; `Data_Structures` (broad) and `Subclasses`
 (narrow) are **ADaM**. `Datasets` selects by dataset **name** — the axis that matters for ADaM,
-where datasets are not domains — and `Use_Case` matches an externally supplied context.
+where datasets are not domains — [`Scenarios`](../authoring/scope.md#scenarios) by the CDASHIG
+scenario a dataset was collected in, and `Use_Case` matches an externally supplied context.
 
 **Prefer the broadest axis that expresses the requirement.** A rule scoped to a class keeps
 applying when the standard adds a domain to that class; a rule that lists domains silently stops

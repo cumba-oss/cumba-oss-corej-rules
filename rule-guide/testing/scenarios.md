@@ -3,7 +3,8 @@
 <!-- Grounded: src/test/resources/net/cumba/corej/core/ruletestsuites/README-CDT.md — the format
      spec: prelude directives, the four expect= verdicts and why `skipped` / `executionError`
      exist, #expectViolationCount / #expectViolationAt, #library / #define-xml / #dictionaries,
-     #runLevel, the structure= / subclass= shorthands, and the table of which requirement a
+     #runLevel, the structure= / subclass= shorthands, cdash_scenario= (ScenarioScopeGate
+     .describeScenarioMismatch, CdashPlacement), and the table of which requirement a
      `skipped` scenario can be built on. File naming taken from the fixture tree. -->
 
 A rule without a scenario is an assertion. A scenario is a small dataset plus the verdict you
@@ -184,6 +185,26 @@ tier, using shorthands:
 > [`Scope.Data_Structures`](../authoring/scope.md#data_structures-and-subclasses--the-adam-axes)
 > takes the **full** token and rejects `BDS` at load. The two vocabularies look alike and are not
 > interchangeable.
+
+### CDASHIG scenario
+
+A rule scoped by [`Scope.Scenarios`](../authoring/scope.md#scenarios) runs only on a dataset placed
+in one of its scenarios. A scenario places its dataset in one of two ways, exactly as a validation
+run does:
+
+- **by declaration** — `cdash_scenario=` on the dataset header, the store's exact name, quoted:
+
+  ```
+  dataset EG cdash_scenario="Central Reading with Investigator Assessment"
+  ```
+
+- **by its columns** — with a `#library-ref` binding a CDASHIG, a dataset carrying every field that
+  tells the scenario apart (for that EG scenario: `EGEVAL`, `EGMHNO`, `EGAENO` and an
+  `INTP_EGORRES`-shaped column) is placed without a declaration.
+
+A dataset that is neither declared nor inferable is out of scope, so the scenario needs
+`expect=skipped`, as for every other scope axis. Without a `#library-ref` there is no CDASHIG
+roster: a declaration is then taken at its word, and an undeclared dataset is out of scope.
 
 ### Decode charset
 
