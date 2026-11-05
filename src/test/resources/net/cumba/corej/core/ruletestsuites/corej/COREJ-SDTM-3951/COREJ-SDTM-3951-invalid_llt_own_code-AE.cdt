@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-3951 expect=violation domain=AE
+#note "Row 1: AEPTCD repeats the non-self LLT code 10043269, which is no PT code (its PT code is 10019211) -> 1. Row 2: 10045356 (the LLT Upset stomach) with 10045357, the code of the same-named PT, which is not its own (its PT code is 10028813) -> 1. Row 3 with its own PT code -> silent. An LLT code written under itself would pass row 1."
+# PIN (UG-5, written before the run, from the Check and the dummy's llt.asc / pt.asc): 2, rows 1 and 2.
+#dictionaries dummy
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset AE
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AELLTCD type=Num
+col AEPTCD type=Num
+---
+S1 | AE | S1-001 | 1 | 10043269 | 10043269
+S1 | AE | S1-001 | 2 | 10045356 | 10045357
+S1 | AE | S1-001 | 3 | 10045356 | 10028813
+---

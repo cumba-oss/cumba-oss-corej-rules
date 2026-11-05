@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-3950 expect=violation domain=MH
+#note "Sponsor-added MHLLT (an Events-class model variable): row 1 the LLT Upset stomach with MHDECOD Upset stomach, the same-named PT that is not its own (its PT is Nausea) -> 1; row 2 the LLT Tension headache with its PT Headache -> silent."
+# PIN (UG-5, written before the run, from the Check and the dummy's llt.asc): 1 at row 1.
+#dictionaries dummy
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset MH
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col MHSEQ type=Num
+col MHTERM type=Char
+col MHLLT type=Char
+col MHDECOD type=Char
+---
+S1 | MH | S1-001 | 1 | UPSET STOMACH | Upset stomach | Upset stomach
+S1 | MH | S1-001 | 2 | TENSION HEADACHE | Tension headache | Headache
+---

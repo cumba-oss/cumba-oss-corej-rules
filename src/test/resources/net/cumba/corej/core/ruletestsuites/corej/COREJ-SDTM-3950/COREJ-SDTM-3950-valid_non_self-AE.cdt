@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-3950 expect=noViolation domain=AE
+#note "Dummy MedDRA, house format 3: the non-self LLT Tension headache (10043269) is under the PT Headache, Upset stomach (10045356) under the PT Nausea. Row 1 and 3 non-self LLTs with their PTs, row 2 a self-LLT, row 4 the PT in another case (compared ignoring case), row 5 AELLT empty -> not judged. An LLT written under itself would fire rows 1, 3 and 4."
+# PIN (UG-5, written before the run, from the Check and the dummy's llt.asc): silent.
+#dictionaries dummy
+dataset AE
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AELLT type=Char
+col AEDECOD type=Char
+---
+S1 | AE | S1-001 | 1 | TENSION HEADACHE | Tension headache | Headache
+S1 | AE | S1-001 | 2 | HEADACHE | Headache | Headache
+S1 | AE | S1-001 | 3 | UPSET STOMACH | Upset stomach | Nausea
+S1 | AE | S1-002 | 1 | TENSION-TYPE HEADACHE | tension headache | HEADACHE
+S1 | AE | S1-002 | 2 | NAUSEA | | Nausea
+---

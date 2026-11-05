@@ -21,9 +21,12 @@ supports to a map lookup.
 >
 > ⭐ **`meddra.json` is a copy of the engine's dummy** (`PLAN-meddra-code-term-pairs`, 2026-10-25):
 > the engine module's `dictionaries/meddra.json`, which is the `MedDraConverter` output of a synthetic
-> `MedAscii` set (house format 2, with `decodes.PTCD` for `valid_external_dictionary_code_term_pair`;
-> pinned there by `DummyMeddraFixtureTest`). Never hand-edit it: change the engine's synthetic set,
-> regenerate, and copy the file here.
+> `MedAscii` set (house format 3, with `decodes.PTCD` for `valid_external_dictionary_code_term_pair`
+> and the `LLT` / `LLTCD` levels of `hierarchy_by_level` — each LLT under its one PT — for
+> `COREJ-SDTM-3950` / `-3951`; pinned there by `DummyMeddraFixtureTest`). Its two non-self LLTs,
+> `10043269 Tension headache` (PT Headache) and `10045356 Upset stomach` (PT Nausea, beside a PT
+> `10045357 Upset stomach` without a self-LLT), are synthetic (`PLAN-engine-corpus-unowned-gaps` UG-5).
+> Never hand-edit it: change the engine's synthetic set, regenerate, and copy the file here.
 
 > ⭐ **`hgnc.json` is the HGNC excerpt** (`PLAN-corej-engine-sdtm-increment-gaps` G-355, 2026-11-03): the
 > `HgncConverter` output (`cumba-datatable-dictionary`) of its CC0 test fixture — 18 approved symbols copied
@@ -118,6 +121,10 @@ columns it names, derived from their names at load (`--DECOD` → `PT`,
 > (`meddra 27.0 (no hierarchy_by_level — re-convert it to answer the
 > hierarchy rules)`), and the hierarchy rules **`CDISC-CG0460` / `CG0461`
 > report SKIPPED** with that reason until the dictionary is re-converted.
+> A MedDRA file installed before **house format 3** has no LLT level: the LLT
+> rules `COREJ-SDTM-3950` / `-3951` report SKIPPED with *"installed before
+> house format 3 — re-install the MedDRA dictionary"* (re-install without
+> `--skip-installed`, which leaves an installed version as it is).
 > `MedDraConverter` writes both sections; the bare-name `hierarchy` stays in
 > the file for older engine releases sharing the directory.
 
@@ -183,7 +190,7 @@ Census over `lib/corej-rules/rules/*.json` and
 
 | `type`     | required `levels` keys                                                   | other sections | rules |
 |------------|--------------------------------------------------------------------------|---|-------|
-| `meddra`   | `PT` `PTCD` `LLT` `LLTCD` `HLT` `HLTCD` `HLGT` `HLGTCD` `SOC` `SOCCD` | `hierarchy`, keyed at **HLT + HLGT only**, each carrying its SOC; `hierarchy_by_level` (PT / HLT / HLGT names and codes → primary path) — required for the hierarchy rules (`PT` `PTCD` `HLT` `HLTCD` `HLGT` `HLGTCD`; a missing level is an install warning, and the hierarchy rules reading it SKIP) | 51 |
+| `meddra`   | `PT` `PTCD` `LLT` `LLTCD` `HLT` `HLTCD` `HLGT` `HLGTCD` `SOC` `SOCCD` | `hierarchy`, keyed at **HLT + HLGT only**, each carrying its SOC; `hierarchy_by_level` (PT / HLT / HLGT names and codes → primary path; from house format 3 each LLT / LLT code → its one PT / PT code) — required for the hierarchy rules (`PT` `PTCD` `HLT` `HLTCD` `HLGT` `HLGTCD`, and `LLT` `LLTCD` from house format 3; a missing level is an install warning, and the hierarchy rules reading it SKIP) | 51 |
 | `unii`     | `UNII` `SRS`                                                             | `pairs.unii` | 24 |
 | `snomed`   | `SNOMED` `SNOMEDCD`                                                      | `pairs.snomed` | 8 |
 | `medrt`    | `MEDRT` `MEDRTCD`                                                        | `pairs.medrt` | 8 |

@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-3950 expect=violation domain=AE
+#note "AEDECOD repeats the LLT's own name where that name is not its PT. Row 1: Tension headache is no PT at all (its PT is Headache) -> 1. Row 2 the cross-level name: Upset stomach is also a PT of its own in the dummy, but the LLT Upset stomach belongs to the PT Nausea -> 1. Row 3 the LLT Upset stomach with its PT Nausea -> silent. An LLT written under itself would pass rows 1 and 2."
+# PIN (UG-5, written before the run, from the Check and the dummy's llt.asc / pt.asc): 2, rows 1 and 2.
+#dictionaries dummy
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset AE
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AELLT type=Char
+col AEDECOD type=Char
+---
+S1 | AE | S1-001 | 1 | TENSION HEADACHE | Tension headache | Tension headache
+S1 | AE | S1-001 | 2 | UPSET STOMACH | Upset stomach | Upset stomach
+S1 | AE | S1-001 | 3 | QUEASY | Upset stomach | Nausea
+---

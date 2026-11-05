@@ -1,0 +1,81 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3950"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --DECOD and --LLT are populated, --LLT is a valid\
+  \ MedDRA Lowest Level Term, and --DECOD is not the MedDRA Preferred Term that lowest\
+  \ level term belongs to."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+    - "CE"
+    - "MH"
+Requirements:
+  Variables:
+    All:
+    - "--LLT"
+    - "--DECOD"
+Bindings:
+- name: "$llt_valid"
+  expression: "valid_external_dictionary_value(--LLT, external_dictionary_type=\"\
+    meddra\", dictionary_term_type=\"LLT\", case_sensitive=false)"
+- name: "$decod_linked"
+  expression: "valid_external_dictionary_hierarchy(--LLT, --DECOD, external_dictionary_type=\"\
+    meddra\", case_sensitive=false)"
+Check:
+  expression: >-
+    not empty(--DECOD) and not empty(--LLT) and $llt_valid == true and $decod_linked == false
+Outcome:
+  Message: "--DECOD is not the preferred term MedDRA links to the lowest level term\
+    \ in --LLT; the two are derived from the same coding of the reported term, so\
+    \ --DECOD must be the preferred term of --LLT."
+Source:
+  Class: "Events"
+  Domain: "AE, CE, MH"
+  Variable: "--DECOD, --LLT"
+  Plain_Text: "Where --LLT holds a MedDRA lowest level term, a populated --DECOD must\
+    \ be the preferred term MedDRA links that lowest level term to."
+  Severity: "Error"
+  Rationale: "--LLT and --DECOD are the lowest level term and the preferred term of\
+    \ one coding of the reported term, both dictionary-derived from MedDRA, and MedDRA\
+    \ links every lowest level term to exactly one preferred term — so a --DECOD that\
+    \ is not the preferred term of the --LLT beside it is a coding defect that the\
+    \ membership rules (COREJ-SDTM-0041 for AELLT, COREJ-SDTM-0038 for AEDECOD) both\
+    \ pass. Gated on --LLT being a valid MedDRA lowest level term, as COREJ-SDTM-0053\
+    \ is on --DECOD: an invalid --LLT is COREJ-SDTM-0041's finding, not this one's.\
+    \ The term is compared ignoring case (the 0038 / 0053 reading). Runs only where\
+    \ MedDRA is loaded. CE and MH: --LLT is an Events-class variable of the SDTM model\
+    \ that a sponsor may add to any Events domain; the IG's CE and MH tables do not\
+    \ list it, so there the rule runs only where the sponsor added --LLT, and the\
+    \ Variables.All gate keeps it inert otherwise (the COREJ-SDTM-1210 reading)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3950"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3950"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3950"
+        Version: "1"
+      Version: "1.0"

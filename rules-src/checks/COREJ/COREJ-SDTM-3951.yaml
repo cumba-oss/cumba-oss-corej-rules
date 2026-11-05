@@ -1,0 +1,81 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3951"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --PTCD and --LLTCD are populated, --LLTCD is a valid\
+  \ MedDRA Lowest Level Term code, and --PTCD is not the code of the MedDRA Preferred\
+  \ Term that lowest level term belongs to."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+    - "CE"
+    - "MH"
+Requirements:
+  Variables:
+    All:
+    - "--LLTCD"
+    - "--PTCD"
+Bindings:
+- name: "$lltcd_valid"
+  expression: "valid_external_dictionary_code(--LLTCD, external_dictionary_type=\"\
+    meddra\", dictionary_term_type=\"LLTCD\")"
+- name: "$ptcd_linked"
+  expression: "valid_external_dictionary_hierarchy(--LLTCD, --PTCD, external_dictionary_type=\"\
+    meddra\", case_sensitive=false)"
+Check:
+  expression: >-
+    not empty(--PTCD) and not empty(--LLTCD) and $lltcd_valid == true and $ptcd_linked == false
+Outcome:
+  Message: "--PTCD is not the code of the preferred term MedDRA links to the lowest\
+    \ level term code in --LLTCD; the two are derived from the same coding of the\
+    \ reported term, so --PTCD must be the preferred term code of --LLTCD."
+Source:
+  Class: "Events"
+  Domain: "AE, CE, MH"
+  Variable: "--PTCD, --LLTCD"
+  Plain_Text: "Where --LLTCD holds a MedDRA lowest level term code, a populated --PTCD\
+    \ must be the code of the preferred term MedDRA links that lowest level term to."
+  Severity: "Error"
+  Rationale: "The code twin of COREJ-SDTM-3950, as COREJ-SDTM-1210 is of COREJ-SDTM-0053.\
+    \ --LLTCD and --PTCD are the codes of the lowest level term and the preferred\
+    \ term of one coding, and MedDRA links every lowest level term code to exactly\
+    \ one preferred term code; a --PTCD off that link passes the code membership rules\
+    \ (COREJ-SDTM-0042, COREJ-SDTM-0043) and COREJ-SDTM-0040 sees it only when the\
+    \ text side disagrees. Gated on --LLTCD being a valid MedDRA lowest level term\
+    \ code: an invalid --LLTCD is COREJ-SDTM-0042's finding. Runs only where MedDRA\
+    \ is loaded. CE and MH: --LLTCD and --PTCD are Events-class variables of the SDTM\
+    \ model a sponsor may add to any Events domain (SDTMIG 3.4 BE Assumption 7, p.\
+    \ 145:5, names --PTCD outside AE); the IG's CE and MH tables do not list them,\
+    \ so there the legs run only where the sponsor added both columns — the Variables.All\
+    \ gate keeps them inert otherwise."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3951"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3951"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3951"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-3951 expect=violation domain=MH
+#note "Sponsor-added MHLLTCD/MHPTCD (Events-class model variables): row 1 10045356 with MHPTCD 10045357, the same-named PT's code that is not its own -> 1; row 2 10043269 with its PT code 10019211 -> silent."
+# PIN (UG-5, written before the run, from the Check and the dummy's llt.asc): 1 at row 1.
+#dictionaries dummy
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset MH
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col MHSEQ type=Num
+col MHTERM type=Char
+col MHLLTCD type=Num
+col MHPTCD type=Num
+---
+S1 | MH | S1-001 | 1 | UPSET STOMACH | 10045356 | 10045357
+S1 | MH | S1-001 | 2 | TENSION HEADACHE | 10043269 | 10019211
+---

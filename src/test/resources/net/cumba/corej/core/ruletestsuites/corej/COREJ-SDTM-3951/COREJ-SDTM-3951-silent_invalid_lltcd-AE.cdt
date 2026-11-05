@@ -1,0 +1,16 @@
+#!RuleTest
+#test COREJ-SDTM-3951 expect=noViolation domain=AE
+#note "Row 1: AELLTCD 10099999 is no MedDRA LLT code -> gated (COREJ-SDTM-0042's finding, not this rule's). Row 2: AELLTCD empty -> not judged."
+# PIN (UG-5, written before the run, from the Check): silent.
+#dictionaries dummy
+dataset AE
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AELLTCD type=Num
+col AEPTCD type=Num
+---
+S1 | AE | S1-001 | 1 | 10099999 | 10019211
+S1 | AE | S1-001 | 2 | | 10019211
+---

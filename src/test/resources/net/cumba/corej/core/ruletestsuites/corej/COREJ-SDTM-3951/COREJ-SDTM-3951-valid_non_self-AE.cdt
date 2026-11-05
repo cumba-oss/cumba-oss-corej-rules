@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SDTM-3951 expect=noViolation domain=AE
+#note "Dummy MedDRA, house format 3: the non-self LLT code 10043269 (Tension headache) is under the PT code 10019211 (Headache), 10045356 (Upset stomach) under 10028813 (Nausea). Rows 1 and 3 non-self, row 2 a self-LLT code, row 4 AEPTCD empty -> not judged. An LLT code written under itself would fire rows 1 and 3."
+# PIN (UG-5, written before the run, from the Check and the dummy's llt.asc): silent.
+#dictionaries dummy
+dataset AE
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AELLTCD type=Num
+col AEPTCD type=Num
+---
+S1 | AE | S1-001 | 1 | 10043269 | 10019211
+S1 | AE | S1-001 | 2 | 10019211 | 10019211
+S1 | AE | S1-001 | 3 | 10045356 | 10028813
+S1 | AE | S1-002 | 1 | 10043269 |
+---

@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-3951 expect=violation domain=CE
+#note "Sponsor-added CELLTCD/CEPTCD (Events-class model variables): row 1 10043269 with CEPTCD 10028813 (not its PT code 10019211) -> 1; row 2 10045356 with its PT code 10028813 -> silent."
+# PIN (UG-5, written before the run, from the Check and the dummy's llt.asc): 1 at row 1.
+#dictionaries dummy
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset CE
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CESEQ type=Num
+col CETERM type=Char
+col CELLTCD type=Num
+col CEPTCD type=Num
+---
+S1 | CE | S1-001 | 1 | TENSION HEADACHE | 10043269 | 10028813
+S1 | CE | S1-001 | 2 | UPSET STOMACH | 10045356 | 10028813
+---
