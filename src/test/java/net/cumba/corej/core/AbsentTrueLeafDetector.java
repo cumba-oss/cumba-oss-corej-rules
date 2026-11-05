@@ -1152,7 +1152,11 @@ final class AbsentTrueLeafDetector
         {
             family = markerName(b.right());
         }
-        String text = family == null ? null : sampleFor(family);
+        String text = family == null ? null : collectedSample(b, other);
+        if (text == null && family != null)
+        {
+            text = sampleFor(family);
+        }
         if (text != null)
         {
             return new Expr.Lit(Expr.LitKind.STRING, text);
@@ -1220,6 +1224,54 @@ final class AbsentTrueLeafDetector
             }
         }
         return false;
+    }
+
+
+    /**
+     * ⭐ {@code PLAN-corej-engine-cdash-dates-scenarios} C-13: a populated text for {@code other}
+     * when it is read by a side of {@code b} carrying the collected-date keyword
+     * ({@code date(x, format=…)} / {@code time(x, format=…)}) — a value of THAT format
+     * ({@link #sampleForFormat}), because the family's ISO sample is unreadable there, so the
+     * census would read the side as unpositionable rather than populated; else {@code null}.
+     */
+    static @org.jspecify.annotations.Nullable String collectedSample(Expr.Binary b, String other)
+    {
+        for (Expr side : List.of(b.left(), b.right()))
+        {
+            if (side instanceof Expr.Call c && ("date".equals(c.name()) || "time".equals(c.name()))
+                    && c.kwargs().get("format") instanceof Expr.Lit lit
+                    && lit.kind() == Expr.LitKind.STRING && c.args().size() == 1
+                    && reads(c.args().get(0), other))
+            {
+                return sampleForFormat(String.valueOf(lit.value()));
+            }
+        }
+        return null;
+    }
+
+
+    /**
+     * A value of the collected format {@code format}: {@code 15-JUN-2012}, {@code 15-JUN-2012
+     * 10:30}, {@code 10:30}, … — the calendar day of {@link #sampleFor}'s {@code 2012-06-15}.
+     */
+    static String sampleForFormat(String format)
+    {
+        return format.replace("DD-MON-YYYY", "15-JUN-2012").replace("HH", "10").replace("MM", "30")
+                .replace("SS", "45");
+    }
+
+
+    /** Whether {@code e} reads the column {@code name} anywhere. */
+    private static boolean reads(Expr e, String name)
+    {
+        return switch (e)
+        {
+        case Expr.Ref r -> r.name().equalsIgnoreCase(name);
+        case Expr.Call c -> c.args().stream().anyMatch(a -> reads(a, name))
+                || c.kwargs().values().stream().anyMatch(a -> reads(a, name));
+        case Expr.Binary bin -> reads(bin.left(), name) || reads(bin.right(), name);
+        default -> false;
+        };
     }
 
 

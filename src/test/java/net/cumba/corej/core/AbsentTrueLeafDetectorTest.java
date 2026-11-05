@@ -645,5 +645,14 @@ class AbsentTrueLeafDetectorTest
                     "marker " + marker + " has no populated sample in AbsentTrueLeafDetector");
         }
         assertEquals(null, AbsentTrueLeafDetector.sampleFor("upper"), "a non-marker routes plain");
+        // PLAN-corej-engine-cdash-dates-scenarios C-13: a side read with format= takes a value of
+        // that format, the other side keeps the family's ISO sample
+        net.cumba.corej.core.expr.ast.Expr.Binary collected = (net.cumba.corej.core.expr.ast.Expr.Binary) net.cumba.corej.core.expr.CheckExpressionParser
+                .parse("date(MBENDAT, format=\"DD-MON-YYYY HH:MM\") < date(MBSTDTC)");
+        assertEquals("15-JUN-2012 10:30",
+                AbsentTrueLeafDetector.collectedSample(collected, "MBENDAT"));
+        assertEquals(null, AbsentTrueLeafDetector.collectedSample(collected, "MBSTDTC"));
+        assertEquals("15-JUN-2012", AbsentTrueLeafDetector.sampleForFormat("DD-MON-YYYY"));
+        assertEquals("10:30:45", AbsentTrueLeafDetector.sampleForFormat("HH:MM:SS"));
     }
 }

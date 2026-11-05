@@ -1624,15 +1624,20 @@ Check:
 
 ### is_complete_date
 
-`is_complete_date(x)` → **boolean**
+`is_complete_date(x)` / `is_complete_date(x, format=…)` → **boolean**
 
 True when every date component is present
+
+With `format=` the value is read as a [collected date](#collected-dates) first, and the answer is
+`is_complete_date(date(x, format=…))`'s: `15-JAN-2020` is complete, `UN-JAN-2020` and a fully
+unknown `UN-UNK-UNKN` are not, and neither is an unreadable value.
 
 | parameter | type | required | description |
 |---|---|---|---|
 | `x` | string | yes | The value to read |
+| `format` | string | no | A collected-date format, read as the CDASH house convention: `"DD-MON-YYYY"`, `"DD-MON-YYYY HH"`, `"DD-MON-YYYY HH:MM"` or `"DD-MON-YYYY HH:MM:SS"` — see [`date`](#date) |
 
-**List form (element-wise)** — over a list at `x` — the cells of several columns
+**List form (element-wise)** — over a list at `x` (the form without `format=`) — the cells of several columns
 ([`values`](#values): `is_complete_date(values([X, Y]))`), a per-row list such as `split_by(…)`, or a
 `$`-list — the predicate answers **one boolean per element** (a list of booleans), consumed only by
 [`any`](#any) / [`all`](#all) / [`none`](#none), directly or through a binding (`$ok: is_complete_date(values([X,
@@ -1674,15 +1679,20 @@ expression: 'not is_complete_date_part(--ENDTC)'
 
 ### is_partial_date
 
-`is_partial_date(x)` → **boolean**
+`is_partial_date(x)` / `is_partial_date(x, format=…)` → **boolean**
 
 True when the value is calendar-valid but has missing components. Everything [`is_valid_date`](#is_valid_date) accepts that is not complete is partial: a right truncation, a masked or omitted component (`2003---15`, `2003-12-15T-:15`, `-----T07:15`) and an interval of either kind (`2003-01-01/2003-02-15`, `2003-12-15T10:00/PT2H`). Partial says nothing about placement: `2003-12-15T-:15` is partial and has a hull on its day, `-----T07:15` is partial and has none (see [`earliest_possible`](#earliest_possible)).
+
+With `format=` the value is read as a [collected date](#collected-dates) first, and the answer is
+`is_partial_date(date(x, format=…))`'s: `UN-JAN-2020` and `15-UNK-2020` are partial, and so is a
+fully unknown `UN-UNK-UNKN`; a complete date and an unreadable value are not.
 
 | parameter | type | required | description |
 |---|---|---|---|
 | `x` | string | yes | The value to read |
+| `format` | string | no | A collected-date format, read as the CDASH house convention: `"DD-MON-YYYY"`, `"DD-MON-YYYY HH"`, `"DD-MON-YYYY HH:MM"` or `"DD-MON-YYYY HH:MM:SS"` — see [`date`](#date) |
 
-**List form (element-wise)** — over a list at `x` — the cells of several columns
+**List form (element-wise)** — over a list at `x` (the form without `format=`) — the cells of several columns
 ([`values`](#values): `is_partial_date(values([X, Y]))`), a per-row list such as `split_by(…)`, or a
 `$`-list — the predicate answers **one boolean per element** (a list of booleans), consumed only by
 [`any`](#any) / [`all`](#all) / [`none`](#none), directly or through a binding (`$ok: is_partial_date(values([X,
@@ -1699,9 +1709,16 @@ expression: 'is_partial_date(AESTDTC)'
 
 ### is_valid_date
 
-`is_valid_date(x)` → **boolean**
+`is_valid_date(x)` / `is_valid_date(x, format=…)` → **boolean**
 
 True when the value is a calendar-valid ISO date at any precision. Its negation is written `not is_valid_date(x)`, which fires on a missing value and on `""` (neither is a valid date) — over a list, `not all(is_valid_date(L))`.
+
+With `format=` the value is read as a [collected date](#collected-dates) first, and the answer is
+`is_valid_date(date(x, format=…))`'s: `15-JAN-2020`, `UN-JAN-2020` and a fully unknown
+`UN-UNK-UNKN` are valid; `30-FEB-2020` (the calendar decides), a misspelt month (`15-JNA-2020`)
+and a value of another format — `2020-01-15` read with `format="DD-MON-YYYY"` — are not. So
+`not is_valid_date(AESTDAT, format="DD-MON-YYYY")` is the check that a collected date follows the
+format.
 
 **What is valid** — every form the SDTMIG / SENDIG print as correct ISO 8601, read as the IG states it rather than as its example table lists it:
 
@@ -1720,8 +1737,9 @@ Not valid: a calendar-impossible component (`2003-02-30`, `…T-:60`), the near-
 | parameter | type | required | description |
 |---|---|---|---|
 | `x` | string | yes | The value to read |
+| `format` | string | no | A collected-date format, read as the CDASH house convention: `"DD-MON-YYYY"`, `"DD-MON-YYYY HH"`, `"DD-MON-YYYY HH:MM"` or `"DD-MON-YYYY HH:MM:SS"` — see [`date`](#date) |
 
-**List form (element-wise)** — over a list at `x` — the cells of several columns
+**List form (element-wise)** — over a list at `x` (the form without `format=`) — the cells of several columns
 ([`values`](#values): `is_valid_date(values([X, Y]))`), a per-row list such as `split_by(…)`, or a
 `$`-list — the predicate answers **one boolean per element** (a list of booleans), consumed only by
 [`any`](#any) / [`all`](#all) / [`none`](#none), directly or through a binding (`$ok: is_valid_date(values([X,
@@ -5817,7 +5835,7 @@ counts).
 
 ### date
 
-`date(x)` → **date**
+`date(x)` / `date(x, format=…)` → **date**
 
 The value read as an ISO-8601 date or datetime. Nothing is flattened: the ISO text itself is the
 carrier, so a partial date (`2012-06`) stays partial. Written on either side of a comparison it
@@ -5828,6 +5846,7 @@ list compares dates too: `date(--DTC) in [date("2020-01-01")]`.
 | parameter | type | required | description |
 |---|---|---|---|
 | `x` | any | yes | The ISO-8601 value — a column, a string literal or a binding |
+| `format` | string | no | Read `x` as a **collected** date instead (CDASH): `"DD-MON-YYYY"`, `"DD-MON-YYYY HH"`, `"DD-MON-YYYY HH:MM"` or `"DD-MON-YYYY HH:MM:SS"`, months in English in any case, an unknown part written with the run's token (`UN-JAN-2020`); a value off the format is unreadable |
 
 **Example**
 
@@ -5840,7 +5859,123 @@ as a date at any precision — `""`, malformed text — is not an error: `<` `>`
 answer false and `!=` answers true ([Junk answers false, `!=` true](../semantics/comparison.md#junk-answers-false--answers-true)), so guard it with
 `is_valid_date(…)` or `not empty(…)` when that is not what you want.
 
-**List form (element-wise)** — over a list at `x` — the cells of several columns ([`values`](#values): `date(values([X, Y]))`), a per-row list such as `split_by(…)`, or a `$`-list — the function answers **a list of the same length**, each element read as a date; `date(values([X, Y])) in [date("…")]` compares each element by the date rule, a partial date a range, exactly as `date(X) in […]` does, exactly as the scalar call answers it; a missing element answers as the scalar call answers a missing value, in its position, `[]` gives `[]` and a missing list stays that missing. The list is a per-row membership set on the right of `in`, and on the left of `in` it asks whether **any** element is a member; compared with a single value (`==`, `<`, …) it fails the rule's load when the list is known statically — over an unknown-typed `$` value it is the rule's run-time ERROR. `[X, Y]` with bare names is a list of column *names*: read the values with `values([X, Y])`.
+**List form (element-wise)** — over a list at `x` (the form without `format=`: `date(<list>, format=…)` is the rule's load error) — the cells of several columns ([`values`](#values): `date(values([X, Y]))`), a per-row list such as `split_by(…)`, or a `$`-list — the function answers **a list of the same length**, each element read as a date; `date(values([X, Y])) in [date("…")]` compares each element by the date rule, a partial date a range, exactly as `date(X) in […]` does, exactly as the scalar call answers it; a missing element answers as the scalar call answers a missing value, in its position, `[]` gives `[]` and a missing list stays that missing. The list is a per-row membership set on the right of `in`, and on the left of `in` it asks whether **any** element is a member; compared with a single value (`==`, `<`, …) it fails the rule's load when the list is known statically — over an unknown-typed `$` value it is the rule's run-time ERROR. `[X, Y]` with bare names is a list of column *names*: read the values with `values([X, Y])`.
+
+#### Collected dates
+
+`date(x, format=…)` reads `x` as a date **collected** in CDASH shape — an EDC export, not an SDTM
+submission — and turns it into the ISO-8601 value every other date function reads. CDASHIG
+recommends `DD-MON-YYYY` for a collected date and `hh:mm:ss` for a time of day, but states no
+letter case and no spelling for an unknown part. What this page describes is therefore a **house
+convention**, written down here, not an IG requirement: a rule that asserts the format asserts a
+recommendation.
+
+**The formats, per function.** `format=` takes a string literal; any other value — a binding, a
+column, a word outside the function's list — is the rule's load error.
+
+| function | `format=` |
+|---|---|
+| `date`, `is_valid_date`, `is_complete_date`, `is_partial_date` | `"DD-MON-YYYY"`, `"DD-MON-YYYY HH"`, `"DD-MON-YYYY HH:MM"`, `"DD-MON-YYYY HH:MM:SS"` |
+| `time` | `"HH"`, `"HH:MM"`, `"HH:MM:SS"` |
+
+The day is two digits, the month an English abbreviation (`JAN` … `DEC`) in any letter case
+(`jan`, `Jan`), the year four digits; a time part is two digits and the format names exactly how
+many there are (`"HH:MM"` reads `10:30`, not `10`). With a date + time format the time follows the
+date after one space, and a value without a time reads as the date alone (`15-JAN-2020` under
+`"DD-MON-YYYY HH:MM"`).
+
+**Unknown parts.** A day, month or year the site did not know is written with a token. The tokens
+are a run option, one set per part, read in any letter case; the defaults are lenient:
+
+| part | default tokens |
+|---|---|
+| day | `UN`, `UNK` |
+| month | `UN`, `UNK` |
+| year | `UNK`, `UNKN` |
+
+A study with a stricter convention states it for the run — on the command line with
+`--date-unknown-token PART=TOKEN[,TOKEN…]` ([Running a rule](../getting-started/running-a-rule.md)).
+A rule never names a token itself.
+
+**What a value becomes.** A readable value becomes ISO text, an unknown part written as an omitted
+ISO component, so the value is partial exactly as its ISO twin is. Calendar validity is read on
+that text: `30-FEB-2020` becomes `2020-02-30`, a well-formed but invalid date.
+
+| collected | read as |
+|---|---|
+| `15-JAN-2020` | `2020-01-15` |
+| `15-JAN-2020 10:30` (format `"DD-MON-YYYY HH:MM"`) | `2020-01-15T10:30` |
+| `UN-JAN-2020` | `2020-01` |
+| `15-UNK-2020` | `2020---15` |
+| `15-JAN-UNKN` | `--01-15` |
+| `UN-JAN-2020 10:30` | `2020-01--T10:30` |
+| `""` | `""` — blank stays blank |
+| `" 10:30"` (a blank date with a time) | `""` — the date is the value, the time only refines it |
+| a missing value | that missing value, unchanged |
+| `UN-UNK-UNKN` | a **fully unknown** date: valid and partial, never complete, and it has no position in time |
+| `15-JNA-2020`, `5-JAN-2020`, `2020-01-15` | an **unreadable** value: not valid, not complete, not partial, and it has no position in time |
+
+A value **off the declared format is unreadable**, ISO text included: `2020-01-15` read with
+`format="DD-MON-YYYY"` is not a date of that format, so `is_valid_date(X, format="DD-MON-YYYY")`
+is false for it. One call has one meaning. A fully unknown or an unreadable value has no ISO text;
+wherever it is shown — a report, a message — it shows as the text that was collected. Two
+different unreadable values stay different, and neither equals any string.
+
+Neither has a position in time, so a comparison against it follows the
+[hull rule](../semantics/comparison.md#dates-and-times--the-hull-rule) for a value that cannot be
+placed: `<` `>` `<=` `>=` `==` answer false and `!=` answers true. An ordering check is
+therefore silent on an unreadable value:
+
+```yaml
+expression: 'date(AEENDAT, format="DD-MON-YYYY") < date(AESTDAT, format="DD-MON-YYYY")'
+```
+
+and a rule that should report the unreadable value says so in its own check:
+
+```yaml
+expression: 'not empty(AESTDAT) and not is_valid_date(AESTDAT, format="DD-MON-YYYY")'
+```
+
+**Where a collected date may be read.** A collected date is read only where the reader knows it
+can be one: an operand of a date or time comparison, the probe of `in` / `not in` a list or set of
+dates, and the value of [`is_valid_date`](#is_valid_date), [`is_complete_date`](#is_complete_date),
+[`is_partial_date`](#is_partial_date), [`earliest_possible`](#earliest_possible) and
+[`latest_possible`](#latest_possible). Anywhere else — a text function, `distinct`, a `$` binding,
+`year(…)`, a duration — `date(x, format=…)` is the rule's load error, and so are
+`format=` on a member of an `in` list and on a list operand (`date(values([X, Y]), format=…)`).
+[`date_from_parts`](#date_from_parts) follows the same positions.
+
+### date_from_parts
+
+`date_from_parts(year, month, day)` → **string** (the ISO text of a date)
+
+The date a CDASH design collects in three fields (`BRTHYY`, `BRTHMO`, `BRTHDD`) as one value:
+the year four digits, the month an English abbreviation in any case (`JAN`, `jan`) or a number
+1–12, the day one or two digits — each Num or Char — or an unknown-part token of the run
+(`UN`, `UNK`; see [`date`](#date)). It **never imputes**: a blank part (a Num field not collected
+is a missing value, and counts as blank) is omitted, so a blank day gives the year-month (`1990-01`),
+a blank year a year-masked value (`--01-15`), a blank month with a day a month-masked one
+(`1990---15`). A part of another shape makes the date unreadable; calendar validity is
+[`is_valid_date`](#is_valid_date)'s (`30`, `FEB`, `1990` is no valid date). A date whose three
+parts are all unknown-part tokens is fully unknown, one whose parts are all blank is blank (`""`),
+and both answer as the same values of [`date(x, format=…)`](#collected-dates) do.
+
+| parameter | type | required | description |
+|---|---|---|---|
+| `year` | any | yes | The year field |
+| `month` | any | yes | The month field |
+| `day` | any | yes | The day field |
+
+**Example**
+
+```yaml
+expression: 'not empty(BRTHDD) and not is_valid_date(date_from_parts(BRTHYY, BRTHMO, BRTHDD))'
+```
+
+Read only where its value is read as a date: the value of `is_valid_date`, `is_complete_date`,
+`is_partial_date`, `earliest_possible` and `latest_possible`, or an operand of a date
+comparison (`date_from_parts(BRTHYY, BRTHMO, BRTHDD) < date(DM.RFICDTC)`); anywhere else it is
+the rule's load error.
 
 ### duration
 
@@ -6096,7 +6231,7 @@ expression: 'str(IDVARVAL) != str(colref(concat(RDOMAIN, ".", IDVAR)))'
 
 ### time
 
-`time(x)` → **time**
+`time(x)` / `time(x, format=…)` → **time**
 
 The value read as an ISO-8601 time of day, partial precision retained — `time` mirrors
 [`date`](#date): written on either side of a comparison it makes the comparison temporal, under the
@@ -6105,6 +6240,7 @@ same hull rule on times of day.
 | parameter | type | required | description |
 |---|---|---|---|
 | `x` | any | yes | The ISO-8601 time — a column, a string literal or a binding |
+| `format` | string | no | Read `x` as a **collected** time instead (CDASH): `"HH"`, `"HH:MM"` or `"HH:MM:SS"`; a value off the format is unreadable |
 
 **Example**
 
@@ -6112,10 +6248,17 @@ same hull rule on times of day.
 expression: 'not empty(QVAL) and time(QVAL) < time("06:00")'
 ```
 
+**Collected times** — `time(x, format=…)` reads a time collected in CDASH shape: `"HH"`,
+`"HH:MM"` or `"HH:MM:SS"`, exactly that many two-digit parts (`10:30` under `"HH:MM"`). It follows
+the [collected-date convention](#collected-dates): blank stays blank, a missing value stays that
+missing value, a value off the format is unreadable and has no position in time, and it is read
+only in the positions listed there. A date and a time collected in two fields compare as one value
+through the date + time format: `date(concat(PCENDAT, " ", PCENTIM), format="DD-MON-YYYY HH:MM")`.
+
 **Missing and empty** — As for [`date`](#date): a missing input yields **that missing value**; a
 value that cannot be read as a time answers false in every comparison.
 
-**List form (element-wise)** — over a list at `x` — the cells of several columns ([`values`](#values): `time(values([X, Y]))`), a per-row list such as `split_by(…)`, or a `$`-list — the function answers **a list of the same length**, each element read as a time of day; membership compares each element by the time rule, exactly as the scalar call answers it; a missing element answers as the scalar call answers a missing value, in its position, `[]` gives `[]` and a missing list stays that missing. The list is a per-row membership set on the right of `in`, and on the left of `in` it asks whether **any** element is a member; compared with a single value (`==`, `<`, …) it fails the rule's load when the list is known statically — over an unknown-typed `$` value it is the rule's run-time ERROR. `[X, Y]` with bare names is a list of column *names*: read the values with `values([X, Y])`.
+**List form (element-wise)** — over a list at `x` (the form without `format=`: `time(<list>, format=…)` is the rule's load error) — the cells of several columns ([`values`](#values): `time(values([X, Y]))`), a per-row list such as `split_by(…)`, or a `$`-list — the function answers **a list of the same length**, each element read as a time of day; membership compares each element by the time rule, exactly as the scalar call answers it; a missing element answers as the scalar call answers a missing value, in its position, `[]` gives `[]` and a missing list stays that missing. The list is a per-row membership set on the right of `in`, and on the left of `in` it asks whether **any** element is a member; compared with a single value (`==`, `<`, …) it fails the rule's load when the list is known statically — over an unknown-typed `$` value it is the rule's run-time ERROR. `[X, Y]` with bare names is a list of column *names*: read the values with `values([X, Y])`.
 
 ### value
 
