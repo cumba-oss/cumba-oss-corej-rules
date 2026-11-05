@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-CDASH-0227 expect=violation domain=DM
+#note "E9b P5 2026-11-05: Num parts: 31 April (row 2) is no day of the month; 30 April is (CDASHIG 2.3 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library standard=cdashig version=2-3
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset DM
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col BRTHYY type=Num
+col BRTHMO type=Num
+col BRTHDD type=Num
+---
+S1 | 01 | 001 | 1990 | 4 | 30
+S1 | 01 | 002 | 1990 | 4 | 31
+---

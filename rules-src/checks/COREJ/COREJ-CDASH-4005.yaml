@@ -1,0 +1,67 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-4005"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a sponsor-added field is not named with the CDISC\
+  \ naming fragments or the CDASH root naming conventions."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Bindings:
+- name: "$ig_fields"
+  expression: "variable_names()"
+Check:
+  expression: >-
+    upper(varname()) not in upper($ig_fields) and upper(varname()) !~ /DAT$/ and
+    is_valid_date(value(), format="DD-MON-YYYY")
+Outcome:
+  Message: "This added field does not follow the CDISC variable naming fragments or\
+    \ the CDASH root naming conventions; additional variables follow those conventions\
+    \ where they exist."
+Source:
+  Domain: "ALL"
+  Variable: "every sponsor-added field"
+  Plain_Text: "A field a sponsor adds to a domain is named with the CDISC variable\
+    \ naming fragments and, where a CDASH Model root exists, with its root (--DAT\
+    \ for a date, --TIM for a time, --YN for a prompt)."
+  Severity: "Error"
+  Rationale: "The obligation is on fields the sponsor adds, so the check first reads\
+    \ every field name the IG publishes at that version (variable_names(), the whole\
+    \ CDASHIG vocabulary across its domains), then what each other field holds: an\
+    \ added field holding a date in the house convention for a collected date (format=\"\
+    DD-MON-YYYY\") whose name does not end in DAT is reported. An added field that\
+    \ reuses the name of a field of another domain is read as an IG field and not\
+    \ judged. A time field without TIM and a prompt without YN are not read: no time\
+    \ reader judges a value as a time of day outside a comparison, and a prompt is\
+    \ a field's meaning, which no data shows."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4005"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4005"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4005"
+        Version: "1"
+      Version: "1.0"

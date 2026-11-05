@@ -1,0 +1,38 @@
+#!RuleTest
+#test COREJ-CDASH-4005 expect=noViolation domain=CM
+#note "IG-example stamp: scenarios/cdash-bases/CM-CDASHIG-2.2.body (sha256 340d464b64c2) — tools/stamp-igex.py; edit the base, not this file"
+# CDASHIG 2.2 §8.1.2 pp. 59-68 (CM - Prior and Concomitant Medications), built by lane A-04 2026-11-03: the HR fields of CM at 2.2 (STUDYID, SITEID, SUBJID, CMTRT) plus every field the CM-scoped rules read, in the IG order. The CM example CRFs print CRF metadata and permissible values only, so every value is synthetic (Q119 (a)): subject 001 answers CMYN Y and has a general medication with a dose and an end date, a prior medication marked ongoing with a total daily dose, a prespecified medication of interest taken (CMOCCUR Y, CMPRESP Y, ongoing, dose as text) and a prespecified medication of interest not taken (CMOCCUR N); subject 002 answers CMYN N. CMDOSU, CMDOSFRM, CMDOSFRQ and CMROUTE values are terms the example CRF prints (UNIT mg, FRM TABLET, FREQ QD / BID) or a ROUTE term; CMAENO / CMMHNO name identifiers of AE / MH records outside this one-dataset base.
+#library-ref standard=cdashig version=2-2 ct=cdashct-2025-03-28 ct=sdtmct-2025-03-28
+#runLevel Info
+dataset CM
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col CMCAT type=Char
+col CMSCAT type=Char
+col CMYN type=Char
+col CMTRT type=Char
+col CMPRESP type=Char
+col CMOCCUR type=Char
+col CMINDC type=Char
+col CMAENO type=Char
+col CMMHNO type=Char
+col CMDOSE type=Char
+col CMDSTXT type=Char
+col CMDOSTOT type=Char
+col CMDOSU type=Char
+col CMDOSFRM type=Char
+col CMDOSFRQ type=Char
+col CMROUTE type=Char
+col CMSTDAT type=Char
+col CMPRIOR type=Char
+col CMONGO type=Char
+col CMENDAT type=Char
+---
+CDASH01 | 01 | 001 |  |  | Y |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+CDASH01 | 01 | 001 | GENERAL | ANALGESIC |  | ASPIRIN |  |  | HEADACHE | 1 |  | 100 |  |  | mg | TABLET | QD | ORAL | 15-JAN-2020 |  |  | 17-JAN-2020
+CDASH01 | 01 | 001 | GENERAL |  |  | METFORMIN |  |  | TYPE 2 DIABETES |  | 1 |  |  | 1000 | mg | TABLET | BID | ORAL |  | Y | Y | 
+CDASH01 | 01 | 001 | MEDICATION OF INTEREST |  |  | WARFARIN | Y | Y |  |  |  |  | 2-5 |  | mg | TABLET | QD |  | UN-FEB-2020 |  | Y | 
+CDASH01 | 01 | 001 | MEDICATION OF INTEREST |  |  | HEPARIN | Y | N |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+CDASH01 | 01 | 002 |  |  | N |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+---

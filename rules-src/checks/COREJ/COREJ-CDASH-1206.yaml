@@ -1,0 +1,63 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-1206"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when LBDAT holds a partial or unknown date."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "LB"
+Requirements:
+  Variables:
+    All:
+    - "LBDAT"
+Check:
+  expression: >-
+    is_partial_date(LBDAT, format="DD-MON-YYYY")
+Outcome:
+  Message: "LBDAT is not a complete date; a complete specimen collection date is expected."
+Source:
+  Class: "Findings"
+  Domain: "LB"
+  Variable: "LBDAT"
+  Plain_Text: "LBDAT holds a complete date (day, month and year known)."
+  Severity: "Warning"
+  Rationale: "Completeness of a collected date means reading its day, month and year\
+    \ in the collected form. The presence half of the same sentence is COREJ-CDASH-1205.\
+    \ The date is read in the house convention for a collected date (format=\"DD-MON-YYYY\"\
+    : an English month abbreviation in any letter case, an unknown day, month or year\
+    \ written with the run's unknown-part token), so UN-JAN-2020 and a wholly unknown\
+    \ UN-UNK-UNKN are partial and 15-JAN-2020 is complete. A date written in another\
+    \ convention (a local-language month, another layout) is not read and not reported:\
+    \ the IG gives DD-MON-YYYY as its recommendation, not as a requirement."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1206"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1206"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1206"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,61 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0857"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a procedure agent administered during the study\
+  \ has an incomplete AGSTDAT."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "AG"
+Requirements:
+  Variables:
+    All:
+    - "AGPRIOR:C"
+    - "AGSTDAT"
+Check:
+  expression: >-
+    AGPRIOR == "N" and is_partial_date(AGSTDAT, format="DD-MON-YYYY")
+Outcome:
+  Message: "AGSTDAT is incomplete for a procedure agent administered during the study;\
+    \ agents administered during the study are expected to have a complete start date."
+Source:
+  Class: "Interventions"
+  Domain: "AG"
+  Variable: "AGSTDAT"
+  Plain_Text: "A procedure agent administered during the study has a complete AGSTDAT\
+    \ (day, month and year known)."
+  Severity: "Warning"
+  Rationale: "The AGSTDAT notes accept partial dates for an agent started long before\
+    \ the study, so only an agent administered during the study is held to a complete\
+    \ date. An agent answered \"N\" to the prior question (AGPRIOR) was not administered\
+    \ before the study; an agent marked prior, or with no answer, is not read. The\
+    \ date is read in the house convention for a collected date (format=\"DD-MON-YYYY\"\
+    : an English month abbreviation in any letter case, an unknown day, month or year\
+    \ written with the run's unknown-part token), so UN-JAN-2020 and a wholly unknown\
+    \ UN-UNK-UNKN are partial and 15-JAN-2020 is complete. A date written in another\
+    \ convention (a local-language month, another layout) is not read and not reported:\
+    \ the IG gives DD-MON-YYYY as its recommendation, not as a requirement."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0857"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0857"
+        Version: "1"
+      Version: "1.0"

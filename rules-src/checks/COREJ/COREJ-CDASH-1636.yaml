@@ -1,0 +1,50 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-1636"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when CPDAT is populated with an incomplete date."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "CP"
+Requirements:
+  Variables:
+    All:
+    - "CPDAT"
+Check:
+  expression: >-
+    is_partial_date(CPDAT, format="DD-MON-YYYY")
+Outcome:
+  Message: "CPDAT holds an incomplete date; a complete cell phenotype specimen collection\
+    \ date is expected."
+Source:
+  Class: "Findings"
+  Domain: "CP"
+  Variable: "CPDAT"
+  Plain_Text: "A collected CPDAT is a complete date (day, month and year known); a\
+    \ study that takes the date from the visit date needs no CPDAT field."
+  Severity: "Warning"
+  Rationale: "A specimen collection date is expected in full where the CP CRF collects\
+    \ one (the visit-date permission, the second Ground quote, makes the field itself\
+    \ optional); a date with an unknown part follows the sponsor's partial-date convention.\
+    \ The date is read in the house convention for a collected date (format=\"DD-MON-YYYY\"\
+    : an English month abbreviation in any letter case, an unknown day, month or year\
+    \ written with the run's unknown-part token), so UN-JAN-2020 and a wholly unknown\
+    \ UN-UNK-UNKN are partial and 15-JAN-2020 is complete. A date written in another\
+    \ convention (a local-language month, another layout) is not read and not reported:\
+    \ the IG gives DD-MON-YYYY as its recommendation, not as a requirement."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1636"
+        Version: "1"
+      Version: "1.0"

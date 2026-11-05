@@ -1,0 +1,64 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-1411"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when MBDAT is populated with a partial date."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "MB"
+Requirements:
+  Variables:
+    All:
+    - "MBDAT"
+Check:
+  expression: >-
+    is_partial_date(MBDAT, format="DD-MON-YYYY")
+Outcome:
+  Message: "MBDAT is a partial date; a complete specimen collection date is expected."
+Source:
+  Class: "Findings"
+  Domain: "MB"
+  Variable: "MBDAT"
+  Plain_Text: "A populated MBDAT is a complete date (day, month and year known)."
+  Severity: "Warning"
+  Rationale: "A partial collection date (an unknown day or month) is what the cell\
+    \ expects not to see. Where the collection date comes from the visit date, MBDAT\
+    \ is not collected and nothing is read. The date is read in the house convention\
+    \ for a collected date (format=\"DD-MON-YYYY\": an English month abbreviation\
+    \ in any letter case, an unknown day, month or year written with the run's unknown-part\
+    \ token), so UN-JAN-2020 and a wholly unknown UN-UNK-UNKN are partial and 15-JAN-2020\
+    \ is complete. A date written in another convention (a local-language month, another\
+    \ layout) is not read and not reported: the IG gives DD-MON-YYYY as its recommendation,\
+    \ not as a requirement."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1411"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1411"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1411"
+        Version: "1"
+      Version: "1.0"

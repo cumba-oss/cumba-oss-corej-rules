@@ -1,0 +1,68 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-1620"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the end date and time of an interval PK collection\
+  \ (PCENDAT, PCENTIM) are before its start date and time (PCDAT, PCTIM)."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "PC"
+Requirements:
+  Variables:
+    All:
+    - "PCDAT"
+    - "PCTIM"
+    - "PCENDAT"
+    - "PCENTIM"
+Check:
+  expression: >-
+    not empty(PCENDAT) and date(concat(PCENDAT, " ", PCENTIM), format="DD-MON-YYYY HH:MM") <
+    date(concat(PCDAT, " ", PCTIM), format="DD-MON-YYYY HH:MM")
+Outcome:
+  Message: "The end of the interval PK collection (PCENDAT, PCENTIM) is before its\
+    \ start (PCDAT, PCTIM); PCDAT and PCTIM capture the start and PCENDAT and PCENTIM\
+    \ the end of the timed interval."
+Source:
+  Class: "Findings"
+  Domain: "PC"
+  Variable: "PCDAT, PCTIM, PCENDAT, PCENTIM"
+  Plain_Text: "For an interval collection, the start (PCDAT, PCTIM) is not after the\
+    \ end (PCENDAT, PCENTIM)."
+  Severity: "Error"
+  Rationale: "Start and end of one timed collection are ordered by definition. Each\
+    \ date is read with its time as one value in the house convention for a collected\
+    \ date and time (DD-MON-YYYY HH:MM, an unknown part written with the run's token);\
+    \ a blank time leaves the day whole, and an end is reported only where it is certainly\
+    \ before the start, so a partial date or a blank time never fires on its own.\
+    \ A value in another convention is not read and not reported."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1620"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1620"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1620"
+        Version: "1"
+      Version: "1.0"

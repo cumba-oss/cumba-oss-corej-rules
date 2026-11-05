@@ -1,0 +1,31 @@
+#!RuleTest
+#test COREJ-CDASH-4043 expect=noViolation domain=VS
+#note "IG-example stamp: scenarios/cdash-bases/VS-CDASHIG-2.3.body (sha256 88224682dbfd) — tools/stamp-igex.py; edit the base, not this file"
+# CDASHIG 2.3 §8.3.26 pp. 486-506 (VS - Vital Signs), built by lane A-10 2026-11-03: the domain field list (normalized option), its HR fields (STUDYID, SITEID, SUBJID, VSTEST, VSORRES) plus every field the VS-scoped rules read, in the list order. The example CRFs print CRF metadata and permissible values only, so the records are synthetic (Q119 (a)): subject 001 has a sitting blood pressure (systolic and diastolic, with a subcategory) and an oral temperature, subject 002 answered VSPERF N on a panel record with no test, subject 003 has a pulse rate and a temperature marked NOT DONE in VSSTAT with no result. The temperature unit C and the location ORAL CAVITY are permissible values of VS Example 1; test names, results, the other units, VSPERF answers, VSCAT, VSSCAT, VSPOS, visits and dates are synthetic. P9 2026-11-05: VSCLSIG appended (fields the CT rules read; a synthetic term of the codelist on the records whose topic field is populated).
+#library-ref standard=cdashig version=2-3 ct=cdashct-2025-03-28 ct=sdtmct-2025-03-28
+#runLevel Info
+dataset VS
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col VISIT type=Char
+col VISDAT type=Char
+col VSPERF type=Char
+col VSDAT type=Char
+col VSCAT type=Char
+col VSSCAT type=Char
+col VSTEST type=Char
+col VSSTAT type=Char
+col VSORRES type=Char
+col VSORRESU type=Char
+col VSLOC type=Char
+col VSPOS type=Char
+col VSCLSIG type=Char
+---
+CDASH01 | 01 | 001 | VISIT 1 | 15-JAN-2020 | Y | 15-JAN-2020 | VITAL SIGNS | SCREENING VITALS | Systolic Blood Pressure |  | 120 | mmHg |  | SITTING | N
+CDASH01 | 01 | 001 | VISIT 1 | 15-JAN-2020 | Y | 15-JAN-2020 | VITAL SIGNS | SCREENING VITALS | Diastolic Blood Pressure |  | 80 | mmHg |  | SITTING | N
+CDASH01 | 01 | 001 | VISIT 1 | 15-JAN-2020 | Y | 15-JAN-2020 | VITAL SIGNS |  | Temperature |  | 36.8 | C | ORAL CAVITY | | N
+CDASH01 | 01 | 002 | VISIT 1 | 16-JAN-2020 | N |  | VITAL SIGNS |  |  |  |  |  |  | |
+CDASH01 | 01 | 003 | VISIT 1 | 16-JAN-2020 | Y | 16-JAN-2020 | VITAL SIGNS |  | Pulse Rate |  | 72 | beats/min |  | SITTING | N
+CDASH01 | 01 | 003 | VISIT 1 | 16-JAN-2020 | Y | 16-JAN-2020 | VITAL SIGNS |  | Temperature | NOT DONE |  |  |  | | N
+---

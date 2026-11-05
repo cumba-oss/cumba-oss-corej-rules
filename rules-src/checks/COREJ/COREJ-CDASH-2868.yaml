@@ -1,0 +1,64 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-2868"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PEDAT is populated with a partial date."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "PE"
+Requirements:
+  Variables:
+    All:
+    - "PEDAT"
+Check:
+  expression: >-
+    is_partial_date(PEDAT, format="DD-MON-YYYY")
+Outcome:
+  Message: "PEDAT is a partial date; the site records the complete date of examination."
+Source:
+  Class: "Findings"
+  Domain: "PE"
+  Variable: "PEDAT"
+  Plain_Text: "A populated PEDAT is a complete date (day, month and year known)."
+  Severity: "Error"
+  Rationale: "The completion instruction asks for the complete date of the examination,\
+    \ so a partial date (an unknown day or month) is what it rules out. Where the\
+    \ date comes from the visit date (the second quote), PEDAT is not collected and\
+    \ nothing is read. The date is read in the house convention for a collected date\
+    \ (format=\"DD-MON-YYYY\": an English month abbreviation in any letter case, an\
+    \ unknown day, month or year written with the run's unknown-part token), so UN-JAN-2020\
+    \ and a wholly unknown UN-UNK-UNKN are partial and 15-JAN-2020 is complete. A\
+    \ date written in another convention (a local-language month, another layout)\
+    \ is not read and not reported: the IG gives DD-MON-YYYY as its recommendation,\
+    \ not as a requirement."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2868"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2868"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2868"
+        Version: "1"
+      Version: "1.0"

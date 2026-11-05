@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-CDASH-5948 expect=violation domain=DM
+#note "E9b P5 2026-11-05: BRTHDAT with an unknown year (rows 2-4, a wholly unknown date included) (CDASHIG 2.1 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library standard=cdashig version=2-1
+#expectViolationCount 3
+#expectViolationAt row=2
+#expectViolationAt row=3
+#expectViolationAt row=4
+dataset DM
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col BRTHDAT type=Char
+---
+S1 | 01 | 001 | 15-JAN-1990
+S1 | 01 | 002 | 15-JAN-UNKN
+S1 | 01 | 003 | UN-UNK-UNKN
+S1 | 01 | 004 | UN-FEB-UNK
+---

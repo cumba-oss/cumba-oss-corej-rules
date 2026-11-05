@@ -153,7 +153,10 @@ class CaseFoldedNameTestCensusTest
     // 168 -> 173 (COREJ-CDASH unit, meta PLAN-corej-cdash-family phase B, 2026-11-04): the
     // upper(varname()) name tests of COREJ-CDASH-4040, 4044, 4218, 4222, 4232; re-derived from the
     // run.
-    private static final int EXPECTED_FOLDED_RULES = 173; // 121 -> 148, COREJ landing 2026-10-26:
+    // 173 -> 175 (CDASH collected dates, meta PLAN-corej-engine-cdash-dates-scenarios P5,
+    // 2026-11-05): the upper(varname()) !~ /DAT$/ name tests of COREJ-CDASH-4005 and 4043;
+    // re-derived from the run.
+    private static final int EXPECTED_FOLDED_RULES = 175; // 121 -> 148, COREJ landing 2026-10-26:
                                                           // +27, all COREJ rules (121 holds
                                                           // without COREJ, gate at cf1f77c8)
 
@@ -190,7 +193,10 @@ class CaseFoldedNameTestCensusTest
     // each of COREJ-CDASH-4040, 4044, 4218, 4222, 4232 (folded literals 299 + 394 = 693);
     // re-derived
     // from the run.
-    private static final int EXPECTED_FOLDED_SITES = 299; // 221 -> 267, COREJ landing 2026-10-26:
+    // 299 -> 301 (CDASH collected dates, meta PLAN-corej-engine-cdash-dates-scenarios P5,
+    // 2026-11-05): one site in each of COREJ-CDASH-4005, 4043 (folded literals 301 + 395 = 696);
+    // re-derived from the run.
+    private static final int EXPECTED_FOLDED_SITES = 301; // 221 -> 267, COREJ landing 2026-10-26:
                                                           // +46 sites, all in COREJ rules
 
     // 2026-10-16 (PLAN-ct-class-exemption-data-rules C9): +4 rules — FDA/PMDA-CT2001 / -CT2002
@@ -236,7 +242,10 @@ class CaseFoldedNameTestCensusTest
     // 243 -> 268 (COREJ SDTM thin-domain increment, PLAN-corej-sdtm-thin-domain-increment phase B,
     // 2026-11-04):
     // the upper(varname()) memberships of the unit's new rules; re-derived from the run.
-    private static final int EXPECTED_FOLDED_MEMBERSHIP_RULES = 268; // 64 -> 184, COREJ landing
+    // 268 -> 269 (CDASH collected dates, meta PLAN-corej-engine-cdash-dates-scenarios P5,
+    // 2026-11-05): COREJ-CDASH-4005's upper(varname()) not in upper($ig_fields); re-derived from
+    // the run.
+    private static final int EXPECTED_FOLDED_MEMBERSHIP_RULES = 269; // 64 -> 184, COREJ landing
                                                                      // 2026-10-25 (COREJ folds;
                                                                      // every literal in the fold's
                                                                      // case)
@@ -270,7 +279,10 @@ class CaseFoldedNameTestCensusTest
     // 365 -> 394 (COREJ SDTM thin-domain increment, PLAN-corej-sdtm-thin-domain-increment phase B,
     // 2026-11-04):
     // sites of the unit's new rules (folded literals 294 + 394 = 688); re-derived from the run.
-    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 394; // 160 -> 296, COREJ landing
+    // 394 -> 395 (CDASH collected dates, meta PLAN-corej-engine-cdash-dates-scenarios P5,
+    // 2026-11-05): the one site of COREJ-CDASH-4005 (folded literals 301 + 395 = 696);
+    // re-derived from the run.
+    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 395; // 160 -> 296, COREJ landing
                                                                      // 2026-10-25 (COREJ folds;
                                                                      // every literal in the fold's
                                                                      // case)

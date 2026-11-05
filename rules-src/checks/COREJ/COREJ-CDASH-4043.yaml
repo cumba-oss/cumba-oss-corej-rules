@@ -1,0 +1,58 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-4043"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a partial date collected in a single field is held\
+  \ in a field not named as a CDASH --DAT field."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    upper(varname()) !~ /DAT$/ and is_partial_date(value(), format="DD-MON-YYYY")
+Outcome:
+  Message: "This single field holds a partial date but is not the CDASH --DAT field;\
+    \ if a partial date can be collected in a single field, --DAT should be used."
+Source:
+  Domain: "ALL"
+  Variable: "every single-field collected date"
+  Plain_Text: "Where a partial date can be collected in one field, that field is the\
+    \ CDASH --DAT field."
+  Severity: "Warning"
+  Rationale: "A field whose value is a partial date in the house convention for a\
+    \ collected date (format=\"DD-MON-YYYY\", an unknown part written with the run's\
+    \ token) holds a partial date collected in a single field; every field of the\
+    \ dataset is read, and one whose name does not end in DAT is reported. A date\
+    \ in another convention is not read."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4043"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4043"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4043"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,26 @@
+#!RuleTest
+#test COREJ-CDASH-0227 expect=violation domain=DM
+#note "E9b P5 2026-11-05: BRTHDD 30 FEB, 32 JAN, AB, 30 of month 2 and 29 FEB 1991 (rows 2-6) are no day of the month of birth (CDASHIG 2.1 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library standard=cdashig version=2-1
+#expectViolationCount 5
+#expectViolationAt row=2
+#expectViolationAt row=3
+#expectViolationAt row=4
+#expectViolationAt row=5
+#expectViolationAt row=6
+dataset DM
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col BRTHYY type=Char
+col BRTHMO type=Char
+col BRTHDD type=Char
+---
+S1 | 01 | 001 | 1990 | JAN | 15
+S1 | 01 | 002 | 1990 | FEB | 30
+S1 | 01 | 003 | 1990 | JAN | 32
+S1 | 01 | 004 | 1990 | JAN | AB
+S1 | 01 | 005 | 1990 | 2 | 30
+S1 | 01 | 006 | 1991 | FEB | 29
+---

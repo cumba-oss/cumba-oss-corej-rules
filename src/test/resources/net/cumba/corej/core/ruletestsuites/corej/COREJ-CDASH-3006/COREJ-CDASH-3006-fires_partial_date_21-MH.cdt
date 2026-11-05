@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-CDASH-3006 expect=violation domain=MH
+#note "E9b P5 2026-11-05: MHDAT UN-JAN-2020, 15-UNK-2020 and a wholly unknown UN-UNK-UNKN are partial (rows 2-4); 15-JAN-2020 is complete (CDASHIG 2.1 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library standard=cdashig version=2-1
+#expectViolationCount 3
+#expectViolationAt row=2
+#expectViolationAt row=3
+#expectViolationAt row=4
+dataset MH
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col MHDAT type=Char
+---
+S1 | 01 | 001 | 15-JAN-2020
+S1 | 01 | 002 | UN-JAN-2020
+S1 | 01 | 003 | 15-UNK-2020
+S1 | 01 | 004 | UN-UNK-UNKN
+---
