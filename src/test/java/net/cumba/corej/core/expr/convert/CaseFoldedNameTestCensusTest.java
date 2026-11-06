@@ -255,7 +255,11 @@ class CaseFoldedNameTestCensusTest
     // 268 -> 269 (CDASH collected dates, meta PLAN-corej-engine-cdash-dates-scenarios P5,
     // 2026-11-05): COREJ-CDASH-4005's upper(varname()) not in upper($ig_fields); re-derived from
     // the run.
-    private static final int EXPECTED_FOLDED_MEMBERSHIP_RULES = 269; // 64 -> 184, COREJ landing
+    // 269 -> 272 (PACK L rule round R, 2026-11-06): the round's general SDTM entries (+2 rules,
+    // landing 42668eef9) and
+    // COREJ-CDASH-4254 (+1, lane Q) fold both sides of their name membership; re-derived from the
+    // run.
+    private static final int EXPECTED_FOLDED_MEMBERSHIP_RULES = 272; // 64 -> 184, COREJ landing
                                                                      // 2026-10-25 (COREJ folds;
                                                                      // every literal in the fold's
                                                                      // case)
@@ -292,7 +296,10 @@ class CaseFoldedNameTestCensusTest
     // 394 -> 395 (CDASH collected dates, meta PLAN-corej-engine-cdash-dates-scenarios P5,
     // 2026-11-05): the one site of COREJ-CDASH-4005 (folded literals 301 + 395 = 696);
     // re-derived from the run.
-    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 395; // 160 -> 296, COREJ landing
+    // 395 -> 411 (PACK L rule round R, 2026-11-06): +15 sites of the round's general SDTM entries,
+    // +1 of COREJ-CDASH-4254
+    // (folded literals 302 + 411 = 713); re-derived from the run.
+    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 411; // 160 -> 296, COREJ landing
                                                                      // 2026-10-25 (COREJ folds;
                                                                      // every literal in the fold's
                                                                      // case)

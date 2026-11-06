@@ -147,7 +147,12 @@ class JoinKeyDeclarationLintTest
     // 2026-11-04):
     // the keyed entries of the unit's new rules, each declaring its key (the violation list stayed
     // empty); re-derived from the run.
-    private static final int EXPECTED_ORDINARY = 430; // 200 -> 321, COREJ landing 2026-10-25: 121
+    // 430 -> 439 (PACK L rule round R, 2026-11-06): +5 keyed entries of the round's new SDTM
+    // entries (COREJ-SDTM-3875 RS -> TR,
+    // 3876..3879 SE), +4 of COREJ-SDTM-3707..3710 (re-hosted on BE, the sided RELSPEC key, E10-R1),
+    // each
+    // declaring its key (the violation list stayed empty); re-derived from the run.
+    private static final int EXPECTED_ORDINARY = 439; // 200 -> 321, COREJ landing 2026-10-25: 121
                                                       // COREJ keyed entries, each declares its key
 
     // 11 -> 10 on 2026-10-17 (rule round 2026-10-15-b, batch 4, owner 2026-10-16): FDA-SD1143 was

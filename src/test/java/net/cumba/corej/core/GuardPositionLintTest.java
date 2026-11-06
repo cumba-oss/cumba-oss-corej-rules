@@ -503,7 +503,13 @@ class GuardPositionLintTest
     // the run (generated/derivation/guard-position.tsv header).
     // 349 -> 361 (COREJ-CDASH unit, meta PLAN-corej-cdash-family phase B, 2026-11-04): the domain=
     // reads of the unit's cross-dataset rules (bucket (c), never flagged); re-derived from the run.
-    private static final int DOMAIN_CALL_ONLY_RULES = 361; // + cat-c +3 // round merge: + cat-a
+    // 361 -> 363 (PACK L rule round R, 2026-11-06): +2 domain= reads of the round's new SDTM
+    // entries, -4 of COREJ-SDTM-3707..3710
+    // (re-hosted on BE: their parent read is now a declared sided join, E10-R1), +4 of
+    // COREJ-CDASH-0801 /
+    // 0823 / 0857 / 1015 (read_value(RFICDAT, domain="DM"), E9b-R1); bucket (c); re-derived from
+    // the run.
+    private static final int DOMAIN_CALL_ONLY_RULES = 363; // + cat-c +3 // round merge: + cat-a
                                                            // CG0407, send-obs
                                                            // SEND-0155, edits-sdtm FDA-SD1143
 
@@ -1248,7 +1254,10 @@ class GuardPositionLintTest
         // 93 -> 97 on 2026-11-04 (meta PLAN-corej-cdash-family phase B, the COREJ-CDASH unit):
         // naive-reading leaves of the unit's new rules, all excluded by the reads-elsewhere clause
         // (kept stays 12); measured from the run.
-        assertEquals(97, naive, "the naive reading's leaf count moved");
+        // 97 -> 99 (PACK L rule round R, 2026-11-06): naive-reading leaves of the round's new SDTM
+        // entries, all excluded
+        // by the reads-elsewhere clause (kept stays 12); measured from the run.
+        assertEquals(99, naive, "the naive reading's leaf count moved");
 
         Set<String> spurious = new TreeSet<>(naiveDefects);
         spurious.removeAll(EXPECTED_DEFECTS.keySet());

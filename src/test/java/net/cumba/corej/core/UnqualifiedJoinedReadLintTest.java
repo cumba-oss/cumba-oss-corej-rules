@@ -191,7 +191,12 @@ class UnqualifiedJoinedReadLintTest
     // phase B, 2026-11-04):
     // the joined (rule, package) pairs of the unit's new rules, none reading a bare joined column
     // (FLAGS stay 0); re-derived from the run.
-    private static final Map<String, Integer> EXPECTED_REACH = Map.of("ADaM", 251, "SDTM", 751,
+    // SDTM 751 -> 766 (PACK L rule round R, 2026-11-06): +11 joined (rule, package) pairs of the
+    // round's new SDTM entries, +4 of
+    // COREJ-SDTM-3707..3710 re-hosted on BE (E10-R1), none reading a bare joined column; re-derived
+    // from
+    // the run.
+    private static final Map<String, Integer> EXPECTED_REACH = Map.of("ADaM", 251, "SDTM", 766,
             "SEND", 325);
 
     // SEND 6 -> 9 -> 6 on 2026-09-30 (PLAN-rprfdy-offset-tp-join). Phase 4 gave CDISC-SEND-0401/
