@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SEND-3921 expect=violation domain=GV
+#note "PACK L lane SUBIG 2026-11-06: the SENDIG-GENETOX 1.0 leg, on GVORRESU; Kilogram, the CT synonym of kg; mg/dL a term (CT fixture)"
+#library standard=sendig-genetox version=1-0
+#runLevel Info
+#library codelist-terms UNIT kg mg/dL g
+#library codelist-term-synonyms UNIT kg Kilogram
+#library codelist-term-synonyms UNIT g Gram g
+#expectViolationCount 1
+dataset GV class=FINDINGS
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col GVSEQ    type=Num
+col GVORRESU type=Char
+---
+S1 | GV | D-1 | 1 | Kilogram
+S1 | GV | D-1 | 2 | mg/dL
+---

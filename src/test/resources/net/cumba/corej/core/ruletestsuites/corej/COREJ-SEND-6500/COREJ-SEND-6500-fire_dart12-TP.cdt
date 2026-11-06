@@ -1,0 +1,25 @@
+#!RuleTest
+#test COREJ-SEND-6500 expect=violation domain=TP
+#note "PACK L lane SUBIG 2026-11-06: the SENDIG-DART 1.2 leg; path EFD, phase GESTATION: stages 3 and 4 carry RPRFDY 0 and 1 -> both records reported; PREMATING / MATING are other phases; path POST has its own GESTATION (1), not compared with EFD"
+#library standard=sendig-dart version=1-2
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=3
+#expectViolationAt row=4
+dataset TP class="TRIAL DESIGN" label="Trial Paths"
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col RPATHCD  type=Char
+col RPATH    type=Char
+col TPSTGORD type=Num
+col RSTGCD   type=Char
+col RSTAGE   type=Char
+col RPHASE   type=Char
+col RPRFDY   type=Num
+---
+S1 | TP | EFD | EMBRYO-FETAL DEVELOPMENT | 1 | PREMATING | PREMATING | PREMATING | 1
+S1 | TP | EFD | EMBRYO-FETAL DEVELOPMENT | 2 | MATING | MATING | MATING | 1
+S1 | TP | EFD | EMBRYO-FETAL DEVELOPMENT | 3 | GEST1 | EARLY GESTATION | GESTATION | 0
+S1 | TP | EFD | EMBRYO-FETAL DEVELOPMENT | 4 | GEST2 | LATE GESTATION | GESTATION | 1
+S1 | TP | POST | POSTNATAL | 1 | GEST | GESTATION | GESTATION | 1
+---

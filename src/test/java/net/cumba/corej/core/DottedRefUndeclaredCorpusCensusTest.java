@@ -67,7 +67,10 @@ class DottedRefUndeclaredCorpusCensusTest
     // / 2-3.
     // 52 -> 54, meta PLAN-family-sheet-coverage U6 (FD16 legs): + rules-corej-adamig-1-0 / 1-1,
     // the ADaMIG 1.0 / 1.1 legs of the COREJ-ADAM rules the removed CDISC-AD97xx mints carried.
-    private static final int PACKAGE_COUNT = 54;
+    // 54 -> 57, PACK L lane SUBIG (owner re-ruling of Q162): + rules-corej-sendig-dart-1-1 /
+    // -dart-1-2
+    // / -genetox-1-0, the COREJ-SEND sub-IG legs.
+    private static final int PACKAGE_COUNT = 57;
 
     /**
      * Floor of rule checks the observer must see over the whole corpus — one per loaded rule;

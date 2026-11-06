@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SEND-2134 expect=violation domain=LB
+#note "PACK L lane SUBIG 2026-11-06: the SENDIG-DART 1.1 leg; row 2 lower 15 above upper 1; row 3 not numeric"
+#library-ref standard=sendig version=dart-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset LB
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col POOLID   type=Char
+col LBORNRLO type=Char
+col LBORNRHI type=Char
+---
+ABC | LB | ABC-001-001 |  | 1 | 15
+ABC | LB | ABC-001-001 |  | 15 | 1
+ABC | LB | ABC-001-001 |  | <1 | 5
+---

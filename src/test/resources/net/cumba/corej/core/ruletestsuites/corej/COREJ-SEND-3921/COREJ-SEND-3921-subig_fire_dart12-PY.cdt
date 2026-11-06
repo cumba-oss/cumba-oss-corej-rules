@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SEND-3921 expect=violation domain=PY
+#note "PACK L lane SUBIG 2026-11-06: the SENDIG-DART 1.2 leg, on PYORRESU; Kilogram, the CT synonym of kg; mg/dL a term (CT fixture)"
+#library standard=sendig-dart version=1-2
+#runLevel Info
+#library codelist-terms UNIT kg mg/dL g
+#library codelist-term-synonyms UNIT kg Kilogram
+#library codelist-term-synonyms UNIT g Gram g
+#expectViolationCount 1
+dataset PY class=FINDINGS
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col PYSEQ    type=Num
+col PYORRESU type=Char
+---
+S1 | PY | D-1 | 1 | Kilogram
+S1 | PY | D-1 | 2 | mg/dL
+---
