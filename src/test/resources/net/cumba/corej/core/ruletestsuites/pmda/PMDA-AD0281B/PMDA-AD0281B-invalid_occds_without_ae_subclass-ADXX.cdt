@@ -1,0 +1,16 @@
+#!RuleTest
+#test PMDA-AD0281B expect=violation domain=ADXX
+#note "Sheet row AD0281B names OCCDS, ADAE, MDOCCDS: an occurrence dataset with no ADVERSE EVENT subclass (none declared, and no AETERM / AEDECOD to detect one) is in scope since the B rule dropped its Scope.Subclasses (it had inherited the base row's ADAE-only reading; the CDISC rules of the same intent scope every occurrence structure too). Skipped before the fix. KEY=AESEV (2nd arg), DEPENDENT=AESEVN (1st arg): key MILD carries {1,2} -> rows 1,3 fire; key MODERATE is single-valued. Record granularity -> 2 violations."
+#library standard=adamig version=1-3
+#expectViolationCount 2
+#expectViolationAt row=1 USUBJID=01-701-1015 AESEV=MILD AESEVN=1
+#expectViolationAt row=3 USUBJID=01-701-1034 AESEV=MILD AESEVN=2
+dataset ADXX structure=OCCDS
+col STUDYID type=Char
+col USUBJID type=Char
+col AESEV   type=Char
+col AESEVN  type=Num
+---
+CDISCPILOT01 | 01-701-1015 | MILD     | 1
+CDISCPILOT01 | 01-701-1023 | MODERATE | 1
+CDISCPILOT01 | 01-701-1034 | MILD     | 2
