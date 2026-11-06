@@ -35,12 +35,12 @@ import java.util.Set;
  * filename and {@code Core.Id} both use the dot.</li>
  * <li>⭐ <b>{@code Core.Status} is deliberately NOT consulted.</b> It disagrees with the {@code
  * DRAFT-} id prefix on <b>three</b> rules (plan §3.1 finding {@code P0-F3}): {@code DRAFT-110004}
- * is {@code Status: "Published"}, while {@code CDISC-AD0898} and {@code PMDA-AD0304} are
+ * is {@code Status: "Published"}, while {@code CDISC-AD0898} and {@code PMDA-AD0304} were
  * {@code Status: "Draft"} in sheet-bearing families <em>and both carry a verbatim {@code
- * Source}</em>. The ruled figure is <b>31</b> DRAFT rules, which is the id-prefix count (the
- * {@code Core.Status} count is 32) — so the <b>prefix is the key</b>. Classifying on status would
- * strip two rules with real sheet rows of their obligations and hand one draft an obligation it
- * cannot meet.</li>
+ * Source}</em> (both {@code Published} since the PACK L rule round, 2026-11-05). The ruled figure
+ * is <b>31</b> DRAFT rules, which is the id-prefix count (the {@code Core.Status} count is 32) — so
+ * the <b>prefix is the key</b>. Classifying on status would strip two rules with real sheet rows of
+ * their obligations and hand one draft an obligation it cannot meet.</li>
  * </ol>
  */
 public enum SourceProposedCase

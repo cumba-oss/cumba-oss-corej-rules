@@ -2,28 +2,11 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 Core:
   Id: "PMDA-AD0304"
-  Status: "Draft"
+  Status: "Published"
   Version: "1"
-Description: "Raise an error when SMQzzNAM is present for a given zz index while SMQzzCD\
-  \ or SMQzzSC is not present. (Draft: this asymmetric check does not yet cover violations\
-  \ anchored on SMQzzCD or SMQzzSC being present without a sibling, or the requirement\
-  \ that all three SMQzz variables be populated, not just present.)"
-Executability: "Partially Executable"
-ExecutabilityHint:
-  Category: "partially executable"
-  Detail: "The PMDA requirement is a grouped all-or-none 'present AND populated' test\
-    \ over the three-member SMQzz sibling set the sheet names (SMQzzNAM, SMQzzCD,\
-    \ SMQzzSC) for each zz index. No single engine operator expresses symmetric all-or-none\
-    \ group existence combined with value-population over a wildcard-indexed family.\
-    \ The authored Check only anchors on SMQzzNAM presence with either sibling absent\
-    \ (via the wildcards zz expansion), so it (1) misses violations anchored on SMQzzCD\
-    \ or SMQzzSC, and (2) does not test the 'populated' (variable_value non-missing)\
-    \ component. The SMQzzSCN companion is deliberately OUT of scope: the sheet names\
-    \ three variables, and the SMQzzSC/SMQzzSCN pairing is PMDA-AD1012A's job. The\
-    \ complete requirement is effectively covered by the shipping pairwise decomposition\
-    \ CDISC-AD0304/0306/0307/0308/0309 (SMQzzNAM/SMQzzCD/SMQzzSC populated-vs-empty\
-    \ pairs); a faithful single-rule form needs a grouped-existence operator the engine\
-    \ does not expose. Left Draft pending that capability or an agreed pairwise decomposition."
+Description: "Raise an error when, for a given zz index, at least one of SMQzzNAM,\
+  \ SMQzzCD and SMQzzSC is populated and at least one of them is not."
+Executability: "Fully Executable"
 Scope:
   Data_Structures:
     Include:
@@ -33,11 +16,15 @@ Scope:
     - "ADVERSE EVENT"
 Check:
   expression: >-
-    var_exists("SMQzzNAM") and (not var_exists("SMQzzCD") or not var_exists("SMQzzSC"))
+    (not empty(SMQzzNAM) or not empty(SMQzzCD) or not empty(SMQzzSC)) and (empty(SMQzzNAM) or
+    empty(SMQzzCD) or empty(SMQzzSC))
 Outcome:
-  Message: "SMQzzNAM is present for this zz index, but SMQzzCD or SMQzzSC is not present."
+  Message: "Only some of SMQzzNAM, SMQzzCD and SMQzzSC are populated for this zz index;\
+    \ if any of them is populated, all three must be populated."
   Output_Variables:
-  - "variable_name"
+  - "SMQzzNAM"
+  - "SMQzzCD"
+  - "SMQzzSC"
 wildcards:
   zz:
     min: 1
