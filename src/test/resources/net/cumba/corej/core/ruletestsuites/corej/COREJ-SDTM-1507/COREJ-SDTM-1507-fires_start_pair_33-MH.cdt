@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-1507 expect=violation domain=MH
+#note "PACK L round R lane T 2026-11-06 (review-1 M3): MH has no start-pair entry (COREJ-SDTM-0160 is its end pair only), so the start arm judges MH at SDTMIG 3.3; row 1 has MHSTTPT without MHSTRTPT and fires; pin derived from the Check and the IG before the run"
+#library-ref standard=sdtmig version=3-3
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset MH class="EVENTS" label="Medical History"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col MHSEQ type=Num
+col MHTERM type=Char
+col MHSTRTPT type=Char
+col MHSTTPT type=Char
+col MHENRTPT type=Char
+col MHENTPT type=Char
+---
+S1 | MH | S1-01 | 1 | ASTHMA |  | SCREENING |  | 
+S1 | MH | S1-01 | 2 | ASTHMA | BEFORE | SCREENING |  | 
+---

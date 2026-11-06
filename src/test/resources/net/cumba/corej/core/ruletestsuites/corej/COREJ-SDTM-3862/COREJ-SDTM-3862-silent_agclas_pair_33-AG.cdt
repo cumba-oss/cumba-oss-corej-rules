@@ -1,0 +1,28 @@
+#!RuleTest
+#test COREJ-SDTM-3862 expect=noViolation domain=AG
+#note "PACK L round R lane T 2026-11-06 (review-1 M3): AGCLAS is the pair COREJ-SDTM-1085 reports (TH-D5): MULTIPLE with no SUPPAG record for S1-002 is not reported here; pin derived from the Check and the IG before the run"
+#library-ref standard=sdtmig version=3-3
+#expectViolationCount 0
+dataset AG class="INTERVENTIONS" label="Procedure Agents"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AGSEQ type=Num
+col AGTRT type=Char
+col AGCLAS type=Char
+---
+S1 | AG | S1-001 | 1 | ASPIRIN | MULTIPLE
+S1 | AG | S1-002 | 1 | ASPIRIN | MULTIPLE
+---
+dataset SUPPAG label="Supplemental Qualifiers for AG"
+col STUDYID type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col IDVAR type=Char
+col IDVARVAL type=Char
+col QNAM type=Char
+col QLABEL type=Char
+col QVAL type=Char
+---
+S1 | AG | S1-001 | AGSEQ | 1 | AGXX1 | Value 1 | A
+---

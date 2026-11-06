@@ -15,12 +15,6 @@ Scope:
     - "INTERVENTIONS"
     - "EVENTS"
     - "FINDINGS"
-  Domains:
-    Exclude:
-    - "AG"
-    - "CM"
-    - "OE"
-    - "SU"
 Requirements:
   Variables:
     All:
@@ -31,14 +25,18 @@ Bindings:
 Check:
   expression: >-
     var_type() == "Char" and value() == "MULTIPLE" and var_role("LIBRARY") in ["Grouping Qualifier",
-    "Record Qualifier", "Synonym Qualifier", "Variable Qualifier"] and USUBJID not in $supp_subjects
+    "Record Qualifier", "Synonym Qualifier", "Variable Qualifier"] and not (upper(ds_domain()) ==
+    "CM" and upper(varname()) in ["CMCLAS", "CMCLASCD"]) and not (upper(ds_domain()) == "AG" and
+    upper(varname()) in ["AGCLAS", "AGCLASCD"]) and not (upper(ds_domain()) == "SU" and
+    upper(varname()) == "SUCLAS") and not (upper(ds_domain()) == "OE" and upper(varname()) ==
+    "OEDIR") and USUBJID not in $supp_subjects
 Outcome:
   Message: "This qualifier is 'MULTIPLE' but the subject has no SUPP-- record to hold\
     \ the individual values; when a qualifier has multiple values, the value 'MULTIPLE'\
     \ is used and the individual responses should be stored in SUPP--."
 Source:
   Class: "INTERVENTIONS, EVENTS, FINDINGS"
-  Domain: "ALL except AG, CM, OE, SU"
+  Domain: "ALL"
   Variable: "every non-result qualifier variable of the dataset"
   Plain_Text: "Where a non-result qualifier variable is \"MULTIPLE\" because several\
     \ values exist, the individual values are stored in the domain's SUPP-- dataset."
@@ -53,21 +51,21 @@ Source:
     \ through any IDVAR, so the rule fires only when the subject has no record in\
     \ the domain's SUPP-- dataset at all; with no such dataset the binding is the\
     \ empty set and the rule reports (R-4.28 (c)), so no SUPP-- dataset is required.\
-    \ The four domains with a per-domain entry are excluded (TH-D5): CM 0387 (CMCLAS\
-    \ / CMCLASCD), AG 1085, SU 0912, OE 2878 (OEDIR). Library-only, as 0023: a Library-free\
-    \ run skips. Roles: the qualifier under the cursor the SUBJECT (no column gated);\
-    \ USUBJID a KEY (2-2)."
+    \ The (dataset, variable) pairs a per-domain entry already reports are excluded\
+    \ in the Check, not their whole domains, so one run never reports the cell twice\
+    \ and every other qualifier of those domains is still read (TH-D5; the dataset-\
+    \ and variable-qualified exclusion of COREJ-SDTM-3863): CM CMCLAS, CMCLASCD (0387),\
+    \ AG AGCLAS, AGCLASCD (1085), SU SUCLAS (0912), OE OEDIR (2878); CMROUTE, CMDOSFRM,\
+    \ SUCLASCD, AGROUTE, OELOC and the rest are judged here. 1085 and 2878 bind SDTMIG\
+    \ 3.3 and 3.4 only, and an AG or OE column still has a Library role at SDTMIG\
+    \ 3.2 (measured: AGROUTE MULTIPLE in a 3.2 AG fires), so the entry is split by\
+    \ version (the COREJ-SDTM-2276 / 2296 precedent): this entry keeps SDTMIG 3.3\
+    \ / 3.4 with the four pair groups, COREJ-SDTM-3895 takes SDTMIG 3.2 with the CM\
+    \ and SU pairs only. Library-only, as 0023: a Library-free run skips. Roles: the\
+    \ qualifier under the cursor the SUBJECT (no column gated); USUBJID a KEY (2-2)."
 Standards:
 - Organization: "COREJ"
   Standards:
-  - Name: "SDTMIG"
-    Version: "3.2"
-    References:
-    - Origin: "COREJ Conformance Rules"
-      Rule_Identifier:
-        Id: "COREJ-SDTM-3862"
-        Version: "1"
-      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
     References:

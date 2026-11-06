@@ -1,0 +1,28 @@
+#!RuleTest
+#test COREJ-SDTM-3862 expect=noViolation domain=CM
+#note "PACK L round R lane T 2026-11-06 (review-1 M3): CMCLAS is the pair COREJ-SDTM-0387 reports (TH-D5): MULTIPLE with no SUPPCM record for S1-002 is not reported here; pin derived from the Check and the IG before the run"
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 0
+dataset CM class="INTERVENTIONS" label="Concomitant/Prior Medications"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CMSEQ type=Num
+col CMTRT type=Char
+col CMCLAS type=Char
+---
+S1 | CM | S1-001 | 1 | ASPIRIN | MULTIPLE
+S1 | CM | S1-002 | 1 | ASPIRIN | MULTIPLE
+---
+dataset SUPPCM label="Supplemental Qualifiers for CM"
+col STUDYID type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col IDVAR type=Char
+col IDVARVAL type=Char
+col QNAM type=Char
+col QLABEL type=Char
+col QVAL type=Char
+---
+S1 | CM | S1-001 | CMSEQ | 1 | CMXX1 | Value 1 | A
+---

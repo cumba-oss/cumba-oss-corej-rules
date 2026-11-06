@@ -1,0 +1,82 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3893"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --TPTNUM is populated and --TPT is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "INTERVENTIONS"
+    - "EVENTS"
+    - "FINDINGS"
+  Domains:
+    Exclude:
+    - "EC"
+    - "EG"
+    - "EX"
+    - "MB"
+    - "MO"
+    - "MS"
+    - "PC"
+    - "PR"
+    - "QS"
+    - "SR"
+    - "VS"
+Requirements:
+  Variables:
+    All:
+    - "--TPTNUM"
+Check:
+  expression: >-
+    not empty(--TPTNUM) and empty(--TPT)
+Outcome:
+  Message: "--TPTNUM is populated but --TPT is empty; --TPTNUM is the numeric version\
+    \ of the planned time point, so a time-point number needs its time-point name."
+  Message_Folded: "--TPT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: --TPTNUM is populated but\
+    \ --TPT is empty; --TPTNUM is the numeric version of the planned time point, so\
+    \ a time-point number needs its time-point name."
+Source:
+  Class: "INTERVENTIONS, EVENTS, FINDINGS"
+  Domain: "ALL except EC, EG, EX, MB, MO, MS, PC, PR, QS, SR, VS"
+  Variable: "--TPT"
+  Plain_Text: "Where --TPTNUM is populated, --TPT is populated."
+  Severity: "Error"
+  Rationale: "Every --TPTNUM cell defines the variable as the numeric version of the\
+    \ planned time point that --TPT holds (A6-R15: \"Numerical version of --TPT\"\
+    \ and \"Numeric version of planned time point used in sorting\" say the same),\
+    \ and the SDTM model's --TPTNUM row defines it so for every general-observation\
+    \ class (SDTM v1.7 p. 10:40; the model is an authority, owner 2026-11-02): a number\
+    \ with no time point is the numeric version of nothing. Only this direction is\
+    \ stated generally; a --TPT without its number is not reported here (the per-domain\
+    \ §4.4.10 entries carry that converse), and no co-population entry is funded (§\
+    4.4.10 does not state one generally). COREJ-SDTM-2263 / 2264 compare the two where\
+    \ both are populated. The per-domain entries carrying this Check keep their own\
+    \ rules and are related, not retired; the domains of those binding SDTMIG 3.2\
+    \ are excluded here (TH-D5): EC 0572, EG 0866, EX 0492, MB 2733, MO 3154, MS 3437,\
+    \ PC 2688, PR 1025, QS 3029, SR 3041, VS 0647. The other fourteen (BS 2658, CP\
+    \ 3281, CV 2879, FT 3048, GF 2731, IS 2732, MK 2880, ML 3155, NV 2881, OE 2882,\
+    \ RE 2883, RP 3049, RS 2534, UR 3050) bind SDTMIG 3.3 / 3.4 or 3.4 only, so those\
+    \ datasets are judged here: the 3.2 RS, IS and RP tables carry no --TPTNUM, but\
+    \ Additional Timing variables can be added to a standard domain model based on\
+    \ the general observation classes (§4.1.1.3, p. 25:12–14; §2.5, p. 15:8–9), so\
+    \ a 3.2 RS with RSTPTNUM is reached. Domains.Exclude holds at every version an\
+    \ entry binds, and the per-domain entries bind different versions, so the entry\
+    \ is split by version (review-1 M3; the COREJ-SDTM-2276 / 2296 precedent): SDTMIG\
+    \ 3.4 COREJ-SDTM-3851, 3.3 COREJ-SDTM-3892, 3.2 COREJ-SDTM-3893, each excluding\
+    \ exactly the domains whose per-domain entry binds its version. Roles: --TPT the\
+    \ SUBJECT, read ungated with Message folded (2-1); --TPTNUM the TRIGGER, gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3893"
+        Version: "1"
+      Version: "1.0"
