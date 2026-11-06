@@ -509,7 +509,10 @@ class GuardPositionLintTest
     // COREJ-CDASH-0801 /
     // 0823 / 0857 / 1015 (read_value(RFICDAT, domain="DM"), E9b-R1); bucket (c); re-derived from
     // the run.
-    private static final int DOMAIN_CALL_ONLY_RULES = 363; // + cat-c +3 // round merge: + cat-a
+    // 363 -> 364 (PACK L rule round R close-review M3, 2026-11-06): COREJ-SDTM-3895 (3862's 3.2
+    // leg) reads SUPP-- through distinct(...,
+    // domain="SUPP--"); bucket (c); re-derived from the run.
+    private static final int DOMAIN_CALL_ONLY_RULES = 364; // + cat-c +3 // round merge: + cat-a
                                                            // CG0407, send-obs
                                                            // SEND-0155, edits-sdtm FDA-SD1143
 

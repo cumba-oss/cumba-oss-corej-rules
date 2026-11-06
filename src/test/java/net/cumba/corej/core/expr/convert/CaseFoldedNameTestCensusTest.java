@@ -259,7 +259,10 @@ class CaseFoldedNameTestCensusTest
     // landing 42668eef9) and
     // COREJ-CDASH-4254 (+1, lane Q) fold both sides of their name membership; re-derived from the
     // run.
-    private static final int EXPECTED_FOLDED_MEMBERSHIP_RULES = 272; // 64 -> 184, COREJ landing
+    // 272 -> 274 (PACK L rule round R close-review M3, 2026-11-06): COREJ-SDTM-3862 and its 3.2 leg
+    // 3895 fold both sides of their
+    // (dataset, variable) exclusion pairs; re-derived from the run.
+    private static final int EXPECTED_FOLDED_MEMBERSHIP_RULES = 274; // 64 -> 184, COREJ landing
                                                                      // 2026-10-25 (COREJ folds;
                                                                      // every literal in the fold's
                                                                      // case)
@@ -299,7 +302,10 @@ class CaseFoldedNameTestCensusTest
     // 395 -> 411 (PACK L rule round R, 2026-11-06): +15 sites of the round's general SDTM entries,
     // +1 of COREJ-CDASH-4254
     // (folded literals 302 + 411 = 713); re-derived from the run.
-    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 411; // 160 -> 296, COREJ landing
+    // 411 -> 417 (PACK L rule round R close-review M3, 2026-11-06): the exclusion-pair sites of
+    // 3862 / 3895 (folded literals 302 + 417 = 719);
+    // re-derived from the run.
+    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 417; // 160 -> 296, COREJ landing
                                                                      // 2026-10-25 (COREJ folds;
                                                                      // every literal in the fold's
                                                                      // case)
