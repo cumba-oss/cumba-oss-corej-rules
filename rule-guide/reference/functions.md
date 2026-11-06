@@ -1958,19 +1958,24 @@ what it is for — `X not in $set`, `X in $set`, `tuple(A, B) not in $pairs`, `c
 | `keep_missings` | boolean | no | Whether a row with a missing group key stays in its group (default `true`: the blank key forms its own group). Requires `group=` |
 
 **What is a value.** Every value of the kept rows is a member, as in a tuple (rulings register
-`SVY OQ7`): a present cell contributes its **text** — a numeric cell renders as it does in a report
-(`2`, never `2.0`) and the probe side compares as `==` does, so a numeric `VISITNUM` meets the text
-member `2` — a blank cell is the member `""`, and a **missing cell is that missing** (not `""`, not
-`"."`, not `0`). The set of `[S1, "", missing]` is `[S1, "", missing]`, so a blank probe is in it
+`SVY OQ7`): a present character cell contributes its **text**, a present numeric cell its **exact
+number** — shown as it is in a report (`2`, never `2.0`), compared by its value: a numeric probe
+is `in` the set exactly where `==` holds for some member (`0.0` is not in a set holding
+`0.00000000000005`, which prints as `0`), and two numbers that print alike (`4.9999999999994` and
+`5`) are two members — a blank cell is the member `""`, and a **missing cell is that missing** (not
+`""`, not `"."`, not `0`). The set of `[S1, "", missing]` is `[S1, "", missing]`, so a blank probe is in it
 and so is a missing one (membership is equality). An **absent target column** is a constant column
 of its type's default: its set is `[""]`, or `[missing]` for a column the rule expects numeric
 (`count(distinct(ABSENT))` is `1`). ⭐ A rule whose authority counts **values** says that a blank is
 none: `distinct(EPOCH, filter=(not empty(EPOCH)))` — the engine never decides it. A **tuple** keeps
 the same members per component, an absent column as its type's default (`""`; the missing for a
 column the rule expects numeric), and an `IDVARVAL` component as its SUPP-- / RELREC join token
-(`" 1"`, `"01"`, `"1.0"` and `"+1"` are the token `1`), so a `tuple(USUBJID, AESEQ)` probe meets it.
-`distinct(X)` and `distinct([X])` answer the same values. Two tuples are equal component by
-component, never by their printed form.
+(`" 1"`, `"01"`, `"1.0"` and `"+1"` are the token `1`) — a **text**. Two tuples are equal component
+by component, never by their printed form: a text component equals the same text, a numeric one the
+same number exactly (`-0` and `0` are one), and a number never equals a text. So a numeric key read
+against `IDVARVAL` states its conversion: `tuple(USUBJID, str(AESEQ))` meets the token `1`, while
+`tuple(USUBJID, AESEQ)` meets no SUPP-- record at all. `distinct(X)` and `distinct([X])` answer the
+same values.
 
 **Example — a value set across datasets**
 
@@ -2487,6 +2492,11 @@ Builds a composite key from two to six columns, for whole-tuple membership
 | `columns` | list of columns (absorbs the remaining arguments) | no | The columns forming the composite key |
 
 Positional arguments only: a named argument (`tuple(A, B, c1=C)`) fails to load (*"'tuple' takes positional arguments only — a named argument (c1=) cannot address a collector's elements …"*).
+
+Each component keeps its type: a character column is its text, a numeric column its exact number. A
+numeric key compared with a character one (a `--SEQ` against the SUPP-- / RELREC `IDVARVAL`) is
+converted where it is read — `tuple(USUBJID, str(AESEQ)) not in distinct([USUBJID, IDVARVAL],
+domain="SUPP--", …)` — since a number never equals a text.
 
 **Example**
 

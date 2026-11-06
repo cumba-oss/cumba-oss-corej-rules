@@ -25,7 +25,7 @@ Bindings:
     \ \"AE\" and IDVAR == \"AESEQ\"))"
 Check:
   expression: >-
-    AECONTRT == "Y" and tuple(USUBJID, AESEQ) not in $relrec_ae_keys
+    AECONTRT == "Y" and tuple(USUBJID, str(AESEQ)) not in $relrec_ae_keys
 Outcome:
   Message: "AECONTRT is 'Y' but no RELREC record links this AE record to the treatment\
     \ given; when the non-study treatment is collected it should be represented in\
@@ -50,7 +50,9 @@ Source:
     \ AE-scoped binding, so the limit is stated and the rung lowered rather than the\
     \ shape changed. A missing RELREC dataset leaves every flagged record unlinked,\
     \ which is the finding (Assumption 6a: linked with RELREC), so the rule does not\
-    \ require RELREC."
+    \ require RELREC. The key AESEQ is numeric and IDVARVAL character, so the probe\
+    \ converts it with str(AESEQ): a tuple compares its components by type and exact\
+    \ value."
 Standards:
 - Organization: "COREJ"
   Standards:

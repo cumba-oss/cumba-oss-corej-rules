@@ -27,7 +27,7 @@ Bindings:
     \ \"AE\" and IDVAR == \"AESEQ\" and QNAM == \"AESOSP\"))"
 Check:
   expression: >-
-    AESMIE != "Y" and tuple(USUBJID, AESEQ) in $suppae_aesosp_keys
+    AESMIE != "Y" and tuple(USUBJID, str(AESEQ)) in $suppae_aesosp_keys
 Outcome:
   Message: "A SUPPAE record with QNAM 'AESOSP' describes an Other Medically Important\
     \ Serious Adverse Event for this record, but AESMIE is not 'Y'; the AESOSP description\
@@ -48,7 +48,9 @@ Source:
     \ of Q109 (b) / Q88 / Q91 D1, AESMIE is the rule's SUBJECT, verdict 2-1 (ruling\
     \ OQ-3 (a), 2026-10-25). Its leaf is !=, which the fold cannot reach, so the AESMIE\
     \ gate stays and the guarded Sensitivity: Dataset sister COREJ-SDTM-1545 reports,\
-    \ once per dataset, AESOSP records pointing at an AE that has no AESMIE column."
+    \ once per dataset, AESOSP records pointing at an AE that has no AESMIE column.\
+    \ The key AESEQ is numeric and IDVARVAL character, so the probe converts it with\
+    \ str(AESEQ): a tuple compares its components by type and exact value."
 Standards:
 - Organization: "COREJ"
   Standards:

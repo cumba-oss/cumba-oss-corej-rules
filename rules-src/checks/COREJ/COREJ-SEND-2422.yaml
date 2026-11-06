@@ -26,7 +26,7 @@ Bindings:
     \ == \"MI\" and IDVAR == \"MISEQ\" and QNAM == \"MIRESMOD\"))"
 Check:
   expression: >-
-    not empty(MISEV) and tuple(USUBJID, MISEQ, MISEV) in $suppmi_resmod_vals
+    not empty(MISEV) and tuple(USUBJID, str(MISEQ), MISEV) in $suppmi_resmod_vals
 Outcome:
   Message: "The MIRESMOD qualifier of this record repeats its MISEV; modifiers captured\
     \ in other variables (e.g. SEV, DISTR, CHRON) should not be repeated in MIRESMOD."
@@ -42,7 +42,9 @@ Source:
     \ the sibling entries read the other modifier variables). Only a whole QVAL equal,\
     \ character for character, to MISEV is seen: a modifier repeated inside a semicolon\
     \ list, or in another case, is not (under-reporting); IDVAR other than MISEQ is\
-    \ not resolved. No 3.0 leg (CARRY-ABSENT-AT-3.0)."
+    \ not resolved. No 3.0 leg (CARRY-ABSENT-AT-3.0). The key MISEQ is numeric and\
+    \ IDVARVAL character, so the probe converts it with str(MISEQ): a tuple compares\
+    \ its components by type and exact value."
 Standards:
 - Organization: "COREJ"
   Standards:

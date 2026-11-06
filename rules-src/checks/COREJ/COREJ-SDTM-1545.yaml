@@ -29,7 +29,7 @@ Bindings:
     \ \"AE\" and IDVAR == \"AESEQ\" and QNAM == \"AESOSP\"))"
 Check:
   expression: >-
-    tuple(USUBJID, AESEQ) in $suppae_aesosp_keys
+    tuple(USUBJID, str(AESEQ)) in $suppae_aesosp_keys
 Outcome:
   Message: "A SUPPAE record with QNAM 'AESOSP' describes an Other Medically Important\
     \ Serious Adverse Event for a record of AE, but AE has no AESMIE column; the AESOSP\
@@ -53,7 +53,9 @@ Source:
     \ decides and this rule cannot fire (Variables.None). The shape is COREJ-SDTM-1122's\
     \ (the sister of 0068). As the parent, it reads IDVAR == \"AESEQ\" only and skips\
     \ when SUPPAE is absent (S3). Roles: AESMIE the SUBJECT whose absence is the finding\
-    \ (Variables.None); USUBJID and AESEQ the KEYS, gated (Req)."
+    \ (Variables.None); USUBJID and AESEQ the KEYS, gated (Req). The key AESEQ is\
+    \ numeric and IDVARVAL character, so the probe converts it with str(AESEQ): a\
+    \ tuple compares its components by type and exact value."
 Standards:
 - Organization: "COREJ"
   Standards:
