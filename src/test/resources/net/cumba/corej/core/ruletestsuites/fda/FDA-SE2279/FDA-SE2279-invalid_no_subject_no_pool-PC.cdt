@@ -1,0 +1,19 @@
+#!RuleTest
+#test FDA-SE2279 expect=violation domain=PC
+#note "A pinned reporter (PACK L corpus fold confirmation look LOW-3, measured 2026-11-06): two records carrying neither USUBJID nor POOLID (already wrong under the SEND rule that one of them is populated) share PCTPTREF DOSE 1 with nominal days 1 and 8. The group key [USUBJID, POOLID, PCTPTREF] keeps missing members, so the two records form one group and both are reported. CDISC-SEND-0325 behaves the same way and its authority text (PCTPTREF must unambiguously identify a unique dose) names no grouping that would exclude them; FDA-SE2279 is kept equal to it."
+#library standard=sendig version=3-1-1
+#expectViolationCount 2
+#expectViolationAt row=1 PCTPTREF="DOSE 1" PCNOMDY=1
+#expectViolationAt row=2 PCTPTREF="DOSE 1" PCNOMDY=8
+dataset PC class=FINDINGS
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col POOLID   type=Char
+col PCSEQ    type=Num
+col PCTESTCD type=Char
+col PCNOMDY  type=Num
+col PCTPTREF type=Char
+---
+S1 | PC |  |  | 1 | DRUGX | 1 | DOSE 1
+S1 | PC |  |  | 2 | DRUGX | 8 | DOSE 1
