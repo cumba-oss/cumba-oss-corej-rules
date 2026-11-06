@@ -1,0 +1,69 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-5960"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a parent-domain field in an Associated Persons\
+  \ dataset does not carry the parent domain's CDASHIG name, or carries it with the\
+  \ prefix 'AP'."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "AP--"
+Bindings:
+- name: "$ig_fields"
+  expression: "variable_names()"
+Check:
+  expression: >-
+    starts_with(upper("&VAR&"), "AP") and upper(substring("&VAR&", 3)) in upper($ig_fields) and
+    starts_with(upper(substring("&VAR&", 3)), upper(substring(ds_name(), 3, 2)))
+Outcome:
+  Message: "A parent-domain field of the Associated Persons dataset does not use the\
+    \ parent domain's name; CDASHIG variable names use the same names as in the parent\
+    \ domain and do not have the prefix \"AP\" appended."
+Expansion:
+- token: "&VAR&"
+  over: "all_variables"
+Source:
+  Domain: "AP--"
+  Variable: "AP--"
+  Plain_Text: "In an AP dataset, the fields of the parent domain keep the parent domain's\
+    \ CDASHIG names (MHTERM, MHSTDAT in APMH); they do not take the prefix \"AP\"."
+  Severity: "Warning"
+  Rationale: "The Associated Persons domains (Q65 (a)): the prohibition is read on\
+    \ the field name. A field whose name is \"AP\" followed by a CDASHIG field name\
+    \ of the version (variable_names(), the whole CDASHIG vocabulary) that begins\
+    \ with the parent domain's letters (the 2 letters after \"AP\" in the dataset\
+    \ name, APMHTERM in APMH) is a parent-domain field with the prefix \"AP\" appended.\
+    \ AP-specific fields (APID, SREL, RSUBJID, RDEVID) are no \"AP\" + CDASHIG field\
+    \ name and are not judged. Each such field is reported once."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-5960"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-5960"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-5960"
+        Version: "1"
+      Version: "1.0"

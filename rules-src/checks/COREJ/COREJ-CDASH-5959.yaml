@@ -1,0 +1,63 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-5959"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when the 2 letters after \"AP\" in an Associated Persons\
+  \ domain name are not a CDASHIG domain code."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "AP--"
+Bindings:
+- name: "$cdash_domains"
+  expression: "standard_domains()"
+Check:
+  expression: >-
+    upper(substring(ds_name(), 3, 2)) not in upper($cdash_domains)
+Outcome:
+  Message: "The letters after \"AP\" in the Associated Persons domain name are not\
+    \ a CDASHIG domain code; the AP domain name is created by adding the prefix \"\
+    AP\" to the CDASHIG domain letters associated with the data."
+Source:
+  Domain: "AP--"
+  Variable: "AP--"
+  Plain_Text: "An AP domain name is the prefix \"AP\" followed by the letters of the\
+    \ CDASHIG domain whose data it reports (APMH for MH)."
+  Severity: "Warning"
+  Rationale: "The Associated Persons domains (Q65 (a)): the 2 letters after \"AP\"\
+    \ are the CDASHIG domain letters of the data reported, so they are a domain code\
+    \ of the CDASHIG version in force, which the run reads from the IG's domain list\
+    \ (standard_domains(), the CDASHIG domain codes on a CDASHIG run). The AP-- token\
+    \ reaches the 4-character names only; the 4-character form of the code is COREJ-CDASH-5952's.\
+    \ The finding is about the dataset, so it is reported once for the dataset."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-5959"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-5959"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-5959"
+        Version: "1"
+      Version: "1.0"
