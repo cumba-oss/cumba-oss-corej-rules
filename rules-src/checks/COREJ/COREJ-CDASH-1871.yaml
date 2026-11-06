@@ -5,7 +5,8 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise an error when an investigator-assessment EG collection records\
-  \ an abnormal ECG without a clinical significance assessment."
+  \ an abnormal overall interpretation of an ECG and no record of that ECG carries\
+  \ a clinical significance assessment."
 Executability: "Partially Executable - Possible Underreporting"
 Scope:
   Domains:
@@ -19,17 +20,24 @@ Requirements:
     All:
     - "INTP_EGORRES"
     - "EGCLSIG"
+Bindings:
+- name: "$clsig_in_ecg"
+  expression: "record_count(filter=(not empty(EGCLSIG)), group=[STUDYID, SITEID, SUBJID,\
+    \ VISIT, EGDAT, EGTIM, EGTPT, EGREPNUM, EGREFID])"
 Check:
   expression: >-
-    upper(INTP_EGORRES) == "ABNORMAL" and empty(EGCLSIG)
+    upper(INTP_EGORRES) == "ABNORMAL" and empty(EGCLSIG) and $clsig_in_ecg == 0
 Outcome:
-  Message: "An abnormal ECG has no clinical significance assessment; in the investigator-assessment\
-    \ scenario the sites complete a CRF page of clinical significance for any abnormal\
-    \ or unexpected values."
+  Message: "An abnormal ECG has no clinical significance assessment on any of its\
+    \ records; in the investigator-assessment scenario the sites complete a CRF page\
+    \ of clinical significance for any abnormal or unexpected values."
   Message_Folded: "EGCLSIG not populated in any record of the dataset, and at least\
     \ one record meets the rest of the condition: An abnormal ECG has no clinical\
-    \ significance assessment; in the investigator-assessment scenario the sites complete\
-    \ a CRF page of clinical significance for any abnormal or unexpected values."
+    \ significance assessment on any of its records; in the investigator-assessment\
+    \ scenario the sites complete a CRF page of clinical significance for any abnormal\
+    \ or unexpected values."
+  Output_Variables:
+  - "!$clsig_in_ecg"
 Source:
   Class: "Findings"
   Domain: "EG"
@@ -46,11 +54,24 @@ Source:
     \ in none, is not judged. The abnormal values themselves arrive in the central\
     \ electronic file, not in the CDASH export; only the overall interpretation is\
     \ on the CRF, and the IG's example CRF collects it with the NORMABNM terms (Normal;\
-    \ Abnormal). So the check reads a record whose overall interpretation is ABNORMAL\
-    \ (any letter case) and whose clinical significance is not recorded. The sentence\
-    \ holds where the CRF includes site assessment of clinical significance, so EGCLSIG\
-    \ is read only where the dataset carries it; an absent EGCLSIG, a Highly Recommended\
-    \ field of the scenario, is COREJ-CDASH-4253's finding."
+    \ Abnormal). The scenario's EGCLSIG row says the clinical significance could apply\
+    \ to specific measurements or to overall interpretation, and Assumption 5 has\
+    \ the sites assess the abnormal values and/or record the interpretation, so the\
+    \ assessment may sit on a measurement's own record rather than on the interpretation's.\
+    \ The check is therefore judged per ECG: a record whose overall interpretation\
+    \ is ABNORMAL (any letter case) fires only when no record of the same ECG carries\
+    \ a populated EGCLSIG. The ECG is keyed by the subject (STUDYID, SITEID, SUBJID:\
+    \ CDASH collects no USUBJID, and SUBJID is unique within a site and a study) and\
+    \ by the fields of the scenario that tell one ECG of the subject from another:\
+    \ VISIT, EGDAT, EGTIM, EGTPT, EGREPNUM (\"Which repetition of the ECG is this?\"\
+    ) and EGREFID (the identifier of the ECG). Measurement-level fields (EGTEST, EGLEAD,\
+    \ EGORRES) and descriptive ones (EGMETHOD, EGPOS) are not in the key, so the records\
+    \ of one ECG are never split; a key field the collection does not carry is left\
+    \ out of the key, and a blank key value is a value of its own. Nothing is stricter\
+    \ than the IG: a clinical significance recorded anywhere in the ECG satisfies\
+    \ the rule. The sentence holds where the CRF includes site assessment of clinical\
+    \ significance, so EGCLSIG is read only where the dataset carries it; an absent\
+    \ EGCLSIG, a Highly Recommended field of the scenario, is COREJ-CDASH-4253's finding."
 Standards:
 - Organization: "COREJ"
   Standards:

@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-CDASH-1871 expect=violation domain=EG
+#note "E9c-R1 (b) 2026-11-06 (PACK L rule round R): declared in Central Reading with Investigator Assessment: one ECG with measurement records and an ABNORMAL overall interpretation, and no record of the ECG carries EGCLSIG: the interpretation record (row 3) fires (CDASHIG 2.1 leg); pin derived from the Check and the owner ruling before the run"
+#runLevel Info
+#library-ref standard=cdashig version=2-1 ct=cdashct-2025-03-28 ct=sdtmct-2025-03-28
+#expectViolationCount 1
+#expectViolationAt row=3
+dataset EG cdash_scenario="Central Reading with Investigator Assessment"
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col VISIT type=Char
+col EGDAT type=Char
+col EGTIM type=Char
+col EGTEST type=Char
+col INTP_EGORRES type=Char
+col EGCLSIG type=Char
+---
+S1 | 01 | 001 | VISIT 1 | 15-JAN-2020 | 09:00 | QT Interval, Aggregate |  | 
+S1 | 01 | 001 | VISIT 1 | 15-JAN-2020 | 09:00 | PR Interval, Aggregate |  | 
+S1 | 01 | 001 | VISIT 1 | 15-JAN-2020 | 09:00 |  | ABNORMAL | 
+---

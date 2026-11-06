@@ -1,0 +1,32 @@
+#!RuleTest
+#test COREJ-CDASH-1871 expect=violation domain=EG
+#note "E9c-R1 (b) 2026-11-06 (PACK L rule round R): declared in Central Reading with Investigator Assessment: the clinical significance of one ECG does not reach another: subject 001's pre-dose ECG is assessed on a measurement (rows 1-2, silent), its 2-hour ECG the same day (row 4), its VISIT 2 ECG (row 5), subject 002's ECG at the same visit, date, time and time point (row 6) and subject 003's second repetition (row 8, the first repetition assessed on row 7) carry no EGCLSIG and fire (CDASHIG 2.2 leg); pin derived from the Check and the owner ruling before the run"
+#runLevel Info
+#library-ref standard=cdashig version=2-2 ct=cdashct-2025-03-28 ct=sdtmct-2025-03-28
+#expectViolationCount 4
+#expectViolationAt row=4
+#expectViolationAt row=5
+#expectViolationAt row=6
+#expectViolationAt row=8
+dataset EG cdash_scenario="Central Reading with Investigator Assessment"
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col VISIT type=Char
+col EGDAT type=Char
+col EGTIM type=Char
+col EGTPT type=Char
+col EGREPNUM type=Num
+col EGTEST type=Char
+col INTP_EGORRES type=Char
+col EGCLSIG type=Char
+---
+S1 | 01 | 001 | VISIT 1 | 15-JAN-2020 | 09:00 | PRE-DOSE |  | QT Interval, Aggregate |  | Y
+S1 | 01 | 001 | VISIT 1 | 15-JAN-2020 | 09:00 | PRE-DOSE |  |  | ABNORMAL | 
+S1 | 01 | 001 | VISIT 1 | 15-JAN-2020 | 11:00 | 2H POST-DOSE |  | QT Interval, Aggregate |  | 
+S1 | 01 | 001 | VISIT 1 | 15-JAN-2020 | 11:00 | 2H POST-DOSE |  |  | ABNORMAL | 
+S1 | 01 | 001 | VISIT 2 | 22-JAN-2020 | 09:00 | PRE-DOSE |  |  | ABNORMAL | 
+S1 | 01 | 002 | VISIT 1 | 15-JAN-2020 | 09:00 | PRE-DOSE |  |  | ABNORMAL | 
+S1 | 01 | 003 | VISIT 1 | 15-JAN-2020 | 09:00 | PRE-DOSE | 1 |  | ABNORMAL | Y
+S1 | 01 | 003 | VISIT 1 | 15-JAN-2020 | 09:00 | PRE-DOSE | 2 |  | Abnormal | 
+---
