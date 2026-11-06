@@ -4208,6 +4208,9 @@ The NCI C-code of the bound codelist; `DEFINE` and `LIBRARY` only
 expression: 'empty(var_ccode("DEFINE"))'
 ```
 
+At `LIBRARY`, the C-code of the first codelist the row names, whenever the run's CT carries it; a variable whose
+metadata row binds several codelists answers the first one's here.
+
 ### var_codelist
 
 `var_codelist([x,] level)` → **value**
@@ -4224,6 +4227,9 @@ The name of the codelist bound to the variable; `DEFINE` and `LIBRARY` only
 ```yaml
 expression: 'not empty(var_codelist("LIBRARY"))'
 ```
+
+At `LIBRARY`, the first codelist the row names: a variable whose metadata row binds several codelists (RSCAT's CCCAT
+and ONCRSCAT) names the first here, while the list functions answer their union.
 
 ### var_codelist_coded_codes
 
@@ -4242,6 +4248,12 @@ The codes of the bound codelist's terms, as a list; `DEFINE` and `LIBRARY` only
 expression: 'not empty(var_codelist_coded_codes("LIBRARY"))'
 ```
 
+At `LIBRARY`, a variable whose metadata row binds several codelists (a CDASH field and its CDASH subset; RSCAT's
+CCCAT and ONCRSCAT; DSDECOD's NCOMPLT, PROTMLST and OTHEVENT) answers the union of those the run's CT carries, in the
+row's order. A codelist whose every term is a term of one earlier codelist (a CDASH subset) takes that codelist's
+extensibility; otherwise the variable is extensible if any of them is. If the run's CT lacks the first codelist, the
+variable is unresolved, and a rule that reads `var_codelist_extensible` first is skipped.
+
 ### var_codelist_coded_values
 
 `var_codelist_coded_values([x,] level)` → **value**
@@ -4258,6 +4270,12 @@ The submission values of the bound codelist's terms, as a list; `DEFINE` and `LI
 ```yaml
 expression: 'not empty(var_codelist_coded_values("LIBRARY"))'
 ```
+
+At `LIBRARY`, a variable whose metadata row binds several codelists (a CDASH field and its CDASH subset; RSCAT's
+CCCAT and ONCRSCAT; DSDECOD's NCOMPLT, PROTMLST and OTHEVENT) answers the union of those the run's CT carries, in the
+row's order. A codelist whose every term is a term of one earlier codelist (a CDASH subset) takes that codelist's
+extensibility; otherwise the variable is extensible if any of them is. If the run's CT lacks the first codelist, the
+variable is unresolved, and a rule that reads `var_codelist_extensible` first is skipped.
 
 ### var_codelist_extended_values
 
@@ -4293,6 +4311,12 @@ Whether the bound codelist is extensible; `LIBRARY` only
 expression: 'var_codelist_extensible("LIBRARY") == true'
 ```
 
+At `LIBRARY`, a variable whose metadata row binds several codelists (a CDASH field and its CDASH subset; RSCAT's
+CCCAT and ONCRSCAT; DSDECOD's NCOMPLT, PROTMLST and OTHEVENT) answers the union of those the run's CT carries, in the
+row's order. A codelist whose every term is a term of one earlier codelist (a CDASH subset) takes that codelist's
+extensibility; otherwise the variable is extensible if any of them is. If the run's CT lacks the first codelist, the
+variable is unresolved, and a rule that reads `var_codelist_extensible` first is skipped.
+
 **Read the flag first.** A codelist the field binds but the run's CT cannot resolve (a retired codelist, a wrong CT
 selection) makes this read **SKIP** the rule with the reason. That happens only if the flag is evaluated: `and` stops
 at the first part that leaves no row, so a `not empty(value())` or `not empty(var_codelist_coded_values("LIBRARY"))`
@@ -4317,12 +4341,18 @@ Every CDISC synonym of every term of the bound codelist, as a list; `LIBRARY` on
 expression: 'var_codelist_extensible("LIBRARY") == false and value() in var_codelist_term_synonyms("LIBRARY")'
 ```
 
+At `LIBRARY`, a variable whose metadata row binds several codelists (a CDASH field and its CDASH subset; RSCAT's
+CCCAT and ONCRSCAT; DSDECOD's NCOMPLT, PROTMLST and OTHEVENT) answers the union of those the run's CT carries, in the
+row's order. A codelist whose every term is a term of one earlier codelist (a CDASH subset) takes that codelist's
+extensibility; otherwise the variable is extensible if any of them is. If the run's CT lacks the first codelist, the
+variable is unresolved, and a rule that reads `var_codelist_extensible` first is skipped.
+
 **The answer.** The codelist is the one [`var_codelist_coded_values`](#var_codelist_coded_values) reads. The list holds
 each term's published synonyms in the codelist's term order, each spelling once (the first occurrence is kept),
 exactly as published: no case folding, no trimming. A blank synonym is absent. The codelist's own synonyms are not
 included; this is the term level only. A synonym equal to a submission value, its own term's or another term's, is
 kept as published. The list equals `codelist_terms(codelists=[…], level="term", returntype="synonym")` for the same
-codelist, element for element. No codelist bound, or a bound codelist the run's CT cannot resolve, reads `[]`: this
+codelists (all of them, in the row's order, for a variable bound to several), element for element. No codelist bound, or a bound codelist the run's CT cannot resolve, reads `[]`: this
 function never skips a rule, so read [`var_codelist_extensible`](#var_codelist_extensible) first.
 
 **What a synonym is for: it identifies a value, it never admits one.** CDASHIG conformance rule 4b allows a familiar
@@ -4360,8 +4390,7 @@ spreadsheet cell's limit. Exclude them with `!`:
 `Output_Variables: ["!library_variable_codelist_term_synonyms", "!library_variable_codelist_term_pref_terms"]`.
 
 **On a CDASHIG run** the field's codelist comes from the run's bound `cdashct` and `sdtmct` packages. A field the
-metadata table binds to **two** codelists is judged against the **first** only (engine gap G-515), so a synonym of the
-second is missed. A field of a scenario-only domain answers only in a placed scenario, as every `"LIBRARY"` variable
+metadata table binds to two codelists answers the synonyms of both. A field of a scenario-only domain answers only in a placed scenario, as every `"LIBRARY"` variable
 accessor ([The CDISC Library by standard](#the-cdisc-library-by-standard)).
 
 ### var_codelist_term_pref_terms
@@ -4381,13 +4410,19 @@ Every term's NCI preferred term of the bound codelist, as a list; `LIBRARY` only
 expression: 'var_codelist_extensible("LIBRARY") == true and value() in var_codelist_term_pref_terms("LIBRARY")'
 ```
 
+At `LIBRARY`, a variable whose metadata row binds several codelists (a CDASH field and its CDASH subset; RSCAT's
+CCCAT and ONCRSCAT; DSDECOD's NCOMPLT, PROTMLST and OTHEVENT) answers the union of those the run's CT carries, in the
+row's order. A codelist whose every term is a term of one earlier codelist (a CDASH subset) takes that codelist's
+extensibility; otherwise the variable is extensible if any of them is. If the run's CT lacks the first codelist, the
+variable is unresolved, and a rule that reads `var_codelist_extensible` first is skipped.
+
 The third spelling of the IG's *"represented … as a CDISC Submission Value, a synonym, or an NCI preferred term"*:
 many terms carry a preferred term that is not among their synonyms (ROUTE `ORAL` is *Oral Route of Administration*), so
 a check of the represented values reads both lists. The same contract as
 [`var_codelist_term_synonyms`](#var_codelist_term_synonyms): the codelist `var_codelist_coded_values` reads, term
 order, each spelling once, verbatim, a blank preferred term absent, `[]` when no codelist is bound or it cannot be
 resolved, never a skip. The list equals `codelist_terms(codelists=[…], level="term", returntype="pref_term")` for the
-same codelist. Read the flag first and exclude the list from the report, as there.
+same codelists. Read the flag first and exclude the list from the report, as there.
 
 ### var_core
 
