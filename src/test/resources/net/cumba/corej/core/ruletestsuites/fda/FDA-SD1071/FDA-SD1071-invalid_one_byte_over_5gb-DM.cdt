@@ -1,0 +1,12 @@
+#!RuleTest
+#test FDA-SD1071 expect=violation domain=DM
+#note "PACK L corpus fold 2026-11-06: dataset_size 5000000001 bytes, one byte over 5 GB read as 5 x 10^9 bytes (owner 2026-11-06: align to the meaning of the wording) -> fires; under a 5 GiB threshold it would be silent."
+#library standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt "$dataset_size"=5000000001
+dataset DM dataset_size=5000000001
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+---
+S1 | DM | 001
