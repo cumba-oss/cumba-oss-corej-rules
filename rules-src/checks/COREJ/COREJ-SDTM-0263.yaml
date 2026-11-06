@@ -35,7 +35,7 @@ Check:
   expression: >-
     not empty(TAETORD) and is_complete_date_part(CESTDTC) and not empty(SE.SESTDTC) and not
     empty(SE.SEENDTC) and date(CESTDTC) > date(SE.SESTDTC) and date(CESTDTC) < date(SE.SEENDTC) and
-    TAETORD != SE.TAETORD
+    not empty(SE.TAETORD) and TAETORD != SE.TAETORD
 Outcome:
   Message: "TAETORD differs from the TAETORD of the subject's element in SE whose\
     \ dates contain CESTDTC; TAETORD in CE gives the planned order of the element\
@@ -50,7 +50,11 @@ Source:
   Rationale: "CE states this in the variable's own note, where AE needs an assumption\
     \ to say it. Same resolution and boundary rule as COREJ-SDTM-0262; the corpus\
     \ has the SV analogue (CDISC-CG0217). SDTMIG 3.2's CE table has no TAETORD row\
-    \ and no 3.2 sentence states it for CE, so 3.2 gets no item."
+    \ and no 3.2 sentence states it for CE, so 3.2 gets no item. An element whose\
+    \ TAETORD is empty is not compared: SE leaves TAETORD unpopulated for an element\
+    \ not planned for the subject's arm (SE Assumption 6 at SDTMIG 3.3 / 3.4; Assumption\
+    \ 8 at 3.2), so a populated TAETORD beside it is no finding (the not empty(SE.TAETORD)\
+    \ guard of COREJ-SDTM-3876; D34 #5-2)."
 Standards:
 - Organization: "COREJ"
   Standards:

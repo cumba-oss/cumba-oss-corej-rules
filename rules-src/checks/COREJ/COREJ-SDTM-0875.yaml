@@ -34,8 +34,8 @@ Match_Datasets:
 Check:
   expression: >-
     not empty(TAETORD) and is_complete_date_part(EGDTC) and not empty(SE.SESTDTC) and not
-    empty(SE.SEENDTC) and date(EGDTC) > date(SE.SESTDTC) and date(EGDTC) < date(SE.SEENDTC) and
-    TAETORD != SE.TAETORD
+    empty(SE.SEENDTC) and date(EGDTC) > date(SE.SESTDTC) and date(EGDTC) < date(SE.SEENDTC) and not
+    empty(SE.TAETORD) and TAETORD != SE.TAETORD
 Outcome:
   Message: "TAETORD differs from the TAETORD of the subject's element in SE whose\
     \ dates contain EGDTC; TAETORD in EG gives the planned order of the element in\
@@ -52,7 +52,10 @@ Source:
     \ 0874's date-portion gate. VS declined its TAETORD analogue (\"no sentence ties\
     \ it to a date\", VS 0653's note) where PE authored it; EG's cell is PE's word\
     \ for word, and EG-GAP did not list the shape. SDTMIG 3.2's table has no TAETORD\
-    \ row."
+    \ row. An element whose TAETORD is empty is not compared: SE leaves TAETORD unpopulated\
+    \ for an element not planned for the subject's arm (SE Assumption 6 at SDTMIG\
+    \ 3.3 / 3.4; Assumption 8 at 3.2), so a populated TAETORD beside it is no finding\
+    \ (the not empty(SE.TAETORD) guard of COREJ-SDTM-3876; D34 #5-2)."
 Standards:
 - Organization: "COREJ"
   Standards:

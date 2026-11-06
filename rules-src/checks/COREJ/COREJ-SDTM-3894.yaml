@@ -1,0 +1,74 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3894"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when, outside AE and MH in a dataset that carries both,\
+  \ exactly one of --ENRTPT and --ENTPT is populated on a record, or, outside HO in\
+  \ a dataset that carries both, exactly one of --STRTPT and --STTPT."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Exclude:
+    - "CE"
+    - "CM"
+    - "PR"
+    - "SU"
+Check:
+  expression: >-
+    ds_domain() not in ["AE", "MH"] and var_exists("--ENRTPT") and var_exists("--ENTPT") and (not
+    empty(--ENRTPT) and empty(--ENTPT) or not empty(--ENTPT) and empty(--ENRTPT)) or ds_domain() !=
+    "HO" and var_exists("--STRTPT") and var_exists("--STTPT") and (not empty(--STRTPT) and
+    empty(--STTPT) or not empty(--STTPT) and empty(--STRTPT))
+Outcome:
+  Message: "--ENRTPT and --ENTPT, or --STRTPT and --STTPT, are not populated together;\
+    \ --ENRTPT and --STRTPT place the end and the start of the observation relative\
+    \ to the time points --ENTPT and --STTPT describe, so a relative position needs\
+    \ its anchor and an anchor needs its position."
+Source:
+  Domain: "ALL except CE, CM, PR, SU"
+  Variable: "--ENRTPT, --ENTPT, --STRTPT, --STTPT"
+  Plain_Text: "On a record, --ENRTPT (the end relative to a reference time point)\
+    \ is populated exactly when --ENTPT (that reference time point) is, and --STRTPT\
+    \ (the start relative to a reference time point) exactly when --STTPT (that reference\
+    \ time point) is."
+  Severity: "Error"
+  Rationale: "§4.4.7 places the anchor of --ENRTPT in --ENTPT and of --STRTPT in --STTPT\
+    \ in one sentence: a relative position with no anchor, or an anchor with no position,\
+    \ is unusable either way. Both directions of each pair are one symmetric statement,\
+    \ and both pairs one sentence, so one entry with an arm per pair. The SDTMIG 3.2\
+    \ leg of COREJ-SDTM-1507. The per-domain instances keep their own rules and are\
+    \ related, not retired (each states the constraint for its domain with its own\
+    \ cell), and each arm excludes exactly the domains whose instance of that pair\
+    \ binds SDTMIG 3.2 (TH-D5: one finding per record, never two). End pair: AE COREJ-SDTM-0090,\
+    \ CE 0260, CM 0408, MH 0160, PR 1035, SU 0932. Start pair: CE 0258, CM 0406, PR\
+    \ 1033, SU 0930, HO 3719 (with the column twin 3743). AG's 1101 / 1103 bind SDTMIG\
+    \ 3.3 and 3.4 only (3.2 has no AG table), so an AG dataset is read here in both\
+    \ arms; AE and MH have no start-pair entry, HO no end-pair entry. CE, CM, PR and\
+    \ SU are out of both arms (the Scope); AE and MH are out of the end arm and HO\
+    \ out of the start arm (ds_domain() in the Check). Domains.Exclude ignores the\
+    \ version and the arm, so the exclusions common to both arms stay in the Scope,\
+    \ the arm-specific ones are written in the Check, and the entry is split by version\
+    \ (review-1 M3; the COREJ-SDTM-2276 / 2296 precedent): SDTMIG 3.3 / 3.4 COREJ-SDTM-1507,\
+    \ SDTMIG 3.2 COREJ-SDTM-3894. Each arm is read only where the dataset carries\
+    \ both columns of its pair, tested in the Check: a requirement gates the whole\
+    \ rule, so requiring one pair would withhold the other arm from a dataset carrying\
+    \ that pair alone (R-4.29), and a dataset carrying one column of a pair without\
+    \ the other is the presence finding of CDISC-CG0060 / CDISC-CG0062 and FDA-SD1101\
+    \ / FDA-SD1102 (HO 3743), not a per-record finding here. A dataset carrying neither\
+    \ pair is therefore executed and silent rather than skipped. Roles: --ENRTPT and\
+    \ --ENTPT each SUBJECT and TRIGGER of the end arm, --STRTPT and --STTPT of the\
+    \ start arm, read by positive leaves and gated in the Check by var_exists of both\
+    \ columns of the pair (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3894"
+        Version: "1"
+      Version: "1.0"

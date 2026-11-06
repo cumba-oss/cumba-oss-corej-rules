@@ -34,7 +34,7 @@ Check:
   expression: >-
     not empty(TAETORD) and is_complete_date_part(MLSTDTC) and not empty(SE.SESTDTC) and not
     empty(SE.SEENDTC) and date(MLSTDTC) > date(SE.SESTDTC) and date(MLSTDTC) < date(SE.SEENDTC) and
-    TAETORD != SE.TAETORD
+    not empty(SE.TAETORD) and TAETORD != SE.TAETORD
 Outcome:
   Message: "TAETORD differs from the TAETORD of the subject's element in SE whose\
     \ dates contain MLSTDTC; TAETORD in ML gives the planned order of the element\
@@ -50,7 +50,10 @@ Source:
     \ entry exists): the cell names the element of the start of the meal, and the\
     \ subject's element at that date is SE's. Roles: TAETORD the SUBJECT and MLSTDTC\
     \ an OPERAND, read by positive leaves and gated (2-2); the SE columns OPERANDs\
-    \ through the join."
+    \ through the join. An element whose TAETORD is empty is not compared: SE leaves\
+    \ TAETORD unpopulated for an element not planned for the subject's arm (SE Assumption\
+    \ 6 at SDTMIG 3.3 / 3.4; Assumption 8 at 3.2), so a populated TAETORD beside it\
+    \ is no finding (the not empty(SE.TAETORD) guard of COREJ-SDTM-3876; D34 #5-2)."
 Standards:
 - Organization: "COREJ"
   Standards:

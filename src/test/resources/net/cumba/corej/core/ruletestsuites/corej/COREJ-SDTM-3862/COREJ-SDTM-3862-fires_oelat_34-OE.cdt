@@ -1,0 +1,29 @@
+#!RuleTest
+#test COREJ-SDTM-3862 expect=violation domain=OE
+#note "PACK L round R lane T 2026-11-06 (review-1 M3): OELAT is a non-result qualifier COREJ-SDTM-2878 does not read (it reads OEDIR only), so it is judged here: row 2, S1-002 has no SUPPOE record -> fires; pin derived from the Check and the IG before the run"
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset OE class="FINDINGS" label="Ophthalmic Examinations"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col OESEQ type=Num
+col OETESTCD type=Char
+col OELAT type=Char
+---
+S1 | OE | S1-001 | 1 | TEST1 | MULTIPLE
+S1 | OE | S1-002 | 1 | TEST1 | MULTIPLE
+---
+dataset SUPPOE label="Supplemental Qualifiers for OE"
+col STUDYID type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col IDVAR type=Char
+col IDVARVAL type=Char
+col QNAM type=Char
+col QLABEL type=Char
+col QVAL type=Char
+---
+S1 | OE | S1-001 | OESEQ | 1 | OEXX1 | Value 1 | A
+---
