@@ -1,6 +1,6 @@
 #!RuleTest
 #test PMDA-AD0304 expect=noViolation domain=ADAE
-#note "The sheet's requirement names exactly three variables (SMQzzNAM, SMQzzCD, SMQzzSC) and all three are present here; SMQ01SCN is deliberately NOT declared. The shipped Check is var_exists(\"SMQzzNAM\") and (not var_exists(\"SMQzzCD\") or not var_exists(\"SMQzzSC\")), so this conformant dataset is silent. Pins the dropped fourth arm (Fix #281, ruling M2-D14): SMQzzSCN is Perm in the ADaM OCCDS model and the sheet names it in neither its Message nor its Description, so requiring it over-reported - while the third disjunct stood this fired once."
+#note "PMDA AD0304 (Validation Rules v6.0): if any of SMQzzNAM, SMQzzCD or SMQzzSC is populated, all three must be populated. All three SMQ01 variables are present and populated on both records, so no record holds a partial set and the dataset is silent. SMQ01SCN is deliberately not declared: the PMDA text names only those three variables (SMQzzSCN is Perm in the ADaM OCCDS model), so its absence is no part of the check."
 #library standard=adamig version=1-0
 #expectViolationCount 0
 dataset ADAE structure=OCCDS subclass=AE

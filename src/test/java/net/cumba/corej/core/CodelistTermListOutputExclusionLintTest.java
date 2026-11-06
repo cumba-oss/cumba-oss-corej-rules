@@ -30,6 +30,19 @@ import org.junit.jupiter.api.Test;
  * and a JSON report carries whole.
  *
  * <p>
+ * The two exclusions are not enough (round R close, review-1 M2, 2026-11-06). A cursor-form reader
+ * that also reads the field's terms ({@code var_codelist_coded_values("LIBRARY")}, or the codes) is
+ * reported with that whole list too: the engine derives
+ * {@code library_variable_codelist_coded_values} from the read, so it is in the effective
+ * {@code Output_Variables} whatever the author lists (measured on a {@code COREJ-CDASH-4254} SEX
+ * finding: {@code [F, INTERSEX, M, U]} beside the field; the effective-OV golden). So such a reader
+ * also excludes {@code !library_variable_codelist_coded_values} (and
+ * {@code !library_variable_codelist_coded_codes} where it reads the codes), and it names at least
+ * one positive (non-{@code !}) entry, as the Q-E9-1 agenda row asks: never an empty or fully
+ * excluded list.
+ * </p>
+ *
+ * <p>
  * The <b>named form</b> ({@code var_codelist_term_synonyms("CELOC", "LIBRARY")}, a row rule over
  * one field) derives neither key, and the engine refuses an exclusion of a key it never derives (a
  * load error: <i>"names nothing the rule derives"</i>). So the named form must <b>not</b> carry the
@@ -58,6 +71,14 @@ class CodelistTermListOutputExclusionLintTest
     /** A call of one of the two accessors with its argument list (no nested parentheses inside). */
     private static final Pattern CALL = Pattern
             .compile("var_codelist_term_(?:synonyms|pref_terms)\\s*\\(([^()]*)\\)");
+
+    /** A cursor-form read of the field's term or code list (the whole-codelist keys). */
+    private static final Pattern WHOLE_LIST_CALL = Pattern
+            .compile("var_codelist_coded_(values|codes)\\s*\\(\\s*\"(?i:library)\"\\s*\\)");
+
+    static final String EXCL_CODED_VALUES = "!library_variable_codelist_coded_values";
+
+    static final String EXCL_CODED_CODES = "!library_variable_codelist_coded_codes";
 
     /** The cursor form: the level literal alone (any letter case). */
     private static final Pattern CURSOR_ARGS = Pattern.compile("\\s*\"(?i:library)\"\\s*");
@@ -108,8 +129,9 @@ class CodelistTermListOutputExclusionLintTest
 
 
     /**
-     * The defect a rule carries, or {@code null}: a cursor-form reader must exclude both keys; a
-     * named-form reader must exclude neither (the engine derives neither).
+     * The defect a rule carries, or {@code null}: a cursor-form reader must exclude both keys and
+     * name at least one positive entry (an exclusion-only list falls back to the default
+     * projection); a named-form reader must exclude neither (the engine derives neither).
      */
     static String defectOf(String aExpressions, List<String> aOutputVariables)
     {
@@ -121,6 +143,27 @@ class CodelistTermListOutputExclusionLintTest
             return "reads the term lists per variable but Output_Variables lacks "
                     + (!syn ? EXCL_SYNONYMS : "") + (!syn && !pref ? " and " : "")
                     + (!pref ? EXCL_PREF_TERMS : "");
+        }
+        if (form == Form.CURSOR || form == Form.BOTH)
+        {
+            Matcher w = WHOLE_LIST_CALL.matcher(aExpressions);
+            while (w.find())
+            {
+                String excl = "values".equals(w.group(1)) ? EXCL_CODED_VALUES : EXCL_CODED_CODES;
+                if (!aOutputVariables.contains(excl))
+                {
+                    return "reads the field's whole term or code list per variable but"
+                            + " Output_Variables lacks " + excl
+                            + " (the engine derives it: every finding carries the whole codelist)";
+                }
+            }
+        }
+        if ((form == Form.CURSOR || form == Form.BOTH)
+                && aOutputVariables.stream().allMatch(ov -> ov.startsWith("!")))
+        {
+            return "reads the term lists per variable but Output_Variables names no positive"
+                    + " entry, so the finding falls back to the default projection (the whole"
+                    + " codelist)";
         }
         if (form == Form.NAMED && (syn || pref))
         {
@@ -222,11 +265,39 @@ class CodelistTermListOutputExclusionLintTest
         assertTrue(defectOf(cursor, List.of()) != null, "no Output_Variables: must be flagged");
         assertTrue(defectOf(cursor, List.of(EXCL_SYNONYMS)) != null, "one exclusion only");
         assertTrue(defectOf(cursor, List.of(EXCL_PREF_TERMS, "!$x")) != null, "one exclusion only");
+        // planted (review-1 M2): both exclusions but no positive entry — never a fully excluded
+        // list
+        assertTrue(defectOf(cursor, List.of(EXCL_SYNONYMS, EXCL_PREF_TERMS)) != null,
+                "exclusion-only Output_Variables: must be flagged");
+        assertTrue(defectOf(cursor, List.of(EXCL_SYNONYMS, EXCL_PREF_TERMS, "!$x")) != null,
+                "exclusion-only Output_Variables: must be flagged");
+        // planted (review-1 M2): a cursor reader of the whole term list that does not exclude it
+        String cursorWithTerms = cursor
+                + " and value() not in var_codelist_coded_values(\"LIBRARY\")";
+        assertTrue(
+                defectOf(cursorWithTerms,
+                        List.of("library_variable_codelist", EXCL_SYNONYMS,
+                                EXCL_PREF_TERMS)) != null,
+                "whole term list derived and not excluded: must be flagged");
+        assertTrue(
+                defectOf(cursor + " and \"C1\" in var_codelist_coded_codes(\"library\")",
+                        List.of("library_variable_codelist", EXCL_SYNONYMS,
+                                EXCL_PREF_TERMS)) != null,
+                "whole code list derived and not excluded: must be flagged");
+        assertTrue(
+                defectOf(cursorWithTerms,
+                        List.of(EXCL_CODED_VALUES, EXCL_SYNONYMS, EXCL_PREF_TERMS)) != null,
+                "every list excluded but no positive entry: must be flagged");
+        assertEquals(null, defectOf(cursorWithTerms, List.of("library_variable_codelist",
+                EXCL_CODED_VALUES, EXCL_SYNONYMS, EXCL_PREF_TERMS)));
         // planted: a named-field reader that excludes a key it never derives
         assertTrue(defectOf(named, List.of(EXCL_SYNONYMS, EXCL_PREF_TERMS)) != null,
                 "named form with the exclusions: must be flagged");
         // conforming shapes
-        assertEquals(null, defectOf(cursor, List.of(EXCL_SYNONYMS, EXCL_PREF_TERMS)));
+        assertEquals(null, defectOf(cursor,
+                List.of("variable_name", "variable_value", EXCL_SYNONYMS, EXCL_PREF_TERMS)));
+        assertEquals(null,
+                defectOf(cursor, List.of(EXCL_PREF_TERMS, "variable_name", EXCL_SYNONYMS)));
         assertEquals(null, defectOf(named, List.of()));
         assertEquals(null, defectOf("not empty(value())", List.of()));
     }
