@@ -13,6 +13,12 @@ description: |
   within:[USUBJID] would pool P1+P2 blank-USUBJID rows into one group and mis-fire).
   Real subject 001 (PCSEQ 5/6, PCTPTREF R1 -> {1,9}) fires, proving the USUBJID
   fall-through still groups correctly. Both lanes coalesce identically (no baseline).
+
+  2026-11-06 (PACK L corpus fold; owner on PLAN-family-sheet-coverage: "agree to fix",
+  as CDISC-SEND-0325): only scheduled records are judged (PCUSCHFL != "Y"), so the Check
+  counts distinct PCNOMDY per [USUBJID, POOLID, PCTPTREF] over the scheduled records instead
+  of has_multiple_values_for (which has no row filter). The same four rows fire; POOLID is
+  no longer a derived output (a distinct() group key is not one), as for CDISC-SEND-0325.
 python_source: rules-fda-sendig-3-1-1.json (FDA-SE2279)
 rule:
   coreId: FDA-SE2279
@@ -37,7 +43,6 @@ expected_violations:
   output_variables:
     PCNOMDY: '5'
     PCTPTREF: C1
-    POOLID: P1
 - rule_id: FDA-SE2279
   dataset: PC
   row_key: {PCSEQ: 3, STUDYID: S1}
@@ -45,7 +50,6 @@ expected_violations:
   output_variables:
     PCNOMDY: '6'
     PCTPTREF: C1
-    POOLID: P1
 - rule_id: FDA-SE2279
   dataset: PC
   row_key: {PCSEQ: 5, STUDYID: S1}
@@ -53,7 +57,6 @@ expected_violations:
   output_variables:
     PCNOMDY: '1'
     PCTPTREF: R1
-    POOLID:
 - rule_id: FDA-SE2279
   dataset: PC
   row_key: {PCSEQ: 6, STUDYID: S1}
@@ -61,5 +64,4 @@ expected_violations:
   output_variables:
     PCNOMDY: '9'
     PCTPTREF: R1
-    POOLID:
 expected_errors: []

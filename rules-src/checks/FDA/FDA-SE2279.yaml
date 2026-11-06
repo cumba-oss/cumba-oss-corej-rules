@@ -3,11 +3,12 @@
 Core:
   Id: "FDA-SE2279"
   Status: "Published"
-  Version: "1"
+  Version: "2"
 Description: "Raise an error when Nominal Study Day for Tabulations (PCNOMDY) has\
-  \ more than one value for a given Time Point Reference (PCTPTREF) within the same\
-  \ subject (USUBJID), or within the same pool (POOLID) for pooled records where USUBJID\
-  \ is blank; a Time Point Reference must identify a unique dose."
+  \ more than one value for a given Time Point Reference (PCTPTREF) on the scheduled\
+  \ records (PCUSCHFL not Y) of the same subject (USUBJID), or of the same pool (POOLID)\
+  \ for pooled records where USUBJID is blank; a Time Point Reference must identify\
+  \ a unique dose."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -15,8 +16,9 @@ Scope:
     - "PC"
 Check:
   expression: >-
-    not empty(PCTPTREF) and not empty(PCNOMDY) and has_multiple_values_for(PCNOMDY, PCTPTREF,
-    keep_missings=false, within=[[USUBJID, POOLID]])
+    not empty(PCTPTREF) and not empty(PCNOMDY) and PCUSCHFL != "Y" and count(distinct(PCNOMDY,
+    filter=(not empty(PCTPTREF) and not empty(PCNOMDY) and PCUSCHFL != "Y"), group=[USUBJID, POOLID,
+    PCTPTREF])) > 1
 Outcome:
   Message: "PCNOMDY has more than one value for a given PCTPTREF within the same subject\
     \ (USUBJID), or within the same pool (POOLID) for pooled records; a Time Point\
