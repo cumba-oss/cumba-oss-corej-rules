@@ -177,7 +177,9 @@ granularity; only an *incomplete* value's precision is uncertainty.
 
 An operand that cannot be read as a date at any precision — blank, malformed, a stacked
 decoration like `2012-06-15ZZ` — has no hull, and so has a valid value that cannot be placed (a
-year-masked date, `-----T07:15`, an interval with a duration half). The five predicates `<` `>`
+year-masked date, `-----T07:15`, an interval with a duration half and no year). An interval with a
+duration half and a year has the hull of its instants (`2003-12-15T10:00/PT2H` lies in
+`[2003-12-15T10:00:00, 2003-12-15T12:00:59]`). The five predicates `<` `>`
 `<=` `>=` `==` answer **false** for it; `!=` answers **true**. It does not
 error.
 

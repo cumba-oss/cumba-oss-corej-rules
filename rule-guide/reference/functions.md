@@ -268,14 +268,13 @@ empty `PARENT`) reads no group, and the read answers its default.
   (`[<rule>] read_value group=: TP: key column DM.RPATHCD/RPATHCD is present on one side only (TP) and is ignored`);
   absent from both it partitions nothing, silently. ⛔ **No member left on both sides** after such a
   drop is a rule **ERROR** (`… group= over 'TP' has no usable key`) — never an aggregate over the
-  whole `domain=` dataset — and it holds even when the grouped dataset has no rows. ⚠ The ERROR
-  is raised when the call is **read**. A rule without a rule-level `Grouping` reads the bindings of
-  its Check before it judges a record (the absent-column fold), so it errors whatever the record
-  values are, unless an earlier part of the Check is already false for the whole dataset. Under a
-  rule-level `Grouping` a binding is read only when a record reaches it — `and` stops at the first
-  part no record passes — so a study whose records all fail an earlier part is answered silently
-  instead (`FDA-SE2270`: its leading `USUBJID in $ds_usubjid` is empty when DS lacks `USUBJID`,
-  so the grouped DS extreme is never read). Declare the
+  whole `domain=` dataset — and it holds even when the grouped dataset has no rows. ⚠ The ERROR is
+  decided from the datasets' columns **before any record is judged**, whatever the record values or
+  the other parts of the Check are — with or without a rule-level `Grouping`, for a binding nothing
+  reads too (`FDA-SE2270` on a DS without `USUBJID` errors). A call nested in another `domain=`
+  call's arguments is judged on that call's dataset, and only when every enclosing `domain=`
+  dataset is present (the read never reaches it otherwise). A Precondition or a provider that skips
+  the rule wins: the rule is SKIPPED, not an ERROR. Declare the
   member on both sides in [`Requirements.Variables`](../authoring/requirements.md) (`All`, or an
   `All_Or_None` pair) and such a study **skips** the rule instead. A rule that can judge correctly
   without the member is **split** by a gate instead of erroring: the pooled-dose SEND rules
@@ -1279,7 +1278,7 @@ The set difference of two lists — the members of `value` that are not in `subt
 | `value` | list | yes | The minuend — any dataset-level list: a `$`-binding holding one, a list literal of string literals (`["AGEU", "SDESIGN"]`), or the expression such a binding would hold, written inline (`distinct(X)`, `union(…)`) |
 | `subtract` | list | yes | The subtrahend — the same spellings |
 
-A **registry function**. Both operands are **dataset-level** lists, and an operand is judged by its **level**, never by its spelling: a `$`-binding holding a dataset-level list, a list literal, or the expression such a binding would hold written inline — `distinct(X)`, another `minus(…)` / `union(…)`, `upper($names)` over a dataset-level `$names` — are all operands (where `$x` is accepted, the expression `$x` holds is accepted too). An operand whose value varies **per row or per variable** — a column `X`, `split_by(X, ",")`, `distinct(…, group=[…])`, a per-variable value — has no row to pick the value at and is a load error, **the same finding whether bound or inline** (*"the list function minus(…) … cannot read the per-row or per-variable operand `…` — a set difference reads only dataset-level lists"*). A list literal must hold string literals — a bare `[AGEU]` names a column and fails to load. Operands are **lists only** (as for `union`): a **scalar**-typed operand (`upper(X)`, `extract_metadata(…)`) fails to load (*"argument 'value' of 'minus' takes list<unknown>, not string"*), and an operand that is a single value at evaluation is a rule ERROR (*"minus(…) operand `value` is not a list (X): a set difference reads lists only — a single value is written as its singleton list literal ["X"]"*). It is an **aggregate**: one list for the dataset. Members compare as set elements: a text against a text, a missing value by its identity, and a row tuple (from `distinct([A, B], …)`) **structurally**, component by component — never by its printed form.
+A **registry function**. Both operands are **dataset-level** lists, and an operand is judged by its **level**, never by its spelling: a `$`-binding holding a dataset-level list, a list literal, or the expression such a binding would hold written inline — `distinct(X)`, another `minus(…)` / `union(…)`, `upper($names)` over a dataset-level `$names` — are all operands (where `$x` is accepted, the expression `$x` holds is accepted too). An operand whose value varies **per row or per variable** — a column `X`, `split_by(X, ",")`, `distinct(…, group=[…])`, a per-variable value — has no row to pick the value at and is a load error, **the same finding whether bound or inline** (*"the list function minus(…) … cannot read the per-row or per-variable operand `…` — a set difference reads only dataset-level lists"*). A list literal must hold string literals — a bare `[AGEU]` names a column and fails to load. Operands are **lists only** (as for `union`): a **scalar**-typed operand (`upper(X)`, `extract_metadata(…)`) fails to load (*"argument 'value' of 'minus' takes list<unknown>, not string"*), and an operand that is a single value at evaluation is a rule ERROR (*"minus(…) operand `value` is not a list (X): a set difference reads lists only — a single value is written as its singleton list literal ["X"]"*). It is an **aggregate**: one list for the dataset. Members compare as set elements: a text against a text, a missing value by its identity, and a row tuple (from `distinct([A, B], …)`) **structurally**, component by component — never by its printed form; a numeric component by its exact value, as a tuple key compares it (`(S1, 4.9999999999994)` and `(S1, 5)` are two tuples).
 
 **Example**
 
@@ -1498,8 +1497,10 @@ expression: 'not empty(--DTC) and not empty(--ENDTC) and not empty(--DUR) and du
 
 **Missing and empty** — A missing operand yields **that missing value**, identity kept (both missing
 carry their identity; `.A` beside `.B` is `MIS`). `""` or an instant that cannot be placed on the
-calendar — a value without a year (`-----T07:15`) or an interval with a duration half
-(`2003-12-15T10:00/PT2H`) — yields the plain missing (`MIS`), so `empty(duration_between(…))` is true for it.
+calendar — a value without a year (`-----T07:15`, also as the date half of `-----T07:15/PT2H`) — yields
+the plain missing (`MIS`), so `empty(duration_between(…))` is true for it. An interval with a duration
+half and a year is placed by its hull (see [`earliest_possible`](#earliest_possible)): from
+`2020-03-01T09:15/PT2H` to `2020-03-01T11:45` the duration lies in `[PT29M1S, PT2H30M59S]`.
 An instant with an omitted hour or minute and a known year is placed by its hull like any partial value:
 from `2020-03-01T09:15` to `2020-03-01T13:-:17` the duration lies in `[PT3H44M18S, PT4H44M17S]`, so
 `duration("PT2H") != duration_between(…)` fires and `duration("PT4H") != …` does not.
@@ -1599,9 +1600,11 @@ The earliest instant an incomplete value could denote
 expression: 'not empty(MHENDTC) and date(latest_possible(MHENDTC)) >= date(earliest_possible(DM.RFSTDTC))'
 ```
 
-**Missing and empty** — A missing input yields **that missing value**, identity kept (rulings register `D85c`). `""`, and a value that cannot be placed on the calendar — an invalid one, a value without a year (a year-masked date `--12-15`, an omitted date `-----T07:15`) or an interval with a duration half (`2003-12-15T10:00/PT2H`), the last two of which [`is_valid_date`](#is_valid_date) accepts — yield the plain missing (`MIS`) — never a sentinel date.
+**Missing and empty** — A missing input yields **that missing value**, identity kept (rulings register `D85c`). `""`, and a value that cannot be placed on the calendar — an invalid one, or a value without a year (a year-masked date `--12-15`, an omitted date `-----T07:15`, an interval anchored on one, `-----T07:15/PT2H`), the last two of which [`is_valid_date`](#is_valid_date) accepts — yield the plain missing (`MIS`) — never a sentinel date.
 
 **An omitted component with a known year** is placed: each unknown component, omitted or truncated, at its minimum. `earliest_possible("2003-12-15T-:15")` (unknown hour) is `2003-12-15T00:15`, `earliest_possible("2003-12-15T13:-:17")` (unknown minute) `2003-12-15T13:00:17`, `earliest_possible("2003---15T07:15")` `2003-01-15T07:15` — rendered at the value's finest present component. A UTC offset shifts the instant as on any date-time (`2003-12-15T-:15+05:30` ⇒ `2003-12-14T18:45`).
+
+**An interval with a duration half** (SDTMIG 3.4 §4.4.3.2) is placed by its hull: the date half's hull moved by the duration. `earliest_possible("2003-12-15T10:00/PT2H")` is `2003-12-15T10:00` and `latest_possible` `2003-12-15T12:00`; `PT2H/2003-12-15T10:00` lies in `[2003-12-15T08:00, 2003-12-15T10:00]`. Years and months are calendar months counted in the date half's own UTC offset, the day clamped to the month's last day (`2003-01-31/P1M` ends `2003-02-28`). Backwards — a duration before its end — the start is the earlier of subtracting the months first and the time first, so every start that reaches the end lies inside (`P1MT2H/2003-03-01T01:00` starts from `2003-01-28T23:00`: 28–31 January plus one month all give 28 February). A fractional second widens the hull to the whole second. The bounds render at the date half's precision, each half normalised with its own offset (`PT2H/2003-12-15T10+05:30` lies in `[2003-12-15T02:30, 2003-12-15T05:29]`).
 
 **Over a [`duration`](#duration)** — `earliest_possible(duration(X))` / `latest_possible(duration(X))` answer the
 shortest / longest duration `X` could denote, as point durations: `P1M` bounds as `P28D` and `P31D`,
@@ -1618,7 +1621,7 @@ duration places on the calendar, so it answers missing. Compare the bound under 
 
 `interval_uncertainty_precision_mismatch(name, delimiter=)` → **boolean**
 
-True on a row whose ISO 8601 interval of uncertainty (`a/b`) states its two halves at different precisions. Each half is measured after its timezone offset and fractional seconds are stripped, so an offset on one side only is not a precision difference. A value without the delimiter, a blank half, and a blank or missing value are `false`.
+True on a row whose ISO 8601 interval of uncertainty (`a/b`) states its two halves at different precisions. Each half is measured after its timezone offset and fractional seconds are stripped, so an offset on one side only is not a precision difference. A value without the delimiter, a blank half, and a blank or missing value are `false`. An interval with a duration half (`2003-12-15T10:00/PT2H`, `PT2H/2003-12-15T10:00`) is no uncertainty pair — a duration states no precision of an instant — and is `false` too.
 
 | parameter | type | required | description |
 |---|---|---|---|
@@ -1757,7 +1760,7 @@ format.
 
 Not valid: a calendar-impossible component (`2003-02-30`, `…T-:60`), the near-misses of the single-hyphen rule (`T--:15`, `T-15`, `T:-:17`, a trailing `-` where a right truncation is the spelling, `-----` alone), two durations (`PT2H/PT2H`), a bare duration (`PT2H` is a `--DUR` value), a signed duration half (`2003-12-15/-P1D`), a backwards interval, an out-of-range offset (`+01:60`, `+18:01`) and a decimal sign with no digit (`…:45.`).
 
-⚠ **Valid is not always placeable.** An omitted hour or minute with a known year is placed by its hull — `2003-12-15T-:15` lies in `[2003-12-15T00:15:00, 2003-12-15T23:15:59]`, `2003-12-15T13:-:17` in `[2003-12-15T13:00:17, 2003-12-15T13:59:17]` — and compares, bounds and measures like any partial value. A duration interval and a value without a year (`-----T07:15`, `--12-15`) have no position on the calendar: [`earliest_possible`](#earliest_possible) / [`latest_possible`](#latest_possible) answer missing for them and a date comparison against them is unbounded. `is_partial_date` is true for all of them. A rule that needs both instants on the calendar guards with `not empty(earliest_possible(X))`, as `COREJ-SDTM-1193` does. Because a masked half has a hull, an interval whose masked half is certainly after its other half is backwards and invalid: `2003-12-15T13:-:17/2003-12-15T12:30`; `2003-12-15T-:15/2003-12-15T10:00` is valid (not certainly backwards).
+⚠ **Valid is not always placeable.** An omitted hour or minute with a known year is placed by its hull — `2003-12-15T-:15` lies in `[2003-12-15T00:15:00, 2003-12-15T23:15:59]`, `2003-12-15T13:-:17` in `[2003-12-15T13:00:17, 2003-12-15T13:59:17]` — and compares, bounds and measures like any partial value. A value without a year (`-----T07:15`, `--12-15`, and an interval anchored on one, `-----T07:15/PT2H`) has no position on the calendar: [`earliest_possible`](#earliest_possible) / [`latest_possible`](#latest_possible) answer missing for it and a date comparison against it is unbounded. An interval with a duration half and a year is placed by its hull (`2003-12-15T10:00/PT2H` lies in `[2003-12-15T10:00:00, 2003-12-15T12:00:59]`, see [`earliest_possible`](#earliest_possible)). `is_partial_date` is true for all of them. A rule that needs both instants on the calendar guards with `not empty(earliest_possible(X))`, as `COREJ-SDTM-1193` does. Because a masked half has a hull, an interval whose masked half is certainly after its other half is backwards and invalid: `2003-12-15T13:-:17/2003-12-15T12:30`; `2003-12-15T-:15/2003-12-15T10:00` is valid (not certainly backwards).
 
 | parameter | type | required | description |
 |---|---|---|---|
@@ -1857,7 +1860,7 @@ Check:
   expression: 'date(earliest_possible(--STDTC)) > latest_possible(--ENDTC)'
 ```
 
-**Missing and empty** — As [`earliest_possible`](#earliest_possible): a missing input yields **that missing value**, identity kept (rulings register `D85c`); `""` and an unplaceable value yield the plain missing (`MIS`). An omitted component with a known year answers its latest instant, each unknown component at its maximum: `latest_possible("2003-12-15T-:15")` is `2003-12-15T23:15`, `latest_possible("2003-12-15T13:-:17")` `2003-12-15T13:59:17`. Over a `duration(…)` operand it is the hull's upper end as a point duration (`P1M` ⇒ `P31D`), see there.
+**Missing and empty** — As [`earliest_possible`](#earliest_possible): a missing input yields **that missing value**, identity kept (rulings register `D85c`); `""` and an unplaceable value yield the plain missing (`MIS`). An omitted component with a known year answers its latest instant, each unknown component at its maximum: `latest_possible("2003-12-15T-:15")` is `2003-12-15T23:15`, `latest_possible("2003-12-15T13:-:17")` `2003-12-15T13:59:17`. An interval with a duration half answers its hull's latest instant (`latest_possible("2003-12-15T10:00/PT2H")` is `2003-12-15T12:00`; see [`earliest_possible`](#earliest_possible)). Over a `duration(…)` operand it is the hull's upper end as a point duration (`P1M` ⇒ `P31D`), see there.
 
 **List form (element-wise)** — over a list at `x` — the cells of several columns ([`values`](#values): `latest_possible(values([X, Y]))`), a per-row list such as `split_by(…)`, or a `$`-list — the function answers **a list of the same length**, each element's latest possible instant, exactly as the scalar call answers it; a missing element answers as the scalar call answers a missing value, in its position, `[]` gives `[]` and a missing list stays that missing. The list is a per-row membership set on the right of `in`, and on the left of `in` it asks whether **any** element is a member; compared with a single value (`==`, `<`, …) it fails the rule's load when the list is known statically — over an unknown-typed `$` value it is the rule's run-time ERROR. `[X, Y]` with bare names is a list of column *names*: read the values with `values([X, Y])`.
 
