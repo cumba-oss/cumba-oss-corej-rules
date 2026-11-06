@@ -904,6 +904,14 @@ most recent additions.
   these canonical keys: `label`, `simpleDatatype` (note: *not* `datatype`),
   `core`, `role`, `ordinal`, `codelist`. Quote values with spaces:
   `label="Reported Term"`.
+  ⚑ The codelist-derived keys a check reads through `var_codelist_*("LIBRARY")`
+  (`codelist_coded_values`, `codelist_extensible`, and since G-514
+  `codelist_term_synonyms` / `codelist_term_pref_terms`, each a JSON list such as
+  `codelist_term_synonyms="[\"Female\",\"Male\"]"`) are also passed through
+  verbatim: a hermetic row **declares** them, it does not derive them from the
+  `codelist-term-synonyms` lines or from any codelist. A check that reads the
+  term synonyms or preferred terms is therefore scenario-tested under
+  `#library-ref` on the real store, never only against self-declared lists.
 - **`dataset-metadata`** stores arbitrary `key=value` pairs for a domain;
   `dataset-class DOMAIN X` is sugar for `dataset-metadata DOMAIN className=X`.
 - **`codelist-extensible`** defaults to `true` for any codelist not mentioned,

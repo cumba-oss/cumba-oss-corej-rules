@@ -4293,6 +4293,102 @@ Whether the bound codelist is extensible; `LIBRARY` only
 expression: 'var_codelist_extensible("LIBRARY") == true'
 ```
 
+**Read the flag first.** A codelist the field binds but the run's CT cannot resolve (a retired codelist, a wrong CT
+selection) makes this read **SKIP** the rule with the reason. That happens only if the flag is evaluated: `and` stops
+at the first part that leaves no row, so a `not empty(value())` or `not empty(var_codelist_coded_values("LIBRARY"))`
+written **before** the flag silences the rule instead (the coded values of an unresolved codelist read `[]`). Lead
+every controlled-terminology check with the flag, or with a disjunction whose first part is the flag; only a guard on
+the column name may come before it.
+
+### var_codelist_term_synonyms
+
+`var_codelist_term_synonyms([x,] "LIBRARY")` → **value**
+
+Every CDISC synonym of every term of the bound codelist, as a list; `LIBRARY` only
+
+| parameter | type | required | description |
+|---|---|---|---|
+| `x` | string, or a per-row expression | no | The variable's name as a string (`"AETERM"`) or an expression whose value names it; a bare column fails to load; defaults to the variable being iterated |
+| `level` | level | yes | Which metadata to read — supported here: `LIBRARY` |
+
+**Example**
+
+```yaml
+expression: 'var_codelist_extensible("LIBRARY") == false and value() in var_codelist_term_synonyms("LIBRARY")'
+```
+
+**The answer.** The codelist is the one [`var_codelist_coded_values`](#var_codelist_coded_values) reads. The list holds
+each term's published synonyms in the codelist's term order, each spelling once (the first occurrence is kept),
+exactly as published: no case folding, no trimming. A blank synonym is absent. The codelist's own synonyms are not
+included; this is the term level only. A synonym equal to a submission value, its own term's or another term's, is
+kept as published. The list equals `codelist_terms(codelists=[…], level="term", returntype="synonym")` for the same
+codelist, element for element. No codelist bound, or a bound codelist the run's CT cannot resolve, reads `[]`: this
+function never skips a rule, so read [`var_codelist_extensible`](#var_codelist_extensible) first.
+
+**What a synonym is for: it identifies a value, it never admits one.** CDASHIG conformance rule 4b allows a familiar
+synonym *on the CRF*, *"whereas in the operational database the controlled terminology values … would be used"* (SEX
+displayed as *Male* is stored as `M`). An extensible codelist may be extended only with values *"not already
+represented in that list (either as a CDISC Submission Value, a synonym, or an NCI preferred term)"*. So a value that
+is a term's synonym or NCI preferred term, and not its submission value, is not a term of a non-extensible codelist,
+and is not a lawful addition to an extensible one. Never write `value() not in var_codelist_term_synonyms(…)` to admit
+a value in a non-extensible field.
+
+```yaml
+# ERROR: not a term of a non-extensible codelist, or a represented-but-not-submission value of an extensible one
+expression: '(var_codelist_extensible("LIBRARY") == false
+  or value() in var_codelist_term_synonyms("LIBRARY")
+  or value() in var_codelist_term_pref_terms("LIBRARY"))
+  and not empty(var_codelist_coded_values("LIBRARY"))
+  and not empty(value())
+  and value() not in var_codelist_coded_values("LIBRARY")'
+
+# INFO: an extensible codelist's field holds a value the codelist does not represent at all
+expression: 'var_codelist_extensible("LIBRARY") == true
+  and not empty(var_codelist_coded_values("LIBRARY"))
+  and not empty(value())
+  and value() not in var_codelist_coded_values("LIBRARY")
+  and value() not in var_codelist_term_synonyms("LIBRARY")
+  and value() not in var_codelist_term_pref_terms("LIBRARY")'
+```
+
+Both read the flag first ([`var_codelist_extensible`](#var_codelist_extensible)); written with the flag last, a
+codelist the CT cannot resolve leaves the rule silent instead of SKIPPED.
+
+**Keep the lists out of the report.** A Check that reads this function reports it as an Output Variable on every
+finding, and the lists of large codelists (UNIT, LOC, LBTESTCD) run to tens of thousands of characters, above a
+spreadsheet cell's limit. Exclude them with `!`:
+`Output_Variables: ["!library_variable_codelist_term_synonyms", "!library_variable_codelist_term_pref_terms"]`.
+
+**On a CDASHIG run** the field's codelist comes from the run's bound `cdashct` and `sdtmct` packages. A field the
+metadata table binds to **two** codelists is judged against the **first** only (engine gap G-515), so a synonym of the
+second is missed. A field of a scenario-only domain answers only in a placed scenario, as every `"LIBRARY"` variable
+accessor ([The CDISC Library by standard](#the-cdisc-library-by-standard)).
+
+### var_codelist_term_pref_terms
+
+`var_codelist_term_pref_terms([x,] "LIBRARY")` → **value**
+
+Every term's NCI preferred term of the bound codelist, as a list; `LIBRARY` only
+
+| parameter | type | required | description |
+|---|---|---|---|
+| `x` | string, or a per-row expression | no | The variable's name as a string (`"AETERM"`) or an expression whose value names it; a bare column fails to load; defaults to the variable being iterated |
+| `level` | level | yes | Which metadata to read — supported here: `LIBRARY` |
+
+**Example**
+
+```yaml
+expression: 'var_codelist_extensible("LIBRARY") == true and value() in var_codelist_term_pref_terms("LIBRARY")'
+```
+
+The third spelling of the IG's *"represented … as a CDISC Submission Value, a synonym, or an NCI preferred term"*:
+many terms carry a preferred term that is not among their synonyms (ROUTE `ORAL` is *Oral Route of Administration*), so
+a check of the represented values reads both lists. The same contract as
+[`var_codelist_term_synonyms`](#var_codelist_term_synonyms): the codelist `var_codelist_coded_values` reads, term
+order, each spelling once, verbatim, a blank preferred term absent, `[]` when no codelist is bound or it cannot be
+resolved, never a skip. The list equals `codelist_terms(codelists=[…], level="term", returntype="pref_term")` for the
+same codelist. Read the flag first and exclude the list from the report, as there.
+
 ### var_core
 
 `var_core([x,] level)` → **value**
