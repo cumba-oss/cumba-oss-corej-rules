@@ -47,13 +47,14 @@ class RuleVersionRegisterTest
 {
 
     /**
-     * ⛔ The guard is armed in the commit that seeds the register — PACK L row V, from the first
-     * stable corpus that round R's S1 reset leaves (owner 2026-11-04: <i>"let's build the check at
-     * the end of the lane before the next release"</i>). Until then {@link #corpusMatchesRegister}
-     * reports itself SKIPPED, and {@link #armingAndRegisterAgree} keeps the two halves together: a
-     * register cannot be committed unarmed, and an armed guard cannot lose its register.
+     * ⛔ Armed 2026-11-06 in the commit that seeded the register — PACK L row V, from the first
+     * stable corpus that round R's S1 reset left (7 102 rules, every one at {@code "1"}; owner
+     * 2026-11-04: <i>"let's build the check at the end of the lane before the next release"</i>).
+     * {@link #armingAndRegisterAgree} keeps the two halves together: an armed guard cannot lose its
+     * register, and a register cannot exist unarmed. Never set this back to {@code false} to quiet
+     * the guard — raise the rule's version.
      */
-    static final boolean ARMED = false;
+    static final boolean ARMED = true;
 
     /**
      * Non-vacuity floor: the authored check half held 6 739 files when the guard was built
