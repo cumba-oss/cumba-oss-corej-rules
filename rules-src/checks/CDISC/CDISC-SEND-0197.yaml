@@ -1,0 +1,55 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-SEND-0197"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the Specimen Material Type (PPSPEC) of a Pharmacokinetics\
+  \ Parameters (PP) record is populated although the Pharmacokinetics Concentrations\
+  \ (PC) records related to it through RELREC come from more than one specimen type\
+  \ (PCSPEC)."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "The specimens behind a parameter are read from the PC records RELREC relates\
+    \ to it; a parameter without RELREC links, or whose related specimens all differ\
+    \ from PPSPEC, is not judged."
+Scope:
+  Domains:
+    Include:
+    - "PP"
+Requirements:
+  Datasets:
+  - "PC"
+  - "RELREC"
+  Variables:
+    All:
+    - "PPSPEC"
+Match_Datasets:
+- Name: "RELREC"
+Check:
+  expression: >-
+    not empty(PPSPEC) and PC._matched_ and not empty(PC.PCSPEC) and PC.PCSPEC != PPSPEC and
+    any(joined(PC._matched_ and PC.PCSPEC == PPSPEC))
+Outcome:
+  Message: "PPSPEC is populated although the related PC records use more than one\
+    \ specimen type; PPSPEC is left blank."
+Source:
+  Class: "FND"
+  Domain: "PP"
+  Variable: "PPSPEC"
+  Plain_Text_Explanation: "If multiple specimen types are used for a calculation (e.g.,\
+    \ serum and urine for creatinine clearance), then this field should be left blank."
+  Condition: "Multiple specimens are used"
+  Rule: "PPSPEC = null"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND197"
+        Version: "1"
+      Version: "5.0"

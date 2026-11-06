@@ -1,0 +1,31 @@
+#!RuleTest
+#test CDISC-CG0295 expect=noViolation domain=TV
+#note "Near miss: arm A's second visit is at week 2, arm P's at week 1 -- the schedule depends on the arm, so a populated ARMCD is right -> silent."
+#library standard=sdtmig version=3-4
+dataset TV label="Trial Visits"
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col VISITNUM type=Num
+col VISIT    type=Char
+col ARMCD    type=Char
+col ARM      type=Char
+col TVSTRL   type=Char
+col TVENRL   type=Char
+---
+EX1 | TV | 1 | SCREEN | P | Placebo | Start of Screen Epoch                 |
+EX1 | TV | 2 | WEEK 1 | P | Placebo | 1 week after start of Treatment Epoch |
+EX1 | TV | 1 | SCREEN | A | Drug A  | Start of Screen Epoch                 |
+EX1 | TV | 2 | WEEK 2 | A | Drug A  | 2 weeks after start of Treatment Epoch |
+---
+dataset TA label="Trial Arms"
+col STUDYID type=Char
+col DOMAIN  type=Char
+col ARMCD   type=Char
+col ARM     type=Char
+col TAETORD type=Num
+col ETCD    type=Char
+---
+EX1 | TA | P | Placebo | 1 | SCRN
+EX1 | TA | P | Placebo | 2 | P
+EX1 | TA | A | Drug A  | 1 | SCRN
+EX1 | TA | A | Drug A  | 2 | A

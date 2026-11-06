@@ -1,0 +1,63 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-SEND-0362"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an FM or FX record carries a USUBJID / FETUSID combination\
+  \ that no IC record carries."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "The check is the decidable part of the row: IC carries FETUSID for every\
+    \ implantation that has fetal examinations or measurements in other domains, so\
+    \ every FM or FX fetus must be one of the subject's IC fetuses. A fetus renumbered\
+    \ consistently in all three domains, or two fetuses of one subject whose identifiers\
+    \ were swapped, is not visible."
+Scope:
+  Domains:
+    Include:
+    - "FM"
+    - "FX"
+Requirements:
+  Variables:
+    All:
+    - "FETUSID"
+    - "IC.USUBJID"
+    - "IC.FETUSID"
+Bindings:
+- name: "$ic_fetuses"
+  expression: "distinct([USUBJID, FETUSID], domain=\"IC\")"
+Check:
+  expression: >-
+    not empty(FETUSID) and tuple(USUBJID, FETUSID) not in $ic_fetuses
+Outcome:
+  Message: "The USUBJID / FETUSID combination of this record has no IC record; the\
+    \ combination must be consistent across IC, FM and FX."
+Source:
+  Class: "FND"
+  Domain: "IC, FM, FX"
+  Variable: "USUBJID, FETUSID"
+  Plain_Text_Explanation: "The USUBJID/FETUSID combination should be consistent across\
+    \ domains (IC, FM, FX)."
+  Condition: "If the same FETUSID is present in IC, FM, FX for the same USUBJID"
+  Rule: "For the same USUBJID, IC.FETUSID = FM.FETUSID = FX.FETUSID"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND362"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND362"
+        Version: "1"
+      Version: "5.0"

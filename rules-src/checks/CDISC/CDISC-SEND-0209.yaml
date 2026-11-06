@@ -1,0 +1,52 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-SEND-0209"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the Derived Flag (EGDRVFL) is 'Y' on an ECG Test\
+  \ Results (EG) record whose test code (EGTESTCD) has no collected (non-derived)\
+  \ record in the dataset: the flag is used only for a test code that contains both\
+  \ collected and derived data."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "The collected / derived mix is read per test code across the dataset; the\
+    \ Define-XML explanation the row also asks for is not judged."
+Scope:
+  Domains:
+    Include:
+    - "EG"
+Requirements:
+  Variables:
+    All:
+    - "EGDRVFL"
+    - "EGTESTCD"
+Check:
+  expression: >-
+    EGDRVFL == "Y" and record_count(filter=empty(EGDRVFL), group=[EGTESTCD]) == 0
+Outcome:
+  Message: "EGDRVFL is 'Y' for a test code that has no collected record; the derived\
+    \ flag is used only where a test code contains both collected and derived data."
+Source:
+  Class: "FND"
+  Domain: "EG"
+  Variable: "EGDRVFL"
+  Plain_Text_Explanation: "Derived flag should only be used where there is, within\
+    \ a dataset, a test code that contains both collected and derived data. In this\
+    \ circumstance the Define-XML document will contain information that describes\
+    \ the reasons and approach."
+  Condition: "Test code contains both collected and derived data"
+  Rule: "EGDRVFL = \"Y\" for the derived records only and Define-XML document contains\
+    \ an explanation"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND209"
+        Version: "1"
+      Version: "5.0"

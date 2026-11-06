@@ -1,0 +1,31 @@
+#!RuleTest
+#test CDISC-SEND-0187 expect=violation domain=TF
+#note "SEND187: subject 002's LUNG tumor has no MI record for LUNG -> one finding; subject 001's LIVER tumor is in MI (SENDIG-GENETOX 1.0)."
+#expectViolationCount 1
+#expectViolationAt row=2 USUBJID=002
+#library standard=sendig-genetox version=1-0
+dataset TF class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col TFSEQ type=Num
+col TFTESTCD type=Char
+col TFSPEC type=Char
+col TFORRES type=Char
+---
+S1 | TF | 001 | 1 | TUMEX | LIVER | ADENOMA, HEPATOCELLULAR
+S1 | TF | 002 | 1 | TUMEX | LUNG | CARCINOMA, BRONCHIOLO-ALVEOLAR
+---
+
+dataset MI class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col MISEQ type=Num
+col MITESTCD type=Char
+col MISPEC type=Char
+col MIORRES type=Char
+---
+S1 | MI | 001 | 1 | MIEXAM | LIVER | ADENOMA, HEPATOCELLULAR
+S1 | MI | 002 | 1 | MIEXAM | LIVER | NORMAL
+---

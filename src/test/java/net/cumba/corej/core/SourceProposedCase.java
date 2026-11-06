@@ -206,7 +206,7 @@ public enum SourceProposedCase
         {
             return OUT_OF_SCOPE;
         }
-        if (isMintedSibling(id))
+        if (isMintedSibling(id) && !isAdamTabSibling(rule, id))
         {
             return SPLIT;
         }
@@ -236,6 +236,46 @@ public enum SourceProposedCase
     public static boolean isOutOfScope(String id)
     {
         return id.startsWith("CORE-") || id.startsWith("COREJ-") || id.startsWith("DRAFT-");
+    }
+
+
+    /**
+     * ⭐ An ADaM-tab sibling (meta PLAN-family-sheet-coverage U3, 2026-11-06): a PMDA {@code SD} /
+     * {@code CT} {@code -letter} id that carries a {@code Source} and cites its row under ADaMIG
+     * only. The PMDA {@code ADaM Rules} tab lists 22 {@code SD} / {@code CT} rows of its own; the
+     * {@code -letter} only keeps the id apart from the SDTMIG carrier of the {@code SDTM Rules}
+     * row. Such a rule carries its OWN published row verbatim and narrows nothing, so it is
+     * {@link #AS_DESCRIBED}: a proposal would equal its Source, which
+     * {@code SourceProposedGuardTest.noAdoptedProposalIsStillCarried} reads as adopted. Its Source
+     * is guarded against the ADaM tab by {@code ShippedSourceBlockMatchesWorkbookTest}. A sibling
+     * that narrows the SAME row (also citing it under SDTMIG, or an {@code AD} id) stays
+     * {@link #SPLIT}. Mirrored by {@code scripts/gen-source-proposed-manifest.py}.
+     */
+    public static boolean isAdamTabSibling(JsonNode rule, String id)
+    {
+        if (!(id.startsWith("PMDA-SD") || id.startsWith("PMDA-CT")) || !rule.hasNonNull("Source"))
+        {
+            return false;
+        }
+        boolean cited = false;
+        for (JsonNode authority : rule.path("Standards"))
+        {
+            for (JsonNode std : authority.path("Standards"))
+            {
+                for (JsonNode ref : std.path("References"))
+                {
+                    if ("PMDA Validation Rules".equals(ref.path("Origin").asText()))
+                    {
+                        if (!"ADaMIG".equals(std.path("Name").asText()))
+                        {
+                            return false;
+                        }
+                        cited = true;
+                    }
+                }
+            }
+        }
+        return cited;
     }
 
 

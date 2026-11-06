@@ -1,0 +1,27 @@
+#!RuleTest
+#test CDISC-CG0249 expect=violation domain=TA
+#note "SDTMIG 3.4 TA Example Trial 4 (Section 7.2.1, p. 396), arm A shortened, with a transition rule written on the arm's last element (FU, TAETORD 6) -> 1 finding. The REST elements' skip-forward rules (the IG's own) are not last and stay silent; arm B's last element has TATRANS blank."
+#library standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=6
+dataset TA label="Trial Arms"
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col ARMCD    type=Char
+col ARM      type=Char
+col TAETORD  type=Num
+col ETCD     type=Char
+col ELEMENT  type=Char
+col TABRANCH type=Char
+col TATRANS  type=Char
+col EPOCH    type=Char
+---
+EX4 | TA | A | A | 1 | SCRN | Screen    | Randomized to A |                                          | SCREENING
+EX4 | TA | A | A | 2 | A    | Trt A     |                 |                                          | TREATMENT
+EX4 | TA | A | A | 3 | REST | Rest      |                 | If disease progression, go to Follow-up Epoch | TREATMENT
+EX4 | TA | A | A | 4 | A    | Trt A     |                 |                                          | TREATMENT
+EX4 | TA | A | A | 5 | REST | Rest      |                 |                                          | TREATMENT
+EX4 | TA | A | A | 6 | FU   | Follow-up |                 | If disease progression, go to Follow-up Epoch | FOLLOW-UP
+EX4 | TA | B | B | 1 | SCRN | Screen    | Randomized to B |                                          | SCREENING
+EX4 | TA | B | B | 2 | B    | Trt B     |                 |                                          | TREATMENT
+EX4 | TA | B | B | 3 | FU   | Follow-up |                 |                                          | FOLLOW-UP

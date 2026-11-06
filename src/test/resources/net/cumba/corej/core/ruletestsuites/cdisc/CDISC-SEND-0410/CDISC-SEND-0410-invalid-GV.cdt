@@ -1,0 +1,65 @@
+#!RuleTest
+#test CDISC-SEND-0410 expect=violation domain=GV
+#note "Row 2: STDY02-7 belongs to set 2 (TRTDOS 500) and has no EX record; row 5: HIST-01 is a historical control with no DM record -> 2 findings. The vehicle control STDY02-1 (TRTDOS 0) without EX and the dosed STDY02-8 with EX -> silent."
+#library standard=sendig-genetox version=1-0
+#expectViolationCount 2
+#expectViolationAt GVSEQ=2
+#expectViolationAt GVSEQ=5
+dataset GV
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col GVSEQ    type=Num  label="Sequence Number"
+col GVREFID  type=Char label="Specimen Identifier"
+col GVTESTCD type=Char label="Genetic Toxicology Test Short Name"
+col GVCAT    type=Char label="Category for Genetic Toxicology Test"
+col GVSCAT   type=Char label="Subcategory for Genetic Toxicology Test"
+col GVSTRESC type=Char label="Standardized Result in Character Format"
+col GVSTRESU type=Char label="Standard Units"
+col GVSPEC   type=Char label="Specimen Material Type"
+col GVMETHOD type=Char label="Method of Test or Examination"
+col GVDTC    type=Char label="Date/Time of Specimen Collection"
+col GVNOMDY  type=Num  label="Nominal Study Day for Tabulations"
+col GVTPTNUM type=Num  label="Planned Time Point Number"
+col GVTPTREF type=Char label="Time Point Reference"
+---
+STDY02 | GV | STDY02-1 | 1 | 12345 | PCE | IN VIVO MICRONUCLEUS | GENOTOXICITY | 4000 |  | BONE MARROW | FLUORESCENT MICROSCOPY, MANUAL | 2021-02-22T13:03 | 4 | 4 | Day 4 Dose
+STDY02 | GV | STDY02-7 | 2 | 12348 | PCE | IN VIVO MICRONUCLEUS | GENOTOXICITY | 3800 |  | BONE MARROW | FLUORESCENT MICROSCOPY, MANUAL | 2021-02-22T13:03 | 4 | 4 | Day 4 Dose
+STDY02 | GV | STDY02-8 | 3 | 12349 | PCE | IN VIVO MICRONUCLEUS | GENOTOXICITY | 4000 |  | BONE MARROW | FLUORESCENT MICROSCOPY, MANUAL | 2021-02-22T13:03 | 4 | 4 | Day 4 Dose
+STDY02 | GV | HIST-01 | 5 | 99999 | PCE | IN VIVO MICRONUCLEUS | GENOTOXICITY | 4000 |  | BONE MARROW | FLUORESCENT MICROSCOPY, MANUAL | 2021-02-22T13:03 | 4 | 4 | Day 4 Dose
+---
+dataset DM
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col SETCD   type=Char label="Set Code"
+---
+STDY02 | DM | STDY02-1 | 1
+STDY02 | DM | STDY02-7 | 2
+STDY02 | DM | STDY02-8 | 2
+STDY02 | DM | STDY02-13 | PC
+---
+dataset TX
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col SETCD    type=Char label="Set Code"
+col SET      type=Char label="Set Description"
+col TXSEQ    type=Num  label="Sequence Number"
+col TXPARMCD type=Char label="Trial Set Parameter Short Name"
+col TXVAL    type=Char label="Trial Set Parameter Value"
+---
+STDY02 | TX | 1 | Vehicle | 1 | TRTDOS | 0
+STDY02 | TX | 2 | 500 mg/kg/day | 2 | TRTDOS | 500
+STDY02 | TX | PC | Positive control EMS | 3 | TRTDOS | 150
+STDY02 | TX | 1 | Vehicle | 4 | TCNTRL | VEHICLE CONTROL
+---
+dataset EX
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col EXSEQ   type=Num  label="Sequence Number"
+col EXTRT   type=Char label="Name of Treatment"
+col EXDOSE  type=Num  label="Dose"
+---
+STDY02 | EX | STDY02-8 | 1 | XYZ | 500
+STDY02 | EX | STDY02-13 | 1 | EMS | 150

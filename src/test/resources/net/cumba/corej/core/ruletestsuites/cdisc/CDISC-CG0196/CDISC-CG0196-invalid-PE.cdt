@@ -1,0 +1,23 @@
+#!RuleTest
+#test CDISC-CG0196 expect=violation domain=PE
+#note "SDTMIG 3.4 PE Example 1 rows (Section 6.3.8, p. 318) with three examinations recorded as WNL, Normal and No abnormalities detected instead of NORMAL -> 3 findings; the IG rows (NORMAL) and an abnormal finding (ACNE) stay silent."
+#library standard=sdtmig version=3-4
+#expectViolationCount 3
+#expectViolationAt row=2
+#expectViolationAt row=3
+#expectViolationAt row=4
+dataset PE label="Physical Examination"
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col PESEQ    type=Num
+col PETESTCD type=Char
+col PETEST   type=Char
+col PEORRES  type=Char
+col PESTRESC type=Char
+---
+ABC | PE | ABC-001 | 1 | HEAD  | Head                | NORMAL                   | NORMAL
+ABC | PE | ABC-001 | 2 | ENT   | Ear/Nose/Throat     | WNL                      | WNL
+ABC | PE | ABC-001 | 3 | EYES  | Eyes                | Normal                   | Normal
+ABC | PE | ABC-001 | 4 | HEART | Heart               | No abnormalities detected | NORMAL
+ABC | PE | ABC-001 | 5 | SKIN  | Skin                | ACNE                     | Acne

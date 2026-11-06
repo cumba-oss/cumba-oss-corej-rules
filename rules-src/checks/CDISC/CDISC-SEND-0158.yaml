@@ -1,0 +1,50 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-SEND-0158"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --STRESC holds NORMAL or UNREMARKABLE in any case\
+  \ but not exactly \"NORMAL\"."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "Whether a free-text --ORRES means that nothing abnormal was found is not\
+    \ decidable; the decidable half is the no-findings token itself: a --STRESC that\
+    \ reads NORMAL or UNREMARKABLE in any case must be exactly NORMAL. CDISC-SEND-0158-A\
+    \ checks the MA ALL TISSUES record."
+Scope:
+  Domains:
+    Include:
+    - "CL"
+    - "MA"
+    - "MI"
+Requirements:
+  Variables:
+    All:
+    - "--STRESC"
+Check:
+  expression: >-
+    upper(--STRESC) in ["NORMAL", "UNREMARKABLE"] and --STRESC != "NORMAL"
+Outcome:
+  Message: "--STRESC spells the no-findings result other than \"NORMAL\"; when the\
+    \ examination was completed and nothing was found, --STRESC is \"NORMAL\"."
+Source:
+  Class: "FND"
+  Domain: "CL, MA, MI"
+  Variable: "--STRESC"
+  Plain_Text_Explanation: "If the examination was completed and there were no abnormal\
+    \ findings, the value must be \"NORMAL\" in --STRESC."
+  Condition: "--ORRES indicates no abnormal findings"
+  Rule: "--STRESC = \"NORMAL\""
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND158"
+        Version: "1"
+      Version: "5.0"

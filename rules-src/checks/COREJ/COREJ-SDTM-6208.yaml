@@ -1,0 +1,57 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-6208"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --SCAT is populated and --CAT is empty or absent\
+  \ (the AG leg at SDTMIG 3.2)."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AG"
+Requirements:
+  Variables:
+    All:
+    - "--SCAT"
+Check:
+  expression: >-
+    not empty(--SCAT) and empty(--CAT)
+Outcome:
+  Message: "--SCAT is populated but --CAT is empty; --SCAT is a further categorization\
+    \ of the category in --CAT, so --CAT must be populated wherever --SCAT is."
+  Message_Folded: "--CAT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: --SCAT is populated but\
+    \ --CAT is empty; --SCAT is a further categorization of the category in --CAT,\
+    \ so --CAT must be populated wherever --SCAT is."
+Source:
+  Domain: "AG"
+  Variable: "--CAT"
+  Plain_Text: "A record whose subcategory --SCAT is populated carries the category\
+    \ --CAT it subdivides."
+  Severity: "Error"
+  Rationale: "The SDTMIG 3.2 leg of COREJ-SDTM-1511 for AG. COREJ-SDTM-1511 excludes\
+    \ AG because the per-domain entry (AG COREJ-SDTM-1109) states the constraint there,\
+    \ but that entry binds SDTMIG 3.3 and 3.4 only, and a Domains.Exclude holds at\
+    \ every version the entry binds, so at SDTMIG 3.2 AG was judged by no rule: SDTMIG\
+    \ 3.2 has no AG table, so an AG dataset in a 3.2 study is a sponsor-defined Interventions\
+    \ dataset, which the general reading reaches like any other dataset. The rule\
+    \ language has no IG-version predicate, so the 3.2 reading is its own entry, scoped\
+    \ to AG alone (the parent keeps its scope; the COREJ-SDTM-2276 / 2296 version-split\
+    \ shape). A subcategory with nothing to subdivide is an orphan; a further categorization\
+    \ of --CAT values presupposes the category. --CAT is read ungated, so a dataset\
+    \ without the column is reported once by Message folded — the source's column-presence\
+    \ row CG0430 in the same rule. Roles: --CAT the SUBJECT, 2-1, ungated with Message\
+    \ folded; --SCAT a TRIGGER (2-2, in Variables.All)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-6208"
+        Version: "1"
+      Version: "1.0"

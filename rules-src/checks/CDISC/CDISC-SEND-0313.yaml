@@ -1,0 +1,72 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-SEND-0313"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a populated COVALn variable's label is not Comment\
+  \ followed by the same number."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CO"
+Check:
+  expression: >-
+    upper(varname()) =~ /^COVAL[1-9][0-9]*$/ and not empty(value()) and upper(var_label(varname()))
+    != upper(concat("COMMENT", substring(varname(), 6)))
+Outcome:
+  Message: "The label of this COVALn variable is not Comment followed by its number;\
+    \ when COVAL1-COVALn are used, each label matches its variable name (Comment1,\
+    \ Comment2, ...)."
+Source:
+  Class: "SPC"
+  Domain: "CO"
+  Variable: "COVAL"
+  Plain_Text_Explanation: "When using COVAL1-COVALn, the variable label should match\
+    \ the corresponding variable name (e.g., Comment1, Comment2)."
+  Condition: "A variable named like COVAL1-COVALn exists"
+  Rule: "Variable Label matches the corresponding COVAL (Comment1-Commentn)"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SENDIG-GENETOX"
+    Version: "1.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND313"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND313"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND313"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND313"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND313"
+        Version: "1"
+      Version: "5.0"

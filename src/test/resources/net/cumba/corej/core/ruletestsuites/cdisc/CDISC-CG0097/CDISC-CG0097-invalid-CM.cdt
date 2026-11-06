@@ -1,0 +1,20 @@
+#!RuleTest
+#test CDISC-CG0097 expect=violation domain=CM
+#note "CMTRT declared def:Origin Type=Derived at the variable level: each populated record is derived -> 2 findings; the blank CMTRT of row 3 is not judged."
+#library standard=sdtmig version=3-4
+#define-xml CDISC-CG0097-derived-define.xml
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset CM label="Concomitant/Prior Medications"
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col CMSEQ   type=Num
+col CMCAT type=Char
+col CMTRT  type=Char
+col CMDECOD type=Char
+---
+S1 | CM | S1-001 | 1 | CRF | ASPIRIN | ASPIRIN
+S1 | CM | S1-001 | 2 | CRF | IBUPROFEN | IBUPROFEN
+S1 | CM | S1-002 | 1 | CRF |     |

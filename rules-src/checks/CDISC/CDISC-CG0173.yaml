@@ -1,0 +1,66 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-CG0173"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when, in a Findings About dataset, FATEST is exactly\
+  \ the SDTM model label of an Events or Interventions qualifier variable (the collected\
+  \ data fit that qualifier) and FATESTCD is not that qualifier's name."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "Under-reports: data are recognised as fitting a qualifier only when FATEST\
+    \ is that qualifier's SDTM model label exactly (model_qualifier_name); Findings\
+    \ class qualifiers, other wordings of the label and labels two qualifiers share\
+    \ are not recognised."
+Scope:
+  Domains:
+    Include:
+    - "FA"
+Requirements:
+  Variables:
+    All:
+    - "FATESTCD:C"
+    - "FATEST"
+Check:
+  expression: >-
+    not empty(model_qualifier_name(FATEST)) and FATESTCD != model_qualifier_name(FATEST)
+Outcome:
+  Message: "FATEST is the label of an SDTM qualifier variable but FATESTCD is not\
+    \ that variable's name; the name of the variable should be used as the value of\
+    \ FATESTCD."
+Source:
+  Class: "FND"
+  Domain: "FA"
+  Variable: "FATESTCD"
+  Condition: "Collected data fit a Qualifier variable listed in SDTM: Sections 2.2.1,\
+    \ 2.2.2, or 2.2.3, and are represented in the Findings About domain"
+  Rule: "The name of the variable is used as the value of FATESTCD."
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0173"
+        Version: "1"
+      Version: "2.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0173"
+        Version: "1"
+      Version: "2.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0173"
+        Version: "1"
+      Version: "2.0"

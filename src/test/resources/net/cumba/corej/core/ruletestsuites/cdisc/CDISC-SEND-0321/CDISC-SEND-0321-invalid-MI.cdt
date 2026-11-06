@@ -1,0 +1,27 @@
+#!RuleTest
+#test CDISC-SEND-0321 expect=violation domain=MI
+#note "Our metadata store, SEND CT 2026-03-27 (NEOPLASM and NONNEO both extensible, terms disjoint): row 2 MALIGNANT with NECROSIS and row 3 METASTATIC with 'Inflammation' (NONNEO terms, the second only when case is ignored) -> 2 findings. Row 1 is a NEOPLASM term, row 4 a sponsor extension of NEOPLASM (lawful, not judged), rows 5, 6 and 9 are NON-NEOPLASTIC (CDISC-SEND-0322's question), row 7 has no MIRESCAT and row 8 is UNDETERMINED -> silent."
+#library-ref standard=sendig version=3-1-1 ct=sendct-2026-03-27
+#expectViolationCount 2
+#expectViolationAt MISEQ=2
+#expectViolationAt MISEQ=3
+dataset MI
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col MISEQ    type=Num  label="Sequence Number"
+col MITESTCD type=Char label="Microscopic Examination Short Name"
+col MISPEC   type=Char label="Specimen Material Type"
+col MIORRES  type=Char label="Result or Findings as Collected"
+col MISTRESC type=Char label="Standardized Result in Character Format"
+col MIRESCAT type=Char label="Result Category"
+---
+S1 | MI | S1-001 | 1 | MIEXAM | LIVER | Hepatocellular adenoma | ADENOMA, HEPATOCELLULAR, BENIGN | BENIGN
+S1 | MI | S1-001 | 2 | MIEXAM | LIVER | Carcinoma with necrosis | NECROSIS | MALIGNANT
+S1 | MI | S1-002 | 3 | MIEXAM | LUNG | Metastatic deposit, inflamed | Inflammation | METASTATIC
+S1 | MI | S1-002 | 4 | MIEXAM | LIVER | Sponsor-named tumor | SPONSOR TUMOR X | BENIGN
+S1 | MI | S1-003 | 5 | MIEXAM | LIVER | Necrosis, focal, minimal | NECROSIS | NON-NEOPLASTIC
+S1 | MI | S1-003 | 6 | MIEXAM | LIVER | Hepatocellular carcinoma | CARCINOMA, HEPATOCELLULAR, MALIGNANT | NON-NEOPLASTIC
+S1 | MI | S1-004 | 7 | MIEXAM | SPLEEN | Lymphoma | LYMPHOMA, FOLLICULAR, MALIGNANT |
+S1 | MI | S1-004 | 8 | MIEXAM | LIVER | Necrosis | NECROSIS | UNDETERMINED
+S1 | MI | S1-005 | 9 | MIEXAM | LIVER | Hepatocellular adenoma | adenoma, hepatocellular, benign | NON-NEOPLASTIC

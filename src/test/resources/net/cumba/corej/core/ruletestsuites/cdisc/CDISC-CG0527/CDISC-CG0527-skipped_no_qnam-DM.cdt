@@ -1,0 +1,33 @@
+#!RuleTest
+#test CDISC-CG0527 expect=skipped domain=DM
+#note "SUPPDM without QNAM: the race records cannot be told apart, so the rule is skipped (auditable); the absent Required QNAM is reported by CDISC-CG0014. Otherwise the SDTMIG 3.4 firing data."
+#library standard=sdtmig version=3-4
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col SUBJID  type=Char
+col RACE    type=Char
+---
+ABC789 | DM | ABC789-010-045 | 010-045 | WHITE
+ABC789 | DM | ABC789-010-046 | 010-046 | ASIAN
+ABC789 | DM | ABC789-010-047 | 010-047 |
+ABC789 | DM | ABC789-010-048 | 010-048 | UNKNOWN
+---
+dataset SUPPDM label="Supplemental Qualifiers for DM"
+col STUDYID  type=Char
+col RDOMAIN  type=Char
+col USUBJID  type=Char
+col IDVAR    type=Char
+col IDVARVAL type=Char
+col QLABEL   type=Char
+col QVAL     type=Char
+col QORIG    type=Char
+---
+ABC789 | DM | ABC789-010-047 |  |  | Race 2 | ASIAN | CRF
+ABC789 | DM | ABC789-010-047 |  |  | Race 5 | WHITE | CRF
+ABC789 | DM | ABC789-010-047 |  |  | Collected Race 8 | CHINESE | CRF
+ABC789 | DM | ABC789-010-047 |  |  | Collected Race 10 | KOREAN | CRF
+ABC789 | DM | ABC789-010-047 |  |  | Collected Race 21 | RUSSIAN | CRF
+ABC789 | DM | ABC789-010-048 |  |  | Race 1 | BLACK OR AFRICAN AMERICAN | CRF
+ABC789 | DM | ABC789-010-048 |  |  | Race 2 | WHITE | CRF

@@ -1,0 +1,24 @@
+#!RuleTest
+#test CDISC-CG0466 expect=violation domain=PC
+#note "SDTMIG 3.4 PC example rows (Section 6.3.5.9.1, p. 270) with the metabolite's quantified urine result losing its standard unit: row 2 has PCSTRESN 3.6 and PCLLOQ populated but PCSTRESU blank -> 1 finding. Row 1 (BLQ, PCSTRESN null) keeps its unit; row 3 is fully populated."
+#library standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset PC label="Pharmacokinetics Concentrations"
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col PCSEQ    type=Num
+col PCTESTCD type=Char
+col PCSPEC   type=Char
+col PCORRES  type=Char
+col PCORRESU type=Char
+col PCSTRESC type=Char
+col PCSTRESN type=Num
+col PCSTRESU type=Char
+col PCLLOQ   type=Num
+col PCULOQ   type=Num
+---
+ABC-123 | PC | 123-0001 | 1 | DRGA_MET | PLASMA | <0.1 | ng/mL | <0.1 |     | ng/mL | 0.1 | 20
+ABC-123 | PC | 123-0001 | 2 | DRGA_MET | PLASMA | 3.6  | ng/mL | 3.6  | 3.6 |       | 0.1 | 20
+ABC-123 | PC | 123-0001 | 3 | DRGA_PAR | PLASMA | 5.2  | ng/mL | 5.2  | 5.2 | ng/mL | 0.1 | 20

@@ -1,0 +1,22 @@
+#!RuleTest
+#test CDISC-SEND-0176 expect=violation domain=OM
+#note "SEND176: a study without an MA dataset - no animal examined at necropsy has an MA record, so every OM record reports (as CDISC-SEND-0187 reports every TF record of a study without MI)."
+#expectViolationCount 3
+#expectViolationAt row=1 USUBJID=S1-001
+#expectViolationAt row=2 USUBJID=S1-002
+#expectViolationAt row=3 USUBJID=S1-002
+#library standard=sendig version=3-1
+dataset OM label="Organ Measurements"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col OMSEQ type=Num label="Sequence Number"
+col OMTESTCD type=Char label="Test Short Name"
+col OMTEST type=Char label="Test Name"
+col OMSPEC type=Char label="Specimen Material Type"
+col OMORRES type=Char label="Result or Finding in Original Units"
+---
+S1 | OM | S1-001 | 1 | WEIGHT | Weight | LIVER | 10.2
+S1 | OM | S1-002 | 1 | WEIGHT | Weight | LIVER | 9.8
+S1 | OM | S1-002 | 2 | WEIGHT | Weight | KIDNEY | 2.1
+---

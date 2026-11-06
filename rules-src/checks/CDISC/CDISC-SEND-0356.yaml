@@ -1,0 +1,62 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-SEND-0356"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when one fetus identifier (FETUSID) of a subject is recorded\
+  \ in IC at more than one implantation site: on records with a different Result Location\
+  \ (ICRESLOC), or with a different Implantation Site Label (ICIMPLBL) within one\
+  \ location."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "Only the IC leg is checked: one FETUSID placed by the subject's IC records\
+    \ at two implantation sites identifies two fetuses. Several FETUSIDs at one site\
+    \ are lawful (twins share an implantation site in the SENDIG-DART IC example)\
+    \ and are not judged. A FETUSID reused for two fetuses of the same implantation\
+    \ site, or reused only in FM or FX (which carry no implantation site), is not\
+    \ visible; a record whose ICRESLOC or ICIMPLBL is empty takes no part in the comparison."
+Scope:
+  Domains:
+    Include:
+    - "IC"
+Requirements:
+  Variables:
+    All:
+    - "FETUSID"
+    - "ICIMPLBL"
+Check:
+  expression: >-
+    not empty(FETUSID) and (has_multiple_values_for(ICRESLOC, FETUSID, within=[USUBJID]) or
+    has_multiple_values_for(ICIMPLBL, FETUSID, within=[USUBJID, ICRESLOC]))
+Outcome:
+  Message: "FETUSID is recorded at more than one implantation site (ICRESLOC / ICIMPLBL)\
+    \ of the same subject; a fetus identifier identifies one fetus within the subject."
+Source:
+  Class: "FND"
+  Domain: "IC, FM, FX"
+  Variable: "FETUSID"
+  Plain_Text_Explanation: "The value for the fetus identifier is unique per subject\
+    \ within a study."
+  Condition: "FETUSID ^= null"
+  Rule: "FETUSID is unique per USUBJID"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND356"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND356"
+        Version: "1"
+      Version: "5.0"

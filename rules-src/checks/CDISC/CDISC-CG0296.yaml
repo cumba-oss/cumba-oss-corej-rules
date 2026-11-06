@@ -1,0 +1,83 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-CG0296"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ARM is populated in the Trial Visits (TV) dataset\
+  \ although every arm has the identical visit schedule: TV lists every arm of the\
+  \ Trial Arms (TA) dataset (by ARM), two or more of them, each with exactly the same\
+  \ set of visits (VISITNUM, VISIT, VISITDY, TVSTRL, TVENRL), so the timing and number\
+  \ of visits do not depend on the arm."
+Sensitivity: "Dataset"
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "Under-reports: that the visit schedule does not depend on the arm is recognised\
+    \ only when each arm's visits are identical in VISITNUM, VISIT, VISITDY, TVSTRL\
+    \ and TVENRL; schedules differing only in wording, TV datasets mixing blank and\
+    \ populated ARM, and TV datasets not listing every TA arm are not judged."
+Scope:
+  Domains:
+    Include:
+    - "TV"
+Requirements:
+  Variables:
+    All:
+    - "ARM"
+    - "VISITNUM"
+  Datasets:
+  - "TA"
+Bindings:
+- name: "$arms"
+  expression: "distinct(ARM)"
+- name: "$ta_arms"
+  expression: "distinct(ARM, domain=\"TA\")"
+- name: "$schedule"
+  expression: "distinct([VISITNUM, VISIT, VISITDY, TVSTRL, TVENRL])"
+- name: "$cells"
+  expression: "distinct([ARM, VISITNUM, VISIT, VISITDY, TVSTRL, TVENRL])"
+- name: "$records"
+  expression: "record_count()"
+Check:
+  expression: >-
+    not empty(ARM) and count($arms) >= 2 and count(minus($arms, subtract=$ta_arms)) == 0 and
+    count(minus($ta_arms, subtract=$arms)) == 0 and count($cells) == $records and (count($schedule)
+    * count($arms)) == $records
+Outcome:
+  Message: "ARM is populated although every arm has the same visit schedule; if the\
+    \ timing of visits does not depend on the arm, ARM should be left blank."
+Source:
+  Class: "TDM"
+  Domain: "TV"
+  Variable: "ARM"
+  Condition: "The timing and number of Visits for a trial does not depend on which\
+    \ ARM a subject is in"
+  Rule: "ARM = null"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0296"
+        Version: "1"
+      Version: "2.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0296"
+        Version: "1"
+      Version: "2.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0296"
+        Version: "1"
+      Version: "2.0"

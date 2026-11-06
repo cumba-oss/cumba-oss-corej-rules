@@ -1,0 +1,69 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "PMDA-CT2004-A"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a populated value in an ADaM dataset is not a term\
+  \ in the non-extensible codelist bound at the value level (Define-XML ValueListDef\
+  \ / WhereClauseDef) for the value-level condition that applies to the record."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "SUBJECT LEVEL ANALYSIS DATASET"
+    - "DEVICE LEVEL ANALYSIS DATASET"
+    - "BASIC DATA STRUCTURE"
+    - "MEDICAL DEVICE BASIC DATA STRUCTURE"
+    - "OCCURRENCE DATA STRUCTURE"
+    - "MEDICAL DEVICE OCCURRENCE DATA STRUCTURE"
+Check:
+  expression: >-
+    not empty(value()) and vlm_codelist_extensible(varname()) == false and
+    vlm_has_codelist(varname()) == true and value() not in vlm_codelist_coded_values(varname())
+Outcome:
+  Message: "The value is not in the non-extensible value-level codelist declared in\
+    \ the Define-XML."
+Source:
+  Message: "Variable value not found in non-extensible codelist when value-level condition\
+    \ occurs"
+  Description: "Variable must be populated with terms from its CDISC controlled terminology\
+    \ codelist when its value level condition is met. New terms cannot be added into\
+    \ non-extensible codelists."
+  Domains: "ADSL, ADDL, BDS, ADNCA, MDBDS, OCCDS, ADAE, MDOCCDS"
+  Severity: "Error"
+Standards:
+- Organization: "PMDA"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "PMDA Validation Rules"
+      Rule_Identifier:
+        Id: "CT2004"
+        Version: "1"
+      Version: "6.0"
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "PMDA Validation Rules"
+      Rule_Identifier:
+        Id: "CT2004"
+        Version: "1"
+      Version: "6.0"
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "PMDA Validation Rules"
+      Rule_Identifier:
+        Id: "CT2004"
+        Version: "1"
+      Version: "6.0"
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "PMDA Validation Rules"
+      Rule_Identifier:
+        Id: "CT2004"
+        Version: "1"
+      Version: "6.0"

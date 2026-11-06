@@ -1,0 +1,21 @@
+#!RuleTest
+#test CDISC-CG0173 expect=violation domain=FA
+#note "SDTMIG 3.4 leg, hermetic model: row 2 FATEST Severity/Intensity (the --SEV label) under FATESTCD SEVR -> fires; row 3 the IG's SEV pairing (Section 6.4.3, p. 364) and row 1 a test that is no qualifier's label (Longest Diameter) stay silent."
+#library standard=sdtmig version=3-4
+#library model-qualifier-label SEV "Severity/Intensity"
+#library model-qualifier-label TOXGR "Toxicity Grade"
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset FA class="FINDINGS ABOUT" label="Findings About Events or Interventions"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col FASEQ type=Num
+col FATESTCD type=Char
+col FATEST type=Char
+col FAOBJ type=Char
+col FAORRES type=Char
+---
+S1 | FA | S1-01 | 1 | LDIAM | Longest Diameter   | Rash     | 2
+S1 | FA | S1-01 | 2 | SEVR  | Severity/Intensity | Headache | MILD
+S1 | FA | S1-01 | 3 | SEV   | Severity/Intensity | Rash     | MODERATE

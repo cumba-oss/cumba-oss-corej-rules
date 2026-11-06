@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SEND-6400 expect=violation domain=LB
+#note "PLAN-family-sheet-coverage U5 item 1 (lane u5c) 2026-11-06: row 2 has LBSTRESN but neither LBORRES nor LBSTRESC (the --STRESN arm COREJ-SEND-3902 hands to LB, SENDIG 3.0 leg); row 3 is the LB instance COREJ-SEND-2168's (LBORRES without LBSTRESC), not reported here; pin derived from the Check before the run"
+#library-ref standard=sendig version=3-0
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset LB class=FINDINGS
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col LBSEQ    type=Num
+col LBTESTCD type=Char
+col LBORRES  type=Char
+col LBSTRESC type=Char
+col LBSTRESN type=Num
+---
+ABC | LB | ABC-001-001 | 1 | ALT | 30 | 30 | 30
+ABC | LB | ABC-001-001 | 2 | AST |  |  | 52
+ABC | LB | ABC-001-001 | 3 | GLUC | 398 |  | 
+---

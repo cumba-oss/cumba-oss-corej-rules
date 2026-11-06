@@ -1,0 +1,65 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-SEND-0247.1-A"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the TS dataset has no record for at least one of\
+  \ the Should Include parameters AGEU, SDESIGN, DOSDUR, EXPENDTC, EXPSTDTC, GLPFL,\
+  \ ROUTE, SNDIGVER, SNDCTVER, SPECIES, SPLRNAM, SPREFID, SSPONSOR, STCAT, STDIR,\
+  \ STRAIN, STSTDTC, STITLE, SSTYP, TRT, TFCNTRY, TSTFLOC, TSTFNAM, TRMSAC, TRTCAS,\
+  \ TRTV, TRTUNII, DOSENDTC, DOSSTDTC."
+Executability: "Fully Executable"
+ExecutabilityHint:
+  Category: "fully executable"
+  Detail: "The codes are the parameters marked Should Include in the SENDIG 3.1.1\
+    \ Trial Summary code table plus DOSENDTC and DOSSTDTC, which SENDIG-DART 1.2 adds\
+    \ to them. The other versions are checked by CDISC-SEND-0247.1."
+Scope:
+  Domains:
+    Include:
+    - "TS"
+Requirements:
+  Variables:
+    All:
+    - "TSPARMCD"
+Bindings:
+- name: "$ts_parmcds"
+  expression: "distinct(TSPARMCD)"
+Check:
+  expression: >-
+    not contains_all($ts_parmcds, ["AGEU", "SDESIGN", "DOSDUR", "EXPENDTC", "EXPSTDTC", "GLPFL",
+    "ROUTE", "SNDIGVER", "SNDCTVER", "SPECIES", "SPLRNAM", "SPREFID", "SSPONSOR", "STCAT", "STDIR",
+    "STRAIN", "STSTDTC", "STITLE", "SSTYP", "TRT", "TFCNTRY", "TSTFLOC", "TSTFNAM", "TRMSAC",
+    "TRTCAS", "TRTV", "TRTUNII", "DOSENDTC", "DOSSTDTC"])
+Outcome:
+  Message: "TS lacks at least one of the parameters marked Should Include: AGEU, SDESIGN,\
+    \ DOSDUR, EXPENDTC, EXPSTDTC, GLPFL, ROUTE, SNDIGVER, SNDCTVER, SPECIES, SPLRNAM,\
+    \ SPREFID, SSPONSOR, STCAT, STDIR, STRAIN, STSTDTC, STITLE, SSTYP, TRT, TFCNTRY,\
+    \ TSTFLOC, TSTFNAM, TRMSAC, TRTCAS, TRTV, TRTUNII, DOSENDTC, DOSSTDTC."
+Source_Proposed:
+  Class: "TDM"
+  Domain: "TS"
+  Variable: "TSPARMCD"
+  Rule: "At least one record exists in TS for each TSPARMCD marked \"Yes\" in the\
+    \ \"Should Include\" column in 7.6.3 of SENDIG v3.1.1 and for DOSSTDTC and DOSENDTC"
+Source:
+  Class: "TDM"
+  Domain: "TS"
+  Variable: "TSPARMCD"
+  Plain_Text_Explanation: "The parameters listed as “Yes” in the “Should Include”\
+    \ column should always be included in the Trial Summary dataset, in order to provide\
+    \ proper study definition."
+  Rule: "At least one record exists in TS for each TSPARMCD marked \"Yes\" in the\
+    \ \"Should Include\" column in Section 7.6.3"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND247.1"
+        Version: "1"
+      Version: "5.0"

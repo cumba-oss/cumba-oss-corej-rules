@@ -1,0 +1,91 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-SEND-0170"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the Reference Range Lower or Upper Limit in Original\
+  \ Units (LBORNRLO, LBORNRHI) is populated while the Result or Finding in Original\
+  \ Units (LBORRES) is not a continuous numeric result. A numeric LBORRES (optionally\
+  \ after a comparator) is used as the proxy for a continuous result."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "A result that reads as a number (optionally after <, >, <= or >=, with\
+    \ sign, digit-grouping commas, decimal point or exponent) is taken as continuous;\
+    \ a non-continuous result coded as a number (an ordinal score) is not judged."
+Scope:
+  Domains:
+    Include:
+    - "LB"
+Requirements:
+  Variables:
+    All:
+    - "LBORRES"
+Check:
+  expression: >-
+    not empty(LBORRES) and LBORRES !~ /^(<=|>=|<|>)?
+    *[+-]?([0-9][0-9,]*([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?$/ and (not empty(LBORNRLO) or not
+    empty(LBORNRHI))
+Outcome:
+  Message: "LBORNRLO or LBORNRHI is populated for a result that is not continuous\
+    \ numeric data."
+Source:
+  Class: "FND"
+  Domain: "LB"
+  Variable: "LBORNRLO, LBORNRHI"
+  Plain_Text_Explanation: "LBORNRLO and LBORNRHI should only be populated for continuous\
+    \ numeric data types (i.e., the set of real numbers)."
+  Condition: "Results are not continuous numeric data"
+  Rule: "LBORNRLO and LBORNRHI are null"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SENDIG-GENETOX"
+    Version: "1.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND170"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND170"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND170"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND170"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND170"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND170"
+        Version: "1"
+      Version: "5.0"

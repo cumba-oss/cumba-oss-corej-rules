@@ -1,0 +1,75 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-CG0251"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the Trial Arms (TA) dataset has two or more arms\
+  \ that all start with the same element (one ETCD at TAETORD 1 in every arm), so\
+  \ subjects are divided between the arms at a branch in the trial design, but TABRANCH\
+  \ is absent or empty on every record."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "Under-reports: a branch is recognised only when every arm starts with one\
+    \ shared element at TAETORD 1; arms that start with different elements, arms numbered\
+    \ from another TAETORD, and which record should carry TABRANCH are not judged\
+    \ — the rule reports a TA dataset in which no record describes the branch."
+Scope:
+  Domains:
+    Include:
+    - "TA"
+Requirements:
+  Variables:
+    All:
+    - "ARMCD"
+    - "TAETORD"
+    - "ETCD"
+Bindings:
+- name: "$arms"
+  expression: "distinct(ARMCD, filter=(not empty(ARMCD)))"
+- name: "$arms_with_first"
+  expression: "distinct(ARMCD, filter=(TAETORD == 1 and not empty(ARMCD)))"
+- name: "$first_elements"
+  expression: "distinct(ETCD, filter=(TAETORD == 1))"
+Check:
+  expression: >-
+    count($arms) >= 2 and count($arms_with_first) == count($arms) and count($first_elements) == 1
+    and var_is_empty("TABRANCH")
+Outcome:
+  Message: "The arms share their first element and then divide, but no TA record populates\
+    \ TABRANCH; TABRANCH describes the outcome of a branch decision point in the trial\
+    \ design."
+Source:
+  Class: "TDM"
+  Domain: "TA"
+  Variable: "TABRANCH"
+  Condition: "Trial design branches"
+  Rule: "TABRANCH ^= null"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0251"
+        Version: "1"
+      Version: "2.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0251"
+        Version: "1"
+      Version: "2.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0251"
+        Version: "1"
+      Version: "2.0"

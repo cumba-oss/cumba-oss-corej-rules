@@ -1,0 +1,60 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-CG0015"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the Define-XML document declares, for the dataset,\
+  \ a variable that the implementation guide lists as Permissible for the domain,\
+  \ and that variable is not present in the dataset: the declaration shows the study\
+  \ includes the data item, so the variable must be included in the dataset, even\
+  \ if null."
+Sensitivity: "Dataset"
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "Under-reports: that the study includes the data item is recognised only\
+    \ from the variable's declaration in the Define-XML document; a data item the\
+    \ study includes but the Define-XML does not declare, a sponsor-defined domain\
+    \ (no Permissible list), and a dataset without a Define-XML document are not judged."
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Bindings:
+- name: "$ig_perm"
+  expression: "upper(get_column_order_from_library(core=[\"Perm\"]))"
+- name: "$declared"
+  expression: "upper(define_variable_names())"
+- name: "$present"
+  expression: "upper(get_column_order_from_dataset())"
+- name: "$absent"
+  expression: "minus($declared, subtract=$present)"
+- name: "$absent_not_perm"
+  expression: "minus($absent, subtract=$ig_perm)"
+- name: "$absent_perm"
+  expression: "minus($absent, subtract=$absent_not_perm)"
+Check:
+  expression: >-
+    count($absent_perm) > 0
+Outcome:
+  Message: "A Permissible variable declared in the Define-XML document for this dataset\
+    \ is not present in the dataset; a Permissible variable for a data item the study\
+    \ includes must be included, even if null."
+Source:
+  Class: "ALL"
+  Domain: "ALL"
+  Variable: "GEN"
+  Condition: "Variable Core Status = Permissible and data is collected"
+  Rule: "Variable present in dataset and ^= null"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0015"
+        Version: "1"
+      Version: "2.0"

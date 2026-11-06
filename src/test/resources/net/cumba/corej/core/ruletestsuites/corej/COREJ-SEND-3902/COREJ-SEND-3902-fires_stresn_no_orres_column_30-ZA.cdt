@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SEND-3902 expect=violation domain=ZA
+#note "PLAN-family-sheet-coverage U5 lane u5b 2026-11-06 (Q510 carried to SEND): ZA carries no ZAORRES column, so the Any group runs the rule on ZASTRESN alone; row 2 has ZASTRESN without ZASTRESC (SENDIG 3.0 leg); pin derived from the Check before the run"
+#library standard=sendig version=3-0
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset ZA class=FINDINGS
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col ZASEQ    type=Num
+col ZASTRESC type=Char
+col ZASTRESN type=Num
+---
+S1 | ZA | D-1 | 1 | 11 | 11
+S1 | ZA | D-1 | 2 |  | 11
+---

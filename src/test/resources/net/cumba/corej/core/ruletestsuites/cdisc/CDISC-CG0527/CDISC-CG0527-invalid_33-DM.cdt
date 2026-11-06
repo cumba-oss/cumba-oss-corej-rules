@@ -1,0 +1,37 @@
+#!RuleTest
+#test CDISC-CG0527 expect=violation domain=DM
+#note "SDTMIG 3.3 leg. SDTMIG 3.4 DM multiple-race example (Section 5.2, p. 73-74) with subject 047's RACE left blank (row 3) and a second subject with RACE UNKNOWN beside two collected races (row 4) -> 2 findings. Subjects 045 / 046 designated one race; the CRACE subcategories are not RACE values."
+#library standard=sdtmig version=3-3
+#expectViolationCount 2
+#expectViolationAt row=3
+#expectViolationAt row=4
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col SUBJID  type=Char
+col RACE    type=Char
+---
+ABC789 | DM | ABC789-010-045 | 010-045 | WHITE
+ABC789 | DM | ABC789-010-046 | 010-046 | ASIAN
+ABC789 | DM | ABC789-010-047 | 010-047 |
+ABC789 | DM | ABC789-010-048 | 010-048 | UNKNOWN
+---
+dataset SUPPDM label="Supplemental Qualifiers for DM"
+col STUDYID  type=Char
+col RDOMAIN  type=Char
+col USUBJID  type=Char
+col IDVAR    type=Char
+col IDVARVAL type=Char
+col QNAM     type=Char
+col QLABEL   type=Char
+col QVAL     type=Char
+col QORIG    type=Char
+---
+ABC789 | DM | ABC789-010-047 | | | RACE2   | Race 2            | ASIAN   | CRF
+ABC789 | DM | ABC789-010-047 | | | RACE5   | Race 5            | WHITE   | CRF
+ABC789 | DM | ABC789-010-047 | | | CRACE8  | Collected Race 8  | CHINESE | CRF
+ABC789 | DM | ABC789-010-047 | | | CRACE10 | Collected Race 10 | KOREAN  | CRF
+ABC789 | DM | ABC789-010-047 | | | CRACE21 | Collected Race 21 | RUSSIAN | CRF
+ABC789 | DM | ABC789-010-048 | | | RACE1 | Race 1 | BLACK OR AFRICAN AMERICAN | CRF
+ABC789 | DM | ABC789-010-048 | | | RACE2 | Race 2 | WHITE | CRF

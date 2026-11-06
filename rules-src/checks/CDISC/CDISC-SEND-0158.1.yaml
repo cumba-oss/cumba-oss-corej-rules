@@ -1,0 +1,81 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-SEND-0158.1"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a Clinical Observations (CL) result states no abnormal\
+  \ finding (CLORRES or CLSTRESC is NORMAL, UNREMARKABLE or NO ABNORMAL FINDINGS,\
+  \ in any case) and the Standardized Result (CLSTRESC) is not 'NORMAL'."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "No abnormal finding is recognised from the tokens NORMAL, UNREMARKABLE\
+    \ and NO ABNORMAL FINDINGS as the whole result; other free-text wording of a normal\
+    \ examination is not judged."
+Scope:
+  Domains:
+    Include:
+    - "CL"
+Requirements:
+  Variables:
+    All:
+    - "CLSTRESC"
+Check:
+  expression: >-
+    CLSTRESC != "NORMAL" and (upper(trim(CLORRES)) in ["NORMAL", "UNREMARKABLE",
+    "NO ABNORMAL FINDINGS"] or upper(CLSTRESC) in ["NORMAL", "UNREMARKABLE",
+    "NO ABNORMAL FINDINGS"])
+Outcome:
+  Message: "The examination found no abnormality but CLSTRESC is not 'NORMAL'."
+Source:
+  Class: "FND"
+  Domain: "CL"
+  Variable: "--STRESC"
+  Plain_Text_Explanation: "If the examination was completed and there were no abnormal\
+    \ findings, the value must be 'NORMAL' in --STRESC."
+  Condition: "--ORRES indicates no abnormal findings"
+  Rule: "--STRESC = 'NORMAL'"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SENDIG-GENETOX"
+    Version: "1.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND158.1"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND158.1"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND158.1"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND158.1"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND158.1"
+        Version: "1"
+      Version: "5.0"

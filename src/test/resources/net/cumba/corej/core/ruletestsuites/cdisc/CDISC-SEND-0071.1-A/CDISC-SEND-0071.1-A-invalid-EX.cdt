@@ -1,0 +1,28 @@
+#!RuleTest
+#test CDISC-SEND-0071.1-A expect=violation domain=EX
+#note "SEND71.1: RFSTDTC 2020-01-10 is Day 1; row 2 (EXENDTC 2020-01-12) carries EXENDY 4 where 3 is derived -> one finding; row 1 (Day 1) and row 3 (2020-01-08 = Day -2) are right (SENDIG 3.1.1)."
+#expectViolationCount 1
+#expectViolationAt row=2 USUBJID=001
+#library standard=sendig version=3-1-1
+dataset EX class=INTERVENTIONS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col EXSEQ type=Num
+col EXTRT type=Char
+col EXENDTC type=Char
+col EXENDY type=Num
+---
+S1 | EX | 001 | 1 | VEHICLE | 2020-01-10 | 1
+S1 | EX | 001 | 2 | VEHICLE | 2020-01-12 | 4
+S1 | EX | 001 | 3 | VEHICLE | 2020-01-08 | -2
+---
+
+dataset DM class="SPECIAL PURPOSE"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+S1 | DM | 001 | 2020-01-10
+---

@@ -1,0 +1,62 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "PMDA-SD1230-A"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a populated value in an ADaM dataset does not conform\
+  \ to the data type declared for the applicable value-level condition (Define-XML\
+  \ ValueListDef / WhereClauseDef)."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    not empty(value()) and vlm_type_conforms(varname()) == false
+Outcome:
+  Message: "The value does not conform to the value-level data type declared in the\
+    \ Define-XML."
+Source:
+  Message: "Variable datatype is not %Variable.@Clause.DataType% when value-level\
+    \ condition occurs"
+  Description: "Value level datatype must match the datatype described in define.xml."
+  Domains: "ADSL, ADDL, BDS, ADNCA, MDBDS, OCCDS, ADAE, MDOCCDS, ADAMOTHER"
+  Severity: "Warning"
+Standards:
+- Organization: "PMDA"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "PMDA Validation Rules"
+      Rule_Identifier:
+        Id: "SD1230"
+        Version: "1"
+      Version: "6.0"
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "PMDA Validation Rules"
+      Rule_Identifier:
+        Id: "SD1230"
+        Version: "1"
+      Version: "6.0"
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "PMDA Validation Rules"
+      Rule_Identifier:
+        Id: "SD1230"
+        Version: "1"
+      Version: "6.0"
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "PMDA Validation Rules"
+      Rule_Identifier:
+        Id: "SD1230"
+        Version: "1"
+      Version: "6.0"

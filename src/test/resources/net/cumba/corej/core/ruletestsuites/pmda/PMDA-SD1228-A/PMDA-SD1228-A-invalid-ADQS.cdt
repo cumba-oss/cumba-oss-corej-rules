@@ -1,0 +1,17 @@
+#!RuleTest
+#test PMDA-SD1228-A expect=violation domain=ADQS
+#note "Under PARAMCD=NYQ the define binds AVALC to the user-defined codelist NY (N, Y); row 2 submits X -> fires. Row 1 is a term, row 3 is under SEV and in its codelist, row 4 is empty."
+#library standard=adamig version=1-3
+#define-xml PMDA-SD1228-A-define.xml
+#expectViolationCount 1
+#expectViolationAt row=2 AVALC=X
+dataset ADQS label="Questionnaire Analysis Dataset"
+col USUBJID type=Char label="Unique Subject Identifier"
+col PARAMCD type=Char label="Parameter Code"
+col PARAM   type=Char label="Parameter"
+col AVALC   type=Char label="Analysis Value (C)"
+---
+001 | NYQ | Any answer | Y
+001 | NYQ | Any answer | X
+001 | SEV | Severity | MILD
+001 | NYQ | Any answer |

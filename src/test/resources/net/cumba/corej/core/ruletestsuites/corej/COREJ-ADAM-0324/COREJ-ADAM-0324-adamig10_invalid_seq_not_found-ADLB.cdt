@@ -1,0 +1,28 @@
+#!RuleTest
+#test COREJ-ADAM-0324 expect=violation domain=ADLB
+# FOLD3 2026-11-06 (meta PLAN-family-sheet-coverage, review REV-C L4): ADaMIG 1.0 leg (Table 3.2.8.1, SDTM sources only). Row 1 SRCSEQ=1 is the LBSEQ of an LB record of S1-001 -> silent; row 2 SRCSEQ=7 is no LBSEQ of S1-001 in LB -> 1 finding; row 3 SRCSEQ=2 exists in LB only for S1-001, not for S1-002 -> 1 finding.
+#library-ref standard=adamig version=1-0
+#expectViolationCount 2
+dataset ADLB
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL    type=Num
+col SRCDOM type=Char
+col SRCSEQ type=Num
+---
+S1 | S1-001 | ALT | 10 | LB | 1
+S1 | S1-001 | AST | 11 | LB | 7
+S1 | S1-002 | AST | 13 | LB | 2
+---
+dataset LB
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col LBSEQ    type=Num
+col LBTESTCD type=Char
+col LBORRES  type=Char
+---
+S1 | LB | S1-001 | 1 | ALT | 10
+S1 | LB | S1-001 | 2 | AST | 11
+S1 | LB | S1-002 | 1 | ALT | 12

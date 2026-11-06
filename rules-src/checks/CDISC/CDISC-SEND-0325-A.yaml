@@ -1,0 +1,77 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-SEND-0325-A"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PCTPTREF and PCRFTDTC are populated on a scheduled\
+  \ record (PCUSCHFL not Y) and the scheduled records of the same subject or pool\
+  \ with that PCTPTREF carry more than one PCRFTDTC."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "Whether the text of PCTPTREF names one dose is not decidable; the decidable\
+    \ sign of an ambiguous reference is one PCTPTREF value used for doses at different\
+    \ times within a subject or pool (CDISC-SEND-0325 checks PCNOMDY, CDISC-SEND-0325-B\
+    \ RPPLDY). Unscheduled records (PCUSCHFL = Y) are not judged, as in CDISC-SEND-0325."
+Scope:
+  Domains:
+    Include:
+    - "PC"
+Requirements:
+  Variables:
+    All:
+    - "PCTPTREF"
+    - "PCRFTDTC"
+Check:
+  expression: >-
+    not empty(PCTPTREF) and not empty(PCRFTDTC) and PCUSCHFL != "Y" and count(distinct(PCRFTDTC,
+    filter=(not empty(PCTPTREF) and not empty(PCRFTDTC) and PCUSCHFL != "Y"), group=[USUBJID,
+    POOLID, PCTPTREF])) > 1
+Outcome:
+  Message: "This PCTPTREF goes with more than one PCRFTDTC within the subject or pool,\
+    \ so it does not identify a unique dose."
+Source_Proposed:
+  Class: "FND"
+  Domain: "PC"
+  Variable: "PCTPTREF"
+  Condition: "PCTPTREF ^= null"
+  Rule: "PCTPTREF must unambiguously identify a unique dose (one PCRFTDTC per PCTPTREF\
+    \ within a subject or pool)"
+Source:
+  Class: "FND"
+  Domain: "PC"
+  Variable: "PCTPTREF"
+  Plain_Text_Explanation: "PCTPTREF must identify a unique dose. Ambiguous references\
+    \ such as “Most recent dose” should be avoided; it is recommended that PCTPTREF\
+    \ include both the NOMDY and the time point description in order (e.g., “Day 1,\
+    \ Dose 1” and “Day 1, Dose 2” for twice daily dosing)."
+  Condition: "PCTPTREF ^= null"
+  Rule: "PCTPTREF must unambiguously identify a unique dose"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SENDIG-GENETOX"
+    Version: "1.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND325"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND325"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND325"
+        Version: "1"
+      Version: "5.0"

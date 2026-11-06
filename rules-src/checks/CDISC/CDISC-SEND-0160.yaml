@@ -1,0 +1,48 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-SEND-0160"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a supplemental qualifier record with QNAM --RESMOD\
+  \ carries a QLABEL other than Result Modifiers."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "Whether --ORRES carries modifiers is not decidable, so a missing --RESMOD\
+    \ record is not reported; this rule checks the reserved QLABEL of a --RESMOD record."
+Scope:
+  Domains:
+    Include:
+    - "SUPPMA"
+    - "SUPPMI"
+Requirements:
+  Variables:
+    All:
+    - "QNAM:C"
+    - "QLABEL"
+Check:
+  expression: >-
+    QNAM =~ /^[A-Z]{2}RESMOD$/ and upper(QLABEL) != "RESULT MODIFIERS"
+Outcome:
+  Message: "This QNAM is --RESMOD, but QLABEL is not its reserved label Result Modifiers."
+Source:
+  Class: "REL"
+  Domain: "SUPPMA, SUPPMI"
+  Variable: "QNAM, QLABEL, QVAL"
+  Plain_Text_Explanation: "Modifiers of the base observation (in MASTRESC and MISTRESC)\
+    \ should be included within Supplemental Qualifiers."
+  Condition: "Modifiers exist in MAORRES OR MIORRES"
+  Rule: "SUPP-- exists with QNAM = --RESMOD AND QLABEL = \"Result Modifiers\" AND\
+    \ QVAL ^=null"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND160"
+        Version: "1"
+      Version: "5.0"

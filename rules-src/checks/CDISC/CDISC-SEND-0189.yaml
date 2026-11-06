@@ -1,0 +1,46 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-SEND-0189"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a Body Weight (BW) record is named Terminal Body\
+  \ Weight (BWTEST) but its test code (BWTESTCD) is not 'TERMBW'."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "Only a BW record whose test name is Terminal Body Weight is judged; which\
+    \ other weighing is terminal is study-design knowledge and is not judged."
+Scope:
+  Domains:
+    Include:
+    - "BW"
+Requirements:
+  Variables:
+    All:
+    - "BWTEST"
+    - "BWTESTCD"
+Check:
+  expression: >-
+    upper(BWTEST) == "TERMINAL BODY WEIGHT" and BWTESTCD != "TERMBW"
+Outcome:
+  Message: "Terminal Body Weight is presented in BW with a BWTESTCD other than 'TERMBW'."
+Source:
+  Class: "FND"
+  Domain: "BW"
+  Variable: "BWTESTCD"
+  Plain_Text_Explanation: "The Terminal Body Weight is presented in BW using the BWTESTCD\
+    \ \"TERMBW\".  The Terminal Body Weight is not presented in OM."
+  Condition: "Terminal Body Weight exists"
+  Rule: "BWTESTCD  = \"TERMBW\""
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND189"
+        Version: "1"
+      Version: "5.0"

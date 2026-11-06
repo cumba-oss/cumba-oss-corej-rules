@@ -1,0 +1,65 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-CG0238"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a Findings result (--ORRES) is populated, the Define-XML\
+  \ value-level metadata matched for the record declares it a date or date/time (DataType\
+  \ date, datetime, partialDate, partialDatetime or incompleteDatetime), and the value\
+  \ is not an ISO 8601 date or date/time."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "Under-reports: a result is recognised as a date only through the Define-XML\
+    \ value-level DataType matched for the record; a date result without such value-level\
+    \ metadata, or a dataset without a Define-XML document, is not judged."
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+Requirements:
+  Variables:
+    All:
+    - "--ORRES"
+Check:
+  expression: >-
+    upper(varname()) =~ /^[A-Z]{2}ORRES$/ and not empty(value()) and vlm_data_type(varname()) in
+    ["date", "datetime", "partialDate", "partialDatetime", "incompleteDatetime"] and not
+    is_valid_date(value())
+Outcome:
+  Message: "--ORRES is declared a date in the value-level metadata but is not in ISO\
+    \ 8601 date format."
+Source:
+  Class: "FND"
+  Domain: "ALL"
+  Variable: "--ORRES"
+  Condition: "Date Value"
+  Rule: "--ORRES in ISO 8601 date format"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0238"
+        Version: "1"
+      Version: "2.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0238"
+        Version: "1"
+      Version: "2.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0238"
+        Version: "1"
+      Version: "2.0"

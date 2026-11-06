@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ODM xmlns:def="http://www.cdisc.org/ns/def/v2.1" ODMVersion="1.3.2" FileType="Snapshot"
+     FileOID="DEF.PMDA.CT2006-A" CreationDateTime="2026-01-01T00:00:00">
+  <Study OID="S1">
+    <MetaDataVersion OID="MDV.1" Name="CT2006-A ADaM fixture" DefineVersion="2.1.0"
+                     StandardName="ADaM-IG" StandardVersion="1.3">
+      <ItemGroupDef OID="IG.ADQS" Name="ADQS" Repeating="Yes" Purpose="Analysis" SASDatasetName="ADQS">
+        <Description><TranslatedText xml:lang="en">ADQS analysis dataset</TranslatedText></Description>
+        <ItemRef ItemOID="IT.ADQS.USUBJID" OrderNumber="1" Mandatory="No"/>
+        <ItemRef ItemOID="IT.ADQS.PARCAT1" OrderNumber="2" Mandatory="No"/>
+        <ItemRef ItemOID="IT.ADQS.PARAMCD" OrderNumber="3" Mandatory="No"/>
+        <ItemRef ItemOID="IT.ADQS.PARAM" OrderNumber="4" Mandatory="No"/>
+      </ItemGroupDef>
+      <ItemDef OID="IT.ADQS.USUBJID" Name="USUBJID" DataType="text" Length="20">
+        <Description><TranslatedText xml:lang="en">USUBJID</TranslatedText></Description>
+      </ItemDef>
+      <ItemDef OID="IT.ADQS.PARCAT1" Name="PARCAT1" DataType="text" Length="8">
+        <Description><TranslatedText xml:lang="en">PARCAT1</TranslatedText></Description>
+      </ItemDef>
+      <ItemDef OID="IT.ADQS.PARAMCD" Name="PARAMCD" DataType="text" Length="8">
+        <Description><TranslatedText xml:lang="en">PARAMCD</TranslatedText></Description>
+        <def:ValueListRef ValueListOID="VL.ADQS.PARAMCD"/>
+      </ItemDef>
+      <ItemDef OID="IT.ADQS.PARAM" Name="PARAM" DataType="text" Length="40">
+        <Description><TranslatedText xml:lang="en">PARAM</TranslatedText></Description>
+      </ItemDef>
+      <ItemDef OID="IT.ADQS.PARAMCD.FUNC" Name="PARAMCD_FUNC" DataType="text" Length="8">
+        <Description><TranslatedText xml:lang="en">Functional test parameter code</TranslatedText></Description>
+        <CodeListRef CodeListOID="CL.FUNCCD"/>
+      </ItemDef>
+      <def:ValueListDef OID="VL.ADQS.PARAMCD">
+        <ItemRef ItemOID="IT.ADQS.PARAMCD.FUNC" OrderNumber="1" Mandatory="Yes">
+          <def:WhereClauseRef WhereClauseOID="WC.ADQS.FUNC"/>
+        </ItemRef>
+      </def:ValueListDef>
+      <def:WhereClauseDef OID="WC.ADQS.FUNC">
+        <RangeCheck Comparator="EQ" SoftHard="Soft" def:ItemOID="IT.ADQS.PARCAT1"><CheckValue>FUNC</CheckValue></RangeCheck>
+      </def:WhereClauseDef>
+      <CodeList OID="CL.FUNCCD" Name="Functional Test Code" DataType="text">
+        <CodeListItem CodedValue="WALK"><Decode><TranslatedText xml:lang="en">Walk Test</TranslatedText></Decode><Alias Context="nci:ExtCodeID" Name="C201"/></CodeListItem>
+        <CodeListItem CodedValue="GRIP"><Decode><TranslatedText xml:lang="en">Grip Strength</TranslatedText></Decode><Alias Context="nci:ExtCodeID" Name="C202"/></CodeListItem>
+        <Alias Context="nci:ExtCodeID" Name="C88888"/>
+      </CodeList>
+    </MetaDataVersion>
+  </Study>
+</ODM>

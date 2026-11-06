@@ -71,6 +71,54 @@ class SourceProposedCaseTest
     }
 
 
+    /** A rule citing {@code PMDA Validation Rules <row>} under each of {@code standards}. */
+    private static JsonNode pmdaCiting(String id, String row, boolean source, String... standards)
+        throws IOException
+    {
+        StringBuilder y = new StringBuilder("Core:\n  Id: \"").append(id).append("\"\n");
+        if (source)
+        {
+            y.append("Source:\n  Domains: \"ADSL, ADAMOTHER\"\n");
+        }
+        y.append("Standards:\n- Organization: \"PMDA\"\n  Standards:\n");
+        for (String std : standards)
+        {
+            y.append("  - Name: \"").append(std).append("\"\n    Version: \"1.3\"\n")
+                    .append("    References:\n    - Origin: \"PMDA Validation Rules\"\n")
+                    .append("      Rule_Identifier:\n        Id: \"").append(row).append("\"\n");
+        }
+        return YAML.readTree(y.toString());
+    }
+
+
+    /**
+     * ⭐ A PMDA {@code SD} / {@code CT} {@code -letter} id whose every PMDA citation sits under
+     * ADaMIG carries the {@code ADaM Rules} tab's OWN published row (the ADaM-scoped siblings of
+     * meta PLAN-family-sheet-coverage U3): it narrows nothing, so it is {@code AS_DESCRIBED}, not a
+     * split owing a proposal. Every neighbour of that shape stays {@code SPLIT}: the same id once
+     * it also cites the row under SDTMIG, without a Source, or in another family.
+     */
+    @Test
+    void anAdamTabSiblingCarriesItsOwnRowAndIsNotASplit() throws IOException
+    {
+        assertEquals(AS_DESCRIBED,
+                classify(pmdaCiting("PMDA-SD0037-A", "SD0037", true, "ADaMIG"), "PMDA-SD0037-A"));
+        assertEquals(AS_DESCRIBED, classify(
+                pmdaCiting("PMDA-CT2004-A", "CT2004", true, "ADaMIG", "ADaMIG"), "PMDA-CT2004-A"));
+        assertEquals(SPLIT, classify(
+                pmdaCiting("PMDA-SD0037-A", "SD0037", true, "ADaMIG", "SDTMIG"), "PMDA-SD0037-A"));
+        assertEquals(SPLIT,
+                classify(pmdaCiting("PMDA-SD0037-A", "SD0037", true, "SDTMIG"), "PMDA-SD0037-A"));
+        assertEquals(SPLIT,
+                classify(pmdaCiting("PMDA-SD0037-A", "SD0037", false, "ADaMIG"), "PMDA-SD0037-A"));
+        assertEquals(SPLIT,
+                classify(pmdaCiting("PMDA-AD0256-A", "AD0256", true, "ADaMIG"), "PMDA-AD0256-A"));
+        assertEquals(SPLIT,
+                classify(pmdaCiting("FDA-SD0037-A", "SD0037", true, "ADaMIG"), "FDA-SD0037-A"));
+        assertEquals(SPLIT, classify(withSource("PMDA-SD0037-A"), "PMDA-SD0037-A"));
+    }
+
+
     @Test
     void aPublishedLetterSuffixedIdIsClassifiedByItsRowNotByItsSuffix() throws IOException
     {

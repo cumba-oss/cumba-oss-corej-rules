@@ -1,0 +1,17 @@
+#!RuleTest
+#test CDISC-CG0098 expect=noViolation domain=CM
+#note "Row 1 the IG's correct form (CMTRT ASPIRIN, CMDOSE 100, CMDOSU MG). Near misses: row 2 a name holding a number that is not the record's dose (VITAMIN B12, CMDOSE 1000 UG); row 3 a decimal dose 0.5 MG with a name holding no dose; row 4 no dose collected (CMDOSE null)."
+#library standard=sdtmig version=3-4
+dataset CM label="Concomitant/Prior Medications"
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col CMSEQ    type=Num
+col CMTRT    type=Char
+col CMDOSE   type=Num
+col CMDOSU   type=Char
+---
+ABC123 | CM | ABC123-0001 | 1 | ASPIRIN     | 100  | MG
+ABC123 | CM | ABC123-0001 | 2 | VITAMIN B12 | 1000 | ug
+ABC123 | CM | ABC123-0001 | 3 | LORAZEPAM   | 0.5  | MG
+ABC123 | CM | ABC123-0001 | 4 | IBUPROFEN 400 MG |  |

@@ -1,0 +1,28 @@
+#!RuleTest
+#test CDISC-SEND-0395 expect=violation domain=FX
+#note "Row 1 FXSTRESC NORMAL, row 2 'Unremarkable' (not the term's case), row 3 FXORRES 'No abnormalities detected' standardized as NO ABNORMALITIES DETECTED, row 4 FXORRES 'unremarkable' with FXSTRESC empty, row 7 'Within normal limits' standardized as NORMAL (found by the FXSTRESC leg alone) -> 5 findings. Row 5 is UNREMARKABLE and row 6 a finding -> silent."
+#library standard=sendig-dart version=1-1
+#expectViolationCount 5
+#expectViolationAt FXSEQ=1
+#expectViolationAt FXSEQ=2
+#expectViolationAt FXSEQ=3
+#expectViolationAt FXSEQ=4
+#expectViolationAt FXSEQ=7
+dataset FX
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col FETUSID  type=Char label="Fetus Identifier"
+col FXSEQ    type=Num  label="Sequence Number"
+col FXTESTCD type=Char label="Fetal Pathology Test Short Name"
+col FXORRES  type=Char label="Result or Finding in Original Units"
+col FXSTRESC type=Char label="Standardized Result in Character Format"
+col FXSEV    type=Char label="Severity"
+---
+TST04 | FX | TST04-4 | 1 | 1 | EXTREXAM | Normal | NORMAL |
+TST04 | FX | TST04-4 | 1 | 2 | EXTREXAM | Unremarkable | Unremarkable |
+TST04 | FX | TST04-4 | 1 | 3 | EXTREXAM | No abnormalities detected | NO ABNORMALITIES DETECTED |
+TST04 | FX | TST04-4 | 2 | 4 | VISCEXAM | unremarkable |  |
+TST04 | FX | TST04-4 | 2 | 5 | VISCEXAM | No abnormalities detected | UNREMARKABLE |
+TST01 | FX | TST01-014 | 3 | 6 | EXTREXAM | Short tail | SHORT TAIL |
+TST04 | FX | TST04-4 | 2 | 7 | VISCEXAM | Within normal limits | NORMAL |

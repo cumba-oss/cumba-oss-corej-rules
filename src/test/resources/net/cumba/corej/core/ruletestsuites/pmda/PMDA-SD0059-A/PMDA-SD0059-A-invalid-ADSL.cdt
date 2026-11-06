@@ -1,0 +1,15 @@
+#!RuleTest
+#test PMDA-SD0059-A expect=violation domain=ADSL
+#note "The define declares AGE as integer (dataset type Num) but the ADSL column is Char -> fires on AGE; SEX (text / Char) agrees."
+#library standard=adamig version=1-3
+#define variable-metadata ADSL AGE name=AGE simpleDatatype=integer label="Age"
+#define variable-metadata ADSL SEX name=SEX simpleDatatype=text label="Sex"
+#expectViolationCount 1
+#expectViolationAt variable_name=AGE
+dataset ADSL label="Subject-Level Analysis Dataset"
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col AGE     type=Char label="Age"
+col SEX     type=Char label="Sex"
+---
+S1 | 001 | 56 | M

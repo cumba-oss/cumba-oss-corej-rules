@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ODM xmlns:def="http://www.cdisc.org/ns/def/v2.1" ODMVersion="1.3.2" FileType="Snapshot"
+     FileOID="DEF.PMDA.PMDA-SD1228-A" CreationDateTime="2026-01-01T00:00:00">
+  <Study OID="S1">
+    <MetaDataVersion OID="MDV.1" Name="PMDA-SD1228-A ADaM fixture" DefineVersion="2.1.0"
+                     StandardName="ADaM-IG" StandardVersion="1.3">
+      <ItemGroupDef OID="IG.ADQS" Name="ADQS" Repeating="Yes" Purpose="Analysis" SASDatasetName="ADQS">
+        <Description><TranslatedText xml:lang="en">ADQS analysis dataset</TranslatedText></Description>
+        <ItemRef ItemOID="IT.ADQS.USUBJID" OrderNumber="1" Mandatory="No"/>
+        <ItemRef ItemOID="IT.ADQS.PARAMCD" OrderNumber="2" Mandatory="No"/>
+        <ItemRef ItemOID="IT.ADQS.PARAM" OrderNumber="3" Mandatory="No"/>
+        <ItemRef ItemOID="IT.ADQS.AVALC" OrderNumber="4" Mandatory="No"/>
+      </ItemGroupDef>
+      <ItemDef OID="IT.ADQS.USUBJID" Name="USUBJID" DataType="text" Length="20">
+        <Description><TranslatedText xml:lang="en">USUBJID</TranslatedText></Description>
+      </ItemDef>
+      <ItemDef OID="IT.ADQS.PARAMCD" Name="PARAMCD" DataType="text" Length="8">
+        <Description><TranslatedText xml:lang="en">PARAMCD</TranslatedText></Description>
+      </ItemDef>
+      <ItemDef OID="IT.ADQS.PARAM" Name="PARAM" DataType="text" Length="40">
+        <Description><TranslatedText xml:lang="en">PARAM</TranslatedText></Description>
+      </ItemDef>
+      <ItemDef OID="IT.ADQS.AVALC" Name="AVALC" DataType="text" Length="20">
+        <Description><TranslatedText xml:lang="en">AVALC</TranslatedText></Description>
+        <def:ValueListRef ValueListOID="VL.ADQS.AVALC"/>
+      </ItemDef>
+      <ItemDef OID="IT.ADQS.AVALC.NYQ" Name="AVALC_NYQ" DataType="text" Length="1">
+        <Description><TranslatedText xml:lang="en">Yes / No answer</TranslatedText></Description>
+        <CodeListRef CodeListOID="CL.NY"/>
+      </ItemDef>
+      <ItemDef OID="IT.ADQS.AVALC.SEV" Name="AVALC_SEV" DataType="text" Length="8">
+        <Description><TranslatedText xml:lang="en">Severity answer</TranslatedText></Description>
+        <CodeListRef CodeListOID="CL.SEVQ"/>
+      </ItemDef>
+      <ItemDef OID="IT.ADQS.AVALC.SCORE" Name="AVALC_SCORE" DataType="integer" Length="2">
+        <Description><TranslatedText xml:lang="en">Total score as text</TranslatedText></Description>
+      </ItemDef>
+      <def:ValueListDef OID="VL.ADQS.AVALC">
+        <ItemRef ItemOID="IT.ADQS.AVALC.NYQ" OrderNumber="1" Mandatory="Yes">
+          <def:WhereClauseRef WhereClauseOID="WC.ADQS.NYQ"/>
+        </ItemRef>
+        <ItemRef ItemOID="IT.ADQS.AVALC.SEV" OrderNumber="2" Mandatory="No">
+          <def:WhereClauseRef WhereClauseOID="WC.ADQS.SEV"/>
+        </ItemRef>
+        <ItemRef ItemOID="IT.ADQS.AVALC.SCORE" OrderNumber="3" Mandatory="No">
+          <def:WhereClauseRef WhereClauseOID="WC.ADQS.SCORE"/>
+        </ItemRef>
+      </def:ValueListDef>
+      <def:WhereClauseDef OID="WC.ADQS.NYQ">
+        <RangeCheck Comparator="EQ" SoftHard="Soft" def:ItemOID="IT.ADQS.PARAMCD"><CheckValue>NYQ</CheckValue></RangeCheck>
+      </def:WhereClauseDef>
+      <def:WhereClauseDef OID="WC.ADQS.SEV">
+        <RangeCheck Comparator="EQ" SoftHard="Soft" def:ItemOID="IT.ADQS.PARAMCD"><CheckValue>SEV</CheckValue></RangeCheck>
+      </def:WhereClauseDef>
+      <def:WhereClauseDef OID="WC.ADQS.SCORE">
+        <RangeCheck Comparator="EQ" SoftHard="Soft" def:ItemOID="IT.ADQS.PARAMCD"><CheckValue>SCORE</CheckValue></RangeCheck>
+      </def:WhereClauseDef>
+      <CodeList OID="CL.NY" Name="No Yes Response" DataType="text">
+        <CodeListItem CodedValue="N"><Decode><TranslatedText xml:lang="en">No</TranslatedText></Decode></CodeListItem>
+        <CodeListItem CodedValue="Y"><Decode><TranslatedText xml:lang="en">Yes</TranslatedText></Decode></CodeListItem>
+        <Alias Context="nci:ExtCodeID" Name="C66742"/>
+      </CodeList>
+      <CodeList OID="CL.SEVQ" Name="Severity Answer" DataType="text">
+        <CodeListItem CodedValue="MILD"><Decode><TranslatedText xml:lang="en">Mild</TranslatedText></Decode></CodeListItem>
+        <CodeListItem CodedValue="MODERATE"><Decode><TranslatedText xml:lang="en">Moderate</TranslatedText></Decode></CodeListItem>
+        <CodeListItem CodedValue="SEVERE"><Decode><TranslatedText xml:lang="en">Severe</TranslatedText></Decode></CodeListItem>
+        <Alias Context="nci:ExtCodeID" Name="C99902"/>
+      </CodeList>
+    </MetaDataVersion>
+  </Study>
+</ODM>

@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SEND-3902 expect=violation domain=VS
+#note "PLAN-family-sheet-coverage U5 lane u5b 2026-11-06 (Q510 carried to SEND): the --STRESN arm with --ORRES also populated on another record: row 2 has VSSTRESN without VSSTRESC (SENDIG 3.1 leg); pin derived from the Check before the run"
+#library standard=sendig version=3-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset VS class=FINDINGS
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col VSSEQ    type=Num
+col VSTESTCD type=Char
+col VSORRES  type=Char
+col VSSTRESC type=Char
+col VSSTRESN type=Num
+---
+S1 | VS | S1-01 | 1 | TEMP | 38.5 | 38.5 | 38.5
+S1 | VS | S1-01 | 2 | TEMP |  |  | 38.7
+---

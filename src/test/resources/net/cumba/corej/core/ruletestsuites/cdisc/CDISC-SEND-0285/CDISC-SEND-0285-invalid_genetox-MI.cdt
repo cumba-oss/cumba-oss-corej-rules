@@ -1,0 +1,22 @@
+#!RuleTest
+#test CDISC-SEND-0285 expect=violation domain=MI
+#note "SEND285: row 2 reads NORMAL and row 3 reads unremarkable -> two findings; row 1 is UNREMARKABLE, row 4 is a finding (SENDIG-GENETOX 1.0)."
+#expectViolationCount 2
+#expectViolationAt row=2 USUBJID=001
+#expectViolationAt row=3 USUBJID=001
+#library standard=sendig-genetox version=1-0
+dataset MI class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col MISEQ type=Num
+col MITESTCD type=Char
+col MISPEC type=Char
+col MIORRES type=Char
+col MISTRESC type=Char
+---
+S1 | MI | 001 | 1 | MIEXAM | LIVER | UNREMARKABLE | UNREMARKABLE
+S1 | MI | 001 | 2 | MIEXAM | KIDNEY | NORMAL | NORMAL
+S1 | MI | 001 | 3 | MIEXAM | HEART | unremarkable | unremarkable
+S1 | MI | 001 | 4 | MIEXAM | LUNG | INFLAMMATION | INFLAMMATION
+---

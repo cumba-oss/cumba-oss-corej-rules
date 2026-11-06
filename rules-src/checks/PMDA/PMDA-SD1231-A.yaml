@@ -1,0 +1,62 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "PMDA-SD1231-A"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when the length of a value in an ADaM dataset exceeds\
+  \ the value-level length declared for the applicable value-level condition (Define-XML\
+  \ ValueListDef / WhereClauseDef)."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    not empty(value()) and not empty(vlm_length(varname())) and vlm_value_length(varname()) >
+    vlm_length(varname())
+Outcome:
+  Message: "The value is longer than the value-level length declared in the Define-XML."
+Source:
+  Message: "Variable value is longer than defined max length %Variable.@Clause.Length%\
+    \ when value-level condition occurs"
+  Description: "Value level length must not exceed the length as specified define.xml."
+  Domains: "ADSL, ADDL, BDS, ADNCA, MDBDS, OCCDS, ADAE, MDOCCDS, ADAMOTHER"
+  Severity: "Warning"
+Standards:
+- Organization: "PMDA"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "PMDA Validation Rules"
+      Rule_Identifier:
+        Id: "SD1231"
+        Version: "1"
+      Version: "6.0"
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "PMDA Validation Rules"
+      Rule_Identifier:
+        Id: "SD1231"
+        Version: "1"
+      Version: "6.0"
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "PMDA Validation Rules"
+      Rule_Identifier:
+        Id: "SD1231"
+        Version: "1"
+      Version: "6.0"
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "PMDA Validation Rules"
+      Rule_Identifier:
+        Id: "SD1231"
+        Version: "1"
+      Version: "6.0"

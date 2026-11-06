@@ -1,0 +1,74 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-CG0466"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when, in the Pharmacokinetics Concentrations (PC) domain,\
+  \ the lower limit of quantitation (PCLLOQ) is populated for a concentration record\
+  \ (PCCAT not SPECIMEN PROPERTY) with a numeric standardized result (PCSTRESN) but\
+  \ the standard units (PCSTRESU) are empty, so the units PCLLOQ is expressed in are\
+  \ not given."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "Under-reports: the units of --LLOQ are not stored, so only the case where\
+    \ --STRESU is empty can be judged, and only for PC concentrations, which carry\
+    \ a unit with a numeric result; specimen-property records (PCCAT SPECIMEN PROPERTY,\
+    \ such as a unitless urine pH), a populated --STRESU differing from the unit the\
+    \ limit was really expressed in, and Findings domains other than PC (whose assays\
+    \ may be unitless) are not judged."
+Scope:
+  Domains:
+    Include:
+    - "PC"
+Requirements:
+  Variables:
+    All:
+    - "PCLLOQ"
+    - "PCSTRESN"
+Check:
+  expression: >-
+    not empty(PCLLOQ) and not empty(PCSTRESN) and empty(PCSTRESU) and PCCAT != "SPECIMEN PROPERTY"
+Outcome:
+  Message: "PCLLOQ is populated for a numeric result but PCSTRESU is empty; PCLLOQ\
+    \ is expressed in the units of PCSTRESU."
+  Message_Folded: "PCSTRESU absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: PCLLOQ is populated\
+    \ for a numeric result but PCSTRESU is empty; PCLLOQ is expressed in the units\
+    \ of PCSTRESU."
+  Keep_Row_Findings:
+  - "PCCAT"
+Source:
+  Class: "FND"
+  Domain: "ALL"
+  Variable: "--LLOQ"
+  Condition: "--LLOQ present in dataset"
+  Rule: "--LLOQ is expressed using the units in --STRESU"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0466"
+        Version: "1"
+      Version: "2.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0466"
+        Version: "1"
+      Version: "2.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0466"
+        Version: "1"
+      Version: "2.0"

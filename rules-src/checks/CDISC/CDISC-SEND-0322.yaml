@@ -1,0 +1,93 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-SEND-0322"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an MI record that MIRESCAT classifies as NON-NEOPLASTIC\
+  \ carries in MISTRESC a term of the NEOPLASM codelist that is not a term of the\
+  \ non-neoplastic codelist (NONNEO)."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "The non-neoplastic condition is read from the record's own MIRESCAT (NON-NEOPLASTIC);\
+    \ an empty MIRESCAT says nothing and is not judged. Both codelists are extensible\
+    \ and the row asks for a NONNEO term only where possible, so a MISTRESC outside\
+    \ NONNEO may be lawful: only a MISTRESC that is a term of NEOPLASM (a tumor name)\
+    \ and not of NONNEO, in the run's controlled terminology and ignoring case, is\
+    \ reported. A controlled terminology without the NONNEO codelist (SEND CT before\
+    \ 2015-03-27) cannot serve the check, and the rule is skipped."
+Scope:
+  Domains:
+    Include:
+    - "MI"
+Requirements:
+  Variables:
+    All:
+    - "MIRESCAT"
+    - "MISTRESC"
+Bindings:
+- name: "$neoplasm_terms"
+  expression: "codelist_terms(codelists=[\"NEOPLASM\"], level=\"term\", returntype=\"\
+    value\")"
+- name: "$nonneo_terms"
+  expression: "codelist_terms(codelists=[\"NONNEO\"], level=\"term\", returntype=\"\
+    value\")"
+Check:
+  expression: >-
+    upper(MIRESCAT) == "NON-NEOPLASTIC" and not empty(MISTRESC) and upper(MISTRESC) in
+    upper($neoplasm_terms) and upper(MISTRESC) not in upper($nonneo_terms)
+Outcome:
+  Message: "MIRESCAT classifies the finding as non-neoplastic but MISTRESC is a term\
+    \ of the NEOPLASM codelist, not a non-neoplastic (NONNEO) term."
+Source:
+  Class: "FND"
+  Domain: "MI"
+  Variable: "MISTRESC"
+  Plain_Text_Explanation: "Nonneoplastic findings must be populated using the NONNEO\
+    \ controlled list (as extended when applicable)."
+  Condition: "MIORRES contains a nonneoplastic finding"
+  Rule: "MISTRESC populated using NONNEO controlled list"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SENDIG-GENETOX"
+    Version: "1.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND322"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND322"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND322"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND322"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND322"
+        Version: "1"
+      Version: "5.0"

@@ -1,0 +1,54 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-SEND-0189-A"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when terminal body weight is presented in the Organ Measurements\
+  \ (OM) domain (OMTESTCD 'TERMBW' or OMTEST Terminal Body Weight)."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "Only an OM record that names itself terminal body weight (OMTESTCD TERMBW\
+    \ or OMTEST Terminal Body Weight) is judged; a terminal body weight recorded under\
+    \ another test name is not."
+Scope:
+  Domains:
+    Include:
+    - "OM"
+Requirements:
+  Variables:
+    Any:
+    - "OMTESTCD"
+    - "OMTEST"
+Check:
+  expression: >-
+    OMTESTCD == "TERMBW" or upper(OMTEST) == "TERMINAL BODY WEIGHT"
+Outcome:
+  Message: "Terminal Body Weight is presented in OM; it is presented in BW (BWTESTCD\
+    \ 'TERMBW')."
+Source_Proposed:
+  Class: "FND"
+  Domain: "OM"
+  Variable: "OMTESTCD, OMTEST"
+  Condition: "Terminal Body Weight exists"
+  Rule: "Terminal Body Weight is not presented in OM"
+Source:
+  Class: "FND"
+  Domain: "BW"
+  Variable: "BWTESTCD"
+  Plain_Text_Explanation: "The Terminal Body Weight is presented in BW using the BWTESTCD\
+    \ \"TERMBW\".  The Terminal Body Weight is not presented in OM."
+  Condition: "Terminal Body Weight exists"
+  Rule: "BWTESTCD  = \"TERMBW\""
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND189"
+        Version: "1"
+      Version: "5.0"

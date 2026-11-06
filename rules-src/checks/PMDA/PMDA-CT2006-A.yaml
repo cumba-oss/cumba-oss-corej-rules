@@ -1,0 +1,77 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "PMDA-CT2006-A"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when, in an ADaM dataset, a coded value and its paired\
+  \ decoded value do not map to the same term of the codelist bound at the value level\
+  \ (Define-XML ValueListDef / WhereClauseDef) for the value-level condition that\
+  \ applies to the record."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "The pairing is judged against the Define-XML value-level codelist's CodedValue\
+    \ / Decode pairs, the codelist the Define-XML binds for the record's value-level\
+    \ condition, not by CDISC CT concept id; a code value that codelist does not carry,\
+    \ or a decode partner other than the code variable's name without its trailing\
+    \ CD, is not judged."
+Scope:
+  Data_Structures:
+    Include:
+    - "SUBJECT LEVEL ANALYSIS DATASET"
+    - "DEVICE LEVEL ANALYSIS DATASET"
+    - "BASIC DATA STRUCTURE"
+    - "MEDICAL DEVICE BASIC DATA STRUCTURE"
+    - "OCCURRENCE DATA STRUCTURE"
+    - "MEDICAL DEVICE OCCURRENCE DATA STRUCTURE"
+Check:
+  expression: >-
+    not empty(value()) and vlm_decode_matches(varname()) == false
+Outcome:
+  Message: "The coded value and its decode do not map to the same value-level codelist\
+    \ term in the Define-XML."
+Source:
+  Message: "Coded and Decoded values do not have the same Code in CDISC CT when value-level\
+    \ condition occurs"
+  Description: "Paired variables such as TEST/TESTCD must be populated using terms\
+    \ with the same Codelist Code value in CDISC control terminology. There is one-to-one\
+    \ relationship between paired variable values defined in CDISC control terminology\
+    \ by Codelist Code value within the same value level condition."
+  Domains: "ADSL, ADDL, BDS, ADNCA, MDBDS, OCCDS, ADAE, MDOCCDS"
+  Severity: "Error"
+Standards:
+- Organization: "PMDA"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "PMDA Validation Rules"
+      Rule_Identifier:
+        Id: "CT2006"
+        Version: "1"
+      Version: "6.0"
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "PMDA Validation Rules"
+      Rule_Identifier:
+        Id: "CT2006"
+        Version: "1"
+      Version: "6.0"
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "PMDA Validation Rules"
+      Rule_Identifier:
+        Id: "CT2006"
+        Version: "1"
+      Version: "6.0"
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "PMDA Validation Rules"
+      Rule_Identifier:
+        Id: "CT2006"
+        Version: "1"
+      Version: "6.0"

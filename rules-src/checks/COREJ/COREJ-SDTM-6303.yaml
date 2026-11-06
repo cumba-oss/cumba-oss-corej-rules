@@ -1,0 +1,61 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-6303"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when numeric OEORNRLO is greater than numeric OEORNRHI,\
+  \ or OESTNRLO is greater than OESTNRHI."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "OE"
+Requirements:
+  Variables:
+    Any:
+    - "OEORNRLO"
+    - "OESTNRLO"
+Check:
+  expression: >-
+    is_numeric(OEORNRLO) and is_numeric(OEORNRHI) and num(OEORNRLO) > num(OEORNRHI) or
+    is_numeric(OESTNRLO) and is_numeric(OESTNRHI) and num(OESTNRLO) > num(OESTNRHI)
+Outcome:
+  Message: "The normal or reference range is inverted (its lower end is greater than\
+    \ its upper end); OEORNRLO / OESTNRLO is the lower end and OEORNRHI / OESTNRHI\
+    \ the upper end of the range."
+Source:
+  Class: "Findings"
+  Domain: "OE"
+  Variable: "OEORNRLO, OEORNRHI, OESTNRLO, OESTNRHI"
+  Plain_Text: "Where both limits of a range are numeric, the lower end is not greater\
+    \ than the upper end: OEORNRLO ≤ OEORNRHI, and OESTNRLO ≤ OESTNRHI."
+  Severity: "Error"
+  Rationale: "A range whose lower end lies above its upper end contains no value,\
+    \ and every result compared with it reads as out of range. The OE twin of COREJ-SDTM-2702\
+    \ (IS), 0722 / 0721 (LB) and 0636 (VS); OE is new at 3.3 and carries the range\
+    \ variables at 3.3 and 3.4. The original-unit limits are character (Char), so\
+    \ they are compared only where both are numeric; the standard-unit limits are\
+    \ Num. Equal limits are not reported: a degenerate range is not a contradiction\
+    \ the IG names (COREJ-SDTM-0722, Q99). Roles: the four limits SUBJECTS (Perm),\
+    \ read by positive leaves; an absent limit compares nothing; the rule SKIPS an\
+    \ OE without either lower limit."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-6303"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-6303"
+        Version: "1"
+      Version: "1.0"

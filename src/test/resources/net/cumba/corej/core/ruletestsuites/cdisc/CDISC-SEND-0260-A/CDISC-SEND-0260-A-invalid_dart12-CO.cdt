@@ -1,0 +1,20 @@
+#!RuleTest
+#test CDISC-SEND-0260-A expect=violation domain=CO
+#note "SEND260: row 2 names IDVAR CLSEQ but leaves IDVARVAL empty -> one finding; row 1 is complete, row 3 is a subject-level comment (SENDIG-DART 1.2)."
+#expectViolationCount 1
+#expectViolationAt row=2 USUBJID=001
+#library standard=sendig-dart version=1-2
+dataset CO class="SPECIAL PURPOSE"
+col STUDYID type=Char
+col DOMAIN type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col COSEQ type=Num
+col IDVAR type=Char
+col IDVARVAL type=Char
+col COVAL type=Char
+---
+S1 | CO | CL | 001 | 1 | CLSEQ | 1 | Recorded late
+S1 | CO | CL | 001 | 2 | CLSEQ |  | Repeated
+S1 | CO |  | 002 | 1 |  |  | Replaced before dosing
+---

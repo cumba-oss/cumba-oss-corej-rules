@@ -1,0 +1,19 @@
+#!RuleTest
+#test CDISC-CG0196 expect=noViolation domain=PE
+#note "SDTMIG 3.4 PE Example 1 shape: normal examinations recorded as NORMAL, an abnormal one as its description; a not-done examination (PEORRES null). Near misses: ABNORMAL and NOT NORMAL are not no-abnormality statements; a value that combines a statement with other text (NORMAL EXCEPT SCAR) is not judged."
+#library standard=sdtmig version=3-4
+dataset PE label="Physical Examination"
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col PESEQ    type=Num
+col PETESTCD type=Char
+col PEORRES  type=Char
+col PESTAT   type=Char
+---
+ABC | PE | ABC-001 | 1 | HEAD  | NORMAL             |
+ABC | PE | ABC-001 | 2 | SKIN  | ACNE               |
+ABC | PE | ABC-001 | 3 | ENT   |                    | NOT DONE
+ABC | PE | ABC-001 | 4 | EYES  | ABNORMAL           |
+ABC | PE | ABC-001 | 5 | HEART | NOT NORMAL         |
+ABC | PE | ABC-001 | 6 | CHEST | NORMAL EXCEPT SCAR |

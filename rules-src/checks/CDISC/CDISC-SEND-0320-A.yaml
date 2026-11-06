@@ -1,0 +1,91 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-SEND-0320-A"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the date portions of TFDTC in TF and of the subject's\
+  \ DSSTDTC in DS are both complete and differ."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "Tumor findings are recorded at necropsy, so every TF record is taken as\
+    \ post mortem and its TFDTC must carry the disposition date. The date portions\
+    \ are compared, so a differing time of day on the same date is not seen, and a\
+    \ record whose TFDTC or DSSTDTC has no complete date portion is not judged. The\
+    \ MA and MI legs are CDISC-SEND-0320."
+Scope:
+  Domains:
+    Include:
+    - "TF"
+Requirements:
+  Datasets:
+  - "DS"
+  Variables:
+    All:
+    - "TFDTC"
+    - "STUDYID"
+    - "USUBJID"
+    - "DS.DSSTDTC"
+    All_Or_None:
+    - - "STUDYID"
+      - "DS.STUDYID"
+    - - "USUBJID"
+      - "DS.USUBJID"
+Match_Datasets:
+- Keys:
+  - "STUDYID"
+  - "USUBJID"
+  Cardinality: "n:1"
+  Name: "DS"
+Check:
+  expression: >-
+    is_complete_date_part(TFDTC) and is_complete_date_part(DS.DSSTDTC) and date(TFDTC) !=
+    date(DS.DSSTDTC)
+Outcome:
+  Message: "TFDTC is not the date of the subject's disposition in DS; for a specimen\
+    \ collected or observed post mortem, TFDTC is the date/time of the subject disposition\
+    \ (DSSTDTC)."
+Source_Proposed:
+  Class: "FND"
+  Domain: "TF"
+  Variable: "TFDTC"
+  Condition: "TFDTC ^= null"
+  Rule: "TFDTC = DS.DSSTDTC"
+Source:
+  Class: "FND"
+  Domain: "MA, MI, TF"
+  Variable: "--DTC"
+  Plain_Text_Explanation: "For a specimen collected or observed post mortem the --DTC\
+    \ in MA, MI, nd TF is populated with the date/time of the subject disposition\
+    \ from DS."
+  Condition: "--DTC ^= null AND record refers to an observation or specimen collected\
+    \ post mortem"
+  Rule: "--DTC = DS.DSSTDTC"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SENDIG-GENETOX"
+    Version: "1.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND320"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND320"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND320"
+        Version: "1"
+      Version: "5.0"

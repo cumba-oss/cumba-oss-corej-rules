@@ -1,0 +1,16 @@
+#!RuleTest
+#test CDISC-CG0251 expect=violation domain=TA
+#note "Same design with no TABRANCH column at all: an absent TABRANCH is empty on every record -> one finding."
+#library standard=sdtmig version=3-4
+#expectViolationCount 1
+dataset TA label="Trial Arms"
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col ARMCD    type=Char
+col TAETORD  type=Num
+col ETCD     type=Char
+---
+EX1 | TA | P | 1 | SCRN
+EX1 | TA | P | 2 | P
+EX1 | TA | A | 1 | SCRN
+EX1 | TA | A | 2 | A

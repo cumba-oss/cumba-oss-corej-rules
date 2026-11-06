@@ -1,0 +1,32 @@
+#!RuleTest
+#test CDISC-SEND-0092-A expect=violation domain=PC
+#note "SEND92: PCSEQ 1 has PCSTRESN 7.3 and a PCCALCN record -> one finding; PCSEQ 2 (BLQ, PCSTRESN null) carries PCCALCN as intended (SENDIG-DART 1.2)."
+#expectViolationCount 1
+#expectViolationAt row=1 USUBJID=001
+#library standard=sendig-dart version=1-2
+dataset PC class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col PCSEQ type=Num
+col PCTESTCD type=Char
+col PCSTRESC type=Char
+col PCSTRESN type=Num
+---
+S1 | PC | 001 | 1 | DRUGX | 7.3 | 7.3
+S1 | PC | 001 | 2 | DRUGX | BLQ | 
+---
+
+dataset SUPPPC
+col STUDYID type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col IDVAR type=Char
+col IDVARVAL type=Char
+col QNAM type=Char
+col QLABEL type=Char
+col QVAL type=Char
+---
+S1 | PC | 001 | PCSEQ | 1 | PCCALCN | Numeric Interpretation for Calculations | 7.3
+S1 | PC | 001 | PCSEQ | 2 | PCCALCN | Numeric Interpretation for Calculations | 0
+---

@@ -1,0 +1,24 @@
+#!RuleTest
+#test CDISC-CG0399 expect=noViolation domain=PC
+#note "SDTMIG 3.4 PC example rows: below-limit results (PCSTRESN null) carry ng/mL in PCSTRESU; quantified results carry it too. Near miss row 4: a not-done record with PCULOQ populated, PCSTRESN null and PCSTRESU blank -- no numeric result, so not judged."
+#library standard=sdtmig version=3-4
+dataset PC label="Pharmacokinetics Concentrations"
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col PCSEQ    type=Num
+col PCTESTCD type=Char
+col PCSPEC   type=Char
+col PCORRES  type=Char
+col PCORRESU type=Char
+col PCSTRESC type=Char
+col PCSTRESN type=Num
+col PCSTRESU type=Char
+col PCSTAT   type=Char
+col PCLLOQ   type=Num
+col PCULOQ   type=Num
+---
+ABC-123 | PC | 123-0001 | 1 | DRGA_MET | PLASMA | <0.1 | ng/mL | <0.1 |     | ng/mL |          | 0.1 | 20
+ABC-123 | PC | 123-0001 | 2 | DRGA_PAR | PLASMA | <0.1 | ng/mL | <0.1 |     | ng/mL |          | 0.1 | 20
+ABC-123 | PC | 123-0001 | 3 | DRGA_MET | URINE  | 12   | ng/mL | 12   | 12  | ng/mL |          | 2   | 500
+ABC-123 | PC | 123-0001 | 4 | DRGA_PAR | URINE  |      |       |      |     |       | NOT DONE | 2   | 500

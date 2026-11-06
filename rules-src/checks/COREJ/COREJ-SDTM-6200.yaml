@@ -1,0 +1,57 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-6200"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the value of DOMAIN differs from the first two characters\
+  \ of the dataset name (the AG leg at SDTMIG 3.2)."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AG"
+Requirements:
+  Variables:
+    All:
+    - "DOMAIN"
+Check:
+  expression: >-
+    upper(prefix(ds_name(), 2)) != upper(DOMAIN)
+Outcome:
+  Message: "DOMAIN differs from the domain code the dataset is named by; the 2-character\
+    \ domain code is used both as the dataset name and as the value of DOMAIN, so\
+    \ DOMAIN must equal the first two characters of the dataset name."
+Source:
+  Domain: "AG"
+  Variable: "DOMAIN"
+  Plain_Text: "The value of DOMAIN is the 2-character domain code by which the dataset\
+    \ is named (the first two characters of the dataset name, so a split dataset keeps\
+    \ its parent code)."
+  Severity: "Error"
+  Rationale: "The SDTMIG 3.2 leg of COREJ-SDTM-1500 for AG. COREJ-SDTM-1500 excludes\
+    \ AG because the per-domain entry (AG COREJ-SDTM-1070) states the constraint there,\
+    \ but that entry binds SDTMIG 3.3 and 3.4 only, and a Domains.Exclude holds at\
+    \ every version the entry binds, so at SDTMIG 3.2 AG was judged by no rule: SDTMIG\
+    \ 3.2 has no AG table, so an AG dataset in a 3.2 study is a sponsor-defined Interventions\
+    \ dataset, which the general reading reaches like any other dataset. The rule\
+    \ language has no IG-version predicate, so the 3.2 reading is its own entry, scoped\
+    \ to AG alone (the parent keeps its scope; the COREJ-SDTM-2276 / 2296 version-split\
+    \ shape). The parent's reading (its sections as SDTMIG 3.4 numbers them): §2.2\
+    \ makes one code serve as the dataset name and as the value of DOMAIN, so a record\
+    \ whose DOMAIN names another domain is filed under the wrong code — every RELREC\
+    \ and SUPP-- link that keys on RDOMAIN then misses it. The first two characters\
+    \ of the name are compared because §4.1.7 keeps the parent code in a split dataset\
+    \ (e.g. QSCG). Roles: DOMAIN the SUBJECT, (2-2, in Variables.All: every SDTM domain\
+    \ dataset carries it as Req)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-6200"
+        Version: "1"
+      Version: "1.0"

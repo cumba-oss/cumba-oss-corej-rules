@@ -1,0 +1,76 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-SEND-0187"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a TF record has no MI record with the same USUBJID\
+  \ and with MISPEC equal to TFSPEC."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "The tumor finding is matched to MI on the subject and the specimen; the\
+    \ diagnosis is not compared, because MI may standardize the same neoplasm differently,\
+    \ so a tumor whose specimen has some other MI record is not seen. A study without\
+    \ MI reports every TF record. SENDIG-DART defines no TF dataset, so the row's\
+    \ DART legs cannot be checked."
+Scope:
+  Domains:
+    Include:
+    - "TF"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "TFSPEC"
+Bindings:
+- name: "$mi_specimens"
+  expression: "distinct([USUBJID, MISPEC], domain=\"MI\")"
+Check:
+  expression: >-
+    not empty(USUBJID) and not empty(TFSPEC) and tuple(USUBJID, TFSPEC) not in $mi_specimens
+Outcome:
+  Message: "This tumor finding has no MI record of the same subject and specimen;\
+    \ every tumor finding is also presented in MI."
+Source:
+  Class: "FND"
+  Domain: "MI"
+  Variable: "ALL"
+  Plain_Text_Explanation: "Tumor findings should be presented in MI."
+  Condition: "Tumor findings exist"
+  Rule: "All tumor findings are presented in MI"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SENDIG-GENETOX"
+    Version: "1.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND187"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND187"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND187"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND187"
+        Version: "1"
+      Version: "5.0"

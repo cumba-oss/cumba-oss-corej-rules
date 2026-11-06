@@ -1,0 +1,59 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-SEND-0385"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the start rule (TTSTRL) or the end rule (TTENRL)\
+  \ of a repro stage refers to a repro path by name (the word PATH, PATHS, RPATH or\
+  \ RPATHCD, in any case)."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "Only a stage rule that names a repro path outright is found. A rule that\
+    \ depends on the path without naming it (for example one that names an event only\
+    \ one path contains) is not visible: TTSTRL and TTENRL are not matched against\
+    \ the TP path descriptions, because a path description can share its wording with\
+    \ a lawful stage rule."
+Scope:
+  Domains:
+    Include:
+    - "TT"
+Requirements:
+  Variables:
+    Any:
+    - "TTSTRL"
+    - "TTENRL"
+Check:
+  expression: >-
+    TTSTRL =~ /(?i)\\bR?PATH(S|CD)?\\b/ or TTENRL =~ /(?i)\\bR?PATH(S|CD)?\\b/
+Outcome:
+  Message: "TTSTRL or TTENRL refers to a repro path; stage start and end rules are\
+    \ expressed independently of repro paths (TP, not TT, describes where a subject\
+    \ moves next)."
+Source:
+  Class: "TDM"
+  Domain: "TT"
+  Variable: "TTSTRL, TTENRL"
+  Plain_Text_Explanation: "TTSTRL and TTENRL should be expressed without referring\
+    \ to RPATH."
+  Rule: "TTSTRL and TTENRL should be expressed without referring to RPATH"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND385"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND385"
+        Version: "1"
+      Version: "5.0"

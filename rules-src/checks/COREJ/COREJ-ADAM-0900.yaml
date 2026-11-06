@@ -1,0 +1,57 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-0900"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable that ADaMIG 1.0 designates as Required\
+  \ (Core Req) for the dataset's structure is absent from the dataset, or when neither\
+  \ AVAL nor AVALC is present where both are listed as Required."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "SUBJECT LEVEL ANALYSIS DATASET"
+    - "BASIC DATA STRUCTURE"
+Bindings:
+- name: "$required_variables"
+  expression: "required_variables()"
+- name: "$required_variables_upper"
+  expression: "upper($required_variables)"
+- name: "$dataset_variables"
+  expression: "get_column_order_from_dataset()"
+- name: "$dataset_variables_upper"
+  expression: "upper($dataset_variables)"
+Check:
+  expression: >-
+    not contains_all($dataset_variables_upper, minus($required_variables_upper, subtract=["AVAL",
+    "AVALC"])) or contains_all($required_variables_upper, ["AVAL", "AVALC"]) and not
+    contains_all($dataset_variables_upper, ["AVAL"]) and not contains_all($dataset_variables_upper,
+    ["AVALC"])
+Outcome:
+  Message: "A variable designated Required (Core Req) for this dataset's structure\
+    \ is absent, or neither AVAL nor AVALC is present; every Required variable must\
+    \ be included in the dataset, and of AVAL and AVALC at least one."
+  Output_Variables:
+  - "!$dataset_variables_upper"
+  - "!$required_variables_upper"
+Source:
+  Class: "SUBJECT LEVEL ANALYSIS DATASET; BASIC DATA STRUCTURE"
+  Variable_or_Item: "every variable whose Core is Req for the dataset's structure"
+  Plain_Text: "A variable whose Core is Req for the dataset's structure must be present\
+    \ in the dataset; of the BDS pair AVAL / AVALC, which ADaMIG 1.0 marks Req (at\
+    \ least one), at least one must be present."
+  Severity: "Error"
+  Rationale: "Req is the one per-variable obligation every structure table carries;\
+    \ ADaMIG 1.0 defines two structures, ADSL and BDS."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0900"
+        Version: "1"
+      Version: "1.0"

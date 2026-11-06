@@ -1,0 +1,59 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-6350"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the Demographics (DM) dataset is not present in\
+  \ the study."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    not ds_exists("DM")
+Outcome:
+  Message: "The study has no Demographics (DM) dataset; each study must include the\
+    \ Demographics domain, the parent domain of all other observations for subjects."
+Source:
+  Domain: "ALL"
+  Variable: "DM"
+  Plain_Text: "Every study submits the Demographics (DM) dataset."
+  Severity: "Error"
+  Rationale: "The SEND twin of COREJ-SDTM-2256. The SDTM model each SENDIG version\
+    \ binds makes Demographics the one set of observations every study must include;\
+    \ the SENDIG's own text does not restate it (§2.2: a submission will generally\
+    \ include a set of other special-purpose datasets), so the model, the standard\
+    \ the IG implements, is the ground (Q144: the IG, the standard and related documents).\
+    \ A study-level check: not ds_exists(\"DM\") has no positive dataset anchor and\
+    \ reads no column, so the engine derives Study sensitivity and reports it once\
+    \ per study (as 2256); there is nothing to gate, so the rule never SKIPS."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-6350"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-6350"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-6350"
+        Version: "1"
+      Version: "1.0"

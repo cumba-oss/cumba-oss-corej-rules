@@ -1,0 +1,20 @@
+#!RuleTest
+#test CDISC-SEND-0325 expect=noViolation domain=PC
+#note "SEND325: the SENDIG 3.1.1 PC Example 1 shape - an unscheduled sample (PCUSCHFL Y) whose PCNOMDY is the actual study day 11 under PCTPTREF Day 8 Dose, beside the scheduled Day 8 samples -> not judged, no finding (SENDIG 3.1.1)."
+#library standard=sendig version=3-1-1
+dataset PC class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col PCSEQ type=Num
+col PCTESTCD type=Char
+col PCUSCHFL type=Char
+col PCDY type=Num
+col PCNOMDY type=Num
+col PCNOMLBL type=Char
+col PCTPTREF type=Char
+col PCRFTDTC type=Char
+---
+ABC-123 | PC | ABC-123-1002 | 1 | XYZ123 |  | 8 | 8 | Day 8 | Day 8 Dose | 2017-06-20T09:49:39
+ABC-123 | PC | ABC-123-1002 | 2 | XYZ123 | Y | 11 | 11 | Day 11 Unscheduled | Day 8 Dose | 2017-06-20T09:49:39
+---

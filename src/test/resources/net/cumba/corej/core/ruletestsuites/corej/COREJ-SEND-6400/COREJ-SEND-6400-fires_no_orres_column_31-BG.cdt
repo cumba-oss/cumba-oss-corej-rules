@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SEND-6400 expect=violation domain=BG
+#note "PLAN-family-sheet-coverage U5 item 1 (lane u5c) 2026-11-06: BG carries no BGORRES column, so the BG instance COREJ-SEND-1061 (gated on BGORRES) skips and this entry judges every record; row 2 has BGSTRESN without BGSTRESC (SENDIG 3.1 leg); pin derived from the Check before the run"
+#library-ref standard=sendig version=3-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset BG class=FINDINGS
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col BGSEQ    type=Num
+col BGTESTCD type=Char
+col BGSTRESC type=Char
+col BGSTRESN type=Num
+---
+ABC | BG | ABC-001-001 | 1 | BWGAIN | 25 | 25
+ABC | BG | ABC-001-001 | 2 | BWGAIN |  | 27
+---

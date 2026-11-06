@@ -1,0 +1,63 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-CG0375"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the Anchor Variable Name (TDANCVAR) in the Trial\
+  \ Disease Assessments (TD) dataset is populated and names no variable of the ADaM\
+  \ ADSL dataset supplied with the study."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "Under-reports: only that the named variable exists in ADSL is judged, and\
+    \ only when ADSL is supplied with the run (otherwise the rule is skipped); whether\
+    \ the named ADSL variable is a date variable is not judged."
+Scope:
+  Domains:
+    Include:
+    - "TD"
+Requirements:
+  Variables:
+    All:
+    - "TDANCVAR"
+  Datasets:
+  - "ADSL"
+Check:
+  expression: >-
+    not empty(TDANCVAR) and not var_exists(concat("ADSL.", TDANCVAR))
+Outcome:
+  Message: "TDANCVAR does not name a variable of the ADaM ADSL dataset; TDANCVAR references\
+    \ the ADSL date variable from which the disease assessment schedule is measured."
+Source:
+  Class: "TDM"
+  Domain: "TD"
+  Variable: "TDANCVAR"
+  Rule: "TDANCVAR = date variable name in ADSL"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0375"
+        Version: "1"
+      Version: "2.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0375"
+        Version: "1"
+      Version: "2.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0375"
+        Version: "1"
+      Version: "2.0"

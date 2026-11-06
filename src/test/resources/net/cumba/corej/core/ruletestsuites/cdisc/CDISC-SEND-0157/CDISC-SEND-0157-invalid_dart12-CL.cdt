@@ -1,0 +1,22 @@
+#!RuleTest
+#test CDISC-SEND-0157 expect=violation domain=CL
+#note "SEND157: subject 001 uses CLSPID M1 at HEAD and at TAIL -> both records report; M2 and subject 002's M1 are single-location (SENDIG-DART 1.2)."
+#expectViolationCount 2
+#expectViolationAt row=1 USUBJID=001
+#expectViolationAt row=2 USUBJID=001
+#library standard=sendig-dart version=1-2
+dataset CL class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CLSEQ type=Num
+col CLSPID type=Char
+col CLTESTCD type=Char
+col CLORRES type=Char
+col CLLOC type=Char
+---
+S1 | CL | 001 | 1 | M1 | MASS | MASS | HEAD
+S1 | CL | 001 | 2 | M1 | MASS | MASS | TAIL
+S1 | CL | 001 | 3 | M2 | MASS | MASS | THORAX
+S1 | CL | 002 | 1 | M1 | MASS | MASS | TAIL
+---

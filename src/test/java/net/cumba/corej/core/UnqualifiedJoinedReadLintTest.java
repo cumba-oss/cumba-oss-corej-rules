@@ -196,8 +196,17 @@ class UnqualifiedJoinedReadLintTest
     // COREJ-SDTM-3707..3710 re-hosted on BE (E10-R1), none reading a bare joined column; re-derived
     // from
     // the run.
-    private static final Map<String, Integer> EXPECTED_REACH = Map.of("ADaM", 251, "SDTM", 766,
-            "SEND", 325);
+    // SEND 325 -> 343 (meta PLAN-family-sheet-coverage U2, 2026-11-06): the DM joins of
+    // CDISC-SEND-0071.1 and 0071.1-A (six SEND packages each, +12), the DS join of CDISC-SEND-0320
+    // (five, +5) and the RELREC join of CDISC-SEND-0197 (one, +1), each reading its joined columns
+    // qualified (FLAGS stayed 0); re-derived from the run.
+    // SDTM 766 -> 771 (meta PLAN-family-sheet-coverage U5a, FOLD2 2026-11-06): the joined
+    // (rule, package) pairs of COREJ-SDTM-6202 .. 6205 and 6216 (each its SDTMIG 3.2 package);
+    // SEND 343 -> 346: CDISC-SEND-0320-A's DS join in its three packages (SENDIG 3.1, 3.1.1,
+    // SENDIG-GENETOX 1.0). Each reads no bare joined column (the violation list stayed empty);
+    // re-derived from the run.
+    private static final Map<String, Integer> EXPECTED_REACH = Map.of("ADaM", 251, "SDTM", 771,
+            "SEND", 346);
 
     // SEND 6 -> 9 -> 6 on 2026-09-30 (PLAN-rprfdy-offset-tp-join). Phase 4 gave CDISC-SEND-0401/
     // 0402/0403 read_value(RPRFDY, domain="TP", group=[DM.RPATHCD, RPHASE], mode="MAX"), and the
@@ -253,7 +262,15 @@ class UnqualifiedJoinedReadLintTest
     // -> EMPTY on 2026-10-15 (PLAN-send-base-ig-view P3): the base-IG view gives the DART 1.1 /
     // 1.2 providers SENDIG's TF and the AR provider SENDIG 3.1's datasets, so all thirteen
     // (package, rule) pairs now select a library dataset and their reads are examined.
-    private static final Set<String> EXPECTED_EMPTY = Set.of();
+    // + three on 2026-11-06 (meta PLAN-family-sheet-coverage U5a, re-derived by FOLD2): the
+    // SDTMIG 3.2 AG legs COREJ-SDTM-6202, 6204 and 6216 judge AG as a sponsor-defined dataset
+    // (SDTMIG 3.2 has no AG table; the catalog entries' Rationale), so under
+    // rules-corej-sdtmig-3-2.json their scope selects no library dataset and their reads are not
+    // examined here; their scenarios carry them. Re-derived from the run.
+    private static final Set<String> EXPECTED_EMPTY = Set.of(
+            "rules-corej-sdtmig-3-2.json\tCOREJ-SDTM-6202",
+            "rules-corej-sdtmig-3-2.json\tCOREJ-SDTM-6204",
+            "rules-corej-sdtmig-3-2.json\tCOREJ-SDTM-6216");
 
     // + three COREJ rows, landing 2026-10-25: COREJ-ADAM-0005 / 0013 / 0070 carry the AD0591 shape
     // (an `&VAR&` Expansion over shared_variables with DM, `&VAR& != DM.&VAR&`), 2 packages each.

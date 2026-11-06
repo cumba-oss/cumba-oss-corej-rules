@@ -1,0 +1,85 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-SEND-0227"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the Transition Rule (TATRANS) is populated with\
+  \ a value that is not written as an if-then statement (it contains no word IF)."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "The if-then form is recognised by the word IF; a malformed rule that contains\
+    \ the word IF is not judged."
+Scope:
+  Domains:
+    Include:
+    - "TA"
+Requirements:
+  Variables:
+    All:
+    - "TATRANS"
+Check:
+  expression: >-
+    not empty(TATRANS) and upper(TATRANS) !~ /(^|[^A-Z])IF([^A-Z]|$)/
+Outcome:
+  Message: "TATRANS is not written as an 'if-then' statement."
+Source:
+  Class: "TDM"
+  Domain: "TA"
+  Variable: "TATRANS"
+  Plain_Text_Explanation: "If there is a decision being represented within the value\
+    \ of TATRANS, the TATRANS rule should be populated as an \"if-then\" statement."
+  Condition: "TATRANS represents a decision"
+  Rule: "TATRANS = an \"if-then\" statement"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SENDIG-GENETOX"
+    Version: "1.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND227"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND227"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND227"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND227"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND227"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND227"
+        Version: "1"
+      Version: "5.0"

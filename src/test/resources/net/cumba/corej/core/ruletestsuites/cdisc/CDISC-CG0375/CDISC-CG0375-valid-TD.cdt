@@ -1,0 +1,22 @@
+#!RuleTest
+#test CDISC-CG0375 expect=noViolation domain=TD
+#note "TDANCVAR names ADSL variables (ANCH1DT; RANDDT in lower case, which a column match accepts) -> silent."
+#library standard=sdtmig version=3-4
+dataset TD label="Trial Disease Assessments"
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col TDORDER  type=Num
+col TDANCVAR type=Char
+col TDSTOFF  type=Char
+col TDTGTPAI type=Char
+---
+EX1 | TD | 1 | ANCH1DT | P0D | P6W
+EX1 | TD | 2 | randdt  | P0D | P8W
+---
+dataset ADSL label="Subject-Level Analysis Dataset"
+col STUDYID type=Char
+col USUBJID type=Char
+col ANCH1DT type=Num
+col RANDDT  type=Num
+---
+EX1 | EX1-001 | 21915 | 21915

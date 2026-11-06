@@ -1,0 +1,60 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-6217"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --DUR, TEDUR, TDTGTPAI, TDMINPAI or TDMAXPAI (one\
+  \ finding per record and variable) is populated with a value that is not a valid\
+  \ ISO 8601 duration or that carries a negative sign (the AG leg at SDTMIG 3.2)."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AG"
+Check:
+  expression: >-
+    (ends_with(upper(varname()), "DUR") or upper(varname()) in ["TDTGTPAI", "TDMINPAI", "TDMAXPAI"])
+    and not empty(value()) and not is_valid_duration(value(), negative=false)
+Outcome:
+  Message: "This duration variable (--DUR, TEDUR, TDTGTPAI, TDMINPAI or TDMAXPAI)\
+    \ is not a valid non-negative ISO 8601 duration; a duration must follow the ISO\
+    \ 8601 duration format, such as 'P1DT2H' or 'P6W', with each component a positive\
+    \ number or zero."
+Source:
+  Domain: "AG"
+  Variable: "--DUR, TEDUR, TDTGTPAI, TDMINPAI, TDMAXPAI"
+  Plain_Text: "A populated --DUR, TEDUR, TDTGTPAI, TDMINPAI or TDMAXPAI must be a\
+    \ valid ISO 8601 duration with no negative component."
+  Severity: "Error"
+  Rationale: "The SDTMIG 3.2 leg of COREJ-SDTM-2267 for AG. COREJ-SDTM-2267 excludes\
+    \ AG because the per-domain entry (AG COREJ-SDTM-1099) states the constraint there,\
+    \ but that entry binds SDTMIG 3.3 and 3.4 only, and a Domains.Exclude holds at\
+    \ every version the entry binds, so at SDTMIG 3.2 AG was judged by no rule: SDTMIG\
+    \ 3.2 has no AG table, so an AG dataset in a 3.2 study is a sponsor-defined Interventions\
+    \ dataset, which the general reading reaches like any other dataset. The rule\
+    \ language has no IG-version predicate, so the 3.2 reading is its own entry, scoped\
+    \ to AG alone (the parent keeps its scope; the COREJ-SDTM-2276 / 2296 version-split\
+    \ shape). A format named in the Controlled Terms column, with non-negativity stated\
+    \ by the format's own definition ([n] … a positive number or zero) — the AE COREJ-SDTM-0086\
+    \ reading, made generic. TEDUR is a planned duration and TDTGTPAI / TDMINPAI /\
+    \ TDMAXPAI are planned intervals (lengths) between assessments, each declared\
+    \ in that ISO 8601 duration format (3.4 ISO 8601 duration). --DUR is non-negative\
+    \ and --ELTM / --STINT / --ENINT admit a leading minus — they must not share one\
+    \ rule (R-82), so the signed grammar is COREJ-SDTM-2268 and --EVLINT (duration\
+    \ or interval) is COREJ-SDTM-2269. Reaches HODUR, MLDUR, MSDUR, RPDUR, BEDUR (3.4),\
+    \ the --DUR of a custom domain, TEDUR and the three TD intervals. The TDMINPAI\
+    \ ≤ TDTGTPAI ≤ TDMAXPAI ordering is not in this entry: no IG sentence states it.\
+    \ Roles: the variable under the cursor is the SUBJECT, read through value(), no\
+    \ column gated (the 0080 dispatch shape)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-6217"
+        Version: "1"
+      Version: "1.0"

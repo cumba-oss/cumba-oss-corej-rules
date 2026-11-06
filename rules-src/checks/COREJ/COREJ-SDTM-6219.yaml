@@ -1,0 +1,60 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-6219"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --STDTC and --ENDTC are both populated and the start\
+  \ date/time is definitely after the end date/time, comparing at the precision both\
+  \ share (the AG leg at SDTMIG 3.2)."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AG"
+Requirements:
+  Variables:
+    All:
+    - "--STDTC"
+    - "--ENDTC"
+Check:
+  expression: >-
+    not empty(--STDTC) and not empty(--ENDTC) and date(--STDTC) > date(--ENDTC)
+Outcome:
+  Message: "--STDTC is after --ENDTC; the start and end date/times bound an interval\
+    \ of time, so the end date/time cannot precede the start."
+Source:
+  Domain: "AG"
+  Variable: "--STDTC, --ENDTC"
+  Plain_Text: "Where both are populated, --ENDTC must not be earlier than --STDTC."
+  Severity: "Error"
+  Rationale: "The SDTMIG 3.2 leg of COREJ-SDTM-2271 for AG. COREJ-SDTM-2271 excludes\
+    \ AG because the per-domain entry (AG COREJ-SDTM-1094) states the constraint there,\
+    \ but that entry binds SDTMIG 3.3 and 3.4 only, and a Domains.Exclude holds at\
+    \ every version the entry binds, so at SDTMIG 3.2 AG was judged by no rule: SDTMIG\
+    \ 3.2 has no AG table, so an AG dataset in a 3.2 study is a sponsor-defined Interventions\
+    \ dataset, which the general reading reaches like any other dataset. The rule\
+    \ language has no IG-version predicate, so the 3.2 reading is its own entry, scoped\
+    \ to AG alone (the parent keeps its scope; the COREJ-SDTM-2276 / 2296 version-split\
+    \ shape). The parent's reading (its sections as SDTMIG 3.4 numbers them): §4.4.3.1\
+    \ names the pair domain-neutrally: an observation that ends before it starts is\
+    \ not an interval. Reaches BE, DV, HO, ML, SE, SM, SV (by version) and every custom\
+    \ domain carrying the pair; a dataset without both columns is withheld by the\
+    \ gate. The engine's date() comparison reads a partial date as a range and fires\
+    \ only when the order is definite, so unequal precisions never produce a false\
+    \ finding. DM's reference pairs (RFSTDTC/RFENDTC, RFXSTDTC/RFXENDTC, …) are not\
+    \ --STDTC/--ENDTC and are not reached here; DM Assumption 10 (SDTMIG 3.3, 3.4)\
+    \ makes each of them a pair of reference period variables, and each pair has its\
+    \ own entry (COREJ-SDTM-2301–2304). Roles: --STDTC and --ENDTC are OPERANDs (2-2,\
+    \ in Variables.All), as 0081."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-6219"
+        Version: "1"
+      Version: "1.0"

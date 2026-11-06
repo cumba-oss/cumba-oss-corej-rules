@@ -1,0 +1,89 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-SEND-0242"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a Trial Set whose only Dose Level (TXPARMCD 'TRTDOS')\
+  \ is zero, i.e. a control set, has no Control Type (TXPARMCD 'TCNTRL') record in\
+  \ Trial Sets (TX)."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "A set dosed at zero is taken as a control; positive controls and controls\
+    \ with a non-zero vehicle dose are not judged."
+Scope:
+  Domains:
+    Include:
+    - "TX"
+Requirements:
+  Variables:
+    All:
+    - "SETCD"
+    - "TXPARMCD"
+    - "TXVAL"
+Check:
+  expression: >-
+    TXPARMCD == "TRTDOS" and is_numeric(TXVAL) and num(TXVAL) == 0 and record_count(filter=(TXPARMCD
+    == "TRTDOS"), group=[SETCD]) == 1 and record_count(filter=(TXPARMCD == "TCNTRL"), group=[SETCD])
+    == 0
+Outcome:
+  Message: "The Trial Set has a zero dose level (a control) but no TCNTRL parameter."
+Source:
+  Class: "TDM"
+  Domain: "TX"
+  Variable: "TXPARMCD"
+  Plain_Text_Explanation: "If the Trial Set is a control then TCNTRL should be present."
+  Condition: "Trial Set is a Control"
+  Rule: "TCNTRL is present"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SENDIG-GENETOX"
+    Version: "1.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND242"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND242"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND242"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND242"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND242"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND242"
+        Version: "1"
+      Version: "5.0"

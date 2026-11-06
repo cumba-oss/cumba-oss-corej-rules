@@ -1,0 +1,32 @@
+#!RuleTest
+#test CDISC-SEND-0176 expect=noViolation domain=OM
+#note "Authority: SEND Conformance Rules v5.0 SEND176. Both necropsied subjects have MA records -> silent."
+#library standard=sendig-genetox version=1-0
+dataset OM label="Organ Measurements"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col OMSEQ type=Num label="Sequence Number"
+col OMTESTCD type=Char label="Test Short Name"
+col OMTEST type=Char label="Test Name"
+col OMSPEC type=Char label="Specimen Material Type"
+col OMORRES type=Char label="Result or Finding in Original Units"
+---
+S1 | OM | S1-001 | 1 | WEIGHT | Weight | LIVER | 10.2
+S1 | OM | S1-002 | 1 | WEIGHT | Weight | LIVER | 9.8
+S1 | OM | S1-002 | 2 | WEIGHT | Weight | KIDNEY | 2.1
+---
+
+dataset MA label="Macroscopic Findings"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col MASEQ type=Num label="Sequence Number"
+col MATESTCD type=Char label="Test Short Name"
+col MATEST type=Char label="Test Name"
+col MASPEC type=Char label="Specimen Material Type"
+col MAORRES type=Char label="Result or Finding in Original Units"
+---
+S1 | MA | S1-001 | 1 | GROSPATH | Gross Pathological Examination | LIVER | UNREMARKABLE
+S1 | MA | S1-002 | 1 | GROSPATH | Gross Pathological Examination | ALL TISSUES | UNREMARKABLE
+---

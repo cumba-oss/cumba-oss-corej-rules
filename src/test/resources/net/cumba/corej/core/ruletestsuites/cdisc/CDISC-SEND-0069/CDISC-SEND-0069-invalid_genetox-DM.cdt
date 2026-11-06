@@ -1,0 +1,20 @@
+#!RuleTest
+#test CDISC-SEND-0069 expect=violation domain=DM
+#note "Authority: SEND Conformance Rules v5.0 SEND69 (a date/time that is not available is not populated). S1-002 RFSTDTC UNK, S1-003 RFENDTC ---- and BRTHDTC NA carry no date at all -> three findings; real, partial and null dates do not fire."
+#expectViolationCount 3
+#expectViolationAt row=2 USUBJID=S1-002
+#expectViolationAt row=3 USUBJID=S1-003
+#expectViolationAt row=3 USUBJID=S1-003
+#library standard=sendig-genetox version=1-0
+dataset DM label="Demographics"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col RFSTDTC type=Char label="Subject Reference Start Date/Time"
+col RFENDTC type=Char label="Subject Reference End Date/Time"
+col BRTHDTC type=Char label="Date/Time of Birth"
+---
+S1 | DM | S1-001 | 2020-01-06 | 2020-02-03 | 
+S1 | DM | S1-002 | UNK | 2020-02-03 | 2019-11
+S1 | DM | S1-003 | 2020-01-06 | ---- | NA
+---

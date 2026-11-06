@@ -59,7 +59,9 @@ class QualifierCaseCorpusCensusTest
     // / -dart-1-2 / -genetox-1-0), which the build no longer writes.
     // 49 -> 52, COREJ-CDASH unit (meta PLAN-corej-cdash-family phase B): + corej-cdashig-2-1 / 2-2
     // / 2-3.
-    private static final int PACKAGE_COUNT = 52;
+    // 52 -> 54, meta PLAN-family-sheet-coverage U6 (FD16 legs): + rules-corej-adamig-1-0 / 1-1,
+    // the ADaMIG 1.0 / 1.1 legs of the COREJ-ADAM rules the removed CDISC-AD97xx mints carried.
+    private static final int PACKAGE_COUNT = 54;
 
     /**
      * Floor of rule checks the observer must see over the whole corpus — one per loaded rule;

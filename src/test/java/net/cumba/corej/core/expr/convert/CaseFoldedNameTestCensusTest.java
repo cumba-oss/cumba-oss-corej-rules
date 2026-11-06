@@ -164,7 +164,15 @@ class CaseFoldedNameTestCensusTest
     // 175 -> 176 (CDASHIG scenarios, meta PLAN-corej-engine-cdash-scenarios P5, 2026-11-05): the
     // upper(varname()) =~ /^[A-Z][A-Z0-9]{0,7}_DASCAT$/ name test of COREJ-CDASH-5949; re-derived
     // from the run.
-    private static final int EXPECTED_FOLDED_RULES = 176; // 121 -> 148, COREJ landing 2026-10-26:
+    // 176 -> 180 (meta PLAN-family-sheet-coverage U1 + U2, 2026-11-06): the upper(varname())
+    // =~ name tests of CDISC-CG0002 (--DUR), CDISC-CG0238 (--ORRES) and CDISC-SEND-0313 (COVALn),
+    // and the ends_with(varname(), "DTC", case_sensitive=false) test of CDISC-SEND-0069;
+    // re-derived from the run.
+    // 180 -> 183 (meta PLAN-family-sheet-coverage U2c + U5a, FOLD2 2026-11-06): the
+    // upper(varname())
+    // name tests of CDISC-SEND-0304-A, COREJ-SDTM-6217 and COREJ-SDTM-6218; re-derived from the run
+    // (a per-rule census of the FOLD1 and FOLD2 trees, diffed).
+    private static final int EXPECTED_FOLDED_RULES = 183; // 121 -> 148, COREJ landing 2026-10-26:
                                                           // +27, all COREJ rules (121 holds
                                                           // without COREJ, gate at cf1f77c8)
 
@@ -206,7 +214,13 @@ class CaseFoldedNameTestCensusTest
     // re-derived from the run.
     // 301 -> 302 (CDASHIG scenarios, meta PLAN-corej-engine-cdash-scenarios P5, 2026-11-05): the
     // one site of COREJ-CDASH-5949 (folded literals 302 + 395 = 697); re-derived from the run.
-    private static final int EXPECTED_FOLDED_SITES = 302; // 221 -> 267, COREJ landing 2026-10-26:
+    // 302 -> 306 (meta PLAN-family-sheet-coverage U1 + U2, 2026-11-06): one site in each of
+    // CDISC-CG0002, CDISC-CG0238, CDISC-SEND-0313, CDISC-SEND-0069 (folded literals 306 + 411 =
+    // 717); re-derived from the run.
+    // 306 -> 309 (meta PLAN-family-sheet-coverage U2c + U5a, FOLD2 2026-11-06): one site in each of
+    // CDISC-SEND-0304-A, COREJ-SDTM-6217, COREJ-SDTM-6218 (folded literals 309 + 415 = 724);
+    // re-derived from the run.
+    private static final int EXPECTED_FOLDED_SITES = 309; // 221 -> 267, COREJ landing 2026-10-26:
                                                           // +46 sites, all in COREJ rules
 
     // 2026-10-16 (PLAN-ct-class-exemption-data-rules C9): +4 rules — FDA/PMDA-CT2001 / -CT2002
@@ -262,7 +276,10 @@ class CaseFoldedNameTestCensusTest
     // 272 -> 274 (PACK L rule round R close-review M3, 2026-11-06): COREJ-SDTM-3862 and its 3.2 leg
     // 3895 fold both sides of their
     // (dataset, variable) exclusion pairs; re-derived from the run.
-    private static final int EXPECTED_FOLDED_MEMBERSHIP_RULES = 274; // 64 -> 184, COREJ landing
+    // 274 -> 277 (meta PLAN-family-sheet-coverage U5a + U6a, FOLD2 2026-11-06): the name
+    // memberships
+    // of COREJ-SDTM-6209, COREJ-SDTM-6217 and COREJ-ADAM-0901; re-derived from the run.
+    private static final int EXPECTED_FOLDED_MEMBERSHIP_RULES = 277; // 64 -> 184, COREJ landing
                                                                      // 2026-10-25 (COREJ folds;
                                                                      // every literal in the fold's
                                                                      // case)
@@ -303,9 +320,11 @@ class CaseFoldedNameTestCensusTest
     // +1 of COREJ-CDASH-4254
     // (folded literals 302 + 411 = 713); re-derived from the run.
     // 411 -> 417 (PACK L rule round R close-review M3, 2026-11-06): the exclusion-pair sites of
-    // 3862 / 3895 (folded literals 302 + 417 = 719);
-    // re-derived from the run.
-    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 417; // 160 -> 296, COREJ landing
+    // 3862 / 3895; re-derived from the run.
+    // 417 -> 421 (meta PLAN-family-sheet-coverage U5a + U6a, FOLD2 2026-11-06): two sites of
+    // COREJ-SDTM-6209, one each of COREJ-SDTM-6217 and COREJ-ADAM-0901 (folded literals 309 + 421 =
+    // 730); re-derived from the run.
+    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 421; // 160 -> 296, COREJ landing
                                                                      // 2026-10-25 (COREJ folds;
                                                                      // every literal in the fold's
                                                                      // case)

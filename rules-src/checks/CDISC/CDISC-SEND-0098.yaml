@@ -1,0 +1,88 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-SEND-0098"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when Study Site Identifier (SITEID) holds one and the\
+  \ same value on every Demographics (DM) record: a single site is taken as an in-life\
+  \ portion conducted at one site, for which SITEID is not used."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "One SITEID value populated on every DM record is taken as a single-site\
+    \ in-life portion; a single value populated on some records only (single- and\
+    \ multi-site cannot be told apart) is not judged."
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "SITEID"
+Check:
+  expression: >-
+    var_is_single_value(SITEID) and not var_is_empty(SITEID)
+Outcome:
+  Message: "SITEID holds a single value on every DM record; SITEID is used only if\
+    \ the in-life portion is conducted at different sites."
+Source:
+  Class: "SPC"
+  Domain: "DM"
+  Variable: "SITEID"
+  Plain_Text_Explanation: "SITEID should only be used if the in-life portion of the\
+    \ study is conducted at different sites"
+  Condition: "In-life portion is conducted at a single site"
+  Rule: "SITEID = null"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SENDIG-GENETOX"
+    Version: "1.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND98"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND98"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND98"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND98"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND98"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND98"
+        Version: "1"
+      Version: "5.0"

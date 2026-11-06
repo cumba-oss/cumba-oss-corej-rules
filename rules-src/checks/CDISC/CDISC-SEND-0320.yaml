@@ -1,0 +1,104 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-SEND-0320"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the date portions of --DTC in MA or MI and of the\
+  \ subject's DSSTDTC in DS are both complete and --DTC is after DSSTDTC."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "The row binds a post-mortem specimen's --DTC to the disposition date, but\
+    \ MA and MI may also hold specimens collected before death, and no variable says\
+    \ which records are post mortem. The proxy reports only what breaks the row either\
+    \ way: a collection date after the subject's disposition date. A post-mortem record\
+    \ dated before the disposition date, a differing time of day on the same date\
+    \ and a record whose --DTC or DSSTDTC has no complete date portion are not judged.\
+    \ The TF leg is CDISC-SEND-0320-A."
+Scope:
+  Domains:
+    Include:
+    - "MA"
+    - "MI"
+Requirements:
+  Datasets:
+  - "DS"
+  Variables:
+    All:
+    - "--DTC"
+    - "STUDYID"
+    - "USUBJID"
+    - "DS.DSSTDTC"
+    All_Or_None:
+    - - "STUDYID"
+      - "DS.STUDYID"
+    - - "USUBJID"
+      - "DS.USUBJID"
+Match_Datasets:
+- Keys:
+  - "STUDYID"
+  - "USUBJID"
+  Cardinality: "n:1"
+  Name: "DS"
+Check:
+  expression: >-
+    is_complete_date_part(--DTC) and is_complete_date_part(DS.DSSTDTC) and date(--DTC) >
+    date(DS.DSSTDTC)
+Outcome:
+  Message: "--DTC is after the date of the subject's disposition in DS; for a specimen\
+    \ collected or observed post mortem, --DTC is the date/time of the subject disposition\
+    \ (DSSTDTC)."
+Source:
+  Class: "FND"
+  Domain: "MA, MI, TF"
+  Variable: "--DTC"
+  Plain_Text_Explanation: "For a specimen collected or observed post mortem the --DTC\
+    \ in MA, MI, nd TF is populated with the date/time of the subject disposition\
+    \ from DS."
+  Condition: "--DTC ^= null AND record refers to an observation or specimen collected\
+    \ post mortem"
+  Rule: "--DTC = DS.DSSTDTC"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SENDIG-GENETOX"
+    Version: "1.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND320"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND320"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND320"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND320"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND320"
+        Version: "1"
+      Version: "5.0"

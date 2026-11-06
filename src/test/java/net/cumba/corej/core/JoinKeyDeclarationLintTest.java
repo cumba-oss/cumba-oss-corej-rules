@@ -152,7 +152,14 @@ class JoinKeyDeclarationLintTest
     // 3876..3879 SE), +4 of COREJ-SDTM-3707..3710 (re-hosted on BE, the sided RELSPEC key, E10-R1),
     // each
     // declaring its key (the violation list stayed empty); re-derived from the run.
-    private static final int EXPECTED_ORDINARY = 439; // 200 -> 321, COREJ landing 2026-10-25: 121
+    // 439 -> 442 (meta PLAN-family-sheet-coverage U2, lane u2a, 2026-11-06): the DM match of
+    // CDISC-SEND-0071.1 / -0071.1-A and the DS match of CDISC-SEND-0320, each declaring its
+    // keys (the violation list stayed empty); re-derived from the run.
+    // 442 -> 448 (meta PLAN-family-sheet-coverage U5a + FOLD2, 2026-11-06): the keyed entries of
+    // COREJ-SDTM-6202 .. 6205 and 6216 (the SDTMIG 3.2 AG legs) and the DS match of
+    // CDISC-SEND-0320-A, each declaring its keys (the violation list stayed empty); re-derived from
+    // the run.
+    private static final int EXPECTED_ORDINARY = 448; // 200 -> 321, COREJ landing 2026-10-25: 121
                                                       // COREJ keyed entries, each declares its key
 
     // 11 -> 10 on 2026-10-17 (rule round 2026-10-15-b, batch 4, owner 2026-10-16): FDA-SD1143 was

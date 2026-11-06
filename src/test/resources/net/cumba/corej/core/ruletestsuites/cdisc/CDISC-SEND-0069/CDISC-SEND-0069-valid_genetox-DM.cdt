@@ -1,0 +1,16 @@
+#!RuleTest
+#test CDISC-SEND-0069 expect=noViolation domain=DM
+#note "Authority: SEND Conformance Rules v5.0 SEND69. Complete, partial and masked dates carry digits; a missing date is null -> silent."
+#library standard=sendig-genetox version=1-0
+dataset DM label="Demographics"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col RFSTDTC type=Char label="Subject Reference Start Date/Time"
+col RFENDTC type=Char label="Subject Reference End Date/Time"
+col BRTHDTC type=Char label="Date/Time of Birth"
+---
+S1 | DM | S1-001 | 2020-01-06T08:30 | 2020-02-03 | 
+S1 | DM | S1-002 | 2020-01 | 2020-02-03 | 2019
+S1 | DM | S1-003 | 2020-01-06 |  | --11-15
+---

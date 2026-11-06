@@ -1,0 +1,90 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-SEND-0347"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a GLP Type (TSPARMCD 'GLPTYP') record holds in TSVAL\
+  \ several GLP Type terms separated by a delimiter (';' or ','), instead of one record\
+  \ per value."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "Judged for GLPTYP only, and only where the bound Controlled Terminology\
+    \ carries the GLPTYP codelist: TSVAL is reported when it is not itself a term\
+    \ but splits into terms of that codelist; other multi-valued parameters and values\
+    \ that are not codelist terms are not judged."
+Scope:
+  Domains:
+    Include:
+    - "TS"
+Requirements:
+  Variables:
+    All:
+    - "TSPARMCD"
+    - "TSVAL"
+Bindings:
+- name: "$glptyp_terms"
+  expression: "codelist_terms(codelists=[\"GLPTYP\"], level=\"term\", returntype=\"\
+    value\")"
+Check:
+  expression: >-
+    TSPARMCD == "GLPTYP" and not empty(TSVAL) and TSVAL not in $glptyp_terms and
+    (contains_all($glptyp_terms, split_by(TSVAL, ";")) or contains_all($glptyp_terms,
+    split_by(TSVAL, "; ")) or contains_all($glptyp_terms, split_by(TSVAL, ",")) or
+    contains_all($glptyp_terms, split_by(TSVAL, ", ")))
+Outcome:
+  Message: "TSVAL holds several GLP Type values separated by a delimiter; each value\
+    \ is a TS record of its own."
+Source:
+  Class: "TDM"
+  Domain: "TS"
+  Variable: "TSVAL"
+  Plain_Text_Explanation: "If two values apply to a TSPARMCD and that TSPARMCD is\
+    \ not restricted by CDISC Notes to a single record, two records should exist for\
+    \ that TSPARMCD and TSVAL should not contain values separated by a delimiter."
+  Condition: "Two or more values apply to a TSPARMCD"
+  Rule: "TSVAL does not contain more than one of those values within a single record"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SENDIG-GENETOX"
+    Version: "1.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND347"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND347"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND347"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND347"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND347"
+        Version: "1"
+      Version: "5.0"

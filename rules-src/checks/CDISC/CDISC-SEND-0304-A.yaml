@@ -1,0 +1,101 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-SEND-0304-A"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the value of a variable that the CDISC Library binds\
+  \ to a controlled terminology codelist is not a submission value of that codelist,\
+  \ even ignoring case, but is a CDISC synonym or the NCI preferred term of one of\
+  \ its terms; the unit of the original result (--ORRESU) is excluded."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "Only variables the CDISC Library binds to a codelist are checked, against\
+    \ the synonyms and NCI preferred terms that the run's controlled terminology publishes\
+    \ for that codelist's terms (both sides ignoring case). Values governed by value-level\
+    \ controlled terminology (for example TSVAL by TSPARMCD, or a result by its test\
+    \ code) are not checked. --ORRESU is the unit leg of the row, checked by CDISC-SEND-0304\
+    \ against UNIT, PKUNIT and VSRESU. A value that matches a submission value only\
+    \ when case is ignored is the case rule's finding (CDISC-SEND-0040), not this\
+    \ one's."
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    not empty(value()) and upper(varname()) !~ /^[A-Z0-9]{2}ORRESU$/ and upper(value()) not in
+    upper(var_codelist_coded_values("LIBRARY")) and (upper(value()) in
+    upper(var_codelist_term_synonyms("LIBRARY")) or upper(value()) in
+    upper(var_codelist_term_pref_terms("LIBRARY")))
+Outcome:
+  Message: "The value is a CDISC synonym or the NCI preferred term of a controlled\
+    \ terminology term but not its submission value; the synonymous term is mapped\
+    \ to the CDISC submission value."
+  Output_Variables:
+  - "library_variable_codelist"
+  - "!library_variable_codelist_coded_values"
+  - "!library_variable_codelist_term_synonyms"
+  - "!library_variable_codelist_term_pref_terms"
+Source_Proposed:
+  Class: "ALL"
+  Domain: "ALL"
+  Variable: "ALL"
+  Condition: "Variable other than --ORRESU is bound to a CDISC published Controlled\
+    \ Terminology codelist AND collected value is a CDISC synonym or the NCI preferred\
+    \ term of one of its terms, not a CDISC Submission Value"
+  Rule: "The synonymous term must be mapped to the CDISC Submission Value."
+Source:
+  Class: "ALL"
+  Domain: "ALL"
+  Variable: "ALL"
+  Plain_Text_Explanation: "If CDISC published Controlled Terminology applies and the\
+    \ collected value is synonymous with a CDISC Submission Value; the synonymous\
+    \ term must be mapped to the CDISC Submission Value."
+  Condition: "CDISC published Controlled Terminology applies AND collected value is\
+    \ synonymous with a CDISC Submission Value"
+  Rule: "The synonymous term must be mapped to the CDISC Submission Value."
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SENDIG-GENETOX"
+    Version: "1.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND304"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND304"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND304"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND304"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND304"
+        Version: "1"
+      Version: "5.0"

@@ -1,0 +1,82 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-SEND-0337-A"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a record with a reference time point (--TPTREF)\
+  \ records exactly one end of its assessment interval: --STINT populated and --ENINT\
+  \ empty, or --ENINT populated and --STINT empty."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "A recorded end of the assessment interval is data evidence that the measurement\
+    \ was made over a planned interval, which then needs both ends. A dataset without\
+    \ --STINT or without --ENINT (both are Expected; their absence is CDISC-SEND-0013's\
+    \ finding) is not judged. A planned interval with neither end recorded is not\
+    \ visible, because whether a measurement is made over a planned interval is not\
+    \ recorded in the data (CDISC-SEND-0337, the row's literal check, stays parked\
+    \ for that reason). SENDIG-DART 1.1 / 1.2 define no CV or RE dataset and are not\
+    \ bound."
+Scope:
+  Domains:
+    Include:
+    - "CV"
+    - "RE"
+Requirements:
+  Variables:
+    All:
+    - "--TPTREF"
+    - "--STINT"
+    - "--ENINT"
+Check:
+  expression: >-
+    not empty(--TPTREF) and (empty(--STINT) and not empty(--ENINT) or not empty(--STINT) and
+    empty(--ENINT))
+Outcome:
+  Message: "Only one end of the assessment interval (--STINT / --ENINT) is populated\
+    \ for a record with a reference time point (--TPTREF); a known assessment interval\
+    \ is described by both."
+Source_Proposed:
+  Class: "FND"
+  Domain: "CV, RE"
+  Variable: "--STINT and --ENINT"
+  Condition: "--TPTREF ^= null AND exactly one of --STINT, --ENINT ^= null (a populated\
+    \ end is evidence of a planned assessment interval)"
+  Rule: "--STINT ^= null  AND --ENINT ^= null"
+Source:
+  Class: "FND"
+  Domain: "CV, RE"
+  Variable: "--STINT and --ENINT"
+  Plain_Text_Explanation: "If there is a planned assessment interval, --STINT and\
+    \ --ENINT should be used to describe the known assessment interval whenever there\
+    \ is a reference time point (--TPTREF)."
+  Condition: "--TPTREF ^= null AND measurement is made over a planned assessment interval"
+  Rule: "--STINT ^= null  AND --ENINT ^= null"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SENDIG-GENETOX"
+    Version: "1.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND337"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND337"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND337"
+        Version: "1"
+      Version: "5.0"

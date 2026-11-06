@@ -1,0 +1,44 @@
+#!RuleTest
+#test CDISC-SEND-0197 expect=noViolation domain=PP
+#note "Authority: SEND Conformance Rules v5.0 SEND197. The two-specimen parameter leaves PPSPEC blank; the one-specimen parameter names its specimen -> silent."
+#library standard=sendig version=3-0
+dataset PP label="Pharmacokinetics Parameters"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col PPSEQ type=Num label="Sequence Number"
+col PPTESTCD type=Char label="Parameter Short Name"
+col PPTEST type=Char label="Parameter Name"
+col PPSPEC type=Char label="Specimen Material Type"
+---
+S1 | PP | S1-001 | 1 | CLCR | Creatinine Clearance | 
+S1 | PP | S1-001 | 2 | CMAX | Max Conc | PLASMA
+---
+
+dataset PC label="Pharmacokinetics Concentrations"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col PCSEQ type=Num label="Sequence Number"
+col PCTESTCD type=Char label="Test Short Name"
+col PCSPEC type=Char label="Specimen Material Type"
+---
+S1 | PC | S1-001 | 1 | CREAT | SERUM
+S1 | PC | S1-001 | 2 | CREAT | URINE
+S1 | PC | S1-001 | 3 | CX2345 | PLASMA
+---
+
+dataset RELREC label="Related Records"
+col STUDYID type=Char label="Study Identifier"
+col RDOMAIN type=Char label="Related Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col IDVAR type=Char label="Identifying Variable"
+col IDVARVAL type=Char label="Identifying Variable Value"
+col RELID type=Char label="Relationship Identifier"
+---
+S1 | PP | S1-001 | PPSEQ | 1 | R1
+S1 | PC | S1-001 | PCSEQ | 1 | R1
+S1 | PC | S1-001 | PCSEQ | 2 | R1
+S1 | PP | S1-001 | PPSEQ | 2 | R2
+S1 | PC | S1-001 | PCSEQ | 3 | R2
+---

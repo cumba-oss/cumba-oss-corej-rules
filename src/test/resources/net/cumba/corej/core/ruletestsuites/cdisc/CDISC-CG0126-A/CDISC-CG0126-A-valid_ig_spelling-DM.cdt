@@ -1,0 +1,14 @@
+#!RuleTest
+#test CDISC-CG0126-A expect=noViolation domain=DM
+#note "The reserved ARMCD codes in their IG spelling (SCRNFAIL, NOTASSGN) plus an ordinary arm code (PBO) -> silent. Near miss: NOTTRT is reserved for ACTARMCD only and is not in this rule's list in any casing (nottrt)."
+#library standard=sdtmig version=3-2
+dataset DM label="Demographics"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col ARMCD    type=Char label="Planned Arm Code"
+---
+CDISCPILOT01 | DM | 01-001 | SCRNFAIL
+CDISCPILOT01 | DM | 01-002 | NOTASSGN
+CDISCPILOT01 | DM | 01-003 | PBO
+CDISCPILOT01 | DM | 01-004 | nottrt

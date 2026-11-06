@@ -1,0 +1,90 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-SEND-0096"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a supplemental qualifier record with QNAM --REAS\
+  \ carries a QLABEL other than Reason Test or Examination was Performed."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "Whether the reason for a test was collected is not in the data, and the\
+    \ content of QVAL is not judged; this rule checks the reserved QLABEL of a --REAS\
+    \ record."
+Scope:
+  Domains:
+    Include:
+    - "SUPP--"
+Requirements:
+  Variables:
+    All:
+    - "QNAM:C"
+    - "QLABEL"
+Check:
+  expression: >-
+    QNAM =~ /^[A-Z]{2}REAS$/ and upper(QLABEL) != "REASON TEST OR EXAMINATION WAS PERFORMED"
+Outcome:
+  Message: "This QNAM is --REAS, but QLABEL is not its reserved label Reason Test\
+    \ or Examination was Performed."
+Source:
+  Class: "FND"
+  Domain: "ALL"
+  Variable: "QNAM"
+  Plain_Text_Explanation: "If the sponsor collects the reason for performing a test\
+    \ or examination, it should be placed in the SUPP-- dataset using the standard\
+    \ SUPP-- QNAM value of --REAS."
+  Condition: "Reason for performing test or examination is collected"
+  Rule: "QNAM = \"--REAS\"; QLABEL = \"Reason Test or Examination was Performed\"\
+    ; QVAL is the collected reason that the test or examination was performed"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SENDIG-GENETOX"
+    Version: "1.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND96"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND96"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND96"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND96"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND96"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND96"
+        Version: "1"
+      Version: "5.0"

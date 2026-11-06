@@ -1,0 +1,65 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-6220"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --EVALID is populated and --EVAL is empty or absent\
+  \ (the EG leg at SDTMIG 3.2)."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EG"
+Requirements:
+  Variables:
+    All:
+    - "--EVALID"
+Check:
+  expression: >-
+    not empty(--EVALID) and empty(--EVAL)
+Outcome:
+  Message: "--EVALID is populated but --EVAL is empty; --EVALID distinguishes multiple\
+    \ evaluators with the same role recorded in --EVAL, so --EVAL must be populated\
+    \ whenever --EVALID is."
+  Message_Folded: "--EVAL absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: --EVALID is populated but\
+    \ --EVAL is empty; --EVALID distinguishes multiple evaluators with the same role\
+    \ recorded in --EVAL, so --EVAL must be populated whenever --EVALID is."
+Source:
+  Class: "Findings"
+  Domain: "EG"
+  Variable: "--EVAL, --EVALID"
+  Plain_Text: "--EVALID must not be populated where --EVAL is empty: the evaluator\
+    \ identifier distinguishes evaluators within the role recorded in --EVAL."
+  Severity: "Error"
+  Rationale: "The SDTMIG 3.2 leg of COREJ-SDTM-2296 for EG. COREJ-SDTM-2296 excludes\
+    \ EG because the per-domain entry (EG COREJ-SDTM-0019) states the constraint there,\
+    \ but that entry binds SDTMIG 3.3 and 3.4 only, and a Domains.Exclude holds at\
+    \ every version the entry binds, so at SDTMIG 3.2 EG was judged by no rule: SDTMIG\
+    \ 3.2's EG table has no EGEVALID, and a qualifier of the dataset's class may be\
+    \ added (§2.5) — the parent reads QS and FT at 3.2 on the same footing — so a\
+    \ 3.2 EG that carries EGEVALID is read here. The rule language has no IG-version\
+    \ predicate, so the 3.2 reading is its own entry, scoped to EG alone (the parent\
+    \ keeps its scope; the COREJ-SDTM-2276 / 2296 version-split shape). The oncology\
+    \ domains state the dependency in so many words (must also be populated, TU, TR\
+    \ and RS); every other dataset that carries --EVALID defines it as a Variable\
+    \ Qualifier of --EVAL that distinguishes evaluators with the same role recorded\
+    \ in --EVAL, so a populated --EVALID with no --EVAL qualifies a role that was\
+    \ never recorded — the COREJ-SDTM-0019 reading, extended to every dataset that\
+    \ carries the variable (no class scope: COEVALID is a Special-Purpose variable).\
+    \ Library census (metadata store, 2026-11-01): --EVALID is in TU, TR, RS (3.2);\
+    \ CO, EG, MS, CV, MK, NV, OE, RE, UR, RS, TU, TR (3.3). Roles: --EVALID a TRIGGER\
+    \ read by a positive leaf, gated (R-4.11); --EVAL the SUBJECT, verdict 2-1, its\
+    \ leaf empty(--EVAL) a live fold trigger — read ungated with Message folded (R-4.11c)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-6220"
+        Version: "1"
+      Version: "1.0"

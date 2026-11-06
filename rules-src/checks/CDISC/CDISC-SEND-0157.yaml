@@ -1,0 +1,91 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-SEND-0157"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when one --SPID value of a subject appears with more\
+  \ than one --LOC value in CL, PM."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "Whether two records describe the same mass is not in the data; the decidable\
+    \ sign of a shared mass identification is one --SPID of a subject used at more\
+    \ than one --LOC (CDISC-SEND-0157-A judges MA, MI and TF by --SPEC). Two different\
+    \ masses at the same --LOC under one --SPID are not seen. PM and TF are not defined\
+    \ by SENDIG-DART, so the DART legs check the domains it defines."
+Scope:
+  Domains:
+    Include:
+    - "CL"
+    - "PM"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "--SPID"
+    - "--LOC"
+Check:
+  expression: >-
+    has_multiple_values_for(--LOC, --SPID, within=USUBJID)
+Outcome:
+  Message: "This --SPID is used with more than one --LOC for the subject; the identification\
+    \ of a mass is unique within the subject, regardless of its location."
+Source:
+  Class: "FND"
+  Domain: "CL, PM, MA, MI, TF"
+  Variable: "--SPID"
+  Plain_Text_Explanation: "The mass identification should be unique within the subject,\
+    \ regardless of mass location."
+  Rule: "--SPID unique for a single mass within USUBJID"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SENDIG-GENETOX"
+    Version: "1.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND157"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND157"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND157"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND157"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND157"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND157"
+        Version: "1"
+      Version: "5.0"

@@ -75,25 +75,29 @@ class ReleaseCorpusTest
      * {@code Q142} (meta PLAN-corej-family-landing §2.3): the {@code COREJ} family ships — the
      * release tree is "all minus DRAFT", so nothing has to include it, and that is exactly why a
      * positive guard is owed: a family that silently stopped landing would leave every exclusion
-     * assertion above green. The family targets eleven standard versions (ADaMIG 1.2 / 1.3, SDTMIG
-     * 3.2 / 3.3 / 3.4, SENDIG 3.0 / 3.1 / 3.1.1, CDASHIG 2.1 / 2.2 / 2.3), one package each; a
-     * release carrying fewer has lost a target. The count alone is blind to a swap (one target
-     * lost, any other package gained), so {@link #REQUIRED_COREJ_PACKAGES} names the eleven.
+     * assertion above green. The family targets thirteen standard versions (ADaMIG 1.0 / 1.1 / 1.2
+     * / 1.3, SDTMIG 3.2 / 3.3 / 3.4, SENDIG 3.0 / 3.1 / 3.1.1, CDASHIG 2.1 / 2.2 / 2.3), one
+     * package each; a release carrying fewer has lost a target. The count alone is blind to a swap
+     * (one target lost, any other package gained), so {@link #REQUIRED_COREJ_PACKAGES} names the
+     * thirteen.
      */
     // 5 -> 8, SEND COREJ unit (PLAN-corej-send-family §4.3, policy): + SENDIG 3.0 / 3.1 / 3.1.1,
     // one package each.
     // 8 -> 11, COREJ-CDASH unit (meta PLAN-corej-cdash-family phase B, policy): + CDASHIG 2.1 / 2.2
     // / 2.3,
     // one package each.
-    private static final int MIN_COREJ_PACKAGES = 11;
+    // 11 -> 13, meta PLAN-family-sheet-coverage (FOLD3, review REV-C L1, policy): + ADaMIG 1.0 /
+    // 1.1, one package each.
+    private static final int MIN_COREJ_PACKAGES = 13;
 
     /**
-     * The eleven target packages by name, one per standard version the family targets (REVIEW-SEND
-     * L5, 2026-10-26): a release that lost {@code rules-corej-sendig-3-0} and gained any other
-     * {@code rules-corej-*} package keeps the count of {@link #MIN_COREJ_PACKAGES} and reds here.
-     * Policy, like the floor: a new target version is added here when its package lands.
+     * The thirteen target packages by name, one per standard version the family targets
+     * (REVIEW-SEND L5, 2026-10-26): a release that lost {@code rules-corej-sendig-3-0} and gained
+     * any other {@code rules-corej-*} package keeps the count of {@link #MIN_COREJ_PACKAGES} and
+     * reds here. Policy, like the floor: a new target version is added here when its package lands.
      */
-    private static final Set<String> REQUIRED_COREJ_PACKAGES = Set.of("rules-corej-adamig-1-2.json",
+    private static final Set<String> REQUIRED_COREJ_PACKAGES = Set.of("rules-corej-adamig-1-0.json",
+            "rules-corej-adamig-1-1.json", "rules-corej-adamig-1-2.json",
             "rules-corej-adamig-1-3.json", "rules-corej-sdtmig-3-2.json",
             "rules-corej-sdtmig-3-3.json", "rules-corej-sdtmig-3-4.json",
             "rules-corej-sendig-3-0.json", "rules-corej-sendig-3-1.json",

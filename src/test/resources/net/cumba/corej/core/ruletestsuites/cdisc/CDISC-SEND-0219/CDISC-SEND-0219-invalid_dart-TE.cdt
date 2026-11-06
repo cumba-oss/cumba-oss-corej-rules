@@ -1,0 +1,20 @@
+#!RuleTest
+#test CDISC-SEND-0219 expect=violation domain=TE
+#note "Authority: SEND Conformance Rules v5.0 SEND219 (TESTRL and TEENRL are expressed without referring to Arm or Epoch). TRT01 starts at the treatment Epoch and REC ends at the end of the Arm -> two findings."
+#expectViolationCount 2
+#expectViolationAt row=2 ETCD=TRT01
+#expectViolationAt row=3 ETCD=REC
+#library standard=sendig-dart version=1-2
+dataset TE label="Trial Elements"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col ETCD type=Char label="Element Code"
+col ELEMENT type=Char label="Description of Element"
+col TESTRL type=Char label="Rule for Start of Element"
+col TEENRL type=Char label="Rule for End of Element"
+col TEDUR type=Char label="Planned Duration of Element"
+---
+S1 | TE | SCRN | Screen | Start of Pretreatment | 1 week after start of Element | P7D
+S1 | TE | TRT01 | Vehicle Control | Start of the treatment epoch | 28 days after start of Element | P28D
+S1 | TE | REC | Recovery | End of dosing | End of arm | P14D
+---

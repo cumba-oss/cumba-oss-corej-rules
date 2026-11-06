@@ -1,0 +1,62 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "PMDA-SD1063-A"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an ADaM dataset in the submission is not described\
+  \ in the Define-XML."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "ALL"
+Bindings:
+- name: "$define_datasets"
+  expression: "define_dataset_names()"
+Check:
+  expression: >-
+    upper(ds_name()) not in upper($define_datasets)
+Outcome:
+  Message: "This dataset is not described in the Define-XML."
+Source:
+  Message: "Dataset is not present in define.xml"
+  Description: "Datasets included in study data must be described in the data definition\
+    \ document (define.xml)."
+  Domains: "ADSL, ADDL, BDS, ADNCA, MDBDS, OCCDS, ADAE, MDOCCDS, ADAMOTHER"
+  Severity: "Error"
+Standards:
+- Organization: "PMDA"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "PMDA Validation Rules"
+      Rule_Identifier:
+        Id: "SD1063"
+        Version: "1"
+      Version: "6.0"
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "PMDA Validation Rules"
+      Rule_Identifier:
+        Id: "SD1063"
+        Version: "1"
+      Version: "6.0"
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "PMDA Validation Rules"
+      Rule_Identifier:
+        Id: "SD1063"
+        Version: "1"
+      Version: "6.0"
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "PMDA Validation Rules"
+      Rule_Identifier:
+        Id: "SD1063"
+        Version: "1"
+      Version: "6.0"

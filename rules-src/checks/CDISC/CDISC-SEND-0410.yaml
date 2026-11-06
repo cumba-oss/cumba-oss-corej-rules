@@ -1,0 +1,81 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-SEND-0410"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a GV record's subject (USUBJID) has no DM record,\
+  \ or belongs to a trial set whose planned dose (TX TRTDOS) is a number above zero\
+  \ and has no EX record, neither its own nor one of a pool (POOLDEF) it belongs to."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "Two legs are checked: the GV subject has no DM record, and a subject of\
+    \ a set whose TX TRTDOS is a number above zero has no EX record. A study without\
+    \ a DM or an EX dataset (or without their USUBJID) is not judged; their absence\
+    \ is the presence rules' finding. Whether a subject without EX records is an untreated\
+    \ control is read from TRTDOS alone: a set whose TRTDOS is not a number is not\
+    \ judged, and a control from another study or a historical control that carries\
+    \ a DM record is not visible. Pooled dosing counts: a subject is dosed when EX\
+    \ holds a record for it or for a pool POOLDEF lists it in; a study whose EX holds\
+    \ pool records but no POOLDEF record naming a subject is not judged on the EX\
+    \ leg (an undefined pool, or a POOLDEF without USUBJID, is the POOLID referential\
+    \ and presence rules' finding)."
+Scope:
+  Domains:
+    Include:
+    - "GV"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "DM.USUBJID"
+    - "EX.USUBJID"
+Bindings:
+- name: "$dm_subjects"
+  expression: "distinct(USUBJID, domain=\"DM\")"
+- name: "$treated_sets"
+  expression: "distinct(SETCD, domain=\"TX\", filter=(TXPARMCD == \"TRTDOS\" and num(TXVAL)\
+    \ > 0))"
+- name: "$treated_subjects"
+  expression: "distinct(USUBJID, domain=\"DM\", filter=(SETCD in $treated_sets))"
+- name: "$ex_subjects"
+  expression: "distinct(USUBJID, domain=\"EX\")"
+- name: "$ex_pools"
+  expression: "distinct(POOLID, domain=\"EX\", filter=(not empty(POOLID)))"
+- name: "$pooled_ex_subjects"
+  expression: "distinct(USUBJID, domain=\"POOLDEF\", filter=(POOLID in $ex_pools))"
+- name: "$pooldef_records"
+  expression: "record_count(domain=\"POOLDEF\", filter=(not empty(USUBJID)))"
+Check:
+  expression: >-
+    not empty(USUBJID) and (USUBJID not in $dm_subjects or USUBJID in $treated_subjects and USUBJID
+    not in $ex_subjects and USUBJID not in $pooled_ex_subjects and (count($ex_pools) == 0 or
+    $pooldef_records > 0))
+Outcome:
+  Message: "The GV subject has no DM record, or belongs to a treated set (TX TRTDOS\
+    \ above zero) and has no EX record, neither its own nor one for a pool it belongs\
+    \ to; only animals on the study are included in GV."
+  Output_Variables:
+  - "!$pooldef_records"
+Source:
+  Class: "FND"
+  Domain: "GV"
+  Variable: "USUBJID"
+  Plain_Text_Explanation: "Only animals on the study are included, negative and/or\
+    \ positive controls from another study are not included in the domain.  Study\
+    \ data are not typically directly compared against the positive control data."
+  Condition: "USUBJID present in GV"
+  Rule: "USUBJID must be present in DM AND USUBJID must have at least one record in\
+    \ EX unless the USUBJID is assigned to an untreated control group"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SENDIG-GENETOX"
+    Version: "1.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND410"
+        Version: "1"
+      Version: "5.0"

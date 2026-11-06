@@ -1,0 +1,28 @@
+#!RuleTest
+#test COREJ-ADAM-0323 expect=violation domain=ADLB
+# FOLD3 2026-11-06 (meta PLAN-family-sheet-coverage, review REV-C L4): ADaMIG 1.0 leg (Table 3.2.8.1, SDTM sources only). Row 1 SRCDOM=LB SRCVAR=LBORRES names a column of LB -> silent; row 2 SRCVAR=LBXXX names none -> 1 finding; row 3 SRCDOM=AE names no loaded dataset -> silent.
+#library-ref standard=adamig version=1-0
+#expectViolationCount 1
+dataset ADLB
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL    type=Num
+col SRCDOM type=Char
+col SRCVAR type=Char
+---
+S1 | S1-001 | ALT | 10 | LB | LBORRES
+S1 | S1-001 | AST | 11 | LB | LBXXX
+S1 | S1-001 | HR  | 70 | AE | AETERM
+---
+dataset LB
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col LBSEQ    type=Num
+col LBTESTCD type=Char
+col LBORRES  type=Char
+---
+S1 | LB | S1-001 | 1 | ALT | 10
+S1 | LB | S1-001 | 2 | AST | 11
+S1 | LB | S1-002 | 1 | ALT | 12

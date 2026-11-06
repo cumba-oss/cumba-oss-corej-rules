@@ -1,0 +1,19 @@
+#!RuleTest
+#test CDISC-SEND-0334 expect=violation domain=EG
+#note "SEND334: row 1 is derived (EGDRVFL Y) and names PRINCIPAL INVESTIGATOR -> one finding; row 2 is an interpretation (SENDIG 3.1.1)."
+#expectViolationCount 1
+#expectViolationAt row=1 USUBJID=001
+#library standard=sendig version=3-1-1
+dataset EG class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col EGSEQ type=Num
+col EGTESTCD type=Char
+col EGSTRESC type=Char
+col EGDRVFL type=Char
+col EGEVAL type=Char
+---
+S1 | EG | 001 | 1 | QTCBAG | 400 | Y | PRINCIPAL INVESTIGATOR
+S1 | EG | 001 | 2 | INTP | NORMAL |  | PRINCIPAL INVESTIGATOR
+---

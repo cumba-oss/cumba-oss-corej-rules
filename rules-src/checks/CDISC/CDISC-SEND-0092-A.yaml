@@ -1,0 +1,101 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-SEND-0092-A"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a Findings record carries a supplemental --CALCN\
+  \ value and its --STRESN is populated."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "The row's condition - a numeric equivalent is needed for calculations -\
+    \ is the sponsor's and is not in the data, so a missing --CALCN is not reported,\
+    \ and the units of the QVAL are not recorded. This rule checks the decidable half:\
+    \ a record that carries --CALCN has a null --STRESN. CDISC-SEND-0092 checks the\
+    \ reserved QLABEL."
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+Requirements:
+  Variables:
+    All:
+    - "--STRESN"
+Check:
+  expression: >-
+    not empty(--CALCN) and not empty(--STRESN)
+Outcome:
+  Message: "A numeric interpretation for calculations (--CALCN) is supplied for a\
+    \ record whose --STRESN is populated; --CALCN is supplied for a result collected\
+    \ with characters, whose --STRESN is null."
+Source_Proposed:
+  Class: "FND"
+  Domain: "ALL"
+  Variable: "--STRESN"
+  Condition: "SUPP-- exists where QNAM = --CALCN for the record"
+  Rule: "--STRESN = null"
+Source:
+  Class: "FND"
+  Domain: "ALL"
+  Variable: "QNAM"
+  Plain_Text_Explanation: "If numeric data are collected with characters and it is\
+    \ necessary to provide a numeric equivalent for the purpose of calculations, these\
+    \ data should be supplied in a SUPP--dataset using the QNAM \"CALCN\" and QLABEL\
+    \ \"Numeric Interpretation for Calculations\".  The units for these data values\
+    \ must be the same as those presented in --STRESU."
+  Condition: "Numeric equivalent of numeric data collected with characters is needed\
+    \ for calculations"
+  Rule: "--STRESN = null AND SUPP-- exists where QNAM = CALCN; QLABEL = Numeric Interpretion\
+    \ for Calculations; units = --STRESU"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SENDIG-GENETOX"
+    Version: "1.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND92"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND92"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND92"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND92"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND92"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND92"
+        Version: "1"
+      Version: "5.0"

@@ -1,0 +1,19 @@
+#!RuleTest
+#test CDISC-SEND-0160.1 expect=violation domain=SUPPMA
+#note "SEND160.1: row 2 carries QNAM MARESMOD with the label Other Label -> one finding; row 1 uses Result Modifiers (SENDIG-DART 1.2)."
+#expectViolationCount 1
+#expectViolationAt row=2 USUBJID=001
+#library standard=sendig-dart version=1-2
+dataset SUPPMA
+col STUDYID type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col IDVAR type=Char
+col IDVARVAL type=Char
+col QNAM type=Char
+col QLABEL type=Char
+col QVAL type=Char
+---
+S1 | MA | 001 | MASEQ | 1 | MARESMOD | Result Modifiers | X
+S1 | MA | 001 | MASEQ | 2 | MARESMOD | Other Label | Y
+---

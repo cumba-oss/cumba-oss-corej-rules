@@ -1,0 +1,99 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-SEND-0260-A"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when IDVAR is populated and IDVARVAL is empty or absent\
+  \ in CO."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "Whether a comment relates to a specific record is read from IDVAR: a populated\
+    \ IDVAR marks a record-related comment, which then needs RDOMAIN and IDVARVAL\
+    \ (CDISC-SEND-0260 checks RDOMAIN; CDISC-SEND-0118 reports IDVARVAL without IDVAR).\
+    \ A record-related comment with none of the three populated is not seen."
+Scope:
+  Domains:
+    Include:
+    - "CO"
+Requirements:
+  Variables:
+    All:
+    - "IDVAR"
+Check:
+  expression: >-
+    not empty(IDVAR) and empty(IDVARVAL)
+Outcome:
+  Message: "IDVAR is populated but IDVARVAL is empty; a comment related to a specific\
+    \ record populates RDOMAIN, IDVAR and IDVARVAL."
+  Message_Folded: "IDVARVAL absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: IDVAR is populated\
+    \ but IDVARVAL is empty; a comment related to a specific record populates RDOMAIN,\
+    \ IDVAR and IDVARVAL."
+Source_Proposed:
+  Class: "REL"
+  Domain: "CO"
+  Variable: "IDVARVAL"
+  Condition: "Comments related to a specific record in a domain (IDVAR ^= null)"
+  Rule: "IDVARVAL ^= null"
+Source:
+  Class: "REL"
+  Domain: "CO"
+  Variable: "RDOMAIN, IDVAR, IDVARVAL"
+  Plain_Text_Explanation: "Comments related to specific domain record(s) for a subject\
+    \ would populate the RDOMAIN, IDVAR, and IDVARVAL variables with values that identify\
+    \ the specific parent record(s)."
+  Condition: "Comments related to a specific record in a domain"
+  Rule: "RDOMAIN, IDVAR, and IDVARVAL ^= null"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SENDIG-GENETOX"
+    Version: "1.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND260"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND260"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND260"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND260"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND260"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND260"
+        Version: "1"
+      Version: "5.0"

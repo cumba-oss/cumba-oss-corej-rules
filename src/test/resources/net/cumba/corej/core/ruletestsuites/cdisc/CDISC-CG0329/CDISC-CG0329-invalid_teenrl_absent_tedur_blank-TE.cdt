@@ -1,0 +1,16 @@
+#!RuleTest
+#test CDISC-CG0329 expect=violation domain=TE
+#note "TEENRL is not present in the dataset and TEDUR is blank on row 2: the row's Condition (TEENRL = null) holds for an absent column, so the Rule (TEDUR ^= null) fails there and CDISC-CG0329 reports row 2. The rule reads both columns ungated since the Message_Folded alignment (no Requirements; an absent column reads as null), so this is a finding, not a skip; the R-5.25 sibling CDISC-CG0329-A reports the same record (the same bytes as its -violation_tedur_blank scenario)."
+#library standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset TE label="Trial Elements"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col ETCD    type=Char label="Element Code"
+col ELEMENT type=Char label="Description of Element"
+col TESTRL  type=Char label="Rule for Start of Element"
+col TEDUR   type=Char label="Planned Duration of Element"
+---
+CDISCPILOT01 | TE | SCRN | Screening | Informed consent | P14D
+CDISCPILOT01 | TE | TRT | Treatment | First dose |

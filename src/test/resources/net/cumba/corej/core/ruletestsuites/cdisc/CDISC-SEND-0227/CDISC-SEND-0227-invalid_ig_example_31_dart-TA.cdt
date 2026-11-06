@@ -1,0 +1,22 @@
+#!RuleTest
+#test CDISC-SEND-0227 expect=violation domain=TA
+#note "REPORTER PIN (Q6/B26, Q71: an IG example never relaxes the row). The SENDIG 3.1 / 3.1.1 TATRANS CDISC Notes example value is not an if-then statement; SEND Conformance Rules v5.0 SEND227 requires that form -> reported."
+#expectViolationCount 1
+#expectViolationAt row=2 TAETORD=2
+#library standard=sendig-dart version=1-2
+dataset TA label="Trial Arms"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col ARMCD type=Char label="Planned Arm Code"
+col ARM type=Char label="Description of Planned Arm"
+col TAETORD type=Num label="Planned Order of Element within Arm"
+col ETCD type=Char label="Element Code"
+col ELEMENT type=Char label="Description of Element"
+col TABRANCH type=Char label="Branch"
+col TATRANS type=Char label="Transition Rule"
+col EPOCH type=Char label="Epoch"
+---
+S1 | TA | 1 | Treatment 1 | 1 | SCRN | Screen |  |  | Screen
+S1 | TA | 1 | Treatment 1 | 2 | TRT1 | Treatment 1 |  | Subject with Hypoactivity Transitions to Rest Period to Treatment 2 | Treatment
+S1 | TA | 1 | Treatment 1 | 3 | REST | Rest |  |  | Recovery
+---

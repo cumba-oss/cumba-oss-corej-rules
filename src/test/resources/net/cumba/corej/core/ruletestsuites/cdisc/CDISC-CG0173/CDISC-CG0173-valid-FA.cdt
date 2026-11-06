@@ -1,0 +1,22 @@
+#!RuleTest
+#test CDISC-CG0173 expect=noViolation domain=FA
+#note "SDTMIG 3.4, hermetic model: the IG pairings SEV / Severity/Intensity and TOXGR / Toxicity Grade; near misses: a sponsor wording of the label (Severity) and a different capitalisation (severity/intensity) name no qualifier exactly and are not judged; an occurrence answer OCCUR / Occurrence Indicator matches its qualifier."
+#library standard=sdtmig version=3-4
+#library model-qualifier-label SEV "Severity/Intensity"
+#library model-qualifier-label TOXGR "Toxicity Grade"
+#library model-qualifier-label OCCUR "Occurrence Indicator"
+dataset FA class="FINDINGS ABOUT" label="Findings About Events or Interventions"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col FASEQ type=Num
+col FATESTCD type=Char
+col FATEST type=Char
+col FAOBJ type=Char
+col FAORRES type=Char
+---
+S1 | FA | S1-01 | 1 | SEV   | Severity/Intensity   | Rash     | MILD
+S1 | FA | S1-01 | 2 | TOXGR | Toxicity Grade       | Rash     | 1
+S1 | FA | S1-01 | 3 | SEVR  | Severity             | Headache | MILD
+S1 | FA | S1-01 | 4 | SEVX  | severity/intensity   | Headache | MILD
+S1 | FA | S1-01 | 5 | OCCUR | Occurrence Indicator | Nausea   | Y

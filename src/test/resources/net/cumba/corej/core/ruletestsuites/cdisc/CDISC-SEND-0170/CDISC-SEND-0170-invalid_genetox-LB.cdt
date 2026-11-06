@@ -1,0 +1,23 @@
+#!RuleTest
+#test CDISC-SEND-0170 expect=violation domain=LB
+#note "Authority: SEND Conformance Rules v5.0 SEND170 (LBORNRLO / LBORNRHI only for continuous numeric results). Row 2 (NEGATIVE with a lower limit) and row 3 (TRACE with an upper limit) are not continuous -> two findings; row 1 is numeric, row 4 carries no range."
+#expectViolationCount 2
+#expectViolationAt row=2 LBSEQ=2
+#expectViolationAt row=3 LBSEQ=3
+#library standard=sendig-genetox version=1-0
+dataset LB label="Laboratory Test Results"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col LBSEQ type=Num label="Sequence Number"
+col LBTESTCD type=Char label="Test Short Name"
+col LBTEST type=Char label="Test Name"
+col LBORRES type=Char label="Result or Finding in Original Units"
+col LBORNRLO type=Char label="Reference Range Lower Limit in Orig Unit"
+col LBORNRHI type=Char label="Reference Range Upper Limit in Orig Unit"
+---
+S1 | LB | S1-001 | 1 | ALT | Alanine Aminotransferase | 12.5 | 10 | 20
+S1 | LB | S1-001 | 2 | GLUC | Glucose | NEGATIVE | NEGATIVE | 
+S1 | LB | S1-001 | 3 | PROT | Protein | TRACE |  | 1
+S1 | LB | S1-001 | 4 | KETONES | Ketones | POSITIVE |  | 
+---

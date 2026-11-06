@@ -1,0 +1,87 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-SEND-0219"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the Rule for Start of Element (TESTRL) or the Rule\
+  \ for End of Element (TEENRL) refers to an Arm or an Epoch by the word ARM or EPOCH."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "Only a rule that names the Arm or Epoch concept by the word ARM(S) or EPOCH(S)\
+    \ is judged; a rule that refers to a specific arm or epoch by its name is not."
+Scope:
+  Domains:
+    Include:
+    - "TE"
+Requirements:
+  Variables:
+    Any:
+    - "TESTRL"
+    - "TEENRL"
+Check:
+  expression: >-
+    upper(TESTRL) =~ /(^|[^A-Z])(EPOCHS?|ARMS?)([^A-Z]|$)/ or upper(TEENRL) =~
+    /(^|[^A-Z])(EPOCHS?|ARMS?)([^A-Z]|$)/
+Outcome:
+  Message: "TESTRL or TEENRL refers to an Arm or an Epoch; element rules are expressed\
+    \ without referring to Arm or Epoch."
+Source:
+  Class: "TDM"
+  Domain: "TE"
+  Variable: "TESTRL, TEENRL"
+  Plain_Text_Explanation: "TESTRL and TEENRL should be expressed without referring\
+    \ to Arm or Epoch."
+  Rule: "TESTRL and TEENRL should be expressed without referring to Arm or Epoch."
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SENDIG-GENETOX"
+    Version: "1.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND219"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND219"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND219"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND219"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND219"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND219"
+        Version: "1"
+      Version: "5.0"

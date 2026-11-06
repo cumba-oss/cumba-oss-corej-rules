@@ -1,0 +1,21 @@
+#!RuleTest
+#test CDISC-CG0238 expect=violation domain=QS
+#note "SDTMIG 3.4 Section 4.4.9 cases (calculated due date, date of last day on the job, date of high school graduation) as questionnaire results: DUEDT is typed date and LASTJOB partialDate in the value-level metadata. Row 2 (03/15/2021) and row 4 (2020-13) are not ISO 8601 dates -> 2 findings; row 1 (2021-03-15) and row 3 (2019-06, a valid partial) are silent; HSGRAD is typed text and its 06/1990 is not judged."
+#library standard=sdtmig version=3-4
+#define-xml CDISC-CG0238-define.xml
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=4
+dataset QS class=FINDINGS label="Questionnaires"
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col QSSEQ    type=Num
+col QSTESTCD type=Char
+col QSORRES  type=Char
+---
+S1 | QS | S1-001 | 1 | DUEDT   | 2021-03-15
+S1 | QS | S1-002 | 1 | DUEDT   | 03/15/2021
+S1 | QS | S1-001 | 2 | LASTJOB | 2019-06
+S1 | QS | S1-002 | 2 | LASTJOB | 2020-13
+S1 | QS | S1-001 | 3 | HSGRAD  | 06/1990

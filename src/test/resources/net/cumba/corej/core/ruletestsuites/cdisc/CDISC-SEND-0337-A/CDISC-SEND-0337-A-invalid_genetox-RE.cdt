@@ -1,0 +1,21 @@
+#!RuleTest
+#test CDISC-SEND-0337-A expect=violation domain=RE
+#note "SENDIG-GENETOX 1.0 study, RE: row 2 records RESTINT PT0H with REENINT empty for a record with RETPTREF -> 1 finding; rows 1 and 3 carry both ends -> silent."
+#library standard=sendig-genetox version=1-0
+#expectViolationCount 1
+#expectViolationAt RESEQ=2
+dataset RE
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col RESEQ    type=Num  label="Sequence Number"
+col RETESTCD type=Char label="Test Short Name"
+col RETPT    type=Char label="Planned Time Point Name"
+col REELTM   type=Char label="Planned Elapsed Time from Time Point Ref"
+col RETPTREF type=Char label="Time Point Reference"
+col RESTINT  type=Char label="Planned Start of Assessment Interval"
+col REENINT  type=Char label="Planned End of Assessment Interval"
+---
+STDY02 | RE | STDY02-1 | 1 | RESPRATE | Baseline | PT0H | Day 1 Dose | -PT1H | PT0H
+STDY02 | RE | STDY02-1 | 2 | RESPRATE | 1 Hour | PT1H | Day 1 Dose | PT0H |
+STDY02 | RE | STDY02-1 | 3 | RESPRATE | 2 Hour | PT2H | Day 1 Dose | PT1H | PT2H

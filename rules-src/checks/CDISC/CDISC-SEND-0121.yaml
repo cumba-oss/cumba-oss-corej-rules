@@ -1,0 +1,94 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-SEND-0121"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a CO or RELREC record with USUBJID or POOLID, IDVAR\
+  \ and IDVARVAL populated matches no record of the dataset RDOMAIN names, for the\
+  \ same subject or pool, whose IDVAR variable holds the IDVARVAL value."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CO"
+    - "RELREC"
+Requirements:
+  Variables:
+    All:
+    - "RDOMAIN"
+    - "IDVAR"
+    - "IDVARVAL"
+Check:
+  expression: >-
+    not empty(IDVAR) and not empty(IDVARVAL) and (not empty(USUBJID) and
+    referenced_record_count(RDOMAIN, IDVARVAL, key_variable=IDVAR, keys=[USUBJID]) == 0 or not
+    empty(POOLID) and referenced_record_count(RDOMAIN, IDVARVAL, key_variable=IDVAR, keys=[POOLID])
+    == 0)
+Outcome:
+  Message: "No record of the parent dataset for this subject or pool has the IDVARVAL\
+    \ value in the variable IDVAR names; the referenced record must exist in the dataset\
+    \ RDOMAIN identifies."
+  Output_Variables:
+  - "USUBJID"
+Source:
+  Class: "SPC, REL"
+  Domain: "CO, RELREC"
+  Variable: "IDVAR, IDVARVAL, USUBJID, POOLID"
+  Plain_Text_Explanation: "When IDVAR and IDVARVAL are populated those referenced\
+    \ values must exist in the parent domain identified in RDOMAIN."
+  Condition: "(USUBJID ^= null OR POOLID ^= null) AND IDVAR ^= null AND IDVARVAL ^=\
+    \ null"
+  Rule: "A record exists in the domain identified by RDOMAIN for the same POOLID OR\
+    \ USUBJID AND the variable identified by IDVAR exists and is equal to IDVARVAL"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SENDIG-GENETOX"
+    Version: "1.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND121"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND121"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND121"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND121"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND121"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND121"
+        Version: "1"
+      Version: "5.0"

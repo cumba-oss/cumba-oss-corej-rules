@@ -1,0 +1,77 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-CG0253"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the Trial Inclusion/Exclusion Criteria (TI) dataset\
+  \ shows more than one version of the criteria (two or more distinct populated TIVERS\
+  \ values, or an IETESTCD that occurs on more than one record) and a record's Protocol\
+  \ Criteria Versions (TIVERS) is empty."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "Under-reports: more than one criteria version is recognised only from the\
+    \ TI data (two distinct TIVERS values, or a repeated IETESTCD); amendments documented\
+    \ only in the protocol, with every criterion code still unique, are not judged.\
+    \ A TI dataset without a TIVERS column is skipped; its repeated IETESTCD is reported\
+    \ by CDISC-CG0256."
+Scope:
+  Domains:
+    Include:
+    - "TI"
+Requirements:
+  Variables:
+    All:
+    - "TIVERS"
+    - "IETESTCD"
+Bindings:
+- name: "$versions"
+  expression: "distinct(TIVERS, filter=(not empty(TIVERS)))"
+- name: "$criteria"
+  expression: "distinct(IETESTCD)"
+- name: "$records"
+  expression: "record_count()"
+Check:
+  expression: >-
+    empty(TIVERS) and (count($versions) >= 2 or $records > count($criteria))
+Outcome:
+  Message: "TIVERS is empty although the TI dataset holds more than one version of\
+    \ the inclusion/exclusion criteria; TIVERS distinguishes the versions."
+  Message_Folded: "TIVERS not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: TIVERS is empty although the TI\
+    \ dataset holds more than one version of the inclusion/exclusion criteria; TIVERS\
+    \ distinguishes the versions."
+Source:
+  Class: "TDM"
+  Domain: "TI"
+  Variable: "TIVERS"
+  Condition: "Greater than one version of the IE criteria in study documentation"
+  Rule: "TIVERS ^= null"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0253"
+        Version: "1"
+      Version: "2.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0253"
+        Version: "1"
+      Version: "2.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0253"
+        Version: "1"
+      Version: "2.0"

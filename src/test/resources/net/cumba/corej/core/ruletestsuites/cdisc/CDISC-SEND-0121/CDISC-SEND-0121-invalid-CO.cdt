@@ -1,0 +1,31 @@
+#!RuleTest
+#test CDISC-SEND-0121 expect=violation domain=CO
+#note "SEND121: row 2 points at CLSEQ 5 of subject 001, which CL does not hold -> one finding; row 1 points at CLSEQ 1, which exists (SENDIG 3.1.1)."
+#expectViolationCount 1
+#expectViolationAt row=2 USUBJID=001
+#library standard=sendig version=3-1-1
+dataset CO class="SPECIAL PURPOSE"
+col STUDYID type=Char
+col DOMAIN type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col COSEQ type=Num
+col IDVAR type=Char
+col IDVARVAL type=Char
+col COVAL type=Char
+---
+S1 | CO | CL | 001 | 1 | CLSEQ | 1 | Recorded late
+S1 | CO | CL | 001 | 2 | CLSEQ | 5 | Repeated
+---
+
+dataset CL class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CLSEQ type=Num
+col CLTESTCD type=Char
+col CLORRES type=Char
+---
+S1 | CL | 001 | 1 | CLSIGN | ALOPECIA
+S1 | CL | 001 | 2 | CLSIGN | SWELLING
+---

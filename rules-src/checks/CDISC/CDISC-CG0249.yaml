@@ -1,0 +1,71 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-CG0249"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the Transition Rule (TATRANS) is populated on the\
+  \ last element of an arm (the highest TAETORD within ARMCD) in the Trial Arms (TA)\
+  \ dataset: no later element exists for a decision to skip to, so the element cannot\
+  \ end with a decision that could shorten the arm's path."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "Under-reports: only the last element of each arm is judged; whether an\
+    \ earlier element ends with a decision that could lead to a shortened path depends\
+    \ on the protocol and is not judged."
+Scope:
+  Domains:
+    Include:
+    - "TA"
+Requirements:
+  Variables:
+    All:
+    - "ARMCD"
+    - "TAETORD"
+Bindings:
+- name: "$is_last_element"
+  expression: "is_last_in_group(by=TAETORD, group=[ARMCD])"
+Check:
+  expression: >-
+    $is_last_element == true and not empty(TATRANS)
+Outcome:
+  Message: "TATRANS is populated on the last element of the arm; an element that does\
+    \ not end with a decision that could lead to a shortened path within the arm has\
+    \ TATRANS blank."
+  Output_Variables:
+  - "ARMCD"
+Source:
+  Class: "TDM"
+  Domain: "TA"
+  Variable: "TATRANS"
+  Condition: "Element does not end with a decision that could lead to a shortened\
+    \ path within the Arm"
+  Rule: "TATRANS = null"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0249"
+        Version: "1"
+      Version: "2.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0249"
+        Version: "1"
+      Version: "2.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0249"
+        Version: "1"
+      Version: "2.0"

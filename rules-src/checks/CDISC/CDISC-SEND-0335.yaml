@@ -1,0 +1,71 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-SEND-0335"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PMLOC is populated and PMSTRESC contains the PMLOC\
+  \ value (without regard to case)."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "Which words of PMSTRESC describe a location is not decidable in general;\
+    \ the decidable case is the record's own PMLOC value repeated in PMSTRESC. SENDIG-DART\
+    \ defines no PM dataset, so the row's DART legs cannot be checked."
+Scope:
+  Domains:
+    Include:
+    - "PM"
+Requirements:
+  Variables:
+    All:
+    - "PMSTRESC"
+    - "PMLOC"
+Check:
+  expression: >-
+    not empty(PMLOC) and not empty(PMSTRESC) and contains(upper(PMSTRESC), upper(PMLOC))
+Outcome:
+  Message: "PMSTRESC contains the location given in PMLOC; PMSTRESC holds the finding\
+    \ without its location."
+Source:
+  Class: "FND"
+  Domain: "PM"
+  Variable: "PMSTRESC"
+  Plain_Text_Explanation: "PMSTRESC should contain the finding without the location."
+  Condition: "PMORRES ^= null"
+  Rule: "PMSTRESC contains the finding and does not contain the location"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SENDIG-GENETOX"
+    Version: "1.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND335"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND335"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND335"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND335"
+        Version: "1"
+      Version: "5.0"

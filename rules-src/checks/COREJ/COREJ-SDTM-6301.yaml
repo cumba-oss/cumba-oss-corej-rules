@@ -1,0 +1,80 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-6301"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a MedDRA text variable and its code variable present\
+  \ in CE (CELLT/CELLTCD, CEDECOD/CEPTCD, CEHLT/CEHLTCD, CEHLGT/CEHLGTCD, CEBODSYS/CEBDSYCD\
+  \ or CESOC/CESOCCD) do not have a one-to-one relationship across the dataset."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CE"
+Check:
+  expression: >-
+    var_exists("CELLT") and var_exists("CELLTCD") and not is_unique_relationship(CELLT,
+    keys=[CELLTCD]) or var_exists("CEDECOD") and var_exists("CEPTCD") and not
+    is_unique_relationship(CEDECOD, keys=[CEPTCD]) or var_exists("CEHLT") and var_exists("CEHLTCD")
+    and not is_unique_relationship(CEHLT, keys=[CEHLTCD]) or var_exists("CEHLGT") and
+    var_exists("CEHLGTCD") and not is_unique_relationship(CEHLGT, keys=[CEHLGTCD]) or
+    var_exists("CEBODSYS") and var_exists("CEBDSYCD") and not is_unique_relationship(CEBODSYS,
+    keys=[CEBDSYCD]) or var_exists("CESOC") and var_exists("CESOCCD") and not
+    is_unique_relationship(CESOC, keys=[CESOCCD])
+Outcome:
+  Message: "A MedDRA text value and its code value (CELLT/CELLTCD, CEDECOD/CEPTCD,\
+    \ CEHLT/CEHLTCD, CEHLGT/CEHLGTCD, CEBODSYS/CEBDSYCD or CESOC/CESOCCD) do not correspond\
+    \ one-to-one across CE; the two are renderings of one dictionary node, so one\
+    \ code should always carry one text and one text one code."
+Source:
+  Class: "Events"
+  Domain: "CE"
+  Variable: "CELLT, CELLTCD, CEDECOD, CEPTCD, CEHLT, CEHLTCD, CEHLGT, CEHLGTCD, CEBODSYS,\
+    \ CEBDSYCD, CESOC, CESOCCD"
+  Plain_Text: "Within CE, where a clinical event is coded with MedDRA and a text variable\
+    \ and its code variable are both present, each code value maps to exactly one\
+    \ text value and each text value to exactly one code value, for every level pair\
+    \ present."
+  Severity: "Warning"
+  Rationale: "The CE twin of COREJ-SDTM-0040 (AE). The IG's coding convention is stated\
+    \ for events, naming medical history beside adverse events, with -- variables:\
+    \ where a clinical event is coded with MedDRA, each level of the hierarchy is\
+    \ held as a text / code pair (the LLT, HLT and HLGT pairs by the IG sentence,\
+    \ the PT, body-system and SOC code variables by the model's Events-class cells).\
+    \ CE's own table lists only CEDECOD and CEBODSYS; the code variables are Events-class\
+    \ qualifiers a sponsor adds, so every pair is gated by its own var_exists guards,\
+    \ as in 0040: a pair is tested only where both its columns are present, and a\
+    \ CE carrying none of the twelve runs silent. A one-to-many mapping in either\
+    \ direction means two dictionary versions, or a hand edit, reached the dataset.\
+    \ The one-to-one property is entailed by \"the code value associated with it\"\
+    , not stated outright — recorded under Inference. Roles: the twelve columns SUBJECTS\
+    \ in pairs, each read only behind its pair's var_exists guards."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-6301"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-6301"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-6301"
+        Version: "1"
+      Version: "1.0"

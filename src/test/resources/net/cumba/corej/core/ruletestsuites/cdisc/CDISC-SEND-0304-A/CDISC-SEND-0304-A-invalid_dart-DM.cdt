@@ -1,0 +1,20 @@
+#!RuleTest
+#test CDISC-SEND-0304-A expect=violation domain=DM
+#note "Our metadata store (SEND CT 2026-03-27): the Library binds DM.SEX to SEX (F has the CDISC synonym Female, M has Male) and DM.SPECIES to SPECIES (PIG has Swine, DOG has Canis lupus familiaris). Row 1 submits the synonyms Female and Swine, row 5 the NCI preferred term of PIG, Sus scrofa -> 3 findings. Row 2 is in submission values; row 3's 'm' matches M only when case is ignored (CDISC-SEND-0040's finding) and 'Dog' likewise; row 4's X and HAMSTERX are neither term nor synonym (the membership rules' findings) -> silent."
+#library-ref standard=sendig version=dart-1-2 ct=sendct-2026-03-27
+#expectViolationCount 3
+#expectViolationAt variable_name=SEX variable_value=Female
+#expectViolationAt variable_name=SPECIES variable_value=Swine
+#expectViolationAt variable_name=SPECIES variable_value="Sus scrofa"
+dataset DM
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col SEX     type=Char label="Sex"
+col SPECIES type=Char label="Species"
+---
+S1 | DM | S1-001 | Female | Swine
+S1 | DM | S1-002 | F | DOG
+S1 | DM | S1-003 | m | Dog
+S1 | DM | S1-004 | X | HAMSTERX
+S1 | DM | S1-005 | F | Sus scrofa

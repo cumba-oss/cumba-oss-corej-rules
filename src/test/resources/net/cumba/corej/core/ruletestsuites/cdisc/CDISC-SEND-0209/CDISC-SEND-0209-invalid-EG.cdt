@@ -1,0 +1,20 @@
+#!RuleTest
+#test CDISC-SEND-0209 expect=violation domain=EG
+#note "Authority: SEND Conformance Rules v5.0 SEND209 (the derived flag only where a test code holds both collected and derived data). QTCBAG holds a derived record only -> row 3 is reported; QT mixes a collected and a derived record."
+#expectViolationCount 1
+#expectViolationAt row=3 EGSEQ=3
+#library standard=sendig version=3-0
+dataset EG label="ECG Test Results"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col EGSEQ type=Num label="Sequence Number"
+col EGTESTCD type=Char label="ECG Test Short Name"
+col EGTEST type=Char label="ECG Test Name"
+col EGORRES type=Char label="Result or Finding in Original Units"
+col EGDRVFL type=Char label="Derived Flag"
+---
+S1 | EG | S1-001 | 1 | QTMAG | QT Interval, Aggregate | 250 | 
+S1 | EG | S1-001 | 2 | QTMAG | QT Interval, Aggregate | 248 | Y
+S1 | EG | S1-001 | 3 | QTCBAG | QTcB Interval, Aggregate | 260 | Y
+---

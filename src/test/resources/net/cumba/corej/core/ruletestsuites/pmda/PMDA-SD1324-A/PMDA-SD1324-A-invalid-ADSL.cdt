@@ -1,0 +1,15 @@
+#!RuleTest
+#test PMDA-SD1324-A expect=violation domain=ADSL
+#note "The define labels AGE 'Age' but the ADSL column is labelled 'Age in Years' -> fires on AGE; SEX agrees."
+#library standard=adamig version=1-3
+#define variable-metadata ADSL AGE name=AGE label="Age"
+#define variable-metadata ADSL SEX name=SEX label="Sex"
+#expectViolationCount 1
+#expectViolationAt variable_name=AGE
+dataset ADSL label="Subject-Level Analysis Dataset"
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col AGE     type=Num  label="Age in Years"
+col SEX     type=Char label="Sex"
+---
+S1 | 001 | 56 | M

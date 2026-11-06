@@ -1,0 +1,36 @@
+#!RuleTest
+#test CDISC-CG0527 expect=noViolation domain=DM
+#note "SDTMIG 3.4 DM multiple-race example (Section 5.2, p. 73-74) as printed: subject 047 selected ASIAN and WHITE and RACE is MULTIPLE -> silent. Near misses: subject 048 designated WHITE as primary race with ASIAN and BLACK OR AFRICAN AMERICAN as additional races in SUPPDM (the primary-race design the IG allows) and subject 049 has RACE OTHER with one collected race and a RACEOTH text -> not judged."
+#library standard=sdtmig version=3-4
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col SUBJID  type=Char
+col RACE    type=Char
+---
+ABC789 | DM | ABC789-010-045 | 010-045 | WHITE
+ABC789 | DM | ABC789-010-046 | 010-046 | ASIAN
+ABC789 | DM | ABC789-010-047 | 010-047 | MULTIPLE
+ABC789 | DM | ABC789-010-048 | 010-048 | WHITE
+ABC789 | DM | ABC789-010-049 | 010-049 | OTHER
+---
+dataset SUPPDM label="Supplemental Qualifiers for DM"
+col STUDYID  type=Char
+col RDOMAIN  type=Char
+col USUBJID  type=Char
+col IDVAR    type=Char
+col IDVARVAL type=Char
+col QNAM     type=Char
+col QLABEL   type=Char
+col QVAL     type=Char
+col QORIG    type=Char
+---
+ABC789 | DM | ABC789-010-047 | | | RACE2   | Race 2            | ASIAN   | CRF
+ABC789 | DM | ABC789-010-047 | | | RACE5   | Race 5            | WHITE   | CRF
+ABC789 | DM | ABC789-010-047 | | | CRACE8  | Collected Race 8  | CHINESE | CRF
+ABC789 | DM | ABC789-010-047 | | | CRACE10 | Collected Race 10 | KOREAN  | CRF
+ABC789 | DM | ABC789-010-047 | | | CRACE21 | Collected Race 21 | RUSSIAN | CRF
+ABC789 | DM | ABC789-010-048 | | | RACE2 | Race 2 | ASIAN | CRF
+ABC789 | DM | ABC789-010-048 | | | RACE3 | Race 3 | BLACK OR AFRICAN AMERICAN | CRF
+ABC789 | DM | ABC789-010-049 | | | RACEOTH | Race, Other | BRAZILIAN | CRF

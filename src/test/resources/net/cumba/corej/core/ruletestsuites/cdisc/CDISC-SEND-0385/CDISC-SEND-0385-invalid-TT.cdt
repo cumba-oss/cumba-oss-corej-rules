@@ -1,0 +1,22 @@
+#!RuleTest
+#test CDISC-SEND-0385 expect=violation domain=TT
+#note "Stage rules that name a repro path: row 1 TTENRL 'Scheduled C-section Sacrifice for the TK path', row 2 TTSTRL 'Start of RPATH 2 dosing', row 3 TTENRL 'End of Repro Paths A and B' -> 3 findings. Row 4's 'Pathology evaluation' and row 5's 'Necropsy (pathway sampling)' hold PATH only inside a longer word -> silent."
+#library standard=sendig-dart version=1-2
+#expectViolationCount 3
+#expectViolationAt RSTGCD=GEST
+#expectViolationAt RSTGCD=GEST2
+#expectViolationAt RSTGCD=LACT
+dataset TT
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col RSTGCD  type=Char label="Repro Stage Short Name"
+col RSTAGE  type=Char label="Name of the Repro Stage"
+col TTSTRL  type=Char label="Rule for Start of Repro Stage"
+col TTENRL  type=Char label="Rule for End of Repro Stage"
+col TTDUR   type=Char label="Planned Duration of Repro Stage"
+---
+111209 | TT | GEST | GESTATION18D | Confirmation of Mating | Scheduled C-section Sacrifice for the TK path | P19D
+111209 | TT | GEST2 | GESTATION2 | Start of RPATH 2 dosing | Day 20 of gestation | P5D
+111209 | TT | LACT | LACTATION | Birth | End of Repro Paths A and B | P21D
+111209 | TT | PATH | PATHOLOGY | Pathology evaluation | Terminal sacrifice | P1D
+111209 | TT | NECR | NECROPSY | Necropsy (pathway sampling) | End of study | P1D

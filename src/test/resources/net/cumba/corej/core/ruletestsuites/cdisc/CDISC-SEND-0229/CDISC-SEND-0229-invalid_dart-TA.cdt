@@ -1,0 +1,23 @@
+#!RuleTest
+#test CDISC-SEND-0229 expect=violation domain=TA
+#note "Authority: SEND Conformance Rules v5.0 SEND229 (EPOCH describes a time period independent of ARM). Arm 2 names its treatment epoch after itself (EPOCH Treatment 100 mg/kg, ARM 100 mg/kg) -> one finding."
+#expectViolationCount 1
+#expectViolationAt row=4 ARMCD=2
+#library standard=sendig-dart version=1-2
+dataset TA label="Trial Arms"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col ARMCD type=Char label="Planned Arm Code"
+col ARM type=Char label="Description of Planned Arm"
+col TAETORD type=Num label="Planned Order of Element within Arm"
+col ETCD type=Char label="Element Code"
+col ELEMENT type=Char label="Description of Element"
+col TABRANCH type=Char label="Branch"
+col TATRANS type=Char label="Transition Rule"
+col EPOCH type=Char label="Epoch"
+---
+S1 | TA | 1 | Control | 1 | SCRN | Screen |  |  | Screen
+S1 | TA | 1 | Control | 2 | TRT | Vehicle Control |  |  | Treatment
+S1 | TA | 2 | 100 mg/kg | 1 | SCRN | Screen |  |  | Screen
+S1 | TA | 2 | 100 mg/kg | 2 | TRTL | 100 mg/kg Drug A |  |  | Treatment 100 mg/kg
+---

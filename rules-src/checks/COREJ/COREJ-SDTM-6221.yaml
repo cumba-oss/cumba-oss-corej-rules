@@ -1,0 +1,60 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-6221"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a dataset populates POOLID and the submission has\
+  \ no POOLDEF dataset (one finding per dataset) (the RELSUB leg at SDTMIG 3.2)."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RELSUB"
+Requirements:
+  Variables:
+    All:
+    - "POOLID"
+Bindings:
+- name: "$n_poolid"
+  expression: "record_count(filter=(not empty(POOLID)))"
+Check:
+  expression: >-
+    not ds_exists("POOLDEF") and $n_poolid > 0
+Outcome:
+  Message: "POOLID is populated but the submission has no POOLDEF dataset; the use\
+    \ of POOLID requires the Pool Definition dataset, so POOLDEF must be submitted\
+    \ wherever POOLID is populated."
+Source:
+  Domain: "RELSUB"
+  Variable: "POOLID"
+  Plain_Text: "A submission in which a dataset populates POOLID includes the Pool\
+    \ Definition dataset (POOLDEF)."
+  Severity: "Error"
+  Rationale: "The SDTMIG 3.2 leg of COREJ-SDTM-3853 for RELSUB. COREJ-SDTM-3853 excludes\
+    \ RELSUB because the per-domain entry (RELSUB COREJ-SDTM-3739) states the constraint\
+    \ there, but that entry binds SDTMIG 3.3 and 3.4 only, and a Domains.Exclude holds\
+    \ at every version the entry binds, so at SDTMIG 3.2 RELSUB was judged by no rule:\
+    \ SDTMIG 3.2 defines no RELSUB dataset, so a RELSUB in a 3.2 study is read like\
+    \ any other dataset that populates POOLID. The rule language has no IG-version\
+    \ predicate, so the 3.2 reading is its own entry, scoped to RELSUB alone (the\
+    \ parent keeps its scope; the COREJ-SDTM-2276 / 2296 version-split shape). §2.7\
+    \ admits POOLID in human clinical trials (\"may be used in human clinical trials\
+    \ when appropriate\") and ties its use to the Pool Definition dataset, so a pool\
+    \ identifier submitted without POOLDEF names a pool nothing defines. Reported\
+    \ once per dataset; a POOLID column with no value uses no pool and is silent;\
+    \ a dataset without POOLID is withheld. The absence of POOLDEF is the finding,\
+    \ so the Check reads it (the COREJ-SDTM-3739 shape): a Datasets: [POOLDEF] prerequisite\
+    \ would withhold the rule exactly where it must fire. Roles: POOLID the TRIGGER,\
+    \ gated; the absence of POOLDEF is the finding."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-6221"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,27 @@
+#!RuleTest
+#test COREJ-SDTM-6203 expect=noViolation domain=LB
+#note "PLAN-family-sheet-coverage U5 item 1 (lane u5a) 2026-11-06: the parent's silent case silent_algorithm-HO moved to LB at SDTMIG 3.2; pin derived from the Check before the run"
+#library-ref standard=sdtmig version=3-2
+#expectViolationCount 0
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+S1 | DM | S1-01 | 2020-01-10
+S1 | DM | S1-02 | 2020-01-10
+---
+
+dataset LB class="FINDINGS" label="Laboratory Test Results"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col LBSEQ type=Num
+col LBENDTC type=Char
+col LBENDY type=Num
+---
+S1 | LB | S1-01 | 1 | 2020-01-12 | 3
+S1 | LB | S1-02 | 1 | 2020-01-09 | -1
+S1 | LB | S1-02 | 2 | 2020-01 | 7
+---

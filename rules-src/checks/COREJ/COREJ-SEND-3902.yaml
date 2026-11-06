@@ -3,9 +3,9 @@
 Core:
   Id: "COREJ-SEND-3902"
   Status: "Published"
-  Version: "1"
-Description: "Raise an error when --ORRES is populated and --STRESC is empty on a\
-  \ Findings record."
+  Version: "2"
+Description: "Raise an error when --ORRES or --STRESN is populated and --STRESC is\
+  \ empty on a Findings record."
 Executability: "Fully Executable"
 Scope:
   Classes:
@@ -19,26 +19,38 @@ Scope:
     - "OM"
 Requirements:
   Variables:
-    All:
+    Any:
     - "--ORRES"
+    - "--STRESN"
 Check:
   expression: >-
-    not empty(--ORRES) and empty(--STRESC)
+    (not empty(--ORRES) or not empty(--STRESN)) and empty(--STRESC)
 Outcome:
-  Message: "--ORRES holds a result but --STRESC is empty; when --ORRES is populated,\
-    \ --STRESC must also be populated."
+  Message: "--ORRES or --STRESN holds a result but --STRESC is empty; when --ORRES\
+    \ is populated, --STRESC must also be populated, and --STRESN is written from\
+    \ the numeric values of --STRESC."
   Message_Folded: "--STRESC absent or not populated in any record of the dataset,\
-    \ and at least one record meets the rest of the condition: --ORRES holds a result\
-    \ but --STRESC is empty; when --ORRES is populated, --STRESC must also be populated."
+    \ and at least one record meets the rest of the condition: --ORRES or --STRESN\
+    \ holds a result but --STRESC is empty; when --ORRES is populated, --STRESC must\
+    \ also be populated, and --STRESN is written from the numeric values of --STRESC."
 Source:
   Class: "FINDINGS"
   Domain: "ALL except BG, LB, MI, OM"
-  Variable: "--STRESC, --ORRES"
-  Plain_Text: "Where --ORRES is populated on a Findings record, --STRESC must be populated."
+  Variable: "--STRESC, --ORRES, --STRESN"
+  Plain_Text: "Where --ORRES or the numeric standardized result --STRESN is populated\
+    \ on a Findings record, --STRESC must be populated."
   Severity: "Error"
-  Rationale: "An unhedged must, character and numeric alike. Roles: --ORRES the TRIGGER,\
-    \ gated; --STRESC the SUBJECT, ungated with Message folded (an absent --STRESC\
-    \ is one dataset finding), as LB COREJ-SEND-2168."
+  Rationale: "An unhedged must, character and numeric alike: the first sentence makes\
+    \ --STRESC the companion of every --ORRES result, the --STRESN sentence makes\
+    \ --STRESN a step taken from --STRESC's numeric values, so a populated --STRESN\
+    \ beside an empty --STRESC has lost the value it was written from (a record with\
+    \ no --ORRES included) — §4.5.1.1 reads as SDTMIG's in all three versions, the\
+    \ arm COREJ-SDTM-1532 carries (Q510). No SEND per-domain entry states the --STRESN\
+    \ arm, so nothing is withdrawn; the per-domain --ORRES instances keep their domains\
+    \ excluded. Roles: --STRESC the SUBJECT, ungated with Message folded (an absent\
+    \ --STRESC is one dataset finding), as LB COREJ-SEND-2168; --ORRES and --STRESN\
+    \ TRIGGERS, alternatives read positively and gated as one Any group (2-2; COREJ-SDTM-1532's\
+    \ shape)."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -48,7 +60,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SEND-3902"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SENDIG"
     Version: "3.1"
@@ -56,7 +68,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SEND-3902"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SENDIG"
     Version: "3.1.1"
@@ -64,5 +76,5 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SEND-3902"
-        Version: "1"
+        Version: "2"
       Version: "1.0"

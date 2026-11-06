@@ -1,0 +1,25 @@
+#!RuleTest
+#test CDISC-SEND-0337-A expect=violation domain=CV
+#note "Row 3 records only the start of its assessment interval (CVSTINT -PT60M, CVENINT empty) and row 4 only the end (CVENINT PT120M, CVSTINT empty), each with a reference time point -> 2 findings. Rows 1-2 (no interval) and row 5 (both ends) -> silent; row 6 has a one-ended interval but no CVTPTREF -> silent."
+#library standard=sendig version=3-1-1
+#expectViolationCount 2
+#expectViolationAt CVSEQ=3
+#expectViolationAt CVSEQ=4
+dataset CV
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col CVSEQ    type=Num  label="Sequence Number"
+col CVTESTCD type=Char label="Test Short Name"
+col CVTPT    type=Char label="Planned Time Point Name"
+col CVELTM   type=Char label="Planned Elapsed Time from Time Point Ref"
+col CVTPTREF type=Char label="Time Point Reference"
+col CVSTINT  type=Char label="Planned Start of Assessment Interval"
+col CVENINT  type=Char label="Planned End of Assessment Interval"
+---
+ABC | CV | ABC-001-001 | 1 | SYSBP | 8 hours | PT8H | Day 1 Dose |  |
+ABC | CV | ABC-001-001 | 2 | DIABP | 8 hours | PT8H | Day 1 Dose |  |
+AA222 | CV | 1003 | 3 | DIABP | 0 min | PT0M | Dose 3 | -PT60M |
+AA222 | CV | 1003 | 4 | DIABP | 120 | PT120M | Dose 3 |  | PT120M
+AA222 | CV | 1003 | 5 | HR | 240 | PT240M | Dose 3 | PT180M | PT240M
+AA222 | CV | 1003 | 6 | HR | 300 | PT300M |  | PT240M |

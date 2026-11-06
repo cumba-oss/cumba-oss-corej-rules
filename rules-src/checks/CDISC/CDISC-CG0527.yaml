@@ -1,0 +1,71 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-CG0527"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a subject's supplemental qualifiers (SUPPDM records\
+  \ with a QNAM beginning RACE, other than RACEOTH) hold two or more distinct race\
+  \ values, so multiple races were collected, while RACE in DM holds no race (blank,\
+  \ UNKNOWN or NOT REPORTED), so no primary race is specified, and RACE is therefore\
+  \ not MULTIPLE."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "Under-reports: a subject whose RACE holds a race value (other than MULTIPLE)\
+    \ may have designated it as the primary race, which the implementation guide allows,\
+    \ so only a RACE holding no race is judged; multiple races recorded under other\
+    \ QNAM conventions are not recognised."
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "RACE"
+    - "SUPPDM.QNAM"
+    - "SUPPDM.QVAL"
+  Datasets:
+  - "SUPPDM"
+Bindings:
+- name: "$collected_races"
+  expression: "distinct(QVAL, domain=\"SUPPDM\", group=[USUBJID], filter=(starts_with(QNAM,\
+    \ \"RACE\") and QNAM != \"RACEOTH\" and not empty(QVAL) and QVAL not in [\"MULTIPLE\"\
+    , \"UNKNOWN\", \"NOT REPORTED\"]))"
+Check:
+  expression: >-
+    (empty(RACE) or RACE in ["UNKNOWN", "NOT REPORTED"]) and count($collected_races) >= 2
+Outcome:
+  Message: "Multiple races are collected for the subject in SUPPDM and no primary\
+    \ race is specified, but RACE is not MULTIPLE."
+  Message_Folded: "RACE not populated in any record of the dataset, and at least one\
+    \ record meets the rest of the condition: Multiple races are collected for the\
+    \ subject in SUPPDM and no primary race is specified, but RACE is not MULTIPLE."
+  Output_Variables:
+  - "$collected_races"
+Source:
+  Class: "SPC"
+  Domain: "DM"
+  Variable: "RACE"
+  Condition: "Mulitple races collected and primary race not specified"
+  Rule: "RACE = 'MULTIPLE'"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0527"
+        Version: "1"
+      Version: "2.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0527"
+        Version: "1"
+      Version: "2.0"

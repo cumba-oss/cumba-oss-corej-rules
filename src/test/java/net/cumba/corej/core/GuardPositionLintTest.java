@@ -512,7 +512,14 @@ class GuardPositionLintTest
     // 363 -> 364 (PACK L rule round R close-review M3, 2026-11-06): COREJ-SDTM-3895 (3862's 3.2
     // leg) reads SUPP-- through distinct(...,
     // domain="SUPP--"); bucket (c); re-derived from the run.
-    private static final int DOMAIN_CALL_ONLY_RULES = 364; // + cat-c +3 // round merge: + cat-a
+    // 364 -> 371 (meta PLAN-family-sheet-coverage U1 + U2, 2026-11-06): the domain= reads of the
+    // new sheet-row rules CDISC-CG0295 / CG0296 (TA), CDISC-CG0527 (SUPPDM), CDISC-SEND-0176 (MA),
+    // CDISC-SEND-0187 (MI), CDISC-SEND-0362 (IC) and CDISC-SEND-0410 (DM, TX, EX); bucket (c);
+    // re-derived from the runs (generated/derivation/guard-position.tsv rows).
+    // 371 -> 372 (meta PLAN-family-sheet-coverage U5a, FOLD2 2026-11-06): the TV domain= read of
+    // COREJ-SDTM-6216 (its SDTMIG 3.2 AG leg); bucket (c); re-derived from the run
+    // (generated/derivation/guard-position.tsv rows).
+    private static final int DOMAIN_CALL_ONLY_RULES = 372; // + cat-c +3 // round merge: + cat-a
                                                            // CG0407, send-obs
                                                            // SEND-0155, edits-sdtm FDA-SD1143
 
@@ -1260,7 +1267,10 @@ class GuardPositionLintTest
         // 97 -> 99 (PACK L rule round R, 2026-11-06): naive-reading leaves of the round's new SDTM
         // entries, all excluded
         // by the reads-elsewhere clause (kept stays 12); measured from the run.
-        assertEquals(99, naive, "the naive reading's leaf count moved");
+        // 99 -> 100 (meta PLAN-family-sheet-coverage U2c / U5a / U6a merges, FOLD2 2026-11-06): one
+        // naive-reading leaf of the merged units' new rules, excluded by the reads-elsewhere clause
+        // (kept stays 12); measured from the run.
+        assertEquals(100, naive, "the naive reading's leaf count moved");
 
         Set<String> spurious = new TreeSet<>(naiveDefects);
         spurious.removeAll(EXPECTED_DEFECTS.keySet());

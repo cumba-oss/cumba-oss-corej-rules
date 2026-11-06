@@ -1,0 +1,73 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "PMDA-SD0054-A"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable declared in the Define-XML for an ADaM\
+  \ dataset is not present in the submitted ADaM dataset."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "ALL"
+Bindings:
+- name: "$dataset_variables"
+  expression: "get_column_order_from_dataset()"
+- name: "$dataset_variables_upper"
+  expression: "upper($dataset_variables)"
+- name: "$define_variables"
+  expression: "define_variable_names()"
+- name: "$define_variables_upper"
+  expression: "upper($define_variables)"
+- name: "$missing_define_variables"
+  expression: "minus($define_variables_upper, subtract=$dataset_variables_upper)"
+Check:
+  expression: >-
+    not contains_all($dataset_variables_upper, $define_variables_upper)
+Outcome:
+  Message: "A variable declared in the Define-XML is not present in the dataset."
+  Output_Variables:
+  - "!$dataset_variables_upper"
+  - "!$define_variables_upper"
+Source:
+  Message: "Variable in define.xml is not present in the dataset"
+  Description: "Variables listed in the data definition document (define.xml) should\
+    \ be included in the dataset."
+  Domains: "ADSL, ADDL, BDS, ADNCA, MDBDS, OCCDS, ADAE, MDOCCDS, ADAMOTHER"
+  Severity: "Error"
+Standards:
+- Organization: "PMDA"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "PMDA Validation Rules"
+      Rule_Identifier:
+        Id: "SD0054"
+        Version: "1"
+      Version: "6.0"
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "PMDA Validation Rules"
+      Rule_Identifier:
+        Id: "SD0054"
+        Version: "1"
+      Version: "6.0"
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "PMDA Validation Rules"
+      Rule_Identifier:
+        Id: "SD0054"
+        Version: "1"
+      Version: "6.0"
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "PMDA Validation Rules"
+      Rule_Identifier:
+        Id: "SD0054"
+        Version: "1"
+      Version: "6.0"

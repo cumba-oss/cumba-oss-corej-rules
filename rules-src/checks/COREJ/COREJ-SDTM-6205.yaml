@@ -1,0 +1,75 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-6205"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --ENDY is populated although the date portion of\
+  \ --ENDTC or of the subject's RFSTDTC is not complete or --ENDTC is absent (the\
+  \ AG and LB leg at SDTMIG 3.2)."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AG"
+    - "LB"
+Requirements:
+  Variables:
+    All:
+    - "--ENDY"
+    - "USUBJID"
+    - "DM.RFSTDTC"
+    All_Or_None:
+    - - "USUBJID"
+      - "DM.USUBJID"
+  Datasets:
+  - "DM"
+Match_Datasets:
+- Name: "DM"
+  Keys:
+  - "USUBJID"
+Check:
+  expression: >-
+    not empty(--ENDY) and (not is_complete_date_part(--ENDTC) or not
+    is_complete_date_part(DM.RFSTDTC))
+Outcome:
+  Message: "--ENDY is populated although --ENDTC or the subject's RFSTDTC has no complete\
+    \ date portion; the study day is determined by comparing the two date portions,\
+    \ so --ENDY should be empty where either date portion is incomplete."
+  Keep_Row_Findings:
+  - "--ENDTC"
+Source:
+  Domain: "AG, LB"
+  Variable: "--ENDY"
+  Plain_Text: "--ENDY is populated only where the date portions of --ENDTC and of\
+    \ the subject's RFSTDTC are complete."
+  Severity: "Error"
+  Rationale: "The SDTMIG 3.2 leg of COREJ-SDTM-1506 for AG and LB. COREJ-SDTM-1506\
+    \ excludes AG, LB because the per-domain entries (AG COREJ-SDTM-1098; LB COREJ-SDTM-0749)\
+    \ state the constraint there, but those entries bind SDTMIG 3.3 and 3.4 only,\
+    \ and a Domains.Exclude holds at every version the entry binds, so at SDTMIG 3.2\
+    \ AG and LB were judged by no rule: SDTMIG 3.2 has no AG table, so an AG dataset\
+    \ in a 3.2 study is a sponsor-defined Interventions dataset, which the general\
+    \ reading reaches like any other dataset; SDTMIG 3.2's LB table has no LBENDY,\
+    \ and Timing variables may be added to a domain (§2.5), so a 3.2 LB that carries\
+    \ LBENDY is read here. The rule language has no IG-version predicate, so the 3.2\
+    \ reading is its own entry, scoped to AG and LB alone (the parent keeps its scope;\
+    \ the COREJ-SDTM-2276 / 2296 version-split shape). The parent's reading (its sections\
+    \ as SDTMIG 3.4 numbers them): §4.4.4 defines the study day as a comparison of\
+    \ two date portions; with either incomplete there is nothing to compare, so a\
+    \ populated value is an imputation the algorithm does not license. An absent --ENDTC\
+    \ column is not a complete date (Q146), so the rule reads it ungated and keeps\
+    \ its findings per record. Roles: --ENDY the SUBJECT (2-2, gated); --ENDTC a TRIGGER\
+    \ whose absent reading is intended (Type 1, Keep row findings); DM.RFSTDTC an\
+    \ OPERAND."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-6205"
+        Version: "1"
+      Version: "1.0"

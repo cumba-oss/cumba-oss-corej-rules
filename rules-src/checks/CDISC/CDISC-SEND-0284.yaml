@@ -1,0 +1,82 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-SEND-0284"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a supplemental qualifier record with QNAM --RESMOD\
+  \ carries a QLABEL other than Result Modifiers."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "Whether MIORRES carries a modifier that MISEV, MIDISTR and MICHRON do not\
+    \ hold is not decidable, so a missing MIRESMOD record is not reported; this rule\
+    \ checks the reserved QLABEL of an MIRESMOD record."
+Scope:
+  Domains:
+    Include:
+    - "SUPPMI"
+Requirements:
+  Variables:
+    All:
+    - "QNAM:C"
+    - "QLABEL"
+Check:
+  expression: >-
+    QNAM =~ /^[A-Z]{2}RESMOD$/ and upper(QLABEL) != "RESULT MODIFIERS"
+Outcome:
+  Message: "This QNAM is --RESMOD, but QLABEL is not its reserved label Result Modifiers."
+Source:
+  Class: "REL"
+  Domain: "SUPPMI"
+  Variable: "QNAM, QLABEL, QVAL"
+  Plain_Text_Explanation: "Modifiers of the base observation in MISTRESC should be\
+    \ included within Supplemental Qualifiers unless the modifiers have been included\
+    \ in MISEV, MIDISTR, and MICHRON."
+  Condition: "Modifier exists in MIORRES AND modifier is not represented in MISEV,\
+    \ MIDISTR, or MICHRON"
+  Rule: "SUPP-- exists with QNAM = --RESMOD AND QLABEL = \"Result Modifiers\" AND\
+    \ QVAL ^=null"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SENDIG-GENETOX"
+    Version: "1.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND284"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND284"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND284"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND284"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND284"
+        Version: "1"
+      Version: "5.0"

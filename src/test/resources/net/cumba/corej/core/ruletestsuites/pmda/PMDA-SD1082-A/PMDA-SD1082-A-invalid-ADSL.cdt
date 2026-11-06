@@ -1,0 +1,14 @@
+#!RuleTest
+#test PMDA-SD1082-A expect=violation domain=ADSL
+#note "RACE is declared length 40 but its longest value (WHITE, ASIAN) is 5 bytes -> fires on RACE; the other character variables are sized to their data."
+#library standard=adamig version=1-3
+#expectViolationCount 1
+#expectViolationAt variable_name=RACE
+dataset ADSL label="Subject-Level Analysis Dataset"
+col STUDYID type=Char length=2 label="Study Identifier"
+col USUBJID type=Char length=3 label="Unique Subject Identifier"
+col AGE     type=Num  length=8 label="Age"
+col RACE    type=Char length=40 label="Race"
+---
+S1 | 001 | 56 | WHITE
+S1 | 002 | 61 | ASIAN

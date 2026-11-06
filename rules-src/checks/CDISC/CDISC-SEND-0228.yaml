@@ -1,0 +1,89 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-SEND-0228"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the Transition Rule (TATRANS) is populated on the\
+  \ last Element of its Arm (the highest TAETORD within ARMCD): no Element follows,\
+  \ so the Element does not end with a decision that could lead to a shortened path\
+  \ within the Arm."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "Only the last Element of an Arm is judged; whether any other Element ends\
+    \ with a decision is study-design knowledge."
+Scope:
+  Domains:
+    Include:
+    - "TA"
+Requirements:
+  Variables:
+    All:
+    - "TATRANS"
+    - "TAETORD"
+Check:
+  expression: >-
+    not empty(TATRANS) and is_last_in_group(by=TAETORD, group=[ARMCD])
+Outcome:
+  Message: "TATRANS is populated on the last Element of the Arm; TATRANS is null where\
+    \ an Element does not end with a decision that could shorten the Arm."
+Source:
+  Class: "TDM"
+  Domain: "TA"
+  Variable: "TATRANS"
+  Plain_Text_Explanation: "If an Element does not end with a decision that could lead\
+    \ to a shortened path within the Arm, then TATRANS will be null."
+  Condition: "Element does not end with a decision"
+  Rule: "TATRANS = null"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SENDIG-GENETOX"
+    Version: "1.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND228"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND228"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND228"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND228"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND228"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND228"
+        Version: "1"
+      Version: "5.0"

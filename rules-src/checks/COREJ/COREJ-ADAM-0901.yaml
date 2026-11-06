@@ -1,0 +1,46 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-0901"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a BDS dataset contains AVISIT and, for a record,\
+  \ the study's define.xml either does not define AVISIT at all or defines it with\
+  \ no derivation method and no comment, neither on the variable nor in the value-level\
+  \ metadata that applies to the record."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Check:
+  expression: >-
+    upper(varname()) == "AVISIT" and (empty(var_name("DEFINE")) or var_has_method("DEFINE") == false
+    and var_has_comment("DEFINE") == false and vlm_has_method(varname()) != true and
+    vlm_has_comment(varname()) != true)
+Outcome:
+  Message: "The define.xml does not indicate how AVISIT is calculated for this record:\
+    \ the variable is not defined there, or neither it nor the value-level metadata\
+    \ applying to this record carries a derivation method or a comment; the way AVISIT\
+    \ is calculated, including the variables used in its derivation, should be indicated\
+    \ in its variable metadata."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "AVISIT"
+  Plain_Text: "The variable metadata of AVISIT should indicate how it is calculated,\
+    \ including the variables used in its derivation."
+  Severity: "Warning"
+  Rationale: "AVISIT is sponsor-defined; the metadata is the only place a reviewer\
+    \ learns what a value means."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0901"
+        Version: "1"
+      Version: "1.0"

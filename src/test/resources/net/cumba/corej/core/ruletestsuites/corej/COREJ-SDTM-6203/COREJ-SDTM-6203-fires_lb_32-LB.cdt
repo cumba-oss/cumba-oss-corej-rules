@@ -1,0 +1,26 @@
+#!RuleTest
+#test COREJ-SDTM-6203 expect=violation domain=LB
+#note "PLAN-family-sheet-coverage U5 item 1 (lane u5a) 2026-11-06: the SDTMIG 3.2 LB leg of COREJ-SDTM-1504; the parent's firing case fires_off_by_one_32-HO moved to LB at 3.2 (the parent excludes LB at every version, its LB instance binds 3.3 / 3.4 only); pin derived from the Check before the run"
+#library-ref standard=sdtmig version=3-2
+#expectViolationCount 1
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+S1 | DM | S1-01 | 2020-01-10
+S1 | DM | S1-02 | 2020-01-10
+---
+
+dataset LB class="FINDINGS" label="Laboratory Test Results"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col LBSEQ type=Num
+col LBENDTC type=Char
+col LBENDY type=Num
+---
+S1 | LB | S1-01 | 1 | 2020-01-12 | 2
+S1 | LB | S1-02 | 1 | 2020-01-12 | 3
+---

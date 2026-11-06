@@ -1,0 +1,61 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-6209"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable of an Interventions, Events or Findings\
+  \ dataset is neither an SDTM model variable of its class nor a variable of the dataset's\
+  \ IG specification (the AG leg at SDTMIG 3.2)."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "AG"
+Bindings:
+- name: "$model_variables"
+  expression: "get_model_column_order()"
+- name: "$ig_variables"
+  expression: "get_dataset_filtered_variables()"
+Check:
+  expression: >-
+    count($model_variables) > 0 and upper(varname()) not in upper($model_variables) and
+    upper(varname()) not in upper($ig_variables)
+Outcome:
+  Message: "This variable is neither an SDTM model variable of the dataset's class\
+    \ nor a variable of its IG specification; a sponsor variable belongs in the supplemental\
+    \ qualifiers dataset, and only identifiers, timing variables and qualifiers of\
+    \ the same class may be added."
+Source:
+  Domain: "AG"
+  Variable: "every variable of the dataset"
+  Plain_Text: "A dataset of the Interventions, Events or Findings class carries only\
+    \ variables the SDTM model lists for its class (identifiers, timing variables,\
+    \ the class's qualifiers) or the IG lists for the dataset."
+  Severity: "Error"
+  Rationale: "The SDTMIG 3.2 leg of COREJ-SDTM-1522 for AG. COREJ-SDTM-1522 excludes\
+    \ AG because the per-domain entry (AG COREJ-SDTM-1072) states the constraint there,\
+    \ but that entry binds SDTMIG 3.3 and 3.4 only, and a Domains.Exclude holds at\
+    \ every version the entry binds, so at SDTMIG 3.2 AG was judged by no rule: SDTMIG\
+    \ 3.2 has no AG table, so an AG dataset in a 3.2 study is a sponsor-defined Interventions\
+    \ dataset, which the general reading reaches like any other dataset; with no AG\
+    \ table at 3.2 the IG list is empty and the model's Interventions list alone is\
+    \ read, and the leading count($model_variables) > 0 keeps the parent's class gate:\
+    \ a dataset whose class the engine cannot determine is not judged. The rule language\
+    \ has no IG-version predicate, so the 3.2 reading is its own entry, scoped to\
+    \ AG alone (the parent keeps its scope; the COREJ-SDTM-2276 / 2296 version-split\
+    \ shape). The closed set is the model's class list plus the IG table — the source's\
+    \ two bindings: the specification table alone is too narrow (the IG's own examples\
+    \ ship class qualifiers their tables omit). Roles: the variable cursor (each column)\
+    \ the SUBJECT."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-6209"
+        Version: "1"
+      Version: "1.0"

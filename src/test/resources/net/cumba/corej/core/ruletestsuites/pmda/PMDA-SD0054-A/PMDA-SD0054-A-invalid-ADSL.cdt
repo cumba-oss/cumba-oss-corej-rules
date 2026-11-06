@@ -1,0 +1,14 @@
+#!RuleTest
+#test PMDA-SD0054-A expect=violation domain=ADSL
+#note "The define declares STUDYID USUBJID AGE SEX SAFFL for ADSL; SAFFL is not in the dataset -> one dataset-level violation."
+#library standard=adamig version=1-3
+#define column-order ADSL STUDYID USUBJID AGE SEX SAFFL
+#expectViolationCount 1
+#expectViolationAt "$missing_define_variables"="[SAFFL]"
+dataset ADSL label="Subject-Level Analysis Dataset"
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col AGE     type=Num  label="Age"
+col SEX     type=Char label="Sex"
+---
+S1 | 001 | 56 | M

@@ -1,0 +1,21 @@
+#!RuleTest
+#test CDISC-CG0253 expect=violation domain=TI
+#note "SDTMIG 3.4 TI Example (Section 7.4.1, p. 417) with TIVERS left empty on the amended version's records 4 and 6: INCL01 and EXCL01 each occur twice (and 1 / 2.2 are two versions) -> 2 findings; the populated records stay silent."
+#library standard=sdtmig version=3-4
+#expectViolationCount 2
+#expectViolationAt row=4
+#expectViolationAt row=6
+dataset TI label="Trial Inclusion/Exclusion Criteria"
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col IETESTCD type=Char
+col IETEST   type=Char
+col IECAT    type=Char
+col TIVERS   type=Char
+---
+XYZ | TI | INCL01  | Has disease under study | INCLUSION | 1
+XYZ | TI | INCL02  | Age 21 or greater       | INCLUSION | 1
+XYZ | TI | EXCL01  | Pregnant or lactating   | EXCLUSION | 1
+XYZ | TI | INCL01  | Has disease under study | INCLUSION |
+XYZ | TI | INCL02A | Age 18 or greater       | INCLUSION | 2.2
+XYZ | TI | EXCL01  | Pregnant or lactating   | EXCLUSION |

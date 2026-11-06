@@ -1,0 +1,16 @@
+#!RuleTest
+#test PMDA-SD1229-A expect=violation domain=ADQS
+#note "Under PARAMCD=NYQ the value-level item is Mandatory=Yes; row 2 leaves AVALC empty -> fires. Row 3 is empty under SEV (Mandatory=No) and is not judged."
+#library standard=adamig version=1-3
+#define-xml PMDA-SD1229-A-define.xml
+#expectViolationCount 1
+#expectViolationAt row=2 PARAMCD=NYQ
+dataset ADQS label="Questionnaire Analysis Dataset"
+col USUBJID type=Char label="Unique Subject Identifier"
+col PARAMCD type=Char label="Parameter Code"
+col PARAM   type=Char label="Parameter"
+col AVALC   type=Char label="Analysis Value (C)"
+---
+001 | NYQ | Any answer | Y
+001 | NYQ | Any answer |
+001 | SEV | Severity |

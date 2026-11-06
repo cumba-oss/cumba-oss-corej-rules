@@ -1,0 +1,93 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-SEND-0099"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when Study Site Identifier (SITEID) is empty on a Demographics\
+  \ (DM) record while DM holds at least two distinct populated SITEID values, i.e.\
+  \ the in-life portion is conducted at different sites."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "Two or more distinct populated SITEID values are taken as a multi-site\
+    \ in-life portion; a multi-site study that populated only one SITEID value is\
+    \ not judged."
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "SITEID"
+Check:
+  expression: >-
+    empty(SITEID) and count(distinct(SITEID, filter=(not empty(SITEID)))) >= 2
+Outcome:
+  Message: "SITEID is empty although DM holds two or more sites; the site where each\
+    \ subject was housed is present for each subject."
+  Message_Folded: "SITEID not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: SITEID is empty although DM holds\
+    \ two or more sites; the site where each subject was housed is present for each\
+    \ subject."
+Source:
+  Class: "SPC"
+  Domain: "DM"
+  Variable: "SITEID"
+  Plain_Text_Explanation: "SITEID should be used if the in-life portion of the study\
+    \ is conducted at different sites and a SITEID should be present for each in-life\
+    \ site"
+  Condition: "In-life portion is conducted at multiple sites"
+  Rule: "The SITEID where each subject was housed is present for each subject"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SENDIG-GENETOX"
+    Version: "1.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND99"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND99"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND99"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND99"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND99"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND99"
+        Version: "1"
+      Version: "5.0"

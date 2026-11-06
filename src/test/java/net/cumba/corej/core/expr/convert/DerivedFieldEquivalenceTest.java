@@ -183,7 +183,16 @@ class DerivedFieldEquivalenceTest
             // while the trigger not empty(--REASND) is per record, so the derivation would read
             // Record. Authored Dataset is correct.
             "COREJ-SDTM-2806", "COREJ-SDTM-2817", "COREJ-SDTM-2828", "COREJ-SDTM-2839",
-            "COREJ-SDTM-2857", "COREJ-SDTM-3109", "COREJ-SDTM-3120", "COREJ-SDTM-3142"
+            "COREJ-SDTM-2857", "COREJ-SDTM-3109", "COREJ-SDTM-3120", "COREJ-SDTM-3142",
+            // meta PLAN-family-sheet-coverage U1 (2026-11-06), one dataset fact per rule:
+            // CDISC-CG0015 / CG0651 (a Permissible variable the dataset's Define-XML declares is
+            // not in the dataset - the dataset's declared list against its own column list, the
+            // COREJ-SEND-3028 shape; the derivation reads Study, which would report one finding
+            // for the whole study instead of one per dataset); CDISC-CG0295 / CG0296 (TV ARMCD /
+            // ARM populated although every arm's visit schedule is identical - a whole-dataset
+            // verdict; the derivation reads Record from the per-record not empty(ARMCD) / (ARM)
+            // leaf and would repeat the one fact on every TV record). Authored Dataset is correct.
+            "CDISC-CG0015", "CDISC-CG0651", "CDISC-CG0295", "CDISC-CG0296"
     // 12 -> 15 on 2026-09-07 (R-4.11b, the --STRESU presence sisters): the finding is that
     // the --STRESU COLUMN is not in the dataset — one dataset-level fact. The derivation
     // reads `Record` because the existential witness is a per-record leaf

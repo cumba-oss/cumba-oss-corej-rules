@@ -1,0 +1,67 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-CG0196"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the physical examination result (PEORRES) states,\
+  \ as its whole value, that no abnormal finding was made (NORMAL in another letter\
+  \ case, WNL, WITHIN NORMAL LIMITS, NAD, NO ABNORMALITY DETECTED, NO ABNORMALITIES\
+  \ DETECTED or NO ABNORMAL FINDINGS, compared case-insensitively) but is not the\
+  \ value NORMAL."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "Under-reports: only a whole value from a fixed list of unambiguous wordings\
+    \ for 'no abnormal findings' is recognised; other wordings, abbreviations and\
+    \ values that combine such a statement with other text are not judged."
+Scope:
+  Domains:
+    Include:
+    - "PE"
+Requirements:
+  Variables:
+    All:
+    - "PEORRES"
+Check:
+  expression: >-
+    not empty(PEORRES) and PEORRES != "NORMAL" and upper(PEORRES) in ["NORMAL", "WNL",
+    "WITHIN NORMAL LIMITS", "NAD", "NO ABNORMALITY DETECTED", "NO ABNORMALITIES DETECTED",
+    "NO ABNORMAL FINDINGS"]
+Outcome:
+  Message: "PEORRES states that no abnormal findings were made but is not NORMAL;\
+    \ when the examination was completed with no abnormal findings, PEORRES should\
+    \ be NORMAL."
+Source:
+  Class: "FND"
+  Domain: "PE"
+  Variable: "PEORRES"
+  Condition: "PEORRES ^= null and no abnormal findings"
+  Rule: "PEORRES = 'NORMAL'"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0196"
+        Version: "1"
+      Version: "2.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0196"
+        Version: "1"
+      Version: "2.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0196"
+        Version: "1"
+      Version: "2.0"

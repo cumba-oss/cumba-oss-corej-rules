@@ -1,0 +1,78 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-6203"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --ENDY is populated, the date portions of --ENDTC\
+  \ and of the subject's RFSTDTC are complete, and --ENDY differs from the study day\
+  \ derived from them (the AG and LB leg at SDTMIG 3.2)."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AG"
+    - "LB"
+Requirements:
+  Variables:
+    All:
+    - "--ENDY"
+    - "--ENDTC"
+    - "USUBJID"
+    - "DM.RFSTDTC"
+    All_Or_None:
+    - - "USUBJID"
+      - "DM.USUBJID"
+  Datasets:
+  - "DM"
+Match_Datasets:
+- Name: "DM"
+  Keys:
+  - "USUBJID"
+Bindings:
+- name: "$value_endy_algorithm"
+  expression: "dy(--ENDTC, DM.RFSTDTC)"
+Check:
+  expression: >-
+    not empty(--ENDY) and is_complete_date_part(--ENDTC) and is_complete_date_part(DM.RFSTDTC) and
+    --ENDY != $value_endy_algorithm
+Outcome:
+  Message: "--ENDY differs from the study day derived from --ENDTC and the subject's\
+    \ RFSTDTC; the study day of the end of the observation should be the date portion\
+    \ of --ENDTC minus the date portion of RFSTDTC, plus one when on or after RFSTDTC,\
+    \ with no day 0."
+Source:
+  Domain: "AG, LB"
+  Variable: "--ENDY"
+  Plain_Text: "Where --ENDY is populated and the date portions of --ENDTC and the\
+    \ subject's RFSTDTC are complete, --ENDY equals the study day the §4.4.4 algorithm\
+    \ derives from them."
+  Severity: "Error"
+  Rationale: "The SDTMIG 3.2 leg of COREJ-SDTM-1504 for AG and LB. COREJ-SDTM-1504\
+    \ excludes AG, LB because the per-domain entries (AG COREJ-SDTM-1096; LB COREJ-SDTM-0747)\
+    \ state the constraint there, but those entries bind SDTMIG 3.3 and 3.4 only,\
+    \ and a Domains.Exclude holds at every version the entry binds, so at SDTMIG 3.2\
+    \ AG and LB were judged by no rule: SDTMIG 3.2 has no AG table, so an AG dataset\
+    \ in a 3.2 study is a sponsor-defined Interventions dataset, which the general\
+    \ reading reaches like any other dataset; SDTMIG 3.2's LB table has no LBENDY,\
+    \ and Timing variables may be added to a domain (§2.5), so a 3.2 LB that carries\
+    \ LBENDY is read here. The rule language has no IG-version predicate, so the 3.2\
+    \ reading is its own entry, scoped to AG and LB alone (the parent keeps its scope;\
+    \ the COREJ-SDTM-2276 / 2296 version-split shape). The parent's reading (its sections\
+    \ as SDTMIG 3.4 numbers them): §4.4.4 gives one algorithm for every study day\
+    \ variable and says it is to be used across all domains; the engine's dy() is\
+    \ that formula, so a zero or a non-integer fails it as a consequence. Keyed to\
+    \ DM on USUBJID; skips without DM (S3) or without DM.RFSTDTC. Roles: --ENDY the\
+    \ SUBJECT and --ENDTC, DM.RFSTDTC OPERANDs (2-2, in Variables.All); USUBJID the\
+    \ KEY."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-6203"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,24 @@
+#!RuleTest
+#test CDISC-CG0375 expect=violation domain=TD
+#note "SDTMIG 3.4 TD Example 1 shape (Section 7.3.2): TDANCVAR ANCH1DT is a variable of the supplied ADSL; row 2 names ANCH2DT, which ADSL does not carry -> 1 finding."
+#library standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset TD label="Trial Disease Assessments"
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col TDORDER  type=Num
+col TDANCVAR type=Char
+col TDSTOFF  type=Char
+col TDTGTPAI type=Char
+---
+EX1 | TD | 1 | ANCH1DT | P0D | P6W
+EX1 | TD | 2 | ANCH2DT | P0D | P8W
+---
+dataset ADSL label="Subject-Level Analysis Dataset"
+col STUDYID type=Char
+col USUBJID type=Char
+col ANCH1DT type=Num
+col RANDDT  type=Num
+---
+EX1 | EX1-001 | 21915 | 21915

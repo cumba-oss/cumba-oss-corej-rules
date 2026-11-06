@@ -1,0 +1,18 @@
+#!RuleTest
+#test CDISC-CG0076 expect=violation domain=DV
+#note "DVTERM has no variable-level origin; its value list declares Collected where DVCAT = CRF and Derived where DVCAT = COMPUTED -> only the COMPUTED record (row 2) fires."
+#library standard=sdtmig version=3-4
+#define-xml CDISC-CG0076-vlm-define.xml
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset DV label="Protocol Deviations"
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col DVSEQ   type=Num
+col DVCAT type=Char
+col DVTERM  type=Char
+col DVDECOD type=Char
+---
+S1 | DV | S1-001 | 1 | CRF      | MISSED VISIT | MISSED VISIT
+S1 | DV | S1-001 | 2 | COMPUTED | DOSE OUTSIDE WINDOW | DOSE OUTSIDE WINDOW

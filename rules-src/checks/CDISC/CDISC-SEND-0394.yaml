@@ -1,0 +1,63 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-SEND-0394"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the standardized fetal pathology result (FXSTRESC)\
+  \ contains a severity grade of the CDISC severity codelist (SEV), ignoring case,\
+  \ so that the result is not the base observation alone."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "Only a severity grade left in the standardized result is found: FXSTRESC\
+    \ containing a term of the SEV codelist of the run's controlled terminology (the\
+    \ 'n OF m' grades). Other modifiers left in FXSTRESC (distribution, laterality,\
+    \ location descriptors, free-text severity words) are not recognised, and FXSTRESC\
+    \ is not compared with FXORRES because modifiers may lawfully be collected and\
+    \ kept in FXSEV, FXDISTR or the supplemental qualifier FXRESMOD."
+Scope:
+  Domains:
+    Include:
+    - "FX"
+Requirements:
+  Variables:
+    All:
+    - "FXSTRESC"
+Bindings:
+- name: "$sev_terms"
+  expression: "codelist_terms(codelists=[\"SEV\"], level=\"term\", returntype=\"value\"\
+    )"
+Check:
+  expression: >-
+    not empty(FXSTRESC) and contains_any(FXSTRESC, $sev_terms, case_sensitive=false)
+Outcome:
+  Message: "FXSTRESC contains a severity grade; the standardized result holds the\
+    \ base observation without modifiers (the severity belongs in FXSEV)."
+Source:
+  Class: "FND"
+  Domain: "FX"
+  Variable: "FXSTRESC"
+  Plain_Text_Explanation: "--STRESC should contain only the base observation without\
+    \ modifiers"
+  Condition: "--ORRES ^= null"
+  Rule: "--STRESC contains only the base observation without modifiers"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND394"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND394"
+        Version: "1"
+      Version: "5.0"

@@ -1,0 +1,88 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-SEND-0193"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PCLLOQ is populated and PCSTRESU is empty or absent."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "The unit in which PCLLOQ was given is not in the data, so a PCLLOQ in other\
+    \ units than PCSTRESU is not seen; the decidable case is a PCLLOQ whose record\
+    \ has no PCSTRESU to express it in."
+Scope:
+  Domains:
+    Include:
+    - "PC"
+Requirements:
+  Variables:
+    All:
+    - "PCLLOQ"
+Check:
+  expression: >-
+    not empty(PCLLOQ) and empty(PCSTRESU)
+Outcome:
+  Message: "PCLLOQ is populated but PCSTRESU is empty; PCLLOQ is expressed in the\
+    \ units of PCSTRESU."
+  Message_Folded: "PCSTRESU absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: PCLLOQ is populated\
+    \ but PCSTRESU is empty; PCLLOQ is expressed in the units of PCSTRESU."
+Source:
+  Class: "FND"
+  Domain: "PC"
+  Variable: "PCLLOQ"
+  Plain_Text_Explanation: "PCLLOQ should be presented using the same units as those\
+    \ presented in PCSTRESU."
+  Rule: "Unit for PCLLOQ = PCSTRESU"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SENDIG-GENETOX"
+    Version: "1.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND193"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND193"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND193"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND193"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND193"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND193"
+        Version: "1"
+      Version: "5.0"

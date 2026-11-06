@@ -1,0 +1,74 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-6202"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --STDY is populated, the date portions of --STDTC\
+  \ and of the subject's RFSTDTC are complete, and --STDY differs from the study day\
+  \ derived from them (the AG leg at SDTMIG 3.2)."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AG"
+Requirements:
+  Variables:
+    All:
+    - "--STDY"
+    - "--STDTC"
+    - "USUBJID"
+    - "DM.RFSTDTC"
+    All_Or_None:
+    - - "USUBJID"
+      - "DM.USUBJID"
+  Datasets:
+  - "DM"
+Match_Datasets:
+- Name: "DM"
+  Keys:
+  - "USUBJID"
+Bindings:
+- name: "$value_stdy_algorithm"
+  expression: "dy(--STDTC, DM.RFSTDTC)"
+Check:
+  expression: >-
+    not empty(--STDY) and is_complete_date_part(--STDTC) and is_complete_date_part(DM.RFSTDTC) and
+    --STDY != $value_stdy_algorithm
+Outcome:
+  Message: "--STDY differs from the study day derived from --STDTC and the subject's\
+    \ RFSTDTC; the study day of the start of the observation should be the date portion\
+    \ of --STDTC minus the date portion of RFSTDTC, plus one when on or after RFSTDTC,\
+    \ with no day 0."
+Source:
+  Domain: "AG"
+  Variable: "--STDY"
+  Plain_Text: "Where --STDY is populated and the date portions of --STDTC and the\
+    \ subject's RFSTDTC are complete, --STDY equals the study day the §4.4.4 algorithm\
+    \ derives from them."
+  Severity: "Error"
+  Rationale: "The SDTMIG 3.2 leg of COREJ-SDTM-1503 for AG. COREJ-SDTM-1503 excludes\
+    \ AG because the per-domain entry (AG COREJ-SDTM-1095) states the constraint there,\
+    \ but that entry binds SDTMIG 3.3 and 3.4 only, and a Domains.Exclude holds at\
+    \ every version the entry binds, so at SDTMIG 3.2 AG was judged by no rule: SDTMIG\
+    \ 3.2 has no AG table, so an AG dataset in a 3.2 study is a sponsor-defined Interventions\
+    \ dataset, which the general reading reaches like any other dataset. The rule\
+    \ language has no IG-version predicate, so the 3.2 reading is its own entry, scoped\
+    \ to AG alone (the parent keeps its scope; the COREJ-SDTM-2276 / 2296 version-split\
+    \ shape). The parent's reading (its sections as SDTMIG 3.4 numbers them): §4.4.4\
+    \ gives one algorithm for every study day variable and says it is to be used across\
+    \ all domains; the engine's dy() is that formula, so a zero or a non-integer fails\
+    \ it as a consequence. Keyed to DM on USUBJID; skips without DM (S3) or without\
+    \ DM.RFSTDTC. Roles: --STDY the SUBJECT and --STDTC, DM.RFSTDTC OPERANDs (2-2,\
+    \ in Variables.All); USUBJID the KEY."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-6202"
+        Version: "1"
+      Version: "1.0"

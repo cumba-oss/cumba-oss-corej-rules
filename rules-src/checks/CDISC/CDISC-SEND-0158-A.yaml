@@ -1,0 +1,58 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-SEND-0158-A"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MASPEC is ALL TISSUES and MASTRESC is populated\
+  \ with a value other than the no-findings token."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "The ALL TISSUES record is the one MA record whose meaning - no tissue had\
+    \ a finding - is in the data; an MASTRESC on it that is not a no-findings token\
+    \ is reported here, a wrongly spelled token by CDISC-SEND-0158. An ALL TISSUES\
+    \ record without a result (an examination not done) is not judged. Free-text no-findings\
+    \ wording elsewhere is not decidable."
+Scope:
+  Domains:
+    Include:
+    - "MA"
+Requirements:
+  Variables:
+    All:
+    - "MASPEC:C"
+    - "MASTRESC:C"
+Check:
+  expression: >-
+    MASPEC == "ALL TISSUES" and not empty(MASTRESC) and upper(MASTRESC) not in ["NORMAL",
+    "UNREMARKABLE"]
+Outcome:
+  Message: "This ALL TISSUES record does not read \"NORMAL\" in MASTRESC; the ALL\
+    \ TISSUES record states that no tissue had a finding, and its MASTRESC is \"NORMAL\"\
+    ."
+Source_Proposed:
+  Class: "FND"
+  Domain: "MA"
+  Variable: "MASTRESC"
+  Condition: "MASPEC = \"ALL TISSUES\""
+  Rule: "MASTRESC = \"NORMAL\""
+Source:
+  Class: "FND"
+  Domain: "CL, MA, MI"
+  Variable: "--STRESC"
+  Plain_Text_Explanation: "If the examination was completed and there were no abnormal\
+    \ findings, the value must be \"NORMAL\" in --STRESC."
+  Condition: "--ORRES indicates no abnormal findings"
+  Rule: "--STRESC = \"NORMAL\""
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND158"
+        Version: "1"
+      Version: "5.0"

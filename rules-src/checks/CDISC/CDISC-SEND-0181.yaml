@@ -1,0 +1,62 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-SEND-0181"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an MI record that MIRESCAT classifies as a tumor\
+  \ (BENIGN, MALIGNANT or METASTATIC) carries in MISTRESC a term of the non-neoplastic\
+  \ codelist (NONNEO) that is not a term of the tumor codelist (NEOPLASM)."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "The tumor condition is read from the record's own MIRESCAT (BENIGN, MALIGNANT\
+    \ or METASTATIC); a tumor whose MIRESCAT is empty is not judged. Both codelists\
+    \ are extensible, so a MISTRESC outside NEOPLASM may be a lawful extension: only\
+    \ a MISTRESC that is a term of the non-neoplastic codelist (NONNEO) and not of\
+    \ NEOPLASM, in the run's controlled terminology and ignoring case, is reported;\
+    \ a free-text or sponsor-extended non-tumor term is not. A controlled terminology\
+    \ without the NONNEO codelist (SEND CT before 2015-03-27) cannot serve the check,\
+    \ and the rule is skipped."
+Scope:
+  Domains:
+    Include:
+    - "MI"
+Requirements:
+  Variables:
+    All:
+    - "MIRESCAT"
+    - "MISTRESC"
+Bindings:
+- name: "$neoplasm_terms"
+  expression: "codelist_terms(codelists=[\"NEOPLASM\"], level=\"term\", returntype=\"\
+    value\")"
+- name: "$nonneo_terms"
+  expression: "codelist_terms(codelists=[\"NONNEO\"], level=\"term\", returntype=\"\
+    value\")"
+Check:
+  expression: >-
+    upper(MIRESCAT) in ["BENIGN", "MALIGNANT", "METASTATIC"] and not empty(MISTRESC) and
+    upper(MISTRESC) in upper($nonneo_terms) and upper(MISTRESC) not in upper($neoplasm_terms)
+Outcome:
+  Message: "MIRESCAT classifies the finding as a tumor but MISTRESC is a non-neoplastic\
+    \ (NONNEO) term, not a term of the tumor codelist (NEOPLASM)."
+Source:
+  Class: "FND"
+  Domain: "MI"
+  Variable: "MISTRESC"
+  Plain_Text_Explanation: "If the finding is a tumor, the TFSTRESC Controlled Terminology\
+    \ Codelist must be used to populate MISTRESC."
+  Condition: "MIORRES contains a tumor finding"
+  Rule: "MISTRESC populated using TFSTRESC Controlled Terminology Codelist"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND181"
+        Version: "1"
+      Version: "5.0"

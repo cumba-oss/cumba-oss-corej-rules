@@ -1,0 +1,17 @@
+#!RuleTest
+#test CDISC-CG0002 expect=violation domain=AE
+#note "AEDUR carries no variable-level origin; its value list declares Collected for HEADACHE and Derived for NAUSEA -> only the NAUSEA record (row 2) fires."
+#library standard=sdtmig version=3-4
+#define-xml CDISC-CG0002-vlm-define.xml
+#expectViolationCount 1
+#expectViolationAt row=2 variable_name=AEDUR
+dataset AE label="Adverse Events"
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col AESEQ   type=Num
+col AETERM  type=Char
+col AEDUR   type=Char
+---
+S1 | AE | S1-001 | 1 | HEADACHE | PT2H
+S1 | AE | S1-001 | 2 | NAUSEA   | P1D

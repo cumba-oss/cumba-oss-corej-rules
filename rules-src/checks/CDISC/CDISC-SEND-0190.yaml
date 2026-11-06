@@ -1,0 +1,49 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-SEND-0190"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when OMTEST names a ratio, OMSTRESC is populated and\
+  \ OMSTRESU is populated with a value other than %."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "Whether OMTEST represents a ratio is read from its text (the word RATIO);\
+    \ a ratio test named otherwise is not seen, and whether ratios and percentages\
+    \ are mixed within a study is not judged."
+Scope:
+  Domains:
+    Include:
+    - "OM"
+Requirements:
+  Variables:
+    All:
+    - "OMTEST"
+    - "OMSTRESC"
+Check:
+  expression: >-
+    not empty(OMSTRESC) and upper(OMTEST) =~ /RATIO/ and not empty(OMSTRESU) and OMSTRESU != "%"
+Outcome:
+  Message: "This organ weight ratio carries a unit other than %; organ weight ratios\
+    \ are pure ratios without a unit or percentages with the unit %."
+Source:
+  Class: "FND"
+  Domain: "OM"
+  Variable: "OMSTRESU"
+  Plain_Text_Explanation: "Organ weight measurement ratios should be presented as\
+    \ pure ratios (no units) or percentages (unit = %). Ratios and percentages should\
+    \ not be mixed."
+  Condition: "OMTEST represents an organ weight measurement ratio"
+  Rule: "OMSTRESU = null OR OMSTRESU = %"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND190"
+        Version: "1"
+      Version: "5.0"

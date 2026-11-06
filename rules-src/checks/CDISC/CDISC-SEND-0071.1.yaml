@@ -1,0 +1,110 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-SEND-0071.1"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --STDY is populated, the date portions of --STDTC\
+  \ and of the subject's RFSTDTC in DM are complete, and --STDY does not equal the\
+  \ study day derived from them."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "Only complete dates are compared: a record whose --STDTC or RFSTDTC has\
+    \ no complete date portion is not judged, so a --STDY populated beside a partial\
+    \ date is not seen. The row covers --DY, --STDY and --ENDY; this rule checks --STDY\
+    \ against --STDTC. The --ENDY leg is CDISC-SEND-0071.1-A, and --DY is checked\
+    \ by CDISC-SEND-0073 (on or after RFSTDTC) and CDISC-SEND-0074 (before RFSTDTC)."
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Requirements:
+  Variables:
+    All:
+    - "--STDTC"
+    - "--STDY"
+    - "STUDYID"
+    - "USUBJID"
+    All_Or_None:
+    - - "STUDYID"
+      - "DM.STUDYID"
+    - - "USUBJID"
+      - "DM.USUBJID"
+Match_Datasets:
+- Keys:
+  - "STUDYID"
+  - "USUBJID"
+  Cardinality: "n:1"
+  Name: "DM"
+Bindings:
+- name: "$value_dy_algorithm"
+  expression: "dy(--STDTC, DM.RFSTDTC)"
+Check:
+  expression: >-
+    not empty(--STDY) and is_complete_date_part(--STDTC) and is_complete_date_part(DM.RFSTDTC) and
+    --STDY != $value_dy_algorithm
+Outcome:
+  Message: "--STDY does not equal the study day derived from the date portions of\
+    \ --STDTC and RFSTDTC; study days count from the reference start date as Day 1,\
+    \ with no Day 0."
+Source:
+  Class: "ALL"
+  Domain: "ALL"
+  Variable: "--DY, --STDY, --ENDY"
+  Plain_Text_Explanation: "(--DY, --STDY, and --ENDY) describe the relative day of\
+    \ the observation starting with the reference date as Day 1."
+  Condition: "--DY ^= null OR --STDY ^= null OR --ENDY ^= null"
+  Rule: "--DY, --STDY, and --ENDY describe the relative day of the observation starting\
+    \ with the reference date of Day 1"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SENDIG-GENETOX"
+    Version: "1.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND71.1"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND71.1"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND71.1"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND71.1"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND71.1"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND71.1"
+        Version: "1"
+      Version: "5.0"

@@ -9,9 +9,9 @@ This page lists every row and version that no rule checks, and why. It is genera
 | | rows | row versions |
 |---|---:|---:|
 | Checked under another rule | 26 | 50 |
-| Not checkable from the data | 129 | 418 |
+| Not checkable from the data | 134 | 430 |
 | Version legs not checked | 12 | 16 |
-| Not yet implemented | 101 | 393 |
+| Not yet implemented | 6 | 12 |
 
 ## Checked under another rule
 
@@ -52,6 +52,7 @@ The row cannot be decided from the submitted datasets, states no check, or needs
 
 | Rule sheet | Row | Versions | Kind | Why |
 |---|---|---|---|---|
+| CDISC SDTM and SDTMIG Conformance Rules | CG0015 | SDTMIG 3.2, 3.3 | not decidable from the data | These versions require the variable only when it contains data, which a define declaration does not show; the one data-visible sub-case, a SUPP-- QNAM naming a Permissible variable of its RDOMAIN parent, is an engine gap (no Library core lookup for the RDOMAIN-named parent from a SUPP-- row) |
 | CDISC SDTM and SDTMIG Conformance Rules | CG0020 | SDTMIG 3.2, 3.3, 3.4 | not a check | An exemption to CT membership (MULTIPLE allowed where appropriate) |
 | CDISC SDTM and SDTMIG Conformance Rules | CG0021 | SDTMIG 3.2, 3.3, 3.4 | not a check | Permission on extensible codelists (OTHER allowed) |
 | CDISC SDTM and SDTMIG Conformance Rules | CG0047 | SDTMIG 3.2, 3.3, 3.4 | not decidable from the data | Whether the verbatim was altered before coding is not recorded |
@@ -110,6 +111,7 @@ The row cannot be decided from the submitted datasets, states no check, or needs
 | CDISC SEND Conformance Rules | SEND166 | SENDIG 3.0, 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 | not decidable from the data | DDORRES is Req, so a DD record with no result is the required-value finding |
 | CDISC SEND Conformance Rules | SEND184.1 | SENDIG 3.0, 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 | not decidable from the data | The tissue schedule is in the protocol, not the data |
 | CDISC SEND Conformance Rules | SEND185 | SENDIG 3.0, 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 | not decidable from the data | Which unscheduled tissues were examined is known only through the records themselves |
+| CDISC SEND Conformance Rules | SEND187 | SENDIG-DART 1.1, 1.2 | not decidable from the data | SENDIG-DART 1.1 / 1.2 define no TF dataset, so this leg has nothing to check |
 | CDISC SEND Conformance Rules | SEND210.1 | SENDIG 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 | not decidable from the data | Whether a macroscopic result is subjective is not in the data (MA results are as a rule assigned by a person) |
 | CDISC SEND Conformance Rules | SEND215 | SENDIG 3.0, 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 | not decidable from the data | Whether an element is fixed-length is design knowledge |
 | CDISC SEND Conformance Rules | SEND217 | SENDIG 3.0, 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 | not a check | A Trial Design modelling statement: TA/TE hold no planned dates, so they cannot express a gap |
@@ -130,6 +132,8 @@ The row cannot be decided from the submitted datasets, states no check, or needs
 | CDISC SEND Conformance Rules | SEND302 | SENDIG 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 | not decidable from the data | Needs earlier versions of the dataset |
 | CDISC SEND Conformance Rules | SEND315 | SENDIG 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 | not decidable from the data | Whether one control group serves several treatment groups is design knowledge |
 | CDISC SEND Conformance Rules | SEND316 | SENDIG 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 | not decidable from the data | A sequential lot change is visible only through EXLOT itself |
+| CDISC SEND Conformance Rules | SEND334 | SENDIG-DART 1.1, 1.2 | not decidable from the data | SENDIG-DART 1.1 / 1.2 define no EG dataset, so this leg has nothing to check |
+| CDISC SEND Conformance Rules | SEND335 | SENDIG-DART 1.1, 1.2 | not decidable from the data | SENDIG-DART 1.1 / 1.2 define no PM dataset, so this leg has nothing to check |
 | CDISC SEND Conformance Rules | SEND337 | SENDIG-DART 1.1, 1.2 | not decidable from the data | Our metadata store's SENDIG-DART 1.1 / 1.2 hold no CV or RE dataset, so these legs cannot be bound |
 | CDISC SEND Conformance Rules | SEND369 | SENDIG-DART 1.1, 1.2 | not decidable from the data | Whether a count is a total is not flagged in the data beyond PYRESLOC itself |
 | CDISC SEND Conformance Rules | SEND374 | SENDIG-DART 1.1, 1.2 | not decidable from the data | The scheduled fetal examination locations are protocol, not data |
@@ -181,6 +185,7 @@ The row cannot be decided from the submitted datasets, states no check, or needs
 | PMDA Validation Rules (ADaM) | AD0366B | ADaMIG 1.0, 1.1, 1.2, 1.3 | not a check | ADaMIG defines a population flag by membership of the SAP-defined population |
 | PMDA Validation Rules (ADaM) | AD1025 | ADaMIG 1.0, 1.1, 1.2, 1.3 | not a check | The row is a run prerequisite (SDTM AE supplied with the ADaM run), not a statement about the data |
 | PMDA Validation Rules (ADaM) | AD1026 | ADaMIG 1.0, 1.1, 1.2, 1.3 | not a check | The row is a run prerequisite (SDTM EX supplied with the ADaM run), not a statement about the data |
+| PMDA Validation Rules (ADaM) | CT2003 | ADaMIG 1.0, 1.1, 1.2, 1.3 | engine cannot express it yet | Engine gap: no function maps an ADaM variable's value to its CT concept id through the define's codelist (the store binds no codelist to ADaMIG variables) |
 
 ## Version legs not checked
 
@@ -207,107 +212,12 @@ Rows and versions a rule is still to be written for.
 
 | Rule sheet | Row | Versions |
 |---|---|---|
-| CDISC SDTM and SDTMIG Conformance Rules | CG0002 | SDTMIG 3.2, 3.3, 3.4 |
-| CDISC SDTM and SDTMIG Conformance Rules | CG0015 | SDTMIG 3.2, 3.3, 3.4 |
-| CDISC SDTM and SDTMIG Conformance Rules | CG0076 | SDTMIG 3.2, 3.3, 3.4 |
-| CDISC SDTM and SDTMIG Conformance Rules | CG0097 | SDTMIG 3.2, 3.3, 3.4 |
-| CDISC SDTM and SDTMIG Conformance Rules | CG0098 | SDTMIG 3.2, 3.3, 3.4 |
-| CDISC SDTM and SDTMIG Conformance Rules | CG0173 | SDTMIG 3.2, 3.3, 3.4 |
-| CDISC SDTM and SDTMIG Conformance Rules | CG0196 | SDTMIG 3.2, 3.3, 3.4 |
-| CDISC SDTM and SDTMIG Conformance Rules | CG0238 | SDTMIG 3.2, 3.3, 3.4 |
-| CDISC SDTM and SDTMIG Conformance Rules | CG0249 | SDTMIG 3.2, 3.3, 3.4 |
-| CDISC SDTM and SDTMIG Conformance Rules | CG0251 | SDTMIG 3.2, 3.3, 3.4 |
-| CDISC SDTM and SDTMIG Conformance Rules | CG0253 | SDTMIG 3.2, 3.3, 3.4 |
-| CDISC SDTM and SDTMIG Conformance Rules | CG0295 | SDTMIG 3.2, 3.3, 3.4 |
-| CDISC SDTM and SDTMIG Conformance Rules | CG0296 | SDTMIG 3.2, 3.3, 3.4 |
-| CDISC SDTM and SDTMIG Conformance Rules | CG0375 | SDTMIG 3.2, 3.3, 3.4 |
-| CDISC SDTM and SDTMIG Conformance Rules | CG0399 | SDTMIG 3.2, 3.3, 3.4 |
-| CDISC SDTM and SDTMIG Conformance Rules | CG0466 | SDTMIG 3.2, 3.3, 3.4 |
-| CDISC SDTM and SDTMIG Conformance Rules | CG0527 | SDTMIG 3.3, 3.4 |
 | CDISC SDTM and SDTMIG Conformance Rules | CG0555 | SDTMIG 3.3, 3.4 |
 | CDISC SDTM and SDTMIG Conformance Rules | CG0556 | SDTMIG 3.3, 3.4 |
 | CDISC SDTM and SDTMIG Conformance Rules | CG0557 | SDTMIG 3.3, 3.4 |
 | CDISC SDTM and SDTMIG Conformance Rules | CG0558 | SDTMIG 3.3, 3.4 |
 | CDISC SDTM and SDTMIG Conformance Rules | CG0559 | SDTMIG 3.3, 3.4 |
 | CDISC SDTM and SDTMIG Conformance Rules | CG0560 | SDTMIG 3.3, 3.4 |
-| CDISC SDTM and SDTMIG Conformance Rules | CG0651 | SDTMIG 3.3, 3.4 |
-| CDISC SEND Conformance Rules | SEND42 | SENDIG 3.0, 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 |
-| CDISC SEND Conformance Rules | SEND65 | SENDIG 3.0, 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 |
-| CDISC SEND Conformance Rules | SEND69 | SENDIG 3.0, 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 |
-| CDISC SEND Conformance Rules | SEND71.1 | SENDIG 3.0, 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 |
-| CDISC SEND Conformance Rules | SEND88 | SENDIG 3.0, 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 |
-| CDISC SEND Conformance Rules | SEND92 | SENDIG 3.0, 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 |
-| CDISC SEND Conformance Rules | SEND96 | SENDIG 3.0, 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 |
-| CDISC SEND Conformance Rules | SEND98 | SENDIG 3.0, 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 |
-| CDISC SEND Conformance Rules | SEND99 | SENDIG 3.0, 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 |
-| CDISC SEND Conformance Rules | SEND121 | SENDIG 3.0, 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 |
-| CDISC SEND Conformance Rules | SEND136 | SENDIG 3.0, 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 |
-| CDISC SEND Conformance Rules | SEND157 | SENDIG 3.0, 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 |
-| CDISC SEND Conformance Rules | SEND158 | SENDIG 3.0 |
-| CDISC SEND Conformance Rules | SEND158.1 | SENDIG 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 |
-| CDISC SEND Conformance Rules | SEND159.1 | SENDIG 3.0, 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 |
-| CDISC SEND Conformance Rules | SEND160 | SENDIG 3.0 |
-| CDISC SEND Conformance Rules | SEND160.1 | SENDIG 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 |
-| CDISC SEND Conformance Rules | SEND170 | SENDIG 3.0, 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 |
-| CDISC SEND Conformance Rules | SEND171 | SENDIG 3.0, 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 |
-| CDISC SEND Conformance Rules | SEND176 | SENDIG 3.0, 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 |
-| CDISC SEND Conformance Rules | SEND179 | SENDIG 3.0, 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 |
-| CDISC SEND Conformance Rules | SEND181 | SENDIG 3.0 |
-| CDISC SEND Conformance Rules | SEND187 | SENDIG 3.0, 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 |
-| CDISC SEND Conformance Rules | SEND189 | SENDIG 3.0 |
-| CDISC SEND Conformance Rules | SEND189.1 | SENDIG 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 |
-| CDISC SEND Conformance Rules | SEND190 | SENDIG 3.0 |
-| CDISC SEND Conformance Rules | SEND190.1 | SENDIG 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 |
-| CDISC SEND Conformance Rules | SEND193 | SENDIG 3.0, 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 |
-| CDISC SEND Conformance Rules | SEND197 | SENDIG 3.0 |
-| CDISC SEND Conformance Rules | SEND209 | SENDIG 3.0 |
-| CDISC SEND Conformance Rules | SEND210 | SENDIG 3.0 |
-| CDISC SEND Conformance Rules | SEND219 | SENDIG 3.0, 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 |
-| CDISC SEND Conformance Rules | SEND227 | SENDIG 3.0, 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 |
-| CDISC SEND Conformance Rules | SEND228 | SENDIG 3.0, 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 |
-| CDISC SEND Conformance Rules | SEND229 | SENDIG 3.0, 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 |
-| CDISC SEND Conformance Rules | SEND239 | SENDIG 3.0, 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 |
-| CDISC SEND Conformance Rules | SEND242 | SENDIG 3.0, 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 |
-| CDISC SEND Conformance Rules | SEND247.1 | SENDIG 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 |
-| CDISC SEND Conformance Rules | SEND260 | SENDIG 3.0, 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 |
-| CDISC SEND Conformance Rules | SEND284 | SENDIG 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 |
-| CDISC SEND Conformance Rules | SEND285 | SENDIG 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 |
-| CDISC SEND Conformance Rules | SEND313 | SENDIG 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 |
-| CDISC SEND Conformance Rules | SEND320 | SENDIG 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 |
-| CDISC SEND Conformance Rules | SEND321 | SENDIG 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 |
-| CDISC SEND Conformance Rules | SEND322 | SENDIG 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 |
-| CDISC SEND Conformance Rules | SEND325 | SENDIG 3.1.1; SENDIG-DART 1.2; SENDIG-GENETOX 1.0 |
-| CDISC SEND Conformance Rules | SEND332 | SENDIG 3.1.1; SENDIG-DART 1.2; SENDIG-GENETOX 1.0 |
-| CDISC SEND Conformance Rules | SEND334 | SENDIG 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 |
-| CDISC SEND Conformance Rules | SEND335 | SENDIG 3.0, 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 |
-| CDISC SEND Conformance Rules | SEND337 | SENDIG 3.1, 3.1.1; SENDIG-GENETOX 1.0 |
-| CDISC SEND Conformance Rules | SEND347 | SENDIG 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 |
-| CDISC SEND Conformance Rules | SEND356 | SENDIG-DART 1.1, 1.2 |
-| CDISC SEND Conformance Rules | SEND362 | SENDIG-DART 1.1, 1.2 |
-| CDISC SEND Conformance Rules | SEND385 | SENDIG-DART 1.1, 1.2 |
-| CDISC SEND Conformance Rules | SEND394 | SENDIG-DART 1.1, 1.2 |
-| CDISC SEND Conformance Rules | SEND395 | SENDIG-DART 1.1, 1.2 |
-| CDISC SEND Conformance Rules | SEND408 | SENDIG-GENETOX 1.0 |
-| CDISC SEND Conformance Rules | SEND409 | SENDIG-GENETOX 1.0 |
-| CDISC SEND Conformance Rules | SEND410 | SENDIG-GENETOX 1.0 |
-| PMDA Validation Rules (ADaM) | CT2003 | ADaMIG 1.0, 1.1, 1.2, 1.3 |
-| PMDA Validation Rules (ADaM) | CT2004 | ADaMIG 1.0, 1.1, 1.2, 1.3 |
-| PMDA Validation Rules (ADaM) | CT2005 | ADaMIG 1.0, 1.1, 1.2, 1.3 |
-| PMDA Validation Rules (ADaM) | CT2006 | ADaMIG 1.0, 1.1, 1.2, 1.3 |
-| PMDA Validation Rules (ADaM) | SD0037 | ADaMIG 1.0, 1.1, 1.2, 1.3 |
-| PMDA Validation Rules (ADaM) | SD0054 | ADaMIG 1.0, 1.1, 1.2, 1.3 |
-| PMDA Validation Rules (ADaM) | SD0059 | ADaMIG 1.0, 1.1, 1.2, 1.3 |
-| PMDA Validation Rules (ADaM) | SD0060 | ADaMIG 1.0, 1.1, 1.2, 1.3 |
-| PMDA Validation Rules (ADaM) | SD0061 | ADaMIG 1.0, 1.1, 1.2, 1.3 |
-| PMDA Validation Rules (ADaM) | SD1063 | ADaMIG 1.0, 1.1, 1.2, 1.3 |
-| PMDA Validation Rules (ADaM) | SD1082 | ADaMIG 1.0, 1.1, 1.2, 1.3 |
-| PMDA Validation Rules (ADaM) | SD1142 | ADaMIG 1.0, 1.1, 1.2, 1.3 |
-| PMDA Validation Rules (ADaM) | SD1228 | ADaMIG 1.0, 1.1, 1.2, 1.3 |
-| PMDA Validation Rules (ADaM) | SD1229 | ADaMIG 1.0, 1.1, 1.2, 1.3 |
-| PMDA Validation Rules (ADaM) | SD1230 | ADaMIG 1.0, 1.1, 1.2, 1.3 |
-| PMDA Validation Rules (ADaM) | SD1231 | ADaMIG 1.0, 1.1, 1.2, 1.3 |
-| PMDA Validation Rules (ADaM) | SD1324 | ADaMIG 1.0, 1.1, 1.2, 1.3 |
-| PMDA Validation Rules (ADaM) | SD1325 | ADaMIG 1.0, 1.1, 1.2, 1.3 |
 
 ---
 

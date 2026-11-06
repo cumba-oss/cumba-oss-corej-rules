@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SEND-3902 expect=violation domain=BW
+#note "PLAN-family-sheet-coverage U5 lane u5b 2026-11-06 (Q510 carried to SEND): the --STRESN arm: row 2 has BWSTRESN without BWSTRESC and no BWORRES (SENDIG 3.1.1 leg); row 1 standardized, row 3 empty; pin derived from the Check before the run"
+#library standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset BW class=FINDINGS
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col BWSEQ    type=Num
+col BWTESTCD type=Char
+col BWORRES  type=Char
+col BWSTRESC type=Char
+col BWSTRESN type=Num
+---
+S1 | BW | S1-01 | 1 | BW | 250 | 250 | 250
+S1 | BW | S1-01 | 2 | BW |  |  | 262
+S1 | BW | S1-01 | 3 | BW |  |  | 
+---

@@ -1,0 +1,26 @@
+#!RuleTest
+#test CDISC-SEND-0071.1-A expect=noViolation domain=EX
+#note "SEND71.1: every EXENDY equals the derived study day (Day 1, Day 3, Day -2) -> no finding (SENDIG-GENETOX 1.0)."
+#library standard=sendig-genetox version=1-0
+dataset EX class=INTERVENTIONS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col EXSEQ type=Num
+col EXTRT type=Char
+col EXENDTC type=Char
+col EXENDY type=Num
+---
+S1 | EX | 001 | 1 | VEHICLE | 2020-01-10 | 1
+S1 | EX | 001 | 2 | VEHICLE | 2020-01-12 | 3
+S1 | EX | 001 | 3 | VEHICLE | 2020-01-08 | -2
+---
+
+dataset DM class="SPECIAL PURPOSE"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+S1 | DM | 001 | 2020-01-10
+---

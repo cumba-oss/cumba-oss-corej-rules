@@ -1,0 +1,105 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-SEND-0088-A"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --STRESN is populated, --STRESC holds a numeric\
+  \ value, and --STRESN differs from the number in --STRESC."
+Executability: "Fully Executable"
+ExecutabilityHint:
+  Category: "fully executable"
+  Detail: "The row has two legs: this rule checks that --STRESN equals a numeric --STRESC;\
+    \ CDISC-SEND-0088 checks that --STRESN is populated. Findings domains whose SENDIG\
+    \ table defines no --STRESN (CL, DD, DP, FX, IC, MA, MI, TF) are out of scope."
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+  Domains:
+    Exclude:
+    - "CL"
+    - "DD"
+    - "DP"
+    - "FX"
+    - "IC"
+    - "MA"
+    - "MI"
+    - "TF"
+Requirements:
+  Variables:
+    All:
+    - "--STRESN:N"
+    - "--STRESC"
+Check:
+  expression: >-
+    not empty(--STRESN) and is_numeric(--STRESC) and --STRESN != num(--STRESC)
+Outcome:
+  Message: "--STRESN differs from the numeric value of --STRESC; --STRESN is numerically\
+    \ equal to a numeric --STRESC."
+Source_Proposed:
+  Class: "FND"
+  Domain: "ALL"
+  Variable: "--STRESN"
+  Condition: "--STRESC = numeric value and --STRESN ^= null"
+  Rule: "--STRESN = --STRESC"
+Source:
+  Class: "FND"
+  Domain: "ALL"
+  Variable: "--STRESN"
+  Plain_Text_Explanation: "--STRESN will only contain data values if the data values\
+    \ presented in --STRESC are numeric values. --STRESN should be numerically equivalent\
+    \ to --STRESC."
+  Condition: "--STRESC = numeric value"
+  Rule: "--STRESN ^= null and --STRESN = --STRESC"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SENDIG-GENETOX"
+    Version: "1.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND88"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND88"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND88"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND88"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND88"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND88"
+        Version: "1"
+      Version: "5.0"

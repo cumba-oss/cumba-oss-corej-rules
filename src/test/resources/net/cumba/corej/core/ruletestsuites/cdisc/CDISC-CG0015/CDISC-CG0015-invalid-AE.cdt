@@ -1,0 +1,17 @@
+#!RuleTest
+#test CDISC-CG0015 expect=violation domain=AE
+#note "SDTMIG 3.4 leg against the real store: the Define-XML declares AELOC (Permissible in AE) but the dataset has no AELOC column -> one dataset-level finding. AESPID (Permissible) is declared and present."
+#library-ref standard=sdtmig version=3-4
+#define-xml CDISC-CG0015-define.xml
+#expectViolationCount 1
+dataset AE label="Adverse Events"
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col AESEQ   type=Num
+col AESPID  type=Char
+col AETERM  type=Char
+col AEDECOD type=Char
+---
+S1 | AE | S1-001 | 1 | 1 | HEADACHE | Headache
+S1 | AE | S1-001 | 2 | 2 | RASH     | Rash

@@ -1,0 +1,16 @@
+#!RuleTest
+#test PMDA-SD0060-A expect=violation domain=ADSL
+#note "SEX is in the dataset but the define describes only STUDYID USUBJID AGE for ADSL -> fires on SEX."
+#library standard=adamig version=1-3
+#define variable-metadata ADSL STUDYID name=STUDYID label="Study Identifier"
+#define variable-metadata ADSL USUBJID name=USUBJID label="Unique Subject Identifier"
+#define variable-metadata ADSL AGE name=AGE label="Age"
+#expectViolationCount 1
+#expectViolationAt variable_name=SEX
+dataset ADSL label="Subject-Level Analysis Dataset"
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col AGE     type=Num  label="Age"
+col SEX     type=Char label="Sex"
+---
+S1 | 001 | 56 | M

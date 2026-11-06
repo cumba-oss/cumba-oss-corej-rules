@@ -1,0 +1,66 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-CG0098"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the medication name (CMTRT) contains the record's\
+  \ own dose and dose unit (CMDOSE followed by CMDOSU, with or without a space, compared\
+  \ case-insensitively): CMTRT holds dosage information that belongs in CMDOSE and\
+  \ CMDOSU."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "Under-reports: only dosage text that repeats the record's own CMDOSE and\
+    \ CMDOSU is recognised; other dosage spellings, formulation words (for example\
+    \ TABLET) and other qualifying information in CMTRT are not judged."
+Scope:
+  Domains:
+    Include:
+    - "CM"
+Requirements:
+  Variables:
+    All:
+    - "CMDOSE"
+    - "CMDOSU"
+Check:
+  expression: >-
+    not empty(CMTRT) and not empty(CMDOSE) and not empty(CMDOSU) and (contains(CMTRT,
+    concat(str(CMDOSE), " ", CMDOSU), case_sensitive=false) or contains(CMTRT, concat(str(CMDOSE),
+    CMDOSU), case_sensitive=false))
+Outcome:
+  Message: "CMTRT contains dosage text matching the record's dose and unit; CMTRT\
+    \ should only include the medication or therapy name, the dose belonging in CMDOSE\
+    \ and CMDOSU."
+Source:
+  Class: "INT"
+  Domain: "CM"
+  Variable: "CMTRT"
+  Rule: "CMTRT = collected medication name only"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0098"
+        Version: "1"
+      Version: "2.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0098"
+        Version: "1"
+      Version: "2.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0098"
+        Version: "1"
+      Version: "2.0"

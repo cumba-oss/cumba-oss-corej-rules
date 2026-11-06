@@ -1,0 +1,21 @@
+#!RuleTest
+#test CDISC-CG0173 expect=violation domain=FA
+#note "SDTMIG 3.4 leg, hermetic model: the occurrence qualifier is an Events / Interventions qualifier too, so a Findings About occurrence answer fits it and carries FATESTCD OCCUR. Row 2 FATEST Occurrence Indicator (the --OCCUR label) under FATESTCD PRESENT -> fires; row 1, the occurrence answer as Section 6.4.1 stores it (OCCUR / Occurrence Indicator), stays silent. The row has no part-of-the-event condition, so no occurrence exclusion applies here."
+#library standard=sdtmig version=3-4
+#library model-qualifier-label OCCUR "Occurrence Indicator"
+#library model-qualifier-label SEV "Severity/Intensity"
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset FA class="FINDINGS ABOUT" label="Findings About Events or Interventions"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col FASEQ type=Num
+col FATESTCD type=Char
+col FATEST type=Char
+col FAOBJ type=Char
+col FAORRES type=Char
+---
+S1 | FA | S1-01 | 1 | OCCUR   | Occurrence Indicator | Headache | Y
+S1 | FA | S1-01 | 2 | PRESENT | Occurrence Indicator | Nausea   | N
+---

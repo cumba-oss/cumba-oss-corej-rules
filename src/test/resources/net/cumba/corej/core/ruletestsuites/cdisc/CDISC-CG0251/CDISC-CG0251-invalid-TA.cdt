@@ -1,0 +1,22 @@
+#!RuleTest
+#test CDISC-CG0251 expect=violation domain=TA
+#note "SDTMIG 3.4 TA Example Trial 1 shape (Section 7.2.1, p. 389): arms P and A both start with SCRN and divide at the end of RI, but TABRANCH (Randomized to Placebo / Randomized to Drug A in the IG) is blank on every record -> one dataset-level finding."
+#library standard=sdtmig version=3-4
+#expectViolationCount 1
+dataset TA label="Trial Arms"
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col ARMCD    type=Char
+col ARM      type=Char
+col TAETORD  type=Num
+col ETCD     type=Char
+col ELEMENT  type=Char
+col TABRANCH type=Char
+col EPOCH    type=Char
+---
+EX1 | TA | P | Placebo | 1 | SCRN | Screen  |  | SCREENING
+EX1 | TA | P | Placebo | 2 | RI   | Run-In  |  | RUN-IN
+EX1 | TA | P | Placebo | 3 | P    | Placebo |  | TREATMENT
+EX1 | TA | A | A       | 1 | SCRN | Screen  |  | SCREENING
+EX1 | TA | A | A       | 2 | RI   | Run-In  |  | RUN-IN
+EX1 | TA | A | A       | 3 | A    | Drug A  |  | TREATMENT

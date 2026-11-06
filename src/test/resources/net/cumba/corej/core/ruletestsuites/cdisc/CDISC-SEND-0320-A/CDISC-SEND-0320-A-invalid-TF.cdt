@@ -1,0 +1,31 @@
+#!RuleTest
+#test CDISC-SEND-0320-A expect=violation domain=TF
+#note "SEND320: subject 002's TFDTC 2020-01-20 differs from its DSSTDTC 2020-02-02 -> one finding; subject 001 agrees (SENDIG 3.1.1)."
+#expectViolationCount 1
+#expectViolationAt row=2 USUBJID=002
+#library standard=sendig version=3-1-1
+dataset TF class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col TFSEQ type=Num
+col TFTESTCD type=Char
+col TFSPEC type=Char
+col TFDTC type=Char
+---
+S1 | TF | 001 | 1 | TUMEX | LIVER | 2020-02-01
+S1 | TF | 002 | 1 | TUMEX | SKIN | 2020-01-20
+---
+
+dataset DS class="SPECIAL PURPOSE"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col DSSEQ type=Num
+col DSTERM type=Char
+col DSDECOD type=Char
+col DSSTDTC type=Char
+---
+S1 | DS | 001 | 1 | TERMINAL SACRIFICE | TERMINAL SACRIFICE | 2020-02-01
+S1 | DS | 002 | 1 | MORIBUND SACRIFICE | MORIBUND SACRIFICE | 2020-02-02
+---

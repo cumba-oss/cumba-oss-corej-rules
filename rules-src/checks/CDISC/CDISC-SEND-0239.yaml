@@ -1,0 +1,104 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-SEND-0239"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a trial set (SETCD) has no TX record for at least\
+  \ one of the parameters ARMCD, SPGRPCD, GRPLBL, TRTDOS and TRTDOSU, reported once\
+  \ per trial set."
+Executability: "Fully Executable"
+ExecutabilityHint:
+  Category: "fully executable"
+  Detail: "The five codes are the parameters marked Should Include in the Trial Set\
+    \ parameter table of each SENDIG version; SENDIG-DART and SENDIG-GENETOX use that\
+    \ table unchanged. One finding per set, on its record with the highest TXSEQ."
+Scope:
+  Domains:
+    Include:
+    - "TX"
+Requirements:
+  Variables:
+    All:
+    - "SETCD"
+    - "TXSEQ"
+Bindings:
+- name: "$n_armcd"
+  expression: "record_count(group=[SETCD], filter=(TXPARMCD == \"ARMCD\"))"
+- name: "$n_spgrpcd"
+  expression: "record_count(group=[SETCD], filter=(TXPARMCD == \"SPGRPCD\"))"
+- name: "$n_grplbl"
+  expression: "record_count(group=[SETCD], filter=(TXPARMCD == \"GRPLBL\"))"
+- name: "$n_trtdos"
+  expression: "record_count(group=[SETCD], filter=(TXPARMCD == \"TRTDOS\"))"
+- name: "$n_trtdosu"
+  expression: "record_count(group=[SETCD], filter=(TXPARMCD == \"TRTDOSU\"))"
+- name: "$last_txseq"
+  expression: "max(TXSEQ, group=[SETCD])"
+Check:
+  expression: >-
+    TXSEQ == $last_txseq and ($n_armcd == 0 or $n_spgrpcd == 0 or $n_grplbl == 0 or $n_trtdos == 0
+    or $n_trtdosu == 0)
+Outcome:
+  Message: "This trial set lacks at least one of the TX parameters ARMCD, SPGRPCD,\
+    \ GRPLBL, TRTDOS and TRTDOSU, which the Trial Set parameter table marks to be\
+    \ included for each set."
+Source:
+  Class: "TDM"
+  Domain: "TX"
+  Variable: "TXPARMCD"
+  Plain_Text_Explanation: "The TXPARMCD values marked as \"Yes\" in the \"Should Include\"\
+    \ column in Section 7.4.2 should be included for each set."
+  Rule: "The TXPARMCD values marked as \"Yes\" in the \"Should Include\" column in\
+    \ Section 7.4.2 should be included for each set."
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SENDIG-GENETOX"
+    Version: "1.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND239"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND239"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND239"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND239"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND239"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND239"
+        Version: "1"
+      Version: "5.0"

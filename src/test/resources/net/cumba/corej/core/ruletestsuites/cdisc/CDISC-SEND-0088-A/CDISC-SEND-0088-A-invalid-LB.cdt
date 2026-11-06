@@ -1,0 +1,19 @@
+#!RuleTest
+#test CDISC-SEND-0088-A expect=violation domain=LB
+#note "SEND88: row 2 has LBSTRESC 31 but LBSTRESN 30 -> one finding; row 1 agrees, row 3 is a text result (SENDIG 3.1.1)."
+#expectViolationCount 1
+#expectViolationAt row=2 USUBJID=001
+#library standard=sendig version=3-1-1
+dataset LB class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col LBSEQ type=Num
+col LBTESTCD type=Char
+col LBSTRESC type=Char
+col LBSTRESN type=Num
+---
+S1 | LB | 001 | 1 | ALT | 22 | 22
+S1 | LB | 001 | 2 | AST | 31 | 30
+S1 | LB | 001 | 3 | BACT | POSITIVE | 
+---

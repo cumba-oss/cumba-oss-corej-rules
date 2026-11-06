@@ -1,0 +1,49 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-SEND-0210"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EGEVAL is populated on a record flagged EGDRVFL\
+  \ = \"Y\"."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "Whether a result is subjective, or was collected by an instrument, is not\
+    \ in the data; the decidable case is a record flagged as derived (EGDRVFL = \"\
+    Y\") that names an evaluator. The row's MA leg is not decidable: whether a macroscopic\
+    \ result is subjective is not in the data."
+Scope:
+  Domains:
+    Include:
+    - "EG"
+Requirements:
+  Variables:
+    All:
+    - "EGEVAL"
+    - "EGDRVFL:C"
+Check:
+  expression: >-
+    not empty(EGEVAL) and EGDRVFL == "Y"
+Outcome:
+  Message: "EGEVAL is populated on a derived record; the evaluator is given only for\
+    \ subjective results, and a derived result is not subjective."
+Source:
+  Class: "FND"
+  Domain: "MA, EG"
+  Variable: "MAEVAL, EGEVAL"
+  Plain_Text_Explanation: "--EVAL is used only for results that are subjective (e.g.,\
+    \ assigned by a person or a group)"
+  Condition: "Result is not subjective"
+  Rule: "--EVAL = null"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND210"
+        Version: "1"
+      Version: "5.0"

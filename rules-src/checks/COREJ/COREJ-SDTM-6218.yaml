@@ -1,0 +1,56 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-6218"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a date/time variable whose name ends in DTC (one\
+  \ finding per record and variable) is populated with a value that is not a valid\
+  \ ISO 8601 date/time or interval (the AG leg at SDTMIG 3.2)."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AG"
+Check:
+  expression: >-
+    ends_with(upper(varname()), "DTC") and not empty(value()) and not is_valid_date(value())
+Outcome:
+  Message: "This date/time variable (--DTC) is not a valid ISO 8601 date/time; the\
+    \ SDTMIG requires dates and times of day to be stored according to ISO 8601."
+Source:
+  Domain: "AG"
+  Variable: "--DTC"
+  Plain_Text: "A populated variable whose name ends in DTC must be a valid ISO 8601\
+    \ date/time value or interval."
+  Severity: "Error"
+  Rationale: "The SDTMIG 3.2 leg of COREJ-SDTM-2270 for AG. COREJ-SDTM-2270 excludes\
+    \ AG because the per-domain entry (AG COREJ-SDTM-1093) states the constraint there,\
+    \ but that entry binds SDTMIG 3.3 and 3.4 only, and a Domains.Exclude holds at\
+    \ every version the entry binds, so at SDTMIG 3.2 AG was judged by no rule: SDTMIG\
+    \ 3.2 has no AG table, so an AG dataset in a 3.2 study is a sponsor-defined Interventions\
+    \ dataset, which the general reading reaches like any other dataset. The rule\
+    \ language has no IG-version predicate, so the 3.2 reading is its own entry, scoped\
+    \ to AG alone (the parent keeps its scope; the COREJ-SDTM-2276 / 2296 version-split\
+    \ shape). The parent's reading (its sections as SDTMIG 3.4 numbers them): §4.4\
+    \ states the storage format for every date and time of day in the SDTMIG, and\
+    \ every …DTC variable of every table carries Controlled Terms ISO 8601 (3.4 ISO\
+    \ 8601 datetime or interval). This entry reaches the rest: DM (RFSTDTC, RFENDTC,\
+    \ RFXSTDTC, RFXENDTC, RFCSTDTC, RFCENDTC, RFICDTC, RFPENDTC, DTHDTC, BRTHDTC,\
+    \ DMDTC), CO, SE, SM, SV, BE, DV, HO, ML (incl. MIDSDTC), every Findings domain\
+    \ without its own rule (--DTC, --ENDTC, --RFTDTC) and custom domains. The suffix\
+    \ dispatch is FDA-SD0003's; is_valid_date accepts the partial, masked and interval\
+    \ forms §4.4.1–§4.4.3.2 print (0080's scenarios). An empty value is not tested\
+    \ (Core decides population). Roles: the variable under the cursor is the SUBJECT,\
+    \ read through value(), no column gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-6218"
+        Version: "1"
+      Version: "1.0"

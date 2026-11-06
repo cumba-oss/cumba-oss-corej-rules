@@ -1,0 +1,63 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-SEND-0409"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an in vivo micronucleus record (GVCAT starting with\
+  \ 'IN VIVO MICRONUCLEUS') has no USUBJID, or is one of several records for the same\
+  \ subject-level result (same subject, assay category, analysis intention, specimen\
+  \ and location, method, test, units and timing), i.e. micronucleus data are represented\
+  \ below the subject level."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "Two legs are checked on the in vivo micronucleus records (GVCAT starting\
+    \ with 'IN VIVO MICRONUCLEUS'): a record with no USUBJID (not held at subject\
+    \ level), and more than one record for one subject-level result - the same USUBJID,\
+    \ GVCAT, GVSCAT, GVSPEC, GVANTREG, GVLAT, GVDIR, GVMETHOD, GVTESTCD, result units\
+    \ and timing (GVDTC, GVNOMDY, GVTPT, GVTPTNUM, GVELTM, GVTPTREF, GVRFTDTC), which\
+    \ is how slide-level records show. Slide-level records that differ in any of those\
+    \ variables (for example a timing value or a specimen identifier per slide) are\
+    \ not visible; GVREFID, GVSPID and GVGRPID are deliberately not part of the key."
+Scope:
+  Domains:
+    Include:
+    - "GV"
+Requirements:
+  Variables:
+    All:
+    - "GVCAT"
+    - "GVTESTCD"
+Check:
+  expression: >-
+    starts_with(upper(GVCAT), "IN VIVO MICRONUCLEUS") and (empty(USUBJID) or not
+    is_unique_set([USUBJID, GVCAT, GVSCAT, GVSPEC, GVANTREG, GVLAT, GVDIR, GVMETHOD, GVTESTCD,
+    GVORRESU, GVSTRESU, GVDTC, GVNOMDY, GVTPT, GVTPTNUM, GVELTM, GVTPTREF, GVRFTDTC]))
+Outcome:
+  Message: "An in vivo micronucleus record has no USUBJID or repeats a subject-level\
+    \ result of the same subject; micronucleus data are represented at the subject\
+    \ level, not the slide level."
+  Message_Folded: "USUBJID absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: an in vivo micronucleus\
+    \ record has no USUBJID; micronucleus data are represented at the subject level,\
+    \ not the slide level."
+Source:
+  Class: "FND"
+  Domain: "GV"
+  Variable: "GVCAT"
+  Plain_Text_Explanation: "In Vivo Micronucleus is represented at the subject level,\
+    \ not the slide level."
+  Condition: "GVCAT = IN VIVO MICRONUCLEUS"
+  Rule: "In Vivo Micronucleus is represented at the subject level"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SENDIG-GENETOX"
+    Version: "1.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND409"
+        Version: "1"
+      Version: "5.0"

@@ -1,0 +1,65 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-CG0097"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the medication name (CMTRT) is populated and declared\
+  \ Derived in the Define-XML document, at the variable level or at the value level\
+  \ matched for the record: CMTRT is the verbatim name pre-printed or collected on\
+  \ the CRF."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "Under-reports: whether CMTRT was collected is read only from the Define-XML\
+    \ Origin (Type), and only Derived is judged (an Assigned or Protocol origin may\
+    \ describe a pre-printed name, which is allowed); a dataset without a Define-XML\
+    \ document is not judged."
+Scope:
+  Domains:
+    Include:
+    - "CM"
+Requirements:
+  Variables:
+    All:
+    - "CMTRT"
+Check:
+  expression: >-
+    equalsIgnoreCase(varname(), "CMTRT") and not empty(value()) and
+    (equalsIgnoreCase(var_origin_type("DEFINE"), "Derived") or
+    equalsIgnoreCase(vlm_origin_type(varname()), "Derived"))
+Outcome:
+  Message: "CMTRT is declared Derived in the Define-XML document; CMTRT is the verbatim\
+    \ medication name pre-printed or collected on a CRF."
+Source:
+  Class: "INT"
+  Domain: "CM"
+  Variable: "CMTRT"
+  Rule: "CMTRT = collected on CRF"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0097"
+        Version: "1"
+      Version: "2.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0097"
+        Version: "1"
+      Version: "2.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0097"
+        Version: "1"
+      Version: "2.0"

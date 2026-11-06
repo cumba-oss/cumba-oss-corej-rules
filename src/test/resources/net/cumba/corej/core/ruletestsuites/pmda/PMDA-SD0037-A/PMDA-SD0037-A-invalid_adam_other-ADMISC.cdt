@@ -1,0 +1,14 @@
+#!RuleTest
+#test PMDA-SD0037-A expect=violation domain=ADMISC
+#note "An ADaM Other dataset (no ADSL name, no BDS or OCCDS column): the row lists ADAMOTHER, so it is in scope. MISCFL binds the user-defined codelist NY (N, Y); X is not a term -> fires."
+#library standard=adamig version=1-2
+#define-xml PMDA-SD0037-A-adam_other-define.xml
+#expectViolationCount 1
+#expectViolationAt variable_name=MISCFL variable_value=X
+dataset ADMISC label="Miscellaneous Analysis Dataset"
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col MISCFL  type=Char label="Miscellaneous Flag"
+---
+S1 | 001 | Y
+S1 | 002 | X

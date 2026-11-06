@@ -236,6 +236,18 @@ class ShippedSourceBlockMatchesWorkbookTest
                     "SD0054", "SD0059", "SD0060", "SD0061", "SD0062", "SD1063", "SD1082", "SD1142",
                     "SD1228", "SD1229", "SD1230", "SD1231", "SD1324", "SD1325"));
 
+    /**
+     * The non-{@code PMDA-AD} rules this guard scans because they cite the {@value #SHEET} tab's
+     * row under ADaMIG only ({@link #citesThisSheetUnderAdamigOnly}): the ADaM-scoped PMDA siblings
+     * of meta PLAN-family-sheet-coverage U3 (2026-11-06). Exact, so the widened selection can
+     * neither go vacuous nor grow unseen.
+     */
+    private static final TreeSet<String> ADAMIG_ONLY_NON_AD_RULES = new TreeSet<>(List.of(
+            "PMDA-CT2004-A", "PMDA-CT2005-A", "PMDA-CT2006-A", "PMDA-SD0037-A", "PMDA-SD0054-A",
+            "PMDA-SD0059-A", "PMDA-SD0060-A", "PMDA-SD0061-A", "PMDA-SD1063-A", "PMDA-SD1082-A",
+            "PMDA-SD1142-A", "PMDA-SD1228-A", "PMDA-SD1229-A", "PMDA-SD1230-A", "PMDA-SD1231-A",
+            "PMDA-SD1324-A", "PMDA-SD1325-A"));
+
     private static final ObjectMapper YAML = new ObjectMapper(new YAMLFactory());
 
     private static SequencedMap<String, String> fields()
@@ -326,6 +338,27 @@ class ShippedSourceBlockMatchesWorkbookTest
                         + " workbook itself was upgraded, re-run scripts/backfill-rules.sh and"
                         + " re-read plans/PLAN-adam-sheet-scope-realignment.md before re-pinning"
                         + " anything.");
+    }
+
+
+    /**
+     * The widened population, named: the non-{@code PMDA-AD} rules whose {@code Source} this guard
+     * compares with the {@value #SHEET} tab are exactly {@link #ADAMIG_ONLY_NON_AD_RULES}.
+     */
+    @Test
+    void theAdamigOnlyNonAdRulesAreScannedExactly() throws IOException
+    {
+        Scan scan = scan();
+        TreeSet<String> scanned = new TreeSet<>();
+        for (ResolvedRule rule : scan.rules())
+        {
+            if (!ID_PATTERN.matcher(rule.coreId()).find())
+            {
+                scanned.add(rule.coreId());
+            }
+        }
+        assertEquals(ADAMIG_ONLY_NON_AD_RULES, scanned,
+                "the PMDA rules citing an SD / CT row of '" + SHEET + "' under ADaMIG only moved");
     }
 
 
@@ -596,7 +629,8 @@ class ShippedSourceBlockMatchesWorkbookTest
         {
             JsonNode root = YAML.readTree(Files.readString(file, StandardCharsets.UTF_8));
             String coreId = text(path(root, "Core", "Id"));
-            if (coreId == null || !ID_PATTERN.matcher(coreId).find())
+            if (coreId == null || !(ID_PATTERN.matcher(coreId).find()
+                    || (coreId.startsWith("PMDA-") && citesThisSheetUnderAdamigOnly(root))))
             {
                 continue;
             }
@@ -815,6 +849,38 @@ class ShippedSourceBlockMatchesWorkbookTest
             source.properties().forEach(e -> out.put(e.getKey(), e.getValue().asText()));
         }
         return out;
+    }
+
+
+    /**
+     * Whether every {@value #ORIGIN} citation of a rule sits under an {@code ADaMIG} Standards
+     * entry, and there is at least one: an {@code SD} / {@code CT} id cited that way is the
+     * {@value #SHEET} tab's row, so its {@code Source} is this tab's to guard (the ADaM-scoped
+     * siblings of meta PLAN-family-sheet-coverage U3, {@link #ADAMIG_ONLY_NON_AD_RULES}). A rule
+     * that also cites the row under SDTMIG ({@code PMDA-SD0001}, {@code -SD0062}, {@code -CT2001},
+     * {@code -CT2002}) carries the {@code SDTM Rules} tab's row and stays out.
+     */
+    private static boolean citesThisSheetUnderAdamigOnly(JsonNode root)
+    {
+        boolean cited = false;
+        for (JsonNode authority : orEmpty(root.get("Standards")))
+        {
+            for (JsonNode std : orEmpty(authority.get("Standards")))
+            {
+                for (JsonNode ref : orEmpty(std.get("References")))
+                {
+                    if (ORIGIN.equals(text(ref.get("Origin"))))
+                    {
+                        if (!"ADaMIG".equals(text(std.get("Name"))))
+                        {
+                            return false;
+                        }
+                        cited = true;
+                    }
+                }
+            }
+        }
+        return cited;
     }
 
 

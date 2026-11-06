@@ -1,0 +1,91 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-SEND-0176"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a subject with an Organ Measurements (OM) record,\
+  \ i.e. a subject examined at necropsy, has no record in the Macroscopic Findings\
+  \ (MA) domain."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "An organ measurement record is taken as the marker of an animal examined\
+    \ at necropsy; an animal necropsied without organ measurements is not judged.\
+    \ A study without an MA dataset reports every OM record."
+Scope:
+  Domains:
+    Include:
+    - "OM"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+Bindings:
+- name: "$ma_subjects"
+  expression: "distinct(USUBJID, domain=\"MA\")"
+Check:
+  expression: >-
+    not empty(USUBJID) and USUBJID not in $ma_subjects
+Outcome:
+  Message: "The subject has organ measurements (examined at necropsy) but no record\
+    \ in the MA domain."
+Source:
+  Class: "FND"
+  Domain: "MA"
+  Variable: "ALL"
+  Plain_Text_Explanation: "Every subject examined at necropsy should have at least\
+    \ one record in the MA domain."
+  Condition: "Subject examined at necropsy"
+  Rule: "USUBJID present in MA"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SENDIG-GENETOX"
+    Version: "1.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND176"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND176"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND176"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND176"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND176"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND176"
+        Version: "1"
+      Version: "5.0"

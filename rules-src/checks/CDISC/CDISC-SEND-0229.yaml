@@ -1,0 +1,93 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-SEND-0229"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the Epoch (EPOCH) of a Trial Arms (TA) record contains\
+  \ its own Arm (ARM) value as a whole phrase (case-insensitive; ARM of at least three\
+  \ characters and not itself the name of an Epoch of the study): the Epoch description\
+  \ depends on the Arm."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "Only an EPOCH that repeats its own record's ARM value as a whole phrase\
+    \ is judged; other dependence of an Epoch description on the Arm is not."
+Scope:
+  Domains:
+    Include:
+    - "TA"
+Requirements:
+  Variables:
+    All:
+    - "EPOCH"
+    - "ARM"
+Bindings:
+- name: "$epochs"
+  expression: "distinct(EPOCH)"
+Check:
+  expression: >-
+    len(ARM) >= 3 and upper(ARM) not in upper($epochs) and contains(concat(" ", upper(EPOCH), " "),
+    concat(" ", upper(ARM), " "))
+Outcome:
+  Message: "EPOCH contains the ARM value; the values of EPOCH describe a time period\
+    \ independent of the value of ARM."
+Source:
+  Class: "TDM"
+  Domain: "TA"
+  Variable: "EPOCH"
+  Plain_Text_Explanation: "The values of EPOCH should provide a description of a time\
+    \ period that is independent of the value of ARM."
+  Rule: "The values of EPOCH should provide a description of a time period that is\
+    \ independent of the value of ARM."
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SENDIG-GENETOX"
+    Version: "1.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND229"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND229"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND229"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND229"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND229"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND229"
+        Version: "1"
+      Version: "5.0"
