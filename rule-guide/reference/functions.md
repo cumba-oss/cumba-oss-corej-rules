@@ -205,12 +205,37 @@ Bindings:
 ```
 
 `TA` is grouped by its own `ARMCD`; each `DM` record reads the group of its own `ACTARMCD`. A
-sided member `{left: X, right: Y}` is a literal of its own: each side a plain column (no `--`,
-no qualifier, no `$` — a side is never spliced), `domain=` required (without it the two names
-would be columns of one table), the key types checked side against side, an absent left column
-a member on one side only (it leaves the key, as below), legal **only** as a `group=` member of a
-`domain=` grouped call ([`sequence`](#sequence) included) — as a list element or an operand it
-fails to load. The qualified `DM.RPATHCD` keeps grouping on `RPATHCD`: it has no sided spelling.
+sided member `{left: X, right: Y}` is a literal of its own. The **right** side is a plain column
+of the `domain=` dataset; the **left** side is a plain column of the record's table or a
+qualified `J.X` of a `Match_Datasets` entry the rule declares, read at the record's bound `J`
+record exactly as a qualified member is. No side is a `--` name, a `$` binding or a list (a side
+is never spliced); `domain=` is required (without it the two names would be columns of one
+table), the key types are checked side against side (a qualified left by its source column), an
+absent left column is a member on one side only (it leaves the key, as below), and the literal is
+legal **only** as a `group=` member of a `domain=` grouped call ([`sequence`](#sequence)
+included) — as a list element or an operand it fails to load. Where the two names agree, write
+the qualified member bare: `DM.RPATHCD` keeps grouping on `RPATHCD` and has no sided spelling, so
+`{left: DM.RPATHCD, right: RPATHCD}` fails to load.
+
+A qualified left side lets a key reach **through a second dataset**. A derived specimen's BE
+record knows its parent specimen only through RELSPEC:
+
+```yaml
+Match_Datasets:
+- Name: "RELSPEC"
+  Keys:
+  - "USUBJID"
+  - left: "BEREFID"
+    right: "REFID"
+Bindings:
+- name: "$parent_bedtc"
+  expression: 'read_value(BEDTC, domain="BE", group=[USUBJID, {left: RELSPEC.PARENT, right: BEREFID}], mode="MAX")'
+```
+
+Each `BE` record joins its own RELSPEC record (its `BEREFID` against `REFID`); the left side
+`RELSPEC.PARENT` is that record's parent specimen, keyed against BE's own `BEREFID`, so
+`$parent_bedtc` is the `BEDTC` BE carries for this record's parent. A collected specimen (an
+empty `PARENT`) reads no group, and the read answers its default.
 
 - **Without `domain=` there is no other side**: the qualified member is a column of the
   evaluated rows' one table (the row's `DM.RPATHCD`), exactly as in the rule-level
