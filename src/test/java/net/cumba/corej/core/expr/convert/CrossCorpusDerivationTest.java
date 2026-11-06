@@ -318,11 +318,15 @@ class CrossCorpusDerivationTest
      * keyed by package and id, so a gate lost in one package reds. {@code COREJ-SDTM-3417} (FA-013,
      * the first corpus reader of G-400, SDTMIG 3.3 / 3.4) joined with meta
      * {@code PLAN-corej-sdtm-thin-domain-increment} phase B, 2026-11-04 (keyed by package: T2 round
-     * 1 L2).
+     * 1 L2). {@code COREJ-SDTM-3881} (FA-013's converse arm, the first corpus reader of
+     * {@code model_qualifier_name}, SDTMIG 3.3 / 3.4) joined with PACK L rule round R (E11-R1,
+     * 2026-11-06).
      */
     private static final Set<String> LIBRARY_GATE_INJECTED = Set.of(
             "rules-corej-sdtmig-3-3.json COREJ-SDTM-3417",
-            "rules-corej-sdtmig-3-4.json COREJ-SDTM-3417");
+            "rules-corej-sdtmig-3-4.json COREJ-SDTM-3417",
+            "rules-corej-sdtmig-3-3.json COREJ-SDTM-3881",
+            "rules-corej-sdtmig-3-4.json COREJ-SDTM-3881");
 
     /**
      * &sect;6 acceptance, in its post-{@code rules-legacy} form: every entry of every shipped

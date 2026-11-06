@@ -1,0 +1,25 @@
+#!RuleTest
+#test COREJ-CDASH-6080 expect=noViolation domain=ML
+#note "IG-example stamp: scenarios/cdash-bases/ML-CDASHIG-2.3.body (sha256 e00419398a40) — tools/stamp-igex.py; edit the base, not this file"
+# CDASHIG 2.3 §8.1.5 pp. 120-124 (ML), built by lane A-03 2026-11-03: the HR fields of ML at 2.3 (STUDYID, SITEID, SUBJID, MLTRT) plus every field the ML-scoped rules read, in the IG order. The example CRFs print CRF metadata only, so every value is synthetic (Q119 (a)): subject 001 answers MLYN Y and has a free-text infant-formula meal with its unit, a prespecified food item taken (with a reason) and one not taken; subject 002 answers MLYN N. Yes/No values are NY submission values.
+#library-ref standard=cdashig version=2-3 ct=cdashct-2025-03-28 ct=sdtmct-2025-03-28
+#runLevel Info
+dataset ML
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col MLYN type=Char
+col MLTRT type=Char
+col MLPRESP type=Char
+col MLOCCUR type=Char
+col MLREASOC type=Char
+col MLDOSE type=Char
+col MLDOSU type=Char
+col MLSTDAT type=Char
+---
+CDASH01 | 01 | 001 | Y |  |  |  |  |  |  | 
+CDASH01 | 01 | 001 |  | INFANT FORMULA |  |  |  | 120 | mL | 15-JAN-2020
+CDASH01 | 01 | 001 |  | FOOD | Y | Y | HUNGRY |  |  | 15-JAN-2020
+CDASH01 | 01 | 001 |  | FOOD | Y | N |  |  |  | 16-JAN-2020
+CDASH01 | 01 | 002 | N |  |  |  |  |  |  | 
+---

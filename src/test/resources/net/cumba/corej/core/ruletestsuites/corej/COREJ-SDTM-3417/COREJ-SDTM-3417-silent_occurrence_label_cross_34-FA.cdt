@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-3417 expect=noViolation domain=FA
+#note "E 2026-11-06 (PACK L rule round R, E11-R1): E11-R1-Q1 (a): SEV / Occurrence Indicator carries the occurrence qualifier's label in FATEST, so the shared occurrence predicate leaves it unjudged (fired before the predicate: SEV names --SEV, whose label is Severity/Intensity); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library standard=sdtmig version=3-4
+#library model-qualifier-label SEV "Severity/Intensity"
+#library model-qualifier-label TOXGR "Toxicity Grade"
+#library model-qualifier-label OCCUR "Occurrence Indicator"
+#expectViolationCount 0
+dataset FA class="FINDINGS ABOUT" label="Findings About Events or Interventions"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col FASEQ type=Num
+col FATESTCD type=Char
+col FATEST type=Char
+col FAOBJ type=Char
+---
+S1 | FA | S1-01 | 1 | SEV | Occurrence Indicator | Headache
+---

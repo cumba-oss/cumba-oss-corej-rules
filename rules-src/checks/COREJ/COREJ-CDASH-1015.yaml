@@ -15,14 +15,20 @@ Scope:
 Requirements:
   Variables:
     All:
-    - "PRPRIOR:C"
     - "PRSTDAT"
+Bindings:
+- name: "$rficdat"
+  expression: "read_value(RFICDAT, domain=\"DM\", group=[STUDYID, SITEID, SUBJID],\
+    \ mode=\"FIRST\")"
 Check:
   expression: >-
-    PRPRIOR == "N" and is_partial_date(PRSTDAT, format="DD-MON-YYYY")
+    (PRPRIOR == "N" or date(PRSTDAT, format="DD-MON-YYYY") >= date($rficdat, format="DD-MON-YYYY"))
+    and is_partial_date(PRSTDAT, format="DD-MON-YYYY")
 Outcome:
   Message: "PRSTDAT is incomplete for a procedure performed during the study; procedures\
     \ performed during the study are expected to have a complete start date."
+  Output_Variables:
+  - "!$rficdat"
 Source:
   Class: "Interventions"
   Domain: "PR"
@@ -32,13 +38,25 @@ Source:
   Severity: "Warning"
   Rationale: "Two facts are needed: that the date is incomplete, and that the procedure\
     \ fell during the study. A collected \"N\" to the prior-to-study question (PRPRIOR)\
-    \ states the second; a procedure marked prior, or with no answer, is not read.\
-    \ The date is read in the house convention for a collected date (format=\"DD-MON-YYYY\"\
-    : an English month abbreviation in any letter case, an unknown day, month or year\
-    \ written with the run's unknown-part token), so UN-JAN-2020 and a wholly unknown\
-    \ UN-UNK-UNKN are partial and 15-JAN-2020 is complete. A date written in another\
-    \ convention (a local-language month, another layout) is not read and not reported:\
-    \ the IG gives DD-MON-YYYY as its recommendation, not as a requirement."
+    \ states the second, and so does a start date on or after the subject's study\
+    \ start, DM RFICDAT (Q511, owner 2026-11-05): a date wholly on or after the consent\
+    \ date, by the hull rule — UN-MAR-2020 after a consent of 15-JAN-2020, or after\
+    \ a partial consent UN-JAN-2020 — is during the study, whatever PRPRIOR says;\
+    \ a date the consent date falls inside (UN-JAN-2020 against 15-JAN-2020) cannot\
+    \ be placed and is not read. A record with neither, a subject with no DM record\
+    \ or no RFICDAT, and a consent date the house reader cannot read are not read.\
+    \ The consent date is the subject's (STUDYID, SITEID, SUBJID: CDASH collects no\
+    \ USUBJID), and RFICDAT is the DM field CDASHIG names for it (CDASHIG 2.3 p. 36:11,\
+    \ 2.2 p. 36:5, 2.1 p. 36:32). The date is read in the house convention for a collected\
+    \ date (format=\"DD-MON-YYYY\": an English month abbreviation in any letter case,\
+    \ an unknown day, month or year written with the run's unknown-part token), so\
+    \ UN-JAN-2020 and a wholly unknown UN-UNK-UNKN are partial and 15-JAN-2020 is\
+    \ complete. A date written in another convention (a local-language month, another\
+    \ layout) is not read and not reported: the IG gives DD-MON-YYYY as its recommendation,\
+    \ not as a requirement. Roles: PRSTDAT the SUBJECT, read by a positive leaf of\
+    \ the top-level conjunction and gated (R-4.11); PRPRIOR and the consent comparison\
+    \ two alternative TRIGGERS, read ungated (an absent PRPRIOR answers no record\
+    \ \"N\"; an absent DM or RFICDAT places no date after consent)."
 Standards:
 - Organization: "COREJ"
   Standards:

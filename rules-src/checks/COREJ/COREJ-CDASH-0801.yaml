@@ -6,7 +6,8 @@ Core:
   Version: "1"
 Description: "Raise an error when CMYN is 'N' and the same subject (STUDYID, SITEID,\
   \ SUBJID) has a CM record with CMTRT populated that reports a medication taken and\
-  \ is not a prior medication that stopped."
+  \ is not a prior medication that stopped before the subject's informed-consent date\
+  \ (DM RFICDAT)."
 Executability: "Partially Executable - Possible Underreporting"
 Scope:
   Domains:
@@ -25,20 +26,30 @@ Bindings:
   expression: "record_count(filter=(not empty(CMTRT) and (empty(CMOCCUR) or CMOCCUR\
     \ == \"Y\") and (CMPRIOR != \"Y\" or CMONGO == \"Y\")), group=[STUDYID, SITEID,\
     \ SUBJID])"
+- name: "$cm_prior_end"
+  expression: "max_date(earliest_possible(date(CMENDAT, format=\"DD-MON-YYYY\")),\
+    \ filter=(not empty(CMTRT) and (empty(CMOCCUR) or CMOCCUR == \"Y\") and CMPRIOR\
+    \ == \"Y\" and CMONGO != \"Y\"), group=[STUDYID, SITEID, SUBJID])"
+- name: "$rficdat"
+  expression: "read_value(RFICDAT, domain=\"DM\", group=[STUDYID, SITEID, SUBJID],\
+    \ mode=\"FIRST\")"
 Check:
   expression: >-
-    CMYN == "N" and $cm_meds > 0
+    CMYN == "N" and ($cm_meds > 0 or date($cm_prior_end) >= date($rficdat, format="DD-MON-YYYY"))
 Outcome:
   Message: "CMYN is 'N' but this subject has a medication recorded in CMTRT; CMYN\
     \ verifies that the other CM fields were deliberately left blank, so it must be\
     \ 'Y' or the medication records must be removed."
+  Output_Variables:
+  - "!$cm_prior_end"
+  - "!$rficdat"
 Source:
   Class: "Interventions"
   Domain: "CM"
   Variable: "CMYN"
   Plain_Text: "Where CMYN is \"N\" for a subject, the subject has no CM record with\
     \ CMTRT populated that reports a medication taken, other than a prior medication\
-    \ not marked as ongoing."
+    \ not marked as ongoing that ended before the subject's study start."
   Severity: "Error"
   Rationale: "CMYN exists to confirm that a blank medication log is a true \"none\
     \ taken\" answer; an \"N\" beside a recorded medication contradicts the record\
@@ -47,10 +58,20 @@ Source:
     \ or \"Y\" (a prespecified medication that was taken); a prespecified medication\
     \ answered \"N\" or \"U\" in CMOCCUR was not taken. The CMYN question may be asked\
     \ about concomitant medications only, so a record marked prior (CMPRIOR \"Y\"\
-    ) and not marked ongoing is not counted: such a medication may have stopped before\
-    \ the study and does not contradict the answer. Subjects are keyed by STUDYID,\
-    \ SITEID and SUBJID: CDASH collects no USUBJID, and the SUBJID row defines it\
-    \ as \"A unique subject identifier within a site and a study\"."
+    ) and not marked ongoing is not counted unless its end date shows it was also\
+    \ taken during the study: an end date wholly on or after the subject's study start,\
+    \ DM RFICDAT (Q511, owner 2026-11-05), by the hull rule on both dates (UN-MAR-2020,\
+    \ or 15-JAN-2020 itself, against a consent of 15-JAN-2020; UN-FEB-2020 against\
+    \ a partial consent UN-JAN-2020). Of such records the latest earliest-possible\
+    \ end date of the subject is compared, so one stopped prior medication that reaches\
+    \ the consent date is enough. A prior medication with no readable end date, a\
+    \ subject with no DM record or no RFICDAT, and a consent date the house reader\
+    \ cannot read count nothing. Subjects are keyed by STUDYID, SITEID and SUBJID:\
+    \ CDASH collects no USUBJID, and the SUBJID row defines it as \"A unique subject\
+    \ identifier within a site and a study\". Roles: CMYN the TRIGGER, gated; the\
+    \ subject's medication count and the latest end date of a stopped prior medication\
+    \ against RFICDAT two alternative OPERANDS, read through bindings ungated (an\
+    \ absent CMENDAT, DM or RFICDAT counts nothing)."
 Standards:
 - Organization: "COREJ"
   Standards:

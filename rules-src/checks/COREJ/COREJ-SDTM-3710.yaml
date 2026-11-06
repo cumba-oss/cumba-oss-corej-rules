@@ -4,56 +4,78 @@ Core:
   Id: "COREJ-SDTM-3710"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when a RELSPEC record names a PARENT and the VISITDY\
-  \ that BE carries for the specimen (BEREFID = REFID) differs from the VISITDY BE\
-  \ carries for the parent (BEREFID = PARENT)."
+Description: "Raise an error when a BE record belongs to a derived specimen whose\
+  \ parent (its RELSPEC PARENT) is an originally collected specimen, and its VISITDY\
+  \ differs from the VISITDY BE carries for that parent (BEREFID = PARENT)."
 Executability: "Partially Executable - Possible Underreporting"
 Scope:
   Domains:
     Include:
-    - "RELSPEC"
+    - "BE"
 Requirements:
   Variables:
     All:
     - "USUBJID"
-    - "REFID"
-    - "PARENT"
-    - "BE.BEREFID"
-    - "BE.VISITDY"
+    - "BEREFID"
+    - "VISITDY"
+    - "RELSPEC.PARENT"
+    All_Or_None:
+    - - "USUBJID"
+      - "RELSPEC.USUBJID"
+    - - "BEREFID"
+      - "RELSPEC.REFID"
   Datasets:
-  - "BE"
+  - "RELSPEC"
+Match_Datasets:
+- Name: "RELSPEC"
+  Keys:
+  - "USUBJID"
+  - left: "BEREFID"
+    right: "REFID"
 Bindings:
-- name: "$child_visitdy"
-  expression: "read_value(VISITDY, domain=\"BE\", group=[USUBJID, {left: REFID, right:\
-    \ BEREFID}], mode=\"MAX\")"
 - name: "$parent_visitdy"
-  expression: "read_value(VISITDY, domain=\"BE\", group=[USUBJID, {left: PARENT, right:\
-    \ BEREFID}], mode=\"MAX\")"
+  expression: "read_value(VISITDY, domain=\"BE\", group=[USUBJID, {left: RELSPEC.PARENT,\
+    \ right: BEREFID}], mode=\"MAX\")"
+- name: "$parent_is_root"
+  expression: "record_count(domain=\"RELSPEC\", filter=(empty(PARENT)), group=[USUBJID,\
+    \ {left: RELSPEC.PARENT, right: REFID}])"
 Check:
   expression: >-
-    not empty(PARENT) and not empty($child_visitdy) and not empty($parent_visitdy) and
-    $child_visitdy != $parent_visitdy
+    not empty(RELSPEC.PARENT) and not empty(VISITDY) and not empty($parent_visitdy) and VISITDY !=
+    $parent_visitdy and $parent_is_root > 0
 Outcome:
-  Message: "The VISITDY of this derived specimen in BE differs from the VISITDY of\
-    \ its parent specimen (RELSPEC PARENT); the visit variables of every BE record\
-    \ refer to the visit in which the originally collected specimen was collected."
+  Message: "The VISITDY of this BE record (a derived specimen) differs from the VISITDY\
+    \ BE carries for its parent, the originally collected specimen (RELSPEC PARENT);\
+    \ the visit variables of every BE record refer to the visit in which the originally\
+    \ collected specimen was collected."
+  Output_Variables:
+  - "!$parent_is_root"
 Source:
-  Class: "Relationship"
-  Domain: "RELSPEC"
-  Variable: "BE.VISITDY (read through RELSPEC)"
-  Plain_Text: "For a RELSPEC specimen with a PARENT, the BE VISITDY of the specimen\
-    \ equals the BE VISITDY of its parent."
+  Class: "Events"
+  Domain: "BE"
+  Variable: "VISITDY"
+  Plain_Text: "For a BE record of a derived specimen whose parent (RELSPEC PARENT)\
+    \ is the originally collected specimen, VISITDY equals the VISITDY BE carries\
+    \ for that parent."
   Severity: "Error"
   Rationale: "The visit of every record is the visit of the originally collected specimen,\
-    \ so a derived specimen carries its parent's VISITDY, generation by generation\
-    \ (the across-generation arm; the within-specimen arm is COREJ-SDTM-3713). Placement:\
-    \ the BE record of the derived specimen is the wrong one, but the parent is known\
-    \ only through RELSPEC, and a sided group= member takes plain columns only, so\
-    \ the comparison is made on the RELSPEC record that links the two (each side read\
-    \ with read_value(…, domain=\"BE\", group=[USUBJID, {left: …, right: BEREFID}],\
-    \ mode=\"MAX\")); COREJ-SDTM-3706 keeps each specimen's own records consistent,\
-    \ so the maximum is the specimen's value. Roles: PARENT and REFID KEYS, the BE\
-    \ column an OPERAND through the two reads; all gated (2-2)."
+    \ so a derived specimen whose parent is the originally collected specimen carries\
+    \ that parent's VISITDY (the across-generation arm; the within-specimen arm is\
+    \ COREJ-SDTM-3713). Placement: the BE record of the derived specimen is named:\
+    \ its parent is read through the joined RELSPEC record (group=[USUBJID, {left:\
+    \ RELSPEC.PARENT, right: BEREFID}] keys the parent's BE records by the parent's\
+    \ BEREFID); COREJ-SDTM-3706 keeps each specimen's own records consistent, so the\
+    \ parent's maximum is the parent's value. The originally collected parent only:\
+    \ the assumption names the originally collected specimen, not the parent, so the\
+    \ rule judges a record only where its parent is itself originally collected (the\
+    \ parent's own RELSPEC record has an empty PARENT, counted by $parent_is_root);\
+    \ there the parent is the root and the comparison is the IG's. Further down a\
+    \ cascade the parent is not the root: a parent-to-child comparison would be stricter\
+    \ than the IG (a correct grandchild under a wrong parent would be reported), and\
+    \ the root is not reachable in one read, so those records are not judged. A count,\
+    \ not an empty read: a parent without a RELSPEC record is not taken for an originally\
+    \ collected one. Roles: VISITDY the SUBJECT, USUBJID, BEREFID and RELSPEC.PARENT\
+    \ KEYS through the join and the reads; all gated (2-2)."
 Standards:
 - Organization: "COREJ"
   Standards:

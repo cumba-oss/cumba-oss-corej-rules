@@ -1,0 +1,60 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-6089"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an informational issue when NVTEST, bound to an extensible codelist\
+  \ (NVTEST), holds a value the codelist represents neither as a submission value,\
+  \ a CDISC synonym nor an NCI preferred term."
+Severity: "Info"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "NV"
+Requirements:
+  Variables:
+    All:
+    - "NVTEST"
+Bindings:
+- name: "$nvtest_terms"
+  expression: "codelist_terms(codelists=[\"NVTEST\"], level=\"term\", returntype=\"\
+    value\")"
+Check:
+  expression: >-
+    var_codelist_extensible("NVTEST", "LIBRARY") == true and not empty(NVTEST) and NVTEST not in
+    $nvtest_terms and NVTEST not in var_codelist_term_synonyms("NVTEST", "LIBRARY") and NVTEST not
+    in var_codelist_term_pref_terms("NVTEST", "LIBRARY")
+Outcome:
+  Message: "NVTEST holds a value not among the published terms of an extensible codelist\
+    \ (NVTEST); check it is an intended sponsor extension."
+Source:
+  Class: "Findings"
+  Domain: "NV"
+  Variable: "NVTEST"
+  Plain_Text: "A populated NVTEST bound to an extensible codelist (NVTEST) is a term\
+    \ of it, or a value the study adds to it as needed (a value the codelist represents\
+    \ nowhere)."
+  Severity: "Info"
+  Rationale: "The INFO twin of COREJ-CDASH-2045 (NVTEST holds a term of the CDISC\
+    \ NVTEST codelist). NVTEST is extensible: a study may add values not already represented\
+    \ in the list (the extensibility quote), and those additions are study metadata\
+    \ no collected field carries (Q360), so a value the codelist represents nowhere\
+    \ is either a lawful extension or an error, which no record decides; it is reported\
+    \ for review, not judged. A value represented as a synonym or an NCI preferred\
+    \ term is COREJ-CDASH-2045's finding, and a value outside a non-extensible codelist\
+    \ too: this rule reads the field's extensibility from the CT the run binds (flag\
+    \ first) and is silent there. The terms come from the CT the run binds; where\
+    \ that CT lacks the codelist the rule is skipped."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6089"
+        Version: "1"
+      Version: "1.0"

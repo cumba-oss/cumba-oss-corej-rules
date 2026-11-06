@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-CDASH-4254 expect=noViolation domain=DA
+#note "IG-example stamp: scenarios/cdash-bases/DA-CDASHIG-2.2.body (sha256 57008177f3f8) — tools/stamp-igex.py; edit the base, not this file"
+# CDASHIG 2.2 §8.3.2 pp. 198-201 (normalized table) (DA), built by lane A-03 2026-11-03: the HR fields of DA at 2.2 (STUDYID, SITEID, SUBJID, DATEST, DAORRES, DAORRESU) plus every field the DA-scoped rules read, in the IG order. The example CRFs print CRF metadata only, so every value is synthetic (Q119 (a)): subject 001 has a dispensed and a returned amount (DAPERF Y); subject 002 has accountability not performed (DAPERF N) with no result. Yes/No values are NY submission values.
+#library-ref standard=cdashig version=2-2 ct=cdashct-2025-03-28 ct=sdtmct-2025-03-28
+#runLevel Info
+dataset DA
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col DAPERF type=Char
+col DACAT type=Char
+col DASCAT type=Char
+col DADAT type=Char
+col DATEST type=Char
+col DAORRES type=Char
+col DAORRESU type=Char
+---
+CDASH01 | 01 | 001 | Y | STUDY MEDICATION | BOTTLE A | 15-JAN-2020 | Dispensed Amount | 30 | TABLET
+CDASH01 | 01 | 001 | Y | STUDY MEDICATION | BOTTLE A | 15-FEB-2020 | Returned Amount | 4 | TABLET
+CDASH01 | 01 | 002 | N | STUDY MEDICATION |  |  | Returned Amount |  | 
+---

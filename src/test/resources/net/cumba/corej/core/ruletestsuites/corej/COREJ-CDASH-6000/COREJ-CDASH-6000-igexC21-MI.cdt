@@ -1,0 +1,25 @@
+#!RuleTest
+#test COREJ-CDASH-6000 expect=skipped domain=MI
+#note "IG-example stamp: scenarios/cdash-bases/MI-CDASHIG-2.1.body (sha256 5d07c933508d) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/cdash-bases/MI-CDASHIG-2.1.overrides.tsv): Q-E9-1 lane Q 2026-11-06: MI is a scenario-only domain at CDASHIG 2.1; the base declares no CDASH scenario and carries no scenario's whole distinguishing set, so it is placed in none, the field table is not read and the rule (a LIBRARY field read, the extensibility flag first) is skipped (C-8b, DS-D14)
+#expect-skip-reason "publishes no domain-level field table"
+# CDASHIG 2.1 §8.3.9 pp. 313-326 (MI - Microscopic Findings), built by lane A-08 2026-11-03: the HR fields of MI at 2.1 (STUDYID, SITEID, SUBJID, MITEST, MIORRES) plus every MI field the lane's rules read, in the IG order. the MI example CRFs (Central Processing histopathology-lung, Local Processing PD-L1) print CRF metadata only, so every value is synthetic (Q119 (a)) after their pre-populated values (MICAT HISTOPATHOLOGY; MITEST Programmed Death Ligand 1, MISPEC TISSUE, MILOC LUNG, MIMETHOD IHC, MIORRESU %): subject 001 has a local PD-L1 result with a subcategory, subject 002 one without. No MIPOS / MIMODIFY / MIORNRLO / MIORNRHI / MILEAD (assumption 5).
+#library-ref standard=cdashig version=2-1 ct=cdashct-2025-03-28 ct=sdtmct-2025-03-28
+#runLevel Info
+dataset MI
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col MIDAT type=Char
+col MICAT type=Char
+col MISCAT type=Char
+col MITEST type=Char
+col MIORRES type=Char
+col MIORRESU type=Char
+col MISPEC type=Char
+col MILOC type=Char
+col MIMETHOD type=Char
+---
+CDASH01 | 01 | 001 | 15-JAN-2020 | HISTOPATHOLOGY | IMMUNOHISTOCHEMISTRY | Programmed Death Ligand 1 | 10 | % | TISSUE | LUNG | IHC
+CDASH01 | 01 | 002 | 16-JAN-2020 | HISTOPATHOLOGY |  | Programmed Death Ligand 1 | 55 | % | TISSUE | LUNG | IHC
+---

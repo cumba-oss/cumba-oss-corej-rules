@@ -1,0 +1,76 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-6061"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an informational issue when MBDIR, bound to an extensible codelist\
+  \ (DIR), holds a value the codelist represents neither as a submission value, a\
+  \ CDISC synonym nor an NCI preferred term."
+Severity: "Info"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MB"
+Requirements:
+  Variables:
+    All:
+    - "MBDIR"
+Bindings:
+- name: "$mbdir_terms"
+  expression: "codelist_terms(codelists=[\"DIR\"], level=\"term\", returntype=\"value\"\
+    )"
+Check:
+  expression: >-
+    var_codelist_extensible("MBDIR", "LIBRARY") == true and not empty(MBDIR) and MBDIR not in
+    $mbdir_terms and MBDIR not in var_codelist_term_synonyms("MBDIR", "LIBRARY") and MBDIR not in
+    var_codelist_term_pref_terms("MBDIR", "LIBRARY")
+Outcome:
+  Message: "MBDIR holds a value not among the published terms of an extensible codelist\
+    \ (DIR); check it is an intended sponsor extension."
+Source:
+  Class: "Findings"
+  Domain: "MB"
+  Variable: "MBDIR"
+  Plain_Text: "A populated MBDIR bound to an extensible codelist (DIR) is a term of\
+    \ it, or a value the study adds to it as needed (a value the codelist represents\
+    \ nowhere)."
+  Severity: "Info"
+  Rationale: "The INFO twin of COREJ-CDASH-1426 (MBDIR holds a term of the CDISC DIR\
+    \ codelist). DIR is extensible: a study may add values not already represented\
+    \ in the list (the extensibility quote), and those additions are study metadata\
+    \ no collected field carries (Q360), so a value the codelist represents nowhere\
+    \ is either a lawful extension or an error, which no record decides; it is reported\
+    \ for review, not judged. A value represented as a synonym or an NCI preferred\
+    \ term is COREJ-CDASH-1426's finding, and a value outside a non-extensible codelist\
+    \ too: this rule reads the field's extensibility from the CT the run binds (flag\
+    \ first) and is silent there. The terms come from the CT the run binds; where\
+    \ that CT lacks the codelist the rule is skipped."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6061"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6061"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6061"
+        Version: "1"
+      Version: "1.0"

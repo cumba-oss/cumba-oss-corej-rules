@@ -1,0 +1,70 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-1878"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when VSORRESU is populated with a value that is not a\
+  \ term of the VSRESU codelist, where the codelist the run binds is non-extensible;\
+  \ or when it holds a CDISC synonym or NCI preferred term of a term in place of its\
+  \ submission value."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "VS"
+Requirements:
+  Variables:
+    All:
+    - "VSORRESU"
+Bindings:
+- name: "$vsorresu_terms"
+  expression: "codelist_terms(codelists=[\"VSRESU\"], level=\"term\", returntype=\"\
+    value\")"
+Check:
+  expression: >-
+    (var_codelist_extensible("VSORRESU", "LIBRARY") == false or VSORRESU in
+    var_codelist_term_synonyms("VSORRESU", "LIBRARY") or VSORRESU in
+    var_codelist_term_pref_terms("VSORRESU", "LIBRARY")) and not empty(VSORRESU) and VSORRESU not in
+    $vsorresu_terms
+Outcome:
+  Message: "VSORRESU is not a term of the CDISC Unit for Vital Sign Result codelist\
+    \ (VSRESU): a value outside a non-extensible codelist, or a CDISC synonym or NCI\
+    \ preferred term written in place of the submission value; VSORRESU uses the CDISC\
+    \ Controlled Terminology its metadata row names."
+Source:
+  Class: "Findings"
+  Domain: "VS"
+  Variable: "VSORRESU"
+  Plain_Text: "A populated VSORRESU is a term of the CDISC Controlled Terminology\
+    \ codelist bound to it (VSRESU); on an extensible codelist, a value the codelist\
+    \ represents as a CDISC synonym or an NCI preferred term of a term is recorded\
+    \ as that term's submission value."
+  Severity: "Error"
+  Rationale: "The VSORRESU row names the codelist VSRESU; the codelist is published\
+    \ CT, versioned outside the IG, and the IG prints no full term list for it, so\
+    \ a literal value list would be a copy of a moving codelist. The example CRF lists\
+    \ units per test from the same codelist (second quote); the list is one sponsor's\
+    \ choice, not a closed list per test (Q140). CDASHIG 2.2 and 2.3 bind VSORRESU\
+    \ to UNIT instead (COREJ-CDASH-1832). VSRESU is extensible in the CT editions\
+    \ the store holds, and the check reads the field's extensibility from the CT the\
+    \ run binds (flag first): a value outside the published terms is judged only where\
+    \ the bound codelist is non-extensible. On an extensible codelist a value already\
+    \ represented in the list as a CDISC synonym or an NCI preferred term of a term\
+    \ is not a lawful addition (the extensibility quote: a study adds only values\
+    \ not already represented), so it is an error; a value the codelist represents\
+    \ nowhere may be the study's own addition, study metadata no collected field carries\
+    \ (Q360), and is reported at INFO by COREJ-CDASH-6167. The check reads the terms\
+    \ from the CT the run binds; where that CT lacks the codelist the rule is skipped,\
+    \ never judged against an empty list."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1878"
+        Version: "1"
+      Version: "1.0"

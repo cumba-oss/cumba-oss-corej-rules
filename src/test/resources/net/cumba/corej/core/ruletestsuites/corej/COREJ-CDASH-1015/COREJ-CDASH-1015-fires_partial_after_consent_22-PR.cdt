@@ -1,0 +1,30 @@
+#!RuleTest
+#test COREJ-CDASH-1015 expect=violation domain=PR
+#note "PACK L round R lane F 2026-11-06 (E9b-R1, Q511: the study start is DM RFICDAT): subject 001 consented 15-JAN-2020: rows 1 and 4 start wholly after it (row 4 despite PRPRIOR Y); row 2 starts before, row 3 straddles the consent date, row 5 is complete; subject 002 has no DM record (row 6) (CDASHIG 2.2 leg); pin derived from the Check before the run"
+#runLevel Info
+#library standard=cdashig version=2-2
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=4
+dataset PR
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col PRPRIOR type=Char
+col PRSTDAT type=Char
+---
+S1 | 01 | 001 |  | UN-MAR-2020
+S1 | 01 | 001 |  | UN-JAN-2019
+S1 | 01 | 001 |  | UN-JAN-2020
+S1 | 01 | 001 | Y | UN-MAR-2020
+S1 | 01 | 001 |  | 15-MAR-2020
+S1 | 01 | 002 |  | UN-MAR-2020
+---
+dataset DM
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col RFICDAT type=Char
+---
+S1 | 01 | 001 | 15-JAN-2020
+---

@@ -1,0 +1,82 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3881"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when FATEST is the SDTM model label of an Events or\
+  \ Interventions qualifier that FA may borrow and FATESTCD is not that qualifier's\
+  \ name, neither FATESTCD nor FATEST being the occurrence qualifier's (OCCUR)."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Overreporting"
+Scope:
+  Domains:
+    Include:
+    - "FA"
+Requirements:
+  Variables:
+    All:
+    - "FATESTCD:C"
+    - "FATEST"
+Check:
+  expression: >-
+    FATESTCD != "OCCUR" and model_qualifier_name(FATEST) != "OCCUR" and not
+    empty(model_qualifier_name(FATEST)) and FATESTCD != model_qualifier_name(FATEST)
+Outcome:
+  Message: "FATESTCD is not the name of the Events or Interventions qualifier whose\
+    \ label FATEST carries; FATESTCD and FATEST should be the same as the variable\
+    \ name and variable label in the corresponding event or intervention domain."
+Source:
+  Class: "Findings About"
+  Domain: "FA"
+  Variable: "FATESTCD"
+  Plain_Text: "Where FA represents a finding about a part of the event or intervention\
+    \ and FATEST is the label of an Events or Interventions qualifier variable, FATESTCD\
+    \ is that variable's name (without prefix); the occurrence test of a pre-specified\
+    \ event (FATESTCD = \"OCCUR\", or FATEST the label of the occurrence qualifier\
+    \ --OCCUR) is not judged."
+  Severity: "Warning"
+  Rationale: "The converse arm of COREJ-SDTM-3417: the assumption pairs FATESTCD with\
+    \ the qualifier's name and FATEST with its label, so a test labelled as a qualifier\
+    \ but coded otherwise hides which qualifier it is as much as the reverse; §6.4.3,\
+    \ to which it refers, names the qualifier by FATESTCD and prints each code beside\
+    \ its qualifier's label (SEV Severity/Intensity, TOXGR Toxicity Grade; 3.4 p.\
+    \ 364:25–28, 3.3 p. 331:43–46). model_qualifier_name(FATEST) answers the name\
+    \ of the Events / Interventions qualifier whose model label is FATEST and which\
+    \ FA may borrow — the Topic variables (--TERM, --TRT) are no qualifier, and a\
+    \ label two classes share answers their one name (DECOD for Dictionary-Derived\
+    \ Term) — a MissingValue for a label that names no qualifier, and SKIPs where\
+    \ the library cannot serve the model; the not empty(…) leaf is the existence half\
+    \ (a label that names no qualifier is silent). The assumption holds only where\
+    \ FA represents a finding about a part of the event or intervention (§6.4.1 also\
+    \ sends whole-event findings to FA: Criterion 2, and Criterion 3's answers about\
+    \ the occurrence of pre-specified events, 3.4 p. 362:33–34), so the condition\
+    \ is kept by the proxy 3417 uses, one predicate in both twins: FATESTCD != \"\
+    OCCUR\" and model_qualifier_name(FATEST) != \"OCCUR\" — a record carrying either\
+    \ occurrence marker cannot be told apart from a Criterion 3 occurrence answer,\
+    \ so neither twin judges it. A missing FATESTCD beside a qualifier's label is\
+    \ reported (a missing value compares unequal to a value, D34 #5-2), as 3417 reports\
+    \ a missing FATEST. SDTMIG 3.2 states only the name half (\"the name of the variable\
+    \ should be used as the value of FATESTCD\", p. 280:39–40), never the label, so\
+    \ no 3.2 leg: the label is the trigger here, and 3.2's illustration of the pairing\
+    \ is a reporter, not a ground (Q6·B26). Roles: FATESTCD the SUBJECT, FATEST the\
+    \ KEY; both gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3881"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3881"
+        Version: "1"
+      Version: "1.0"

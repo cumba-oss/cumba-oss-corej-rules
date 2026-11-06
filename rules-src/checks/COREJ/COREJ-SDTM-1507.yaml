@@ -4,8 +4,9 @@ Core:
   Id: "COREJ-SDTM-1507"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when exactly one of --ENRTPT and --ENTPT is populated\
-  \ on a record."
+Description: "Raise an error when, in a dataset that carries both, exactly one of\
+  \ --ENRTPT and --ENTPT is populated on a record, or, outside HO in a dataset that\
+  \ carries both, exactly one of --STRTPT and --STTPT."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -17,32 +18,46 @@ Scope:
     - "MH"
     - "PR"
     - "SU"
-Requirements:
-  Variables:
-    All:
-    - "--ENRTPT"
-    - "--ENTPT"
 Check:
   expression: >-
-    not empty(--ENRTPT) and empty(--ENTPT) or not empty(--ENTPT) and empty(--ENRTPT)
+    var_exists("--ENRTPT") and var_exists("--ENTPT") and (not empty(--ENRTPT) and empty(--ENTPT) or
+    not empty(--ENTPT) and empty(--ENRTPT)) or ds_domain() != "HO" and var_exists("--STRTPT") and
+    var_exists("--STTPT") and (not empty(--STRTPT) and empty(--STTPT) or not empty(--STTPT) and
+    empty(--STRTPT))
 Outcome:
-  Message: "--ENRTPT and --ENTPT are not populated together; --ENRTPT places the end\
-    \ of the observation relative to the time point --ENTPT describes, so a relative\
-    \ position needs its anchor and an anchor needs its position."
+  Message: "--ENRTPT and --ENTPT, or --STRTPT and --STTPT, are not populated together;\
+    \ --ENRTPT and --STRTPT place the end and the start of the observation relative\
+    \ to the time points --ENTPT and --STTPT describe, so a relative position needs\
+    \ its anchor and an anchor needs its position."
 Source:
   Domain: "ALL except AE, AG, CE, CM, MH, PR, SU"
-  Variable: "--ENRTPT, --ENTPT"
+  Variable: "--ENRTPT, --ENTPT, --STRTPT, --STTPT"
   Plain_Text: "On a record, --ENRTPT (the end relative to a reference time point)\
-    \ is populated exactly when --ENTPT (that reference time point) is."
+    \ is populated exactly when --ENTPT (that reference time point) is, and --STRTPT\
+    \ (the start relative to a reference time point) exactly when --STTPT (that reference\
+    \ time point) is."
   Severity: "Error"
-  Rationale: "§4.4.7 places the anchor of --ENRTPT in --ENTPT: a relative position\
-    \ with no anchor, or an anchor with no position, is unusable either way. Both\
-    \ directions are one symmetric statement, so one entry with both columns gated.\
-    \ The per-domain instances COREJ-SDTM-0090, COREJ-SDTM-1103, COREJ-SDTM-0260,\
-    \ COREJ-SDTM-0408, COREJ-SDTM-0160, COREJ-SDTM-1035, COREJ-SDTM-0932 keep their\
-    \ own rules and are related, not retired (each states the constraint for its domain\
-    \ with its own cell); their domains are excluded here. Roles: --ENRTPT and --ENTPT\
-    \ each SUBJECT and TRIGGER of one arm, read by positive leaves and gated (2-2)."
+  Rationale: "§4.4.7 places the anchor of --ENRTPT in --ENTPT and of --STRTPT in --STTPT\
+    \ in one sentence: a relative position with no anchor, or an anchor with no position,\
+    \ is unusable either way. Both directions of each pair are one symmetric statement,\
+    \ and both pairs one sentence, so one entry with an arm per pair. The per-domain\
+    \ instances COREJ-SDTM-0090, COREJ-SDTM-1103, COREJ-SDTM-0260, COREJ-SDTM-0408,\
+    \ COREJ-SDTM-0160, COREJ-SDTM-1035, COREJ-SDTM-0932 keep their own rules and are\
+    \ related, not retired (each states the constraint for its domain with its own\
+    \ cell); their domains are excluded here, and their start-pair instances (COREJ-SDTM-1101,\
+    \ 0258, 0406, 1033, 0930) are in the same domains. HO is reached for its end pair,\
+    \ which no HO entry states, but its start pair is HO's own COREJ-SDTM-3719 (with\
+    \ the column twin 3743), so the start arm is read only where ds_domain() is not\
+    \ HO (TH-D5 for one arm: one finding per record, never two). Each arm is read\
+    \ only where the dataset carries both columns of its pair, tested in the Check:\
+    \ a requirement gates the whole rule, so requiring one pair would withhold the\
+    \ other arm from a dataset carrying that pair alone (R-4.29), and a dataset carrying\
+    \ one column of a pair without the other is the presence finding of CDISC-CG0060\
+    \ / CDISC-CG0062 and FDA-SD1101 / FDA-SD1102 (HO 3743), not a per-record finding\
+    \ here. A dataset carrying neither pair is therefore executed and silent rather\
+    \ than skipped. Roles: --ENRTPT and --ENTPT each SUBJECT and TRIGGER of the end\
+    \ arm, --STRTPT and --STTPT of the start arm, read by positive leaves and gated\
+    \ in the Check by var_exists of both columns of the pair (2-2)."
 Standards:
 - Organization: "COREJ"
   Standards:

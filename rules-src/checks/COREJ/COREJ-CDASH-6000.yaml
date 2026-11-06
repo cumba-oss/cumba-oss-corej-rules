@@ -1,0 +1,73 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-6000"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an informational issue when a field bound to an extensible CDISC\
+  \ codelist holds a value the codelist represents neither as a submission value,\
+  \ a CDISC synonym nor an NCI preferred term (a sponsor extension, or an error)."
+Severity: "Info"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    var_codelist_extensible("LIBRARY") == true and not empty(var_codelist_coded_values("LIBRARY"))
+    and not empty(value()) and value() not in var_codelist_coded_values("LIBRARY") and value() not
+    in var_codelist_term_synonyms("LIBRARY") and value() not in
+    var_codelist_term_pref_terms("LIBRARY")
+Outcome:
+  Message: "This field holds a value not among the published terms of an extensible\
+    \ codelist; check it is an intended sponsor extension."
+  Output_Variables:
+  - "!library_variable_codelist_term_synonyms"
+  - "!library_variable_codelist_term_pref_terms"
+Source:
+  Domain: "ALL"
+  Variable: "every field for which the CDASHIG metadata table names an extensible\
+    \ codelist"
+  Plain_Text: "A collected field bound to an extensible CDISC codelist holds a term\
+    \ of it, or a value the study adds to it as needed (a value the codelist represents\
+    \ nowhere)."
+  Severity: "Info"
+  Rationale: "The INFO twin of COREJ-CDASH-4254. An extensible codelist admits values\
+    \ a study adds as needed (the first quote), and those additions are study metadata\
+    \ no collected field carries (Q360), so a value the codelist represents nowhere\
+    \ is either a lawful extension or an error, which no record decides: it is reported\
+    \ for review, not judged. A value represented as a CDISC synonym or an NCI preferred\
+    \ term, and a value outside a non-extensible codelist, are COREJ-CDASH-4254's\
+    \ findings; this rule reads the field's extensibility first and is silent there.\
+    \ A field the metadata table binds to two codelists is judged against both (CDASHIG\
+    \ 2.3 p. 17:26–34, the subset column \"may be used\"; RS assumption 5), so a published\
+    \ term of the second codelist is represented, not reported. The terms come from\
+    \ the CT the run binds; an unresolved bound codelist SKIPS the rule."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6000"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6000"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6000"
+        Version: "1"
+      Version: "1.0"

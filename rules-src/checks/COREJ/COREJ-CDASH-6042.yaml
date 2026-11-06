@@ -1,0 +1,76 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-6042"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an informational issue when EXCINTDU, bound to an extensible codelist\
+  \ (EXINTPU), holds a value the codelist represents neither as a submission value,\
+  \ a CDISC synonym nor an NCI preferred term."
+Severity: "Info"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EX"
+Requirements:
+  Variables:
+    All:
+    - "EXCINTDU"
+Bindings:
+- name: "$excintdu_terms"
+  expression: "codelist_terms(codelists=[\"EXINTPU\"], level=\"term\", returntype=\"\
+    value\")"
+Check:
+  expression: >-
+    var_codelist_extensible("EXCINTDU", "LIBRARY") == true and not empty(EXCINTDU) and EXCINTDU not
+    in $excintdu_terms and EXCINTDU not in var_codelist_term_synonyms("EXCINTDU", "LIBRARY") and
+    EXCINTDU not in var_codelist_term_pref_terms("EXCINTDU", "LIBRARY")
+Outcome:
+  Message: "EXCINTDU holds a value not among the published terms of an extensible\
+    \ codelist (EXINTPU); check it is an intended sponsor extension."
+Source:
+  Class: "Interventions"
+  Domain: "EX"
+  Variable: "EXCINTDU"
+  Plain_Text: "A populated EXCINTDU bound to an extensible codelist (EXINTPU) is a\
+    \ term of it, or a value the study adds to it as needed (a value the codelist\
+    \ represents nowhere)."
+  Severity: "Info"
+  Rationale: "The INFO twin of COREJ-CDASH-0644 (EXCINTDU holds a term of the CDISC\
+    \ UNIT codelist, subset EXINTPU). EXINTPU is extensible: a study may add values\
+    \ not already represented in the list (the extensibility quote), and those additions\
+    \ are study metadata no collected field carries (Q360), so a value the codelist\
+    \ represents nowhere is either a lawful extension or an error, which no record\
+    \ decides; it is reported for review, not judged. A value represented as a synonym\
+    \ or an NCI preferred term is COREJ-CDASH-0644's finding, and a value outside\
+    \ a non-extensible codelist too: this rule reads the field's extensibility from\
+    \ the CT the run binds (flag first) and is silent there. The terms come from the\
+    \ CT the run binds; where that CT lacks the codelist the rule is skipped."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6042"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6042"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6042"
+        Version: "1"
+      Version: "1.0"

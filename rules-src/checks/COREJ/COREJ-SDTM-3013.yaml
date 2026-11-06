@@ -5,7 +5,7 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise an error when RPSTRESC is empty or absent on a RP record whose\
-  \ RPSTRESN is populated or whose RPDRVFL is 'Y'."
+  \ RPDRVFL is 'Y'."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -14,35 +14,33 @@ Scope:
 Requirements:
   Variables:
     All:
-    - "RPSTRESN"
+    - "RPDRVFL:C"
 Check:
   expression: >-
-    empty(RPSTRESC) and (not empty(RPSTRESN) or RPDRVFL == "Y")
+    empty(RPSTRESC) and RPDRVFL == "Y"
 Outcome:
-  Message: "RPSTRESC is empty although RPSTRESN holds a result or the record is derived\
-    \ (RPDRVFL = 'Y'); RPSTRESN is copied in numeric format from RPSTRESC, and a derived\
+  Message: "RPSTRESC is empty although the record is derived (RPDRVFL = 'Y'); a derived\
     \ record carries its derived value in RPSTRESC."
   Message_Folded: "RPSTRESC absent or not populated in any record of the dataset,\
     \ and at least one record meets the rest of the condition: RPSTRESC is empty although\
-    \ RPSTRESN holds a result or the record is derived (RPDRVFL = 'Y'); RPSTRESN is\
-    \ copied in numeric format from RPSTRESC, and a derived record carries its derived\
+    \ the record is derived (RPDRVFL = 'Y'); a derived record carries its derived\
     \ value in RPSTRESC."
 Source:
   Class: "Findings"
   Domain: "RP"
   Variable: "RPSTRESC"
-  Plain_Text: "Where RPSTRESN is populated, or RPDRVFL = \"Y\", RPSTRESC is populated."
+  Plain_Text: "Where RPDRVFL = \"Y\", RPSTRESC is populated."
   Severity: "Error"
-  Rationale: "The cells name RPSTRESC as the source of RPSTRESN and as the home of\
-    \ a derived value; a record with either and no RPSTRESC has lost the result every\
-    \ non-numeric consumer reads. The per-domain shape of EG COREJ-SDTM-0845 without\
-    \ its RPORRES trigger, which the general COREJ-SDTM-1532 already carries for RP\
-    \ (Findings, RP not excluded): one finding per record, never two. The converse\
-    \ is not authored: a character result populates RPSTRESC with RPSTRESN empty.\
-    \ Roles: RPSTRESC the SUBJECT, read ungated with Message folded (2-1; Core Exp);\
-    \ RPSTRESN the TRIGGER, gated; RPDRVFL an exemption-free TRIGGER read ungated\
-    \ (an absent RPDRVFL reads empty, never \"Y\": no derived record; the EG 0845\
-    \ J-b form)."
+  Rationale: "The RPDRVFL cell names RPSTRESC as the home of a derived record's value;\
+    \ a derived record with no RPSTRESC has lost the value it was derived for. §4.5.1.1\
+    \ states no --STRESC obligation for a derived record, so the general COREJ-SDTM-1532\
+    \ does not carry this arm and this entry is its one report in RP. The --STRESN\
+    \ arm this entry carried until 2026-11-06 is COREJ-SDTM-1532's (§4.5.1.1's --STRESN\
+    \ sentence; RP is Findings and not excluded there), so it is not repeated here:\
+    \ one finding per record, never two. Roles: RPSTRESC the SUBJECT, read ungated\
+    \ with Message folded (2-1; Core Exp); RPDRVFL the TRIGGER, read by a positive\
+    \ leaf of the top-level conjunction and gated (R-4.11; an absent RPDRVFL flags\
+    \ no derived record)."
 Standards:
 - Organization: "COREJ"
   Standards:

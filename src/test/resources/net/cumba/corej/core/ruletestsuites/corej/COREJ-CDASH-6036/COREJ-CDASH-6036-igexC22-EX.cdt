@@ -1,0 +1,32 @@
+#!RuleTest
+#test COREJ-CDASH-6036 expect=skipped domain=EX
+#note "IG-example stamp: scenarios/cdash-bases/EX-CDASHIG-2.2.body (sha256 3f76ea51ccb8) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/cdash-bases/EX-CDASHIG-2.2.overrides.tsv): Q-E9-1 lane Q 2026-11-06: Requirements not met by the base: EXROUTE absent (the field is not on the base's example CRF)
+#expect-skip-reason "Requirements"
+# CDASHIG 2.2 §8.1.3 pp. 73-79 (EX), built by lane A-03 2026-11-03: the HR fields of EX at 2.2 (STUDYID, SITEID, SUBJID, EXSTDAT) plus every field the EX-scoped rules read, in the IG order. The example CRFs print CRF metadata only, so every value is synthetic (Q119 (a)): subject 001 answers EXYN Y and has two dose records (the second adjusted for an adverse event and interrupted for 2 hours); subject 002 answers EXYN N. Yes/No values are NY submission values. P9 2026-11-05: EXFAST, EXTRTCMP appended (fields the CT rules read; a synthetic term of the codelist on the records whose topic field is populated).
+#library-ref standard=cdashig version=2-2 ct=cdashct-2025-03-28 ct=sdtmct-2025-03-28
+#runLevel Info
+dataset EX
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col EXYN type=Char
+col EXCAT type=Char
+col EXSCAT type=Char
+col EXTRT type=Char
+col EXSTDAT type=Char
+col EXDSTXT type=Char
+col EXDOSU type=Char
+col EXDOSADJ type=Char
+col EXADJ type=Char
+col EXITRPYN type=Char
+col EXCINTD type=Char
+col EXCINTDU type=Char
+col EXFAST type=Char
+col EXTRTCMP type=Char
+---
+CDASH01 | 01 | 001 | Y |  |  |  |  |  |  |  |  |  |  | |  |
+CDASH01 | 01 | 001 |  | STUDY DRUG | CAPSULE | DRUG A | 15-JAN-2020 | 200 | mg | N |  | N |  | | N | N
+CDASH01 | 01 | 001 |  | STUDY DRUG | CAPSULE | DRUG A | 16-JAN-2020 | 100 | mg | Y | ADVERSE EVENT | Y | 2 | HOURS | N | N
+CDASH01 | 01 | 002 | N |  |  |  |  |  |  |  |  |  |  | |  |
+---

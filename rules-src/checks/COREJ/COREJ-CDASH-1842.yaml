@@ -1,0 +1,85 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-1842"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EGTEST is populated with a value that is not a term\
+  \ of the EGTEST codelist, where the codelist the run binds is non-extensible; or\
+  \ when it holds a CDISC synonym or NCI preferred term of a term in place of its\
+  \ submission value."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "EG"
+Requirements:
+  Variables:
+    All:
+    - "EGTEST"
+Bindings:
+- name: "$egtest_terms"
+  expression: "codelist_terms(codelists=[\"EGTEST\"], level=\"term\", returntype=\"\
+    value\")"
+Check:
+  expression: >-
+    (var_codelist_extensible("EGTEST", "LIBRARY") == false or EGTEST in
+    var_codelist_term_synonyms("EGTEST", "LIBRARY") or EGTEST in
+    var_codelist_term_pref_terms("EGTEST", "LIBRARY")) and not empty(EGTEST) and EGTEST not in
+    $egtest_terms
+Outcome:
+  Message: "EGTEST is not a term of the CDISC ECG Test Name codelist (EGTEST): a value\
+    \ outside a non-extensible codelist, or a CDISC synonym or NCI preferred term\
+    \ written in place of the submission value; EGTEST uses the CDISC Controlled Terminology\
+    \ for the test."
+Source:
+  Class: "Findings"
+  Domain: "EG"
+  Variable: "EGTEST"
+  Plain_Text: "A populated EGTEST is a term of the CDISC Controlled Terminology codelist\
+    \ for ECG test names (EGTEST); on an extensible codelist, a value the codelist\
+    \ represents as a CDISC synonym or an NCI preferred term of a term is recorded\
+    \ as that term's submission value."
+  Severity: "Error"
+  Rationale: "The EGTEST row names the codelist EGTEST, and its mapping cell asks\
+    \ for CDISC Controlled Terminology for the test; the codelist is published CT,\
+    \ versioned outside the IG, so a literal value list would be a copy of a moving\
+    \ codelist. The test code is not a collected field (it is determined from EGTEST\
+    \ when the SDTM dataset is built), so only the name is read. EGTEST is extensible\
+    \ in the CT editions the store holds, and the check reads the field's extensibility\
+    \ from the CT the run binds (flag first): a value outside the published terms\
+    \ is judged only where the bound codelist is non-extensible. On an extensible\
+    \ codelist a value already represented in the list as a CDISC synonym or an NCI\
+    \ preferred term of a term is not a lawful addition (the extensibility quote:\
+    \ a study adds only values not already represented), so it is an error; a value\
+    \ the codelist represents nowhere may be the study's own addition, study metadata\
+    \ no collected field carries (Q360), and is reported at INFO by COREJ-CDASH-6026.\
+    \ The check reads the terms from the CT the run binds; where that CT lacks the\
+    \ codelist the rule is skipped, never judged against an empty list."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1842"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1842"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1842"
+        Version: "1"
+      Version: "1.0"

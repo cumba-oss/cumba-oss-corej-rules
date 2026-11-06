@@ -4,8 +4,9 @@ Core:
   Id: "COREJ-SDTM-3417"
   Status: "Published"
   Version: "1"
-Description: "Raise a warning when FATESTCD (other than OCCUR) names an Events or\
-  \ Interventions qualifier and FATEST differs from that qualifier's label."
+Description: "Raise a warning when FATESTCD names an Events or Interventions qualifier\
+  \ and FATEST differs from that qualifier's label, neither FATESTCD nor FATEST being\
+  \ the occurrence qualifier's (OCCUR)."
 Severity: "Warning"
 Executability: "Partially Executable - Possible Overreporting"
 Scope:
@@ -19,8 +20,8 @@ Requirements:
     - "FATEST"
 Check:
   expression: >-
-    FATESTCD != "OCCUR" and not empty(model_qualifier_label(FATESTCD)) and FATEST !=
-    model_qualifier_label(FATESTCD)
+    FATESTCD != "OCCUR" and model_qualifier_name(FATEST) != "OCCUR" and not
+    empty(model_qualifier_label(FATESTCD)) and FATEST != model_qualifier_label(FATESTCD)
 Outcome:
   Message: "FATEST is not the label of the Events or Interventions qualifier that\
     \ FATESTCD names; FATESTCD and FATEST should be the same as the variable name\
@@ -32,7 +33,8 @@ Source:
   Plain_Text: "Where FA represents a finding about a part of the event or intervention\
     \ and FATESTCD is the name (without prefix) of an Events or Interventions qualifier\
     \ variable, FATEST is that variable's label; the occurrence test of a pre-specified\
-    \ event (FATESTCD = \"OCCUR\") is not judged."
+    \ event (FATESTCD = \"OCCUR\", or FATEST the label of the occurrence qualifier\
+    \ --OCCUR) is not judged."
   Severity: "Warning"
   Rationale: "The assumption pairs FATESTCD with the qualifier's name and FATEST with\
     \ its label, and §6.4.3, to which it refers, names the qualifier by FATESTCD and\
@@ -44,10 +46,15 @@ Source:
     \ the occurrence of pre-specified events, 3.4 p. 362:33–34: \"All answers to probing\
     \ questions about the occurrence of pre-specified adverse events can be stored\
     \ in the FA domain.\"), so the condition is kept by its one decidable proxy: the\
-    \ occurrence test OCCUR, the form Criterion 3 records take, is excluded. model_qualifier_label(FATESTCD)\
-    \ answers the label of the Events / Interventions qualifier --<FATESTCD>, a MissingValue\
-    \ for a code that names no qualifier or whose two class labels differ (DECOD,\
-    \ LOC, MODIFY), and SKIPs where the library cannot serve the model; the not empty(…\
+    \ occurrence test, the form Criterion 3 records take, is excluded — by one predicate\
+    \ shared with the converse arm COREJ-SDTM-3881, FATESTCD != \"OCCUR\" and model_qualifier_name(FATEST)\
+    \ != \"OCCUR\": a record carrying either occurrence marker (the code OCCUR, or\
+    \ the occurrence qualifier's label in FATEST) cannot be told apart from a Criterion\
+    \ 3 occurrence answer, so neither twin judges it (a missing model_qualifier_name\
+    \ answer leaves the predicate true). model_qualifier_label(FATESTCD) answers the\
+    \ label of the Events / Interventions qualifier --<FATESTCD>, a MissingValue for\
+    \ a code that names no qualifier or whose two class labels differ (DECOD, LOC,\
+    \ MODIFY), and SKIPs where the library cannot serve the model; the not empty(…\
     ) leaf is the existence half (a code that names no qualifier is silent). SDTMIG\
     \ 3.2 states only the name half (\"the name of the variable should be used as\
     \ the value of FATESTCD\", p. 280:39–40), never the label, so no 3.2 leg. Roles:\

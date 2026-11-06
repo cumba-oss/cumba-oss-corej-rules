@@ -1,0 +1,85 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0839"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when CMDOSU is populated with a value that is not a term\
+  \ of the UNIT codelist (CDASH subset CMDOSU), where the codelist the run binds is\
+  \ non-extensible; or when it holds a CDISC synonym or NCI preferred term of a term\
+  \ in place of its submission value."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "CM"
+Requirements:
+  Variables:
+    All:
+    - "CMDOSU"
+Bindings:
+- name: "$cmdosu_terms"
+  expression: "codelist_terms(codelists=[\"UNIT\", \"CMDOSU\"], level=\"term\", returntype=\"\
+    value\")"
+Check:
+  expression: >-
+    (var_codelist_extensible("CMDOSU", "LIBRARY") == false or CMDOSU in
+    var_codelist_term_synonyms("CMDOSU", "LIBRARY") or CMDOSU in
+    var_codelist_term_pref_terms("CMDOSU", "LIBRARY")) and not empty(CMDOSU) and CMDOSU not in
+    $cmdosu_terms
+Outcome:
+  Message: "CMDOSU is not a term of the CDISC Unit codelist (UNIT) (CDASH subset CMDOSU):\
+    \ a value outside a non-extensible codelist, or a CDISC synonym or NCI preferred\
+    \ term written in place of the submission value; CMDOSU uses the CDISC Controlled\
+    \ Terminology its metadata row names."
+Source:
+  Class: "Interventions"
+  Domain: "CM"
+  Variable: "CMDOSU"
+  Plain_Text: "A populated CMDOSU is a term of the CDISC Controlled Terminology codelist\
+    \ bound to it (UNIT) (CDASH subset CMDOSU); on an extensible codelist, a value\
+    \ the codelist represents as a CDISC synonym or an NCI preferred term of a term\
+    \ is recorded as that term's submission value."
+  Severity: "Error"
+  Rationale: "The CMDOSU row names the codelist UNIT and the CDASH subset CMDOSU;\
+    \ the codelist is published CT, versioned outside the IG, and the IG prints no\
+    \ term list for it, so a literal value list would be a copy of a moving codelist.\
+    \ UNIT, CMDOSU are extensible in the CT editions the store holds, and the check\
+    \ reads the field's extensibility from the CT the run binds (flag first): a value\
+    \ outside the published terms is judged only where the bound codelist is non-extensible.\
+    \ On an extensible codelist a value already represented in the list as a CDISC\
+    \ synonym or an NCI preferred term of a term is not a lawful addition (the extensibility\
+    \ quote: a study adds only values not already represented), so it is an error;\
+    \ a value the codelist represents nowhere may be the study's own addition, study\
+    \ metadata no collected field carries (Q360), and is reported at INFO by COREJ-CDASH-6005.\
+    \ The check reads the terms from the CT the run binds; where that CT lacks the\
+    \ codelist the rule is skipped, never judged against an empty list. CMDOSU is\
+    \ a CDASH subset of UNIT, the codelist the metadata cell names, so a term of UNIT\
+    \ outside the subset conforms and is not reported."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0839"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0839"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0839"
+        Version: "1"
+      Version: "1.0"

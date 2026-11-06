@@ -1,0 +1,84 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-2640"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when TREVALID is populated with a value that is not\
+  \ a term of the MEDEVAL codelist, where the codelist the run binds is non-extensible;\
+  \ or when it holds a CDISC synonym or NCI preferred term of a term in place of its\
+  \ submission value."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "TR"
+Requirements:
+  Variables:
+    All:
+    - "TREVALID"
+Bindings:
+- name: "$trevalid_terms"
+  expression: "codelist_terms(codelists=[\"MEDEVAL\"], level=\"term\", returntype=\"\
+    value\")"
+Check:
+  expression: >-
+    (var_codelist_extensible("TREVALID", "LIBRARY") == false or TREVALID in
+    var_codelist_term_synonyms("TREVALID", "LIBRARY") or TREVALID in
+    var_codelist_term_pref_terms("TREVALID", "LIBRARY")) and not empty(TREVALID) and TREVALID not in
+    $trevalid_terms
+Outcome:
+  Message: "TREVALID is not a term of the CDISC Medical Evaluator codelist (MEDEVAL):\
+    \ a value outside a non-extensible codelist, or a CDISC synonym or NCI preferred\
+    \ term written in place of the submission value; TREVALID uses the CDISC Controlled\
+    \ Terminology its metadata row names."
+Source:
+  Class: "Findings"
+  Domain: "TR"
+  Variable: "TREVALID"
+  Plain_Text: "A populated TREVALID is a term of the CDISC Controlled Terminology\
+    \ codelist bound to it (MEDEVAL); on an extensible codelist, a value the codelist\
+    \ represents as a CDISC synonym or an NCI preferred term of a term is recorded\
+    \ as that term's submission value."
+  Severity: "Warning"
+  Rationale: "The TREVALID row names the codelist MEDEVAL; the codelist is published\
+    \ CT, versioned outside the IG, and the IG prints no term list for it, so a literal\
+    \ value list would be a copy of a moving codelist. MEDEVAL is extensible in the\
+    \ CT editions the store holds, and the check reads the field's extensibility from\
+    \ the CT the run binds (flag first): a value outside the published terms is judged\
+    \ only where the bound codelist is non-extensible. On an extensible codelist a\
+    \ value already represented in the list as a CDISC synonym or an NCI preferred\
+    \ term of a term is not a lawful addition (the extensibility quote: a study adds\
+    \ only values not already represented), so it is an error; a value the codelist\
+    \ represents nowhere may be the study's own addition, study metadata no collected\
+    \ field carries (Q360), and is reported at INFO by COREJ-CDASH-6143. The check\
+    \ reads the terms from the CT the run binds; where that CT lacks the codelist\
+    \ the rule is skipped, never judged against an empty list."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2640"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2640"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2640"
+        Version: "1"
+      Version: "1.0"

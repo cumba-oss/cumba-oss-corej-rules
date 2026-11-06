@@ -1,0 +1,30 @@
+#!RuleTest
+#test COREJ-CDASH-1427 expect=skipped domain=MB
+#note "IG-example stamp: scenarios/cdash-bases/MB-CDASHIG-2.2.body (sha256 9d58aa7af487) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/cdash-bases/MB-CDASHIG-2.2.overrides.tsv): Q-E9-1 lane Q 2026-11-06: MB is a scenario-only domain at CDASHIG 2.2; the base declares no CDASH scenario and carries no scenario's whole distinguishing set, so it is placed in none, the field table is not read and the rule (a LIBRARY field read, the extensibility flag first) is skipped (C-8b, DS-D14)
+#expect-skip-reason "publishes no domain-level field table"
+# CDASHIG 2.2 §8.3.7 pp. 252-264 (MB - Microbiology Specimen), built by lane A-07 2026-11-03: the Local Processing scenario field set, its HR fields (STUDYID, SITEID, SUBJID, MBTEST, MBORRES) plus every field the MB-scoped rules read, in the scenario order. The example CRFs print CRF metadata and permissible values only, so the records are synthetic (Q119 (a)): subject 001 has two cultures at two visits (an organism identified in sputum, no growth in a throat swab), subject 002 answered MBPERF N and has no result, subject 003 has an identification with a partial collection date. MBCAT, the MBSPEC and MBMETHOD values and the NO GROWTH result are the permissible values of MB Example 1 (Acute Respiratory Infection-Pathogen Testing); MBTEST is the test name its mapping prints; organism names, MBSCAT, visits and dates are synthetic. P9 2026-11-05: MBCLSIG appended (fields the CT rules read; a synthetic term of the codelist on the records whose topic field is populated).
+#library-ref standard=cdashig version=2-2 ct=cdashct-2025-03-28 ct=sdtmct-2025-03-28
+#runLevel Info
+dataset MB
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col VISIT type=Char
+col VISDAT type=Char
+col MBPERF type=Char
+col MBDAT type=Char
+col MBCAT type=Char
+col MBSCAT type=Char
+col MBTEST type=Char
+col MBORRES type=Char
+col MBORRESU type=Char
+col MBSPEC type=Char
+col MBMETHOD type=Char
+col MBCLSIG type=Char
+---
+CDASH01 | 01 | 001 | VISIT 1 | 15-JAN-2020 | Y | 15-JAN-2020 | ACUTE RESPIRATORY INFECTION | BACTERIAL PATHOGENS | Microbial Organism Identification | STREPTOCOCCUS PNEUMONIAE |  | Sputum | CULTURE | N
+CDASH01 | 01 | 001 | VISIT 2 | 22-JAN-2020 | Y | 22-JAN-2020 | ACUTE RESPIRATORY INFECTION |  | Microbial Organism Identification | NO GROWTH |  | Throat swab | CULTURE | N
+CDASH01 | 01 | 002 | VISIT 1 | 16-JAN-2020 | N |  | ACUTE RESPIRATORY INFECTION |  | Microbial Organism Identification |  |  |  | | N
+CDASH01 | 01 | 003 | VISIT 1 | 16-JAN-2020 | Y | UN-JAN-2020 | ACUTE RESPIRATORY INFECTION |  | Microbial Organism Identification | HAEMOPHILUS INFLUENZAE |  | Nasal/NP Swab | CULTURE | N
+---

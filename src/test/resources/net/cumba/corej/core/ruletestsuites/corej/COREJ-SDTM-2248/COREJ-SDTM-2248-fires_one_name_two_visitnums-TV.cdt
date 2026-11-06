@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-SDTM-2248 expect=violation domain=TV
+#note "PACK L round R 2026-11-05/06 (O-1015, closed as covered): regression pin, two planned VISITNUM values share one VISIT name (the VISIT -> VISITNUM direction is_unique_relationship already judges); TVSTRL carried as Req; pin derived before the run (lane C), landed by lane F"
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 2
+dataset TV class="TRIAL DESIGN" label="Trial Visits"
+col STUDYID type=Char
+col DOMAIN type=Char
+col VISITNUM type=Num
+col VISIT type=Char
+col ARMCD type=Char
+col TVSTRL type=Char
+---
+S1 | TV | 1 | SCREENING | A | START OF SCREENING
+S1 | TV | 3 | WEEK 2 | A | START OF WEEK 2
+S1 | TV | 4 | WEEK 2 | A | START OF WEEK 2 SECOND DOSE
+---

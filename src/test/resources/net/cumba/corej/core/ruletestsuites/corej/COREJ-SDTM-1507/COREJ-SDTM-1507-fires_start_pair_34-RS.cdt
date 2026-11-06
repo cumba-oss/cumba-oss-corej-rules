@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SDTM-1507 expect=violation domain=RS
+#note "PACK L round R lane F 2026-11-06 (O-1020 (a)): the start arm; row 2 has RSSTRTPT without RSSTTPT, row 3 RSSTTPT without RSSTRTPT; the end pair agrees on every row; pin derived from the Check before the run"
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=3
+dataset RS class="FINDINGS" label="Disease Response and Clin Classification"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RSSEQ type=Num
+col RSTESTCD type=Char
+col RSSTRTPT type=Char
+col RSSTTPT type=Char
+col RSENRTPT type=Char
+col RSENTPT type=Char
+---
+S1 | RS | S1-01 | 1 | OVRLRESP | BEFORE | SCREENING | ONGOING | END OF STUDY
+S1 | RS | S1-01 | 2 | OVRLRESP | AFTER |  |  | 
+S1 | RS | S1-01 | 3 | OVRLRESP |  | SCREENING |  | 
+S1 | RS | S1-01 | 4 | OVRLRESP |  |  |  | 
+---

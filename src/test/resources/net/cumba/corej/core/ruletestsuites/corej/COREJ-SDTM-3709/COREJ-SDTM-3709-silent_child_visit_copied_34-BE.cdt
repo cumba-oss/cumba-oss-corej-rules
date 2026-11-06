@@ -1,0 +1,31 @@
+#!RuleTest
+#test COREJ-SDTM-3709 expect=noViolation domain=BE
+#note "E 2026-11-06 (PACK L rule round R, E10-R1): the derived specimen A-1 carries its parent A's VISIT; a second originally collected specimen B carries a larger one. Separates the parent key from the subject-wide key: a read degraded to the subject would compare A-1 with B's value and fire. Pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 0
+dataset BE class="EVENTS" label="Biospecimen Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col BESEQ type=Num
+col BEREFID type=Char
+col BETERM type=Char
+col VISIT type=Char
+---
+S1 | BE | S1-01 | 1 | A | Collecting | BASELINE
+S1 | BE | S1-01 | 2 | A-1 | Aliquoting | BASELINE
+S1 | BE | S1-01 | 3 | B | Collecting | WEEK 4
+---
+dataset RELSPEC label="Related Specimens"
+col STUDYID type=Char
+col USUBJID type=Char
+col REFID type=Char
+col SPEC type=Char
+col PARENT type=Char
+col LEVEL type=Num
+---
+S1 | S1-01 | A | TISSUE |  | 1
+S1 | S1-01 | A-1 | TISSUE | A | 2
+S1 | S1-01 | B | TISSUE |  | 1
+---

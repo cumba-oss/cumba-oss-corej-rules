@@ -1,0 +1,31 @@
+#!RuleTest
+#test COREJ-SDTM-3710 expect=noViolation domain=BE
+#note "E 2026-11-06 (PACK L rule round R, E10-R1): a cascade A -> A-1 -> A-1-1; A-1-1's VISITDY differs from its parent A-1's, but A-1 is not the originally collected specimen, so A-1-1 is not judged (silent by design: Assumption 6c names the originally collected specimen, which one read does not reach from the third generation); A-1 equals its root A. Pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 0
+dataset BE class="EVENTS" label="Biospecimen Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col BESEQ type=Num
+col BEREFID type=Char
+col BETERM type=Char
+col VISITDY type=Num
+---
+S1 | BE | S1-01 | 1 | A | Collecting | 1
+S1 | BE | S1-01 | 2 | A-1 | Aliquoting | 1
+S1 | BE | S1-01 | 3 | A-1-1 | Aliquoting | 15
+---
+dataset RELSPEC label="Related Specimens"
+col STUDYID type=Char
+col USUBJID type=Char
+col REFID type=Char
+col SPEC type=Char
+col PARENT type=Char
+col LEVEL type=Num
+---
+S1 | S1-01 | A | TISSUE |  | 1
+S1 | S1-01 | A-1 | TISSUE | A | 2
+S1 | S1-01 | A-1-1 | TISSUE | A-1 | 3
+---

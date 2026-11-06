@@ -1,0 +1,33 @@
+#!RuleTest
+#test COREJ-CDASH-6157 expect=skipped domain=UR
+#note "IG-example stamp: scenarios/cdash-bases/UR-CDASHIG-2.3.body (sha256 4dd2eeda56f4) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/cdash-bases/UR-CDASHIG-2.3.overrides.tsv): Q-E9-1 lane Q 2026-11-06: Requirements not met by the base: URDIR absent (the field is not on the base's example CRF)
+#expect-skip-reason "Requirements"
+# CDASHIG 2.3 §8.3.25 pp. 477-486 (UR - Urinary System Findings), built by lane A-15 2026-11-03: the domain field list, its HR fields (STUDYID, SITEID, SUBJID, URTEST, URORRES) plus every field the UR-scoped rules read, in the version order. The example CRFs print CRF metadata and permissible values only, so the records are synthetic (Q119 (a)): subject 001 has a renal blood flow with its unit (the test of UR Example 1, Urinary System Assessment) and an abnormal renal ultrasound with its description, subject 002 answered URPERF N and has no result, subject 003 has a renal ultrasound recorded as OTHER with its specification. Categories, results, the unit, the ultrasound test, visits and dates are synthetic. P9 2026-11-05: URACPTFL, URCLSIG appended (fields the CT rules read; a synthetic term of the codelist on the records whose topic field is populated).
+#library-ref standard=cdashig version=2-3 ct=cdashct-2025-03-28 ct=sdtmct-2025-03-28
+#runLevel Info
+dataset UR
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col VISIT type=Char
+col VISDAT type=Char
+col URPERF type=Char
+col URDAT type=Char
+col URTEST type=Char
+col URCAT type=Char
+col URSCAT type=Char
+col URORRES type=Char
+col URORRESU type=Char
+col URRES type=Char
+col URDESC type=Char
+col URRESOTH type=Char
+col URSTAT type=Char
+col URACPTFL type=Char
+col URCLSIG type=Char
+---
+CDASH01 | 01 | 001 | VISIT 1 | 15-JAN-2020 | Y | 15-JAN-2020 | Renal Blood Flow | RENAL FUNCTION | RENAL HEMODYNAMICS | 650 | mL/min |  |  |  | | N | N
+CDASH01 | 01 | 001 | VISIT 1 | 15-JAN-2020 | Y | 15-JAN-2020 | Renal Ultrasound | RENAL IMAGING |  |  |  | ABNORMAL | HYDRONEPHROSIS |  | | N | N
+CDASH01 | 01 | 002 | VISIT 1 | 16-JAN-2020 | N |  | Renal Blood Flow | RENAL FUNCTION |  |  |  |  |  |  | | N | N
+CDASH01 | 01 | 003 | VISIT 1 | 16-JAN-2020 | Y | 16-JAN-2020 | Renal Ultrasound | RENAL IMAGING |  |  |  | OTHER |  | RENAL CYST | | N | N
+---

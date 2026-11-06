@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-CDASH-3085 expect=violation domain=CE
+#note "Q-E9-1 lane Q 2026-11-06: CDASHIG 2.2 leg on the metadata store, bound CT cdashct and sdtmct 2025-03-28; field row binds PORTOT, extensible; pin derived from the Check, the field table and the CT before the run: 'ALL' is a term; 'Whole' is a synonym or NCI preferred term, not a submission value; 'ZZ NOT A TERM' is represented nowhere; an empty value is not judged"
+#library-ref standard=cdashig version=2-2 ct=cdashct-2025-03-28 ct=sdtmct-2025-03-28
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset CE
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col CEPORTOT type=Char
+---
+S1 | 01 | 001 | ALL
+S1 | 01 | 002 | Whole
+S1 | 01 | 003 | ZZ NOT A TERM
+S1 | 01 | 004 |
+---

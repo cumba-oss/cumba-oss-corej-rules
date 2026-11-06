@@ -1,0 +1,28 @@
+#!RuleTest
+#test COREJ-SDTM-3709 expect=noViolation domain=BE
+#note "E 2026-11-06 (PACK L rule round R, E10-R1): A-1 has no RELSPEC record, so its parent is unknown and the inner join judges nothing for it, whatever its VISIT. Pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 0
+dataset BE class="EVENTS" label="Biospecimen Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col BESEQ type=Num
+col BEREFID type=Char
+col BETERM type=Char
+col VISIT type=Char
+---
+S1 | BE | S1-01 | 1 | A | Collecting | BASELINE
+S1 | BE | S1-01 | 2 | A-1 | Aliquoting | WEEK 2
+---
+dataset RELSPEC label="Related Specimens"
+col STUDYID type=Char
+col USUBJID type=Char
+col REFID type=Char
+col SPEC type=Char
+col PARENT type=Char
+col LEVEL type=Num
+---
+S1 | S1-01 | A | TISSUE |  | 1
+---

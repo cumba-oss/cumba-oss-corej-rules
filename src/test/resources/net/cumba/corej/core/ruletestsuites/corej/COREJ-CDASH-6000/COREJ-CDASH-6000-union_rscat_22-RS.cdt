@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-CDASH-6000 expect=violation domain=RS
+#note "E12-R1 / E13-R1 lane Q 2026-11-06: CDASHIG 2.2 leg on the metadata store, bound CT cdashct-2025-03-28 + sdtmct-2025-03-28; pin derived from the Check, the field table and the CT before the run: RSCAT binds CCCAT + ONCRSCAT (both extensible) and is judged against their union (G-515 closed): row 1 RECIST 1.0 a term of the second codelist, row 2 AIMS a term of the first only, both represented; row 3 represented nowhere (the twin's); row 4 AJCC1 a synonym or NCI preferred term, not a submission value; row 5 empty"
+#runLevel Info
+#library-ref standard=cdashig version=2-2 ct=cdashct-2025-03-28 ct=sdtmct-2025-03-28
+#expectViolationCount 1
+#expectViolationAt row=3
+dataset RS
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col RSCAT type=Char
+---
+S1 | 01 | 001 | RECIST 1.0
+S1 | 01 | 002 | AIMS
+S1 | 01 | 003 | ZZ SPONSOR CATEGORY
+S1 | 01 | 004 | AJCC1
+S1 | 01 | 005 |
+---

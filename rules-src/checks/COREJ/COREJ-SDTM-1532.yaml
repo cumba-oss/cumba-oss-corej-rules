@@ -4,7 +4,8 @@ Core:
   Id: "COREJ-SDTM-1532"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when --ORRES is populated and --STRESC is empty or absent."
+Description: "Raise an error when --ORRES or --STRESN is populated and --STRESC is\
+  \ empty or absent."
 Executability: "Fully Executable"
 Scope:
   Classes:
@@ -18,32 +19,42 @@ Scope:
     - "VS"
 Requirements:
   Variables:
-    All:
+    Any:
     - "--ORRES"
+    - "--STRESN"
 Check:
   expression: >-
-    not empty(--ORRES) and empty(--STRESC)
+    (not empty(--ORRES) or not empty(--STRESN)) and empty(--STRESC)
 Outcome:
-  Message: "--ORRES is populated but --STRESC is empty; when --ORRES is populated,\
-    \ --STRESC must also be populated, whether the result is character or numeric."
+  Message: "--ORRES or --STRESN is populated but --STRESC is empty; when --ORRES is\
+    \ populated, --STRESC must also be populated, and --STRESN is written from the\
+    \ numeric values of --STRESC."
   Message_Folded: "--STRESC absent or not populated in any record of the dataset,\
-    \ and at least one record meets the rest of the condition: --ORRES is populated\
-    \ but --STRESC is empty; when --ORRES is populated, --STRESC must also be populated,\
-    \ whether the result is character or numeric."
+    \ and at least one record meets the rest of the condition: --ORRES or --STRESN\
+    \ is populated but --STRESC is empty; when --ORRES is populated, --STRESC must\
+    \ also be populated, and --STRESN is written from the numeric values of --STRESC."
 Source:
   Class: "FINDINGS"
   Domain: "ALL except EG, LB, PE, VS"
   Variable: "--STRESC"
-  Plain_Text: "A Findings record with a result in --ORRES carries the standardized\
-    \ result in --STRESC."
+  Plain_Text: "A Findings record with a result in --ORRES or a numeric standardized\
+    \ result in --STRESN carries the standardized result in --STRESC."
   Severity: "Error"
-  Rationale: "Stated outright for every Findings domain. The source's second trigger,\
-    \ a derived record (--DRVFL = \"Y\") without --STRESC, is not taken: §4.5.1.1\
-    \ exempts a derived record from --ORRES but states no --STRESC obligation for\
-    \ it. The per-domain instances COREJ-SDTM-0845, COREJ-SDTM-0714, COREJ-SDTM-0799\
+  Rationale: "Stated outright for every Findings domain: the first sentence makes\
+    \ --STRESC the companion of every --ORRES result, the second makes --STRESN a\
+    \ step taken from --STRESC's numeric values, so a populated --STRESN beside an\
+    \ empty --STRESC has lost the value it was written from (a derived record with\
+    \ no --ORRES included). The source's second trigger, a derived record (--DRVFL\
+    \ = \"Y\") without --STRESC, is not taken: §4.5.1.1 exempts a derived record from\
+    \ --ORRES but states no --STRESC obligation for it; the per-domain QS COREJ-SDTM-2953\
+    \ and RP COREJ-SDTM-3013 keep that arm from their own --DRVFL cells. The per-domain\
+    \ instances COREJ-SDTM-0845, COREJ-SDTM-0714, COREJ-SDTM-0659, COREJ-SDTM-0799\
     \ keep their own rules and are related, not retired (each states the constraint\
-    \ for its domain with its own cell); their domains are excluded here. Roles: --STRESC\
-    \ the SUBJECT, 2-1, ungated with Message folded; --ORRES a TRIGGER (2-2)."
+    \ for its domain with its own cell); their domains are excluded here. The per-domain\
+    \ --STRESN instances FT COREJ-SDTM-2967, SC 2981, SR 2993 and UR 3003 stated exactly\
+    \ this arm in domains this entry reaches, and are withdrawn (Q510). Roles: --STRESC\
+    \ the SUBJECT, 2-1, ungated with Message folded; --ORRES and --STRESN TRIGGERS,\
+    \ alternatives read positively and gated as one Any group (2-2; VS 0659's shape)."
 Standards:
 - Organization: "COREJ"
   Standards:

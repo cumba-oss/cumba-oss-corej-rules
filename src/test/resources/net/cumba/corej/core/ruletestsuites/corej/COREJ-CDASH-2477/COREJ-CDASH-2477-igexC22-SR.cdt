@@ -1,0 +1,32 @@
+#!RuleTest
+#test COREJ-CDASH-2477 expect=skipped domain=SR
+#note "IG-example stamp: scenarios/cdash-bases/SR-CDASHIG-2.2.body (sha256 58e0aedd7ca1) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/cdash-bases/SR-CDASHIG-2.2.overrides.tsv): Q-E9-1 lane Q 2026-11-06: Requirements not met by the base: SRNRIND absent (the field is not on the base's example CRF)
+#expect-skip-reason "Requirements"
+# CDASHIG 2.2 §8.4.2 pp. 397-409 (SR - Skin Response), built by lane A-13 2026-11-03: the SR field list of the version, its HR fields (STUDYID, SITEID, SUBJID, SROBJ, SRTEST, SRORRES) plus every field the SR-scoped rules read, in the version order. The example CRFs print CRF metadata and permissible values only, so the records are synthetic (Q119 (a)): subject 001 has a measured induration two days after the tuberculin injection, subject 002 answered SRPERF N and has no result, subject 003 has no induration. SROBJ, SRLOC, SRLAT, SRTEST, SREVAL and SRORRESU are the permissible or pre-populated values of SR Example 1 (Skin Test); categories, results, visits and dates are synthetic. P9 2026-11-05: SRCLSIG appended (fields the CT rules read; a synthetic term of the codelist on the records whose topic field is populated).
+#library-ref standard=cdashig version=2-2 ct=cdashct-2025-03-28 ct=sdtmct-2025-03-28
+#runLevel Info
+dataset SR
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col VISIT type=Char
+col VISDAT type=Char
+col SRPERF type=Char
+col SRCAT type=Char
+col SRSCAT type=Char
+col SROBJ type=Char
+col SRRFTDAT type=Char
+col SRLOC type=Char
+col SRLAT type=Char
+col SRTEST type=Char
+col SRDAT type=Char
+col SREVAL type=Char
+col SRORRES type=Char
+col SRORRESU type=Char
+col SRCLSIG type=Char
+---
+CDASH01 | 01 | 001 | DAY 3 | 15-JAN-2020 | Y | TUBERCULOSIS SKIN TEST | MANTOUX | PURIFIED PROTEIN DERIVATIVE [PPD] INJECTION | 13-JAN-2020 | ARM | LEFT | Induration Longest Diameter | 15-JAN-2020 | INVESTIGATOR | 12 | mm | N
+CDASH01 | 01 | 002 | DAY 3 | 16-JAN-2020 | N | TUBERCULOSIS SKIN TEST |  | PURIFIED PROTEIN DERIVATIVE [PPD] INJECTION | 14-JAN-2020 |  |  | Induration Longest Diameter |  |  |  | | N
+CDASH01 | 01 | 003 | DAY 3 | 16-JAN-2020 | Y | TUBERCULOSIS SKIN TEST |  | PURIFIED PROTEIN DERIVATIVE [PPD] INJECTION | 14-JAN-2020 | ARM | RIGHT | Induration Longest Diameter | 16-JAN-2020 | INVESTIGATOR | 0 | mm | N
+---

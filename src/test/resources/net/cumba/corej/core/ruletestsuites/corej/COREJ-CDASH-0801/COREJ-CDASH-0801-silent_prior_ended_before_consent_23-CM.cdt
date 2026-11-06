@@ -1,0 +1,30 @@
+#!RuleTest
+#test COREJ-CDASH-0801 expect=noViolation domain=CM
+#note "PACK L round R lane F 2026-11-06 (E9b-R1, Q511: the study start is DM RFICDAT): the stopped prior medications ended before the consent date 15-JAN-2020 (UN-DEC-2019, 14-JAN-2020) or within its month only partly (UN-JAN-2020) (CDASHIG 2.3 leg); pin derived from the Check before the run"
+#runLevel Info
+#library standard=cdashig version=2-3
+#expectViolationCount 0
+dataset CM
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col CMYN type=Char
+col CMTRT type=Char
+col CMOCCUR type=Char
+col CMPRIOR type=Char
+col CMONGO type=Char
+col CMENDAT type=Char
+---
+S1 | 01 | 001 | N |  |  |  |  | 
+S1 | 01 | 001 |  | METFORMIN |  | Y |  | UN-DEC-2019
+S1 | 01 | 001 |  | ASPIRIN |  | Y |  | 14-JAN-2020
+S1 | 01 | 001 |  | IBUPROFEN |  | Y |  | UN-JAN-2020
+---
+dataset DM
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col RFICDAT type=Char
+---
+S1 | 01 | 001 | 15-JAN-2020
+---
