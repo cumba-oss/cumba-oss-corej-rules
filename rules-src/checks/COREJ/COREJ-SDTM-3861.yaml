@@ -1,0 +1,62 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3861"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a supplemental qualifier --CLSIG is linked to a\
+  \ Findings record whose --ORRES and --STRESC are both empty or absent."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+Requirements:
+  Variables:
+    All:
+    - "--CLSIG"
+Check:
+  expression: >-
+    not empty(--CLSIG) and empty(--ORRES) and empty(--STRESC)
+Outcome:
+  Message: "A supplemental qualifier --CLSIG is linked to a record with no result\
+    \ (--ORRES and --STRESC are empty); a --CLSIG record in SUPP-- is linked to the\
+    \ record that contains the overall interpretation or a particular result."
+  Message_Folded: "--ORRES and --STRESC absent or not populated in any record of the\
+    \ dataset, and at least one record meets the rest of the condition: A supplemental\
+    \ qualifier --CLSIG is linked to a record with no result (--ORRES and --STRESC\
+    \ are empty); a --CLSIG record in SUPP-- is linked to the record that contains\
+    \ the overall interpretation or a particular result."
+Source:
+  Class: "FINDINGS"
+  Domain: "ALL"
+  Variable: "--CLSIG (SUPP-- QNAM), --ORRES, --STRESC"
+  Plain_Text: "A SUPP-- record with QNAM = --CLSIG is linked to the record that contains\
+    \ the overall interpretation or a particular result — a parent record whose --ORRES\
+    \ or --STRESC is populated."
+  Severity: "Warning"
+  Rationale: "At SDTMIG 3.3 clinical significance is a supplemental qualifier, and\
+    \ §4.5.5 places it on the record that holds the interpretation or a result; a\
+    \ --CLSIG record linked to a parent with no result assesses nothing. The engine\
+    \ form is the SUPP merge: the rule is evaluated on the parent Findings dataset,\
+    \ where a --CLSIG the dataset does not carry resolves to the record's SUPP-- qualifier\
+    \ of that QNAM through the IG's key (STUDYID, RDOMAIN, USUBJID, IDVAR / IDVARVAL;\
+    \ CORE-RULES-SPECIFICATION §Supp_Merge). So each SUPP-- --CLSIG record is judged\
+    \ against the one parent record it qualifies, and the finding is reported on that\
+    \ parent record. A SUPP-- record that qualifies no parent record is COREJ-SDTM-2130's.\
+    \ Only the \"linked record carries a result\" arm is authored. As 2279, the derived-record\
+    \ guard: a record carrying its result in --STRESC with --ORRES empty is never\
+    \ reported. Roles: --CLSIG a TRIGGER read by a positive leaf (2-2, Requirements);\
+    \ --ORRES and --STRESC the SUBJECTS, 2-1, read ungated with Message folded."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3861"
+        Version: "1"
+      Version: "1.0"

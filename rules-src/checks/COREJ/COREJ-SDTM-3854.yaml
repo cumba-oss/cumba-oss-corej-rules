@@ -1,0 +1,68 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3854"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when DM populates SETCD and the submission has no TX\
+  \ dataset (one finding per dataset)."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "SETCD"
+Bindings:
+- name: "$n_setcd"
+  expression: "record_count(filter=(not empty(SETCD)))"
+Check:
+  expression: >-
+    not ds_exists("TX") and $n_setcd > 0
+Outcome:
+  Message: "SETCD is populated but the submission has no TX dataset; the use of SETCD\
+    \ requires the Trial Sets domain, so TX must be submitted wherever SETCD is populated."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "SETCD"
+  Plain_Text: "A submission whose DM populates SETCD includes the Trial Sets dataset\
+    \ (TX)."
+  Severity: "Error"
+  Rationale: "The SETCD sentence of the same §2.7 paragraph as COREJ-SDTM-3853 (A6-R16):\
+    \ SETCD is on the list of variables not evaluated for human clinical trials, and\
+    \ where it is used, its set codes are defined by the Trial Sets domain, so a DM\
+    \ that populates SETCD without TX codes sets nothing defines. No shipped rule\
+    \ of any family reads SETCD against TX under SDTMIG (CDISC-CG0149, FDA-SD1259,\
+    \ PMDA-SD1259 test its length; FDA-SD1074 reports the variable's presence). Reported\
+    \ once per dataset; a SETCD column with no value is silent. Roles: SETCD the TRIGGER,\
+    \ gated; the absence of TX is the finding."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3854"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3854"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3854"
+        Version: "1"
+      Version: "1.0"

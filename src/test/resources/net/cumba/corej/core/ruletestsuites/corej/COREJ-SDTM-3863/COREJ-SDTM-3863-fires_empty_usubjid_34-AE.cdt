@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-SDTM-3863 expect=violation domain=AE
+#note "PACK L round R lane A2 (O-964): SDTMIG 3.4 AE Req = STUDYID DOMAIN USUBJID AESEQ AETERM AEDECOD. Row 1 USUBJID empty -> fires; row 2 AETERM and AEDECOD empty -> silent here (COREJ-SDTM-0104 / 0105 report them, excluded); AESEV (Perm) empty on both rows -> not read. Pin derived from the Check and the 3.4 Core column before the run (one finding, row 1)."
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset AE class="EVENTS" label="Adverse Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEDECOD type=Char
+col AESEV type=Char
+---
+S1 | AE |  | 1 | HEADACHE | Headache | 
+S1 | AE | S1-002 | 1 |  |  | 

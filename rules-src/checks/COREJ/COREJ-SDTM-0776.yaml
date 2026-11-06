@@ -35,7 +35,8 @@ Check:
   expression: >-
     not empty(EPOCH) and is_complete_date_part(LBDTC) and not empty(SE.SESTDTC) and not
     empty(SE.SEENDTC) and date(LBDTC) > date(SE.SESTDTC) and date(LBDTC) < date(SE.SEENDTC) and
-    (empty(LBENDTC) or date(LBENDTC) < date(SE.SEENDTC)) and EPOCH != SE.EPOCH
+    (empty(LBENDTC) or date(LBENDTC) < date(SE.SEENDTC)) and not empty(SE.EPOCH) and EPOCH !=
+    SE.EPOCH
 Outcome:
   Message: "EPOCH differs from the EPOCH of the subject's element in SE whose dates\
     \ contain LBDTC; EPOCH is the epoch associated with the start date/time of the\
@@ -76,7 +77,10 @@ Source:
     \ value: an LBDTC with an hour and no minutes (2020-01-01T10) has a complete date\
     \ and is placed exactly by the comparison, and is_complete_date would skip it\
     \ — the gap found in the study-day rules. Skips without SE (S3). SDTMIG 3.2 gets\
-    \ no item: its LB table has no EPOCH row. Roles: EPOCH a TRIGGER and OPERAND,\
+    \ no item: its LB table has no EPOCH row. An element whose EPOCH is empty is not\
+    \ compared: SE's EPOCH is Perm and the sponsor decides what value, if any, an\
+    \ unplanned element carries, so a populated EPOCH beside an empty one is no finding\
+    \ (D34 #5-2; the guard of COREJ-SDTM-3285). Roles: EPOCH a TRIGGER and OPERAND,\
     \ gated; LBDTC a TRIGGER read by positive leaves, gated; the SE columns OPERANDs,\
     \ gated; LBENDTC the EXEMPTION."
 Standards:

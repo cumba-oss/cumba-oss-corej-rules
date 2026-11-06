@@ -1,0 +1,31 @@
+#!RuleTest
+#test COREJ-SDTM-3862 expect=violation domain=AE
+#note "PACK L round R lane A2 (O-963): SDTMIG 3.4, AELOC (Record Qualifier in the SDTMIG 3.4 AE table). Row 1 AELOC MULTIPLE, S1-001 has SUPPAE records -> silent; row 2 AELOC MULTIPLE, S1-002 has none -> fires; row 3 AELOC a single location -> silent. Pin derived before the run (one finding, row 2)."
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset AE class="EVENTS" label="Adverse Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEDECOD type=Char
+col AELOC type=Char
+---
+S1 | AE | S1-001 | 1 | RASH | Rash | MULTIPLE
+S1 | AE | S1-002 | 1 | RASH | Rash | MULTIPLE
+S1 | AE | S1-003 | 1 | RASH | Rash | ARM
+---
+dataset SUPPAE label="Supplemental Qualifiers for AE"
+col STUDYID type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col IDVAR type=Char
+col IDVARVAL type=Char
+col QNAM type=Char
+col QLABEL type=Char
+col QVAL type=Char
+---
+S1 | AE | S1-001 | AESEQ | 1 | AELOC1 | Location of the Reaction 1 | ARM
+S1 | AE | S1-001 | AESEQ | 1 | AELOC2 | Location of the Reaction 2 | FACE

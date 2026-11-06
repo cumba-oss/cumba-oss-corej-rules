@@ -34,7 +34,7 @@ Check:
   expression: >-
     not empty(EPOCH) and is_complete_date_part(MHSTDTC) and not empty(SE.SESTDTC) and not
     empty(SE.SEENDTC) and date(MHSTDTC) > date(SE.SESTDTC) and date(MHSTDTC) < date(SE.SEENDTC) and
-    EPOCH != SE.EPOCH
+    not empty(SE.EPOCH) and EPOCH != SE.EPOCH
 Outcome:
   Message: "EPOCH differs from the EPOCH of the subject's element in SE whose dates\
     \ contain MHSTDTC; EPOCH in MH is the epoch associated with the start date/time\
@@ -54,7 +54,10 @@ Source:
     \ the check fires only when MHSTDTC lies strictly inside an element's range, so\
     \ a pre-study start, a same-day boundary and an element with no end date are never\
     \ judged — under-reporting by design (the candidate's own caveat). SDTMIG 3.2's\
-    \ MH table has no EPOCH row. Skips without SE (S3)."
+    \ MH table has no EPOCH row. Skips without SE (S3). An element whose EPOCH is\
+    \ empty is not compared: SE's EPOCH is Perm and the sponsor decides what value,\
+    \ if any, an unplanned element carries, so a populated EPOCH beside an empty one\
+    \ is no finding (D34 #5-2; the guard of COREJ-SDTM-3285)."
 Standards:
 - Organization: "COREJ"
   Standards:

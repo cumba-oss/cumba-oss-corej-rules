@@ -1,0 +1,77 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3876"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when TAETORD is populated and QSDTC has a complete date\
+  \ portion and lies strictly inside the date range of one of the subject's Subject\
+  \ Elements records whose TAETORD is populated and differs from the QS record's TAETORD."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "QS"
+Requirements:
+  Variables:
+    All:
+    - "TAETORD"
+    - "QSDTC"
+    - "USUBJID"
+    - "SE.TAETORD"
+    - "SE.SESTDTC"
+    - "SE.SEENDTC"
+    All_Or_None:
+    - - "USUBJID"
+      - "SE.USUBJID"
+  Datasets:
+  - "SE"
+Match_Datasets:
+- Name: "SE"
+  Keys:
+  - "USUBJID"
+Check:
+  expression: >-
+    not empty(TAETORD) and is_complete_date_part(QSDTC) and not empty(SE.SESTDTC) and not
+    empty(SE.SEENDTC) and date(QSDTC) > date(SE.SESTDTC) and date(QSDTC) < date(SE.SEENDTC) and not
+    empty(SE.TAETORD) and TAETORD != SE.TAETORD
+Outcome:
+  Message: "TAETORD differs from the TAETORD of the subject's element in SE whose\
+    \ dates contain QSDTC; TAETORD in QS gives the planned order of the element in\
+    \ which the assessment was made."
+Source:
+  Class: "Findings"
+  Domain: "QS"
+  Variable: "TAETORD"
+  Plain_Text: "Where TAETORD is populated, it is the TAETORD of the subject's element\
+    \ whose SE date range contains QSDTC, where that element carries one."
+  Severity: "Error"
+  Rationale: "The per-domain shape of EG COREJ-SDTM-0875 and MK 2873 (GI-D7; no general\
+    \ TAETORD entry exists): the assessment was made at QSDTC, and the subject's element\
+    \ at that date is SE's. A date on an element boundary belongs to both and is not\
+    \ judged. An element whose TAETORD is empty is not compared: SE leaves TAETORD\
+    \ unpopulated for an element not planned for the subject's arm (SE Assumption\
+    \ 6, SDTMIG 3.4 p. 81:11–13), so a populated TAETORD beside it is no finding (the\
+    \ not empty(SE.…) guard of CP COREJ-SDTM-3285, A6-R1). 3.2's QS table carries\
+    \ no TAETORD row, so no 3.2 leg. Roles: TAETORD the SUBJECT and QSDTC an OPERAND,\
+    \ read by positive leaves and gated (2-2); the SE columns OPERANDs through the\
+    \ join."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3876"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3876"
+        Version: "1"
+      Version: "1.0"

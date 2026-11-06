@@ -5,7 +5,8 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise a warning when --SCAT is populated and equals, ignoring case,\
-  \ the domain code, the domain name, --DECOD or --BODSYS of the record."
+  \ the domain code, the domain name, --DECOD or --BODSYS of the record, or when IESCAT\
+  \ in TI is populated and equals, ignoring case, the domain code or name."
 Severity: "Warning"
 Executability: "Fully Executable"
 Scope:
@@ -22,22 +23,28 @@ Scope:
 Requirements:
   Variables:
     All:
+    - "DOMAIN:C"
+    Any:
     - "--SCAT"
-    - "DOMAIN"
+    - "IESCAT"
 Check:
   expression: >-
-    not empty(--SCAT) and (upper(--SCAT) == upper(DOMAIN) or not empty(ds_label("LIBRARY")) and
-    upper(--SCAT) == upper(ds_label("LIBRARY")) or upper(--SCAT) == upper(--DECOD) or upper(--SCAT)
-    == upper(--BODSYS))
+    (not empty(--SCAT) or not empty(IESCAT)) and (upper(--SCAT) == upper(DOMAIN) or not
+    empty(ds_label("LIBRARY")) and upper(--SCAT) == upper(ds_label("LIBRARY")) or not empty(--DECOD)
+    and upper(--SCAT) == upper(--DECOD) or not empty(--BODSYS) and upper(--SCAT) == upper(--BODSYS)
+    or DOMAIN == "TI" and (upper(IESCAT) == upper(DOMAIN) or not empty(ds_label("LIBRARY")) and
+    upper(IESCAT) == upper(ds_label("LIBRARY"))))
 Outcome:
-  Message: "--SCAT merely restates the domain code or name, --DECOD or --BODSYS; values\
-    \ of --CAT and --SCAT should not be redundant with the domain name or the dictionary\
-    \ classification, so they should provide a different means of grouping the records."
+  Message: "--SCAT (IESCAT in TI) merely restates the domain code or name, --DECOD\
+    \ or --BODSYS; values of --CAT and --SCAT should not be redundant with the domain\
+    \ name or the dictionary classification, so they should provide a different means\
+    \ of grouping the records."
 Source:
   Domain: "ALL except AE, AG, CM, EC, EX, PE, PR, SU"
   Variable: "--SCAT"
-  Plain_Text: "A populated --SCAT is not merely the domain code or name, the dictionary-derived\
-    \ term in --DECOD, or the body system in --BODSYS of its record."
+  Plain_Text: "A populated --SCAT (in TI, IESCAT) is not merely the domain code or\
+    \ name, the dictionary-derived term in --DECOD, or the body system in --BODSYS\
+    \ of its record."
   Severity: "Warning"
   Rationale: "Literal equality is the one observable form of redundant, and the common\
     \ one (a mapping that copies the dictionary term into the category). Only equality\
@@ -48,9 +55,13 @@ Source:
     \ COREJ-SDTM-1111, COREJ-SDTM-0415, COREJ-SDTM-0582 (EC), COREJ-SDTM-0502, COREJ-SDTM-0798,\
     \ COREJ-SDTM-1004, COREJ-SDTM-0941 keep their own rules and are related, not retired\
     \ (each states the constraint for its domain with its own cell); their domains\
-    \ are excluded here. Roles: --SCAT the SUBJECT (2-2, gated); DOMAIN an OPERAND\
-    \ (in Variables.All); --DECOD and --BODSYS OPERANDs read ungated (an absent one\
-    \ makes its arm false, never true)."
+    \ are excluded here. TI carries IESCAT, not TISCAT (its specification), so the\
+    \ dataset prefix never reaches it: a TI arm names IESCAT and reads the domain\
+    \ arms only (TI has no --DECOD / --BODSYS); COREJ-SDTM-2111 judges IESCAT against\
+    \ IECAT. Roles: --SCAT the SUBJECT (2-2, gated), and IESCAT in TI the same (2-2,\
+    \ gated); the two in Variables.Any, so a dataset carrying neither is skipped;\
+    \ DOMAIN an OPERAND (in Variables.All); --DECOD and --BODSYS OPERANDs read ungated\
+    \ (an absent one makes its arm false, never true)."
 Standards:
 - Organization: "COREJ"
   Standards:

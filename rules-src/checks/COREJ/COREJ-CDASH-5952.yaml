@@ -1,0 +1,59 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-5952"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a dataset whose name begins with 'AP' has a name\
+  \ that is not 4 characters long."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    starts_with(ds_name(), "AP") and len(ds_name()) != 4
+Outcome:
+  Message: "The dataset name begins with \"AP\" but is not 4 characters long; every\
+    \ CDASHIG AP domain has a 4-character code, \"AP\" followed by the domain abbreviation."
+Source:
+  Domain: "ALL"
+  Variable: "AP--"
+  Plain_Text: "A dataset whose name begins with \"AP\" (an Associated Persons domain,\
+    \ named by its domain code) has a 4-character name."
+  Severity: "Error"
+  Rationale: "The Associated Persons domains (Q65 (a)): a collected dataset is recognised\
+    \ by its name, which is the domain code (G-506), so an AP dataset is a dataset\
+    \ whose name begins with \"AP\" (no CDASHIG domain of another class does); its\
+    \ code is \"AP\" plus a 2-character domain abbreviation, 4 characters in all.\
+    \ The finding is about the dataset, so it is reported once for the dataset. The\
+    \ scope is every dataset because the AP-- token reaches only 4-character names,\
+    \ the very ones the rule passes."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-5952"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-5952"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-5952"
+        Version: "1"
+      Version: "1.0"

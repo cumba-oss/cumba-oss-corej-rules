@@ -35,7 +35,7 @@ Check:
   expression: >-
     not empty(EPOCH) and is_complete_date_part(PRSTDTC) and not empty(SE.SESTDTC) and not
     empty(SE.SEENDTC) and date(PRSTDTC) > date(SE.SESTDTC) and date(PRSTDTC) < date(SE.SEENDTC) and
-    EPOCH != SE.EPOCH
+    not empty(SE.EPOCH) and EPOCH != SE.EPOCH
 Outcome:
   Message: "EPOCH differs from the EPOCH of the subject's element in SE whose dates\
     \ contain PRSTDTC; EPOCH in PR is the epoch associated with the start date/time\
@@ -66,7 +66,10 @@ Source:
     \ rule: PR's EPOCH cell has no \"Null for …\" sentence (CM's does, 0411), and\
     \ §4.1.3.1's general \"For such records, EPOCH should be null\" is stated only\
     \ in the general section — _GENERAL's; PE 0818 authors it per domain, as it predates\
-    \ that placement."
+    \ that placement. An element whose EPOCH is empty is not compared: SE's EPOCH\
+    \ is Perm and the sponsor decides what value, if any, an unplanned element carries,\
+    \ so a populated EPOCH beside an empty one is no finding (D34 #5-2; the guard\
+    \ of COREJ-SDTM-3285)."
 Standards:
 - Organization: "COREJ"
   Standards:

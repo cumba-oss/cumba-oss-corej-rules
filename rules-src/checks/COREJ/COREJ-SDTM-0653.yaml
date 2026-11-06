@@ -33,8 +33,8 @@ Match_Datasets:
 Check:
   expression: >-
     not empty(EPOCH) and is_complete_date_part(VSDTC) and not empty(SE.SESTDTC) and not
-    empty(SE.SEENDTC) and date(VSDTC) > date(SE.SESTDTC) and date(VSDTC) < date(SE.SEENDTC) and
-    EPOCH != SE.EPOCH
+    empty(SE.SEENDTC) and date(VSDTC) > date(SE.SESTDTC) and date(VSDTC) < date(SE.SEENDTC) and not
+    empty(SE.EPOCH) and EPOCH != SE.EPOCH
 Outcome:
   Message: "EPOCH differs from the EPOCH of the subject's element in SE whose dates\
     \ contain VSDTC; EPOCH is the epoch associated with the start date/time at which\
@@ -52,7 +52,10 @@ Source:
     \ with no end date is not consulted; the strict form is the regression guard.\
     \ Skips without SE (S3). SDTMIG 3.2 gets no item: its VS table has no EPOCH and\
     \ its §4.1.3 has no EPOCH sentence. TAETORD: the VS cell adds nothing to the model\
-    \ definition and no sentence ties it to a date (Q103, as EX declined)."
+    \ definition and no sentence ties it to a date (Q103, as EX declined). An element\
+    \ whose EPOCH is empty is not compared: SE's EPOCH is Perm and the sponsor decides\
+    \ what value, if any, an unplanned element carries, so a populated EPOCH beside\
+    \ an empty one is no finding (D34 #5-2; the guard of COREJ-SDTM-3285)."
 Standards:
 - Organization: "COREJ"
   Standards:

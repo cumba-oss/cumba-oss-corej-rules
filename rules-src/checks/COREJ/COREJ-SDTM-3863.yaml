@@ -1,0 +1,78 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3863"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable that the SDTMIG version in force makes\
+  \ Required (Core 'Req') for the dataset is empty on a record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Bindings:
+- name: "$required_variables"
+  expression: "required_variables()"
+Check:
+  expression: >-
+    upper(varname()) in upper($required_variables) and empty(value()) and not (upper(ds_name()) ==
+    "AE" and upper(varname()) in ["AETERM", "AEDECOD", "AEBODSYS"]) and not (upper(ds_name()) ==
+    "MH" and upper(varname()) == "MHTERM") and not (upper(ds_name()) == "CM" and upper(varname()) ==
+    "CMTRT") and not (upper(ds_name()) == "EX" and upper(varname()) == "EXTRT") and not
+    (upper(ds_name()) == "EC" and upper(varname()) == "ECMOOD") and not (upper(ds_name()) == "SU"
+    and upper(varname()) == "SUTRT") and not (upper(ds_name()) == "AG" and upper(varname()) ==
+    "AGTRT") and not (upper(ds_name()) == "SE" and upper(varname()) == "SESTDTC") and not
+    (upper(ds_name()) == "SM" and upper(varname()) == "SMSTDTC") and not (upper(ds_name()) == "DS"
+    and upper(varname()) == "DSTERM") and not (upper(ds_name()) == "OE" and upper(varname()) in
+    ["OELOC", "OELAT"]) and not (upper(ds_name()) == "SR" and upper(varname()) == "SROBJ") and not
+    (upper(ds_name()) == "FA" and upper(varname()) in ["FAOBJ", "FATESTCD"])
+Outcome:
+  Message: "A Required variable is empty on this record; required variables cannot\
+    \ be empty for any record."
+Source:
+  Domain: "ALL"
+  Variable: "every Required variable of the dataset"
+  Plain_Text: "A variable the SDTMIG version in force gives Core Req for the dataset\
+    \ is populated on every record."
+  Severity: "Error"
+  Rationale: "The population half of the Core sentence; the presence half is COREJ-SDTM-0023.\
+    \ Which variables are Required is the dataset's own table, read per dataset from\
+    \ the Library's Core column (required_variables()), never hand-listed; a custom\
+    \ domain has no table and passes. One finding per empty cell. The per-variable\
+    \ entries that already report one Required variable empty keep their rule, and\
+    \ their (dataset, variable) pairs are excluded here, so one run never reports\
+    \ the cell twice (TH-D5; the dataset-qualified varname() exclusion of COREJ-SEND-3305):\
+    \ AE AETERM 0104, AEDECOD 0105, AEBODSYS 0055; MH MHTERM 0135; CM CMTRT 0378;\
+    \ EX EXTRT 0468; EC ECMOOD 0547; SU SUTRT 0907; AG AGTRT 1078; SE SESTDTC 2008;\
+    \ SM SMSTDTC 2019; DS DSTERM 2200; OE OELOC 2843, OELAT 2844; SR SROBJ 2999; FA\
+    \ FAOBJ 3402, FATESTCD 3467. A pair whose variable is not Required at a version\
+    \ is never read there, so its exclusion is inert. Library-only, as 0023: a Library-free\
+    \ run skips. A variable cursor: no column is gated, and nothing folds."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3863"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3863"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3863"
+        Version: "1"
+      Version: "1.0"

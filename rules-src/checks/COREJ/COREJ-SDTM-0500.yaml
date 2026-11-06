@@ -35,7 +35,7 @@ Check:
   expression: >-
     not empty(EPOCH) and is_complete_date_part(EXSTDTC) and not empty(SE.SESTDTC) and not
     empty(SE.SEENDTC) and date(EXSTDTC) > date(SE.SESTDTC) and date(EXSTDTC) < date(SE.SEENDTC) and
-    EPOCH != SE.EPOCH
+    not empty(SE.EPOCH) and EPOCH != SE.EPOCH
 Outcome:
   Message: "EPOCH differs from the EPOCH of the subject's element in SE whose dates\
     \ contain EXSTDTC; for an Interventions domain, EPOCH should be based on EXSTDTC,\
@@ -55,7 +55,10 @@ Source:
     \ and its EX cell names no anchor (searched, both layers). The TAETORD half of\
     \ the candidate is not authored: no EX sentence and no general sentence ties TAETORD\
     \ to a date (EX's TAETORD cell, 3.4 p. 105:25, Number that gives the planned order\
-    \ of the element within the arm., unlike AE's and CE's), so it is declined (Q103)."
+    \ of the element within the arm., unlike AE's and CE's), so it is declined (Q103).\
+    \ An element whose EPOCH is empty is not compared: SE's EPOCH is Perm and the\
+    \ sponsor decides what value, if any, an unplanned element carries, so a populated\
+    \ EPOCH beside an empty one is no finding (D34 #5-2; the guard of COREJ-SDTM-3285)."
 Standards:
 - Organization: "COREJ"
   Standards:

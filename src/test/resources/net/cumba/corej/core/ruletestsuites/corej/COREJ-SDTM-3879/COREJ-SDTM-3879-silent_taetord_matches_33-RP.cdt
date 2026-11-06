@@ -1,0 +1,35 @@
+#!RuleTest
+#test COREJ-SDTM-3879 expect=noViolation domain=RP
+#note "lane B 2026-11-05 (PACK L round R): TAETORD matches the containing element; a RPDTC on the element boundary (row 3) is not judged (SDTMIG 3.3 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-3
+#expectViolationCount 0
+dataset RP class="FINDINGS" label="Reproductive System Findings"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RPSEQ type=Num
+col RPTESTCD type=Char
+col RPTEST type=Char
+col RPDTC type=Char
+col TAETORD type=Num
+---
+S1 | RP | S1-01 | 1 | CHILDPOT | Childbearing Potential | 2020-01-10 | 1
+S1 | RP | S1-01 | 2 | CHILDPOT | Childbearing Potential | 2020-03-01 | 2
+S1 | RP | S1-01 | 3 | CHILDPOT | Childbearing Potential | 2020-01-20 | 1
+---
+dataset SE class="SPECIAL PURPOSE" label="Subject Elements"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SESEQ type=Num
+col ETCD type=Char
+col ELEMENT type=Char
+col SESTDTC type=Char
+col SEENDTC type=Char
+col EPOCH type=Char
+col TAETORD type=Num
+---
+S1 | SE | S1-01 | 1 | SCRN | Screening | 2020-01-01 | 2020-01-20 | SCREENING | 1
+S1 | SE | S1-01 | 2 | TRT | Treatment | 2020-01-20 | 2020-06-30 | TREATMENT | 2
+---

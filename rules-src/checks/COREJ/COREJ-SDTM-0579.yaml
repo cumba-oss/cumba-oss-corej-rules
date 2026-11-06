@@ -35,7 +35,7 @@ Check:
   expression: >-
     not empty(EPOCH) and is_complete_date_part(ECSTDTC) and not empty(SE.SESTDTC) and not
     empty(SE.SEENDTC) and date(ECSTDTC) > date(SE.SESTDTC) and date(ECSTDTC) < date(SE.SEENDTC) and
-    EPOCH != SE.EPOCH
+    not empty(SE.EPOCH) and EPOCH != SE.EPOCH
 Outcome:
   Message: "EPOCH differs from the EPOCH of the subject's element in SE whose dates\
     \ contain ECSTDTC; for an intervention, EPOCH should be based on the start date/time\
@@ -59,7 +59,10 @@ Source:
     \ that resolves EC's TAETORD (\"Number that gives the planned order of the element\
     \ within the arm\", p. 108:115), and §4.1.3.1 is about EPOCH only. Walked: the\
     \ examples ship no SE, so the rule SKIPS on them (every example EPOCH is TREATMENT,\
-    \ TREATMENT 1/TREATMENT 2, or 3.2's TREATMENT PERIOD 1/2) — no finding."
+    \ TREATMENT 1/TREATMENT 2, or 3.2's TREATMENT PERIOD 1/2) — no finding. An element\
+    \ whose EPOCH is empty is not compared: SE's EPOCH is Perm and the sponsor decides\
+    \ what value, if any, an unplanned element carries, so a populated EPOCH beside\
+    \ an empty one is no finding (D34 #5-2; the guard of COREJ-SDTM-3285)."
 Standards:
 - Organization: "COREJ"
   Standards:

@@ -1,0 +1,56 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3880"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a RELREC record with RDOMAIN 'MB' and IDVAR 'MBGRPID'\
+  \ shares its USUBJID and RELID with a RELREC record of another RDOMAIN."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RELREC"
+Requirements:
+  Variables:
+    All:
+    - "RDOMAIN:C"
+    - "IDVAR"
+    - "RELID"
+Bindings:
+- name: "$rel_domains"
+  expression: "distinct(RDOMAIN, group=[USUBJID, RELID])"
+Check:
+  expression: >-
+    RDOMAIN == "MB" and upper(IDVAR) == "MBGRPID" and count($rel_domains) > 1
+Outcome:
+  Message: "This RELREC relationship links MB records identified by MBGRPID to another\
+    \ domain; in SDTMIG 3.3, --GRPID should not be used to link records between domains\
+    \ (MB, MS and other domains link by other variables, e.g. --LNKID or --REFID)."
+Source:
+  Class: "Relationship"
+  Domain: "RELREC"
+  Variable: "IDVAR"
+  Plain_Text: "A RELREC record that identifies MB records by MBGRPID belongs to no\
+    \ relationship that also holds a record of another domain."
+  Severity: "Warning"
+  Rationale: "The MB twin of MS COREJ-SDTM-3464: the MB assumption at 3.3 withdraws\
+    \ the 3.2 practice of linking MB detection records to MS susceptibility results\
+    \ by MBGRPID (the same assumption, p. 204:6–10); the general RELREC text allows\
+    \ --GRPID as IDVAR, but the specific statement governs (Q20 (b)). The relationship\
+    \ is the RELREC record's, so the check is hosted there. SDTMIG 3.4 carries no\
+    \ such sentence (no leg), and 3.2 prescribes the link. Roles: RDOMAIN and IDVAR\
+    \ TRIGGERs, RELID the KEY, gated (2-2); the relationship's domains read through\
+    \ the lookup."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3880"
+        Version: "1"
+      Version: "1.0"

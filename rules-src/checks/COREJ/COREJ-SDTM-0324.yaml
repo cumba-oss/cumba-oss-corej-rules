@@ -34,7 +34,7 @@ Check:
   expression: >-
     not empty(EPOCH) and is_complete_date_part(DSSTDTC) and not empty(SE.SESTDTC) and not
     empty(SE.SEENDTC) and date(DSSTDTC) > date(SE.SESTDTC) and date(DSSTDTC) < date(SE.SEENDTC) and
-    EPOCH != SE.EPOCH
+    not empty(SE.EPOCH) and EPOCH != SE.EPOCH
 Outcome:
   Message: "EPOCH differs from the EPOCH of the subject's element in SE whose dates\
     \ contain DSSTDTC; in DS, EPOCH is based on DSSTDTC and must be the epoch associated\
@@ -60,7 +60,10 @@ Source:
     \ either lies strictly inside the element of its EPOCH or on a boundary. SDTMIG\
     \ 3.2 gets no item: its Assumption 3c gives EPOCH in DS a \"subtly different meaning\"\
     \ — \"the name of the Epoch for the disposition event\", not the epoch in which\
-    \ a date falls (p. 141:9–13) — so the intent differs."
+    \ a date falls (p. 141:9–13) — so the intent differs. An element whose EPOCH is\
+    \ empty is not compared: SE's EPOCH is Perm and the sponsor decides what value,\
+    \ if any, an unplanned element carries, so a populated EPOCH beside an empty one\
+    \ is no finding (D34 #5-2; the guard of COREJ-SDTM-3285)."
 Standards:
 - Organization: "COREJ"
   Standards:

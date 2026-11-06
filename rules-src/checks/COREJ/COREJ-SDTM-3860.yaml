@@ -1,0 +1,69 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3860"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a value of a character variable of an Interventions,\
+  \ Events or Findings dataset is longer than 200 characters (IETEST in IE excepted,\
+  \ which has its own 200-character rule)."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "INTERVENTIONS"
+    - "EVENTS"
+    - "FINDINGS"
+Check:
+  expression: >-
+    var_type() == "Char" and len(value()) > 200 and not (upper(ds_name()) == "IE" and
+    upper(varname()) == "IETEST")
+Outcome:
+  Message: "This character value is longer than 200 characters; the first 200 characters\
+    \ of a text belong in the dataset variable and each further 200 characters in\
+    \ a record of the SUPP-- dataset."
+Source:
+  Class: "INTERVENTIONS, EVENTS, FINDINGS"
+  Domain: "ALL"
+  Variable: "every character variable of the dataset"
+  Plain_Text: "A character value of an Interventions, Events or Findings dataset holds\
+    \ at most 200 characters; text beyond the first 200 characters is carried in SUPP--\
+    \ records."
+  Severity: "Warning"
+  Rationale: "The section's convention covers every general-observation-class variable:\
+    \ the first 200 characters stay in the variable and the rest goes to SUPP--, so\
+    \ a value over 200 characters is text that was not split. The rule walks the dataset's\
+    \ character columns, one finding per over-long value; a numeric column is not\
+    \ read. IETEST in IE is excepted: it has its own 200-character rule (COREJ-SDTM-1150,\
+    \ IE and TI, ERROR), so one run never reports the value twice (TH-D5). The other\
+    \ per-variable 200-character rules are outside this scope (CO 1151, TS 1131).\
+    \ --TEST keeps its own 40-character cap (1531), a different constraint. A variable\
+    \ cursor: no column is gated, and nothing folds."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3860"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3860"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3860"
+        Version: "1"
+      Version: "1.0"

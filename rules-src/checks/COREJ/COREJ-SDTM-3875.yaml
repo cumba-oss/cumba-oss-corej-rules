@@ -1,0 +1,64 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3875"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when RSLNKGRP is populated and no TR record of the same\
+  \ subject carries that value in TRLNKGRP."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RS"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "RSLNKGRP"
+    - "TR.USUBJID"
+    - "TR.TRLNKGRP"
+  Datasets:
+  - "TR"
+Bindings:
+- name: "$tr_lnkgrps"
+  expression: "distinct(TRLNKGRP, domain=\"TR\", group=[USUBJID])"
+Check:
+  expression: >-
+    not empty(RSLNKGRP) and RSLNKGRP not in $tr_lnkgrps
+Outcome:
+  Message: "RSLNKGRP matches no TRLNKGRP of the subject in TR; in SDTMIG 3.2, RSLNKGRP\
+    \ links the response assessment to the measurement records in TR used in the assessment,\
+    \ which carry the same value in TRLNKGRP."
+Source:
+  Class: "Findings"
+  Domain: "RS"
+  Variable: "RSLNKGRP"
+  Plain_Text: "A populated RSLNKGRP equals the TRLNKGRP of at least one TR record\
+    \ of the same subject: the group of measurements the response assessment was based\
+    \ on."
+  Severity: "Error"
+  Rationale: "At SDTMIG 3.2 the RSLNKGRP cell names the records it links as TR's,\
+    \ and TR's TRLNKGRP cell is the other half of the same link: an RSLNKGRP that\
+    \ no TR record of the subject carries links the response to no measurement. The\
+    \ RELREC side of the same link is COREJ-SDTM-2520, the TR side's RS presence 2522.\
+    \ No SDTMIG 3.3 / 3.4 leg: there the cell no longer names TR (\"a group of measurement/assessment\
+    \ records\", 3.3 p. 300:63–65, 3.4 p. 329:53–54) and the RS assumption names \"\
+    a findings domain\" (3.3 p. 303:53, 3.4 p. 333:8), so an RSLNKGRP absent from\
+    \ TR states no violation there, and a rule stricter than the text is not authored\
+    \ (Q140). The COREJ-SDTM-3462 shape (a 3.2 link cell read against the other domain's\
+    \ group values). Roles: RSLNKGRP the SUBJECT and USUBJID the KEY, gated (2-2:\
+    \ an absent RSLNKGRP links nothing); the TR group values read through the lookup,\
+    \ TR.USUBJID / TR.TRLNKGRP required (a TR without its link column cannot be judged,\
+    \ as 3462's MB.MBGRPID)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3875"
+        Version: "1"
+      Version: "1.0"

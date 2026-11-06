@@ -34,7 +34,7 @@ Check:
   expression: >-
     not empty(EPOCH) and is_complete_date_part(DADTC) and empty(DASTDTC) and not empty(SE.SESTDTC)
     and not empty(SE.SEENDTC) and date(DADTC) > date(SE.SESTDTC) and date(DADTC) < date(SE.SEENDTC)
-    and EPOCH != SE.EPOCH
+    and not empty(SE.EPOCH) and EPOCH != SE.EPOCH
 Outcome:
   Message: "EPOCH does not match the epoch of the subject's element (SE) in which\
     \ DADTC falls; EPOCH is the epoch associated with the date/time of collection\
@@ -54,8 +54,11 @@ Source:
     \ belongs to both and is not judged. Where the record carries a start date/time\
     \ (DASTDTC, a timing variable the sponsor may add) the cell bases EPOCH on it\
     \ instead, so such a record is not judged here (an EXEMPTION, verdict 1, Keep\
-    \ row findings). Roles: EPOCH the SUBJECT and DADTC an OPERAND, both read by positive\
-    \ leaves and gated (2-2); the SE columns OPERANDs through the join."
+    \ row findings). An element whose EPOCH is empty is not compared: SE's EPOCH is\
+    \ Perm and the sponsor decides what value, if any, an unplanned element carries,\
+    \ so a populated EPOCH beside an empty one is no finding (D34 #5-2; the guard\
+    \ of COREJ-SDTM-3285). Roles: EPOCH the SUBJECT and DADTC an OPERAND, both read\
+    \ by positive leaves and gated (2-2); the SE columns OPERANDs through the join."
 Standards:
 - Organization: "COREJ"
   Standards:
