@@ -8,10 +8,10 @@ This page lists every row and version that no rule checks, and why. It is genera
 
 | | rows | row versions |
 |---|---:|---:|
-| Checked under another rule | 26 | 50 |
-| Not checkable from the data | 134 | 430 |
+| Checked under another rule | 27 | 53 |
+| Not checkable from the data | 140 | 442 |
 | Version legs not checked | 12 | 16 |
-| Not yet implemented | 6 | 12 |
+| Not yet implemented | 0 | 0 |
 
 ## Checked under another rule
 
@@ -28,6 +28,7 @@ The row states the same check as another row, and the rule of that other row che
 | CDISC SDTM and SDTMIG Conformance Rules | CG0157 | SDTMIG 3.2, 3.3, 3.4 | same meaning checked by CDISC-CG0367 |
 | CDISC SDTM and SDTMIG Conformance Rules | CG0158 | SDTMIG 3.2, 3.3, 3.4 | same meaning checked by CDISC-CG0367 |
 | CDISC SDTM and SDTMIG Conformance Rules | CG0254 | SDTMIG 3.2, 3.3, 3.4 | same meaning checked by CDISC-CG0256 |
+| CDISC SDTM and SDTMIG Conformance Rules | CG0328 | SDTMIG 3.2, 3.3, 3.4 | same meaning checked by CDISC-CG0329 |
 | CDISC SDTM and SDTMIG Conformance Rules | CG0361 | SDTMIG 3.2, 3.3, 3.4 | same meaning checked by CDISC-CG0362 |
 | CDISC SDTM and SDTMIG Conformance Rules | CG0365 | SDTMIG 3.2, 3.3, 3.4 | same meaning checked by CDISC-CG0366 |
 | CDISC SDTM and SDTMIG Conformance Rules | CG0433 | SDTMIG 3.2, 3.3 | same meaning checked by CDISC-CG0434 |
@@ -82,6 +83,12 @@ The row cannot be decided from the submitted datasets, states no check, or needs
 | CDISC SDTM and SDTMIG Conformance Rules | CG0526 | SDTMIG 3.3, 3.4 | not decidable from the data | Whether the subject declined or did not know their race is not recorded |
 | CDISC SDTM and SDTMIG Conformance Rules | CG0548 | SDTMIG 3.3, 3.4 | not decidable from the data | --ORREF shares the single --ORRESU column, so no decidable unit check exists |
 | CDISC SDTM and SDTMIG Conformance Rules | CG0551 | SDTMIG 3.3, 3.4 | not decidable from the data | As CG0548 for --STREFN / --STRESU |
+| CDISC SDTM and SDTMIG Conformance Rules | CG0555 | SDTMIG 3.3, 3.4 | engine cannot express it yet | Needs the CDISC pairing of each PK parameter with its unit codelist (non-normalised, dose- or weight-normalised); no such codetable is available to the metadata store |
+| CDISC SDTM and SDTMIG Conformance Rules | CG0556 | SDTMIG 3.3, 3.4 | engine cannot express it yet | Needs the CDISC pairing of each PK parameter with its unit codelist (non-normalised, dose- or weight-normalised); no such codetable is available to the metadata store |
+| CDISC SDTM and SDTMIG Conformance Rules | CG0557 | SDTMIG 3.3, 3.4 | engine cannot express it yet | Needs the CDISC pairing of each PK parameter with its unit codelist (non-normalised, dose- or weight-normalised); no such codetable is available to the metadata store |
+| CDISC SDTM and SDTMIG Conformance Rules | CG0558 | SDTMIG 3.3, 3.4 | engine cannot express it yet | Needs the CDISC pairing of each PK parameter with its unit codelist (non-normalised, dose- or weight-normalised); no such codetable is available to the metadata store |
+| CDISC SDTM and SDTMIG Conformance Rules | CG0559 | SDTMIG 3.3, 3.4 | engine cannot express it yet | Needs the CDISC pairing of each PK parameter with its unit codelist (non-normalised, dose- or weight-normalised); no such codetable is available to the metadata store |
+| CDISC SDTM and SDTMIG Conformance Rules | CG0560 | SDTMIG 3.3, 3.4 | engine cannot express it yet | Needs the CDISC pairing of each PK parameter with its unit codelist (non-normalised, dose- or weight-normalised); no such codetable is available to the metadata store |
 | CDISC SDTM and SDTMIG Conformance Rules | CG0563 | SDTMIG 3.3, 3.4 | not decidable from the data | Where a record was derived (collection tool vs sponsor) is not recorded |
 | CDISC SDTM and SDTMIG Conformance Rules | CG0568 | SDTMIG 3.3 | not a check | SDTMIG 3.3 discourages --METHOD in Interventions but does not prohibit it; the prohibition is 3.4's, checked by CDISC-CG0621 |
 | CDISC SDTM and SDTMIG Conformance Rules | CG0604 | SDTMIG 3.4 | not decidable from the data | Without a parent record, whether the Other-specify name was coded is not recorded in the FA record |
@@ -210,14 +217,7 @@ The row is checked, but not for these versions; each row says why.
 
 Rows and versions a rule is still to be written for.
 
-| Rule sheet | Row | Versions |
-|---|---|---|
-| CDISC SDTM and SDTMIG Conformance Rules | CG0555 | SDTMIG 3.3, 3.4 |
-| CDISC SDTM and SDTMIG Conformance Rules | CG0556 | SDTMIG 3.3, 3.4 |
-| CDISC SDTM and SDTMIG Conformance Rules | CG0557 | SDTMIG 3.3, 3.4 |
-| CDISC SDTM and SDTMIG Conformance Rules | CG0558 | SDTMIG 3.3, 3.4 |
-| CDISC SDTM and SDTMIG Conformance Rules | CG0559 | SDTMIG 3.3, 3.4 |
-| CDISC SDTM and SDTMIG Conformance Rules | CG0560 | SDTMIG 3.3, 3.4 |
+None.
 
 ---
 
