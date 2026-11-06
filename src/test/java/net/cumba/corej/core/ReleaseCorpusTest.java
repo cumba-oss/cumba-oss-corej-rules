@@ -434,9 +434,10 @@ class ReleaseCorpusTest
     {
         List<RulePackageManifest.Entry> planted = new ArrayList<>();
         int changed = 0;
-        for (RulePackageManifest.Entry e : RulePackageManifest.load(CorpusPaths.releaseRules())
+        for (RulePackageManifest.Entry entry : RulePackageManifest.load(CorpusPaths.releaseRules())
                 .packages())
         {
+            RulePackageManifest.Entry e = entry;
             if ("CDASHIG".equals(e.standard()) && "2.3".equals(e.version()))
             {
                 List<net.cumba.corej.core.model.StandardRef> refs = new ArrayList<>(e.standards());
