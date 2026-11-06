@@ -401,6 +401,99 @@ class ReleaseCorpusTest
 
 
     /**
+     * Each CDASHIG package of the manifest declares its own CDASHIG product as the ONE standard it
+     * binds — {@code cdashig/<v>} as the primary, no companion (meta
+     * {@code PLAN-corej-cdash-family} T2 review L4): a run of a CDASHIG selection binds that
+     * product from the metadata store, and a companion (an SDTMIG beside it) or the primary of
+     * another version would bind metadata no CDASH check reads. Both trees, and 2.1 / 2.2 / 2.3
+     * must each be there (a lost package reds here too; a later CDASHIG version is checked the same
+     * way when it lands).
+     */
+    @Test
+    void eachCdashigPackageDeclaresItsCdashigPrimaryAndNoCompanion() throws IOException
+    {
+        for (Path tree : List.of(CorpusPaths.rules(), CorpusPaths.releaseRules()))
+        {
+            assertEquals(List.of(), cdashigStandardsProblems(tree), "in " + tree);
+        }
+    }
+
+
+    /**
+     * The planted control of {@link #eachCdashigPackageDeclaresItsCdashigPrimaryAndNoCompanion}:
+     * the release manifest with an SDTMIG companion added to one CDASHIG package, and with
+     * another's primary pointing at the wrong version, reds on both packages — and the real
+     * manifest passes.
+     */
+    @Test
+    void theCdashigStandardsCheckRedsAPlantedCompanion(@TempDir Path aTemp) throws IOException
+    {
+        List<RulePackageManifest.Entry> planted = new ArrayList<>();
+        int changed = 0;
+        for (RulePackageManifest.Entry e : RulePackageManifest.load(CorpusPaths.releaseRules())
+                .packages())
+        {
+            if ("CDASHIG".equals(e.standard()) && "2.3".equals(e.version()))
+            {
+                List<net.cumba.corej.core.model.StandardRef> refs = new ArrayList<>(e.standards());
+                refs.add(new net.cumba.corej.core.model.StandardRef("sdtmig/3-4",
+                        net.cumba.corej.core.model.StandardRef.Role.COMPANION));
+                e = new RulePackageManifest.Entry(e.file(), e.family(), e.standard(), e.version(),
+                        e.ruleCount(), refs);
+                changed++;
+            }
+            else if ("CDASHIG".equals(e.standard()) && "2.1".equals(e.version()))
+            {
+                e = new RulePackageManifest.Entry(e.file(), e.family(), e.standard(), e.version(),
+                        e.ruleCount(),
+                        List.of(new net.cumba.corej.core.model.StandardRef("cdashig/2-2",
+                                net.cumba.corej.core.model.StandardRef.Role.PRIMARY)));
+                changed++;
+            }
+            planted.add(e);
+        }
+        assertEquals(2, changed, "the release manifest lacks the CDASHIG 2.1 / 2.3 packages");
+        new RulePackageManifest(planted).writeTo(aTemp);
+        List<String> problems = cdashigStandardsProblems(aTemp);
+        assertTrue(problems.stream().anyMatch(p -> p.contains("rules-corej-cdashig-2-3.json")),
+                "an SDTMIG companion on the 2.3 package must red: " + problems);
+        assertTrue(problems.stream().anyMatch(p -> p.contains("rules-corej-cdashig-2-1.json")),
+                "a 2.1 package binding cdashig/2-2 must red: " + problems);
+    }
+
+
+    private static List<String> cdashigStandardsProblems(Path aTree) throws IOException
+    {
+        List<String> problems = new ArrayList<>();
+        Set<String> versions = new TreeSet<>();
+        for (RulePackageManifest.Entry e : RulePackageManifest.load(aTree).packages())
+        {
+            if (!"CDASHIG".equals(e.standard()))
+            {
+                continue;
+            }
+            versions.add(e.version());
+            List<net.cumba.corej.core.model.StandardRef> expected = List
+                    .of(new net.cumba.corej.core.model.StandardRef(
+                            "cdashig/" + e.version().replace('.', '-'),
+                            net.cumba.corej.core.model.StandardRef.Role.PRIMARY));
+            if (!expected.equals(e.standards()))
+            {
+                problems.add(e.file() + " declares " + e.standards() + ", expected " + expected);
+            }
+        }
+        for (String v : List.of("2.1", "2.2", "2.3"))
+        {
+            if (!versions.contains(v))
+            {
+                problems.add("no CDASHIG " + v + " package in the manifest");
+            }
+        }
+        return problems;
+    }
+
+
+    /**
      * ⭐ Byte identity, not equivalence: what ships is what the corpus tests validated. Both trees
      * are written from the same assembled node in the same generator run, so any difference here
      * means the release path re-derived something it should merely have copied.
