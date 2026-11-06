@@ -74,7 +74,9 @@ class PoolDefinitionNotReportedTest
     // 3.0 / 3.1 / 3.1.1).
     // 21 -> 15 (PACK K rule round 2026-11-01 G9.3): the six draft SEND packages DRAFT-110004 alone
     // filled (sendig 3.0 / 3.1, -ar 1.0, -dart 1.1 / 1.2, -genetox 1.0) are no longer written.
-    private static final int EXPECTED_SEND_PACKAGES = 15;
+    // 15 -> 18 (PACK L, the COREJ SEND sub-IG legs): COREJ 3 more (sendig-dart 1.1 / 1.2,
+    // sendig-genetox 1.0).
+    private static final int EXPECTED_SEND_PACKAGES = 18;
 
     private static boolean isSend(RulePackageManifest.Entry entry)
     {
