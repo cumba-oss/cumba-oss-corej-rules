@@ -1,0 +1,18 @@
+#!RuleTest
+#test PMDA-AD0289-A expect=violation domain=ADAE
+#note "PACK L corpus fold 2026-11-06 (owner ruling OQ-1 (c), meta PLAN-family-sheet-coverage): the ADaMIG 1.0 ADAE leg - ADaM-ADAE 1.0 defines AREL / ARELN (Table 4.1.8.1, p. 19:31-34). KEY=ARELN, DEPENDENT=AREL: key 1 carries {RELATED,UNLIKELY} -> rows 1,2 fire; key 2 is single-valued. Record granularity -> 2 violations (the 1.0-era define class ADAE, which the store maps to OCCURRENCE DATA STRUCTURE)."
+#library standard=adamig version=1-0
+#expectViolationCount 2
+#expectViolationAt row=1 USUBJID=01-701-1015 AREL=RELATED ARELN=1
+#expectViolationAt row=2 USUBJID=01-701-1023 AREL=UNLIKELY ARELN=1
+dataset ADAE class="ADAE"
+col STUDYID type=Char
+col USUBJID type=Char
+col AESEQ   type=Num
+col AEDECOD type=Char
+col AREL    type=Char
+col ARELN   type=Num
+---
+CDISCPILOT01 | 01-701-1015 | 1 | HEADACHE | RELATED | 1
+CDISCPILOT01 | 01-701-1023 | 1 | NAUSEA   | UNLIKELY | 1
+CDISCPILOT01 | 01-701-1034 | 2 | RASH     | RELATED | 2

@@ -1,0 +1,18 @@
+#!RuleTest
+#test PMDA-AD0295-A expect=violation domain=ADAE
+#note "PACK L corpus fold 2026-11-06 (owner ruling OQ-1 (c), meta PLAN-family-sheet-coverage): the ADaMIG 1.0 ADAE leg - ADaM-ADAE 1.0 defines ATOXGR / ATOXGRN (Table 4.1.8.1, p. 19:46-48, 20:13-16). KEY=ATOXGRN, DEPENDENT=ATOXGR: key 1 carries {GRADE1,GRADE2} -> rows 1,2 fire; key 2 is single-valued. Record granularity -> 2 violations (the 1.0-era define class ADAE, which the store maps to OCCURRENCE DATA STRUCTURE)."
+#library standard=adamig version=1-0
+#expectViolationCount 2
+#expectViolationAt row=1 USUBJID=01-701-1015 ATOXGR=GRADE1 ATOXGRN=1
+#expectViolationAt row=2 USUBJID=01-701-1023 ATOXGR=GRADE2 ATOXGRN=1
+dataset ADAE class="ADAE"
+col STUDYID type=Char
+col USUBJID type=Char
+col AESEQ   type=Num
+col AEDECOD type=Char
+col ATOXGR  type=Char
+col ATOXGRN type=Num
+---
+CDISCPILOT01 | 01-701-1015 | 1 | HEADACHE | GRADE1 | 1
+CDISCPILOT01 | 01-701-1023 | 1 | NAUSEA   | GRADE2 | 1
+CDISCPILOT01 | 01-701-1034 | 2 | RASH     | GRADE1 | 2

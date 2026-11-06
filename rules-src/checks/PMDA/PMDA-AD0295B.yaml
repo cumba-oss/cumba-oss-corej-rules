@@ -3,15 +3,15 @@
 Core:
   Id: "PMDA-AD0295B"
   Status: "Published"
-  Version: "1"
+  Version: "2"
 Description: "Raise an error when the ATOXGR variable is not uniquely determined by\
-  \ ATOXGRN within a parameter (PARAMCD) of the dataset: a single value of ATOXGRN\
-  \ maps to more than one value of ATOXGR, considering only the records on which both\
-  \ variables are populated. The PMDA validation sheet's 'inconsistent value across\
-  \ studies' intent is reinterpreted as a within-dataset unique (1-to-1) relationship\
-  \ check between the paired character/numeric variables ATOXGR and ATOXGRN, scoped\
-  \ within PARAMCD as ADaMIG's 'within a parameter' states (a dataset without PARAMCD\
-  \ is checked as a whole); the cross-study scope is not evaluated."
+  \ ATOXGRN within an occurrence dataset: a single value of ATOXGRN maps to more than\
+  \ one value of ATOXGR, considering only the records on which both variables are\
+  \ populated. The PMDA validation sheet's 'inconsistent value across studies' intent\
+  \ is reinterpreted as a within-dataset unique (1-to-1) relationship check between\
+  \ the paired character/numeric variables; the row names occurrence datasets (OCCDS,\
+  \ ADAE, MDOCCDS, ADAMOTHER), which have no parameter, so the dataset is checked\
+  \ as a whole; the cross-study scope is not evaluated."
 Executability: "Partially Executable"
 ExecutabilityHint:
   Category: "partially executable"
@@ -21,12 +21,11 @@ ExecutabilityHint:
 Scope:
   Data_Structures:
     Include:
-    - "BASIC DATA STRUCTURE"
     - "OCCURRENCE DATA STRUCTURE"
+    - "ADAM OTHER"
 Check:
   expression: >-
-    not empty(ATOXGR) and not empty(ATOXGRN) and has_multiple_values_for(ATOXGR, ATOXGRN,
-    within=PARAMCD)
+    not empty(ATOXGR) and not empty(ATOXGRN) and has_multiple_values_for(ATOXGR, ATOXGRN)
 Outcome:
   Message: "There is more than one value of ATOXGR for a given value of ATOXGRN within\
     \ this PARAMCD."
@@ -50,6 +49,14 @@ Standards:
       Version: "6.0"
   - Name: "ADaMIG"
     Version: "1.2"
+    References:
+    - Origin: "PMDA Validation Rules"
+      Rule_Identifier:
+        Id: "AD0295B"
+        Version: "1"
+      Version: "6.0"
+  - Name: "ADaMIG"
+    Version: "1.1"
     References:
     - Origin: "PMDA Validation Rules"
       Rule_Identifier:

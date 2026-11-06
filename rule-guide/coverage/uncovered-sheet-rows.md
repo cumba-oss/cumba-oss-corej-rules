@@ -9,8 +9,8 @@ This page lists every row and version that no rule checks, and why. It is genera
 | | rows | row versions |
 |---|---:|---:|
 | Checked under another rule | 27 | 53 |
-| Not checkable from the data | 140 | 442 |
-| Version legs not checked | 12 | 16 |
+| Not checkable from the data | 134 | 436 |
+| Version legs not checked | 7 | 11 |
 | Not yet implemented | 0 | 0 |
 
 ## Checked under another rule
@@ -182,12 +182,6 @@ The row cannot be decided from the submitted datasets, states no check, or needs
 | PMDA Validation Rules (ADaM) | AD0245 | ADaMIG 1.0, 1.1, 1.2, 1.3 | not a check | A presence dependency ADaMIG 1.0-1.3 do not state - CNSR present => STARTDT present |
 | PMDA Validation Rules (ADaM) | AD0246 | ADaMIG 1.0, 1.1, 1.2, 1.3 | not a check | A presence dependency ADaMIG 1.0-1.3 do not state - CNSR present => ADT or ADTM present |
 | PMDA Validation Rules (ADaM) | AD0250 | ADaMIG 1.0, 1.1, 1.2, 1.3 | not a check | A presence dependency ADaMIG 1.0-1.3 do not state - EVNTDESC or CNSDTDSC present => CNSR present |
-| PMDA Validation Rules (ADaM) | AD0283 | ADaMIG 1.0 | not decidable from the data | ADaMIG 1.0 (the core document) does not define ASEV / ASEVN (0 occurrences) |
-| PMDA Validation Rules (ADaM) | AD0284 | ADaMIG 1.0 | not decidable from the data | ADaMIG 1.0 (the core document) does not define ASEV / ASEVN (0 occurrences) |
-| PMDA Validation Rules (ADaM) | AD0289 | ADaMIG 1.0 | not decidable from the data | ADaMIG 1.0 (the core document) does not define AREL / ARELN (0 occurrences) |
-| PMDA Validation Rules (ADaM) | AD0290 | ADaMIG 1.0 | not decidable from the data | ADaMIG 1.0 (the core document) does not define AREL / ARELN (0 occurrences) |
-| PMDA Validation Rules (ADaM) | AD0295 | ADaMIG 1.0 | not decidable from the data | ADaMIG 1.0 (the core document) does not define ATOXGRN (0 occurrences) |
-| PMDA Validation Rules (ADaM) | AD0296 | ADaMIG 1.0 | not decidable from the data | ADaMIG 1.0 (the core document) does not define ATOXGRN (0 occurrences) |
 | PMDA Validation Rules (ADaM) | AD0352 | ADaMIG 1.1, 1.2, 1.3 | not a check | A presence dependency ADaMIG 1.0-1.3 do not state - AyIND present => one of AyLO / AyHI / AyLOC / AyHIC present |
 | PMDA Validation Rules (ADaM) | AD0366B | ADaMIG 1.0, 1.1, 1.2, 1.3 | not a check | ADaMIG defines a population flag by membership of the SAP-defined population |
 | PMDA Validation Rules (ADaM) | AD1025 | ADaMIG 1.0, 1.1, 1.2, 1.3 | not a check | The row is a run prerequisite (SDTM AE supplied with the ADaM run), not a statement about the data |
@@ -206,11 +200,6 @@ The row is checked, but not for these versions; each row says why.
 | CDISC ADaM Conformance Rules | CR320 | ADaMIG 1.0 | ADaMIG 1.0 states no dataset label requirement |
 | CDISC ADaM Conformance Rules | CR321 | ADaMIG 1.0, 1.1 | ADaMIG 1.0 states no dataset label, and 1.1 only the direction from ADSL to its label, never the converse |
 | PMDA Validation Rules (ADaM) | AD0123 | ADaMIG 1.2, 1.3 | PARAMTYP, deprecated in ADaMIG 1.1, is not defined in ADaMIG 1.2 or 1.3 |
-| PMDA Validation Rules (ADaM) | AD0251 | ADaMIG 1.0 | The ADaMIG 1.0 document does not define CNSDTDSC |
-| PMDA Validation Rules (ADaM) | AD0269 | ADaMIG 1.0 | The ADaMIG 1.0 document does not define the treatment flags the row names |
-| PMDA Validation Rules (ADaM) | AD0272 | ADaMIG 1.0 | The ADaMIG 1.0 document does not define the first-occurrence flags (AOCCFL and its variants) |
-| PMDA Validation Rules (ADaM) | AD0295B | ADaMIG 1.1 | ATOXGRN does not occur in the ADaMIG 1.1 document; it is defined from ADaMIG 1.2 |
-| PMDA Validation Rules (ADaM) | AD0296B | ADaMIG 1.1 | ATOXGRN does not occur in the ADaMIG 1.1 document; it is defined from ADaMIG 1.2 |
 | PMDA Validation Rules (ADaM) | AD0320 | ADaMIG 1.0 | ADaMIG 1.0 states no dataset label requirement |
 
 ## Not yet implemented

@@ -1,0 +1,55 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "PMDA-AD0296-A"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when, considering only records on which ATOXGR is populated,\
+  \ the ATOXGRN variable is not uniquely determined by ATOXGR within an ADaMIG 1.0\
+  \ occurrence dataset (the ADaM ADAE v1.0 structure, or another occurrence dataset):\
+  \ a single value of ATOXGR maps to more than one value of ATOXGRN."
+Executability: "Partially Executable"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "The sheet's 'inconsistent across studies' intent is reinterpreted as a\
+    \ within-dataset unique-relationship check between the char/numeric pair ATOXGR/ATOXGRN\
+    \ (has_multiple_values_for); the cross-study scope is not evaluated."
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+    - "ADAM OTHER"
+Check:
+  expression: >-
+    not empty(ATOXGR) and has_multiple_values_for(ATOXGRN, ATOXGR)
+Outcome:
+  Message: "There is more than one value of ATOXGRN for a given value of ATOXGR (within\
+    \ the dataset)."
+Source_Proposed:
+  Sheet_Issue: "#491"
+  Message: "Inconsistent value for ATOXGRN"
+  Description: "Across studies, all Analysis Toxicity Grade (N) (ATOXGRN) variable\
+    \ values must be the same for each unique value of Analysis Toxicity Grade (ATOXGR)\
+    \ variable when the primary variable ATOXGR is populated. (ADaMIG 1.0: the ADaM\
+    \ ADAE v1.0 structure, Class ADAE, or another occurrence dataset; the dataset\
+    \ is checked as a whole - an occurrence dataset has no parameter.)"
+  Domains: "ADAE, ADAMOTHER"
+  Severity: "Error"
+Source:
+  Message: "Inconsistent value for ATOXGRN"
+  Description: "Across studies, all Analysis Toxicity Grade (N) (ATOXGRN) variable\
+    \ values must be the same for each unique value of Analysis Toxicity Grade (ATOXGR)\
+    \ variable when the primary variable ATOXGR is populated."
+  Domains: "ADAE, ADAMOTHER"
+  Severity: "Error"
+Standards:
+- Organization: "PMDA"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "PMDA Validation Rules"
+      Rule_Identifier:
+        Id: "AD0296"
+        Version: "1"
+      Version: "6.0"

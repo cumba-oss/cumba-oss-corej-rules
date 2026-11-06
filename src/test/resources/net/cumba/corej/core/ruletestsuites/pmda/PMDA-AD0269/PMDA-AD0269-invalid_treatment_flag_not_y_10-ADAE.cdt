@@ -1,0 +1,17 @@
+#!RuleTest
+#test PMDA-AD0269 expect=violation domain=ADAE
+#runLevel Info
+#note "PACK L corpus fold 2026-11-06 (owner ruling OQ-1 (c), meta PLAN-family-sheet-coverage): the ADaMIG 1.0 leg restored - ADaMIG 1.0 defines ONTRTFL / LVOTFL (Table 3.2.6.1, p. 34:52-55, 35:15-18), ADaM-ADAE 1.0 TRTEMFL / PREFL / FUPFL (Table 4.1.5.1, p. 15:31-33, 16:28, 16:33). Domains ALL, no scope key needed. Two findings on two different rows and two different columns: TRTEMFL=N fires on row 1, ONTRTFL=X fires on row 2. Since owner ruling Q25 (d), 2026-10-17, the rule is multi-severity: Y / 1 and null pass, N / 0 is reported at INFO, any other value at ERROR; #runLevel Info evaluates the INFO level and each pin names its level."
+#library standard=adamig version=1-0
+#expectViolationCount 2
+#expectViolationAt row=1 variable_name=TRTEMFL USUBJID=01-701-1015 severity=INFO
+#expectViolationAt row=2 variable_name=ONTRTFL USUBJID=01-701-1023 severity=ERROR
+dataset ADAE
+col STUDYID type=Char
+col USUBJID type=Char
+col AETERM  type=Char
+col TRTEMFL type=Char
+col ONTRTFL type=Char
+---
+CDISCPILOT01 | 01-701-1015 | HEADACHE | N | Y
+CDISCPILOT01 | 01-701-1023 | NAUSEA   | Y | X
