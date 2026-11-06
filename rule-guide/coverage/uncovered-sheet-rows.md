@@ -52,7 +52,7 @@ The row cannot be decided from the submitted datasets, states no check, or needs
 
 | Rule sheet | Row | Versions | Kind | Why |
 |---|---|---|---|---|
-| CDISC SDTM and SDTMIG Conformance Rules | CG0015 | SDTMIG 3.2, 3.3 | not decidable from the data | These versions require the variable only when it contains data, which a define declaration does not show; the one data-visible sub-case, a SUPP-- QNAM naming a Permissible variable of its RDOMAIN parent, is an engine gap (no Library core lookup for the RDOMAIN-named parent from a SUPP-- row) |
+| CDISC SDTM and SDTMIG Conformance Rules | CG0015 | SDTMIG 3.2, 3.3 | not decidable from the data | These versions require the variable only when it contains data, which a define declaration does not show; the one data-visible sub-case, a SUPP-- QNAM naming a Permissible variable of its RDOMAIN parent, is engine gap EG-FSC-02 (no Library core lookup for the RDOMAIN-named parent from a SUPP-- row) |
 | CDISC SDTM and SDTMIG Conformance Rules | CG0020 | SDTMIG 3.2, 3.3, 3.4 | not a check | An exemption to CT membership (MULTIPLE allowed where appropriate) |
 | CDISC SDTM and SDTMIG Conformance Rules | CG0021 | SDTMIG 3.2, 3.3, 3.4 | not a check | Permission on extensible codelists (OTHER allowed) |
 | CDISC SDTM and SDTMIG Conformance Rules | CG0047 | SDTMIG 3.2, 3.3, 3.4 | not decidable from the data | Whether the verbatim was altered before coding is not recorded |
@@ -65,10 +65,10 @@ The row cannot be decided from the submitted datasets, states no check, or needs
 | CDISC SDTM and SDTMIG Conformance Rules | CG0161 | SDTMIG 3.2, 3.3, 3.4 | not decidable from the data | As CG0160 (device context) |
 | CDISC SDTM and SDTMIG Conformance Rules | CG0162 | SDTMIG 3.2, 3.3, 3.4 | not decidable from the data | As CG0160 (study context) |
 | CDISC SDTM and SDTMIG Conformance Rules | CG0167 | SDTMIG 3.2, 3.3, 3.4 | not decidable from the data | Whether a comment was solicited is not recorded |
-| CDISC SDTM and SDTMIG Conformance Rules | CG0186 | SDTMIG 3.2, 3.3, 3.4 | not decidable from the data | the limit-populated / unit-empty proxy (LBORNRLO / LBORRESU) fires on conforming unitless tests (pH, specific gravity, INR) |
-| CDISC SDTM and SDTMIG Conformance Rules | CG0187 | SDTMIG 3.2, 3.3, 3.4 | not decidable from the data | the limit-populated / unit-empty proxy (LBORNRHI / LBORRESU) fires on conforming unitless tests (pH, specific gravity, INR) |
-| CDISC SDTM and SDTMIG Conformance Rules | CG0188 | SDTMIG 3.2, 3.3, 3.4 | not decidable from the data | the limit-populated / unit-empty proxy (LBSTNRLO / LBSTRESU) fires on conforming unitless tests (pH, specific gravity, INR) |
-| CDISC SDTM and SDTMIG Conformance Rules | CG0189 | SDTMIG 3.2, 3.3, 3.4 | not decidable from the data | the limit-populated / unit-empty proxy (LBSTNRHI / LBSTRESU) fires on conforming unitless tests (pH, specific gravity, INR) |
+| CDISC SDTM and SDTMIG Conformance Rules | CG0186 | SDTMIG 3.2, 3.3, 3.4 | not decidable from the data | LBORNRLO shares the unit column LBORRESU with the result, so a limit in another unit shows only as an implausible magnitude; a limit-set / unit-empty proxy fires on conforming unitless tests (pH, INR) |
+| CDISC SDTM and SDTMIG Conformance Rules | CG0187 | SDTMIG 3.2, 3.3, 3.4 | not decidable from the data | LBORNRHI shares the unit column LBORRESU with the result, so a limit in another unit shows only as an implausible magnitude; a limit-set / unit-empty proxy fires on conforming unitless tests (pH, INR) |
+| CDISC SDTM and SDTMIG Conformance Rules | CG0188 | SDTMIG 3.2, 3.3, 3.4 | not decidable from the data | LBSTNRLO shares the unit column LBSTRESU with the result, so a limit in another unit shows only as an implausible magnitude; a limit-set / unit-empty proxy fires on conforming unitless tests (pH, INR) |
+| CDISC SDTM and SDTMIG Conformance Rules | CG0189 | SDTMIG 3.2, 3.3, 3.4 | not decidable from the data | LBSTNRHI shares the unit column LBSTRESU with the result, so a limit in another unit shows only as an implausible magnitude; a limit-set / unit-empty proxy fires on conforming unitless tests (pH, INR) |
 | CDISC SDTM and SDTMIG Conformance Rules | CG0190 | SDTMIG 3.2, 3.3, 3.4 | not decidable from the data | LBSTNRC is a character range; no decidable unit check exists |
 | CDISC SDTM and SDTMIG Conformance Rules | CG0192 | SDTMIG 3.2 | not decidable from the data | Which MB records report organisms present is not flagged |
 | CDISC SDTM and SDTMIG Conformance Rules | CG0198 | SDTMIG 3.2, 3.3, 3.4 | not decidable from the data | Whether a RELREC relationship was collected (CRF reference / design) or sponsor-derived is not recorded |
@@ -94,8 +94,8 @@ The row cannot be decided from the submitted datasets, states no check, or needs
 | CDISC SDTM and SDTMIG Conformance Rules | CG0615 | SDTMIG 3.4 | not decidable from the data | As CG0608 (sheet duplicate, same text and section) |
 | CDISC SDTM and SDTMIG Conformance Rules | CG0616 | SDTMIG 3.4 | not decidable from the data | As CG0609 (sheet duplicate, same text and section) |
 | CDISC SDTM and SDTMIG Conformance Rules | CG0617 | SDTMIG 3.4 | not decidable from the data | As CG0610 (sheet duplicate, same text and section) |
-| CDISC SEND Conformance Rules | SEND11 | SENDIG 3.0, 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 | engine cannot express it yet | Engine gap: no per-row Library accessor for the variable list (with core) of the dataset an RDOMAIN value names |
-| CDISC SEND Conformance Rules | SEND38 | SENDIG 3.0, 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 | not decidable from the data | One submission carries one study's DM |
+| CDISC SEND Conformance Rules | SEND11 | SENDIG 3.0, 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 | not decidable from the data | Whether a Permissible variable was collected is not in the data; the one data-visible sub-case, a SUPP-- QNAM naming a Permissible variable of its RDOMAIN dataset, is engine gap EG-FSC-02 (no Library variable list for the dataset an RDOMAIN names) |
+| CDISC SEND Conformance Rules | SEND38 | SENDIG 3.0, 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 | not decidable from the data | One submission carries one study's DM; the other studies an animal took part in are not in the data |
 | CDISC SEND Conformance Rules | SEND53 | SENDIG 3.0, 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 | not decidable from the data | The row is a requirement, not an umbrella, but whether a value is an arbitrary code at collection is not in the data |
 | CDISC SEND Conformance Rules | SEND77 | SENDIG 3.0, 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 | not decidable from the data | An alternate-day QNAM cannot be told from any other sponsor QNAM |
 | CDISC SEND Conformance Rules | SEND89 | SENDIG 3.0, 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 | not decidable from the data | Whether a value was collected as a code is not in the data |
@@ -108,7 +108,7 @@ The row cannot be decided from the submitted datasets, states no check, or needs
 | CDISC SEND Conformance Rules | SEND133.1 | SENDIG 3.0, 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 | not decidable from the data | A mixed lot is visible only through EXLOT itself |
 | CDISC SEND Conformance Rules | SEND135 | SENDIG 3.0, 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 | not decidable from the data | Needs the protocol's treatment list |
 | CDISC SEND Conformance Rules | SEND162 | SENDIG 3.0, 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 | not decidable from the data | Which records describe the same mass is exactly what --SPID asserts |
-| CDISC SEND Conformance Rules | SEND166 | SENDIG 3.0, 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 | not decidable from the data | DDORRES is Req, so a DD record with no result is the required-value finding |
+| CDISC SEND Conformance Rules | SEND166 | SENDIG 3.0, 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 | not decidable from the data | DDORRES is Req, so a DD record with no result is the required-value finding; whether the result was not collected or merely not mapped is not in the data |
 | CDISC SEND Conformance Rules | SEND184.1 | SENDIG 3.0, 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 | not decidable from the data | The tissue schedule is in the protocol, not the data |
 | CDISC SEND Conformance Rules | SEND185 | SENDIG 3.0, 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 | not decidable from the data | Which unscheduled tissues were examined is known only through the records themselves |
 | CDISC SEND Conformance Rules | SEND187 | SENDIG-DART 1.1, 1.2 | not decidable from the data | SENDIG-DART 1.1 / 1.2 define no TF dataset, so this leg has nothing to check |
@@ -198,13 +198,13 @@ The row is checked, but not for these versions; each row says why.
 | CDISC ADaM Conformance Rules | CR85 | ADaMIG 1.0, 1.1 | ADaMIG 1.0 and 1.1 state no label equality with ADSL |
 | CDISC ADaM Conformance Rules | CR320 | ADaMIG 1.0 | ADaMIG 1.0 states no dataset label requirement |
 | CDISC ADaM Conformance Rules | CR321 | ADaMIG 1.0, 1.1 | ADaMIG 1.0 states no dataset label, and 1.1 only the direction from ADSL to its label, never the converse |
-| PMDA Validation Rules (ADaM) | AD0123 | ADaMIG 1.2, 1.3 | version narrowing ruled by the owner |
-| PMDA Validation Rules (ADaM) | AD0251 | ADaMIG 1.0 | version narrowing ruled by the owner |
-| PMDA Validation Rules (ADaM) | AD0269 | ADaMIG 1.0 | version narrowing ruled by the owner |
-| PMDA Validation Rules (ADaM) | AD0272 | ADaMIG 1.0 | version narrowing ruled by the owner |
-| PMDA Validation Rules (ADaM) | AD0295B | ADaMIG 1.1 | version narrowing ruled by the owner |
-| PMDA Validation Rules (ADaM) | AD0296B | ADaMIG 1.1 | version narrowing ruled by the owner |
-| PMDA Validation Rules (ADaM) | AD0320 | ADaMIG 1.0 | version narrowing ruled by the owner |
+| PMDA Validation Rules (ADaM) | AD0123 | ADaMIG 1.2, 1.3 | PARAMTYP, deprecated in ADaMIG 1.1, is not defined in ADaMIG 1.2 or 1.3 |
+| PMDA Validation Rules (ADaM) | AD0251 | ADaMIG 1.0 | The ADaMIG 1.0 document does not define CNSDTDSC |
+| PMDA Validation Rules (ADaM) | AD0269 | ADaMIG 1.0 | The ADaMIG 1.0 document does not define the treatment flags the row names |
+| PMDA Validation Rules (ADaM) | AD0272 | ADaMIG 1.0 | The ADaMIG 1.0 document does not define the first-occurrence flags (AOCCFL and its variants) |
+| PMDA Validation Rules (ADaM) | AD0295B | ADaMIG 1.1 | ATOXGRN does not occur in the ADaMIG 1.1 document; it is defined from ADaMIG 1.2 |
+| PMDA Validation Rules (ADaM) | AD0296B | ADaMIG 1.1 | ATOXGRN does not occur in the ADaMIG 1.1 document; it is defined from ADaMIG 1.2 |
+| PMDA Validation Rules (ADaM) | AD0320 | ADaMIG 1.0 | ADaMIG 1.0 states no dataset label requirement |
 
 ## Not yet implemented
 
