@@ -1270,7 +1270,11 @@ class GuardPositionLintTest
         // 99 -> 100 (meta PLAN-family-sheet-coverage U2c / U5a / U6a merges, FOLD2 2026-11-06): one
         // naive-reading leaf of the merged units' new rules, excluded by the reads-elsewhere clause
         // (kept stays 12); measured from the run.
-        assertEquals(100, naive, "the naive reading's leaf count moved");
+        // 100 -> 101 (meta PLAN-family-sheet-coverage FSC-FINAL, the u6b / FOLD3 merges gated whole
+        // for the first time): COREJ-SEND-6350's whole-Check `not ds_exists("DM")`, the
+        // CDISC-SEND-0400 shape the reads-elsewhere clause exists to exclude (kept stays 12);
+        // measured from the run.
+        assertEquals(101, naive, "the naive reading's leaf count moved");
 
         Set<String> spurious = new TreeSet<>(naiveDefects);
         spurious.removeAll(EXPECTED_DEFECTS.keySet());
