@@ -205,6 +205,24 @@ class AbsentTrueLeafDetectorTest
     }
 
 
+    /**
+     * Meta {@code PLAN-engine-model-qualifier-fragment} G-414 (FQ-D14): a leaf reading the reverse,
+     * {@code model_qualifier_name}, folds against the same stand-in — the converse arm of FA-013
+     * with FATESTCD absent is {@code "" != "CENSUSQ"}, absent-true, the positive form silent.
+     * Without the stand-in's reverse the fold met the interface default (UNSERVABLE) and the leaf
+     * read UNKNOWN: "no pair".
+     */
+    @Test
+    void aModelQualifierNameLeafFoldsAgainstTheCensusLibrary()
+    {
+        String gate = ",\"Requirements\":{\"Variables\":{\"All\":[\"FATEST\"]}}";
+        assertOpen("FATESTCD != model_qualifier_name(FATEST) and ZZROW == \"a\"", gate, "FATESTCD",
+                true);
+        assertOpen("FATESTCD == model_qualifier_name(FATEST) and ZZROW == \"a\"", gate, "FATESTCD",
+                false);
+    }
+
+
     private static void assertOpen(String check, String extra, String column, boolean open)
     {
         List<AbsentTrueLeafDetector.Pair> pairs = AbsentTrueLeafDetector

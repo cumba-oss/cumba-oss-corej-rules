@@ -4066,15 +4066,15 @@ expression: 'ends_with(varname(), "DT", case_sensitive=false) and not empty(labe
 
 ### model_qualifier_label
 
-`model_qualifier_label(fragment)` → **value (text, per row)**
+`model_qualifier_label(name)` → **value (text, per row)**
 
-The label the SDTM **model** gives the Events or Interventions qualifier `--<fragment>`, for the run's bound IG — what a Findings About record must carry as `FATEST` when its `FATESTCD` borrows that qualifier (SDTMIG FA: `FATESTCD = "SEV"` ⇒ `FATEST = "Severity/Intensity"`). The fragment is written without its `--`.
+The label the SDTM **model** gives the Events or Interventions qualifier `--<name>`, for the run's bound IG — what a Findings About record must carry as `FATEST` when its `FATESTCD` borrows that qualifier (SDTMIG FA: `FATESTCD = "SEV"` ⇒ `FATEST = "Severity/Intensity"`). The qualifier's name is written without its `--`. Its reverse is [`model_qualifier_name`](#model_qualifier_name).
 
 | parameter | type | required | description |
 |---|---|---|---|
-| `fragment` | text | yes | The qualifier's name without `--`, usually the column `FATESTCD` |
+| `name` | text | yes | The qualifier's name without `--`, usually the column `FATESTCD` |
 
-A **registry function**, read per row (the label is looked up once per distinct fragment). Only a qualifier the FA domain may borrow answers: a model variable restricted to another domain (`--METHOD`, *EX domain only*) is not one. It needs the CDISC Library: without one, or when the bound IG names no SDTM model the metadata store holds, the rule is **SKIPPED** (*"Rule skipped — no Library access"* resp. *"Rule skipped — library returned no data for model_qualifier_label"*), never an empty pass.
+A **registry function**, read per row (the label is looked up once per distinct name). Only a qualifier the FA domain may borrow answers: a model variable restricted to another domain (`--METHOD`, *EX domain only*) is not one, and neither is a **Topic** variable — `--TERM` (*Reported Term*) and `--TRT` (*Name of Treatment*) are the topic of their class, no qualifier. It needs the CDISC Library: without one, or when the bound IG names no SDTM model the metadata store holds, the rule is **SKIPPED** (*"Rule skipped — no Library access"* resp. *"Rule skipped — library returned no data for model_qualifier_label"*), never an empty pass. A CDASH run binds no SDTM model, so the rule is **SKIPPED** there with that reason (*"… binds no SDTM model, so a model walk has no answer on a CDASH run"*).
 
 **Example**
 
@@ -4087,7 +4087,33 @@ Check:
 
 The example above is the complete call.
 
-**When there is nothing to answer** — a **missing** value, never an empty text: a fragment that is not an Events / Interventions qualifier (a Findings test code, a sponsor code, a blank), and a fragment whose Events and Interventions variables carry **different** labels — `DECOD`, `LOC` and `MODIFY`, and in the SDTMIG 3.3 and SDTMIG-MD 1.1 models `PRESP`, whose two labels differ only in capitalisation (*Pre-specified* / *Pre-Specified*; the comparison stays exact) — where one record cannot be judged against one label. A missing `FATESTCD` answers that missing. Guard with `not empty(…)`, as in the example, so none of these is a finding.
+**When there is nothing to answer** — a **missing** value, never an empty text: a name that is not an Events / Interventions qualifier (a Findings test code, a sponsor code, a blank, `TERM`, `TRT`), and a name whose Events and Interventions variables carry **different** labels — `DECOD`, `LOC` and `MODIFY`, and in the SDTMIG 3.3 and SDTMIG-MD 1.1 models `PRESP`, whose two labels differ only in capitalisation (*Pre-specified* / *Pre-Specified*; the comparison stays exact) — where one record cannot be judged against one label. A missing `FATESTCD` answers that missing. Guard with `not empty(…)`, as in the example, so none of these is a finding.
+
+
+### model_qualifier_name
+
+`model_qualifier_name(label)` → **value (text, per row)**
+
+The reverse of [`model_qualifier_label`](#model_qualifier_label): the name (without `--`) of the SDTM **model**'s Events or Interventions qualifier whose label the value is, for the run's bound IG — what a Findings About record must carry as `FATESTCD` when its `FATEST` is that qualifier's label (SDTMIG FA: *"the name of the variable should be used as the value of FATESTCD"*; `FATEST = "Severity/Intensity"` ⇒ `FATESTCD = "SEV"`).
+
+| parameter | type | required | description |
+|---|---|---|---|
+| `label` | text | yes | The label to look up, usually the column `FATEST`; compared exactly (case and blanks count) |
+
+A **registry function**, read per row (the name is looked up once per distinct label), over the same model walk as `model_qualifier_label`: only a qualifier the FA domain may borrow answers, and the Topic variables `--TERM` / `--TRT` are no qualifiers, so *Reported Term* and *Name of Treatment* name none. A qualifier whose Events and Interventions variables carry different labels (`DECOD`: *Dictionary-Derived Term* / *Standardized Medication Name*) answers its name for **each** of its labels, because each names that one qualifier — although `model_qualifier_label("DECOD")` is missing. It needs the CDISC Library and SKIPs exactly as `model_qualifier_label` does: no Library, no SDTM model in the metadata store for the bound IG, a standard the store does not serve, and a CDASH run (which binds no SDTM model) — never an empty pass.
+
+**Example**
+
+```yaml
+Check:
+  expression: >-
+    not empty(model_qualifier_name(FATEST)) and
+    FATESTCD != model_qualifier_name(FATEST)
+```
+
+The example above is the complete call: an FA record whose `FATEST` is a qualifier's label (*Severity/Intensity*) under a sponsor code (`SEVR`) is a finding; `SEV` with that label, and a label that is no qualifier's (*Longest Diameter*), are not.
+
+**When there is nothing to answer** — a **missing** value, never an empty text: a value that is no Events / Interventions qualifier's label (a Findings test name, a sponsor wording, a different capitalisation, a blank), a Topic variable's label, and a label that **two or more** qualifiers carry — no model in the metadata store has one today, and such a record cannot be judged against one name. A missing `FATEST` answers that missing. Guard with `not empty(…)`, as in the example, so none of these is a finding.
 
 
 ### natural_key_variables

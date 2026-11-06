@@ -872,7 +872,7 @@ assert `"My Label"` against `"Other Label"`.
 #library domain-variables      DOMAIN NAME:ROLE NAME:ROLE ...
 #library model-variables       DOMAIN NAME:ROLE NAME:ROLE ...
 #library model-class-variables CLASS NAME:ROLE NAME:ROLE ...
-#library model-qualifier-label  FRAGMENT "LABEL"
+#library model-qualifier-label  NAME "LABEL"
 #library codelist-extensible    CODELIST true|false
 #library codelist-term-mappings CODELIST SUBMITTED=Decoded SUBMITTED=Decoded ...
 #library variable-metadata      DOMAIN VAR key=value key=value ...
@@ -1002,14 +1002,29 @@ most recent additions.
 
 - **`model-qualifier-label`** (2026-11-03, `PLAN-corej-engine-sdtm-increment-gaps`
   G-400) declares the SDTM model's label of one Events / Interventions qualifier
-  `--FRAGMENT`, the input of `model_qualifier_label(FATESTCD)`
-  (`#library model-qualifier-label SEV "Severity/Intensity"`), one line per
-  fragment, the fragment exact (case-sensitive). ⚠ **None declared ⇒ the model is
-  not served, and a rule calling `model_qualifier_label` is SKIPPED**; once one
-  line is declared, an undeclared fragment is not a qualifier (the function's
+  `--NAME`, the input of `model_qualifier_label(FATESTCD)`
+  (`#library model-qualifier-label SEV "Severity/Intensity"`): the first token
+  is the qualifier's **name** without `--`, one line per name, the name exact
+  (case-sensitive). ⚠ **None declared ⇒ the model is not served, and a rule
+  calling `model_qualifier_label` or `model_qualifier_name` is SKIPPED**; once
+  one line is declared, an undeclared name is not a qualifier (the function's
   computed missing). A line without both tokens, with a third, or with a blank
   label fails the scenario load. A scenario expresses a two-class disagreement
-  (`DECOD`, `LOC`, `MODIFY`) by leaving the fragment undeclared.
+  (`DECOD`, `LOC`, `MODIFY`) by leaving the name undeclared.
+  The same lines serve the reverse, `model_qualifier_name(FATEST)` (2026-11-06,
+  `PLAN-engine-model-qualifier-fragment` G-414), **inverted**: a label declared
+  for exactly one name answers that name; a label no line declares answers the
+  computed missing; a label declared for **two** names answers the computed
+  missing too — the reverse's ambiguity, a shape no model in the metadata store
+  has, so such a scenario is a contract pin and says so.
+  ⚠ **The harness holds one label per name** (a second line for the same name
+  replaces the first), so it **cannot declare a two-class name**: a two-class
+  case of either function (the reverse answers `DECOD` for each of its two
+  labels) runs under `#library-ref` on the real store, never hermetically.
+  ⚠ **The harness applies neither the FA usage filter nor the Topic filter**: a
+  declared line is a qualifier by declaration, so a case about a Topic variable
+  (`--TERM` / `--TRT`, which the engine's walk skips) or an AE-only root runs
+  under `#library-ref` too.
 - **`model-class-variables`** (EC-85) declares the SDTM model's variable table
   for *one general observation **class*** — what
   `MetadataProvider.getModelVariablesForClass(class)` serves, and the input of a

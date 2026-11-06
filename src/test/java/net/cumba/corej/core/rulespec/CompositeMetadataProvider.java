@@ -334,6 +334,29 @@ final class CompositeMetadataProvider implements MetadataProvider
     }
 
 
+    // Meta PLAN-engine-model-qualifier-fragment G-414: the reverse, with the same precedence - a
+    // spec mock's name wins; otherwise the store-backed library answers, and without one the name
+    // cannot be served. Inheriting the UNSERVABLE default would SKIP every converse FA rule
+    // (FATESTCD != model_qualifier_name(FATEST)) a spec runs.
+    @Override
+    public net.cumba.corej.core.exec.QualifierName getModelQualifierName(String aLabel)
+    {
+        if (mock != null)
+        {
+            net.cumba.corej.core.exec.QualifierName fromMock = mock.getModelQualifierName(aLabel);
+            // a mock's name wins; without a store, any served answer of the mock (a name or
+            // not-a-qualifier-label) is the answer - only UNSERVABLE falls through
+            if (fromMock instanceof net.cumba.corej.core.exec.QualifierName.Name || (stored == null
+                    && !(fromMock instanceof net.cumba.corej.core.exec.QualifierName.Unservable)))
+            {
+                return fromMock;
+            }
+        }
+        return stored != null ? stored.getModelQualifierName(aLabel)
+                : net.cumba.corej.core.exec.QualifierName.UNSERVABLE;
+    }
+
+
     /**
      * ⚠⚠ Delegated — the sibling of the codelist accessors above ({@link #getCodelistTerms},
      * {@link #getCodelist}), and the one that was missed. The interface default is {@code Map.of()}

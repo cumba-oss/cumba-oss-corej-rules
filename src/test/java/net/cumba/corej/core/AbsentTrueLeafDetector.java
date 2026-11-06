@@ -20,7 +20,9 @@ import net.cumba.corej.core.exec.Distinct;
 import net.cumba.corej.core.exec.EvaluationContext;
 import net.cumba.corej.core.exec.MetadataProvider;
 import net.cumba.corej.core.exec.ModelQualifierLabel;
+import net.cumba.corej.core.exec.ModelQualifierName;
 import net.cumba.corej.core.exec.QualifierLabel;
+import net.cumba.corej.core.exec.QualifierName;
 import net.cumba.corej.core.exec.RecordCount;
 import net.cumba.corej.core.exec.RuleSpecialiser;
 import net.cumba.corej.core.expr.ExpressionPrinter;
@@ -911,12 +913,19 @@ final class AbsentTrueLeafDetector
     static final String CENSUS_LABEL = "Census Qualifier Label";
 
     /**
-     * The census's stand-in CDISC Library: it serves the SDTM model's qualifier labels only (one
-     * fixed, non-blank label for every fragment) and nothing else — every other lookup answers
-     * empty, and {@link #absentVerdict} attaches it only to a leaf that reads
-     * {@code model_qualifier_label}. T2 round 1 M1 of meta
-     * {@code PLAN-corej-sdtm-thin-domain-increment}, replacing a catch that turned every
-     * provider-backed leaf UNKNOWN.
+     * The fixed name {@link #CENSUS_LABELS} answers for every label (meta
+     * {@code PLAN-engine-model-qualifier-fragment} G-414, FQ-D14).
+     */
+    static final String CENSUS_NAME = "CENSUSQ";
+
+    /**
+     * The census's stand-in CDISC Library: it serves the SDTM model's qualifier labels and names
+     * only (one fixed, non-blank label for every fragment, one fixed name for every label) and
+     * nothing else — every other lookup answers empty, and {@link #absentVerdict} attaches it only
+     * to a leaf that reads {@code model_qualifier_label} or {@code model_qualifier_name}. T2 round
+     * 1 M1 of meta {@code PLAN-corej-sdtm-thin-domain-increment}, replacing a catch that turned
+     * every provider-backed leaf UNKNOWN; the reverse joined with meta
+     * {@code PLAN-engine-model-qualifier-fragment} G-414 (FQ-D14).
      */
     static final MetadataProvider CENSUS_LABELS = new MetadataProvider()
     {
@@ -925,6 +934,13 @@ final class AbsentTrueLeafDetector
         public QualifierLabel getModelQualifierLabel(String aFragment)
         {
             return new QualifierLabel.Label(CENSUS_LABEL);
+        }
+
+
+        @Override
+        public QualifierName getModelQualifierName(String aLabel)
+        {
+            return new QualifierName.Name(CENSUS_NAME);
         }
 
 
@@ -1020,8 +1036,9 @@ final class AbsentTrueLeafDetector
             numeric.add(STAND_IN);
             c = ctx.toBuilder().numericExpectedColumns(numeric).build();
         }
-        if (c.getLibraryProvider() == null
-                && ExpressionPrinter.print(e).contains(ModelQualifierLabel.NAME + "("))
+        String printed = ExpressionPrinter.print(e);
+        if (c.getLibraryProvider() == null && (printed.contains(ModelQualifierLabel.NAME + "(")
+                || printed.contains(ModelQualifierName.NAME + "(")))
         {
             // ⭐ A leaf reading model_qualifier_label (COREJ-SDTM-3417, the first corpus reader of
             // G-400; meta PLAN-corej-sdtm-thin-domain-increment, T2 round 1 M1) needs a CDISC
@@ -1030,7 +1047,10 @@ final class AbsentTrueLeafDetector
             // like any other comparison (FATEST != model_qualifier_label(FATESTCD) with FATEST
             // absent reads "" - FATEST is character, D76 - and "" != "label" is TRUE). Scoped to
             // this function only: any other library call still meets no provider and fails the
-            // census loudly, never a silent UNKNOWN.
+            // census loudly, never a silent UNKNOWN. Its reverse, model_qualifier_name (G-414, meta
+            // PLAN-engine-model-qualifier-fragment FQ-D14), is served the same way: one fixed name
+            // for every label (FATESTCD != model_qualifier_name(FATEST) with FATESTCD absent reads
+            // "" != "CENSUSQ", TRUE).
             c = c.toBuilder().libraryProvider(CENSUS_LABELS).build();
         }
         BroadcastFold.Verdict v = BroadcastFold.fold(e, c, false);
