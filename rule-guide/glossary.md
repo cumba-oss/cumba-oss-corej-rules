@@ -147,6 +147,11 @@ evidence that the rule is authorised.
 decides package membership, and therefore where the rule ships.
 → [Standards and release](authoring/standards.md)
 
+**Sheet coverage** — whether a rule-sheet row is checked for a standard version: some rule that
+runs for that version cites the row in its `Standards` block. The rows and versions no rule checks
+are listed with the reason.
+→ [Sheet rows a run does not check](coverage/uncovered-sheet-rows.md)
+
 ## Running and testing
 
 **Corpus** — the generated rule packages the engine loads. It is built from the authored

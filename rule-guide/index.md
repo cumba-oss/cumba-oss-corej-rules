@@ -63,6 +63,10 @@ check — [Recipes](recipes.md) has eight of them, each taken from a rule that s
 **If a word in this guide is unfamiliar**, [Glossary](glossary.md) defines it and points at the
 chapter that owns it.
 
+**If you want to know which rule-sheet rows a run does not check**, and why,
+[Sheet rows a run does not check](coverage/uncovered-sheet-rows.md) lists them. It is generated
+from the corpus.
+
 **If you need to look something up** — every operator, every function, every field — that is
 [Reference](reference/expression-syntax.md). Those pages are generated from the engine itself, so they
 cannot describe a function the engine does not have.
