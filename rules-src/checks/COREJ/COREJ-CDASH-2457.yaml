@@ -4,7 +4,7 @@ Core:
   Id: "COREJ-CDASH-2457"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when SRORRES is populated and SROBJ is empty or absent."
+Description: "Raise an error when SRORRES is populated and SROBJ is empty."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -14,16 +14,17 @@ Requirements:
   Variables:
     All:
     - "SRORRES"
+    - "SROBJ"
 Check:
   expression: >-
     not empty(SRORRES) and empty(SROBJ)
 Outcome:
   Message: "SRORRES holds a skin response result but SROBJ is empty; record the name\
     \ of the antigen administered to elicit the skin response."
-  Message_Folded: "SROBJ absent or not populated in any record of the dataset, and\
-    \ at least one record meets the rest of the condition: SRORRES holds a skin response\
-    \ result but SROBJ is empty; record the name of the antigen administered to elicit\
-    \ the skin response."
+  Message_Folded: "SROBJ not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: SRORRES holds a skin response result\
+    \ but SROBJ is empty; record the name of the antigen administered to elicit the\
+    \ skin response."
 Source:
   Class: "Findings About"
   Domain: "SR"
@@ -34,7 +35,9 @@ Source:
   Rationale: "A skin response is a finding about the antigen that elicited it: the\
     \ site records that antigen in SROBJ, and a result with no antigen cannot be attributed\
     \ to the intervention it is a finding about. A record without a result (a test\
-    \ not performed) is not read."
+    \ not performed) is not read. SROBJ is read only where the dataset carries it:\
+    \ an absent SROBJ, a Highly Recommended field of SR, is COREJ-CDASH-4253's finding\
+    \ (one finding per defect)."
 Standards:
 - Organization: "COREJ"
   Standards:
