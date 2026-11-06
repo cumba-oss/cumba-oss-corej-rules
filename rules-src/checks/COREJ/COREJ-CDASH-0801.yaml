@@ -3,7 +3,7 @@
 Core:
   Id: "COREJ-CDASH-0801"
   Status: "Published"
-  Version: "1"
+  Version: "2"
 Description: "Raise an error when CMYN is 'N' and the same subject (STUDYID, SITEID,\
   \ SUBJID) has a CM record with CMTRT populated that reports a medication taken and\
   \ is not a prior medication that stopped before the subject's informed-consent date\
@@ -35,7 +35,8 @@ Bindings:
     \ mode=\"FIRST\")"
 Check:
   expression: >-
-    CMYN == "N" and ($cm_meds > 0 or date($cm_prior_end) >= date($rficdat, format="DD-MON-YYYY"))
+    CMYN == "N" and ($cm_meds > 0 or not empty($cm_prior_end) and is_valid_date($rficdat,
+    format="DD-MON-YYYY") and date($cm_prior_end) >= date($rficdat, format="DD-MON-YYYY"))
 Outcome:
   Message: "CMYN is 'N' but this subject has a medication recorded in CMTRT; CMYN\
     \ verifies that the other CM fields were deliberately left blank, so it must be\
@@ -81,7 +82,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-0801"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.2"
@@ -89,7 +90,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-0801"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.3"
@@ -97,5 +98,5 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-0801"
-        Version: "1"
+        Version: "2"
       Version: "1.0"

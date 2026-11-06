@@ -3,7 +3,7 @@
 Core:
   Id: "COREJ-CDASH-0857"
   Status: "Published"
-  Version: "1"
+  Version: "2"
 Description: "Raise a warning when a procedure agent administered during the study\
   \ has an incomplete AGSTDAT."
 Severity: "Warning"
@@ -22,8 +22,9 @@ Bindings:
     \ mode=\"FIRST\")"
 Check:
   expression: >-
-    (AGPRIOR == "N" or date(AGSTDAT, format="DD-MON-YYYY") >= date($rficdat, format="DD-MON-YYYY"))
-    and is_partial_date(AGSTDAT, format="DD-MON-YYYY")
+    (AGPRIOR == "N" or is_valid_date($rficdat, format="DD-MON-YYYY") and date(AGSTDAT,
+    format="DD-MON-YYYY") >= date($rficdat, format="DD-MON-YYYY")) and is_partial_date(AGSTDAT,
+    format="DD-MON-YYYY")
 Outcome:
   Message: "AGSTDAT is incomplete for a procedure agent administered during the study;\
     \ agents administered during the study are expected to have a complete start date."
@@ -68,7 +69,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-0857"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.3"
@@ -76,5 +77,5 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-0857"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
