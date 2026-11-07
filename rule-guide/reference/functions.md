@@ -76,11 +76,14 @@ still answers.
   answer on a CDASH run — list the IG's fields by its own core with get_column_order_from_library(core=[...])"*. A rule
   of another package that reaches a CDASH run **SKIPs** with the same reason.
 - `get_column_order_from_library()` (with or without `core=`) and every `"LIBRARY"` variable accessor (`var_core`,
-  `var_label`, …) **SKIP** on a **scenario-only domain**. Such a domain has no domain-level field table, because
-  CDASHIG publishes its fields per scenario only (in CDASHIG 2.3: DM, DS, EG, GF, LB, MB, MI, MS, PC, PE and SA). The
-  reason reads *"… publishes no domain-level field table for DM (its fields exist only in scenarios), and the dataset
-  is placed in no scenario"*. A domain CDASHIG does not define SKIPs the same way: *"… defines no domain XX, and a
-  CDASH run reads no model to walk"*.
+  `var_label`, …) on a **scenario-only domain** read the field table of the scenario the dataset is placed in
+  ([Scope — `Scenarios`](../authoring/scope.md#scenarios)). Such a domain has no domain-level field table, because
+  CDASHIG publishes its fields per scenario only (in CDASHIG 2.3: DM, DS, EG, GF, LB, MB, MI, MS, PC, PE and SA). A
+  dataset placed in **no** scenario **SKIPs**: *"… publishes no domain-level field table for DM (its fields exist only
+  in scenarios), and the dataset is placed in no scenario"*; one placed in **two or more** SKIPs naming them (*"… so its
+  field list is ambiguous; declare one (--cdash-scenario / cdash_scenario=)"*). A domain with neither a field table nor
+  a scenario SKIPs: *"… publishes no field for CO: neither a domain-level field table nor a scenario"*. A domain CDASHIG
+  does not define SKIPs the same way: *"… defines no domain XX, and a CDASH run reads no model to walk"*.
 - The SDTM model walks ([`get_model_column_order()`](#get_model_column_order),
   [`get_model_filtered_variables`](#get_model_filtered_variables),
   [`get_permitted_column_order()`](#get_permitted_column_order),
