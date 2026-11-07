@@ -3,51 +3,64 @@
 Core:
   Id: "COREJ-SDTM-0108"
   Status: "Published"
-  Version: "1"
-Description: "Raise an error when AEPTCD is a valid MedDRA Preferred Term code, AEDECOD\
-  \ is a valid MedDRA Preferred Term, and AEPTCD is not the MedDRA code of the preferred\
-  \ term in AEDECOD."
+  Version: "2"
+Description: "Raise an error when --PTCD is a valid MedDRA Preferred Term code, --DECOD\
+  \ is a valid MedDRA Preferred Term, and --PTCD is not the MedDRA code of the preferred\
+  \ term in --DECOD."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "AE"
+    - "CE"
+    - "MH"
 Requirements:
   Variables:
     All:
-    - "AEPTCD"
-    - "AEDECOD"
+    - "--PTCD"
+    - "--DECOD"
 Bindings:
 - name: "$ptcd_valid"
-  expression: "valid_external_dictionary_code(AEPTCD, external_dictionary_type=\"\
+  expression: "valid_external_dictionary_code(--PTCD, external_dictionary_type=\"\
     meddra\", dictionary_term_type=\"PTCD\")"
 - name: "$decod_valid"
-  expression: "valid_external_dictionary_value(AEDECOD, external_dictionary_type=\"\
+  expression: "valid_external_dictionary_value(--DECOD, external_dictionary_type=\"\
     meddra\", dictionary_term_type=\"PT\", case_sensitive=false)"
-- name: "$aeptcd_pair"
-  expression: "valid_external_dictionary_code_term_pair(AEPTCD, AEDECOD, external_dictionary_type=\"\
+- name: "$ptcd_pair"
+  expression: "valid_external_dictionary_code_term_pair(--PTCD, --DECOD, external_dictionary_type=\"\
     meddra\", case_sensitive=false)"
 Check:
   expression: >-
-    not empty(AEPTCD) and not empty(AEDECOD) and $ptcd_valid == true and $decod_valid == true and
-    $aeptcd_pair == false
+    not empty(--PTCD) and not empty(--DECOD) and $ptcd_valid == true and $decod_valid == true and
+    $ptcd_pair == false
 Outcome:
-  Message: "AEPTCD is not the MedDRA code of the preferred term in AEDECOD; AEPTCD\
+  Message: "--PTCD is not the MedDRA code of the preferred term in --DECOD; --PTCD\
     \ is the dictionary-derived code for the preferred term, so the pair must be one\
     \ MedDRA PT."
 Source:
   Class: "Events"
-  Domain: "AE"
-  Variable: "AEPTCD, AEDECOD"
-  Plain_Text: "A populated AEPTCD must be the MedDRA preferred-term code of the term\
-    \ in AEDECOD."
+  Domain: "AE, CE, MH"
+  Variable: "--PTCD, --DECOD"
+  Plain_Text: "A populated --PTCD must be the MedDRA preferred-term code of the term\
+    \ in --DECOD."
   Severity: "Error"
   Rationale: "COREJ-SDTM-0040 tests only that the dataset's own text/code mapping\
     \ is one-to-one; it cannot see that both halves name one dictionary node. The\
     \ dictionary pair test is the exact form, and the engine has the function for\
     \ it. The pairs exist since G-28 (PT level, decodes.PTCD). A code that is a valid\
     \ PT code and a term that is a valid PT, but of two different PTs, passes 0043,\
-    \ 0038 and — within one dataset — 0040; only the pair test sees it."
+    \ 0038 and — within one dataset — 0040; only the pair test sees it. CE and MH:\
+    \ --PTCD is an Events-class variable of the SDTM model that a sponsor may add\
+    \ to any Events domain, the Variable Qualifier of --DECOD (SDTM 2.0 §3.1.2, the\
+    \ Events class table, p. 15:138–147; SDTM 1.4 and 1.7 carry it too); the IG's\
+    \ CE and MH tables list --DECOD but not --PTCD, so there the rule runs only where\
+    \ the sponsor added --PTCD, and the Variables.All gate keeps it inert otherwise\
+    \ (the COREJ-SDTM-3950 / 1210 reading). A sponsor-added --PTCD codes the record\
+    \ in MedDRA, so the MedDRA pair test applies to its --DECOD. An invalid code or\
+    \ term is still not this rule's finding: --PTCD is COREJ-SDTM-0043's in all three\
+    \ domains; --DECOD is COREJ-SDTM-0038's in AE and COREJ-SDTM-0139's in MH (where\
+    \ the Define-XML declares MedDRA), and in CE no COREJ rule tests CEDECOD against\
+    \ MedDRA."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -57,7 +70,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0108"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
@@ -65,7 +78,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0108"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
@@ -73,5 +86,5 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0108"
-        Version: "1"
+        Version: "2"
       Version: "1.0"

@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-0051 expect=violation domain=CE
+#note "Sponsor-added CEHLT and CESOC (Events-class model variables), dummy MedDRA: row 1 CEHLT=Headaches NEC lies on the primary path to Nervous system disorders; row 2 the same CEHLT with CESOC=Gastrointestinal disorders is off the path; row 3 CEHLT empty is not judged -> 1 (row 2)"
+#dictionaries dummy
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset CE
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CESEQ type=Num
+col CETERM type=Char
+col CEDECOD type=Char
+col CEHLT type=Char
+col CESOC type=Char
+---
+S1 | CE | S1-001 | 1 | HEADACHE | Headache | Headaches NEC | Nervous system disorders
+S1 | CE | S1-001 | 2 | HEADACHE | Headache | Headaches NEC | Gastrointestinal disorders
+S1 | CE | S1-001 | 3 | HEADACHE | Headache |  | Gastrointestinal disorders
+---

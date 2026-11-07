@@ -3,43 +3,52 @@
 Core:
   Id: "COREJ-SDTM-0052"
   Status: "Published"
-  Version: "1"
-Description: "Raise an error when AEHLGT and AESOC are populated and AEHLGT is not\
-  \ on the MedDRA primary system organ class hierarchy path that leads to AESOC."
+  Version: "2"
+Description: "Raise an error when --HLGT and --SOC are populated and --HLGT is not\
+  \ on the MedDRA primary system organ class hierarchy path that leads to --SOC."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "AE"
+    - "CE"
+    - "MH"
 Requirements:
   Variables:
     All:
-    - "AEHLGT"
-    - "AESOC"
+    - "--HLGT"
+    - "--SOC"
 Bindings:
-- name: "$aehlgt_on_path"
-  expression: "valid_external_dictionary_hierarchy(AEHLGT, AESOC, external_dictionary_type=\"\
+- name: "$hlgt_on_path"
+  expression: "valid_external_dictionary_hierarchy(--HLGT, --SOC, external_dictionary_type=\"\
     meddra\", case_sensitive=false)"
 Check:
   expression: >-
-    not empty(AEHLGT) and not empty(AESOC) and $aehlgt_on_path == false
+    not empty(--HLGT) and not empty(--SOC) and $hlgt_on_path == false
 Outcome:
-  Message: "AEHLGT is not on the MedDRA primary hierarchy path to AESOC; AEHLGT is\
+  Message: "--HLGT is not on the MedDRA primary hierarchy path to --SOC; --HLGT is\
     \ the dictionary-derived high level group term for the primary system organ class,\
-    \ so it must be the high level group term MedDRA places under AESOC on the primary\
+    \ so it must be the high level group term MedDRA places under --SOC on the primary\
     \ path."
 Source:
   Class: "Events"
-  Domain: "AE"
-  Variable: "AEHLGT, AESOC"
-  Plain_Text: "A populated AEHLGT must be the High Level Group Term that lies on the\
-    \ MedDRA primary hierarchy path leading to the system organ class in AESOC."
+  Domain: "AE, CE, MH"
+  Variable: "--HLGT, --SOC"
+  Plain_Text: "A populated --HLGT must be the High Level Group Term that lies on the\
+    \ MedDRA primary hierarchy path leading to the system organ class in --SOC."
   Severity: "Error"
   Rationale: "MedDRA is multi-axial: a term can sit under several SOCs, and the cell\
     \ binds the High Level Group Term to the primary SOC path. A high level group\
     \ term from a secondary axis is valid at its level (COREJ-SDTM-0046) and still\
     \ wrong here. Runs only where MedDRA is loaded; the engine's ancestor-path test\
-    \ is case-sensitive by default and case_sensitive=false folds both operands."
+    \ is case-sensitive by default and case_sensitive=false folds both operands. CE\
+    \ and MH: --HLGT and --SOC are Events-class variables of the SDTM model that a\
+    \ sponsor may add to any Events domain (SDTM 2.0 §3.1.2, the Events class table:\
+    \ --HLGT p. 16:25–35, --SOC p. 16:156–166; SDTM 1.4 and 1.7 carry them too); the\
+    \ IG's CE and MH tables do not list them, so there the rule runs only where the\
+    \ sponsor added both columns, and the Variables.All gate keeps it inert otherwise\
+    \ (the COREJ-SDTM-3950 / 1210 reading). The CE and MH legs pair with COREJ-SDTM-0046\
+    \ and COREJ-SDTM-0049, which run in the same three domains since O-1045 (a)."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -49,7 +58,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0052"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
@@ -57,7 +66,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0052"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
@@ -65,5 +74,5 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0052"
-        Version: "1"
+        Version: "2"
       Version: "1.0"

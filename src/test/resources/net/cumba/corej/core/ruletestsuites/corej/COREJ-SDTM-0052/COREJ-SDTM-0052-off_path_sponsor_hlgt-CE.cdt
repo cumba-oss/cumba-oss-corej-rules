@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-0052 expect=violation domain=CE
+#note "Sponsor-added CEHLGT and CESOC (Events-class model variables), dummy MedDRA: row 1 CEHLGT=Gastrointestinal signs and symptoms lies on the primary path to Gastrointestinal disorders; row 2 the same CEHLGT with CESOC=Nervous system disorders is off the path; row 3 CEHLGT empty is not judged -> 1 (row 2)"
+#dictionaries dummy
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset CE
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CESEQ type=Num
+col CETERM type=Char
+col CEDECOD type=Char
+col CEHLGT type=Char
+col CESOC type=Char
+---
+S1 | CE | S1-001 | 1 | NAUSEA | Nausea | Gastrointestinal signs and symptoms | Gastrointestinal disorders
+S1 | CE | S1-001 | 2 | NAUSEA | Nausea | Gastrointestinal signs and symptoms | Nervous system disorders
+S1 | CE | S1-001 | 3 | NAUSEA | Nausea |  | Nervous system disorders
+---
