@@ -3,49 +3,54 @@
 Core:
   Id: "COREJ-SDTM-0139"
   Status: "Published"
-  Version: "1"
+  Version: "2"
 Description: "Raise an error when the Define-XML declares MedDRA as the external dictionary\
-  \ of MHDECOD and MHDECOD is populated with a value that is not a valid Preferred\
+  \ of --DECOD and --DECOD is populated with a value that is not a valid Preferred\
   \ Term in the MedDRA dictionary."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
+    - "CE"
     - "MH"
 Requirements:
   Variables:
     All:
-    - "MHDECOD"
+    - "--DECOD"
 Bindings:
 - name: "$decod_valid"
-  expression: "valid_external_dictionary_value(MHDECOD, external_dictionary_type=\"\
+  expression: "valid_external_dictionary_value(--DECOD, external_dictionary_type=\"\
     meddra\", dictionary_term_type=\"PT\", case_sensitive=false)"
 Check:
   expression: >-
-    not empty(MHDECOD) and upper(var_external_dictionary("MHDECOD", "DEFINE")) == "MEDDRA" and
+    not empty(--DECOD) and upper(var_external_dictionary("--DECOD", "DEFINE")) == "MEDDRA" and
     $decod_valid == false
 Outcome:
-  Message: "MHDECOD is not a valid MedDRA Preferred Term although the Define-XML declares\
-    \ MedDRA as its dictionary; MHDECOD is the dictionary-derived term equivalent\
+  Message: "--DECOD is not a valid MedDRA Preferred Term although the Define-XML declares\
+    \ MedDRA as its dictionary; --DECOD is the dictionary-derived term equivalent\
     \ to the MedDRA preferred term, so it must be a Preferred Term of the declared\
     \ MedDRA version."
 Source:
   Class: "Events"
-  Domain: "MH"
-  Variable: "MHDECOD"
-  Plain_Text: "Where the Define-XML declares MedDRA as the dictionary of MHDECOD,\
-    \ a populated MHDECOD must be a valid Preferred Term of the MedDRA dictionary."
+  Domain: "CE, MH"
+  Variable: "--DECOD"
+  Plain_Text: "Where the Define-XML declares MedDRA as the dictionary of --DECOD,\
+    \ a populated --DECOD must be a valid Preferred Term of the MedDRA dictionary."
   Severity: "Error"
   Rationale: "The note pins the hierarchy level (PT); a value that is a MedDRA LLT\
     \ or HLT rather than a PT passes every codelist check and still breaks pooling.\
-    \ MH differs from AE here: AE's Controlled Terms cell names MedDRA, MH's is *,\
-    \ and MH Assumption 2c makes coding itself conditional (If the sponsor codes …\
-    ) — MedDRA is named only parenthetically. A MedDRA check run whenever a MedDRA\
-    \ dictionary is loaded (the counterpart's shape) fires on an MH coded with another\
-    \ dictionary, or not coded, which the IG allows. So the rule runs only where the\
-    \ study declares MedDRA for MHDECOD in the Define-XML — the gate COREJ-SDTM-0107/0127\
-    \ use for AE — read by the variable's name, and SKIPS without a Define-XML or\
-    \ a loaded MedDRA (the engine gates valid_external_dictionary_value on dictionary_available)."
+    \ CE and MH differ from AE here: AE's Controlled Terms cell names MedDRA, CE's\
+    \ and MH's are *, and MH Assumption 2c makes coding itself conditional (If the\
+    \ sponsor codes …) — MedDRA is named only parenthetically. A MedDRA check run\
+    \ whenever a MedDRA dictionary is loaded (the counterpart's shape) fires on a\
+    \ CE or MH coded with another dictionary, or not coded, which the IG allows. So\
+    \ the rule runs only where the study declares MedDRA for --DECOD in the Define-XML\
+    \ — the gate COREJ-SDTM-0107/0127 use for AE — read by the variable's name, and\
+    \ SKIPS without a Define-XML or a loaded MedDRA (the engine gates valid_external_dictionary_value\
+    \ on dictionary_available). CE: the CEDECOD cell names no level; the PT level\
+    \ is the model's (SDTM 2.0 §3.1.2, --DECOD Equivalent to the Preferred Term),\
+    \ the reading COREJ-SDTM-0268 already takes for CEBODSYS under the same Define-XML\
+    \ gate on CEDECOD."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -55,7 +60,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0139"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
@@ -63,7 +68,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0139"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
@@ -71,5 +76,5 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0139"
-        Version: "1"
+        Version: "2"
       Version: "1.0"

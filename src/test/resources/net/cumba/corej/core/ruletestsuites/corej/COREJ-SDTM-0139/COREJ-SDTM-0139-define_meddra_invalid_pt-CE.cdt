@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-0139 expect=violation domain=CE
+# O-1046 (a), written before the run: the Define-XML declares MedDRA on CEDECOD, dummy MedDRA: 'Headach' is not a PT -> 1 (row 2).
+# Fires only if var_external_dictionary("--DECOD", "DEFINE") reads CEDECOD's declaration in CE.
+#expectViolationCount 1
+#expectViolationAt row=2
+#dictionaries dummy
+#define-xml o1046-sdtm-0139-ce-meddra.xml
+dataset CE
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col CESEQ   type=Num
+col CETERM  type=Char
+col CEDECOD type=Char
+---
+S1 | CE | S1-001 | 1 | HEADACHE | Headache
+S1 | CE | S1-001 | 2 | HEADACH | Headach
+---
