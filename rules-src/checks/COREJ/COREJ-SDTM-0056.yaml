@@ -3,34 +3,36 @@
 Core:
   Id: "COREJ-SDTM-0056"
   Status: "Published"
-  Version: "1"
-Description: "Raise a warning when one of the MedDRA hierarchy variables AELLT, AELLTCD,\
-  \ AEPTCD, AEHLT, AEHLTCD, AEHLGT, AEHLGTCD, AEBDSYCD, AESOC or AESOCCD is present\
-  \ in AE and the Define-XML declares an external dictionary for it whose name is\
-  \ not MedDRA."
+  Version: "2"
+Description: "Raise a warning when one of the MedDRA hierarchy variables --LLT, --LLTCD,\
+  \ --PTCD, --HLT, --HLTCD, --HLGT, --HLGTCD, --BDSYCD, --SOC or --SOCCD is present\
+  \ in the dataset and the Define-XML declares an external dictionary for it whose\
+  \ name is not MedDRA."
 Severity: "Warning"
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "AE"
+    - "CE"
+    - "MH"
 Check:
   expression: >-
-    upper(varname()) in ["AELLT", "AELLTCD", "AEPTCD", "AEHLT", "AEHLTCD", "AEHLGT", "AEHLGTCD",
-    "AEBDSYCD", "AESOC", "AESOCCD"] and not empty(var_external_dictionary("DEFINE")) and
-    upper(var_external_dictionary("DEFINE")) != "MEDDRA"
+    upper(varname()) =~ /^[A-Z]{2}(LLT|LLTCD|PTCD|HLT|HLTCD|HLGT|HLGTCD|BDSYCD|SOC|SOCCD)$/ and not
+    empty(var_external_dictionary("DEFINE")) and upper(var_external_dictionary("DEFINE")) !=
+    "MEDDRA"
 Outcome:
   Message: "This MedDRA hierarchy variable is declared in the Define-XML against a\
-    \ dictionary other than MedDRA; AELLT, AELLTCD, AEPTCD, AEHLT, AEHLTCD, AEHLGT,\
-    \ AEHLGTCD, AEBDSYCD, AESOC and AESOCCD apply to submissions coded in MedDRA only."
+    \ dictionary other than MedDRA; --LLT, --LLTCD, --PTCD, --HLT, --HLTCD, --HLGT,\
+    \ --HLGTCD, --BDSYCD, --SOC and --SOCCD apply to submissions coded in MedDRA only."
 Source:
   Class: "Events"
-  Domain: "AE"
-  Variable: "AELLT, AELLTCD, AEPTCD, AEHLT, AEHLTCD, AEHLGT, AEHLGTCD, AEBDSYCD, AESOC,\
-    \ AESOCCD"
-  Plain_Text: "Where AE includes any of AELLT, AELLTCD, AEPTCD, AEHLT, AEHLTCD, AEHLGT,\
-    \ AEHLGTCD, AEBDSYCD, AESOC, AESOCCD, the coding dictionary the Define-XML declares\
-    \ for that variable must be MedDRA."
+  Domain: "AE, CE, MH"
+  Variable: "--LLT, --LLTCD, --PTCD, --HLT, --HLTCD, --HLGT, --HLGTCD, --BDSYCD, --SOC,\
+    \ --SOCCD"
+  Plain_Text: "Where the dataset includes any of --LLT, --LLTCD, --PTCD, --HLT, --HLTCD,\
+    \ --HLGT, --HLGTCD, --BDSYCD, --SOC, --SOCCD, the coding dictionary the Define-XML\
+    \ declares for that variable must be MedDRA."
   Severity: "Warning"
   Rationale: "The IG names all ten variables; which dictionary was used is knowable\
     \ only from the Define-XML's external codelist declaration, so the check reads\
@@ -38,7 +40,14 @@ Source:
     \ is supplied). A hierarchy variable with no declared dictionary at all is COREJ-SDTM-0057's\
     \ territory for AEDECOD and otherwise unreported here. Written in the corpus's\
     \ function form var_external_dictionary(\"DEFINE\") (R10-5: the bare operand is\
-    \ spec-authorable but two corpus lints read it as a column)."
+    \ spec-authorable but two corpus lints read it as a column). CE and MH (2026-11-07,\
+    \ the owner's O-1045 (a) precedent): the ten are Events-class variables of the\
+    \ SDTM model that a sponsor may add to any Events domain, each assigned from MedDRA\
+    \ (SDTM 2.0 §3.1.2); the IG's CE and MH tables do not list them, so there the\
+    \ rule judges only a variable the sponsor added and the Define-XML declares. The\
+    \ variable-name test is a pattern over the two-letter domain prefix, because a\
+    \ -- string in a list is a data value, not a name; within the rule's three domains\
+    \ the pattern matches exactly the ten names of the dataset's own domain."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -48,7 +57,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0056"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
@@ -56,7 +65,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0056"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
@@ -64,5 +73,5 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0056"
-        Version: "1"
+        Version: "2"
       Version: "1.0"

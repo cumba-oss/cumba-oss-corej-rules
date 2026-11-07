@@ -3,39 +3,41 @@
 Core:
   Id: "COREJ-SDTM-0039"
   Status: "Published"
-  Version: "1"
-Description: "Raise an error when, for a MedDRA text/code pair present in AE (AELLT/AELLTCD,\
-  \ AEDECOD/AEPTCD, AEHLT/AEHLTCD, AEHLGT/AEHLGTCD, AEBODSYS/AEBDSYCD or AESOC/AESOCCD),\
-  \ exactly one member of the pair is populated on a record."
+  Version: "2"
+Description: "Raise an error when, for a MedDRA text/code pair present in the dataset\
+  \ (--LLT/--LLTCD, --DECOD/--PTCD, --HLT/--HLTCD, --HLGT/--HLGTCD, --BODSYS/--BDSYCD\
+  \ or --SOC/--SOCCD), exactly one member of the pair is populated on a record."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "AE"
+    - "CE"
+    - "MH"
 Check:
   expression: >-
-    var_exists("AELLT") and var_exists("AELLTCD") and (empty(AELLT) and not empty(AELLTCD) or not
-    empty(AELLT) and empty(AELLTCD)) or var_exists("AEDECOD") and var_exists("AEPTCD") and
-    (empty(AEDECOD) and not empty(AEPTCD) or not empty(AEDECOD) and empty(AEPTCD)) or
-    var_exists("AEHLT") and var_exists("AEHLTCD") and (empty(AEHLT) and not empty(AEHLTCD) or not
-    empty(AEHLT) and empty(AEHLTCD)) or var_exists("AEHLGT") and var_exists("AEHLGTCD") and
-    (empty(AEHLGT) and not empty(AEHLGTCD) or not empty(AEHLGT) and empty(AEHLGTCD)) or
-    var_exists("AEBODSYS") and var_exists("AEBDSYCD") and (empty(AEBODSYS) and not empty(AEBDSYCD)
-    or not empty(AEBODSYS) and empty(AEBDSYCD)) or var_exists("AESOC") and var_exists("AESOCCD") and
-    (empty(AESOC) and not empty(AESOCCD) or not empty(AESOC) and empty(AESOCCD))
+    var_exists("--LLT") and var_exists("--LLTCD") and (empty(--LLT) and not empty(--LLTCD) or not
+    empty(--LLT) and empty(--LLTCD)) or var_exists("--DECOD") and var_exists("--PTCD") and
+    (empty(--DECOD) and not empty(--PTCD) or not empty(--DECOD) and empty(--PTCD)) or
+    var_exists("--HLT") and var_exists("--HLTCD") and (empty(--HLT) and not empty(--HLTCD) or not
+    empty(--HLT) and empty(--HLTCD)) or var_exists("--HLGT") and var_exists("--HLGTCD") and
+    (empty(--HLGT) and not empty(--HLGTCD) or not empty(--HLGT) and empty(--HLGTCD)) or
+    var_exists("--BODSYS") and var_exists("--BDSYCD") and (empty(--BODSYS) and not empty(--BDSYCD)
+    or not empty(--BODSYS) and empty(--BDSYCD)) or var_exists("--SOC") and var_exists("--SOCCD") and
+    (empty(--SOC) and not empty(--SOCCD) or not empty(--SOC) and empty(--SOCCD))
 Outcome:
-  Message: "A MedDRA text variable and its code variable (AELLT/AELLTCD, AEDECOD/AEPTCD,\
-    \ AEHLT/AEHLTCD, AEHLGT/AEHLGTCD, AEBODSYS/AEBDSYCD or AESOC/AESOCCD) are not\
+  Message: "A MedDRA text variable and its code variable (--LLT/--LLTCD, --DECOD/--PTCD,\
+    \ --HLT/--HLTCD, --HLGT/--HLGTCD, --BODSYS/--BDSYCD or --SOC/--SOCCD) are not\
     \ populated together on this record; both members of a pair come from one dictionary\
     \ lookup, so either both are populated or neither is."
 Source:
   Class: "Events"
-  Domain: "AE"
-  Variable: "AELLT, AELLTCD, AEDECOD, AEPTCD, AEHLT, AEHLTCD, AEHLGT, AEHLGTCD, AEBODSYS,\
-    \ AEBDSYCD, AESOC, AESOCCD"
-  Plain_Text: "For each MedDRA level pair present in AE — (AELLT, AELLTCD), (AEDECOD,\
-    \ AEPTCD), (AEHLT, AEHLTCD), (AEHLGT, AEHLGTCD), (AEBODSYS, AEBDSYCD), (AESOC,\
-    \ AESOCCD) — a record must populate both members or neither."
+  Domain: "AE, CE, MH"
+  Variable: "--LLT, --LLTCD, --DECOD, --PTCD, --HLT, --HLTCD, --HLGT, --HLGTCD, --BODSYS,\
+    \ --BDSYCD, --SOC, --SOCCD"
+  Plain_Text: "For each MedDRA level pair present in the dataset — (--LLT, --LLTCD),\
+    \ (--DECOD, --PTCD), (--HLT, --HLTCD), (--HLGT, --HLGTCD), (--BODSYS, --BDSYCD),\
+    \ (--SOC, --SOCCD) — a record must populate both members or neither."
   Severity: "Error"
   Rationale: "Both halves come from the same dictionary lookup; one without the other\
     \ means the lookup was partial. Both directions are violations, so one entry carries\
@@ -70,7 +72,16 @@ Source:
     \ was coded in MedDRA). And one member was never covered: AEDECOD is Core Req,\
     \ not Exp, so neither 0115 nor 0116 reports it absent, 0105 is gated on it, and\
     \ COREJ-SDTM-0023 (the Req reporter) is blocked — an AE with AEPTCD but no AEDECOD\
-    \ is silent here with or without the Library. That gap is a Req-presence reporter's."
+    \ is silent here with or without the Library. That gap is a Req-presence reporter's.\
+    \ CE and MH (2026-11-07, the owner's O-1045 (a) precedent): the twelve are Events-class\
+    \ variables of the SDTM model that a sponsor may add to any Events domain (SDTM\
+    \ 2.0 §3.1.2, the Events class table; SDTM 1.4 and 1.7 carry them too); the IG's\
+    \ CE and MH tables list --DECOD and --BODSYS but no code variable, so there a\
+    \ pair is tested only where the sponsor added both members — the per-pair var_exists\
+    \ guards keep the rule inert on a CE or MH without code columns (the COREJ-SDTM-3950\
+    \ / 1210 reading). The absent-member reporters named above (0115, 0116, 0107,\
+    \ 0127) are AE's; in CE and MH a sponsor-added member is never expected, so its\
+    \ absence is no defect."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -80,7 +91,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0039"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
@@ -88,7 +99,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0039"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
@@ -96,5 +107,5 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0039"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
