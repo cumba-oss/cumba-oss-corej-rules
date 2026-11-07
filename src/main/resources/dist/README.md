@@ -32,8 +32,9 @@ exception is a small class of data-integrity assertions, such as an end date bef
 date, which no single sentence states and which report as warnings). Their
 ids are `COREJ-SDTM-nnnn`, `COREJ-ADAM-nnnn`, `COREJ-SEND-nnnn` and `COREJ-CDASH-nnnn`; they are
 not renumbered publisher rules, so a `COREJ` finding carries no CDISC, FDA or PMDA rule id. The
-packages are `rules-corej-<standard>-<version>.json`, for SDTMIG 3.2, 3.3 and 3.4, ADaMIG 1.2 and
-1.3, SENDIG 3.0, 3.1 and 3.1.1, and CDASHIG 2.1, 2.2 and 2.3. The CDASHIG packages check
+packages are `rules-corej-<standard>-<version>.json`, for SDTMIG 3.2, 3.3 and 3.4, ADaMIG 1.0, 1.1,
+1.2 and 1.3, SENDIG 3.0, 3.1 and 3.1.1, SENDIG-DART 1.1 and 1.2, SENDIG-GENETOX 1.0, and CDASHIG
+2.1, 2.2 and 2.3 (16 packages). The CDASHIG packages check
 **collected data in CDASH shape** (for example an EDC export), not SDTM submission data: select one
 for data that follows CDASHIG, never for an SDTM submission. A CDASHIG run reads the CDASHIG metadata of its version (field order, data types, the CDASH core and the codelist of each field) and binds its CDASH and its SDTM controlled terminology together, so the CDASHIG rules that check a field against its codelist need both CT packages in the run. The CDASHIG date rules read a collected date in the house convention `DD-MON-YYYY` (an English month abbreviation, an unknown part written `UN` / `UNK` for the day or month and `UNK` / `UNKN` for the year, set per run with `--date-unknown-token`); a date written otherwise is not read and not reported. Rules grounded in a related CDISC document of the same standard family
 (an ADaM sub-document such as OCCDS or the medical-device IG, or the SDTMIG for associated
