@@ -172,7 +172,10 @@ class CaseFoldedNameTestCensusTest
     // upper(varname())
     // name tests of CDISC-SEND-0304-A, COREJ-SDTM-6217 and COREJ-SDTM-6218; re-derived from the run
     // (a per-rule census of the FOLD1 and FOLD2 trees, diffed).
-    private static final int EXPECTED_FOLDED_RULES = 183; // 121 -> 148, COREJ landing 2026-10-26:
+    // 183 -> 184 (meta PACK L last corpus lane, R2 LOW-2, 2026-11-07): COREJ-SDTM-0056's name list
+    // becomes the upper(varname()) =~ domain-prefix pattern (+1 rule, a name test now); re-derived
+    // from the run.
+    private static final int EXPECTED_FOLDED_RULES = 184; // 121 -> 148, COREJ landing 2026-10-26:
                                                           // +27, all COREJ rules (121 holds
                                                           // without COREJ, gate at cf1f77c8)
 
@@ -220,7 +223,9 @@ class CaseFoldedNameTestCensusTest
     // 306 -> 309 (meta PLAN-family-sheet-coverage U2c + U5a, FOLD2 2026-11-06): one site in each of
     // CDISC-SEND-0304-A, COREJ-SDTM-6217, COREJ-SDTM-6218 (folded literals 309 + 415 = 724);
     // re-derived from the run.
-    private static final int EXPECTED_FOLDED_SITES = 309; // 221 -> 267, COREJ landing 2026-10-26:
+    // 309 -> 310 (meta PACK L last corpus lane, R2 LOW-2, 2026-11-07): COREJ-SDTM-0056's name list
+    // becomes the upper(varname()) =~ domain-prefix pattern (+1 site); re-derived from the run.
+    private static final int EXPECTED_FOLDED_SITES = 310; // 221 -> 267, COREJ landing 2026-10-26:
                                                           // +46 sites, all in COREJ rules
 
     // 2026-10-16 (PLAN-ct-class-exemption-data-rules C9): +4 rules — FDA/PMDA-CT2001 / -CT2002
@@ -279,7 +284,10 @@ class CaseFoldedNameTestCensusTest
     // 274 -> 277 (meta PLAN-family-sheet-coverage U5a + U6a, FOLD2 2026-11-06): the name
     // memberships
     // of COREJ-SDTM-6209, COREJ-SDTM-6217 and COREJ-ADAM-0901; re-derived from the run.
-    private static final int EXPECTED_FOLDED_MEMBERSHIP_RULES = 277; // 64 -> 184, COREJ landing
+    // 277 -> 276 (meta PACK L last corpus lane, R2 LOW-2, 2026-11-07): COREJ-SDTM-0056's name list
+    // becomes the upper(varname()) =~ domain-prefix pattern (-1 rule, no membership any more);
+    // re-derived from the run.
+    private static final int EXPECTED_FOLDED_MEMBERSHIP_RULES = 276; // 64 -> 184, COREJ landing
                                                                      // 2026-10-25 (COREJ folds;
                                                                      // every literal in the fold's
                                                                      // case)
@@ -324,7 +332,9 @@ class CaseFoldedNameTestCensusTest
     // 417 -> 421 (meta PLAN-family-sheet-coverage U5a + U6a, FOLD2 2026-11-06): two sites of
     // COREJ-SDTM-6209, one each of COREJ-SDTM-6217 and COREJ-ADAM-0901 (folded literals 309 + 421 =
     // 730); re-derived from the run.
-    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 421; // 160 -> 296, COREJ landing
+    // 421 -> 420 (meta PACK L last corpus lane, R2 LOW-2, 2026-11-07): COREJ-SDTM-0056's name list
+    // becomes the upper(varname()) =~ domain-prefix pattern (-1 site); re-derived from the run.
+    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 420; // 160 -> 296, COREJ landing
                                                                      // 2026-10-25 (COREJ folds;
                                                                      // every literal in the fold's
                                                                      // case)
