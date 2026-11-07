@@ -1,0 +1,14 @@
+#!RuleTest
+#test PMDA-AD0450 expect=violation domain=ADLBC
+#note "Same firing data as PMDA-AD0450-invalid_index_ten_admitted-ADLBC.cdt, declared ADAM OTHER (structure=OTHER). The row (Domains: BDS, ADNCA, MDBDS, ADAMOTHER) names ADAMOTHER, which only Scope.Domains [ALL] reaches; the Data_Structures Exclude list leaves it in scope, so the rule still fires here."
+#library standard=adamig version=1-3
+dataset ADLBC structure=OTHER
+col STUDYID     type=Char
+col USUBJID     type=Char
+col PARAMCD     type=Char
+col MCRIT10ML   type=Char
+col MCRIT10MN   type=Num
+---
+CDISCPILOT01 | 01-701-1015 | ALT | PARTIAL |
+---
+#expectViolationCount 1

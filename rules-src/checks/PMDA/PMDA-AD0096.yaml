@@ -3,7 +3,7 @@
 Core:
   Id: "PMDA-AD0096"
   Status: "Published"
-  Version: "1"
+  Version: "2"
 Description: "Raise an error when the character Actual Treatment (TRTA) does not have\
   \ a single consistent value for each unique value of the numeric Actual Treatment\
   \ (TRTAN), evaluated on rows where the primary variable TRTA is populated; within\
@@ -13,6 +13,12 @@ Scope:
   Domains:
     Include:
     - "ALL"
+  Data_Structures:
+    Exclude:
+    - "SUBJECT LEVEL ANALYSIS DATASET"
+    - "OCCURRENCE DATA STRUCTURE"
+    - "DEVICE LEVEL ANALYSIS DATASET"
+    - "REFERENCE DATA STRUCTURE"
 Check:
   expression: >-
     not empty(TRTA) and var_exists("TRTAN") and is_inconsistent_across_dataset(TRTA, keys=[TRTAN])

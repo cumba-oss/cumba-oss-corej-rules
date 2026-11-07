@@ -1,0 +1,15 @@
+#!RuleTest
+#test PMDA-AD0241 expect=violation domain=ADSL
+#note "Same firing data as PMDA-AD0241-skipped_adsl_dataset-ADSL.cdt (before its re-cut: it fired), declared ADAM OTHER (structure=OTHER). The row (Domains: BDS, ADAMOTHER) names ADAMOTHER, which only Scope.Domains [ALL] reaches; the Data_Structures Exclude list leaves it in scope, so the rule still fires here."
+#library standard=adamig version=1-0
+#expectViolationCount 1
+#expectViolationAt row=3 USUBJID=003 TRTAG1=POOLA TRTAG1N=2
+dataset ADSL structure=OTHER
+col STUDYID type=Char
+col USUBJID type=Char
+col TRTAG1  type=Char
+col TRTAG1N type=Num
+---
+S1 | 001 | POOLA | 1
+S1 | 002 | POOLA | 1
+S1 | 003 | POOLA | 2

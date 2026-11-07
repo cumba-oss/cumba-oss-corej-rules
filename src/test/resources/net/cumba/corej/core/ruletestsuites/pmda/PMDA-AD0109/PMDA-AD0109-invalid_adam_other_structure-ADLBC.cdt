@@ -1,0 +1,17 @@
+#!RuleTest
+#test PMDA-AD0109 expect=violation domain=ADLBC
+#note "Same firing data as PMDA-AD0109-invalid_inconsistent_avisitn-ADLBC.cdt, declared ADAM OTHER (structure=OTHER). The row (Domains: BDS, ADAMOTHER) names ADAMOTHER, which only Scope.Domains [ALL] reaches; the Data_Structures Exclude list leaves it in scope, so the rule still fires here."
+#library standard=adamig version=1-0
+#expectViolationCount 1
+#expectViolationAt row=3 USUBJID=01-701-1034 PARAMCD=GLUC AVISIT=WEEK2 AVISITN=3
+dataset ADLBC structure=OTHER
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVISIT  type=Char
+col AVISITN type=Num
+---
+CDISCPILOT01 | 01-701-1015 | GLUC | WEEK2 | 2
+CDISCPILOT01 | 01-701-1023 | GLUC | WEEK2 | 2
+CDISCPILOT01 | 01-701-1034 | GLUC | WEEK2 | 3
+---
