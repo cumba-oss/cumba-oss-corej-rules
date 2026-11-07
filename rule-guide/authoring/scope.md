@@ -217,6 +217,11 @@ ruling `Q355` (a), 2026-10-23). The vocabulary is **closed** — exactly these e
 `MEDICAL DEVICE BASIC DATA STRUCTURE` · `MEDICAL DEVICE OCCURRENCE DATA STRUCTURE` ·
 `DEVICE LEVEL ANALYSIS DATASET` · `REFERENCE DATA STRUCTURE` · `ADAM OTHER`
 
+⚠ A dataset the Define-XML does not declare is classified by its **columns**, so an ADaM dataset
+that is no occurrence dataset but carries a `…DECOD`, `…TERM` or `…TRT` column (a copied `DCDECOD`,
+say) detects as `OCCURRENCE DATA STRUCTURE` — and a rule that excludes that structure skips it.
+Declare the dataset's class in the Define-XML (`def:Class`): a declared class wins over the columns.
+
 `Subclasses` selects on the detected subclass, from the Define-XML 2.1 vocabulary — five tokens,
 plus `ALL`:
 
