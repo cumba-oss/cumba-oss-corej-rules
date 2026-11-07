@@ -3,40 +3,47 @@
 Core:
   Id: "COREJ-SDTM-0049"
   Status: "Published"
-  Version: "1"
-Description: "Raise an error when AESOC is populated with a value that is not a System\
+  Version: "2"
+Description: "Raise an error when --SOC is populated with a value that is not a System\
   \ Organ Class in the MedDRA dictionary."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "AE"
+    - "CE"
+    - "MH"
 Requirements:
   Variables:
     All:
-    - "AESOC"
+    - "--SOC"
 Bindings:
-- name: "$aesoc_valid"
-  expression: "valid_external_dictionary_value(AESOC, external_dictionary_type=\"\
+- name: "$soc_valid"
+  expression: "valid_external_dictionary_value(--SOC, external_dictionary_type=\"\
     meddra\", dictionary_term_type=\"SOC\", case_sensitive=false)"
 Check:
   expression: >-
-    not empty(AESOC) and $aesoc_valid == false
+    not empty(--SOC) and $soc_valid == false
 Outcome:
-  Message: "AESOC is not a System Organ Class in the MedDRA dictionary; AESOC is the\
+  Message: "--SOC is not a System Organ Class in the MedDRA dictionary; --SOC is the\
     \ dictionary-derived primary system organ class and must hold a MedDRA primary\
     \ system organ class of the version declared for the study."
 Source:
   Class: "Events"
-  Domain: "AE"
-  Variable: "AESOC"
-  Plain_Text: "A populated AESOC must be a System Organ Class of the MedDRA dictionary."
+  Domain: "AE, CE, MH"
+  Variable: "--SOC"
+  Plain_Text: "A populated --SOC must be a System Organ Class of the MedDRA dictionary."
   Severity: "Error"
   Rationale: "The Controlled Terms column names an external dictionary and the cell\
     \ names the hierarchy level, so the value must be valid in that dictionary at\
     \ that level. Assumption 12 (3.4 p. 140:24–25) confirms the ten MedDRA variables\
     \ apply to MedDRA-coded submissions only. Runs only where the MedDRA dictionary\
-    \ is loaded (gated on dictionary_available; skips otherwise)."
+    \ is loaded (gated on dictionary_available; skips otherwise). CE and MH: --SOC\
+    \ is an Events-class variable of the SDTM model that a sponsor may add to any\
+    \ Events domain (SDTM 2.0 §3.1.2, the Events class table, p. 16:156–166; SDTM\
+    \ 1.4 and 1.7 carry it too); the IG's CE and MH tables do not list it, so there\
+    \ the rule runs only where the sponsor added --SOC, and the Variables.All gate\
+    \ keeps it inert otherwise (the COREJ-SDTM-3950 / 1210 reading)."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -46,7 +53,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0049"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
@@ -54,7 +61,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0049"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
@@ -62,5 +69,5 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0049"
-        Version: "1"
+        Version: "2"
       Version: "1.0"

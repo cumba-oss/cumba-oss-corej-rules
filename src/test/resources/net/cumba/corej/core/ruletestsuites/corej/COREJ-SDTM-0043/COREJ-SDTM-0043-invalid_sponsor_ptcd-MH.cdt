@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-0043 expect=violation domain=MH
+#note "Sponsor-added MHPTCD (an Events-class model variable): row 1 MHPTCD=10019211 is valid at its level; row 2 MHPTCD=99999999 is not; row 3 MHPTCD empty is not judged -> 1 (row 2)"
+#dictionaries dummy
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset MH
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col MHSEQ type=Num
+col MHTERM type=Char
+col MHDECOD type=Char
+col MHPTCD type=Num
+---
+S1 | MH | S1-001 | 1 | HEADACHE | Headache | 10019211
+S1 | MH | S1-001 | 2 | NAUSEA | Nausea | 99999999
+S1 | MH | S1-001 | 3 | ASTHMA | Asthma |
+---

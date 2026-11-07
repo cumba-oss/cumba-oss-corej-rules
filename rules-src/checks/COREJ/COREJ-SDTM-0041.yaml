@@ -3,40 +3,47 @@
 Core:
   Id: "COREJ-SDTM-0041"
   Status: "Published"
-  Version: "1"
-Description: "Raise an error when AELLT is populated with a value that is not a Lowest\
+  Version: "2"
+Description: "Raise an error when --LLT is populated with a value that is not a Lowest\
   \ Level Term in the MedDRA dictionary."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "AE"
+    - "CE"
+    - "MH"
 Requirements:
   Variables:
     All:
-    - "AELLT"
+    - "--LLT"
 Bindings:
-- name: "$aellt_valid"
-  expression: "valid_external_dictionary_value(AELLT, external_dictionary_type=\"\
+- name: "$llt_valid"
+  expression: "valid_external_dictionary_value(--LLT, external_dictionary_type=\"\
     meddra\", dictionary_term_type=\"LLT\", case_sensitive=false)"
 Check:
   expression: >-
-    not empty(AELLT) and $aellt_valid == false
+    not empty(--LLT) and $llt_valid == false
 Outcome:
-  Message: "AELLT is not a Lowest Level Term in the MedDRA dictionary; AELLT is the\
+  Message: "--LLT is not a Lowest Level Term in the MedDRA dictionary; --LLT is the\
     \ dictionary-derived lowest level term and must hold a MedDRA lowest level term\
     \ of the version declared for the study."
 Source:
   Class: "Events"
-  Domain: "AE"
-  Variable: "AELLT"
-  Plain_Text: "A populated AELLT must be a Lowest Level Term of the MedDRA dictionary."
+  Domain: "AE, CE, MH"
+  Variable: "--LLT"
+  Plain_Text: "A populated --LLT must be a Lowest Level Term of the MedDRA dictionary."
   Severity: "Error"
   Rationale: "The Controlled Terms column names an external dictionary and the cell\
     \ names the hierarchy level, so the value must be valid in that dictionary at\
     \ that level. Assumption 12 (3.4 p. 140:24–25) confirms the ten MedDRA variables\
     \ apply to MedDRA-coded submissions only. Runs only where the MedDRA dictionary\
-    \ is loaded (gated on dictionary_available; skips otherwise)."
+    \ is loaded (gated on dictionary_available; skips otherwise). CE and MH: --LLT\
+    \ is an Events-class variable of the SDTM model that a sponsor may add to any\
+    \ Events domain (SDTM 2.0 §3.1.2, the Events class table, p. 15:90–97; SDTM 1.4\
+    \ and 1.7 carry it too); the IG's CE and MH tables do not list it, so there the\
+    \ rule runs only where the sponsor added --LLT, and the Variables.All gate keeps\
+    \ it inert otherwise (the COREJ-SDTM-3950 / 1210 reading)."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -46,7 +53,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0041"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
@@ -54,7 +61,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0041"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
@@ -62,5 +69,5 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0041"
-        Version: "1"
+        Version: "2"
       Version: "1.0"

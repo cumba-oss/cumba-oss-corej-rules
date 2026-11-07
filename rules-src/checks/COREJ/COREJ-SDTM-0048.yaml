@@ -3,41 +3,48 @@
 Core:
   Id: "COREJ-SDTM-0048"
   Status: "Published"
-  Version: "1"
-Description: "Raise an error when AEBDSYCD is populated with a code that is not a\
+  Version: "2"
+Description: "Raise an error when --BDSYCD is populated with a code that is not a\
   \ System Organ Class code in the MedDRA dictionary."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "AE"
+    - "CE"
+    - "MH"
 Requirements:
   Variables:
     All:
-    - "AEBDSYCD"
+    - "--BDSYCD"
 Bindings:
-- name: "$aebdsycd_valid"
-  expression: "valid_external_dictionary_code(AEBDSYCD, external_dictionary_type=\"\
+- name: "$bdsycd_valid"
+  expression: "valid_external_dictionary_code(--BDSYCD, external_dictionary_type=\"\
     meddra\", dictionary_term_type=\"SOCCD\")"
 Check:
   expression: >-
-    not empty(AEBDSYCD) and $aebdsycd_valid == false
+    not empty(--BDSYCD) and $bdsycd_valid == false
 Outcome:
-  Message: "AEBDSYCD is not a System Organ Class code in the MedDRA dictionary; AEBDSYCD\
+  Message: "--BDSYCD is not a System Organ Class code in the MedDRA dictionary; --BDSYCD\
     \ is the dictionary-derived body system or organ class code and must hold a MedDRA\
     \ body system or organ class code of the version declared for the study."
 Source:
   Class: "Events"
-  Domain: "AE"
-  Variable: "AEBDSYCD"
-  Plain_Text: "A populated AEBDSYCD must be a System Organ Class code of the MedDRA\
+  Domain: "AE, CE, MH"
+  Variable: "--BDSYCD"
+  Plain_Text: "A populated --BDSYCD must be a System Organ Class code of the MedDRA\
     \ dictionary."
   Severity: "Error"
   Rationale: "The Controlled Terms column names an external dictionary and the cell\
     \ names the hierarchy level, so the value must be valid in that dictionary at\
     \ that level. Assumption 12 (3.4 p. 140:24–25) confirms the ten MedDRA variables\
     \ apply to MedDRA-coded submissions only. Runs only where the MedDRA dictionary\
-    \ is loaded (gated on dictionary_available; skips otherwise)."
+    \ is loaded (gated on dictionary_available; skips otherwise). CE and MH: --BDSYCD\
+    \ is an Events-class variable of the SDTM model that a sponsor may add to any\
+    \ Events domain (SDTM 2.0 §3.1.2, the Events class table, p. 16:138–154; SDTM\
+    \ 1.4 and 1.7 carry it too); the IG's CE and MH tables do not list it, so there\
+    \ the rule runs only where the sponsor added --BDSYCD, and the Variables.All gate\
+    \ keeps it inert otherwise (the COREJ-SDTM-3950 / 1210 reading)."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -47,7 +54,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0048"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
@@ -55,7 +62,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0048"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
@@ -63,5 +70,5 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0048"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
