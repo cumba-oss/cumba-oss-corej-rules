@@ -1,0 +1,15 @@
+#!RuleTest
+#test PMDA-AD0648 expect=skipped domain=ADCM
+#note "The sheet row's Domains cell is ADAE, not OCCDS: an occurrence dataset that is not of SubClass ADVERSE EVENT is outside the row. ADCM carries CMTRT / CMDECOD and no AETERM / AEDECOD, declares no subclass, so no subclass is detected and Scope.Subclasses.Include [ADVERSE EVENT] skips it. The rows WOULD fire (row 1: TRTEM1FL = Y, TRTEMFL = N): before the subclass scope the rule judged every occurrence dataset and reported row 1 here."
+#library standard=adamig version=1-3
+dataset ADCM structure=OCCDS
+col STUDYID  type=Char
+col USUBJID  type=Char
+col ASEQ     type=Num
+col CMTRT    type=Char
+col CMDECOD  type=Char
+col TRTEM1FL type=Char
+col TRTEMFL  type=Char
+---
+CDISCPILOT01 | 01-701-1015 | 1 | ASPIRIN 100MG | ACETYLSALICYLIC ACID | Y | N
+CDISCPILOT01 | 01-701-1015 | 2 | PARACETAMOL   | PARACETAMOL          | Y | Y

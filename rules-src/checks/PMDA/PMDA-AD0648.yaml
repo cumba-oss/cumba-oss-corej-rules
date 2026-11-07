@@ -13,13 +13,16 @@ Scope:
     Include:
     - "OCCURRENCE DATA STRUCTURE"
     - "MEDICAL DEVICE OCCURRENCE DATA STRUCTURE"
+  Subclasses:
+    Include:
+    - "ADVERSE EVENT"
 Requirements:
   Variables:
     All:
     - "TRTEMFL"
 Check:
   expression: >-
-    upper(varname()) =~ /^TRTEM[1-9]FL$/ and value() == "Y" and TRTEMFL != "Y"
+    upper(varname()) =~ /^TRTEM[1-9]FL$/ and value() == "Y" and not TRTEMFL == "Y"
 Outcome:
   Message: "TRTEMwFL equals Y but TRTEMFL does not equal Y"
 Source:
