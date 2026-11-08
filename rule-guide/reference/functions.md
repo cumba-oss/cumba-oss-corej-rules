@@ -5623,8 +5623,9 @@ the bound `PKPARMCD` (a sponsor parameter: the codelist is extensible, so its cl
 from the CT and the record is not judged).
 
 **SKIPPED**, never guessed, when the class cannot be read: no Library; a bound CT without `PKPARMCD`
-or `PKPARM` (no CT bound) — decided before any row is read, wherever the call stands (inline behind
-any `and` part too), so an empty dataset, or one an earlier condition leaves no record of, SKIPs too; a code
+or `PKPARM` (no CT bound) — decided before any row is read, wherever the call stands (a binding, the
+Precondition, the Check of every level the run asks, a `Match_Datasets` Filter; behind any `and` part
+too), so an empty dataset, or one an earlier condition leaves no record of, SKIPs too; a code
 the dataset uses whose `PKPARM` test name is in **no** class (*Norm* without a quantity) or in
 **two**, or that has no single `PKPARM` partner — the SKIP names the term. The CT measured on
 2026-11-07 (all 43 SDTM CT packages the store holds) has no such term. A **library function**: the
@@ -6478,8 +6479,9 @@ with a reason naming what is missing (`the run declares no local-language month 
 collected dates (CLI --date-month-names, REST collectedDates)`), never judged against an empty
 list. The two parts are separate: a run that declares a layout but no month names skips a rule that
 reads `"month_names"`. The skip is decided before any row is read, wherever the read stands (a
-binding or inline, behind any `and` part), so an empty dataset, or one an earlier condition leaves
-no record of, skips too.
+binding, the Precondition, the Check of every level the run asks, a `Match_Datasets` Filter; behind
+any `and` part), so an empty dataset, or one an earlier condition leaves no record of, skips too. A
+check level below the run's severity threshold is not evaluated, so its read decides nothing.
 The collected reader itself needs no such call: [`date`](#date) and
 [`date_from_parts`](#date_from_parts) read a declared convention on their own, and read the house
 convention when there is none.
