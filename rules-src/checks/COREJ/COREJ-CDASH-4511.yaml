@@ -1,0 +1,85 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-4511"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a field of a normalised SR collection carries the\
+  \ SR prefix but is neither a Findings, identifier or timing root variable of the\
+  \ CDASH Model nor SROBJ."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "SR"
+Requirements:
+  Variables:
+    All:
+    - "SRORRES"
+    Any:
+    - "SRTEST"
+    - "SRTESTCD"
+Bindings:
+- name: "$roots"
+  expression: "union(cdash_model_roots(class=\"Findings\"), cdash_model_roots(class=\"\
+    Identifiers\"), cdash_model_roots(class=\"Timing\"))"
+Check:
+  expression: >-
+    prefix(upper(varname()), 2) == "SR" and upper(varname()) != "SROBJ" and
+    substring(upper(varname()), 3) not in upper($roots)
+Outcome:
+  Message: "This SR field is neither a Findings root field with the SR prefix (nor\
+    \ an identifier or timing root field) nor SROBJ; the Findings About domains use\
+    \ the same root variables as the Findings domain plus --OBJ."
+Source:
+  Class: "Findings About"
+  Domain: "SR"
+  Variable: "--OBJ"
+  Plain_Text: "The fields of a Findings About collection (SR) are Findings class root\
+    \ fields with the domain prefix, plus --OBJ."
+  Severity: "Error"
+  Rationale: "A structural statement with two halves. The SROBJ half — a normalised\
+    \ SR collection (one record per test, marked by its test field SRTEST or SRTESTCD\
+    \ and its result field SRORRES) carries the object of the finding in SROBJ — is\
+    \ the presence of a Highly Recommended field of SR: SROBJ is HR in the SR table\
+    \ at CDASHIG 2.1, 2.2 and 2.3, so its absence is the general conformance rule's\
+    \ (COREJ-CDASH-4253, all Highly Recommended fields present), which reports it\
+    \ once per dataset; as for COREJ-CDASH-2203, presence derived from a core cell\
+    \ is the general rule's, never a domain entry's (one finding per defect). The\
+    \ half that remains is which other fields the collection may carry: each field\
+    \ with the SR prefix is the prefix followed by a root variable, read from the\
+    \ CDASH Model the run's CDASHIG is built on (cdash_model_roots), or SROBJ. A Findings\
+    \ domain carries the identifier and timing variables of the Model beside its Findings\
+    \ roots, so the roots of the Model's Identifiers and Timing classes are admitted\
+    \ too (every SR-prefixed field of the SR metadata table of CDASHIG 2.1, 2.2 and\
+    \ 2.3 is such a root or SROBJ, measured against the metadata store); a field without\
+    \ the prefix (STUDYID, VISIT) is not judged. Each such field is reported once.\
+    \ A horizontal collection carries the object in the field name and no SRORRES,\
+    \ so it is not read."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4511"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4511"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4511"
+        Version: "1"
+      Version: "1.0"

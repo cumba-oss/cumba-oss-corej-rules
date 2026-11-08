@@ -1,0 +1,86 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-2667"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the overall response field OVRLRESP_RSORRES is populated\
+  \ with a value that is not a term of the ONCRSR codelist, where the codelist the\
+  \ run binds is non-extensible; or when it holds a CDISC synonym or NCI preferred\
+  \ term of a term in place of its submission value."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "RS"
+Requirements:
+  Variables:
+    All:
+    - "OVRLRESP_RSORRES"
+Bindings:
+- name: "$ext"
+  expression: "codelist_terms(codelists=[\"ONCRSR\"], level=\"codelist\", returntype=\"\
+    extensible\")"
+- name: "$terms"
+  expression: "codelist_terms(codelists=[\"ONCRSR\"], level=\"term\", returntype=\"\
+    value\")"
+- name: "$synonyms"
+  expression: "codelist_terms(codelists=[\"ONCRSR\"], level=\"term\", returntype=\"\
+    synonym\")"
+- name: "$pref_terms"
+  expression: "codelist_terms(codelists=[\"ONCRSR\"], level=\"term\", returntype=\"\
+    pref_term\")"
+Check:
+  expression: >-
+    ("false" in $ext or OVRLRESP_RSORRES in $synonyms or OVRLRESP_RSORRES in $pref_terms) and not
+    empty(OVRLRESP_RSORRES) and OVRLRESP_RSORRES not in $terms
+Outcome:
+  Message: "OVRLRESP_RSORRES is not a term of the CDISC Oncology Response Assessment\
+    \ Result codelist (ONCRSR): a value outside a non-extensible codelist, or a CDISC\
+    \ synonym or NCI preferred term written in place of the submission value; the\
+    \ overall response uses that codelist."
+Source:
+  Class: "Findings"
+  Domain: "RS"
+  Variable: "OVRLRESP_RSORRES"
+  Plain_Text: "A populated overall response of an oncology response assessment, collected\
+    \ in the field OVRLRESP_RSORRES as the example CRF collects it, is a term of the\
+    \ CDISC Controlled Terminology codelist ONCRSR; on an extensible codelist, a value\
+    \ the codelist represents as a CDISC synonym or an NCI preferred term of a term\
+    \ is recorded as that term's submission value."
+  Severity: "Error"
+  Rationale: "The example CRF collects the overall response in its own field, OVRLRESP_RSORRES\
+    \ (mapped to RSORRES where RSTESTCD is \"OVRLRESP\"), and binds it to the codelist\
+    \ ONCRSR; the field name itself marks the overall response record, so no category\
+    \ or test-name condition is needed. ONCRSR is a value-level codelist bound to\
+    \ no field of the RS metadata table, so it is read by its name, its extensibility\
+    \ first from the CT the run binds (flag first): a value outside the published\
+    \ terms is judged only where the bound codelist is non-extensible. On an extensible\
+    \ codelist a value already represented in the list as a CDISC synonym or an NCI\
+    \ preferred term of a term is not a lawful addition (the extensibility quote:\
+    \ a study adds only values not already represented), so it is an error; a value\
+    \ the codelist represents nowhere may be the study's own addition, study metadata\
+    \ no collected field carries (Q360), and is reported at INFO by COREJ-CDASH-6174.\
+    \ A normalised collection (RSTEST, RSORRES) names the test by its name, which\
+    \ the example does not print for the overall response, so it is not read. Where\
+    \ the bound CT lacks the codelist the rule is skipped, never judged against an\
+    \ empty list. 2.1 prints no oncology response example."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2667"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2667"
+        Version: "1"
+      Version: "1.0"

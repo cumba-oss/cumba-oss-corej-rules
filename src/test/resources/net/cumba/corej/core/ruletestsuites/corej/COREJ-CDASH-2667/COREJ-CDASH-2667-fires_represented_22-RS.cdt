@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-CDASH-2667 expect=violation domain=RS
+#note "ONCRSR is extensible in the bound CT: Unevaluable (the NCI preferred term of NE) and PsP (a CDISC synonym of PSEUDOPROGRESSION) are represented values in place of the submission value, rows 2 and 3; CR is a term, SPONSOR RESP is represented nowhere (the INFO twin's), an empty value is not judged (CDASHIG 2.2 leg); PACK M D1 2026-11-07: pin derived from the Check, the IG and the bound CT in the metadata store (sdtmct-2025-03-28) before the run"
+#library-ref standard=cdashig version=2-2 ct=cdashct-2025-03-28 ct=sdtmct-2025-03-28
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=3
+dataset RS
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col VISIT type=Char
+col RSCAT type=Char
+col OVRLRESP_RSORRES type=Char
+---
+S1 | 01 | 001 | WEEK 6 | RECIST 1.1 | CR
+S1 | 01 | 002 | WEEK 6 | RECIST 1.1 | Unevaluable
+S1 | 01 | 003 | WEEK 6 | RECIST 1.1 | PsP
+S1 | 01 | 004 | WEEK 6 | RECIST 1.1 | SPONSOR RESP
+S1 | 01 | 005 | WEEK 6 | RECIST 1.1 |
+---

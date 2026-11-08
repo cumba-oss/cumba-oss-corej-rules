@@ -717,6 +717,7 @@ quantifier over a scalar predicate is that predicate (`any(p(X))` ≡ `p(X)`, `n
 | [`domain_is_custom()`](functions.md#domain_is_custom) | value (boolean) | Whether the CDISC Library declares the current dataset's domain custom |
 | [`ds_class([[x,] level])`](functions.md#ds_class) | value | The dataset's observation class; available at every level |
 | [`ds_domain()`](functions.md#ds_domain) | value | The dataset's domain as `Scope.Domains` resolves it — `SUPPLB`, not the parent, on a SUPP dataset; `DATA` only |
+| [`ds_is_nonstandard([x,] "DEFINE")`](functions.md#ds_is_nonstandard) | value (boolean) | Whether the dataset's Define-XML 2.1 `ItemGroupDef` declares it non-standard (`def:IsNonStandard`) or names its standard (`def:StandardOID`); `DEFINE` only, a 2.0 define SKIPs the rule |
 | [`ds_label([[x,] level])`](functions.md#ds_label) | value | The dataset's label; available at every level |
 | [`ds_name([[x,] level])`](functions.md#ds_name) | value | The dataset's name; available at every level |
 | [`ds_structure([x,] level)`](functions.md#ds_structure) | value | The dataset's ADaM data structure; `DEFINE` and `LIBRARY` only |
@@ -792,6 +793,7 @@ quantifier over a scalar predicate is that predicate (`any(p(X))` ≡ `p(X)`, `n
 | [`define_key_variables()`](functions.md#define_key_variables) | value | The Define-XML key variables of the domain, as a list; `[]` for a dataset the Define declares without a `KeySequence`, SKIPPED when the Define does not declare the dataset |
 | [`define_variable_decode_matches([x])`](functions.md#define_variable_decode_matches) | value | Whether the record's code and decode agree at variable level, per the Define-XML |
 | [`define_variable_names()`](functions.md#define_variable_names) | value | The Define-XML ItemDef names of the domain, as a list; needs the Define-XML |
+| [`define_variable_term_code([x])`](functions.md#define_variable_term_code) | value | Per record, the NCI C-code of the record's value through the variable's Define-XML codelist (the term's alias, else the bound CT); missing when there is none |
 | [`vlm_codelist_coded_codes(X)`](functions.md#vlm_codelist_coded_codes) | value | The codes of the codelist bound by the value-level match, as a list |
 | [`vlm_codelist_coded_values(X)`](functions.md#vlm_codelist_coded_values) | value | The submission values of the codelist bound by the value-level match, as a list |
 | [`vlm_codelist_extensible(X)`](functions.md#vlm_codelist_extensible) | value | Whether the codelist bound by the value-level match is extensible |

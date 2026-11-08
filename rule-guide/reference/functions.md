@@ -3342,6 +3342,40 @@ At `DATA` an argument names the dataset read (`ds_domain("DM", "DATA")`), resolv
 expression: 'ds_domain() == "AE"'
 ```
 
+### ds_is_nonstandard
+
+`ds_is_nonstandard([x,] "DEFINE")` → **value (boolean)**
+
+Whether the dataset's Define-XML 2.1 `ItemGroupDef` declares it **non-standard**: `true` for
+`def:IsNonStandard="Yes"` (a custom domain, following no declared standard), `false` for a
+`def:StandardOID` naming its standard; `DEFINE` only, the define's own statement and nothing else —
+never the Library's custom-domain test (`domain_is_custom()`). A dataset the define does not declare
+answers a missing, so compare with `== true` / `== false`; a level-less call fails to load, naming
+`DEFINE`.
+
+⚠ **A Define-XML 2.0 states it for no dataset** — the attributes, and the `def:Standards` element
+they refer to, exist only from 2.1. On a define without `def:Standards` the read **SKIPs the rule**,
+naming why, rather than reading every dataset as standard; it SKIPs the same way on an
+`ItemGroupDef` that states neither attribute (a define defect). A rule built on it therefore reports
+nothing on a 2.0 define — write `Possible Underreporting` into it. A 2.0 define that was converted
+to 2.1 before the run reads as written: a converter that stamps a `def:StandardOID` on every
+dataset makes every dataset standard.
+
+| parameter | type | required | description |
+|---|---|---|---|
+| `x` | string | no | The dataset's name as a string (`"XP"`); a bare column fails to load; defaults to the dataset under evaluation |
+| `level` | level | yes | `DEFINE` — the only level that carries a dataset's standard reference |
+
+**Example**
+
+```yaml
+# SDTMIG 3.4 §2.6: a custom domain must not use a code of the DOMAIN codelist (CDISC-CG0312)
+Check:
+  expression: >-
+    ds_is_nonstandard("DEFINE") == true and DOMAIN in codelist_terms(codelists=["DOMAIN"],
+    level="term", returntype="value")
+```
+
 ### ds_label
 
 `ds_label([[x,] level])` → **value**
@@ -3501,6 +3535,38 @@ The example above is the complete call.
 
 **When there is nothing to answer** — **the empty list** — no dataset of that name, a blank or
 missing `RDOMAIN`: `IDVAR not in $rdomain_variables` **fires**, `IDVAR in` does not.
+
+**Missing and empty** — Always present — a list, never missing.
+
+### referenced_library_variables
+
+`referenced_library_variables(name[, core=])` → **value (a list)**
+
+The variable names the bound **implementation guide** publishes for the dataset **named in a column
+value**, per row — the Library twin of [`referenced_dataset_variables`](#referenced_dataset_variables),
+which reads the study's own datasets. Built for the supplemental-qualifier question *"is this
+`QNAM` a Permissible variable of the dataset its `RDOMAIN` names?"*. A registry function.
+
+| parameter | type | required | description |
+|---|---|---|---|
+| `name` | column | yes | The column naming a dataset (`RDOMAIN`) |
+| `core` | list of strings | no | Only the IG's variables of these core values — a list literal compared verbatim with the core the run's IG serves (`Req` / `Exp` / `Perm` on SDTMIG and SENDIG); a value outside the package standard's vocabulary fails to load. Absent: every variable of the named dataset, in the IG's order |
+
+Per row the answer is the IG's variable list of the dataset the value names (the value is read as
+a domain code, in any letter case), computed **once per distinct value**, never per row. A missing
+or blank value, or a dataset the bound IG does not publish, answers the **empty list**. It needs the
+CDISC Library: without one the rule is **SKIPPED**; on an ADaM run, whose variables are keyed by
+data structure, it is SKIPPED too.
+
+**Example**
+
+```yaml
+Check:
+  expression: 'not empty(QNAM) and QNAM in referenced_library_variables(RDOMAIN, core=["Perm"])'
+```
+
+**When there is nothing to answer** — **the empty list** — no dataset of that name in the IG, a
+blank or missing `RDOMAIN`: `QNAM in $vars` does not fire, `QNAM not in $vars` **fires**.
 
 **Missing and empty** — Always present — a list, never missing.
 
@@ -3880,13 +3946,14 @@ The example above is the complete call.
 
 ### get_column_order_from_library
 
-`get_column_order_from_library(core=)` → **value (a list)**
+`get_column_order_from_library(core=, library_domain=)` → **value (a list)**
 
 The column order the CDISC Library publishes for this dataset, as a list — the IG's variable order for the dataset's domain, resolved over its class's model variables (below), the "expected" side of an ordering check.
 
 | parameter | type | required | description |
 |---|---|---|---|
 | `core` | list of strings | no | Only the IG's fields of these core values, in the IG's order and **not** intersected with the dataset's columns (an absent field of that core is listed) — a list literal compared verbatim with the core the run's IG serves: `Req` / `Exp` / `Perm` on SDTMIG and SENDIG, `HR` / `R/C` / `O` on CDASHIG (as CDASHIG states them). A value outside the package standard's vocabulary fails to load; on an ADaM run the keyword is not served. An order with no field of those cores is the empty list. |
+| `library_domain` | string | no | Read the Library's field list of **this** domain instead of the dataset's own — the subject domain an Associated Persons dataset parallels (`library_domain=substring(ds_domain(), 3)` on `APMH` reads `MH`). Any **dataset-level** string: a literal or an expression over dataset-level values (a per-row value such as `DOMAIN` fails to load). A missing or blank value names no domain and **SKIPs** the rule — never the dataset's own list in its place; a domain the IG does not hold SKIPs as the dataset's own would. `core=` applies to the named domain's fields. Not served on an ADaM run (a load error in an ADaM package). It reads the Library only: the study does not need a dataset of that name. |
 
 A **registry function**. It takes **no column target** — the `name` / `names` rows of the retired operation are gone, and `get_column_order_from_library(X)` fails to load. It is an **aggregate**: one list for the dataset, computed once per rule and dataset and read by every row. It needs the CDISC Library: without one the rule is **SKIPPED** (*"Rule skipped — no Library access"*).
 
@@ -3938,6 +4005,61 @@ Check:
 
 **When there is nothing to answer** — **the empty set**. `X in $s` is then vacuously false; `X not in $s` is vacuously true and **fires**. Under the Define-XML fallback for an unreachable Library, an empty answer means the define could not answer and the rule is **SKIPPED** instead. ⚠ A `key_name` none of the dataset's Library rows carries, with a `key_value`, is *library not available* and the rule is **SKIPPED** (*"Rule skipped — library returned no data for get_dataset_filtered_variables"*) — never a silent pass: on a sponsor domain, or a standard domain the run's IG leaves out, the rows are the SDTM Model's and carry no `core`. The key, the dataset and the attributes the rows do carry are in the log line.
 
+
+### cdash_model_roots
+
+`cdash_model_roots(class=)` → **value (a list)**
+
+The **root variables** of one class of the CDASH Model the run's CDASHIG is built on, without
+their two-dash placeholder: the Findings class's `--TESTCD`, `--ORRES` … answer `TESTCD`, `ORRES` …
+A field the Model names without the placeholder (`STUDYID`, `VISDAT`) is no root. The Model is the
+one the bound CDASHIG product names (CDASHIG 2.3 is built on CDASH Model 1.3), read from the
+metadata store.
+
+| parameter | type | required | description |
+|---|---|---|---|
+| `class` | string | yes | The Model class: `"Interventions"`, `"Events"`, `"Findings"`, `"Findings About"`, `"Identifiers"`, `"Timing"`, `"Special-Purpose"` or `"Associated Persons - Identifiers"`. Any other value fails to load |
+
+A **registry function** and an **aggregate**: one list for the dataset. It answers on a
+**CDASHIG run** only. On every other run, and on a CDASHIG run whose metadata store does not hold
+the Model its IG names, the rule is **SKIPPED** with the reason; the SDTM model functions keep
+their own SKIP on a CDASH run.
+
+**Example** — a Findings About collection uses the Findings roots, plus `--OBJ`:
+
+```yaml
+Bindings:
+- name: "$roots"
+  expression: 'cdash_model_roots(class="Findings")'
+Check:
+  expression: 'prefix(upper(varname()), 2) == "FA" and substring(upper(varname()), 3) not in $roots and upper(varname()) != "FAOBJ"'
+```
+
+**When there is nothing to answer** — ⚠ **the rule is SKIPPED**: a class with no root variable
+(the Model's Special-Purpose class) would make every `not in` fire.
+
+### cdash_model_timing_fields
+
+`cdash_model_timing_fields()` → **value (a list)**
+
+The **timing fields** of the CDASH Model the run's CDASHIG is built on, with the dataset's domain
+code in place of the two-dash placeholder: on `AE`, `--STDAT` reads `AESTDAT`; a field named without
+the placeholder (`VISITNUM`, `VISDAT`) is kept as it is. A **registry function** and an
+**aggregate**; a CDASHIG run only, SKIPPED elsewhere and when the store lacks the Model, as
+[`cdash_model_roots`](#cdash_model_roots).
+
+**Example** — a general-observation-class dataset carries at least one timing field:
+
+```yaml
+Bindings:
+- name: "$cdash_timing_fields"
+  expression: 'cdash_model_timing_fields()'
+Check:
+  expression: 'not shares_elements_with(get_column_order_from_dataset(), $cdash_timing_fields)'
+```
+
+**When there is nothing to answer** — ⚠ **the rule is SKIPPED** (no Model, a dataset whose domain is
+not known, a Model with no timing field).
 
 ### get_model_column_order
 
@@ -5027,6 +5149,45 @@ The example above is the complete call.
 **When there is nothing to answer** — **the empty set**. `X in $s` is then vacuously false; `X not in $s` is vacuously true and **fires**.
 
 
+### define_variable_term_code
+
+`define_variable_term_code([name])` → **value**
+
+Per record, the NCI C-code of the record's value through the Define-XML codelist bound to the
+variable: the `nci:ExtCodeID` alias of the `CodeListItem` / `EnumeratedItem` whose `CodedValue` is
+the value, else — for a term the define does not code — the term's code in the **bound** CT
+codelist that the define codelist's own `nci:ExtCodeID` alias names. Needs the Define-XML (the rule
+is SKIPPED without one); the bound CT only fills the codes the define leaves out, and without it
+the define's own aliases still answer. It is the define-side reading of "the coded and decoded
+values carry the same CDISC CT code" for an ADaM dataset, whose variables the CDISC Library binds
+no codelist to.
+
+| parameter | type | required | description |
+|---|---|---|---|
+| `name` | any | no | The column to read — a bare column, a quoted name, `varname()`, or nothing for the variable being iterated. A qualified name (`DM.X`) fails to load: a joined dataset's define metadata is not served |
+
+**Example**
+
+```yaml
+# PMDA CT2003 (ADaM): a parameter's code and its decode carry different CDISC CT codes
+Check:
+  expression: >-
+    upper(varname()) == "PARAMCD" and not empty(define_variable_term_code(PARAMCD)) and not
+    empty(define_variable_term_code(PARAM)) and define_variable_term_code(PARAMCD) !=
+    define_variable_term_code(PARAM)
+```
+
+A rule built on it walks the dataset's variables, as one on [`codelist_decode`](#codelist_decode)
+does (the read is the variable's define metadata), so a Check that names its columns pins the
+variable it reports on — `upper(varname()) == "PARAMCD"` here; without it one record is reported
+once per column.
+
+**Missing** — the answer is missing when the value is empty, when it is not a term of the define's
+codelist (the define governs: a value the codelist does not list is another rule's concern, even
+if the CT holds it), when the variable is not in the define or binds no codelist, and when neither
+the define nor the bound CT codes the term. A missing is unequal to every present code, so guard a
+comparison with `not empty(…)` as the example does.
+
 ### vlm_codelist_coded_codes
 
 `vlm_codelist_coded_codes(X)` → **value**
@@ -5337,9 +5498,9 @@ The terms of the named CT codelists, in the representation `level=` / `returntyp
 |---|---|---|---|
 | `codelists` | list of strings | yes | Which codelists to read, by codelist short name — any **dataset-level** list of strings: a list literal of string literals (`["DOMAIN"]`, `["ND"]`), a `$`-binding holding one, or the expression such a binding would hold, written inline (`union(…)`); several are unioned in order |
 | `level` | string | yes | `"term"` reads the terms of each codelist; `"codelist"` reads the codelist's own entry. Any other value fails to load |
-| `returntype` | string | no | Which attribute to return: `"value"` (submission value), `"code"` (NCI concept id, the C-code), `"pref_term"` (NCI preferred term) or `"synonym"` (the CDISC synonyms — every synonym of every term at `level="term"`, the codelist's own at `level="codelist"`). Any other value fails to load. Absent: `code` at `level="term"`, `value` at `level="codelist"` |
+| `returntype` | string | no | Which attribute to return: `"value"` (submission value), `"code"` (NCI concept id, the C-code), `"pref_term"` (NCI preferred term), `"synonym"` (the CDISC synonyms — every synonym of every term at `level="term"`, the codelist's own at `level="codelist"`) or `"extensible"` (at `level="codelist"` only: whether the codelists are extensible, `["true"]` or `["false"]`; with `level="term"` the rule fails to load). Any other value fails to load. Absent: `code` at `level="term"`, `value` at `level="codelist"` |
 
-A **registry function**. It takes **no column target** — the `name` / `names` rows of the retired operation are gone, and `codelist_terms(X)` fails to load. It is an **aggregate**: one list for the dataset, computed once per rule and dataset and read by every row. It needs the CDISC Library: without one the rule is **SKIPPED** (*"Rule skipped — no Library access"*). The three parameters are read once per call and must be literals — a bare `codelists=[DOMAIN]` names the `DOMAIN` column and fails to load, naming the quoted spelling. The eight `level` × `returntype` shapes: `term`/`value` the terms' submission values · `term`/`code` their C-codes · `term`/`pref_term` their preferred terms · `term`/`synonym` their CDISC synonyms, flattened in Library order without repeats (a term without synonyms contributes nothing) · `codelist`/`value` the codelist's own submission value · `codelist`/`code` its C-code · `codelist`/`pref_term` its preferred term · `codelist`/`synonym` its own synonyms. A synonym can equal a submission value — of its own term or of another one — so a rule that asks "a known synonym, not a submission value" writes both tests: `X not in $values and X in $synonyms`. ⚠ Compare the representation the other operand really carries: a codelist compared against 2-character submission values wants `"value"`, one compared against `C…` codes wants `"code"`.
+A **registry function**. It takes **no column target** — the `name` / `names` rows of the retired operation are gone, and `codelist_terms(X)` fails to load. It is an **aggregate**: one list for the dataset, computed once per rule and dataset and read by every row. It needs the CDISC Library: without one the rule is **SKIPPED** (*"Rule skipped — no Library access"*). The three parameters are read once per call and must be literals — a bare `codelists=[DOMAIN]` names the `DOMAIN` column and fails to load, naming the quoted spelling. The eight `level` × `returntype` shapes: `term`/`value` the terms' submission values · `term`/`code` their C-codes · `term`/`pref_term` their preferred terms · `term`/`synonym` their CDISC synonyms, flattened in Library order without repeats (a term without synonyms contributes nothing) · `codelist`/`value` the codelist's own submission value · `codelist`/`code` its C-code · `codelist`/`pref_term` its preferred term · `codelist`/`synonym` its own synonyms · `codelist`/`extensible` the codelists' extensibility, one string `"true"` or `"false"`. A synonym can equal a submission value — of its own term or of another one — so a rule that asks "a known synonym, not a submission value" writes both tests: `X not in $values and X in $synonyms`. ⚠ Compare the representation the other operand really carries: a codelist compared against 2-character submission values wants `"value"`, one compared against `C…` codes wants `"code"`.
 
 **Example**
 
@@ -5362,6 +5523,25 @@ Check:
 ```
 
 **When there is nothing to answer** — ⚠ **the rule is SKIPPED**, an exception to the totality rule above: when the named codelists resolve no term in the selected representation — a codelist the Library does not hold, or a shape the metadata store cannot serve — the answer is *library not available* (*"Rule skipped — library returned no data for codelist_terms"*), never an empty list a `not in` would fire over.
+
+**Is the codelist extensible?** `returntype="extensible"` reads the flag of a codelist **by name**, for a codelist no
+variable binds — the prefix codelist of a field name, a value-level codelist, a codelist a test code selects — so a rule
+can take the flag-first form: a value outside a **non-extensible** codelist is an error, outside an extensible one it is
+not. Several codelists answer the flag of their union exactly as [`var_codelist_extensible`](#var_codelist_extensible)
+answers a variable bound to several: a codelist all of whose terms are terms of **one** earlier codelist in the list
+takes no part (a subset follows its parent), otherwise the union is extensible when any member is, and a codelist that
+publishes no flag counts as extensible. ⚠ Unlike the other shapes, **one** named codelist the bound CT does not hold
+SKIPs the rule — the other shapes let it contribute nothing to the union.
+
+```yaml
+Bindings:
+- name: "$ext"
+  expression: 'codelist_terms(codelists=["MICROORG"], level="codelist", returntype="extensible")'
+- name: "$terms"
+  expression: 'codelist_terms(codelists=["MICROORG"], level="term", returntype="value")'
+Check:
+  expression: '"false" in $ext and not empty(MBORRES) and MBORRES not in $terms'
+```
 
 See also [`ct_class_terms`](#ct_class_terms), which reads codelists by their QRS class and role instead of by name — and whose empty answer is an **answer**, not a SKIP.
 
@@ -5406,6 +5586,79 @@ Check:
 ```
 
 **When there is nothing to answer** — **the empty list**, never a SKIP (unlike `codelist_terms`): no CT bound, or no codelist of that class and role in it (every SEND run has no Clinical Classification codelist). An exemption written as `value() in $list` then never applies, and the rule runs exactly as it would without it. With `instrument=`, a record whose `--CAT` is missing or blank, names a sponsor instrument (no term of the category codelist), or an instrument whose synonym names no list, reads the empty list too — guard with `not empty($tc)` so such a record is no finding.
+
+
+### pk_normalization
+
+`pk_normalization(code)` → **value (per row)**
+
+The normalization class of a pharmacokinetic parameter, read from the run's **bound** CT: the
+record's code (its `PPTESTCD`) is looked up among the `PKPARMCD` terms, its `PKPARM` partner (the
+term with the same NCI C-code) gives the test name, and the test name's "Norm by" fragment gives
+the class — the CDISC PK naming rules shorten *Normalized* to *Norm* and *Weight* to *WT*:
+
+| answer | the test name | example |
+|---|---|---|
+| `"none"` | carries no normalization | `Max Conc` |
+| `"dose"` | reads `Norm by Dose` | `AUC Infinity Obs Norm by Dose` |
+| `"weight"` | reads `Norm by WT` (or `Norm by Weight`) | `Total CL Obs Norm by WT` |
+| `"other"` | is normalized by another quantity (surface area, BMI) | `AUC Infinity Obs Norm by SA` |
+
+| parameter | type | required | description |
+|---|---|---|---|
+| `code` | string, or a per-row expression | yes | The record's PK parameter code, usually the bare column `PPTESTCD` |
+
+Built for the PP unit rules (SDTMIG PP assumption 3: the codelist of `PPORRESU` / `PPSTRESU`
+depends on whether the parameter is normalized, and by what); pair it with
+[`pk_unit_terms`](#pk_unit_terms).
+
+```yaml
+Check:
+  expression: >-
+    not empty(PPORRESU) and pk_normalization(PPTESTCD) == "dose" and PPORRESU not in $dose_units
+```
+
+**Missing** — the answer is missing when the code is missing or blank, and when it is no term of
+the bound `PKPARMCD` (a sponsor parameter: the codelist is extensible, so its class is not decidable
+from the CT and the record is not judged).
+
+**SKIPPED**, never guessed, when the class cannot be read: no Library; a bound CT without `PKPARMCD`
+or `PKPARM` (no CT bound) — decided before any row is read, so an empty dataset SKIPs too; a code
+the dataset uses whose `PKPARM` test name is in **no** class (*Norm* without a quantity) or in
+**two**, or that has no single `PKPARM` partner — the SKIP names the term. The CT measured on
+2026-11-07 (all 43 SDTM CT packages the store holds) has no such term. A **library function**: the
+codelists are read once per rule and dataset, and each distinct code once.
+
+
+### pk_unit_terms
+
+`pk_unit_terms(normalization=)` → **value (a list)**
+
+The term submission values of the run's **bound** CT's PK unit codelists that serve one
+normalization class, as one de-duplicated list in CT order. The codelists are found in the bound CT
+itself, never named: a codelist is a PK unit codelist when its NCI preferred term reads as one, and
+the quantity it names is its class — `PKUNIT` (*Pharmacokinetic Parameter Unit of Measure*) serves
+non-normalized parameters, `PKUDMG` / `PKUDUG` (*… Milligram / Microgram Dose …*) parameters
+normalized by dose amount, `PKUWG` / `PKUWKG` (*… Gram / Kilogram Weight …*) parameters normalized
+by weight. A test name does not say mg or µg, g or kg, so a class answers the union of its
+codelists.
+
+| parameter | type | required | description |
+|---|---|---|---|
+| `normalization` | string | yes | `"none"`, `"dose"` or `"weight"`, a string literal. Any other value fails to load |
+
+A **registry function** and an **aggregate**: one list for the dataset, computed once per rule and
+dataset.
+
+```yaml
+Bindings:
+- name: "$dose_units"
+  expression: 'pk_unit_terms(normalization="dose")'
+```
+
+**SKIPPED** when the list would be empty — no Library, no CT bound, or a bound CT without a PK unit
+codelist of that class (the SDTM CT packages before 2016-09 hold `PKUNIT` only) — since a `not in`
+over an empty list would flag every record.
 
 
 ### codetable_terms
@@ -6097,6 +6350,27 @@ A study with a stricter convention states it for the run — on the command line
 `--date-unknown-token PART=TOKEN[,TOKEN…]` ([Running a rule](../getting-started/running-a-rule.md)).
 A rule never names a token itself.
 
+**The study's own months and layouts.** CDASHIG also admits a month in the local language and
+another unambiguous layout, but names neither, so the study **declares** them for the run; a run
+that declares nothing reads exactly what this page describes. Both are read **beside** the house
+convention, never instead of it:
+
+| declared | read as | example |
+|---|---|---|
+| month names (twelve, January first; one table per language) | a month, in any letter case, beside `JAN` … `DEC` | Spanish: `15-ENE-2020` → `2020-01-15` |
+| a layout: `DD`, `MM` (`01`–`12`) or `MON`, and `YYYY`, each once in any order between two separators of `-`, `/` or `.` | a date, beside `DD-MON-YYYY` | `DD.MM.YYYY`: `15.01.2020` → `2020-01-15`, `UN.01.2020` → `2020-01` |
+
+A value two of the run's layouts read as **two different dates** is unreadable — `06/08/2020` under
+both `DD/MM/YYYY` and `MM/DD/YYYY` is June 8 or August 6, and the reader does not guess; so is
+`05-UN-2020` under `MM-DD-YYYY`, the 5th of an unknown month or May of an unknown day. A month name
+that names two months (also against an English abbreviation) is refused when the run is declared.
+On the command line: `--date-month-names` and `--date-layout`
+([Running a rule](../getting-started/running-a-rule.md)); the REST service takes the same
+declaration as the run request's `collectedDates`. A rule never names a language or a layout; a
+rule whose judgement needs the declaration reads it with
+[`collected_date_convention`](#collected_date_convention), which skips the rule on a run that
+declares none.
+
 **What a value becomes.** A readable value becomes ISO text, an unknown part written as an omitted
 ISO component, so the value is partial exactly as its ISO twin is. Calendar validity is read on
 that text: `30-FEB-2020` becomes `2020-02-30`, a well-formed but invalid date.
@@ -6150,8 +6424,8 @@ dates, and the value of [`is_valid_date`](#is_valid_date), [`is_complete_date`](
 `date_from_parts(year, month, day)` → **string** (the ISO text of a date)
 
 The date a CDASH design collects in three fields (`BRTHYY`, `BRTHMO`, `BRTHDD`) as one value:
-the year four digits, the month an English abbreviation in any case (`JAN`, `jan`) or a number
-1–12, the day one or two digits — each Num or Char — or an unknown-part token of the run
+the year four digits, the month an English abbreviation in any case (`JAN`, `jan`), a month name
+the run [declares](#collected-dates) or a number 1–12, the day one or two digits — each Num or Char — or an unknown-part token of the run
 (`UN`, `UNK`; see [`date`](#date)). It **never imputes**: a blank part (a Num field not collected
 is a missing value, and counts as blank) is omitted, so a blank day gives the year-month (`1990-01`),
 a blank year a year-masked value (`--01-15`), a blank month with a day a month-masked one
@@ -6178,6 +6452,52 @@ Read only where its value is read as a date: the value of `is_valid_date`, `is_c
 `is_partial_date`, `earliest_possible` and `latest_possible`, or an operand of a date
 comparison (`date_from_parts(BRTHYY, BRTHMO, BRTHDD) < date(DM.RFICDTC)`); anywhere else it is
 the rule's load error.
+
+### collected_date_convention
+
+`collected_date_convention(part)` → **list of strings**
+
+The study's collected-date convention as the run [declares](#collected-dates) it — one list per
+dataset, the same on every row:
+
+| `part` | the list |
+|---|---|
+| `"month_names"` | every declared month name, table by table, each table January first, in upper case — the English `JAN` … `DEC`, always read, are not listed |
+| `"layouts"` | every declared layout, in upper case (`DD.MM.YYYY`) — the house `DD-MON-YYYY`, always read, is not listed |
+
+`part` is a string literal of the two words; anything else is the rule's load error.
+
+**A run that declares none skips the rule.** The data browser and a remote run never declare a
+convention, and a run that declares one keeps the verdicts it had before (owner ruling EP-Q1 (a)):
+so a rule that can only judge against the study's own months or layouts — a month in a language
+the run never named is not "no month" — is **SKIPPED** on a run that declares nothing of that part,
+with a reason naming what is missing (`the run declares no local-language month names for its
+collected dates (CLI --date-month-names, REST collectedDates)`), never judged against an empty
+list. The two parts are separate: a run that declares a layout but no month names skips a rule that
+reads `"month_names"`. The skip is decided before any row is read, so an empty dataset skips too.
+The collected reader itself needs no such call: [`date`](#date) and
+[`date_from_parts`](#date_from_parts) read a declared convention on their own, and read the house
+convention when there is none.
+
+| parameter | type | required | description |
+|---|---|---|---|
+| `part` | string | yes | `"month_names"` or `"layouts"` |
+
+**Example** — a month of birth no declared name, English abbreviation, number or unknown-month
+token reads, judged only where the run declares the study's month names (`COREJ-CDASH-0228`):
+
+```yaml
+Bindings:
+- name: "$month_names"
+  expression: 'collected_date_convention(part="month_names")'
+Check:
+  expression: 'not empty($month_names) and not empty(BRTHMO) and not is_valid_date(date_from_parts("", BRTHMO, ""))'
+```
+
+Put the read **first** in the check, so it is evaluated on every dataset. A list binding is never
+derived into a finding, so it needs no `Output_Variables` exclusion (an `"!$month_names"` there is
+the rule's load error). A scenario declares a convention with
+[`#collected-dates`](../testing/scenarios.md#supplying-metadata).
 
 ### duration
 

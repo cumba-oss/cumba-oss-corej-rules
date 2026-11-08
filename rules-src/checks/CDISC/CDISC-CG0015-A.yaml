@@ -1,0 +1,73 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-CG0015-A"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a supplemental-qualifier (SUPP--) record's QNAM\
+  \ is a variable the implementation guide lists as Permissible for the dataset its\
+  \ RDOMAIN names: the study includes that data item, so the Permissible variable\
+  \ must be included in the parent dataset rather than submitted as a supplemental\
+  \ qualifier."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "Under-reports: only the supplemental-qualifier sub-case is judged; a data\
+    \ item the study collected but submitted neither in the parent dataset nor as\
+    \ a supplemental qualifier is not in the data; only the Permissible variables\
+    \ the implementation guide lists for the RDOMAIN dataset are read, so a sponsor-defined\
+    \ parent domain and the model's further permissible variables are not judged."
+Scope:
+  Domains:
+    Include:
+    - "SUPP--"
+Bindings:
+- name: "$rdomain_perm"
+  expression: "referenced_library_variables(RDOMAIN, core=[\"Perm\"])"
+Check:
+  expression: >-
+    not empty(QNAM) and QNAM in $rdomain_perm
+Outcome:
+  Message: "QNAM is a Permissible variable of the parent dataset RDOMAIN names; a\
+    \ Permissible variable for a data item the study includes must be included in\
+    \ that dataset, not submitted as a supplemental qualifier."
+Source_Proposed:
+  Class: "REL"
+  Domain: "SUPP--"
+  Variable: "QNAM"
+  Condition: "QNAM is a variable the IG lists as Permissible for the dataset RDOMAIN\
+    \ names (the study includes the data item)"
+  Rule: "Variable present in the RDOMAIN dataset, not in SUPP--"
+Source:
+  Class: "ALL"
+  Domain: "ALL"
+  Variable: "GEN"
+  Condition: "Variable Core Status = Permissible and data is collected"
+  Rule: "Variable present in dataset and ^= null"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0015"
+        Version: "1"
+      Version: "2.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0015"
+        Version: "1"
+      Version: "2.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0015"
+        Version: "1"
+      Version: "2.0"

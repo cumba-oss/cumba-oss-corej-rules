@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 
 import net.cumba.corej.core.exec.DatasetResolver;
+import net.cumba.corej.core.exec.DefineStandardReference;
 import net.cumba.corej.core.exec.MetadataProvider;
 import net.cumba.datatable.IDataTable;
 import org.jspecify.annotations.Nullable;
@@ -181,6 +182,19 @@ final class CompositeMetadataProvider implements MetadataProvider
     }
 
 
+    /**
+     * PLAN-corej-engine-pack-l-gaps G-513 (P3): the store's CDASH Model when it binds one, else the
+     * mock's (a mock binds none) — composed as the scenario roster.
+     */
+    @Override
+    public net.cumba.corej.core.exec.CdashModel cdashModel()
+    {
+        net.cumba.corej.core.exec.CdashModel fromStore = stored != null ? stored.cdashModel()
+                : net.cumba.corej.core.exec.CdashModel.NONE;
+        return fromStore.isBound() || mock == null ? fromStore : mock.cdashModel();
+    }
+
+
     /** DS-D14: the placed refusal, composed as the unplaced one. */
     @Override
     public @Nullable String libraryReadRefusal(net.cumba.corej.core.exec.LibraryRead read,
@@ -265,6 +279,23 @@ final class CompositeMetadataProvider implements MetadataProvider
             }
         }
         return stored != null ? stored.getCodelistsOfClass(aQrsClass, aRole) : List.of();
+    }
+
+
+    // PLAN-corej-engine-pack-l-gaps U4 (P8): the bound CT's codelists, the same precedence (the
+    // mock's when it declares any, else the store's); the interface default refuses.
+    @Override
+    public List<net.cumba.datatable.metadata.ICodeList> getBoundCtCodelists()
+    {
+        if (mock != null)
+        {
+            List<net.cumba.datatable.metadata.ICodeList> fromMock = mock.getBoundCtCodelists();
+            if (!fromMock.isEmpty())
+            {
+                return fromMock;
+            }
+        }
+        return stored != null ? stored.getBoundCtCodelists() : List.of();
     }
 
 
@@ -515,6 +546,19 @@ final class CompositeMetadataProvider implements MetadataProvider
                 : java.util.Optional.empty();
     }
 
+
+    /**
+     * G-516 ({@code PLAN-corej-engine-pack-l-gaps} §10.1 M-b): forwarded to the same primary as
+     * {@link #isCodelistExtensible} — the interface default refuses.
+     */
+    @Override
+    public java.util.Optional<Boolean> isCodelistListExtensible(List<String> codelistNames)
+    {
+        MetadataProvider primary = mock != null ? mock : stored;
+        return primary != null ? primary.isCodelistListExtensible(codelistNames)
+                : java.util.Optional.empty();
+    }
+
     // ---- study/dataset queries: mock first, store fallback ----
 
 
@@ -670,6 +714,28 @@ final class CompositeMetadataProvider implements MetadataProvider
             }
         }
         return stored != null ? stored.getDefineDeclaredSubClasses(aDatasetName) : null;
+    }
+
+
+    /**
+     * {@code PLAN-corej-engine-pack-l-gaps} P4 (EG-FSC-01): the define's own standard reference —
+     * the first half that answers anything but the interface default {@code NOT_SERVED}. Neither
+     * half is a Define today, so both answer the default and the composite does too; the delegation
+     * is the decorator contract, as for {@link #getDefineDeclaredSubClasses}.
+     */
+    @Override
+    public DefineStandardReference getDefineStandardReference(String aDatasetName)
+    {
+        if (mock != null)
+        {
+            DefineStandardReference own = mock.getDefineStandardReference(aDatasetName);
+            if (own != DefineStandardReference.NOT_SERVED)
+            {
+                return own;
+            }
+        }
+        return stored != null ? stored.getDefineStandardReference(aDatasetName)
+                : DefineStandardReference.NOT_SERVED;
     }
 
 

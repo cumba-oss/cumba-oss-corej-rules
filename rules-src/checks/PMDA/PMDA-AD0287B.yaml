@@ -3,7 +3,7 @@
 Core:
   Id: "PMDA-AD0287B"
   Status: "Published"
-  Version: "1"
+  Version: "2"
 Description: "Raise an error when the AEREL variable is not uniquely determined by\
   \ AERELN within the dataset: a single value of AERELN maps to more than one value\
   \ of AEREL, considering only the records on which both variables are populated."
@@ -14,9 +14,14 @@ ExecutabilityHint:
     \ within-dataset unique-relationship check between the char/numeric pair AEREL/AERELN\
     \ (has_multiple_values_for); the cross-study scope is not evaluated."
 Scope:
-  Data_Structures:
+  Domains:
     Include:
-    - "OCCURRENCE DATA STRUCTURE"
+    - "ALL"
+  Data_Structures:
+    Exclude:
+    - "SUBJECT LEVEL ANALYSIS DATASET"
+    - "BASIC DATA STRUCTURE"
+    - "DEVICE LEVEL ANALYSIS DATASET"
 Check:
   expression: >-
     not empty(AEREL) and not empty(AERELN) and has_multiple_values_for(AEREL, AERELN)

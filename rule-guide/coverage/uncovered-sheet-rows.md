@@ -9,7 +9,7 @@ This page lists every row and version that no rule checks, and why. It is genera
 | | rows | row versions |
 |---|---:|---:|
 | Checked under another rule | 27 | 53 |
-| Not checkable from the data | 134 | 436 |
+| Not checkable from the data | 124 | 409 |
 | Version legs not checked | 7 | 11 |
 | Not yet implemented | 0 | 0 |
 
@@ -53,7 +53,6 @@ The row cannot be decided from the submitted datasets, states no check, or needs
 
 | Rule sheet | Row | Versions | Kind | Why |
 |---|---|---|---|---|
-| CDISC SDTM and SDTMIG Conformance Rules | CG0015 | SDTMIG 3.2, 3.3 | not decidable from the data | These versions require the variable only when it contains data, which a define declaration does not show; the one data-visible sub-case, a SUPP-- QNAM naming a Permissible variable of its RDOMAIN parent, is engine gap EG-FSC-02 (no Library core lookup for the RDOMAIN-named parent from a SUPP-- row) |
 | CDISC SDTM and SDTMIG Conformance Rules | CG0020 | SDTMIG 3.2, 3.3, 3.4 | not a check | An exemption to CT membership (MULTIPLE allowed where appropriate) |
 | CDISC SDTM and SDTMIG Conformance Rules | CG0021 | SDTMIG 3.2, 3.3, 3.4 | not a check | Permission on extensible codelists (OTHER allowed) |
 | CDISC SDTM and SDTMIG Conformance Rules | CG0047 | SDTMIG 3.2, 3.3, 3.4 | not decidable from the data | Whether the verbatim was altered before coding is not recorded |
@@ -77,18 +76,11 @@ The row cannot be decided from the submitted datasets, states no check, or needs
 | CDISC SDTM and SDTMIG Conformance Rules | CG0237 | SDTMIG 3.2, 3.3, 3.4 | not decidable from the data | As CG0236 |
 | CDISC SDTM and SDTMIG Conformance Rules | CG0252 | SDTMIG 3.2, 3.3, 3.4 | not decidable from the data | Whether the design allows a non-sequential transition is design knowledge |
 | CDISC SDTM and SDTMIG Conformance Rules | CG0298 | SDTMIG 3.2, 3.3, 3.4 | not decidable from the data | Whether a visit is the protocol's is not in the data |
-| CDISC SDTM and SDTMIG Conformance Rules | CG0312 | SDTMIG 3.2, 3.3, 3.4 | engine cannot express it yet | Would report conforming non-standard datasets (device, PGx, later-IG domains) unless the dataset's Define-XML standard reference is readable; no accessor reads it |
 | CDISC SDTM and SDTMIG Conformance Rules | CG0431 | SDTMIG 3.2, 3.3, 3.4 | not decidable from the data | Whether the item was collected is not recorded |
 | CDISC SDTM and SDTMIG Conformance Rules | CG0525 | SDTMIG 3.3, 3.4 | not decidable from the data | whether the sponsor mapped the Other-specify text is its choice |
 | CDISC SDTM and SDTMIG Conformance Rules | CG0526 | SDTMIG 3.3, 3.4 | not decidable from the data | Whether the subject declined or did not know their race is not recorded |
 | CDISC SDTM and SDTMIG Conformance Rules | CG0548 | SDTMIG 3.3, 3.4 | not decidable from the data | --ORREF shares the single --ORRESU column, so no decidable unit check exists |
 | CDISC SDTM and SDTMIG Conformance Rules | CG0551 | SDTMIG 3.3, 3.4 | not decidable from the data | As CG0548 for --STREFN / --STRESU |
-| CDISC SDTM and SDTMIG Conformance Rules | CG0555 | SDTMIG 3.3, 3.4 | engine cannot express it yet | Needs the CDISC pairing of each PK parameter with its unit codelist (non-normalised, dose- or weight-normalised); no such codetable is available to the metadata store |
-| CDISC SDTM and SDTMIG Conformance Rules | CG0556 | SDTMIG 3.3, 3.4 | engine cannot express it yet | Needs the CDISC pairing of each PK parameter with its unit codelist (non-normalised, dose- or weight-normalised); no such codetable is available to the metadata store |
-| CDISC SDTM and SDTMIG Conformance Rules | CG0557 | SDTMIG 3.3, 3.4 | engine cannot express it yet | Needs the CDISC pairing of each PK parameter with its unit codelist (non-normalised, dose- or weight-normalised); no such codetable is available to the metadata store |
-| CDISC SDTM and SDTMIG Conformance Rules | CG0558 | SDTMIG 3.3, 3.4 | engine cannot express it yet | Needs the CDISC pairing of each PK parameter with its unit codelist (non-normalised, dose- or weight-normalised); no such codetable is available to the metadata store |
-| CDISC SDTM and SDTMIG Conformance Rules | CG0559 | SDTMIG 3.3, 3.4 | engine cannot express it yet | Needs the CDISC pairing of each PK parameter with its unit codelist (non-normalised, dose- or weight-normalised); no such codetable is available to the metadata store |
-| CDISC SDTM and SDTMIG Conformance Rules | CG0560 | SDTMIG 3.3, 3.4 | engine cannot express it yet | Needs the CDISC pairing of each PK parameter with its unit codelist (non-normalised, dose- or weight-normalised); no such codetable is available to the metadata store |
 | CDISC SDTM and SDTMIG Conformance Rules | CG0563 | SDTMIG 3.3, 3.4 | not decidable from the data | Where a record was derived (collection tool vs sponsor) is not recorded |
 | CDISC SDTM and SDTMIG Conformance Rules | CG0568 | SDTMIG 3.3 | not a check | SDTMIG 3.3 discourages --METHOD in Interventions but does not prohibit it; the prohibition is 3.4's, checked by CDISC-CG0621 |
 | CDISC SDTM and SDTMIG Conformance Rules | CG0604 | SDTMIG 3.4 | not decidable from the data | Without a parent record, whether the Other-specify name was coded is not recorded in the FA record |
@@ -101,7 +93,6 @@ The row cannot be decided from the submitted datasets, states no check, or needs
 | CDISC SDTM and SDTMIG Conformance Rules | CG0615 | SDTMIG 3.4 | not decidable from the data | As CG0608 (sheet duplicate, same text and section) |
 | CDISC SDTM and SDTMIG Conformance Rules | CG0616 | SDTMIG 3.4 | not decidable from the data | As CG0609 (sheet duplicate, same text and section) |
 | CDISC SDTM and SDTMIG Conformance Rules | CG0617 | SDTMIG 3.4 | not decidable from the data | As CG0610 (sheet duplicate, same text and section) |
-| CDISC SEND Conformance Rules | SEND11 | SENDIG 3.0, 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 | not decidable from the data | Whether a Permissible variable was collected is not in the data; the one data-visible sub-case, a SUPP-- QNAM naming a Permissible variable of its RDOMAIN dataset, is engine gap EG-FSC-02 (no Library variable list for the dataset an RDOMAIN names) |
 | CDISC SEND Conformance Rules | SEND38 | SENDIG 3.0, 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 | not decidable from the data | One submission carries one study's DM; the other studies an animal took part in are not in the data |
 | CDISC SEND Conformance Rules | SEND53 | SENDIG 3.0, 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 | not decidable from the data | The row is a requirement, not an umbrella, but whether a value is an arbitrary code at collection is not in the data |
 | CDISC SEND Conformance Rules | SEND77 | SENDIG 3.0, 3.1, 3.1.1; SENDIG-DART 1.1, 1.2; SENDIG-GENETOX 1.0 | not decidable from the data | An alternate-day QNAM cannot be told from any other sponsor QNAM |
@@ -186,7 +177,6 @@ The row cannot be decided from the submitted datasets, states no check, or needs
 | PMDA Validation Rules (ADaM) | AD0366B | ADaMIG 1.0, 1.1, 1.2, 1.3 | not a check | ADaMIG defines a population flag by membership of the SAP-defined population |
 | PMDA Validation Rules (ADaM) | AD1025 | ADaMIG 1.0, 1.1, 1.2, 1.3 | not a check | The row is a run prerequisite (SDTM AE supplied with the ADaM run), not a statement about the data |
 | PMDA Validation Rules (ADaM) | AD1026 | ADaMIG 1.0, 1.1, 1.2, 1.3 | not a check | The row is a run prerequisite (SDTM EX supplied with the ADaM run), not a statement about the data |
-| PMDA Validation Rules (ADaM) | CT2003 | ADaMIG 1.0, 1.1, 1.2, 1.3 | engine cannot express it yet | Engine gap: no function maps an ADaM variable's value to its CT concept id through the define's codelist (the store binds no codelist to ADaMIG variables) |
 
 ## Version legs not checked
 

@@ -1,0 +1,20 @@
+#!RuleTest
+#test CDISC-CG0015-A expect=violation domain=SUPPAE
+#note "P10 (EG-FSC-02): SDTMIG 3.2 leg, real store. Row 1: QNAM AELOC is a Permissible variable of the AE dataset its RDOMAIN names, so the study includes the data item and the variable belongs in AE -> fires. Row 2: AETRTEM is no AE variable of the IG (a supplemental qualifier) -> silent; pin derived from the IG's AE table in the store before the run"
+#library-ref standard=sdtmig version=3-2
+#expectViolationCount 1
+#expectViolationAt row=1 QNAM=AELOC
+dataset SUPPAE class=RELATIONSHIP
+col STUDYID type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col IDVAR type=Char
+col IDVARVAL type=Char
+col QNAM type=Char
+col QLABEL type=Char
+col QVAL type=Char
+col QORIG type=Char
+col QEVAL type=Char
+---
+S1 | AE | 101 | AESEQ | 1 | AELOC | Location of Event | ARM | CRF |
+S1 | AE | 101 | AESEQ | 1 | AETRTEM | Treatment Emergent Flag | Y | DERIVED |

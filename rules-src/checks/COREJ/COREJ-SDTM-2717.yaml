@@ -3,10 +3,12 @@
 Core:
   Id: "COREJ-SDTM-2717"
   Status: "Published"
-  Version: "1"
+  Version: "2"
 Description: "Raise an error when MBTESTCD is 'MCORGIDN' and MBORRES is populated\
-  \ with a value that is not a term of the Microorganism codelist."
-Executability: "Partially Executable - Possible Overreporting"
+  \ with a value that is not a term of the Microorganism codelist, where the codelist\
+  \ the run binds is non-extensible; or with a CDISC synonym or NCI preferred term\
+  \ of a term in place of its submission value."
+Executability: "Partially Executable - Possible Underreporting"
 Scope:
   Domains:
     Include:
@@ -17,12 +19,22 @@ Requirements:
     - "MBTESTCD:C"
     - "MBORRES"
 Bindings:
-- name: "$microorg"
+- name: "$ext"
+  expression: "codelist_terms(codelists=[\"MICROORG\"], level=\"codelist\", returntype=\"\
+    extensible\")"
+- name: "$terms"
   expression: "codelist_terms(codelists=[\"MICROORG\"], level=\"term\", returntype=\"\
     value\")"
+- name: "$synonyms"
+  expression: "codelist_terms(codelists=[\"MICROORG\"], level=\"term\", returntype=\"\
+    synonym\")"
+- name: "$pref_terms"
+  expression: "codelist_terms(codelists=[\"MICROORG\"], level=\"term\", returntype=\"\
+    pref_term\")"
 Check:
   expression: >-
-    MBTESTCD == "MCORGIDN" and not empty(MBORRES) and MBORRES not in $microorg
+    MBTESTCD == "MCORGIDN" and ("false" in $ext or MBORRES in $synonyms or MBORRES in $pref_terms)
+    and not empty(MBORRES) and MBORRES not in $terms
 Outcome:
   Message: "MBORRES on a non-targeted identification record (MBTESTCD = 'MCORGIDN')\
     \ is not a term of the Microorganism codelist (C85491); in this scenario MBORRES\
@@ -36,10 +48,17 @@ Source:
   Severity: "Error"
   Rationale: "A value-level codelist binding the specification table cannot carry\
     \ (MBORRES has no codelist of its own): the assumption names the test code that\
-    \ selects it. codelist_terms SKIPs where the bound CT lacks MICROORG, so the rule\
-    \ is never stricter without the CT (feedback_bound_ct_only). 3.2 has no MCORGIDN\
-    \ (its organism test is ORGANISM), so no 3.2 leg. Roles: MBORRES the SUBJECT,\
-    \ gated; MBTESTCD the TRIGGER, gated (:C)."
+    \ selects it. 3.2 has no MCORGIDN (its organism test is ORGANISM), so no 3.2 leg.\
+    \ MICROORG is read by its name, its extensibility first from the CT the run binds\
+    \ (flag first, owner Q-E9-1 (A), which names this rule): a value outside the published\
+    \ terms is judged only where the bound codelist is non-extensible. On an extensible\
+    \ codelist a value already represented in the list as a CDISC synonym or an NCI\
+    \ preferred term of a term is not a value from the codelist written as the codelist\
+    \ writes it, so it is reported here (owner EQ-1 (a)); a value the codelist represents\
+    \ nowhere may be a sponsor-extended organism term, study metadata no collected\
+    \ field carries (Q360), and is reported at INFO by COREJ-SDTM-3952. Where the\
+    \ bound CT lacks MICROORG the rule is skipped, never judged against an empty list.\
+    \ Roles: MBORRES the SUBJECT, gated; MBTESTCD the TRIGGER, gated (:C)."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -49,7 +68,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-2717"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
@@ -57,5 +76,5 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-2717"
-        Version: "1"
+        Version: "2"
       Version: "1.0"

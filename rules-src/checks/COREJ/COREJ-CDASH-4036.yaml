@@ -1,0 +1,90 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-4036"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a dataset of a general-observation-class domain\
+  \ carries no CDASH timing field."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+    - "AG"
+    - "CE"
+    - "CM"
+    - "DA"
+    - "DD"
+    - "DS"
+    - "DV"
+    - "EC"
+    - "EG"
+    - "EX"
+    - "FA"
+    - "HO"
+    - "IE"
+    - "LB"
+    - "MB"
+    - "MH"
+    - "MI"
+    - "ML"
+    - "MS"
+    - "OE"
+    - "PC"
+    - "PE"
+    - "PR"
+    - "RE"
+    - "RP"
+    - "RS"
+    - "SC"
+    - "SR"
+    - "SU"
+    - "TR"
+    - "TU"
+    - "VS"
+Bindings:
+- name: "$dataset_fields_upper"
+  expression: "upper(get_column_order_from_dataset())"
+- name: "$timing_fields_upper"
+  expression: "upper(cdash_model_timing_fields())"
+Check:
+  expression: >-
+    not shares_elements_with($dataset_fields_upper, $timing_fields_upper)
+Outcome:
+  Message: "This dataset carries no timing field; in general, all domains based on\
+    \ the 3 general observation classes should have at least 1 timing variable."
+  Output_Variables:
+  - "!$dataset_fields_upper"
+  - "!$timing_fields_upper"
+Source:
+  Class: "Events, Findings, Findings About, Interventions"
+  Domain: "AE, AG, CE, CM, DA, DD, DS, DV, EC, EG, EX, FA, HO, IE, LB, MB, MH, MI,\
+    \ ML, MS, OE, PC, PE, PR, RE, RP, RS, SC, SR, SU, TR, TU, VS"
+  Variable: "the CDASH Model timing fields"
+  Plain_Text: "A collected dataset of a domain of the Events, Interventions or Findings\
+    \ classes carries at least one CDASH timing field (a date such as the start date,\
+    \ or the date of the test or specimen collection)."
+  Severity: "Warning"
+  Rationale: "The timing variables CDASH means are the ones the CDASH Model lists\
+    \ in its Timing section (the same paragraph, p. 16:35: \"The timing variables\
+    \ included in CDASH Model Section 2.7, Timing\"), so the check reads the Timing\
+    \ class of the CDASH Model the run's CDASHIG 2.2 is built on (cdash_model_timing_fields(),\
+    \ the domain code in place of the dashes) and asks whether the dataset carries\
+    \ any of them; a literal list of names in the check would be a copy of moving\
+    \ metadata. The scope lists the domains of the Events, Interventions, Findings\
+    \ and Findings About classes (all but CO and DM). The finding is about the dataset,\
+    \ so it is reported once for the dataset. A run whose metadata store lacks the\
+    \ Model its CDASHIG names skips the rule. Hedged: \"In general\", so a warning."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4036"
+        Version: "1"
+      Version: "1.0"

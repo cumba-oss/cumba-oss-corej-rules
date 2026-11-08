@@ -1,0 +1,72 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0228"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when BRTHMO is populated with a value that is not a month."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "BRTHMO"
+Bindings:
+- name: "$month_names"
+  expression: "collected_date_convention(part=\"month_names\")"
+Check:
+  expression: >-
+    not empty($month_names) and not empty(BRTHMO) and not is_valid_date(date_from_parts("", BRTHMO,
+    ""))
+Outcome:
+  Message: "BRTHMO is not a month; record the subject's month of birth as a short\
+    \ month name in the local language (e.g., JAN-DEC, ENE-DIE, JAN-DEZ)."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "BRTHMO"
+  Plain_Text: "A populated BRTHMO is a month, recorded as a short month name in the\
+    \ local language."
+  Severity: "Error"
+  Rationale: "The month is recorded in the local language's short form, and the examples\
+    \ (English, Spanish, German) are not a closed list; a literal list of month abbreviations\
+    \ would report conforming values from another language. Which language a study\
+    \ collects in is the study's own fact, so a run declares its month names (--date-month-names,\
+    \ REST collectedDates; G-511) and the month is judged against them, read beside\
+    \ the English abbreviations, a month number and the run's unknown-month tokens\
+    \ (date_from_parts, here with the year and the day left unread: the year of birth\
+    \ is COREJ-CDASH-0229's and the day COREJ-CDASH-0227's). A month written as a\
+    \ number is a month: the rule reports a value that is no month, as its Description\
+    \ says, not the spelling. A run that declares no month names is not judged: the\
+    \ rule is skipped, naming the missing declaration (collected_date_convention),\
+    \ since a month in a language the run never named cannot be called no month."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0228"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0228"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0228"
+        Version: "1"
+      Version: "1.0"

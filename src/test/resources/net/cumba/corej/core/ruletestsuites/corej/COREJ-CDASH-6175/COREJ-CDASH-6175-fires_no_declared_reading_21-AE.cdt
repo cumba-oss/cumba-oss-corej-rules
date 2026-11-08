@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-CDASH-6175 expect=violation domain=AE
+#note "P10b 2026-11-08: the run declares DD.MM.YYYY; 2002-06-08 is read by no layout of the run and 31.02.2020 is no date (rows 1, 2); 13.08.2002 and 15-JAN-2020 read as one date (CDASHIG 2.1 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library standard=cdashig version=2-1
+#collected-dates layout=DD.MM.YYYY
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset AE
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col AETERM type=Char
+col AESTDAT type=Char
+col AEENDAT type=Char
+---
+S1 | 01 | 001 | HEADACHE | 2002-06-08 | 13.08.2002
+S1 | 01 | 002 | NAUSEA | 31.02.2020 | 15-JAN-2020
+---

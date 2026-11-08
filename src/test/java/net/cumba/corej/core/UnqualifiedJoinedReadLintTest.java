@@ -1132,7 +1132,8 @@ class UnqualifiedJoinedReadLintTest
             return false;
         }
         if (ScopeMatcher.describeDataStructureMismatch(aRule, aDataset.structureTokens()) != null
-                || ScopeMatcher.describeSubclassMismatch(aRule, aDataset.subclasses()) != null)
+                || ScopeMatcher.describeSubclassMismatch(aRule, aDataset.structureTokens(),
+                        aDataset.subclasses()) != null)
         {
             return false;
         }

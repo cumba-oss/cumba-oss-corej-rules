@@ -339,7 +339,14 @@ class CrossCorpusDerivationTest
             "rules-corej-sdtmig-3-3.json COREJ-SDTM-3417",
             "rules-corej-sdtmig-3-4.json COREJ-SDTM-3417",
             "rules-corej-sdtmig-3-3.json COREJ-SDTM-3881",
-            "rules-corej-sdtmig-3-4.json COREJ-SDTM-3881");
+            "rules-corej-sdtmig-3-4.json COREJ-SDTM-3881",
+            // PLAN-corej-engine-pack-l-gaps U4: pk_normalization(PPTESTCD), per record
+            "rules-cdisc-sdtmig-3-3.json CDISC-CG0555", "rules-cdisc-sdtmig-3-4.json CDISC-CG0555",
+            "rules-cdisc-sdtmig-3-3.json CDISC-CG0556", "rules-cdisc-sdtmig-3-4.json CDISC-CG0556",
+            "rules-cdisc-sdtmig-3-3.json CDISC-CG0557", "rules-cdisc-sdtmig-3-4.json CDISC-CG0557",
+            "rules-cdisc-sdtmig-3-3.json CDISC-CG0558", "rules-cdisc-sdtmig-3-4.json CDISC-CG0558",
+            "rules-cdisc-sdtmig-3-3.json CDISC-CG0559", "rules-cdisc-sdtmig-3-4.json CDISC-CG0559",
+            "rules-cdisc-sdtmig-3-3.json CDISC-CG0560", "rules-cdisc-sdtmig-3-4.json CDISC-CG0560");
 
     /**
      * &sect;6 acceptance, in its post-{@code rules-legacy} form: every entry of every shipped

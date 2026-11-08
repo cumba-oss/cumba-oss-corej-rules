@@ -1,0 +1,85 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "PMDA-CT2003-A"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when, on a record of an ADaM dataset, the parameter code\
+  \ (PARAMCD) and its decode (PARAM) map to different terms (NCI codes) of the CDISC\
+  \ controlled terminology through the Define-XML codelists bound to the two variables:\
+  \ the codelist item's nci:ExtCodeID alias, else the term's code in the bound controlled\
+  \ terminology codelist the define codelist names."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "Under-reports: only the PARAMCD / PARAM pair is judged; a value with no\
+    \ CDISC code on either side (no define alias, and no bound controlled terminology\
+    \ term for it), a value outside the define's codelist and a codelist bound at\
+    \ the value level are not judged; a dataset without a Define-XML document skips\
+    \ the rule."
+Scope:
+  Data_Structures:
+    Include:
+    - "SUBJECT LEVEL ANALYSIS DATASET"
+    - "DEVICE LEVEL ANALYSIS DATASET"
+    - "BASIC DATA STRUCTURE"
+    - "MEDICAL DEVICE BASIC DATA STRUCTURE"
+    - "OCCURRENCE DATA STRUCTURE"
+    - "MEDICAL DEVICE OCCURRENCE DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "PARAMCD"
+    - "PARAM"
+Check:
+  expression: >-
+    upper(varname()) == "PARAMCD" and not empty(define_variable_term_code(PARAMCD)) and not
+    empty(define_variable_term_code(PARAM)) and define_variable_term_code(PARAMCD) !=
+    define_variable_term_code(PARAM)
+Outcome:
+  Message: "The parameter code (PARAMCD) and its decode (PARAM) do not map to the\
+    \ same term of the CDISC controlled terminology through the codelists the Define-XML\
+    \ binds to them."
+Source:
+  Message: "Coded and Decoded values do not have the same Code in CDISC CT"
+  Description: "Paired variables such as TEST/TESTCD must be populated using terms\
+    \ with the same Codelist Code value in CDISC control terminology. There is one-to-one\
+    \ relationship between paired variable values defined in CDISC control terminology\
+    \ by Codelist Code value."
+  Domains: "ADSL, ADDL, BDS, ADNCA, MDBDS, OCCDS, ADAE, MDOCCDS"
+  Severity: "Error"
+Standards:
+- Organization: "PMDA"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "PMDA Validation Rules"
+      Rule_Identifier:
+        Id: "CT2003"
+        Version: "1"
+      Version: "6.0"
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "PMDA Validation Rules"
+      Rule_Identifier:
+        Id: "CT2003"
+        Version: "1"
+      Version: "6.0"
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "PMDA Validation Rules"
+      Rule_Identifier:
+        Id: "CT2003"
+        Version: "1"
+      Version: "6.0"
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "PMDA Validation Rules"
+      Rule_Identifier:
+        Id: "CT2003"
+        Version: "1"
+      Version: "6.0"

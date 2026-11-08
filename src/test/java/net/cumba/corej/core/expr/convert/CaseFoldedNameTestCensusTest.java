@@ -175,7 +175,12 @@ class CaseFoldedNameTestCensusTest
     // 183 -> 184 (meta PACK L last corpus lane, R2 LOW-2, 2026-11-07): COREJ-SDTM-0056's name list
     // becomes the upper(varname()) =~ domain-prefix pattern (+1 rule, a name test now); re-derived
     // from the run.
-    private static final int EXPECTED_FOLDED_RULES = 184; // 121 -> 148, COREJ landing 2026-10-26:
+    // 184 -> 191 (meta PLAN-corej-engine-pack-l-gaps P1-P3 consumers, PACK M D1, 2026-11-07): the
+    // name tests of COREJ-CDASH-1877, 2439, 6172, 6173 (upper(varname()) =~ <prefix>_xxORRES),
+    // 2202, 4511 and 4027 (prefix(upper(varname()), 2)); re-derived from the run.
+    // 191 -> 192 (meta PLAN-corej-engine-pack-l-gaps P10b, PACK M D1, 2026-11-08): the name test of
+    // COREJ-CDASH-6175 (upper(varname()) =~ /DAT$/, as COREJ-CDASH-4218); re-derived from the run.
+    private static final int EXPECTED_FOLDED_RULES = 192; // 121 -> 148, COREJ landing 2026-10-26:
                                                           // +27, all COREJ rules (121 holds
                                                           // without COREJ, gate at cf1f77c8)
 
@@ -225,7 +230,11 @@ class CaseFoldedNameTestCensusTest
     // re-derived from the run.
     // 309 -> 310 (meta PACK L last corpus lane, R2 LOW-2, 2026-11-07): COREJ-SDTM-0056's name list
     // becomes the upper(varname()) =~ domain-prefix pattern (+1 site); re-derived from the run.
-    private static final int EXPECTED_FOLDED_SITES = 310; // 221 -> 267, COREJ landing 2026-10-26:
+    // 310 -> 317 (meta PLAN-corej-engine-pack-l-gaps P1-P3 consumers, PACK M D1, 2026-11-07): +7
+    // sites of the seven rules above (folded literals 317 + 423 = 740); re-derived from the run.
+    // 317 -> 318 (meta PLAN-corej-engine-pack-l-gaps P10b, PACK M D1, 2026-11-08): the one site of
+    // COREJ-CDASH-6175 (folded literals 318 + 424 = 742); re-derived from the run.
+    private static final int EXPECTED_FOLDED_SITES = 318; // 221 -> 267, COREJ landing 2026-10-26:
                                                           // +46 sites, all in COREJ rules
 
     // 2026-10-16 (PLAN-ct-class-exemption-data-rules C9): +4 rules — FDA/PMDA-CT2001 / -CT2002
@@ -287,7 +296,12 @@ class CaseFoldedNameTestCensusTest
     // 277 -> 276 (meta PACK L last corpus lane, R2 LOW-2, 2026-11-07): COREJ-SDTM-0056's name list
     // becomes the upper(varname()) =~ domain-prefix pattern (-1 rule, no membership any more);
     // re-derived from the run.
-    private static final int EXPECTED_FOLDED_MEMBERSHIP_RULES = 276; // 64 -> 184, COREJ landing
+    // 276 -> 279 (meta PLAN-corej-engine-pack-l-gaps P1-P3 consumers, PACK M D1, 2026-11-07): the
+    // name memberships of COREJ-CDASH-2202, 4511 (substring(upper(varname()), 3) against the CDASH
+    // Model roots) and 4027 (against the domain field list); re-derived from the run.
+    // 279 -> 280 (meta PLAN-corej-engine-pack-l-gaps P10, PACK M D1, 2026-11-08): PMDA-CT2003-A's
+    // upper(varname()) == "PARAMCD" reporting leg; re-derived from the run.
+    private static final int EXPECTED_FOLDED_MEMBERSHIP_RULES = 280; // 64 -> 184, COREJ landing
                                                                      // 2026-10-25 (COREJ folds;
                                                                      // every literal in the fold's
                                                                      // case)
@@ -334,7 +348,11 @@ class CaseFoldedNameTestCensusTest
     // 730); re-derived from the run.
     // 421 -> 420 (meta PACK L last corpus lane, R2 LOW-2, 2026-11-07): COREJ-SDTM-0056's name list
     // becomes the upper(varname()) =~ domain-prefix pattern (-1 site); re-derived from the run.
-    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 420; // 160 -> 296, COREJ landing
+    // 420 -> 423 (meta PLAN-corej-engine-pack-l-gaps P1-P3 consumers, PACK M D1, 2026-11-07): +3
+    // sites of the three rules above (folded literals 317 + 423 = 740); re-derived from the run.
+    // 423 -> 424 (meta PLAN-corej-engine-pack-l-gaps P10, PACK M D1, 2026-11-08): the one site of
+    // PMDA-CT2003-A (folded literals 317 + 424 = 741); re-derived from the run.
+    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 424; // 160 -> 296, COREJ landing
                                                                      // 2026-10-25 (COREJ folds;
                                                                      // every literal in the fold's
                                                                      // case)

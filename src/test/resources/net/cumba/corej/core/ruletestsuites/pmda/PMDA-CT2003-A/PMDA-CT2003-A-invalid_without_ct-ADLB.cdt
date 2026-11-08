@@ -1,0 +1,15 @@
+#!RuleTest
+#test PMDA-CT2003-A expect=violation domain=ADLB
+#note "P10 (EG-FSC-03): ADaMIG 1.0 leg without a bound CT (hermetic library, no codelists): only the define's own aliases answer. Row 2 BILI / Albumin (both aliased, C38037 vs C64431) fires; row 1 GLUC / Albumin is silent, GLUC having no code without the CT (bound CT only, never a guess)"
+#library standard=adamig version=1-0
+#define-xml PMDA-CT2003-A-define.xml
+#expectViolationCount 1
+#expectViolationAt row=2 PARAMCD=BILI
+dataset ADLB label="Laboratory Analysis Dataset"
+col USUBJID type=Char label="Unique Subject Identifier"
+col PARAMCD type=Char label="Parameter Code"
+col PARAM   type=Char label="Parameter"
+col AVAL    type=Num  label="Analysis Value"
+---
+001 | GLUC | Albumin | 5.1
+001 | BILI | Albumin | 5

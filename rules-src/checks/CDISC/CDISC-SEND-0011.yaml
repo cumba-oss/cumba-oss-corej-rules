@@ -1,0 +1,91 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-SEND-0011"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a supplemental-qualifier (SUPP--) record's QNAM\
+  \ is a variable the implementation guide lists as Permissible for the dataset its\
+  \ RDOMAIN names: the data item was collected or derived, so the Permissible variable\
+  \ should be used in that domain rather than submitted as a supplemental qualifier."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "Under-reports: only the supplemental-qualifier sub-case is judged; whether\
+    \ a Permissible variable was collected or derived is otherwise not in the data;\
+    \ only the Permissible variables the implementation guide lists for the RDOMAIN\
+    \ dataset are read, so the further Timing, Identifier and class Qualifier variables\
+    \ the guide permits are not judged."
+Scope:
+  Domains:
+    Include:
+    - "SUPP--"
+Bindings:
+- name: "$rdomain_perm"
+  expression: "referenced_library_variables(RDOMAIN, core=[\"Perm\"])"
+Check:
+  expression: >-
+    not empty(QNAM) and QNAM in $rdomain_perm
+Outcome:
+  Message: "QNAM is a Permissible variable of the dataset RDOMAIN names; a Permissible\
+    \ variable should be used in its domain when the data are collected or derived,\
+    \ not submitted as a supplemental qualifier."
+Source:
+  Class: "ALL"
+  Domain: "ALL"
+  Variable: "GEN"
+  Plain_Text_Explanation: "A permissible variable should be used in a domain as appropriate\
+    \ when collected or derived."
+  Condition: "Variable Core Status = Permissible and data is collected"
+  Rule: "Variable present in dataset and ^= null"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SENDIG-GENETOX"
+    Version: "1.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND11"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND11"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND11"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND11"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND11"
+        Version: "1"
+      Version: "5.0"
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "SEND Conformance Rules"
+      Rule_Identifier:
+        Id: "SEND11"
+        Version: "1"
+      Version: "5.0"

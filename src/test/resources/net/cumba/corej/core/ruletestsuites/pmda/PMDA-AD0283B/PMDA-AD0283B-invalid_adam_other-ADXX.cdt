@@ -1,0 +1,18 @@
+#!RuleTest
+#test PMDA-AD0283B expect=violation domain=ADXX
+#note "P10 (meta PLAN-corej-engine-pack-l-gaps, the P7 group-B twins): the firing data of PMDA-AD0283B-invalid_inconsistent_pair-ADAE.cdt as ADXX declared ADaM Other. The row (OCCDS, ADAE, MDOCCDS, ADAMOTHER) names ADAMOTHER, so the row-derived scope (Domains [ALL] + Data_Structures.Exclude [SUBJECT LEVEL, BASIC DATA STRUCTURE, DEVICE LEVEL]) judges it; before the rescope Data_Structures.Include [OCCURRENCE DATA STRUCTURE] skipped it. Same rows fire"
+#library standard=adamig version=1-3
+#expectViolationCount 2
+#expectViolationAt row=1 USUBJID=01-701-1015 ASEV=MILD ASEVN=1
+#expectViolationAt row=2 USUBJID=01-701-1023 ASEV=MODERATE ASEVN=1
+dataset ADXX structure=OTHER
+col STUDYID type=Char
+col USUBJID type=Char
+col AESEQ   type=Num
+col AEDECOD type=Char
+col ASEV    type=Char
+col ASEVN   type=Num
+---
+CDISCPILOT01 | 01-701-1015 | 1 | HEADACHE | MILD     | 1
+CDISCPILOT01 | 01-701-1023 | 1 | NAUSEA   | MODERATE | 1
+CDISCPILOT01 | 01-701-1034 | 2 | RASH     | MILD     | 2

@@ -1,0 +1,84 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-6172"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an informational issue when the test-code prefix of a denormalized\
+  \ EG result field (<test code>_EGORRES) is a value the extensible EGTESTCD codelist\
+  \ represents neither as a submission value, a CDISC synonym nor an NCI preferred\
+  \ term."
+Severity: "Info"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EG"
+Bindings:
+- name: "$ext"
+  expression: "codelist_terms(codelists=[\"EGTESTCD\"], level=\"codelist\", returntype=\"\
+    extensible\")"
+- name: "$terms"
+  expression: "codelist_terms(codelists=[\"EGTESTCD\"], level=\"term\", returntype=\"\
+    value\")"
+- name: "$synonyms"
+  expression: "codelist_terms(codelists=[\"EGTESTCD\"], level=\"term\", returntype=\"\
+    synonym\")"
+- name: "$pref_terms"
+  expression: "codelist_terms(codelists=[\"EGTESTCD\"], level=\"term\", returntype=\"\
+    pref_term\")"
+Check:
+  expression: >-
+    "true" in $ext and upper(varname()) =~ /^[A-Z0-9]+_EGORRES$/ and upper(substring(varname(), 1,
+    (len(varname()) - 8))) not in upper($terms) and upper(substring(varname(), 1, (len(varname()) -
+    8))) not in upper($synonyms) and upper(substring(varname(), 1, (len(varname()) - 8))) not in
+    upper($pref_terms)
+Outcome:
+  Message: "The prefix of a denormalized EG result field is not among the published\
+    \ terms of an extensible codelist (EGTESTCD); check it is an intended sponsor\
+    \ extension."
+Source:
+  Class: "Findings"
+  Domain: "EG"
+  Variable: "EG"
+  Plain_Text: "The test-code prefix of a denormalized EG result field, where EGTESTCD\
+    \ is extensible, is a term of it or a test code the study adds to it as needed\
+    \ (a value the codelist represents nowhere)."
+  Severity: "Info"
+  Rationale: "The INFO twin of COREJ-CDASH-1877. EGTESTCD is extensible: a study may\
+    \ add test codes not already represented in the list (the extensibility quote),\
+    \ and those additions are study metadata no collected field carries (Q360), so\
+    \ a prefix the codelist represents nowhere is either a lawful extension or an\
+    \ error, which no record decides; it is reported for review, not judged. A prefix\
+    \ represented as a synonym or an NCI preferred term is COREJ-CDASH-1877's finding,\
+    \ and a prefix outside a non-extensible codelist too: this rule reads the codelist's\
+    \ extensibility first and is silent there. Names are compared in upper case. The\
+    \ terms come from the CT the run binds; where that CT lacks the codelist the rule\
+    \ is skipped."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6172"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6172"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6172"
+        Version: "1"
+      Version: "1.0"

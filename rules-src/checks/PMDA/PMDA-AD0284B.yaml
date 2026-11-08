@@ -3,7 +3,7 @@
 Core:
   Id: "PMDA-AD0284B"
   Status: "Published"
-  Version: "1"
+  Version: "2"
 Description: "Raise an error when, considering only records on which both ASEV and\
   \ ASEVN are populated, the ASEVN variable is not uniquely determined by ASEV within\
   \ the dataset: a single value of ASEV maps to more than one value of ASEVN."
@@ -14,9 +14,14 @@ ExecutabilityHint:
     \ within-dataset unique-relationship check between the char/numeric pair ASEVN/ASEV\
     \ (has_multiple_values_for); the cross-study scope is not evaluated."
 Scope:
-  Data_Structures:
+  Domains:
     Include:
-    - "OCCURRENCE DATA STRUCTURE"
+    - "ALL"
+  Data_Structures:
+    Exclude:
+    - "SUBJECT LEVEL ANALYSIS DATASET"
+    - "BASIC DATA STRUCTURE"
+    - "DEVICE LEVEL ANALYSIS DATASET"
 Check:
   expression: >-
     not empty(ASEVN) and not empty(ASEV) and has_multiple_values_for(ASEVN, ASEV)

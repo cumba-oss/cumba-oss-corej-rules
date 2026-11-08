@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-CDASH-0228 expect=noViolation domain=DM
+#note "P10b 2026-11-08: the run declares the German month names; MÄR, Dez, mai, the English JAN, the number 12 and the token UN are months, and a year that is not four digits (85) is COREJ-CDASH-0229's, not this rule's (CDASHIG 2.2 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library standard=cdashig version=2-2
+#collected-dates month-names=JAN,FEB,MÄR,APR,MAI,JUN,JUL,AUG,SEP,OKT,NOV,DEZ
+#expectViolationCount 0
+dataset DM
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col BRTHYY type=Char
+col BRTHMO type=Char
+col BRTHDD type=Char
+---
+S1 | 01 | 001 | 1990 | MÄR | 15
+S1 | 01 | 002 | 1990 | Dez | 15
+S1 | 01 | 003 | 85 | mai | 15
+S1 | 01 | 004 | 1990 | JAN | 15
+S1 | 01 | 005 | 1990 | 12 | 15
+S1 | 01 | 006 | 1990 | UN | 15
+---

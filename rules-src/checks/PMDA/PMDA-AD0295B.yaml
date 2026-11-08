@@ -3,15 +3,16 @@
 Core:
   Id: "PMDA-AD0295B"
   Status: "Published"
-  Version: "1"
+  Version: "2"
 Description: "Raise an error when the ATOXGR variable is not uniquely determined by\
-  \ ATOXGRN within an occurrence dataset: a single value of ATOXGRN maps to more than\
-  \ one value of ATOXGR, considering only the records on which both variables are\
-  \ populated. The PMDA validation sheet's 'inconsistent value across studies' intent\
-  \ is reinterpreted as a within-dataset unique (1-to-1) relationship check between\
-  \ the paired character/numeric variables; the row names occurrence datasets (OCCDS,\
-  \ ADAE, MDOCCDS, ADAMOTHER), which have no parameter, so the dataset is checked\
-  \ as a whole; the cross-study scope is not evaluated."
+  \ ATOXGRN within an occurrence dataset or an ADaM Other dataset: a single value\
+  \ of ATOXGRN maps to more than one value of ATOXGR, considering only the records\
+  \ on which both variables are populated. The PMDA validation sheet's 'inconsistent\
+  \ value across studies' intent is reinterpreted as a within-dataset unique (1-to-1)\
+  \ relationship check between the paired character/numeric variables; the row names\
+  \ occurrence datasets and ADaM Other datasets (OCCDS, ADAE, MDOCCDS, ADAMOTHER),\
+  \ which have no parameter, so the dataset is checked as a whole; the cross-study\
+  \ scope is not evaluated."
 Executability: "Partially Executable"
 ExecutabilityHint:
   Category: "partially executable"
@@ -19,9 +20,14 @@ ExecutabilityHint:
     \ within-dataset unique-relationship check between the char/numeric pair ATOXGR/ATOXGRN\
     \ (has_multiple_values_for); the cross-study scope is not evaluated."
 Scope:
-  Data_Structures:
+  Domains:
     Include:
-    - "OCCURRENCE DATA STRUCTURE"
+    - "ALL"
+  Data_Structures:
+    Exclude:
+    - "SUBJECT LEVEL ANALYSIS DATASET"
+    - "BASIC DATA STRUCTURE"
+    - "DEVICE LEVEL ANALYSIS DATASET"
 Check:
   expression: >-
     not empty(ATOXGR) and not empty(ATOXGRN) and has_multiple_values_for(ATOXGR, ATOXGRN)

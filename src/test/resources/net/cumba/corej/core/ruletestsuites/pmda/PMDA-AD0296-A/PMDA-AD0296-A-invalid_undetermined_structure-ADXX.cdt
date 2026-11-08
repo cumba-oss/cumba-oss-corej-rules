@@ -1,0 +1,17 @@
+#!RuleTest
+#test PMDA-AD0296-A expect=violation domain=ADXX
+#note "EG-SCOPE-01 (meta PLAN-corej-engine-pack-l-gaps P7, Scope.Subclasses.Within): same firing data as PMDA-AD0296-A-invalid_inconsistent_pair_10-ADAE.cdt, as ADXX - no structure signal (no PARAMCD, no --TERM / --DECOD / --TRT column), so the detector falls back to ADAM OTHER, the undetermined case. Not within the Within list, so the subclass facet passes; the row names ADAMOTHER, so it is judged since the rescope reaches the row's ADAMOTHER (before it the Data_Structures Include [OCCURRENCE DATA STRUCTURE] skipped it); the rule fires on the same rows."
+#library standard=adamig version=1-0
+#expectViolationCount 2
+#expectViolationAt row=1 USUBJID=01-701-1015 ATOXGR=GRADE1 ATOXGRN=1
+#expectViolationAt row=3 USUBJID=01-701-1034 ATOXGR=GRADE1 ATOXGRN=2
+dataset ADXX
+col STUDYID type=Char
+col USUBJID type=Char
+col AESEQ   type=Num
+col ATOXGR  type=Char
+col ATOXGRN type=Num
+---
+CDISCPILOT01 | 01-701-1015 | 1 | GRADE1 | 1
+CDISCPILOT01 | 01-701-1023 | 1 | GRADE2 | 1
+CDISCPILOT01 | 01-701-1034 | 2 | GRADE1 | 2

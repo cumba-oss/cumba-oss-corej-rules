@@ -271,6 +271,37 @@ a plain BDS or ADSL dataset. `Include` and `Exclude` treat that case oppositely:
 > **If your rule should judge every dataset except one subclass, use `Exclude`.** Writing the
 > complement as an `Include` list silently drops every dataset whose subclass is undetectable.
 
+### `Within` — a subclass condition for some structures only
+
+```yaml
+Scope:
+  Subclasses:
+    Include: ["ADVERSE EVENT"]
+    Within: ["OCCURRENCE DATA STRUCTURE"]
+```
+
+`Within` lists **data-structure** tokens — the `Data_Structures` vocabulary above, not the
+subclass one. With it, `Include` and `Exclude` apply only to a dataset of a listed structure; a
+dataset of any other structure passes the subclass axis untouched. That is how a rule says *"the
+adverse event dataset, beside these other structures"*: the PMDA ADaM rows that name `ADAE`
+beside `ADSL`, `BDS` or `ADAMOTHER` judge the ADVERSE EVENT occurrence dataset, every other
+structure whole, and **skip** an occurrence dataset of another subclass (`ADCM`, `ADMH`). Without
+`Within`, `Include: ["ADVERSE EVENT"]` would drop the other structures, and no subclass block
+would judge every occurrence dataset.
+
+- A dataset is **within** when any of its detected structures is listed, with the is-a above: a
+  `MEDICAL DEVICE OCCURRENCE DATA STRUCTURE` dataset is within `OCCURRENCE DATA STRUCTURE`, not
+  the other way round.
+- A dataset whose structure is undetermined is **not** within, so it passes — `Within` guards on
+  a positive match, as `Exclude` does.
+- The skip reason says why the subclass was asked: *"no subclass detected but rule has
+  Scope.Subclasses.Include [ADVERSE EVENT] (data structure OCCURRENCE DATA STRUCTURE is in
+  Scope.Subclasses.Within [OCCURRENCE DATA STRUCTURE])"*.
+
+⛔ The loader refuses a `Within` that would change nothing: one beside no `Include` or `Exclude`
+that restricts anything (`Include: ["ALL"]` restricts nothing), an empty list, `ALL` in it, and
+any token that is not a data-structure token — `ADVERSE EVENT` belongs in `Include`, not here.
+
 ## `Datasets` — the pure dataset name
 
 ```yaml

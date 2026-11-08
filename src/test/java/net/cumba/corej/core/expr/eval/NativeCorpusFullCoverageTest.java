@@ -796,6 +796,16 @@ class NativeCorpusFullCoverageTest
             }
 
 
+            // The by-name list read (G-516, codelist_terms(…, returntype="extensible")): the same
+            // answer as the single-name read above, so a rule that reads a codelist's flag by its
+            // name reaches a verdict here (the interface default throws by design).
+            @Override
+            public java.util.Optional<Boolean> isCodelistListExtensible(List<String> aCodelistNames)
+            {
+                return java.util.Optional.of(true);
+            }
+
+
             @Override
             public String getStandard()
             {

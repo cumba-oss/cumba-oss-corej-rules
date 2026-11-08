@@ -1,0 +1,15 @@
+#!RuleTest
+#test CDISC-CG0312 expect=violation domain=DT
+#note "P10 (EG-FSC-01): the Define-XML 2.1 declares DT non-standard (def:IsNonStandard=Yes, a custom domain) and its DOMAIN value DT is a term of the bound CT's SDTM Domain Abbreviation codelist (sdtmct-2026-03-27), reserved for a standard domain -> one finding for the dataset (the derived Sensitivity is Dataset: DOMAIN is the dataset's code) (SDTMIG 3.4 leg, real store); pin derived from the Check and the codelist before the run"
+#library-ref standard=sdtmig version=3-4 ct=sdtmct-2026-03-27
+#define-xml CDISC-CG0312-define.xml
+#expectViolationCount 1
+dataset DT class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col DTSEQ type=Num
+col DTTESTCD type=Char
+---
+S1 | DT | 101 | 1 | T1
+S1 | DT | 102 | 1 | T1

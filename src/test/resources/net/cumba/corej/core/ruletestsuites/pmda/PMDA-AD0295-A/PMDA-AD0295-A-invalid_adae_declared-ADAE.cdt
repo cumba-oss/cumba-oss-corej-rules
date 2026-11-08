@@ -1,0 +1,18 @@
+#!RuleTest
+#test PMDA-AD0295-A expect=violation domain=ADAE
+#note "EG-SCOPE-01 (meta PLAN-corej-engine-pack-l-gaps P7, Scope.Subclasses.Within): same firing data as PMDA-AD0295-A-invalid_inconsistent_pair_10-ADAE.cdt, as an ADAE declared OCCURRENCE DATA STRUCTURE / ADVERSE EVENT (the def:Class / def:SubClass tier) - judged; the rule fires on the same rows."
+#library standard=adamig version=1-0
+#expectViolationCount 2
+#expectViolationAt row=1 USUBJID=01-701-1015 ATOXGR=GRADE1 ATOXGRN=1
+#expectViolationAt row=2 USUBJID=01-701-1023 ATOXGR=GRADE2 ATOXGRN=1
+dataset ADAE structure=OCCDS subclass=AE
+col STUDYID type=Char
+col USUBJID type=Char
+col AESEQ   type=Num
+col AEDECOD type=Char
+col ATOXGR  type=Char
+col ATOXGRN type=Num
+---
+CDISCPILOT01 | 01-701-1015 | 1 | HEADACHE | GRADE1 | 1
+CDISCPILOT01 | 01-701-1023 | 1 | NAUSEA | GRADE2 | 1
+CDISCPILOT01 | 01-701-1034 | 2 | RASH | GRADE1 | 2

@@ -1,0 +1,19 @@
+#!RuleTest
+#test PMDA-AD0296-A expect=violation domain=ADAE
+#note "EG-SCOPE-01 (meta PLAN-corej-engine-pack-l-gaps P7, Scope.Subclasses.Within): same firing data as PMDA-AD0296-A-invalid_inconsistent_pair_10-ADAE.cdt, as an undeclared medical-device ADAE (SPDEVID: MEDICAL DEVICE OCCURRENCE DATA STRUCTURE, also OCCURRENCE DATA STRUCTURE; subclass ADVERSE EVENT) - within the Within list by the structure set's is-a, so judged; the rule fires on the same rows."
+#library standard=adamig version=1-0
+#expectViolationCount 2
+#expectViolationAt row=1 USUBJID=01-701-1015 ATOXGR=GRADE1 ATOXGRN=1
+#expectViolationAt row=3 USUBJID=01-701-1034 ATOXGR=GRADE1 ATOXGRN=2
+dataset ADAE
+col STUDYID type=Char
+col USUBJID type=Char
+col AESEQ   type=Num
+col AEDECOD type=Char
+col ATOXGR  type=Char
+col ATOXGRN type=Num
+col SPDEVID type=Char
+---
+CDISCPILOT01 | 01-701-1015 | 1 | HEADACHE | GRADE1 | 1 | DEV-01
+CDISCPILOT01 | 01-701-1023 | 1 | NAUSEA | GRADE2 | 1 | DEV-01
+CDISCPILOT01 | 01-701-1034 | 2 | RASH | GRADE1 | 2 | DEV-01

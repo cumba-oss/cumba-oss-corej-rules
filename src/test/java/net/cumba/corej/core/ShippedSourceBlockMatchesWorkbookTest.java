@@ -239,14 +239,15 @@ class ShippedSourceBlockMatchesWorkbookTest
     /**
      * The non-{@code PMDA-AD} rules this guard scans because they cite the {@value #SHEET} tab's
      * row under ADaMIG only ({@link #citesThisSheetUnderAdamigOnly}): the ADaM-scoped PMDA siblings
-     * of meta PLAN-family-sheet-coverage U3 (2026-11-06). Exact, so the widened selection can
-     * neither go vacuous nor grow unseen.
+     * of meta PLAN-family-sheet-coverage U3 (2026-11-06), and PMDA-CT2003-A (meta
+     * PLAN-corej-engine-pack-l-gaps P10, EG-FSC-03, 2026-11-08). Exact, so the widened selection
+     * can neither go vacuous nor grow unseen.
      */
     private static final TreeSet<String> ADAMIG_ONLY_NON_AD_RULES = new TreeSet<>(List.of(
-            "PMDA-CT2004-A", "PMDA-CT2005-A", "PMDA-CT2006-A", "PMDA-SD0037-A", "PMDA-SD0054-A",
-            "PMDA-SD0059-A", "PMDA-SD0060-A", "PMDA-SD0061-A", "PMDA-SD1063-A", "PMDA-SD1082-A",
-            "PMDA-SD1142-A", "PMDA-SD1228-A", "PMDA-SD1229-A", "PMDA-SD1230-A", "PMDA-SD1231-A",
-            "PMDA-SD1324-A", "PMDA-SD1325-A"));
+            "PMDA-CT2003-A", "PMDA-CT2004-A", "PMDA-CT2005-A", "PMDA-CT2006-A", "PMDA-SD0037-A",
+            "PMDA-SD0054-A", "PMDA-SD0059-A", "PMDA-SD0060-A", "PMDA-SD0061-A", "PMDA-SD1063-A",
+            "PMDA-SD1082-A", "PMDA-SD1142-A", "PMDA-SD1228-A", "PMDA-SD1229-A", "PMDA-SD1230-A",
+            "PMDA-SD1231-A", "PMDA-SD1324-A", "PMDA-SD1325-A"));
 
     private static final ObjectMapper YAML = new ObjectMapper(new YAMLFactory());
 

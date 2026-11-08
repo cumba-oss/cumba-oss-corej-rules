@@ -1,0 +1,69 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-CG0557"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a pharmacokinetic parameter normalized by weight\
+  \ (the bound CT's PKPARM test name of PPTESTCD reads Norm by WT) has an original\
+  \ unit (PPORRESU) that is a term of another PK unit codelist (non-normalized, or\
+  \ normalized by dose amount) but not of the codelists for parameters normalized\
+  \ by weight (PKUWG, PKUWKG); the bound CT's PK unit codelists are read by the normalization\
+  \ their NCI preferred term names."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "Under-reports: the PK unit codelists are extensible, so a unit that is\
+    \ a term of none of them may be a sponsor extension and is not judged; a PPTESTCD\
+    \ that is no term of the bound CT's PKPARMCD has no normalization class and is\
+    \ not judged; a bound CT without the dose- and weight-normalized sub-codelists\
+    \ (before 2016-09) skips the rule."
+Scope:
+  Domains:
+    Include:
+    - "PP"
+Requirements:
+  Variables:
+    All:
+    - "PPTESTCD"
+    - "PPORRESU"
+Bindings:
+- name: "$own_units"
+  expression: "pk_unit_terms(normalization=\"weight\")"
+- name: "$none_units"
+  expression: "pk_unit_terms(normalization=\"none\")"
+- name: "$dose_units"
+  expression: "pk_unit_terms(normalization=\"dose\")"
+Check:
+  expression: >-
+    not empty(PPORRESU) and pk_normalization(PPTESTCD) == "weight" and PPORRESU not in $own_units
+    and (PPORRESU in $none_units or PPORRESU in $dose_units)
+Outcome:
+  Message: "PPORRESU is not a term of the codelists for parameters normalized by weight\
+    \ (PKUWG, PKUWKG), but of another PK unit codelist (non-normalized, or normalized\
+    \ by dose amount)."
+Source:
+  Class: "FND"
+  Domain: "PP"
+  Variable: "PPORRESU"
+  Condition: "Parameter is normalized by weight."
+  Rule: "Terminology is for parameter normalized by weight"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0557"
+        Version: "1"
+      Version: "2.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0557"
+        Version: "1"
+      Version: "2.0"

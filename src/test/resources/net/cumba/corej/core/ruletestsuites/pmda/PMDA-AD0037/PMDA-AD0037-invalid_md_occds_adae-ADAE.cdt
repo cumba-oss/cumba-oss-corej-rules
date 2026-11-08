@@ -1,0 +1,18 @@
+#!RuleTest
+#test PMDA-AD0037 expect=violation domain=ADAE
+#note "EG-SCOPE-01 (meta PLAN-corej-engine-pack-l-gaps P7, Scope.Subclasses.Within): same firing data as PMDA-AD0037-invalid_inconsistent_grouping-ADLBC.cdt, as an undeclared medical-device ADAE (SPDEVID: MEDICAL DEVICE OCCURRENCE DATA STRUCTURE, also OCCURRENCE DATA STRUCTURE; subclass ADVERSE EVENT) - within the Within list by the structure set's is-a, so judged; the rule fires on the same rows."
+#library standard=adamig version=1-0
+#expectViolationCount 2
+#expectViolationAt row=1 USUBJID=01-701-1015 AGEGR1=YOUNG AGEGR1N=1
+#expectViolationAt row=3 USUBJID=01-701-1034 AGEGR1=YOUNG AGEGR1N=2
+dataset ADAE
+col STUDYID  type=Char
+col USUBJID  type=Char
+col AGEGR1   type=Char
+col AGEGR1N  type=Num
+col AEDECOD type=Char
+col SPDEVID type=Char
+---
+CDISCPILOT01 | 01-701-1015 | YOUNG | 1 | HEADACHE | DEV-01
+CDISCPILOT01 | 01-701-1023 | OLD | 1 | HEADACHE | DEV-01
+CDISCPILOT01 | 01-701-1034 | YOUNG | 2 | HEADACHE | DEV-01

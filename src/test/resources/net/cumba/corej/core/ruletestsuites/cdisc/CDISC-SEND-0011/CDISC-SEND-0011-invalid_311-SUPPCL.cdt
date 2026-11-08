@@ -1,0 +1,20 @@
+#!RuleTest
+#test CDISC-SEND-0011 expect=violation domain=SUPPCL
+#note "P10 (EG-FSC-02): SENDIG 3.1.1 leg, real store. QNAM CLSEV is a Permissible variable of CL -> fires; CLXGRADE a sponsor qualifier -> silent"
+#library-ref standard=sendig version=3-1-1
+#expectViolationCount 1
+#expectViolationAt row=1 QNAM=CLSEV
+dataset SUPPCL class=RELATIONSHIP
+col STUDYID type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col IDVAR type=Char
+col IDVARVAL type=Char
+col QNAM type=Char
+col QLABEL type=Char
+col QVAL type=Char
+col QORIG type=Char
+col QEVAL type=Char
+---
+S1 | CL | 101 | CLSEQ | 1 | CLSEV | Severity | MILD | COLLECTED |
+S1 | CL | 101 | CLSEQ | 1 | CLXGRADE | Sponsor Grade | 1 | ASSIGNED |

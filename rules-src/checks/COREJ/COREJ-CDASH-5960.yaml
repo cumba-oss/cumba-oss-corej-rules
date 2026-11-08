@@ -3,7 +3,7 @@
 Core:
   Id: "COREJ-CDASH-5960"
   Status: "Published"
-  Version: "1"
+  Version: "2"
 Description: "Raise a warning when a parent-domain field in an Associated Persons\
   \ dataset does not carry the parent domain's CDASHIG name, or carries it with the\
   \ prefix 'AP'."
@@ -16,10 +16,14 @@ Scope:
 Bindings:
 - name: "$ig_fields"
   expression: "variable_names()"
+- name: "$parent_fields"
+  expression: "get_column_order_from_library(library_domain=substring(ds_domain(),\
+    \ 3))"
 Check:
   expression: >-
-    starts_with(upper("&VAR&"), "AP") and upper(substring("&VAR&", 3)) in upper($ig_fields) and
-    starts_with(upper(substring("&VAR&", 3)), upper(substring(ds_name(), 3, 2)))
+    starts_with(upper("&VAR&"), "AP") and (upper(substring("&VAR&", 3)) in upper($parent_fields) or
+    upper(substring("&VAR&", 3)) in upper($ig_fields) and starts_with(upper(substring("&VAR&", 3)),
+    upper(substring(ds_name(), 3, 2))))
 Outcome:
   Message: "A parent-domain field of the Associated Persons dataset does not use the\
     \ parent domain's name; CDASHIG variable names use the same names as in the parent\
@@ -34,12 +38,16 @@ Source:
     \ CDASHIG names (MHTERM, MHSTDAT in APMH); they do not take the prefix \"AP\"."
   Severity: "Warning"
   Rationale: "The Associated Persons domains (Q65 (a)): the prohibition is read on\
-    \ the field name. A field whose name is \"AP\" followed by a CDASHIG field name\
-    \ of the version (variable_names(), the whole CDASHIG vocabulary) that begins\
-    \ with the parent domain's letters (the 2 letters after \"AP\" in the dataset\
-    \ name, APMHTERM in APMH) is a parent-domain field with the prefix \"AP\" appended.\
-    \ AP-specific fields (APID, SREL, RSUBJID, RDEVID) are no \"AP\" + CDASHIG field\
-    \ name and are not judged. Each such field is reported once."
+    \ the field name. A field whose name is \"AP\" followed by a field of the parent\
+    \ domain's CDASHIG metadata table (the domain the 2 letters after \"AP\" name,\
+    \ read with get_column_order_from_library(library_domain=): APMHTERM, APSTUDYID\
+    \ in APMH) is a parent-domain field with the prefix \"AP\" appended; so is one\
+    \ followed by any CDASHIG field name of the version (variable_names(), the whole\
+    \ CDASHIG vocabulary) that begins with the parent domain's letters, a sponsor-added\
+    \ parent field. AP-specific fields (APID, SREL, RSUBJID, RDEVID) are no \"AP\"\
+    \ + CDASHIG field name and are not judged. Each such field is reported once. An\
+    \ AP code whose letters name no CDASHIG domain skips the rule (COREJ-CDASH-5959\
+    \ reports the name)."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -49,7 +57,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-5960"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.2"
@@ -57,7 +65,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-5960"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.3"
@@ -65,5 +73,5 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-5960"
-        Version: "1"
+        Version: "2"
       Version: "1.0"

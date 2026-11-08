@@ -1,0 +1,20 @@
+#!RuleTest
+#test CDISC-CG0015-A expect=violation domain=SUPPDM
+#note "P10 (EG-FSC-02): SDTMIG 3.3 leg, real store. QNAM ETHNIC is a Permissible variable of DM (RDOMAIN DM) -> fires; RACE1 (a qualifier of a multiple race, no DM variable) -> silent"
+#library-ref standard=sdtmig version=3-3
+#expectViolationCount 1
+#expectViolationAt row=1 QNAM=ETHNIC
+dataset SUPPDM class=RELATIONSHIP
+col STUDYID type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col IDVAR type=Char
+col IDVARVAL type=Char
+col QNAM type=Char
+col QLABEL type=Char
+col QVAL type=Char
+col QORIG type=Char
+col QEVAL type=Char
+---
+S1 | DM | 101 |  |  | ETHNIC | Ethnicity | NOT HISPANIC OR LATINO | CRF |
+S1 | DM | 101 |  |  | RACE1 | Race 1 | WHITE | CRF |

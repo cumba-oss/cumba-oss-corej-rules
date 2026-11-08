@@ -585,7 +585,9 @@ public final class SpecRunner
         {
             return mismatch;
         }
-        return ScopeMatcher.describeSubclassMismatch(rule, AdamSubclassDetector
+        // EG-SCOPE-01: the same structure set qualifies a Scope.Subclasses.Within, as in
+        // RuleRunner.
+        return ScopeMatcher.describeSubclassMismatch(rule, structures, AdamSubclassDetector
                 .resolve(primaryDomain, structures, columns, declaredSubClasses, defineFirst));
     }
 

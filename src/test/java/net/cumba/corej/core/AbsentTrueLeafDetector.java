@@ -21,6 +21,7 @@ import net.cumba.corej.core.exec.EvaluationContext;
 import net.cumba.corej.core.exec.MetadataProvider;
 import net.cumba.corej.core.exec.ModelQualifierLabel;
 import net.cumba.corej.core.exec.ModelQualifierName;
+import net.cumba.corej.core.exec.PkNormalization;
 import net.cumba.corej.core.exec.QualifierLabel;
 import net.cumba.corej.core.exec.QualifierName;
 import net.cumba.corej.core.exec.RecordCount;
@@ -41,7 +42,9 @@ import net.cumba.corej.core.model.CheckConditionNot;
 import net.cumba.corej.core.model.CompiledBinding;
 import net.cumba.corej.core.model.LevelCheck;
 import net.cumba.corej.core.model.Rule;
+import net.cumba.datatable.metadata.ICodeList;
 import net.cumba.datatable.testkit.MockTable;
+import net.cumba.datatable.testkit.TestMetadataFixtures;
 
 /**
  * The <b>computed</b> absent-true-leaf (ATL) detector of {@code PLAN-requirements-doctrine} row 8 —
@@ -918,13 +921,17 @@ final class AbsentTrueLeafDetector
      */
     static final String CENSUS_NAME = "CENSUSQ";
 
+    /** The codelists {@link #CENSUS_LABELS} serves for {@code pk_normalization} (U4). */
+    private static final Set<String> CENSUS_PK_CODELISTS = Set.of("PKPARMCD", "PKPARM");
+
     /**
      * The census's stand-in CDISC Library: it serves the SDTM model's qualifier labels and names
-     * only (one fixed, non-blank label for every fragment, one fixed name for every label) and
-     * nothing else — every other lookup answers empty, and {@link #absentVerdict} attaches it only
-     * to a leaf that reads {@code model_qualifier_label} or {@code model_qualifier_name}. T2 round
-     * 1 M1 of meta {@code PLAN-corej-sdtm-thin-domain-increment}, replacing a catch that turned
-     * every provider-backed leaf UNKNOWN; the reverse joined with meta
+     * only (one fixed, non-blank label for every fragment, one fixed name for every label) and the
+     * two PK parameter codelists without a term (U4) — every other lookup answers empty, and
+     * {@link #absentVerdict} attaches it only to a leaf that reads {@code model_qualifier_label},
+     * {@code model_qualifier_name} or {@code pk_normalization}. T2 round 1 M1 of meta
+     * {@code PLAN-corej-sdtm-thin-domain-increment}, replacing a catch that turned every
+     * provider-backed leaf UNKNOWN; the reverse joined with meta
      * {@code PLAN-engine-model-qualifier-fragment} G-414 (FQ-D14).
      */
     static final MetadataProvider CENSUS_LABELS = new MetadataProvider()
@@ -941,6 +948,16 @@ final class AbsentTrueLeafDetector
         public QualifierName getModelQualifierName(String aLabel)
         {
             return new QualifierName.Name(CENSUS_NAME);
+        }
+
+
+        // U4: the PK parameter codelists, present and empty - every code's class is missing
+        @Override
+        public Optional<ICodeList> getCodelist(String aCodelistName)
+        {
+            return CENSUS_PK_CODELISTS.contains(aCodelistName)
+                    ? Optional.of(TestMetadataFixtures.codelist(aCodelistName).build())
+                    : Optional.empty();
         }
 
 
@@ -1038,7 +1055,8 @@ final class AbsentTrueLeafDetector
         }
         String printed = ExpressionPrinter.print(e);
         if (c.getLibraryProvider() == null && (printed.contains(ModelQualifierLabel.NAME + "(")
-                || printed.contains(ModelQualifierName.NAME + "(")))
+                || printed.contains(ModelQualifierName.NAME + "(")
+                || printed.contains(PkNormalization.NAME + "(")))
         {
             // ⭐ A leaf reading model_qualifier_label (COREJ-SDTM-3417, the first corpus reader of
             // G-400; meta PLAN-corej-sdtm-thin-domain-increment, T2 round 1 M1) needs a CDISC
@@ -1050,7 +1068,11 @@ final class AbsentTrueLeafDetector
             // census loudly, never a silent UNKNOWN. Its reverse, model_qualifier_name (G-414, meta
             // PLAN-engine-model-qualifier-fragment FQ-D14), is served the same way: one fixed name
             // for every label (FATESTCD != model_qualifier_name(FATEST) with FATESTCD absent reads
-            // "" != "CENSUSQ", TRUE).
+            // "" != "CENSUSQ", TRUE). pk_normalization (meta PLAN-corej-engine-pack-l-gaps U4,
+            // CDISC-CG0555 - CG0560) is served the same way: the census CT holds the two PK
+            // parameter codelists without a term, so a code reads the computed missing (an absent
+            // PPTESTCD reads "", whose class is missing) and pk_normalization(X) == "dose" folds
+            // FALSE, never a guessed class.
             c = c.toBuilder().libraryProvider(CENSUS_LABELS).build();
         }
         BroadcastFold.Verdict v = BroadcastFold.fold(e, c, false);

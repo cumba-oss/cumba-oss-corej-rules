@@ -399,6 +399,13 @@ class MetadataProviderDecoratorDelegationGuardTest
             // added the default without running this guard, which then red on an unclassified
             // signature.
             capability("getDefineDeclaredSubClasses(String)", LIST_OF_STRING),
+            // PLAN-corej-engine-pack-l-gaps P4 (EG-FSC-01): the define's own standard reference
+            // behind ds_is_nonstandard("DEFINE"); its default NOT_SERVED SKIPs every such read, so
+            // a
+            // decorator inheriting it would SKIP a rule whose define states the reference
+            capability("getDefineStandardReference(String)",
+                    "(?<![\\w.])(?:[\\w.]+\\.)?DefineStandardReference\\s+%s\\s*"
+                            + "\\(\\s*String\\s+(\\w+)\\s*\\)"),
             // PLAN-corej-engine-gaps-send G-204 (2026-10-24): the define's dataset declaration.
             // The default is `false` — "not declared" — and define_key_variables reads it to tell a
             // declared, keyless dataset (the empty list, a real answer) from one the Define does
@@ -441,6 +448,12 @@ class MetadataProviderDecoratorDelegationGuardTest
             capability("getCodelist(String)",
                     "(?<![\\w.])(?:java\\s*\\.\\s*util\\s*\\.\\s*)?Optional\\s*<[\\w.\\s]+>"
                             + "\\s+%s\\s*\\(\\s*String\\s+(\\w+)\\s*\\)"),
+            // G-516 (PLAN-corej-engine-pack-l-gaps §10.1 M-b): the codelist-union extensibility,
+            // whose interface default THROWS — a decorator must forward it
+            capability("isCodelistListExtensible(List<String>)",
+                    "(?<![\\w.])(?:java\\s*\\.\\s*util\\s*\\.\\s*)?Optional\\s*<[\\w.\\s]+>"
+                            + "\\s+%s\\s*\\(\\s*(?:java\\s*\\.\\s*util\\s*\\.\\s*)?List\\s*<\\s*String\\s*>"
+                            + "\\s+(\\w+)\\s*\\)"),
             // ⭐⭐ Re-derived 2026-09-08 — the eleven entries below were NOT_YET_ENFORCED rows
             // whose excuse read "not delegated by DefineXmlMetadataProvider", copied verbatim
             // from the engine-side ledger. That class is not in this repo's scanned population
@@ -520,6 +533,10 @@ class MetadataProviderDecoratorDelegationGuardTest
             capability("getCodelistsOfClass(String, String)",
                     "(?<![\\w.])List<(?:[\\w.]+\\.)?ICodeList>\\s+%s\\s*\\(\\s*String\\s+(\\w+)"
                             + "\\s*,\\s*String\\s+(\\w+)\\s*\\)"),
+            // PLAN-corej-engine-pack-l-gaps U4 (P8): every codelist of the bound CT, behind
+            // pk_unit_terms; its interface default THROWS — a decorator must forward it
+            capability("getBoundCtCodelists()",
+                    "(?<![\\w.])List<(?:[\\w.]+\\.)?ICodeList>\\s+%s\\s*\\(\\s*\\)"),
             // PLAN-corej-engine-sdtm-increment-gaps G-351: the instrument-keyed lookup. Empty is
             // an answer, so a decorator inheriting it silently turns every instrument rule off.
             capability("getCodelistsOfInstrument(String, String, String)",
@@ -553,6 +570,9 @@ class MetadataProviderDecoratorDelegationGuardTest
             // the field-list and variable reads (defaults ignore the placement)
             capability("cdashScenarioRoster()",
                     "(?<![\\w.])(?:[\\w.]+\\.)?CdashScenarioRoster\\s+%s\\s*\\(\\s*\\)"),
+            // PLAN-corej-engine-pack-l-gaps G-513 (P3), as in the engine copy: the bound CDASH
+            // Model (default NONE would hide a CDASH provider's and SKIP every cdash_model_* read)
+            capability("cdashModel()", "(?<![\\w.])(?:[\\w.]+\\.)?CdashModel\\s+%s\\s*\\(\\s*\\)"),
             capability("libraryReadRefusal(LibraryRead, String, CdashPlacement)",
                     "(?<![\\w.])String\\s+%s\\s*\\(\\s*(?:[\\w.]+\\.)?LibraryRead\\s+(\\w+)"
                             + "\\s*,\\s*String\\s+(\\w+)\\s*,\\s*(?:[\\w.]+\\.)?CdashPlacement\\s+(\\w+)\\s*\\)"),
@@ -567,7 +587,7 @@ class MetadataProviderDecoratorDelegationGuardTest
                             + "\\s*String\\s+(\\w+)\\s*,\\s*(?:[\\w.]+\\.)?CdashPlacement\\s+(\\w+)\\s*\\)"));
 
     /** Floor on the capability set itself, so an accidental deletion reds. */
-    private static final int MIN_CAPABILITIES = 40;
+    private static final int MIN_CAPABILITIES = 44;
 
     /** Floor on the interface's own default count, so a truncated parse cannot pass. */
     private static final int MIN_INTERFACE_DEFAULTS = 32;

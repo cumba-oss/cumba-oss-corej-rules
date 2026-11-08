@@ -1,0 +1,85 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-2202"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a field of a normalised FA collection carries the\
+  \ FA prefix but is neither a Findings, identifier or timing root variable of the\
+  \ CDASH Model nor FAOBJ."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "FA"
+Requirements:
+  Variables:
+    All:
+    - "FAORRES"
+    Any:
+    - "FATEST"
+    - "FATESTCD"
+Bindings:
+- name: "$roots"
+  expression: "union(cdash_model_roots(class=\"Findings\"), cdash_model_roots(class=\"\
+    Identifiers\"), cdash_model_roots(class=\"Timing\"))"
+Check:
+  expression: >-
+    prefix(upper(varname()), 2) == "FA" and upper(varname()) != "FAOBJ" and
+    substring(upper(varname()), 3) not in upper($roots)
+Outcome:
+  Message: "This FA field is neither a Findings root field with the FA prefix (nor\
+    \ an identifier or timing root field) nor FAOBJ; the FA domain uses the same root\
+    \ variables as the Findings domain plus --OBJ."
+Source:
+  Class: "Findings About"
+  Domain: "FA"
+  Variable: "FA, FAOBJ"
+  Plain_Text: "The fields of the collected FA data are Findings class root fields\
+    \ with the FA prefix, plus FAOBJ."
+  Severity: "Error"
+  Rationale: "A structural statement with two halves. The FAOBJ half — a normalised\
+    \ FA collection (one record per test, marked by its test field FATEST or FATESTCD\
+    \ and its result field FAORRES) carries the object of the finding in FAOBJ — is\
+    \ the presence of a Highly Recommended field of FA: FAOBJ is HR in the FA table\
+    \ at CDASHIG 2.1, 2.2 and 2.3, so its absence is the general conformance rule's\
+    \ (COREJ-CDASH-4253, all Highly Recommended fields present), which reports it\
+    \ once per dataset; as for COREJ-CDASH-2203, presence derived from a core cell\
+    \ is the general rule's, never a domain entry's (one finding per defect). The\
+    \ half that remains is which other fields the collection may carry: each field\
+    \ with the FA prefix is the prefix followed by a root variable, read from the\
+    \ CDASH Model the run's CDASHIG is built on (cdash_model_roots), or FAOBJ. A Findings\
+    \ domain carries the identifier and timing variables of the Model beside its Findings\
+    \ roots, so the roots of the Model's Identifiers and Timing classes are admitted\
+    \ too (every FA-prefixed field of the FA metadata table of CDASHIG 2.1, 2.2 and\
+    \ 2.3 is such a root or FAOBJ, measured against the metadata store); a field without\
+    \ the prefix (STUDYID, VISIT) is not judged. Each such field is reported once.\
+    \ A horizontal collection carries the object in the field name and no FAORRES,\
+    \ so it is not read."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2202"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2202"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2202"
+        Version: "1"
+      Version: "1.0"

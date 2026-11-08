@@ -1,0 +1,68 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-CG0312"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a dataset the Define-XML declares non-standard (def:IsNonStandard,\
+  \ a custom domain) has a DOMAIN value that is a term of the SDTM Domain Abbreviation\
+  \ codelist (DOMAIN) of the bound controlled terminology, the codes reserved for\
+  \ the standard domains."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "Under-reports: a custom domain is recognised only from its Define-XML 2.1\
+    \ statement (def:IsNonStandard), never from the Library's domain lists; a Define-XML\
+    \ 2.0 (no def:Standards), a dataset whose ItemGroupDef states neither def:IsNonStandard\
+    \ nor def:StandardOID, a run without a Define-XML and a run without the DOMAIN\
+    \ codelist skip the rule; a dataset the Define-XML does not declare is not judged;\
+    \ a 2.0 define converted to 2.1 before the run reads as written, so a converter\
+    \ that stamps a def:StandardOID on every dataset leaves every dataset unjudged."
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Bindings:
+- name: "$domain_codes"
+  expression: "codelist_terms(codelists=[\"DOMAIN\"], level=\"term\", returntype=\"\
+    value\")"
+Check:
+  expression: >-
+    ds_is_nonstandard("DEFINE") == true and DOMAIN in $domain_codes
+Outcome:
+  Message: "The dataset is declared non-standard (a custom domain) in the Define-XML,\
+    \ but its DOMAIN value is a code of the SDTM Domain Abbreviation codelist, reserved\
+    \ for a standard domain."
+Source:
+  Class: "ALL"
+  Domain: "ALL"
+  Variable: "DOMAIN"
+  Condition: "Custom domain present in study"
+  Rule: "DOMAIN not in reserved or modelled standard"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0312"
+        Version: "1"
+      Version: "2.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0312"
+        Version: "1"
+      Version: "2.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0312"
+        Version: "1"
+      Version: "2.0"

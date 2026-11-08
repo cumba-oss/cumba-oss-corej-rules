@@ -135,6 +135,16 @@ A rule that reads metadata needs it supplied, or it will skip:
 `#runLevel <LEVEL>` sets the run's severity threshold — the weakest check level the scenario
 evaluates.
 
+`#collected-dates key=value …` declares the study's collected-date convention for the scenario's
+run, as the command line's `--date-month-names` / `--date-layout` / `--date-unknown-token` do:
+`month-names=ENE,FEB,…,DIC` (one table of twelve names, January first; repeat the key for a second
+language), `layout=DD.MM.YYYY` (repeatable), and `day=` / `month=` / `year=` (that part's
+unknown-part tokens, comma separated; empty declares none). A scenario without it is an
+**undeclared** run, as the data browser's: the house convention, and a rule that reads
+[`collected_date_convention`](../reference/functions.md#collected_date_convention) is skipped.
+A declaration the engine refuses (eleven names, a name naming two months, `layout=DD-MM-YY`) is
+the scenario's load error.
+
 ### Codetables
 
 A rule that reads [`codetable_terms`](../reference/functions.md#codetable_terms) is judged only when

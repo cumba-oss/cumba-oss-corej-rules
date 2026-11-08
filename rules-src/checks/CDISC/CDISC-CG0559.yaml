@@ -1,0 +1,69 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-CG0559"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a pharmacokinetic parameter normalized by dose amount\
+  \ (the bound CT's PKPARM test name of PPTESTCD reads Norm by Dose) has an standard\
+  \ unit (PPSTRESU) that is a term of another PK unit codelist (non-normalized, or\
+  \ normalized by weight) but not of the codelists for parameters normalized by dose\
+  \ amount (PKUDMG, PKUDUG); the bound CT's PK unit codelists are read by the normalization\
+  \ their NCI preferred term names."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "Under-reports: the PK unit codelists are extensible, so a unit that is\
+    \ a term of none of them may be a sponsor extension and is not judged; a PPTESTCD\
+    \ that is no term of the bound CT's PKPARMCD has no normalization class and is\
+    \ not judged; a bound CT without the dose- and weight-normalized sub-codelists\
+    \ (before 2016-09) skips the rule."
+Scope:
+  Domains:
+    Include:
+    - "PP"
+Requirements:
+  Variables:
+    All:
+    - "PPTESTCD"
+    - "PPSTRESU"
+Bindings:
+- name: "$own_units"
+  expression: "pk_unit_terms(normalization=\"dose\")"
+- name: "$none_units"
+  expression: "pk_unit_terms(normalization=\"none\")"
+- name: "$weight_units"
+  expression: "pk_unit_terms(normalization=\"weight\")"
+Check:
+  expression: >-
+    not empty(PPSTRESU) and pk_normalization(PPTESTCD) == "dose" and PPSTRESU not in $own_units and
+    (PPSTRESU in $none_units or PPSTRESU in $weight_units)
+Outcome:
+  Message: "PPSTRESU is not a term of the codelists for parameters normalized by dose\
+    \ amount (PKUDMG, PKUDUG), but of another PK unit codelist (non-normalized, or\
+    \ normalized by weight)."
+Source:
+  Class: "FND"
+  Domain: "PP"
+  Variable: "PPSTRESU"
+  Condition: "Parameter is normalized by dose amount."
+  Rule: "Terminology is for parameter normalized by dose amount"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0559"
+        Version: "1"
+      Version: "2.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0559"
+        Version: "1"
+      Version: "2.0"

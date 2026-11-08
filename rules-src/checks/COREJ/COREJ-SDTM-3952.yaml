@@ -1,0 +1,79 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-3952"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an informational issue when MBTESTCD is 'MCORGIDN' and MBORRES,\
+  \ read against the extensible Microorganism codelist, holds a value the codelist\
+  \ represents neither as a submission value, a CDISC synonym nor an NCI preferred\
+  \ term."
+Severity: "Info"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MB"
+Requirements:
+  Variables:
+    All:
+    - "MBTESTCD:C"
+    - "MBORRES"
+Bindings:
+- name: "$ext"
+  expression: "codelist_terms(codelists=[\"MICROORG\"], level=\"codelist\", returntype=\"\
+    extensible\")"
+- name: "$terms"
+  expression: "codelist_terms(codelists=[\"MICROORG\"], level=\"term\", returntype=\"\
+    value\")"
+- name: "$synonyms"
+  expression: "codelist_terms(codelists=[\"MICROORG\"], level=\"term\", returntype=\"\
+    synonym\")"
+- name: "$pref_terms"
+  expression: "codelist_terms(codelists=[\"MICROORG\"], level=\"term\", returntype=\"\
+    pref_term\")"
+Check:
+  expression: >-
+    "true" in $ext and MBTESTCD == "MCORGIDN" and not empty(MBORRES) and MBORRES not in $terms and
+    MBORRES not in $synonyms and MBORRES not in $pref_terms
+Outcome:
+  Message: "MBORRES on a non-targeted identification record (MBTESTCD = 'MCORGIDN')\
+    \ is not among the published terms of the extensible Microorganism codelist (C85491);\
+    \ check it is an intended sponsor extension."
+Source:
+  Class: "Findings"
+  Domain: "MB"
+  Variable: "MBORRES"
+  Plain_Text: "On a non-targeted identification record (MBTESTCD = \"MCORGIDN\"),\
+    \ a populated MBORRES, read against the extensible Microorganism codelist (C85491),\
+    \ is a term of it or an organism term the sponsor adds to it (a value the codelist\
+    \ represents nowhere)."
+  Severity: "Info"
+  Rationale: "The INFO twin of COREJ-SDTM-2717. MICROORG is extensible: a sponsor\
+    \ may add organism terms to it, and those additions are study metadata no collected\
+    \ field carries (Q360), so a value the codelist represents nowhere is either a\
+    \ lawful extension or an error, which no record decides; it is reported for review,\
+    \ not judged. A value represented as a synonym or an NCI preferred term is COREJ-SDTM-2717's\
+    \ finding, and a value outside a non-extensible codelist too: this rule reads\
+    \ the codelist's extensibility first and is silent there. The terms come from\
+    \ the CT the run binds; where that CT lacks MICROORG the rule is skipped. Roles:\
+    \ MBORRES the SUBJECT, gated; MBTESTCD the TRIGGER, gated (:C)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3952"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3952"
+        Version: "1"
+      Version: "1.0"

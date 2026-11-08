@@ -1,0 +1,20 @@
+#!RuleTest
+#test CDISC-SEND-0011 expect=violation domain=SUPPMI
+#note "P10 (EG-FSC-02): SENDIG 3.0 leg, real store. Row 1: QNAM MILAT is a Permissible variable of MI (RDOMAIN MI), so the collected item belongs in MI -> fires. Row 2: MIXSCORE is no MI variable of the IG -> silent; pin derived from the IG's MI table in the store before the run"
+#library-ref standard=sendig version=3-0
+#expectViolationCount 1
+#expectViolationAt row=1 QNAM=MILAT
+dataset SUPPMI class=RELATIONSHIP
+col STUDYID type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col IDVAR type=Char
+col IDVARVAL type=Char
+col QNAM type=Char
+col QLABEL type=Char
+col QVAL type=Char
+col QORIG type=Char
+col QEVAL type=Char
+---
+S1 | MI | 101 | MISEQ | 1 | MILAT | Specimen Laterality | LEFT | COLLECTED |
+S1 | MI | 101 | MISEQ | 1 | MIXSCORE | Sponsor Score | 2 | ASSIGNED |

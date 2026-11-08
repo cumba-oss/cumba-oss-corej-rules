@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SDTM-3952 expect=noViolation domain=MB
+#note "the scenario's MICROORG is non-extensible: NO GROWTH is the error rule's (fires_ig_example_no_growth), not reported here (SDTMIG 3.4 leg); PACK M D1 2026-11-07: pin derived from the Check and the scenario's own codelist before the run"
+#runLevel Info
+#library standard=sdtmig version=3-4
+#library codelist-meta MICROORG ccode=C85491 pref="Microorganism"
+#library codelist-terms MICROORG "INFLUENZA A VIRUS SUBTYPE H1N1" "STAPHYLOCOCCUS AUREUS" "CLONORCHIS SINENSIS" ACINETOBACTER
+#library codelist-extensible MICROORG false
+#library codelist-term-synonyms MICROORG ACINETOBACTER Acinetobacteria
+#library codelist-term-mappings MICROORG ACINETOBACTER=Acinetobacter
+#expectViolationCount 0
+dataset MB class="FINDINGS" label="Microbiology Specimen"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col MBSEQ type=Num
+col MBTESTCD type=Char
+col MBTEST type=Char
+col MBORRES type=Char
+---
+S1 | MB | S1-01 | 1 | MCORGIDN | Microbial Organism Identification | STAPHYLOCOCCUS AUREUS
+S1 | MB | S1-01 | 4 | MCORGIDN | Microbial Organism Identification | NO GROWTH
+---

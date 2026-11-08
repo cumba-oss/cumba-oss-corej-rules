@@ -1,0 +1,18 @@
+#!RuleTest
+#test PMDA-AD0283-A expect=violation domain=ADAE
+#note "EG-SCOPE-01 (meta PLAN-corej-engine-pack-l-gaps P7, Scope.Subclasses.Within): same firing data as PMDA-AD0283-A-invalid_inconsistent_pair_10-ADAE.cdt, as an undeclared ADAE (AEDECOD on an occurrence dataset: the detector answers OCCURRENCE DATA STRUCTURE, ADVERSE EVENT) - within the Within list and of the Included subclass, so judged; the rule fires on the same rows."
+#library standard=adamig version=1-0
+#expectViolationCount 2
+#expectViolationAt row=1 USUBJID=01-701-1015 ASEV=MILD ASEVN=1
+#expectViolationAt row=2 USUBJID=01-701-1023 ASEV=MODERATE ASEVN=1
+dataset ADAE
+col STUDYID type=Char
+col USUBJID type=Char
+col AESEQ   type=Num
+col AEDECOD type=Char
+col ASEV    type=Char
+col ASEVN   type=Num
+---
+CDISCPILOT01 | 01-701-1015 | 1 | HEADACHE | MILD | 1
+CDISCPILOT01 | 01-701-1023 | 1 | NAUSEA | MODERATE | 1
+CDISCPILOT01 | 01-701-1034 | 2 | RASH | MILD | 2

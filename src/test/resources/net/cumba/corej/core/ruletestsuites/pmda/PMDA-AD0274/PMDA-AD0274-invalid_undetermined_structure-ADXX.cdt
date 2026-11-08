@@ -1,0 +1,16 @@
+#!RuleTest
+#test PMDA-AD0274 expect=violation domain=ADXX
+#note "EG-SCOPE-01 (meta PLAN-corej-engine-pack-l-gaps P7, Scope.Subclasses.Within): same firing data as PMDA-AD0274-invalid_only_one_populated-ADAE.cdt, as ADXX - no structure signal (no PARAMCD, no --TERM / --DECOD / --TRT column), so the detector falls back to ADAM OTHER, the undetermined case. Not within the Within list, so the subclass facet passes; the row names ADAMOTHER, so it is judged as before the rescope; the rule fires on the same rows."
+#library standard=adamig version=1-0
+#expectViolationCount 1
+#expectViolationAt row=1 USUBJID=01-701-1015 DOSEAEON=50
+dataset ADXX
+col STUDYID  type=Char
+col USUBJID  type=Char
+col DOSEAEON type=Num
+col DOSAEONU type=Char
+---
+CDISCPILOT01 | 01-701-1015 | 50 | 
+CDISCPILOT01 | 01-701-1023 |  | mg
+CDISCPILOT01 | 01-701-1034 | 100 | mg
+CDISCPILOT01 | 01-701-1045 |  | 

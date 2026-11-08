@@ -1,0 +1,15 @@
+#!RuleTest
+#test PMDA-CT2003-A expect=violation domain=ADLB
+#note "P10 (EG-FSC-03): ADaMIG 1.1 leg. Row 2: GLUC has no item alias in the define, so its code comes from the bound CT's LBTESTCD (C105585), which the define codelist's own alias C65047 names; its PARAM Albumin carries C64431 -> fires. Row 1 agrees"
+#library-ref standard=adamig version=1-1 ct=sdtmct-2026-03-27
+#define-xml PMDA-CT2003-A-define.xml
+#expectViolationCount 1
+#expectViolationAt row=2 PARAMCD=GLUC PARAM=Albumin
+dataset ADLB label="Laboratory Analysis Dataset"
+col USUBJID type=Char label="Unique Subject Identifier"
+col PARAMCD type=Char label="Parameter Code"
+col PARAM   type=Char label="Parameter"
+col AVAL    type=Num  label="Analysis Value"
+---
+001 | ALB  | Albumin | 40
+001 | GLUC | Albumin | 5.1

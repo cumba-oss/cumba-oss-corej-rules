@@ -1,0 +1,16 @@
+#!RuleTest
+#test PMDA-CT2003-A expect=violation domain=ADLB
+#note "P10 (EG-FSC-03): ADaMIG 1.3 leg, real store with the bound CT sdtmct-2026-03-27. Row 2: PARAMCD BILI carries the define item alias C38037, its PARAM Albumin C64431 -> the code and its decode carry different CDISC CT codes -> fires. Row 1 ALB / Albumin and row 3 GLUC / Glucose (GLUC and Glucose coded by the bound CT's LBTESTCD / LBTEST, which the define's codelists name, C105585 both) agree; pin derived from the Check and the CT before the run"
+#library-ref standard=adamig version=1-3 ct=sdtmct-2026-03-27
+#define-xml PMDA-CT2003-A-define.xml
+#expectViolationCount 1
+#expectViolationAt row=2 PARAMCD=BILI PARAM=Albumin
+dataset ADLB label="Laboratory Analysis Dataset"
+col USUBJID type=Char label="Unique Subject Identifier"
+col PARAMCD type=Char label="Parameter Code"
+col PARAM   type=Char label="Parameter"
+col AVAL    type=Num  label="Analysis Value"
+---
+001 | ALB  | Albumin | 40
+001 | BILI | Albumin | 5
+001 | GLUC | Glucose | 5.1
