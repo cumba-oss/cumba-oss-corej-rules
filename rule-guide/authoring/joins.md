@@ -513,7 +513,8 @@ Three constraints:
 - **No dictionary call.** A `valid_external_dictionary_*` / `dictionary_has_decode` call inside a
   `Filter` is a load error: the filter runs before the join, where no dictionary is bound to the
   joined side. (A Library call is allowed and reads the run's library; a run without one skips the
-  rule.)
+  rule before any record is read, with the same reason as the call in the `Check`, whatever the
+  filter leaves — and the call counts toward the rule's Library requirement.)
 
 ## `Child: true` — resolving a parent row
 

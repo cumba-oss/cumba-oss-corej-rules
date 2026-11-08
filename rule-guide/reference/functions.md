@@ -3370,11 +3370,17 @@ dataset makes every dataset standard.
 
 ```yaml
 # SDTMIG 3.4 §2.6: a custom domain must not use a code of the DOMAIN codelist (CDISC-CG0312)
+Bindings:
+- name: "$domain_codes"
+  expression: 'codelist_terms(codelists=["DOMAIN"], level="term", returntype="value")'
 Check:
-  expression: >-
-    ds_is_nonstandard("DEFINE") == true and DOMAIN in codelist_terms(codelists=["DOMAIN"],
-    level="term", returntype="value")
+  expression: 'ds_is_nonstandard("DEFINE") == true and DOMAIN in $domain_codes'
 ```
+
+`CDISC-CG0312` judges SDTMIG 3.3 / 3.4 this way; its SDTMIG 3.2 leg `CDISC-CG0312-A` binds
+[`standard_domains()`](#standard_domains) instead — SDTMIG 3.2's own domain list, which its row
+cites — so a custom domain using a CT-reserved code 3.2 does not model, as SDTMIG 3.2 asks, is not
+reported.
 
 ### ds_label
 
@@ -6501,7 +6507,8 @@ Check:
   expression: 'not empty($month_names) and not empty(BRTHMO) and not is_valid_date(date_from_parts("", BRTHMO, ""))'
 ```
 
-Put the read **first** in the check, so it is evaluated on every dataset. A list binding is never
+Where the read stands does not change the skip (above): the example's `not empty($month_names)`
+is a defensive guard, not what makes an undeclared run skip. A list binding is never
 derived into a finding, so it needs no `Output_Variables` exclusion (an `"!$month_names"` there is
 the rule's load error). A scenario declares a convention with
 [`#collected-dates`](../testing/scenarios.md#supplying-metadata).
