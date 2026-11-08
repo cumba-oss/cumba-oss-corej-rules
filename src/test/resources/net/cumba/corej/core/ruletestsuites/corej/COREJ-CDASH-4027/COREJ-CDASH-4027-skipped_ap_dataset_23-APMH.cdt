@@ -1,0 +1,16 @@
+#!RuleTest
+#test COREJ-CDASH-4027 expect=skipped domain=APMH
+#note "An Associated Persons dataset (APMH) carries its parent domain's field names (MHTERM, MHSTDAT; CDASHIG AP assumption 4) and the IG publishes no field list under the AP code: get_column_order_from_library() skips the rule, naming the code, so the parent-named fields are never judged as roots without the APMH code (CDASHIG 2.3 leg); PACK M D1 T2 C-L4 2026-11-08: the skip reason measured on the metadata store before it was pinned"
+#expect-skip-reason "CDASHIG 2-3 defines no domain APMH"
+#library-ref standard=cdashig version=2-3 ct=cdashct-2025-03-28 ct=sdtmct-2025-03-28
+dataset APMH
+col STUDYID type=Char
+col APID type=Char
+col SREL type=Char
+col RSUBJID type=Char
+col MHTERM type=Char
+col MHSTDAT type=Char
+---
+S1 | AP-001 | MOTHER | 001 | DIABETES | 15-JAN-2020
+S1 | AP-002 | FATHER | 001 | ASTHMA | 16-JAN-2020
+---

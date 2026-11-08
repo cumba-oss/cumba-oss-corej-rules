@@ -301,6 +301,12 @@ would judge every occurrence dataset.
 ⛔ The loader refuses a `Within` that would change nothing: one beside no `Include` or `Exclude`
 that restricts anything (`Include: ["ALL"]` restricts nothing), an empty list, `ALL` in it, and
 any token that is not a data-structure token — `ADVERSE EVENT` belongs in `Include`, not here.
+It also refuses a `Within` that can never match: a `Within` structure the rule's
+`Data_Structures` admits no dataset of (`Data_Structures.Include: ["BASIC DATA STRUCTURE"]` beside
+`Within: ["OCCURRENCE DATA STRUCTURE"]`, or an `Exclude` naming the `Within` structure), and a
+subclass in `Include` / `Exclude` that no `Within` structure carries — `TIME-TO-EVENT` is a
+subclass of a BDS dataset, so `Exclude: ["TIME-TO-EVENT"]` within the occurrence structure could
+never exclude anything.
 
 ## `Datasets` — the pure dataset name
 

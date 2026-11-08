@@ -1,0 +1,62 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "CDISC-CG0312-A"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a dataset the Define-XML declares non-standard (def:IsNonStandard,\
+  \ a custom domain) has a DOMAIN value that is the code of a standard domain SDTMIG\
+  \ 3.2 defines (its own list of standard domains, section 2.5). The SDTMIG 3.2 leg\
+  \ of CDISC-CG0312: SDTMIG 3.2 asks a custom domain to use a domain code Controlled\
+  \ Terminology reserves for it, so a reserved code is no defect there; only a domain\
+  \ the IG itself models is."
+Executability: "Partially Executable - Possible Underreporting"
+ExecutabilityHint:
+  Category: "partially executable"
+  Detail: "Under-reports: a custom domain is recognised only from its Define-XML 2.1\
+    \ statement (def:IsNonStandard); a Define-XML 2.0 (no def:Standards), a dataset\
+    \ whose ItemGroupDef states neither def:IsNonStandard nor def:StandardOID, a run\
+    \ without a Define-XML and a run without the CDISC Library (the SDTMIG 3.2 domain\
+    \ list of the metadata store) skip the rule; a dataset the Define-XML does not\
+    \ declare is not judged; a 2.0 define converted to 2.1 before the run reads as\
+    \ written, so a converter that stamps a def:StandardOID on every dataset leaves\
+    \ every dataset unjudged."
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Bindings:
+- name: "$ig_domains"
+  expression: "standard_domains()"
+Check:
+  expression: >-
+    ds_is_nonstandard("DEFINE") == true and DOMAIN in $ig_domains
+Outcome:
+  Message: "The dataset is declared non-standard (a custom domain) in the Define-XML,\
+    \ but its DOMAIN value is the code of a standard domain SDTMIG 3.2 defines."
+Source_Proposed:
+  Sheet_Issue: "#492"
+  Class: "ALL"
+  Domain: "ALL"
+  Variable: "DOMAIN"
+  Condition: "Custom domain present in study and the study is tabulated to SDTMIG\
+    \ 3.2 (its section 2.6 asks a custom domain to use a domain code Controlled Terminology\
+    \ reserves; from SDTMIG 3.3 the code must not be one)"
+  Rule: "DOMAIN not in the standard domains SDTMIG 3.2 defines (section 2.5)"
+Source:
+  Class: "ALL"
+  Domain: "ALL"
+  Variable: "DOMAIN"
+  Condition: "Custom domain present in study"
+  Rule: "DOMAIN not in reserved or modeled standard"
+Standards:
+- Organization: "CDISC"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "SDTM and SDTMIG Conformance Rules"
+      Rule_Identifier:
+        Id: "CG0312"
+        Version: "1"
+      Version: "2.0"

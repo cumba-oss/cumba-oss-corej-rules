@@ -1,0 +1,14 @@
+#!RuleTest
+#test CDISC-CG0312-A expect=noViolation domain=DT
+#note "T2 C-M2 (PACK M D1, 2026-11-08): SDTMIG 3.2 leg, real store, an older bound CT (sdtmct-2016-03-25, whose DOMAIN codelist holds DT): a dataset the Define-XML 2.1 declares non-standard uses the code DT, which Controlled Terminology reserves but SDTMIG 3.2 does not define as a standard domain (section 2.5). SDTMIG 3.2 section 2.6 asks a custom domain to use such a reserved code, so it is conforming, silent. Verdict change: as CDISC-CG0312-invalid_custom_reserved_code_32 this scenario pinned one finding, the over-report of the whole DOMAIN codelist on the 3.2 leg"
+#library-ref standard=sdtmig version=3-2 ct=sdtmct-2016-03-25
+#define-xml CDISC-CG0312-A-define.xml
+dataset DT class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col DTSEQ type=Num
+col DTTESTCD type=Char
+---
+S1 | DT | 101 | 1 | T1
+S1 | DT | 102 | 1 | T1
