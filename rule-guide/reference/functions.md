@@ -4307,7 +4307,7 @@ Check:
 
 The example above is the complete call.
 
-**When there is nothing to answer** — **the empty set**. `X in $s` is then vacuously false; `X not in $s` is vacuously true and **fires**. Under the Define-XML fallback for an unreachable Library, an empty answer means the define could not answer and the rule is **SKIPPED** instead.
+**When there is nothing to answer** — **the empty set**. `X in $s` is then vacuously false; `X not in $s` is vacuously true and **fires**. Under the Define-XML fallback for an unreachable Library, an empty answer means the define could not answer and the rule is **SKIPPED** instead. A resolved variable that is a column of the dataset but carries no role, or a blank one, cannot be classified, so the rule is **SKIPPED** too, naming those variables — never answered with a shorter key that leaves them out (the route of an ADaM dataset, whose Library variables carry no role).
 
 
 ### required_variables
