@@ -6358,7 +6358,9 @@ are a run option, one set per part, read in any letter case; the defaults are le
 | year | `UNK`, `UNKN` |
 
 A study with a stricter convention states it for the run — on the command line with
-`--date-unknown-token PART=TOKEN[,TOKEN…]` ([Running a rule](../getting-started/running-a-rule.md)).
+`--date-unknown-token PART=TOKEN[,TOKEN…]` ([Running a rule](../getting-started/running-a-rule.md)),
+in a REST run request as `collectedDates.unknownTokens`, or in the data browser's coreJ check field
+**Collected Date Unknown Tokens**.
 A rule never names a token itself.
 
 **The study's own months and layouts.** CDASHIG also admits a month in the local language and
@@ -6377,7 +6379,8 @@ both `DD/MM/YYYY` and `MM/DD/YYYY` is June 8 or August 6, and the reader does no
 that names two months (also against an English abbreviation) is refused when the run is declared.
 On the command line: `--date-month-names` and `--date-layout`
 ([Running a rule](../getting-started/running-a-rule.md)); the REST service takes the same
-declaration as the run request's `collectedDates`. A rule never names a language or a layout; a
+declaration as the run request's `collectedDates`, and the data browser's coreJ check dialog as
+**Collected Date Month Names** and **Collected Date Layouts**. A rule never names a language or a layout; a
 rule whose judgement needs the declaration reads it with
 [`collected_date_convention`](#collected_date_convention), which skips the rule on a run that
 declares none.
