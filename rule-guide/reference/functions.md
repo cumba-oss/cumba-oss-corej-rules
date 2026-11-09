@@ -6484,7 +6484,7 @@ dataset, the same on every row:
 **A run that declares none skips the rule.** Every surface can declare a convention — the CLI
 (`--date-month-names`, `--date-layout`, also with `--remote`), a REST request's `collectedDates`, the
 data browser's coreJ check fields **Collected Date Month Names** and **Collected Date Layouts** — and
-none has to; a run that declares one keeps the verdicts it had before (owner ruling EP-Q1 (a)):
+none has to; a run that declares none keeps the verdicts it had before (owner ruling EP-Q1 (a)),
 so a rule that can only judge against the study's own months or layouts — a month in a language
 the run never named is not "no month" — is **SKIPPED** on a run that declares nothing of that part,
 with a reason naming what is missing (`the run declares no local-language month names for its
