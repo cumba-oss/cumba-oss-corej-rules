@@ -404,9 +404,11 @@ one rule file serves several versions — and the rule is `SKIPPED` on that vers
 ### How a dataset is placed
 
 1. **Declared.** Whoever runs the validation can say which scenario a dataset was collected in:
-   `--cdash-scenario LB=LB:"Central Processing"` on the CLI, or `cdash_scenario="Central
-   Processing"` on a `.cdt` dataset header (see [CDASHIG scenario](../testing/scenarios.md#cdashig-scenario)). A
-   declaration wins over the columns.
+   `--cdash-scenario LB=LB:"Central Processing"` on the CLI (also with `--remote`), an entry
+   `"LB=LB:Central Processing"` in a REST run request's `cdashScenarios`, the data browser's coreJ
+   check field **CDASH Scenarios** (`LB=LB:Central Processing; EG=EG:Local Reading`), or
+   `cdash_scenario="Central Processing"` on a `.cdt` dataset header (see
+   [CDASHIG scenario](../testing/scenarios.md#cdashig-scenario)). A declaration wins over the columns.
 2. **Inferred.** Otherwise the dataset is in a scenario when it carries **every** field that tells
    that scenario apart — the fields no sibling scenario and no domain-level field has. A template
    field such as `[VSTESTCD]_VSORRES` is carried by any one column like `SYSBP_VSORRES`; a literal

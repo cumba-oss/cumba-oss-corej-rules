@@ -140,7 +140,7 @@ run, as the command line's `--date-month-names` / `--date-layout` / `--date-unkn
 `month-names=ENE,FEB,…,DIC` (one table of twelve names, January first; repeat the key for a second
 language), `layout=DD.MM.YYYY` (repeatable), and `day=` / `month=` / `year=` (that part's
 unknown-part tokens, comma separated; empty declares none). A scenario without it is an
-**undeclared** run, as the data browser's: the house convention, and a rule that reads
+**undeclared** run, as a data browser run with blank collected-date fields: the house convention, and a rule that reads
 [`collected_date_convention`](../reference/functions.md#collected_date_convention) is skipped.
 A declaration the engine refuses (eleven names, a name naming two months, `layout=DD-MM-YY`) is
 the scenario's load error.

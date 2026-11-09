@@ -81,7 +81,8 @@ still answers.
   CDASHIG publishes its fields per scenario only (in CDASHIG 2.3: DM, DS, EG, GF, LB, MB, MI, MS, PC, PE and SA). A
   dataset placed in **no** scenario **SKIPs**: *"… publishes no domain-level field table for DM (its fields exist only
   in scenarios), and the dataset is placed in no scenario"*; one placed in **two or more** SKIPs naming them (*"… so its
-  field list is ambiguous; declare one (--cdash-scenario / cdash_scenario=)"*). A domain with neither a field table nor
+  field list is ambiguous; declare one (CLI --cdash-scenario, REST cdashScenarios, data browser "CDASH Scenarios",
+  .cdt cdash_scenario=)"*). A domain with neither a field table nor
   a scenario SKIPs: *"… publishes no field for CO: neither a domain-level field table nor a scenario"*. A domain CDASHIG
   does not define SKIPs the same way: *"… defines no domain XX, and a CDASH run reads no model to walk"*.
 - The SDTM model walks ([`get_model_column_order()`](#get_model_column_order),
@@ -6477,12 +6478,15 @@ dataset, the same on every row:
 
 `part` is a string literal of the two words; anything else is the rule's load error.
 
-**A run that declares none skips the rule.** The data browser and a remote run never declare a
-convention, and a run that declares one keeps the verdicts it had before (owner ruling EP-Q1 (a)):
+**A run that declares none skips the rule.** Every surface can declare a convention — the CLI
+(`--date-month-names`, `--date-layout`, also with `--remote`), a REST request's `collectedDates`, the
+data browser's coreJ check fields **Collected Date Month Names** and **Collected Date Layouts** — and
+none has to; a run that declares one keeps the verdicts it had before (owner ruling EP-Q1 (a)):
 so a rule that can only judge against the study's own months or layouts — a month in a language
 the run never named is not "no month" — is **SKIPPED** on a run that declares nothing of that part,
 with a reason naming what is missing (`the run declares no local-language month names for its
-collected dates (CLI --date-month-names, REST collectedDates)`), never judged against an empty
+collected dates (CLI --date-month-names, REST collectedDates, data browser "Collected Date Month
+Names")`), never judged against an empty
 list. The two parts are separate: a run that declares a layout but no month names skips a rule that
 reads `"month_names"`. The skip is decided before any row is read, wherever the read stands (a
 binding, the Precondition, the Check of every level the run asks, a `Match_Datasets` Filter; behind
