@@ -1,0 +1,17 @@
+#!RuleTest
+#test FDA-CT2002-A expect=noViolation domain=MI
+#note "SEND CT 2018-12-21 arrives from the source with every comma-bearing value wrapped in CSV quotes; the adjacent packages carry the same C-codes bare (CDISC-METADATA-ISSUES #493). The seeder's errata entry ct.1 unquotes them (PLAN-bugfix-ct-quoted-values), so every value below is a term of its extensible codelist and nothing is reported: MITEST = General Histopathologic Exam, Qual (MITEST), MISPEC = BONE, CALVARIUM (SPEC), and MISTRESC, which SENDIG 3.1 binds to NONNEO and NEOPLASM, = ADENOCARCINOMA, MUCINOUS, MALIGNANT (NEOPLASM) on row 1 and CELLULARITY, INCREASED (NONNEO) on row 2. Against a store seeded without ct.1 each of the six values is a false finding. SENDIG 3.1, because SENDIG 3.0 binds no codelist to MISTRESC."
+#library-ref standard=sendig version=3-1 ct=sendct-2018-12-21
+dataset MI class=FINDINGS label="Microscopic Findings"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col MISEQ    type=Num  label="Sequence Number"
+col MITESTCD type=Char label="Microscopic Examination Short Name"
+col MITEST   type=Char label="Microscopic Examination Name"
+col MISPEC   type=Char label="Specimen Material Type"
+col MIORRES  type=Char label="Result or Findings as Collected"
+col MISTRESC type=Char label="Standardized Result in Character Format"
+---
+S1 | MI | S1-001 | 1 | GHISTXQL | General Histopathologic Exam, Qual | BONE, CALVARIUM | Mucinous adenocarcinoma | ADENOCARCINOMA, MUCINOUS, MALIGNANT
+S1 | MI | S1-002 | 2 | GHISTXQL | General Histopathologic Exam, Qual | BONE, CALVARIUM | Increased cellularity | CELLULARITY, INCREASED
