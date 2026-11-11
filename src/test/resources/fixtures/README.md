@@ -8,9 +8,13 @@ CDISC example header or a CDISC example study identifier (measured by search). P
 md5 is of the file as committed. **identical** = byte-identical to the named source file; **derived** = made from
 the source content, as described; **not identified** = the exact source could not be shown. Comparisons were made on
 2026-10-14 against the GitHub copies at the commits named; "(inference)" marks what was not measured.
+**own** = written for this project.
 
 | Path | md5 | Relationship to the source |
 |---|---|---|
+| `cg0375-reference-data/td-sdtm-named/td.json` | `13479362f8c0224d4f0bcafa6dc46a56` | **own** (Dataset-JSON 1.1, for `CdiscCg0375ReferenceDataIntegrationTest`): TD, 3 rows, every `TDANCVAR` = `ANCH1DT`; study id `EX1` and column shapes as the `CDISC-CG0375` `.cdt` suites, the timing values in the shape of SDTMIG 3.4 §7.3.2 TD Example 1 |
+| `cg0375-reference-data/td-sdtm-unnamed/td.json` | `eca81e115bff88390e833bf341593eb0` | **own**: the same TD with row 2's `TDANCVAR` = `ANCH2DT` |
+| `cg0375-reference-data/adam-ref/adsl.json` | `220b6e59fcf64aba9eb9774472a2bc06` | **own**: ADSL, 1 row (`STUDYID`, `USUBJID`, `ANCH1DT`, `RANDDT`), bound by the test as reference data |
 | `define-v21-msg-sdtm.xml` | `cba534dfd19fc379fe40050fbc47824e` | **derived** from `examples/sdtm/define.xml` as of commits `925754def9` / `de5dc15f` (md5 `e695e993…`): 57 of 11 789 lines differ (measured `diff`): the 28 `def:leaf` archive locations and titles name `<dataset>.xml` instead of `<dataset>.json` (56 lines), and `IT.EX.EXROUTE` carries an added `def:CommentOID="COM.DTC1"`. Against HEAD (`.xpt` leaves since `bd3a79ad`) it also differs in `CreationDateTime`/`AsOfDateTime` and `def:Context` (`Other` here, `Submission` there). The `.xml` leaves are the original MSG v2 (Dataset-XML) naming, so this may be an earlier release of the same CDISC example (inference); no published copy with these exact bytes was found |
 
 ## Source
