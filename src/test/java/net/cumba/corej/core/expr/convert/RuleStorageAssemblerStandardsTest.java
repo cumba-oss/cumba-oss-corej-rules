@@ -2,6 +2,7 @@ package net.cumba.corej.core.expr.convert;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -63,11 +64,70 @@ class RuleStorageAssemblerStandardsTest
                                 Version: "3.4"
                               - Name: "SDTMIG"
                         """)));
+        assertEquals("a Standards entry needs both Name and Version, and a TIG entry its leg in"
+                + " Substandard — it names no package otherwise and the rule would silently"
+                + " leave it: CDISC-ZZ0001: Standards[0].Standards[1] has Name \"SDTMIG\""
+                + " and Version (none)", e.getMessage());
+    }
+
+
+    /**
+     * {@code PLAN-engine-tig-standard-runs} TX-D7 / TX-G6: a TIG binding names its leg — without
+     * one (or with an unknown one) the rule has no package and the build fails naming it.
+     */
+    @Test
+    void aTigBindingWithoutALegFailsTheBuildNamingTheRule(@TempDir Path aRoot)
+    {
+        IllegalStateException e = assertThrows(IllegalStateException.class,
+                () -> new RuleStorageAssembler(corpus(aRoot, """
+                              - Name: "TIG"
+                                Version: "1.0"
+                        """)));
+        assertTrue(e.getMessage().endsWith("CDISC-ZZ0001: Standards[0].Standards[0] has Name"
+                + " \"TIG\" and Version \"1.0\" but no TIG leg in its Substandard (SDTM, SEND,"
+                + " CDASH or ADaM)"), e.getMessage());
+    }
+
+
+    /**
+     * {@code PLAN-engine-tig-standard-runs} X-35 (CL-M5): an SDTM-leg and a SEND-leg TIG rule land
+     * in <b>disjoint</b> per-leg packages ({@code TIG-SDTM} / {@code TIG-SEND}, PN-C11) — the
+     * regeneration's empty-diff gate cannot see this, every shipped draft being an SDTM-leg rule.
+     * Before P3 both were members of the one {@code (TIG, 1.0)} package.
+     */
+    @Test
+    void tigRulesOfTwoLegsLandInDisjointPerLegPackages(@TempDir Path aRoot) throws IOException
+    {
+        Path checks = Files.createDirectories(aRoot.resolve("checks"));
+        Files.createDirectories(aRoot.resolve("docs"));
+        writeCheck(checks, "CDISC-ZZ0001", """
+                      - Name: "TIG"
+                        Substandard: "SDTM"
+                        Version: "1.0"
+                """);
+        writeCheck(checks, "CDISC-ZZ0002", """
+                      - Name: "TIG"
+                        Substandard: "SEND"
+                        Version: "1.0"
+                """);
+        RuleStorageAssembler assembler = new RuleStorageAssembler(aRoot);
         assertEquals(
-                "a Standards entry needs both Name and Version — it names no package"
-                        + " otherwise and the rule would silently leave it: CDISC-ZZ0001:"
-                        + " Standards[0].Standards[1] has Name \"SDTMIG\" and Version (none)",
-                e.getMessage());
+                List.of(new RuleStorageAssembler.Triple("CDISC", "TIG-SDTM", "1.0"),
+                        new RuleStorageAssembler.Triple("CDISC", "TIG-SEND", "1.0")),
+                assembler.discoverPackages());
+        assertEquals("rules-cdisc-tig-sdtm-1-0.json",
+                RuleStorageAssembler.packageFileName("CDISC", "TIG-SDTM", "1.0"));
+        assertEquals(List.of("CDISC-ZZ0001"), ruleIds(assembler, "TIG-SDTM"));
+        assertEquals(List.of("CDISC-ZZ0002"), ruleIds(assembler, "TIG-SEND"));
+    }
+
+
+    private static List<String> ruleIds(RuleStorageAssembler aAssembler, String aStandard)
+    {
+        List<String> out = new java.util.ArrayList<>();
+        aAssembler.assemblePackage("CDISC", aStandard, "1.0").path("rules").fieldNames()
+                .forEachRemaining(out::add);
+        return out;
     }
 
 

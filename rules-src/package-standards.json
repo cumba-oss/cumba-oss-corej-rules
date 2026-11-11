@@ -47,9 +47,22 @@
         "1-3": ["sdtmig/3-4"]
       }
     },
-    "TIG": {
-      "_note": "An Integrated Standard: (TIG, 1.0) names no single product, so all four legs are declared primary. R8 permits this - they share one library group ('tig'). No companion entry is needed: the SDTM leg is itself a declared product, which is what retires the isTigAdamRun special case.",
-      "primary": ["tig/{version}/adam", "tig/{version}/cdash", "tig/{version}/sdtm", "tig/{version}/send"]
+    "TIG-SDTM": {
+      "_note": "PLAN-engine-tig-standard-runs TX-D7 / PN-C11: TIG (an Integrated Standard) is packaged PER LEG. A TIG rule binds Name TIG with its leg in Substandard; the generator packs it into its leg's package (standard TIG-<LEG>, version 1.0, file rules-<family>-tig-<leg>-1-0), whose ONE primary sets the run's leg, kind, core vocabulary and run standard - the released rule JSON keeps no Standards, so the package is the only carrier of the leg. A TIG binding without a known Substandard is a packaging error. The four legs are the store's products standards/tig/1-0/{sdtm,send,cdash,adam}.",
+      "primary": ["tig/{version}/sdtm"]
+    },
+    "TIG-SEND": {
+      "primary": ["tig/{version}/send"]
+    },
+    "TIG-CDASH": {
+      "primary": ["tig/{version}/cdash"]
+    },
+    "TIG-ADAM": {
+      "_note": "TX-D10: the ADaM leg's companion is the TIG SDTM leg, declared here in the one shape the packaging reads (as ADaMIG's companionByVersion), so a run (R7 appends companions) and the .cdt harness wrap the same companion.",
+      "primary": ["tig/{version}/adam"],
+      "companionByVersion": {
+        "1-0": ["tig/{version}/sdtm"]
+      }
     }
   }
 }

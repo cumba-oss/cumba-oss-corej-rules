@@ -38,12 +38,12 @@ import org.junit.jupiter.api.Test;
  * </p>
  *
  * <p>
- * ⚠ <b>One exclusion, deliberate:</b> the DRAFT TIG package ({@code rules-draft-tig-1-0}) lists
- * {@code tig/1-0/send} among its primary standards but is <b>not</b> read — the predicate is a
- * {@code sendig*} primary standard, and TIG's is {@code tig/…}. It is safe to leave out: its seven
- * rules are DRAFT (generated and tested, never released), none of the POOLDEF readers is among
- * them, and none reads or tests POOLDEF (measured 2026-09-30 over {@code target/rules}). A TIG
- * package that ever ships SEND rules re-opens this; the population ratchet below stays 18.
+ * A TIG SEND-leg package ({@code rules-<family>-tig-send-<v>}, primary {@code tig/<v>/send};
+ * {@code PLAN-engine-tig-standard-runs} TX-D7, PN-C11) is a SEND package too: POOLDEF is a dataset
+ * of the TIG SEND product, so the predicate reads it. Until that plan TIG was one all-legs package
+ * ({@code rules-draft-tig-1-0}) left out deliberately; since the per-leg split there is no such
+ * exclusion. The corpus has no TIG SEND-leg package today (its seven DRAFT TIG rules are SDTM-leg,
+ * {@code rules-draft-tig-sdtm-1-0}), so the population ratchet below stays 18.
  * </p>
  *
  * <p>
@@ -82,7 +82,8 @@ class PoolDefinitionNotReportedTest
     {
         for (StandardRef ref : entry.standards())
         {
-            if (ref.role() == StandardRef.Role.PRIMARY && ref.id().startsWith("sendig"))
+            if (ref.role() == StandardRef.Role.PRIMARY
+                    && (ref.id().startsWith("sendig") || ref.id().matches("tig/[^/]+/send")))
             {
                 return true;
             }

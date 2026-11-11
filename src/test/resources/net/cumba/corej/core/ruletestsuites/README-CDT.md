@@ -465,6 +465,7 @@ col DOMAIN  type=Char
 | `#ct-available none\|<pkg> [<pkg> ...]` | no / **yes** with a `TS` dataset | the CT packages the run's metadata store holds (run-level scenarios); absent means every package the `#ct-packages` field and the define reference is seeded. A scenario carrying a Trial Summary (`TS`) dataset **must** declare it, or the runner fails the scenario: the default is never widened by the TS's own packages |
 | `#expect-abort "<substring>"` | no | the run must **abort** before any rule executes, with a message containing `<substring>`; requires `expect=skipped` |
 | `#expect-ct-mismatch "<substring>"` | no | the completed run carries a `CT_Declaration_Mismatch` note containing `<substring>`; rejected together with `#expect-abort` |
+| `#use-case <CODE>` | no | the run's **use case** (`PLAN-engine-tig-standard-runs` TX-D9), one code (`INDH`, `NONCLIN`, `PROD`, …) — the `.cdt` face of the CLI's `-uc` / `--use-case`. A rule whose `Scope.Use_Case` names only other codes is out of scope, judged **first** as production judges it, so `expect=skipped` with `#expect-skip-reason "use case INDH not in Scope.Use_Case [NONCLIN]"` pins it; the `#reported-absent` coverage is restricted to the use case too. Absent means a run naming no use case: every rule applies. One directive per scenario |
 | `#run-product <product>` | no | the metadata product a run-level CT-selection scenario runs on, canonical and lower-case without the `standards/` prefix (e.g. `sendig/3-1-1`, `adam/adamig-1-3`, `tig/1-0/sdtm`); absent means `sdtmig/3-4`. It sets the run's rule package and store product, and with them the CT roots consumed and the Trial Summary family read. Ignored by the per-rule runner |
 | `#collected-dates [month-names=<12 names>] [layout=<layout>] [day=<tokens>] [month=<tokens>] [year=<tokens>]` | no | the study's **collected-date convention** the scenario's run declares (PLAN-corej-engine-pack-l-gaps P10b, G-511): `month-names=` one table of twelve names, January first (repeat the key for each language); `layout=` one collected layout of `DD`, `MM` or `MON`, and `YYYY` between two of `-` `/` `.` (repeatable); `day=` / `month=` / `year=` that part's unknown-part tokens, comma separated, replacing the default set (empty declares none). The `.cdt` face of the CLI's `--date-month-names` / `--date-layout` / `--date-unknown-token` and the REST request's `collectedDates`. Absent means an **undeclared** run (the house convention): a rule reading `collected_date_convention` is SKIPPED. One directive per scenario; a declaration the engine refuses is a load error, in the engine's words. Ignored by the run-level CT-selection runner |
 | `#dictionaries dummy` | no | run with the checked-in dummy external-dictionary bundle (see below) |
@@ -1132,8 +1133,14 @@ Grammar (may span several `#library-ref` lines; `ct=` and `product=` repeat and 
 
 - `standard` and `version` are **required**; `standard`, `version` and `ct` are
   the only inputs that reach the Library.
-- `substandard` is accepted but currently inert (forward-compat); the rule is
-  selected by `coreId`, so it has no effect.
+- `substandard` is the **TIG leg** (`PLAN-engine-tig-standard-runs` TX-D9): **required** on a
+  `standard=tig` ref and one of `sdtm`, `send`, `cdash`, `adam`; a parse error on any other
+  standard. `#library-ref standard=tig version=1-0 substandard=send` binds the leg's own product
+  `standards/tig/1-0/send` through the leg family's binding (the SDTM and SEND legs as SDTM, the
+  CDASH leg as CDASH, the ADaM leg as ADaM with the companion the `TIG-ADAM` package declares), the
+  leg's CT roots, and the rule from the leg's package `rules-<family>-tig-<leg>-1-0` — exactly as a
+  validation run of that leg's package. A scenario that also gives `#run-product tig/1-0/<leg>`
+  must name the same leg (parse error otherwise). `product=` extends the ADaM leg only.
 - **An ADaM ref runs with the companion SDTM product its package declares** — exactly as a
   validation run does (`PLAN-corej-engine-followups-0e` D11). The corpus hands the runner its
   packaging (`rules-src/package-standards.json`, `companionByVersion`: ADaMIG 1-3 → SDTMIG 3-4,
@@ -1158,7 +1165,8 @@ Grammar (may span several `#library-ref` lines; `ct=` and `product=` repeat and 
   primary product itself, the same key twice. ⚠ Declaring an occurrence product
   (`adam-adae-1-0`) turns the inference of the IG generation's OCCDS product off, exactly as in
   production: under it a dataset that is not SubClass ADVERSE EVENT has no occurrence structure.
-- `useCase` / `defineVersion` are **not** accepted — neither is a Library input.
+- `useCase` / `defineVersion` are **not** `#library-ref` keys — neither is a Library input. The run's
+  use case has its own directive, `#use-case <CODE>` (works with `#library` too).
 - **Mutually exclusive** with `#library` / `#library-include` (mixing is a parse
   error).
 - The study side is empty, so the verdict is judged against the real Library

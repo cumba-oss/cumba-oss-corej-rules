@@ -22,6 +22,7 @@ import net.cumba.corej.authoring.AuthoredRuleAssembler;
 import net.cumba.corej.authoring.AuthoredRuleAssembler.StandardVersion;
 import net.cumba.corej.authoring.PackageStandardsMap;
 import net.cumba.corej.authoring.RuleFamily;
+import net.cumba.corej.authoring.TigLegPackages;
 import net.cumba.corej.core.RulePackageManifest;
 import org.jspecify.annotations.Nullable;
 
@@ -197,16 +198,23 @@ public final class RuleStorageAssembler
             for (AuthoredRuleAssembler.IncompleteStandard bad : AuthoredRuleAssembler
                     .incompleteStandards(entry.getValue()))
             {
+                // PLAN-engine-tig-standard-runs TX-D7 / TX-G6: a complete TIG entry is incomplete
+                // only for its leg — the Substandard decides its package (TIG-<LEG>)
+                boolean leglessTig = TigLegPackages.isTig(bad.name()) && bad.version() != null;
                 problems.add(entry.getKey() + ": Standards[" + bad.authority() + "].Standards["
                         + bad.entry() + "] has Name " + quoted(bad.name()) + " and Version "
-                        + quoted(bad.version()));
+                        + quoted(bad.version())
+                        + (leglessTig
+                                ? " but no TIG leg in its Substandard (SDTM, SEND, CDASH or"
+                                        + " ADaM)"
+                                : ""));
             }
         }
         if (!problems.isEmpty())
         {
-            throw new IllegalStateException("a Standards entry needs both Name and Version — it"
-                    + " names no package otherwise and the rule would silently leave it: "
-                    + String.join("; ", problems));
+            throw new IllegalStateException("a Standards entry needs both Name and Version, and a"
+                    + " TIG entry its leg in Substandard — it names no package otherwise and the"
+                    + " rule would silently leave it: " + String.join("; ", problems));
         }
         return loaded;
     }

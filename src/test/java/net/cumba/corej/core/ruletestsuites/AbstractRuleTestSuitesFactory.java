@@ -459,7 +459,7 @@ abstract class AbstractRuleTestSuitesFactory
         if (ScenarioOutcomeDump.enabled())
         {
             // Recorded before the gate judges it, so a rejected expectation still shows the axis.
-            aDump.scope(ScenarioScopeGate.describeScopeMismatch(rule, primary));
+            aDump.scope(ScenarioScopeGate.describeScopeMismatch(rule, s.getUseCase(), primary));
         }
         ScenarioEvaluation evaluation = ScenarioRunner.evaluate(rule, s, primary, aFile,
                 environment(), NULL_GUARD);
@@ -647,7 +647,11 @@ abstract class AbstractRuleTestSuitesFactory
         String key = ScenarioRuleSelector.packageKey(aScenario, holding);
         Map<String, Rule> pkg = key == null ? null : packages.get(key);
         String refusal = ReportedAbsentCoverage.refusal(aScenario,
-                pkg == null ? Set.of() : ReportedAbsentCoverage.reportedDatasets(pkg.values()),
+                // PLAN-engine-tig-standard-runs X-43: restricted to the scenario's #use-case, as
+                // LibraryValidator restricts a run's coverage to its use case
+                pkg == null ? Set.of()
+                        : ReportedAbsentCoverage.reportedDatasets(pkg.values(),
+                                aScenario.getUseCase()),
                 ReportedAbsentCoverage.packageLabel(family(), key));
         if (refusal != null)
         {

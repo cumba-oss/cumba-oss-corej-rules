@@ -767,6 +767,13 @@ final class CompositeMetadataProvider implements MetadataProvider
         return firstNonNull(MetadataProvider::getDefineVersion, mock, stored);
     }
 
+
+    @Override
+    public @Nullable String getVersion()
+    {
+        return firstNonNull(MetadataProvider::getVersion, mock, stored);
+    }
+
     // ---- helpers ----
 
     private interface Fn<T>

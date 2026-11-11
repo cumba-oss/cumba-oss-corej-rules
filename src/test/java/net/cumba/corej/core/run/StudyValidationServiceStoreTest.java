@@ -158,8 +158,9 @@ class StudyValidationServiceStoreTest
             StudyValidationParams aParams, StudyValidationService.StandardKind aKind,
             List<String> aProducts, RunStandard aRunStandard)
     {
+        // no TIG run here: no leg (PLAN-engine-tig-standard-runs P2 threads the run's TIG leg)
         return StudyValidationService.tryStoreProvider(aParams, aKind, aProducts, aRunStandard,
-                CtSelection.resolve(aParams.controlledTerminologyPackages(), List.of()));
+                null, CtSelection.resolve(aParams.controlledTerminologyPackages(), List.of()));
     }
 
 }
