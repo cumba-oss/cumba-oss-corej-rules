@@ -216,6 +216,10 @@ class BatchARulesTest
         var badStatus = results.get("DEFINE-XML-0264").findings().get(0);
         assertTrue(badStatus.getMessage().contains("Standard Status [Bogus]"),
                 badStatus.getMessage());
+        // The codelist by its submission value, the C-code beside it
+        // (PLAN-feature-codelist-names-not-ccodes CN-C6).
+        assertTrue(badStatus.getMessage().contains("Standard Status codelist STDSTAT (C172332)"),
+                badStatus.getMessage());
         assertTrue(badStatus.getXpath().contains("Standard[@OID='STD.1']"), badStatus.getXpath());
         var badDefineVersion = results.get("DEFINE-XML-0028").findings().get(0);
         assertTrue(badDefineVersion.getMessage().contains("def:DefineVersion[3.0.0]"),

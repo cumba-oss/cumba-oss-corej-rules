@@ -267,6 +267,10 @@ class BatchD1RulesTest
                 noOrigin.getXpath());
         var badOriginType = results.get("DEFINE-XML-0160").findings().get(0);
         assertTrue(badOriginType.getMessage().contains("[Recorded]"), badOriginType.getMessage());
+        // The codelist by its submission value, the C-code beside it
+        // (PLAN-feature-codelist-names-not-ccodes CN-C6).
+        assertTrue(badOriginType.getMessage().contains("Origin Type codelist ORIGINT (C170449)"),
+                badOriginType.getMessage());
         var badSource = results.get("DEFINE-XML-0161").findings().get(0);
         assertTrue(badSource.getMessage().contains("[CRO]"), badSource.getMessage());
         var notAcrf = results.get("DEFINE-XML-0159-B").findings().get(0);
