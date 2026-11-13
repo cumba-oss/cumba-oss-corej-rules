@@ -166,7 +166,8 @@ class JoinKeyDeclarationLintTest
     // entry of the unit's new and rewritten COREJ-SDTM rules, declaring its keys (the violation
     // list stayed empty); re-derived from the run.
     // 454 -> 455 (meta PLAN-corej-coverage-four-families U8, unit A1, 2026-11-13): the keyed entry
-    // of the unit's widened COREJ-ADAM rules, declaring its keys (the violation list stayed empty);
+    // of the unit's new rule COREJ-ADAM-1182 (ADSL on USUBJID), declaring its keys (the violation
+    // list stayed empty);
     // re-derived from the run.
     // 455 -> 469 (meta PLAN-corej-coverage-four-families U8, unit A2b, 2026-11-13): the keyed
     // entries of the unit's new COREJ-ADAM rules, each declaring its keys (the violation list

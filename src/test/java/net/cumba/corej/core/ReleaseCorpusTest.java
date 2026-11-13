@@ -93,7 +93,7 @@ class ReleaseCorpusTest
     // 16 -> 18, meta PLAN-corej-coverage-four-families U8 unit SDTM (COV-D9 / COV-D10, policy): +
     // SDTMIG 3.1.2 / 3.1.3, one package each.
     // 18 -> 20, meta PLAN-corej-coverage-four-families U8 unit C1a (COV-D9 / COV-D10, policy): +
-    // CDASHIG 2.0 / 1.1.1 (the unit's frozen forms already carry 23 CDASHIG 1.1.1 legs, so C1b's
+    // CDASHIG 2.0 / 1.1.1 (the unit's frozen forms already carry CDASHIG 1.1.1 legs, so C1b's
     // package arrives here too), one package each.
     private static final int MIN_COREJ_PACKAGES = 20;
 
