@@ -32,16 +32,17 @@ import org.junit.jupiter.api.Test;
  *
  * <ol>
  * <li><b>The placement roster</b> — for every special-purpose dataset (the class gate's population:
- * DM, CO, SE, SV, SM where the version has it, SJ in SENDIG-DART / -AR) of every stored SDTMIG and
- * SENDIG version, the reference for a dataset carrying its model order plus every Findings-walk
- * variable, so every placement is exercised. Pinned as an <b>exact</b> roster in
- * {@code permitted-column-order-roster.tsv}, produced by an independent model of the plan's §2.3
- * (not by the engine): a disagreement is a defect in one of the two, never a rebaseline. Regenerate
- * it in the internal corpus with {@code scripts/gen-permitted-order-roster.sh}
- * ({@code PermittedOrderStoreProbe} dumps the provider's inputs,
- * {@code scripts/permitted-order-oracle.py} places them) and review the diff; the OSS twin receives
- * the file, never the tooling. ⚠ The model is a second implementation of the SAME reading of §2.3,
- * fed from the SAME provider seams: it catches coding errors, not a misread plan, IG or store.</li>
+ * DM, CO, SE, SV, SM where the version has it, SJ in SENDIG-DART / -AR, APDM in SDTMIG 3.2 – 3.4)
+ * of every stored SDTMIG and SENDIG version, the reference for a dataset carrying its model order
+ * plus every Findings-walk variable, so every placement is exercised. Pinned as an <b>exact</b>
+ * roster in {@code permitted-column-order-roster.tsv}, produced by an independent model of the
+ * plan's §2.3 (not by the engine): a disagreement is a defect in one of the two, never a
+ * rebaseline. Regenerate it in the internal corpus with
+ * {@code scripts/gen-permitted-order-roster.sh} ({@code PermittedOrderStoreProbe} dumps the
+ * provider's inputs, {@code scripts/permitted-order-oracle.py} places them) and review the diff;
+ * the OSS twin receives the file, never the tooling. ⚠ The model is a second implementation of the
+ * SAME reading of §2.3, fed from the SAME provider seams: it catches coding errors, not a misread
+ * plan, IG or store.</li>
  * <li><b>CO, pinned by hand</b> — its model order is not in role order (M1).</li>
  * <li><b>The gate arm</b> (P5) — every other dataset of every version answers its model order
  * unchanged, whatever columns it carries: the class gate alone keeps the Findings role tables off
@@ -65,9 +66,11 @@ class PermittedColumnOrderStoreTest
     /**
      * The class gate's population BY NAME, per stored version (owner N3 (a), phase 0 step 0.5): the
      * special-purpose datasets — SM only from SDTMIG 3.3, SJ only in SENDIG-DART / -AR (SDTMIG 3.3
-     * defines an SJ that is not special-purpose). The gate arm asserts the product class agrees
-     * with this list for every dataset and skips exactly these, so a dataset moving in or out of
-     * the class reds here rather than silently changing which datasets the arm covers.
+     * defines an SJ that is not special-purpose), APDM in SDTMIG 3.2 – 3.4 (SDTMIG-AP 1.0 §3.3.1
+     * puts it among the Associated Persons special-purpose domains; the base-IG view composes it
+     * into those runs). The gate arm asserts the product class agrees with this list for every
+     * dataset and skips exactly these, so a dataset moving in or out of the class reds here rather
+     * than silently changing which datasets the arm covers.
      */
     private static java.util.Set<String> gatePopulation(String aPackage)
     {
@@ -75,6 +78,11 @@ class PermittedColumnOrderStoreTest
         if ("sdtmig 3-3".equals(aPackage) || "sdtmig 3-4".equals(aPackage))
         {
             base.add("SM");
+        }
+        if ("sdtmig 3-2".equals(aPackage) || "sdtmig 3-3".equals(aPackage)
+                || "sdtmig 3-4".equals(aPackage))
+        {
+            base.add("APDM");
         }
         if ("sendig dart-1-1".equals(aPackage) || "sendig ar-1-0".equals(aPackage))
         {
@@ -193,7 +201,7 @@ class PermittedColumnOrderStoreTest
                 assertEquals(e.getValue(), actual.get(pkg).get(e.getKey()), pkg + " " + e.getKey());
             }
         }
-        assertEquals(48, expected.values().stream().mapToInt(Map::size).sum(),
+        assertEquals(51, expected.values().stream().mapToInt(Map::size).sum(),
                 "the roster's population");
     }
 

@@ -43,7 +43,9 @@ class BaseIgViewStoreTest
     /**
      * The P0d census, per shipped package (with the view): the model datasets the run's IG lacks
      * whose class walk returns no row — unplaced, or placed in a special-purpose / trial-design /
-     * relationship class with nothing to walk.
+     * relationship class with nothing to walk. An SDTMIG 3.2 / 3.3 / 3.4 run's composed IG defines
+     * {@code APRELSUB} (SDTMIG-AP 1.0 §4.1.1, read through the base-IG view), so no SDTMIG row
+     * lists it; a SENDIG run reads no SDTMIG-AP, so its {@code APRELSUB} stays model-only.
      */
     private static final Map<String, Set<String>> MODEL_ONLY = modelOnly();
 
@@ -52,10 +54,9 @@ class BaseIgViewStoreTest
         Map<String, Set<String>> m = new LinkedHashMap<>();
         m.put("sdtmig 3-1-2", Set.of());
         m.put("sdtmig 3-1-3", Set.of("TX", "POOLDEF"));
-        m.put("sdtmig 3-2", Set.of("TX", "POOLDEF", "RELSUB", "APRELSUB"));
-        m.put("sdtmig 3-3", Set.of("SJ", "TX", "TT", "TP", "POOLDEF", "DR", "DI", "APRELSUB"));
-        m.put("sdtmig 3-4",
-                Set.of("SJ", "TX", "TT", "TP", "AC", "DI", "POOLDEF", "DR", "APRELSUB"));
+        m.put("sdtmig 3-2", Set.of("TX", "POOLDEF", "RELSUB"));
+        m.put("sdtmig 3-3", Set.of("SJ", "TX", "TT", "TP", "POOLDEF", "DR", "DI"));
+        m.put("sdtmig 3-4", Set.of("SJ", "TX", "TT", "TP", "AC", "DI", "POOLDEF", "DR"));
         m.put("sendig 3-0", Set.of("SV", "TV", "TI"));
         Set<String> send15 = Set.of("SV", "SM", "TV", "TI", "TD", "TM", "RELSUB", "APRELSUB");
         m.put("sendig 3-1", send15);
@@ -274,8 +275,8 @@ class BaseIgViewStoreTest
                 List<String> columns = ds.variables().stream().map(StoredVariable::name).toList();
                 IDataTable t = table(ds.name(), columns);
                 // The dataset's walk answers nothing, else the arm is not what answers it —
-                // except an AP-- model dataset (APRELSUB), whose walk is its stripped parent's
-                // (RELSUB) and which the arm reaches by its own name.
+                // except an AP-- model dataset (APRELSUB of a SENDIG run), whose walk is its
+                // stripped parent's (RELSUB) and which the arm reaches by its own name.
                 if (!ds.name().startsWith("AP")
                         && !provider.getStandardVariablesDetailed(t, NO_RESOLVER).isEmpty())
                 {
@@ -285,8 +286,9 @@ class BaseIgViewStoreTest
                 for (StoredVariable v : ds.variables())
                 {
                     // Tiers 1-3 are asked first and win where they answer: an AP-- dataset whose
-                    // stripped parent the IG defines (APRELSUB -> RELSUB at SDTMIG 3.3 / 3.4)
-                    // reads the parent's IG row through the AP shim; the arm answers the rest.
+                    // stripped parent the IG defines would read the parent's IG row through the
+                    // AP shim. None is left in the census: SDTMIG 3.3 / 3.4 define RELSUB, but
+                    // their composed IG defines APRELSUB itself (SDTMIG-AP 1.0 §4.1.1).
                     Map<String, String> tiers = provider.getVariableMetadata(ds.name(), v.name());
                     Map<String, String> expected = tiers.isEmpty() ? served(v) : tiers;
                     assertEquals(expected, read(provider, t, v.name()),
@@ -302,13 +304,12 @@ class BaseIgViewStoreTest
         Map<String, Set<String>> expected = new TreeMap<>();
         MODEL_ONLY.forEach((k, v) -> expected.put(k, new TreeSet<>(v)));
         assertEquals(expected, measured, "the P0d census");
-        // SDTMIG 3.1.3 11, 3.2 22, 3.3 55, 3.4 67; SENDIG 3.0 28, 3.1 / 3.1.1 / GeneTox / DART 1.1
-        // /
-        // DART 1.2 62 each, AR 1.0 107.
-        assertEquals(600, reads, "model reads");
+        // SDTMIG 3.1.3 11, 3.2 17, 3.3 50, 3.4 62; SENDIG 3.0 28, 3.1 / 3.1.1 / GeneTox /
+        // DART 1.1 / DART 1.2 62 each, AR 1.0 107.
+        assertEquals(585, reads, "model reads");
         System.out.println("[BaseIgViewStoreTest] model-arm reads " + armReads + " of " + reads);
-        // The 10 others: APRELSUB at SDTMIG 3.3 / 3.4, all five columns via the AP shim.
-        assertEquals(590, armReads, "model-arm reads");
+        // Every read is the arm's: no census dataset reads an IG row through the AP shim.
+        assertEquals(585, armReads, "model-arm reads");
     }
 
 
