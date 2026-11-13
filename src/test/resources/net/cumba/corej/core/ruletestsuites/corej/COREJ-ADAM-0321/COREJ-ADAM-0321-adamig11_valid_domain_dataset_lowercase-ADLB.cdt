@@ -1,0 +1,36 @@
+#!RuleTest
+#test COREJ-ADAM-0321 expect=noViolation domain=ADLB
+# FIX-A1 2026-11-12 (meta PLAN-corej-coverage-four-families A1 fix pass): ADaMIG 1.1 leg of COREJ-ADAM-0321-valid_domain_dataset_lowercase-ADLB.cdt (RV-A1-b M4 re-derivation); pin = the source's pin, derived before any run: the 1.1 Check is the source Check and the ADaMIG 1.1 Ground item states the same obligation
+#library-ref standard=adamig version=1-1
+# LB loaded; lower case compared upper; an ADaM dataset name; an empty SRCDOM is not judged.
+dataset ADLB
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL type=Num
+col SRCDOM type=Char
+col SRCVAR type=Char
+col SRCSEQ type=Num
+---
+S1 | S1-001 | ALT | 10 | LB | LBSTRESN | 1
+S1 | S1-001 | ALT | 11 | lb | LBSTRESN | 1
+S1 | S1-001 | ALT | 12 | ADLB | AVAL | 
+S1 | S1-001 | ALT | 13 |  |  | 
+---
+dataset LB
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col LBSEQ type=Num
+col LBTESTCD type=Char
+col LBSTRESN type=Num
+---
+S1 | LB | S1-001 | 1 | ALT | 10
+---
+dataset DM
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+---
+S1 | DM | S1-001
+---

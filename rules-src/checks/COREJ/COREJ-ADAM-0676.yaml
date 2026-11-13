@@ -3,9 +3,9 @@
 Core:
   Id: "COREJ-ADAM-0676"
   Status: "Published"
-  Version: "1"
-Description: "Raise an error when AESEVN is populated with a value other than 1, 2\
-  \ or 3."
+  Version: "2"
+Description: "Raise an error when AESEVN or MHSEVN is populated with a value other\
+  \ than 1, 2 or 3."
 Executability: "Fully Executable"
 Scope:
   Data_Structures:
@@ -13,18 +13,21 @@ Scope:
     - "OCCURRENCE DATA STRUCTURE"
 Requirements:
   Variables:
-    All:
-    - "AESEVN:N"
+    Any:
+    - "AESEVN"
+    - "MHSEVN"
 Check:
   expression: >-
-    not empty(AESEVN) and AESEVN not in [1, 2, 3]
+    upper(varname()) in ["AESEVN", "MHSEVN"] and var_type() == "Num" and not empty(value()) and
+    value() not in [1, 2, 3]
 Outcome:
-  Message: "AESEVN holds a value other than 1, 2 or 3; AESEVN codes the severity/intensity\
-    \ to 1, 2 or 3, low intensity to the low value."
+  Message: "AESEVN or MHSEVN holds a value other than 1, 2 or 3; the numeric severity/intensity\
+    \ codes the severity to 1, 2 or 3, low intensity to the low value."
 Source:
   Class: "OCCURRENCE DATA STRUCTURE"
-  Variable_or_Item: "AESEVN"
-  Plain_Text: "A populated AESEVN must be 1, 2 or 3."
+  Variable_or_Item: "AESEVN, MHSEVN"
+  Plain_Text: "A populated AESEVN, or its medical-history spelling MHSEVN, must be\
+    \ 1, 2 or 3."
   Severity: "Error"
   Rationale: "The numeric severity is what severity tables sort and model by; a fourth\
     \ code has no defined meaning on the three-level scale."
@@ -32,12 +35,20 @@ Standards:
 - Organization: "COREJ"
   Standards:
   - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0676"
+        Version: "2"
+      Version: "1.0"
+  - Name: "ADaMIG"
     Version: "1.2"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-ADAM-0676"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "ADaMIG"
     Version: "1.3"
@@ -45,5 +56,5 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-ADAM-0676"
-        Version: "1"
+        Version: "2"
       Version: "1.0"

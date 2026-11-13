@@ -1,0 +1,27 @@
+#!RuleTest
+#test COREJ-ADAM-1182 expect=violation domain=ADLB
+# FIX-A1 2026-11-12 (meta PLAN-corej-coverage-four-families A1 fix pass): pin derived from the Check and the ADaMIG 1.0 Ground before any run
+#library-ref standard=adamig version=1-0
+# The pair the 1.0 sentence names: S1-002 is PPROTFL=N in ADSL, two of its records are PPROTRFL=Y.
+#expectViolationCount 2
+dataset ADLB
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL type=Num
+col PPROTRFL type=Char
+---
+S1 | S1-001 | ALT | 1 | Y
+S1 | S1-002 | ALT | 2 | Y
+S1 | S1-002 | ALT | 3 | Y
+---
+dataset ADSL
+col STUDYID type=Char
+col USUBJID type=Char
+col ITTFL type=Char
+col PPROTFL type=Char
+col COMPLFL type=Char
+---
+S1 | S1-001 | Y | Y | Y
+S1 | S1-002 | Y | N | Y
+---

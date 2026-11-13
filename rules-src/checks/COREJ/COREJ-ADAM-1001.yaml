@@ -1,0 +1,45 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-1001"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when PARAMCD is populated and its value is longer than\
+  \ 8 characters, does not start with a letter, or contains a character other than\
+  \ a letter or a digit."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "PARAMCD:C"
+Check:
+  expression: >-
+    not empty(PARAMCD) and PARAMCD !~ /^[A-Za-z][A-Za-z0-9]{0,7}$/
+Outcome:
+  Message: "This PARAMCD value does not follow the SAS 5 variable naming conventions;\
+    \ PARAMCD should be 8 characters or less, start with a letter and contain only\
+    \ letters and digits."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "PARAMCD"
+  Plain_Text: "A populated PARAMCD should be at most 8 characters, start with a letter,\
+    \ and contain only letters and digits."
+  Severity: "Warning"
+  Rationale: "ADaMIG 1.0 bounds the values of PARAMCD by its own parenthesised summary\
+    \ of the SAS 5 conventions, at should."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1001"
+        Version: "1"
+      Version: "1.0"

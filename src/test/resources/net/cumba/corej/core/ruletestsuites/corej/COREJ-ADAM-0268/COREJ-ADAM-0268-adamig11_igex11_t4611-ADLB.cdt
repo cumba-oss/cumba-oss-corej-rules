@@ -1,0 +1,40 @@
+#!RuleTest
+#test COREJ-ADAM-0268 expect=noViolation domain=ADLB
+# FIX-A1 2026-11-12 (meta PLAN-corej-coverage-four-families A1 fix pass): built from the ADaMIG 1.1 example itself (U3 walk)
+#library-ref standard=adamig version=1-1
+# ADaMIG 1.1 §4.6.1 Example 1, Table 4.6.1.1 (p. 87:4-15), rows 1-10 as printed: subject 1002 is PPROTFL=N and none of its rows is
+# PPROTRFL=Y. Synthetic: STUDYID; ADSL built from the table's ITTFL / PPROTFL per subject, COMPLFL=Y (not in the example).
+dataset ADLB
+col STUDYID type=Char
+col USUBJID type=Char
+col ITTFL type=Char
+col PPROTFL type=Char
+col VISIT type=Char
+col AVISIT type=Char
+col PARAMCD type=Char
+col AVAL type=Num
+col ANL01FL type=Char
+col PPROTRFL type=Char
+---
+STUDY1 | 1001 | Y | Y | Week 0 | Week 0 | TEST1 | 500 | Y | Y
+STUDY1 | 1001 | Y | Y | Week 1 | Week 1 | TEST1 | 400 | Y | Y
+STUDY1 | 1001 | Y | Y | Week 2 | Week 2 | TEST1 | 600 | Y | Y
+STUDY1 | 1002 | Y | N | Week 0 | Week 0 | TEST1 | 500 | Y |
+STUDY1 | 1002 | Y | N | Week 2 | Week 1 | TEST1 | 48 | Y |
+STUDY1 | 1002 | Y | N | Week 2 | Week 2 | TEST1 | 46 | Y |
+STUDY1 | 1003 | Y | Y | Week 0 | Week 0 | TEST1 | 999 | Y | Y
+STUDY1 | 1003 | Y | Y | Week 1 | Week 1 | TEST1 | 999 |  | Y
+STUDY1 | 1003 | Y | Y | Retest | Week 1 | TEST1 | 49 | Y |
+STUDY1 | 1003 | Y | Y | Week 2 | Week 2 | TEST1 | 499 | Y |
+---
+dataset ADSL
+col STUDYID type=Char
+col USUBJID type=Char
+col ITTFL type=Char
+col PPROTFL type=Char
+col COMPLFL type=Char
+---
+STUDY1 | 1001 | Y | Y | Y
+STUDY1 | 1002 | Y | N | Y
+STUDY1 | 1003 | Y | Y | Y
+---

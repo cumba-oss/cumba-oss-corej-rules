@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-ADAM-0859 expect=violation domain=ADSL
+# A1 2026-11-12 (meta PLAN-corej-coverage-four-families): ADaMIG 1.1 leg of COREJ-ADAM-0859-adamig12_invalid_split_duration-ADSL.cdt; pin = the source's pin, derived before any run: the 1.1 Check is the source Check and the ADaMIG 1.1 Ground item states the same obligation
+#note "ADaMIG 1.2: row 2 stores a duration split into parts (TRTDURD 10 with TRTDURY 2) -> one finding; row 1 (TRTDURY 1) and row 4 (365 days, 2 years, on the bound 365 x (2 - 1)) are silent; row 3 states the whole duration in each unit"
+#library-ref standard=adamig version=1-1
+#expectViolationCount 1
+#expectViolationAt row=2
+#define standard=adamig version=1-1
+dataset ADSL structure=ADSL
+col STUDYID type=Char
+col USUBJID type=Char
+col TRTSDT type=Num
+col TRTEDT type=Num
+col TRTDURD type=Num
+col TRTDURM type=Num
+col TRTDURY type=Num
+---
+S1 | S1-001 | 21915 | 22371 | 10 | 3 | 1
+S1 | S1-002 | 21915 | 22655 | 10 |  | 2
+S1 | S1-003 | 21915 | 22371 | 457 | 15 | 1.25
+S1 | S1-004 | 21915 | 22280 | 365 | 12 | 2
+---

@@ -1,0 +1,26 @@
+#!RuleTest
+#test COREJ-ADAM-0185 expect=skipped domain=ADTTE
+#note "IG-example stamp: scenarios/igex-bases/ADTTE-1.3-ex3a.body (sha256 b4aad5ac22b7) — tools/stamp-igex.py; edit the base, not this file"
+# override (ADTTE-1.3.overrides.tsv): the example prints none, or not all, of what this rule needs (Requirements.Variables.All variable ASPER:N not present in dataset): the rule does not run on this base. Vacuous here, not a defect; its firing and silent hand cases carry it (FIX-A2b IG-example walk, 2026-11-13).
+#expect-skip-reason "Requirements.Variables.All variable ASPER:N not present in dataset"
+# ADaM-TTE 1.0 §7.1 (Example 3: PFS), Table 7.1.1, p. 18; stamped at ADaMIG 1.3 (the document's bound versions, COV-D18). Built by FIX-A2b 2026-11-13 from the PyMuPDF word positions of the printed table, every printed cell located in the text layer (48/48).
+# All 8 printed columns and 6 rows kept in printed order; the Row column dropped; *DT written ISO (date9 converted), *DTM written ISO datetime, *TM HH:MM written as a time; cells wrapped at a hyphen re-joined; a printed SAS missing `.` in a numeric column written empty.
+#library-ref standard=adamig version=1-3
+#runLevel Info
+dataset ADTTE structure=BDS subclass=TTE
+col USUBJID type=Char
+col PARAM type=Char
+col PARAMCD type=Char
+col AVAL type=Num
+col STARTDT type=Date
+col ADT type=Date
+col CNSR type=Num
+col EVNTDESC type=Char
+---
+1001-0001 | Progression Free Survival (days) | PFS | 15 | 2007-01-01 | 2007-01-15 | 0 | DOCUMENTED PROGRESSION
+1001-0002 | Progression Free Survival (days) | PFS | 168 | 2007-01-01 | 2007-06-17 | 1 | COMPLETED STUDY. CENSORED AT TIME OF LAST ASSESSMENT.
+1001-0003 | Progression Free Survival (days) | PFS | 120 | 2007-01-01 | 2007-04-30 | 3 | NEW ANTI-CANCER THERAPY. CENSORED AT TIME OF LAST ASSESSMENT.
+1001-0004 | Progression Free Survival (days) | PFS | 28 | 2007-01-01 | 2007-01-28 | 2 | EARLY DISCONTINUATION. CENSORED AT TIME OF LAST ASSESSMENT.
+1001-1005 | Progression Free Survival (days) | PFS | 30 | 2007-01-01 | 2007-01-30 | 0 | DEATH
+1001-1006 | Progression Free Survival (days) | PFS | 1 | 2007-01-01 | 2007-01-01 | 4 | NO BASELINE ASSESSMENT. CENSORED AT TIME OF RANDOMIZATION.
+---

@@ -1,0 +1,48 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-1002"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when, within a BDS dataset and considering only records\
+  \ on which both are populated, a value of PARCATy occurs with more than one value\
+  \ of PARCATyN or a value of PARCATyN with more than one value of PARCATy."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+Check:
+  expression: >-
+    var_exists("PARCATy") and var_exists("PARCATyN") and not is_unique_relationship(PARCATy,
+    keys=[PARCATyN]) or var_exists("PARCATy") and var_exists("PARCAyN") and not
+    is_unique_relationship(PARCATy, keys=[PARCAyN]) or var_exists("PARCAy") and
+    var_exists("PARCAyN") and not is_unique_relationship(PARCAy, keys=[PARCAyN])
+Outcome:
+  Message: "PARCATy and PARCATyN are not one-to-one: this record's PARCATy or PARCATyN\
+    \ value is paired with more than one value of the other within the dataset; PARCATy\
+    \ and PARCATyN should correspond one-to-one."
+wildcards:
+  "y":
+    min: 1
+    max: 9
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Variable_or_Item: "PARCATy, PARCATyN"
+  Plain_Text: "Within a BDS dataset, over the records on which both are populated,\
+    \ PARCATy and PARCATyN should be one-to-one."
+  Severity: "Warning"
+  Rationale: "ADaMIG 1.0 states the pairing of the parameter category and its code\
+    \ at should; the code then means one thing across the dataset."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1002"
+        Version: "1"
+      Version: "1.0"

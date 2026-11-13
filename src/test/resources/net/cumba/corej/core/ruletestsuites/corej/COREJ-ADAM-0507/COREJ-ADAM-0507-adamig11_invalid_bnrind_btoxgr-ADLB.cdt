@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-ADAM-0507 expect=violation domain=ADLB
+# FIX-A1 2026-11-12 (meta PLAN-corej-coverage-four-families A1 fix pass): pin derived from the Check and the ADaMIG 1.1 Ground before any run
+#library-ref standard=adamig version=1-1
+# The branch the 1.1 Ground quotes (BTOXGR = ATOXGR of the baseline record): row 3 BTOXGR 2 vs baseline ATOXGR 0;
+# row 2 BNRIND LOW vs baseline ANRIND NORMAL. Only ADaMIG 1.1 variables. Two records.
+#expectViolationCount 2
+dataset ADLB
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL type=Num
+col ABLFL type=Char
+col ANRIND type=Char
+col BNRIND type=Char
+col ATOXGR type=Char
+col BTOXGR type=Char
+---
+S1 | S1-001 | ALT | 10 | Y | NORMAL | NORMAL | 0 | 0
+S1 | S1-001 | ALT | 50 |  | HIGH | LOW | 1 | 0
+S1 | S1-001 | ALT | 11 |  | NORMAL | NORMAL | 2 | 2
+---

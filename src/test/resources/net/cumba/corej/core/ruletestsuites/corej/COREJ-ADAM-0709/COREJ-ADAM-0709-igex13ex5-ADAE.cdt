@@ -1,0 +1,28 @@
+#!RuleTest
+#test COREJ-ADAM-0709 expect=skipped domain=ADAE
+#note "IG-example stamp: scenarios/igex-bases/ADAE-1.3-ex5.body (sha256 5c06c35546ed) — tools/stamp-igex.py; edit the base, not this file"
+# override (ADAE-1.3.overrides.tsv): the example prints none, or not all, of what this rule needs (Template did not match any columns in dataset): the rule does not run on this base. Vacuous here, not a defect; its firing and silent hand cases carry it (FIX-A2b IG-example walk, 2026-11-13).
+#expect-skip-reason "Template did not match any columns in dataset"
+# ADaMIG-OCCDS 1.1 §8.3 (Example 5: MedDRA secondary path), Table 8.3.1, p. 44; stamped at ADaMIG 1.3 (the document's bound versions, COV-D18). Built by FIX-A2b 2026-11-13 from the PyMuPDF word positions of the printed table, every printed cell located in the text layer (56/56).
+# All 9 printed columns and 7 rows kept in printed order; the Row column dropped; *DT written ISO (date9 converted), *DTM written ISO datetime, *TM HH:MM written as a time; cells wrapped at a hyphen re-joined; a printed SAS missing `.` in a numeric column written empty.
+#library-ref standard=adamig version=1-3
+#runLevel Info
+dataset ADAE structure=OCCDS
+col USUBJID type=Char
+col TRTA type=Char
+col AESEQ type=Num
+col AEDECOD type=Char
+col AEBODSYS type=Char
+col AESOC type=Char
+col ASOC type=Char
+col ANL01FL type=Char
+col ANL02FL type=Char
+---
+XYZ-1-001 | Drug X | 1 | Autoimmune thyroiditis | Endocrine disorders | Endocrine disorders | Endocrine disorders | Y | 
+XYZ-1-001 | Drug X | 2 | Dizziness | Cardiac disorders | Nervous system disorders | Cardiac disorders |  | Y
+XYZ-1-001 | Drug X | 2 | Dizziness | Cardiac disorders | Nervous system disorders | Nervous system disorders | Y | 
+XYZ-2-002 | Placebo | 1 | Dizziness | Vascular disorders | Nervous system disorders | Vascular disorders |  | Y
+XYZ-2-002 | Placebo | 1 | Dizziness | Vascular disorders | Nervous system disorders | Nervous system disorders | Y | 
+XYZ-3-003 | Drug X | 1 | Thyroid atrophy | Endocrine disorders | Endocrine disorders | Endocrine disorders | Y | 
+XYZ-4-004 | Placebo | 1 | Dizziness | Nervous system disorders | Nervous system disorders | Nervous system disorders | Y | 
+---

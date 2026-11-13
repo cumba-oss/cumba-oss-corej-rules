@@ -3,9 +3,9 @@
 Core:
   Id: "COREJ-ADAM-0689"
   Status: "Published"
-  Version: "1"
-Description: "Raise an error when an OCCDS dataset contains AERELN but does not contain\
-  \ AEREL."
+  Version: "2"
+Description: "Raise an error when an OCCDS dataset contains AERELN but not AEREL,\
+  \ or MHRELN but not MHREL."
 Executability: "Fully Executable"
 Scope:
   Data_Structures:
@@ -13,14 +13,16 @@ Scope:
     - "OCCURRENCE DATA STRUCTURE"
 Check:
   expression: >-
-    var_exists("AERELN") and not var_exists("AEREL")
+    var_exists("AERELN") and not var_exists("AEREL") or var_exists("MHRELN") and not
+    var_exists("MHREL")
 Outcome:
-  Message: "AERELN is present but AEREL is absent; AERELN, the numeric representation\
-    \ of AEREL, may be included only together with AEREL."
+  Message: "AERELN is present without AEREL, or MHRELN without MHREL; the numeric\
+    \ representation may be included only together with its character variable."
 Source:
   Class: "OCCURRENCE DATA STRUCTURE"
-  Variable_or_Item: "AERELN, AEREL"
-  Plain_Text: "An OCCDS dataset must not contain AERELN unless it also contains AEREL."
+  Variable_or_Item: "AERELN, AEREL, MHRELN, MHREL"
+  Plain_Text: "An OCCDS dataset must not contain AERELN unless it also contains AEREL,\
+    \ nor MHRELN (the medical-history spelling) unless it also contains MHREL."
   Severity: "Error"
   Rationale: "AERELN only re-expresses AEREL; without AEREL its values have nothing\
     \ to represent."
@@ -28,12 +30,20 @@ Standards:
 - Organization: "COREJ"
   Standards:
   - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0689"
+        Version: "2"
+      Version: "1.0"
+  - Name: "ADaMIG"
     Version: "1.2"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-ADAM-0689"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "ADaMIG"
     Version: "1.3"
@@ -41,5 +51,5 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-ADAM-0689"
-        Version: "1"
+        Version: "2"
       Version: "1.0"

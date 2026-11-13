@@ -215,7 +215,11 @@ class UnqualifiedJoinedReadLintTest
     // SDTM 778 -> 889 (meta PLAN-corej-coverage-four-families U8, unit S31, 2026-11-13): the joined
     // (rule, package) pairs of the unit's SDTMIG 3.1.2 / 3.1.3 legs and new rules, each reading no
     // bare joined column (the violation list stayed empty); re-derived from the run.
-    private static final Map<String, Integer> EXPECTED_REACH = Map.of("ADaM", 251, "SDTM", 889,
+    // ADaM 251 -> 262 (meta PLAN-corej-coverage-four-families U8, unit A1, 2026-11-13): the joined
+    // (rule, package) pairs of the unit's ADaMIG 1.0 / 1.1 legs and new rules, each reading no bare
+    // joined column (the violation list stayed empty; candidates unchanged); re-derived from the
+    // run.
+    private static final Map<String, Integer> EXPECTED_REACH = Map.of("ADaM", 262, "SDTM", 889,
             "SEND", 355);
 
     // SEND 6 -> 9 -> 6 on 2026-09-30 (PLAN-rprfdy-offset-tp-join). Phase 4 gave CDISC-SEND-0401/
@@ -287,9 +291,12 @@ class UnqualifiedJoinedReadLintTest
 
     // + three COREJ rows, landing 2026-10-25: COREJ-ADAM-0005 / 0013 / 0070 carry the AD0591 shape
     // (an `&VAR&` Expansion over shared_variables with DM, `&VAR& != DM.&VAR&`), 2 packages each.
+    // COREJ-ADAM-0013 / 0070 2 -> 4 packages (meta PLAN-corej-coverage-four-families U8, unit A1,
+    // 2026-11-13): their ADaMIG 1.0 / 1.1 legs carry the same AD0591 capture shape; re-derived from
+    // the run.
     private static final Map<String, Integer> EXPECTED_CAPTURES = Map.of("CDISC-AD0591\t&VAR&", 2,
-            "CDISC-AD0898\t&DOM&SEQ", 4, "COREJ-ADAM-0005\t&VAR&", 2, "COREJ-ADAM-0013\t&VAR&", 2,
-            "COREJ-ADAM-0070\t&VAR&", 2);
+            "CDISC-AD0898\t&DOM&SEQ", 4, "COREJ-ADAM-0005\t&VAR&", 2, "COREJ-ADAM-0013\t&VAR&", 4,
+            "COREJ-ADAM-0070\t&VAR&", 4);
 
     // W4 of PLAN-merged-evaluation-table: the bare AESMIE reads (CG0043 x3, SD1143 x4) were
     // respelled AE.AESMIE (MQ1) and the carve-out that excluded them is gone; R-CHILD now counts

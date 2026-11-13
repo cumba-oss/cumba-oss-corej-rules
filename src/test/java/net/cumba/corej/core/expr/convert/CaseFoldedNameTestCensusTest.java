@@ -310,7 +310,9 @@ class CaseFoldedNameTestCensusTest
     // memberships of the unit's new and widened COREJ-SDTM rules; re-derived from the run.
     // 298 -> 299 (meta PLAN-corej-coverage-four-families U8, unit S31, 2026-11-13): the folded
     // membership of the unit's new rule; re-derived from the run.
-    private static final int EXPECTED_FOLDED_MEMBERSHIP_RULES = 299; // 64 -> 184, COREJ landing
+    // 299 -> 300 (meta PLAN-corej-coverage-four-families U8, unit A1, 2026-11-13): the folded
+    // membership of a rule of the unit; re-derived from the run.
+    private static final int EXPECTED_FOLDED_MEMBERSHIP_RULES = 300; // 64 -> 184, COREJ landing
                                                                      // 2026-10-25 (COREJ folds;
                                                                      // every literal in the fold's
                                                                      // case)
@@ -366,7 +368,9 @@ class CaseFoldedNameTestCensusTest
     // re-derived from the run.
     // 445 -> 446 (meta PLAN-corej-coverage-four-families U8, unit S31, 2026-11-13): its one site
     // (folded literals 323 + 446 = 769); re-derived from the run.
-    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 446; // 160 -> 296, COREJ landing
+    // 446 -> 447 (meta PLAN-corej-coverage-four-families U8, unit A1, 2026-11-13): its one site
+    // (folded literals 323 + 447 = 770); re-derived from the run.
+    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 447; // 160 -> 296, COREJ landing
                                                                      // 2026-10-25 (COREJ folds;
                                                                      // every literal in the fold's
                                                                      // case)

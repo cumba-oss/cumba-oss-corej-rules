@@ -133,7 +133,10 @@ class WildcardUniversalAbsenceLintTest
     // 184 -> 183 (PACK L rule round R, S3 (a), 2026-11-06): PMDA-AD0304 is completed as an
     // all-or-none populated test over SMQzzNAM / SMQzzCD / SMQzzSC and no longer carries a presence
     // template; re-derived from the run.
-    private static final int EXPECTED_PRESENCE_TEMPLATE_RULES = 183; // 140 -> 170, COREJ landing
+    // 183 -> 184 (meta PLAN-corej-coverage-four-families U8, unit A1, 2026-11-13): one new
+    // presence-template rule of the unit, with its positive anchor (the anchor assertion below
+    // stayed green); re-derived from the run.
+    private static final int EXPECTED_PRESENCE_TEMPLATE_RULES = 184; // 140 -> 170, COREJ landing
                                                                      // 2026-10-25: 30 COREJ
                                                                      // presence-template rules
 

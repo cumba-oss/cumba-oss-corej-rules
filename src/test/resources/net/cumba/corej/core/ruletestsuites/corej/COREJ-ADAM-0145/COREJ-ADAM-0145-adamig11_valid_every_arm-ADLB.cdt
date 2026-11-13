@@ -1,0 +1,33 @@
+#!RuleTest
+#test COREJ-ADAM-0145 expect=noViolation domain=ADLB
+# FIX-A1 2026-11-12 (meta PLAN-corej-coverage-four-families A1 fix pass): ADaMIG 1.1 leg of COREJ-ADAM-0145-valid_every_arm-ADLB.cdt (RV-A1-b M4 re-derivation); pin = the source's pin, derived before any run: the 1.1 Check is the source Check and the ADaMIG 1.1 Ground item states the same obligation
+#library-ref standard=adamig version=1-1
+# One row per arm: TRT01P, TRT02P, TRTSEQP, TR01PG1, TSEQPG1, ARM each matched alone; empty TRTP exempt.
+dataset ADLB
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL type=Num
+col TRTP type=Char
+---
+S1 | S1-001 | ALT | 0 | P1
+S1 | S1-001 | ALT | 1 | P2
+S1 | S1-001 | ALT | 2 | SEQ
+S1 | S1-001 | ALT | 3 | PG
+S1 | S1-001 | ALT | 4 | SPG
+S1 | S1-001 | ALT | 5 | ARM X
+S1 | S1-001 | ALT | 6 | 
+---
+dataset ADSL
+col STUDYID type=Char
+col USUBJID type=Char
+col TRT01P type=Char
+col TRT02P type=Char
+col TRTSEQP type=Char
+col TR01PG1 type=Char
+col TSEQPG1 type=Char
+col ARM type=Char
+---
+S1 | S1-001 | P1 | P2 | SEQ | PG | SPG | ARM X
+S1 | S1-002 | Drug C | P2 | SEQ | PG | SPG | ARM X
+---
