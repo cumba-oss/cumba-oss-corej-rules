@@ -1,0 +1,57 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4061"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when RPPLDY or PYRPDY is populated and RPHASE is empty\
+  \ or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PY"
+Requirements:
+  Variables:
+    Any:
+    - "RPPLDY"
+    - "PYRPDY"
+Check:
+  expression: >-
+    empty(RPHASE) and (not empty(RPPLDY) or not empty(PYRPDY))
+Outcome:
+  Message: "A repro phase day (RPPLDY or PYRPDY) is populated but RPHASE is empty;\
+    \ RPHASE is required when any repro phase timing variable is used."
+  Message_Folded: "RPHASE absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: A repro phase day (RPPLDY\
+    \ or PYRPDY) is populated but RPHASE is empty; RPHASE is required when any repro\
+    \ phase timing variable is used."
+Source:
+  Class: "Findings"
+  Domain: "PY"
+  Variable: "RPHASE"
+  Plain_Text: "Where RPPLDY or PYRPDY is populated, RPHASE must be populated."
+  Severity: "Error"
+  Rationale: "The repro phase timing variables of PY are RPPLDY and PYRPDY (the specification\
+    \ table); each is \"used in conjunction with RPHASE\". Roles: RPHASE the SUBJECT,\
+    \ read ungated (Message folded); RPPLDY and PYRPDY TRIGGERs (positive leaves;\
+    \ Variables.Any)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4061"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4061"
+        Version: "1"
+      Version: "1.0"

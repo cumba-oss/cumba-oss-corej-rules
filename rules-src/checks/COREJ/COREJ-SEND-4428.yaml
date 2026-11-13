@@ -1,0 +1,45 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4428"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when GVORRES is populated and GVSTRESC is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "GV"
+Requirements:
+  Variables:
+    All:
+    - "GVORRES"
+Check:
+  expression: >-
+    not empty(GVORRES) and empty(GVSTRESC)
+Outcome:
+  Message: "GVORRES holds a result but GVSTRESC is empty; GVSTRESC contains the result\
+    \ value for all findings, copied or derived from GVORRES."
+  Message_Folded: "GVSTRESC absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: GVORRES holds a result\
+    \ but GVSTRESC is empty; GVSTRESC contains the result value for all findings,\
+    \ copied or derived from GVORRES."
+Source:
+  Class: "Findings"
+  Domain: "GV"
+  Variable: "GVSTRESC"
+  Plain_Text: "Where GVORRES is populated, GVSTRESC must be populated."
+  Severity: "Error"
+  Rationale: "As LB COREJ-SEND-2168: an original result has a standard-format copy.\
+    \ GVSTRESC the SUBJECT (folded), GVORRES a gated TRIGGER (RV-E1B-c MED-1 (b))."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-GENETOX"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4428"
+        Version: "1"
+      Version: "1.0"

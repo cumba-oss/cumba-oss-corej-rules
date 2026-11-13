@@ -1,0 +1,64 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4025"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a subject's planned repro path code (RPATHCD) in\
+  \ DM does not occur in the TP dataset."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "RPATHCD"
+    All_Or_None:
+    - - "RPATHCD"
+      - "TP.RPATHCD"
+  Datasets:
+  - "TP"
+Match_Datasets:
+- Name: "TP"
+  Keys:
+  - "RPATHCD"
+  Join_Type: "left"
+Check:
+  expression: >-
+    not empty(RPATHCD) and not TP._matched_
+Outcome:
+  Message: "This RPATHCD of DM is not a repro path of TP; RPATHCD values in DM and\
+    \ TP must coincide."
+  Output_Variables:
+  - "USUBJID"
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "RPATHCD"
+  Plain_Text: "A populated RPATHCD of DM must be a repro path code of TP."
+  Severity: "Error"
+  Rationale: "The DM → TP direction of \"coincide\"; the TP → DM direction is COREJ-SEND-4026.\
+    \ Hosted here beside the DM ↔ TX entries (COREJ-SEND-0035, the file header). The\
+    \ join is declared; a matched subject is silent however many stage rows of its\
+    \ path it meets. Roles: RPATHCD the SUBJECT and KEY, gated (a positive leaf)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4025"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4025"
+        Version: "1"
+      Version: "1.0"

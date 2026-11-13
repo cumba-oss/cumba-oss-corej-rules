@@ -1,0 +1,45 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4409"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when GVREASEX is populated and GVEXCLFL is empty, absent\
+  \ or not 'Y'."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "GV"
+Requirements:
+  Variables:
+    All:
+    - "GVREASEX"
+Check:
+  expression: >-
+    not empty(GVREASEX) and (empty(GVEXCLFL) or GVEXCLFL != "Y")
+Outcome:
+  Message: "GVREASEX is populated but GVEXCLFL is not 'Y'; the reason for exclusion\
+    \ is used only when GVEXCLFL is Y."
+  Message_Folded: "GVEXCLFL absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: GVREASEX is populated\
+    \ but GVEXCLFL is not 'Y'; the reason for exclusion is used only when GVEXCLFL\
+    \ is Y."
+Source:
+  Class: "Findings"
+  Domain: "GV"
+  Variable: "GVREASEX, GVEXCLFL"
+  Plain_Text: "Where GVREASEX is populated, GVEXCLFL must be \"Y\"."
+  Severity: "Error"
+  Rationale: "As BW COREJ-SEND-0912."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-GENETOX"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4409"
+        Version: "1"
+      Version: "1.0"

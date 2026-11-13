@@ -1,0 +1,54 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4009"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a subject's SJSEQ values are not in the chronological\
+  \ order of SJSTDTC."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SJ"
+Requirements:
+  Variables:
+    All:
+    - "SJSEQ"
+    - "SJSTDTC"
+Check:
+  expression: >-
+    not is_sorted_by(SJSEQ, by=[asc(SJSTDTC)], within=USUBJID)
+Outcome:
+  Message: "SJSEQ is not in the chronological order of the stages for this subject;\
+    \ SJSEQ should be assigned to be consistent with the chronological order of the\
+    \ stages per subject."
+Source:
+  Class: "Special-Purpose"
+  Domain: "SJ"
+  Variable: "SJSEQ"
+  Plain_Text: "Within a subject, SJSEQ must increase with SJSTDTC."
+  Severity: "Warning"
+  Rationale: "Assumption 7: the SJSTDTC values give the chronological order; SJSEQ\
+    \ must follow it (\"more stringent than in most other domains\"). The whole unsorted\
+    \ subject is reported."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4009"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4009"
+        Version: "1"
+      Version: "1.0"

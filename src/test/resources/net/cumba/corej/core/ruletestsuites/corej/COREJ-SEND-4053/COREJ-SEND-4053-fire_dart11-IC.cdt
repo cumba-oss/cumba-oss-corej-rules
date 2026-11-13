@@ -1,0 +1,54 @@
+#!RuleTest
+#test COREJ-SEND-4053 expect=violation domain=IC
+#note "E1 tranche B: SENDIG-DART 1.1 · §5.1.2 · p. 13:59–60 (IC assumptions, 2a); PY PREGSTAT NOT PREGNANT for S1-1: both IC records reported"
+#library-ref standard=sendig version=dart-1-1
+#runLevel Info
+#expectViolationCount 2
+dataset IC
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col FETUSID type=Char
+col ICSEQ type=Num
+col ICTESTCD type=Char
+col ICTEST type=Char
+col ICORRES type=Char
+col ICSTRESC type=Char
+col ICIMPLBL type=Char
+col ICRESCAT type=Char
+col ICRESLOC type=Char
+col ICSTAT type=Char
+col ICREASND type=Char
+col ICSPEC type=Char
+col RPHASE type=Char
+col RPPLDY type=Num
+col ICDTC type=Char
+col ICDY type=Num
+col ICRPDY type=Num
+---
+S1 | IC | S1-1 | F1 | 1 | IMPSCHCT | Implantation Site Characterization | Alive | ALIVE | 1 | FETUS | LEFT UTERINE HORN |  |  | UTERUS | GESTATION | 20 | 2007-03-21 | 21 | 20
+S1 | IC | S1-1 | F2 | 2 | IMPSCHCT | Implantation Site Characterization | Alive | ALIVE | 2 | FETUS | LEFT UTERINE HORN |  |  | UTERUS | GESTATION | 20 | 2007-03-21 | 21 | 20
+---
+dataset PY
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col PYSEQ type=Num
+col PYTESTCD type=Char
+col PYTEST type=Char
+col PYORRES type=Char
+col PYSTRESC type=Char
+col PYSTRESN type=Num
+col PYRESCAT type=Char
+col PYSTAT type=Char
+col PYREASND type=Char
+col PYEXCLFL type=Char
+col PYREASEX type=Char
+col RPHASE type=Char
+col RPPLDY type=Num
+col PYDTC type=Char
+col PYDY type=Num
+col PYRPDY type=Num
+---
+S1 | PY | S1-1 | 1 | PREGSTAT | Pregnancy Status | Not pregnant | NOT PREGNANT |  |  |  |  |  |  | GESTATION | 20 | 2007-03-21 | 21 | 20
+---

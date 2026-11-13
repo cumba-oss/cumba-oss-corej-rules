@@ -1,0 +1,50 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4003"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when SJUPDES is populated and RSTGCD is not UNPLAN."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SJ"
+Requirements:
+  Variables:
+    All:
+    - "RSTGCD:C"
+    - "SJUPDES"
+Check:
+  expression: >-
+    not empty(SJUPDES) and RSTGCD != "UNPLAN"
+Outcome:
+  Message: "SJUPDES is populated on a planned repro stage; SJUPDES is used only if\
+    \ RSTGCD has the value of UNPLAN."
+Source:
+  Class: "Special-Purpose"
+  Domain: "SJ"
+  Variable: "SJUPDES"
+  Plain_Text: "SJUPDES is populated only where RSTGCD is \"UNPLAN\"."
+  Severity: "Error"
+  Rationale: "The converse of COREJ-SEND-4002. Roles: SJUPDES the SUBJECT, gated (a\
+    \ positive leaf: absent ⇒ nothing to report); RSTGCD the TRIGGER, gated (Req)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4003"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4003"
+        Version: "1"
+      Version: "1.0"

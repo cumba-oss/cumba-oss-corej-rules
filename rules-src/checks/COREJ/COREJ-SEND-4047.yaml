@@ -1,0 +1,54 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4047"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when two IC records of one subject and test share the\
+  \ implantation site and FETUSID."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "IC"
+Requirements:
+  Variables:
+    All:
+    - "ICIMPLBL"
+Check:
+  expression: >-
+    not is_unique_set([USUBJID, ICTESTCD, ICRESLOC, ICIMPLBL, FETUSID])
+Outcome:
+  Message: "Two IC records share this implantation site and FETUSID; there should\
+    \ be one record per implantation site, and one record per fetus, each uniquely\
+    \ identified by FETUSID, where fetuses share a site."
+Source:
+  Class: "Findings"
+  Domain: "IC"
+  Variable: "ICIMPLBL, FETUSID"
+  Plain_Text: "Within a subject and test, the combination of implantation site (ICRESLOC,\
+    \ ICIMPLBL) and FETUSID should occur once."
+  Severity: "Warning"
+  Rationale: "Twins at one site are two records told apart by FETUSID (Example 1,\
+    \ rows 9–10); a repeat of the whole site + FETUSID key is a duplicate record.\
+    \ ICRESLOC is a key member (labels repeat across horns); an absent member is dropped."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4047"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4047"
+        Version: "1"
+      Version: "1.0"

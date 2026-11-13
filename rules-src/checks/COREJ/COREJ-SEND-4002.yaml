@@ -1,0 +1,55 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4002"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when RSTGCD is UNPLAN and SJUPDES is empty or absent."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SJ"
+Requirements:
+  Variables:
+    All:
+    - "RSTGCD:C"
+Check:
+  expression: >-
+    RSTGCD == "UNPLAN" and empty(SJUPDES)
+Outcome:
+  Message: "SJUPDES is empty on an unplanned repro stage (RSTGCD UNPLAN); SJUPDES\
+    \ should be populated with a description of the unplanned stage."
+  Message_Folded: "SJUPDES absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: SJUPDES is empty on an\
+    \ unplanned repro stage (RSTGCD UNPLAN); SJUPDES should be populated with a description\
+    \ of the unplanned stage."
+Source:
+  Class: "Special-Purpose"
+  Domain: "SJ"
+  Variable: "SJUPDES"
+  Plain_Text: "Where RSTGCD is \"UNPLAN\", SJUPDES must be populated with a description\
+    \ of the unplanned stage."
+  Severity: "Warning"
+  Rationale: "Roles: SJUPDES the SUBJECT (Perm), read ungated so an SJ dataset without\
+    \ it reports once (Message folded, verdict 2-1); RSTGCD the TRIGGER, gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4002"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4002"
+        Version: "1"
+      Version: "1.0"

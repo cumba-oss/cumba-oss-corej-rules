@@ -1,0 +1,53 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4069"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when PYSTAT is 'NOT DONE' and PYREASND is empty or absent."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PY"
+Requirements:
+  Variables:
+    All:
+    - "PYSTAT:C"
+Check:
+  expression: >-
+    PYSTAT == "NOT DONE" and empty(PYREASND)
+Outcome:
+  Message: "PYSTAT is NOT DONE but PYREASND is empty; the reason the test was not\
+    \ done should be provided in PYREASND."
+  Message_Folded: "PYREASND absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: PYSTAT is NOT DONE\
+    \ but PYREASND is empty; the reason the test was not done should be provided in\
+    \ PYREASND."
+Source:
+  Class: "Findings"
+  Domain: "PY"
+  Variable: "PYREASND"
+  Plain_Text: "Where PYSTAT is \"NOT DONE\", PYREASND should be populated."
+  Severity: "Warning"
+  Rationale: "The house shape of COREJ-SEND-2153 (LB)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4069"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4069"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,51 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4045"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when ICRPDY is populated with a value that is not an\
+  \ integer."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "IC"
+Requirements:
+  Variables:
+    All:
+    - "ICRPDY"
+Check:
+  expression: >-
+    not empty(ICRPDY) and not is_integer(ICRPDY)
+Outcome:
+  Message: "ICRPDY is not an integer; the actual day within the repro phase should\
+    \ be an integer."
+Source:
+  Class: "Findings"
+  Domain: "IC"
+  Variable: "ICRPDY"
+  Plain_Text: "ICRPDY, when populated, should be a whole number."
+  Severity: "Warning"
+  Rationale: "The ICRPDY cell; the ICDY row before it locates the sentence, which\
+    \ every repro phase day row repeats."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4045"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4045"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,75 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4033"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an SJ record's RPHASE differs from the repro phase\
+  \ that TP defines for the stage on the subject's repro path (DM.RPATHCD)."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SJ"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "RPHASE"
+    - "RSTGCD:C"
+    All_Or_None:
+    - - "USUBJID"
+      - "DM.USUBJID"
+  Datasets:
+  - "DM"
+  - "TP"
+Match_Datasets:
+- Name: "DM"
+  Keys:
+  - "USUBJID"
+  Join_Type: "left"
+Bindings:
+- name: "$tp_stage"
+  expression: "record_count(domain=\"TP\", group=[DM.RPATHCD, RSTGCD])"
+- name: "$tp_phase"
+  expression: "record_count(domain=\"TP\", group=[DM.RPATHCD, RSTGCD, RPHASE])"
+Check:
+  expression: >-
+    not empty(RPHASE) and RSTGCD != "UNPLAN" and $tp_stage > 0 and $tp_phase == 0
+Outcome:
+  Message: "RPHASE of this SJ record is not the repro phase TP defines for this stage\
+    \ on the subject's repro path; RPHASE is defined in the TP domain."
+  Output_Variables:
+  - "USUBJID"
+Source:
+  Class: "Special-Purpose"
+  Domain: "SJ"
+  Variable: "RPHASE"
+  Plain_Text: "Where an SJ record's planned stage is a stage of the subject's repro\
+    \ path in TP, its RPHASE must be the RPHASE TP gives that stage on that path."
+  Severity: "Error"
+  Rationale: "The sound key is two-hop: the subject's path is DM.RPATHCD, the stage\
+    \ is SJ's own RSTGCD; TP is grouped by its own RPATHCD and RSTGCD (the qualified\
+    \ group= member DM.RPATHCD, meta PLAN-engine-two-hop-sided-group-key). A stage\
+    \ TP does not hold for the path (incl. UNPLAN) is not judged here (COREJ-SEND-4010,\
+    \ 4025 judge the stage and the path). Roles: RPHASE the SUBJECT, RSTGCD and DM.RPATHCD\
+    \ KEYs."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4033"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4033"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,61 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4091"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when FMTESTCD is SEXFETAL and FMSTRESC is not a term\
+  \ of NCDSEX, where the bound CT holds NCDSEX as a non-extensible codelist."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "FM"
+Requirements:
+  Variables:
+    All:
+    - "FMTESTCD:C"
+    - "FMSTRESC"
+Bindings:
+- name: "$t"
+  expression: "codelist_terms(codelists=[\"NCDSEX\"], level=\"term\", returntype=\"\
+    value\")"
+- name: "$x"
+  expression: "codelist_terms(codelists=[\"NCDSEX\"], level=\"codelist\", returntype=\"\
+    extensible\")"
+Check:
+  expression: >-
+    FMTESTCD == "SEXFETAL" and not empty(FMSTRESC) and count($t) > 0 and "false" in $x and FMSTRESC
+    not in $t
+Outcome:
+  Message: "FMSTRESC is not an NCDSEX term on a SEXFETAL record; when FMTESTCD is\
+    \ SEXFETAL, FMSTRESC must use the controlled terminology list NCDSEX."
+Source:
+  Class: "Findings"
+  Domain: "FM"
+  Variable: "FMSTRESC"
+  Plain_Text: "Where FMTESTCD is \"SEXFETAL\", a populated FMSTRESC must be a term\
+    \ of NCDSEX."
+  Severity: "Error"
+  Rationale: "A test-keyed codelist: the 1.2 FMSTRESC cell and FM assumption 5 at\
+    \ both versions. Only the bound CT is read (contract (c)); NCDSEX is non-extensible\
+    \ in the SEND CT packages of the store, so the rule judges a real bound CT."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4091"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4091"
+        Version: "1"
+      Version: "1.0"

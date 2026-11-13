@@ -1,0 +1,49 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4015"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when TTDUR is populated with a value that is not an ISO\
+  \ 8601 duration."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TT"
+Requirements:
+  Variables:
+    All:
+    - "TTDUR"
+Check:
+  expression: >-
+    not empty(TTDUR) and not is_valid_duration(TTDUR)
+Outcome:
+  Message: "TTDUR is not an ISO 8601 duration; the planned duration of the repro stage\
+    \ is given in ISO 8601 character format (for example P28D)."
+Source:
+  Class: "Trial Design"
+  Domain: "TT"
+  Variable: "TTDUR"
+  Plain_Text: "A populated TTDUR must be an ISO 8601 duration."
+  Severity: "Error"
+  Rationale: "A planned duration, so the ISO 8601 duration form; the TE shape COREJ-SEND-0006."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4015"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4015"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,54 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4086"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when FMSTRESC holds a numeric value and FMSTRESN is\
+  \ empty or absent."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "FM"
+Requirements:
+  Variables:
+    All:
+    - "FMSTRESC"
+Check:
+  expression: >-
+    not empty(FMSTRESC) and is_numeric(FMSTRESC) and empty(FMSTRESN)
+Outcome:
+  Message: "FMSTRESC holds a numeric result but FMSTRESN is empty; numeric results\
+    \ should also be stored in numeric format in FMSTRESN."
+  Message_Folded: "FMSTRESN absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: FMSTRESC holds a numeric\
+    \ result but FMSTRESN is empty; numeric results should also be stored in numeric\
+    \ format in FMSTRESN."
+Source:
+  Class: "Findings"
+  Domain: "FM"
+  Variable: "FMSTRESN"
+  Plain_Text: "Where FMSTRESC holds a numeric value, FMSTRESN should be populated."
+  Severity: "Warning"
+  Rationale: "As BW COREJ-SEND-0906."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4086"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4086"
+        Version: "1"
+      Version: "1.0"

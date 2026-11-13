@@ -1,0 +1,43 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4120"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when RPPLDY, DPDTC, DPDY and DPRPDY are all empty or\
+  \ absent on a DP record."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DP"
+Check:
+  expression: >-
+    empty(RPPLDY) and empty(DPDTC) and empty(DPDY) and empty(DPRPDY)
+Outcome:
+  Message: "No timing variable besides RPHASE is populated on this DP record; at least\
+    \ 1 timing variable should be populated in addition to the RPHASE variable."
+  Message_Folded: "RPPLDY, DPDTC, DPDY and DPRPDY absent or not populated in any record\
+    \ of the dataset: No timing variable besides RPHASE is populated on this DP record;\
+    \ at least 1 timing variable should be populated in addition to the RPHASE variable."
+Source:
+  Class: "Findings"
+  Domain: "DP"
+  Variable: "RPPLDY, DPDTC, DPDY, DPRPDY"
+  Plain_Text: "At least one of RPPLDY, DPDTC, DPDY, DPRPDY should be populated on\
+    \ a DP record."
+  Severity: "Warning"
+  Rationale: "The timing variables of DP besides RPHASE are RPPLDY, DPDTC, DPDY and\
+    \ DPRPDY (the specification table)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4120"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,40 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4118"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when DPDRVFL is populated with a value other than 'Y'."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DP"
+Requirements:
+  Variables:
+    All:
+    - "DPDRVFL:C"
+Check:
+  expression: >-
+    not empty(DPDRVFL) and DPDRVFL != "Y"
+Outcome:
+  Message: "DPDRVFL holds a value other than 'Y'; DPDRVFL is Y or empty."
+Source:
+  Class: "Findings"
+  Domain: "DP"
+  Variable: "DPDRVFL"
+  Plain_Text: "DPDRVFL, when populated, must be \"Y\"."
+  Severity: "Warning"
+  Rationale: "The cell defines the admissible states."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4118"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,51 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4092"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when DOMAIN holds a value other than 'FX' on a record\
+  \ of the FX dataset."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "FX"
+Requirements:
+  Variables:
+    All:
+    - "DOMAIN:C"
+Check:
+  expression: >-
+    DOMAIN != "FX"
+Outcome:
+  Message: "DOMAIN is not 'FX' on this FX record; the FX specification fixes DOMAIN\
+    \ to the single value 'FX'."
+Source:
+  Class: "Findings"
+  Domain: "FX"
+  Variable: "DOMAIN"
+  Plain_Text: "DOMAIN must be \"FX\" on every record of the FX dataset."
+  Severity: "Error"
+  Rationale: "The quote is the CDISC Notes sentence; the Controlled Terms cell holds\
+    \ the literal and pins it; a record with another DOMAIN is mis-filed. The house\
+    \ shape of COREJ-SEND-0902 (BW)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4092"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4092"
+        Version: "1"
+      Version: "1.0"

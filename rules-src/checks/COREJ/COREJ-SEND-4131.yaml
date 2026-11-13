@@ -1,0 +1,45 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4131"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when DPORRES is populated and DPSTRESC is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DP"
+Requirements:
+  Variables:
+    All:
+    - "DPORRES"
+Check:
+  expression: >-
+    not empty(DPORRES) and empty(DPSTRESC)
+Outcome:
+  Message: "DPORRES holds a result but DPSTRESC is empty; DPSTRESC contains the result\
+    \ value for all findings, copied or derived from DPORRES."
+  Message_Folded: "DPSTRESC absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: DPORRES holds a result\
+    \ but DPSTRESC is empty; DPSTRESC contains the result value for all findings,\
+    \ copied or derived from DPORRES."
+Source:
+  Class: "Findings"
+  Domain: "DP"
+  Variable: "DPSTRESC"
+  Plain_Text: "Where DPORRES is populated, DPSTRESC must be populated."
+  Severity: "Error"
+  Rationale: "As LB COREJ-SEND-2168: an original result has a standard-format copy.\
+    \ DPSTRESC the SUBJECT (folded), DPORRES a gated TRIGGER (RV-E1B-c MED-1 (b))."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4131"
+        Version: "1"
+      Version: "1.0"

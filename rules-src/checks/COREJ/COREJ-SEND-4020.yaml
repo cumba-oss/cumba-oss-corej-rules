@@ -1,0 +1,51 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4020"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when TPSTGORD is populated with a value that is not an\
+  \ integer."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TP"
+Requirements:
+  Variables:
+    All:
+    - "TPSTGORD"
+Check:
+  expression: >-
+    not empty(TPSTGORD) and not is_integer(TPSTGORD)
+Outcome:
+  Message: "TPSTGORD is not an integer; TPSTGORD is an integer used to order the stages\
+    \ within a path."
+Source:
+  Class: "Trial Design"
+  Domain: "TP"
+  Variable: "TPSTGORD"
+  Plain_Text: "A populated TPSTGORD must be an integer."
+  Severity: "Error"
+  Rationale: "The assumption states it without a modal (the TPSTGORD row adds \"should\
+    \ be an integer\"); the stronger statement governs (Q20 (b), Q134). The TAETORD\
+    \ shape COREJ-SEND-0013."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4020"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4020"
+        Version: "1"
+      Version: "1.0"

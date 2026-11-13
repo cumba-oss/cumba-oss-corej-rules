@@ -1,0 +1,49 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4006"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when RPHASE is empty or absent on an SJ record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SJ"
+Check:
+  expression: >-
+    empty(RPHASE)
+Outcome:
+  Message: "RPHASE is empty on this SJ record; RPHASE is required so that subjects\
+    \ are always assigned to a repro phase, even when experiencing an unplanned stage."
+  Message_Folded: "RPHASE not populated in any record of the dataset: RPHASE is empty\
+    \ on this SJ record; RPHASE is required so that subjects are always assigned to\
+    \ a repro phase, even when experiencing an unplanned stage."
+Source:
+  Class: "Special-Purpose"
+  Domain: "SJ"
+  Variable: "RPHASE"
+  Plain_Text: "RPHASE must be populated on every SJ record, unplanned stages included."
+  Severity: "Error"
+  Rationale: "RPHASE is Req in SJ and assumption 8 makes it populated on every record;\
+    \ no general SEND entry binds a SENDIG-DART version, so the domain carries its\
+    \ own (TH-D5)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4006"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4006"
+        Version: "1"
+      Version: "1.0"

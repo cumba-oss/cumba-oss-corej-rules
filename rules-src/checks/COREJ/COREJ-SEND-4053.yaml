@@ -1,0 +1,63 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4053"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when IC holds a record of a female whose PY pregnancy\
+  \ status is NOT PREGNANT."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "IC"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+  Datasets:
+  - "PY"
+Bindings:
+- name: "$np"
+  expression: "record_count(domain=\"PY\", group=[USUBJID], filter=(PYTESTCD == \"\
+    PREGSTAT\" and PYSTRESC == \"NOT PREGNANT\"))"
+Check:
+  expression: >-
+    $np > 0
+Outcome:
+  Message: "This IC subject was confirmed as not pregnant at C-section (PY pregnancy\
+    \ status NOT PREGNANT); female subjects confirmed as not pregnant at C-section\
+    \ should not be included in this domain."
+Source:
+  Class: "Findings"
+  Domain: "IC"
+  Variable: "USUBJID"
+  Plain_Text: "An IC record must not belong to a subject whose PY pregnancy status\
+    \ (PYTESTCD \"PREGSTAT\") is \"NOT PREGNANT\"."
+  Severity: "Warning"
+  Rationale: "The antecedent is witnessed in PY: the IG names the pregnancy-status\
+    \ test in the PYSTRESC cell (\"When PYTESTCD is PREGSTAT\"), and its examples\
+    \ tie \"confirmed not pregnant at C-section\" to PREGSTAT NOT PREGNANT (DART 1.1\
+    \ PY Example 1 row 11; 1.2 the same). A female so recorded has no implantation,\
+    \ so an IC record for her is certainly wrong. Pregnancy status confirmed by other\
+    \ means is not seen (RV-E1B-a MED-3; re-kinded from UNOBSERVABLE-ANTECEDENT)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4053"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4053"
+        Version: "1"
+      Version: "1.0"

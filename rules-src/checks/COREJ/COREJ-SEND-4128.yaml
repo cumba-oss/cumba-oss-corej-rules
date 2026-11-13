@@ -1,0 +1,53 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4128"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ICORRES is populated and ICSTRESC is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "IC"
+Requirements:
+  Variables:
+    All:
+    - "ICORRES"
+Check:
+  expression: >-
+    not empty(ICORRES) and empty(ICSTRESC)
+Outcome:
+  Message: "ICORRES holds a result but ICSTRESC is empty; ICSTRESC contains the result\
+    \ value for all findings, copied or derived from ICORRES."
+  Message_Folded: "ICSTRESC absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: ICORRES holds a result\
+    \ but ICSTRESC is empty; ICSTRESC contains the result value for all findings,\
+    \ copied or derived from ICORRES."
+Source:
+  Class: "Findings"
+  Domain: "IC"
+  Variable: "ICSTRESC"
+  Plain_Text: "Where ICORRES is populated, ICSTRESC must be populated."
+  Severity: "Error"
+  Rationale: "As LB COREJ-SEND-2168: an original result has a standard-format copy.\
+    \ ICSTRESC the SUBJECT (folded), ICORRES a gated TRIGGER (RV-E1B-c MED-1 (b))."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4128"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4128"
+        Version: "1"
+      Version: "1.0"

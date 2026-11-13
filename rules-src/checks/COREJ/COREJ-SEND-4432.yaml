@@ -1,0 +1,44 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4432"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when GVEXCLFL is Y and GVREASEX is empty or absent."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "GV"
+Requirements:
+  Variables:
+    All:
+    - "GVEXCLFL:C"
+Check:
+  expression: >-
+    GVEXCLFL == "Y" and empty(GVREASEX)
+Outcome:
+  Message: "GVEXCLFL is Y but GVREASEX is empty; in these cases GVREASEX should contain\
+    \ the reason for exclusion."
+  Message_Folded: "GVREASEX absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: GVEXCLFL is Y but GVREASEX\
+    \ is empty; in these cases GVREASEX should contain the reason for exclusion."
+Source:
+  Class: "Findings"
+  Domain: "GV"
+  Variable: "GVREASEX"
+  Plain_Text: "Where GVEXCLFL is \"Y\", GVREASEX should be populated."
+  Severity: "Warning"
+  Rationale: "The converse of COREJ-SEND-4409 (RV-E1B-c MED-1 (c)); the shape of 4425."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-GENETOX"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4432"
+        Version: "1"
+      Version: "1.0"

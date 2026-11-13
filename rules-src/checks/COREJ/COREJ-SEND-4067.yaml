@@ -1,0 +1,51 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4067"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when PYEXCLFL is populated on a record whose PYSTAT\
+  \ is 'NOT DONE'."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PY"
+Requirements:
+  Variables:
+    All:
+    - "PYEXCLFL"
+    - "PYSTAT:C"
+Check:
+  expression: >-
+    not empty(PYEXCLFL) and PYSTAT == "NOT DONE"
+Outcome:
+  Message: "PYEXCLFL is populated on a NOT DONE record; PYEXCLFL should not be used\
+    \ when PYSTAT is NOT DONE."
+Source:
+  Class: "Findings"
+  Domain: "PY"
+  Variable: "PYEXCLFL"
+  Plain_Text: "Where PYSTAT is \"NOT DONE\", PYEXCLFL should be empty."
+  Severity: "Warning"
+  Rationale: "A record with no result has nothing to exclude."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4067"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4067"
+        Version: "1"
+      Version: "1.0"

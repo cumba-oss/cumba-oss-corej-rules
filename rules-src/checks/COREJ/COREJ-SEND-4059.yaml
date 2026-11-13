@@ -1,0 +1,50 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4059"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PYDTC is populated with a value that is not a valid\
+  \ ISO 8601 date/time."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PY"
+Requirements:
+  Variables:
+    All:
+    - "PYDTC"
+Check:
+  expression: >-
+    not empty(PYDTC) and not is_valid_date(PYDTC)
+Outcome:
+  Message: "PYDTC is not a valid ISO 8601 date/time; the collection date/time is represented\
+    \ in ISO 8601 format."
+Source:
+  Class: "Findings"
+  Domain: "PY"
+  Variable: "PYDTC"
+  Plain_Text: "PYDTC, when populated, must be a valid ISO 8601 date/time."
+  Severity: "Error"
+  Rationale: "The format cell reads ISO 8601; the quote is the CDISC Notes sentence.\
+    \ The house shape of COREJ-SEND-0915 (BW)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4059"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4059"
+        Version: "1"
+      Version: "1.0"

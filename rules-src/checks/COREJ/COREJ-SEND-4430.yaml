@@ -1,0 +1,43 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4430"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when GV records with the same GVTEST carry different\
+  \ GVTESTCD values."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "GV"
+Requirements:
+  Variables:
+    All:
+    - "GVTESTCD"
+    - "GVTEST"
+Check:
+  expression: >-
+    is_inconsistent_across_dataset(GVTESTCD, keys=[GVTEST])
+Outcome:
+  Message: "GVTESTCD differs between GV records with the same GVTEST; GVTEST is the\
+    \ long name for GVTESTCD, so one short name has one long name."
+Source:
+  Class: "Findings"
+  Domain: "GV"
+  Variable: "GVTESTCD"
+  Plain_Text: "All GV records with the same GVTEST must carry the same GVTESTCD."
+  Severity: "Error"
+  Rationale: "The two cells name each other; one direction per entry. The house pair\
+    \ COREJ-SEND-2162 / 2163 (LB) (RV-E1B-c MED-1 (d))."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-GENETOX"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4430"
+        Version: "1"
+      Version: "1.0"

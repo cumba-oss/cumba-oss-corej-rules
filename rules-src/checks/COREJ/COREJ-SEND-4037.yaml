@@ -1,0 +1,51 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4037"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ICTESTCD is populated with a value that breaks the\
+  \ short-name rule of its cell."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "IC"
+Requirements:
+  Variables:
+    All:
+    - "ICTESTCD:C"
+Check:
+  expression: >-
+    not empty(ICTESTCD) and (len(ICTESTCD) > 8 or ICTESTCD =~ /^[0-9]/)
+Outcome:
+  Message: "ICTESTCD is longer than 8 characters, starts with a number; the value\
+    \ in ICTESTCD cannot be."
+Source:
+  Class: "Findings"
+  Domain: "IC"
+  Variable: "ICTESTCD"
+  Plain_Text: "ICTESTCD must be at most 8 characters and must not start with a number."
+  Severity: "Error"
+  Rationale: "The IC cell states the length and the first character only (no character-set\
+    \ clause at either version), so is_valid_testcd (which also judges the body) would\
+    \ be stricter than the IG (Q140); the two clauses are written out."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4037"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4037"
+        Version: "1"
+      Version: "1.0"

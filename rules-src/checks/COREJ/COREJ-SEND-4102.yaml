@@ -1,0 +1,54 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4102"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when FXSTRESC is empty or absent on a record whose FXSTAT\
+  \ is not 'NOT DONE'."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "FX"
+Check:
+  expression: >-
+    empty(FXSTRESC) and (empty(FXSTAT) or FXSTAT != "NOT DONE")
+Outcome:
+  Message: "FXSTRESC is empty on a completed examination; if the examination was completed\
+    \ and there were no findings, the value must be UNREMARKABLE."
+  Message_Folded: "FXSTRESC absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: FXSTRESC is empty on\
+    \ a completed examination; if the examination was completed and there were no\
+    \ findings, the value must be UNREMARKABLE."
+  Keep_Row_Findings:
+  - "FXSTAT"
+Source:
+  Class: "Findings"
+  Domain: "FX"
+  Variable: "FXSTRESC"
+  Plain_Text: "Where FXSTAT is not \"NOT DONE\", FXSTRESC must be populated: the finding,\
+    \ or UNREMARKABLE where there were no findings."
+  Severity: "Error"
+  Rationale: "The cell gives FXSTRESC two populated states for a completed examination\
+    \ (the finding, or UNREMARKABLE); an examination not completed is FXSTAT NOT DONE.\
+    \ So an empty FXSTRESC on a record that is not NOT DONE is wrong either way."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4102"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4102"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,53 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4018"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the TP records of one repro stage (RSTGCD) carry\
+  \ different RPHASE values."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TP"
+Requirements:
+  Variables:
+    All:
+    - "RSTGCD"
+    - "RPHASE"
+Check:
+  expression: >-
+    is_inconsistent_across_dataset(RPHASE, keys=[RSTGCD])
+Outcome:
+  Message: "This repro stage is assigned to more than one repro phase in TP; a stage\
+    \ cannot span more than one repro phase."
+Source:
+  Class: "Trial Design"
+  Domain: "TP"
+  Variable: "RPHASE"
+  Plain_Text: "Every TP record of one RSTGCD carries the same RPHASE, whatever its\
+    \ path."
+  Severity: "Error"
+  Rationale: "The stage is TT's, its phase is assigned per path in TP; one stage in\
+    \ two phases across paths spans more than one phase. Hosted on TP, the dataset\
+    \ whose records disagree (TH-D6)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4018"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4018"
+        Version: "1"
+      Version: "1.0"

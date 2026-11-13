@@ -1,0 +1,47 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4008"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a subject's repro stage ends after the start of\
+  \ the subject's next stage."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "SJ"
+Requirements:
+  Variables:
+    All:
+    - "SJSTDTC"
+    - "SJENDTC"
+Check:
+  expression: >-
+    not empty(SJENDTC) and not has_next_corresponding_record(SJENDTC, SJSTDTC, by=SJSTDTC,
+    relation="<=", within=USUBJID)
+Outcome:
+  Message: "SJENDTC of this stage is after the SJSTDTC of the next stage; there are\
+    \ no time gaps between stages, and the end of one stage is always immediately\
+    \ before or the same as the start of the next."
+Source:
+  Class: "Special-Purpose"
+  Domain: "SJ"
+  Variable: "SJENDTC"
+  Plain_Text: "Within a subject, a stage's SJENDTC must not be after the SJSTDTC of\
+    \ the subject's next stage."
+  Severity: "Error"
+  Rationale: "The 1.2 text admits an end immediately before the next start, so equality\
+    \ is not required; what the data can always show is an overlap (an end after the\
+    \ next start). The last stage of the subject is not judged. Roles: as COREJ-SEND-4007."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4008"
+        Version: "1"
+      Version: "1.0"

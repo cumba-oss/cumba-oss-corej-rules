@@ -1,0 +1,65 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4010"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an SJ record names a planned repro stage (RSTGCD\
+  \ other than UNPLAN) that TT does not define."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SJ"
+Requirements:
+  Variables:
+    All:
+    - "RSTGCD:C"
+    All_Or_None:
+    - - "RSTGCD"
+      - "TT.RSTGCD"
+  Datasets:
+  - "TT"
+Match_Datasets:
+- Name: "TT"
+  Keys:
+  - "RSTGCD"
+  Join_Type: "left"
+Check:
+  expression: >-
+    not empty(RSTGCD) and RSTGCD != "UNPLAN" and not TT._matched_
+Outcome:
+  Message: "This RSTGCD of SJ is not a repro stage of TT; the SJ domain contains the\
+    \ trial repro stages, defined in the TT domain, that each subject actually experiences."
+  Output_Variables:
+  - "USUBJID"
+Source:
+  Class: "Special-Purpose"
+  Domain: "SJ"
+  Variable: "RSTGCD"
+  Plain_Text: "A populated RSTGCD of SJ other than \"UNPLAN\" must be a repro stage\
+    \ code of TT."
+  Severity: "Error"
+  Rationale: "An unplanned stage (\"UNPLAN\", assumption 6) is the only SJ stage TT\
+    \ does not define. The join is declared (Match datasets); an unmatched record\
+    \ has one joined row, a matched one is silent. Roles: RSTGCD the SUBJECT and the\
+    \ KEY, gated (Req)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4010"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4010"
+        Version: "1"
+      Version: "1.0"

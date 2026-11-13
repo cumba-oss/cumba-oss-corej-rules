@@ -1,0 +1,54 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4064"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when PYSTRESC holds a numeric value and PYSTRESN is\
+  \ empty or absent."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PY"
+Requirements:
+  Variables:
+    All:
+    - "PYSTRESC"
+Check:
+  expression: >-
+    not empty(PYSTRESC) and is_numeric(PYSTRESC) and empty(PYSTRESN)
+Outcome:
+  Message: "PYSTRESC holds a numeric result but PYSTRESN is empty; numeric results\
+    \ should also be stored in numeric format in PYSTRESN."
+  Message_Folded: "PYSTRESN absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: PYSTRESC holds a numeric\
+    \ result but PYSTRESN is empty; numeric results should also be stored in numeric\
+    \ format in PYSTRESN."
+Source:
+  Class: "Findings"
+  Domain: "PY"
+  Variable: "PYSTRESN"
+  Plain_Text: "Where PYSTRESC holds a numeric value, PYSTRESN should be populated."
+  Severity: "Warning"
+  Rationale: "As BW COREJ-SEND-0906."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4064"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4064"
+        Version: "1"
+      Version: "1.0"

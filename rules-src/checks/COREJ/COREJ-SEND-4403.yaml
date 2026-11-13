@@ -1,0 +1,43 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4403"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when GVORRES and GVSTAT are both populated on a GV record."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "GV"
+Requirements:
+  Variables:
+    All:
+    - "GVORRES"
+    - "GVSTAT"
+Check:
+  expression: >-
+    not empty(GVORRES) and not empty(GVSTAT)
+Outcome:
+  Message: "GVSTAT is populated on a record whose GVORRES holds a result; GVSTAT should\
+    \ be empty if a result exists in GVORRES."
+Source:
+  Class: "Findings"
+  Domain: "GV"
+  Variable: "GVSTAT"
+  Plain_Text: "Where GVORRES is populated, GVSTAT should be empty."
+  Severity: "Warning"
+  Rationale: "A not-done record with a result contradicts itself; both columns gated.\
+    \ The house shape of COREJ-SEND-0907 (BW)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-GENETOX"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4403"
+        Version: "1"
+      Version: "1.0"

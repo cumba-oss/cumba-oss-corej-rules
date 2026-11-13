@@ -1,0 +1,51 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4014"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when both TTENRL and TTDUR are empty on a TT record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TT"
+Check:
+  expression: >-
+    empty(TTENRL) and empty(TTDUR)
+Outcome:
+  Message: "Neither TTENRL nor TTDUR is populated for this repro stage; either the\
+    \ rule for the end of the stage (TTENRL) or its planned duration (TTDUR) must\
+    \ be present for each stage."
+  Message_Folded: "TTENRL and TTDUR not populated in any record of the dataset: Neither\
+    \ TTENRL nor TTDUR is populated for this repro stage; either the rule for the\
+    \ end of the stage (TTENRL) or its planned duration (TTDUR) must be present for\
+    \ each stage."
+Source:
+  Class: "Trial Design"
+  Domain: "TT"
+  Variable: "TTENRL, TTDUR"
+  Plain_Text: "Each TT record must carry a populated TTENRL or a populated TTDUR (both\
+    \ may be populated)."
+  Severity: "Error"
+  Rationale: "The TE shape COREJ-SEND-0005: present read as populated; an absent column\
+    \ is an empty one, so a TT without either column is reported once (the fold)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4014"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4014"
+        Version: "1"
+      Version: "1.0"

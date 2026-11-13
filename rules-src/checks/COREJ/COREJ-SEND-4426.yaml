@@ -1,0 +1,45 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4426"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when GV records of one GVTEST carry different GVSTRESU\
+  \ values."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "GV"
+Requirements:
+  Variables:
+    All:
+    - "GVTEST"
+    - "GVSTRESU"
+Check:
+  expression: >-
+    is_inconsistent_across_dataset(GVSTRESU, keys=[GVTEST])
+Outcome:
+  Message: "GVSTRESU differs between GV records of the same GVTEST; it is recommended\
+    \ to only use 1 unit per GVTEST."
+Source:
+  Class: "Findings"
+  Domain: "GV"
+  Variable: "GVSTRESU"
+  Plain_Text: "All GV records of one GVTEST should carry the same GVSTRESU."
+  Severity: "Warning"
+  Rationale: "The assumption names the case (one test in two units, e.g. % and per\
+    \ 1000); the standardized unit is the one the dataset fixes. The minority records\
+    \ of a test are reported."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-GENETOX"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4426"
+        Version: "1"
+      Version: "1.0"

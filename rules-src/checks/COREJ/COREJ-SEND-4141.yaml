@@ -1,0 +1,46 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4141"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when ICTEST holds a test other than Implantation Site\
+  \ Characterization."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "IC"
+Requirements:
+  Variables:
+    All:
+    - "ICTEST"
+Check:
+  expression: >-
+    not empty(ICTEST) and upper(ICTEST) != "IMPLANTATION SITE CHARACTERIZATION"
+Outcome:
+  Message: "ICTEST is not implantation site characterization; implantation site characterization\
+    \ is the only test that would be expected to be presented under the ICTEST variable."
+Source:
+  Class: "Findings"
+  Domain: "IC"
+  Variable: "ICTEST"
+  Plain_Text: "ICTEST, when populated, should be Implantation Site Characterization\
+    \ (any case)."
+  Severity: "Warning"
+  Rationale: "1.2 assumption 3a. The comparison ignores case (the IG writes the name\
+    \ in prose; the CT label is Implantation Site Characterization) - never stricter.\
+    \ 1.1 3a states the extensible CT value only (\"The ICTEST extensible controlled\
+    \ terminology value is\"), no restriction: no 1.1 leg (RV-E1B-c MED-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4141"
+        Version: "1"
+      Version: "1.0"

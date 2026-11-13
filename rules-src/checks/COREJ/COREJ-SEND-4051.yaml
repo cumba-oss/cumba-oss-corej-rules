@@ -1,0 +1,48 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4051"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ICIMPLBL is ALL and ICSTAT is empty, absent or not\
+  \ 'NOT DONE'."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "IC"
+Requirements:
+  Variables:
+    All:
+    - "ICIMPLBL:C"
+Check:
+  expression: >-
+    ICIMPLBL == "ALL" and (empty(ICSTAT) or ICSTAT != "NOT DONE")
+Outcome:
+  Message: "ICIMPLBL is ALL but ICSTAT is not 'NOT DONE'; the text ALL can be used\
+    \ only in conjunction with ICSTAT when its value is NOT DONE."
+  Message_Folded: "ICSTAT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: ICIMPLBL is ALL but ICSTAT\
+    \ is not 'NOT DONE'; the text ALL can be used only in conjunction with ICSTAT\
+    \ when its value is NOT DONE."
+Source:
+  Class: "Findings"
+  Domain: "IC"
+  Variable: "ICIMPLBL, ICSTAT"
+  Plain_Text: "Where ICIMPLBL is \"ALL\", ICSTAT must be \"NOT DONE\"."
+  Severity: "Error"
+  Rationale: "1.2 restricts the artificial label in the cell and in assumption 4b\
+    \ (\"The label ALL can only be used in this scenario\"). 1.1 says only that ALL\
+    \ is used when the implantations were not evaluated, never that it is used only\
+    \ then, so 1.1 gets no leg."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4051"
+        Version: "1"
+      Version: "1.0"

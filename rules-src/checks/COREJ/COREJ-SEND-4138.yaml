@@ -1,0 +1,43 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4138"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when DP records with the same DPTESTCD carry different\
+  \ DPTEST values."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DP"
+Requirements:
+  Variables:
+    All:
+    - "DPTESTCD"
+    - "DPTEST"
+Check:
+  expression: >-
+    is_inconsistent_across_dataset(DPTEST, keys=[DPTESTCD])
+Outcome:
+  Message: "DPTEST differs between DP records with the same DPTESTCD; DPTEST is the\
+    \ long name for DPTESTCD, so one short name has one long name."
+Source:
+  Class: "Findings"
+  Domain: "DP"
+  Variable: "DPTEST"
+  Plain_Text: "All DP records with the same DPTESTCD must carry the same DPTEST."
+  Severity: "Error"
+  Rationale: "The two cells name each other; one direction per entry. The house pair\
+    \ COREJ-SEND-2162 / 2163 (LB) (RV-E1B-c MED-1 (d))."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4138"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,64 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4052"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when an FM or FX record carries a USUBJID / FETUSID\
+  \ pair that no IC record carries."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "FM"
+    - "FX"
+Requirements:
+  Variables:
+    All:
+    - "FETUSID"
+    - "IC.USUBJID"
+    - "IC.FETUSID"
+  Datasets:
+  - "IC"
+Bindings:
+- name: "$ic_fetuses"
+  expression: "distinct([USUBJID, FETUSID], domain=\"IC\")"
+Check:
+  expression: >-
+    not empty(FETUSID) and tuple(USUBJID, FETUSID) not in $ic_fetuses
+Outcome:
+  Message: "This USUBJID / FETUSID has no IC record; FETUSID should be populated in\
+    \ IC for implantations that have individual fetal examinations or measurements\
+    \ captured in other domains."
+Source:
+  Class: "Findings"
+  Domain: "FM, FX"
+  Variable: "FETUSID"
+  Plain_Text: "A populated FETUSID of an FM or FX record should occur, with its USUBJID,\
+    \ on an IC record."
+  Severity: "Warning"
+  Rationale: "The record that is wrong is the IC implantation lacking the FETUSID,\
+    \ which no rule can point at; the finding sits on the FM / FX record whose fetus\
+    \ IC does not identify (hosted with the IC text). The cross-domain consistency\
+    \ sentence (\"The USUBJID / FETUSID combination is consistent across domains\"\
+    ) is the same link."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4052"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4052"
+        Version: "1"
+      Version: "1.0"

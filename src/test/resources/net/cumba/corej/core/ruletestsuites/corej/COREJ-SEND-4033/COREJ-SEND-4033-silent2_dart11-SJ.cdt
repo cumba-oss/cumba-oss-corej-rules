@@ -1,0 +1,41 @@
+#!RuleTest
+#test COREJ-SEND-4033 expect=noViolation domain=SJ
+#note "E1 tranche B: SENDIG-DART 1.1 · §4.1.1 · p. 9:40–41 (Subject Repro Stages – SJ, RPHASE row); the subject's path P2 has no TP stages: the key is the subject's own path, not any path"
+#library-ref standard=sendig version=dart-1-1
+#runLevel Info
+dataset SJ
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SJSEQ type=Num
+col RSTGCD type=Char
+col RSTAGE type=Char
+col SJSTDTC type=Char
+col SJENDTC type=Char
+col RPHASE type=Char
+col SJUPDES type=Char
+---
+S1 | SJ | S1-2 | 1 | GEST | Gestation | 2007-03-01 | 2007-03-29 | LACTATION | 
+---
+dataset DM
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RPATHCD type=Char
+---
+S1 | DM | S1-2 | P2
+---
+dataset TP
+col STUDYID type=Char
+col DOMAIN type=Char
+col RPATHCD type=Char
+col RPATH type=Char
+col TPSTGORD type=Num
+col RSTGCD type=Char
+col RSTAGE type=Char
+col RPHASE type=Char
+col RPRFDY type=Num
+---
+S1 | TP | P1 | Path 1 | 1 | GEST | Gestation | GESTATION | 0
+S1 | TP | P1 | Path 1 | 2 | LACT | Lactation | LACTATION | 0
+---

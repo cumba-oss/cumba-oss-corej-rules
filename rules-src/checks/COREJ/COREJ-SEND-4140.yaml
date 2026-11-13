@@ -1,0 +1,54 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4140"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when an FX record carries the fetal sex test SEXFETAL."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "FX"
+Requirements:
+  Variables:
+    All:
+    - "FXTESTCD:C"
+Check:
+  expression: >-
+    FXTESTCD == "SEXFETAL"
+Outcome:
+  Message: "FXTESTCD is SEXFETAL; topic-specific tests not collected as unremarkable,\
+    \ such as fetal sex, should be submitted in the Fetal Measurements (FM) domain."
+Source:
+  Class: "Findings"
+  Domain: "FX"
+  Variable: "FXTESTCD"
+  Plain_Text: "FXTESTCD should not be \"SEXFETAL\": fetal sex is submitted in FM."
+  Severity: "Warning"
+  Rationale: "Fetal Sex is the one named test whose code the IG gives (FM assumption\
+    \ 5: \"Fetal Sex / SEXFETAL (TEST / TESTCD)\", both versions); the other topic-specific\
+    \ tests are named by label or CT only (RV-E1B-a LOW-1 (a)). At 1.1 FM assumption\
+    \ 5 literally names FXSTRESC for fetal sex; FX 1e and the 1.1 FM Example 1 (SEXFETAL\
+    \ FEMALE / MALE in FM, p. 25) put it in FM, and 1.2 corrects the word (C-row draft\
+    \ E1-C2), as COREJ-SEND-4091 reads it."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4140"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4140"
+        Version: "1"
+      Version: "1.0"

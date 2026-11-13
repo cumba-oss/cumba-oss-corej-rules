@@ -1,0 +1,45 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4117"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when DPREASEX is populated and DPEXCLFL is empty, absent\
+  \ or not 'Y'."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DP"
+Requirements:
+  Variables:
+    All:
+    - "DPREASEX"
+Check:
+  expression: >-
+    not empty(DPREASEX) and (empty(DPEXCLFL) or DPEXCLFL != "Y")
+Outcome:
+  Message: "DPREASEX is populated but DPEXCLFL is not 'Y'; the reason for exclusion\
+    \ is used only when DPEXCLFL is Y."
+  Message_Folded: "DPEXCLFL absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: DPREASEX is populated\
+    \ but DPEXCLFL is not 'Y'; the reason for exclusion is used only when DPEXCLFL\
+    \ is Y."
+Source:
+  Class: "Findings"
+  Domain: "DP"
+  Variable: "DPREASEX, DPEXCLFL"
+  Plain_Text: "Where DPREASEX is populated, DPEXCLFL must be \"Y\"."
+  Severity: "Error"
+  Rationale: "As BW COREJ-SEND-0912."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4117"
+        Version: "1"
+      Version: "1.0"

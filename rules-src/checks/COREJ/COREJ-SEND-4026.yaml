@@ -1,0 +1,60 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4026"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a planned repro path (RPATHCD) of TP is the path\
+  \ of no subject in DM, reported once per path."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TP"
+Requirements:
+  Variables:
+    All:
+    - "RPATHCD"
+    - "TPSTGORD"
+    - "DM.RPATHCD"
+  Datasets:
+  - "DM"
+Bindings:
+- name: "$dm_rpathcd"
+  expression: "distinct(RPATHCD, domain=\"DM\")"
+- name: "$last_stgord"
+  expression: "max(TPSTGORD, group=[RPATHCD])"
+Check:
+  expression: >-
+    not empty(RPATHCD) and RPATHCD not in $dm_rpathcd and TPSTGORD == $last_stgord
+Outcome:
+  Message: "No DM subject has this RPATHCD; RPATHCD values in DM and TP must coincide,\
+    \ so a planned repro path of TP is applied to subjects in DM."
+Source:
+  Class: "Trial Design"
+  Domain: "TP"
+  Variable: "RPATHCD"
+  Plain_Text: "Every RPATHCD of TP must be the repro path of at least one DM subject."
+  Severity: "Error"
+  Rationale: "The TP → DM direction (the TA → DM shape COREJ-SEND-0014): one finding\
+    \ per path, on its last stage (TPSTGORD maximum). A lookup into DM (skips without\
+    \ DM)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4026"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4026"
+        Version: "1"
+      Version: "1.0"

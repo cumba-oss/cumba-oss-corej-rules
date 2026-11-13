@@ -1,0 +1,50 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4048"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ICIMPLBL repeats within a subject and test and ICRESLOC\
+  \ is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "IC"
+Requirements:
+  Variables:
+    All:
+    - "ICIMPLBL"
+Check:
+  expression: >-
+    empty(ICRESLOC) and not empty(ICIMPLBL) and not is_unique_set([USUBJID, ICTESTCD, ICIMPLBL])
+Outcome:
+  Message: "ICIMPLBL repeats within this subject but ICRESLOC is empty; if there are\
+    \ duplicate ICIMPLBL values within a single USUBJID then ICRESLOC needs to be\
+    \ populated."
+  Message_Folded: "ICRESLOC absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: ICIMPLBL repeats within\
+    \ this subject but ICRESLOC is empty; if there are duplicate ICIMPLBL values within\
+    \ a single USUBJID then ICRESLOC needs to be populated."
+Source:
+  Class: "Findings"
+  Domain: "IC"
+  Variable: "ICRESLOC"
+  Plain_Text: "Where an ICIMPLBL value occurs on more than one IC record of a subject\
+    \ and test, ICRESLOC must be populated on those records."
+  Severity: "Error"
+  Rationale: "The 1.2 cell states the trigger as data (\"duplicate ICIMPLBL values\
+    \ within a single USUBJID\"), twins at one site included. The 1.1 cell (\"Should\
+    \ be populated if ICIMPLBL is not unique per horn\") conditions on per-horn uniqueness,\
+    \ which the data cannot show without the horn itself, so 1.1 gets no leg."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4048"
+        Version: "1"
+      Version: "1.0"

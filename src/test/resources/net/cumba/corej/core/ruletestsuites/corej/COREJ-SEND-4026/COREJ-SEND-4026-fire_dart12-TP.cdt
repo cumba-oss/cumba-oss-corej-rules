@@ -1,0 +1,29 @@
+#!RuleTest
+#test COREJ-SEND-4026 expect=violation domain=TP
+#note "E1 tranche A: SENDIG-DART 1.2 · §6.3 · p. 40:4–5 (TP assumptions, 2); P2 has no subject: one finding on its last stage"
+#library-ref standard=sendig version=dart-1-2
+#runLevel Info
+#expectViolationCount 1
+dataset TP
+col STUDYID type=Char
+col DOMAIN type=Char
+col RPATHCD type=Char
+col RPATH type=Char
+col TPSTGORD type=Num
+col RSTGCD type=Char
+col RSTAGE type=Char
+col RPHASE type=Char
+col RPRFDY type=Num
+---
+S1 | TP | P1 | Path 1 | 1 | GEST | Gestation | GESTATION | 0
+S1 | TP | P1 | Path 1 | 2 | LACT | Gestation | LACTATION | 0
+S1 | TP | P2 | Path 2 | 1 | GEST | Gestation | GESTATION | 0
+---
+dataset DM
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RPATHCD type=Char
+---
+S1 | DM | S1-1 | P1
+---

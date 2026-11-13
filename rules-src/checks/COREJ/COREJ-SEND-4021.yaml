@@ -1,0 +1,51 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4021"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when two stages of one repro path (RPATHCD) have the\
+  \ same TPSTGORD."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TP"
+Requirements:
+  Variables:
+    All:
+    - "RPATHCD"
+    - "TPSTGORD"
+Check:
+  expression: >-
+    not is_unique_set([RPATHCD, TPSTGORD])
+Outcome:
+  Message: "TPSTGORD repeats within this repro path; the values of TPSTGORD must be\
+    \ populated according to the correct order of the stages within a path."
+Source:
+  Class: "Trial Design"
+  Domain: "TP"
+  Variable: "TPSTGORD"
+  Plain_Text: "No two TP records of one RPATHCD carry the same TPSTGORD."
+  Severity: "Error"
+  Rationale: "Two stages of one path with one order value have no order between them.\
+    \ The TAETORD shape COREJ-SEND-0012."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4021"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4021"
+        Version: "1"
+      Version: "1.0"

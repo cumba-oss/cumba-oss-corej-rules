@@ -1,0 +1,62 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4068"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when PYSTRESC or PYRESCAT is UNDETERMINED on a record\
+  \ with no collected result or with PYSTAT NOT DONE."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PY"
+Requirements:
+  Variables:
+    Any:
+    - "PYSTRESC:C"
+    - "PYRESCAT:C"
+Check:
+  expression: >-
+    (PYSTRESC == "UNDETERMINED" or PYRESCAT == "UNDETERMINED") and (empty(PYORRES) or PYSTAT ==
+    "NOT DONE")
+Outcome:
+  Message: "UNDETERMINED is used on a record without an examination and a collected\
+    \ result; the UNDETERMINED term should only be used if there was an examination\
+    \ and a result was collected."
+  Message_Folded: "PYORRES not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: UNDETERMINED is used on a record\
+    \ without an examination and a collected result; the UNDETERMINED term should\
+    \ only be used if there was an examination and a result was collected."
+Source:
+  Class: "Findings"
+  Domain: "PY"
+  Variable: "PYSTRESC, PYRESCAT"
+  Plain_Text: "Where PYSTRESC or PYRESCAT is \"UNDETERMINED\", the record must hold\
+    \ a collected result (PYORRES populated) and must not be NOT DONE."
+  Severity: "Warning"
+  Rationale: "PYFINDRS is the codelist of PYSTRESC. \"A result was collected\" is\
+    \ PYORRES populated; \"there was an examination\" excludes PYSTAT NOT DONE. Roles:\
+    \ PYSTRESC / PYRESCAT TRIGGERs (positive leaves, Variables.Any); PYORRES the SUBJECT,\
+    \ read ungated (D1; no presence clause in the authority), so a PY without PYORRES\
+    \ reports once (Message folded); PYSTAT a positive leaf."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4068"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4068"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,43 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4418"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when GVELTM is populated with a value that is not a valid\
+  \ ISO 8601 duration."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "GV"
+Requirements:
+  Variables:
+    All:
+    - "GVELTM"
+Check:
+  expression: >-
+    not empty(GVELTM) and not is_valid_duration(GVELTM, negative=true)
+Outcome:
+  Message: "GVELTM is not a valid ISO 8601 duration; the planned elapsed time is represented\
+    \ as an ISO 8601 duration."
+Source:
+  Class: "Findings"
+  Domain: "GV"
+  Variable: "GVELTM"
+  Plain_Text: "GVELTM, when populated, must be a valid ISO 8601 duration; a negative\
+    \ duration is allowed."
+  Severity: "Error"
+  Rationale: "The cell's own example (\"-P15M\", 15 minutes before the reference)\
+    \ admits a negative duration. The house shape of COREJ-SEND-2156 (LB)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-GENETOX"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4418"
+        Version: "1"
+      Version: "1.0"

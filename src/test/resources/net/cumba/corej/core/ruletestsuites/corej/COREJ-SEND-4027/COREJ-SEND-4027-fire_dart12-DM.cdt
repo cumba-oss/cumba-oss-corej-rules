@@ -1,0 +1,28 @@
+#!RuleTest
+#test COREJ-SEND-4027 expect=violation domain=DM
+#note "E1 tranche A: SENDIG-DART 1.2 · §6.3 · p. 39:36–38 (Trial Repro Paths – TP, RPATHCD row); S1-2 has no path"
+#library-ref standard=sendig version=dart-1-2
+#runLevel Info
+#expectViolationCount 1
+dataset DM
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RPATHCD type=Char
+---
+S1 | DM | S1-1 | P1
+S1 | DM | S1-2 | 
+---
+dataset TP
+col STUDYID type=Char
+col DOMAIN type=Char
+col RPATHCD type=Char
+col RPATH type=Char
+col TPSTGORD type=Num
+col RSTGCD type=Char
+col RSTAGE type=Char
+col RPHASE type=Char
+col RPRFDY type=Num
+---
+S1 | TP | P1 | Path 1 | 1 | GEST | Gestation | GESTATION | 0
+---

@@ -1,0 +1,59 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4103"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when FXRESCAT is empty or absent on a record whose FXSTRESC\
+  \ is not UNREMARKABLE and whose FXSTAT is not NOT DONE."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "FX"
+Check:
+  expression: >-
+    empty(FXRESCAT) and (empty(FXSTRESC) or FXSTRESC != "UNREMARKABLE") and (empty(FXSTAT) or FXSTAT
+    != "NOT DONE")
+Outcome:
+  Message: "FXRESCAT is empty on a record that is neither UNREMARKABLE nor NOT DONE;\
+    \ FXRESCAT should be populated, with those exceptions."
+  Message_Folded: "FXRESCAT absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: FXRESCAT is empty on\
+    \ a record that is neither UNREMARKABLE nor NOT DONE; FXRESCAT should be populated,\
+    \ with those exceptions."
+  Keep_Row_Findings:
+  - "FXSTRESC"
+  - "FXSTAT"
+Source:
+  Class: "Findings"
+  Domain: "FX"
+  Variable: "FXRESCAT"
+  Plain_Text: "FXRESCAT should be populated unless FXSTRESC is \"UNREMARKABLE\" or\
+    \ FXSTAT is \"NOT DONE\"."
+  Severity: "Warning"
+  Rationale: "1.2 states two exemptions. 1.1 qualifies the UNREMARKABLE exemption\
+    \ by \"the Test is ‘Fetal Pathology Examination’\"; no 1.1 FXTEST is literally\
+    \ so named, and 1.1 assumption 1b calls every FX test a pathology examination\
+    \ of this domain, so the qualifier covers every FX test and 1.1 equals 1.2 (Q140;\
+    \ RV-E1B-a)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4103"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4103"
+        Version: "1"
+      Version: "1.0"

@@ -159,7 +159,10 @@ class JoinKeyDeclarationLintTest
     // COREJ-SDTM-6202 .. 6205 and 6216 (the SDTMIG 3.2 AG legs) and the DS match of
     // CDISC-SEND-0320-A, each declaring its keys (the violation list stayed empty); re-derived from
     // the run.
-    private static final int EXPECTED_ORDINARY = 448; // 200 -> 321, COREJ landing 2026-10-25: 121
+    // 448 -> 453 (meta PLAN-corej-coverage-four-families U8, unit SEND, 2026-11-13): the keyed
+    // entries of the unit's new COREJ-SEND-40xx SENDIG-DART / GENETOX rules, each declaring its
+    // keys (the violation list stayed empty); re-derived from the run.
+    private static final int EXPECTED_ORDINARY = 453; // 200 -> 321, COREJ landing 2026-10-25: 121
                                                       // COREJ keyed entries, each declares its key
 
     // 11 -> 10 on 2026-10-17 (rule round 2026-10-15-b, batch 4, owner 2026-10-16): FDA-SD1143 was

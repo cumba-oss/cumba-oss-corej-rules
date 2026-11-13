@@ -1,0 +1,48 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4060"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PYDY is populated with a value that is not an integer."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PY"
+Requirements:
+  Variables:
+    All:
+    - "PYDY"
+Check:
+  expression: >-
+    not empty(PYDY) and not is_integer(PYDY)
+Outcome:
+  Message: "PYDY is not an integer; PYDY is a study day expressed in integer days."
+Source:
+  Class: "Findings"
+  Domain: "PY"
+  Variable: "PYDY"
+  Plain_Text: "PYDY, when populated, must be a whole number."
+  Severity: "Error"
+  Rationale: "The cell gives the unit integer days; the house shape of COREJ-SEND-2715\
+    \ (SC). The study-day algorithm is not this entry."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4060"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4060"
+        Version: "1"
+      Version: "1.0"

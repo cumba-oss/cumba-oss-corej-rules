@@ -1,0 +1,53 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4046"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when two IC records of one subject and test carry the\
+  \ same populated FETUSID."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "IC"
+Requirements:
+  Variables:
+    All:
+    - "FETUSID"
+Check:
+  expression: >-
+    not empty(FETUSID) and not is_unique_set([USUBJID, ICTESTCD, FETUSID])
+Outcome:
+  Message: "FETUSID repeats for this subject and test within IC; FETUSID is a unique\
+    \ embryo/fetus identifier that must be unique per subject within a study."
+Source:
+  Class: "Findings"
+  Domain: "IC"
+  Variable: "FETUSID"
+  Plain_Text: "A populated FETUSID must not repeat within a subject and test of IC\
+    \ (one fetus, one implantation record per test)."
+  Severity: "Error"
+  Rationale: "IC has one record per implantation site per fetus (assumption 1b), so\
+    \ a fetus has one record per IC test; the same FETUSID twice within a subject\
+    \ and test is two fetuses sharing an identifier, or one fetus recorded twice.\
+    \ An empty FETUSID (assumption 2c: resorptions) is not judged."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4046"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4046"
+        Version: "1"
+      Version: "1.0"

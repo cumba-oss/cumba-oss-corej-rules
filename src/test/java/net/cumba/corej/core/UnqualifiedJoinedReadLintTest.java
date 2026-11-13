@@ -205,8 +205,12 @@ class UnqualifiedJoinedReadLintTest
     // SEND 343 -> 346: CDISC-SEND-0320-A's DS join in its three packages (SENDIG 3.1, 3.1.1,
     // SENDIG-GENETOX 1.0). Each reads no bare joined column (the violation list stayed empty);
     // re-derived from the run.
+    // SEND 346 -> 355 (meta PLAN-corej-coverage-four-families U8, unit SEND, 2026-11-13): the
+    // joined (rule, package) pairs of the unit's new COREJ-SEND-40xx SENDIG-DART / GENETOX rules,
+    // each reading no bare joined column (the violation list stayed empty); re-derived from the
+    // run.
     private static final Map<String, Integer> EXPECTED_REACH = Map.of("ADaM", 251, "SDTM", 771,
-            "SEND", 346);
+            "SEND", 355);
 
     // SEND 6 -> 9 -> 6 on 2026-09-30 (PLAN-rprfdy-offset-tp-join). Phase 4 gave CDISC-SEND-0401/
     // 0402/0403 read_value(RPRFDY, domain="TP", group=[DM.RPATHCD, RPHASE], mode="MAX"), and the

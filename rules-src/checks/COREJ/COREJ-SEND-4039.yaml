@@ -1,0 +1,51 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4039"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when ICORRES and ICSTAT are both populated on a IC record."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "IC"
+Requirements:
+  Variables:
+    All:
+    - "ICORRES"
+    - "ICSTAT"
+Check:
+  expression: >-
+    not empty(ICORRES) and not empty(ICSTAT)
+Outcome:
+  Message: "ICSTAT is populated on a record whose ICORRES holds a result; ICSTAT should\
+    \ be empty if a result exists in ICORRES."
+Source:
+  Class: "Findings"
+  Domain: "IC"
+  Variable: "ICSTAT"
+  Plain_Text: "Where ICORRES is populated, ICSTAT should be empty."
+  Severity: "Warning"
+  Rationale: "A not-done record with a result contradicts itself; both columns gated.\
+    \ The house shape of COREJ-SEND-0907 (BW)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4039"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4039"
+        Version: "1"
+      Version: "1.0"

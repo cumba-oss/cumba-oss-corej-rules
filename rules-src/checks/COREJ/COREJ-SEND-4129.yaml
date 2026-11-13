@@ -1,0 +1,53 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4129"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PYORRES is populated and PYSTRESC is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PY"
+Requirements:
+  Variables:
+    All:
+    - "PYORRES"
+Check:
+  expression: >-
+    not empty(PYORRES) and empty(PYSTRESC)
+Outcome:
+  Message: "PYORRES holds a result but PYSTRESC is empty; PYSTRESC contains the result\
+    \ value for all findings, copied or derived from PYORRES."
+  Message_Folded: "PYSTRESC absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: PYORRES holds a result\
+    \ but PYSTRESC is empty; PYSTRESC contains the result value for all findings,\
+    \ copied or derived from PYORRES."
+Source:
+  Class: "Findings"
+  Domain: "PY"
+  Variable: "PYSTRESC"
+  Plain_Text: "Where PYORRES is populated, PYSTRESC must be populated."
+  Severity: "Error"
+  Rationale: "As LB COREJ-SEND-2168: an original result has a standard-format copy.\
+    \ PYSTRESC the SUBJECT (folded), PYORRES a gated TRIGGER (RV-E1B-c MED-1 (b))."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4129"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4129"
+        Version: "1"
+      Version: "1.0"

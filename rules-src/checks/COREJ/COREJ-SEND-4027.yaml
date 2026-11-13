@@ -1,0 +1,60 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4027"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when RPATHCD is empty or absent in DM while TP defines\
+  \ repro paths."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Datasets:
+  - "TP"
+Bindings:
+- name: "$tp_paths"
+  expression: "distinct(RPATHCD, domain=\"TP\")"
+Check:
+  expression: >-
+    empty(RPATHCD) and count($tp_paths) > 0
+Outcome:
+  Message: "RPATHCD is empty for this subject although TP defines repro paths; RPATHCD\
+    \ should be populated in Demographics when repro paths have been defined in TP."
+  Message_Folded: "RPATHCD absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: RPATHCD is empty for this\
+    \ subject although TP defines repro paths; RPATHCD should be populated in Demographics\
+    \ when repro paths have been defined in TP."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "RPATHCD"
+  Plain_Text: "Where TP defines repro paths, RPATHCD should be populated on every\
+    \ DM record."
+  Severity: "Warning"
+  Rationale: "The trigger is TP holding a path ($tp_paths, a lookup; the rule skips\
+    \ without TP). RPATHCD is not in Requirements: it is the SUBJECT, read ungated\
+    \ (decision procedure, verdict 2-1). Roles: RPATHCD the SUBJECT, ungated so a\
+    \ DM without it reports once (Message folded)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4027"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4027"
+        Version: "1"
+      Version: "1.0"

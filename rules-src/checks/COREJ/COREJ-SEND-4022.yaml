@@ -1,0 +1,50 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4022"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when one repro stage (RSTGCD) occurs on more than one\
+  \ TP record of one repro path (RPATHCD)."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TP"
+Requirements:
+  Variables:
+    All:
+    - "RPATHCD"
+    - "RSTGCD"
+Check:
+  expression: >-
+    not is_unique_set([RPATHCD, RSTGCD])
+Outcome:
+  Message: "This repro stage occurs more than once in the repro path; TP holds one\
+    \ record per planned stage per path."
+Source:
+  Class: "Trial Design"
+  Domain: "TP"
+  Variable: "RSTGCD"
+  Plain_Text: "No two TP records of one RPATHCD carry the same RSTGCD."
+  Severity: "Error"
+  Rationale: "The structure line keys TP by path and stage."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4022"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4022"
+        Version: "1"
+      Version: "1.0"

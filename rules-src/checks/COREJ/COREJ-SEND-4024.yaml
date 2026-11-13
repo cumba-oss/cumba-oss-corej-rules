@@ -1,0 +1,51 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4024"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when RPRFDY is populated with a value other than 0 or\
+  \ 1."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TP"
+Requirements:
+  Variables:
+    All:
+    - "RPRFDY:N"
+Check:
+  expression: >-
+    not empty(RPRFDY) and RPRFDY not in [0, 1]
+Outcome:
+  Message: "RPRFDY is neither 0 nor 1; the protocol-defined first day of a repro phase\
+    \ should be 0 or 1."
+Source:
+  Class: "Trial Design"
+  Domain: "TP"
+  Variable: "RPRFDY"
+  Plain_Text: "A populated RPRFDY should be 0 or 1."
+  Severity: "Warning"
+  Rationale: "The value set is stated in the Notes cell; COREJ-SEND-6500 keeps one\
+    \ value per phase of a path."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4024"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4024"
+        Version: "1"
+      Version: "1.0"

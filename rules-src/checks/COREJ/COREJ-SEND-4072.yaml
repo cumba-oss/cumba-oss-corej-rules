@@ -1,0 +1,57 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4072"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PYTESTCD is PREGSTAT and PYSTRESC is not a term\
+  \ of PYFINDRS, where the bound CT holds PYFINDRS as a non-extensible codelist."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PY"
+Requirements:
+  Variables:
+    All:
+    - "PYTESTCD:C"
+    - "PYSTRESC"
+Bindings:
+- name: "$t"
+  expression: "codelist_terms(codelists=[\"PYFINDRS\"], level=\"term\", returntype=\"\
+    value\")"
+- name: "$x"
+  expression: "codelist_terms(codelists=[\"PYFINDRS\"], level=\"codelist\", returntype=\"\
+    extensible\")"
+Check:
+  expression: >-
+    PYTESTCD == "PREGSTAT" and not empty(PYSTRESC) and count($t) > 0 and "false" in $x and PYSTRESC
+    not in $t
+Outcome:
+  Message: "PYSTRESC is not a term of the PYSTRESC codelist on a PREGSTAT record;\
+    \ when PYTESTCD is PREGSTAT, PYSTRESC must use the controlled terminology list\
+    \ for PYSTRESC."
+Source:
+  Class: "Findings"
+  Domain: "PY"
+  Variable: "PYSTRESC"
+  Plain_Text: "Where PYTESTCD is \"PREGSTAT\", a populated PYSTRESC must be a term\
+    \ of the PYFINDRS codelist (the controlled terminology list of PYSTRESC)."
+  Severity: "Error"
+  Rationale: "The 1.1 cell names the list by its column: the Controlled Terms cell\
+    \ of PYSTRESC is PYFINDRS. Only the bound CT is read: an extensible list judges\
+    \ nothing (contract (c)), and a bound CT without the list skips the rule. PYFINDRS\
+    \ is extensible in every SEND CT package of the store, so on a real bound CT the\
+    \ rule is inert (feedback_bound_ct_only, the COREJ-SDTM-2717 precedent; a real-CT\
+    \ case pins it). 1.2 names other lists, so it is its own entry."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4072"
+        Version: "1"
+      Version: "1.0"

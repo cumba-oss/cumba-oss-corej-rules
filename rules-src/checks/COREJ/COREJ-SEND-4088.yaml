@@ -1,0 +1,53 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4088"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when FMREASEX is populated and FMEXCLFL is empty, absent\
+  \ or not 'Y'."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "FM"
+Requirements:
+  Variables:
+    All:
+    - "FMREASEX"
+Check:
+  expression: >-
+    not empty(FMREASEX) and (empty(FMEXCLFL) or FMEXCLFL != "Y")
+Outcome:
+  Message: "FMREASEX is populated but FMEXCLFL is not 'Y'; the reason for exclusion\
+    \ is used only when FMEXCLFL is Y."
+  Message_Folded: "FMEXCLFL absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: FMREASEX is populated\
+    \ but FMEXCLFL is not 'Y'; the reason for exclusion is used only when FMEXCLFL\
+    \ is Y."
+Source:
+  Class: "Findings"
+  Domain: "FM"
+  Variable: "FMREASEX, FMEXCLFL"
+  Plain_Text: "Where FMREASEX is populated, FMEXCLFL must be \"Y\"."
+  Severity: "Error"
+  Rationale: "As BW COREJ-SEND-0912."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4088"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4088"
+        Version: "1"
+      Version: "1.0"

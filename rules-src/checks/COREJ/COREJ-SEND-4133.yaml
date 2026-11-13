@@ -1,0 +1,51 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4133"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PY records with the same PYTEST carry different\
+  \ PYTESTCD values."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PY"
+Requirements:
+  Variables:
+    All:
+    - "PYTESTCD"
+    - "PYTEST"
+Check:
+  expression: >-
+    is_inconsistent_across_dataset(PYTESTCD, keys=[PYTEST])
+Outcome:
+  Message: "PYTESTCD differs between PY records with the same PYTEST; PYTEST is the\
+    \ long name for PYTESTCD, so one short name has one long name."
+Source:
+  Class: "Findings"
+  Domain: "PY"
+  Variable: "PYTESTCD"
+  Plain_Text: "All PY records with the same PYTEST must carry the same PYTESTCD."
+  Severity: "Error"
+  Rationale: "The two cells name each other; one direction per entry. The house pair\
+    \ COREJ-SEND-2162 / 2163 (LB) (RV-E1B-c MED-1 (d))."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4133"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4133"
+        Version: "1"
+      Version: "1.0"

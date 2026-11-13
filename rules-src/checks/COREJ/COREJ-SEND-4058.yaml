@@ -1,0 +1,54 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4058"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PYREASND is populated and PYSTAT is empty, absent\
+  \ or not 'NOT DONE'."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PY"
+Requirements:
+  Variables:
+    All:
+    - "PYREASND"
+Check:
+  expression: >-
+    not empty(PYREASND) and (empty(PYSTAT) or PYSTAT != "NOT DONE")
+Outcome:
+  Message: "PYREASND is populated but PYSTAT is not 'NOT DONE'; PYREASND describes\
+    \ why PYSTAT is NOT DONE and is used only with that value."
+  Message_Folded: "PYSTAT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: PYREASND is populated but\
+    \ PYSTAT is not 'NOT DONE'; PYREASND describes why PYSTAT is NOT DONE and is used\
+    \ only with that value."
+Source:
+  Class: "Findings"
+  Domain: "PY"
+  Variable: "PYSTAT, PYREASND"
+  Plain_Text: "Where PYREASND is populated, PYSTAT must be \"NOT DONE\"."
+  Severity: "Error"
+  Rationale: "As BW COREJ-SEND-0908: PYSTAT the SUBJECT, read ungated through an empty()\
+    \ arm."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4058"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4058"
+        Version: "1"
+      Version: "1.0"

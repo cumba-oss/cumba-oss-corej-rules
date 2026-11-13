@@ -519,7 +519,11 @@ class GuardPositionLintTest
     // 371 -> 372 (meta PLAN-family-sheet-coverage U5a, FOLD2 2026-11-06): the TV domain= read of
     // COREJ-SDTM-6216 (its SDTMIG 3.2 AG leg); bucket (c); re-derived from the run
     // (generated/derivation/guard-position.tsv rows).
-    private static final int DOMAIN_CALL_ONLY_RULES = 372; // + cat-c +3 // round merge: + cat-a
+    // 372 -> 377 (meta PLAN-corej-coverage-four-families U8, unit SEND, 2026-11-13): the domain=
+    // reads of the unit's new SENDIG-DART rules COREJ-SEND-4026 (DM), 4027 / 4033 (TP), 4052 (IC),
+    // 4053 (PY); bucket (c); re-derived from the run (generated/derivation/guard-position.tsv
+    // rows).
+    private static final int DOMAIN_CALL_ONLY_RULES = 377; // + cat-c +3 // round merge: + cat-a
                                                            // CG0407, send-obs
                                                            // SEND-0155, edits-sdtm FDA-SD1143
 

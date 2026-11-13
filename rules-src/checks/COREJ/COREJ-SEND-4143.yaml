@@ -1,0 +1,54 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4143"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when IC records with the same ICTEST carry different\
+  \ ICTESTCD values."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "IC"
+Requirements:
+  Variables:
+    All:
+    - "ICTESTCD"
+    - "ICTEST"
+Check:
+  expression: >-
+    is_inconsistent_across_dataset(ICTESTCD, keys=[ICTEST])
+Outcome:
+  Message: "ICTESTCD differs between IC records with the same ICTEST; ICTESTCD is\
+    \ the short name of the test described in ICTEST, so one test name has one short\
+    \ name."
+Source:
+  Class: "Findings"
+  Domain: "IC"
+  Variable: "ICTESTCD"
+  Plain_Text: "All IC records with the same ICTEST must carry the same ICTESTCD."
+  Severity: "Error"
+  Rationale: "The ICTESTCD cell is the house text of COREJ-SEND-2163 (one TEST, one\
+    \ TESTCD). The other direction is not authored: the ICTEST cell reads \"Name for\
+    \ ICTESTCD\", not the house \"Long name for --TESTCD\", and at 1.2 COREJ-SEND-4141\
+    \ already pins ICTEST to one value (RV-E1B-confirm-a LOW-5)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4143"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4143"
+        Version: "1"
+      Version: "1.0"

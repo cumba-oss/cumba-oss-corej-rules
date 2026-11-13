@@ -1,0 +1,63 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4023"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a TP record names a repro stage (RSTGCD) that TT\
+  \ does not define."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TP"
+Requirements:
+  Variables:
+    All:
+    - "RSTGCD"
+    All_Or_None:
+    - - "RSTGCD"
+      - "TT.RSTGCD"
+  Datasets:
+  - "TT"
+Match_Datasets:
+- Name: "TT"
+  Keys:
+  - "RSTGCD"
+  Join_Type: "left"
+Check:
+  expression: >-
+    not empty(RSTGCD) and not TT._matched_
+Outcome:
+  Message: "This RSTGCD of TP is not a repro stage of TT; the values of RSTGCD used\
+    \ in the Trial Paths dataset must match values for the same repro stage in the\
+    \ Trial Stages dataset."
+  Output_Variables:
+  - "RPATHCD"
+Source:
+  Class: "Trial Design"
+  Domain: "TP"
+  Variable: "RSTGCD"
+  Plain_Text: "A populated RSTGCD of TP must be a repro stage code of TT."
+  Severity: "Error"
+  Rationale: "The TA → TE shape COREJ-SEND-0011; the join is declared (Match datasets).\
+    \ Roles: RSTGCD the SUBJECT and KEY, gated (Req)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4023"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4023"
+        Version: "1"
+      Version: "1.0"
