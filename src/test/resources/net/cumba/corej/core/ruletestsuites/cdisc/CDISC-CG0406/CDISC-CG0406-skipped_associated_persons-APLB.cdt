@@ -1,0 +1,17 @@
+#!RuleTest
+#test CDISC-CG0406 expect=skipped domain=APLB
+#note "Authority: SDTM and SDTMIG Conformance Rules v2.0 CG0406 (Class FND, Domain NOT(IE); Rule: --TEST length <= 40). APLB is not IE, so before the exclusion the 48-character LBTEST fired; the row's Class column, not its Domain column, keeps it off AP data. The sheet files the Associated Persons datasets under a class of their own (CG0017 Class NOT (AP); 36 rows Class AP: CG0155-CG0162, CG0365-CG0367, CG0650, CG0663), so a row whose Class column names the general observation classes does not reach an AP-- dataset (owner ruling 2026-11-13, CDISC family: the sheet's Class column excludes AP). The engine gives an AP-- dataset its parent's class when the parent is in the run (G-610); the class is declared because a .cdt judges the class axis only from class=. Before the AP-- exclusion (PLAN-corej-coverage-four-families lane AP-FIX2, 2026-11-13) this case fired (red-first, SAP/AP-FIX.md section AP-FIX2)."
+#library-ref standard=sdtmig version=3-4
+#expect-skip-reason "Scope.Domains.Exclude"
+dataset APLB class=FINDINGS label="Associated Persons Laboratory Test Results"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col APID     type=Char label="Associated Persons Identifier"
+col LBSEQ    type=Num  label="Sequence Number"
+col RSUBJID  type=Char label="Related Subject or Pool Identifier"
+col SREL     type=Char label="Subject, Device, or Study Relationship"
+col LBTESTCD type=Char label="Lab Test or Examination Short Name"
+col LBTEST   type=Char label="Lab Test or Examination Name"
+---
+S1 | APLB | AP01 | 1 | S1-001 | MOTHER | HBA1CHGB | Hemoglobin A1C to Total Hemoglobin Ratio by HPLC
+---

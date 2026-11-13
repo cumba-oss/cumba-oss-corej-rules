@@ -1,0 +1,73 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-1034"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when, on an NCA record whose USUBJID and PCSEQ match\
+  \ an SDTM PC record supplied as reference data, PCLLOQ differs from that record's\
+  \ PCLLOQ, including where one is populated and the other empty."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+  Subclasses:
+    Include:
+    - "NON-COMPARTMENTAL ANALYSIS"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "PCSEQ"
+    - "PCLLOQ"
+    - "PC.USUBJID"
+    - "PC.PCSEQ"
+    - "PC.PCLLOQ"
+    All_Or_None:
+    - - "USUBJID"
+      - "PC.USUBJID"
+    - - "PCSEQ"
+      - "PC.PCSEQ"
+  Datasets:
+  - "PC"
+Match_Datasets:
+- Name: "PC"
+  Keys:
+  - "USUBJID"
+  - "PCSEQ"
+  Join_Type: "left"
+Check:
+  expression: >-
+    not empty(PCSEQ) and PC._matched_ and PCLLOQ != PC.PCLLOQ
+Outcome:
+  Message: "PCLLOQ on this record differs from PCLLOQ on the SDTM PC record it comes\
+    \ from (matched on USUBJID and PCSEQ); PCLLOQ must be a direct copy of PC.PCLLOQ."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Subclass: "NON-COMPARTMENTAL ANALYSIS"
+  Variable_or_Item: "PCLLOQ, PC.PCLLOQ"
+  Plain_Text: "On an NCA record whose PCSEQ names an SDTM PC record, PCLLOQ (Lower\
+    \ Limit of Quantitation) must equal that record's PC.PCLLOQ."
+  Severity: "Error"
+  Rationale: "PCLLOQ carries the SDTM PC value into the NCA input unchanged; a different\
+    \ value breaks the traceability of the concentration the NCA software reads."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1034"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1034"
+        Version: "1"
+      Version: "1.0"

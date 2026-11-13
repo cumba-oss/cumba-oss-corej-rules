@@ -1,0 +1,46 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-6600"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when SUCDUR is populated beside both SUSTDAT and SUENDAT."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SU"
+Requirements:
+  Variables:
+    All:
+    - "SUCDUR"
+    - "SUSTDAT"
+    - "SUENDAT"
+Check:
+  expression: >-
+    not empty(SUCDUR) and not empty(SUSTDAT) and not empty(SUENDAT)
+Outcome:
+  Message: "SUCDUR is populated although SUSTDAT and SUENDAT are both collected; the\
+    \ duration should only be collected if the start and end dates are not."
+Source:
+  Class: "Interventions"
+  Domain: "SU"
+  Variable: "SUCDUR"
+  Plain_Text: "Where SUSTDAT and SUENDAT are both populated, SUCDUR is empty on the\
+    \ same record."
+  Severity: "Warning"
+  Rationale: "With both dates collected the duration is derivable and the IG reserves\
+    \ SUCDUR for CRFs without them. COREJ-CDASH-1048 states the CDASHIG 2.x form at\
+    \ its own rung."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "1.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6600"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,60 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-4615"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --PTFL is populated with a value other than \"Y\"\
+  \ or \"N\"."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CP"
+    - "GF"
+    - "LB"
+    - "MB"
+    - "MI"
+    - "MS"
+    - "PC"
+Requirements:
+  Variables:
+    All:
+    - "--PTFL:C"
+Check:
+  expression: >-
+    not empty(--PTFL) and --PTFL not in ["Y", "N"]
+Outcome:
+  Message: "--PTFL holds a value other than \"Y\" or \"N\"; the point-in-time flag\
+    \ is \"Y\" or empty."
+Source:
+  Class: "Findings"
+  Domain: "CP, GF, LB, MB, MI, MS, PC"
+  Variable: "--PTFL"
+  Plain_Text: "A populated --PTFL is \"Y\" (the Model's note); a value outside \"\
+    Y\" and \"N\" violates every cell of the row."
+  Severity: "Error"
+  Rationale: "The CDASH Model 1.3 Timing --PTFL row (the field is not in Model 1.0–\
+    1.2), cited at CDASHIG 2.3 through the Model it names as its own (CF2 (a); TOOLS-4);\
+    \ CDASHIG names the field nowhere. The scope is the specimen-based Findings domains\
+    \ CDASHIG 2.3 defines (the row restricts the field to them, COREJ-CDASH-4614).\
+    \ The Model's \"null\" is its word for an empty value. \"N\" is not fired on:\
+    \ the row's own cells disagree on it — the Implementation Note (quoted) allows\
+    \ only \"Y\" or null, while the Question Text (p. 63:100–102, \"[Is/Was] the specimen\
+    \ collected at a single point in time?\") is a Yes/No question and the Controlled\
+    \ Terminology cell binds (NY) (p. 63:105), under which \"N\" is a valid answer.\
+    \ A rule is never stricter than its authority, so the Check fires only where every\
+    \ cell agrees: a value outside \"Y\" and \"N\" (C-1145). Roles: --PTFL the SUBJECT,\
+    \ read by a positive leaf and gated (2-2: the field is optional; its value is\
+    \ judged where it is used)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4615"
+        Version: "1"
+      Version: "1.0"

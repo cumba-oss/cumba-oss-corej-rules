@@ -7,6 +7,7 @@ import java.util.Set;
 import net.cumba.corej.core.expr.OperandKind;
 import net.cumba.corej.core.expr.ast.Expr;
 import net.cumba.corej.core.expr.eval.BroadcastFold;
+import net.cumba.corej.core.expr.eval.DomainScan;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -463,10 +464,12 @@ final class MixedGranularityLint
             // it a dataset fact — with nothing red. That silent disagreement is the exact bug
             // class the var_is_empty registration cured.
                 || BroadcastFold.isBroadcastColumnPredicate(c)
-                || BroadcastFold.isDatasetFactBoolCall(c) || BroadcastFold.isLibraryGateCall(c);
-        // A comparison is broadcast exactly when neither side reads a row.
+                || (BroadcastFold.isDatasetFactBoolCall(c) && readsNoRow(c))
+                || BroadcastFold.isLibraryGateCall(c);
+        // A comparison is broadcast exactly when neither side reads a row — a $-operand judged
+        // by its binding's definition (readsNoRow), as a bare $-reference is below.
         case Expr.Binary b -> BroadcastFold.isDatasetFactOperand(b.left())
-                && BroadcastFold.isDatasetFactOperand(b.right());
+                && BroadcastFold.isDatasetFactOperand(b.right()) && readsNoRow(b);
         // A bare boolean reference is broadcast only as a $-operation result whose binding reads
         // no row (EB5 (3): a per-row binding is a record operand, as the engine routes it); a
         // COLUMN / DOTTED / WILDCARD reference reads per-row data.
@@ -475,5 +478,24 @@ final class MixedGranularityLint
         case Expr.Lit _ -> true;
         default -> false;
         };
+    }
+
+
+    /**
+     * Whether {@code e} reads no row as the engine routes it: {@link DomainScan#infer} under this
+     * scan's binding domains. {@link BroadcastFold#isDatasetFactOperand} judges by shape and takes
+     * every {@code $}-reference as a dataset fact, so on its own it read {@code $same > 1} as
+     * broadcast although {@code $same: record_count(group=[RECSEQ])} is one value per row and the
+     * engine routes the comparison per row ({@code generated/routing-census.tsv}:
+     * {@code COREJ-ADAM-1061 Record {ROW}}). TAIL-2 (2026-11-13, catalog audit {@code U8-FIX2.md}
+     * &sect;8): a binding's granularity follows its definition — a grouped {@code record_count} or
+     * a per-row expression is record level, a whole-dataset aggregate dataset level — for a
+     * compared or call-argument {@code $}-operand exactly as for a bare one (EB5 (3)). Under
+     * {@link net.cumba.corej.core.expr.eval.BindingDomains#NONE} every {@code $} is dataset-level,
+     * so a scan without the rule's domains reads as before.
+     */
+    private boolean readsNoRow(Expr e)
+    {
+        return !DomainScan.infer(e, domains).rowCursor();
     }
 }

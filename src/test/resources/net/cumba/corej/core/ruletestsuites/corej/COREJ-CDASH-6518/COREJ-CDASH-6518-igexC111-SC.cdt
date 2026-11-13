@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-CDASH-6518 expect=noViolation domain=SC
+#note "IG-example stamp: scenarios/cdash-bases/SC-CDASHIG-1.1.1.body (sha256 abc5b8040842) — tools/stamp-igex.py; edit the base, not this file"
+# CDASHIG 1.1.1 §5.16 layer p. 153 (printed p. 149) (SC - Subject Characteristics), built by the FIX-C1b bases lane 2026-11-12: every field of the 1.1.1 SC table, all core levels, in table order (rows 1-3: SCPERF, SCTEST, SCORRES) after the §5.1 identifiers; normalized layout (p.152:20-23). 1.1.1 has no SCSTAT (p.153 row 1: "the SDTM IG variable SCSTAT is derived from SCPERF") and no SCTESTCD. 1.1.1 prints no example data (§5.16.1 p.154 lists example questions only), so every value is synthetic: subject 001 has two characteristics collected (SCPERF Yes): marital status (named among the examples, p.152:17) and education level (the §5.16.1 "Education" example, under its SCTEST CT name); subject 002 has none collected (SCPERF N, nothing else). SCTEST values are submission values of SCTEST ({SCCD} at 1.1.1); 1.1.1 names no codelist for SCORRES. A subject-level Y/N prompt (--YN, --PERF) is carried on each of the subject's records. Y/N spellings (coordinator H2): subject 001 uses the IG spelling "Yes"/"No" in every Y/N question and checkbox (1.1.1 p.16:20-21 / 17:61-63: a checked box "will contain 'Yes'"; p.6:24: code lists "use or map to" CDISC CT), subjects 002 and 003 the NY submission values "Y"/"N"; an unchecked checkbox is left blank.
+#library-ref standard=cdashig version=1-1-1 ct=cdashct-2025-03-28 ct=sdtmct-2025-03-28
+#runLevel Info
+dataset SC
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col SCPERF type=Char
+col SCTEST type=Char
+col SCORRES type=Char
+---
+CDASH01 | 01 | 001 | Yes | Marital Status | MARRIED
+CDASH01 | 01 | 001 | Yes | Level of Education Attained | COLLEGE OR UNIVERSITY
+CDASH01 | 01 | 002 | N |  |
+---

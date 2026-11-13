@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-CDASH-6622 expect=noViolation domain=IE
+#note "IG-example stamp: scenarios/cdash-bases/IE-CDASHIG-1.1.1.body (sha256 eec84af37d6f) — tools/stamp-igex.py; edit the base, not this file"
+# CDASHIG 1.1.1 §5.11 layer pp. 105-107 (printed pp. 101-103) (IE - Inclusion/Exclusion Criteria Not Met), built by the FIX-C1b bases lane 2026-11-12: every field of the 1.1.1 IE table, all core levels, in table order (rows 1-4: IEYN, IECAT, IETESTCD, IETEST) after the §5.1 identifiers. Layout: the simplified method, the only one the table presents (p.105:23-25 "only the simplified method is presented in the IE domain table"): no IEORRES; the result of an unmet criterion is derived, not collected (p.105:16-22). 1.1.1 prints no example data, so every value is synthetic: subject 001 answers IEYN No and records the two criteria not met; subject 002 answers IEYN Y and records none (IETESTCD "may be null if all criteria are met", p.107 row 3); subject 003 answers IEYN N with one unmet criterion. IETESTCD identifies the criterion type (p.107 footnote i: I001-I100, E001-E100); IECAT is a submission value of IECAT. A subject-level Y/N prompt (--YN, --PERF) is carried on each of the subject's records. Y/N spellings (coordinator H2): subject 001 uses the IG spelling "Yes"/"No" in every Y/N question and checkbox (1.1.1 p.16:20-21 / 17:61-63: a checked box "will contain 'Yes'"; p.6:24: code lists "use or map to" CDISC CT), subjects 002 and 003 the NY submission values "Y"/"N"; an unchecked checkbox is left blank.
+#library-ref standard=cdashig version=1-1-1 ct=cdashct-2025-03-28 ct=sdtmct-2025-03-28
+#runLevel Info
+dataset IE
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col IEYN type=Char
+col IECAT type=Char
+col IETESTCD type=Char
+col IETEST type=Char
+---
+CDASH01 | 01 | 001 | No | INCLUSION | I003 | Age 18 to 65 years inclusive
+CDASH01 | 01 | 001 | No | EXCLUSION | E002 | Pregnant or breastfeeding
+CDASH01 | 01 | 002 | Y |  |  |
+CDASH01 | 01 | 003 | N | EXCLUSION | E005 | Participation in another clinical study within 30 days
+---

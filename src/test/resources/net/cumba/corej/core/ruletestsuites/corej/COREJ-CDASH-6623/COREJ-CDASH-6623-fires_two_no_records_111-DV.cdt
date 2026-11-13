@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-CDASH-6623 expect=violation domain=DV
+#note "FIX-C1b 2026-11-12: the record-level count, and NO (CDASHIG 1.1.1 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library standard=cdashig version=1-1-1
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset DV
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col DVYN type=Char
+col DVDECOD type=Char
+col DVTERM type=Char
+---
+S1 | 01 | 001 | No |  |  
+S1 | 01 | 001 | NO |  |  
+S1 | 01 | 001 |  | VISIT OUT OF WINDOW |  
+---

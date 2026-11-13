@@ -1,0 +1,42 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-6564"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when LBORNRLO is populated with a value that is not a\
+  \ number."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "LB"
+Requirements:
+  Variables:
+    All:
+    - "LBORNRLO"
+Check:
+  expression: >-
+    not empty(LBORNRLO) and not is_numeric(LBORNRLO)
+Outcome:
+  Message: "LBORNRLO is not a number; it is the lowest continuous numeric value of\
+    \ the reference range."
+Source:
+  Class: "Findings"
+  Domain: "LB"
+  Variable: "LBORNRLO"
+  Plain_Text: "A populated LBORNRLO is a number."
+  Severity: "Error"
+  Rationale: "The definition makes LBORNRLO a continuous numeric value; a non-numeric\
+    \ reference range is recorded in LBSTNRC."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "1.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6564"
+        Version: "1"
+      Version: "1.0"

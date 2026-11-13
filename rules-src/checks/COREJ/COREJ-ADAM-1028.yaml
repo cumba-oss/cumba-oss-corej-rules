@@ -1,0 +1,53 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-1028"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PKSUMXFL is populated with a value other than Y."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+  Subclasses:
+    Include:
+    - "NON-COMPARTMENTAL ANALYSIS"
+Requirements:
+  Variables:
+    All:
+    - "PKSUMXFL:C"
+Check:
+  expression: >-
+    not empty(PKSUMXFL) and PKSUMXFL != "Y"
+Outcome:
+  Message: "PKSUMXFL holds a value other than Y; PKSUMXFL takes Y for a record excluded\
+    \ from the PK summary and is left empty otherwise."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Subclass: "NON-COMPARTMENTAL ANALYSIS"
+  Variable_or_Item: "PKSUMXFL"
+  Plain_Text: "A populated PKSUMXFL (PK Summary Exclusion Flag) must be Y."
+  Severity: "Error"
+  Rationale: "The PK summary subset is read as PKSUMXFL == \"Y\"; an N or a 1 (the\
+    \ row's own note says \"1 = exclusion\") makes a two-valued or numeric-looking\
+    \ flag where the guide binds Y."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1028"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1028"
+        Version: "1"
+      Version: "1.0"

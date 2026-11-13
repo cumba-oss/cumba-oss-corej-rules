@@ -3,7 +3,7 @@
 Core:
   Id: "COREJ-SDTM-1543"
   Status: "Published"
-  Version: "1"
+  Version: "2"
 Description: "Raise an error when an Interventions, Events or Findings dataset other\
   \ than EG contains --BEATNO."
 Executability: "Fully Executable"
@@ -16,6 +16,7 @@ Scope:
   Domains:
     Exclude:
     - "EG"
+    - "APEG"
 Check:
   expression: >-
     var_exists("--BEATNO")
@@ -24,7 +25,7 @@ Outcome:
     \ for the EG domain only, so the column must not be used in this dataset."
 Source:
   Class: "INTERVENTIONS, EVENTS, FINDINGS"
-  Domain: "ALL except EG"
+  Domain: "ALL except EG, APEG"
   Variable: "--BEATNO"
   Plain_Text: "No Interventions, Events or Findings dataset other than EG carries\
     \ --BEATNO, which the SDTM model restricts to the EG domain."
@@ -33,6 +34,18 @@ Source:
     \ otherwise add (§2.5) limits it to EG; Q144 admits the standard as a ground (review\
     \ FR-2 M4). SDTM v1.4 and v1.7 (the 3.2 and 3.3 models) carry no such restriction,\
     \ so the entry binds 3.4 alone. One finding per dataset (Sensitivity: Dataset).\
+    \ APEG is excluded with EG: SDTMIG-AP 1.0 §2.1 (p. 6:17–20) reads \"AP domains\
+    \ parallel general observation class domains as well as the Demographics and potentially\
+    \ the Comments domains. The structure of AP domains is therefore the same as those\
+    \ for study subject domains, with the exception of variables that are only applicable\
+    \ to study subjects … all other general assumptions about SDTM and SDTMIG variables\
+    \ and domains will apply to AP data\": an AP domain parallels its subject domain,\
+    \ with that domain's structure; and §2.1.4 (p. 7:42–8:3) keeps the base code as\
+    \ the prefix (\"variable prefixes will include only the base domain code and will\
+    \ not be prefixed with AP\"), which names EGBEATNO in APEG with EG's prefix, so\
+    \ the reason EG is excluded holds for APEG too; measured on the production path\
+    \ (LibraryValidator, store provider, SDTMIG 3.4): an APEG carrying EGBEATNO (the\
+    \ model's EG Domain only) — reported on APEG beside a silent EG before the exclusion.\
     \ Roles: --BEATNO the SUBJECT whose presence is the violation, read by var_exists\
     \ (no record read)."
 Standards:
@@ -44,5 +57,5 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-1543"
-        Version: "1"
+        Version: "2"
       Version: "1.0"

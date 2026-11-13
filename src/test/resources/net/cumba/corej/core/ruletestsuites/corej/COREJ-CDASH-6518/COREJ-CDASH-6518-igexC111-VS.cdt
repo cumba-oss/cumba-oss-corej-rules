@@ -1,0 +1,29 @@
+#!RuleTest
+#test COREJ-CDASH-6518 expect=noViolation domain=VS
+#note "IG-example stamp: scenarios/cdash-bases/VS-CDASHIG-1.1.1.body (sha256 ea577e39fff2) — tools/stamp-igex.py; edit the base, not this file"
+# CDASHIG 1.1.1 §5.18 layer pp. 161-165 (printed pp. 157-161) (VS - Vital Signs), built by the FIX-C1b bases lane 2026-11-12: every field of the 1.1.1 VS table, all core levels, in table order (rows 1-11: VSPERF, VSDAT, VSTIM, VSSPID, VSTPT, VSTEST, VSORRES, VSORRESU, VSCLSIG, VSLOC, VSPOS) after the §5.1 identifiers. 1.1.1 has no VSSTAT (p.161 row 1: "SDTMIG variable VSSTAT is derived from a 'No' value in VSPERF"), no VSCAT / VSSCAT and no VSTESTCD. VSPERF is the study-level prompt "whether or not any VS were collected" (p.161 row 1), repeated on each of the subject's records. 1.1.1 prints no example data, so every value is synthetic: subject 001 has a sitting blood pressure (systolic, diastolic, location ARM), pulse and temperature, every result with its unit; subject 002 has no vital signs collected (VSPERF N, nothing else); subject 003 has a weight. VSTEST/VSORRESU/VSLOC/VSPOS are submission values of {VSTEST}/{VSRESU}/{LOC}/{POSITION}. A subject-level Y/N prompt (--YN, --PERF) is carried on each of the subject's records. Y/N spellings (coordinator H2): subject 001 uses the IG spelling "Yes"/"No" in every Y/N question and checkbox (1.1.1 p.16:20-21 / 17:61-63: a checked box "will contain 'Yes'"; p.6:24: code lists "use or map to" CDISC CT), subjects 002 and 003 the NY submission values "Y"/"N"; an unchecked checkbox is left blank.
+#library-ref standard=cdashig version=1-1-1 ct=cdashct-2025-03-28 ct=sdtmct-2025-03-28
+#runLevel Info
+dataset VS
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col VSPERF type=Char
+col VSDAT type=Char
+col VSTIM type=Char
+col VSSPID type=Char
+col VSTPT type=Char
+col VSTEST type=Char
+col VSORRES type=Char
+col VSORRESU type=Char
+col VSCLSIG type=Char
+col VSLOC type=Char
+col VSPOS type=Char
+---
+CDASH01 | 01 | 001 | Yes | 15-JAN-2020 | 09:00 | 1 | PRE-DOSE | Systolic Blood Pressure | 120 | mmHg | No | ARM | SITTING
+CDASH01 | 01 | 001 | Yes | 15-JAN-2020 | 09:00 | 2 | PRE-DOSE | Diastolic Blood Pressure | 80 | mmHg | No | ARM | SITTING
+CDASH01 | 01 | 001 | Yes | 15-JAN-2020 | 09:00 | 3 | PRE-DOSE | Pulse Rate | 72 | beats/min | No |  | SITTING
+CDASH01 | 01 | 001 | Yes | 15-JAN-2020 | 09:00 | 4 | PRE-DOSE | Temperature | 36.8 | C | No | ORAL CAVITY |
+CDASH01 | 01 | 002 | N |  |  |  |  |  |  |  |  |  |
+CDASH01 | 01 | 003 | Y | 16-JAN-2020 | 10:15 | 1 |  | Weight | 70.5 | kg | N |  | STANDING
+---

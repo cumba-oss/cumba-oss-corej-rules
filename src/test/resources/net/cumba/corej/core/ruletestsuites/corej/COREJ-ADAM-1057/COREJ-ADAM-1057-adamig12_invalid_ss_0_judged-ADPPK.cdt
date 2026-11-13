@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-ADAM-1057 expect=violation domain=ADPPK
+# A2b 2026-11-12 hand case (ADaMIG 1.2 leg): the same with SS = 0: the dosing record is the first exposure, AFRLT 314 h where 2 h -> one finding
+#library-ref standard=adamig version=1-2
+#expectViolationCount 1
+#expectViolationAt row=2
+#define standard=adamig version=1-2
+dataset ADPPK structure=BDS subclass=POPPK
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col EVID type=Num
+col MDV type=Num
+col DV type=Num
+col AMT type=Num
+col SS type=Num
+col ADTM type=DateTime
+col AFRLT type=Num
+col RLTU type=Char
+---
+S1 | S1-001 | DOSE | 1 | 1 |  | 100 | 0 | 2020-01-14T08:00:00 | 0 | h
+S1 | S1-001 | CONC | 0 | 0 | 12.5 |  |  | 2020-01-14T10:00:00 | 314 | h
+---

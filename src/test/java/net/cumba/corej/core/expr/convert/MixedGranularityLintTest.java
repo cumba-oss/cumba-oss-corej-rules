@@ -163,6 +163,74 @@ class MixedGranularityLintTest
     }
 
 
+    /**
+     * A COMPARED {@code $}-reference is judged by its binding's definition too, not only a bare
+     * one: {@code $same > 1} reads a row exactly when {@code $same} does ({@code DomainScan.infer},
+     * the engine's routing; {@code generated/routing-census.tsv} routes {@code COREJ-ADAM-1061}'s
+     * {@code $same > 1} per row). Until TAIL-2 (2026-11-13, catalog audit {@code U8-FIX2.md}
+     * &sect;8) the comparison arm asked {@code BroadcastFold.isDatasetFactOperand}, which takes
+     * every {@code $}-reference as a dataset fact, so a grouped {@code record_count} or a per-row
+     * expression compared to a literal was a broadcast leaf: {@code X or $grouped > n} was flagged,
+     * and {@code ds_exists(..) or $grouped > n}, genuinely mixed, was hidden.
+     */
+    @Test
+    void judgesAComparedBindingByItsDefinition() throws IOException
+    {
+        // A grouped record_count is one value per row: the comparison is a record leaf.
+        Rule grouped = loaded("empty(AETERM) or $same > 1",
+                "{\"name\":\"$same\",\"expression\":\"record_count(group=[USUBJID, AETERM])\"}");
+        Expr groupedCheck = raise(grouped);
+        assertEquals(List.of(),
+                MixedGranularityLint.scan(groupedCheck,
+                        net.cumba.corej.core.expr.eval.BindingDomains.forRule(grouped)),
+                "a grouped record_count compared to a literal is a record operand");
+        assertEquals(1, MixedGranularityLint.scan(groupedCheck).size(),
+                "the planted control: with no binding domains the same check over-flags");
+
+        // A per-row expression binding: the same.
+        Rule perRow = loaded("empty(AESEV) or $len > 200",
+                "{\"name\":\"$len\",\"expression\":\"len(AETERM)\"}");
+        assertEquals(List.of(),
+                MixedGranularityLint.scan(raise(perRow),
+                        net.cumba.corej.core.expr.eval.BindingDomains.forRule(perRow)),
+                "a per-row expression binding compared to a literal is a record operand");
+
+        // A whole-dataset aggregate stays one broadcast verdict: still mixed beside a record leaf.
+        Rule whole = loaded("empty(AETERM) or $n > 1",
+                "{\"name\":\"$n\",\"expression\":\"record_count()\"}");
+        assertEquals(1,
+                MixedGranularityLint
+                        .scan(raise(whole),
+                                net.cumba.corej.core.expr.eval.BindingDomains.forRule(whole))
+                        .size(),
+                "an ungrouped record_count is a dataset fact: its comparison stays broadcast");
+
+        // The direction the old reading HID: a dataset fact OR a per-row comparison is mixed.
+        Rule hidden = loaded("ds_exists(\\\"AE\\\") or $same > 1",
+                "{\"name\":\"$same\",\"expression\":\"record_count(group=[USUBJID, AETERM])\"}");
+        Expr hiddenCheck = raise(hidden);
+        assertEquals(1, MixedGranularityLint
+                .scan(hiddenCheck, net.cumba.corej.core.expr.eval.BindingDomains.forRule(hidden))
+                .size(), "a dataset fact beside a grouped-count comparison is a mixed disjunction");
+        assertTrue(MixedGranularityLint.scan(hiddenCheck).isEmpty(),
+                "the planted control: with no binding domains it hides");
+
+        // A boolean call over a $-operand is judged the same way: empty($len) reads the row.
+        Rule call = loaded("ds_exists(\\\"AE\\\") or empty($len)",
+                "{\"name\":\"$len\",\"expression\":\"len(AETERM)\"}");
+        assertEquals(1,
+                MixedGranularityLint.scan(raise(call),
+                        net.cumba.corej.core.expr.eval.BindingDomains.forRule(call)).size(),
+                "a boolean call over a per-row binding is a record leaf");
+        Rule wholeCall = loaded("ds_exists(\\\"AE\\\") or empty($n)",
+                "{\"name\":\"$n\",\"expression\":\"record_count()\"}");
+        assertEquals(List.of(),
+                MixedGranularityLint.scan(raise(wholeCall),
+                        net.cumba.corej.core.expr.eval.BindingDomains.forRule(wholeCall)),
+                "a boolean call over a dataset-level binding stays a broadcast leaf");
+    }
+
+
     /** A loaded rule (bindings compiled by the loader) with the given Check and bindings. */
     private static Rule loaded(String check, String bindings) throws IOException
     {

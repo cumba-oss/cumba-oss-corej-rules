@@ -1,0 +1,85 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-1474"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MSRESCAT is populated with a value that is not a\
+  \ term of the MSRESCAT codelist the run binds."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MS"
+Requirements:
+  Variables:
+    All:
+    - "MSRESCAT"
+Bindings:
+- name: "$msrescat_terms"
+  expression: "codelist_terms(codelists=[\"MSRESCAT\"], level=\"term\", returntype=\"\
+    value\")"
+Check:
+  expression: >-
+    not empty(MSRESCAT) and MSRESCAT not in $msrescat_terms
+Outcome:
+  Message: "MSRESCAT is not a term of the CDISC MSRESCAT codelist; the MS result category\
+    \ uses CDISC Controlled Terminology."
+Source:
+  Class: "Findings"
+  Domain: "MS"
+  Variable: "MSRESCAT"
+  Plain_Text: "A populated MSRESCAT is a term of the CDISC Controlled Terminology\
+    \ codelist MSRESCAT."
+  Severity: "Error"
+  Rationale: "The CDASH Model's Findings --RESCAT row (Implementation Notes, the same\
+    \ note at Model 1.0–1.3), cited at each CDASHIG version through the Model it names\
+    \ as its own (CF2 (a); TOOLS-4), names the CDISC codelist MSRESCAT for MS. The\
+    \ version's own MSRESCAT row does not say otherwise: its codelist cell reads N/A\
+    \ at 2.1, 2.2 and 2.3, which binds no codelist (the catalog's reading of a codelist\
+    \ N/A cell, the PCSTAT precedent of the CDASHIG 2.0 leg pass) — IG silence, not\
+    \ conflict, so the Model grounds alone (precedence ruling: IG silence is not conflict);\
+    \ its Implementation Notes examples (2.3 §8.3.13 p. 368:90–93 \"Used to categorize\
+    \ the results of a finding (e.g., \"SUSCEPTIBLE\", \"RESISTANT\")\") are the antimicrobial\
+    \ interpretive categories the CDISC codelist holds, which agrees. MSRESCAT is\
+    \ non-extensible, so a value outside it is a violation; with no CT bound the rule\
+    \ does not run (bound CT only). The metadata store carries the codelist (C85495)\
+    \ in the SDTM CT packages up to 2024-09-27 and in none from 2025-03-28 (measured\
+    \ 2026-11-12), so with a later package bound the rule does not run either (no\
+    \ data for the codelist; pinned by a case binding sdtmct-2025-03-28). Those packages\
+    \ carry instead MSSTRESC (C213530, extensible, \"standardized results, in character\
+    \ format, for microbiology susceptibility tests\") — the codelist of another,\
+    \ SDTM-side variable, named by no CDASHIG or CDASH Model version this entry binds,\
+    \ so no sibling rule reads it (bound CT only: a run is judged against the codelist\
+    \ its bound package carries, never a newer or a self-selected one). The Check\
+    \ has no var_codelist_extensible guard (the per-codelist pair's shape): C85495\
+    \ is non-extensible in all four store editions, so the guard could never switch\
+    \ the rule off. Roles: MSRESCAT the SUBJECT, read by a positive leaf and gated\
+    \ (2-2: the field is optional, Core O; its value is judged where it is used)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1474"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1474"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1474"
+        Version: "1"
+      Version: "1.0"

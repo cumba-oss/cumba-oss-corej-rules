@@ -1,0 +1,38 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-6722"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a dataset carries EXINTP or EXINTPU."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EX"
+Check:
+  expression: >-
+    var_exists("EXINTP") or var_exists("EXINTPU")
+Outcome:
+  Message: "EXINTP or EXINTPU is present; the names were corrected to EXINTRP and\
+    \ EXINTRPU."
+Source:
+  Class: "Interventions"
+  Domain: "EX"
+  Plain_Text: "An EX dataset carries the duration of interruption in EXINTRP / EXINTRPU,\
+    \ never under the corrected names EXINTP / EXINTPU."
+  Severity: "Error"
+  Rationale: "Appendix G corrects the names; Appendix A still prints EXINTPU beside\
+    \ its codelist (p. 171:36-37), a document defect that does not relax the correction\
+    \ (Q6.B26). One finding per dataset."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "1.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6722"
+        Version: "1"
+      Version: "1.0"

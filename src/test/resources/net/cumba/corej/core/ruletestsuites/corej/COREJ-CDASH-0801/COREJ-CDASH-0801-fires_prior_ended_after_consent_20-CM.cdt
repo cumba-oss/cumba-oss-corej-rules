@@ -1,0 +1,29 @@
+#!RuleTest
+#test COREJ-CDASH-0801 expect=violation domain=CM
+#note "C1a 2026-11-12: CDASHIG 2.0 leg, the 2.1 case re-declared at 2-0 (Check unchanged, the 2.0 Ground §8.1.2 t1r7c18 states the same obligation); PACK L round R lane F 2026-11-06 (E9b-R1, Q511: the study start is DM RFICDAT): subject 001 answered CMYN N (row 1); its prior medication, not ongoing, ended 20-JAN-2020, after the consent date 15-JAN-2020, so it was also taken during the study (CDASHIG 2.1 leg); pin derived from the Check before the run"
+#runLevel Info
+#library standard=cdashig version=2-0
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset CM
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col CMYN type=Char
+col CMTRT type=Char
+col CMOCCUR type=Char
+col CMPRIOR type=Char
+col CMONGO type=Char
+col CMENDAT type=Char
+---
+S1 | 01 | 001 | N |  |  |  |  | 
+S1 | 01 | 001 |  | METFORMIN |  | Y |  | 20-JAN-2020
+---
+dataset DM
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col RFICDAT type=Char
+---
+S1 | 01 | 001 | 15-JAN-2020
+---

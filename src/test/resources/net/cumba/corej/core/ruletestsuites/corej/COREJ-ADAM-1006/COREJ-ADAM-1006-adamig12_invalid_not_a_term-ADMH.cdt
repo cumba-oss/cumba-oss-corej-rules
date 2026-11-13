@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-ADAM-1006 expect=violation domain=ADMH
+# A2b 2026-11-12 hand case (ADaMIG 1.2 leg): MHOCCUR "YES" on row 2 and MHPRESP "y" on row 3 -> two findings; Y, N empty are terms or empty
+#library-ref standard=adamig version=1-2 ct=adamct-2025-09-26 ct=sdtmct-2025-09-26
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=3
+#define standard=adamig version=1-2
+dataset ADMH structure=OCCDS
+col STUDYID type=Char
+col USUBJID type=Char
+col MHSEQ type=Num
+col MHTERM type=Char
+col MHDECOD type=Char
+col MHPRESP type=Char
+col MHOCCUR type=Char
+---
+S1 | S1-001 | 1 | ASTHMA | Asthma | Y | Y
+S1 | S1-001 | 2 | DIABETES | Diabetes mellitus | Y | YES
+S1 | S1-002 | 1 | GOUT | Gout | y | N
+S1 | S1-002 | 2 | ECZEMA | Eczema | N | 
+---

@@ -1,0 +1,89 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-4619"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --BEATNO is populated in a dataset other than EG."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+    - "AG"
+    - "CE"
+    - "CM"
+    - "CP"
+    - "CV"
+    - "DA"
+    - "DD"
+    - "DS"
+    - "DV"
+    - "EC"
+    - "EX"
+    - "FA"
+    - "GF"
+    - "HO"
+    - "IE"
+    - "LB"
+    - "MB"
+    - "MH"
+    - "MI"
+    - "MK"
+    - "ML"
+    - "MS"
+    - "NV"
+    - "OE"
+    - "PC"
+    - "PE"
+    - "PR"
+    - "RE"
+    - "RP"
+    - "RS"
+    - "SA"
+    - "SC"
+    - "SR"
+    - "SU"
+    - "TR"
+    - "TU"
+    - "UR"
+    - "VS"
+Requirements:
+  Variables:
+    All:
+    - "--BEATNO"
+Check:
+  expression: >-
+    not empty(--BEATNO)
+Outcome:
+  Message: "--BEATNO is populated; the ECG beat number is used in the EG domain only."
+Source:
+  Class: "Events, Findings, Findings About, Interventions"
+  Domain: "AE, AG, CE, CM, CP, CV, DA, DD, DS, DV, EC, EX, FA, GF, HO, IE, LB, MB,\
+    \ MH, MI, MK, ML, MS, NV, OE, PC, PE, PR, RE, RP, RS, SA, SC, SR, SU, TR, TU,\
+    \ UR, VS"
+  Variable: "--BEATNO"
+  Plain_Text: "A record of a dataset other than EG carries no --BEATNO."
+  Severity: "Error"
+  Rationale: "The CDASH Model 1.3 Identifiers --BEATNO row (the field is not in Model\
+    \ 1.0–1.2), cited at CDASHIG 2.3 through the Model it names as its own (CF2 (a);\
+    \ TOOLS-4). An Identifiers row binds every general-observation domain, so the\
+    \ scope is all of them but EG. CDASHIG 2.3 EG assumption 6 (p. 286:14) says what\
+    \ EGBEATNO identifies, which does not say otherwise. A field restriction on what\
+    \ a dataset carries is seen in the data (a populated field in another domain's\
+    \ dataset), so the entry is DETECTABLE (Q46), unlike a placement sentence on which\
+    \ form records a datum (DEFECTS A16, ruling 19). A dataset that carries the column\
+    \ empty on every record uses no such field and is not judged (nothing stricter\
+    \ than the Model, Q140). Roles: --BEATNO the SUBJECT, read by a positive leaf\
+    \ and gated (2-2: an absent column is the conforming state)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4619"
+        Version: "1"
+      Version: "1.0"

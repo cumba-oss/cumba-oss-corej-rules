@@ -1,0 +1,49 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-6540"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EXDOSADJ is 'Y' or 'Yes' and EXADJ is empty."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EX"
+Requirements:
+  Variables:
+    All:
+    - "EXDOSADJ:C"
+Check:
+  expression: >-
+    EXDOSADJ =~ /(?i)^(Y|YES)$/ and empty(EXADJ)
+Outcome:
+  Message: "EXDOSADJ is 'Y' or 'Yes' but EXADJ is empty; if there was a change in\
+    \ dosing, record the reason for the change."
+  Message_Folded: "EXADJ absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: EXDOSADJ is 'Y' or 'Yes'\
+    \ but EXADJ is empty; if there was a change in dosing, record the reason for the\
+    \ change."
+Source:
+  Class: "Interventions"
+  Domain: "EX"
+  Variable: "EXADJ"
+  Plain_Text: "Where EXDOSADJ is \"Y\" or \"Yes\", EXADJ is populated on the same\
+    \ record."
+  Severity: "Error"
+  Rationale: "The completion instruction ties the reason to a change in dosing, which\
+    \ EXDOSADJ answers. At CDASHIG 1.1.1 a checkbox \"will contain “Yes”\" (§3.4,\
+    \ p. 16:20–21; the MHONGO row, p. 132:46–48) and the CRF code lists use or map\
+    \ to CDISC Controlled Terminology (§1.3, p. 6:24–25), so the answer is read ignoring\
+    \ case: \"Y\" or \"Yes\" is the affirmative and \"N\" or \"No\" the negative."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "1.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6540"
+        Version: "1"
+      Version: "1.0"

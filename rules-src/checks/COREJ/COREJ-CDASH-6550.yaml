@@ -1,0 +1,42 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-6550"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when BRTHYR is populated with a value that is not four\
+  \ digits."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "BRTHYR:C"
+Check:
+  expression: >-
+    not empty(BRTHYR) and (len(BRTHYR) != 4 or BRTHYR =~ /\\D/)
+Outcome:
+  Message: "BRTHYR is not a four-digit year; record the year of birth as YYYY, a four-digit\
+    \ year."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "BRTHYR"
+  Plain_Text: "A populated BRTHYR is four digits."
+  Severity: "Error"
+  Rationale: "CDASHIG 1.1.1 names the year of birth BRTHYR (the later versions rename\
+    \ it, COREJ-CDASH-0229)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "1.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6550"
+        Version: "1"
+      Version: "1.0"

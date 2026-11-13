@@ -1,0 +1,41 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-6517"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when VISITNUM is populated with a value that is not a\
+  \ number."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Requirements:
+  Variables:
+    All:
+    - "VISITNUM"
+Check:
+  expression: >-
+    not empty(VISITNUM) and not is_numeric(VISITNUM)
+Outcome:
+  Message: "VISITNUM is not a number; VISITNUM is a number assigned to a clinical\
+    \ encounter."
+Source:
+  Domain: "ALL"
+  Variable: "VISITNUM"
+  Plain_Text: "A populated VISITNUM is a number."
+  Severity: "Error"
+  Rationale: "The definition makes the visit number a number; a text such as a visit\
+    \ name belongs in VISIT."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "1.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6517"
+        Version: "1"
+      Version: "1.0"

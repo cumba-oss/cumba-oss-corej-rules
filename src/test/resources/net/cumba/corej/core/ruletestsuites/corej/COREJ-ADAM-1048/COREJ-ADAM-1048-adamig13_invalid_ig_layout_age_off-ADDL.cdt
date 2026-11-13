@@ -1,0 +1,29 @@
+#!RuleTest
+#test COREJ-ADAM-1048 expect=violation domain=ADDL
+# A2b 2026-11-12 hand case (ADaMIG 1.3 leg): the IG p. 18 layout (no AGEDSTU, ADSL.AGEU YEARS) with AGEDST 61 on row 2 where the age is 71.4 -> one finding (SKIPPED before the fix)
+#library-ref standard=adamig version=1-3
+#expectViolationCount 1
+#expectViolationAt row=2
+#define standard=adamig version=1-3
+dataset ADDL structure="DEVICE LEVEL ANALYSIS DATASET"
+col STUDYID type=Char
+col USUBJID type=Char
+col SPDEVID type=Char
+col DEVTYG1 type=Char
+col BRTHDT type=Date
+col AGEDST type=Num
+col DEVSDT type=Date
+col DEVEDT type=Date
+---
+S1 | 1001 | G003 | GENERATOR | 1940-01-01 | 59 | 1999-12-01 | 2011-06-06
+S1 | 1001 | G2002 | GENERATOR | 1940-01-01 | 61 | 2011-06-06 | 
+---
+
+dataset ADSL structure=ADSL
+col STUDYID type=Char
+col USUBJID type=Char
+col BRTHDT type=Date
+col AGEU type=Char
+---
+S1 | 1001 | 1940-01-01 | YEARS
+---

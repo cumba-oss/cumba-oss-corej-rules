@@ -1,0 +1,51 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-6626"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when CMDSTXT holds a number or CMDOSTOT is populated,\
+  \ and CMDOSU is empty or absent."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "CM"
+Check:
+  expression: >-
+    (is_numeric(CMDSTXT) or not empty(CMDOSTOT)) and empty(CMDOSU)
+Outcome:
+  Message: "CMDSTXT or CMDOSTOT holds a dose but CMDOSU is empty; when a dose amount\
+    \ is collected its unit must be collected as well."
+  Message_Folded: "CMDOSU absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: CMDSTXT or CMDOSTOT holds\
+    \ a dose but CMDOSU is empty; when a dose amount is collected its unit must be\
+    \ collected as well."
+  Keep_Row_Findings:
+  - "CMDSTXT"
+  - "CMDOSTOT"
+Source:
+  Class: "Interventions"
+  Domain: "CM"
+  Variable: "CMDOSU"
+  Plain_Text: "Where CMDSTXT holds a number or CMDOSTOT is populated, CMDOSU is populated\
+    \ on the same record."
+  Severity: "Error"
+  Rationale: "A dose amount without its unit states no dose. At CDASHIG 1.1.1 the\
+    \ \"Dose\" field is CMDSTXT (§5.5, p. 45:49; mapped to SDTM CMDOSE if numeric,\
+    \ p. 45:72), and CMDOSE is not a 1.1.1 field, so the CDASHIG 2.x form COREJ-CDASH-0820\
+    \ (which reads CMDOSE) cannot see a 1.1.1 dose. CMDSTXT is read where it holds\
+    \ a number: a dose text that is no amount (a range, \"UNKNOWN\") is not shown\
+    \ to need a unit (under-reporting). A dataset without CMDOSU at all is reported\
+    \ once."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "1.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6626"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,62 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-1007"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AETRTEM is populated with a value that is not a\
+  \ term of the No Yes Response codelist (NY) in the bound Controlled Terminology."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "AETRTEM"
+Bindings:
+- name: "$terms"
+  expression: "codelist_terms(codelists=[\"NY\"], level=\"term\", returntype=\"value\"\
+    )"
+Check:
+  expression: >-
+    not empty(AETRTEM) and AETRTEM not in $terms
+Outcome:
+  Message: "AETRTEM holds a value that is not a term of the NY (No Yes Response) codelist;\
+    \ it takes its values from the non-extensible codelist NY."
+Source:
+  Class: "OCCURRENCE DATA STRUCTURE"
+  Variable_or_Item: "AETRTEM"
+  Plain_Text: "A populated AETRTEM must be a term of the CDISC Controlled Terminology\
+    \ codelist NY (No Yes Response, non-extensible) of the bound CT."
+  Severity: "Error"
+  Rationale: "A value outside the codelist splits one answer into several spellings\
+    \ and drops records from every subset that tests the CT term."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1007"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1007"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1007"
+        Version: "1"
+      Version: "1.0"

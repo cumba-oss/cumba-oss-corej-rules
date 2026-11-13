@@ -1,0 +1,42 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-6565"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when LBORNRHI is populated with a value that is not a\
+  \ number."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "LB"
+Requirements:
+  Variables:
+    All:
+    - "LBORNRHI"
+Check:
+  expression: >-
+    not empty(LBORNRHI) and not is_numeric(LBORNRHI)
+Outcome:
+  Message: "LBORNRHI is not a number; it is the highest continuous numeric value of\
+    \ the reference range."
+Source:
+  Class: "Findings"
+  Domain: "LB"
+  Variable: "LBORNRHI"
+  Plain_Text: "A populated LBORNRHI is a number."
+  Severity: "Error"
+  Rationale: "The definition makes LBORNRHI a continuous numeric value; a non-numeric\
+    \ reference range is recorded in LBSTNRC."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "1.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6565"
+        Version: "1"
+      Version: "1.0"

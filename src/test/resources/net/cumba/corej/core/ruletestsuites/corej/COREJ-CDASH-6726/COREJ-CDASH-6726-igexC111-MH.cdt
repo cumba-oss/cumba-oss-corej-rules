@@ -1,0 +1,28 @@
+#!RuleTest
+#test COREJ-CDASH-6726 expect=noViolation domain=MH
+#note "IG-example stamp: scenarios/cdash-bases/MH-CDASHIG-1.1.1.body (sha256 fc6fcb1db9ac) — tools/stamp-igex.py; edit the base, not this file"
+# CDASHIG 1.1.1 §5.13 layer pp. 128-135 (printed pp. 124-131) (MH - Medical History), built by the FIX-C1b bases lane 2026-11-12: every field of the 1.1.1 MH table, all core levels, in table order (rows 1-11: MHYN, MHSPID, MHCAT, MHSCAT, MHTERM, MHONGO, MHCTRL, MHOCCUR, MHSTDAT, MHENDAT, MHDAT) after the §5.1 identifiers. 1.1.1 has no MHPRESP, MHEVDTYP or coded MedDRA fields. 1.1.1 prints no example data, so every value is synthetic: subject 001 answers MHYN Yes and has an ongoing condition under control (ongoing box checked, partial start date: p.134 row 9 "any variation thereof"), a resolved surgery (end date, no ongoing box) and a pre-printed condition that did not occur (MHOCCUR No); subject 002 answers MHYN N; subject 003 answers MHYN Y with an occurred pre-printed condition, ongoing, not under control, year-only start date. MHSCAT only with MHCAT (p.131); MHDAT complete (p.135 row 11). End date OR ongoing box, never both (p.132 row 6). A subject-level Y/N prompt (--YN, --PERF) is carried on each of the subject's records. Y/N spellings (coordinator H2): subject 001 uses the IG spelling "Yes"/"No" in every Y/N question and checkbox (1.1.1 p.16:20-21 / 17:61-63: a checked box "will contain 'Yes'"; p.6:24: code lists "use or map to" CDISC CT), subjects 002 and 003 the NY submission values "Y"/"N"; an unchecked checkbox is left blank.
+#library-ref standard=cdashig version=1-1-1 ct=cdashct-2025-03-28 ct=sdtmct-2025-03-28
+#runLevel Info
+dataset MH
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col MHYN type=Char
+col MHSPID type=Char
+col MHCAT type=Char
+col MHSCAT type=Char
+col MHTERM type=Char
+col MHONGO type=Char
+col MHCTRL type=Char
+col MHOCCUR type=Char
+col MHSTDAT type=Char
+col MHENDAT type=Char
+col MHDAT type=Char
+---
+CDASH01 | 01 | 001 | Yes | 1 | GENERAL | CARDIOVASCULAR | HYPERTENSION | Yes | Yes |  | UN-MAR-2015 |  | 10-JAN-2020
+CDASH01 | 01 | 001 | Yes | 2 | GENERAL | GASTROINTESTINAL | APPENDECTOMY |  |  |  | 12-JUN-2005 | 12-JUN-2005 | 10-JAN-2020
+CDASH01 | 01 | 001 | Yes | 3 | SPECIFIC HISTORY |  | TYPE 2 DIABETES MELLITUS |  |  | No |  |  | 10-JAN-2020
+CDASH01 | 01 | 002 | N |  |  |  |  |  |  |  |  |  | 11-JAN-2020
+CDASH01 | 01 | 003 | Y | 1 | SPECIFIC HISTORY |  | ASTHMA | Y | N | Y | 2010 |  | 12-JAN-2020
+---

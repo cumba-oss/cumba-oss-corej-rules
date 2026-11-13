@@ -1,0 +1,50 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-6218"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AEREASOC is populated in AE."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+Requirements:
+  Variables:
+    All:
+    - "AEREASOC"
+Check:
+  expression: >-
+    not empty(AEREASOC)
+Outcome:
+  Message: "AEREASOC is populated; the reason an event did or did not occur is not\
+    \ used in the AE domain."
+Source:
+  Class: "Events"
+  Domain: "AE"
+  Variable: "AEREASOC"
+  Plain_Text: "An AE record carries no AEREASOC."
+  Severity: "Error"
+  Rationale: "The second arm of the CDASH Model 1.3 Events --REASOC row (\"Not used\
+    \ in the in AE domain\", C-110's defect class, quoted as printed), cited at CDASHIG\
+    \ 2.3 through the Model it names as its own (CF2 (a); TOOLS-4); the first arm\
+    \ is COREJ-CDASH-4608. CDASHIG 2.3 defines no AEREASOC and states nothing about\
+    \ it, so the Model grounds alone. A field restriction on what an AE dataset carries\
+    \ is seen in the data (a populated AEREASOC), so the entry is DETECTABLE (Q46),\
+    \ unlike a placement sentence on which form records a datum (DEFECTS A16, ruling\
+    \ 19). A dataset that carries the column empty on every record uses no AEREASOC\
+    \ and is not judged (nothing stricter than the Model, Q140). Roles: AEREASOC the\
+    \ SUBJECT, read by a positive leaf and gated (2-2: an absent column is the conforming\
+    \ state)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6218"
+        Version: "1"
+      Version: "1.0"

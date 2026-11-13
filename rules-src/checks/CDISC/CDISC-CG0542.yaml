@@ -3,7 +3,7 @@
 Core:
   Id: "CDISC-CG0542"
   Status: "Published"
-  Version: "1"
+  Version: "2"
 Description: "Raise an error when the ECG Beat Number (--BEATNO) variable is present\
   \ in a general-observation-class dataset other than the ECG Test Results (EG) domain.\
   \ Per SDTM Model v2.0, --BEATNO is an Identifier allowed for all general observation\
@@ -19,6 +19,7 @@ Scope:
   Domains:
     Exclude:
     - "EG"
+    - "AP--"
 Check:
   expression: >-
     var_exists("--BEATNO")
@@ -31,6 +32,16 @@ Source:
   Domain: "NOT(EG)"
   Variable: "--BEATNO"
   Rule: "--BEATNO not present in dataset"
+  Rationale: "AP-- excluded (2026-11-13, meta PLAN-corej-coverage-four-families lane\
+    \ AP-FIX2; owner ruling 2026-11-13 for the CDISC family, the sheet's Class column\
+    \ excludes AP: \"Follow the sheet strictly: these 76 rules stop judging AP datasets\"\
+    ). This row's Class column reads \"FND\", not ALL, and the SDTM and SDTMIG Conformance\
+    \ Rules v2.0 file the Associated Persons datasets under a class of their own:\
+    \ CG0017 reads Class \"NOT (AP)\", and 36 rows are filed under Class \"AP\" (CG0155-CG0162,\
+    \ CG0365-CG0367, CG0650, CG0663), so the row does not reach an AP-- dataset. The\
+    \ engine gives an AP-- dataset the class of its parent dataset when that is in\
+    \ the run (engine gap G-610), through which this implementation judged AP data\
+    \ the row does not name. Version +1 for the scope change (COV-D5)."
 Standards:
 - Organization: "CDISC"
   Standards:

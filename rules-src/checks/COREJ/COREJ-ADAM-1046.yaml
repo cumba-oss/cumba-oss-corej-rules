@@ -1,0 +1,66 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-1046"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when RACE in a popPK dataset is populated with a value\
+  \ that is not a term of the Race codelist (RACE) in the bound Controlled Terminology."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+  Subclasses:
+    Include:
+    - "POPULATION PHARMACOKINETIC ANALYSIS"
+Requirements:
+  Variables:
+    All:
+    - "RACE"
+Bindings:
+- name: "$terms"
+  expression: "codelist_terms(codelists=[\"RACE\"], level=\"term\", returntype=\"\
+    value\")"
+Check:
+  expression: >-
+    not empty(RACE) and RACE not in $terms
+Outcome:
+  Message: "RACE holds a value that is not a term of the RACE (Race) codelist; in\
+    \ a popPK dataset RACE takes its values from the non-extensible codelist RACE."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Subclass: "POPULATION PHARMACOKINETIC ANALYSIS"
+  Variable_or_Item: "RACE"
+  Plain_Text: "A populated RACE in a popPK dataset must be a term of the CDISC Controlled\
+    \ Terminology codelist RACE (non-extensible) of the bound CT."
+  Severity: "Error"
+  Rationale: "A covariate spelled outside the codelist splits one category into several\
+    \ in every covariate model."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1046"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1046"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1046"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,36 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-6518"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a dataset carries the deprecated field SITENO."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    var_exists("SITENO")
+Outcome:
+  Message: "SITENO is present; SITENO is deprecated, and the site is identified in\
+    \ SITEID."
+Source:
+  Domain: "ALL"
+  Plain_Text: "A collected dataset carries no SITENO field; SITEID replaces it."
+  Severity: "Warning"
+  Rationale: "CDASH v1.1 deprecates SITENO in favour of SITEID, so a dataset holding\
+    \ SITENO uses a field the standard withdrew. One finding per dataset."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "1.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6518"
+        Version: "1"
+      Version: "1.0"

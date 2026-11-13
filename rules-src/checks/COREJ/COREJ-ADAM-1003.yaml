@@ -1,0 +1,56 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-1003"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when, on a record of an OCCDS dataset, a variable named\
+  \ as an SDTM sequence number (a two-letter domain prefix followed by SEQ) is populated\
+  \ and SRCDOM or SRCSEQ is populated too."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+Requirements:
+  Variables:
+    Any:
+    - "SRCDOM"
+    - "SRCSEQ"
+Check:
+  expression: >-
+    upper(varname()) =~ /^[A-Z]{2}SEQ$/ and not empty(value()) and (not empty(SRCDOM) or not
+    empty(SRCSEQ))
+Outcome:
+  Message: "This record carries both a populated --SEQ and a populated SRCDOM or SRCSEQ;\
+    \ SRCDOM and SRCSEQ identify the source row only where --SEQ is not used, and\
+    \ are not to be used in conjunction with --SEQ."
+Source:
+  Class: "OCCURRENCE DATA STRUCTURE"
+  Variable_or_Item: "SRCDOM, SRCSEQ, --SEQ"
+  Plain_Text: "In an OCCDS dataset, a record that identifies its source row by a populated\
+    \ --SEQ (an SDTM domain prefix plus SEQ) must not also carry a populated SRCDOM\
+    \ or SRCSEQ."
+  Severity: "Error"
+  Rationale: "--SEQ and the SRCDOM / SRCSEQ pair are two ways to point a row at its\
+    \ source; a record carrying both points at two sources (or at one twice) and breaks\
+    \ the datapoint traceability the guide builds them for."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1003"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1003"
+        Version: "1"
+      Version: "1.0"

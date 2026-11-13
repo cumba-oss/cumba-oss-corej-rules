@@ -1,0 +1,40 @@
+#!RuleTest
+#test COREJ-CDASH-6726 expect=noViolation domain=AE
+#note "IG-example stamp: scenarios/cdash-bases/AE-CDASHIG-1.1.1.body (sha256 06caae45d468) — tools/stamp-igex.py; edit the base, not this file"
+# CDASHIG 1.1.1 §5.3 layer pp. 27-37 (printed pp. 23-33) (AE - Adverse Events), built by the FIX-C1b bases lane 2026-11-12: every field of the 1.1.1 AE table, all core levels, in table order (rows 1-17: AEYN, AESPID, AETERM, AEOCCUR, AESTDAT, AESTTIM, AEENDAT, AEENTIM, AEONGO, AESEV, AETOXGR, AESER, AESCONG, AESDISAB, AESDTH, AESHOSP, AESLIFE, AESMIE, AEREL, AEACN, AEACNOTH, AEOUT, AEDIS) after the §5.1 identifiers STUDYID, SITEID, SUBJID (p.22-23, HR). 1.1.1 prints no example data, so every value is synthetic: subject 001 answers AEYN Yes and has a spontaneous event (resolved, end date, no ongoing box), an occurred prespecified event (AEOCCUR Yes, serious through hospitalization, ongoing box checked, no end date) and a prespecified event that did not occur (AEOCCUR No, nothing else); subject 002 answers AEYN N with no events; subject 003 answers AEYN Y with one resolved non-serious event. AESEV and AETOXGR are both collected (p.34: "Some studies may mandate the collection of both"); AESER and the AESxxx fields are both present (p.34 row 11); AESxxx are answered only for the serious event. AEREL uses ICH E2B example wording (p.36 row 13, sponsor-defined); AEACN/AEOUT/AESEV are submission values of {ACN}/{OUT}/{AESEV}; AETOXGR a CTCAE grade (1.1.1 names {TOXGR}, no such codelist in sdtmct-2025-03-28). Dates DD-MON-YYYY (p.29 row 5). A subject-level Y/N prompt (--YN, --PERF) is carried on each of the subject's records. Y/N spellings (coordinator H2): subject 001 uses the IG spelling "Yes"/"No" in every Y/N question and checkbox (1.1.1 p.16:20-21 / 17:61-63: a checked box "will contain 'Yes'"; p.6:24: code lists "use or map to" CDISC CT), subjects 002 and 003 the NY submission values "Y"/"N"; an unchecked checkbox is left blank.
+#library-ref standard=cdashig version=1-1-1 ct=cdashct-2025-03-28 ct=sdtmct-2025-03-28
+#runLevel Info
+dataset AE
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col AEYN type=Char
+col AESPID type=Char
+col AETERM type=Char
+col AEOCCUR type=Char
+col AESTDAT type=Char
+col AESTTIM type=Char
+col AEENDAT type=Char
+col AEENTIM type=Char
+col AEONGO type=Char
+col AESEV type=Char
+col AETOXGR type=Char
+col AESER type=Char
+col AESCONG type=Char
+col AESDISAB type=Char
+col AESDTH type=Char
+col AESHOSP type=Char
+col AESLIFE type=Char
+col AESMIE type=Char
+col AEREL type=Char
+col AEACN type=Char
+col AEACNOTH type=Char
+col AEOUT type=Char
+col AEDIS type=Char
+---
+CDASH01 | 01 | 001 | Yes | 1 | HEADACHE |  | 15-JAN-2020 | 08:30 | 17-JAN-2020 | 10:00 |  | MILD | 1 | No |  |  |  |  |  |  | NOT RELATED | DOSE NOT CHANGED |  | RECOVERED/RESOLVED | No
+CDASH01 | 01 | 001 | Yes | 2 | HYPERTENSION | Yes | 03-FEB-2020 | 14:00 |  |  | Yes | MODERATE | 2 | Yes | No | No | No | Yes | No | No | POSSIBLY RELATED | DOSE REDUCED | Primary Care Physician Notified | NOT RECOVERED/NOT RESOLVED | No
+CDASH01 | 01 | 001 | Yes | 3 | TACHYCARDIA | No |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+CDASH01 | 01 | 002 | N |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+CDASH01 | 01 | 003 | Y | 1 | NAUSEA |  | 20-FEB-2020 |  | 22-FEB-2020 |  |  | MILD | 1 | N |  |  |  |  |  |  | UNLIKELY RELATED | DOSE NOT CHANGED |  | RECOVERED/RESOLVED | N
+---

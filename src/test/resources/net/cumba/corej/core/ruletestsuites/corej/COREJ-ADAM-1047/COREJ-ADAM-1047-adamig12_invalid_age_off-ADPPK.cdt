@@ -1,0 +1,33 @@
+#!RuleTest
+#test COREJ-ADAM-1047 expect=violation domain=ADPPK
+# A2b 2026-11-12 hand case (ADaMIG 1.2 leg): row 3: AGETPT 30 where 1980-06-01 to 2020-07-15 gives 40.1; row 4: 41.05 where exactly 40.0 -> 1.05 over the tolerance -> two findings
+#library-ref standard=adamig version=1-2
+#expectViolationCount 2
+#expectViolationAt row=3
+#expectViolationAt row=4
+#define standard=adamig version=1-2
+dataset ADPPK structure=BDS subclass=POPPK
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col EVID type=Num
+col MDV type=Num
+col DV type=Num
+col AMT type=Num
+col ADT type=Date
+col AGETPT type=Num
+---
+S1 | S1-001 | CONC | 1 | 1 |  | 100 | 2020-01-15 | 39
+S1 | S1-001 | CONC | 0 | 0 | 12.5 |  | 2020-06-15 | 40
+S1 | S1-001 | CONC | 0 | 0 | 10.1 |  | 2020-07-15 | 30
+S1 | S1-001 | CONC | 0 | 0 | 8.2 |  | 2020-06-01 | 41.05
+---
+
+dataset ADSL structure=ADSL
+col STUDYID type=Char
+col USUBJID type=Char
+col BRTHDT type=Date
+---
+S1 | S1-001 | 1980-06-01
+S1 | S1-002 | 
+---

@@ -1,0 +1,24 @@
+#!RuleTest
+#test COREJ-CDASH-3241 expect=noViolation domain=SA
+#note "U6-AUTH4 2026-11-12: an AEACN column on the SA record is not read; the subject's AE record shows a withdrawal (CDASHIG 2.3 leg); pin derived from the Check and the SADCHLLT note p. 236:115-119 before the run"
+#runLevel Info
+#library standard=cdashig version=2-3
+#expectViolationCount 0
+dataset SA
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col SADCHLLT type=Char
+col AEACN type=Char
+---
+S1 | 01 | 001 | POSITIVE DECHALLENGE | DOSE NOT CHANGED
+---
+dataset AE
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col AETERM type=Char
+col AEACN type=Char
+---
+S1 | 01 | 001 | PNEUMONIA | DRUG WITHDRAWN
+---

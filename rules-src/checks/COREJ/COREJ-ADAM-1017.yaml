@@ -1,0 +1,71 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-1017"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a record's ASEV is a higher severity than another\
+  \ record's in the dataset (order MILD, MODERATE, SEVERE) but its ASEVN is lower."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "STUDYID"
+    - "ASEV"
+    - "ASEVN:N"
+Bindings:
+- name: "$lt1"
+  expression: "max(ASEVN, group=[STUDYID], filter=(upper(ASEV) == \"MILD\"))"
+- name: "$lt2"
+  expression: "max(ASEVN, group=[STUDYID], filter=(upper(ASEV) == \"MODERATE\"))"
+Check:
+  expression: >-
+    not empty(ASEVN) and (upper(ASEV) == "MODERATE" and not empty($lt1) and ASEVN < $lt1 or
+    upper(ASEV) == "SEVERE" and (not empty($lt1) and ASEVN < $lt1 or not empty($lt2) and ASEVN <
+    $lt2))
+Outcome:
+  Message: "ASEVN on this record is lower than the ASEVN of a record whose ASEV is\
+    \ a lower severity; a low severity should correspond to a low ASEVN value (MILD\
+    \ < MODERATE < SEVERE)."
+Source:
+  Class: "OCCURRENCE DATA STRUCTURE"
+  Variable_or_Item: "ASEVN, ASEV"
+  Plain_Text: "Where an OCCDS dataset carries ASEV and ASEVN, a higher severity must\
+    \ not be coded to a lower ASEVN than a lower severity anywhere in the dataset\
+    \ (order MILD < MODERATE < SEVERE)."
+  Severity: "Warning"
+  Rationale: "Tables sort and models treat ASEVN as ordered; a coding that inverts\
+    \ the severity scale reverses every shift table and every \"worst\" summary built\
+    \ on it."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1017"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1017"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1017"
+        Version: "1"
+      Version: "1.0"

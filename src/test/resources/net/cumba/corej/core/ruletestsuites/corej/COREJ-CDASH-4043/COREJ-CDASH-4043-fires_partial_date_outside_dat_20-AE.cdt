@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-CDASH-4043 expect=violation domain=AE
+#note "C1a 2026-11-12: CDASHIG 2.0 leg, the 2.1 case re-declared at 2-0 (Check unchanged, the 2.0 Ground §3.6 ¶3 states the same obligation); E9b P5 2026-11-05: AEONSETX holds a partial collected date (row 2) and its name does not end in DAT (CDASHIG 2.1 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library standard=cdashig version=2-0
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset AE
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col AETERM type=Char
+col AESTDAT type=Char
+col AEONSETX type=Char
+---
+S1 | 01 | 001 | HEADACHE | UN-JAN-2020 | 15-JAN-2020
+S1 | 01 | 002 | NAUSEA | 15-JAN-2020 | UN-JAN-2020
+---

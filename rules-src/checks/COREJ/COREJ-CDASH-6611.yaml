@@ -1,0 +1,50 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-6611"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when DAPERF is 'N' or 'No' and a result is recorded in\
+  \ DAORRES on the same record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DA"
+Requirements:
+  Variables:
+    All:
+    - "DAPERF:C"
+    - "DAORRES"
+Check:
+  expression: >-
+    DAPERF =~ /(?i)^(N|NO)$/ and not empty(DAORRES)
+Outcome:
+  Message: "DAPERF is 'N' or 'No' but an accountability result is recorded in DAORRES;\
+    \ DAPERF verifies that missing results are confirmed missing."
+Source:
+  Class: "Findings"
+  Domain: "DA"
+  Variable: "DAORRES"
+  Plain_Text: "Where DAPERF is \"N\" or \"No\", DAORRES is empty on the same record."
+  Severity: "Error"
+  Rationale: "DAPERF confirms that a missing accountability result is missing on purpose;\
+    \ a result beside a \"No\" contradicts the answer. Only the record that carries\
+    \ both is judged: where DAPERF is collected once per CRF page on its own record,\
+    \ the results of the page are not compared with it. At CDASHIG 1.1.1 a checkbox\
+    \ \"will contain “Yes”\" (§3.4, p. 16:20–21; the MHONGO row, p. 132:46–48) and\
+    \ the CRF code lists use or map to CDISC Controlled Terminology (§1.3, p. 6:24–\
+    25), so the answer is read ignoring case: \"Y\" or \"Yes\" is the affirmative\
+    \ and \"N\" or \"No\" the negative. The CDASHIG 2.x entry COREJ-CDASH-0649, which\
+    \ compares the terminology value those versions require, keeps its own versions."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "1.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6611"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,79 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-1016"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a record's AESEV is a higher severity than another\
+  \ record's in the dataset (order MILD, MODERATE, SEVERE) but its AESEVN is lower\
+  \ (and likewise within MHSEV and MHSEVN)."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "STUDYID"
+    Any:
+    - "AESEVN:N"
+    - "MHSEVN:N"
+Bindings:
+- name: "$lt1"
+  expression: "max(AESEVN, group=[STUDYID], filter=(AESEV == \"MILD\"))"
+- name: "$lt2"
+  expression: "max(AESEVN, group=[STUDYID], filter=(AESEV == \"MODERATE\"))"
+- name: "$mlt1"
+  expression: "max(MHSEVN, group=[STUDYID], filter=(MHSEV == \"MILD\"))"
+- name: "$mlt2"
+  expression: "max(MHSEVN, group=[STUDYID], filter=(MHSEV == \"MODERATE\"))"
+Check:
+  expression: >-
+    (not empty(AESEVN) or not empty(MHSEVN)) and (AESEV == "MODERATE" and not empty($lt1) and AESEVN
+    < $lt1 or AESEV == "SEVERE" and (not empty($lt1) and AESEVN < $lt1 or not empty($lt2) and AESEVN
+    < $lt2) or MHSEV == "MODERATE" and not empty($mlt1) and MHSEVN < $mlt1 or MHSEV == "SEVERE" and
+    (not empty($mlt1) and MHSEVN < $mlt1 or not empty($mlt2) and MHSEVN < $mlt2))
+Outcome:
+  Message: "AESEVN (or MHSEVN) on this record is lower than the AESEVN of a record\
+    \ whose AESEV is a lower severity; a low severity should correspond to a low AESEVN\
+    \ value (MILD < MODERATE < SEVERE)."
+Source:
+  Class: "OCCURRENCE DATA STRUCTURE"
+  Variable_or_Item: "AESEVN, AESEV, MHSEVN, MHSEV"
+  Plain_Text: "Where an OCCDS dataset carries AESEV and AESEVN, a higher severity\
+    \ must not be coded to a lower AESEVN than a lower severity anywhere in the dataset\
+    \ (order MILD < MODERATE < SEVERE); the same within the medical-history pair MHSEV\
+    \ / MHSEVN."
+  Severity: "Warning"
+  Rationale: "Tables sort and models treat AESEVN as ordered; a coding that inverts\
+    \ the severity scale reverses every shift table and every \"worst\" summary built\
+    \ on it."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1016"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1016"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1016"
+        Version: "1"
+      Version: "1.0"

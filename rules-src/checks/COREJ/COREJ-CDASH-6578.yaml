@@ -1,0 +1,51 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-6578"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when DSCONT is 'Y' or 'Yes' and DSNEXT is empty, or DSCONT\
+  \ is 'N' or 'No' and DSNEXT is populated."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DS"
+Requirements:
+  Variables:
+    All:
+    - "DSCONT:C"
+Check:
+  expression: >-
+    DSCONT =~ /(?i)^(Y|YES)$/ and empty(DSNEXT) or DSCONT =~ /(?i)^(N|NO)$/ and not empty(DSNEXT)
+Outcome:
+  Message: "DSNEXT does not agree with DSCONT; record the next epoch or study if,\
+    \ and only if, the subject is continuing."
+  Message_Folded: "DSNEXT not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: DSNEXT does not agree with DSCONT;\
+    \ record the next epoch or study if, and only if, the subject is continuing."
+Source:
+  Class: "Events"
+  Domain: "DS"
+  Variable: "DSNEXT"
+  Plain_Text: "Where DSCONT is \"Y\" or \"Yes\", DSNEXT is populated on the same record;\
+    \ where DSCONT is \"N\" or \"No\", DSNEXT is empty."
+  Severity: "Error"
+  Rationale: "The completion instruction records the next epoch or study for a continuing\
+    \ subject, which DSCONT answers; the definition makes DSNEXT the epoch or study\
+    \ in which the subject will participate, which a subject not continuing has none\
+    \ of. At CDASHIG 1.1.1 a checkbox \"will contain “Yes”\" (§3.4, p. 16:20–21; the\
+    \ MHONGO row, p. 132:46–48) and the CRF code lists use or map to CDISC Controlled\
+    \ Terminology (§1.3, p. 6:24–25), so the answer is read ignoring case: \"Y\" or\
+    \ \"Yes\" is the affirmative and \"N\" or \"No\" the negative."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "1.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6578"
+        Version: "1"
+      Version: "1.0"

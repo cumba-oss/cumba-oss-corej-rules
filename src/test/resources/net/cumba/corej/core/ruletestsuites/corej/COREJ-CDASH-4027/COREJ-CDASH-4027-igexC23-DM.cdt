@@ -1,0 +1,37 @@
+#!RuleTest
+#test COREJ-CDASH-4027 expect=noViolation domain=DM
+#note "IG-example stamp: scenarios/cdash-bases/DM-CDASHIG-2.3.body (sha256 f2ea1a4b009b) — tools/stamp-igex.py; edit the base, not this file"
+# CDASHIG 2.3 §7.3 pp. 34-61, scenario "Birth date collection using three date fields" (DM - Demographics), built by lane A-01 2026-11-03: the DM fields of the scenario in the IG order (HR: STUDYID, SITEID, SUBJID) plus the CDASH Model fields the DM-scoped rules read that no DM table lists (AGETXT, CAGETXT, RFICDAT, DTHDAT, RACE1, RACE2, CRACE1, CRACE2). The DM example CRFs print CRF metadata only, so every value is synthetic (Q119 (a)): 001 a complete birth date in components and an informed-consent date; 002 age-only with unit and collection date, two races and two collected races (RACE / CRACE MULTIPLE); 003 year of birth only and a death date; 004 an age range only (AGETXT). Codelist values are submission values of the codelists the table names.
+#library-ref standard=cdashig version=2-3 ct=cdashct-2025-03-28 ct=sdtmct-2025-03-28
+#runLevel Info
+dataset DM
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col BRTHDD type=Char
+col BRTHMO type=Char
+col BRTHYY type=Char
+col BRTHTIM type=Char
+col AGE type=Char
+col AGEU type=Char
+col DMDAT type=Char
+col SEX type=Char
+col ETHNIC type=Char
+col CETHNIC type=Char
+col RACE type=Char
+col CRACE type=Char
+col RACEOTH type=Char
+col AGETXT type=Char
+col CAGETXT type=Char
+col RFICDAT type=Char
+col DTHDAT type=Char
+col RACE1 type=Char
+col RACE2 type=Char
+col CRACE1 type=Char
+col CRACE2 type=Char
+---
+CDASH01 | 01 | 001 | 15 | JAN | 1975 |  |  |  |  | F | NOT HISPANIC OR LATINO |  | WHITE |  |  |  |  | 05-JAN-2020 |  |  |  |  | 
+CDASH01 | 01 | 002 |  |  |  |  | 42 | YEARS | 10-JAN-2020 | M | HISPANIC OR LATINO | MEXICAN | MULTIPLE | MULTIPLE |  |  |  |  |  | ASIAN | WHITE | JAPANESE | EUROPEAN
+CDASH01 | 01 | 003 |  |  | 1990 |  |  |  |  | F | NOT REPORTED |  | ASIAN |  |  |  |  |  | 12-MAR-2021 |  |  |  | 
+CDASH01 | 01 | 004 |  |  |  |  |  |  |  | M | NOT HISPANIC OR LATINO |  | BLACK OR AFRICAN AMERICAN |  |  | 18-25 |  |  |  |  |  |  | 
+---

@@ -3,9 +3,9 @@
 Core:
   Id: "COREJ-CDASH-3016"
   Status: "Published"
-  Version: "1"
+  Version: "2"
 Description: "Raise a warning when a record reports a medical condition or event (MHOCCUR\
-  \ empty or 'Y') and has neither MHENDAT populated nor MHONGO 'Y'."
+  \ empty or 'Y') and has neither MHENDAT populated nor MHONGO 'Y' or 'Yes'."
 Severity: "Warning"
 Executability: "Fully Executable"
 Scope:
@@ -20,14 +20,16 @@ Requirements:
     - "MHONGO:C"
 Check:
   expression: >-
-    not empty(MHTERM) and empty(MHENDAT) and MHONGO != "Y" and (empty(MHOCCUR) or MHOCCUR == "Y")
+    not empty(MHTERM) and empty(MHENDAT) and MHONGO !~ /(?i)^(Y|YES)$/ and (empty(MHOCCUR) or
+    MHOCCUR == "Y")
 Outcome:
-  Message: "MHENDAT is empty and MHONGO is not 'Y'; every reported medical condition\
-    \ or event is expected to have either an end date or the Ongoing field populated."
+  Message: "MHENDAT is empty and MHONGO is neither 'Y' nor 'Yes'; every reported medical\
+    \ condition or event is expected to have either an end date or the Ongoing field\
+    \ populated."
   Message_Folded: "MHENDAT not populated in any record of the dataset, and at least\
-    \ one record meets the rest of the condition: MHENDAT is empty and MHONGO is not\
-    \ 'Y'; every reported medical condition or event is expected to have either an\
-    \ end date or the Ongoing field populated."
+    \ one record meets the rest of the condition: MHENDAT is empty and MHONGO is neither\
+    \ 'Y' nor 'Yes'; every reported medical condition or event is expected to have\
+    \ either an end date or the Ongoing field populated."
   Keep_Row_Findings:
   - "MHOCCUR"
 Source:
@@ -35,7 +37,8 @@ Source:
   Domain: "MH"
   Variable: "MHENDAT"
   Plain_Text: "In a dataset that collects MHENDAT and MHONGO, a record that reports\
-    \ a medical condition or event has MHENDAT populated or MHONGO = \"Y\"."
+    \ a medical condition or event has MHENDAT populated or MHONGO = \"Y\" or \"Yes\"\
+    ."
   Severity: "Warning"
   Rationale: "The cell expects one of the two answers on every reported medical condition\
     \ or event; a record with neither leaves open whether the medical condition or\
@@ -43,17 +46,29 @@ Source:
     \ is read as \"Y\" or not: the field is often a single checkbox, so an unticked\
     \ box reads empty. A prespecified term answered \"N\" or \"U\" in MHOCCUR reports\
     \ no medical condition or event and is not judged. A dataset that carries MHENDAT\
-    \ empty on every record is reported once."
+    \ empty on every record is reported once. CDASHIG 2.x Best Practice 5 (\"Check\
+    \ if ongoing\") lets the box's operational variable hold \"Yes\": \"If the box\
+    \ is checked, the operational variable may contain \"Yes\"\" (CDASHIG 2.3 p. 23:18–\
+    19; the same sentence at 2.2 p. 22:24–25 and 2.1 p. 21:30–31), so the ongoing\
+    \ answer is read as \"Y\" or \"Yes\", ignoring case."
 Standards:
 - Organization: "COREJ"
   Standards:
+  - Name: "CDASHIG"
+    Version: "2.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3016"
+        Version: "2"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.1"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-3016"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.2"
@@ -61,7 +76,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-3016"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.3"
@@ -69,5 +84,5 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-3016"
-        Version: "1"
+        Version: "2"
       Version: "1.0"

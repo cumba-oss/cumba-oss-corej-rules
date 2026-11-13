@@ -1,0 +1,65 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-1058"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when DOSEA is empty on a record of a popPK dataset whose\
+  \ AFRLT is populated and not negative."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+  Subclasses:
+    Include:
+    - "POPULATION PHARMACOKINETIC ANALYSIS"
+Requirements:
+  Variables:
+    All:
+    - "AFRLT:N"
+Check:
+  expression: >-
+    empty(DOSEA) and not empty(AFRLT) and AFRLT >= 0
+Outcome:
+  Message: "DOSEA is empty on a record at or after the first dose; DOSEA is populated\
+    \ on all individual records as carry-forward."
+  Message_Folded: "DOSEA not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: DOSEA is empty on a record at or\
+    \ after the first dose; DOSEA is populated on all individual records as carry-forward."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Subclass: "POPULATION PHARMACOKINETIC ANALYSIS"
+  Variable_or_Item: "DOSEA, AFRLT"
+  Plain_Text: "In a popPK dataset, every record at or after the subject's first dose\
+    \ (AFRLT ≥ 0) must have DOSEA populated."
+  Severity: "Error"
+  Rationale: "DOSEA is the dose covariate the model reads on every record; an empty\
+    \ value after dosing drops the record's dose from the fit."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1058"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1058"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1058"
+        Version: "1"
+      Version: "1.0"

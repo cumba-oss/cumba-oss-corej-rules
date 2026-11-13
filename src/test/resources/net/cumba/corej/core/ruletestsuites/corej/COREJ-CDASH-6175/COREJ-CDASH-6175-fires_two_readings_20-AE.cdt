@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-CDASH-6175 expect=violation domain=AE
+#note "C1a 2026-11-12: CDASHIG 2.0 leg, the 2.1 case re-declared at 2-0 (Check unchanged, the 2.0 Ground §4.1 t1r9c2 states the same obligation); P10b 2026-11-08: the run declares YYYY/MM/DD and YYYY/DD/MM; 2002/06/08 and 2003/02/04 read as two dates (rows 1, 4); 2002/06/13 and 2002/13/06 read as one, 2002/06/06 as the same date twice, 15-JAN-2020 has a month name, and 06/08/02 is COREJ-CDASH-4218's (CDASHIG 2.1 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library standard=cdashig version=2-0
+#collected-dates layout=YYYY/MM/DD layout=YYYY/DD/MM
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=4
+dataset AE
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col AETERM type=Char
+col AESTDAT type=Char
+col AEENDAT type=Char
+---
+S1 | 01 | 001 | HEADACHE | 2002/06/08 | 2002/06/13
+S1 | 01 | 002 | NAUSEA | 2002/06/06 | 2002/13/06
+S1 | 01 | 003 | RASH | 15-JAN-2020 | 06/08/02
+S1 | 01 | 004 | COUGH | 2003/02/04 | 
+---

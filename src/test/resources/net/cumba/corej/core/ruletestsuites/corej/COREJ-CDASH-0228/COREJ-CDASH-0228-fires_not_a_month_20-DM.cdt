@@ -1,0 +1,28 @@
+#!RuleTest
+#test COREJ-CDASH-0228 expect=violation domain=DM
+#note "C1a 2026-11-12: CDASHIG 2.0 leg, the 2.1 case re-declared at 2-0 (Check unchanged, the 2.0 Ground §7.3 t1r7c13 states the same obligation); P10b 2026-11-08: the run declares the Spanish month names; XYZ, a German MÄR (not declared) and 13 are no month (rows 7-9); ENE, dic, the English JAN, the number 03, the unknown-month token UNK and a blank are months or not judged (CDASHIG 2.1 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library standard=cdashig version=2-0
+#collected-dates month-names=ENE,FEB,MAR,ABR,MAY,JUN,JUL,AGO,SEP,OCT,NOV,DIC
+#expectViolationCount 3
+#expectViolationAt row=7
+#expectViolationAt row=8
+#expectViolationAt row=9
+dataset DM
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col BRTHYY type=Char
+col BRTHMO type=Char
+col BRTHDD type=Char
+---
+S1 | 01 | 001 | 1990 | ENE | 15
+S1 | 01 | 002 | 1990 | dic | 15
+S1 | 01 | 003 | 1990 | JAN | 15
+S1 | 01 | 004 | 1990 | 03 | 15
+S1 | 01 | 005 | 1990 | UNK | 15
+S1 | 01 | 006 | 1990 |  | 15
+S1 | 01 | 007 | 1990 | XYZ | 15
+S1 | 01 | 008 | 1990 | MÄR | 15
+S1 | 01 | 009 | 1990 | 13 | 15
+---

@@ -1,0 +1,63 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-0039"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AERLPRT, AERLPRC or AEUNANT is populated and SPDEVID\
+  \ is empty or absent on the same AE record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+Requirements:
+  Variables:
+    Any:
+    - "AERLPRT"
+    - "AERLPRC"
+    - "AEUNANT"
+Check:
+  expression: >-
+    empty(SPDEVID) and (not empty(AERLPRT) or not empty(AERLPRC) or not empty(AEUNANT))
+Outcome:
+  Message: "A device-relationship field (AERLPRT, AERLPRC or AEUNANT) is populated\
+    \ but SPDEVID is empty; the relationship or assessment is about a device identified\
+    \ in the data, so SPDEVID must identify that device on the record."
+  Message_Folded: "SPDEVID absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: A device-relationship field\
+    \ (AERLPRT, AERLPRC or AEUNANT) is populated but SPDEVID is empty; the relationship\
+    \ or assessment is about a device identified in the data, so SPDEVID must identify\
+    \ that device on the record."
+Source:
+  Class: "Events"
+  Domain: "AE"
+  Variable: "SPDEVID"
+  Plain_Text: "Where a device-relationship field (AERLPRT, AERLPRC, AEUNANT) is populated,\
+    \ SPDEVID is populated on the same record."
+  Severity: "Error"
+  Rationale: "The CDASH Model 1.3 AE domain rows state it: AERLPRT (quoted), AERLPRC\
+    \ (\"The relationship is to a protocol-specified non-device-related activity where\
+    \ the device is identified in the data (i.e., which has an SPDEVID).\") and AEUNANT\
+    \ (\"The assessment is about a device identified in the data (i.e., which has\
+    \ an SPDEVID).\"), cited at CDASHIG 2.3 through the Model it names as its own\
+    \ (CF2 (a); TOOLS-4); the three fields are not in Model 1.0–1.2. CDASHIG 2.3 names\
+    \ the fields as often used for medical device events (AE assumption 10, p. 172:8–\
+    9), which does not say otherwise. The shape is the SDTM twin COREJ-SDTM-0076's,\
+    \ with AEUNANT a trigger here because its Model row states the precondition (the\
+    \ SDTMIG AEUNANT cell does not). Roles: SPDEVID the SUBJECT (D1, 2-1), read ungated:\
+    \ its leaf empty(SPDEVID) is a live fold trigger, so a dataset without SPDEVID,\
+    \ or with SPDEVID empty on every record, is reported once by Message folded; AERLPRT,\
+    \ AERLPRC, AEUNANT TRIGGERs read by positive leaves only, gated as one Any group\
+    \ (2-2, R-4.11) — no gated pair is true on a column's absence, so no verdict row."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0039"
+        Version: "1"
+      Version: "1.0"

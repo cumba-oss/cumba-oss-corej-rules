@@ -1,0 +1,69 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-1184"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a population PK analysis dataset does not contain\
+  \ ALQFL although AVAL is above AULOQ on at least one record."
+Sensitivity: "Dataset"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+  Subclasses:
+    Include:
+    - "POPULATION PHARMACOKINETIC ANALYSIS"
+Requirements:
+  Variables:
+    All:
+    - "AVAL:N"
+    - "AULOQ:N"
+    None:
+    - "ALQFL"
+Check:
+  expression: >-
+    not empty(AVAL) and not empty(AULOQ) and AVAL > AULOQ
+Outcome:
+  Message: "ALQFL is absent although AVAL is above the limit of quantitation (AULOQ)\
+    \ on at least one record; ALQFL is set to Y when the analysis value is above the\
+    \ limit of quantification, so the dataset must carry ALQFL."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Subclass: "POPULATION PHARMACOKINETIC ANALYSIS"
+  Variable_or_Item: "ALQFL"
+  Plain_Text: "A popPK dataset holding a record whose AVAL is above the limit of quantitation\
+    \ (AULOQ) must carry ALQFL."
+  Severity: "Error"
+  Rationale: "The guarded sister of COREJ-ADAM-1043 (R-4.11b (e), owner N1): ALQFL\
+    \ is the parent's SUBJECT (D1, 2-1) read by a != leaf the absent fold cannot reach,\
+    \ so the parent stays gated on it. The sister keeps the parent's remaining condition\
+    \ — a numeric AVAL above AULOQ — and reports the missing flag once per dataset."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1184"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1184"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1184"
+        Version: "1"
+      Version: "1.0"

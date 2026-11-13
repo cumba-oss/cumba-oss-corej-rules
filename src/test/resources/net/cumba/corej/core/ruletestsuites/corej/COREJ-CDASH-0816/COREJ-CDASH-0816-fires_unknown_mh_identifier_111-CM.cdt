@@ -1,0 +1,27 @@
+#!RuleTest
+#test COREJ-CDASH-0816 expect=violation domain=CM
+#note "C1b 2026-11-12: CDASHIG 1.1.1 leg cloned from the 2.1 case (Check unchanged, the 1.1.1 Ground `C111-CM-020` states the same obligation); A-04 2026-11-03: fires unknown mh identifier (CDASHIG 1.1.1 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library standard=cdashig version=1-1-1
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset CM
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col CMTRT type=Char
+col CMMHNO type=Char
+---
+S1 | 01 | 001 | METFORMIN | 1
+S1 | 01 | 001 | LISINOPRIL | 3
+---
+dataset MH
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col MHSPID type=Char
+col MHTERM type=Char
+---
+S1 | 01 | 001 | 1 | TYPE 2 DIABETES
+S1 | 01 | 001 | 2 | ASTHMA
+---

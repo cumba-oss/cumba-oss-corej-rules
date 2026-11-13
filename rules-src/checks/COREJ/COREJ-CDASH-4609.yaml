@@ -1,0 +1,79 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-4609"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --PRTYID is populated and --PARTY is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+    - "CE"
+    - "DS"
+    - "DV"
+    - "HO"
+    - "MH"
+    - "SA"
+Requirements:
+  Variables:
+    All:
+    - "--PRTYID"
+Check:
+  expression: >-
+    not empty(--PRTYID) and empty(--PARTY)
+Outcome:
+  Message: "--PRTYID is populated but --PARTY is empty; the party identifier is used\
+    \ in conjunction with the party."
+  Message_Folded: "--PARTY absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: --PRTYID is populated but\
+    \ --PARTY is empty; the party identifier is used in conjunction with the party."
+Source:
+  Class: "Events"
+  Domain: "AE, CE, DS, DV, HO, MH, SA"
+  Variable: "--PARTY"
+  Plain_Text: "A record with --PRTYID populated has --PARTY populated."
+  Severity: "Error"
+  Rationale: "The CDASH Model's Events --PRTYID row states it at Model 1.0–1.3, cited\
+    \ at each CDASHIG version through the Model it names as its own (CF2 (a); TOOLS-4);\
+    \ CDASHIG defines neither --PRTYID nor --PARTY and lets implementers add CDASH\
+    \ Model variables as needed (§8 introduction). The scope is the Events domains\
+    \ of each version (SA from CDASHIG 2.3). Roles: --PARTY the SUBJECT (D1, 2-1),\
+    \ read ungated with Message folded; --PRTYID the TRIGGER, read by a positive leaf\
+    \ and gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4609"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4609"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4609"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4609"
+        Version: "1"
+      Version: "1.0"

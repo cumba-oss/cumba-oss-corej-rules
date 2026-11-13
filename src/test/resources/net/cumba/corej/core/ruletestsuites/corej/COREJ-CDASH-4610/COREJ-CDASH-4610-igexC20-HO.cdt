@@ -1,0 +1,32 @@
+#!RuleTest
+#test COREJ-CDASH-4610 expect=skipped domain=HO
+#note "IG-example stamp: scenarios/cdash-bases/HO-CDASHIG-2.0.body (sha256 ba0552585dec) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/cdash-bases/HO-CDASHIG-2.0.overrides.tsv): C1a-2: CDASHIG 2.0 defines no HOPRESP (no row in the 2.0 HO table, §8.2.6 t1): the class-level --PRESP rule reaches HO by its domain list and is skipped on the 2.0 HO base
+#expect-skip-reason "HOPRESP"
+# CDASHIG 2.0 §8.2.6 HO - Healthcare Encounters, built by lane L-C1a-2 2026-11-12 from HO-CDASHIG-2.1.body over the 2.0 field table (CDASHIG 2.0 prints CRF metadata and example CRFs, not data: every value is synthetic, Q119 (a), the 2.1 base's values unless a 2.0 delta is named). Columns located in the 2.0 HO table (§8.2.6, the row's CDASHIG Variable cell): STUDYID t1r2; SITEID t1r3; SUBJID t1r4; HOYN t1r6; HOCAT t1r7; HOSCAT t1r8; HOOCCUR t1r9; HOTERM t1r12; HODECOD t1r13; HOSTDAT t1r14; HOENDAT t1r16; HOCDUR t1r18; HOCDURU t1r19; HOONGO t1r20; HOAENO t1r22; HOCSTAT t1r5 (2.0-only, empty on every record). Dropped, not a 2.0 HO field: HOPRESP.
+#library-ref standard=cdashig version=2-0 ct=cdashct-2025-03-28 ct=sdtmct-2025-03-28
+#runLevel Info
+dataset HO
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col HOYN type=Char
+col HOCAT type=Char
+col HOSCAT type=Char
+col HOOCCUR type=Char
+col HOCSTAT type=Char
+col HOTERM type=Char
+col HODECOD type=Char
+col HOSTDAT type=Char
+col HOENDAT type=Char
+col HOCDUR type=Char
+col HOCDURU type=Char
+col HOONGO type=Char
+col HOAENO type=Char
+---
+CDASH01 | 01 | 001 | Y | HOSPITALIZATION | INPATIENT | Y |  | HOSPITAL |  | 10-MAR-2020 | 15-MAR-2020 |  |  |  | 1
+CDASH01 | 01 | 001 | Y | HOSPITALIZATION |  | Y |  | ICU |  | 11-MAR-2020 |  |  |  | Y | 
+CDASH01 | 01 | 001 | Y |  |  | N |  | REHABILITATION FACILITY |  |  |  |  |  |  | 
+CDASH01 | 01 | 001 | Y | OUTPATIENT |  |  |  | OTHER | PROVIDER OFFICE - PRIVATE | 20-MAR-2020 | 20-MAR-2020 | 2 | HOURS |  | 
+CDASH01 | 01 | 002 | N |  |  |  |  |  |  |  |  |  |  |  | 
+---

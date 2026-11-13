@@ -1,0 +1,40 @@
+#!RuleTest
+#test COREJ-ADAM-1018 expect=skipped domain=ADAE
+#note "IG-example stamp: scenarios/igex-bases/ADAE-1.3-ex6.body (sha256 53c8f4dc6098) — tools/stamp-igex.py; edit the base, not this file"
+# override (ADAE-1.3.overrides.tsv): the example prints none, or not all, of what this rule needs (Requirements.Variables.All variable STUDYID not present in dataset): the rule does not run on this base. Vacuous here, not a defect; its firing and silent hand cases carry it (FIX-A2b IG-example walk, 2026-11-13).
+#expect-skip-reason "Requirements.Variables.All variable STUDYID not present in dataset"
+# ADaMIG-OCCDS 1.1 §9.4 (Example 6: AEs that change over time), Sample ADaM Data, p. 49; stamped at ADaMIG 1.3 (the document's bound versions, COV-D18). Built by FIX-A2b 2026-11-13 from the PyMuPDF word positions of the printed table, every printed cell located in the text layer (120/120).
+# All 21 printed columns and 7 rows kept in printed order; the Row column dropped; *DT written ISO (date9 converted), *DTM written ISO datetime, *TM HH:MM written as a time; cells wrapped at a hyphen re-joined; a printed SAS missing `.` in a numeric column written empty.
+#library-ref standard=adamig version=1-3
+#runLevel Info
+dataset ADAE structure=OCCDS
+col USUBJID type=Char
+col AESEQ type=Num
+col FASEQ type=Num
+col ACAT1 type=Char
+col AEGRPID type=Char
+col AEDECOD type=Char
+col AEBODSYS type=Char
+col AESEV type=Char
+col SEV type=Char
+col AESTDTC type=Char
+col AEENDTC type=Char
+col FADTC type=Char
+col FAENDTC type=Char
+col ASTDT type=Date
+col AENDT type=Date
+col ASEV type=Char
+col ASEVN type=Num
+col TRTSDT type=Date
+col TRTEMFL type=Char
+col AOCCIFL type=Char
+col AOCCPIFL type=Char
+---
+ABC-001 | 101 |  | ADVERSE EVENTS SUMMARY | AE1 | Hypotension | Vascular disorders | SEVERE |  | 2017-03-25 | 2017-04-25 |  |  | 2017-03-25 | 2017-04-25 | Severe | 3 | 2017-03-26 |  |  | 
+ABC-001 | 101 | 201 | SEVERITY DETAILS | AE1 | Hypotension | Vascular disorders | SEVERE | MILD | 2017-03-25 | 2017-04-25 | 2017-03-25 | 2017-03-31 | 2017-03-25 | 2017-03-31 | Mild | 1 | 2017-03-26 |  |  | 
+ABC-001 | 101 | 202 | SEVERITY DETAILS | AE1 | Hypotension | Vascular disorders | SEVERE | SEVERE | 2017-03-25 | 2017-04-25 | 2017-04-01 | 2017-04-10 | 2017-04-01 | 2017-04-10 | Severe | 3 | 2017-03-26 | Y | Y | Y
+ABC-001 | 101 | 203 | SEVERITY DETAILS | AE1 | Hypotension | Vascular disorders | SEVERE | MODERATE | 2017-03-25 | 2017-04-25 | 2017-04-11 | 2017-04-25 | 2017-04-11 | 2017-04-25 | Moderate | 2 | 2017-03-26 | Y |  | 
+ABC-001 | 102 |  | ADVERSE EVENTS SUMMARY | AE2 | Dizziness | Nervous system disorders | MILD |  | 2017-03-27 | 2017-03-29 |  |  | 2017-03-27 | 2017-03-29 | Mild | 1 | 2017-03-26 | Y |  | Y
+ABC-001 | 103 |  | ADVERSE EVENTS SUMMARY | AE3 | Hypotension | Vascular disorders | MODERATE |  | 2017-05-15 | 2017-05-21 |  |  | 2017-05-15 | 2017-05-21 | Moderate | 2 | 2017-03-26 | Y |  | 
+ABC-002 | 101 |  | ADVERSE EVENTS SUMMARY | AE1 | Cardiac failure | Cardiac disorders | SEVERE |  | 2017-03-21 | 2017-03-25 |  |  | 2017-03-21 | 2017-03-25 | Severe | 3 | 2017-03-01 | Y | Y | Y
+---

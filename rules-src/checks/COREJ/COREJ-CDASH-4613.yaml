@@ -1,0 +1,95 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-4613"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --STINT or --ENINT is populated and --TPTREF is\
+  \ empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+    - "AG"
+    - "CE"
+    - "CM"
+    - "CP"
+    - "CV"
+    - "DA"
+    - "DD"
+    - "DS"
+    - "DV"
+    - "EC"
+    - "EG"
+    - "EX"
+    - "FA"
+    - "GF"
+    - "HO"
+    - "IE"
+    - "LB"
+    - "MB"
+    - "MH"
+    - "MI"
+    - "MK"
+    - "ML"
+    - "MS"
+    - "NV"
+    - "OE"
+    - "PC"
+    - "PE"
+    - "PR"
+    - "RE"
+    - "RP"
+    - "RS"
+    - "SA"
+    - "SC"
+    - "SR"
+    - "SU"
+    - "TR"
+    - "TU"
+    - "UR"
+    - "VS"
+Requirements:
+  Variables:
+    Any:
+    - "--STINT"
+    - "--ENINT"
+Check:
+  expression: >-
+    empty(--TPTREF) and (not empty(--STINT) or not empty(--ENINT))
+Outcome:
+  Message: "--STINT or --ENINT is populated but --TPTREF is empty; the planned assessment\
+    \ interval is relative to the reference time point in --TPTREF."
+  Message_Folded: "--TPTREF absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: --STINT or --ENINT\
+    \ is populated but --TPTREF is empty; the planned assessment interval is relative\
+    \ to the reference time point in --TPTREF."
+Source:
+  Class: "Events, Findings, Findings About, Interventions"
+  Domain: "AE, AG, CE, CM, CP, CV, DA, DD, DS, DV, EC, EG, EX, FA, GF, HO, IE, LB,\
+    \ MB, MH, MI, MK, ML, MS, NV, OE, PC, PE, PR, RE, RP, RS, SA, SC, SR, SU, TR,\
+    \ TU, UR, VS"
+  Variable: "--TPTREF"
+  Plain_Text: "A record with --STINT or --ENINT populated has its reference time point\
+    \ in --TPTREF."
+  Severity: "Error"
+  Rationale: "The CDASH Model 1.3 Timing --STINT row (quoted) and --ENINT row print\
+    \ the same sentence (the two fields are not in Model 1.0–1.2), cited at CDASHIG\
+    \ 2.3 through the Model it names as its own (CF2 (a); TOOLS-4). A Timing row binds\
+    \ every general-observation domain; CDASHIG names neither field. The \"caution\
+    \ should be exercised\" that follows concerns use outside the Findings domains,\
+    \ not --TPTREF, so it neither narrows the scope nor lowers this sentence's rung.\
+    \ Roles: --TPTREF the SUBJECT (D1, 2-1), read ungated with Message folded; --STINT,\
+    \ --ENINT TRIGGERs read by positive leaves, gated as one Any group (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4613"
+        Version: "1"
+      Version: "1.0"

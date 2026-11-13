@@ -1,0 +1,59 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-1073"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when the SDTM AE supplied as reference data contains\
+  \ AEBODSYS, a variable of Core Required or Expected in the SDTMIG 3.3 AE table,\
+  \ and an OCCDS dataset of SubClass ADVERSE EVENT does not contain it."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+  Subclasses:
+    Include:
+    - "ADVERSE EVENT"
+Requirements:
+  Variables:
+    All:
+    - "AE.AEBODSYS"
+Check:
+  expression: >-
+    not var_exists("AEBODSYS")
+Outcome:
+  Message: "AEBODSYS is in the supplied SDTM AE but not in this adverse-event OCCDS\
+    \ dataset; SubClass ADVERSE EVENT should include all SDTM AE variables with the\
+    \ SDTM core value of Required or Expected."
+Source:
+  Class: "OCCURRENCE DATA STRUCTURE"
+  Subclass: "ADVERSE EVENT"
+  Variable_or_Item: "AEBODSYS"
+  Plain_Text: "An OCCDS dataset of SubClass ADVERSE EVENT should contain AEBODSYS,\
+    \ an SDTM AE variable of Core Required or Expected in SDTMIG 3.3 (the SDTMIG version\
+    \ ADaMIG-OCCDS 1.1 is built on), when the SDTM AE it is built from contains AEBODSYS."
+  Severity: "Warning"
+  Rationale: "The subclass dataset is the analysis copy of SDTM AE; a Required or\
+    \ Expected AE variable dropped on the way loses the traceability and the descriptive\
+    \ content every AE table is built on."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1073"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1073"
+        Version: "1"
+      Version: "1.0"

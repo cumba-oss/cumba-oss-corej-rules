@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-CDASH-4212 expect=violation domain=AE
+#note "C1b-ONGO 2026-11-13: the whole value is matched: "YESTERDAY" is not "Yes" and fires without an end date (CDASHIG 2.3 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library standard=cdashig version=2-3
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset AE
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col AETERM type=Char
+col AEENDAT type=Char
+col AEONGO type=Char
+---
+S1 | 01 | 001 | HEADACHE |  | YESTERDAY
+S1 | 01 | 002 | HEADACHE |  | Yes
+S1 | 01 | 003 | HEADACHE | 12-MAR-2020 |  
+---

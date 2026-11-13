@@ -3,7 +3,7 @@
 Core:
   Id: "COREJ-SDTM-2292"
   Status: "Published"
-  Version: "2"
+  Version: "3"
 Description: "Raise a warning when --ORRES holds a numeric value and --ORRESU is empty\
   \ although another record of the same --TESTCD carries --ORRESU."
 Severity: "Warning"
@@ -21,6 +21,9 @@ Scope:
     - "SC"
     - "SS"
     - "VS"
+    - "APQS"
+    - "APSC"
+    - "APSS"
 Requirements:
   Variables:
     All:
@@ -45,7 +48,7 @@ Outcome:
   - "--TESTCD"
 Source:
   Class: "FINDINGS"
-  Domain: "ALL except EG, IE, LB, QS, SC, SS, VS"
+  Domain: "ALL except EG, IE, LB, QS, SC, SS, VS, APQS, APSC, APSS"
   Variable: "--ORRESU, --ORRES"
   Plain_Text: "Where --ORRES is numeric and the same test carries an original unit\
     \ on another record, --ORRESU should be populated."
@@ -64,14 +67,26 @@ Source:
     \ so a record whose --CAT is blank and one whose --CAT is filled fall into different\
     \ groups, the second no longer vouches for the first, and the rule under-reports.\
     \ The generic STRESU twin COREJ-SDTM-1195 groups on --TESTCD alone for the same\
-    \ reason. Roles: --ORRES a TRIGGER read by positive leaves (is_numeric, no typed\
-    \ position), gated; --TESTCD a KEY of the record count, gated (Core Req); --ORRESU\
-    \ the SUBJECT, gated, verdict 2-1′ as 0772: with no --ORRESU column no test can\
-    \ carry a unit, so $units_for_test is 0 and the Check is false on the column's\
-    \ absence whether or not it is gated (gating changes SKIPPED to silent, never\
-    \ a finding); the absence itself is reported by COREJ-SDTM-0115 where --ORRESU\
-    \ is Core Exp, as for 0772; Message folded reports the column present and blank\
-    \ on every record, which by the same reasoning never prints."
+    \ reason. APQS, APSC and APSS are excluded with QS, SC and SS: SDTMIG-AP 1.0 §\
+    2.1 (p. 6:17–20) reads \"AP domains parallel general observation class domains\
+    \ as well as the Demographics and potentially the Comments domains. The structure\
+    \ of AP domains is therefore the same as those for study subject domains, with\
+    \ the exception of variables that are only applicable to study subjects … all\
+    \ other general assumptions about SDTM and SDTMIG variables and domains will apply\
+    \ to AP data\": an AP domain parallels its subject domain, with that domain's\
+    \ structure, so the reason QS, SC and SS is excluded holds for APQS, APSC and\
+    \ APSS too; measured on the production path (LibraryValidator, store provider,\
+    \ SDTMIG 3.4): a numeric result without a unit of a test whose other record carries\
+    \ one (the owner's B5: unitless scores and characteristics) — reported on APQS,\
+    \ APSC and APSS beside a silent QS, SC and SS before the exclusion. Roles: --ORRES\
+    \ a TRIGGER read by positive leaves (is_numeric, no typed position), gated; --TESTCD\
+    \ a KEY of the record count, gated (Core Req); --ORRESU the SUBJECT, gated, verdict\
+    \ 2-1′ as 0772: with no --ORRESU column no test can carry a unit, so $units_for_test\
+    \ is 0 and the Check is false on the column's absence whether or not it is gated\
+    \ (gating changes SKIPPED to silent, never a finding); the absence itself is reported\
+    \ by COREJ-SDTM-0115 where --ORRESU is Core Exp, as for 0772; Message folded reports\
+    \ the column present and blank on every record, which by the same reasoning never\
+    \ prints."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -81,7 +96,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-2292"
-        Version: "2"
+        Version: "3"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.1.3"
@@ -89,7 +104,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-2292"
-        Version: "2"
+        Version: "3"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.2"
@@ -97,7 +112,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-2292"
-        Version: "2"
+        Version: "3"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
@@ -105,7 +120,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-2292"
-        Version: "2"
+        Version: "3"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
@@ -113,5 +128,5 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-2292"
-        Version: "2"
+        Version: "3"
       Version: "1.0"

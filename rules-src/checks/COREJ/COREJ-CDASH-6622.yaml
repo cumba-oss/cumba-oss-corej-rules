@@ -1,0 +1,63 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-6622"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when IEYN is 'N' or 'No' and the same subject (STUDYID,\
+  \ SITEID, SUBJID) has no IE record identifying a criterion that was an exception."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "IE"
+Requirements:
+  Variables:
+    All:
+    - "IEYN:C"
+    - "IETESTCD"
+    - "STUDYID"
+    - "SITEID"
+    - "SUBJID"
+Bindings:
+- name: "$ie_unmet"
+  expression: "record_count(filter=(not empty(IETESTCD) and not (upper(IECAT) == \"\
+    INCLUSION\" and IEORRES =~ /(?i)^(Y|YES)$/ or upper(IECAT) == \"EXCLUSION\" and\
+    \ IEORRES =~ /(?i)^(N|NO)$/)), group=[STUDYID, SITEID, SUBJID])"
+Check:
+  expression: >-
+    IEYN =~ /(?i)^(N|NO)$/ and $ie_unmet == 0
+Outcome:
+  Message: "IEYN is 'N' or 'No' but no criterion exception is recorded in IETESTCD\
+    \ for this subject; if the subject was not eligible, the identifying code of each\
+    \ criterion that was an exception is recorded."
+Source:
+  Class: "Findings"
+  Domain: "IE"
+  Variable: "IEYN"
+  Plain_Text: "Where IEYN is \"N\" or \"No\" for a subject, the subject has at least\
+    \ one IE record with IETESTCD populated that is not recorded as a criterion met."
+  Severity: "Error"
+  Rationale: "A \"No\" says the subject was not eligible, and the IETESTCD instruction\
+    \ then asks for the code of each criterion that was an exception; a \"No\" with\
+    \ none recorded leaves the failed criteria missing. Any IETESTCD record counts\
+    \ unless it is recorded as a criterion met (an inclusion criterion answered \"\
+    Y\", an exclusion criterion answered \"N\", under the full-list design). Subjects\
+    \ are keyed by STUDYID, SITEID and SUBJID: CDASH collects no USUBJID, and the\
+    \ SUBJID row defines it as \"A unique subject identifier within a site and a study\"\
+    . At CDASHIG 1.1.1 a checkbox \"will contain “Yes”\" (§3.4, p. 16:20–21; the MHONGO\
+    \ row, p. 132:46–48) and the CRF code lists use or map to CDISC Controlled Terminology\
+    \ (§1.3, p. 6:24–25), so the answer is read ignoring case: \"Y\" or \"Yes\" is\
+    \ the affirmative and \"N\" or \"No\" the negative. The CDASHIG 2.x entry COREJ-CDASH-3406,\
+    \ which compares the terminology value those versions require, keeps its own versions."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "1.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6622"
+        Version: "1"
+      Version: "1.0"

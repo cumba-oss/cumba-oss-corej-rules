@@ -1,0 +1,41 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-6721"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a dataset carries EXVOLT or EXVOLTU."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EX"
+Check:
+  expression: >-
+    var_exists("EXVOLT") or var_exists("EXVOLTU")
+Outcome:
+  Message: "EXVOLT or EXVOLTU is present; they are deprecated in CDASH v1.1, the total\
+    \ amount being collected in EXVAMT / EXVAMTU."
+Source:
+  Class: "Interventions"
+  Domain: "EX"
+  Plain_Text: "An EX dataset carries no EXVOLT / EXVOLTU; EXVAMT / EXVAMTU replace\
+    \ them."
+  Severity: "Warning"
+  Rationale: "Appendix G deprecates EXVOLT / EXVOLTU because EXVAMT / EXVAMTU mean\
+    \ the same thing (vehicle + study treatment). CDASHIG 1.1.1 states what its deprecation\
+    \ means for SITENO: \"deprecated in CDASH v1.1 and should no longer be used\"\
+    \ (p. 23:27-29, COREJ-CDASH-6518), so the deprecation is read at that rung. One\
+    \ finding per dataset."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "1.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6721"
+        Version: "1"
+      Version: "1.0"

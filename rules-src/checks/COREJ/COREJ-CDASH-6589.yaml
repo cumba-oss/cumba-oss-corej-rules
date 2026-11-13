@@ -1,0 +1,50 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-6589"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PETEST names a body system and PERES is empty."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PE"
+Requirements:
+  Variables:
+    All:
+    - "PETEST"
+    - "PERES"
+Check:
+  expression: >-
+    not empty(PETEST) and empty(PERES)
+Outcome:
+  Message: "PETEST names a body system but PERES is empty; record the result (Normal,\
+    \ Abnormal or Not Done) for each body system listed."
+  Message_Folded: "PERES absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: PETEST names a body system\
+    \ but PERES is empty; record the result (Normal, Abnormal or Not Done) for each\
+    \ body system listed."
+Source:
+  Class: "Findings"
+  Domain: "PE"
+  Variable: "PERES"
+  Plain_Text: "In a dataset that collects PERES, a PE record naming a body system\
+    \ in PETEST has PERES populated."
+  Severity: "Error"
+  Rationale: "Each listed body system takes a result, and \"Not Done\" covers an examination\
+    \ not performed or not required (p. 143:23–26), so no listed body system is left\
+    \ blank, whatever the page-level PEPERF answers (p. 140:31–35). §5.14.2 lets PEORRES\
+    \ replace PERES and PEDESC (p. 144), so a dataset without PERES is not judged\
+    \ (Requirements)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "1.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6589"
+        Version: "1"
+      Version: "1.0"

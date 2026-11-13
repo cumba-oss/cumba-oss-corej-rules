@@ -1,0 +1,33 @@
+#!RuleTest
+#test COREJ-CDASH-6162 expect=skipped domain=VS
+#note "IG-example stamp: scenarios/cdash-bases/VS-CDASHIG-2.0.body (sha256 a3a1c9e5e2ed) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/cdash-bases/VS-CDASHIG-2.0.overrides.tsv): carried from the 2.1 base (C1a-2: the reason holds at 2.0, probe-checked): Q-E9-1 lane Q 2026-11-06: Requirements not met by the base: VSDIR absent (the field is not on the base's example CRF)
+#expect-skip-reason "Requirements"
+# CDASHIG 2.0 §8.3.14 VS - Vital Signs, built by lane L-C1a-2 2026-11-12 from VS-CDASHIG-2.1.body over the 2.0 field table (CDASHIG 2.0 prints CRF metadata and example CRFs, not data: every value is synthetic, Q119 (a), the 2.1 base's values unless a 2.0 delta is named). Columns located in the 2.0 VS table (§8.3.14, the row's CDASHIG Variable cell): STUDYID t1r26; SITEID t1r27; SUBJID t1r28; VISIT t1r29; VISDAT t1r30; VSPERF t1r50; VSDAT t1r51; VSCAT t1r34; VSSCAT t1r35; VSTEST t1r58; VSSTAT t1r59; VSORRES t1r60; VSORRESU t1r61; VSLOC t1r63; VSPOS t1r64; VSCLSIG t1r62. 2.0 HR fields the base does not carry: TEMP_VSORRES, RESP_VSORRES, SYSBP_VSORRES, DIABP_VSORRES, HR_VSORRES.
+#library-ref standard=cdashig version=2-0 ct=cdashct-2025-03-28 ct=sdtmct-2025-03-28
+#runLevel Info
+dataset VS
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col VISIT type=Char
+col VISDAT type=Char
+col VSPERF type=Char
+col VSDAT type=Char
+col VSCAT type=Char
+col VSSCAT type=Char
+col VSTEST type=Char
+col VSSTAT type=Char
+col VSORRES type=Char
+col VSORRESU type=Char
+col VSLOC type=Char
+col VSPOS type=Char
+col VSCLSIG type=Char
+---
+CDASH01 | 01 | 001 | VISIT 1 | 15-JAN-2020 | Y | 15-JAN-2020 | VITAL SIGNS | SCREENING VITALS | Systolic Blood Pressure |  | 120 | mmHg |  | SITTING | N
+CDASH01 | 01 | 001 | VISIT 1 | 15-JAN-2020 | Y | 15-JAN-2020 | VITAL SIGNS | SCREENING VITALS | Diastolic Blood Pressure |  | 80 | mmHg |  | SITTING | N
+CDASH01 | 01 | 001 | VISIT 1 | 15-JAN-2020 | Y | 15-JAN-2020 | VITAL SIGNS |  | Temperature |  | 36.8 | C | ORAL CAVITY |  | N
+CDASH01 | 01 | 002 | VISIT 1 | 16-JAN-2020 | N |  | VITAL SIGNS |  |  |  |  |  |  |  | 
+CDASH01 | 01 | 003 | VISIT 1 | 16-JAN-2020 | Y | 16-JAN-2020 | VITAL SIGNS |  | Pulse Rate |  | 72 | beats/min |  | SITTING | N
+CDASH01 | 01 | 003 | VISIT 1 | 16-JAN-2020 | Y | 16-JAN-2020 | VITAL SIGNS |  | Temperature | NOT DONE |  |  |  |  | N
+---

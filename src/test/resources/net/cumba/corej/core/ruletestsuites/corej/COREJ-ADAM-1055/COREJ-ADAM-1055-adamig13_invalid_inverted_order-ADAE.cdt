@@ -1,0 +1,28 @@
+#!RuleTest
+#test COREJ-ADAM-1055 expect=violation domain=ADAE
+# A2b 2026-11-12 hand case (ADaMIG 1.3 leg): grades 1-4 coded 1-4; grade 2 coded 0.5 (< grade 1), 3 coded 1.5 (< grade 2), 4 coded 2.5 (< grade 3), 5 coded 3.5 (< grade 4) -> four findings, one per arm and $lt binding
+#library-ref standard=adamig version=1-3
+#expectViolationCount 4
+#expectViolationAt row=5
+#expectViolationAt row=6
+#expectViolationAt row=7
+#expectViolationAt row=8
+#define standard=adamig version=1-3
+dataset ADAE structure=OCCDS
+col STUDYID type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEDECOD type=Char
+col ATOXGR type=Char
+col ATOXGRN type=Num
+---
+S1 | S1-001 | 1 | EVENT | Event | 1 | 1
+S1 | S1-001 | 2 | EVENT | Event | 2 | 2
+S1 | S1-001 | 3 | EVENT | Event | 3 | 3
+S1 | S1-001 | 4 | EVENT | Event | 4 | 4
+S1 | S1-001 | 5 | EVENT | Event | 2 | 0.5
+S1 | S1-001 | 6 | EVENT | Event | 3 | 1.5
+S1 | S1-001 | 7 | EVENT | Event | 4 | 2.5
+S1 | S1-001 | 8 | EVENT | Event | 5 | 3.5
+---

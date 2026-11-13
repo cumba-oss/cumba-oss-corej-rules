@@ -1,0 +1,77 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-1055"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a record's ATOXGR is a higher toxicity grade than\
+  \ another record's in the dataset (order 1, 2, 3, 4, 5) but its ATOXGRN is lower."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "STUDYID"
+    - "ATOXGR:C"
+    - "ATOXGRN:N"
+Bindings:
+- name: "$lt1"
+  expression: "max(ATOXGRN, group=[STUDYID], filter=(ATOXGR == \"1\"))"
+- name: "$lt2"
+  expression: "max(ATOXGRN, group=[STUDYID], filter=(ATOXGR == \"2\"))"
+- name: "$lt3"
+  expression: "max(ATOXGRN, group=[STUDYID], filter=(ATOXGR == \"3\"))"
+- name: "$lt4"
+  expression: "max(ATOXGRN, group=[STUDYID], filter=(ATOXGR == \"4\"))"
+Check:
+  expression: >-
+    not empty(ATOXGRN) and (ATOXGR == "2" and not empty($lt1) and ATOXGRN < $lt1 or ATOXGR == "3"
+    and (not empty($lt1) and ATOXGRN < $lt1 or not empty($lt2) and ATOXGRN < $lt2) or ATOXGR == "4"
+    and (not empty($lt1) and ATOXGRN < $lt1 or not empty($lt2) and ATOXGRN < $lt2 or not empty($lt3)
+    and ATOXGRN < $lt3) or ATOXGR == "5" and (not empty($lt1) and ATOXGRN < $lt1 or not empty($lt2)
+    and ATOXGRN < $lt2 or not empty($lt3) and ATOXGRN < $lt3 or not empty($lt4) and ATOXGRN < $lt4))
+Outcome:
+  Message: "ATOXGRN on this record is lower than the ATOXGRN of a record whose ATOXGR\
+    \ is a lower toxicity grade; a low toxicity should correspond to a low ATOXGRN\
+    \ value (1 < 2 < 3 < 4 < 5)."
+Source:
+  Class: "OCCURRENCE DATA STRUCTURE"
+  Variable_or_Item: "ATOXGRN, ATOXGR"
+  Plain_Text: "Where an OCCDS dataset carries ATOXGR and ATOXGRN, a higher toxicity\
+    \ grade must not be coded to a lower ATOXGRN than a lower grade anywhere in the\
+    \ dataset (order 1 < 2 < 3 < 4 < 5)."
+  Severity: "Warning"
+  Rationale: "Tables sort and models treat ATOXGRN as ordered; a coding that inverts\
+    \ the grade scale reverses every shift table and every \"worst grade\" summary\
+    \ built on it."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1055"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1055"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1055"
+        Version: "1"
+      Version: "1.0"

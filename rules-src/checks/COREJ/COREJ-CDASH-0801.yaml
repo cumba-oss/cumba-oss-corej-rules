@@ -3,7 +3,7 @@
 Core:
   Id: "COREJ-CDASH-0801"
   Status: "Published"
-  Version: "1"
+  Version: "2"
 Description: "Raise an error when CMYN is 'N' and the same subject (STUDYID, SITEID,\
   \ SUBJID) has a CM record with CMTRT populated that reports a medication taken and\
   \ is not a prior medication that stopped before the subject's informed-consent date\
@@ -24,12 +24,12 @@ Requirements:
 Bindings:
 - name: "$cm_meds"
   expression: "record_count(filter=(not empty(CMTRT) and (empty(CMOCCUR) or CMOCCUR\
-    \ == \"Y\") and (CMPRIOR != \"Y\" or CMONGO == \"Y\")), group=[STUDYID, SITEID,\
-    \ SUBJID])"
+    \ == \"Y\") and (CMPRIOR != \"Y\" or CMONGO =~ /(?i)^(Y|YES)$/)), group=[STUDYID,\
+    \ SITEID, SUBJID])"
 - name: "$cm_prior_end"
   expression: "max_date(earliest_possible(date(CMENDAT, format=\"DD-MON-YYYY\")),\
     \ filter=(not empty(CMTRT) and (empty(CMOCCUR) or CMOCCUR == \"Y\") and CMPRIOR\
-    \ == \"Y\" and CMONGO != \"Y\"), group=[STUDYID, SITEID, SUBJID])"
+    \ == \"Y\" and CMONGO !~ /(?i)^(Y|YES)$/), group=[STUDYID, SITEID, SUBJID])"
 - name: "$rficdat"
   expression: "read_value(RFICDAT, domain=\"DM\", group=[STUDYID, SITEID, SUBJID],\
     \ mode=\"FIRST\")"
@@ -72,17 +72,29 @@ Source:
     \ identifier within a site and a study\". Roles: CMYN the TRIGGER, gated; the\
     \ subject's medication count and the latest end date of a stopped prior medication\
     \ against RFICDAT two alternative OPERANDS, read through bindings ungated (an\
-    \ absent CMENDAT, DM or RFICDAT counts nothing)."
+    \ absent CMENDAT, DM or RFICDAT counts nothing). CDASHIG 2.x Best Practice 5 (\"\
+    Check if ongoing\") lets the box's operational variable hold \"Yes\": \"If the\
+    \ box is checked, the operational variable may contain \"Yes\"\" (CDASHIG 2.3\
+    \ p. 23:18–19; the same sentence at 2.2 p. 22:24–25 and 2.1 p. 21:30–31), so the\
+    \ ongoing answer is read as \"Y\" or \"Yes\", ignoring case."
 Standards:
 - Organization: "COREJ"
   Standards:
+  - Name: "CDASHIG"
+    Version: "2.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0801"
+        Version: "2"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.1"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-0801"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.2"
@@ -90,7 +102,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-0801"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.3"
@@ -98,5 +110,5 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-0801"
-        Version: "1"
+        Version: "2"
       Version: "1.0"

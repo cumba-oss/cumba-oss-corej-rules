@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-ADAM-1183 expect=violation domain=ADPPK
+#note "U6-RES 2026-11-12: no BLQFL column, AVAL below ALLOQ on two records: one dataset finding (ADaMIG 1.1 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=adamig version=1-1
+#define standard=adamig version=1-1
+#expectViolationCount 1
+dataset ADPPK structure=BDS subclass=POPPK
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col EVID type=Num
+col MDV type=Num
+col DV type=Num
+col AMT type=Num
+col AVAL type=Num
+col ALLOQ type=Num
+---
+S1 | S1-001 | CONC | 1 | 1 |  | 100 |  | 0.5
+S1 | S1-001 | CONC | 0 | 0 | 12.5 |  | 0.3 | 0.5
+S1 | S1-001 | CONC | 0 | 0 | 10.1 |  | 5 | 0.5
+S1 | S1-002 | CONC | 0 | 0 | 7.7 |  | 0.3 | 0.5
+---

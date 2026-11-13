@@ -1,0 +1,37 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-6607"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the DS dataset carries neither DSTERM nor DSDECOD."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DS"
+Check:
+  expression: >-
+    not var_exists("DSTERM") and not var_exists("DSDECOD")
+Outcome:
+  Message: "Neither DSTERM nor DSDECOD is present; either DSTERM or DSDECOD must be\
+    \ on the CRF."
+Source:
+  Class: "Events"
+  Domain: "DS"
+  Plain_Text: "The DS dataset carries the field DSTERM or the field DSDECOD, or both."
+  Severity: "Error"
+  Rationale: "CDASHIG 1.1.1 collects no disposition category, so the statement binds\
+    \ every DS dataset, unlike COREJ-CDASH-3210, which the later versions confine\
+    \ to disposition events. One finding per dataset."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "1.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6607"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,43 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-6724"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a dataset carries EXDOSE or SUDOSTXT."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EX"
+    - "SU"
+Check:
+  expression: >-
+    var_exists("EXDOSE") or var_exists("SUDOSTXT")
+Outcome:
+  Message: "EXDOSE or SUDOSTXT is present; these collection fields were renamed EXDSTXT\
+    \ and SUDSTXT."
+Source:
+  Class: "Interventions"
+  Domain: "EX, SU"
+  Plain_Text: "A collected EX or SU dataset carries the dose in EXDSTXT / SUDSTXT,\
+    \ never under the former names EXDOSE / SUDOSTXT."
+  Severity: "Error"
+  Rationale: "Appendix G renames the collection fields for consistency with CMDSTXT;\
+    \ EXDOSE remains an SDTM variable the collected dose maps to, never a CDASH collection\
+    \ field. The 1.1.1 EX cells still name EXDOSE as an SDTM target and as a companion\
+    \ (EXDOSU, \"Units for EXDOSE.\", p. 100:19; EXPDOSEU, p. 104:29-36), and EXDSTXT\
+    \ maps to SDTM EXDOSE if numeric: EXDOSE and SUDOSTXT stay valid SDTM targets,\
+    \ unlike EXVOLT, EXINTP, EXMEDCMP or SITENO, but the collection fields of a CDASH\
+    \ dataset carry the renamed names. One finding per dataset."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "1.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6724"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,26 @@
+#!RuleTest
+#test COREJ-ADAM-1043 expect=violation domain=ADPPK
+# A2b 2026-11-12 hand case (ADaMIG 1.1 leg): row 2: AVAL 150 > AULOQ 100 with ALQFL N -> one finding; row 5: ALQFL empty with AVAL beyond AULOQ -> a second finding
+#library-ref standard=adamig version=1-1
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=5
+#define standard=adamig version=1-1
+dataset ADPPK structure=BDS subclass=POPPK
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col EVID type=Num
+col MDV type=Num
+col DV type=Num
+col AMT type=Num
+col AVAL type=Num
+col AULOQ type=Num
+col ALQFL type=Char
+---
+S1 | S1-001 | CONC | 1 | 1 |  | 100 |  | 100 | 
+S1 | S1-001 | CONC | 0 | 0 | 12.5 |  | 150 | 100 | N
+S1 | S1-001 | CONC | 0 | 0 | 10.1 |  | 50 | 100 | N
+S1 | S1-002 | CONC | 0 | 0 | 8.2 |  | 50 |  | 
+S1 | S1-002 | CONC | 0 | 0 | 7.7 |  | 150 | 100 | 
+---

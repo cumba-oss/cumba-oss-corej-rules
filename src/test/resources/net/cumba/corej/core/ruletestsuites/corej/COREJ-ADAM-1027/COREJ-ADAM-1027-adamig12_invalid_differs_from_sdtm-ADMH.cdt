@@ -1,0 +1,33 @@
+#!RuleTest
+#test COREJ-ADAM-1027 expect=violation domain=ADMH
+# A2b 2026-11-12 hand case (ADaMIG 1.2 leg): the reference MH record of row 2 holds another term than the ADaM copy -> one finding
+#library-ref standard=adamig version=1-2
+#expectViolationCount 1
+#expectViolationAt row=2
+#define standard=adamig version=1-2
+dataset ADMH structure=OCCDS
+col STUDYID type=Char
+col USUBJID type=Char
+col MHSEQ type=Num
+col MHTERM type=Char
+col MHDECOD type=Char
+---
+S1 | S1-001 | 1 | ASTHMA | Asthma
+S1 | S1-001 | 2 | DIABETES | Diabetes mellitus
+S1 | S1-002 | 1 | GOUT | Gout
+S1 | S1-002 | 2 | ECZEMA | Eczema
+---
+
+dataset MH label="MH reference"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col MHSEQ type=Num
+col MHTERM type=Char
+col MHDECOD type=Char
+---
+S1 | MH | S1-001 | 1 | ASTHMA | Asthma
+S1 | MH | S1-001 | 2 | DIABETES | Type 2 diabetes mellitus
+S1 | MH | S1-002 | 1 | GOUT | Gout
+S1 | MH | S1-002 | 2 | ECZEMA | Eczema
+---

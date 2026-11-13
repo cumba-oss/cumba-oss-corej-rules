@@ -3,8 +3,8 @@
 Core:
   Id: "COREJ-CDASH-3058"
   Status: "Published"
-  Version: "1"
-Description: "Raise an error when CEONGO is 'Y' and CEENDAT is populated."
+  Version: "2"
+Description: "Raise an error when CEONGO is 'Y' or 'Yes' and CEENDAT is populated."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -17,30 +17,42 @@ Requirements:
     - "CEENDAT"
 Check:
   expression: >-
-    CEONGO == "Y" and not empty(CEENDAT)
+    CEONGO =~ /(?i)^(Y|YES)$/ and not empty(CEENDAT)
 Outcome:
-  Message: "CEENDAT is populated although CEONGO is 'Y'; for an ongoing clinical event\
-    \ the end date is left blank."
+  Message: "CEENDAT is populated although CEONGO is 'Y' or 'Yes'; for an ongoing clinical\
+    \ event the end date is left blank."
 Source:
   Class: "Events"
   Domain: "CE"
   Variable: "CEENDAT"
-  Plain_Text: "Where CEONGO is \"Y\", CEENDAT is empty."
+  Plain_Text: "Where CEONGO is \"Y\" or \"Yes\", CEENDAT is empty."
   Severity: "Error"
   Rationale: "A clinical event is either ongoing or has ended; both answers on one\
     \ record contradict each other, and CEONGO is the confirmation that the end date\
     \ was deliberately left blank. The same cell's format clause is a CRF instruction\
-    \ (Q140), so no structure test is written."
+    \ (Q140), so no structure test is written. CDASHIG 2.x Best Practice 5 (\"Check\
+    \ if ongoing\") lets the box's operational variable hold \"Yes\": \"If the box\
+    \ is checked, the operational variable may contain \"Yes\"\" (CDASHIG 2.3 p. 23:18–\
+    19; the same sentence at 2.2 p. 22:24–25 and 2.1 p. 21:30–31), so the ongoing\
+    \ answer is read as \"Y\" or \"Yes\", ignoring case."
 Standards:
 - Organization: "COREJ"
   Standards:
+  - Name: "CDASHIG"
+    Version: "2.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3058"
+        Version: "2"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.1"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-3058"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.2"
@@ -48,7 +60,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-3058"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.3"
@@ -56,5 +68,5 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-3058"
-        Version: "1"
+        Version: "2"
       Version: "1.0"

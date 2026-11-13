@@ -1,0 +1,65 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-1043"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AVAL and AULOQ are populated, AVAL is above the\
+  \ upper limit of quantitation (AULOQ), and ALQFL is not Y."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+  Subclasses:
+    Include:
+    - "POPULATION PHARMACOKINETIC ANALYSIS"
+Requirements:
+  Variables:
+    All:
+    - "AVAL:N"
+    - "AULOQ:N"
+    - "ALQFL:C"
+Check:
+  expression: >-
+    not empty(AVAL) and not empty(AULOQ) and AVAL > AULOQ and ALQFL != "Y"
+Outcome:
+  Message: "AVAL is above the upper limit of quantitation (AULOQ) on this record but\
+    \ ALQFL is not Y; ALQFL is set to Y when the analysis value is above the limit\
+    \ of quantification."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Subclass: "POPULATION PHARMACOKINETIC ANALYSIS"
+  Variable_or_Item: "ALQFL, AVAL, AULOQ"
+  Plain_Text: "Where AVAL and AULOQ are populated and AVAL is above the upper limit\
+    \ of quantitation, ALQFL must be Y."
+  Severity: "Error"
+  Rationale: "The flag is how the model excludes or censors a value above the limit;\
+    \ a value that is above AULOQ and not flagged enters the fit as an observation."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1043"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1043"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1043"
+        Version: "1"
+      Version: "1.0"

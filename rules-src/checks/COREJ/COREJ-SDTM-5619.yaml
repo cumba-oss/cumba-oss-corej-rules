@@ -1,0 +1,86 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-5619"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when, in an Associated Persons dataset, a variable that\
+  \ is not one of the non-prefixed standard identifier or timing variables does not\
+  \ begin with the base domain code (the AP domain code without its AP prefix)."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AP--"
+    Exclude:
+    - "APRELSUB"
+    - "APDM"
+    - "APCO"
+Requirements:
+  Variables:
+    All:
+    - "DOMAIN"
+Bindings:
+- name: "$base_codes"
+  expression: "distinct(upper(suffix(DOMAIN, 2)))"
+Check:
+  expression: >-
+    upper(varname()) not in ["STUDYID", "DOMAIN", "USUBJID", "POOLID", "SPDEVID", "VISIT",
+    "VISITNUM", "VISITDY", "ELEMENT", "TAETORD", "EPOCH", "NHOID", "FOCID", "SPTOBID", "STOCONID",
+    "IGDCMPID", "MIDS", "RELMIDS", "MIDSDTC", "RSUBJID", "RDEVID", "SREL", "APID"] and
+    prefix(upper(varname()), 2) not in $base_codes
+Outcome:
+  Message: "The first 2 characters of this variable name in an Associated Persons\
+    \ dataset do not match the base domain code; AP variable prefixes include only\
+    \ the base domain code (MHTERM in APMH) and are never prefixed with AP."
+Source:
+  Domain: "AP-- except APRELSUB, APDM, APCO"
+  Variable: "every variable of the dataset"
+  Plain_Text: "In an AP-- dataset that parallels a general-observation-class domain,\
+    \ every variable the model writes with the -- placeholder carries the two-character\
+    \ base domain code (the AP-- code without its AP prefix: MH in APMH) as its prefix,\
+    \ never the AP-- code; the non-prefixed identifiers and timing variables are not\
+    \ judged."
+  Severity: "Warning"
+  Rationale: "The AP twin of COREJ-SDTM-2183, which excludes AP-- (SAP-F10): §2.1.4\
+    \ keeps the parallel domain's code as an AP variable's prefix (so AP variable\
+    \ names stay within eight characters, p. 8:3), and the four-character AP-- code\
+    \ is DOMAIN's (COREJ-SDTM-2081), so the base code is the last two characters of\
+    \ DOMAIN (FA in APFA, whose split datasets keep that code, p. 8:5–6). The exemption\
+    \ list is 2183's — the SDTMIG §4.2.2 non-prefixed identifiers and timing variables,\
+    \ with the AP identifiers APID, RSUBJID, RDEVID and SREL — never stricter; a variable\
+    \ prefixed with the AP-- code (APMHTERM) is reported, its first two characters\
+    \ being AP. APDM is out (the Demographics variables are non-prefixed by §4.2.2,\
+    \ and 2183 judges no DM either; APDM's DMDTC is not judged), as are APRELSUB (no\
+    \ domain code) and APCO (its RDOMAIN, IDVAR and IDVARVAL are non-prefixed). Domain-scoped,\
+    \ the rule needs no class (the COREJ-SDTM-5616 precedent, SAP-F1), so the class\
+    \ reach of AP data (census AP-039) does not hold it. Roles: each column name the\
+    \ SUBJECT (variable level); DOMAIN gated (2-2), its absence COREJ-SDTM-5603's."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5619"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5619"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5619"
+        Version: "1"
+      Version: "1.0"

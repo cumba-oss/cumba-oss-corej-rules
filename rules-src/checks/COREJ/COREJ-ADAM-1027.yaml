@@ -1,0 +1,79 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-1027"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when, on an OCCDS record whose USUBJID and MHSEQ match\
+  \ an SDTM MH record supplied as reference data, a variable named as a MH variable\
+  \ (DOMAIN excepted) holds a different value from that MH record, including where\
+  \ one is populated and the other empty."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "MHSEQ"
+    - "MH.USUBJID"
+    - "MH.MHSEQ"
+    All_Or_None:
+    - - "USUBJID"
+      - "MH.USUBJID"
+    - - "MHSEQ"
+      - "MH.MHSEQ"
+  Datasets:
+  - "MH"
+Match_Datasets:
+- Name: "MH"
+  Keys:
+  - "USUBJID"
+  - "MHSEQ"
+  Join_Type: "left"
+Check:
+  expression: >-
+    "&VAR&" != "DOMAIN" and not empty(MHSEQ) and MH._matched_ and &VAR& != MH.&VAR&
+Outcome:
+  Message: "The value of &VAR& on this record differs from &VAR& on the SDTM MH record\
+    \ it comes from (matched on USUBJID and MHSEQ); a variable named as an SDTM variable\
+    \ holds exactly the SDTM values."
+  Output_Variables:
+  - "USUBJID"
+Expansion:
+- token: "&VAR&"
+  over: "shared_variables"
+  with: "MH"
+Source:
+  Class: "OCCURRENCE DATA STRUCTURE"
+  Variable_or_Item: "any variable present in both the dataset and SDTM MH, DOMAIN\
+    \ excepted"
+  Plain_Text: "On a record of an OCCDS dataset identified by MHSEQ, a variable whose\
+    \ name is the same as an SDTM MH variable must hold exactly the value of the MH\
+    \ record with that USUBJID and MHSEQ."
+  Severity: "Error"
+  Rationale: "\"same name, same meaning, same values\" (p. 26:5): an occurrence record\
+    \ whose copied SDTM variable differs from its source makes the analysis and the\
+    \ tabulation disagree under one name; a modified value belongs in an A-prefixed\
+    \ variable (p. 26:7–9)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1027"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1027"
+        Version: "1"
+      Version: "1.0"

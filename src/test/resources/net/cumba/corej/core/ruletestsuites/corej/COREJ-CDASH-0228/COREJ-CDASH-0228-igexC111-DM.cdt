@@ -1,0 +1,29 @@
+#!RuleTest
+#test COREJ-CDASH-0228 expect=skipped domain=DM
+#note "IG-example stamp: scenarios/cdash-bases/DM-CDASHIG-1.1.1.body (sha256 d5aa33b13d15) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/cdash-bases/DM-CDASHIG-1.1.1.overrides.tsv): skipped by the rule's own declaration gate: it withholds itself where the run declares no local-language month names (collected_date_convention), pinned skipped_undeclared_* at every version
+#expect-skip-reason "collected_date_convention"
+# CDASHIG 1.1.1 §5.6 layer pp. 55-62 (printed pp. 51-58) (DM - Demographics), built by the FIX-C1b bases lane 2026-11-12: every field of the 1.1.1 DM table, all core levels, in table order (rows 1/1a/1b/1c-9: BRTHDAT or BRTHYR, BRTHMO, BRTHDY; BRTHTIM, AGE, AGEU, DMDAT, SEX, ETHNIC, RACE, RACEOTH) after the §5.1 identifiers. 1.1.1 names the components BRTHYR / BRTHMO / BRTHDY (no BRTHYY / BRTHDD) and has no RFICDAT, DTHDAT, CRACE or AGETXT. Row 1 offers BRTHDAT "or" the components, so both are columns and each subject uses one: 001 a complete single-field birth date with time of birth (BRTHTIM, O); 002 the three components, plus age, unit and date of collection; 003 year of birth only (the year is required, p.52 §5.6.1) plus age, unit and date of collection, race OTHER with RACEOTH free text (p.62 row 9). BRTHMO is a short month name (p.55 row 1b). Every AGE carries AGEU and DMDAT (p.57 rows 3-4: "it is recommended that the date of collection also be recorded"). SEX/ETHNIC/RACE/AGEU are submission values of {SEX}/{ETHNIC}/{RACE}/{AGEU}. Values synthetic; DM has no Y/N field.
+#library-ref standard=cdashig version=1-1-1 ct=cdashct-2025-03-28 ct=sdtmct-2025-03-28
+#runLevel Info
+dataset DM
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col BRTHDAT type=Char
+col BRTHYR type=Char
+col BRTHMO type=Char
+col BRTHDY type=Char
+col BRTHTIM type=Char
+col AGE type=Char
+col AGEU type=Char
+col DMDAT type=Char
+col SEX type=Char
+col ETHNIC type=Char
+col RACE type=Char
+col RACEOTH type=Char
+---
+CDASH01 | 01 | 001 | 15-JAN-1975 |  |  |  | 06:30 |  |  |  | F | NOT HISPANIC OR LATINO | WHITE |
+CDASH01 | 01 | 002 |  | 1980 | MAR | 07 |  | 39 | YEARS | 12-JAN-2020 | M | HISPANIC OR LATINO | ASIAN |
+CDASH01 | 01 | 003 |  | 1990 |  |  |  | 29 | YEARS | 14-JAN-2020 | F | NOT REPORTED | OTHER | Mestizo
+---

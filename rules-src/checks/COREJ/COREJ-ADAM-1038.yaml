@@ -1,0 +1,63 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-1038"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AVAL is populated on a record of a popPK dataset\
+  \ and DV differs from it, including where DV is empty."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+  Subclasses:
+    Include:
+    - "POPULATION PHARMACOKINETIC ANALYSIS"
+Requirements:
+  Variables:
+    All:
+    - "DV"
+    - "AVAL"
+Check:
+  expression: >-
+    not empty(AVAL) and DV != AVAL
+Outcome:
+  Message: "DV differs from AVAL on this record; DV, the dependent variable, is a\
+    \ copy of AVAL."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Subclass: "POPULATION PHARMACOKINETIC ANALYSIS"
+  Variable_or_Item: "DV, AVAL"
+  Plain_Text: "On a record of a popPK dataset where AVAL is populated, DV must equal\
+    \ AVAL."
+  Severity: "Error"
+  Rationale: "The model fits DV; the analysis summaries read AVAL. Two values for\
+    \ one observation make the model and the tables describe different data."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1038"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1038"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1038"
+        Version: "1"
+      Version: "1.0"

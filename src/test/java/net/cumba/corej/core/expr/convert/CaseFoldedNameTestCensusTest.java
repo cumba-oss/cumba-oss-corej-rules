@@ -182,7 +182,11 @@ class CaseFoldedNameTestCensusTest
     // COREJ-CDASH-6175 (upper(varname()) =~ /DAT$/, as COREJ-CDASH-4218); re-derived from the run.
     // 192 -> 196 (meta PLAN-corej-coverage-four-families U8, unit SDTM, 2026-11-13): the name tests
     // of the unit's new and widened COREJ-SDTM rules, each folded; re-derived from the run.
-    private static final int EXPECTED_FOLDED_RULES = 196; // 121 -> 148, COREJ landing 2026-10-26:
+    // 196 -> 198 (meta PLAN-corej-coverage-four-families U8, unit A2b, 2026-11-13): the folded name
+    // tests of two of the unit's new rules; re-derived from the run.
+    // 198 -> 199 (meta PLAN-corej-coverage-four-families lane AP-FIX, 2026-11-13): the folded name
+    // test of the new COREJ-SDTM-5619 (the AP-- twin of 2183); re-derived from the run.
+    private static final int EXPECTED_FOLDED_RULES = 199; // 121 -> 148, COREJ landing 2026-10-26:
                                                           // +27, all COREJ rules (121 holds
                                                           // without COREJ, gate at cf1f77c8)
 
@@ -239,7 +243,11 @@ class CaseFoldedNameTestCensusTest
     // 318 -> 323 (meta PLAN-corej-coverage-four-families U8, unit SDTM, 2026-11-13): the folded
     // name-test sites of the unit's new and widened rules (folded literals 323 + 445 = 768);
     // re-derived from the run.
-    private static final int EXPECTED_FOLDED_SITES = 323; // 221 -> 267, COREJ landing 2026-10-26:
+    // 323 -> 325 (meta PLAN-corej-coverage-four-families U8, unit A2b, 2026-11-13): their sites
+    // (folded literals 325 + 450 = 775); re-derived from the run.
+    // 325 -> 326 (meta PLAN-corej-coverage-four-families lane AP-FIX, 2026-11-13): its site (folded
+    // literals 326 + 451 = 777); re-derived from the run.
+    private static final int EXPECTED_FOLDED_SITES = 326; // 221 -> 267, COREJ landing 2026-10-26:
                                                           // +46 sites, all in COREJ rules
 
     // 2026-10-16 (PLAN-ct-class-exemption-data-rules C9): +4 rules — FDA/PMDA-CT2001 / -CT2002
@@ -312,7 +320,11 @@ class CaseFoldedNameTestCensusTest
     // membership of the unit's new rule; re-derived from the run.
     // 299 -> 300 (meta PLAN-corej-coverage-four-families U8, unit A1, 2026-11-13): the folded
     // membership of a rule of the unit; re-derived from the run.
-    private static final int EXPECTED_FOLDED_MEMBERSHIP_RULES = 300; // 64 -> 184, COREJ landing
+    // 300 -> 303 (meta PLAN-corej-coverage-four-families U8, unit A2b, 2026-11-13): the folded
+    // memberships of three of the unit's new rules; re-derived from the run.
+    // 303 -> 304 (meta PLAN-corej-coverage-four-families lane AP-FIX, 2026-11-13): the folded
+    // membership of the new COREJ-SDTM-5619; re-derived from the run.
+    private static final int EXPECTED_FOLDED_MEMBERSHIP_RULES = 304; // 64 -> 184, COREJ landing
                                                                      // 2026-10-25 (COREJ folds;
                                                                      // every literal in the fold's
                                                                      // case)
@@ -370,7 +382,11 @@ class CaseFoldedNameTestCensusTest
     // (folded literals 323 + 446 = 769); re-derived from the run.
     // 446 -> 447 (meta PLAN-corej-coverage-four-families U8, unit A1, 2026-11-13): its one site
     // (folded literals 323 + 447 = 770); re-derived from the run.
-    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 447; // 160 -> 296, COREJ landing
+    // 447 -> 450 (meta PLAN-corej-coverage-four-families U8, unit A2b, 2026-11-13): their sites
+    // (folded literals 325 + 450 = 775); re-derived from the run.
+    // 450 -> 451 (meta PLAN-corej-coverage-four-families lane AP-FIX, 2026-11-13): its one site
+    // (folded literals 326 + 451 = 777); re-derived from the run.
+    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 451; // 160 -> 296, COREJ landing
                                                                      // 2026-10-25 (COREJ folds;
                                                                      // every literal in the fold's
                                                                      // case)

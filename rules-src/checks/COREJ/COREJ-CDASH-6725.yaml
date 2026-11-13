@@ -1,0 +1,44 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-6725"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EXFLRT is populated with a value that is not a number."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EX"
+Requirements:
+  Variables:
+    All:
+    - "EXFLRT:C"
+Check:
+  expression: >-
+    not empty(EXFLRT) and EXFLRT !~ /^([0-9]+([.][0-9]*)?|[.][0-9]+)$/
+Outcome:
+  Message: "EXFLRT holds more than the rate; record the number alone (e.g. \"10\"\
+    ) and the unit in EXFLRTU."
+Source:
+  Class: "Interventions"
+  Domain: "EX"
+  Variable: "EXFLRT"
+  Plain_Text: "A populated EXFLRT holds the rate as a number alone (e.g. \"10\");\
+    \ the unit goes to EXFLRTU."
+  Severity: "Error"
+  Rationale: "The completion instruction asks for the rate as the number, and the\
+    \ unit has its own field (EXFLRTU), so a value such as \"10 mL/min\" or \"ten\"\
+    \ in EXFLRT breaks it. A decimal rate (\"2.5\") is a number. Roles: EXFLRT the\
+    \ SUBJECT."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "1.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6725"
+        Version: "1"
+      Version: "1.0"

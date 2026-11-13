@@ -219,7 +219,10 @@ class UnqualifiedJoinedReadLintTest
     // (rule, package) pairs of the unit's ADaMIG 1.0 / 1.1 legs and new rules, each reading no bare
     // joined column (the violation list stayed empty; candidates unchanged); re-derived from the
     // run.
-    private static final Map<String, Integer> EXPECTED_REACH = Map.of("ADaM", 262, "SDTM", 889,
+    // ADaM 262 -> 292 (meta PLAN-corej-coverage-four-families U8, unit A2b, 2026-11-13): the joined
+    // (rule, package) pairs of the unit's new COREJ-ADAM rules, each reading no bare joined column
+    // (the violation list stayed empty); re-derived from the run.
+    private static final Map<String, Integer> EXPECTED_REACH = Map.of("ADaM", 292, "SDTM", 889,
             "SEND", 355);
 
     // SEND 6 -> 9 -> 6 on 2026-09-30 (PLAN-rprfdy-offset-tp-join). Phase 4 gave CDISC-SEND-0401/
@@ -256,7 +259,10 @@ class UnqualifiedJoinedReadLintTest
     // SDTM 30 -> 50 (meta PLAN-corej-coverage-four-families U8, unit S31, 2026-11-13): twenty
     // (rule, package, bare read) candidates of the unit's SDTMIG 3.1.2 / 3.1.3 legs, each cleared
     // by the join / declaration tests below (FLAGS stay 0); re-derived from the run.
-    private static final Map<String, Integer> EXPECTED_CANDIDATES = Map.of("ADaM", 5, "SDTM", 50,
+    // ADaM 5 -> 10 (meta PLAN-corej-coverage-four-families U8, unit A2b, 2026-11-13): five (rule,
+    // package, bare read) candidates of the unit's new COREJ-ADAM rules, each cleared by the join /
+    // declaration tests below (FLAGS stay 0); re-derived from the run.
+    private static final Map<String, Integer> EXPECTED_CANDIDATES = Map.of("ADaM", 10, "SDTM", 50,
             "SEND", 6);
 
     private static final Map<String, Integer> EXPECTED_UNRESOLVED = Map.ofEntries(
@@ -284,19 +290,49 @@ class UnqualifiedJoinedReadLintTest
     // (SDTMIG 3.2 has no AG table; the catalog entries' Rationale), so under
     // rules-corej-sdtmig-3-2.json their scope selects no library dataset and their reads are not
     // examined here; their scenarios carry them. Re-derived from the run.
+    // + 19 (meta PLAN-corej-coverage-four-families U8, unit A2b, 2026-11-13): the unit's new ADaM
+    // sub-document rules COREJ-ADAM-1031..1035 (subclass NON-COMPARTMENTAL ANALYSIS), 1036 / 1047
+    // (POPULATION PHARMACOKINETIC ANALYSIS) and 1049 / 1050 (TIME-TO-EVENT), in each ADaMIG package
+    // they bind: the library publishes no dataset of those subclasses, so their scope selects none
+    // and their reads are not examined here; their frozen scenarios carry them. Re-derived from the
+    // run.
     private static final Set<String> EXPECTED_EMPTY = Set.of(
             "rules-corej-sdtmig-3-2.json\tCOREJ-SDTM-6202",
             "rules-corej-sdtmig-3-2.json\tCOREJ-SDTM-6204",
-            "rules-corej-sdtmig-3-2.json\tCOREJ-SDTM-6216");
+            "rules-corej-sdtmig-3-2.json\tCOREJ-SDTM-6216",
+            "rules-corej-adamig-1-0.json\tCOREJ-ADAM-1049",
+            "rules-corej-adamig-1-0.json\tCOREJ-ADAM-1050",
+            "rules-corej-adamig-1-1.json\tCOREJ-ADAM-1036",
+            "rules-corej-adamig-1-1.json\tCOREJ-ADAM-1047",
+            "rules-corej-adamig-1-2.json\tCOREJ-ADAM-1031",
+            "rules-corej-adamig-1-2.json\tCOREJ-ADAM-1032",
+            "rules-corej-adamig-1-2.json\tCOREJ-ADAM-1033",
+            "rules-corej-adamig-1-2.json\tCOREJ-ADAM-1034",
+            "rules-corej-adamig-1-2.json\tCOREJ-ADAM-1035",
+            "rules-corej-adamig-1-2.json\tCOREJ-ADAM-1036",
+            "rules-corej-adamig-1-2.json\tCOREJ-ADAM-1047",
+            "rules-corej-adamig-1-2.json\tCOREJ-ADAM-1049",
+            "rules-corej-adamig-1-3.json\tCOREJ-ADAM-1031",
+            "rules-corej-adamig-1-3.json\tCOREJ-ADAM-1032",
+            "rules-corej-adamig-1-3.json\tCOREJ-ADAM-1033",
+            "rules-corej-adamig-1-3.json\tCOREJ-ADAM-1034",
+            "rules-corej-adamig-1-3.json\tCOREJ-ADAM-1035",
+            "rules-corej-adamig-1-3.json\tCOREJ-ADAM-1036",
+            "rules-corej-adamig-1-3.json\tCOREJ-ADAM-1047");
 
     // + three COREJ rows, landing 2026-10-25: COREJ-ADAM-0005 / 0013 / 0070 carry the AD0591 shape
     // (an `&VAR&` Expansion over shared_variables with DM, `&VAR& != DM.&VAR&`), 2 packages each.
     // COREJ-ADAM-0013 / 0070 2 -> 4 packages (meta PLAN-corej-coverage-four-families U8, unit A1,
     // 2026-11-13): their ADaMIG 1.0 / 1.1 legs carry the same AD0591 capture shape; re-derived from
     // the run.
+    // + COREJ-ADAM-1025 / 1026 / 1027 (2 packages each), 1036 / 1049 (3 each) (meta
+    // PLAN-corej-coverage-four-families U8, unit A2b, 2026-11-13): the unit's new rules carry an
+    // `&VAR&` Expansion over a shared-variables list, the AD0591 capture shape; re-derived from the
+    // run.
     private static final Map<String, Integer> EXPECTED_CAPTURES = Map.of("CDISC-AD0591\t&VAR&", 2,
             "CDISC-AD0898\t&DOM&SEQ", 4, "COREJ-ADAM-0005\t&VAR&", 2, "COREJ-ADAM-0013\t&VAR&", 4,
-            "COREJ-ADAM-0070\t&VAR&", 4);
+            "COREJ-ADAM-0070\t&VAR&", 4, "COREJ-ADAM-1025\t&VAR&", 2, "COREJ-ADAM-1026\t&VAR&", 2,
+            "COREJ-ADAM-1027\t&VAR&", 2, "COREJ-ADAM-1036\t&VAR&", 3, "COREJ-ADAM-1049\t&VAR&", 3);
 
     // W4 of PLAN-merged-evaluation-table: the bare AESMIE reads (CG0043 x3, SD1143 x4) were
     // respelled AE.AESMIE (MQ1) and the carve-out that excluded them is gone; R-CHILD now counts
@@ -304,9 +340,11 @@ class UnqualifiedJoinedReadLintTest
     private static final Map<String, Integer> EXPECTED_CHILD = Map.of("CDISC-CG0371", 3,
             "FDA-SD0077", 10, "PMDA-SD0077", 5);
 
-    private static final Map<String, Integer> EXPECTED_DECLARED = Map.of(
-            "CDISC-AD0899\tRFSTDTC\tDM\tAll", 4, "CDISC-CG0217\tTAETORD\tSE\tAll", 3,
-            "CDISC-CG0218\tEPOCH\tSE\tAll", 3, "PMDA-AD0367\tACTARM\tDM\tAll", 1,
+    private static final Map<String, Integer> EXPECTED_DECLARED = Map.ofEntries(
+            Map.entry("CDISC-AD0899\tRFSTDTC\tDM\tAll", 4),
+            Map.entry("CDISC-CG0217\tTAETORD\tSE\tAll", 3),
+            Map.entry("CDISC-CG0218\tEPOCH\tSE\tAll", 3),
+            Map.entry("PMDA-AD0367\tACTARM\tDM\tAll", 1),
             // COREJ landing 2026-10-25: the SE ports of CDISC-CG0218 / CG0217 declare the same
             // reads
             // (catalog round 15, R-DECLARED), in the one package each ships in.
@@ -314,17 +352,27 @@ class UnqualifiedJoinedReadLintTest
             // and 3561 / 3562 3 -> 5 packages - the unit's SDTMIG 3.1.2 / 3.1.3 legs of the same
             // declared reads (S31-2 / S31-3 widenings, the shape unchanged); re-derived from the
             // run.
-            "COREJ-SDTM-0092\tEPOCH\tSE\tAll", 3, "COREJ-SDTM-0093\tTAETORD\tSE\tAll", 3,
+            Map.entry("COREJ-SDTM-0092\tEPOCH\tSE\tAll", 3),
+            Map.entry("COREJ-SDTM-0093\tTAETORD\tSE\tAll", 3),
             // SEND COREJ unit 2026-10-26: COREJ-SEND-0346 reads POOLID on CO, which the SENDIG 3.0
             // CO table does not define; the POOLDEF join carries it and the rule declares it in
             // Requirements.Variables.All (an absent CO.POOLID SKIPs), in sendig-3-0 only.
-            "COREJ-SEND-0346\tPOOLID\tPOOLDEF\tAll", 1,
+            Map.entry("COREJ-SEND-0346\tPOOLID\tPOOLDEF\tAll", 1),
             // (COREJ SDTM thin-domain increment, PLAN-corej-sdtm-thin-domain-increment phase B,
             // 2026-11-04):
             // the SV rules COREJ-SDTM-3561 / 3562 read SE's EPOCH / TAETORD bare and declare them
             // in Requirements.Variables.All beside the qualified SE read (the 0092 / 0093 shape),
             // in SDTMIG 3.2 / 3.3 / 3.4.
-            "COREJ-SDTM-3561\tEPOCH\tSE\tAll", 5, "COREJ-SDTM-3562\tTAETORD\tSE\tAll", 5);
+            Map.entry("COREJ-SDTM-3561\tEPOCH\tSE\tAll", 5),
+            Map.entry("COREJ-SDTM-3562\tTAETORD\tSE\tAll", 5),
+            // + three (meta PLAN-corej-coverage-four-families U8, unit A2b, 2026-11-13; ten pairs
+            // is Map.of's limit, so the roster is Map.ofEntries now): COREJ-ADAM-1026 reads CMSEQ
+            // and 1027 MHSEQ bare beside their CM / MH join and declare them in
+            // Requirements.Variables.All (2 packages each), 1049 USUBJID beside its ADSL join (1
+            // package); re-derived from the run.
+            Map.entry("COREJ-ADAM-1026\tCMSEQ\tCM\tAll", 2),
+            Map.entry("COREJ-ADAM-1027\tMHSEQ\tMH\tAll", 2),
+            Map.entry("COREJ-ADAM-1049\tUSUBJID\tADSL\tAll", 1));
 
     /**
      * One library dataset (SDTM/SEND) or data structure (ADaM) a rule's scope may select, or a join

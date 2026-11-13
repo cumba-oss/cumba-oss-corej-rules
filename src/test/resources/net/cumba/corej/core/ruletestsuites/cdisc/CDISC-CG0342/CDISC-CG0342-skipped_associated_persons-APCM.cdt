@@ -1,0 +1,16 @@
+#!RuleTest
+#test CDISC-CG0342 expect=skipped domain=APCM
+#note "Authority: SDTM and SDTMIG Conformance Rules v2.0 CG0342 (Class INT, Domain ALL; Rule: --TRT != OTHER). The sheet files the Associated Persons datasets under a class of their own (CG0017 Class NOT (AP); 36 rows Class AP: CG0155-CG0162, CG0365-CG0367, CG0650, CG0663), so a row whose Class column names the general observation classes does not reach an AP-- dataset (owner ruling 2026-11-13, CDISC family: the sheet's Class column excludes AP). The engine gives an AP-- dataset its parent's class when the parent is in the run (G-610); the class is declared because a .cdt judges the class axis only from class=. Before the AP-- exclusion (PLAN-corej-coverage-four-families lane AP-FIX2, 2026-11-13) this case fired (red-first, SAP/AP-FIX.md section AP-FIX2)."
+#library-ref standard=sdtmig version=3-4
+#expect-skip-reason "Scope.Domains.Exclude"
+dataset APCM class=INTERVENTIONS label="Associated Persons Concomitant/Concurrent Medications"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col APID    type=Char label="Associated Persons Identifier"
+col CMSEQ   type=Num  label="Sequence Number"
+col RSUBJID type=Char label="Related Subject or Pool Identifier"
+col SREL    type=Char label="Subject, Device, or Study Relationship"
+col CMTRT   type=Char label="Reported Name of Drug, Med, or Therapy"
+---
+S1 | APCM | AP01 | 1 | S1-001 | MOTHER | OTHER
+---

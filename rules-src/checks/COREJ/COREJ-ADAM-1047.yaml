@@ -1,0 +1,78 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-1047"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AGETPT, ADT and the subject's ADSL BRTHDT are populated\
+  \ and AGETPT differs by more than one year from the exact age in years from BRTHDT\
+  \ to ADT."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+  Subclasses:
+    Include:
+    - "POPULATION PHARMACOKINETIC ANALYSIS"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "AGETPT:N"
+    - "ADT:N"
+    - "ADSL.USUBJID"
+    - "ADSL.BRTHDT:N"
+    All_Or_None:
+    - - "USUBJID"
+      - "ADSL.USUBJID"
+  Datasets:
+  - "ADSL"
+Match_Datasets:
+- Name: "ADSL"
+  Keys:
+  - "USUBJID"
+Check:
+  expression: >-
+    not empty(AGETPT) and not empty(ADT) and not empty(ADSL.BRTHDT) and abs((AGETPT - ((ADT -
+    ADSL.BRTHDT) / 365.25))) > 1
+Outcome:
+  Message: "AGETPT differs by more than one year from the years between BRTHDT and\
+    \ ADT on this record; AGETPT is the number of years between BRTHDT and ADT."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Subclass: "POPULATION PHARMACOKINETIC ANALYSIS"
+  Variable_or_Item: "AGETPT, ADT, ADSL.BRTHDT"
+  Plain_Text: "A populated AGETPT must agree with the number of years between the\
+    \ subject's BRTHDT and the record's ADT (to within one year, whatever the age\
+    \ convention)."
+  Severity: "Error"
+  Rationale: "AGETPT is the time-varying age covariate; a value that is not the age\
+    \ at the record's date mis-states the covariate the model is fitted on."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1047"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1047"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1047"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,28 @@
+#!RuleTest
+#test COREJ-CDASH-6229 expect=skipped domain=RP
+#note "IG-example stamp: scenarios/cdash-bases/RP-CDASHIG-2.1.body (sha256 532ce0975a39) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/cdash-bases/RP-CDASHIG-2.1.overrides.tsv): U6-AUTH3: Requirements not met by the RP base: MHEVDTYP absent
+# CDASHIG 2.1 §8.3.13 pp. 351-357 (RP - Reproductive System Findings), built by lane A-11 2026-11-03: the domain field list, its HR fields (STUDYID, SITEID, SUBJID, RPTEST, RPORRES) plus every field the RP-scoped rules read, in the version order. The example CRFs print CRF metadata and permissible values only, so the records are synthetic (Q119 (a)): subject 001 has three reproductive history results (menarche age, number of pregnancies, number of live births), subject 002 answered RPYN N and has no result, subject 003 answered RPPERF N for one test and has no result. RPCAT (FEMALE REPRODUCTIVE STATUS), the RPYN values, RPORRESU YEARS and the three tests (by their prompts) are those of RP Example 1 (Reproductive System Findings); results, RPSCAT, visits and dates are synthetic.
+#library-ref standard=cdashig version=2-1 ct=cdashct-2025-03-28 ct=sdtmct-2025-03-28
+#runLevel Info
+dataset RP
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col VISIT type=Char
+col VISDAT type=Char
+col RPCAT type=Char
+col RPSCAT type=Char
+col RPPERF type=Char
+col RPYN type=Char
+col RPTEST type=Char
+col RPORRES type=Char
+col RPORRESU type=Char
+col RPDAT type=Char
+---
+CDASH01 | 01 | 001 | SCREENING | 15-JAN-2020 | FEMALE REPRODUCTIVE STATUS |  | Y | Y | Menarche Age | 13 | YEARS | 15-JAN-2020
+CDASH01 | 01 | 001 | SCREENING | 15-JAN-2020 | FEMALE REPRODUCTIVE STATUS | PREGNANCY HISTORY | Y | Y | Number of Pregnancies | 2 |  | 15-JAN-2020
+CDASH01 | 01 | 001 | SCREENING | 15-JAN-2020 | FEMALE REPRODUCTIVE STATUS | PREGNANCY HISTORY | Y | Y | Number of Live Births | 2 |  | 15-JAN-2020
+CDASH01 | 01 | 002 | SCREENING | 16-JAN-2020 | FEMALE REPRODUCTIVE STATUS |  |  | N |  |  |  | 
+CDASH01 | 01 | 003 | SCREENING | 16-JAN-2020 | FEMALE REPRODUCTIVE STATUS |  | N |  | Number of Pregnancies |  |  | 
+---

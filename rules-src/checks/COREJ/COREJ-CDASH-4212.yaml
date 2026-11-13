@@ -3,10 +3,10 @@
 Core:
   Id: "COREJ-CDASH-4212"
   Status: "Published"
-  Version: "1"
+  Version: "2"
 Description: "Raise an error when an AE or CE record reports an event that occurred\
   \ and neither the end date (--ENDAT) is populated nor the ongoing field (--ONGO)\
-  \ is 'Y'."
+  \ is 'Y' or 'Yes'."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -21,14 +21,15 @@ Requirements:
     - "--ONGO:C"
 Check:
   expression: >-
-    not empty(--TERM) and (empty(--OCCUR) or --OCCUR == "Y") and empty(--ENDAT) and --ONGO != "Y"
+    not empty(--TERM) and (empty(--OCCUR) or --OCCUR == "Y") and empty(--ENDAT) and --ONGO !~
+    /(?i)^(Y|YES)$/
 Outcome:
-  Message: "This event has neither an end date in --ENDAT nor --ONGO = 'Y'; for the\
-    \ data to be clean, one of the two responses must be present."
+  Message: "This event has neither an end date in --ENDAT nor --ONGO = 'Y' or 'Yes';\
+    \ for the data to be clean, one of the two responses must be present."
   Message_Folded: "--ENDAT not populated in any record of the dataset, and at least\
     \ one record meets the rest of the condition: This event has neither an end date\
-    \ in --ENDAT nor --ONGO = 'Y'; for the data to be clean, one of the two responses\
-    \ must be present."
+    \ in --ENDAT nor --ONGO = 'Y' or 'Yes'; for the data to be clean, one of the two\
+    \ responses must be present."
   Keep_Row_Findings:
   - "--OCCUR"
 Source:
@@ -37,7 +38,7 @@ Source:
   Variable: "--ENDAT, --ONGO"
   Plain_Text: "In an AE or CE dataset that carries both the end date and the \"Check\
     \ if ongoing\" field, a record reporting an event that occurred has the end date\
-    \ populated or the ongoing field \"Y\"."
+    \ populated or the ongoing field \"Y\" or \"Yes\"."
   Severity: "Error"
   Rationale: "The \"Check if ongoing\" use case pairs an end date with a single \"\
     Yes\" box: a blank end date is clean only when the box confirms the event is ongoing,\
@@ -47,17 +48,29 @@ Source:
     \ end date, is each domain's own entry. Only an event that occurred is read: a\
     \ prespecified item answered \"N\" (or \"U\") in --OCCUR has no end date to give.\
     \ The use case exists only where both fields are collected, so a dataset without\
-    \ either is not read."
+    \ either is not read. CDASHIG 2.x Best Practice 5 (\"Check if ongoing\") lets\
+    \ the box's operational variable hold \"Yes\": \"If the box is checked, the operational\
+    \ variable may contain \"Yes\"\" (CDASHIG 2.3 p. 23:18–19; the same sentence at\
+    \ 2.2 p. 22:24–25 and 2.1 p. 21:30–31), so the ongoing answer is read as \"Y\"\
+    \ or \"Yes\", ignoring case."
 Standards:
 - Organization: "COREJ"
   Standards:
+  - Name: "CDASHIG"
+    Version: "2.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4212"
+        Version: "2"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.1"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-4212"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.2"
@@ -65,7 +78,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-4212"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.3"
@@ -73,5 +86,5 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-4212"
-        Version: "1"
+        Version: "2"
       Version: "1.0"

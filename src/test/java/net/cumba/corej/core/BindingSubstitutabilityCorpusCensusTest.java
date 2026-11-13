@@ -64,7 +64,9 @@ class BindingSubstitutabilityCorpusCensusTest
     // / -genetox-1-0, the COREJ-SEND sub-IG legs.
     // 57 -> 59, meta PLAN-corej-coverage-four-families U8 unit SDTM (COV-D9 / COV-D10): +
     // rules-corej-sdtmig-3-1-2 / rules-corej-sdtmig-3-1-3.
-    private static final int PACKAGE_COUNT = 59;
+    // 59 -> 61, meta PLAN-corej-coverage-four-families U8 unit C1a (COV-D9 / COV-D10): +
+    // rules-corej-cdashig-2-0 / rules-corej-cdashig-1-1-1.
+    private static final int PACKAGE_COUNT = 61;
 
     /** Floor of rules with bindings the census must have inlined — the corpus was walked. */
     private static final int BOUND_RULES_FLOOR = 500;

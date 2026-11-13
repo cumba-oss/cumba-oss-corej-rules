@@ -1,0 +1,31 @@
+#!RuleTest
+#test COREJ-CDASH-3241 expect=violation domain=SA
+#note "U6-AUTH4 2026-11-12: subjects 002 and 003 hold a dechallenge result and every AE record of each says the dose and drug were not changed (rows 2, 3); subject 001 has a withdrawal on one AE record (CDASHIG 2.3 leg); pin derived from the Check and the SADCHLLT note p. 236:115-119 before the run"
+#runLevel Info
+#library standard=cdashig version=2-3
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=3
+dataset SA
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col SADCHLLT type=Char
+---
+S1 | 01 | 001 | POSITIVE DECHALLENGE
+S1 | 01 | 002 | POSITIVE DECHALLENGE
+S1 | 01 | 003 | NEGATIVE DECHALLENGE
+---
+dataset AE
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col AETERM type=Char
+col AEACN type=Char
+---
+S1 | 01 | 001 | HEADACHE | DOSE NOT CHANGED
+S1 | 01 | 001 | PNEUMONIA | DRUG WITHDRAWN
+S1 | 01 | 002 | NAUSEA | DOSE NOT CHANGED
+S1 | 01 | 002 | RASH | Unknown
+S1 | 01 | 003 | FRACTURE | NOT APPLICABLE
+---

@@ -1,0 +1,24 @@
+#!RuleTest
+#test COREJ-ADAM-1056 expect=violation domain=ADNCA
+# A2b 2026-11-12 hand case (ADaMIG 1.3 leg): row 1: 2 h coded 5 h; row 2: 90 min coded 60 min; row 3: 1 day coded 2 days -> three findings
+#library-ref standard=adamig version=1-3
+#expectViolationCount 3
+#expectViolationAt row=1
+#expectViolationAt row=2
+#expectViolationAt row=3
+#define standard=adamig version=1-3
+dataset ADNCA structure=BDS subclass=NCA
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL type=Num
+col PCRFTDTM type=DateTime
+col PCRFEDTM type=DateTime
+col ADOSEDUR type=Num
+col DOSEDURU type=Char
+---
+S1 | S1-001 | CONC | 10 | 2020-01-01T08:00:00 | 2020-01-01T10:00:00 | 5 | h
+S1 | S1-002 | CONC | 11 | 2020-01-01T08:00:00 | 2020-01-01T09:30:00 | 60 | min
+S1 | S1-003 | CONC | 12 | 2020-01-01T08:00:00 | 2020-01-02T08:00:00 | 2 | day
+S1 | S1-004 | CONC | 13 | 2020-01-01T08:00:00 | 2020-01-01T10:00:00 | 2 | h
+---

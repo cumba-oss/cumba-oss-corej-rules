@@ -1,0 +1,80 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-1057"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AFRLT and ADTM are populated, the subject has a\
+  \ dosing record (EVID 1) with ADTM, RLTU is min, h or day, and AFRLT differs by\
+  \ more than 0.1 % from the time from the first dosing ADTM to this ADTM in that\
+  \ unit."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+  Subclasses:
+    Include:
+    - "POPULATION PHARMACOKINETIC ANALYSIS"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "EVID:N"
+    - "AFRLT:N"
+    - "ADTM:N"
+    - "RLTU:C"
+Bindings:
+- name: "$first"
+  expression: "0 - max(0 - ADTM, group=[USUBJID], filter=(EVID == 1))"
+- name: "$sec"
+  expression: "ADTM - $first"
+- name: "$ss"
+  expression: "max(SS, group=[USUBJID], filter=(EVID == 1))"
+Check:
+  expression: >-
+    not empty(AFRLT) and not empty($sec) and (empty($ss) or $ss != 1) and (RLTU == "min" and
+    abs((AFRLT - ($sec / 60))) > (0.001 * abs(($sec / 60))) or RLTU == "h" and abs((AFRLT - ($sec /
+    3600))) > (0.001 * abs(($sec / 3600))) or RLTU == "day" and abs((AFRLT - ($sec / 86400))) >
+    (0.001 * abs(($sec / 86400))))
+Outcome:
+  Message: "AFRLT differs from the time between the subject's first dosing record\
+    \ and this record's ADTM in the RLTU unit; AFRLT is derived from (ADTM of this\
+    \ record) - (ADTM of the subject's first dosing record)."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Subclass: "POPULATION PHARMACOKINETIC ANALYSIS"
+  Variable_or_Item: "AFRLT, RLTU, ADTM, EVID, SS"
+  Plain_Text: "Where RLTU is the PKUNIT time term min, h or day, a populated AFRLT\
+    \ must equal the time from the subject's first dosing record (EVID 1) to the record's\
+    \ ADTM in that unit (to three significant digits)."
+  Severity: "Error"
+  Rationale: "AFRLT is the time axis of the population PK model; a value that is not\
+    \ the elapsed time since the first dose shifts every concentration on it."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1057"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1057"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1057"
+        Version: "1"
+      Version: "1.0"

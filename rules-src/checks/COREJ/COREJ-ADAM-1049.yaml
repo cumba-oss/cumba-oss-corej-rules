@@ -1,0 +1,84 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-1049"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when STUDYID or a period treatment variable (TRTxxP,\
+  \ TRTxxPN, TRTxxA, TRTxxAN) on a record of a time-to-event dataset differs from\
+  \ the same variable in ADSL for the subject matched on USUBJID, including where\
+  \ one is populated and the other empty."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+  Subclasses:
+    Include:
+    - "TIME-TO-EVENT"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "ADSL.USUBJID"
+    All_Or_None:
+    - - "USUBJID"
+      - "ADSL.USUBJID"
+  Datasets:
+  - "ADSL"
+Match_Datasets:
+- Name: "ADSL"
+  Keys:
+  - "USUBJID"
+  Join_Type: "left"
+Check:
+  expression: >-
+    ("&VAR&" == "STUDYID" or starts_with("&VAR&", "TRT") and is_numeric(substring("&VAR&", 4, 2)))
+    and ADSL._matched_ and &VAR& != ADSL.&VAR&
+Outcome:
+  Message: "&VAR& on this record differs from &VAR& in ADSL for the same subject;\
+    \ in a time-to-event dataset &VAR& must be identical to the ADSL variable."
+  Output_Variables:
+  - "USUBJID"
+Expansion:
+- token: "&VAR&"
+  over: "shared_variables"
+  with: "ADSL"
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Subclass: "TIME-TO-EVENT"
+  Variable_or_Item: "STUDYID, TRTxxP, TRTxxPN, TRTxxA, TRTxxAN"
+  Plain_Text: "On a record of a time-to-event dataset whose subject is in ADSL, STUDYID\
+    \ and every TRTxxP, TRTxxPN, TRTxxA and TRTxxAN both datasets carry must equal\
+    \ the subject's ADSL value."
+  Severity: "Error"
+  Rationale: "The time-to-event analysis is stratified by the period treatment ADSL\
+    \ assigns; a different value in the analysis dataset puts the subject in another\
+    \ arm."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1049"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1049"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1049"
+        Version: "1"
+      Version: "1.0"

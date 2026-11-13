@@ -1,0 +1,46 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-6200"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PRCSTAT is populated on a record whose PROCCUR is\
+  \ also populated."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PR"
+Requirements:
+  Variables:
+    All:
+    - "PRCSTAT"
+    - "PROCCUR"
+Check:
+  expression: >-
+    not empty(PRCSTAT) and not empty(PROCCUR)
+Outcome:
+  Message: "PRCSTAT is populated on a record whose PROCCUR is populated; PRCSTAT may\
+    \ only be populated where PROCCUR is empty."
+Source:
+  Class: "Interventions"
+  Domain: "PR"
+  Variable: "PRCSTAT"
+  Plain_Text: "Where PRCSTAT is populated, PROCCUR is empty on the same record."
+  Severity: "Error"
+  Rationale: "PRCSTAT is the check box recording that the procedure data were not\
+    \ collected; PROCCUR answers whether a solicited procedure occurred. The cell\
+    \ restricts the box to records with no occurrence answer, so a record holding\
+    \ both says two incompatible things. CDASHIG 2.0 only: later versions carry no\
+    \ PRCSTAT field."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6200"
+        Version: "1"
+      Version: "1.0"

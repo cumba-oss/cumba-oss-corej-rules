@@ -1,0 +1,33 @@
+#!RuleTest
+#test COREJ-ADAM-1025 expect=violation domain=ADOCC
+# A2b 2026-11-12 hand case (ADaMIG 1.3 leg): a stacked AE + MH OCCDS dataset (AESEQ and MHSEQ, p. 14:8): the AE row 2 differs from its AE record -> one finding (the subclass scope SKIPPED it before the fix)
+#library-ref standard=adamig version=1-3
+#expectViolationCount 1
+#expectViolationAt row=2
+#define standard=adamig version=1-3
+dataset ADOCC structure=OCCDS
+col STUDYID type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col MHSEQ type=Num
+col AETERM type=Char
+col AEDECOD type=Char
+col MHTERM type=Char
+col MHDECOD type=Char
+---
+S1 | S1-001 | 1 |  | HEADACHE | Headache |  | 
+S1 | S1-001 | 2 |  | NAUSEA | Nausea |  | 
+S1 | S1-002 |  | 1 |  |  | GOUT | Gout
+---
+
+dataset AE label="AE reference"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEDECOD type=Char
+---
+S1 | AE | S1-001 | 1 | HEADACHE | Headache
+S1 | AE | S1-001 | 2 | NAUSEA | Vomiting
+---

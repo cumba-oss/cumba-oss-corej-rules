@@ -1,0 +1,43 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-6726"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a variable name of the dataset still holds \"--\"\
+  ."
+Severity: "Warning"
+Sensitivity: "Dataset"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    "&VAR&" =~ /--/
+Outcome:
+  Message: "A variable name still holds the \"--\" placeholder; \"--\" should be replaced\
+    \ with the domain code of the CRF or data being collected."
+Expansion:
+- token: "&VAR&"
+  over: "all_variables"
+Source:
+  Domain: "ALL"
+  Plain_Text: "No variable of a collected dataset keeps the \"--\" placeholder of\
+    \ a naming fragment; the domain code replaces it."
+  Severity: "Warning"
+  Rationale: "Appendix E writes the generic fragments with \"--\" and states that\
+    \ it is replaced by the domain code, so a variable named with \"--\" left in (e.g.\
+    \ \"--DAT\") keeps the template. One finding per such variable."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "1.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6726"
+        Version: "1"
+      Version: "1.0"

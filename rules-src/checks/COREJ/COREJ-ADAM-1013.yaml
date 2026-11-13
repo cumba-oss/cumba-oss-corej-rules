@@ -1,0 +1,49 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-1013"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ONTRTwFL is populated with a value other than Y."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "ONTRTwFL"
+Check:
+  expression: >-
+    not empty(ONTRTwFL) and ONTRTwFL != "Y"
+Outcome:
+  Message: "ONTRTwFL holds a value other than Y; ONTRTwFL takes Y for the flagged\
+    \ records and is left empty otherwise."
+Source:
+  Class: "OCCURRENCE DATA STRUCTURE"
+  Variable_or_Item: "ONTRTwFL"
+  Plain_Text: "A populated ONTRTwFL must be Y."
+  Severity: "Error"
+  Rationale: "Every == \"Y\" subset depends on the value set; an N makes the flag\
+    \ two-valued where the guide binds it to Y, and consumers that count non-empty\
+    \ values count it as flagged."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1013"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1013"
+        Version: "1"
+      Version: "1.0"

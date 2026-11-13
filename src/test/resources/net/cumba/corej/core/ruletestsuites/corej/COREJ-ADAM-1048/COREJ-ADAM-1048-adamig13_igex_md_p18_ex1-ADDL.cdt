@@ -1,0 +1,28 @@
+#!RuleTest
+#test COREJ-ADAM-1048 expect=noViolation domain=ADDL
+# A2b 2026-11-12 hand case (ADaMIG 1.3 leg): ADaMIG-MD 1.0 p. 18 Example 1 (ADDL), its identifier, BRTHDT, AGEDST and exposure-date columns and 3 rows (the DEV*DT/FL event columns left out; STUDYID added): no AGEDSTU, the unit from ADSL.AGEU YEARS - 59.9 -> 59, 71.4 -> 71: silent (SKIPPED before the fix)
+#library-ref standard=adamig version=1-3
+#define standard=adamig version=1-3
+dataset ADDL structure="DEVICE LEVEL ANALYSIS DATASET"
+col STUDYID type=Char
+col USUBJID type=Char
+col SPDEVID type=Char
+col DEVTYG1 type=Char
+col BRTHDT type=Date
+col AGEDST type=Num
+col DEVSDT type=Date
+col DEVEDT type=Date
+---
+S1 | 1001 | G003 | GENERATOR | 1940-01-01 | 59 | 1999-12-01 | 2011-06-06
+S1 | 1001 | G2002 | GENERATOR | 1940-01-01 | 71 | 2011-06-06 | 
+S1 | 1001 | W0101 | WIRE | 1940-01-01 | 59 | 1999-12-01 | 
+---
+
+dataset ADSL structure=ADSL
+col STUDYID type=Char
+col USUBJID type=Char
+col BRTHDT type=Date
+col AGEU type=Char
+---
+S1 | 1001 | 1940-01-01 | YEARS
+---

@@ -1,0 +1,61 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-1048"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the unit of AGEDST (AGEDSTU, else ADSL.AGEU) is\
+  \ YEARS, AGEDST, DEVSDT and the subject's ADSL BRTHDT are populated, and AGEDST\
+  \ differs by more than one year from the exact age in years from BRTHDT to DEVSDT."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Data_Structures:
+    Include:
+    - "DEVICE LEVEL ANALYSIS DATASET"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "AGEDST:N"
+    - "DEVSDT:N"
+    - "ADSL.USUBJID"
+    - "ADSL.BRTHDT:N"
+    Any:
+    - "AGEDSTU"
+    - "ADSL.AGEU"
+    All_Or_None:
+    - - "USUBJID"
+      - "ADSL.USUBJID"
+  Datasets:
+  - "ADSL"
+Match_Datasets:
+- Name: "ADSL"
+  Keys:
+  - "USUBJID"
+Check:
+  expression: >-
+    upper(coalesce(AGEDSTU, ADSL.AGEU)) == "YEARS" and not empty(AGEDST) and not empty(DEVSDT) and
+    not empty(ADSL.BRTHDT) and abs((AGEDST - ((DEVSDT - ADSL.BRTHDT) / 365.25))) > 1
+Outcome:
+  Message: "AGEDST differs by more than one year from the subject's age at DEVSDT\
+    \ on this record; AGEDST is the age of the subject at DEVSDT."
+Source:
+  Class: "DEVICE LEVEL ANALYSIS DATASET"
+  Variable_or_Item: "AGEDST, AGEDSTU, DEVSDT, ADSL.BRTHDT, ADSL.AGEU"
+  Plain_Text: "Where the unit of AGEDST — AGEDSTU, or ADSL.AGEU where AGEDSTU is absent\
+    \ or empty — is YEARS, a populated AGEDST must agree with the subject's age at\
+    \ DEVSDT (to within one year)."
+  Severity: "Error"
+  Rationale: "AGEDST is used where the age at the device start matters to the analysis;\
+    \ a value that is not that age mis-states it."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1048"
+        Version: "1"
+      Version: "1.0"

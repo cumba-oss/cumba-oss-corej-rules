@@ -1,0 +1,59 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-1050"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a populated USUBJID in a time-to-event dataset has\
+  \ no matching record in ADSL."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+  Subclasses:
+    Include:
+    - "TIME-TO-EVENT"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "ADSL.USUBJID"
+    All_Or_None:
+    - - "USUBJID"
+      - "ADSL.USUBJID"
+  Datasets:
+  - "ADSL"
+Match_Datasets:
+- Name: "ADSL"
+  Keys:
+  - "USUBJID"
+  Join_Type: "left"
+Check:
+  expression: >-
+    not empty(USUBJID) and not ADSL._matched_
+Outcome:
+  Message: "This USUBJID has no record in ADSL; in a time-to-event dataset USUBJID\
+    \ must be identical to the ADSL variable."
+  Output_Variables:
+  - "USUBJID"
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Subclass: "TIME-TO-EVENT"
+  Variable_or_Item: "USUBJID"
+  Plain_Text: "A populated USUBJID in a time-to-event dataset must have its record\
+    \ in ADSL."
+  Severity: "Error"
+  Rationale: "A subject analysed for time to event but absent from ADSL has no treatment\
+    \ or population flags, so it falls out of the analysis without an error."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1050"
+        Version: "1"
+      Version: "1.0"

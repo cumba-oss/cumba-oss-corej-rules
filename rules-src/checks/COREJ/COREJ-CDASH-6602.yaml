@@ -1,0 +1,50 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-6602"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when records of one study share an IETESTCD value but\
+  \ differ in IETEST."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "IE"
+Requirements:
+  Variables:
+    All:
+    - "IETESTCD"
+    - "IETEST"
+    - "STUDYID"
+Check:
+  expression: >-
+    is_inconsistent_across_dataset(IETEST, keys=[STUDYID, IETESTCD])
+Outcome:
+  Message: "This IETESTCD carries a criterion text that differs from the other records\
+    \ with the same code; the identifier must correspond to one specific entry criterion."
+Source:
+  Class: "Findings"
+  Domain: "IE"
+  Variable: "IETEST"
+  Plain_Text: "Within a study, every record with a given IETESTCD carries the same\
+    \ IETEST."
+  Severity: "Error"
+  Rationale: "The definition makes the criterion identifier unique to one specific\
+    \ entry criterion, and IETEST (core O, p. 107:51–81) collects the criterion's\
+    \ description beside it, so one code carrying two texts names two criteria. The\
+    \ sentence runs one way: a criterion text under two codes is not reported. The\
+    \ minority records of a code are reported; blank values take no part. §5.11.2\
+    \ has an amended criterion numbered anew, so a text that changes under one code\
+    \ is the defect the rule reads."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "1.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6602"
+        Version: "1"
+      Version: "1.0"

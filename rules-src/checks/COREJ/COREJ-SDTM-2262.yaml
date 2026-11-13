@@ -3,7 +3,7 @@
 Core:
   Id: "COREJ-SDTM-2262"
   Status: "Published"
-  Version: "1"
+  Version: "2"
 Description: "Raise an error when a Findings dataset other than MS contains --AGENT,\
   \ --CONC or --CONCU."
 Executability: "Fully Executable"
@@ -14,6 +14,7 @@ Scope:
   Domains:
     Exclude:
     - "MS"
+    - "APMS"
 Check:
   expression: >-
     var_exists("--AGENT") or var_exists("--CONC") or var_exists("--CONCU")
@@ -23,7 +24,7 @@ Outcome:
     \ dataset."
 Source:
   Class: "FINDINGS"
-  Domain: "ALL except MS"
+  Domain: "ALL except MS, APMS"
   Variable: "--AGENT, --CONC, --CONCU"
   Plain_Text: "No Findings dataset other than MS carries --AGENT, --CONC or --CONCU,\
     \ which the SDTM model restricts to the MS domain (v2.0: Findings-class variables\
@@ -39,8 +40,20 @@ Source:
     \ variable outside MS — the same finding as at 3.4. T8's premise (\"3.3 … can\
     \ never fire\") does not hold: a dataset can carry the column, and under Q140\
     \ the corpus is a finding aid, never the reach. SDTM v1.4 (3.2) has neither the\
-    \ general variables nor the MS ones (no leg). One finding per dataset. Roles:\
-    \ the dataset's column list the SUBJECT, read by var_exists."
+    \ general variables nor the MS ones (no leg). One finding per dataset. APMS is\
+    \ excluded with MS: SDTMIG-AP 1.0 §2.1 (p. 6:17–20) reads \"AP domains parallel\
+    \ general observation class domains as well as the Demographics and potentially\
+    \ the Comments domains. The structure of AP domains is therefore the same as those\
+    \ for study subject domains, with the exception of variables that are only applicable\
+    \ to study subjects … all other general assumptions about SDTM and SDTMIG variables\
+    \ and domains will apply to AP data\": an AP domain parallels its subject domain,\
+    \ with that domain's structure; and §2.1.4 (p. 7:42–8:3) keeps the base code as\
+    \ the prefix (\"variable prefixes will include only the base domain code and will\
+    \ not be prefixed with AP\"), which names MSAGENT in APMS with MS's prefix, so\
+    \ the reason MS is excluded holds for APMS too; measured on the production path\
+    \ (LibraryValidator, store provider, SDTMIG 3.4): an APMS carrying MSAGENT (the\
+    \ agent variables are MS's) — reported on APMS beside a silent MS before the exclusion.\
+    \ Roles: the dataset's column list the SUBJECT, read by var_exists."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -50,7 +63,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-2262"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
@@ -58,5 +71,5 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-2262"
-        Version: "1"
+        Version: "2"
       Version: "1.0"

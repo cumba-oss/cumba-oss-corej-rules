@@ -1,0 +1,27 @@
+#!RuleTest
+#test COREJ-CDASH-6726 expect=noViolation domain=EG
+#note "IG-example stamp: scenarios/cdash-bases/EG-CDASHIG-1.1.1.body (sha256 1e786fae2a21) — tools/stamp-igex.py; edit the base, not this file"
+# CDASHIG 1.1.1 §5.9.3 layer pp. 88-94 (printed pp. 84-90) (EG - ECG Test Results), built by the FIX-C1b bases lane 2026-11-12: every field of the 1.1.1 EG Scenario 3 table (Central Processing with clinical significance / overall interpretation), all core levels, in table order (rows 1-11: EGPERF, EGREFID, EGMETHOD, EGPOS, EGDAT, EGTPT, EGTIM, EGTEST, EGORRES, EGORRESU, EGCLSIG) after the §5.1 identifiers. Layout: §5.9 presents three scenarios with no main one (p.75:7 "The tables below are provided for three different scenarios"); Scenario 3 is chosen because its field set is the union of all three (Scenario 1 has no result fields, Scenario 2 no EGREFID). 1.1.1 prints no example data, so every value is synthetic: subject 001 has one 12-lead ECG with an investigator overall interpretation (EGORRES, p.93 row 9), a quantitative result recorded with its unit, and a test whose result came only from the central vendor (EGORRES blank, EGCLSIG answered: p.88:8-9 "the CRF includes the data necessary to identify and rate the clinical significance"); subject 002 has the ECG not done (EGPERF N, nothing else). EGDAT is complete (p.91 row 5 "A complete date is expected"). EGMETHOD/EGPOS/EGTEST/EGORRESU are submission values of EGMETHOD/{POSITION}/EGTEST/{UNIT}. A subject-level Y/N prompt (--YN, --PERF) is carried on each of the subject's records. Y/N spellings (coordinator H2): subject 001 uses the IG spelling "Yes"/"No" in every Y/N question and checkbox (1.1.1 p.16:20-21 / 17:61-63: a checked box "will contain 'Yes'"; p.6:24: code lists "use or map to" CDISC CT), subjects 002 and 003 the NY submission values "Y"/"N"; an unchecked checkbox is left blank.
+#library-ref standard=cdashig version=1-1-1 ct=cdashct-2025-03-28 ct=sdtmct-2025-03-28
+#runLevel Info
+dataset EG
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col EGPERF type=Char
+col EGREFID type=Char
+col EGMETHOD type=Char
+col EGPOS type=Char
+col EGDAT type=Char
+col EGTPT type=Char
+col EGTIM type=Char
+col EGTEST type=Char
+col EGORRES type=Char
+col EGORRESU type=Char
+col EGCLSIG type=Char
+---
+CDASH01 | 01 | 001 | Yes | ECG-0001 | 12 LEAD STANDARD | SUPINE | 15-JAN-2020 | PRE-DOSE | 08:00 | Interpretation | ABNORMAL |  | No
+CDASH01 | 01 | 001 | Yes | ECG-0001 | 12 LEAD STANDARD | SUPINE | 15-JAN-2020 | PRE-DOSE | 08:00 | QTcF Interval, Aggregate | 452 | ms | No
+CDASH01 | 01 | 001 | Yes | ECG-0001 | 12 LEAD STANDARD | SUPINE | 15-JAN-2020 | PRE-DOSE | 08:00 | PR Interval, Aggregate |  |  | No
+CDASH01 | 01 | 002 | N |  |  |  |  |  |  |  |  |  |
+---

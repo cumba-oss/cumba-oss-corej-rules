@@ -1,0 +1,34 @@
+#!RuleTest
+#test COREJ-ADAM-1025 expect=violation domain=ADAE
+# A2b 2026-11-12 hand case (ADaMIG 1.2 leg): the AE record of row 2 holds another AEDECOD; the AE record of row 4 has AEDECOD empty where the ADaM copy is populated -> two findings
+#library-ref standard=adamig version=1-2
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=4
+#define standard=adamig version=1-2
+dataset ADAE structure=OCCDS subclass=AE
+col STUDYID type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEDECOD type=Char
+---
+S1 | S1-001 | 1 | HEADACHE | Headache
+S1 | S1-001 | 2 | NAUSEA | Nausea
+S1 | S1-002 | 1 | RASH | Rash
+S1 | S1-002 | 2 | COUGH | Cough
+---
+
+dataset AE label="AE reference"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEDECOD type=Char
+---
+S1 | AE | S1-001 | 1 | HEADACHE | Headache
+S1 | AE | S1-001 | 2 | NAUSEA | Vomiting
+S1 | AE | S1-002 | 1 | RASH | Rash
+S1 | AE | S1-002 | 2 | COUGH | 
+---

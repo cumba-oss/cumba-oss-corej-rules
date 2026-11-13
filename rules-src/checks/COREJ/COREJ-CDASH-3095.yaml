@@ -3,9 +3,9 @@
 Core:
   Id: "COREJ-CDASH-3095"
   Status: "Published"
-  Version: "1"
+  Version: "2"
 Description: "Raise a warning when a record reports a healthcare encounter (HOOCCUR\
-  \ empty or 'Y') and has neither HOENDAT populated nor HOONGO 'Y'."
+  \ empty or 'Y') and has neither HOENDAT populated nor HOONGO 'Y' or 'Yes'."
 Severity: "Warning"
 Executability: "Fully Executable"
 Scope:
@@ -19,15 +19,15 @@ Requirements:
     - "HOONGO:C"
 Check:
   expression: >-
-    (not empty(HOTERM) or not empty(HODECOD)) and empty(HOENDAT) and HOONGO != "Y" and
+    (not empty(HOTERM) or not empty(HODECOD)) and empty(HOENDAT) and HOONGO !~ /(?i)^(Y|YES)$/ and
     (empty(HOOCCUR) or HOOCCUR == "Y")
 Outcome:
-  Message: "HOENDAT is empty and HOONGO is not 'Y'; every reported healthcare encounter\
-    \ is expected to have either an end date or the Ongoing field populated."
+  Message: "HOENDAT is empty and HOONGO is neither 'Y' nor 'Yes'; every reported healthcare\
+    \ encounter is expected to have either an end date or the Ongoing field populated."
   Message_Folded: "HOENDAT not populated in any record of the dataset, and at least\
-    \ one record meets the rest of the condition: HOENDAT is empty and HOONGO is not\
-    \ 'Y'; every reported healthcare encounter is expected to have either an end date\
-    \ or the Ongoing field populated."
+    \ one record meets the rest of the condition: HOENDAT is empty and HOONGO is neither\
+    \ 'Y' nor 'Yes'; every reported healthcare encounter is expected to have either\
+    \ an end date or the Ongoing field populated."
   Keep_Row_Findings:
   - "HOTERM"
   - "HODECOD"
@@ -37,7 +37,7 @@ Source:
   Domain: "HO"
   Variable: "HOENDAT"
   Plain_Text: "In a dataset that collects HOENDAT and HOONGO, a record that reports\
-    \ a healthcare encounter has HOENDAT populated or HOONGO = \"Y\"."
+    \ a healthcare encounter has HOENDAT populated or HOONGO = \"Y\" or \"Yes\"."
   Severity: "Warning"
   Rationale: "The cell expects one of the two answers on every reported healthcare\
     \ encounter; a record with neither leaves open whether the healthcare encounter\
@@ -45,17 +45,29 @@ Source:
     \ read as \"Y\" or not: the field is often a single checkbox, so an unticked box\
     \ reads empty. A prespecified term answered \"N\" or \"U\" in HOOCCUR reports\
     \ no healthcare encounter and is not judged. A dataset that carries HOENDAT empty\
-    \ on every record is reported once."
+    \ on every record is reported once. CDASHIG 2.x Best Practice 5 (\"Check if ongoing\"\
+    ) lets the box's operational variable hold \"Yes\": \"If the box is checked, the\
+    \ operational variable may contain \"Yes\"\" (CDASHIG 2.3 p. 23:18–19; the same\
+    \ sentence at 2.2 p. 22:24–25 and 2.1 p. 21:30–31), so the ongoing answer is read\
+    \ as \"Y\" or \"Yes\", ignoring case."
 Standards:
 - Organization: "COREJ"
   Standards:
+  - Name: "CDASHIG"
+    Version: "2.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3095"
+        Version: "2"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.1"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-3095"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.2"
@@ -63,7 +75,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-3095"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.3"
@@ -71,5 +83,5 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-3095"
-        Version: "1"
+        Version: "2"
       Version: "1.0"

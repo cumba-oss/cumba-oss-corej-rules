@@ -1,0 +1,42 @@
+#!RuleTest
+#test COREJ-CDASH-6721 expect=noViolation domain=EX
+#note "IG-example stamp: scenarios/cdash-bases/EX-CDASHIG-1.1.1.body (sha256 f7f5a840598c) — tools/stamp-igex.py; edit the base, not this file"
+# CDASHIG 1.1.1 §5.10 layer pp. 96-104 (printed pp. 92-100) (EX - Exposure), built by the FIX-C1b bases lane 2026-11-12: every field of the 1.1.1 EX table, all core levels, in table order (rows 1-27: EXYN, EXSTDAT, EXSTTIM, EXREFID, EXENDAT, EXENTIM, EXDSTXT, EXDOSU, EXLOT, EXTRT, EXDOSADJ, EXADJ, EXDOSFRQ, EXROUTE, EXDOSFRM, EXINTRP, EXINTRPU, EXLOC, EXVAMT, EXVAMTU, EXFLRT, EXFLRTU, EXTPT, EXTRTCMP, EXPDOSE, EXPDOSEU, EXPOCCUR) after the §5.1 identifiers. The 1.1.1 dose field is EXDSTXT (p.99 row 7); 1.1.1 has no EXDOSE, EXCAT, EXITRPYN or EXCINTD. 1.1.1 prints no example data, so every value is synthetic: subject 001 answers EXYN Yes and has an oral dosing interval as planned (EXDOSADJ No, EXPOCCUR Yes) and an IV infusion adjusted for an adverse event (EXDOSADJ Yes with EXADJ, p.101 row 12), interrupted for 1 hour (EXINTRP with EXINTRPU, p.102 row 17), with vehicle amount and infusion rate, the planned dose not given (EXPOCCUR No); subject 002 answers EXYN N. EXTRTCMP is answered per its CRF instruction (p.103 row 24: "whether subject has completed the full course"), Yes = completed. EXDOSU/EXVAMTU/EXFLRTU/EXPDOSEU/EXINTRPU, EXDOSFRQ, EXROUTE, EXDOSFRM, EXLOC are submission values of {UNIT}/{FREQ}/{ROUTE}/{FRM}/{LOC}. A subject-level Y/N prompt (--YN, --PERF) is carried on each of the subject's records. Y/N spellings (coordinator H2): subject 001 uses the IG spelling "Yes"/"No" in every Y/N question and checkbox (1.1.1 p.16:20-21 / 17:61-63: a checked box "will contain 'Yes'"; p.6:24: code lists "use or map to" CDISC CT), subjects 002 and 003 the NY submission values "Y"/"N"; an unchecked checkbox is left blank.
+#library-ref standard=cdashig version=1-1-1 ct=cdashct-2025-03-28 ct=sdtmct-2025-03-28
+#runLevel Info
+dataset EX
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col EXYN type=Char
+col EXSTDAT type=Char
+col EXSTTIM type=Char
+col EXREFID type=Char
+col EXENDAT type=Char
+col EXENTIM type=Char
+col EXDSTXT type=Char
+col EXDOSU type=Char
+col EXLOT type=Char
+col EXTRT type=Char
+col EXDOSADJ type=Char
+col EXADJ type=Char
+col EXDOSFRQ type=Char
+col EXROUTE type=Char
+col EXDOSFRM type=Char
+col EXINTRP type=Char
+col EXINTRPU type=Char
+col EXLOC type=Char
+col EXVAMT type=Char
+col EXVAMTU type=Char
+col EXFLRT type=Char
+col EXFLRTU type=Char
+col EXTPT type=Char
+col EXTRTCMP type=Char
+col EXPDOSE type=Char
+col EXPDOSEU type=Char
+col EXPOCCUR type=Char
+---
+CDASH01 | 01 | 001 | Yes | 15-JAN-2020 | 08:00 | KIT-0001 | 28-JAN-2020 | 08:00 | 100 | mg | LOT-A123 | DRUG A | No |  | QD | ORAL | TABLET |  |  |  |  |  |  |  | PRE-BREAKFAST | Yes | 100 | mg | Yes
+CDASH01 | 01 | 001 | Yes | 29-JAN-2020 | 09:00 | VIAL-0002 | 29-JAN-2020 | 12:00 | 200 | mg | LOT-B456 | DRUG A | Yes | ADVERSE EVENT | ONCE | INTRAVENOUS | SOLUTION | 1 | HOURS | ARM | 250 | mL | 2 | mL/min | DAY 15 | Yes | 250 | mg | No
+CDASH01 | 01 | 002 | N |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+---

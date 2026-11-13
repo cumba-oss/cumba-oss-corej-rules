@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-ADAM-1057 expect=noViolation domain=ADPPK
+# A2b 2026-11-12 hand case (ADaMIG 1.2 leg): a dosing record with ADTM empty (row 1) does not become the first dose: 0 - missing stays missing and the grouped max skips it, so the 08:00 dose is the reference and AFRLT 2 at 10:00 is right - silent
+#library-ref standard=adamig version=1-2
+#define standard=adamig version=1-2
+dataset ADPPK structure=BDS subclass=POPPK
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col EVID type=Num
+col MDV type=Num
+col DV type=Num
+col AMT type=Num
+col ADTM type=DateTime
+col AFRLT type=Num
+col RLTU type=Char
+---
+S1 | S1-001 | DOSE | 1 | 1 |  | 100 |  |  | h
+S1 | S1-001 | DOSE | 1 | 1 |  | 100 | 2020-01-01T08:00:00 | 0 | h
+S1 | S1-001 | CONC | 0 | 0 | 12.5 |  | 2020-01-01T10:00:00 | 2 | h
+---

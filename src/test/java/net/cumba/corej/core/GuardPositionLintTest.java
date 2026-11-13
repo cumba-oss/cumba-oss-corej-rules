@@ -530,7 +530,10 @@ class GuardPositionLintTest
     // 382 -> 383 (meta PLAN-corej-coverage-four-families U8, unit S31, 2026-11-13): the TV domain=
     // read of COREJ-SDTM-5217, a new SDTMIG 3.1.2 rule; bucket (c); re-derived from the run
     // (generated/derivation/guard-position.tsv rows).
-    private static final int DOMAIN_CALL_ONLY_RULES = 383; // + cat-c +3 // round merge: + cat-a
+    // 383 -> 384 (meta PLAN-corej-coverage-four-families U8, unit U6, 2026-11-13): the AE domain=
+    // read of COREJ-CDASH-3241 v2 (AEACN from the subject's AE records; the U6-AUTH4 rewrite);
+    // bucket (c); re-derived from the run (generated/derivation/guard-position.tsv rows).
+    private static final int DOMAIN_CALL_ONLY_RULES = 384; // + cat-c +3 // round merge: + cat-a
                                                            // CG0407, send-obs
                                                            // SEND-0155, edits-sdtm FDA-SD1143
 
@@ -1291,6 +1294,13 @@ class GuardPositionLintTest
         // 102 -> 104 (meta PLAN-corej-coverage-four-families U8, unit S31, 2026-11-13): two
         // naive-reading leaves of the unit's new and widened rules, excluded by the reads-elsewhere
         // clause (the kept and spurious assertions below unchanged); measured from the run.
+        // 104 -> 125 (meta PLAN-corej-coverage-four-families U8, unit A2b, 2026-11-13):
+        // naive-reading leaves of the unit's new ADaM sub-document rules (OCCDS, popPK, TTE),
+        // excluded by the reads-elsewhere clause (the kept and spurious assertions below
+        // unchanged); measured from the run.
+        // 125 -> 104 (meta PLAN-corej-coverage-four-families U8-FIX2, 2026-11-13): the 21
+        // var_exists("AE.X") disjunct leaves of COREJ-ADAM-1059 left the Check (R-7.8 D2: one rule
+        // per AE variable, AE.X gated in Requirements.Variables.All); measured from the run.
         assertEquals(104, naive, "the naive reading's leaf count moved");
 
         Set<String> spurious = new TreeSet<>(naiveDefects);
@@ -1314,6 +1324,16 @@ class GuardPositionLintTest
         // EC nowhere else. The naive reading calls it a wrongly-positioned guard and the real
         // predicate (reads-elsewhere) rightly does not: theWronglyPositionedGuard... stays at its
         // six known leaves. That is the live verdict exhibit this control lost on 2026-09-12.
+        // + COREJ-ADAM-1059|AE (meta PLAN-corej-coverage-four-families U8, unit A2b, 2026-11-13;
+        // the rule merged with 1060 by catalog Q605): its Check is one disjunct per AE variable,
+        // var_exists("AE.X") and not var_exists("X") - the reference AE's column is the TRIGGER of
+        // the requirement (the OCCDS dataset owes X), not a guard of an AE read; the rule reads AE
+        // nowhere else, so the real predicate (reads-elsewhere) rightly does not flag it and
+        // theWronglyPositionedGuard... stays at its six known leaves. A second live verdict exhibit
+        // of the SD1109 kind.
+        // - COREJ-ADAM-1059|AE again (U8-FIX2, 2026-11-13): the split moved each AE column into
+        // Requirements.Variables.All, so no foreign presence leaf of 1059 sits in a disjunct; the
+        // SD1109 pair stays the live verdict exhibit.
         assertEquals(Set.of("FDA-SD1109|EC", "PMDA-SD1109|EC"), spurious,
                 "the naive reading's false positives moved. They are a control, not a"
                         + " target: a NEW entry here is a foreign presence leaf authored into a"

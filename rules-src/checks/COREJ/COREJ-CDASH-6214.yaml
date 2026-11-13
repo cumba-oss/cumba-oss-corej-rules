@@ -1,0 +1,91 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-6214"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AESER is Y and none of the seriousness criteria\
+  \ AESCONG, AESDISAB, AESDTH, AESHOSP, AESLIFE, AESMIE, AESCAN, AESOD or AESINTV\
+  \ is Y."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+Requirements:
+  Variables:
+    All:
+    - "AESER:C"
+    - "AESCONG:C"
+    - "AESDISAB:C"
+    - "AESDTH:C"
+    - "AESHOSP:C"
+    - "AESLIFE:C"
+    - "AESMIE:C"
+Check:
+  expression: >-
+    AESER == "Y" and AESCONG != "Y" and AESDISAB != "Y" and AESDTH != "Y" and AESHOSP != "Y" and
+    AESLIFE != "Y" and AESMIE != "Y" and AESCAN != "Y" and AESOD != "Y" and AESINTV != "Y"
+Outcome:
+  Message: "AESER is Y but no seriousness criterion (AESCONG, AESDISAB, AESDTH, AESHOSP,\
+    \ AESLIFE, AESMIE, AESCAN, AESOD, AESINTV) is Y; a serious adverse event is serious\
+    \ by at least one criterion (owner ruling Q606)."
+Source:
+  Class: "Events"
+  Domain: "AE"
+  Variable: "AESER, AESCONG, AESDISAB, AESDTH, AESHOSP, AESLIFE, AESMIE, AESCAN, AESOD,\
+    \ AESINTV"
+  Plain_Text: "Where AESER is \"Y\", at least one of AESCONG, AESDISAB, AESDTH, AESHOSP,\
+    \ AESLIFE, AESMIE, AESCAN, AESOD and AESINTV is \"Y\" on the same record."
+  Severity: "Error"
+  Rationale: "Direction (ii) of the AE seriousness pair (owner Q606), the CDASHIG\
+    \ 2.x twin of COREJ-CDASH-6729. Either AESER or all the criteria fields must be\
+    \ on the CRF (the AESER row), and the criteria fields \"may or may not be collected\
+    \ on the CRF\", so a CRF may carry AESER beside a partial criteria set. With one\
+    \ of the six ICH criteria absent the rule cannot tell whether the event met it,\
+    \ so a dataset without AESER, or without any one of the six, is not judged (verdict\
+    \ 2-2 on the row's own words; the gate is All, not Any). CDASHIG 2.x defines AESCAN\
+    \ and AESOD (Assumption 7) and AESINTV beside the six ICH criteria; each counts\
+    \ as an excuse where it is carried. They are read ungated: an absent AESCAN, AESOD\
+    \ or AESINTV can only withhold an excuse (it reads \"not Y\"), never invent a\
+    \ finding the six present criteria do not already establish, so the rule speaks\
+    \ on a CRF that collects the ICH six alone (verdict 1, EXEMPTION). Roles: the\
+    \ six ICH criteria the SUBJECT group, read by != leaves and each gated on All\
+    \ (2-2, the AESER row: which may or may not be collected on the CRF); AESCAN,\
+    \ AESOD, AESINTV EXEMPTIONs, read by != leaves, ungated (verdict 1: an absent\
+    \ column withholds an excuse); AESER the TRIGGER, read by a positive leaf, gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6214"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6214"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6214"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6214"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,17 @@
+#!RuleTest
+#test CDISC-CG0330 expect=skipped domain=APMH
+#note "Authority: SDTM and SDTMIG Conformance Rules v2.0 CG0330 (Class ALL; Rule: variables in the SDTM Model order of the observation class). The AP-- leg is withheld on store gap G-611 (RV-APFIX-confirm H1; an interim, not a sheet-scope correction: the row is Class ALL): the model order the store serves an AP-- dataset merges the Associated Persons identifiers into the general identifiers by ordinal (STUDYID, APID, DOMAIN, ...), where SDTMIG-AP 1.0 section 2.1.1 (p. 6:29-7:24) orders STUDYID, DOMAIN, APID, --SEQ, RSUBJID, RDEVID, SREL, so this valid APMH in the AP IG order was reported (first inversion APID before DOMAIN). The class is declared because a .cdt judges the class axis only from class=. Before the AP-- exclusion (PLAN-corej-coverage-four-families lane AP-FIX2, 2026-11-13) this case fired (red-first, SAP/AP-FIX.md section AP-FIX2)."
+#library-ref standard=sdtmig version=3-3
+#expect-skip-reason "Scope.Domains.Exclude"
+dataset APMH class=EVENTS label="Associated Persons Medical History"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col APID    type=Char label="Associated Persons Identifier"
+col MHSEQ   type=Num  label="Sequence Number"
+col RSUBJID type=Char label="Related Subject or Pool Identifier"
+col SREL    type=Char label="Subject, Device, or Study Relationship"
+col MHTERM  type=Char label="Reported Term for the Medical History"
+col MHSTDTC type=Char label="Start Date/Time of Medical History Event"
+---
+S1 | APMH | AP01 | 1 | S1-001 | MOTHER | ASTHMA | 2001
+---

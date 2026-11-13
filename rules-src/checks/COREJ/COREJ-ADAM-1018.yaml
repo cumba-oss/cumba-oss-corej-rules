@@ -1,0 +1,99 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-1018"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a record's AETOXGR is a higher toxicity grade than\
+  \ another record's in the dataset (order 1, 2, 3, 4, 5) but its AETOXGRN is lower\
+  \ (and likewise within MHTOXGR and MHTOXGRN)."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+Requirements:
+  Variables:
+    All:
+    - "STUDYID"
+    Any:
+    - "AETOXGRN:N"
+    - "MHTOXGRN:N"
+Bindings:
+- name: "$lt1"
+  expression: "max(AETOXGRN, group=[STUDYID], filter=(AETOXGR == \"1\"))"
+- name: "$lt2"
+  expression: "max(AETOXGRN, group=[STUDYID], filter=(AETOXGR == \"2\"))"
+- name: "$lt3"
+  expression: "max(AETOXGRN, group=[STUDYID], filter=(AETOXGR == \"3\"))"
+- name: "$lt4"
+  expression: "max(AETOXGRN, group=[STUDYID], filter=(AETOXGR == \"4\"))"
+- name: "$mlt1"
+  expression: "max(MHTOXGRN, group=[STUDYID], filter=(MHTOXGR == \"1\"))"
+- name: "$mlt2"
+  expression: "max(MHTOXGRN, group=[STUDYID], filter=(MHTOXGR == \"2\"))"
+- name: "$mlt3"
+  expression: "max(MHTOXGRN, group=[STUDYID], filter=(MHTOXGR == \"3\"))"
+- name: "$mlt4"
+  expression: "max(MHTOXGRN, group=[STUDYID], filter=(MHTOXGR == \"4\"))"
+Check:
+  expression: >-
+    (not empty(AETOXGRN) or not empty(MHTOXGRN)) and (AETOXGR == "2" and not empty($lt1) and
+    AETOXGRN < $lt1 or AETOXGR == "3" and (not empty($lt1) and AETOXGRN < $lt1 or not empty($lt2)
+    and AETOXGRN < $lt2) or AETOXGR == "4" and (not empty($lt1) and AETOXGRN < $lt1 or not
+    empty($lt2) and AETOXGRN < $lt2 or not empty($lt3) and AETOXGRN < $lt3) or AETOXGR == "5" and
+    (not empty($lt1) and AETOXGRN < $lt1 or not empty($lt2) and AETOXGRN < $lt2 or not empty($lt3)
+    and AETOXGRN < $lt3 or not empty($lt4) and AETOXGRN < $lt4) or MHTOXGR == "2" and not
+    empty($mlt1) and MHTOXGRN < $mlt1 or MHTOXGR == "3" and (not empty($mlt1) and MHTOXGRN < $mlt1
+    or not empty($mlt2) and MHTOXGRN < $mlt2) or MHTOXGR == "4" and (not empty($mlt1) and MHTOXGRN <
+    $mlt1 or not empty($mlt2) and MHTOXGRN < $mlt2 or not empty($mlt3) and MHTOXGRN < $mlt3) or
+    MHTOXGR == "5" and (not empty($mlt1) and MHTOXGRN < $mlt1 or not empty($mlt2) and MHTOXGRN <
+    $mlt2 or not empty($mlt3) and MHTOXGRN < $mlt3 or not empty($mlt4) and MHTOXGRN < $mlt4))
+Outcome:
+  Message: "AETOXGRN (or MHTOXGRN) on this record is lower than the AETOXGRN of a\
+    \ record whose AETOXGR is a lower toxicity grade; a low toxicity grade should\
+    \ correspond to a low AETOXGRN value (1 < 2 < 3 < 4 < 5)."
+  Message_Folded: "AETOXGRN or MHTOXGRN not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: AETOXGRN (or MHTOXGRN)\
+    \ on this record is lower than the AETOXGRN of a record whose AETOXGR is a lower\
+    \ toxicity grade; a low toxicity grade should correspond to a low AETOXGRN value\
+    \ (1 < 2 < 3 < 4 < 5)."
+Source:
+  Class: "OCCURRENCE DATA STRUCTURE"
+  Variable_or_Item: "AETOXGRN, AETOXGR, MHTOXGRN, MHTOXGR"
+  Plain_Text: "Where an OCCDS dataset carries AETOXGR and AETOXGRN, a higher toxicity\
+    \ grade must not be coded to a lower AETOXGRN than a lower toxicity grade anywhere\
+    \ in the dataset (order 1 < 2 < 3 < 4 < 5); the same within the medical-history\
+    \ pair MHTOXGR / MHTOXGRN."
+  Severity: "Warning"
+  Rationale: "Tables sort and models treat AETOXGRN as ordered; a coding that inverts\
+    \ the toxicity grade scale reverses every shift table and every \"worst\" summary\
+    \ built on it."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1018"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1018"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1018"
+        Version: "1"
+      Version: "1.0"

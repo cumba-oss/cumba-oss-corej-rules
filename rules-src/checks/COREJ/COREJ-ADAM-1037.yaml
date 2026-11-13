@@ -1,0 +1,61 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-1037"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when RECSEQ on a record of a popPK dataset is empty,\
+  \ not an integer, or below 1."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+  Subclasses:
+    Include:
+    - "POPULATION PHARMACOKINETIC ANALYSIS"
+Check:
+  expression: >-
+    empty(RECSEQ) or not is_integer(RECSEQ) or RECSEQ < 1
+Outcome:
+  Message: "RECSEQ on this record is empty or not a positive integer; RECSEQ should\
+    \ number the records 1, 2, 3, … one per row."
+  Message_Folded: "RECSEQ not populated in any record of the dataset: RECSEQ on this\
+    \ record is empty or not a positive integer; RECSEQ should number the records\
+    \ 1, 2, 3, … one per row."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Subclass: "POPULATION PHARMACOKINETIC ANALYSIS"
+  Variable_or_Item: "RECSEQ"
+  Plain_Text: "In a popPK dataset, every record should hold a positive integer RECSEQ."
+  Severity: "Warning"
+  Rationale: "RECSEQ is the merge and outlier-tracking key (p. 7:74–76); a gap or\
+    \ a repeat loses or doubles a record in every merge on it."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1037"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1037"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1037"
+        Version: "1"
+      Version: "1.0"

@@ -135,7 +135,18 @@ class QualifiedScopeVariableLintTest
             // Requirements.Variables.All, the Check var_exists("X") on the ADaM dataset - and
             // resolve AE through the library, never a declared dataset (R-4.12, as AD0643)
             "COREJ-ADAM-0766|AE.AESTDY", "COREJ-ADAM-0767|AE.AEENDY", "COREJ-ADAM-0768|AE.AEDUR",
-            "COREJ-ADAM-0769|AE.AESEV", "COREJ-ADAM-0770|AE.AETOXGR");
+            "COREJ-ADAM-0769|AE.AESEV", "COREJ-ADAM-0770|AE.AETOXGR",
+            // meta PLAN-corej-coverage-four-families U8-FIX2 (2026-11-13): COREJ-ADAM-1059
+            // split per SDTM AE variable (R-7.8 D2: the joined column gated in All, not
+            // var_exists("AE.X") in the Check) - the 0766 form, AE resolved through the library
+            "COREJ-ADAM-1059|AE.STUDYID", "COREJ-ADAM-1062|AE.USUBJID", "COREJ-ADAM-1063|AE.AESEQ",
+            "COREJ-ADAM-1064|AE.AETERM", "COREJ-ADAM-1065|AE.AELLT", "COREJ-ADAM-1066|AE.AELLTCD",
+            "COREJ-ADAM-1067|AE.AEDECOD", "COREJ-ADAM-1068|AE.AEPTCD", "COREJ-ADAM-1069|AE.AEHLT",
+            "COREJ-ADAM-1070|AE.AEHLTCD", "COREJ-ADAM-1071|AE.AEHLGT",
+            "COREJ-ADAM-1072|AE.AEHLGTCD", "COREJ-ADAM-1073|AE.AEBODSYS",
+            "COREJ-ADAM-1074|AE.AEBDSYCD", "COREJ-ADAM-1075|AE.AESOC", "COREJ-ADAM-1076|AE.AESOCCD",
+            "COREJ-ADAM-1077|AE.AESER", "COREJ-ADAM-1078|AE.AEACN", "COREJ-ADAM-1079|AE.AEREL",
+            "COREJ-ADAM-1080|AE.AESTDTC", "COREJ-ADAM-1081|AE.AEENDTC");
 
     @Test
     void qualifiedScopeVariableEntriesAreWellFormed() throws Exception

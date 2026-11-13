@@ -3,7 +3,7 @@
 Core:
   Id: "COREJ-SDTM-2192"
   Status: "Published"
-  Version: "2"
+  Version: "3"
 Description: "Raise a warning when --TERM is 'MULTIPLE' in an Events dataset other\
   \ than DS."
 Severity: "Warning"
@@ -15,6 +15,7 @@ Scope:
   Domains:
     Exclude:
     - "DS"
+    - "APDS"
 Requirements:
   Variables:
     All:
@@ -29,7 +30,7 @@ Outcome:
     \ SDTMIG."
 Source:
   Class: "EVENTS"
-  Domain: "ALL except DS"
+  Domain: "ALL except DS, APDS"
   Variable: "--TERM"
   Plain_Text: "Several events reported together are split into several records (or\
     \ otherwise resolved), never submitted as one record whose --TERM is \"MULTIPLE\"\
@@ -37,8 +38,18 @@ Source:
   Severity: "Warning"
   Rationale: "As COREJ-SDTM-2191, for the Events topic variable. §4.2.8.1's note —\
     \ \"The Disposition (DS) dataset is an exception to the general rule of splitting\
-    \ multiple topic values into separate records\" — takes DS out of scope. Roles:\
-    \ --TERM the SUBJECT, gated (2-2)."
+    \ multiple topic values into separate records\" — takes DS out of scope. APDS\
+    \ is excluded with DS: SDTMIG-AP 1.0 §2.1 (p. 6:17–20) reads \"AP domains parallel\
+    \ general observation class domains as well as the Demographics and potentially\
+    \ the Comments domains. The structure of AP domains is therefore the same as those\
+    \ for study subject domains, with the exception of variables that are only applicable\
+    \ to study subjects … all other general assumptions about SDTM and SDTMIG variables\
+    \ and domains will apply to AP data\": an AP domain parallels its subject domain,\
+    \ with that domain's structure, so the reason DS is excluded holds for APDS too;\
+    \ measured on the production path (LibraryValidator, store provider, SDTMIG 3.4):\
+    \ an APDS record whose DSTERM is MULTIPLE (§4.2.8.1's DS exception) — reported\
+    \ on APDS beside a silent DS before the exclusion. Roles: --TERM the SUBJECT,\
+    \ gated (2-2)."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -48,7 +59,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-2192"
-        Version: "2"
+        Version: "3"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.1.3"
@@ -56,7 +67,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-2192"
-        Version: "2"
+        Version: "3"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.2"
@@ -64,7 +75,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-2192"
-        Version: "2"
+        Version: "3"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
@@ -72,7 +83,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-2192"
-        Version: "2"
+        Version: "3"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
@@ -80,5 +91,5 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-2192"
-        Version: "2"
+        Version: "3"
       Version: "1.0"

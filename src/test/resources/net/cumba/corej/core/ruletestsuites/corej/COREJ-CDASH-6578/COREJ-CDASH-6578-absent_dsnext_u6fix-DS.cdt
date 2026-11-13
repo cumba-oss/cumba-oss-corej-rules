@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-CDASH-6578 expect=violation domain=DS
+# U6-FIX 2026-11-12 (D1, RV-U6-b M4): DSNEXT absent - read ungated, the rule reports the absence ONCE (Message folded); cloned from COREJ-CDASH-6578-c1b_fires_uppercase-DS.cdt with the DSNEXT column removed. Under the pre-fix rule (DSNEXT gated) the rule was skipped.
+#expectViolationCount 1
+#note "FIX-C1b 2026-11-12: ignore-case pinned: "YES" without DSNEXT fires, "NO" without it does not (CDASHIG 1.1.1 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library standard=cdashig version=1-1-1
+dataset DS
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col DSCONT type=Char
+---
+S1 | 01 | 001 | YES
+S1 | 01 | 002 | NO
+S1 | 01 | 003 | YES
+---

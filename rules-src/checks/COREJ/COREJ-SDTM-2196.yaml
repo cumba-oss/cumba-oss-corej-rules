@@ -3,7 +3,7 @@
 Core:
   Id: "COREJ-SDTM-2196"
   Status: "Published"
-  Version: "1"
+  Version: "2"
 Description: "Raise an error when --RFTDTC is populated and --TPTREF is empty or absent."
 Executability: "Fully Executable"
 Scope:
@@ -19,6 +19,7 @@ Scope:
     - "PR"
     - "VS"
     - "PP"
+    - "APPP"
 Requirements:
   Variables:
     All:
@@ -36,7 +37,7 @@ Outcome:
     \ point defined by --TPTREF, so --TPTREF must be populated wherever --RFTDTC is."
 Source:
   Class: "INTERVENTIONS, EVENTS, FINDINGS"
-  Domain: "ALL except EC, EG, PR, VS, PP"
+  Domain: "ALL except EC, EG, PR, VS, PP, APPP"
   Variable: "--TPTREF"
   Plain_Text: "Where --RFTDTC is populated, --TPTREF is populated: --RFTDTC dates\
     \ the reference point --TPTREF names."
@@ -48,7 +49,17 @@ Source:
     \ Example 3 carries PPRFTDTC with no PPTPTREF column (COREJ-SDTM-1197). The per-domain\
     \ instances COREJ-SDTM-0578 (EC), COREJ-SDTM-0865 (EG), COREJ-SDTM-1031 (PR),\
     \ COREJ-SDTM-0646 (VS) keep their own rules and are related, not retired; their\
-    \ domains are excluded here. Roles: --TPTREF the SUBJECT, 2-1, ungated with Message\
+    \ domains are excluded here. APPP is excluded with PP: SDTMIG-AP 1.0 §2.1 (p.\
+    \ 6:17–20) reads \"AP domains parallel general observation class domains as well\
+    \ as the Demographics and potentially the Comments domains. The structure of AP\
+    \ domains is therefore the same as those for study subject domains, with the exception\
+    \ of variables that are only applicable to study subjects … all other general\
+    \ assumptions about SDTM and SDTMIG variables and domains will apply to AP data\"\
+    : an AP domain parallels its subject domain, with that domain's structure, so\
+    \ the reason PP is excluded holds for APPP too; measured on the production path\
+    \ (LibraryValidator, store provider, SDTMIG 3.4): an APPP record with PPRFTDTC\
+    \ and no PPTPTREF (PP's own RFTDTC cell) — reported on APPP beside a silent PP\
+    \ before the exclusion. Roles: --TPTREF the SUBJECT, 2-1, ungated with Message\
     \ folded (which carries CDISC-CG0090's presence form); --RFTDTC a TRIGGER (2-2)."
 Standards:
 - Organization: "COREJ"
@@ -59,7 +70,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-2196"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
@@ -67,7 +78,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-2196"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
@@ -75,5 +86,5 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-2196"
-        Version: "1"
+        Version: "2"
       Version: "1.0"

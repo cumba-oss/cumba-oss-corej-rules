@@ -3,9 +3,10 @@
 Core:
   Id: "COREJ-CDASH-3241"
   Status: "Published"
-  Version: "1"
-Description: "Raise an error when SADCHLLT holds a dechallenge result and AEACN on\
-  \ the same record is 'DOSE NOT CHANGED', 'NOT APPLICABLE' or 'UNKNOWN'."
+  Version: "2"
+Description: "Raise an error when SADCHLLT holds a dechallenge result and the subject\
+  \ (STUDYID, SITEID, SUBJID) has AE records, every one of them with AEACN 'DOSE NOT\
+  \ CHANGED', 'NOT APPLICABLE' or 'UNKNOWN'."
 Executability: "Partially Executable - Possible Underreporting"
 Scope:
   Domains:
@@ -15,32 +16,57 @@ Requirements:
   Variables:
     All:
     - "SADCHLLT"
-    - "AEACN"
+    - "STUDYID"
+    - "SITEID"
+    - "SUBJID"
+    - "AE.AEACN"
+    - "AE.STUDYID"
+    - "AE.SITEID"
+    - "AE.SUBJID"
+  Datasets:
+  - "AE"
+Bindings:
+- name: "$ae_records"
+  expression: "record_count(domain=\"AE\", group=[STUDYID, SITEID, SUBJID])"
+- name: "$ae_unchanged"
+  expression: "record_count(domain=\"AE\", filter=(upper(AEACN) in [\"DOSE NOT CHANGED\"\
+    , \"NOT APPLICABLE\", \"UNKNOWN\"]), group=[STUDYID, SITEID, SUBJID])"
 Check:
   expression: >-
-    not empty(SADCHLLT) and not contains(upper(SADCHLLT), "NOT APPLICABLE") and upper(AEACN) in
-    ["DOSE NOT CHANGED", "NOT APPLICABLE", "UNKNOWN"]
+    not empty(SADCHLLT) and not contains(upper(SADCHLLT), "NOT APPLICABLE") and $ae_records > 0 and
+    $ae_unchanged == $ae_records
 Outcome:
-  Message: "SADCHLLT holds a dechallenge result but AEACN says the dose or drug was\
-    \ not changed; dechallenge is applicable only if Action Taken with Study Drug\
-    \ indicates a change in dose or drug."
+  Message: "SADCHLLT holds a dechallenge result but no AE record of this subject has\
+    \ an action taken that changed the dose or drug; dechallenge is applicable only\
+    \ if Action Taken with Study Drug indicates a change in dose or drug."
 Source:
   Class: "Events"
   Domain: "SA"
   Variable: "SADCHLLT"
-  Plain_Text: "Where AEACN is \"Dose Not Changed\", \"Not Applicable\" or \"Unknown\"\
-    \ (any case), SADCHLLT holds no dechallenge result (it is empty or a not-applicable\
-    \ answer)."
+  Plain_Text: "Where every AE record of the subject has AEACN \"Dose Not Changed\"\
+    , \"Not Applicable\" or \"Unknown\" (any case), the subject's SA records hold\
+    \ no dechallenge result in SADCHLLT (it is empty or a not-applicable answer)."
   Severity: "Error"
   Rationale: "A dechallenge is the withdrawal or reduction of the study treatment,\
     \ so it has a result only where the action taken changed the dose or the drug;\
     \ the cell names the three action answers that rule it out. A dechallenge answer\
-    \ that itself says not applicable conforms and is not read. The SA field set carries\
-    \ no identifier of its adverse event record, so the action taken is read only\
-    \ where the serious adverse event form exports AEACN beside the dechallenge result;\
-    \ elsewhere the record is not judged. The answers are compared in any case because\
-    \ the cell prints them in mixed case. AEACN is the AE field, not a field of the\
-    \ 2.3 SAE field set: the rule runs only on an SAE export that carries it."
+    \ that itself says not applicable conforms and is not read. AEACN is read from\
+    \ the AE dataset: the note relates the SA dechallenge to the AE field (\"AEACN\
+    \ response\"), AEACN is no field of the 2.3 SA table (§8.2.8 pp. 236–237: 22 fields,\
+    \ none AEACN), and a rule reads another domain's field from that domain's own\
+    \ dataset — the house cross-domain CDASH form, a subject-keyed read of the other\
+    \ dataset (COREJ-CDASH-2627: TR's TRLNKID against the subject's TU records); a\
+    \ copy planted on the SA record is a shape no CDASH collection takes. The SA table\
+    \ names no key to the AE record the serious event is (its SACSLTAE, Adverse Event\
+    \ Assessed, belongs to the causality assessment and is recommended … auto-populated,\
+    \ p. 236:176–189, with no stated link variable), so the record-level join cannot\
+    \ be written; the subject-level read is exact where it judges: when every AE record\
+    \ of the subject says the dose and drug were not changed, the serious event's\
+    \ own AE record says so too, whichever it is, and a dechallenge result is wrong.\
+    \ A subject with any AE record whose action changed the dose or drug, or whose\
+    \ AEACN is empty, is not judged, nor a subject with no AE record. Subjects are\
+    \ keyed by STUDYID, SITEID and SUBJID: CDASH collects no USUBJID. The answers\
+    \ are compared in any case because the cell prints them in mixed case."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -50,5 +76,5 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-3241"
-        Version: "1"
+        Version: "2"
       Version: "1.0"

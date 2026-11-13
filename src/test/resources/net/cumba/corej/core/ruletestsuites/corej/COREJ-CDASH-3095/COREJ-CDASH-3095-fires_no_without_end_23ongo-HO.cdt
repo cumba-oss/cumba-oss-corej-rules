@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-CDASH-3095 expect=violation domain=HO
+#note "C1b-ONGO 2026-11-13: "No" without an end date fires; "No" with one and "yes" are silent (CDASHIG 2.3 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library standard=cdashig version=2-3
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset HO
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col HOTERM type=Char
+col HOENDAT type=Char
+col HOONGO type=Char
+---
+S1 | 01 | 001 | HOSPITAL |  | No
+S1 | 01 | 002 | HOSPITAL | 12-MAR-2020 | No
+S1 | 01 | 003 | HOSPITAL |  | yes
+---

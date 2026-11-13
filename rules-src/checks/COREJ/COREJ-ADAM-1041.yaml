@@ -1,0 +1,65 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-1041"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AVAL and ALLOQ are populated, AVAL is below the\
+  \ lower limit of quantitation (ALLOQ), and BLQFL is not Y."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+  Subclasses:
+    Include:
+    - "POPULATION PHARMACOKINETIC ANALYSIS"
+Requirements:
+  Variables:
+    All:
+    - "AVAL:N"
+    - "ALLOQ:N"
+    - "BLQFL:C"
+Check:
+  expression: >-
+    not empty(AVAL) and not empty(ALLOQ) and AVAL < ALLOQ and BLQFL != "Y"
+Outcome:
+  Message: "AVAL is below the lower limit of quantitation (ALLOQ) on this record but\
+    \ BLQFL is not Y; BLQFL is set to Y when the analysis value is below the limit\
+    \ of quantification."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Subclass: "POPULATION PHARMACOKINETIC ANALYSIS"
+  Variable_or_Item: "BLQFL, AVAL, ALLOQ"
+  Plain_Text: "Where AVAL and ALLOQ are populated and AVAL is below the lower limit\
+    \ of quantitation, BLQFL must be Y."
+  Severity: "Error"
+  Rationale: "The flag is how the model excludes or censors a value below the limit;\
+    \ a value that is below ALLOQ and not flagged enters the fit as an observation."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1041"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1041"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1041"
+        Version: "1"
+      Version: "1.0"

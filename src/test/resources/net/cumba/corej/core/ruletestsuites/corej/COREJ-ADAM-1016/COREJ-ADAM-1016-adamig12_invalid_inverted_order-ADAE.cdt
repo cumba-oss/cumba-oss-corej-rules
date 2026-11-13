@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-ADAM-1016 expect=violation domain=ADAE
+# A2b 2026-11-12 hand case (ADaMIG 1.2 leg): MILD coded 3 (row 1), MODERATE 2 (row 2), SEVERE 1 (row 4): row 2 is below MILD, row 4 below MILD and MODERATE -> two findings
+#library-ref standard=adamig version=1-2
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=4
+#define standard=adamig version=1-2
+dataset ADAE structure=OCCDS
+col STUDYID type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEDECOD type=Char
+col AESEV type=Char
+col AESEVN type=Num
+---
+S1 | S1-001 | 1 | HEADACHE | Headache | MILD | 3
+S1 | S1-001 | 2 | NAUSEA | Nausea | MODERATE | 2
+S1 | S1-002 | 1 | RASH | Rash | MILD | 3
+S1 | S1-002 | 2 | COUGH | Cough | SEVERE | 1
+---

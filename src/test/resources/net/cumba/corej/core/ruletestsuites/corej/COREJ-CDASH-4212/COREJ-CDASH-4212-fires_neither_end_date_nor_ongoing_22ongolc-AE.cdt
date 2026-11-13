@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-CDASH-4212 expect=violation domain=AE
+#note "C1b-ONGO 2026-11-13: the case re-spelled with the --ONGO value the CDASHIG 2.x best practice allows (yes / no), same pin; G-2 2026-11-03: an occurrence with neither an end date nor ongoing "Y" (empty occurrence; occurrence "Y" with ongoing "N") is reported; one with an end date is not (CDASHIG 2.2 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library standard=cdashig version=2-2
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=3
+dataset AE
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col AETERM type=Char
+col AEOCCUR type=Char
+col AEENDAT type=Char
+col AEONGO type=Char
+---
+S1 | 01 | 001 | HEADACHE |  | 10-FEB-2020 |  
+S1 | 01 | 001 | HEADACHE 2 |  |  |  
+S1 | 01 | 002 | HEADACHE 3 | Y |  | no
+---

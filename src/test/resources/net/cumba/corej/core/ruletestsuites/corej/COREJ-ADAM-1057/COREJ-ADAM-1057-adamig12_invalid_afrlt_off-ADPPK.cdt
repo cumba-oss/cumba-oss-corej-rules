@@ -1,0 +1,24 @@
+#!RuleTest
+#test COREJ-ADAM-1057 expect=violation domain=ADPPK
+# A2b 2026-11-12 hand case (ADaMIG 1.2 leg): S1-001 dosed 08:00 (row 2): row 3 at 10:00 coded AFRLT 3 h (2 h) -> one finding; row 1 pre-dose -0.5 h as derived
+#library-ref standard=adamig version=1-2
+#expectViolationCount 1
+#expectViolationAt row=3
+#define standard=adamig version=1-2
+dataset ADPPK structure=BDS subclass=POPPK
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col EVID type=Num
+col MDV type=Num
+col DV type=Num
+col AMT type=Num
+col ADTM type=DateTime
+col AFRLT type=Num
+col RLTU type=Char
+---
+S1 | S1-001 | CONC | 0 | 0 | 0.0 |  | 2020-01-01T07:30:00 | -0.5 | h
+S1 | S1-001 | DOSE | 1 | 1 |  | 100 | 2020-01-01T08:00:00 | 0 | h
+S1 | S1-001 | CONC | 0 | 0 | 12.5 |  | 2020-01-01T10:00:00 | 3 | h
+S1 | S1-001 | DOSE | 1 | 1 |  | 100 | 2020-01-02T08:00:00 | 24 | h
+---

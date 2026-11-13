@@ -176,6 +176,16 @@ class CrossCorpusDerivationTest
             "COREJ-ADAM-0505", "COREJ-SDTM-0030", "COREJ-SDTM-0079", "COREJ-SDTM-0143",
             "COREJ-SDTM-0236", "COREJ-SDTM-1122", "COREJ-SDTM-1190", "COREJ-SDTM-1191",
             "COREJ-SDTM-1192", "COREJ-SDTM-1544", "COREJ-SDTM-1545",
+            // PLAN-corej-coverage-four-families U6-RES (2026-11-12): the guarded sisters of 1041 /
+            // 1043
+            // (R-4.11b (e), owner N1).
+            "COREJ-ADAM-1183", "COREJ-ADAM-1184",
+            // PLAN-corej-coverage-four-families U8, unit C1b (2026-11-13; catalog FIX-C1b-2
+            // P1-055): COREJ-CDASH-6726, a variable name still holding "--" over the &VAR& template
+            // (all_variables) - the Check reads no column, so the derivation ABSTAINS (the
+            // COREJ-SEND-3019 shape); authored Dataset, one fact per offending variable name of a
+            // dataset.
+            "COREJ-CDASH-6726",
             // SEND COREJ unit (PLAN-corej-send-family phase 1, 2026-10-26), one dataset or study
             // fact per rule: 0625 / 0626 (SPECIES / STRAIN submitted in DM although single-valued
             // across the study - var_is_single_value is a whole-column verdict, the derivation

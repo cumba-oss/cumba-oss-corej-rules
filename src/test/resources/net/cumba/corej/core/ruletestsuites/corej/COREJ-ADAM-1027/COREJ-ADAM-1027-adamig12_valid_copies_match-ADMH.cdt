@@ -1,0 +1,34 @@
+#!RuleTest
+#test COREJ-ADAM-1027 expect=noViolation domain=ADMH
+# A2b 2026-11-12 hand case (ADaMIG 1.2 leg): every shared variable equals its MH record (rows 1-4); row 5 names MHSEQ 9 that no MH record carries, row 6 has MHSEQ empty - both differ and are not compared: silent; the ADaM DOMAIN (empty) differs from MH.DOMAIN and is excluded
+#library-ref standard=adamig version=1-2
+#define standard=adamig version=1-2
+dataset ADMH structure=OCCDS
+col STUDYID type=Char
+col USUBJID type=Char
+col MHSEQ type=Num
+col MHTERM type=Char
+col MHDECOD type=Char
+col DOMAIN type=Char
+---
+S1 | S1-001 | 1 | ASTHMA | Asthma | 
+S1 | S1-001 | 2 | DIABETES | Diabetes mellitus | 
+S1 | S1-002 | 1 | GOUT | Gout | 
+S1 | S1-002 | 2 | ECZEMA | Eczema | 
+S1 | S1-003 | 9 | MIGRAINE | Migraine | 
+S1 | S1-003 |  | DERIVED | Derived | 
+---
+
+dataset MH label="MH reference"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col MHSEQ type=Num
+col MHTERM type=Char
+col MHDECOD type=Char
+---
+S1 | MH | S1-001 | 1 | ASTHMA | Asthma
+S1 | MH | S1-001 | 2 | DIABETES | Diabetes mellitus
+S1 | MH | S1-002 | 1 | GOUT | Gout
+S1 | MH | S1-002 | 2 | ECZEMA | Eczema
+---

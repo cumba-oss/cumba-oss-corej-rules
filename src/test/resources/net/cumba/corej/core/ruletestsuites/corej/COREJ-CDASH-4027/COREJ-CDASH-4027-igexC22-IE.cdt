@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-CDASH-4027 expect=noViolation domain=IE
+#note "IG-example stamp: scenarios/cdash-bases/IE-CDASHIG-2.2.body (sha256 00b57c7adb9e) — tools/stamp-igex.py; edit the base, not this file"
+# CDASHIG 2.2 §8.3.5 pp. 230-234 (IE - Inclusion/Exclusion Criteria Not Met), built by lane A-18 2026-11-03: the domain field list, its HR fields (STUDYID, SITEID, SUBJID, IEYN, IETESTCD, IEORRES) plus every field the IE-scoped rules read, in the version order. The example CRFs print CRF metadata and permissible values only, so the records are synthetic (Q119 (a)): the recommended collection (IEYN plus only the criteria not met, IEORRES left to derivation): subject 001 met all criteria, subjects 002 and 003 answered IEYN N with their exceptions identified by IETESTCD and categorised in IECAT (the IE example CRF collects IEYN, IECAT and IETESTCD). Criterion codes and texts are synthetic.
+#library-ref standard=cdashig version=2-2 ct=cdashct-2025-03-28 ct=sdtmct-2025-03-28
+#runLevel Info
+dataset IE
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col IEYN type=Char
+col IECAT type=Char
+col IETESTCD type=Char
+col IETEST type=Char
+col IEORRES type=Char
+---
+CDASH01 | 01 | 001 | Y |  |  |  | 
+CDASH01 | 01 | 002 | N | INCLUSION | INCL03 | Age 18 to 65 years | 
+CDASH01 | 01 | 002 | N | EXCLUSION | EXCL02 | Pregnant or breastfeeding | 
+CDASH01 | 01 | 003 | N | INCLUSION | INCL03 | Age 18 to 65 years | 
+---

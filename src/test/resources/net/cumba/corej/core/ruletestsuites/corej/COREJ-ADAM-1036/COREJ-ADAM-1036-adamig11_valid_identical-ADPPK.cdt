@@ -1,0 +1,36 @@
+#!RuleTest
+#test COREJ-ADAM-1036 expect=noViolation domain=ADPPK
+# A2b 2026-11-12 hand case (ADaMIG 1.1 leg): SUBJID, SITEID, SEX, STUDYID equal ADSL for both subjects; AGE differs from ADSL.AGE (not one of the four); S1-003 has no ADSL record and differs: silent
+#library-ref standard=adamig version=1-1
+#define standard=adamig version=1-1
+dataset ADPPK structure=BDS subclass=POPPK
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col EVID type=Num
+col MDV type=Num
+col DV type=Num
+col AMT type=Num
+col SUBJID type=Char
+col SITEID type=Char
+col SEX type=Char
+col AGE type=Num
+---
+S1 | S1-001 | CONC | 1 | 1 |  | 100 | 001 | 01 | F | 41
+S1 | S1-001 | CONC | 0 | 0 | 12.5 |  | 001 | 01 | F | 41
+S1 | S1-001 | CONC | 0 | 0 | 10.1 |  | 001 | 01 | F | 41
+S1 | S1-002 | CONC | 0 | 0 | 8.2 |  | 002 | 01 | M | 55
+S1 | S1-003 | CONC | 0 | 0 | 9.9 |  | 003 | 09 | U | 60
+---
+
+dataset ADSL structure=ADSL
+col STUDYID type=Char
+col USUBJID type=Char
+col SUBJID type=Char
+col SITEID type=Char
+col SEX type=Char
+col AGE type=Num
+---
+S1 | S1-001 | 001 | 01 | F | 40
+S1 | S1-002 | 002 | 01 | M | 54
+---

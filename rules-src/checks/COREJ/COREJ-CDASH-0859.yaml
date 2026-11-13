@@ -3,8 +3,8 @@
 Core:
   Id: "COREJ-CDASH-0859"
   Status: "Published"
-  Version: "1"
-Description: "Raise an error when AGONGO is 'Y' and AGENDAT is populated."
+  Version: "2"
+Description: "Raise an error when AGONGO is 'Y' or 'Yes' and AGENDAT is populated."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -17,19 +17,24 @@ Requirements:
     - "AGENDAT"
 Check:
   expression: >-
-    AGONGO == "Y" and not empty(AGENDAT)
+    AGONGO =~ /(?i)^(Y|YES)$/ and not empty(AGENDAT)
 Outcome:
-  Message: "AGENDAT is populated although AGONGO is 'Y'; for an agent the subject\
-    \ has not stopped being administered the end date is left blank."
+  Message: "AGENDAT is populated although AGONGO is 'Y' or 'Yes'; for an agent the\
+    \ subject has not stopped being administered the end date is left blank."
 Source:
   Class: "Interventions"
   Domain: "AG"
   Variable: "AGENDAT"
-  Plain_Text: "Where AGONGO is \"Y\", AGENDAT is empty."
+  Plain_Text: "Where AGONGO is \"Y\" or \"Yes\", AGENDAT is empty."
   Severity: "Error"
   Rationale: "An agent is either ongoing or has stopped; both answers on one record\
     \ contradict each other, and the AGONGO notes say \"but not both\". The AGONGO\
-    \ cells' should be left blank is a lower rung; the higher is taken (Q134)."
+    \ cells' should be left blank is a lower rung; the higher is taken (Q134). CDASHIG\
+    \ 2.x Best Practice 5 (\"Check if ongoing\") lets the box's operational variable\
+    \ hold \"Yes\": \"If the box is checked, the operational variable may contain\
+    \ \"Yes\"\" (CDASHIG 2.3 p. 23:18–19; the same sentence at 2.2 p. 22:24–25 and\
+    \ 2.1 p. 21:30–31), so the ongoing answer is read as \"Y\" or \"Yes\", ignoring\
+    \ case."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -39,7 +44,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-0859"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.3"
@@ -47,5 +52,5 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-0859"
-        Version: "1"
+        Version: "2"
       Version: "1.0"

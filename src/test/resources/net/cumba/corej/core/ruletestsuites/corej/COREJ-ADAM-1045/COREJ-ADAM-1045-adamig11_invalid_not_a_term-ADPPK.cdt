@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-ADAM-1045 expect=violation domain=ADPPK
+# A2b 2026-11-12 hand case (ADaMIG 1.1 leg): SEX 'Female' on row 2 is not a SEX term -> one finding
+#library-ref standard=adamig version=1-1 ct=adamct-2025-09-26 ct=sdtmct-2025-09-26
+#expectViolationCount 1
+#expectViolationAt row=2
+#define standard=adamig version=1-1
+dataset ADPPK structure=BDS subclass=POPPK
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col EVID type=Num
+col MDV type=Num
+col DV type=Num
+col AMT type=Num
+col SEX type=Char
+---
+S1 | S1-001 | CONC | 1 | 1 |  | 100 | F
+S1 | S1-001 | CONC | 0 | 0 | 12.5 |  | Female
+S1 | S1-001 | CONC | 0 | 0 | 10.1 |  | M
+S1 | S1-002 | CONC | 0 | 0 | 8.2 |  | M
+---

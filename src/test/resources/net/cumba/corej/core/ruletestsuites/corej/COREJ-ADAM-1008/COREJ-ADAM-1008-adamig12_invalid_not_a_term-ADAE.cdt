@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-ADAM-1008 expect=violation domain=ADAE
+# A2b 2026-11-12 hand case (ADaMIG 1.2 leg): AESER "Yes" on row 1 and "X" on row 3 -> two findings; N and Y are NY terms
+#library-ref standard=adamig version=1-2 ct=adamct-2025-09-26 ct=sdtmct-2025-09-26
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=3
+#define standard=adamig version=1-2
+dataset ADAE structure=OCCDS
+col STUDYID type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEDECOD type=Char
+col AESER type=Char
+---
+S1 | S1-001 | 1 | HEADACHE | Headache | Yes
+S1 | S1-001 | 2 | NAUSEA | Nausea | N
+S1 | S1-002 | 1 | RASH | Rash | X
+S1 | S1-002 | 2 | COUGH | Cough | Y
+---

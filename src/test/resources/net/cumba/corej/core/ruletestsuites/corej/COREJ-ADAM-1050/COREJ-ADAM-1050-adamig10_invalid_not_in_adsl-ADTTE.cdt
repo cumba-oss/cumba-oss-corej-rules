@@ -1,0 +1,26 @@
+#!RuleTest
+#test COREJ-ADAM-1050 expect=violation domain=ADTTE
+# A2b 2026-11-12 hand case (ADaMIG 1.0 leg): S1-003 has no ADSL record (row 3) -> one finding
+#library-ref standard=adamig version=1-0
+#expectViolationCount 1
+#expectViolationAt row=3
+#define standard=adamig version=1-0
+dataset ADTTE structure=BDS subclass=TTE
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL type=Num
+col CNSR type=Num
+---
+S1 | S1-001 | OS | 120 | 0
+S1 | S1-002 | OS | 95 | 1
+S1 | S1-003 | OS | 200 | 1
+---
+
+dataset ADSL structure=ADSL
+col STUDYID type=Char
+col USUBJID type=Char
+---
+S1 | S1-001
+S1 | S1-002
+---

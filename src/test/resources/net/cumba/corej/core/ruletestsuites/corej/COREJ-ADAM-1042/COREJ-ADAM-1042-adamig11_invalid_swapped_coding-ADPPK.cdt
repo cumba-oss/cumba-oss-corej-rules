@@ -1,0 +1,25 @@
+#!RuleTest
+#test COREJ-ADAM-1042 expect=violation domain=ADPPK
+# A2b 2026-11-12 hand case (ADaMIG 1.1 leg): ALQFL Y coded 0 (row 2) and N coded 1 (row 3), 2 on row 4 -> three findings
+#library-ref standard=adamig version=1-1
+#expectViolationCount 3
+#expectViolationAt row=2
+#expectViolationAt row=3
+#expectViolationAt row=4
+#define standard=adamig version=1-1
+dataset ADPPK structure=BDS subclass=POPPK
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col EVID type=Num
+col MDV type=Num
+col DV type=Num
+col AMT type=Num
+col ALQFL type=Char
+col ALQFN type=Num
+---
+S1 | S1-001 | CONC | 1 | 1 |  | 100 |  | 
+S1 | S1-001 | CONC | 0 | 0 | 12.5 |  | Y | 0
+S1 | S1-001 | CONC | 0 | 0 | 10.1 |  | N | 1
+S1 | S1-002 | CONC | 0 | 0 | 8.2 |  | N | 2
+---

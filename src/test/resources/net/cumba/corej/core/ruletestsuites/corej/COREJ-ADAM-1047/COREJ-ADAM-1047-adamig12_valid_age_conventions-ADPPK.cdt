@@ -1,0 +1,32 @@
+#!RuleTest
+#test COREJ-ADAM-1047 expect=noViolation domain=ADPPK
+# A2b 2026-11-12 hand case (ADaMIG 1.2 leg): completed (39), exact (39.6) and rounded (40) ages and 40.95 against exactly 40.0 (0.95 < 1) all within one year; an empty ADT (row 5) and a subject whose ADSL BRTHDT is empty (row 6) are not judged: silent
+#library-ref standard=adamig version=1-2
+#define standard=adamig version=1-2
+dataset ADPPK structure=BDS subclass=POPPK
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col EVID type=Num
+col MDV type=Num
+col DV type=Num
+col AMT type=Num
+col ADT type=Date
+col AGETPT type=Num
+---
+S1 | S1-001 | CONC | 1 | 1 |  | 100 | 2020-01-15 | 39
+S1 | S1-001 | CONC | 0 | 0 | 12.5 |  | 2020-06-15 | 40
+S1 | S1-001 | CONC | 0 | 0 | 10.1 |  | 2020-07-15 | 39.6
+S1 | S1-001 | CONC | 0 | 0 | 9.0 |  | 2020-06-01 | 40.95
+S1 | S1-001 | CONC | 0 | 0 | 8.0 |  |  | 10
+S1 | S1-002 | CONC | 0 | 0 | 8.2 |  | 2020-01-15 | 99
+---
+
+dataset ADSL structure=ADSL
+col STUDYID type=Char
+col USUBJID type=Char
+col BRTHDT type=Date
+---
+S1 | S1-001 | 1980-06-01
+S1 | S1-002 | 
+---

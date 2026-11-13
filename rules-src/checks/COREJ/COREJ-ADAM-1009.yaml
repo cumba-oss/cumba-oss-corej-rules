@@ -1,0 +1,66 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-1009"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AEACN or MHACN is populated with a value that is\
+  \ not a term of the Action Taken with Study Treatment codelist (ACN) in the bound\
+  \ Controlled Terminology."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+Requirements:
+  Variables:
+    Any:
+    - "AEACN"
+    - "MHACN"
+Bindings:
+- name: "$terms"
+  expression: "codelist_terms(codelists=[\"ACN\"], level=\"term\", returntype=\"value\"\
+    )"
+Check:
+  expression: >-
+    upper(varname()) in ["AEACN", "MHACN"] and not empty(value()) and value() not in $terms
+Outcome:
+  Message: "AEACN or MHACN holds a value that is not a term of the ACN (Action Taken\
+    \ with Study Treatment) codelist; it takes its values from the non-extensible\
+    \ codelist ACN."
+Source:
+  Class: "OCCURRENCE DATA STRUCTURE"
+  Variable_or_Item: "AEACN, MHACN"
+  Plain_Text: "A populated AEACN, or its medical-history spelling MHACN, must be a\
+    \ term of the CDISC Controlled Terminology codelist ACN (Action Taken with Study\
+    \ Treatment, non-extensible) of the bound CT."
+  Severity: "Error"
+  Rationale: "A value outside the codelist splits one answer into several spellings\
+    \ and drops records from every subset that tests the CT term."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1009"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1009"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1009"
+        Version: "1"
+      Version: "1.0"

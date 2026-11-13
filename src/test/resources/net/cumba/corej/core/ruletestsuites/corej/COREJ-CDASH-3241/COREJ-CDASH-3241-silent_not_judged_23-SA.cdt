@@ -1,0 +1,31 @@
+#!RuleTest
+#test COREJ-CDASH-3241 expect=noViolation domain=SA
+#note "U6-AUTH4 2026-11-12: a not-applicable answer (001), an empty result (002), an AE record with an empty AEACN (003), a subject with no AE record (004) and a dose reduction (005) are not reported (CDASHIG 2.3 leg); pin derived from the Check and the SADCHLLT note p. 236:115-119 before the run"
+#runLevel Info
+#library standard=cdashig version=2-3
+#expectViolationCount 0
+dataset SA
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col SADCHLLT type=Char
+---
+S1 | 01 | 001 | NOT APPLICABLE DECHALLENGE
+S1 | 01 | 002 | 
+S1 | 01 | 003 | POSITIVE DECHALLENGE
+S1 | 01 | 004 | POSITIVE DECHALLENGE
+S1 | 01 | 005 | UNKNOWN DECHALLENGE
+---
+dataset AE
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col AETERM type=Char
+col AEACN type=Char
+---
+S1 | 01 | 001 | NAUSEA | DOSE NOT CHANGED
+S1 | 01 | 002 | RASH | DOSE NOT CHANGED
+S1 | 01 | 003 | NAUSEA | DOSE NOT CHANGED
+S1 | 01 | 003 | SEPSIS | 
+S1 | 01 | 005 | PNEUMONIA | DOSE REDUCED
+---

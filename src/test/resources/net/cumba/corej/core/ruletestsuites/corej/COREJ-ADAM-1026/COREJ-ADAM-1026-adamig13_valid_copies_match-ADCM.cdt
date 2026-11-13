@@ -1,0 +1,34 @@
+#!RuleTest
+#test COREJ-ADAM-1026 expect=noViolation domain=ADCM
+# A2b 2026-11-12 hand case (ADaMIG 1.3 leg): every shared variable equals its CM record (rows 1-4); row 5 names CMSEQ 9 that no CM record carries, row 6 has CMSEQ empty - both differ and are not compared: silent; the ADaM DOMAIN (empty) differs from CM.DOMAIN and is excluded
+#library-ref standard=adamig version=1-3
+#define standard=adamig version=1-3
+dataset ADCM structure=OCCDS
+col STUDYID type=Char
+col USUBJID type=Char
+col CMSEQ type=Num
+col CMTRT type=Char
+col CMDECOD type=Char
+col DOMAIN type=Char
+---
+S1 | S1-001 | 1 | ASPIRIN | ACETYLSALICYLIC ACID | 
+S1 | S1-001 | 2 | TYLENOL | PARACETAMOL | 
+S1 | S1-002 | 1 | ADVIL | IBUPROFEN | 
+S1 | S1-002 | 2 | ZANTAC | RANITIDINE | 
+S1 | S1-003 | 9 | ALEVE | NAPROXEN | 
+S1 | S1-003 |  | DERIVED | DERIVED | 
+---
+
+dataset CM label="CM reference"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CMSEQ type=Num
+col CMTRT type=Char
+col CMDECOD type=Char
+---
+S1 | CM | S1-001 | 1 | ASPIRIN | ACETYLSALICYLIC ACID
+S1 | CM | S1-001 | 2 | TYLENOL | PARACETAMOL
+S1 | CM | S1-002 | 1 | ADVIL | IBUPROFEN
+S1 | CM | S1-002 | 2 | ZANTAC | RANITIDINE
+---

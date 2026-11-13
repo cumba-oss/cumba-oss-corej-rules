@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-CDASH-6518 expect=noViolation domain=DV
+#note "IG-example stamp: scenarios/cdash-bases/DV-CDASHIG-1.1.1.body (sha256 9059c12481cf) — tools/stamp-igex.py; edit the base, not this file"
+# CDASHIG 1.1.1 §5.15 layer pp. 147-151 (printed pp. 143-147) (DV - Protocol Deviations), built by the FIX-C1b bases lane 2026-11-12: every field of the 1.1.1 DV table, all core levels, in table order (rows 1-8: DVYN, DVDECOD, DVTERM, DVSTDAT, DVSTTIM, DVENDAT, DVENTIM, DVSPID) after the §5.1 identifiers. 1.1.1 has no DVCAT / DVSCAT and names no codelist for DVDECOD. 1.1.1 prints no example data, so every value is synthetic: subject 001 answers DVYN Yes and has a coded deviation without additional text (DVTERM blank, p.148 row 2: "if no additional descriptive text is provided, then the code list response collected in DVDECOD should be used to populate DVTERM" in SDTM) and an "Other" deviation with its Other, Specify text in DVTERM; subject 002 answers DVYN N. Dates are the start / end of the deviation, complete (p.149 row 4). A subject-level Y/N prompt (--YN, --PERF) is carried on each of the subject's records. Y/N spellings (coordinator H2): subject 001 uses the IG spelling "Yes"/"No" in every Y/N question and checkbox (1.1.1 p.16:20-21 / 17:61-63: a checked box "will contain 'Yes'"; p.6:24: code lists "use or map to" CDISC CT), subjects 002 and 003 the NY submission values "Y"/"N"; an unchecked checkbox is left blank.
+#library-ref standard=cdashig version=1-1-1 ct=cdashct-2025-03-28 ct=sdtmct-2025-03-28
+#runLevel Info
+dataset DV
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col DVYN type=Char
+col DVDECOD type=Char
+col DVTERM type=Char
+col DVSTDAT type=Char
+col DVSTTIM type=Char
+col DVENDAT type=Char
+col DVENTIM type=Char
+col DVSPID type=Char
+---
+CDASH01 | 01 | 001 | Yes | VISIT OUT OF WINDOW |  | 20-FEB-2020 | 10:00 | 20-FEB-2020 | 11:00 | 1
+CDASH01 | 01 | 001 | Yes | OTHER | Study drug stored above 25 C | 01-MAR-2020 |  | 03-MAR-2020 |  | 2
+CDASH01 | 01 | 002 | N |  |  |  |  |  |  |
+---

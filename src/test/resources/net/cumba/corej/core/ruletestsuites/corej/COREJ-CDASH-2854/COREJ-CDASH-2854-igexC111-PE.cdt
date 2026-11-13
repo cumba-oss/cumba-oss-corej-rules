@@ -1,0 +1,26 @@
+#!RuleTest
+#test COREJ-CDASH-2854 expect=noViolation domain=PE
+#note "IG-example stamp: scenarios/cdash-bases/PE-CDASHIG-1.1.1.body (sha256 17b6f947c687) — tools/stamp-igex.py; edit the base, not this file"
+# CDASHIG 1.1.1 §5.14.2 layer pp. 140-145 (printed pp. 136-141) (PE - Physical Examination), built by the FIX-C1b bases lane 2026-11-12: every field of the 1.1.1 Traditional Approach table (Options B/C), all core levels, in table order (rows 1-9: PEPERF, PEDAT, PETIM, PESPID, PETEST, PERES, PEDESC, PECLSIG, PEEVAL) after the §5.1 identifiers. Layout: Option A (§5.14.1, p.136:8 "the recommended best practice approach") collects only PEPERF, PEDAT and PETIM, a strict subset of the B/C fields, so B/C is built to populate every PE field; the PEORRES single-variable alternative (p.144) is not built (see BASES-WALK.md). 1.1.1 prints no example data, so every value is synthetic: subject 001 has a performed exam with a normal, an abnormal (PEDESC, not clinically significant) and a not done body system (PERES "Normal"/"Abnormal"/"Not Done", p.143 row 6); subject 002 has the exam not performed (PEPERF N, nothing else); subject 003 has one abnormal, clinically significant finding. PEDAT complete (p.141 row 2). PEEVAL a submission value of EVAL. A subject-level Y/N prompt (--YN, --PERF) is carried on each of the subject's records. Y/N spellings (coordinator H2): subject 001 uses the IG spelling "Yes"/"No" in every Y/N question and checkbox (1.1.1 p.16:20-21 / 17:61-63: a checked box "will contain 'Yes'"; p.6:24: code lists "use or map to" CDISC CT), subjects 002 and 003 the NY submission values "Y"/"N"; an unchecked checkbox is left blank.
+#library-ref standard=cdashig version=1-1-1 ct=cdashct-2025-03-28 ct=sdtmct-2025-03-28
+#runLevel Info
+dataset PE
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col PEPERF type=Char
+col PEDAT type=Char
+col PETIM type=Char
+col PESPID type=Char
+col PETEST type=Char
+col PERES type=Char
+col PEDESC type=Char
+col PECLSIG type=Char
+col PEEVAL type=Char
+---
+CDASH01 | 01 | 001 | Yes | 15-JAN-2020 | 09:30 | 1 | Skin | Normal |  |  | INVESTIGATOR
+CDASH01 | 01 | 001 | Yes | 15-JAN-2020 | 09:30 | 2 | Cardiovascular | Abnormal | Soft systolic murmur | No | INVESTIGATOR
+CDASH01 | 01 | 001 | Yes | 15-JAN-2020 | 09:30 | 3 | Musculoskeletal | Not Done |  |  | INVESTIGATOR
+CDASH01 | 01 | 002 | N |  |  |  |  |  |  |  |
+CDASH01 | 01 | 003 | Y | 16-JAN-2020 | 10:00 | 1 | Skin | Abnormal | Eczema on left forearm | Y | INVESTIGATOR
+---

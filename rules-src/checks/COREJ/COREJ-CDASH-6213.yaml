@@ -1,0 +1,82 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-CDASH-6213"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when one of the seriousness criteria AESCONG, AESDISAB,\
+  \ AESDTH, AESHOSP, AESLIFE or AESMIE is Y and AESER is not Y."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+Requirements:
+  Variables:
+    All:
+    - "AESER:C"
+    Any:
+    - "AESCONG:C"
+    - "AESDISAB:C"
+    - "AESDTH:C"
+    - "AESHOSP:C"
+    - "AESLIFE:C"
+    - "AESMIE:C"
+Check:
+  expression: >-
+    (AESCONG == "Y" or AESDISAB == "Y" or AESDTH == "Y" or AESHOSP == "Y" or AESLIFE == "Y" or
+    AESMIE == "Y") and AESER != "Y"
+Outcome:
+  Message: "A seriousness criterion (AESCONG, AESDISAB, AESDTH, AESHOSP, AESLIFE or\
+    \ AESMIE) is Y but AESER is not Y; these criteria record why an adverse event\
+    \ is serious, so the event is serious (owner ruling Q606)."
+Source:
+  Class: "Events"
+  Domain: "AE"
+  Variable: "AESER, AESCONG, AESDISAB, AESDTH, AESHOSP, AESLIFE, AESMIE"
+  Plain_Text: "Where one of AESCONG, AESDISAB, AESDTH, AESHOSP, AESLIFE and AESMIE\
+    \ is \"Y\", AESER is \"Y\" on the same record."
+  Severity: "Error"
+  Rationale: "Direction (i) of the AE seriousness pair (owner Q606), the CDASHIG 2.x\
+    \ twin of COREJ-CDASH-6526. Either AESER or all the criteria fields must be on\
+    \ the CRF (the AESER row), so a dataset without AESER, or without any criterion,\
+    \ is not judged (verdict 2-2 on the row's own words). The criteria take the (NY)\
+    \ code list at 2.x, so \"Y\" is compared. Roles: AESER the SUBJECT, read by a\
+    \ != leaf and gated (2-2, the AESER row: Either AESER or all the … fields must\
+    \ be present on the CRF); the criteria the TRIGGERs, read by positive leaves,\
+    \ one Any group."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "CDASHIG"
+    Version: "2.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6213"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6213"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6213"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6213"
+        Version: "1"
+      Version: "1.0"

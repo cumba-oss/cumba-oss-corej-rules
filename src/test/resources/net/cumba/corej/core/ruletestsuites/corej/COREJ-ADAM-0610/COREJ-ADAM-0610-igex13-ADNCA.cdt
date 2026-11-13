@@ -1,0 +1,38 @@
+#!RuleTest
+#test COREJ-ADAM-0610 expect=skipped domain=ADNCA
+#note "IG-example stamp: scenarios/igex-bases/ADNCA-1.3.body (sha256 ffaa6b1968c2) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/igex-bases/ADNCA-1.3.overrides.tsv): the example prints none, or not all, of what this rule needs (Requirements.Variables.All variable DOSPCTDF not present in dataset): the rule does not run on this base. Vacuous here, not a defect; its firing and silent hand cases carry it (FIX-A2b IG-example walk, 2026-11-13).
+#expect-skip-reason "Requirements.Variables.All variable DOSPCTDF not present in dataset"
+# ADaMIG-NCA 1.0 §5 (Timing, Example 2: Timing and Values for Multiple Oral Dosing), pp. 12-13; stamped at ADaMIG 1.3 (the document's bound versions, COV-D18). Built by FIX-A2b 2026-11-13 from the PyMuPDF word positions of the printed table, every printed cell located in the text layer (168/168).
+# All 12 printed columns and 14 rows kept in printed order; the Row column dropped; *DT written ISO (date9 converted), *DTM written ISO datetime, *TM HH:MM written as a time; cells wrapped at a hyphen re-joined; a printed SAS missing `.` in a numeric column written empty.
+#library-ref standard=adamig version=1-3
+#runLevel Info
+dataset ADNCA structure=BDS subclass=NCA
+col ATPTREF type=Char
+col ATPT type=Char
+col ADTM type=DateTime
+col PCRFTDTM type=DateTime
+col NFRLT type=Num
+col AFRLT type=Num
+col NRRLT type=Num
+col ARRLT type=Num
+col MRRLT type=Num
+col FRLTU type=Char
+col RRLTU type=Char
+col AVAL type=Num
+---
+DAY 1 | Predose | 2015-08-15T08:30:00 | 2015-08-15T09:00:00 | 0.00 | -0.50 | 0.00 | -0.50 | 0.00 | h | h | 0
+DAY 1 | 0.5 H | 2015-08-15T09:30:00 | 2015-08-15T09:00:00 | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 | h | h | 5.168
+DAY 1 | 1 H | 2015-08-15T10:00:00 | 2015-08-15T09:00:00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | h | h | 18.020
+DAY 1 | 2 H | 2015-08-15T11:03:00 | 2015-08-15T09:00:00 | 2.00 | 2.05 | 2.00 | 2.05 | 2.05 | h | h | 31.580
+DAY 1 | 4 H | 2015-08-15T13:00:00 | 2015-08-15T09:00:00 | 4.00 | 4.00 | 4.00 | 4.00 | 4.00 | h | h | 18.500
+DAY 1 | 6 H | 2015-08-15T15:00:00 | 2015-08-15T09:00:00 | 6.00 | 6.00 | 6.00 | 6.00 | 6.00 | h | h | 16.700
+DAY 1 | 24 H | 2015-08-16T08:53:00 | 2015-08-15T09:00:00 | 24.00 | 24.88 | 24.00 | 23.88 | 23.88 | h | h | 0.656
+DAY 6 | Predose | 2015-08-21T08:53:00 | 2015-08-21T09:00:00 | 192.00 | 191.88 | 0.00 | -0.12 | 0.00 | h | h | 1.544
+DAY 6 | 0.5 H | 2015-08-21T09:30:00 | 2015-08-21T09:00:00 | 192.50 | 192.50 | 0.50 | 0.50 | 0.50 | h | h | 2.216
+DAY 6 | 1 H | 2015-08-21T10:02:00 | 2015-08-21T09:00:00 | 193.00 | 193.03 | 1.00 | 1.03 | 1.03 | h | h | 6.008
+DAY 6 | 2 H | 2015-08-21T11:10:00 | 2015-08-21T09:00:00 | 194.00 | 194.17 | 2.00 | 2.17 | 2.17 | h | h | 32.400
+DAY 6 | 4 H | 2015-08-21T13:00:00 | 2015-08-21T09:00:00 | 196.00 | 196.00 | 4.00 | 4.00 | 4.00 | h | h | 22.940
+DAY 6 | 6 H | 2015-08-21T15:00:00 | 2015-08-21T09:00:00 | 198.00 | 198.00 | 6.00 | 6.00 | 6.00 | h | h | 23.540
+DAY 6 | 24 H | 2015-08-22T08:53:00 | 2015-08-21T09:00:00 | 216.00 | 215.88 | 24.00 | 23.88 | 23.88 | h | h | 1.724
+---

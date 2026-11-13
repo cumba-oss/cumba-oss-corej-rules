@@ -1,0 +1,81 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-1036"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when STUDYID, SUBJID, SITEID or SEX on a record of a\
+  \ popPK dataset differs from the same variable in ADSL for the subject matched on\
+  \ USUBJID, including where one is populated and the other empty."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+  Subclasses:
+    Include:
+    - "POPULATION PHARMACOKINETIC ANALYSIS"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "ADSL.USUBJID"
+    All_Or_None:
+    - - "USUBJID"
+      - "ADSL.USUBJID"
+  Datasets:
+  - "ADSL"
+Match_Datasets:
+- Name: "ADSL"
+  Keys:
+  - "USUBJID"
+  Join_Type: "left"
+Check:
+  expression: >-
+    "&VAR&" in ["STUDYID", "SUBJID", "SITEID", "SEX"] and ADSL._matched_ and &VAR& != ADSL.&VAR&
+Outcome:
+  Message: "&VAR& on this record differs from &VAR& in ADSL for the same subject;\
+    \ in a popPK dataset &VAR& must be identical to the ADSL variable."
+  Output_Variables:
+  - "USUBJID"
+Expansion:
+- token: "&VAR&"
+  over: "shared_variables"
+  with: "ADSL"
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Subclass: "POPULATION PHARMACOKINETIC ANALYSIS"
+  Variable_or_Item: "STUDYID, SUBJID, SITEID, SEX"
+  Plain_Text: "On a record of a popPK dataset whose subject is in ADSL, STUDYID, SUBJID,\
+    \ SITEID and SEX, where both datasets carry them, must equal the subject's ADSL\
+    \ values."
+  Severity: "Error"
+  Rationale: "A popPK dataset is merged with ADSL covariates by subject; a site, subject\
+    \ number or sex that differs from ADSL puts one subject's records in two strata."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1036"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1036"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1036"
+        Version: "1"
+      Version: "1.0"

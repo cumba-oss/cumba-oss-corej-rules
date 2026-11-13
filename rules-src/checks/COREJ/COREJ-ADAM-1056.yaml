@@ -1,0 +1,67 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-1056"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ADOSEDUR, PCRFTDTM and PCRFEDTM are populated, DOSEDURU\
+  \ is min, h or day, and ADOSEDUR differs by more than 0.1 % from PCRFEDTM minus\
+  \ PCRFTDTM expressed in that unit."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Data_Structures:
+    Include:
+    - "BASIC DATA STRUCTURE"
+  Subclasses:
+    Include:
+    - "NON-COMPARTMENTAL ANALYSIS"
+Requirements:
+  Variables:
+    All:
+    - "ADOSEDUR:N"
+    - "DOSEDURU:C"
+    - "PCRFTDTM:N"
+    - "PCRFEDTM:N"
+Bindings:
+- name: "$sec"
+  expression: "PCRFEDTM - PCRFTDTM"
+Check:
+  expression: >-
+    not empty(ADOSEDUR) and not empty($sec) and (DOSEDURU == "min" and abs((ADOSEDUR - ($sec / 60)))
+    > (0.001 * abs(($sec / 60))) or DOSEDURU == "h" and abs((ADOSEDUR - ($sec / 3600))) > (0.001 *
+    abs(($sec / 3600))) or DOSEDURU == "day" and abs((ADOSEDUR - ($sec / 86400))) > (0.001 *
+    abs(($sec / 86400))))
+Outcome:
+  Message: "ADOSEDUR differs from PCRFEDTM minus PCRFTDTM in the DOSEDURU unit on\
+    \ this record; ADOSEDUR is the treatment duration derived from PCRFEDTM - PCRFTDTM,\
+    \ measured in the unit DOSEDURU names."
+Source:
+  Class: "BASIC DATA STRUCTURE"
+  Subclass: "NON-COMPARTMENTAL ANALYSIS"
+  Variable_or_Item: "ADOSEDUR, DOSEDURU, PCRFTDTM, PCRFEDTM"
+  Plain_Text: "Where DOSEDURU is the PKUNIT time term min, h or day, a populated ADOSEDUR\
+    \ must equal the time from PCRFTDTM to PCRFEDTM in that unit (to three significant\
+    \ digits)."
+  Severity: "Error"
+  Rationale: "ADOSEDUR is the infusion duration the NCA uses for rate-dependent parameters;\
+    \ a value that is not the recorded start-to-end time in its unit mis-states every\
+    \ one of them."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1056"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1056"
+        Version: "1"
+      Version: "1.0"

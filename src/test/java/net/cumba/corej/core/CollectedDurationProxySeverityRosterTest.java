@@ -15,19 +15,27 @@ import java.util.TreeMap;
 import org.junit.jupiter.api.Test;
 
 /**
- * PACK L rule round R, item O-1035 (b) (owner, 2026-11-06), pinned at the round close (review-1
- * L3): the nine SDTM {@code --DUR} rules that report a collected duration beside complete start and
- * end dates read the IG's "used only if collected on the CRF and not derived" cell, which no record
- * decides (a duration collected beside collected dates is allowed). They were moved from ERROR to
- * WARNING, labelled <i>Possible Overreporting</i> (the Q125 precedent: a known over-report is
- * released at WARNING). Nothing else pins the move: a regenerated entry that loses either field
- * would change no scenario verdict.
+ * The nine SDTM {@code --DUR} rules that report a collected duration beside complete start and end
+ * dates, pinned rule by rule at their owner-ruled rung.
+ *
+ * <p>
+ * History: PACK L rule round R, item O-1035 (b) (owner, 2026-11-06) released them as a declared
+ * over-report at WARNING, labelled <i>Possible Overreporting</i>: they guessed "derived" from two
+ * complete dates. ⚑ Superseded 2026-11-13 by catalog {@code Q601} (owner: <i>"a is agreed, it
+ * matches the IG. severity ERROR and only on Derived is agreed as well."</i>; meta
+ * PLAN-corej-coverage-four-families unit RS-K9F1, landed by U8 unit SDTM): the nine now read the
+ * submitted Define-XML / VLM origin {@code Derived} beside {@code CDISC-CG0002}, at ERROR, Rule
+ * version 2, labelled <i>Possible Underreporting</i> (a duration whose origin is not declared is
+ * not judged). Nothing else pins the rung: a regenerated entry that loses either field would change
+ * no scenario verdict.
+ * </p>
  *
  * <p>
  * The roster is named rule by rule ({@link #ROSTER}), never counted: a count is blind to one rule
- * swapped for another. Each rule's top-level {@code Severity} and {@code Source.Severity} are
- * {@code Warning} and its {@code Executability} is {@code Partially Executable - Possible
- * Overreporting}. {@link #plantedControlsAreFlagged()} is the sensitivity arm.
+ * swapped for another. Each rule carries no top-level {@code Severity} (the generator writes ERROR
+ * as the default), its {@code Source.Severity} is {@code Error} and its {@code Executability} is
+ * {@code Partially Executable - Possible Underreporting}. {@link #plantedControlsAreFlagged()} is
+ * the sensitivity arm.
  * </p>
  */
 class CollectedDurationProxySeverityRosterTest
@@ -37,30 +45,32 @@ class CollectedDurationProxySeverityRosterTest
 
     private static final ObjectMapper YAML = new ObjectMapper(new YAMLFactory());
 
-    /** The O-1035 family: AE, then the per-domain twins, BE and HO (round R agenda G-FIX #5). */
+    /**
+     * The O-1035 / Q601 family: AE, then the per-domain twins, BE and HO (round R agenda G-FIX #5).
+     */
     static final List<String> ROSTER = List.of("COREJ-SDTM-0087", "COREJ-SDTM-0405",
             "COREJ-SDTM-0490", "COREJ-SDTM-0570", "COREJ-SDTM-0929", "COREJ-SDTM-1023",
             "COREJ-SDTM-1100", "COREJ-SDTM-3705", "COREJ-SDTM-3718");
 
-    static final String WARNING = "Warning";
+    static final String ERROR = "Error";
 
-    static final String OVERREPORTING = "Partially Executable - Possible Overreporting";
+    static final String UNDERREPORTING = "Partially Executable - Possible Underreporting";
 
-    /** The defect a rule document carries, or {@code null} when it is at the O-1035 (b) rung. */
+    /** The defect a rule document carries, or {@code null} when it is at the Q601 rung. */
     static String defectOf(Map<String, Object> aDoc)
     {
         StringBuilder sb = new StringBuilder();
-        if (!WARNING.equals(aDoc.get("Severity")))
+        if (aDoc.get("Severity") != null)
         {
             sb.append("Severity=").append(aDoc.get("Severity")).append(' ');
         }
         Object source = aDoc.get("Source");
         Object sourceSeverity = source instanceof Map<?, ?> m ? m.get("Severity") : null;
-        if (!WARNING.equals(sourceSeverity))
+        if (!ERROR.equals(sourceSeverity))
         {
             sb.append("Source.Severity=").append(sourceSeverity).append(' ');
         }
-        if (!OVERREPORTING.equals(aDoc.get("Executability")))
+        if (!UNDERREPORTING.equals(aDoc.get("Executability")))
         {
             sb.append("Executability=").append(aDoc.get("Executability")).append(' ');
         }
@@ -70,7 +80,7 @@ class CollectedDurationProxySeverityRosterTest
 
     @Test
     @SuppressWarnings("unchecked")
-    void theNineDurationRulesAreWarningsLabelledPossibleOverreporting() throws IOException
+    void theNineDurationRulesAreErrorsLabelledPossibleUnderreporting() throws IOException
     {
         Map<String, String> defects = new TreeMap<>();
         for (String id : ROSTER)
@@ -86,8 +96,8 @@ class CollectedDurationProxySeverityRosterTest
                 defects.put(id, d);
             }
         }
-        assertEquals(Map.of(), defects, "O-1035 (b): the --DUR duration-proxy rules are WARNING,"
-                + " labelled Possible Overreporting");
+        assertEquals(Map.of(), defects, "Q601: the --DUR origin rules are ERROR (no top-level"
+                + " Severity), labelled Possible Underreporting");
     }
 
 
@@ -95,19 +105,22 @@ class CollectedDurationProxySeverityRosterTest
     @Test
     void plantedControlsAreFlagged()
     {
-        Map<String, Object> source = Map.of("Severity", WARNING);
-        Map<String, Object> ok = Map.of("Severity", WARNING, "Executability", OVERREPORTING,
-                "Source", source);
+        Map<String, Object> source = Map.of("Severity", ERROR);
+        Map<String, Object> ok = Map.of("Executability", UNDERREPORTING, "Source", source);
         assertEquals(null, defectOf(ok));
+        assertNotNull(
+                defectOf(Map.of("Severity", "Warning", "Executability", UNDERREPORTING, "Source",
+                        source)),
+                "top-level WARNING (the superseded O-1035 (b) rung): must be flagged");
         assertNotNull(defectOf(
-                Map.of("Severity", "Error", "Executability", OVERREPORTING, "Source", source)),
-                "top-level ERROR: must be flagged");
-        assertNotNull(defectOf(Map.of("Severity", WARNING, "Executability", OVERREPORTING, "Source",
-                Map.of("Severity", "Error"))), "Source ERROR: must be flagged");
-        assertNotNull(defectOf(
-                Map.of("Severity", WARNING, "Executability", "Fully Executable", "Source", source)),
+                Map.of("Executability", UNDERREPORTING, "Source", Map.of("Severity", "Warning"))),
+                "Source WARNING: must be flagged");
+        assertNotNull(defectOf(Map.of("Executability",
+                "Partially Executable - Possible Overreporting", "Source", source)),
+                "the old Overreporting label: must be flagged");
+        assertNotNull(defectOf(Map.of("Executability", "Fully Executable", "Source", source)),
                 "label lost: must be flagged");
-        assertNotNull(defectOf(Map.of("Executability", OVERREPORTING, "Source", source)),
-                "no Severity: must be flagged");
+        assertNotNull(defectOf(Map.of("Executability", UNDERREPORTING)),
+                "no Source.Severity: must be" + " flagged");
     }
 }

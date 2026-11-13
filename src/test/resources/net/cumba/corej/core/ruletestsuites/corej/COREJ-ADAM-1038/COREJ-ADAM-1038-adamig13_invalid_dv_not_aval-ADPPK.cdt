@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-ADAM-1038 expect=violation domain=ADPPK
+# A2b 2026-11-12 hand case (ADaMIG 1.3 leg): row 3: DV 10.1 where AVAL 10.4 -> one finding; row 1 dosing (AVAL empty) not judged
+#library-ref standard=adamig version=1-3
+#expectViolationCount 1
+#expectViolationAt row=3
+#define standard=adamig version=1-3
+dataset ADPPK structure=BDS subclass=POPPK
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col EVID type=Num
+col MDV type=Num
+col DV type=Num
+col AMT type=Num
+col AVAL type=Num
+---
+S1 | S1-001 | CONC | 1 | 1 |  | 100 | 
+S1 | S1-001 | CONC | 0 | 0 | 12.5 |  | 12.5
+S1 | S1-001 | CONC | 0 | 0 | 10.1 |  | 10.4
+S1 | S1-002 | CONC | 0 | 0 | 8.2 |  | 8.2
+---

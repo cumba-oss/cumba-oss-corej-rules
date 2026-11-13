@@ -3,7 +3,7 @@
 Core:
   Id: "COREJ-CDASH-1631"
   Status: "Published"
-  Version: "1"
+  Version: "2"
 Description: "Raise an error when a PC field with a CDISC codelist in the CDASHIG\
   \ metadata table holds a value that is not a term of that codelist."
 Executability: "Partially Executable - Possible Underreporting"
@@ -30,30 +30,39 @@ Source:
     \ is collected with terms of that codelist; the test name uses the CDISC Controlled\
     \ Terminology for the test."
   Severity: "Error"
-  Rationale: "The PC metadata table names a codelist for PCPERF (NY), PCSTAT (ND),\
-    \ PCFAST (NY), PCCOND (NY), PCSPEC (SPECTYPE), PCORRESU (UNIT, fixed time points);\
-    \ the PCTEST cell asks for CDISC terminology for the test without naming a codelist\
-    \ in its Controlled Terminology column, so PCTEST is not judged. The codelists\
-    \ are versioned CT outside the IG, so a literal value list would be our copy of\
-    \ a moving codelist. The check reads each field's codelist from the CDASHIG metadata\
-    \ table of the run's version and its terms from the CT the run binds. A field\
-    \ bound to an extensible codelist is not judged: a term the study adds to an extensible\
-    \ codelist as needed conforms, and those additions are study metadata no collected\
-    \ field carries. PC is a scenario-only domain: its field table, and so each field's\
-    \ codelist, is read from the scenario the dataset is placed in — declared by the\
-    \ run (--cdash-scenario), or inferred where the dataset carries every field that\
-    \ tells the scenario apart; a dataset placed in no scenario, or in two, is not\
-    \ judged and the rule reports it SKIPPED with the reason."
+  Rationale: "The PC metadata table names a codelist for PCPERF (NY), PCSTAT (ND at\
+    \ CDASHIG 2.1 and later; the 2.0 PCSTAT row binds none), PCFAST (NY), PCCOND (NY),\
+    \ PCSPEC (SPECTYPE), PCORRESU (UNIT, fixed time points); the PCTEST cell asks\
+    \ for CDISC terminology for the test without naming a codelist in its Controlled\
+    \ Terminology column, so PCTEST is not judged. The codelists are versioned CT\
+    \ outside the IG, so a literal value list would be our copy of a moving codelist.\
+    \ The check reads each field's codelist from the CDASHIG metadata table of the\
+    \ run's version and its terms from the CT the run binds. A field bound to an extensible\
+    \ codelist is not judged: a term the study adds to an extensible codelist as needed\
+    \ conforms, and those additions are study metadata no collected field carries.\
+    \ PC is a scenario-only domain: its field table, and so each field's codelist,\
+    \ is read from the scenario the dataset is placed in — declared by the run (--cdash-scenario),\
+    \ or inferred where the dataset carries every field that tells the scenario apart;\
+    \ a dataset placed in no scenario, or in two, is not judged and the rule reports\
+    \ it SKIPPED with the reason."
 Standards:
 - Organization: "COREJ"
   Standards:
+  - Name: "CDASHIG"
+    Version: "2.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1631"
+        Version: "2"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.1"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-1631"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.2"
@@ -61,7 +70,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-1631"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.3"
@@ -69,5 +78,5 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-1631"
-        Version: "1"
+        Version: "2"
       Version: "1.0"

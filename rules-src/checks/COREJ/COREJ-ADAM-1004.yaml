@@ -1,0 +1,47 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-1004"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an OCCDS dataset contains SRCVAR."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "OCCURRENCE DATA STRUCTURE"
+Check:
+  expression: >-
+    var_exists("SRCVAR")
+Outcome:
+  Message: "SRCVAR is present in this OCCDS dataset; SRCVAR names the variable AVAL\
+    \ or AVALC was derived from, which an OCCDS dataset does not have, so it is not\
+    \ included in OCCDS."
+Source:
+  Class: "OCCURRENCE DATA STRUCTURE"
+  Variable_or_Item: "SRCVAR"
+  Plain_Text: "An OCCDS dataset must not include SRCVAR, the BDS datapoint traceability\
+    \ variable."
+  Severity: "Error"
+  Rationale: "SRCVAR names the variable AVAL / AVALC was derived from; OCCDS has neither\
+    \ (COREJ-ADAM-0670), so the column can only carry a value with no meaning in the\
+    \ structure."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1004"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1004"
+        Version: "1"
+      Version: "1.0"
