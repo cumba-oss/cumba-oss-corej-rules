@@ -105,9 +105,9 @@ Standards:
 
 The three `Version` fields keep their meanings: `3.1.1` is the standard, `1` the rule, and `1.0`
 the version of the `COREJ` rule list. Each (Name, Version) puts the rule into a
-`rules-corej-<standard>-<version>` package — SDTMIG 3.2 / 3.3 / 3.4, ADaMIG 1.0 / 1.1 / 1.2 / 1.3,
-SENDIG 3.0 / 3.1 / 3.1.1, SENDIG-DART 1.1 / 1.2, SENDIG-GENETOX 1.0 and CDASHIG 2.1 / 2.2 / 2.3
-today (16 packages). Those packages sit beside the CDISC, FDA and
+`rules-corej-<standard>-<version>` package — SDTMIG 3.1.2 / 3.1.3 / 3.2 / 3.3 / 3.4, ADaMIG 1.0 / 1.1 / 1.2 / 1.3,
+SENDIG 3.0 / 3.1 / 3.1.1, SENDIG-DART 1.1 / 1.2, SENDIG-GENETOX 1.0 and CDASHIG 1.1.1 / 2.0 / 2.1 / 2.2 / 2.3
+today (20 packages). Those packages sit beside the CDISC, FDA and
 PMDA packages of the same standard and version, and a user selects one family or the other: the
 overlap is deliberate. CDASHIG has no publisher package; its `COREJ` rules check collected data in
 CDASH shape, not SDTM submission data.
