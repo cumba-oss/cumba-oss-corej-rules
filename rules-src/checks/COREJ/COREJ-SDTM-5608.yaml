@@ -1,0 +1,61 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-5608"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an Associated Persons dataset contains USUBJID or\
+  \ SPDEVID."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AP--"
+    Exclude:
+    - "APRELSUB"
+Check:
+  expression: >-
+    upper(varname()) in ["USUBJID", "SPDEVID"]
+Outcome:
+  Message: "The Associated Persons dataset carries USUBJID or SPDEVID; AP domains\
+    \ have the structure of subject domains with the exception of variables only applicable\
+    \ to study subjects, such as USUBJID and SPDEVID."
+Source:
+  Domain: "AP-- except APRELSUB"
+  Variable: "USUBJID, SPDEVID"
+  Plain_Text: "An AP-- dataset does not carry USUBJID or SPDEVID, the identifiers\
+    \ the AP IG names as applicable only to study subjects."
+  Severity: "Error"
+  Rationale: "The AP record is identified by APID and linked to a subject by RSUBJID\
+    \ and to a device by RDEVID; the subject identifiers themselves are the exception\
+    \ the IG names. \"such as\" makes the two a list of examples: only the two named\
+    \ identifiers are checked, nothing stricter (Q140). The supplemental datasets\
+    \ (SQAP--) are not AP-- datasets and are not reached. One finding per offending\
+    \ variable. Roles: the variable cursor (each column) the SUBJECT."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5608"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5608"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5608"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,49 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-4001"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an informational issue when the CO dataset carries one of the\
+  \ variables COGRPID, COREFID, COSPID, VISIT, VISITNUM, VISITDY, TAETORD, COTPT,\
+  \ COTPTNUM, COELTM, COTPTREF, CORFTDTC."
+Severity: "Info"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CO"
+Check:
+  expression: >-
+    upper(varname()) in ["COGRPID", "COREFID", "COSPID", "VISIT", "VISITNUM", "VISITDY", "TAETORD",
+    "COTPT", "COTPTNUM", "COELTM", "COTPTREF", "CORFTDTC"]
+Outcome:
+  Message: "CO carries a qualifier its assumptions say would generally not be used\
+    \ in CO (COGRPID, COREFID, COSPID, VISIT, VISITNUM, VISITDY, TAETORD, COTPT, COTPTNUM,\
+    \ COELTM, COTPTREF, CORFTDTC); identifier and timing variables may be added to\
+    \ CO, but not these."
+Source:
+  Class: "Special-Purpose"
+  Domain: "CO"
+  Variable: "COGRPID, COREFID, COSPID, VISIT, VISITNUM, VISITDY, TAETORD, COTPT, COTPTNUM,\
+    \ COELTM, COTPTREF, CORFTDTC"
+  Plain_Text: "The CO dataset generally carries none of COGRPID, COREFID, COSPID,\
+    \ VISIT, VISITNUM, VISITDY, TAETORD, COTPT, COTPTNUM, COELTM, COTPTREF, CORFTDTC."
+  Severity: "Info"
+  Rationale: "CO Assumption 5 lets identifier and timing variables into CO and names\
+    \ the ones that would generally not be used there; the list differs between versions\
+    \ (SDTMIG 3.3 names VISIT, VISITNUM and VISITDY, 3.4 does not), so each version\
+    \ has its own entry. The -- names are written with the CO prefix; TAETORD and\
+    \ the visit variables carry none. One finding per such variable. Roles: the variable\
+    \ cursor the SUBJECT."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4001"
+        Version: "1"
+      Version: "1.0"

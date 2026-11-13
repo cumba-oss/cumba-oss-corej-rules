@@ -3,9 +3,9 @@
 Core:
   Id: "COREJ-SDTM-0805"
   Status: "Published"
-  Version: "1"
-Description: "Raise an error when PEREASND is populated and PESTAT is not 'NOT DONE'\
-  \ on a PE record, including when PESTAT is empty or absent."
+  Version: "2"
+Description: "Raise an error when PEREASND is populated and PESTAT is empty, absent\
+  \ or not 'NOT DONE'."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -17,17 +17,19 @@ Requirements:
     - "PEREASND"
 Check:
   expression: >-
-    not empty(PEREASND) and PESTAT != "NOT DONE"
+    not empty(PEREASND) and (empty(PESTAT) or PESTAT != "NOT DONE")
 Outcome:
   Message: "PEREASND is populated but PESTAT is not 'NOT DONE'; PEREASND describes\
     \ why an examination was not performed and is used in conjunction with PESTAT\
     \ when its value is 'NOT DONE'."
-  Keep_Row_Findings:
-  - "PESTAT"
+  Message_Folded: "PESTAT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: PEREASND is populated but\
+    \ PESTAT is not 'NOT DONE'; PEREASND describes why an examination was not performed\
+    \ and is used in conjunction with PESTAT when its value is 'NOT DONE'."
 Source:
   Class: "Findings"
   Domain: "PE"
-  Variable: "PEREASND, PESTAT"
+  Variable: "PESTAT"
   Plain_Text: "Where PEREASND is populated, PESTAT must be \"NOT DONE\"."
   Severity: "Error"
   Rationale: "A reason for not examining on a record not marked not done explains\
@@ -42,7 +44,12 @@ Source:
     \ PESTAT, LB COREJ-SDTM-0724's form: the record is reported for a reason with\
     \ no not-done status, and PESTAT is not the SUBJECT (a SUBJECT is Type 1 only\
     \ by an owner override, D1-override). The Description says \"including when PESTAT\
-    \ is empty or absent\", as VS 0621 and LB 0724 do."
+    \ is empty or absent\", as VS 0621 and LB 0724 do. 2026-11-12, owner ruling Q127\
+    \ (a): one shape for this sentence in every domain — PESTAT is the SUBJECT under\
+    \ D1, read ungated in the folded form (Q356): empty(PESTAT) or PESTAT != \"NOT\
+    \ DONE\", so a record with an empty PESTAT and a populated PEREASND is reported,\
+    \ and an absent or never-populated PESTAT beside a populated PEREASND is one dataset-level\
+    \ finding (Message folded). The role reading above is superseded."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -52,7 +59,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0805"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
@@ -60,7 +67,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0805"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
@@ -68,5 +75,5 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0805"
-        Version: "1"
+        Version: "2"
       Version: "1.0"

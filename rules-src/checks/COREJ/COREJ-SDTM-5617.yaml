@@ -1,0 +1,67 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-5617"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when RDOMAIN in a SUPP-- dataset is an Associated Persons\
+  \ domain code (begins with AP)."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Requirements:
+  Variables:
+    All:
+    - "RDOMAIN:C"
+Check:
+  expression: >-
+    starts_with(upper(ds_name()), "SUPP") and RDOMAIN =~ /^AP/
+Outcome:
+  Message: "RDOMAIN names an Associated Persons domain in a SUPP-- dataset; supplemental\
+    \ qualifiers for AP data use the naming convention SQAP-- to distinguish them\
+    \ from the supplemental qualifiers for subject data."
+Source:
+  Domain: "ALL"
+  Variable: "RDOMAIN, dataset name"
+  Plain_Text: "A SUPP-- dataset holds no record whose RDOMAIN is an AP-- domain code:\
+    \ the supplemental qualifiers of AP data belong in an SQAP-- dataset."
+  Severity: "Error"
+  Rationale: "The SQAP prefix is what keeps AP supplemental qualifiers apart from\
+    \ subject ones (SUPPDM for the subject data, SQAPDM for the AP data); an AP record\
+    \ filed under the subject convention (SUPPAPDM) defeats it. A SUPP-- dataset is\
+    \ outside the scope of COREJ-SDTM-5615, so the breach is this entry's: any record\
+    \ whose RDOMAIN is an AP-- code. The dataset is recognised by its name (SUPP plus\
+    \ any suffix, every dataset that carries RDOMAIN): the SUPP-- scope token is SUPP\
+    \ plus a two-character code and does not reach SUPPAPDM (measured), and a pattern\
+    \ scope is not authorable here; RELREC, CO and the SQAP-- datasets, which also\
+    \ carry RDOMAIN, are not SUPP datasets. The sister of COREJ-SDTM-5615. Roles:\
+    \ RDOMAIN the SUBJECT (2-2, gated)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5617"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5617"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5617"
+        Version: "1"
+      Version: "1.0"

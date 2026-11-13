@@ -1,0 +1,41 @@
+#!RuleTest
+#test COREJ-SDTM-3412 expect=skipped domain=FA
+#note "COV S3 (L-SDTM) 2026-11-12: IG-example hand scenario of scenarios/igex-bases/FA-3.2-ex8.body (sha256 fec5b87a086e), S3/scripts/fa.py; pin derived from the Check and the IG before the run: SDTMIG 3.2 FA in this example: Requirements.Variables.All FADY not in the example; the rule is withheld (computed by S3/scripts/fa.py)"
+# SDTMIG 3.2 §6.4 (FA) FA Example 8 (p. 294:10-294:17) as printed: its own table, NOT stamped (COV S3, lane L-SDTM, 2026-11-12, Q119 (a), A6-R10). Hand scenarios <ID>-ig32ex8-FA.cdt.
+#   Every FA Exp column at 3.2 (FAORRES, FASTRESC, VISITNUM) is carried; one not printed is carried EMPTY (no synthetic value). ae.xpt carried with its printed columns (it prints no STUDYID).
+#library-ref standard=sdtmig version=3-2
+#runLevel Info
+dataset FA class="FINDINGS ABOUT" label="Findings About Events or Interventions"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col FASEQ type=Num
+col FATESTCD type=Char
+col FATEST type=Char
+col FAOBJ type=Char
+col FAORRES type=Char
+col VISITNUM type=Num
+col VISIT type=Char
+col FADTC type=Char
+col FASTRESC type=Char
+---
+XYZ | FA | XYZ-US-701-002 | 1 | SEV | Severity/Intensity | Nausea | MILD | 2 | VISIT 2 | 2006-02-02 | 
+XYZ | FA | XYZ-US-701-002 | 2 | SEV | Severity/Intensity | Nausea | MODERATE | 3 | VISIT 3 | 2006-02-09 | 
+XYZ | FA | XYZ-US-701-002 | 3 | SEV | Severity/Intensity | Nausea | MODERATE | 4 | VISIT 4 | 2006-02-16 | 
+XYZ | FA | XYZ-US-701-002 | 4 | SEV | Severity/Intensity | Nausea | MILD | 5 | VISIT 5 | 2006-02-23 | 
+XYZ | FA | XYZ-US-701-002 | 5 | SEV | Severity/Intensity | Diarrhea | MILD | 2 | VISIT 2 | 2006-02-02 | 
+XYZ | FA | XYZ-US-701-002 | 6 | SEV | Severity/Intensity | Diarrhea | MILD | 3 | VISIT 3 | 2006-02-09 | 
+---
+dataset AE class="EVENTS" label="Adverse Events"
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEDECOD type=Char
+col AESEV type=Char
+col AESTDTC type=Char
+col AEENDTC type=Char
+---
+AE | 123 | 1 | Morning queasiness | Nausea | MODERATE | 2006-02-01 | 2006-02-23
+AE | 123 | 2 | Watery stools | Diarrhea | MILD | 2006-02-01 | 2006-02-15
+---

@@ -3,9 +3,9 @@
 Core:
   Id: "COREJ-SDTM-0916"
   Status: "Published"
-  Version: "1"
-Description: "Raise an error when SUREASND is populated and SUSTAT is not 'NOT DONE'\
-  \ on the SU record, including when SUSTAT is empty or absent."
+  Version: "2"
+Description: "Raise an error when SUREASND is populated and SUSTAT is empty, absent\
+  \ or not 'NOT DONE'."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -17,15 +17,20 @@ Requirements:
     - "SUREASND"
 Check:
   expression: >-
-    not empty(SUREASND) and SUSTAT != "NOT DONE"
+    not empty(SUREASND) and (empty(SUSTAT) or SUSTAT != "NOT DONE")
 Outcome:
   Message: "SUREASND is populated but SUSTAT is not 'NOT DONE'; SUREASND describes\
     \ the reason substance use was not collected and is used in conjunction with SUSTAT\
     \ when the value of SUSTAT is 'NOT DONE'."
+  Message_Folded: "SUSTAT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: SUREASND is populated but\
+    \ SUSTAT is not 'NOT DONE'; SUREASND describes the reason substance use was not\
+    \ collected and is used in conjunction with SUSTAT when the value of SUSTAT is\
+    \ 'NOT DONE'."
 Source:
   Class: "Interventions"
   Domain: "SU"
-  Variable: "SUREASND, SUSTAT"
+  Variable: "SUSTAT"
   Plain_Text: "Where SUREASND is populated, SUSTAT must be \"NOT DONE\"."
   Severity: "Error"
   Rationale: "\"Used in conjunction with SUSTAT when value of SUSTAT is \"NOT DONE\"\
@@ -39,7 +44,13 @@ Source:
     \ 0805 reading); its leaf is !=, so nothing folds. Depends on Q127 (open): VS\
     \ 0621/0622 and CE 0243/0244 read the same sentence with --STAT as a gated SUBJECT\
     \ and a Sensitivity: Dataset sister; this entry applies the current precedent\
-    \ of the Interventions files (CM 0392), and moves with the ruling."
+    \ of the Interventions files (CM 0392), and moves with the ruling. 2026-11-12,\
+    \ owner ruling Q127 (a): one shape for this sentence in every domain — SUSTAT\
+    \ is the SUBJECT under D1, read ungated in the folded form (Q356): empty(SUSTAT)\
+    \ or SUSTAT != \"NOT DONE\", so a record with an empty SUSTAT and a populated\
+    \ SUREASND is reported, and an absent or never-populated SUSTAT beside a populated\
+    \ SUREASND is one dataset-level finding (Message folded). The role reading above\
+    \ is superseded."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -49,7 +60,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0916"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
@@ -57,7 +68,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0916"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
@@ -65,5 +76,5 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0916"
-        Version: "1"
+        Version: "2"
       Version: "1.0"

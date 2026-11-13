@@ -3,10 +3,10 @@
 Core:
   Id: "COREJ-SDTM-0717"
   Status: "Published"
-  Version: "1"
+  Version: "2"
 Description: "Raise a warning when LBORNRLO is populated and LBORRES is populated\
-  \ with a value that is not a number (optionally preceded by a less-than or greater-than\
-  \ sign)."
+  \ with a value that is not a number (optionally preceded by <, >, <= or >=, optionally\
+  \ with thousands separators)."
 Severity: "Warning"
 Executability: "Partially Executable"
 Scope:
@@ -20,8 +20,8 @@ Requirements:
     - "LBORRES:C"
 Check:
   expression: >-
-    not empty(LBORNRLO) and not empty(LBORRES) and LBORRES !~ /^(<|>|< |>
-    )?(-?((\\d+(\\.\\d+)?)|(\\.\\d+)))$/
+    not empty(LBORNRLO) and not empty(LBORRES) and LBORRES !~ /^((<=|>=|<|>)
+    ?)?(-?(((\\d{1,3}(,\\d{3})+)|\\d+)(\\.\\d+)?|(\\.\\d+)))$/
 Outcome:
   Message: "LBORNRLO is populated although LBORRES is not a continuous numeric result;\
     \ the lower reference range limit in original units should be populated only for\
@@ -50,7 +50,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0717"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
@@ -58,7 +58,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0717"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
@@ -66,5 +66,5 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0717"
-        Version: "1"
+        Version: "2"
       Version: "1.0"

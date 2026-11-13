@@ -3,11 +3,10 @@
 Core:
   Id: "COREJ-SDTM-1023"
   Status: "Published"
-  Version: "1"
-Description: "Raise a warning when PRDUR is populated on a record whose PRSTDTC and\
-  \ PRENDTC are both complete dates."
-Severity: "Warning"
-Executability: "Partially Executable - Possible Overreporting"
+  Version: "2"
+Description: "Raise an error when PRDUR is populated and the Define-XML declares the\
+  \ origin of PRDUR, at the variable or the value level, as Derived."
+Executability: "Partially Executable - Possible Underreporting"
 Scope:
   Domains:
     Include:
@@ -16,35 +15,38 @@ Requirements:
   Variables:
     All:
     - "PRDUR"
-    - "PRSTDTC"
-    - "PRENDTC"
 Check:
   expression: >-
-    not empty(PRDUR) and is_complete_date(PRSTDTC) and is_complete_date(PRENDTC)
+    upper(varname()) == "PRDUR" and not empty(value()) and (upper(var_origin_type("DEFINE")) ==
+    "DERIVED" or upper(vlm_origin_type(varname())) == "DERIVED")
 Outcome:
-  Message: "PRDUR is populated although PRSTDTC and PRENDTC are both complete; PRDUR\
-    \ is used only when the duration was collected on the CRF and not derived from\
-    \ the start and end date/times, which can be calculated from the two dates and\
-    \ need not be submitted."
+  Message: "PRDUR is populated although the Define-XML declares its origin (variable\
+    \ or value level) as Derived; PRDUR is used only if the duration was collected\
+    \ on the CRF and not derived from the start and end date/times."
 Source:
   Class: "Interventions"
   Domain: "PR"
-  Variable: "PRDUR, PRSTDTC, PRENDTC"
-  Plain_Text: "PRDUR should be populated only where the duration was collected on\
-    \ the CRF and not derived from PRSTDTC and PRENDTC."
-  Severity: "Warning"
-  Rationale: "Used only if is a restriction whose condition — what the CRF collected\
-    \ — is not in the data; the observable proxy is a populated PRDUR beside complete\
-    \ start and end dates (Inference). PR's Assumption 2 names \"timing (start, end\
-    \ or duration)\" as what creates a PR record, so a study may legitimately record\
-    \ the duration instead of the dates — which the proxy never reports. This is PR's\
-    \ one \"only if\" site (the Q24 census in this file's header); it is used only\
-    \ if, not can … only if, so the ruled shape does not apply. The candidate's proxy\
-    \ (not empty on both dates) is narrowed to complete dates: a duration beside two\
-    \ partial dates is not derivable from them. is_complete_date is kept rather than\
-    \ _part, as F3B's census left AE 0087, CM 0405, EC 0570 and EX 0490 (an INFO prompt\
-    \ read conservatively). The proxy is released at WARNING as a declared over-report\
-    \ (Q125)."
+  Variable: "PRDUR"
+  Plain_Text: "PRDUR is populated only where the duration was collected on the CRF\
+    \ and not derived from PRSTDTC and PRENDTC: a populated PRDUR whose Define-XML\
+    \ origin (of the variable, or of the value-level definition matching the record)\
+    \ is Derived breaks it."
+  Severity: "Error"
+  Rationale: "Used only if collected on the CRF and not derived is a restriction whose\
+    \ condition — collected or derived — is stated in the Define-XML origin of PRDUR,\
+    \ which is submitted and machine-readable (Q36 (i)); the engine reads it (var_origin_type(\"\
+    DEFINE\"), the COREJ-SEND-0633 precedent: the data show it only through the Define-XML\
+    \ origin), at the value level too (vlm_origin_type: a value list may carry the\
+    \ origin per value and none on the variable, Define-XML 2.1 §5.3.12.3). A populated\
+    \ PRDUR declared Derived is reported, one finding per populated record; a PRDUR\
+    \ column declared Derived but empty on every record is not (nothing is used).\
+    \ Any other origin, or none, is not judged; the rule skips without a Define-XML.\
+    \ This is the one \"only if\" site in its section (the Q24 census); it is used\
+    \ only if, not can … only if, so the ruled shape does not apply. Roles: PRDUR\
+    \ the SUBJECT and TRIGGER (2-2, gated); the Define-XML origin of PRDUR the condition.\
+    \ Written over the variable cursor (varname() = PRDUR, the CDISC-CG0002 shape):\
+    \ the value-level read evaluates per variable, so the cursor is pinned to PRDUR;\
+    \ one finding per populated record."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -54,7 +56,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-1023"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
@@ -62,7 +64,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-1023"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
@@ -70,5 +72,5 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-1023"
-        Version: "1"
+        Version: "2"
       Version: "1.0"

@@ -3,9 +3,9 @@
 Core:
   Id: "COREJ-SDTM-3119"
   Status: "Published"
-  Version: "1"
-Description: "Raise an error when MLREASND is populated and MLSTAT is not 'NOT DONE',\
-  \ including when MLSTAT is empty."
+  Version: "2"
+Description: "Raise an error when MLREASND is populated and MLSTAT is empty, absent\
+  \ or not 'NOT DONE'."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -15,17 +15,20 @@ Requirements:
   Variables:
     All:
     - "MLREASND"
-    - "MLSTAT:C"
 Check:
   expression: >-
-    not empty(MLREASND) and MLSTAT != "NOT DONE"
+    not empty(MLREASND) and (empty(MLSTAT) or MLSTAT != "NOT DONE")
 Outcome:
   Message: "MLREASND is populated but MLSTAT is not 'NOT DONE'; MLREASND is used in\
     \ conjunction with MLSTAT when its value is 'NOT DONE'."
+  Message_Folded: "MLSTAT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: MLREASND is populated but\
+    \ MLSTAT is not 'NOT DONE'; MLREASND is used in conjunction with MLSTAT when its\
+    \ value is 'NOT DONE'."
 Source:
   Class: "Interventions"
   Domain: "ML"
-  Variable: "MLSTAT, MLREASND"
+  Variable: "MLSTAT"
   Plain_Text: "Where MLREASND is populated, MLSTAT is \"NOT DONE\"."
   Severity: "Error"
   Rationale: "The per-domain shape of VS COREJ-SDTM-0621 (GI-D7; no general entry\
@@ -34,7 +37,13 @@ Source:
     \ converse (NOT DONE requires a reason) is not stated. Roles: MLREASND a TRIGGER,\
     \ gated; MLSTAT the SUBJECT, whose leaf != \"NOT DONE\" is not a fold trigger,\
     \ so it is gated here and its absence beside a populated MLREASND is reported\
-    \ once per dataset by the guarded sister COREJ-SDTM-3120 (R-4.11b (e))."
+    \ once per dataset by the guarded sister COREJ-SDTM-3120 (R-4.11b (e)). 2026-11-12,\
+    \ owner ruling Q127 (a): one shape for this sentence in every domain — MLSTAT\
+    \ is the SUBJECT under D1, read ungated in the folded form (Q356): empty(MLSTAT)\
+    \ or MLSTAT != \"NOT DONE\", so a record with an empty MLSTAT and a populated\
+    \ MLREASND is reported, and an absent or never-populated MLSTAT beside a populated\
+    \ MLREASND is one dataset-level finding (Message folded). The role reading above\
+    \ is superseded, and the dataset sister COREJ-SDTM-3120 is withdrawn."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -44,7 +53,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-3119"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
@@ -52,5 +61,5 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-3119"
-        Version: "1"
+        Version: "2"
       Version: "1.0"

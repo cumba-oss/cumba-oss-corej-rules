@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-1405 expect=violation domain=TS
+# S31-3 2026-11-12 (meta PLAN-corej-coverage-four-families): SDTMIG 3.1.3 leg of COREJ-SDTM-1405-gap_at_tsval2-v32-TS.cdt; pin = the source's pin, derived before any run: the 3.1.3 Check is the source Check and the SDTMIG 3.1.3 Ground item quotes the same sentence
+#note "Rule round 2026-11-01 close fold (BACKLOG L1, TSVALn series): TSVAL and TSVAL1 populated, TSVAL2 empty, TSVAL3 populated - a populated TSVALn (n >= 2) after an empty TSVAL(n-1) is reported here, the arm COREJ-SEND-3938 adds on the SEND side. The series counts TSVAL itself, so with a TSVAL column this rule also reports a populated TSVAL1 after an empty TSVAL; COREJ-SDTM-1404 speaks only where the TSVAL column is absent (round close fold 2)."
+#library-ref standard=sdtmig version=3-1-3
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset TS label="Trial Summary"
+col STUDYID type=Char
+col DOMAIN type=Char
+col TSSEQ type=Num
+col TSPARMCD type=Char
+col TSPARM type=Char
+col TSVAL type=Char
+col TSVAL1 type=Char
+col TSVAL2 type=Char
+col TSVAL3 type=Char
+---
+XYZ | TS | 1 | OBJPRIM | Trial Primary Objective | first part | second part |  | fourth part
+XYZ | TS | 1 | TITLE | Trial Title | A Study |  |  |
+---

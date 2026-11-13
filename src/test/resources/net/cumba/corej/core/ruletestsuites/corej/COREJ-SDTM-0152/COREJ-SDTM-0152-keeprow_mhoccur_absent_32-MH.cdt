@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-0152 expect=violation domain=MH
+#note "U6-RES 2026-11-12: SDTMIG 3.2 MH without MHOCCUR (Perm): MHSTAT NOT DONE on row 1 explains its reason, rows 2 and 4 have a reason and an empty MHSTAT -> one finding on each (MHOCCUR in Keep row findings: its absence never folds, so two rows give two findings, not one folded; RV-U6RES-confirm L2); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-2
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=4
+dataset MH
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col MHSEQ type=Num
+col MHTERM type=Char
+col MHSTAT type=Char
+col MHREASND type=Char
+---
+S1 | MH | S1-001 | 1 | ASTHMA | NOT DONE | REFUSED
+S1 | MH | S1-001 | 2 | GOUT |  | NOT ASKED
+S1 | MH | S1-001 | 3 | COPD |  | 
+S1 | MH | S1-001 | 4 | ECZEMA |  | UNKNOWN
+---

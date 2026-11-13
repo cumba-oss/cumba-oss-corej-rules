@@ -1,0 +1,58 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-5610"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when two APDM records carry the same APID."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "APDM"
+Requirements:
+  Variables:
+    All:
+    - "APID"
+Check:
+  expression: >-
+    not empty(APID) and not is_unique_set([APID])
+Outcome:
+  Message: "APID occurs on more than one APDM record; APDM holds one record per associated\
+    \ person."
+Source:
+  Domain: "APDM"
+  Variable: "APID"
+  Plain_Text: "In APDM, each APID occurs on one record."
+  Severity: "Error"
+  Rationale: "The APDM structure is one record per associated person, and APID identifies\
+    \ the person (or group, or pool). APDM assumption 2 (p. 12:8–10) limits whether\
+    \ a pool gets a record, not how many. A record without APID is COREJ-SDTM-5601's.\
+    \ Roles: APID the SUBJECT and KEY (2-2, gated)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5610"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5610"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5610"
+        Version: "1"
+      Version: "1.0"

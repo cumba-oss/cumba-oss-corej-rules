@@ -3,11 +3,10 @@
 Core:
   Id: "COREJ-SDTM-1100"
   Status: "Published"
-  Version: "1"
-Description: "Raise a warning when AGDUR is populated on a record whose AGSTDTC and\
-  \ AGENDTC are both complete dates."
-Severity: "Warning"
-Executability: "Partially Executable - Possible Overreporting"
+  Version: "2"
+Description: "Raise an error when AGDUR is populated and the Define-XML declares the\
+  \ origin of AGDUR, at the variable or the value level, as Derived."
+Executability: "Partially Executable - Possible Underreporting"
 Scope:
   Domains:
     Include:
@@ -16,30 +15,38 @@ Requirements:
   Variables:
     All:
     - "AGDUR"
-    - "AGSTDTC"
-    - "AGENDTC"
 Check:
   expression: >-
-    not empty(AGDUR) and is_complete_date(AGSTDTC) and is_complete_date(AGENDTC)
+    upper(varname()) == "AGDUR" and not empty(value()) and (upper(var_origin_type("DEFINE")) ==
+    "DERIVED" or upper(vlm_origin_type(varname())) == "DERIVED")
 Outcome:
-  Message: "AGDUR is populated although AGSTDTC and AGENDTC are both complete; AGDUR\
-    \ is used only when the duration was collected on the CRF and not derived from\
-    \ the start and end date/times, which can be calculated from the two dates and\
-    \ need not be submitted."
+  Message: "AGDUR is populated although the Define-XML declares its origin (variable\
+    \ or value level) as Derived; AGDUR is used only if the duration was collected\
+    \ on the CRF and not derived from the start and end date/times."
 Source:
   Class: "Interventions"
   Domain: "AG"
-  Variable: "AGDUR, AGSTDTC, AGENDTC"
-  Plain_Text: "AGDUR should be populated only where the duration was collected on\
-    \ the CRF and not derived from AGSTDTC and AGENDTC."
-  Severity: "Warning"
-  Rationale: "Used only if is a restriction whose condition — what the CRF collected\
-    \ — is not in the data; the observable proxy is a populated AGDUR beside complete\
-    \ start and end dates (Inference). This is AG's one \"only if\" site (the Q24\
-    \ census in this file's header); it is used only if, not can … only if, so the\
-    \ ruled shape does not apply. The candidate's proxy (not empty on both dates)\
-    \ is narrowed to complete dates: a duration beside two partial dates is not derivable\
-    \ from them. The proxy is released at WARNING as a declared over-report (Q125)."
+  Variable: "AGDUR"
+  Plain_Text: "AGDUR is populated only where the duration was collected on the CRF\
+    \ and not derived from AGSTDTC and AGENDTC: a populated AGDUR whose Define-XML\
+    \ origin (of the variable, or of the value-level definition matching the record)\
+    \ is Derived breaks it."
+  Severity: "Error"
+  Rationale: "Used only if collected on the CRF and not derived is a restriction whose\
+    \ condition — collected or derived — is stated in the Define-XML origin of AGDUR,\
+    \ which is submitted and machine-readable (Q36 (i)); the engine reads it (var_origin_type(\"\
+    DEFINE\"), the COREJ-SEND-0633 precedent: the data show it only through the Define-XML\
+    \ origin), at the value level too (vlm_origin_type: a value list may carry the\
+    \ origin per value and none on the variable, Define-XML 2.1 §5.3.12.3). A populated\
+    \ AGDUR declared Derived is reported, one finding per populated record; a AGDUR\
+    \ column declared Derived but empty on every record is not (nothing is used).\
+    \ Any other origin, or none, is not judged; the rule skips without a Define-XML.\
+    \ This is the one \"only if\" site in its section (the Q24 census); it is used\
+    \ only if, not can … only if, so the ruled shape does not apply. Roles: AGDUR\
+    \ the SUBJECT and TRIGGER (2-2, gated); the Define-XML origin of AGDUR the condition.\
+    \ Written over the variable cursor (varname() = AGDUR, the CDISC-CG0002 shape):\
+    \ the value-level read evaluates per variable, so the cursor is pinned to AGDUR;\
+    \ one finding per populated record."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -49,7 +56,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-1100"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
@@ -57,5 +64,5 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-1100"
-        Version: "1"
+        Version: "2"
       Version: "1.0"

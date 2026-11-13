@@ -1,0 +1,56 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-5605"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the APRELSUB dataset does not contain STUDYID, APID\
+  \ or SREL."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "APRELSUB"
+Check:
+  expression: >-
+    not var_exists("STUDYID") or not var_exists("APID") or not var_exists("SREL")
+Outcome:
+  Message: "APRELSUB lacks a Required variable of its specification table (STUDYID,\
+    \ APID, SREL); Required variables must always be included in the dataset."
+Source:
+  Domain: "APRELSUB"
+  Variable: "STUDYID, APID, SREL"
+  Plain_Text: "The APRELSUB dataset carries the Required columns STUDYID, APID and\
+    \ SREL of its specification table."
+  Severity: "Error"
+  Rationale: "The APRELSUB table (§4.1.1) gives STUDYID, APID and SREL Core Req; the\
+    \ SDTMIG Core rule, applied to AP data, makes them columns of the dataset. A presence\
+    \ assertion, never gated; one finding per dataset. Roles: the dataset's column\
+    \ list the SUBJECT."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5605"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5605"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5605"
+        Version: "1"
+      Version: "1.0"

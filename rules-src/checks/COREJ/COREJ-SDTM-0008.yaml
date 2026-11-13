@@ -3,13 +3,14 @@
 Core:
   Id: "COREJ-SDTM-0008"
   Status: "Published"
-  Version: "1"
+  Version: "2"
 Description: "Raise an error when an EG record carries a numeric standardized result\
   \ (EGSTRESN) and more than one EG record for the subject (USUBJID) has the same\
   \ combination of EGTESTCD, EGREFID, EGBEATNO, EGREPNUM, EGTPTNUM, EGTPT, VISITNUM,\
-  \ EGEVAL and EGEVALID, a variable absent from the dataset being left out of the\
-  \ combination and an empty value matching only an empty value of the same kind (a\
-  \ missing value another missing value, an empty string another empty string)."
+  \ EGEVAL, EGEVALID, EGLEAD, EGMETHOD and EGPOS, a variable absent from the dataset\
+  \ being left out of the combination and an empty value matching only an empty value\
+  \ of the same kind (a missing value another missing value, an empty string another\
+  \ empty string)."
 Executability: "Partially Executable - Possible Underreporting"
 Scope:
   Domains:
@@ -24,18 +25,20 @@ Requirements:
 Check:
   expression: >-
     not empty(EGSTRESN) and not is_unique_set([USUBJID, EGTESTCD, EGREFID, EGBEATNO, EGREPNUM,
-    EGTPTNUM, EGTPT, VISITNUM, EGEVAL, EGEVALID])
+    EGTPTNUM, EGTPT, VISITNUM, EGEVAL, EGEVALID, EGLEAD, EGMETHOD, EGPOS])
 Outcome:
   Message: "More than one EG record for this subject has the same EGTESTCD, EGREFID,\
-    \ EGBEATNO, EGREPNUM, EGTPTNUM, EGTPT, VISITNUM, EGEVAL and EGEVALID, and this\
-    \ record carries a numeric result in EGSTRESN; each measurement should occur only\
-    \ once per subject, test, ECG, beat, replicate, time point, visit and evaluator."
+    \ EGBEATNO, EGREPNUM, EGTPTNUM, EGTPT, VISITNUM, EGEVAL, EGEVALID, EGLEAD, EGMETHOD\
+    \ and EGPOS, and this record carries a numeric result in EGSTRESN; each measurement\
+    \ should occur only once per subject, test, ECG, beat, replicate, time point,\
+    \ visit, evaluator, lead, method and position."
 Source:
   Class: "Findings"
   Domain: "EG"
   Variable: "USUBJID, EGTESTCD, EGSTRESN"
   Plain_Text: "Two EG records for one subject that carry a numeric result must not\
-    \ agree on test, ECG reference, beat, replicate, time point, visit and evaluator."
+    \ agree on test, ECG reference, beat, replicate, time point, visit, evaluator,\
+    \ lead, method and position."
   Severity: "Error"
   Rationale: "EG's structure statement names the granularity; without this the dataset\
     \ can carry silent duplicates that every downstream aggregate double-counts. The\
@@ -54,7 +57,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0008"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
@@ -62,7 +65,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0008"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
@@ -70,5 +73,5 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0008"
-        Version: "1"
+        Version: "2"
       Version: "1.0"

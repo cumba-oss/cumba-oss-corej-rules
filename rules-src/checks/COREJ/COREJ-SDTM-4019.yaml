@@ -1,0 +1,49 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-4019"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when TSVAL is empty and TSVALCD, TSVCDREF or TSVCDVER\
+  \ is populated on the TS record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TS"
+Requirements:
+  Variables:
+    All:
+    - "TSVAL"
+Check:
+  expression: >-
+    empty(TSVAL) and (not empty(TSVALCD) or not empty(TSVCDREF) or not empty(TSVCDVER))
+Outcome:
+  Message: "TSVAL is empty but a code (TSVALCD) or a code system (TSVCDREF, TSVCDVER)\
+    \ is given; when TSVAL is empty, TSVALCD is also empty and no code system is specified."
+  Message_Folded: "TSVAL not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: TSVAL is empty but a code (TSVALCD)\
+    \ or a code system (TSVCDREF, TSVCDVER) is given; when TSVAL is empty, TSVALCD\
+    \ is also empty and no code system is specified."
+Source:
+  Class: "Trial Design"
+  Domain: "TS"
+  Variable: "TSVALCD, TSVCDREF, TSVCDVER"
+  Plain_Text: "Where TSVAL is empty, TSVALCD, TSVCDREF and TSVCDVER are empty."
+  Severity: "Error"
+  Rationale: "A code and its terminology describe the value in TSVAL; with no value\
+    \ there is nothing to code, and the record carries a TSVALNF code instead (COREJ-SDTM-1402).\
+    \ The sentence is general, though printed beside an example. Roles: TSVAL the\
+    \ TRIGGER, gated (2-2); TSVALCD, TSVCDREF, TSVCDVER SUBJECTS read by positive\
+    \ leaves (an absent column reads as empty, its arm false, 2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4019"
+        Version: "1"
+      Version: "1.0"

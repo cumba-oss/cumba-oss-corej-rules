@@ -1,0 +1,58 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-5606"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an Associated Persons dataset or APRELSUB does not\
+  \ contain RSUBJID."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AP--"
+    - "APRELSUB"
+Check:
+  expression: >-
+    not var_exists("RSUBJID")
+Outcome:
+  Message: "The Associated Persons dataset lacks RSUBJID, an Expected variable of\
+    \ the AP variable table; a column for an expected variable must still be included\
+    \ in the dataset when the study does not include the data item."
+Source:
+  Domain: "AP--, APRELSUB"
+  Variable: "RSUBJID"
+  Plain_Text: "Every AP-- dataset and APRELSUB carry the Expected column RSUBJID,\
+    \ populated or not."
+  Severity: "Error"
+  Rationale: "RSUBJID is Core Exp in the AP variable table and in APRELSUB; the SDTMIG\
+    \ Core rule, applied to AP data, keeps an Expected column in the dataset even\
+    \ when it is empty (an AP related only to the study leaves it empty, p. 7:9–10).\
+    \ The shape of COREJ-SDTM-0755. Roles: the dataset's column list the SUBJECT."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5606"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5606"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5606"
+        Version: "1"
+      Version: "1.0"

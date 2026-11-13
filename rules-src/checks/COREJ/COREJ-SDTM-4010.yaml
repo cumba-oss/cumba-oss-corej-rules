@@ -1,0 +1,64 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-4010"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when TA records with the same ARMCD carry different ARM\
+  \ values, or records with the same ARM carry different ARMCD values."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TA"
+Requirements:
+  Variables:
+    All:
+    - "ARMCD"
+    - "ARM"
+Check:
+  expression: >-
+    is_inconsistent_across_dataset(ARM, keys=[ARMCD]) or is_inconsistent_across_dataset(ARMCD,
+    keys=[ARM])
+Outcome:
+  Message: "ARMCD and ARM are not paired one to one in TA; ARM is the name of the\
+    \ arm ARMCD codes (its synonym qualifier), so one arm has one code and one name."
+Source:
+  Class: "Trial Design"
+  Domain: "TA"
+  Variable: "ARM, ARMCD"
+  Plain_Text: "Within TA, records with the same ARMCD carry the same ARM, and records\
+    \ with the same ARM carry the same ARMCD."
+  Severity: "Error"
+  Rationale: "ARMCD is TA's topic and ARM its synonym qualifier — another name for\
+    \ the same arm — so a code with two names or a name with two codes describes two\
+    \ arms as one. The pairing inside SE, TA and TE for elements is COREJ-SDTM-2000.\
+    \ The minority records of a disagreeing group are reported. Roles: ARMCD, ARM\
+    \ the SUBJECTS and KEYs of each other, gated (Req, 2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4010"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4010"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4010"
+        Version: "1"
+      Version: "1.0"

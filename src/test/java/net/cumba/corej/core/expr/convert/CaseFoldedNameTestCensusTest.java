@@ -180,7 +180,9 @@ class CaseFoldedNameTestCensusTest
     // 2202, 4511 and 4027 (prefix(upper(varname()), 2)); re-derived from the run.
     // 191 -> 192 (meta PLAN-corej-engine-pack-l-gaps P10b, PACK M D1, 2026-11-08): the name test of
     // COREJ-CDASH-6175 (upper(varname()) =~ /DAT$/, as COREJ-CDASH-4218); re-derived from the run.
-    private static final int EXPECTED_FOLDED_RULES = 192; // 121 -> 148, COREJ landing 2026-10-26:
+    // 192 -> 196 (meta PLAN-corej-coverage-four-families U8, unit SDTM, 2026-11-13): the name tests
+    // of the unit's new and widened COREJ-SDTM rules, each folded; re-derived from the run.
+    private static final int EXPECTED_FOLDED_RULES = 196; // 121 -> 148, COREJ landing 2026-10-26:
                                                           // +27, all COREJ rules (121 holds
                                                           // without COREJ, gate at cf1f77c8)
 
@@ -234,7 +236,10 @@ class CaseFoldedNameTestCensusTest
     // sites of the seven rules above (folded literals 317 + 423 = 740); re-derived from the run.
     // 317 -> 318 (meta PLAN-corej-engine-pack-l-gaps P10b, PACK M D1, 2026-11-08): the one site of
     // COREJ-CDASH-6175 (folded literals 318 + 424 = 742); re-derived from the run.
-    private static final int EXPECTED_FOLDED_SITES = 318; // 221 -> 267, COREJ landing 2026-10-26:
+    // 318 -> 323 (meta PLAN-corej-coverage-four-families U8, unit SDTM, 2026-11-13): the folded
+    // name-test sites of the unit's new and widened rules (folded literals 323 + 445 = 768);
+    // re-derived from the run.
+    private static final int EXPECTED_FOLDED_SITES = 323; // 221 -> 267, COREJ landing 2026-10-26:
                                                           // +46 sites, all in COREJ rules
 
     // 2026-10-16 (PLAN-ct-class-exemption-data-rules C9): +4 rules — FDA/PMDA-CT2001 / -CT2002
@@ -301,7 +306,9 @@ class CaseFoldedNameTestCensusTest
     // Model roots) and 4027 (against the domain field list); re-derived from the run.
     // 279 -> 280 (meta PLAN-corej-engine-pack-l-gaps P10, PACK M D1, 2026-11-08): PMDA-CT2003-A's
     // upper(varname()) == "PARAMCD" reporting leg; re-derived from the run.
-    private static final int EXPECTED_FOLDED_MEMBERSHIP_RULES = 280; // 64 -> 184, COREJ landing
+    // 280 -> 298 (meta PLAN-corej-coverage-four-families U8, unit SDTM, 2026-11-13): the folded
+    // memberships of the unit's new and widened COREJ-SDTM rules; re-derived from the run.
+    private static final int EXPECTED_FOLDED_MEMBERSHIP_RULES = 298; // 64 -> 184, COREJ landing
                                                                      // 2026-10-25 (COREJ folds;
                                                                      // every literal in the fold's
                                                                      // case)
@@ -352,7 +359,10 @@ class CaseFoldedNameTestCensusTest
     // sites of the three rules above (folded literals 317 + 423 = 740); re-derived from the run.
     // 423 -> 424 (meta PLAN-corej-engine-pack-l-gaps P10, PACK M D1, 2026-11-08): the one site of
     // PMDA-CT2003-A (folded literals 317 + 424 = 741); re-derived from the run.
-    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 424; // 160 -> 296, COREJ landing
+    // 424 -> 445 (meta PLAN-corej-coverage-four-families U8, unit SDTM, 2026-11-13): the folded
+    // membership sites of the unit's new and widened rules (folded literals 323 + 445 = 768);
+    // re-derived from the run.
+    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 445; // 160 -> 296, COREJ landing
                                                                      // 2026-10-25 (COREJ folds;
                                                                      // every literal in the fold's
                                                                      // case)

@@ -3,11 +3,10 @@
 Core:
   Id: "COREJ-SDTM-0087"
   Status: "Published"
-  Version: "1"
-Description: "Raise a warning when AEDUR is populated on a record whose AESTDTC and\
-  \ AEENDTC are both complete dates."
-Severity: "Warning"
-Executability: "Partially Executable - Possible Overreporting"
+  Version: "2"
+Description: "Raise an error when AEDUR is populated and the Define-XML declares the\
+  \ origin of AEDUR, at the variable or the value level, as Derived."
+Executability: "Partially Executable - Possible Underreporting"
 Scope:
   Domains:
     Include:
@@ -16,28 +15,38 @@ Requirements:
   Variables:
     All:
     - "AEDUR"
-    - "AESTDTC"
-    - "AEENDTC"
 Check:
   expression: >-
-    not empty(AEDUR) and is_complete_date(AESTDTC) and is_complete_date(AEENDTC)
+    upper(varname()) == "AEDUR" and not empty(value()) and (upper(var_origin_type("DEFINE")) ==
+    "DERIVED" or upper(vlm_origin_type(varname())) == "DERIVED")
 Outcome:
-  Message: "AEDUR is populated although AESTDTC and AEENDTC are both complete; AEDUR\
-    \ is used only when the duration was collected on the CRF and not derived from\
-    \ the start and end date/times, which can be calculated from the two dates and\
-    \ need not be submitted."
+  Message: "AEDUR is populated although the Define-XML declares its origin (variable\
+    \ or value level) as Derived; AEDUR is used only if the duration was collected\
+    \ on the CRF and not derived from the start and end date/times."
 Source:
   Class: "Events"
   Domain: "AE"
-  Variable: "AEDUR, AESTDTC, AEENDTC"
-  Plain_Text: "AEDUR should be populated only where the duration was collected on\
-    \ the CRF and not derived from AESTDTC and AEENDTC."
-  Severity: "Warning"
-  Rationale: "Used only if is a restriction whose condition — what the CRF collected\
-    \ — is not in the data; the observable proxy is a populated AEDUR beside complete\
-    \ start and end dates (Inference). This is the one \"only if\" site in §6.2.1\
-    \ (the Q24 census); it is used only if, not can … only if, so the ruled shape\
-    \ does not apply. The proxy is released at WARNING as a declared over-report (Q125)."
+  Variable: "AEDUR"
+  Plain_Text: "AEDUR is populated only where the duration was collected on the CRF\
+    \ and not derived from AESTDTC and AEENDTC: a populated AEDUR whose Define-XML\
+    \ origin (of the variable, or of the value-level definition matching the record)\
+    \ is Derived breaks it."
+  Severity: "Error"
+  Rationale: "Used only if collected on the CRF and not derived is a restriction whose\
+    \ condition — collected or derived — is stated in the Define-XML origin of AEDUR,\
+    \ which is submitted and machine-readable (Q36 (i)); the engine reads it (var_origin_type(\"\
+    DEFINE\"), the COREJ-SEND-0633 precedent: the data show it only through the Define-XML\
+    \ origin), at the value level too (vlm_origin_type: a value list may carry the\
+    \ origin per value and none on the variable, Define-XML 2.1 §5.3.12.3). A populated\
+    \ AEDUR declared Derived is reported, one finding per populated record; a AEDUR\
+    \ column declared Derived but empty on every record is not (nothing is used).\
+    \ Any other origin, or none, is not judged; the rule skips without a Define-XML.\
+    \ This is the one \"only if\" site in its section (the Q24 census); it is used\
+    \ only if, not can … only if, so the ruled shape does not apply. Roles: AEDUR\
+    \ the SUBJECT and TRIGGER (2-2, gated); the Define-XML origin of AEDUR the condition.\
+    \ Written over the variable cursor (varname() = AEDUR, the CDISC-CG0002 shape):\
+    \ the value-level read evaluates per variable, so the cursor is pinned to AEDUR;\
+    \ one finding per populated record."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -47,7 +56,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0087"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
@@ -55,7 +64,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0087"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
@@ -63,5 +72,5 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0087"
-        Version: "1"
+        Version: "2"
       Version: "1.0"

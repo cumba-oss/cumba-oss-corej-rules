@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-1100 expect=noViolation domain=AG
+#note "RS-K9F1 2026-11-12: the Define-XML declares AGDUR Collected: complete start and end dates beside a collected duration are not reported (the Rule version 1 proxy reported both rows - fails under the pre-fix rule) (SDTMIG 3.4 leg); pin derived from the Check before the run"
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 0
+#define-xml k9f1-collected.xml
+dataset AG
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AGSEQ type=Num
+col AGTRT type=Char
+col AGSTDTC type=Char
+col AGENDTC type=Char
+col AGDUR type=Char
+---
+S1 | AG | S1-001 | 1 | TERM 1 | 2005-10-12 | 2005-10-13 | P1D
+S1 | AG | S1-001 | 2 | TERM 2 | 2005-10-14 | 2005-10-15 | P1D
+---

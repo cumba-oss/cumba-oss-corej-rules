@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-2862 expect=noViolation domain=RE
+#note "FIX-SDTM 2026-11-12 (twin of RS-Q132, owner ruling Q132): REORREF beside a continuous REORRES written <=0.01, >=200, <4,000 and 4,000 — continuous under the widened pattern: silent; Rule version 1 reports all 4 rows (fails under the pre-fix rule); pin derived from the Check before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-3
+#expectViolationCount 0
+dataset RE class="FINDINGS" label="Respiratory System Findings"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RESEQ type=Num
+col RETESTCD type=Char
+col RETEST type=Char
+col REORRES type=Char
+col REORREF type=Char
+---
+S1 | RE | S1-01 | 1 | FEV1 | Forced Expiratory Volume in 1 Second | <=0.01 | 3.1
+S1 | RE | S1-01 | 2 | FEV1 | Forced Expiratory Volume in 1 Second | >=200 | 3.1
+S1 | RE | S1-01 | 3 | FEV1 | Forced Expiratory Volume in 1 Second | <4,000 | 3.1
+S1 | RE | S1-01 | 4 | FEV1 | Forced Expiratory Volume in 1 Second | 4,000 | 3.1
+---

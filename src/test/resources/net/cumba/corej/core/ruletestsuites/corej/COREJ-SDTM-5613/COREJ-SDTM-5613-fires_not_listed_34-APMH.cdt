@@ -1,0 +1,31 @@
+#!RuleTest
+#test COREJ-SDTM-5613 expect=violation domain=APMH
+#note "SAP 2026-11-12: APRELSUB exists but holds no AP04 (SDTMIG 3.4 leg; SDTMIG-AP 1.0); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=4
+dataset APMH label="Associated Persons Medical History"
+col STUDYID type=Char
+col DOMAIN type=Char
+col APID type=Char
+col MHSEQ type=Num
+col RSUBJID type=Char
+col SREL type=Char
+col MHTERM type=Char
+---
+S1 | APMH | AP01 | 1 | S1-001 | MOTHER | ASTHMA
+S1 | APMH | AP01 | 2 | S1-001 | MOTHER | DIABETES
+S1 | APMH | AP02 | 1 | S1-002 | FATHER | ASTHMA
+S1 | APMH | AP04 | 1 | MULTIPLE | MULTIPLE | ASTHMA
+---
+dataset APRELSUB label="Associated Persons Related to Subjects"
+col STUDYID type=Char
+col APID type=Char
+col RSUBJID type=Char
+col SREL type=Char
+---
+S1 | AP01 | S1-001 | MOTHER
+S1 | AP03 | S1-003 | AUNT, BIOLOGICAL PATERNAL
+S1 | AP03 | S1-003 | CAREGIVER
+---

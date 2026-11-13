@@ -3,9 +3,9 @@
 Core:
   Id: "COREJ-SDTM-3108"
   Status: "Published"
-  Version: "1"
-Description: "Raise an error when DAREASND is populated and DASTAT is not 'NOT DONE',\
-  \ including when DASTAT is empty."
+  Version: "2"
+Description: "Raise an error when DAREASND is populated and DASTAT is empty, absent\
+  \ or not 'NOT DONE'."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -15,17 +15,20 @@ Requirements:
   Variables:
     All:
     - "DAREASND"
-    - "DASTAT:C"
 Check:
   expression: >-
-    not empty(DAREASND) and DASTAT != "NOT DONE"
+    not empty(DAREASND) and (empty(DASTAT) or DASTAT != "NOT DONE")
 Outcome:
   Message: "DAREASND is populated but DASTAT is not 'NOT DONE'; DAREASND is used in\
     \ conjunction with DASTAT when its value is 'NOT DONE'."
+  Message_Folded: "DASTAT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: DAREASND is populated but\
+    \ DASTAT is not 'NOT DONE'; DAREASND is used in conjunction with DASTAT when its\
+    \ value is 'NOT DONE'."
 Source:
   Class: "Findings"
   Domain: "DA"
-  Variable: "DASTAT, DAREASND"
+  Variable: "DASTAT"
   Plain_Text: "Where DAREASND is populated, DASTAT is \"NOT DONE\"."
   Severity: "Error"
   Rationale: "The per-domain shape of VS COREJ-SDTM-0621 (GI-D7; no general entry\
@@ -34,7 +37,13 @@ Source:
     \ converse (NOT DONE requires a reason) is not stated. Roles: DAREASND a TRIGGER,\
     \ gated; DASTAT the SUBJECT, whose leaf != \"NOT DONE\" is not a fold trigger,\
     \ so it is gated here and its absence beside a populated DAREASND is reported\
-    \ once per dataset by the guarded sister COREJ-SDTM-3109 (R-4.11b (e))."
+    \ once per dataset by the guarded sister COREJ-SDTM-3109 (R-4.11b (e)). 2026-11-12,\
+    \ owner ruling Q127 (a): one shape for this sentence in every domain — DASTAT\
+    \ is the SUBJECT under D1, read ungated in the folded form (Q356): empty(DASTAT)\
+    \ or DASTAT != \"NOT DONE\", so a record with an empty DASTAT and a populated\
+    \ DAREASND is reported, and an absent or never-populated DASTAT beside a populated\
+    \ DAREASND is one dataset-level finding (Message folded). The role reading above\
+    \ is superseded, and the dataset sister COREJ-SDTM-3109 is withdrawn."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -44,7 +53,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-3108"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
@@ -52,7 +61,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-3108"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
@@ -60,5 +69,5 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-3108"
-        Version: "1"
+        Version: "2"
       Version: "1.0"

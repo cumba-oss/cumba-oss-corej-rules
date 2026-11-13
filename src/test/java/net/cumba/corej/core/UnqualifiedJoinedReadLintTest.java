@@ -209,7 +209,10 @@ class UnqualifiedJoinedReadLintTest
     // joined (rule, package) pairs of the unit's new COREJ-SEND-40xx SENDIG-DART / GENETOX rules,
     // each reading no bare joined column (the violation list stayed empty); re-derived from the
     // run.
-    private static final Map<String, Integer> EXPECTED_REACH = Map.of("ADaM", 251, "SDTM", 771,
+    // SDTM 771 -> 778 (meta PLAN-corej-coverage-four-families U8, unit SDTM, 2026-11-13): the
+    // joined (rule, package) pairs of the unit's new and widened COREJ-SDTM rules, each reading no
+    // bare joined column (the violation list stayed empty); re-derived from the run.
+    private static final Map<String, Integer> EXPECTED_REACH = Map.of("ADaM", 251, "SDTM", 778,
             "SEND", 355);
 
     // SEND 6 -> 9 -> 6 on 2026-09-30 (PLAN-rprfdy-offset-tp-join). Phase 4 gave CDISC-SEND-0401/

@@ -1,0 +1,64 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-4005"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when RELTYPE is populated and USUBJID or IDVARVAL is\
+  \ populated on the RELREC record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RELREC"
+Requirements:
+  Variables:
+    All:
+    - "RELTYPE"
+Check:
+  expression: >-
+    not empty(RELTYPE) and (not empty(USUBJID) or not empty(IDVARVAL))
+Outcome:
+  Message: "RELTYPE is populated on a RELREC record that also carries USUBJID or IDVARVAL;\
+    \ RELTYPE is used only for a relationship between datasets, which names no subject\
+    \ and no key value."
+Source:
+  Class: "Relationship"
+  Domain: "RELREC"
+  Variable: "RELTYPE, USUBJID, IDVARVAL"
+  Plain_Text: "A RELREC record with RELTYPE populated relates datasets, so its USUBJID\
+    \ and IDVARVAL are empty."
+  Severity: "Error"
+  Rationale: "RELTYPE marks a relationship between datasets (the hierarchical level\
+    \ ONE / MANY of each dataset); a record-level relationship of a subject leaves\
+    \ it empty. A dataset relationship names the key variable (IDVAR), never a subject\
+    \ or a key value. Roles: RELTYPE the SUBJECT, gated (Exp; an absent RELTYPE declares\
+    \ no dataset relationship, 2-2); USUBJID, IDVARVAL OPERANDs read by positive leaves\
+    \ (an absent column reads as empty and its arm is false, 2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4005"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4005"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4005"
+        Version: "1"
+      Version: "1.0"

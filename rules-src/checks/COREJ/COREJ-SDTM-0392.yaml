@@ -3,9 +3,9 @@
 Core:
   Id: "COREJ-SDTM-0392"
   Status: "Published"
-  Version: "1"
-Description: "Raise an error when CMREASND is populated and CMSTAT is not 'NOT DONE'\
-  \ on the CM record, including when CMSTAT is empty or absent."
+  Version: "2"
+Description: "Raise an error when CMREASND is populated and CMSTAT is empty, absent\
+  \ or not 'NOT DONE'."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -17,15 +17,20 @@ Requirements:
     - "CMREASND"
 Check:
   expression: >-
-    not empty(CMREASND) and CMSTAT != "NOT DONE"
+    not empty(CMREASND) and (empty(CMSTAT) or CMSTAT != "NOT DONE")
 Outcome:
   Message: "CMREASND is populated but CMSTAT is not 'NOT DONE'; CMREASND gives the\
     \ reason the medication question was not answered and is used in conjunction with\
     \ CMSTAT when its value is 'NOT DONE'."
+  Message_Folded: "CMSTAT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: CMREASND is populated but\
+    \ CMSTAT is not 'NOT DONE'; CMREASND gives the reason the medication question\
+    \ was not answered and is used in conjunction with CMSTAT when its value is 'NOT\
+    \ DONE'."
 Source:
   Class: "Interventions"
   Domain: "CM"
-  Variable: "CMREASND, CMSTAT"
+  Variable: "CMSTAT"
   Plain_Text: "Where CMREASND is populated, CMSTAT must be \"NOT DONE\"."
   Severity: "Error"
   Rationale: "\"Used in conjunction with CMSTAT when value is \"NOT DONE\"\" pins\
@@ -36,7 +41,12 @@ Source:
     \ reading is intended — a reason with no CMSTAT column to explain is the violation\
     \ — verdict 1, read ungated (the COREJ-SDTM-0151 reading; CE read the same shape\
     \ as a 2-1 SUBJECT with a guarded sister, 0243/0244 — a recorded divergence);\
-    \ its leaf is !=, so nothing folds."
+    \ its leaf is !=, so nothing folds. 2026-11-12, owner ruling Q127 (a): one shape\
+    \ for this sentence in every domain — CMSTAT is the SUBJECT under D1, read ungated\
+    \ in the folded form (Q356): empty(CMSTAT) or CMSTAT != \"NOT DONE\", so a record\
+    \ with an empty CMSTAT and a populated CMREASND is reported, and an absent or\
+    \ never-populated CMSTAT beside a populated CMREASND is one dataset-level finding\
+    \ (Message folded). The role reading above is superseded."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -46,7 +56,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0392"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
@@ -54,7 +64,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0392"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
@@ -62,5 +72,5 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0392"
-        Version: "1"
+        Version: "2"
       Version: "1.0"

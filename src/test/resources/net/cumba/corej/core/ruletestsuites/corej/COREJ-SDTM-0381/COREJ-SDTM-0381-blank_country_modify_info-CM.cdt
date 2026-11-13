@@ -1,0 +1,30 @@
+#!RuleTest
+#test COREJ-SDTM-0381 expect=violation domain=CM
+#note "COV RS-Q120 ladder 2026-11-12: the gate on the CMMODIFY branch (keep_missings=true would otherwise pool empty countries as one): two subjects with an empty COUNTRY code (TRADENAME X, empty) as A and B, a USA subject as A -> strict group A,B,A flags row 2; the gate keeps it off the WARNING rung -> INFO"
+#library standard=sdtmig version=3-4
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2 severity=INFO
+dataset CM class="INTERVENTIONS" label="Concomitant/Prior Medications"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CMSEQ type=Num
+col CMTRT type=Char
+col CMMODIFY type=Char
+col CMDECOD type=Char
+---
+S1 | CM | S1-01 | 1 | TRADENAME X |  | GENERIC A
+S1 | CM | S1-02 | 1 | TRADENAME X |  | GENERIC B
+S1 | CM | S1-03 | 1 | TRADENAME X |  | GENERIC A
+---
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col COUNTRY type=Char
+---
+S1 | DM | S1-01 | 
+S1 | DM | S1-02 | 
+S1 | DM | S1-03 | USA
+---

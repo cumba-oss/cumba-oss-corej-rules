@@ -1,0 +1,48 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-4021"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when TSPARMCD is 'PLANSUB' or 'TITLE' and TSVALCD is\
+  \ populated."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "TS"
+Requirements:
+  Variables:
+    All:
+    - "TSPARMCD:C"
+    - "TSVALCD"
+Check:
+  expression: >-
+    TSPARMCD in ["PLANSUB", "TITLE"] and not empty(TSVALCD)
+Outcome:
+  Message: "TSVALCD is populated for PLANSUB or TITLE; there is a code value for TSVALCD\
+    \ only when there is controlled terminology for TSVAL, and for these parameters\
+    \ TSVALCD is empty."
+Source:
+  Class: "Trial Design"
+  Domain: "TS"
+  Variable: "TSVALCD"
+  Plain_Text: "Where TSPARMCD is PLANSUB or TITLE, TSVALCD is empty."
+  Severity: "Warning"
+  Rationale: "A code exists only for a value from controlled terminology; the IG names\
+    \ PLANSUB and TITLE as parameters whose values are not, so their TSVALCD is empty.\
+    \ The general arm — every parameter whose response has no codelist in the TS codetable\
+    \ — is not checked. Roles: TSPARMCD the TRIGGER, TSVALCD the SUBJECT, both gated\
+    \ (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4021"
+        Version: "1"
+      Version: "1.0"

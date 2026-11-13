@@ -523,7 +523,11 @@ class GuardPositionLintTest
     // reads of the unit's new SENDIG-DART rules COREJ-SEND-4026 (DM), 4027 / 4033 (TP), 4052 (IC),
     // 4053 (PY); bucket (c); re-derived from the run (generated/derivation/guard-position.tsv
     // rows).
-    private static final int DOMAIN_CALL_ONLY_RULES = 377; // + cat-c +3 // round merge: + cat-a
+    // 377 -> 382 (meta PLAN-corej-coverage-four-families U8, unit SDTM, 2026-11-13): the domain=
+    // reads of COREJ-SDTM-0381 (DM, the Q120 country rung), 4011 (TE), 4015 (TA) and 5612 / 5613
+    // (APRELSUB), the unit's new and rewritten rules; bucket (c); re-derived from the run
+    // (generated/derivation/guard-position.tsv rows).
+    private static final int DOMAIN_CALL_ONLY_RULES = 382; // + cat-c +3 // round merge: + cat-a
                                                            // CG0407, send-obs
                                                            // SEND-0155, edits-sdtm FDA-SD1143
 
@@ -1278,7 +1282,10 @@ class GuardPositionLintTest
         // for the first time): COREJ-SEND-6350's whole-Check `not ds_exists("DM")`, the
         // CDISC-SEND-0400 shape the reads-elsewhere clause exists to exclude (kept stays 12);
         // measured from the run.
-        assertEquals(101, naive, "the naive reading's leaf count moved");
+        // 101 -> 102 (meta PLAN-corej-coverage-four-families U8, unit SDTM, 2026-11-13): one
+        // naive-reading leaf of the unit's new rules, excluded by the reads-elsewhere clause (the
+        // kept and spurious assertions below unchanged); measured from the run.
+        assertEquals(102, naive, "the naive reading's leaf count moved");
 
         Set<String> spurious = new TreeSet<>(naiveDefects);
         spurious.removeAll(EXPECTED_DEFECTS.keySet());

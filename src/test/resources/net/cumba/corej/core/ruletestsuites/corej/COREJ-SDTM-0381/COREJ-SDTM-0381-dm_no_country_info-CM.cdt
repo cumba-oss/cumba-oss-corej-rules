@@ -1,0 +1,28 @@
+#!RuleTest
+#test COREJ-SDTM-0381 expect=violation domain=CM
+#note "COV RS-Q120 ladder 2026-11-12: DM present without a COUNTRY column: the country reads empty, the WARNING rung is false, the strict INFO rung reports row 3 (the absent Required COUNTRY is COREJ-SDTM-0023's)"
+#library standard=sdtmig version=3-4
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=3 severity=INFO
+dataset CM class="INTERVENTIONS" label="Concomitant/Prior Medications"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CMSEQ type=Num
+col CMTRT type=Char
+col CMDECOD type=Char
+---
+S1 | CM | S1-01 | 1 | TRADENAME X | GENERIC A
+S1 | CM | S1-02 | 1 | TRADENAME X | GENERIC A
+S1 | CM | S1-03 | 1 | TRADENAME X | GENERIC B
+---
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+---
+S1 | DM | S1-01
+S1 | DM | S1-02
+S1 | DM | S1-03
+---

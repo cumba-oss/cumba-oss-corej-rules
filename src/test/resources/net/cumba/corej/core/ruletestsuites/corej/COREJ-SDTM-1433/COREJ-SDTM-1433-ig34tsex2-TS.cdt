@@ -1,0 +1,26 @@
+#!RuleTest
+#test COREJ-SDTM-1433 expect=skipped domain=TS
+#note "FIX-SDTM (COV U6 fix pass) 2026-11-12: IG-example hand scenario of scenarios/igex-bases/TS-3.4-ex2.body (sha256 57764a26e4af), FIX-SDTM/scripts/walk2.py; pin triaged after the first run (Q6·B26, the base unchanged): no row of Example 2 gives get_codelist_attributes(TSVCDREF, TSVCDVER) data (SNOMED rows; the one CDISC CT row carries 2017-03-01, no CT package date, C-144), so the engine SKIPS the rule — the harness aborted a noViolation pin as "store cannot serve the rule" (run5)"
+# SDTMIG 3.4 §7.4.2 TS Example 2 (pp. 421:50-422:7, 5 rows as printed); every Exp column (TSVAL, TSVALCD, TSVCDREF, TSVCDVER) and the printed Perm columns TSGRPID, TSVALNF present. As printed: TSPARM of the TITLE row is "Trial Type" (already filed: C-34 (c)); row 5 TSVCDVER 2017-03-01 is no CDISC CT package date (C-144).
+#   Built by fix pass FIX-SDTM (COV, 2026-11-12, Q119 (a), A6-R10: its own base); NOT stamped by stamp-igex.py (an -exN body) — hand scenarios <ID>-ig<V>exN-<DOM>.cdt carry the pins (FIX-SDTM/scripts/walk2.py).
+#library-ref standard=sdtmig version=3-4 ct=sdtmct-2025-09-26
+#runLevel Info
+dataset TS label="Trial Summary"
+col STUDYID type=Char
+col DOMAIN type=Char
+col TSSEQ type=Num
+col TSGRPID type=Char
+col TSPARMCD type=Char
+col TSPARM type=Char
+col TSVAL type=Char
+col TSVALNF type=Char
+col TSVALCD type=Char
+col TSVCDREF type=Char
+col TSVCDVER type=Char
+---
+XYZ | TS | 1 |  | TITLE | Trial Type | A Study Comparing Cardiovascular Effects of Ticagrelor Versus Placebo in Patients With Type 2 Diabetes Mellitus (THEMIS) |  |  |  | 
+XYZ | TS | 1 |  | TDIGRP | Diagnosis Group | Diabetes mellitus type 2 |  | 44054006 | SNOMED | 2017-03
+XYZ | TS | 1 |  | INDIC | Trial Indication | Cardiac infarction |  | 22298006 | SNOMED | 2017-03
+XYZ | TS | 2 |  | INDIC | Trial Indication | Cerebrovascular accident |  | 230690007 | SNOMED | 2017-01
+XYZ | TS | 1 |  | TINDTP | Trial Intent Type | PREVENTION |  | C49657 | CDISC CT | 2017-03-01
+---

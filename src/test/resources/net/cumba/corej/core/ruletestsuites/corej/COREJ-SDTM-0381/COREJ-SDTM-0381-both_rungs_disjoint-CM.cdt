@@ -1,0 +1,32 @@
+#!RuleTest
+#test COREJ-SDTM-0381 expect=violation domain=CM
+#note "COV RS-Q120 ladder 2026-11-12: USA codes TRADENAME X as A, A, B; the DEU subject as C. Strict group A,A,B,C -> minority B (row 3) and C (row 4); the USA group A,A,B -> row 3 at WARNING; row 4 is in no inconsistent country group -> INFO. Each row once, at one rung"
+#library standard=sdtmig version=3-4
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=3 severity=WARNING
+#expectViolationAt row=4 severity=INFO
+dataset CM class="INTERVENTIONS" label="Concomitant/Prior Medications"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CMSEQ type=Num
+col CMTRT type=Char
+col CMDECOD type=Char
+---
+S1 | CM | S1-01 | 1 | TRADENAME X | GENERIC A
+S1 | CM | S1-02 | 1 | TRADENAME X | GENERIC A
+S1 | CM | S1-03 | 1 | TRADENAME X | GENERIC B
+S1 | CM | S1-04 | 1 | TRADENAME X | GENERIC C
+---
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col COUNTRY type=Char
+---
+S1 | DM | S1-01 | USA
+S1 | DM | S1-02 | USA
+S1 | DM | S1-03 | USA
+S1 | DM | S1-04 | DEU
+---

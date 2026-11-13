@@ -1,0 +1,46 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-4018"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable of the TS dataset is not a variable of\
+  \ the TS specification table or of its assumptions."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TS"
+Check:
+  expression: >-
+    upper(varname()) not in ["STUDYID", "DOMAIN", "TSSEQ", "TSGRPID", "TSPARMCD", "TSPARM", "TSVAL",
+    "TSVALNF", "TSVALCD", "TSVCDREF", "TSVCDVER"] and not upper(varname()) =~ /^TSVAL[0-9]+$/
+Outcome:
+  Message: "This variable is not a variable of the TS specification table (STUDYID,\
+    \ DOMAIN, TSSEQ, TSGRPID, TSPARMCD, TSPARM, TSVAL, TSVALNF, TSVALCD, TSVCDREF,\
+    \ TSVCDVER) or a continuation column its assumptions name; the SDTM does not allow\
+    \ the addition of new variables."
+Source:
+  Class: "Trial Design"
+  Domain: "TS"
+  Variable: "every variable of the dataset"
+  Plain_Text: "The TS dataset carries only STUDYID, DOMAIN, TSSEQ, TSGRPID, TSPARMCD,\
+    \ TSPARM, TSVAL, TSVALNF, TSVALCD, TSVCDREF, TSVCDVER, and the continuation columns\
+    \ its assumptions name."
+  Severity: "Error"
+  Rationale: "TS is not a general observation class dataset, so it takes no sponsor\
+    \ variable beyond its own table and assumptions. The general COREJ-SDTM-1522 reaches\
+    \ only the three general observation classes. As a literal the list needs no Library\
+    \ roster. One finding per extra variable. Roles: the variable cursor (each column)\
+    \ the SUBJECT."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4018"
+        Version: "1"
+      Version: "1.0"

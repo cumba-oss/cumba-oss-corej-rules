@@ -154,9 +154,8 @@ class DerivedFieldEquivalenceTest
             // its catalog entry.
             "COREJ-ADAM-0162", "COREJ-ADAM-0237", "COREJ-ADAM-0275", "COREJ-ADAM-0326",
             "COREJ-ADAM-0505", "COREJ-SDTM-0030", "COREJ-SDTM-0079", "COREJ-SDTM-0143",
-            "COREJ-SDTM-0236", "COREJ-SDTM-0244", "COREJ-SDTM-0622", "COREJ-SDTM-0852",
-            "COREJ-SDTM-1122", "COREJ-SDTM-1190", "COREJ-SDTM-1191", "COREJ-SDTM-1192",
-            "COREJ-SDTM-1544", "COREJ-SDTM-1545",
+            "COREJ-SDTM-0236", "COREJ-SDTM-1122", "COREJ-SDTM-1190", "COREJ-SDTM-1191",
+            "COREJ-SDTM-1192", "COREJ-SDTM-1544", "COREJ-SDTM-1545",
             // SEND COREJ unit (PLAN-corej-send-family phase 1, 2026-10-26), one dataset or study
             // fact per rule: 0625 / 0626 (SPECIES / STRAIN submitted in DM although single-valued
             // across the study - var_is_single_value is a whole-column verdict, the derivation
@@ -176,14 +175,10 @@ class DerivedFieldEquivalenceTest
             // subject, device and parameter repeats (one dataset fact; the derivation reads Record
             // from is_unique_set over the key columns).
             "COREJ-ADAM-0647", "COREJ-ADAM-0655",
-            // COREJ SDTM gap increment (PLAN-corej-sdtm-gap-increment phase B, 2026-11-03): the
-            // guarded --REASND / --STAT sisters of the CV, MK, NV, OE, RE, DA, ML and MO
-            // "--REASND populated => --STAT = NOT DONE" rules (R-4.11b (e), the 0244 / 0622 / 0852
-            // shape): the finding is that the --STAT column is absent, one dataset-level fact,
-            // while the trigger not empty(--REASND) is per record, so the derivation would read
-            // Record. Authored Dataset is correct.
-            "COREJ-SDTM-2806", "COREJ-SDTM-2817", "COREJ-SDTM-2828", "COREJ-SDTM-2839",
-            "COREJ-SDTM-2857", "COREJ-SDTM-3109", "COREJ-SDTM-3120", "COREJ-SDTM-3142",
+            // ⚑ PLAN-corej-coverage-four-families U8 unit SDTM (2026-11-13, catalog Q127 (a)): the
+            // guarded --REASND / --STAT sisters COREJ-SDTM-0244 / 0622 / 0852 / 2806 / 2817 / 2828
+            // / 2839 / 2857 / 3109 / 3120 / 3142 are withdrawn - their parents carry the folded
+            // form (Message_Folded on an absent or empty --STAT) - and leave this list.
             // meta PLAN-family-sheet-coverage U1 (2026-11-06), one dataset fact per rule:
             // CDISC-CG0015 / CG0651 (a Permissible variable the dataset's Define-XML declares is
             // not in the dataset - the dataset's declared list against its own column list, the

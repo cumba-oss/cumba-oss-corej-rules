@@ -1,0 +1,49 @@
+#!RuleTest
+#test COREJ-SDTM-4005 expect=noViolation domain=RELREC
+#note "FIX-SDTM (COV U6 fix pass) 2026-11-12: IG-example hand scenario of scenarios/igex-bases/RELREC-3.4-ex2.body (sha256 3d99cbd7b4a4), FIX-SDTM/scripts/walk2.py; pin derived before the run: the IG example is silent (stamp principle)"
+#expectViolationCount 0
+# SDTMIG 3.4 RELREC Example 2 (§8.2.2 p. 430, 5 rows as printed). Parent datasets AE, CM, LB are MINIMAL and INVENTED (keys only): the parent-record rules are true by construction and count as no evidence.
+#   Built by fix pass FIX-SDTM (COV, 2026-11-12, Q119 (a), A6-R10: its own base); NOT stamped by stamp-igex.py (an -exN body) — hand scenarios <ID>-ig<V>exN-<DOM>.cdt carry the pins (FIX-SDTM/scripts/walk2.py).
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+dataset RELREC label="Related Records"
+col STUDYID type=Char label="Study Identifier"
+col RDOMAIN type=Char label="Related Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col IDVAR type=Char label="Identifying Variable"
+col IDVARVAL type=Char label="Identifying Variable Value"
+col RELTYPE type=Char label="Relationship Type"
+col RELID type=Char label="Relationship Identifier"
+---
+EFC1234 | AE | 123456 | AESEQ | 5 |  | 1
+EFC1234 | CM | 123456 | CMSEQ | 11 |  | 1
+EFC1234 | CM | 123456 | CMSEQ | 12 |  | 1
+EFC1234 | LB | 123456 | LBSEQ | 47 |  | 1
+EFC1234 | LB | 123456 | LBSEQ | 48 |  | 1
+---
+dataset AE label="Adverse Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+---
+EFC1234 | AE | 123456 | 5
+---
+dataset CM label="Concomitant Medications"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CMSEQ type=Num
+---
+EFC1234 | CM | 123456 | 11
+EFC1234 | CM | 123456 | 12
+---
+dataset LB label="Laboratory Test Results"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col LBSEQ type=Num
+---
+EFC1234 | LB | 123456 | 47
+EFC1234 | LB | 123456 | 48
+---

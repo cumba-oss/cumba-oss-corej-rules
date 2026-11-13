@@ -3,10 +3,10 @@
 Core:
   Id: "COREJ-SDTM-0720"
   Status: "Published"
-  Version: "1"
+  Version: "2"
 Description: "Raise a warning when LBSTNRHI is populated and LBSTRESC is populated\
-  \ with a value that is not a number (optionally preceded by a less-than or greater-than\
-  \ sign)."
+  \ with a value that is not a number (optionally preceded by <, >, <= or >=, optionally\
+  \ with thousands separators)."
 Severity: "Warning"
 Executability: "Partially Executable"
 Scope:
@@ -20,8 +20,8 @@ Requirements:
     - "LBSTRESC:C"
 Check:
   expression: >-
-    not empty(LBSTNRHI) and not empty(LBSTRESC) and LBSTRESC !~ /^(<|>|< |>
-    )?(-?((\\d+(\\.\\d+)?)|(\\.\\d+)))$/
+    not empty(LBSTNRHI) and not empty(LBSTRESC) and LBSTRESC !~ /^((<=|>=|<|>)
+    ?)?(-?(((\\d{1,3}(,\\d{3})+)|\\d+)(\\.\\d+)?|(\\.\\d+)))$/
 Outcome:
   Message: "LBSTNRHI is populated although LBSTRESC is not a continuous numeric result;\
     \ the upper reference range limit in standardized units should be populated only\
@@ -44,7 +44,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0720"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
@@ -52,7 +52,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0720"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
@@ -60,5 +60,5 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0720"
-        Version: "1"
+        Version: "2"
       Version: "1.0"

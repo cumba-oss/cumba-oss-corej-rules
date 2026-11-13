@@ -1,0 +1,30 @@
+#!RuleTest
+#test COREJ-SDTM-5612 expect=noViolation domain=APMH
+#note "SAP 2026-11-12: AP03 carries SREL MULTIPLE; AP01 has one APRELSUB record (SDTMIG 3.2 leg; SDTMIG-AP 1.0); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-2
+#expectViolationCount 0
+dataset APMH label="Associated Persons Medical History"
+col STUDYID type=Char
+col DOMAIN type=Char
+col APID type=Char
+col MHSEQ type=Num
+col RSUBJID type=Char
+col SREL type=Char
+col MHTERM type=Char
+---
+S1 | APMH | AP01 | 1 | S1-001 | MOTHER | ASTHMA
+S1 | APMH | AP01 | 2 | S1-001 | MOTHER | DIABETES
+S1 | APMH | AP02 | 1 | S1-002 | FATHER | ASTHMA
+S1 | APMH | AP03 | 1 | MULTIPLE | MULTIPLE | ASTHMA
+---
+dataset APRELSUB label="Associated Persons Related to Subjects"
+col STUDYID type=Char
+col APID type=Char
+col RSUBJID type=Char
+col SREL type=Char
+---
+S1 | AP01 | S1-001 | MOTHER
+S1 | AP03 | S1-003 | AUNT, BIOLOGICAL PATERNAL
+S1 | AP03 | S1-003 | CAREGIVER
+---

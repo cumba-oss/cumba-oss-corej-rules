@@ -1,0 +1,62 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-5609"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AGE is populated and AGEU is empty in APDM."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "APDM"
+Requirements:
+  Variables:
+    All:
+    - "AGE"
+Check:
+  expression: >-
+    not empty(AGE) and empty(AGEU)
+Outcome:
+  Message: "AGEU is empty although AGE is populated in APDM; the age of the associated\
+    \ person is expressed in AGEU, so a populated age needs its units in AGEU."
+  Message_Folded: "AGEU absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: AGEU is empty although\
+    \ AGE is populated in APDM; the age of the associated person is expressed in AGEU,\
+    \ so a populated age needs its units in AGEU."
+Source:
+  Domain: "APDM"
+  Variable: "AGEU"
+  Plain_Text: "In APDM, a record with AGE populated carries AGEU."
+  Severity: "Error"
+  Rationale: "AGE is defined as expressed in AGEU: a number with no units is not an\
+    \ age. The APDM twin of COREJ-SDTM-1329 (DM), whose AGETXT arm has no APDM counterpart\
+    \ (the APDM table has no AGETXT). Roles: AGEU the SUBJECT, read ungated (2-1,\
+    \ folded); AGE a TRIGGER (2-2, gated)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5609"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5609"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5609"
+        Version: "1"
+      Version: "1.0"

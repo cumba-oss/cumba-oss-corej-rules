@@ -75,11 +75,11 @@ class ReleaseCorpusTest
      * {@code Q142} (meta PLAN-corej-family-landing §2.3): the {@code COREJ} family ships — the
      * release tree is "all minus DRAFT", so nothing has to include it, and that is exactly why a
      * positive guard is owed: a family that silently stopped landing would leave every exclusion
-     * assertion above green. The family targets sixteen standard versions (ADaMIG 1.0 / 1.1 / 1.2 /
-     * 1.3, SDTMIG 3.2 / 3.3 / 3.4, SENDIG 3.0 / 3.1 / 3.1.1, SENDIG-DART 1.1 / 1.2, SENDIG-GENETOX
-     * 1.0, CDASHIG 2.1 / 2.2 / 2.3), one package each; a release carrying fewer has lost a target.
-     * The count alone is blind to a swap (one target lost, any other package gained), so
-     * {@link #REQUIRED_COREJ_PACKAGES} names the sixteen.
+     * assertion above green. The family targets eighteen standard versions (ADaMIG 1.0 / 1.1 / 1.2
+     * / 1.3, SDTMIG 3.1.2 / 3.1.3 / 3.2 / 3.3 / 3.4, SENDIG 3.0 / 3.1 / 3.1.1, SENDIG-DART 1.1 /
+     * 1.2, SENDIG-GENETOX 1.0, CDASHIG 2.1 / 2.2 / 2.3), one package each; a release carrying fewer
+     * has lost a target. The count alone is blind to a swap (one target lost, any other package
+     * gained), so {@link #REQUIRED_COREJ_PACKAGES} names the eighteen.
      */
     // 5 -> 8, SEND COREJ unit (PLAN-corej-send-family §4.3, policy): + SENDIG 3.0 / 3.1 / 3.1.1,
     // one package each.
@@ -90,13 +90,15 @@ class ReleaseCorpusTest
     // 1.1, one package each.
     // 13 -> 16, PACK L lane SUBIG (owner re-ruling of Q162, policy): + SENDIG-DART 1.1 / 1.2,
     // SENDIG-GENETOX 1.0, one package each.
-    private static final int MIN_COREJ_PACKAGES = 16;
+    // 16 -> 18, meta PLAN-corej-coverage-four-families U8 unit SDTM (COV-D9 / COV-D10, policy): +
+    // SDTMIG 3.1.2 / 3.1.3, one package each.
+    private static final int MIN_COREJ_PACKAGES = 18;
 
     /**
-     * The sixteen target packages by name, one per standard version the family targets (REVIEW-SEND
-     * L5, 2026-10-26): a release that lost {@code rules-corej-sendig-3-0} and gained any other
-     * {@code rules-corej-*} package keeps the count of {@link #MIN_COREJ_PACKAGES} and reds here.
-     * Policy, like the floor: a new target version is added here when its package lands.
+     * The eighteen target packages by name, one per standard version the family targets
+     * (REVIEW-SEND L5, 2026-10-26): a release that lost {@code rules-corej-sendig-3-0} and gained
+     * any other {@code rules-corej-*} package keeps the count of {@link #MIN_COREJ_PACKAGES} and
+     * reds here. Policy, like the floor: a new target version is added here when its package lands.
      */
     private static final Set<String> REQUIRED_COREJ_PACKAGES = Set.of("rules-corej-adamig-1-0.json",
             "rules-corej-adamig-1-1.json", "rules-corej-adamig-1-2.json",
@@ -106,7 +108,8 @@ class ReleaseCorpusTest
             "rules-corej-sendig-3-1-1.json", "rules-corej-sendig-dart-1-1.json",
             "rules-corej-sendig-dart-1-2.json", "rules-corej-sendig-genetox-1-0.json",
             "rules-corej-cdashig-2-1.json", "rules-corej-cdashig-2-2.json",
-            "rules-corej-cdashig-2-3.json");
+            "rules-corej-cdashig-2-3.json", "rules-corej-sdtmig-3-1-2.json",
+            "rules-corej-sdtmig-3-1-3.json");
 
     private static List<Path> packagesIn(Path aFolder) throws IOException
     {

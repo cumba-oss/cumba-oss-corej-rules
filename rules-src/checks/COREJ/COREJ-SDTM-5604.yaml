@@ -1,0 +1,62 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-5604"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an Associated Persons dataset other than APDM does\
+  \ not contain its --SEQ variable."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AP--"
+    Exclude:
+    - "APRELSUB"
+    - "APDM"
+Check:
+  expression: >-
+    not var_exists("--SEQ")
+Outcome:
+  Message: "The Associated Persons dataset lacks its --SEQ variable; --SEQ is Required\
+    \ in the AP variable table and Required variables must always be included in the\
+    \ dataset."
+Source:
+  Domain: "AP-- except APRELSUB, APDM"
+  Variable: "--SEQ"
+  Plain_Text: "Every AP-- dataset other than APRELSUB and APDM carries its sequence\
+    \ number --SEQ (the parallel domain's code: MHSEQ in APMH), Required in the AP\
+    \ variable table."
+  Severity: "Error"
+  Rationale: "--SEQ is Core Req in the AP variable table; its prefix is the parallel\
+    \ domain's code, never AP (§2.1.4: variable prefixes will include only the base\
+    \ domain code), and the engine resolves --SEQ on an AP-- dataset to that code\
+    \ (MHSEQ on APMH). APDM is excluded: its specification table (§3.2) has no sequence\
+    \ number, as DM has none. Roles: the dataset's column list the SUBJECT."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5604"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5604"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5604"
+        Version: "1"
+      Version: "1.0"

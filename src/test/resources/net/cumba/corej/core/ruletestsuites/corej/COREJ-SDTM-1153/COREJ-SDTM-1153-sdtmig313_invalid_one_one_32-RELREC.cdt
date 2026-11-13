@@ -1,0 +1,45 @@
+#!RuleTest
+#test COREJ-SDTM-1153 expect=violation domain=RELREC
+# S31-3 2026-11-12 (meta PLAN-corej-coverage-four-families): SDTMIG 3.1.3 leg of COREJ-SDTM-1153-invalid_one_one_32-RELREC.cdt; pin = the source's pin, derived before any run: the 3.1.3 Check is the source Check and the SDTMIG 3.1.3 Ground item quotes the same sentence
+#note "3.2, ONE and ONE: TU unique per subject (row 1 silent); TR also declared ONE but repeats TRLNKID T01 for subject 01 -> 1 finding on row 2."
+# PIN (lane P02-SPECIAL, written before the run): exactly one finding, row 2.
+#library standard=sdtmig version=3-1-3
+#expectViolationCount 1
+#expectViolationAt row=2 RDOMAIN=TR
+dataset RELREC label="Related Records"
+col STUDYID  type=Char label="Study Identifier"
+col RDOMAIN  type=Char label="Related Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col IDVAR    type=Char label="Identifying Variable"
+col IDVARVAL type=Char label="Identifying Variable Value"
+col RELTYPE  type=Char label="Relationship Type"
+col RELID    type=Char label="Relationship Identifier"
+---
+EFC1234 | TU |  | TULNKID |  | ONE | 1
+EFC1234 | TR |  | TRLNKID |  | ONE | 1
+---
+
+dataset TU label="Tumor/Lesion Identification"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col TUSEQ   type=Num  label="Sequence Number"
+col TULNKID type=Char label="Link ID"
+col TUTESTCD type=Char label="Tumor/Lesion ID Short Name"
+---
+EFC1234 | TU | 01 | 1 | T01 | TUMIDENT
+EFC1234 | TU | 01 | 2 | T02 | TUMIDENT
+EFC1234 | TU | 02 | 1 | T01 | TUMIDENT
+---
+
+dataset TR label="Tumor Results"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col TRSEQ   type=Num  label="Sequence Number"
+col TRLNKID type=Char label="Link ID"
+---
+EFC1234 | TR | 01 | 1 | T01
+EFC1234 | TR | 01 | 2 | T01
+EFC1234 | TR | 01 | 3 | T02
+---

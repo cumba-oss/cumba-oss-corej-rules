@@ -1,0 +1,31 @@
+#!RuleTest
+#test COREJ-SDTM-0381 expect=violation domain=CM
+#note "COV RS-Q120 ladder 2026-11-12: RV-SDTM-L2 LOW-5: S1-03 has DM records FRA, AUT, USA (FRA first, AUT the smallest, USA the largest); FIRST reads FRA, so row 3 is the minority of the FRA group A, A, B -> WARNING; MIN (AUT) and MAX (USA) would leave it alone in its country -> INFO; ONLY would error"
+#library standard=sdtmig version=3-4
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=3 severity=WARNING
+dataset CM class="INTERVENTIONS" label="Concomitant/Prior Medications"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CMSEQ type=Num
+col CMTRT type=Char
+col CMDECOD type=Char
+---
+S1 | CM | S1-01 | 1 | TRADENAME X | GENERIC A
+S1 | CM | S1-02 | 1 | TRADENAME X | GENERIC A
+S1 | CM | S1-03 | 1 | TRADENAME X | GENERIC B
+---
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col COUNTRY type=Char
+---
+S1 | DM | S1-01 | FRA
+S1 | DM | S1-02 | FRA
+S1 | DM | S1-03 | FRA
+S1 | DM | S1-03 | AUT
+S1 | DM | S1-03 | USA
+---

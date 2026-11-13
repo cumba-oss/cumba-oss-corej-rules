@@ -1,0 +1,33 @@
+#!RuleTest
+#test COREJ-SDTM-1134 expect=noViolation domain=TE
+# S31-3 2026-11-12 (meta PLAN-corej-coverage-four-families): SDTMIG 3.1.3 leg of COREJ-SDTM-1134-valid_blank_armcd_not_an_arm-TE.cdt; pin = the source's pin, derived before any run: the 3.1.3 Check is the source Check and the SDTMIG 3.1.3 Ground item quotes the same sentence
+#note "VS2 (distinct keeps a blank member, cumba-corej 0999f1aa): an empty ARMCD on a TA record is not an arm of its own, so $element_arms filters it. Element A appears in the one arm A, so its ELEMENT 'Drug A' may name that arm -> silent. Without the filter the empty ARMCD counts as a second arm and row 2 fires."
+# PIN (FIX-JB 2026-10-26, written before the run): ported from the corpus blank-cell scenario CDISC-CG9696-valid_blank_armcd_not_an_arm-TE.cdt (cumba-corej-rules 59216bfd, VS-Q3) with the id and the note rewritten; the data are unchanged.
+#library standard=sdtmig version=3-1-3
+dataset TE class="TRIAL DESIGN" label="Trial Elements"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col ETCD    type=Char label="Element Code"
+col ELEMENT type=Char label="Description of Element"
+col TESTRL  type=Char label="Rule for Start of Element"
+col TEENRL  type=Char label="Rule for End of Element"
+col TEDUR   type=Char label="Planned Duration of Element"
+---
+EX | TE | SCRN | Screen | Informed consent      | 2 weeks after start of Element | P14D
+EX | TE | A    | Drug A | First dose of drug A  | 2 weeks after start of Element | P14D
+---
+
+dataset TA class="TRIAL DESIGN" label="Trial Arms"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col ARMCD   type=Char label="Planned Arm Code"
+col ARM     type=Char label="Description of Planned Arm"
+col TAETORD type=Num  label="Planned Order of Element within Arm"
+col ETCD    type=Char label="Element Code"
+col ELEMENT type=Char label="Description of Element"
+col EPOCH   type=Char label="Epoch"
+---
+EX | TA | A | Drug A | 1 | SCRN | Screen | SCREENING
+EX | TA | A | Drug A | 2 | A    | Drug A | TREATMENT
+EX | TA |   |        | 2 | A    | Drug A | TREATMENT
+---

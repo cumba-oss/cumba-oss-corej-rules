@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-5610 expect=violation domain=APDM
+#note "SAP 2026-11-12: AP01 on two APDM records: both rows (SDTMIG 3.2 leg; SDTMIG-AP 1.0); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-2
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset APDM label="Associated Persons Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col APID type=Char
+col RSUBJID type=Char
+col SREL type=Char
+col AGE type=Num
+col AGEU type=Char
+col SEX type=Char
+---
+S1 | APDM | AP01 | S1-001 | MOTHER | 45 | YEARS | F
+S1 | APDM | AP01 | S1-002 | FATHER | 50 | YEARS | M
+---

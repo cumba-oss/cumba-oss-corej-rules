@@ -1,0 +1,30 @@
+#!RuleTest
+#test COREJ-SDTM-4800 expect=skipped domain=DS
+#note "COV RS-Q128 2026-11-12: DS is excluded (DS Assumption 3c: its EPOCH names the epoch of the disposition event, a different meaning), although DSSTDTC lies inside TREATMENT and EPOCH says SCREENING; pin derived from the Check before the run"
+#library standard=sdtmig version=3-2
+dataset DS class="EVENTS" label="Disposition"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col DSSEQ type=Num
+col DSTERM type=Char
+col DSDECOD type=Char
+col DSCAT type=Char
+col DSSTDTC type=Char
+col EPOCH type=Char
+---
+ABC | DS | ABC-001 | 1 | COMPLETED | COMPLETED | DISPOSITION EVENT | 1999-07-21 | SCREENING
+---
+dataset SE class="SPECIAL PURPOSE" label="Subject Elements"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SESEQ type=Num
+col ETCD type=Char
+col SESTDTC type=Char
+col SEENDTC type=Char
+col EPOCH type=Char
+---
+ABC | SE | ABC-001 | 1 | SCRN | 1999-06-01 | 1999-06-19 | SCREENING
+ABC | SE | ABC-001 | 2 | TRT | 1999-06-19 | 1999-08-01 | TREATMENT
+---

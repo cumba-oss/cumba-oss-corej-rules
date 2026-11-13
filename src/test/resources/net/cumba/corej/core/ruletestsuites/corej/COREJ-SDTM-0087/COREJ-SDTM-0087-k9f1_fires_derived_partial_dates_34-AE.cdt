@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-0087 expect=violation domain=AE
+#note "RS-K9F1 2026-11-12: AEDUR declared Derived on rows with partial dates: both reported (the Rule version 1 proxy read complete dates and reported neither - fails under the pre-fix rule) (SDTMIG 3.4 leg); pin derived from the Check before the run"
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+#define-xml k9f1-derived.xml
+dataset AE
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AESTDTC type=Char
+col AEENDTC type=Char
+col AEDUR type=Char
+---
+S1 | AE | S1-001 | 1 | TERM 1 | 2005-10 | 2005-10-20 | P10D
+S1 | AE | S1-001 | 2 | TERM 2 | 2005-10-21 | 2005-11 | P5D
+---

@@ -1,0 +1,70 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-4006"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when exactly one of USUBJID and IDVARVAL is populated\
+  \ on a RELREC record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RELREC"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "IDVARVAL"
+Check:
+  expression: >-
+    empty(USUBJID) and not empty(IDVARVAL) or not empty(USUBJID) and empty(IDVARVAL)
+Outcome:
+  Message: "Exactly one of USUBJID and IDVARVAL is populated on this RELREC record;\
+    \ a related record is specified by USUBJID along with IDVAR and IDVARVAL, and\
+    \ a related dataset by neither."
+Source:
+  Class: "Relationship"
+  Domain: "RELREC"
+  Variable: "USUBJID, IDVARVAL"
+  Plain_Text: "On a RELREC record USUBJID and IDVARVAL are both populated (a record\
+    \ of a subject) or both empty (a dataset)."
+  Severity: "Error"
+  Rationale: "RELREC holds two shapes: a record of a subject, identified by USUBJID,\
+    \ IDVAR and IDVARVAL, and a dataset, identified by IDVAR alone. A record with\
+    \ a subject and no key value, or a key value and no subject, is neither. The check\
+    \ reads the two columns only, so it needs no decision about RELTYPE. Roles: USUBJID,\
+    \ IDVARVAL the SUBJECTS (D1), gated, verdict 2-1′: neither leaf is a live Message_Folded\
+    \ trigger, and both are Core Exp in RELREC in every version this rule binds (SDTMIG\
+    \ 3.2 p. 365, 3.3 p. 402, 3.4 p. 429:52, 429:64), so an absent column is reported\
+    \ once per dataset by COREJ-SDTM-0115, released into every package this rule is\
+    \ (the COREJ-SDTM-0326 / DTHFL form). 0115 reads the Library and skips without\
+    \ it, so in a Q95 Library-free run an absent USUBJID or IDVARVAL silences this\
+    \ rule."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4006"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4006"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4006"
+        Version: "1"
+      Version: "1.0"

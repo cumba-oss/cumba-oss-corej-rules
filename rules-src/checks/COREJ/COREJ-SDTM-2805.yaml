@@ -3,9 +3,9 @@
 Core:
   Id: "COREJ-SDTM-2805"
   Status: "Published"
-  Version: "1"
-Description: "Raise an error when CVREASND is populated and CVSTAT is not 'NOT DONE',\
-  \ including when CVSTAT is empty."
+  Version: "2"
+Description: "Raise an error when CVREASND is populated and CVSTAT is empty, absent\
+  \ or not 'NOT DONE'."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -15,17 +15,20 @@ Requirements:
   Variables:
     All:
     - "CVREASND"
-    - "CVSTAT:C"
 Check:
   expression: >-
-    not empty(CVREASND) and CVSTAT != "NOT DONE"
+    not empty(CVREASND) and (empty(CVSTAT) or CVSTAT != "NOT DONE")
 Outcome:
   Message: "CVREASND is populated but CVSTAT is not 'NOT DONE'; CVREASND is used in\
     \ conjunction with CVSTAT when its value is 'NOT DONE'."
+  Message_Folded: "CVSTAT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: CVREASND is populated but\
+    \ CVSTAT is not 'NOT DONE'; CVREASND is used in conjunction with CVSTAT when its\
+    \ value is 'NOT DONE'."
 Source:
   Class: "Findings"
   Domain: "CV"
-  Variable: "CVSTAT, CVREASND"
+  Variable: "CVSTAT"
   Plain_Text: "Where CVREASND is populated, CVSTAT is \"NOT DONE\"."
   Severity: "Error"
   Rationale: "The per-domain shape of VS COREJ-SDTM-0621 (GI-D7; no general Findings\
@@ -35,7 +38,13 @@ Source:
     \ under NOT DONE) is the general COREJ-SDTM-1533's. Roles: CVREASND a TRIGGER,\
     \ gated; CVSTAT the SUBJECT, whose leaf != \"NOT DONE\" is not a fold trigger,\
     \ so it is gated here and its absence beside a populated CVREASND is reported\
-    \ once per dataset by the guarded sister COREJ-SDTM-2806 (R-4.11b (e))."
+    \ once per dataset by the guarded sister COREJ-SDTM-2806 (R-4.11b (e)). 2026-11-12,\
+    \ owner ruling Q127 (a): one shape for this sentence in every domain — CVSTAT\
+    \ is the SUBJECT under D1, read ungated in the folded form (Q356): empty(CVSTAT)\
+    \ or CVSTAT != \"NOT DONE\", so a record with an empty CVSTAT and a populated\
+    \ CVREASND is reported, and an absent or never-populated CVSTAT beside a populated\
+    \ CVREASND is one dataset-level finding (Message folded). The role reading above\
+    \ is superseded, and the dataset sister COREJ-SDTM-2806 is withdrawn."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -45,7 +54,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-2805"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
@@ -53,5 +62,5 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-2805"
-        Version: "1"
+        Version: "2"
       Version: "1.0"

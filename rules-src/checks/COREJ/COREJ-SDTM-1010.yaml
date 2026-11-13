@@ -3,9 +3,9 @@
 Core:
   Id: "COREJ-SDTM-1010"
   Status: "Published"
-  Version: "1"
-Description: "Raise an error when PRREASND is populated and PRSTAT is not 'NOT DONE'\
-  \ on the PR record, including when PRSTAT is empty or absent."
+  Version: "2"
+Description: "Raise an error when PRREASND is populated and PRSTAT is empty, absent\
+  \ or not 'NOT DONE'."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -17,17 +17,19 @@ Requirements:
     - "PRREASND"
 Check:
   expression: >-
-    not empty(PRREASND) and PRSTAT != "NOT DONE"
+    not empty(PRREASND) and (empty(PRSTAT) or PRSTAT != "NOT DONE")
 Outcome:
   Message: "PRREASND is populated but PRSTAT is not 'NOT DONE'; PRREASND gives the\
     \ reason a response is not present, and is used with PRSTAT 'NOT DONE' for a prespecified\
     \ procedure with no response."
-  Keep_Row_Findings:
-  - "PRSTAT"
+  Message_Folded: "PRSTAT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: PRREASND is populated but\
+    \ PRSTAT is not 'NOT DONE'; PRREASND gives the reason a response is not present,\
+    \ and is used with PRSTAT 'NOT DONE' for a prespecified procedure with no response."
 Source:
   Class: "Interventions"
   Domain: "PR"
-  Variable: "PRREASND, PRSTAT"
+  Variable: "PRSTAT"
   Plain_Text: "Where PRREASND is populated, PRSTAT must be \"NOT DONE\": a reason\
     \ not done describes a prespecified procedure question with no response."
   Severity: "Error"
@@ -45,7 +47,12 @@ Source:
     \ Depends on an open ruling). PRSTAT is not a PR table row, so the leaf PRSTAT\
     \ != \"NOT DONE\" is dead absent-true for the lint, as in COREJ-SDTM-1008: an\
     \ unruled register row is drafted; here the leaf can only fire where PRREASND\
-    \ exists, which the gate ensures."
+    \ exists, which the gate ensures. 2026-11-12, owner ruling Q127 (a): one shape\
+    \ for this sentence in every domain — PRSTAT is the SUBJECT under D1, read ungated\
+    \ in the folded form (Q356): empty(PRSTAT) or PRSTAT != \"NOT DONE\", so a record\
+    \ with an empty PRSTAT and a populated PRREASND is reported, and an absent or\
+    \ never-populated PRSTAT beside a populated PRREASND is one dataset-level finding\
+    \ (Message folded). The role reading above is superseded."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -55,7 +62,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-1010"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
@@ -63,7 +70,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-1010"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
@@ -71,5 +78,5 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-1010"
-        Version: "1"
+        Version: "2"
       Version: "1.0"

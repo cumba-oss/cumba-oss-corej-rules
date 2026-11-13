@@ -1,0 +1,64 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-5603"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an Associated Persons dataset does not contain STUDYID,\
+  \ DOMAIN, APID or SREL."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AP--"
+    Exclude:
+    - "APRELSUB"
+Check:
+  expression: >-
+    not var_exists("STUDYID") or not var_exists("DOMAIN") or not var_exists("APID") or not
+    var_exists("SREL")
+Outcome:
+  Message: "The Associated Persons dataset lacks a Required variable of the AP variable\
+    \ table (STUDYID, DOMAIN, APID, SREL); Required variables must always be included\
+    \ in the dataset."
+Source:
+  Domain: "AP-- except APRELSUB"
+  Variable: "STUDYID, DOMAIN, APID, SREL"
+  Plain_Text: "Every AP-- dataset other than APRELSUB carries the Required columns\
+    \ STUDYID, DOMAIN, APID and SREL of the AP variable table."
+  Severity: "Error"
+  Rationale: "The AP variable table (§2.1.1) gives STUDYID, DOMAIN, APID, --SEQ and\
+    \ SREL Core Req, and the SDTMIG Core rule, applied to AP data, makes a Required\
+    \ variable a column of the dataset. The SDTMIG-version presence rule COREJ-SDTM-0023\
+    \ reads the Core column from the SDTMIG tables, which hold no AP dataset, so AP\
+    \ data have no presence check without this entry. --SEQ is COREJ-SDTM-5604 (APDM\
+    \ has none); APRELSUB, whose table has no DOMAIN, is COREJ-SDTM-5605. A presence\
+    \ assertion, never gated; one finding per dataset. Roles: the dataset's column\
+    \ list the SUBJECT."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5603"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5603"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5603"
+        Version: "1"
+      Version: "1.0"

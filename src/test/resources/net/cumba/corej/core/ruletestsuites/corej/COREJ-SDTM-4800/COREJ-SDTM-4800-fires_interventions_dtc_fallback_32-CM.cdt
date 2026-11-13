@@ -1,0 +1,32 @@
+#!RuleTest
+#test COREJ-SDTM-4800 expect=violation domain=CM
+#note "COV RS-Q128 2026-11-12: Interventions: row 1 has no CMSTDTC, so its collection date CMDTC 1999-07-10 (inside TREATMENT) decides, against EPOCH SCREENING; row 2 CMSTDTC 1999-06-05 (SCREENING) decides over its CMDTC 1999-07-10 — silent; pin derived from the Check before the run"
+#library standard=sdtmig version=3-2
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset CM class="INTERVENTIONS" label="Concomitant/Prior Medications"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CMSEQ type=Num
+col CMTRT type=Char
+col CMSTDTC type=Char
+col CMDTC type=Char
+col EPOCH type=Char
+---
+ABC | CM | ABC-001 | 1 | ASPIRIN |  | 1999-07-10 | SCREENING
+ABC | CM | ABC-001 | 2 | IBUPROFEN | 1999-06-05 | 1999-07-10 | SCREENING
+---
+dataset SE class="SPECIAL PURPOSE" label="Subject Elements"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SESEQ type=Num
+col ETCD type=Char
+col SESTDTC type=Char
+col SEENDTC type=Char
+col EPOCH type=Char
+---
+ABC | SE | ABC-001 | 1 | SCRN | 1999-06-01 | 1999-06-19 | SCREENING
+ABC | SE | ABC-001 | 2 | TRT | 1999-06-19 | 1999-08-01 | TREATMENT
+---

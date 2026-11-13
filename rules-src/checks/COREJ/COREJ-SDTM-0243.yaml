@@ -3,9 +3,9 @@
 Core:
   Id: "COREJ-SDTM-0243"
   Status: "Published"
-  Version: "1"
-Description: "Raise an error when CEREASND is populated and CESTAT is not 'NOT DONE',\
-  \ including when CESTAT is empty."
+  Version: "2"
+Description: "Raise an error when CEREASND is populated and CESTAT is empty, absent\
+  \ or not 'NOT DONE'."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -15,18 +15,22 @@ Requirements:
   Variables:
     All:
     - "CEREASND"
-    - "CESTAT:C"
 Check:
   expression: >-
-    not empty(CEREASND) and CESTAT != "NOT DONE"
+    not empty(CEREASND) and (empty(CESTAT) or CESTAT != "NOT DONE")
 Outcome:
   Message: "CEREASND is populated but CESTAT is not 'NOT DONE'; CEREASND gives the\
     \ reason clinical event data was not collected and is used in conjunction with\
     \ CESTAT when its value is 'NOT DONE'."
+  Message_Folded: "CESTAT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: CEREASND is populated but\
+    \ CESTAT is not 'NOT DONE'; CEREASND gives the reason clinical event data was\
+    \ not collected and is used in conjunction with CESTAT when its value is 'NOT\
+    \ DONE'."
 Source:
   Class: "Events"
   Domain: "CE"
-  Variable: "CESTAT, CEREASND"
+  Variable: "CESTAT"
   Plain_Text: "Where CEREASND is populated, CESTAT must be \"NOT DONE\"."
   Severity: "Error"
   Rationale: "\"Used in conjunction with CESTAT when value is \"NOT DONE\"\" pins\
@@ -36,7 +40,13 @@ Source:
     \ CESTAT is the SUBJECT, verdict 2-1 (Q91 D1) — but its leaf CESTAT != \"NOT DONE\"\
     \ is not a Message_Folded trigger, so it is gated here and its absence beside\
     \ a populated CEREASND is reported once per dataset by the guarded sister COREJ-SDTM-0244\
-    \ (R-4.11b (e), the owner's class ruling N1)."
+    \ (R-4.11b (e), the owner's class ruling N1). 2026-11-12, owner ruling Q127 (a):\
+    \ one shape for this sentence in every domain — CESTAT is the SUBJECT under D1,\
+    \ read ungated in the folded form (Q356): empty(CESTAT) or CESTAT != \"NOT DONE\"\
+    , so a record with an empty CESTAT and a populated CEREASND is reported, and an\
+    \ absent or never-populated CESTAT beside a populated CEREASND is one dataset-level\
+    \ finding (Message folded). The role reading above is superseded, and the dataset\
+    \ sister COREJ-SDTM-0244 is withdrawn."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -46,7 +56,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0243"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
@@ -54,7 +64,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0243"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
@@ -62,5 +72,5 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0243"
-        Version: "1"
+        Version: "2"
       Version: "1.0"

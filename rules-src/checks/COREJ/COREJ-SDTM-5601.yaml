@@ -1,0 +1,65 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-5601"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when APID is empty on a record of an Associated Persons\
+  \ dataset or of APRELSUB."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AP--"
+    - "APRELSUB"
+Requirements:
+  Variables:
+    All:
+    - "APID"
+Check:
+  expression: >-
+    empty(APID)
+Outcome:
+  Message: "APID is empty on this Associated Persons record; Associated Persons records\
+    \ require the population of the APID variable."
+  Message_Folded: "APID not populated in any record of the dataset, and at least one\
+    \ record meets the rest of the condition: APID is empty on this Associated Persons\
+    \ record; Associated Persons records require the population of the APID variable."
+Source:
+  Domain: "AP--, APRELSUB"
+  Variable: "APID"
+  Plain_Text: "Every record of an AP-- dataset and of APRELSUB carries a value in\
+    \ APID."
+  Severity: "Error"
+  Rationale: "APID is how an AP record names the person it is about, and the AP IG\
+    \ states its population as one of the four mechanisms that keep AP data apart\
+    \ from subject data; APRELSUB lists APID as Required too. The column's absence\
+    \ is COREJ-SDTM-5603 / 5605. Roles: APID the SUBJECT (2-2, gated; folded where\
+    \ it is empty on every record)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5601"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5601"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5601"
+        Version: "1"
+      Version: "1.0"

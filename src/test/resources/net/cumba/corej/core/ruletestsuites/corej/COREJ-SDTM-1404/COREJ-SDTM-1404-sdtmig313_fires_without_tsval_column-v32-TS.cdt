@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SDTM-1404 expect=violation domain=TS
+# S31-3 2026-11-12 (meta PLAN-corej-coverage-four-families): SDTMIG 3.1.3 leg of COREJ-SDTM-1404-fires_without_tsval_column-v32-TS.cdt; pin = the source's pin, derived before any run: the 3.1.3 Check is the source Check and the SDTMIG 3.1.3 Ground item quotes the same sentence
+#note "Rule round 2026-11-01 close fold 2 (LOW-3): no TSVAL column, TSVAL1 populated on two records - the case COREJ-SDTM-1405 cannot see (it gates on TSVAL), reported here once (Message_Folded, TSVAL read ungated)."
+#library standard=sdtmig version=3-1-3
+#runLevel Info
+#expectViolationCount 1
+dataset TS label="Trial Summary"
+col STUDYID type=Char
+col DOMAIN type=Char
+col TSSEQ type=Num
+col TSGRPID type=Char
+col TSPARMCD type=Char
+col TSPARM type=Char
+col TSVALNF type=Char
+col TSVALCD type=Char
+col TSVCDREF type=Char
+col TSVCDVER type=Char
+col TSVAL1 type=Char
+---
+XYZ | TS | 1 |  | OBJPRIM | Trial Primary Objective |  |  |  |  | second part of the objective
+XYZ | TS | 1 |  | TITLE | Trial Title |  |  |  |  | A Study
+---

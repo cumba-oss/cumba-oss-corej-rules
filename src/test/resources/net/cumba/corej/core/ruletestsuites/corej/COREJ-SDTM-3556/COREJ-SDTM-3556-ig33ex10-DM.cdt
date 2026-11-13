@@ -1,0 +1,87 @@
+#!RuleTest
+#test COREJ-SDTM-3556 expect=noViolation domain=DM
+#note "COV S3 (L-SDTM) 2026-11-12: IG-example hand scenario of scenarios/igex-bases/SE-3.3-ex10.body (sha256 97a4e3182673), S3/scripts/se.py; pin derived from the Check and the IG before the run: SE is present"
+#expectViolationCount 0
+# SDTMIG 3.3 §6.2.4 (DS) Example 10 (pp. 153:52-155:18): its TE, TA, DM and SE tables as printed (EX and DS are read by no SE / DM rule: left out); built by COV S3 (lane L-SDTM, 2026-11-12, Q119 (a)), the 3.3 twin of SE-3.4-ex10.body. NOT stamped: hand scenarios <ID>-ig33ex10-SE.cdt / -DM.cdt.
+#   As printed: the SE sequence column is SDSEQ; SE codes the screening element SCREEN where TE / TA code SCRN; SE / TA spell Drug-1 / Drug-2 and SE Investigational where TE names Drug 1 / Drug 2 and Investigation — kept, Q6·B26. The DM row numbers print 1, 3. Every SE Exp column is printed.
+#library-ref standard=sdtmig version=3-3
+#runLevel Info
+dataset SE class="SPECIAL PURPOSE" label="Subject Elements"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SDSEQ type=Num
+col ETCD type=Char
+col ELEMENT type=Char
+col SESTDTC type=Char
+col SEENDTC type=Char
+col TAETORD type=Num
+col EPOCH type=Char
+---
+XYZ | SE | XYZ-767-001 | 1 | SCREEN | Screen | 2016-02-02 | 2016-02-14 | 1 | SCREENING
+XYZ | SE | XYZ-767-001 | 2 | DRUG1 | Drug-1 | 2016-02-14 | 2016-03-14 | 2 | TREATMENT 1
+XYZ | SE | XYZ-767-001 | 3 | DG1INDG | Drug 1 + Investigational Drug | 2016-03-14 | 2016-04-24 | 3 | TREATMENT 2
+XYZ | SE | XYZ-767-001 | 4 | FU | Follow-up | 2016-04-24 | 2016-04-24 | 4 | FOLLOW-UP
+XYZ | SE | XYZ-767-002 | 1 | SCREEN | Screen | 2016-02-04 | 2016-02-21 | 1 | SCREENING
+XYZ | SE | XYZ-767-002 | 2 | DRUG2 | Drug-2 | 2016-02-21 | 2016-03-24 | 2 | TREATMENT 1
+XYZ | SE | XYZ-767-002 | 3 | DG2INDG | Drug 2 + Investigational Drug | 2016-03-24 | 2016-04-29 | 3 | TREATMENT 2
+XYZ | SE | XYZ-767-002 | 4 | FU | Follow-up | 2016-04-29 | 2016-04-29 | 4 | FOLLOW-UP
+---
+dataset TE class="TRIAL DESIGN" label="Trial Elements"
+col STUDYID type=Char
+col DOMAIN type=Char
+col ETCD type=Char
+col ELEMENT type=Char
+col TESTRL type=Char
+col TEENRL type=Char
+col TEDUR type=Char
+---
+XYZ | TE | SCRN | Screen | Informed Consent | 1 week after start of Element | P7D
+XYZ | TE | DRUG1 | Drug 1 | First dose of Drug 1 | 4 weeks after start of Element | P28D
+XYZ | TE | DRUG2 | Drug 2 | First dose of Drug 2 | 4 weeks after start of Element | P28D
+XYZ | TE | DG1INDG | Drug 1 + Investigation Drug | First dose of Investigational Drug, where Investigational Drug is given with Drug 1. | 1 week after start of Element | P7D
+XYZ | TE | DG2INDG | Drug 2 + Investigation Drug | First dose of Investigational Drug, where Investigational Drug is given with Drug 2. | 1 week after start of Element | P7D
+XYZ | TE | FU | Follow-up | One day after last administration of study drug. |  | 
+---
+dataset TA class="TRIAL DESIGN" label="Trial Arms"
+col STUDYID type=Char
+col DOMAIN type=Char
+col ARMCD type=Char
+col ARM type=Char
+col TAETORD type=Num
+col ETCD type=Char
+col ELEMENT type=Char
+col TABRANCH type=Char
+col TATRANS type=Char
+col EPOCH type=Char
+---
+XYZ | TA | DG1INDG | Drug-1+Investigation-Drug | 1 | SCRN | Screen | Randomized to DG1INDG |  | SCREENING
+XYZ | TA | DG1INDG | Drug-1+Investigation-Drug | 2 | DRUG1 | Drug-1 |  |  | TREATMENT 1
+XYZ | TA | DG1INDG | Drug-1+Investigation-Drug | 3 | DG1INDG | Drug 1 + Investigation Drug |  |  | TREATMENT 2
+XYZ | TA | DG1INDG | Drug-1+Investigation-Drug | 4 | FU | Follow-up |  |  | FOLLOW-UP
+XYZ | TA | DG2INDG | Drug-2+Investigation-Drug | 1 | SCRN | Screen | Randomized to DG2INDG |  | SCREENING
+XYZ | TA | DG2INDG | Drug-2+Investigation-Drug | 2 | DRUG2 | Drug-2 |  |  | TREATMENT 1
+XYZ | TA | DG2INDG | Drug-2+Investigation-Drug | 3 | DG2INDG | Drug 2 + Investigation Drug |  |  | TREATMENT 2
+XYZ | TA | DG2INDG | Drug-2+Investigation-Drug | 4 | FU | Follow-up |  |  | FOLLOW-UP
+---
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SUBJID type=Char
+col RFXSTDTC type=Char
+col RFXENDTC type=Char
+col RFICDTC type=Char
+col RFPENDTC type=Char
+col SITEID type=Char
+col INVNAM type=Char
+col ARMCD type=Char
+col ARM type=Char
+col ACTARMCD type=Char
+col ACTARM type=Char
+col ARMNRS type=Char
+col ACTARMUD type=Char
+---
+XYZ | DM | XYZ-767-001 | 001 | 2016-02-14 | 2016-04-19 | 2016-02-02 | 2016-04-24 | 01 | ADAMS, M | DG1INDG | Drug-1+Investigation-Drug | DG1INDG | Drug-1+Investigation-Drug |  | 
+XYZ | DM | XYZ-767-002 | 002 | 2016-02-21 | 2016-04-24 | 2016-02-04 | 2016-04-29 | 01 | ADAMS, M | DG2INDG | Drug-2+Investigation-Drug | DG2INDG | Drug-2+Investigation-Drug |  | 
+---

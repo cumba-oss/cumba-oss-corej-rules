@@ -1,0 +1,68 @@
+#!RuleTest
+#test COREJ-SDTM-3555 expect=noViolation domain=SE
+#note "COV S3 (L-SDTM) 2026-11-12: IG-example hand scenario of scenarios/igex-bases/SE-3.4-ex11.body (sha256 32c778c8364d), S3/scripts/se.py; pin derived from the Check and the IG before the run: TA is present"
+#expectViolationCount 0
+# SDTMIG 3.4 §6.2.4 (DS) Example 11 (pp. 165:40-166:50): its TE, TA and SE tables as printed (no DM is printed; DS is read by no SE rule: left out); built by COV S3 (lane L-SDTM, 2026-11-12, Q119 (a), A6-R10). NOT stamped: hand scenarios <ID>-ig34ex11-SE.cdt.
+#   Every SE Exp column is printed (ELEMENT, Perm, is not). As printed: TE SCRN and FU print no TEDUR. The double quotes around the TAETORD values in TATRANS are carried as single quotes (a .cdt cell reserves the double quote); TATRANS is read by no rule this base walks.
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+dataset SE class="SPECIAL PURPOSE" label="Subject Elements"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SESEQ type=Num
+col ETCD type=Char
+col SESTDTC type=Char
+col SEENDTC type=Char
+col SEUPDES type=Char
+col TAETORD type=Num
+col EPOCH type=Char
+---
+DS10 | SE | 101 | 1 | SCRN | 2015-01-21 | 2015-02-01 |  | 0 | SCREENING
+DS10 | SE | 101 | 2 | ABC | 2015-02-01 | 2015-03-01 |  | 1 | TREATMENT
+DS10 | SE | 101 | 3 | ABC | 2015-03-01 | 2015-03-29 |  | 2 | TREATMENT
+DS10 | SE | 101 | 4 | AB | 2015-03-29 | 2015-04-26 |  | 6 | TREATMENT
+DS10 | SE | 101 | 5 | FU | 2015-04-26 | 2015-09-19 |  | 8 | FOLLOW-UP
+---
+dataset TE class="TRIAL DESIGN" label="Trial Elements"
+col STUDYID type=Char
+col DOMAIN type=Char
+col ETCD type=Char
+col ELEMENT type=Char
+col TESTRL type=Char
+col TEENRL type=Char
+col TEDUR type=Char
+---
+DS10 | TE | SCRN | Screen | Informed Consent | Screening assessments are complete, up to 2 weeks after start of Element | 
+DS10 | TE | AB | Trt AB | First dose of treatment Element, where treatment is AB | 4 weeks after start of Element | P4W
+DS10 | TE | ABC | Trt ABC | First dose of treatment Element, where treatment AB +C | 4 weeks after start of Element | P4W
+DS10 | TE | FU | Follow-up | Four weeks after start of last treatment element | Death, withdrawal of consent, or loss to follow-up. | 
+---
+dataset TA class="TRIAL DESIGN" label="Trial Arms"
+col STUDYID type=Char
+col DOMAIN type=Char
+col ARMCD type=Char
+col ARM type=Char
+col TAETORD type=Num
+col ETCD type=Char
+col ELEMENT type=Char
+col TABRANCH type=Char
+col TATRANS type=Char
+col EPOCH type=Char
+---
+DS10 | TA | AB | AB | 0 | SCRN | Screen | Randomized to AB |  | SCREENING
+DS10 | TA | AB | AB | 1 | AB | Trt AB |  | If disease progression, go to follow-up epoch. | TREATMENT
+DS10 | TA | AB | AB | 2 | AB | Trt AB |  | If disease progression, go to follow-up epoch. | TREATMENT
+DS10 | TA | AB | AB | 3 | AB | Trt AB |  | If disease progression, go to follow-up epoch. | TREATMENT
+DS10 | TA | AB | AB | 4 | AB | Trt AB |  |  | TREATMENT
+DS10 | TA | AB | AB | 5 | FU | Follow-up |  |  | FOLLOW-UP
+DS10 | TA | ABC | ABC | 0 | SCRN | Screen | Randomized to ABC |  | SCREENING
+DS10 | TA | ABC | ABC | 1 | ABC | Trt ABC |  | If disease progression, go to follow-up epoch. If drug C is dropped, go to element with TAETORD = '5'. | TREATMENT
+DS10 | TA | ABC | ABC | 2 | ABC | Trt ABC |  | If disease progression, go to follow-up epoch. If drug C is dropped, go to element with TAETORD = '6'. | TREATMENT
+DS10 | TA | ABC | ABC | 3 | ABC | Trt ABC |  | If disease progression, go to follow-up epoch. If drug C is dropped, go to element with TAETORD = '7'. | TREATMENT
+DS10 | TA | ABC | ABC | 4 | ABC | Trt ABC |  | Go to follow-up epoch. | TREATMENT
+DS10 | TA | ABC | ABC | 5 | AB | Trt AB |  |  | TREATMENT
+DS10 | TA | ABC | ABC | 6 | AB | Trt AB |  |  | TREATMENT
+DS10 | TA | ABC | ABC | 7 | AB | Trt AB |  |  | TREATMENT
+DS10 | TA | ABC | ABC | 8 | FU | Follow-up |  |  | FOLLOW-UP
+---

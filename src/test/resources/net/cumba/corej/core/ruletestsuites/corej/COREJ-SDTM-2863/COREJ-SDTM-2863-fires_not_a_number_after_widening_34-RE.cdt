@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SDTM-2863 expect=violation domain=RE
+#note "FIX-SDTM 2026-11-12 (twin of RS-Q132): the widened pattern still reports what is no number — 4,00 (a malformed group), <= alone, 1,0000: all 3 rows fire (they fire under Rule version 1 too: a guard against over-widening); pin derived from the Check before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 3
+#expectViolationAt row=1
+#expectViolationAt row=2
+#expectViolationAt row=3
+dataset RE class="FINDINGS" label="Respiratory System Findings"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RESEQ type=Num
+col RETESTCD type=Char
+col RETEST type=Char
+col RESTRESC type=Char
+col RESTREFN type=Num
+---
+S1 | RE | S1-01 | 1 | FEV1 | Forced Expiratory Volume in 1 Second | 4,00 | 3.1
+S1 | RE | S1-01 | 2 | FEV1 | Forced Expiratory Volume in 1 Second | <= | 3.1
+S1 | RE | S1-01 | 3 | FEV1 | Forced Expiratory Volume in 1 Second | 1,0000 | 3.1
+---

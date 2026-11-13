@@ -1,0 +1,71 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-4007"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when two RELREC records of one subject and one RELID\
+  \ name the same RDOMAIN, IDVAR and IDVARVAL."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RELREC"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "RDOMAIN"
+    - "IDVAR"
+    - "IDVARVAL"
+    - "RELID"
+Bindings:
+- name: "$n_same"
+  expression: "record_count(group=[USUBJID, RELID, RDOMAIN, IDVAR, IDVARVAL])"
+Check:
+  expression: >-
+    not empty(USUBJID) and not empty(IDVARVAL) and $n_same > 1
+Outcome:
+  Message: "Another RELREC record of this subject and RELID names the same related\
+    \ record (RDOMAIN, IDVAR, IDVARVAL); a relationship adds one RELREC record for\
+    \ each record to be related."
+Source:
+  Class: "Relationship"
+  Domain: "RELREC"
+  Variable: "RELID, RDOMAIN, IDVAR, IDVARVAL"
+  Plain_Text: "Within a subject and a RELID, no two RELREC records name the same related\
+    \ record (RDOMAIN, IDVAR, IDVARVAL)."
+  Severity: "Error"
+  Rationale: "A record of RELREC stands for one related record, so one related record\
+    \ named twice in one relationship is a duplicate, and a relationship whose records\
+    \ all name one parent relates nothing (the single-record case is COREJ-SDTM-2125).\
+    \ Dataset-level records (no subject, no key value) are COREJ-SDTM-4008's. Roles:\
+    \ USUBJID, IDVARVAL the KEYs, gated and read by positive leaves (2-2); RELID,\
+    \ RDOMAIN, IDVAR KEYs, gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4007"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4007"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4007"
+        Version: "1"
+      Version: "1.0"

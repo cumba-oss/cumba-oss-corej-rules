@@ -3,9 +3,9 @@
 Core:
   Id: "COREJ-SDTM-2838"
   Status: "Published"
-  Version: "1"
-Description: "Raise an error when OEREASND is populated and OESTAT is not 'NOT DONE',\
-  \ including when OESTAT is empty."
+  Version: "2"
+Description: "Raise an error when OEREASND is populated and OESTAT is empty, absent\
+  \ or not 'NOT DONE'."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -15,17 +15,20 @@ Requirements:
   Variables:
     All:
     - "OEREASND"
-    - "OESTAT:C"
 Check:
   expression: >-
-    not empty(OEREASND) and OESTAT != "NOT DONE"
+    not empty(OEREASND) and (empty(OESTAT) or OESTAT != "NOT DONE")
 Outcome:
   Message: "OEREASND is populated but OESTAT is not 'NOT DONE'; OEREASND is used in\
     \ conjunction with OESTAT when its value is 'NOT DONE'."
+  Message_Folded: "OESTAT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: OEREASND is populated but\
+    \ OESTAT is not 'NOT DONE'; OEREASND is used in conjunction with OESTAT when its\
+    \ value is 'NOT DONE'."
 Source:
   Class: "Findings"
   Domain: "OE"
-  Variable: "OESTAT, OEREASND"
+  Variable: "OESTAT"
   Plain_Text: "Where OEREASND is populated, OESTAT is \"NOT DONE\"."
   Severity: "Error"
   Rationale: "The per-domain shape of VS COREJ-SDTM-0621 (GI-D7; no general Findings\
@@ -35,7 +38,13 @@ Source:
     \ under NOT DONE) is the general COREJ-SDTM-1533's. Roles: OEREASND a TRIGGER,\
     \ gated; OESTAT the SUBJECT, whose leaf != \"NOT DONE\" is not a fold trigger,\
     \ so it is gated here and its absence beside a populated OEREASND is reported\
-    \ once per dataset by the guarded sister COREJ-SDTM-2839 (R-4.11b (e))."
+    \ once per dataset by the guarded sister COREJ-SDTM-2839 (R-4.11b (e)). 2026-11-12,\
+    \ owner ruling Q127 (a): one shape for this sentence in every domain — OESTAT\
+    \ is the SUBJECT under D1, read ungated in the folded form (Q356): empty(OESTAT)\
+    \ or OESTAT != \"NOT DONE\", so a record with an empty OESTAT and a populated\
+    \ OEREASND is reported, and an absent or never-populated OESTAT beside a populated\
+    \ OEREASND is one dataset-level finding (Message folded). The role reading above\
+    \ is superseded, and the dataset sister COREJ-SDTM-2839 is withdrawn."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -45,7 +54,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-2838"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
@@ -53,5 +62,5 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-2838"
-        Version: "1"
+        Version: "2"
       Version: "1.0"

@@ -3,9 +3,9 @@
 Core:
   Id: "COREJ-SDTM-0621"
   Status: "Published"
-  Version: "1"
-Description: "Raise an error when VSREASND is populated and VSSTAT is not 'NOT DONE',\
-  \ including when VSSTAT is empty."
+  Version: "2"
+Description: "Raise an error when VSREASND is populated and VSSTAT is empty, absent\
+  \ or not 'NOT DONE'."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -15,18 +15,21 @@ Requirements:
   Variables:
     All:
     - "VSREASND"
-    - "VSSTAT:C"
 Check:
   expression: >-
-    not empty(VSREASND) and VSSTAT != "NOT DONE"
+    not empty(VSREASND) and (empty(VSSTAT) or VSSTAT != "NOT DONE")
 Outcome:
   Message: "VSREASND is populated but VSSTAT is not 'NOT DONE'; VSREASND describes\
     \ why a measurement was not performed and is used in conjunction with VSSTAT when\
     \ its value is 'NOT DONE'."
+  Message_Folded: "VSSTAT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: VSREASND is populated but\
+    \ VSSTAT is not 'NOT DONE'; VSREASND describes why a measurement was not performed\
+    \ and is used in conjunction with VSSTAT when its value is 'NOT DONE'."
 Source:
   Class: "Findings"
   Domain: "VS"
-  Variable: "VSSTAT, VSREASND"
+  Variable: "VSSTAT"
   Plain_Text: "Where VSREASND is populated, VSSTAT must be \"NOT DONE\"."
   Severity: "Error"
   Rationale: "\"Used in conjunction with VSSTAT when value is \"NOT DONE\"\" pins\
@@ -39,7 +42,13 @@ Source:
     \ but its leaf VSSTAT != \"NOT DONE\" is not a Message_Folded trigger, so it is\
     \ gated here and its absence beside a populated VSREASND is reported once per\
     \ dataset by the guarded sister COREJ-SDTM-0622 (R-4.11b (e), N1). CM 0392 reads\
-    \ the same shape as verdict 1, ungated."
+    \ the same shape as verdict 1, ungated. 2026-11-12, owner ruling Q127 (a): one\
+    \ shape for this sentence in every domain — VSSTAT is the SUBJECT under D1, read\
+    \ ungated in the folded form (Q356): empty(VSSTAT) or VSSTAT != \"NOT DONE\",\
+    \ so a record with an empty VSSTAT and a populated VSREASND is reported, and an\
+    \ absent or never-populated VSSTAT beside a populated VSREASND is one dataset-level\
+    \ finding (Message folded). The role reading above is superseded, and the dataset\
+    \ sister COREJ-SDTM-0622 is withdrawn."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -49,7 +58,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0621"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
@@ -57,7 +66,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0621"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
@@ -65,5 +74,5 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0621"
-        Version: "1"
+        Version: "2"
       Version: "1.0"

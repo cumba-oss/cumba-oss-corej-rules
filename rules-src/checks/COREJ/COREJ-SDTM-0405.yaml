@@ -3,11 +3,10 @@
 Core:
   Id: "COREJ-SDTM-0405"
   Status: "Published"
-  Version: "1"
-Description: "Raise a warning when CMDUR is populated on a record whose CMSTDTC and\
-  \ CMENDTC are both complete dates."
-Severity: "Warning"
-Executability: "Partially Executable - Possible Overreporting"
+  Version: "2"
+Description: "Raise an error when CMDUR is populated and the Define-XML declares the\
+  \ origin of CMDUR, at the variable or the value level, as Derived."
+Executability: "Partially Executable - Possible Underreporting"
 Scope:
   Domains:
     Include:
@@ -16,30 +15,38 @@ Requirements:
   Variables:
     All:
     - "CMDUR"
-    - "CMSTDTC"
-    - "CMENDTC"
 Check:
   expression: >-
-    not empty(CMDUR) and is_complete_date(CMSTDTC) and is_complete_date(CMENDTC)
+    upper(varname()) == "CMDUR" and not empty(value()) and (upper(var_origin_type("DEFINE")) ==
+    "DERIVED" or upper(vlm_origin_type(varname())) == "DERIVED")
 Outcome:
-  Message: "CMDUR is populated although CMSTDTC and CMENDTC are both complete; CMDUR\
-    \ is used only when the duration was collected on the CRF and not derived from\
-    \ the start and end date/times, which can be calculated from the two dates and\
-    \ need not be submitted."
+  Message: "CMDUR is populated although the Define-XML declares its origin (variable\
+    \ or value level) as Derived; CMDUR is used only if the duration was collected\
+    \ on the CRF and not derived from the start and end date/times."
 Source:
   Class: "Interventions"
   Domain: "CM"
-  Variable: "CMDUR, CMSTDTC, CMENDTC"
-  Plain_Text: "CMDUR should be populated only where the duration was collected on\
-    \ the CRF and not derived from CMSTDTC and CMENDTC."
-  Severity: "Warning"
-  Rationale: "Used only if is a restriction whose condition — what the CRF collected\
-    \ — is not in the data; the observable proxy is a populated CMDUR beside complete\
-    \ start and end dates (Inference). This is CM's one \"only if\" site (the Q24\
-    \ census in this file's header); it is used only if, not can … only if, so the\
-    \ ruled shape does not apply. The candidate's proxy (not empty on both dates)\
-    \ is narrowed to complete dates: a duration beside two partial dates is not derivable\
-    \ from them. The proxy is released at WARNING as a declared over-report (Q125)."
+  Variable: "CMDUR"
+  Plain_Text: "CMDUR is populated only where the duration was collected on the CRF\
+    \ and not derived from CMSTDTC and CMENDTC: a populated CMDUR whose Define-XML\
+    \ origin (of the variable, or of the value-level definition matching the record)\
+    \ is Derived breaks it."
+  Severity: "Error"
+  Rationale: "Used only if collected on the CRF and not derived is a restriction whose\
+    \ condition — collected or derived — is stated in the Define-XML origin of CMDUR,\
+    \ which is submitted and machine-readable (Q36 (i)); the engine reads it (var_origin_type(\"\
+    DEFINE\"), the COREJ-SEND-0633 precedent: the data show it only through the Define-XML\
+    \ origin), at the value level too (vlm_origin_type: a value list may carry the\
+    \ origin per value and none on the variable, Define-XML 2.1 §5.3.12.3). A populated\
+    \ CMDUR declared Derived is reported, one finding per populated record; a CMDUR\
+    \ column declared Derived but empty on every record is not (nothing is used).\
+    \ Any other origin, or none, is not judged; the rule skips without a Define-XML.\
+    \ This is the one \"only if\" site in its section (the Q24 census); it is used\
+    \ only if, not can … only if, so the ruled shape does not apply. Roles: CMDUR\
+    \ the SUBJECT and TRIGGER (2-2, gated); the Define-XML origin of CMDUR the condition.\
+    \ Written over the variable cursor (varname() = CMDUR, the CDISC-CG0002 shape):\
+    \ the value-level read evaluates per variable, so the cursor is pinned to CMDUR;\
+    \ one finding per populated record."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -49,7 +56,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0405"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
@@ -57,7 +64,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0405"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
@@ -65,5 +72,5 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0405"
-        Version: "1"
+        Version: "2"
       Version: "1.0"

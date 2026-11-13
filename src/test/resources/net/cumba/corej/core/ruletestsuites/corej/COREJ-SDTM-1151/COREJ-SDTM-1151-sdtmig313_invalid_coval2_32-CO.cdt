@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-1151 expect=violation domain=CO
+# S31-3 2026-11-12 (meta PLAN-corej-coverage-four-families): SDTMIG 3.1.3 leg of COREJ-SDTM-1151-invalid_coval2_32-CO.cdt; pin = the source's pin, derived before any run: the 3.1.3 Check is the source Check and the SDTMIG 3.1.3 Ground item quotes the same sentence
+#note "CO at 3.2: COVAL and COVAL1 hold 200 each (silent), COVAL2 holds 201 -> one finding on COVAL2; a 250-character COREF is no comment column -> silent."
+# PIN (lane P02-SPECIAL, written before the run): exactly one finding, row 1 COVAL2.
+#library standard=sdtmig version=3-1-3
+#expectViolationCount 1
+#expectViolationAt row=1 variable_name=COVAL2
+dataset CO label="Comments"
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col RDOMAIN  type=Char label="Related Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col COSEQ    type=Num  label="Sequence Number"
+col COREF    type=Char label="Comment Reference"
+col COVAL    type=Char label="Comment"
+col COVAL1   type=Char label="Comment"
+col COVAL2   type=Char label="Comment"
+---
+S1 | CO |  | 001 | 1 | PAGE 1 | abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij | abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij | abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghija
+S1 | CO |  | 002 | 1 | abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij | Short comment |  |
+---

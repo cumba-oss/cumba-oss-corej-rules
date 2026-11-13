@@ -1,0 +1,30 @@
+#!RuleTest
+#test COREJ-SDTM-0381 expect=violation domain=CM
+#note "COV RS-Q120 ladder 2026-11-12 (released from the held set; owner ruling Q120 ladder), pinned before any run: three USA subjects code TRADENAME X as GENERIC A, A, B: inconsistent within one country -> row 3 at WARNING; the INFO rung is disjoint and silent"
+#library standard=sdtmig version=3-3
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=3 severity=WARNING
+dataset CM class="INTERVENTIONS" label="Concomitant/Prior Medications"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CMSEQ type=Num
+col CMTRT type=Char
+col CMDECOD type=Char
+---
+S1 | CM | S1-01 | 1 | TRADENAME X | GENERIC A
+S1 | CM | S1-02 | 1 | TRADENAME X | GENERIC A
+S1 | CM | S1-03 | 1 | TRADENAME X | GENERIC B
+---
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col COUNTRY type=Char
+---
+S1 | DM | S1-01 | USA
+S1 | DM | S1-02 | USA
+S1 | DM | S1-03 | USA
+S1 | DM | S1-04 | DEU
+---

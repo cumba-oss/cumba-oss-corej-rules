@@ -3,11 +3,10 @@
 Core:
   Id: "COREJ-SDTM-3705"
   Status: "Published"
-  Version: "1"
-Description: "Raise a warning when BEDUR is populated and both BESTDTC and BEENDTC\
-  \ are complete dates."
-Severity: "Warning"
-Executability: "Partially Executable - Possible Overreporting"
+  Version: "2"
+Description: "Raise an error when BEDUR is populated and the Define-XML declares the\
+  \ origin of BEDUR, at the variable or the value level, as Derived."
+Executability: "Partially Executable - Possible Underreporting"
 Scope:
   Domains:
     Include:
@@ -16,28 +15,38 @@ Requirements:
   Variables:
     All:
     - "BEDUR"
-    - "BESTDTC"
-    - "BEENDTC"
 Check:
   expression: >-
-    not empty(BEDUR) and is_complete_date(BESTDTC) and is_complete_date(BEENDTC)
+    upper(varname()) == "BEDUR" and not empty(value()) and (upper(var_origin_type("DEFINE")) ==
+    "DERIVED" or upper(vlm_origin_type(varname())) == "DERIVED")
 Outcome:
-  Message: "BEDUR is populated although BESTDTC and BEENDTC are both complete; BEDUR\
-    \ is used only when the duration was collected on the CRF and not derived from\
-    \ the start and end date/times."
+  Message: "BEDUR is populated although the Define-XML declares its origin (variable\
+    \ or value level) as Derived; BEDUR is used only if the duration was collected\
+    \ on the CRF and not derived from the start and end date/times."
 Source:
   Class: "Events"
   Domain: "BE"
   Variable: "BEDUR"
-  Plain_Text: "BEDUR is not populated beside a complete BESTDTC and a complete BEENDTC,\
-    \ from which the duration would be derived."
-  Severity: "Warning"
-  Rationale: "Used only if restricts on a condition — what the CRF collected — that\
-    \ is not in the data; the observable proxy is a populated BEDUR beside complete\
-    \ start and end dates (Inference). The per-domain shape of AE COREJ-SDTM-0087\
-    \ (TH-D5; the general COREJ-SDTM-2267 checks the duration format, a different\
-    \ Check). The proxy is released at WARNING as a declared over-report (Q125). Roles:\
-    \ BEDUR the SUBJECT, BESTDTC and BEENDTC OPERANDS, all gated (2-2)."
+  Plain_Text: "BEDUR is populated only where the duration was collected on the CRF\
+    \ and not derived from BESTDTC and BEENDTC: a populated BEDUR whose Define-XML\
+    \ origin (of the variable, or of the value-level definition matching the record)\
+    \ is Derived breaks it."
+  Severity: "Error"
+  Rationale: "Used only if collected on the CRF and not derived is a restriction whose\
+    \ condition — collected or derived — is stated in the Define-XML origin of BEDUR,\
+    \ which is submitted and machine-readable (Q36 (i)); the engine reads it (var_origin_type(\"\
+    DEFINE\"), the COREJ-SEND-0633 precedent: the data show it only through the Define-XML\
+    \ origin), at the value level too (vlm_origin_type: a value list may carry the\
+    \ origin per value and none on the variable, Define-XML 2.1 §5.3.12.3). A populated\
+    \ BEDUR declared Derived is reported, one finding per populated record; a BEDUR\
+    \ column declared Derived but empty on every record is not (nothing is used).\
+    \ Any other origin, or none, is not judged; the rule skips without a Define-XML.\
+    \ This is the one \"only if\" site in its section (the Q24 census); it is used\
+    \ only if, not can … only if, so the ruled shape does not apply. Roles: BEDUR\
+    \ the SUBJECT and TRIGGER (2-2, gated); the Define-XML origin of BEDUR the condition.\
+    \ Written over the variable cursor (varname() = BEDUR, the CDISC-CG0002 shape):\
+    \ the value-level read evaluates per variable, so the cursor is pinned to BEDUR;\
+    \ one finding per populated record."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -47,5 +56,5 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-3705"
-        Version: "1"
+        Version: "2"
       Version: "1.0"

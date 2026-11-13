@@ -1,0 +1,54 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-4003"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a COVALn column of CO is not labelled \"Comment\"\
+  \ or a TSVALn column of TS is not labelled \"Parameter Value\"."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "CO"
+    - "TS"
+Check:
+  expression: >-
+    upper(varname()) =~ /^COVAL[0-9]+$/ and var_label() != "Comment" or upper(varname()) =~
+    /^TSVAL[0-9]+$/ and var_label() != "Parameter Value"
+Outcome:
+  Message: "The label of this continuation column is not the one the text-over-200-characters\
+    \ convention gives it: COVAL1 to COVALn are labelled \"Comment\", TSVAL1 to TSVALn\
+    \ \"Parameter Value\"."
+Source:
+  Class: "Special-Purpose, Trial Design"
+  Domain: "CO, TS"
+  Variable: "COVAL1 to COVALn, TSVAL1 to TSVALn"
+  Plain_Text: "A COVALn column of CO is labelled Comment; a TSVALn column of TS is\
+    \ labelled Parameter Value."
+  Severity: "Warning"
+  Rationale: "The continuation columns hold the rest of one value, so they carry the\
+    \ label of the value they continue, not one of their own. SDTMIG 3.2 states no\
+    \ label for them. Labels are compared exactly as the IG prints them. One finding\
+    \ per mislabelled column. Roles: the variable cursor the SUBJECT; its label an\
+    \ OPERAND."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4003"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4003"
+        Version: "1"
+      Version: "1.0"

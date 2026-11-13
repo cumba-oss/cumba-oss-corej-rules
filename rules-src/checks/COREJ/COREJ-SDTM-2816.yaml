@@ -3,9 +3,9 @@
 Core:
   Id: "COREJ-SDTM-2816"
   Status: "Published"
-  Version: "1"
-Description: "Raise an error when MKREASND is populated and MKSTAT is not 'NOT DONE',\
-  \ including when MKSTAT is empty."
+  Version: "2"
+Description: "Raise an error when MKREASND is populated and MKSTAT is empty, absent\
+  \ or not 'NOT DONE'."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -15,17 +15,20 @@ Requirements:
   Variables:
     All:
     - "MKREASND"
-    - "MKSTAT:C"
 Check:
   expression: >-
-    not empty(MKREASND) and MKSTAT != "NOT DONE"
+    not empty(MKREASND) and (empty(MKSTAT) or MKSTAT != "NOT DONE")
 Outcome:
   Message: "MKREASND is populated but MKSTAT is not 'NOT DONE'; MKREASND is used in\
     \ conjunction with MKSTAT when its value is 'NOT DONE'."
+  Message_Folded: "MKSTAT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: MKREASND is populated but\
+    \ MKSTAT is not 'NOT DONE'; MKREASND is used in conjunction with MKSTAT when its\
+    \ value is 'NOT DONE'."
 Source:
   Class: "Findings"
   Domain: "MK"
-  Variable: "MKSTAT, MKREASND"
+  Variable: "MKSTAT"
   Plain_Text: "Where MKREASND is populated, MKSTAT is \"NOT DONE\"."
   Severity: "Error"
   Rationale: "The per-domain shape of VS COREJ-SDTM-0621 (GI-D7; no general Findings\
@@ -35,7 +38,13 @@ Source:
     \ under NOT DONE) is the general COREJ-SDTM-1533's. Roles: MKREASND a TRIGGER,\
     \ gated; MKSTAT the SUBJECT, whose leaf != \"NOT DONE\" is not a fold trigger,\
     \ so it is gated here and its absence beside a populated MKREASND is reported\
-    \ once per dataset by the guarded sister COREJ-SDTM-2817 (R-4.11b (e))."
+    \ once per dataset by the guarded sister COREJ-SDTM-2817 (R-4.11b (e)). 2026-11-12,\
+    \ owner ruling Q127 (a): one shape for this sentence in every domain — MKSTAT\
+    \ is the SUBJECT under D1, read ungated in the folded form (Q356): empty(MKSTAT)\
+    \ or MKSTAT != \"NOT DONE\", so a record with an empty MKSTAT and a populated\
+    \ MKREASND is reported, and an absent or never-populated MKSTAT beside a populated\
+    \ MKREASND is one dataset-level finding (Message folded). The role reading above\
+    \ is superseded, and the dataset sister COREJ-SDTM-2817 is withdrawn."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -45,7 +54,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-2816"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
@@ -53,5 +62,5 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-2816"
-        Version: "1"
+        Version: "2"
       Version: "1.0"

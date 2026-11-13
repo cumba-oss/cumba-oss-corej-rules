@@ -1,0 +1,67 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-4012"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when TABRANCH is populated on a TA record that is not\
+  \ the last element of its epoch in its arm."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TA"
+Requirements:
+  Variables:
+    All:
+    - "ARMCD"
+    - "TAETORD"
+    - "TABRANCH"
+    - "EPOCH"
+Check:
+  expression: >-
+    not empty(TABRANCH) and not is_last_in_group(by=TAETORD, group=[ARMCD, EPOCH])
+Outcome:
+  Message: "TABRANCH is populated on an element that is not the last element of its\
+    \ epoch in this arm; a branch decision point takes place between epochs and is\
+    \ associated with the element that ends at it."
+Source:
+  Class: "Trial Design"
+  Domain: "TA"
+  Variable: "TABRANCH"
+  Plain_Text: "A TA record with TABRANCH populated is the last element (highest TAETORD)\
+    \ of its EPOCH within its ARMCD."
+  Severity: "Error"
+  Rationale: "A branch decision takes place between epochs, at the end of the element\
+    \ that carries TABRANCH, so that element is the last of its epoch in the arm.\
+    \ That an epoch's elements form one run in TAETORD order is COREJ-SDTM-1132; an\
+    \ element is last when no element of the same arm and epoch has a higher TAETORD.\
+    \ Roles: TABRANCH the SUBJECT, gated (Exp, 2-2); ARMCD, EPOCH KEYs, TAETORD the\
+    \ order, gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4012"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4012"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4012"
+        Version: "1"
+      Version: "1.0"

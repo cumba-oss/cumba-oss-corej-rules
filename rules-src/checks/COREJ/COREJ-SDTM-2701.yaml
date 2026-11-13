@@ -3,9 +3,10 @@
 Core:
   Id: "COREJ-SDTM-2701"
   Status: "Published"
-  Version: "1"
+  Version: "2"
 Description: "Raise a warning when a reference-range limit is populated on an IS record\
-  \ whose result in the same units is populated and not numeric."
+  \ whose result in the same units is populated and not a number (optionally preceded\
+  \ by <, >, <= or >=, optionally with thousands separators)."
 Severity: "Warning"
 Executability: "Fully Executable"
 Scope:
@@ -14,9 +15,10 @@ Scope:
     - "IS"
 Check:
   expression: >-
-    (not empty(ISORNRLO) or not empty(ISORNRHI)) and not empty(ISORRES) and ISORRES !~ /^(<|>|< |>
-    )?(-?((\\d+(\\.\\d+)?)|(\\.\\d+)))$/ or (not empty(ISSTNRLO) or not empty(ISSTNRHI)) and not
-    empty(ISSTRESC) and ISSTRESC !~ /^(<|>|< |> )?(-?((\\d+(\\.\\d+)?)|(\\.\\d+)))$/
+    (not empty(ISORNRLO) or not empty(ISORNRHI)) and not empty(ISORRES) and ISORRES !~
+    /^((<=|>=|<|>) ?)?(-?(((\\d{1,3}(,\\d{3})+)|\\d+)(\\.\\d+)?|(\\.\\d+)))$/ or (not
+    empty(ISSTNRLO) or not empty(ISSTNRHI)) and not empty(ISSTRESC) and ISSTRESC !~ /^((<=|>=|<|>)
+    ?)?(-?(((\\d{1,3}(,\\d{3})+)|\\d+)(\\.\\d+)?|(\\.\\d+)))$/
 Outcome:
   Message: "A reference-range limit is populated on a record whose result is not continuous\
     \ (not numeric); the IS range limits should be populated only for continuous results."
@@ -44,5 +46,5 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-2701"
-        Version: "1"
+        Version: "2"
       Version: "1.0"

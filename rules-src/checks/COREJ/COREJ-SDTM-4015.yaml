@@ -1,0 +1,65 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-4015"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a TE record's ETCD appears in no TA record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TE"
+Requirements:
+  Variables:
+    All:
+    - "ETCD"
+    - "TA.ETCD"
+  Datasets:
+  - "TA"
+Bindings:
+- name: "$ta_etcd"
+  expression: "distinct(ETCD, domain=\"TA\", filter=(not empty(ETCD)))"
+Check:
+  expression: >-
+    count($ta_etcd) > 0 and ETCD not in $ta_etcd
+Outcome:
+  Message: "This element (ETCD) of TE appears in no Trial Arms (TA) record; TE contains\
+    \ the definitions of the elements that appear in TA."
+Source:
+  Class: "Trial Design"
+  Domain: "TE"
+  Variable: "ETCD"
+  Plain_Text: "Every element TE defines (ETCD) appears in TA."
+  Severity: "Error"
+  Rationale: "TE is defined as the definitions of TA's elements, so an element TE\
+    \ defines and no arm uses is outside that definition. The reverse (a TA element\
+    \ TE does not define) is COREJ-SDTM-2002. Roles: ETCD the SUBJECT, gated (Req,\
+    \ 2-2); TA.ETCD the OPERAND set."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4015"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4015"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4015"
+        Version: "1"
+      Version: "1.0"

@@ -3,9 +3,9 @@
 Core:
   Id: "COREJ-SDTM-1090"
   Status: "Published"
-  Version: "1"
-Description: "Raise an error when AGREASND is populated and AGSTAT is not 'NOT DONE'\
-  \ on the AG record, including when AGSTAT is empty or absent."
+  Version: "2"
+Description: "Raise an error when AGREASND is populated and AGSTAT is empty, absent\
+  \ or not 'NOT DONE'."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -17,15 +17,20 @@ Requirements:
     - "AGREASND"
 Check:
   expression: >-
-    not empty(AGREASND) and AGSTAT != "NOT DONE"
+    not empty(AGREASND) and (empty(AGSTAT) or AGSTAT != "NOT DONE")
 Outcome:
   Message: "AGREASND is populated but AGSTAT is not 'NOT DONE'; AGREASND gives the\
     \ reason a response to the question about the agent was not collected and is used\
     \ in conjunction with AGSTAT when its value is 'NOT DONE'."
+  Message_Folded: "AGSTAT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: AGREASND is populated but\
+    \ AGSTAT is not 'NOT DONE'; AGREASND gives the reason a response to the question\
+    \ about the agent was not collected and is used in conjunction with AGSTAT when\
+    \ its value is 'NOT DONE'."
 Source:
   Class: "Interventions"
   Domain: "AG"
-  Variable: "AGREASND, AGSTAT"
+  Variable: "AGSTAT"
   Plain_Text: "Where AGREASND is populated, AGSTAT must be \"NOT DONE\"."
   Severity: "Error"
   Rationale: "\"Used in conjunction with AGSTAT when value is \"NOT DONE\"\" pins\
@@ -36,7 +41,12 @@ Source:
     \ with no AGSTAT column to explain is the violation — verdict 1, read ungated\
     \ (the Interventions precedent COREJ-SDTM-0392; Q127 asks whether this shape or\
     \ the VS/CE gated-subject-plus-sister shape becomes the one shape, and is open);\
-    \ its leaf is !=, so nothing folds."
+    \ its leaf is !=, so nothing folds. 2026-11-12, owner ruling Q127 (a): one shape\
+    \ for this sentence in every domain — AGSTAT is the SUBJECT under D1, read ungated\
+    \ in the folded form (Q356): empty(AGSTAT) or AGSTAT != \"NOT DONE\", so a record\
+    \ with an empty AGSTAT and a populated AGREASND is reported, and an absent or\
+    \ never-populated AGSTAT beside a populated AGREASND is one dataset-level finding\
+    \ (Message folded). The role reading above is superseded."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -46,7 +56,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-1090"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
@@ -54,5 +64,5 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-1090"
-        Version: "1"
+        Version: "2"
       Version: "1.0"

@@ -3,9 +3,9 @@
 Core:
   Id: "COREJ-SDTM-0724"
   Status: "Published"
-  Version: "1"
-Description: "Raise an error when LBREASND is populated and LBSTAT is not 'NOT DONE'\
-  \ on the LB record, including when LBSTAT is empty or absent."
+  Version: "2"
+Description: "Raise an error when LBREASND is populated and LBSTAT is empty, absent\
+  \ or not 'NOT DONE'."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -17,15 +17,19 @@ Requirements:
     - "LBREASND"
 Check:
   expression: >-
-    not empty(LBREASND) and LBSTAT != "NOT DONE"
+    not empty(LBREASND) and (empty(LBSTAT) or LBSTAT != "NOT DONE")
 Outcome:
   Message: "LBREASND is populated but LBSTAT is not 'NOT DONE'; LBREASND describes\
     \ why a measurement or test was not performed and is used in conjunction with\
     \ LBSTAT when its value is 'NOT DONE'."
+  Message_Folded: "LBSTAT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: LBREASND is populated but\
+    \ LBSTAT is not 'NOT DONE'; LBREASND describes why a measurement or test was not\
+    \ performed and is used in conjunction with LBSTAT when its value is 'NOT DONE'."
 Source:
   Class: "Findings"
   Domain: "LB"
-  Variable: "LBREASND, LBSTAT"
+  Variable: "LBSTAT"
   Plain_Text: "Where LBREASND is populated, LBSTAT must be \"NOT DONE\"."
   Severity: "Error"
   Rationale: "A reason a test was not performed, on a record that does not say it\
@@ -36,7 +40,12 @@ Source:
     \ whose absent reading is intended — a reason with no LBSTAT column to explain\
     \ is the violation — verdict 1, read ungated; the leaf is !=, so nothing folds\
     \ (the CM COREJ-SDTM-0392 and MH 0151 reading; CE read the shape as a 2-1 subject\
-    \ with a sister, 0243/0244 — a recorded divergence)."
+    \ with a sister, 0243/0244 — a recorded divergence). 2026-11-12, owner ruling\
+    \ Q127 (a): one shape for this sentence in every domain — LBSTAT is the SUBJECT\
+    \ under D1, read ungated in the folded form (Q356): empty(LBSTAT) or LBSTAT !=\
+    \ \"NOT DONE\", so a record with an empty LBSTAT and a populated LBREASND is reported,\
+    \ and an absent or never-populated LBSTAT beside a populated LBREASND is one dataset-level\
+    \ finding (Message folded). The role reading above is superseded."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -46,7 +55,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0724"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
@@ -54,7 +63,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0724"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
@@ -62,5 +71,5 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0724"
-        Version: "1"
+        Version: "2"
       Version: "1.0"

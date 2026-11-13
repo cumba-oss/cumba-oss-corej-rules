@@ -1,6 +1,8 @@
 #!RuleTest
 #test COREJ-SDTM-0381 expect=noViolation domain=CM
+# COV RS-Q120 ladder 2026-11-12: the WARNING rung reads the subject's country from DM; a DM dataset with every subject in one country (USA) is added so the case judges that rung. A difference among them is now the WARNING rung (owner ruling Q120); the verdict and row are unchanged.
 # P22 PIN (lane P22, written before the run): CM Ex 1 shape + one CMDECOD for the one CMTRT, no CMMODIFY -> clean.
+#runLevel Info
 dataset CM
 col STUDYID  type=Char
 col DOMAIN   type=Char
@@ -21,4 +23,14 @@ S7 | CM | S7-01 | 4 | NAPROXEN | 250 | mg | ONCE | 2019-05-04 | 2019-05-04 | NAP
 S7 | CM | S7-02 | 1 | NAPROXEN | 250 | mg | QD | 2019-05-01 | 2019-05-03 | NAPROXEN SODIUM
 S7 | CM | S7-02 | 2 | NAPROXEN | 250 | mg | BID | 2019-05-04 | 2019-05-04 | NAPROXEN SODIUM
 S7 | CM | S7-03 | 1 | NAPROXEN | 250 | mg | PRN | 2019-05-01 | 2019-05-06 | NAPROXEN SODIUM
+---
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col COUNTRY type=Char
+---
+S7 | DM | S7-01 | USA
+S7 | DM | S7-02 | USA
+S7 | DM | S7-03 | USA
 ---

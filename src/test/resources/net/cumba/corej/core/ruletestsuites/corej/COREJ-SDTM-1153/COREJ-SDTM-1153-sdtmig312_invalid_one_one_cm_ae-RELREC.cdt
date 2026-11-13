@@ -1,0 +1,45 @@
+#!RuleTest
+#test COREJ-SDTM-1153 expect=violation domain=RELREC
+# S31-3 2026-11-12 (meta PLAN-corej-coverage-four-families): SDTMIG 3.1.3 leg of COREJ-SDTM-1153-invalid_one_one_32-RELREC.cdt; pin = the source's pin, derived before any run: the 3.1.3 Check is the source Check and the SDTMIG 3.1.3 Ground item quotes the same sentence
+#note "S31-2 2026-11-12 (meta PLAN-corej-coverage-four-families): SDTMIG 3.1.2 leg of COREJ-SDTM-1153-sdtmig313_invalid_one_one_32-RELREC.cdt with TU / TR (not 3.1.2 datasets) moved to CM / AE and their --LNKID to --SPID (3.1.2 variables): CM unique per subject (row 1 silent); AE also declared ONE but repeats AESPID T01 for subject 01 -> 1 finding on row 2; pin = the source s."
+# PIN (lane P02-SPECIAL, written before the run): exactly one finding, row 2.
+#library standard=sdtmig version=3-1-2
+#expectViolationCount 1
+#expectViolationAt row=2 RDOMAIN=AE
+dataset RELREC label="Related Records"
+col STUDYID  type=Char label="Study Identifier"
+col RDOMAIN  type=Char label="Related Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col IDVAR    type=Char label="Identifying Variable"
+col IDVARVAL type=Char label="Identifying Variable Value"
+col RELTYPE  type=Char label="Relationship Type"
+col RELID    type=Char label="Relationship Identifier"
+---
+EFC1234 | CM |  | CMSPID |  | ONE | 1
+EFC1234 | AE |  | AESPID |  | ONE | 1
+---
+
+dataset CM label="Concomitant Medications"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col CMSEQ   type=Num  label="Sequence Number"
+col CMSPID type=Char label="Sponsor-Defined Identifier"
+col CMTRT type=Char label="Reported Name of Drug, Med, or Therapy"
+---
+EFC1234 | CM | 01 | 1 | T01 | ASPIRIN
+EFC1234 | CM | 01 | 2 | T02 | ASPIRIN
+EFC1234 | CM | 02 | 1 | T01 | ASPIRIN
+---
+
+dataset AE label="Adverse Events"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col AESEQ   type=Num  label="Sequence Number"
+col AESPID type=Char label="Sponsor-Defined Identifier"
+---
+EFC1234 | AE | 01 | 1 | T01
+EFC1234 | AE | 01 | 2 | T01
+EFC1234 | AE | 01 | 3 | T02
+---

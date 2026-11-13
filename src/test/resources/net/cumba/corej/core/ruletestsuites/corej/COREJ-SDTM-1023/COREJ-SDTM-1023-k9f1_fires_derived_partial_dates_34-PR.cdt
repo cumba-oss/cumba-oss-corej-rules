@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-1023 expect=violation domain=PR
+#note "RS-K9F1 2026-11-12: PRDUR declared Derived on rows with partial dates: both reported (the Rule version 1 proxy read complete dates and reported neither - fails under the pre-fix rule) (SDTMIG 3.4 leg); pin derived from the Check before the run"
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+#define-xml k9f1-derived.xml
+dataset PR
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col PRSEQ type=Num
+col PRTRT type=Char
+col PRSTDTC type=Char
+col PRENDTC type=Char
+col PRDUR type=Char
+---
+S1 | PR | S1-001 | 1 | TERM 1 | 2005-10 | 2005-10-20 | P10D
+S1 | PR | S1-001 | 2 | TERM 2 | 2005-10-21 | 2005-11 | P5D
+---

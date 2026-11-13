@@ -1,0 +1,72 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-5616"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --SEQ is empty on a record of an Associated Persons\
+  \ dataset other than APDM."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AP--"
+    Exclude:
+    - "APRELSUB"
+    - "APDM"
+Requirements:
+  Variables:
+    All:
+    - "--SEQ"
+Check:
+  expression: >-
+    empty(--SEQ)
+Outcome:
+  Message: "--SEQ is empty on this Associated Persons record; --SEQ is a Required\
+    \ variable that ensures the uniqueness of records within a domain for associated\
+    \ persons, and a Required variable cannot be empty on any record."
+  Message_Folded: "--SEQ not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: --SEQ is empty on this Associated\
+    \ Persons record; --SEQ is a Required variable that ensures the uniqueness of\
+    \ records within a domain for associated persons, and a Required variable cannot\
+    \ be empty on any record."
+Source:
+  Domain: "AP-- except APRELSUB, APDM"
+  Variable: "--SEQ"
+  Plain_Text: "Every record of an AP-- dataset other than APRELSUB and APDM carries\
+    \ a value in its sequence number --SEQ (MHSEQ in APMH), Required in the AP variable\
+    \ table."
+  Severity: "Error"
+  Rationale: "--SEQ is Core Req in the AP variable table, and the SDTMIG Core rule,\
+    \ applied to AP data, makes a Required variable non-empty on every record. The\
+    \ prefix is the parallel domain's code (§2.1.4), and the engine resolves --SEQ\
+    \ on an AP-- dataset to it (MHSEQ on APMH; measured with COREJ-SDTM-5604 / 5607).\
+    \ APDM has no sequence number (§3.2). The column's absence is COREJ-SDTM-5604.\
+    \ Roles: --SEQ the SUBJECT (2-2, gated; folded where it is empty on every record)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5616"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5616"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5616"
+        Version: "1"
+      Version: "1.0"

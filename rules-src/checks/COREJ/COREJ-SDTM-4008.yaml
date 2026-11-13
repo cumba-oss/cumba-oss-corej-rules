@@ -1,0 +1,68 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-4008"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when two RELREC records with RELTYPE populated share\
+  \ a RELID and an RDOMAIN."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RELREC"
+Requirements:
+  Variables:
+    All:
+    - "RDOMAIN"
+    - "RELTYPE"
+    - "RELID"
+Bindings:
+- name: "$n_dataset"
+  expression: "record_count(group=[RELID, RDOMAIN], filter=(not empty(RELTYPE)))"
+Check:
+  expression: >-
+    not empty(RELTYPE) and $n_dataset > 1
+Outcome:
+  Message: "Another RELREC record of this dataset relationship (RELID) names the same\
+    \ dataset (RDOMAIN); a relationship between datasets includes a single record\
+    \ for each related dataset."
+Source:
+  Class: "Relationship"
+  Domain: "RELREC"
+  Variable: "RELID, RDOMAIN, RELTYPE"
+  Plain_Text: "Within a RELID, the RELREC records with RELTYPE populated name each\
+    \ dataset (RDOMAIN) once."
+  Severity: "Error"
+  Rationale: "A dataset relationship has one record per dataset; two records for one\
+    \ dataset in one RELID repeat it. RELTYPE marks the dataset records (COREJ-SDTM-4005).\
+    \ That such a relationship relates exactly two datasets is read only off the list\
+    \ of possible combinations and is not checked. Roles: RELTYPE the TRIGGER, gated\
+    \ (2-2); RELID, RDOMAIN the KEYs, gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4008"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4008"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4008"
+        Version: "1"
+      Version: "1.0"

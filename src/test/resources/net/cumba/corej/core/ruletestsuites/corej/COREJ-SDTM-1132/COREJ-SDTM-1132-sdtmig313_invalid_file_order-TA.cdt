@@ -1,0 +1,24 @@
+#!RuleTest
+#test COREJ-SDTM-1132 expect=violation domain=TA
+# S31-3 sub-unit 2 2026-11-12 (meta PLAN-corej-coverage-four-families): SDTMIG 3.1.3 leg of COREJ-SDTM-1132-invalid_file_order-TA.cdt; pin = the source's pin, derived before any run: the 3.1.3 Check is the source Check and the SDTMIG 3.1.3 Ground item quotes the same sentence
+#note "Contiguous in file order but not in TAETORD order (arm X) -> 4 records fire; an empty EPOCH is no value of its own (arm Y) -> silent. Re-id of the source rule's corpus case."
+#library standard=sdtmig version=3-1-3
+#expectViolationCount 4
+dataset TA class="TRIAL DESIGN" label="Trial Arms"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col ARMCD   type=Char label="Planned Arm Code"
+col ARM     type=Char label="Description of Planned Arm"
+col TAETORD type=Num  label="Planned Order of Element within Arm"
+col ETCD    type=Char label="Element Code"
+col ELEMENT type=Char label="Description of Element"
+col EPOCH   type=Char label="Epoch"
+---
+S1 | TA | X | X | 1 | SCRN | Screen    | SCREENING
+S1 | TA | X | X | 2 | A    | Trt A     | TREATMENT
+S1 | TA | X | X | 4 | B    | Trt B     | TREATMENT
+S1 | TA | X | X | 3 | FU   | Follow-up | FOLLOW-UP
+S1 | TA | Y | Y | 1 | SCRN | Screen    | SCREENING
+S1 | TA | Y | Y | 2 | A    | Trt A     |
+S1 | TA | Y | Y | 3 | B    | Trt B     | SCREENING
+---

@@ -1,0 +1,70 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-5602"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when SREL is empty on a record of an Associated Persons\
+  \ dataset or of APRELSUB."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AP--"
+    - "APRELSUB"
+Requirements:
+  Variables:
+    All:
+    - "SREL"
+Check:
+  expression: >-
+    empty(SREL)
+Outcome:
+  Message: "SREL is empty on this Associated Persons record; SREL is a Required variable\
+    \ that describes the relationship of the associated person to the subject, device\
+    \ or study, and a Required variable cannot be empty on any record."
+  Message_Folded: "SREL not populated in any record of the dataset, and at least one\
+    \ record meets the rest of the condition: SREL is empty on this Associated Persons\
+    \ record; SREL is a Required variable that describes the relationship of the associated\
+    \ person to the subject, device or study, and a Required variable cannot be empty\
+    \ on any record."
+Source:
+  Domain: "AP--, APRELSUB"
+  Variable: "SREL"
+  Plain_Text: "Every record of an AP-- dataset and of APRELSUB carries a value in\
+    \ SREL, the relationship of the associated person to a subject, a device or the\
+    \ study."
+  Severity: "Error"
+  Rationale: "SREL is Required in the AP variable table and in APRELSUB, and its cell\
+    \ gives it a value in every case — to the subject, to the device, or, with neither,\
+    \ to the study; §4.1 adds that a relationship must exist for a person to be an\
+    \ AP. The SDTMIG Core rule, which the AP IG applies to AP data, makes a Required\
+    \ variable non-empty on every record. Roles: SREL the SUBJECT (2-2, gated; folded\
+    \ where it is empty on every record)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5602"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5602"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5602"
+        Version: "1"
+      Version: "1.0"

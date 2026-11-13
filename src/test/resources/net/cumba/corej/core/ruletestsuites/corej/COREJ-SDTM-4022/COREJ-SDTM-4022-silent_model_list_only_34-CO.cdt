@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-4022 expect=noViolation domain=CO
+#note "FIX-SDTM 2026-11-12: COXMOD stands for a variable the model list for CO alone carries (hermetic name; not in the IG list, not an identifier or timing variable): admitted by the model-list arm alone; dropping that arm reports it; pin derived from the Check before the run (library lines: the hermetic form of CDISC-CG0013-D's cases)"
+#runLevel Info
+#library standard=sdtmig version=3-4
+#library model-column-order CO STUDYID DOMAIN RDOMAIN USUBJID COSEQ IDVAR IDVARVAL COREF COVAL COEVAL CODTC COXMOD
+#library model-class-variables FINDINGS STUDYID:Identifier DOMAIN:Identifier USUBJID:Identifier --SEQ:Identifier --GRPID:Identifier --REFID:Identifier --SPID:Identifier --LNKID:Identifier --TESTCD:Topic VISITNUM:Timing VISIT:Timing VISITDY:Timing TAETORD:Timing EPOCH:Timing --DTC:Timing --STDTC:Timing --ENDTC:Timing --DY:Timing --STDY:Timing --ENDY:Timing --DUR:Timing --TPT:Timing --TPTNUM:Timing --ELTM:Timing --TPTREF:Timing --RFTDTC:Timing
+#library domain-variables CO STUDYID:Identifier DOMAIN:Identifier RDOMAIN:Identifier USUBJID:Identifier COSEQ:Identifier IDVAR:Identifier IDVARVAL:Identifier "COREF:Record Qualifier" COVAL:Topic "COEVAL:Record Qualifier" CODTC:Timing
+#expectViolationCount 0
+dataset CO
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col COSEQ type=Num
+col COVAL type=Char
+col COXMOD type=Char
+---
+S1 | CO | 001 | 1 | Comment | X
+---

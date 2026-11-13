@@ -1,0 +1,65 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-5611"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when two APRELSUB records carry the same APID, RSUBJID,\
+  \ RDEVID and SREL."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "APRELSUB"
+Requirements:
+  Variables:
+    All:
+    - "APID"
+    - "SREL"
+Check:
+  expression: >-
+    not is_unique_set([APID, RSUBJID, RDEVID, SREL])
+Outcome:
+  Message: "This APRELSUB record repeats another record's APID, RSUBJID, RDEVID and\
+    \ SREL; APRELSUB holds one record per relationship."
+Source:
+  Domain: "APRELSUB"
+  Variable: "APID, RSUBJID, RDEVID, SREL"
+  Plain_Text: "In APRELSUB, no two records carry the same APID, RSUBJID, RDEVID and\
+    \ SREL (the same relationship of one associated person)."
+  Severity: "Error"
+  Rationale: "A relationship is the associated person, the subject or device it relates\
+    \ to, and its nature: §4.1 counts multiple relationships to a single subject or\
+    \ device as several relationships, so SREL is part of the key and an AUNT and\
+    \ a CAREGIVER record for one AP and one subject are two relationships. Two records\
+    \ equal on all four are one relationship twice. An empty RSUBJID or RDEVID is\
+    \ a real key value (is_unique_set keeps \"\"); an absent RDEVID column leaves\
+    \ the key. Roles: every key a KEY; APID and SREL gated (2-2); RSUBJID and RDEVID\
+    \ ungated keys (an absent member is dropped)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5611"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5611"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5611"
+        Version: "1"
+      Version: "1.0"

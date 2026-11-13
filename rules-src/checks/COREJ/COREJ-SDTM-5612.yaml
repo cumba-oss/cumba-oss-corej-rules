@@ -1,0 +1,76 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-5612"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when SREL is populated and not MULTIPLE in an Associated\
+  \ Persons dataset for an APID that has two or more APRELSUB records."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AP--"
+    Exclude:
+    - "APRELSUB"
+Requirements:
+  Variables:
+    All:
+    - "APID"
+    - "SREL:C"
+Bindings:
+- name: "$aprelsub_count"
+  expression: "record_count(domain=APRELSUB, group=[APID])"
+Check:
+  expression: >-
+    not empty(SREL) and SREL != "MULTIPLE" and $aprelsub_count >= 2
+Outcome:
+  Message: "SREL is not MULTIPLE although APRELSUB records several relationships for\
+    \ this APID; where an associated person has multiple relationships, the value\
+    \ MULTIPLE should appear in SREL."
+Source:
+  Domain: "AP-- except APRELSUB"
+  Variable: "SREL"
+  Plain_Text: "In an AP-- dataset, a record whose APID has two or more relationships\
+    \ recorded in APRELSUB carries SREL = MULTIPLE."
+  Severity: "Warning"
+  Rationale: "§4.1: an AP with relationships to several subjects or devices, or several\
+    \ relationships to one, cannot be described by one SREL value, so SREL holds MULTIPLE\
+    \ and APRELSUB records the relationships, one record each. Two or more APRELSUB\
+    \ records for an APID are that case; an APRELSUB with one record for the APID,\
+    \ or no APRELSUB (it may not be needed if each AP has only one relationship, p.\
+    \ 28:14–15), is not judged. An empty SREL is COREJ-SDTM-5602's. Roles: SREL the\
+    \ SUBJECT (D1), gated, verdict 2-1′: its != leaf is no live Message_Folded trigger,\
+    \ and SREL is Core Req in every AP-- dataset this rule reads (SDTMIG-AP 1.0 p.\
+    \ 7:24, p. 11:34), so its absence is reported once per dataset by the presence\
+    \ rule COREJ-SDTM-5603, Library-free and released into every package this rule\
+    \ is (SDTMIG 3.2, 3.3, 3.4); APID the KEY of the count (gated, 2-2; its absence\
+    \ COREJ-SDTM-5603's too)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5612"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5612"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5612"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,41 @@
+#!RuleTest
+#test COREJ-SDTM-3554 expect=violation domain=SE
+#note "COV S3 (L-SDTM) 2026-11-12: IG-example hand scenario of scenarios/igex-bases/SE-3.2-ex6.body (sha256 0c53e3797b87), S3/scripts/se.py; pin derived from the Check and the IG before the run: the example prints DM and SE only (the trial design tables sit in §7): the presence rule reports the absent TE once per dataset — a construction of the base, not an IG-example contradiction (precedent: the SE-3.x.body overrides)"
+#expectViolationCount 1
+# SDTMIG 3.2 §5.1.1 (DM) DM/SE Example 6 (p. 72:4-72:31): its dm.xpt and se.xpt as printed; built by COV S3 (lane L-SDTM, 2026-11-12, Q119 (a), A6-R10: its own base). NOT stamped: hand scenarios <ID>-ig32ex6-SE.cdt / -DM.cdt.
+#   TAETORD and EPOCH (Exp) are printed by no row of this SE table: carried EMPTY (no synthetic value). DM prints ARMCD only.
+#library-ref standard=sdtmig version=3-2
+#runLevel Info
+dataset SE class="SPECIAL PURPOSE" label="Subject Elements"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SESEQ type=Num
+col ETCD type=Char
+col ELEMENT type=Char
+col SESTDTC type=Char
+col SEENDTC type=Char
+col TAETORD type=Num
+col EPOCH type=Char
+---
+ABC | SE | 001 | 1 | SCRN | Screen | 2006-06-01 | 2006-06-07 |  | 
+ABC | SE | 001 | 2 | RI | Run-In | 2006-06-07 | 2006-06-21 |  | 
+ABC | SE | 001 | 3 | A | Drug A | 2006-06-21 | 2006-07-05 |  | 
+ABC | SE | 002 | 1 | SCRN | Screen | 2006-05-03 | 2006-05-10 |  | 
+ABC | SE | 002 | 2 | RI | Run-In | 2006-05-10 | 2006-05-24 |  | 
+ABC | SE | 002 | 3 | B | Drug B | 2006-05-24 | 2006-06-07 |  | 
+ABC | SE | 003 | 1 | SCRN | Screen | 2006-06-27 | 2006-06-30 |  | 
+ABC | SE | 004 | 1 | SCRN | Screen | 2006-05-14 | 2006-05-21 |  | 
+ABC | SE | 004 | 2 | RI | Run-In | 2006-05-21 | 2006-05-26 |  | 
+---
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col ARMCD type=Char
+---
+ABC | DM | 001 | A
+ABC | DM | 002 | B
+ABC | DM | 003 | SCRNFAIL
+ABC | DM | 004 | NOTASSGN
+---

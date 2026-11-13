@@ -3,9 +3,9 @@
 Core:
   Id: "COREJ-SDTM-3141"
   Status: "Published"
-  Version: "1"
-Description: "Raise an error when MOREASND is populated and MOSTAT is not 'NOT DONE',\
-  \ including when MOSTAT is empty."
+  Version: "2"
+Description: "Raise an error when MOREASND is populated and MOSTAT is empty, absent\
+  \ or not 'NOT DONE'."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -15,17 +15,20 @@ Requirements:
   Variables:
     All:
     - "MOREASND"
-    - "MOSTAT:C"
 Check:
   expression: >-
-    not empty(MOREASND) and MOSTAT != "NOT DONE"
+    not empty(MOREASND) and (empty(MOSTAT) or MOSTAT != "NOT DONE")
 Outcome:
   Message: "MOREASND is populated but MOSTAT is not 'NOT DONE'; MOREASND is used in\
     \ conjunction with MOSTAT when its value is 'NOT DONE'."
+  Message_Folded: "MOSTAT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: MOREASND is populated but\
+    \ MOSTAT is not 'NOT DONE'; MOREASND is used in conjunction with MOSTAT when its\
+    \ value is 'NOT DONE'."
 Source:
   Class: "Findings"
   Domain: "MO"
-  Variable: "MOSTAT, MOREASND"
+  Variable: "MOSTAT"
   Plain_Text: "Where MOREASND is populated, MOSTAT is \"NOT DONE\"."
   Severity: "Error"
   Rationale: "The per-domain shape of VS COREJ-SDTM-0621 (GI-D7; no general entry\
@@ -34,7 +37,13 @@ Source:
     \ converse (NOT DONE requires a reason) is not stated. Roles: MOREASND a TRIGGER,\
     \ gated; MOSTAT the SUBJECT, whose leaf != \"NOT DONE\" is not a fold trigger,\
     \ so it is gated here and its absence beside a populated MOREASND is reported\
-    \ once per dataset by the guarded sister COREJ-SDTM-3142 (R-4.11b (e))."
+    \ once per dataset by the guarded sister COREJ-SDTM-3142 (R-4.11b (e)). 2026-11-12,\
+    \ owner ruling Q127 (a): one shape for this sentence in every domain — MOSTAT\
+    \ is the SUBJECT under D1, read ungated in the folded form (Q356): empty(MOSTAT)\
+    \ or MOSTAT != \"NOT DONE\", so a record with an empty MOSTAT and a populated\
+    \ MOREASND is reported, and an absent or never-populated MOSTAT beside a populated\
+    \ MOREASND is one dataset-level finding (Message folded). The role reading above\
+    \ is superseded, and the dataset sister COREJ-SDTM-3142 is withdrawn."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -44,7 +53,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-3141"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
@@ -52,5 +61,5 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-3141"
-        Version: "1"
+        Version: "2"
       Version: "1.0"

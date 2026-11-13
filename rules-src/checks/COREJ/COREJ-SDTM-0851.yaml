@@ -3,9 +3,9 @@
 Core:
   Id: "COREJ-SDTM-0851"
   Status: "Published"
-  Version: "1"
-Description: "Raise an error when EGREASND is populated and EGSTAT is not 'NOT DONE',\
-  \ including when EGSTAT is empty."
+  Version: "2"
+Description: "Raise an error when EGREASND is populated and EGSTAT is empty, absent\
+  \ or not 'NOT DONE'."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -15,18 +15,21 @@ Requirements:
   Variables:
     All:
     - "EGREASND"
-    - "EGSTAT:C"
 Check:
   expression: >-
-    not empty(EGREASND) and EGSTAT != "NOT DONE"
+    not empty(EGREASND) and (empty(EGSTAT) or EGSTAT != "NOT DONE")
 Outcome:
   Message: "EGREASND is populated but EGSTAT is not 'NOT DONE'; EGREASND describes\
     \ why a measurement or test was not performed and is used in conjunction with\
     \ EGSTAT when its value is 'NOT DONE'."
+  Message_Folded: "EGSTAT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: EGREASND is populated but\
+    \ EGSTAT is not 'NOT DONE'; EGREASND describes why a measurement or test was not\
+    \ performed and is used in conjunction with EGSTAT when its value is 'NOT DONE'."
 Source:
   Class: "Findings"
   Domain: "EG"
-  Variable: "EGSTAT, EGREASND"
+  Variable: "EGSTAT"
   Plain_Text: "Where EGREASND is populated, EGSTAT must be \"NOT DONE\"."
   Severity: "Error"
   Rationale: "\"Used in conjunction with EGSTAT when value is \"NOT DONE\"\" pins\
@@ -41,7 +44,13 @@ Source:
     \ reported once per dataset by the guarded sister COREJ-SDTM-0852 (R-4.11b (e),\
     \ N1). LB 0724, CM 0392, MH 0151 and PE 0805 read the same sentence as an ungated\
     \ condition (verdict 1); Q127 decides between the two shapes, and this entry and\
-    \ its sister follow the ruling."
+    \ its sister follow the ruling. 2026-11-12, owner ruling Q127 (a): one shape for\
+    \ this sentence in every domain — EGSTAT is the SUBJECT under D1, read ungated\
+    \ in the folded form (Q356): empty(EGSTAT) or EGSTAT != \"NOT DONE\", so a record\
+    \ with an empty EGSTAT and a populated EGREASND is reported, and an absent or\
+    \ never-populated EGSTAT beside a populated EGREASND is one dataset-level finding\
+    \ (Message folded). The role reading above is superseded, and the dataset sister\
+    \ COREJ-SDTM-0852 is withdrawn."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -51,7 +60,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0851"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
@@ -59,7 +68,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0851"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
@@ -67,5 +76,5 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0851"
-        Version: "1"
+        Version: "2"
       Version: "1.0"

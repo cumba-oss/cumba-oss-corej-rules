@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SDTM-0243 expect=violation domain=CE
+#note "COV RS-Q127 2026-11-12: CESTAT present but populated on no record, CEREASND populated on two: ONE dataset-level finding (Message folded); Rule version 1 reported both records; pin derived from the Check before the run"
+#runLevel Info
+#library standard=sdtmig version=3-4
+#expectViolationCount 1
+dataset CE class="EVENTS" label="Clinical Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CESEQ type=Num
+col CETERM type=Char
+col CESTAT type=Char
+col CEREASND type=Char
+---
+S1 | CE | S1-01 | 1 | X1 |  | SUBJECT REFUSED
+S1 | CE | S1-02 | 1 | X1 |  | EQUIPMENT FAILURE
+---

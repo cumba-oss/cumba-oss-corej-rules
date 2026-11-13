@@ -1,9 +1,11 @@
 #!RuleTest
 #test COREJ-SDTM-0381 expect=violation domain=CM
+# COV RS-Q120 ladder 2026-11-12: the WARNING rung reads the subject's country from DM; a DM dataset with every subject in one country (USA) is added so the case judges that rung. A difference among them is now the WARNING rung (owner ruling Q120); the verdict and row are unchanged.
 # P22 PIN (lane P22, written before the run): No CMMODIFY: CMTRT 'NAPROXEN' coded A, A, B -> the minority row 3 (is_inconsistent flags the minority) -> 1.
 #   Row 4 (empty CMDECOD) is a blank target -> never flagged; row 5 another CMTRT.
 #expectViolationCount 1
-#expectViolationAt row=3
+#expectViolationAt row=3 severity=WARNING
+#runLevel Info
 dataset CM
 col STUDYID type=Char
 col DOMAIN  type=Char
@@ -17,4 +19,15 @@ S1 | CM | S1-002 | 2 | NAPROXEN | NAPROXEN SODIUM
 S1 | CM | S1-003 | 3 | NAPROXEN | NAPROXEN
 S1 | CM | S1-004 | 4 | NAPROXEN | 
 S1 | CM | S1-004 | 5 | ASPIRIN | ACETYLSALICYLIC ACID
+---
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col COUNTRY type=Char
+---
+S1 | DM | S1-001 | USA
+S1 | DM | S1-002 | USA
+S1 | DM | S1-003 | USA
+S1 | DM | S1-004 | USA
 ---

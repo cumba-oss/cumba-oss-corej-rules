@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-5615 expect=violation domain=SQAPMH
+#note "SAP 2026-11-12: SQAPMH row 2 RDOMAIN MH, not the AP-- code (SDTMIG 3.3 leg; SDTMIG-AP 1.0); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-3
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset SQAPMH label="Supplemental Qualifiers for APMH"
+col STUDYID type=Char
+col RDOMAIN type=Char
+col APID type=Char
+col IDVAR type=Char
+col IDVARVAL type=Char
+col QNAM type=Char
+col QLABEL type=Char
+col QVAL type=Char
+---
+S1 | APMH | AP01 | MHSEQ | 1 | MHCOND | Condition | X
+S1 | MH | AP01 | MHSEQ | 2 | MHCOND | Condition | Y
+---

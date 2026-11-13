@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SDTM-4019 expect=violation domain=TS
+#note "FIX-SDTM 2026-11-12 (RV-SDTM-a L4): TSVAL present but populated on no record, a code or code system given on rows 1 and 2: ONE dataset-level finding (Message folded); without the Message folded key the rule reported both records (2); pin derived from the Check before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 1
+dataset TS label="Trial Summary"
+col STUDYID type=Char
+col DOMAIN type=Char
+col TSSEQ type=Num
+col TSGRPID type=Char
+col TSPARMCD type=Char
+col TSPARM type=Char
+col TSVAL type=Char
+col TSVALNF type=Char
+col TSVALCD type=Char
+col TSVCDREF type=Char
+col TSVCDVER type=Char
+---
+S1 | TS | 1 |  | AGEMAX | Planned Maximum Age of Subjects |  | PINF | C0 | CDISC CT | 
+S1 | TS | 1 |  | TPHASE | Trial Phase Classification |  | NA |  | CDISC CT | 
+S1 | TS | 1 |  | AGEMIN | Planned Minimum Age of Subjects |  | NI |  |  | 
+---

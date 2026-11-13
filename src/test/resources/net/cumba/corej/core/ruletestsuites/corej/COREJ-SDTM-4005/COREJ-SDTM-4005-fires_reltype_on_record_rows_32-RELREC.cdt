@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-4005 expect=violation domain=RELREC
+#note "S1 2026-11-12: fires reltype on record rows (SDTMIG 3.2 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-2
+#expectViolationCount 2
+#expectViolationAt row=3
+#expectViolationAt row=4
+dataset RELREC label="Related Records"
+col STUDYID type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col IDVAR type=Char
+col IDVARVAL type=Char
+col RELTYPE type=Char
+col RELID type=Char
+---
+S1 | AE | S1-01 | AESEQ | 1 |  | R1
+S1 | CM | S1-01 | CMSEQ | 2 |  | R1
+S1 | TU | S1-01 | TULNKID |  | ONE | R2
+S1 | TR |  | TRLNKID | T01 | MANY | R2
+---

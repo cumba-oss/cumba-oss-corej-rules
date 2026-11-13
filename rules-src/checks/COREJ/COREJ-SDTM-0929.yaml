@@ -3,11 +3,10 @@
 Core:
   Id: "COREJ-SDTM-0929"
   Status: "Published"
-  Version: "1"
-Description: "Raise a warning when SUDUR is populated on a record whose SUSTDTC and\
-  \ SUENDTC are both complete dates."
-Severity: "Warning"
-Executability: "Partially Executable - Possible Overreporting"
+  Version: "2"
+Description: "Raise an error when SUDUR is populated and the Define-XML declares the\
+  \ origin of SUDUR, at the variable or the value level, as Derived."
+Executability: "Partially Executable - Possible Underreporting"
 Scope:
   Domains:
     Include:
@@ -16,34 +15,38 @@ Requirements:
   Variables:
     All:
     - "SUDUR"
-    - "SUSTDTC"
-    - "SUENDTC"
 Check:
   expression: >-
-    not empty(SUDUR) and is_complete_date(SUSTDTC) and is_complete_date(SUENDTC)
+    upper(varname()) == "SUDUR" and not empty(value()) and (upper(var_origin_type("DEFINE")) ==
+    "DERIVED" or upper(vlm_origin_type(varname())) == "DERIVED")
 Outcome:
-  Message: "SUDUR is populated although SUSTDTC and SUENDTC are both complete; SUDUR\
-    \ is used only when the duration was collected on the CRF and not derived from\
-    \ the start and end date/times, which can be calculated from the two dates and\
-    \ need not be submitted."
+  Message: "SUDUR is populated although the Define-XML declares its origin (variable\
+    \ or value level) as Derived; SUDUR is used only if the duration was collected\
+    \ on the CRF and not derived from the start and end date/times."
 Source:
   Class: "Interventions"
   Domain: "SU"
-  Variable: "SUDUR, SUSTDTC, SUENDTC"
-  Plain_Text: "SUDUR should be populated only where the duration was collected on\
-    \ the CRF and not derived from SUSTDTC and SUENDTC."
-  Severity: "Warning"
-  Rationale: "Used only if is a restriction whose condition — what the CRF collected\
-    \ — is not in the data; the observable proxy is a populated SUDUR beside complete\
-    \ start and end dates (Inference). SU is a plausible home for a genuinely collected\
-    \ duration (\"how many years have you smoked?\"), which the cell licenses and\
-    \ this rule never touches: such a record has no complete pair of dates. This is\
-    \ SU's one \"only if\" site (the Q24 census in this file's header); it is used\
-    \ only if, not can … only if, so the ruled shape does not apply. The candidate's\
-    \ proxy (not empty on both dates) is narrowed to complete dates: a duration beside\
-    \ two partial dates is not derivable from them. The completeness gate stays is_complete_date\
-    \ (the F3B census (b2): an INFO prompt, the narrower reading is conservative).\
-    \ The proxy is released at WARNING as a declared over-report (Q125)."
+  Variable: "SUDUR"
+  Plain_Text: "SUDUR is populated only where the duration was collected on the CRF\
+    \ and not derived from SUSTDTC and SUENDTC: a populated SUDUR whose Define-XML\
+    \ origin (of the variable, or of the value-level definition matching the record)\
+    \ is Derived breaks it."
+  Severity: "Error"
+  Rationale: "Used only if collected on the CRF and not derived is a restriction whose\
+    \ condition — collected or derived — is stated in the Define-XML origin of SUDUR,\
+    \ which is submitted and machine-readable (Q36 (i)); the engine reads it (var_origin_type(\"\
+    DEFINE\"), the COREJ-SEND-0633 precedent: the data show it only through the Define-XML\
+    \ origin), at the value level too (vlm_origin_type: a value list may carry the\
+    \ origin per value and none on the variable, Define-XML 2.1 §5.3.12.3). A populated\
+    \ SUDUR declared Derived is reported, one finding per populated record; a SUDUR\
+    \ column declared Derived but empty on every record is not (nothing is used).\
+    \ Any other origin, or none, is not judged; the rule skips without a Define-XML.\
+    \ This is the one \"only if\" site in its section (the Q24 census); it is used\
+    \ only if, not can … only if, so the ruled shape does not apply. Roles: SUDUR\
+    \ the SUBJECT and TRIGGER (2-2, gated); the Define-XML origin of SUDUR the condition.\
+    \ Written over the variable cursor (varname() = SUDUR, the CDISC-CG0002 shape):\
+    \ the value-level read evaluates per variable, so the cursor is pinned to SUDUR;\
+    \ one finding per populated record."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -53,7 +56,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0929"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
@@ -61,7 +64,7 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0929"
-        Version: "1"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
@@ -69,5 +72,5 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0929"
-        Version: "1"
+        Version: "2"
       Version: "1.0"

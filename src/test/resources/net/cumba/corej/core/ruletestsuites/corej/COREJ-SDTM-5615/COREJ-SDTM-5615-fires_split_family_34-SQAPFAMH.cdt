@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-5615 expect=violation domain=SQAPFAMH
+#note "SAP 2026-11-12: RV-SDTM-L LOW-2: SQAPFAMH (the split APFA parent) row 2 RDOMAIN FA, not the AP-- code (SDTMIG 3.4 leg; SDTMIG-AP 1.0); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset SQAPFAMH label="Supplemental Qualifiers for APFAMH"
+col STUDYID type=Char
+col RDOMAIN type=Char
+col APID type=Char
+col IDVAR type=Char
+col IDVARVAL type=Char
+col QNAM type=Char
+col QLABEL type=Char
+col QVAL type=Char
+---
+S1 | APFA | AP01 | FASEQ | 1 | FACOND | Condition | X
+S1 | FA | AP01 | FASEQ | 2 | FACOND | Condition | Y
+---

@@ -1,0 +1,129 @@
+#!RuleTest
+#test COREJ-SDTM-3465 expect=noViolation domain=PP
+#note "COV S3 (L-SDTM) 2026-11-12: IG-example hand scenario of scenarios/igex-bases/PP-3.2-rel3b.body (sha256 b8fa2cf397f6), S3/scripts/rel.py; pin derived from the Check and the IG before the run: PPSPEC is not printed (carried EMPTY)"
+#expectViolationCount 0
+# SDTMIG 3.2 §PP (PC-PP Relating Records) PC-PP relating records, RELREC Example 3 Method B (p. 225-232): the IG's PC and PP tables for all relating examples with the Example 3 --GRPID column as PCGRPID / PPGRPID, and that method's RELREC table, as printed;
+#   built by COV S3 (lane L-SDTM, 2026-11-12, Q119 (a), A6-R10: one base per example x method). NOT stamped: hand scenarios <ID>-ig32rel3b-PP.cdt / -RELREC.cdt.
+#   PPSPEC and PPRFTDTC (Exp) are not printed by the 3.2 relating PP table: carried EMPTY (no synthetic value). Walks only the rules reading RELREC / PC / PPGRPID; the PC and PP rows are those of the Example 1 Method A base except --GRPID.
+#library-ref standard=sdtmig version=3-2
+#runLevel Info
+dataset PP class="FINDINGS" label="Pharmacokinetics Parameters"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col PPSEQ type=Num
+col PPGRPID type=Char
+col PPDTC type=Char
+col PPTESTCD type=Char
+col PPTEST type=Char
+col PPCAT type=Char
+col PPORRES type=Char
+col PPORRESU type=Char
+col PPSTRESC type=Char
+col PPSTRESN type=Num
+col PPSTRESU type=Char
+col PPSPEC type=Char
+col PPRFTDTC type=Char
+---
+ABC-123 | PP | ABC-123-0001 | 1 | DY1DRGX_A | 2001-02-01T08:35 | TMAX | Time to Max Effect | DRUG X | 1.87 | h | 1.87 | 1.87 | h |  | 
+ABC-123 | PP | ABC-123-0001 | 2 | DY1DRGX_A | 2001-02-01T08:35 | CMAX | Max Effect Concentration | DRUG X | 44.5 | ng/mL | 44.5 | 44.5 | ng/mL |  | 
+ABC-123 | PP | ABC-123-0001 | 3 | DY1DRGX_A | 2001-02-01T08:35 | AUC | Area Under Curve | DRUG X | 294.7 | h*ug/mL | 294.7 | 294.7 | h*ug/mL |  | 
+ABC-123 | PP | ABC-123-0001 | 4 | DY1DRGX_HALF | 2001-02-01T08:35 | T1/2, 1 | Half-life of 1st exp phase | DRUG X | 0.75 | h | 0.75 | 0.75 | h |  | 
+ABC-123 | PP | ABC-123-0001 | 5 | DY1DRGX_HALF | 2001-02-01T08:35 | T1/2, 2 | Half-life of 2nd exp phase | DRUG X | 4.69 | h | 4.69 | 4.69 | h |  | 
+ABC-123 | PP | ABC-123-0001 | 6 | DY1DRGX_A | 2001-02-01T08:35 | VD | Volume of Distribution | DRUG X | 10.9 | L | 10.9 | 10.9 | L |  | 
+ABC-123 | PP | ABC-123-0001 | 7 | DY1DRGX_A | 2001-02-01T08:35 | CL | Clearance | DRUG X | 1.68 | L/h | 1.68 | 1.68 | L/h |  | 
+ABC-123 | PP | ABC-123-0001 | 8 |  | 2001-02-08T08:35 | TMAX | Time to Max Effect | DRUG X | 1.91 | h | 1.91 | 1.91 | h |  | 
+ABC-123 | PP | ABC-123-0001 | 9 |  | 2001-02-08T08:35 | CMAX | Max Effect Concentration | DRUG X | 46.0 | ng/mL | 46.0 | 46.0 | ng/mL |  | 
+ABC-123 | PP | ABC-123-0001 | 10 |  | 2001-02-08T08:35 | AUC | Area Under Curve | DRUG X | 289.0 | h*ug/mL | 289.0 | 289.0 | h*ug/mL |  | 
+ABC-123 | PP | ABC-123-0001 | 11 |  | 2001-02-08T08:35 | T1/2, 1 | Half-life of 1st exp phase | DRUG X | 0.77 | h | 0.77 | 0.77 | h |  | 
+ABC-123 | PP | ABC-123-0001 | 12 |  | 2001-02-08T08:35 | T1/2, 2 | Half-life of 2nd exp phase | DRUG X | 4.50 | h | 4.50 | 4.50 | h |  | 
+ABC-123 | PP | ABC-123-0001 | 13 |  | 2001-02-08T08:35 | VD | Volume of Distribution | DRUG X | 10.7 | L | 10.7 | 10.7 | L |  | 
+ABC-123 | PP | ABC-123-0001 | 14 |  | 2001-02-08T08:35 | CL | Clearance | DRUG X | 1.75 | L/h | 1.75 | 1.75 | L/h |  | 
+---
+dataset PC class="FINDINGS" label="Pharmacokinetics Concentrations"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col PCSEQ type=Num
+col PCGRPID type=Char
+col PCREFID type=Char
+col PCTESTCD type=Char
+col PCTEST type=Char
+col PCCAT type=Char
+col PCSPEC type=Char
+col PCORRES type=Char
+col PCORRESU type=Char
+col PCSTRESC type=Char
+col PCSTRESN type=Num
+col PCSTRESU type=Char
+col PCLLOQ type=Num
+col VISITNUM type=Num
+col VISIT type=Char
+col VISITDY type=Num
+col PCDTC type=Char
+col PCDY type=Num
+col PCTPT type=Char
+col PCTPTNUM type=Num
+col PCTPTREF type=Char
+col PCRFTDTC type=Char
+col PCELTM type=Char
+---
+ABC-123 | PC | ABC-123-0001 | 1 | DY1_DRGX_A | 123-0001-01 | DRUG X | Study Drug | ANALYTE | PLASMA | 9 | ug/mL | 9 | 9 | ug/mL | 1.00 | 1 | DAY 1 | 1 | 2001-02-01T08:35 | 1 | 5 min | 1 | Day 1 Dose | 2001-02-01T08:30 | PT5M
+ABC-123 | PC | ABC-123-0001 | 2 | DY1_DRGX_A | 123-0001-02 | DRUG X | Study Drug | ANALYTE | PLASMA | 20 | ug/mL | 20 | 20 | ug/mL | 1.00 | 1 | DAY 1 | 1 | 2001-02-01T08:55 | 1 | 25 min | 2 | Day 1 Dose | 2001-02-01T08:30 | PT25M
+ABC-123 | PC | ABC-123-0001 | 3 | DY1_DRGX_A | 123-0001-03 | DRUG X | Study Drug | ANALYTE | PLASMA | 31 | ug/mL | 31 | 31 | ug/mL | 1.00 | 1 | DAY 1 | 1 | 2001-02-01T09:20 | 1 | 50 min | 3 | Day 1 Dose | 2001-02-01T08:30 | PT50M
+ABC-123 | PC | ABC-123-0001 | 4 | DY1_DRGX_A | 123-0001-04 | DRUG X | Study Drug | ANALYTE | PLASMA | 38 | ug/mL | 38 | 38 | ug/mL | 1.00 | 1 | DAY 1 | 1 | 2001-02-01T09:45 | 1 | 75 min | 4 | Day 1 Dose | 2001-02-01T08:30 | PT1H15M
+ABC-123 | PC | ABC-123-0001 | 5 | DY1_DRGX_A | 123-0001-05 | DRUG X | Study Drug | ANALYTE | PLASMA | 45 | ug/mL | 45 | 45 | ug/mL | 1.00 | 1 | DAY 1 | 1 | 2001-02-01T10:10 | 1 | 100 min | 5 | Day 1 Dose | 2001-02-01T08:30 | PT1H40M
+ABC-123 | PC | ABC-123-0001 | 6 | DY1_DRGX_A | 123-0001-06 | DRUG X | Study Drug | ANALYTE | PLASMA | 47.5 | ug/mL | 47.5 | 47.5 | ug/mL | 1.00 | 1 | DAY 1 | 1 | 2001-02-01T10:35 | 1 | 125 min | 6 | Day 1 Dose | 2001-02-01T08:30 | PT2H5M
+ABC-123 | PC | ABC-123-0001 | 7 | DY1_DRGX_A | 123-0001-07 | DRUG X | Study Drug | ANALYTE | PLASMA | 41 | ug/mL | 41 | 41 | ug/mL | 1.00 | 1 | DAY 1 | 1 | 2001-02-01T11:00 | 1 | 150 min | 7 | Day 1 Dose | 2001-02-01T08:30 | PT2H30M
+ABC-123 | PC | ABC-123-0001 | 8 | DY1_DRGX_B | 123-0001-08 | DRUG X | Study Drug | ANALYTE | PLASMA | 35 | ug/mL | 35 | 35 | ug/mL | 1.00 | 1 | DAY 1 | 1 | 2001-02-01T11:50 | 1 | 200 min | 8 | Day 1 Dose | 2001-02-01T08:30 | PT3H20M
+ABC-123 | PC | ABC-123-0001 | 9 | DY1_DRGX_B | 123-0001-09 | DRUG X | Study Drug | ANALYTE | PLASMA | 31 | ug/mL | 31 | 31 | ug/mL | 1.00 | 1 | DAY 1 | 1 | 2001-02-01T12:40 | 1 | 250 min | 9 | Day 1 Dose | 2001-02-01T08:30 | PT4H10M
+ABC-123 | PC | ABC-123-0001 | 10 | DY1_DRGX_A | 123-0001-10 | DRUG X | Study Drug | ANALYTE | PLASMA | 25 | ug/mL | 25 | 25 | ug/mL | 1.00 | 1 | DAY 1 | 1 | 2001-02-01T14:45 | 1 | 375 min | 10 | Day 1 Dose | 2001-02-01T08:30 | PT6H15M
+ABC-123 | PC | ABC-123-0001 | 11 | DY1_DRGX_A | 123-0001-11 | DRUG X | Study Drug | ANALYTE | PLASMA | 18 | ug/mL | 18 | 18 | ug/mL | 1.00 | 1 | DAY 1 | 1 | 2001-02-01T16:50 | 1 | 500 min | 11 | Day 1 Dose | 2001-02-01T08:30 | PT8H20M
+ABC-123 | PC | ABC-123-0001 | 12 | DY1_DRGX_A | 123-0001-12 | DRUG X | Study Drug | ANALYTE | PLASMA | 12 | ug/mL | 12 | 12 | ug/mL | 1.00 | 1 | DAY 1 | 1 | 2001-02-01T18:30 | 1 | 600 min | 12 | Day 1 Dose | 2001-02-01T08:30 | PT10H
+ABC-123 | PC | ABC-123-0001 | 13 |  | 123-0002-13 | DRUG X | Study Drug | ANALYTE | PLASMA | 10.0 | ug/mL | 10.0 | 10.0 | ug/mL | 1.00 | 2 | DAY 8 | 8 | 2001-02-08T08:35 | 8 | 5 min | 1 | Day 8 Dose | 2001-02-08T08:30 | PT5M
+ABC-123 | PC | ABC-123-0001 | 14 |  | 123-0002-14 | DRUG X | Study Drug | ANALYTE | PLASMA | 21.0 | ug/mL | 21.0 | 21.0 | ug/mL | 1.00 | 2 | DAY 8 | 8 | 2001-02-08T08:55 | 8 | 25 min | 2 | Day 8 Dose | 2001-02-08T08:30 | PT25M
+ABC-123 | PC | ABC-123-0001 | 15 |  | 123-0002-15 | DRUG X | Study Drug | ANALYTE | PLASMA | 32.0 | ug/mL | 32.0 | 32.0 | ug/mL | 1.00 | 2 | DAY 8 | 8 | 2001-02-08T09:20 | 8 | 50 min | 3 | Day 8 Dose | 2001-02-08T08:30 | PT50M
+ABC-123 | PC | ABC-123-0001 | 16 |  | 123-0002-16 | DRUG X | Study Drug | ANALYTE | PLASMA | 39.0 | ug/mL | 39.0 | 39.0 | ug/mL | 1.00 | 2 | DAY 8 | 8 | 2001-02-08T09:45 | 8 | 75 min | 4 | Day 8 Dose | 2001-02-08T08:30P | T1H15M
+ABC-123 | PC | ABC-123-0001 | 17 |  | 123-0002-17 | DRUG X | Study Drug | ANALYTE | PLASMA | 46.0 | ug/mL | 46.0 | 46.0 | ug/mL | 1.00 | 2 | DAY 8 | 8 | 2001-02-08T10:10 | 8 | 100 min | 5 | Day 8 Dose | 2001-02-08T08:30P | T1H40M
+ABC-123 | PC | ABC-123-0001 | 18 |  | 123-0002-18 | DRUG X | Study Drug | ANALYTE | PLASMA | 48.0 | ug/mL | 48.0 | 48.0 | ug/mL | 1.00 | 2 | DAY 8 | 8 | 2001-02-08T10:35 | 8 | 125 min | 6 | Day 8 Dose | 2001-02-08T08:30 | PT2H5M
+ABC-123 | PC | ABC-123-0001 | 19 |  | 123-0002-19 | DRUG X | Study Drug | ANALYTE | PLASMA | 40.0 | ug/mL | 40.0 | 40.0 | ug/mL | 1.00 | 2 | DAY 8 | 8 | 2001-02-08T11:00 | 8 | 150 min | 7 | Day 8 Dose | 2001-02-08T08:30P | T2H30M
+ABC-123 | PC | ABC-123-0001 | 20 |  | 123-0002-20 | DRUG X | Study Drug | ANALYTE | PLASMA | 35.0 | ug/mL | 35.0 | 35.0 | ug/mL | 1.00 | 2 | DAY 8 | 8 | 2001-02-08T11:50 | 8 | 200 min | 8 | Day 8 Dose | 2001-02-08T08:30P | T3H20M
+ABC-123 | PC | ABC-123-0001 | 21 |  | 123-0002-21 | DRUG X | Study Drug | ANALYTE | PLASMA | 30.0 | ug/mL | 30.0 | 30.0 | ug/mL | 1.00 | 2 | DAY 8 | 8 | 2001-02-08T12:40 | 8 | 250 min | 9 | Day 8 Dose | 2001-02-08T08:30P | T4H10M
+ABC-123 | PC | ABC-123-0001 | 22 |  | 123-0002-22 | DRUG X | Study Drug | ANALYTE | PLASMA | 24.0 | ug/mL | 24.0 | 24.0 | ug/mL | 1.00 | 2 | DAY 8 | 8 | 2001-02-08T14:45 | 8 | 375 min | 10 | Day 8 Dose | 2001-02-08T08:30P | T6H15M
+ABC-123 | PC | ABC-123-0001 | 23 |  | 123-0002-23 | DRUG X | Study Drug | ANALYTE | PLASMA | 17.0 | ug/mL | 17.0 | 17.0 | ug/mL | 1.00 | 2 | DAY 8 | 8 | 2001-02-08T16:50 | 8 | 500 min | 11 | Day 8 Dose | 2001-02-08T08:30P | T8H20M
+ABC-123 | PC | ABC-123-0001 | 24 |  | 123-0002-24 | DRUG X | Study Drug | ANALYTE | PLASMA | 11.0 | ug/mL | 11.0 | 11.0 | ug/mL | 1.00 | 2 | DAY 8 | 8 | 2001-02-08T18:30 | 8 | 600 min | 12 | Day 8 Dose | 2001-02-08T08:30 | PT10H
+---
+dataset RELREC class="RELATIONSHIP" label="Related Records"
+col STUDYID type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col IDVAR type=Char
+col IDVARVAL type=Char
+col RELTYPE type=Char
+col RELID type=Char
+---
+ABC-123 | PC | ABC-123-0001 | PCSEQ | 1 |  | 1
+ABC-123 | PC | ABC-123-0001 | PCSEQ | 2 |  | 1
+ABC-123 | PC | ABC-123-0001 | PCSEQ | 3 |  | 1
+ABC-123 | PC | ABC-123-0001 | PCSEQ | 4 |  | 1
+ABC-123 | PC | ABC-123-0001 | PCSEQ | 5 |  | 1
+ABC-123 | PC | ABC-123-0001 | PCSEQ | 6 |  | 1
+ABC-123 | PC | ABC-123-0001 | PCSEQ | 7 |  | 1
+ABC-123 | PC | ABC-123-0001 | PCSEQ | 8 |  | 1
+ABC-123 | PC | ABC-123-0001 | PCSEQ | 9 |  | 1
+ABC-123 | PC | ABC-123-0001 | PCSEQ | 10 |  | 1
+ABC-123 | PC | ABC-123-0001 | PCSEQ | 11 |  | 1
+ABC-123 | PC | ABC-123-0001 | PCSEQ | 12 |  | 1
+ABC-123 | PP | ABC-123-0001 | PPGRPID | DY1DRGX_A |  | 1
+ABC-123 | PC | ABC-123-0001 | PCSEQ | 1 |  | 2
+ABC-123 | PC | ABC-123-0001 | PCSEQ | 2 |  | 2
+ABC-123 | PC | ABC-123-0001 | PCSEQ | 3 |  | 2
+ABC-123 | PC | ABC-123-0001 | PCSEQ | 4 |  | 2
+ABC-123 | PC | ABC-123-0001 | PCSEQ | 5 |  | 2
+ABC-123 | PC | ABC-123-0001 | PCSEQ | 6 |  | 2
+ABC-123 | PC | ABC-123-0001 | PCSEQ | 7 |  | 2
+ABC-123 | PC | ABC-123-0001 | PCSEQ | 10 |  | 2
+ABC-123 | PC | ABC-123-0001 | PCSEQ | 11 |  | 2
+ABC-123 | PC | ABC-123-0001 | PCSEQ | 12 |  | 2
+ABC-123 | PP | ABC-123-0001 | PPGRPID | DY1DRGX_HALF |  | 2
+---

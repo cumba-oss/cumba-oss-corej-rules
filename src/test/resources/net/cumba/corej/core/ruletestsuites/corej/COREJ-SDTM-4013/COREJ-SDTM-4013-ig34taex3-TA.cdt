@@ -1,0 +1,33 @@
+#!RuleTest
+#test COREJ-SDTM-4013 expect=violation domain=TA
+#note "FIX-SDTM (COV U6 fix pass) 2026-11-12: IG-example hand scenario of scenarios/igex-bases/TA-3.4-ex3.body (sha256 5dc7c9956298), FIX-SDTM/scripts/walk2.py; pin triaged after the first run (Q6·B26, the base unchanged): construction reporter: the IG prints no TE table for this trial, so the TA example stands without TE and the rule reports the absence once (what the example does not print, never an IG finding)"
+#expectViolationCount 1
+# SDTMIG 3.4 TA Example 3 (§7.2.1 pp. 394-394, 12 rows as printed): Example Trial 3; the IG prints no TE table for this trial, so TE is absent (a rule needing TE is withheld or reports the absence — a construction reporter, never an IG finding). TABRANCH / TATRANS (Exp) present.
+#   Built by fix pass FIX-SDTM (COV, 2026-11-12, Q119 (a), A6-R10: its own base); NOT stamped by stamp-igex.py (an -exN body) — hand scenarios <ID>-ig<V>exN-<DOM>.cdt carry the pins (FIX-SDTM/scripts/walk2.py).
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+dataset TA label="Trial Arms"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col ARMCD type=Char label="Planned Arm Code"
+col ARM type=Char label="Description of Planned Arm"
+col TAETORD type=Num label="Planned Order of Element within Arm"
+col ETCD type=Char label="Element Code"
+col ELEMENT type=Char label="Description of Element"
+col TABRANCH type=Char label="Branch"
+col TATRANS type=Char label="Transition Rule"
+col EPOCH type=Char label="Epoch"
+---
+EX3 | TA | AA | A-Open A | 1 | SCRN | Screen | Randomized to Treatment A |  | SCREENING
+EX3 | TA | AA | A-Open A | 2 | DBA | Treatment A | Assigned to Open Drug A on basis of response evaluation |  | BLINDED TREATMENT
+EX3 | TA | AA | A-Open A | 3 | OA | Open Drug A |  |  | OPEN LABEL TREATMENT
+EX3 | TA | AR | A-Rescue | 1 | SCRN | Screen | Randomized to Treatment A |  | SCREENING
+EX3 | TA | AR | A-Rescue | 2 | DBA | Treatment A | Assigned to Rescue on basis of response evaluation |  | BLINDED TREATMENT
+EX3 | TA | AR | A-Rescue | 3 | RSC | Rescue |  |  | OPEN LABEL TREATMENT
+EX3 | TA | BA | B-Open A | 1 | SCRN | Screen | Randomized to Treatment B |  | SCREENING
+EX3 | TA | BA | B-Open A | 2 | DBB | Treatment B | Assigned to Open Drug A on basis of response evaluation |  | BLINDED TREATMENT
+EX3 | TA | BA | B-Open A | 3 | OA | Open Drug A |  |  | OPEN LABEL TREATMENT
+EX3 | TA | BR | B-Rescue | 1 | SCRN | Screen | Randomized to Treatment B |  | SCREENING
+EX3 | TA | BR | B-Rescue | 2 | DBB | Treatment B | Assigned to Rescue on basis of response evaluation |  | BLINDED TREATMENT
+EX3 | TA | BR | B-Rescue | 3 | RSC | Rescue |  |  | OPEN LABEL TREATMENT
+---

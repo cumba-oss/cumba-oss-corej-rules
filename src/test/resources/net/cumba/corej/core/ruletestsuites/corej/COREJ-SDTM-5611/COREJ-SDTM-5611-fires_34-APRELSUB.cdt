@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-5611 expect=violation domain=APRELSUB
+#note "SAP 2026-11-12: AP01 / S1-001 / MOTHER twice: rows 1 and 4 (SDTMIG 3.4 leg; SDTMIG-AP 1.0); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=4
+dataset APRELSUB label="Associated Persons Related to Subjects"
+col STUDYID type=Char
+col APID type=Char
+col RSUBJID type=Char
+col SREL type=Char
+---
+S1 | AP01 | S1-001 | MOTHER
+S1 | AP03 | S1-003 | AUNT, BIOLOGICAL PATERNAL
+S1 | AP03 | S1-003 | CAREGIVER
+S1 | AP01 | S1-001 | MOTHER
+---
