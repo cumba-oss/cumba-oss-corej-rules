@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-0100 expect=violation domain=AE
+# S31-3 2026-11-12 (meta PLAN-corej-coverage-four-families): SDTMIG 3.1.3 leg of COREJ-SDTM-0100-invalid_aeshosp_not_serious-AE.cdt; pin = the source's pin, derived before any run: the 3.1.3 Check is the source Check and the SDTMIG 3.1.3 Ground item quotes the same sentence
+#library-ref standard=sdtmig version=3-1-3
+# R11 probe (ICH-6 => AESER). Row 0 AESHOSP=Y, AESER=N fires; row 1 AESHOSP=Y, AESER=Y silent; row 2 nothing Y silent.
+#expectViolationCount 1
+dataset AE
+col STUDYID type=Char
+col USUBJID type=Char
+col AESEQ   type=Num
+col AETERM  type=Char
+col AESER   type=Char
+col AESHOSP type=Char
+col AESDTH  type=Char
+---
+S1 | S1-001 | 1 | HEADACHE | N | Y | N
+S1 | S1-001 | 2 | NAUSEA   | Y | Y | N
+S1 | S1-002 | 1 | RASH     | N | N | N
+---

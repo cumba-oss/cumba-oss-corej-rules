@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-0908 expect=violation domain=SU
+# S31-2 2026-11-12 (meta PLAN-corej-coverage-four-families): SDTMIG 3.1.2 leg of COREJ-SDTM-0908-sdtmig313_fires_no_modify_branch-SU.cdt; pin = the source's, derived before any run: the 3.1.2 Check is the 3.1.3 Check and the SDTMIG 3.1.2 item quotes the same words
+# S31-3 2026-11-12 (meta PLAN-corej-coverage-four-families): SDTMIG 3.1.3 leg of COREJ-SDTM-0908-fires_no_modify_branch-SU.cdt; pin = the source's pin, derived before any run: the 3.1.3 Check is the source Check and the SDTMIG 3.1.3 Ground item quotes the same sentence
+#library-ref standard=sdtmig version=3-1-2
+#note "SUMODIFY absent: the SUTRT-only key branch; TEA coded A, A, B"
+# PIN (lane S08-SU-PR, written before the run): not var_exists(SUMODIFY) branch, key SUTRT: TEA -> A, A, B -> minority row 3 -> 1.
+#expectViolationCount 1
+#expectViolationAt row=3
+dataset SU
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col SUSEQ    type=Num
+col SUTRT    type=Char
+col SUDECOD  type=Char
+---
+1234 | SU | 1234005 | 1 | TEA | TEA
+1234 | SU | 1234006 | 1 | TEA | TEA
+1234 | SU | 1234007 | 1 | TEA | GREEN TEA
+---

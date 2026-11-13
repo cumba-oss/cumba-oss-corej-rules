@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-2267 expect=violation domain=TE
+# S31-2 2026-11-12 (meta PLAN-corej-coverage-four-families): SDTMIG 3.1.2 leg of COREJ-SDTM-2267-sdtmig313_fires_tedur_negative-TE.cdt; pin = the source's, derived before any run: the 3.1.2 Check is the 3.1.3 Check and the SDTMIG 3.1.2 item quotes the same words
+# FIX-S31-3a 2026-11-12 (meta PLAN-corej-coverage-four-families; review RV-S31-3a MED-3): rebuilt on an SDTMIG 3.1.3 dataset — TE carries TEDUR at 3.1.3 and is in scope.
+# PIN (written before the run): row 2 TEDUR -P2W is not a non-negative ISO 8601 duration; row 1 P2W is. One finding, row 2.
+#library-ref standard=sdtmig version=3-1-2
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset TE class="TRIAL DESIGN" label="Trial Elements"
+col STUDYID type=Char
+col DOMAIN type=Char
+col ETCD type=Char
+col ELEMENT type=Char
+col TESTRL type=Char
+col TEDUR type=Char
+---
+ABC | TE | SCRN | Screen | Informed consent | P2W
+ABC | TE | TRT | Treatment | First dose | -P2W
+---

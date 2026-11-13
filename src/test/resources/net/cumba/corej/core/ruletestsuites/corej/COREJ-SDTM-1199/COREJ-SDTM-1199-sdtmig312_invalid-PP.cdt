@@ -1,0 +1,36 @@
+#!RuleTest
+#test COREJ-SDTM-1199 expect=violation domain=PP
+# S31-2b 2026-11-12 (meta `PLAN-corej-coverage-four-families` S31-2b): SDTMIG 3.1.2 leg of COREJ-SDTM-1199-sdtmig313_invalid-PP.cdt; PIN = the source's, derived before any run: same Check, the 3.1.2 item quotes the same requirement
+# S31-3 sub-unit 2 2026-11-12 (meta PLAN-corej-coverage-four-families): SDTMIG 3.1.3 leg of COREJ-SDTM-1199-invalid-PP.cdt; pin = the source's pin, derived before any run: the 3.1.3 Check is the source Check and the SDTMIG 3.1.3 Ground item quotes the same sentence
+#note "Row 1 PPCAT DRUG B names no analyte of the subject's PC records at 2001-02-01T08:00 -> finding. Row 2 DRUG A PARENT matches -> none. Row 3 DRUG B at a reference time point with no PC record -> not judged. Row 4: subject 0002 has only DRUG B at that time, so DRUG A PARENT -> finding (the lookup is per subject)."
+#library standard=sdtmig version=3-1-2
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=4
+dataset PP class=FINDINGS label="Pharmacokinetics Parameters"
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col PPSEQ    type=Num
+col PPTESTCD type=Char
+col PPCAT    type=Char
+col PPRFTDTC type=Char
+---
+ABC-123 | PP | ABC-123-0001 | 1 | TMAX | DRUG B        | 2001-02-01T08:00
+ABC-123 | PP | ABC-123-0001 | 2 | TMAX | DRUG A PARENT | 2001-02-01T08:00
+ABC-123 | PP | ABC-123-0001 | 3 | TMAX | DRUG B        | 2001-03-01T08:00
+ABC-123 | PP | ABC-123-0002 | 1 | TMAX | DRUG A PARENT | 2001-02-01T08:00
+---
+dataset PC class=FINDINGS label="Pharmacokinetics Concentrations"
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col PCSEQ    type=Num
+col PCTESTCD type=Char
+col PCTEST   type=Char
+col PCSPEC   type=Char
+col PCRFTDTC type=Char
+---
+ABC-123 | PC | ABC-123-0001 | 1 | DRGA_PAR | Drug A Parent | PLASMA | 2001-02-01T08:00
+ABC-123 | PC | ABC-123-0002 | 1 | DRGB     | Drug B        | PLASMA | 2001-02-01T08:00
+---

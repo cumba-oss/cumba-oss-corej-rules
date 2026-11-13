@@ -1,0 +1,31 @@
+#!RuleTest
+#test COREJ-SDTM-2145 expect=violation domain=SUPPAE
+# S31-3 2026-11-12 (meta PLAN-corej-coverage-four-families): SDTMIG 3.1.3 leg of COREJ-SDTM-2145-fires_qnam_is_parent_column_32-SUPPAE.cdt; pin = the source's pin, derived before any run: the 3.1.3 Check is the source Check and the SDTMIG 3.1.3 Ground item quotes the same sentence
+#note "FIX-L 2026-10-25: moved from COREJ-SDTM-2139 (folded into 2145, confirmation look L-2); pin unchanged and re-derived against the v1.4 model roster before the run — fires_qnam_is_parent_column (SDTMIG 3.2 leg): QNAM AETERM is a column of AE"
+#library-ref standard=sdtmig version=3-1-3
+#runLevel Info
+#expectViolationCount 1
+dataset SUPPAE class=RELATIONSHIP
+col STUDYID type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col IDVAR type=Char
+col IDVARVAL type=Char
+col QNAM type=Char
+col QLABEL type=Char
+col QVAL type=Char
+col QORIG type=Char
+col QEVAL type=Char
+---
+S1 | AE | 101 | AESEQ | 5 | AETERM | Reported Term | Headache | CRF | 
+---
+dataset AE label="Adverse Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+---
+S1 | AE | 101 | 5 | HEADACHE
+S1 | AE | 101 | 6 | NAUSEA
+---

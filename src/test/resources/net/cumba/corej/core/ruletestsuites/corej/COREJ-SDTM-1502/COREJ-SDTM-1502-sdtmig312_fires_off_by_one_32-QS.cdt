@@ -1,0 +1,28 @@
+#!RuleTest
+#test COREJ-SDTM-1502 expect=violation domain=QS
+# S31-2 2026-11-12 (meta PLAN-corej-coverage-four-families): SDTMIG 3.1.2 leg of COREJ-SDTM-1502-sdtmig313_fires_off_by_one_32-QS.cdt; pin = the source's, derived before any run: the 3.1.2 Check is the 3.1.3 Check and the SDTMIG 3.1.2 item quotes the same words
+# S31-3 2026-11-12 (meta PLAN-corej-coverage-four-families): SDTMIG 3.1.3 leg of COREJ-SDTM-1502-fires_off_by_one_32-QS.cdt; pin = the source's pin, derived before any run: the 3.1.3 Check is the source Check and the SDTMIG 3.1.3 Ground item quotes the same sentence
+#note "S1-01: date two days after RFSTDTC is day 3, recorded 2 (SDTMIG 3.2 leg)"
+#library-ref standard=sdtmig version=3-1-2
+#expectViolationCount 1
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+S1 | DM | S1-01 | 2020-01-10
+S1 | DM | S1-02 | 2020-01-10
+---
+
+dataset QS class="FINDINGS" label="Questionnaires"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col QSSEQ type=Num
+col QSDTC type=Char
+col QSDY type=Num
+---
+S1 | QS | S1-01 | 1 | 2020-01-12 | 2
+S1 | QS | S1-02 | 1 | 2020-01-12 | 3
+---

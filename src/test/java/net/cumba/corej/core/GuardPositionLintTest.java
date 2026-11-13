@@ -527,7 +527,10 @@ class GuardPositionLintTest
     // reads of COREJ-SDTM-0381 (DM, the Q120 country rung), 4011 (TE), 4015 (TA) and 5612 / 5613
     // (APRELSUB), the unit's new and rewritten rules; bucket (c); re-derived from the run
     // (generated/derivation/guard-position.tsv rows).
-    private static final int DOMAIN_CALL_ONLY_RULES = 382; // + cat-c +3 // round merge: + cat-a
+    // 382 -> 383 (meta PLAN-corej-coverage-four-families U8, unit S31, 2026-11-13): the TV domain=
+    // read of COREJ-SDTM-5217, a new SDTMIG 3.1.2 rule; bucket (c); re-derived from the run
+    // (generated/derivation/guard-position.tsv rows).
+    private static final int DOMAIN_CALL_ONLY_RULES = 383; // + cat-c +3 // round merge: + cat-a
                                                            // CG0407, send-obs
                                                            // SEND-0155, edits-sdtm FDA-SD1143
 
@@ -1285,7 +1288,10 @@ class GuardPositionLintTest
         // 101 -> 102 (meta PLAN-corej-coverage-four-families U8, unit SDTM, 2026-11-13): one
         // naive-reading leaf of the unit's new rules, excluded by the reads-elsewhere clause (the
         // kept and spurious assertions below unchanged); measured from the run.
-        assertEquals(102, naive, "the naive reading's leaf count moved");
+        // 102 -> 104 (meta PLAN-corej-coverage-four-families U8, unit S31, 2026-11-13): two
+        // naive-reading leaves of the unit's new and widened rules, excluded by the reads-elsewhere
+        // clause (the kept and spurious assertions below unchanged); measured from the run.
+        assertEquals(104, naive, "the naive reading's leaf count moved");
 
         Set<String> spurious = new TreeSet<>(naiveDefects);
         spurious.removeAll(EXPECTED_DEFECTS.keySet());

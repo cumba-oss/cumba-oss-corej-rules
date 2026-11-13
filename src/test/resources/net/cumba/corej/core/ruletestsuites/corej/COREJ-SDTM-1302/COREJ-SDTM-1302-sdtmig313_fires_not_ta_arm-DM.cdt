@@ -1,0 +1,37 @@
+#!RuleTest
+#test COREJ-SDTM-1302 expect=violation domain=DM
+# S31-3 2026-11-12 (meta PLAN-corej-coverage-four-families): SDTMIG 3.1.3 leg of COREJ-SDTM-1302-fires_not_ta_arm-DM.cdt; pin = the source's pin, derived before any run: the 3.1.3 Check is the source Check and the SDTMIG 3.1.3 Ground item quotes the same sentence
+#note "Values outside TA and outside the reserved list fire (1); the reserved values in the IG spelling and an empty value are silent."
+#library-ref standard=sdtmig version=3-1-3
+#expectViolationCount 1
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col ACTARMCD type=Char
+---
+ABC | DM | 001 | A
+ABC | DM | 002 | SCRNFAIL
+ABC | DM | 003 | NOTASSGN
+ABC | DM | 004 | NOTTRT
+ABC | DM | 005 | UNPLAN
+ABC | DM | 006 | B
+---
+
+dataset TA label="Trial Arms"
+col STUDYID type=Char
+col DOMAIN type=Char
+col ARMCD type=Char
+col ARM type=Char
+col TAETORD type=Num
+col ETCD type=Char
+col TABRANCH type=Char
+col EPOCH type=Char
+---
+ABC | TA | P | Placebo | 1 | SCRN |  | SCREENING
+ABC | TA | P | Placebo | 2 | RI | Randomized to Placebo | RUN-IN
+ABC | TA | P | Placebo | 3 | P |  | TREATMENT
+ABC | TA | A | Drug A | 1 | SCRN |  | SCREENING
+ABC | TA | A | Drug A | 2 | RI | Randomized to Drug A | RUN-IN
+ABC | TA | A | Drug A | 3 | A |  | TREATMENT
+---

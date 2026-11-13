@@ -1,0 +1,53 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-5218"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when the EX dataset does not contain one or more of\
+  \ EXDOSE, EXDOSU, EXDOSFRM and EXSTDTC."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EX"
+Bindings:
+- name: "$dataset_variables"
+  expression: "get_column_order_from_dataset()"
+- name: "$dataset_variables_upper"
+  expression: "upper($dataset_variables)"
+- name: "$missing_expected_variables"
+  expression: "minus([\"EXDOSE\", \"EXDOSU\", \"EXDOSFRM\", \"EXSTDTC\"], subtract=$dataset_variables_upper)"
+Check:
+  expression: >-
+    ds_exists("EX") and not empty($missing_expected_variables)
+Outcome:
+  Message: "EX lacks the Expected variable(s) this finding lists, out of EXDOSE, EXDOSU,\
+    \ EXDOSFRM and EXSTDTC; a column for an expected variable should still be included\
+    \ in the dataset when no data was collected."
+  Output_Variables:
+  - "!$dataset_variables_upper"
+Source:
+  Class: "Interventions"
+  Domain: "EX"
+  Variable: "EXDOSE, EXDOSU, EXDOSFRM, EXSTDTC"
+  Plain_Text: "The EX dataset should carry, as columns, EXDOSE, EXDOSU, EXDOSFRM and\
+    \ EXSTDTC — the four variables the SDTMIG 3.1.2 EX table gives Core Exp — populated\
+    \ or not."
+  Severity: "Warning"
+  Rationale: "The SDTMIG 3.1.2 leg of COREJ-SDTM-5000, split by version: SDTMIG 3.1.2\
+    \ §4.1.1.5 reads should where the parent's 3.1.3 leg stands on annotation 26's\
+    \ must, so the ERROR rung does not carry (Q134); the variable list is the same\
+    \ (the store's sdtmig/3-1-2 Core Exp set of the dataset equals 3.1.3's)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5218"
+        Version: "1"
+      Version: "1.0"

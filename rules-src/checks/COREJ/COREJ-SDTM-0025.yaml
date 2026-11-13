@@ -1,0 +1,63 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-0025"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EXVAMT is populated and EXTRTV is empty or absent,\
+  \ or when EXVAMTU is populated and EXVAMT is empty or absent, on an EX record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EX"
+Check:
+  expression: >-
+    not empty(EXVAMT) and empty(EXTRTV) or not empty(EXVAMTU) and empty(EXVAMT)
+Outcome:
+  Message: "A treatment-vehicle amount or unit is populated without what it qualifies:\
+    \ EXVAMT is the amount of the vehicle named in EXTRTV, and EXVAMTU is the unit\
+    \ of the amount in EXVAMT, so an EXVAMT needs an EXTRTV and an EXVAMTU needs an\
+    \ EXVAMT on the same record."
+  Message_Folded: "EXTRTV or EXVAMT absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: A treatment-vehicle\
+    \ amount or unit is populated without what it qualifies: EXVAMT is the amount\
+    \ of the vehicle named in EXTRTV, and EXVAMTU is the unit of the amount in EXVAMT,\
+    \ so an EXVAMT needs an EXTRTV and an EXVAMTU needs an EXVAMT on the same record."
+Source:
+  Class: "Interventions"
+  Domain: "EX"
+  Variable: "EXVAMT, EXTRTV, EXVAMTU"
+  Plain_Text: "Where EXVAMT is populated, EXTRTV must be populated; where EXVAMTU\
+    \ is populated, EXVAMT must be populated."
+  Severity: "Error"
+  Rationale: "EXVAMT's cell defines it as the amount of the vehicle EXTRTV names,\
+    \ and EXVAMTU's cell defines it as the unit of the amount in EXVAMT (Q80: a definition\
+    \ that presupposes another variable carries a requirement on it); an amount of\
+    \ an unnamed vehicle, or a unit of no amount, cannot be read. Roles: EXVAMT and\
+    \ EXVAMTU are the TRIGGERs, each read by a positive leaf of its own arm and ungated\
+    \ since U6-FIX (2026-11-12: the Any group removed; EXVAMT is also the SUBJECT\
+    \ of the second arm); EXTRTV and EXVAMT are the SUBJECTs, verdict 2-1 (Q91 D1),\
+    \ their empty leaves live fold triggers read ungated, so Message folded reports\
+    \ an absent subject once per dataset (R-4.11c). The two arms stay one rule (R-5.25\
+    \ reason 1): they are the one vehicle chain of the EX table. The vehicle variables\
+    \ exist in the EX table of SDTMIG 3.1.2 / 3.1.3 only."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0025"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0025"
+        Version: "1"
+      Version: "1.0"

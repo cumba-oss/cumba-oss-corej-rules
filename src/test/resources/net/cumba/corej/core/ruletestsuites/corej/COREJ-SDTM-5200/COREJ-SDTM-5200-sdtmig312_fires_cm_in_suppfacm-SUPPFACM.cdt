@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-5200 expect=violation domain=SUPPFACM
+# S31-2b 2026-11-12 (RV-S31-2-b LOW-2) (d) PIN (written before the run): a split SUPP-- name (SUPPFACM): characters 5-6 are FA; row 1 RDOMAIN FA silent, row 2 RDOMAIN CM -> 1 at row 2 (kills substring(ds_name(), 5) without the length)
+#library-ref standard=sdtmig version=3-1-2
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset SUPPFACM
+col STUDYID type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col IDVAR type=Char
+col IDVARVAL type=Char
+col QNAM type=Char
+col QLABEL type=Char
+col QVAL type=Char
+---
+S1 | FA | S1-001 | FASEQ | 1 | FAX | FA extra | X
+S1 | CM | S1-001 | CMSEQ | 1 | CMX | CM extra | Y
+---

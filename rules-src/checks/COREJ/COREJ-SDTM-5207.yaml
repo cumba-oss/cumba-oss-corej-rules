@@ -1,0 +1,45 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-5207"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when LB carries LBTOX, the Define-XML describes it,\
+  \ and its external codelist element does not name both the toxicity scale and its\
+  \ version."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "LB"
+Check:
+  expression: >-
+    upper(varname()) == "LBTOX" and not empty(var_name("DEFINE")) and
+    (empty(var_external_dictionary("DEFINE")) or empty(var_external_dictionary_version("DEFINE")))
+Outcome:
+  Message: "The Define-XML does not declare both the name and the version of the toxicity\
+    \ scale for LBTOX; the sponsor is expected to provide the scale name and version\
+    \ through the external codelist element in the Define-XML."
+Source:
+  Class: "Findings"
+  Domain: "LB"
+  Variable: "LBTOX"
+  Plain_Text: "Where LB carries LBTOX and the Define-XML describes it, the Define-XML\
+    \ external codelist for LBTOX should name the toxicity scale and its version."
+  Severity: "Warning"
+  Rationale: "The SDTMIG 3.1.2 leg of COREJ-SDTM-0733, split by version: its LBTOXGR\
+    \ half stands on annotation 120 (the sentence copied into the LBTOXGR cell at\
+    \ 3.1.3); SDTMIG 3.1.2's LBTOXGR cell lacks it, so the 3.1.2 Check reads LBTOX\
+    \ only."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5207"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,29 @@
+#!RuleTest
+#test COREJ-SDTM-0327 expect=noViolation domain=DS
+# S31-3 2026-11-12 (meta PLAN-corej-coverage-four-families): SDTMIG 3.1.3 leg of COREJ-SDTM-0327-r20_datetime_same_day-DS.cdt; pin = the source's pin, derived before any run: the 3.1.3 Check is the source Check and the SDTMIG 3.1.3 Ground item quotes the same sentence
+#library-ref standard=sdtmig version=3-1-3
+# P20 PIN (lane P20, written before the run): date() compares date portions: DSSTDTC '2020-03-15T10:30' vs DTHDTC '2020-03-15' -> same day -> no finding.
+dataset DS
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col DSSEQ   type=Num
+col DSTERM  type=Char
+col DSDECOD type=Char
+col DSCAT   type=Char
+col DSSCAT  type=Char
+col EPOCH   type=Char
+col DSSTDTC type=Char
+---
+S1 | DS | S1-001 | 1 | DEATH | DEATH | DISPOSITION EVENT | STUDY PARTICIPATION | FOLLOW-UP | 2020-03-15T10:30
+---
+
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col DTHDTC  type=Char
+col DTHFL   type=Char
+---
+S1 | DM | S1-001 | 2020-03-15 | Y
+---

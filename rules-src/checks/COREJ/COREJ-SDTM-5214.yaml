@@ -1,0 +1,50 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-5214"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a yes/no parameter (TSPARMCD equal to 'ADDON' or\
+  \ 'RANDOM') has a TSVAL that is not a term of the No Yes Response codelist (NY)."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TS"
+Requirements:
+  Variables:
+    All:
+    - "TSPARMCD:C"
+    - "TSVAL"
+Bindings:
+- name: "$ny_terms"
+  expression: "codelist_terms(codelists=[\"NY\"], level=\"term\", returntype=\"value\"\
+    )"
+Check:
+  expression: >-
+    TSPARMCD in ["ADDON", "RANDOM"] and not empty(TSVAL) and TSVAL not in $ny_terms
+Outcome:
+  Message: "TSVAL of this yes/no parameter is not a term of the No Yes Response codelist\
+    \ (NY); ADDON and RANDOM take their TSVAL from the No Yes Response codelist."
+Source:
+  Class: "Trial Design"
+  Domain: "TS"
+  Variable: "TSVAL"
+  Plain_Text: "Where TSPARMCD is ADDON or RANDOM, a populated TSVAL is a term of the\
+    \ No Yes Response codelist (NY) of the bound Controlled Terminology."
+  Severity: "Error"
+  Rationale: "The SDTMIG 3.1.2 leg of COREJ-SDTM-1415, split by version: SDTMIG 3.1.2\
+    \ Appendix C3 is another table: ADDON and RANDOM take codelist NY there, ADAPT\
+    \ and HLTSUBJI are not 3.1.2 parameters, so the 3.1.2 Check names ADDON and RANDOM\
+    \ only."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5214"
+        Version: "1"
+      Version: "1.0"

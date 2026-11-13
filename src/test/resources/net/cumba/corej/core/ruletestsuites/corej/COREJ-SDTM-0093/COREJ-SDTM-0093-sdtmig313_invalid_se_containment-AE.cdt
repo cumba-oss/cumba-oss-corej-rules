@@ -1,0 +1,33 @@
+#!RuleTest
+#test COREJ-SDTM-0093 expect=violation domain=AE
+# S31-3 sub-unit 2 2026-11-12 (meta PLAN-corej-coverage-four-families): SDTMIG 3.1.3 leg of COREJ-SDTM-0093-invalid_se_containment-AE.cdt; pin = the source's pin, derived before any run: the 3.1.3 Check is the source Check and the SDTMIG 3.1.3 Ground item quotes the same sentence
+#library-ref standard=sdtmig version=3-1-3
+# R10 probe (SE many-to-one join, strict containment). Subject has 2 SE elements: 01-01..01-10 (TAETORD=1) and 01-10..02-10 (TAETORD=2).
+# Row 0: 01-15, TAETORD=2 (right) silent. Row 1: 01-20, TAETORD=1 (wrong; contained in element 2) fires. Row 2: 01-05, TAETORD=2 (wrong; contained in element 1) fires.
+# Row 3: 01-10 (boundary, strict containment excludes it) silent. Expected rows 1 and 2.
+#expectViolationCount 2
+dataset AE
+col STUDYID type=Char
+col USUBJID type=Char
+col AESEQ   type=Num
+col AESTDTC type=Char
+col TAETORD type=Num
+---
+S1 | S1-001 | 1 | 2020-01-15 | 2
+S1 | S1-001 | 2 | 2020-01-20 | 1
+S1 | S1-001 | 3 | 2020-01-05 | 2
+S1 | S1-001 | 4 | 2020-01-10 | 1
+---
+
+dataset SE
+col STUDYID type=Char
+col USUBJID type=Char
+col SESEQ   type=Num
+col ETCD    type=Char
+col SESTDTC type=Char
+col SEENDTC type=Char
+col TAETORD type=Num
+---
+S1 | S1-001 | 1 | SCRN | 2020-01-01 | 2020-01-10 | 1
+S1 | S1-001 | 2 | TRT  | 2020-01-10 | 2020-02-10 | 2
+---

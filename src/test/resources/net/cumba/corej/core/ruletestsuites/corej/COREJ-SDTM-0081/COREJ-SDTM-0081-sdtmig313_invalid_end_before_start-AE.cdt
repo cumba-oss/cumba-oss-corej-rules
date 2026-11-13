@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-0081 expect=violation domain=AE
+# S31-3 2026-11-12 (meta PLAN-corej-coverage-four-families): SDTMIG 3.1.3 leg of COREJ-SDTM-0081-invalid_end_before_start-AE.cdt; pin = the source's pin, derived before any run: the 3.1.3 Check is the source Check and the SDTMIG 3.1.3 Ground item quotes the same sentence
+#library-ref standard=sdtmig version=3-1-3
+#note "Row 1 AEENDTC 2005-10-12 precedes AESTDTC 2005-10-21; row 2 same day; row 3 AEENDTC empty -> 1"
+# PIN (lane X01-AE, written before the run, from the Check and the IG).
+#expectViolationCount 1
+dataset AE
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AESTDTC type=Char
+col AEENDTC type=Char
+---
+S1 | AE | S1-001 | 1 | HEADACHE | 2005-10-21 | 2005-10-12
+S1 | AE | S1-001 | 2 | NAUSEA | 2005-10-13T13:00 | 2005-10-13T19:00
+S1 | AE | S1-001 | 3 | RASH | 2005-10-21 | 
+---

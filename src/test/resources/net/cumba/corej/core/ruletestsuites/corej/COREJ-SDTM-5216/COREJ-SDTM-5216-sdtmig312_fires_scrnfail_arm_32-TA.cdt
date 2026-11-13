@@ -1,0 +1,27 @@
+#!RuleTest
+#test COREJ-SDTM-5216 expect=violation domain=TA
+# S31-2b 2026-11-12 (meta `PLAN-corej-coverage-four-families` S31-2b): SDTMIG 3.1.2 case of split COREJ-SDTM-5216, cloned from COREJ-SDTM-2102-sdtmig313_fires_scrnfail_arm_32-TA.cdt; PIN (written before the run): the parent's 3.1.3 pin: the 3.1.2 Check is the parent's on the same columns, 3.1.3-only columns dropped
+# S31-3 2026-11-12 (meta PLAN-corej-coverage-four-families): SDTMIG 3.1.3 leg of COREJ-SDTM-2102-fires_scrnfail_arm_32-TA.cdt; pin = the source's pin, derived before any run: the 3.1.3 Check is the source Check and the SDTMIG 3.1.3 Ground item quotes the same sentence
+#note "fires_scrnfail_arm (SDTMIG 3.2 leg): arm SCRNFAIL / Screen Failure, both of its records"
+#library-ref standard=sdtmig version=3-1-2
+#runLevel Info
+#expectViolationCount 2
+dataset TA label="Trial Arms"
+col STUDYID type=Char
+col DOMAIN type=Char
+col ARMCD type=Char
+col ARM type=Char
+col TAETORD type=Num
+col ETCD type=Char
+col ELEMENT type=Char
+col TABRANCH type=Char
+col TATRANS type=Char
+col EPOCH type=Char
+---
+S1 | TA | A | Drug A | 1 | SCRN | Screen | Randomized to A |  | SCREENING
+S1 | TA | A | Drug A | 2 | DRUGA | Drug A |  |  | TREATMENT
+S1 | TA | B | Drug B | 1 | SCRN | Screen | Randomized to B |  | SCREENING
+S1 | TA | B | Drug B | 2 | DRUGB | Drug B |  |  | TREATMENT
+S1 | TA | SCRNFAIL | Screen Failure | 1 | SCRN | Screen |  |  | SCREENING
+S1 | TA | SCRNFAIL | Screen Failure | 2 | FU | Follow-up |  |  | FOLLOW-UP
+---

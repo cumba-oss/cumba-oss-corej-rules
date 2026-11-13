@@ -1,0 +1,31 @@
+#!RuleTest
+#test COREJ-SDTM-0321 expect=violation domain=DS
+# S31-3 FIX-S31-3b 2026-11-12 (meta PLAN-corej-coverage-four-families): SDTMIG 3.1.3 leg of COREJ-SDTM-0321-r20_fires-DS.cdt; pin = the source's pin, derived before any run: the 3.1.3 Check is the source Check and the SDTMIG 3.1.3 Ground item quotes the same sentence
+#library-ref standard=sdtmig version=3-1-3
+# P20 PIN (lane P20, written before the run): DSDY 1 for 2020-01-11 (2 is right) (row 2) -> 1.
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset DS
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col DSSEQ   type=Num
+col DSTERM  type=Char
+col DSDECOD type=Char
+col DSCAT   type=Char
+col DSDTC   type=Char
+col DSDY    type=Num
+---
+S1 | DS | S1-001 | 1 | COMPLETED | COMPLETED | DISPOSITION EVENT | 2020-01-12T08:00 | 3
+S1 | DS | S1-001 | 2 | RANDOMIZED | RANDOMIZED | PROTOCOL MILESTONE | 2020-01-11 | 1
+---
+
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+S1 | DM | S1-001 | 2020-01-10
+S1 | DM | S1-002 | 
+---

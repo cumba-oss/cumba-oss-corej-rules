@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-1524 expect=violation domain=XH
+# S31-2 2026-11-12 (meta PLAN-corej-coverage-four-families): SDTMIG 3.1.2 leg of COREJ-SDTM-1524-sdtmig313_no_define_arm_na_n-XH.cdt; pin = the source's, derived before any run: the 3.1.2 Check is the 3.1.3 Check and the SDTMIG 3.1.2 item quotes the same words
+#note "Define-free arm (2026-10-25 JA follow-up, EB-Q1b (b) precedent): no Define-XML -> not define_available() holds; XHPRESP NA (row 2) and N (row 4) -> 2; Y and empty silent"
+# PIN (lane JA, written before the run, from the Check and SDTMIG 3.4 §4.3.3: only the value Y is allowed in --PRESP variables).
+#library-ref standard=sdtmig version=3-1-2
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=4
+dataset XH class="EVENTS" label="Sponsor Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col XHSEQ type=Num
+col XHTERM type=Char
+col XHPRESP type=Char
+---
+S1 | XH | S1-001 | 1 | XHSPITAL | Y
+S1 | XH | S1-001 | 2 | ICU | NA
+S1 | XH | S1-001 | 3 | XHSPITAL | 
+S1 | XH | S1-002 | 4 | ICU | N
+---

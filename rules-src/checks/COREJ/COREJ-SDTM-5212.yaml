@@ -1,0 +1,49 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-5212"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ARMCD is populated and is not 'SCRNFAIL' or 'NOTASSGN',\
+  \ and RFSTDTC is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "ARMCD:C"
+Check:
+  expression: >-
+    not empty(ARMCD) and ARMCD not in ["SCRNFAIL", "NOTASSGN"] and empty(RFSTDTC)
+Outcome:
+  Message: "RFSTDTC is empty for a randomized subject (ARMCD names an arm); RFSTDTC\
+    \ is required for all randomized subjects."
+  Message_Folded: "RFSTDTC absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: RFSTDTC is empty for a\
+    \ randomized subject (ARMCD names an arm); RFSTDTC is required for all randomized\
+    \ subjects."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "RFSTDTC"
+  Plain_Text: "Where ARMCD names an arm (populated, not SCRNFAIL or NOTASSGN), RFSTDTC\
+    \ is populated."
+  Severity: "Error"
+  Rationale: "The SDTMIG 3.1.2 leg of COREJ-SDTM-1319, split by version: the parent's\
+    \ Check reads ACTARMCD (its NOTTRT exemption), which SDTMIG 3.1.2 does not define\
+    \ (store: ACTARMCD is a 3.1.3 DM variable); the 3.1.2 RFSTDTC cell states the\
+    \ requirement without it, so the 3.1.2 Check has no treated-subject arm."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5212"
+        Version: "1"
+      Version: "1.0"

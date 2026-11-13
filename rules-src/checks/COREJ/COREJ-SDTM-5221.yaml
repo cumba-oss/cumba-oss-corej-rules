@@ -1,0 +1,52 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-5221"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a dataset named SUPPQUAL is submitted."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SUPP--"
+Requirements:
+  Variables:
+    All:
+    - "QNAM"
+Bindings:
+- name: "$n_rows"
+  expression: "record_count(filter=(not empty(QNAM)))"
+Check:
+  expression: >-
+    upper(ds_name()) == "SUPPQUAL" and $n_rows > 0
+Outcome:
+  Message: "A single SUPPQUAL dataset is submitted; at SDTMIG 3.2 the single SUPPQUAL\
+    \ dataset option is deprecated and separate Supplemental Qualifier datasets of\
+    \ the form SUPP-- are recommended."
+Source:
+  Domain: "SUPP--"
+  Variable: "the SUPPQUAL dataset"
+  Plain_Text: "The supplemental qualifiers of each domain should be submitted in a\
+    \ separate SUPP-- dataset; the single SUPPQUAL dataset is deprecated at SDTMIG\
+    \ 3.2."
+  Severity: "Warning"
+  Rationale: "The SDTMIG 3.2 rung of COREJ-SDTM-0028's check: SDTMIG 3.2 deprecates\
+    \ the single SUPPQUAL and recommends separate SUPP-- datasets, but its dataset\
+    \ table still offers suppqual.xpt — a should-rung obligation, so it cannot share\
+    \ 0028's ERROR (Q134, Q140 (2); the severity register rates R-GEN-311 WARNING\
+    \ at 3.2: \"deprecated is not a prohibition\"). SDTMIG 3.3 / 3.4 make SUPP-- required\
+    \ (0028). The model name SUPPQUAL stays legitimate in the CDISC Library and Define-XML;\
+    \ only the submitted dataset is reported."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5221"
+        Version: "1"
+      Version: "1.0"

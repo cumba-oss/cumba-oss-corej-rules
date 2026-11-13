@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-0827 expect=skipped domain=PE
+# S31-3 2026-11-12 (meta PLAN-corej-coverage-four-families): SDTMIG 3.1.3 leg of COREJ-SDTM-0827-no_define_declaration-PE.cdt; pin = the source's pin, derived before any run: the 3.1.3 Check is the source Check and the SDTMIG 3.1.3 Ground item quotes the same sentence
+#library-ref standard=sdtmig version=3-1-3
+# FIX-JB re-pin 2026-10-26 (J-b scenario run): expect=skipped. EB4 (meta PLAN-bugfix-engine-leftovers, cumba-corej a5516b22; EB-Q1 (c), owner 2026-10-24) skips an unguarded Define reader by provider need on every path, so without a Define-XML this rule is SKIPPED, not executed-and-silent. No define_available() arm: PE names no dictionary (PESTRESC has no Controlled Terms cell, Assumption 2 "may be encoded"), so without the Define-XML MedDRA declaration on PESTRESC the rule has nothing to decide.
+#note "dummy MedDRA loaded but no Define-XML: the rule reads var_external_dictionary(PESTRESC, DEFINE) unguarded -> SKIPPED (EB4)"
+# PIN (lane S04-PE, written before the run, from the Check and the IG; expect re-pinned by FIX-JB 2026-10-26).
+#dictionaries dummy
+#runLevel Info
+dataset PE
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col PESEQ    type=Num
+col PETESTCD type=Char
+col PETEST   type=Char
+col PEORRES  type=Char
+col PESTRESC type=Char
+---
+ABC | PE | ABC-001-001 | 1 | ABDOMEN | Abdomen | STOMACH ACHE | Tummy ache
+---

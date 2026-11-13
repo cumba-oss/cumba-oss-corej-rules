@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SDTM-0932 expect=violation domain=SU
+# S31-3 2026-11-12 (meta PLAN-corej-coverage-four-families): SDTMIG 3.1.3 leg of COREJ-SDTM-0932-twincm_r22_fires-SU.cdt; pin = the source's pin, derived before any run: the 3.1.3 Check is the source Check and the SDTMIG 3.1.3 Ground item quotes the same sentence
+#library-ref standard=sdtmig version=3-1-3
+# S08 PIN (lane S08-SU-PR, written before the run): SU twin of CM COREJ-SDTM-0408-r22_fires-CM.cdt; the SU rule's Check, Requirements, Bindings, Match_Datasets and fold keys are the CM rule's with the SU prefix (compared on gen-0e2), so the pin below carries over, re-read for SU.
+# P22 PIN (lane P22, written before the run): exactly one of SUENRTPT/SUENTPT (rows 2, 3) -> 2.
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=3
+dataset SU
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col SUSEQ    type=Num
+col SUTRT    type=Char
+col SUENRTPT type=Char
+col SUENTPT  type=Char
+---
+S1 | SU | S1-001 | 1 | A | BEFORE | 2020-01-01
+S1 | SU | S1-001 | 2 | B |  | 2020-01-01
+S1 | SU | S1-001 | 3 | C | AFTER | 
+S1 | SU | S1-001 | 4 | D |  | 
+---

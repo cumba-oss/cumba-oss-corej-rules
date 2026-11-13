@@ -1,0 +1,29 @@
+#!RuleTest
+#test COREJ-SDTM-0071 expect=violation domain=AE
+# S31-3 sub-unit 2 2026-11-12 (meta PLAN-corej-coverage-four-families): SDTMIG 3.1.3 leg of COREJ-SDTM-0071-invalid_aesosp_aesmie_n-AE.cdt; pin = the source's pin, derived before any run: the 3.1.3 Check is the source Check and the SDTMIG 3.1.3 Ground item quotes the same sentence
+#library-ref standard=sdtmig version=3-1-3
+# R10 probe (Num AESEQ vs Char IDVARVAL). SUPPAE AESOSP for AESEQ 1 (AESMIE N -> fires) and AESEQ 2 (AESMIE Y -> silent). Row 0 only.
+#expectViolationCount 1
+dataset AE
+col STUDYID type=Char
+col USUBJID type=Char
+col AESEQ   type=Num
+col AETERM  type=Char
+col AESMIE  type=Char
+---
+S1 | S1-001 | 1 | HEADACHE | N
+S1 | S1-001 | 2 | NAUSEA   | Y
+---
+
+dataset SUPPAE
+col STUDYID  type=Char
+col RDOMAIN  type=Char
+col USUBJID  type=Char
+col IDVAR    type=Char
+col IDVARVAL type=Char
+col QNAM     type=Char
+col QVAL     type=Char
+---
+S1 | AE | S1-001 | AESEQ | 1 | AESOSP | Something
+S1 | AE | S1-001 | AESEQ | 2 | AESOSP | Something else
+---

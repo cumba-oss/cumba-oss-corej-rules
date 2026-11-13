@@ -1,0 +1,47 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-5213"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when the LENGTH parameter (TSPARMCD equal to 'LENGTH')\
+  \ has a TSVAL that is not a valid ISO 8601 duration."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TS"
+Requirements:
+  Variables:
+    All:
+    - "TSPARMCD:C"
+    - "TSVAL"
+Check:
+  expression: >-
+    TSPARMCD == "LENGTH" and not empty(TSVAL) and not is_valid_duration(TSVAL, negative=false)
+Outcome:
+  Message: "TSVAL of the LENGTH parameter is not an ISO 8601 duration; the planned\
+    \ length of a subject's participation should be recorded in the ISO 8601 duration\
+    \ format (for example P12W)."
+Source:
+  Class: "Trial Design"
+  Domain: "TS"
+  Variable: "TSVAL"
+  Plain_Text: "Where TSPARMCD is LENGTH, a populated TSVAL should be an ISO 8601 duration."
+  Severity: "Warning"
+  Rationale: "The SDTMIG 3.1.2 leg of COREJ-SDTM-1410, split by version: SDTMIG 3.1.2\
+    \ Appendix C3 is another table (no format column, another parameter list); of\
+    \ the parent's five duration parameters only LENGTH is said to be an ISO 8601\
+    \ duration there, with should."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5213"
+        Version: "1"
+      Version: "1.0"

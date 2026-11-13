@@ -1,0 +1,33 @@
+#!RuleTest
+#test COREJ-SDTM-0326 expect=violation domain=DM
+# S31-3 2026-11-12 (meta PLAN-corej-coverage-four-families): SDTMIG 3.1.3 leg of COREJ-SDTM-0326-r20_fires-DM.cdt; pin = the source's pin, derived before any run: the 3.1.3 Check is the source Check and the SDTMIG 3.1.3 Ground item quotes the same sentence
+#library-ref standard=sdtmig version=3-1-3
+# P20 PIN (lane P20, written before the run): DM primary: S1-001 has a DS DEATH record as its SECOND DS record and DTHFL empty (row 1) -> 1; S1-002 DTHFL Y clean;
+#   S1-003 not dead. Probes the one-DM-row to many-DS-rows join. Pinned 1.
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col DTHFL   type=Char
+---
+S1 | DM | S1-001 | 
+S1 | DM | S1-002 | Y
+S1 | DM | S1-003 | 
+---
+
+dataset DS
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col DSSEQ   type=Num
+col DSTERM  type=Char
+col DSDECOD type=Char
+col DSCAT   type=Char
+---
+S1 | DS | S1-001 | 1 | INFORMED CONSENT OBTAINED | INFORMED CONSENT OBTAINED | PROTOCOL MILESTONE
+S1 | DS | S1-001 | 2 | DEATH | DEATH | DISPOSITION EVENT
+S1 | DS | S1-002 | 1 | DEATH | DEATH | DISPOSITION EVENT
+S1 | DS | S1-003 | 1 | COMPLETED | COMPLETED | DISPOSITION EVENT
+---

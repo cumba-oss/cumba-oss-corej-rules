@@ -1,0 +1,57 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-5202"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when the variables of the AE dataset that the SDTM model\
+  \ lists for the Events class do not appear in the model's order."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+Bindings:
+- name: "$model_column_order"
+  expression: "get_model_column_order()"
+- name: "$model_column_order_upper"
+  expression: "upper($model_column_order)"
+- name: "$column_order_from_dataset"
+  expression: "get_column_order_from_dataset()"
+- name: "$column_order_from_dataset_upper"
+  expression: "upper($column_order_from_dataset)"
+- name: "$not_in_model"
+  expression: "minus($column_order_from_dataset_upper, subtract=$model_column_order_upper)"
+- name: "$known_order"
+  expression: "minus($column_order_from_dataset_upper, subtract=$not_in_model)"
+Check:
+  expression: >-
+    not empty($model_column_order) and not is_ordered_subset_of($known_order,
+    $model_column_order_upper)
+Outcome:
+  Message: "The AE variables are not in the order the SDTM model gives them; variables\
+    \ should be ordered with Identifiers first, followed by Topic, Qualifier and Timing\
+    \ variables, and within each role as the model's Events-class tables show."
+Source:
+  Class: "Events"
+  Domain: "AE"
+  Plain_Text: "The AE dataset's variables should be ordered with Identifiers first,\
+    \ then Topic, Qualifier and Timing variables, and within each role as the SDTM\
+    \ model orders them."
+  Severity: "Warning"
+  Rationale: "The SDTMIG 3.1.2 leg of COREJ-SDTM-0106, split by version: SDTMIG 3.1.2\
+    \ §4.1.1.4 reads the role order with should (3.1.3's annotations make it must),\
+    \ so the ERROR rung does not carry (Q134); the Check reads the SDTM model order\
+    \ the run binds (SDTM 1.2 for SDTMIG 3.1.2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5202"
+        Version: "1"
+      Version: "1.0"

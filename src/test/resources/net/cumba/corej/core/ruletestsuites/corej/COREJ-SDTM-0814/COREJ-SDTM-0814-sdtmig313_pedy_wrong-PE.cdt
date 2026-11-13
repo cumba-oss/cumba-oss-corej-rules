@@ -1,0 +1,29 @@
+#!RuleTest
+#test COREJ-SDTM-0814 expect=violation domain=PE
+# S31-3 2026-11-12 (meta PLAN-corej-coverage-four-families): SDTMIG 3.1.3 leg of COREJ-SDTM-0814-pedy_wrong-PE.cdt; pin = the source's pin, derived before any run: the 3.1.3 Check is the source Check and the SDTMIG 3.1.3 Ground item quotes the same sentence
+#library-ref standard=sdtmig version=3-1-3
+#note "RFSTDTC 1999-06-09: PEDY 1 at 1999-06-10 (is 2) and PEDY 0 at 1999-06-08 (is -1, no day 0) -> 2; -3 at 1999-06-06 (SDTMIG 3.4 PE Example 1) silent"
+# PIN (lane S04-PE, written before the run, from the Check and the IG).
+#runLevel Info
+#expectViolationCount 2
+dataset PE
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col PESEQ    type=Num
+col PETESTCD type=Char
+col PEDTC    type=Char
+col PEDY     type=Num
+---
+ABC | PE | ABC-001-001 | 1 | HEAD | 1999-06-06 | -3
+ABC | PE | ABC-001-001 | 2 | HEAD | 1999-06-10 | 1
+ABC | PE | ABC-001-001 | 3 | HEAD | 1999-06-08 | 0
+---
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+ABC | DM | ABC-001-001 | 1999-06-09
+---

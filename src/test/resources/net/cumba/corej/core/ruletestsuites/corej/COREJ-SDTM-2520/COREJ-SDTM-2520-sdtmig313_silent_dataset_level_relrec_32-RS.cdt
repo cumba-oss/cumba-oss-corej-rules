@@ -1,0 +1,33 @@
+#!RuleTest
+#test COREJ-SDTM-2520 expect=noViolation domain=RS
+# S31-3 2026-11-12 (meta PLAN-corej-coverage-four-families): SDTMIG 3.1.3 leg of COREJ-SDTM-2520-silent_dataset_level_relrec_32-RS.cdt; pin = the source's pin, derived before any run: the 3.1.3 Check is the source Check and the SDTMIG 3.1.3 Ground item quotes the same sentence
+#note "P1 2026-11-03: silent dataset level relrec (SDTMIG 3.2 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-1-3
+#expectViolationCount 0
+dataset RS class="FINDINGS" label="Disease Response and Clin Classification"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RSSEQ type=Num
+col RSLNKGRP type=Char
+col RSTESTCD type=Char
+col RSTEST type=Char
+col RSCAT type=Char
+col RSORRES type=Char
+---
+S1 | RS | S1-01 | 1 | A1 | OVRLRESP | Overall Response | RECIST 1.1 | PR
+S1 | RS | S1-01 | 2 | A2 | OVRLRESP | Overall Response | RECIST 1.1 | SD
+---
+dataset RELREC class="RELATIONSHIP" label="Related Records"
+col STUDYID type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col IDVAR type=Char
+col IDVARVAL type=Char
+col RELTYPE type=Char
+col RELID type=Char
+---
+S1 | RS |  | RSLNKGRP |  | ONE | 1
+S1 | TR |  | TRLNKGRP |  | MANY | 1
+---

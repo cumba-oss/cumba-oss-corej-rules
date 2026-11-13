@@ -1,0 +1,32 @@
+#!RuleTest
+#test COREJ-SDTM-1545 expect=noViolation domain=AE
+# S31-2 2026-11-12 (meta PLAN-corej-coverage-four-families): SDTMIG 3.1.2 leg of COREJ-SDTM-1545-sdtmig313_valid_no_aesosp_match_32-AE.cdt; pin = the source's, derived before any run: the 3.1.2 Check is the 3.1.3 Check and the SDTMIG 3.1.2 item quotes the same words
+# S31-3 sub-unit 2 2026-11-12 (meta PLAN-corej-coverage-four-families): SDTMIG 3.1.3 leg of COREJ-SDTM-1545-valid_no_aesosp_match_32-AE.cdt; pin = the source's pin, derived before any run: the 3.1.3 Check is the source Check and the SDTMIG 3.1.3 Ground item quotes the same sentence
+#note "AE has no AESMIE column, but no SUPPAE AESOSP record points at an AE record (the AESOSP record names AESEQ 9, which AE does not hold; the other qualifier is not AESOSP) -> silent; SDTMIG 3.2"
+# PIN (lane FIX-0F 2026-10-25, written before the run, from the Requirements, the Check and the IG).
+#library-ref standard=sdtmig version=3-1-2
+dataset AE
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AESER type=Char
+---
+S1 | AE | S1-001 | 1 | SEIZURE | Y
+S1 | AE | S1-001 | 2 | HEADACHE | N
+---
+
+dataset SUPPAE
+col STUDYID type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col IDVAR type=Char
+col IDVARVAL type=Char
+col QNAM type=Char
+col QLABEL type=Char
+col QVAL type=Char
+---
+S1 | AE | S1-001 | AESEQ | 9 | AESOSP | Other Medically Important SAE | SEIZURE AFTER DOSING
+S1 | AE | S1-001 | AESEQ | 1 | AETRTEM | Treatment Emergent Flag | Y
+---

@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-2265 expect=skipped domain=AE
+# S31-3 2026-11-12 (meta PLAN-corej-coverage-four-families): SDTMIG 3.1.3 leg of COREJ-SDTM-2265-skipped_no_dm_studyid_column-AE.cdt; pin = the source's pin, derived before any run: the 3.1.3 Check is the source Check and the SDTMIG 3.1.3 Ground item quotes the same sentence
+#note "PLAN-absent-column-referential-targets (AC-P2, column half): COREJ-SDTM-2265-fires_studyid_not_in_dm_32-AE.cdt with DM.STUDYID dropped. The Check reads $dm_studyid = distinct(STUDYID, domain='DM') negatively, so an absent DM.STUDYID made it true on every candidate record. Requirements.Variables.All gates DM.STUDYID (verdict 2-1' onto COREJ-SDTM-0023) -> SKIPPED."
+#library-ref standard=sdtmig version=3-1-3
+dataset AE class="EVENTS" label="Adverse Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+---
+XYZ | AE | XYZ-01 | 1 | HEADACHE
+XYZ-2 | AE | XYZ-01 | 2 | NAUSEA
+ | AE | XYZ-01 | 3 | RASH
+---
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col DOMAIN type=Char
+col USUBJID type=Char
+---
+DM | XYZ-01
+---

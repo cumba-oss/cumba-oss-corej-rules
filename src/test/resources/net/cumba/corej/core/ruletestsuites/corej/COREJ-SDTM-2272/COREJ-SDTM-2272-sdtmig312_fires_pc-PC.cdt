@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SDTM-2272 expect=violation domain=PC
+# S31-2 2026-11-12 (meta PLAN-corej-coverage-four-families): SDTMIG 3.1.2 leg of COREJ-SDTM-2272-sdtmig313_fires_pc-PC.cdt; pin = the source's, derived before any run: the 3.1.2 Check is the 3.1.3 Check and the SDTMIG 3.1.2 item quotes the same words
+# FIX-S31-3a 2026-11-12 (meta PLAN-corej-coverage-four-families; review RV-S31-3a MED-3): rebuilt on an SDTMIG 3.1.3 dataset — PC carries PCDTC and PCENDTC at 3.1.3 (MSENDTC and IS do not exist at 3.1.3).
+#note "PC urine collection row 2: PCDTC 2004-01-02T08:00 after PCENDTC 2004-01-01T20:00 (definite). Row 1 ordered; row 3 single-point (no PCENDTC) not judged."
+# G12.6 PIN (written before the run): violation, 1 finding on row 2.
+#library-ref standard=sdtmig version=3-1-2
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset PC class="FINDINGS" label="Pharmacokinetics Concentrations"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col PCSEQ type=Num
+col PCTESTCD type=Char
+col PCSPEC type=Char
+col PCDTC type=Char
+col PCENDTC type=Char
+---
+S1 | PC | S1-01 | 1 | DRUGA | URINE | 2004-01-01T08:00 | 2004-01-01T20:00
+S1 | PC | S1-01 | 2 | DRUGA | URINE | 2004-01-02T08:00 | 2004-01-01T20:00
+S1 | PC | S1-01 | 3 | DRUGA | PLASMA | 2004-01-01T09:00 | 
+---

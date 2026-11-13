@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-3951 expect=violation domain=AE
+# S31-3 sub-unit 2 2026-11-12 (meta PLAN-corej-coverage-four-families): SDTMIG 3.1.3 leg of COREJ-SDTM-3951-invalid_pt_mismatch-AE.cdt; pin = the source's pin, derived before any run: the 3.1.3 Check is the source Check and the SDTMIG 3.1.3 Ground item quotes the same sentence
+#library-ref standard=sdtmig version=3-1-3
+#note "Row 1: the LLT code 10043269 belongs to the PT code 10019211, AEPTCD says 10028813 -> 1; row 2 the self-LLT code 10028813 with its PT code -> silent."
+# PIN (UG-5, written before the run, from the Check and the dummy's llt.asc): 1 at row 1.
+#dictionaries dummy
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset AE
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AELLTCD type=Num
+col AEPTCD type=Num
+---
+S1 | AE | S1-001 | 1 | 10043269 | 10028813
+S1 | AE | S1-001 | 2 | 10028813 | 10028813
+---

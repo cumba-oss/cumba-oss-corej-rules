@@ -1,0 +1,33 @@
+#!RuleTest
+#test COREJ-SDTM-1336 expect=violation domain=DM
+# S31-3 sub-unit 2 2026-11-12 (meta PLAN-corej-coverage-four-families): SDTMIG 3.1.3 leg of COREJ-SDTM-1336-fires_missing_supp_races_32-DM.cdt; pin = the source's pin, derived before any run: the 3.1.3 Check is the source Check and the SDTMIG 3.1.3 Ground item quotes the same sentence
+#note "Subjects 002 (one race record) and 003 (none) fire. (SDTMIG 3.2 leg)"
+#library-ref standard=sdtmig version=3-1-3
+#expectViolationCount 2
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RACE type=Char
+---
+S1 | DM | 001 | MULTIPLE
+S1 | DM | 002 | MULTIPLE
+S1 | DM | 003 | MULTIPLE
+S1 | DM | 004 | WHITE
+---
+
+dataset SUPPDM label="Supplemental Qualifiers for DM"
+col STUDYID type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col IDVAR type=Char
+col IDVARVAL type=Char
+col QNAM type=Char
+col QLABEL type=Char
+col QVAL type=Char
+col QORIG type=Char
+---
+S1 | DM | 001 |  |  | RACE1 | Race 1 | WHITE | CRF
+S1 | DM | 001 |  |  | RACE2 | Race 2 | ASIAN | CRF
+S1 | DM | 002 |  |  | RACE1 | Race 1 | WHITE | CRF
+---

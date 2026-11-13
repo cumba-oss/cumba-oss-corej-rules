@@ -212,7 +212,10 @@ class UnqualifiedJoinedReadLintTest
     // SDTM 771 -> 778 (meta PLAN-corej-coverage-four-families U8, unit SDTM, 2026-11-13): the
     // joined (rule, package) pairs of the unit's new and widened COREJ-SDTM rules, each reading no
     // bare joined column (the violation list stayed empty); re-derived from the run.
-    private static final Map<String, Integer> EXPECTED_REACH = Map.of("ADaM", 251, "SDTM", 778,
+    // SDTM 778 -> 889 (meta PLAN-corej-coverage-four-families U8, unit S31, 2026-11-13): the joined
+    // (rule, package) pairs of the unit's SDTMIG 3.1.2 / 3.1.3 legs and new rules, each reading no
+    // bare joined column (the violation list stayed empty); re-derived from the run.
+    private static final Map<String, Integer> EXPECTED_REACH = Map.of("ADaM", 251, "SDTM", 889,
             "SEND", 355);
 
     // SEND 6 -> 9 -> 6 on 2026-09-30 (PLAN-rprfdy-offset-tp-join). Phase 4 gave CDISC-SEND-0401/
@@ -246,7 +249,10 @@ class UnqualifiedJoinedReadLintTest
     // B, 2026-11-04):
     // COREJ-SDTM-3561 (EPOCH) and 3562 (TAETORD) on SV read the SE column bare in 3 packages each,
     // cleared by their declaration (R-DECLARED below; FLAGS stay 0); re-derived from the run.
-    private static final Map<String, Integer> EXPECTED_CANDIDATES = Map.of("ADaM", 5, "SDTM", 30,
+    // SDTM 30 -> 50 (meta PLAN-corej-coverage-four-families U8, unit S31, 2026-11-13): twenty
+    // (rule, package, bare read) candidates of the unit's SDTMIG 3.1.2 / 3.1.3 legs, each cleared
+    // by the join / declaration tests below (FLAGS stay 0); re-derived from the run.
+    private static final Map<String, Integer> EXPECTED_CANDIDATES = Map.of("ADaM", 5, "SDTM", 50,
             "SEND", 6);
 
     private static final Map<String, Integer> EXPECTED_UNRESOLVED = Map.ofEntries(
@@ -297,7 +303,11 @@ class UnqualifiedJoinedReadLintTest
             // COREJ landing 2026-10-25: the SE ports of CDISC-CG0218 / CG0217 declare the same
             // reads
             // (catalog round 15, R-DECLARED), in the one package each ships in.
-            "COREJ-SDTM-0092\tEPOCH\tSE\tAll", 1, "COREJ-SDTM-0093\tTAETORD\tSE\tAll", 1,
+            // meta PLAN-corej-coverage-four-families U8, unit S31 (2026-11-13): 0092 / 0093 1 -> 3
+            // and 3561 / 3562 3 -> 5 packages - the unit's SDTMIG 3.1.2 / 3.1.3 legs of the same
+            // declared reads (S31-2 / S31-3 widenings, the shape unchanged); re-derived from the
+            // run.
+            "COREJ-SDTM-0092\tEPOCH\tSE\tAll", 3, "COREJ-SDTM-0093\tTAETORD\tSE\tAll", 3,
             // SEND COREJ unit 2026-10-26: COREJ-SEND-0346 reads POOLID on CO, which the SENDIG 3.0
             // CO table does not define; the POOLDEF join carries it and the rule declares it in
             // Requirements.Variables.All (an absent CO.POOLID SKIPs), in sendig-3-0 only.
@@ -307,7 +317,7 @@ class UnqualifiedJoinedReadLintTest
             // the SV rules COREJ-SDTM-3561 / 3562 read SE's EPOCH / TAETORD bare and declare them
             // in Requirements.Variables.All beside the qualified SE read (the 0092 / 0093 shape),
             // in SDTMIG 3.2 / 3.3 / 3.4.
-            "COREJ-SDTM-3561\tEPOCH\tSE\tAll", 3, "COREJ-SDTM-3562\tTAETORD\tSE\tAll", 3);
+            "COREJ-SDTM-3561\tEPOCH\tSE\tAll", 5, "COREJ-SDTM-3562\tTAETORD\tSE\tAll", 5);
 
     /**
      * One library dataset (SDTM/SEND) or data structure (ADaM) a rule's scope may select, or a join

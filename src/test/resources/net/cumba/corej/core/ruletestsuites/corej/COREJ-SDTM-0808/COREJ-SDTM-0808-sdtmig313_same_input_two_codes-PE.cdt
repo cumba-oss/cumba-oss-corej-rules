@@ -1,0 +1,24 @@
+#!RuleTest
+#test COREJ-SDTM-0808 expect=violation domain=PE
+# S31-3 2026-11-12 (meta PLAN-corej-coverage-four-families): SDTMIG 3.1.3 leg of COREJ-SDTM-0808-same_input_two_codes-PE.cdt; pin = the source's pin, derived before any run: the 3.1.3 Check is the source Check and the SDTMIG 3.1.3 Ground item quotes the same sentence
+#library-ref standard=sdtmig version=3-1-3
+#note "SKIN at ARM, SKIN RASH, unmodified, coded Rash and Dermatitis -> violation on both rows (a 1-1 tie flags every row)"
+# PIN (lane S04-PE, written before the run, from the Check and the IG).
+# 0e fix pass (FX-SDTM-B, review batch 1 L6): count pinned from the spec before the run — a 1-1 tie flags every row of the group -> 2.
+#expectViolationCount 2
+#runLevel Info
+dataset PE
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col PESEQ    type=Num
+col PETESTCD type=Char
+col PETEST   type=Char
+col PELOC    type=Char
+col PEORRES  type=Char
+col PEMODIFY type=Char
+col PESTRESC type=Char
+---
+ABC | PE | ABC-001-001 | 1 | SKIN | Skin | ARM | SKIN RASH |  | Rash
+ABC | PE | ABC-001-001 | 2 | SKIN | Skin | ARM | SKIN RASH |  | Dermatitis
+---

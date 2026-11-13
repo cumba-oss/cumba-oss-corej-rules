@@ -1,0 +1,16 @@
+#!RuleTest
+#test COREJ-SDTM-2240 expect=violation domain=TA
+# FIX-S31-2 2026-11-13 (RV-S31-2-b LOW-2 (b)) PIN (written before the run): the REAL SDTMIG 3.1.2 library (no variable-metadata override) gives TA.TAETORD the role Identifier (store; Timing at 3.1.3); the Define declares TAETORD Timing -> 1 (silent at 3.1.3)
+#library-ref standard=sdtmig version=3-1-2
+#define-xml COREJ-SDTM-2240-312-taetord-Timing-define.xml
+#expectViolationCount 1
+dataset TA class="TRIAL DESIGN" label="Trial Arms"
+col STUDYID type=Char
+col DOMAIN type=Char
+col ARMCD type=Char
+col ARM type=Char
+col TAETORD type=Num
+col ETCD type=Char
+---
+S1 | TA | A | Drug A | 1 | SCRN
+---

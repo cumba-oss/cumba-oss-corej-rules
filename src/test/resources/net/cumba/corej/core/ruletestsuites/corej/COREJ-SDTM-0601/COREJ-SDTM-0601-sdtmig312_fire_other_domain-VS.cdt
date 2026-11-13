@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-0601 expect=violation domain=VS
+# S31-2 2026-11-12 (meta PLAN-corej-coverage-four-families): SDTMIG 3.1.2 leg of COREJ-SDTM-0601-sdtmig313_fire_other_domain-VS.cdt; pin = the source's, derived before any run: the 3.1.2 Check is the 3.1.3 Check and the SDTMIG 3.1.2 item quotes the same words
+# S31-3 sub-unit 2 2026-11-12 (meta PLAN-corej-coverage-four-families): SDTMIG 3.1.3 leg of COREJ-SDTM-0601-fire_other_domain-VS.cdt; pin = the source's pin, derived before any run: the 3.1.3 Check is the source Check and the SDTMIG 3.1.3 Ground item quotes the same sentence
+#library-ref standard=sdtmig version=3-1-2
+#note "DOMAIN holds XX on row 2 of the VS dataset (SDTMIG 3.4 6.3.13: DOMAIN is the literal VS)."
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset VS
+col STUDYID type=Char
+col USUBJID type=Char
+col VSSEQ type=Num
+col VSTESTCD type=Char
+col DOMAIN type=Char
+---
+ABC | ABC-001-001 | 1 | SYSBP | VS
+ABC | ABC-001-001 | 2 | SYSBP | XX
+ABC | ABC-001-001 | 3 | SYSBP | VS
+---

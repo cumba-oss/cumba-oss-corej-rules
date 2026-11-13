@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-0725 expect=violation domain=LB
+# S31-3 2026-11-12 (meta PLAN-corej-coverage-four-families): SDTMIG 3.1.3 leg of COREJ-SDTM-0725-stat_with_result-LB.cdt; pin = the source's pin, derived before any run: the 3.1.3 Check is the source Check and the SDTMIG 3.1.3 Ground item quotes the same sentence
+#library-ref standard=sdtmig version=3-1-3
+#note "Row 1 LBSTAT NOT DONE with LBORRES 5 -> fires; row 2 NOT DONE without a result silent"
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset LB
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col LBSEQ    type=Num
+col LBTESTCD type=Char
+col LBORRES  type=Char
+col LBSTAT   type=Char
+---
+S1 | LB | S1-001 | 1 | ALB | 5 | NOT DONE
+S1 | LB | S1-001 | 2 | ALP |  | NOT DONE
+S1 | LB | S1-001 | 3 | CRP | 2.5 | 
+---

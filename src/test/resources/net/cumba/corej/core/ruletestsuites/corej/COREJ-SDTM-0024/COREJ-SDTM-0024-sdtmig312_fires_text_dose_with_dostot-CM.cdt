@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-0024 expect=violation domain=CM
+# S31-2b 2026-11-12 (RV-S31-2-b LOW-7) PIN (written before the run): row 1 has the dose as text (CMDOSTXT 200-400, CMDOSE empty) and CMDOSTOT 600 -> 1 (the Rationale's inference: no text-dose exemption in the CMDOSTOT cell)
+#library-ref standard=sdtmig version=3-1-2
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset CM
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CMSEQ type=Num
+col CMTRT type=Char
+col CMDOSE type=Num
+col CMDOSTXT type=Char
+col CMDOSU type=Char
+col CMDOSTOT type=Num
+---
+S1 | CM | S1-001 | 1 | IBUPROFEN |  | 200-400 | mg | 600
+S1 | CM | S1-001 | 2 | ASPIRIN | 100 |  | mg | 300
+---

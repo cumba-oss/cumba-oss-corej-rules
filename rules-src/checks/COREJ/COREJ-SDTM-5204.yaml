@@ -1,0 +1,55 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-5204"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when the AE dataset does not contain one or more of\
+  \ AEBODSYS, AESER, AEACN, AEREL, AESTDTC and AEENDTC."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+Bindings:
+- name: "$dataset_variables"
+  expression: "get_column_order_from_dataset()"
+- name: "$dataset_variables_upper"
+  expression: "upper($dataset_variables)"
+- name: "$missing_expected_variables"
+  expression: "minus([\"AEBODSYS\", \"AESER\", \"AEACN\", \"AEREL\", \"AESTDTC\",\
+    \ \"AEENDTC\"], subtract=$dataset_variables_upper)"
+Check:
+  expression: >-
+    ds_exists("AE") and not empty($missing_expected_variables)
+Outcome:
+  Message: "AE lacks the Expected variable(s) this finding lists, out of AEBODSYS,\
+    \ AESER, AEACN, AEREL, AESTDTC and AEENDTC; a column for an expected variable\
+    \ should still be included in the dataset when the study does not include the\
+    \ data item."
+  Output_Variables:
+  - "!$dataset_variables_upper"
+Source:
+  Class: "Events"
+  Domain: "AE"
+  Variable: "AEBODSYS, AESER, AEACN, AEREL, AESTDTC, AEENDTC"
+  Plain_Text: "The AE dataset should carry, as columns, AEBODSYS, AESER, AEACN, AEREL,\
+    \ AESTDTC and AEENDTC — the six variables the AE table gives Core Exp without\
+    \ a coding-dictionary condition — populated or not."
+  Severity: "Warning"
+  Rationale: "The SDTMIG 3.1.2 leg of COREJ-SDTM-0116, split by version: SDTMIG 3.1.2\
+    \ §4.1.1.5 reads should where the parent's 3.1.3 leg stands on annotation 26's\
+    \ must, so the ERROR rung does not carry (Q134); the variable list is the same\
+    \ (the store's sdtmig/3-1-2 Core Exp set of the dataset equals 3.1.3's)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-5204"
+        Version: "1"
+      Version: "1.0"

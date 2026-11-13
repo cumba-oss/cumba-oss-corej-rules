@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-0942 expect=noViolation domain=SU
+# S31-3 2026-11-12 (meta PLAN-corej-coverage-four-families): SDTMIG 3.1.3 leg of COREJ-SDTM-0942-silent_visitnum_populated-SU.cdt; pin = the source's pin, derived before any run: the 3.1.3 Check is the source Check and the SDTMIG 3.1.3 Ground item quotes the same sentence
+#library-ref standard=sdtmig version=3-1-3
+#note "visit-based SU data with VISITNUM on every record carrying VISIT or VISITDY"
+# PIN (lane S08-SU-PR, written before the run): VISITNUM populated wherever VISIT/VISITDY is; row 3 none of them -> 0.
+#runLevel Info
+#expectViolationCount 0
+dataset SU
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col SUSEQ    type=Num
+col SUTRT    type=Char
+col VISITNUM type=Num
+col VISIT    type=Char
+col VISITDY  type=Num
+---
+1234 | SU | 1234005 | 1 | COFFEE | 1 | SCREENING | -7
+1234 | SU | 1234005 | 2 | TEA | 2 | WEEK 1 | 8
+1234 | SU | 1234006 | 1 | TEA |  |  | 
+---

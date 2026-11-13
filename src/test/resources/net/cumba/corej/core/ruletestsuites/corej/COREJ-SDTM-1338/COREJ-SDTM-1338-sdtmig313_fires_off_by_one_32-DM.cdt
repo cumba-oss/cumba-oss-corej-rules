@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SDTM-1338 expect=violation domain=DM
+# S31-3 2026-11-12 (meta PLAN-corej-coverage-four-families): SDTMIG 3.1.3 leg of COREJ-SDTM-1338-fires_off_by_one_32-DM.cdt; pin = the source's pin, derived before any run: the 3.1.3 Check is the source Check and the SDTMIG 3.1.3 Ground item quotes the same sentence
+#note "row 1: DMDTC on RFSTDTC is day 1, DMDY 0 -> fires; row 2 (-5) is the algorithm"
+# PIN (lane FIXL-S, 2026-10-23): derived from the Check and the IG before the run.
+#library-ref standard=sdtmig version=3-1-3
+#expectViolationCount 1
+dataset DM label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+col DMDTC type=Char
+col DMDY type=Num
+---
+ABC | DM | 001 | 2020-01-10 | 2020-01-10 | 0
+ABC | DM | 002 | 2020-01-10 | 2020-01-05 | -5
+---

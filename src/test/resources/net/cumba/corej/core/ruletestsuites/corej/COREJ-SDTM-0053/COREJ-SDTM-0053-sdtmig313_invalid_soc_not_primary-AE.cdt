@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SDTM-0053 expect=violation domain=AE
+# S31-3 2026-11-12 (meta PLAN-corej-coverage-four-families): SDTMIG 3.1.3 leg of COREJ-SDTM-0053-invalid_soc_not_primary-AE.cdt; pin = the source's pin, derived before any run: the 3.1.3 Check is the source Check and the SDTMIG 3.1.3 Ground item quotes the same sentence
+#library-ref standard=sdtmig version=3-1-3
+# R10 probe (dummy MedDRA bundle). Headache/Nervous system disorders right; Nausea/Nervous system disorders wrong (row 1). NB the dummy bundle has a hierarchy, not a PRIMARY-SOC designation.
+#dictionaries dummy
+#expectViolationCount 1
+dataset AE
+col STUDYID type=Char
+col USUBJID type=Char
+col AESEQ   type=Num
+col AETERM  type=Char
+col AEDECOD type=Char
+col AESOC   type=Char
+---
+S1 | S1-001 | 1 | HEADACHE | Headache | Nervous system disorders
+S1 | S1-001 | 2 | NAUSEA   | Nausea   | Nervous system disorders
+---

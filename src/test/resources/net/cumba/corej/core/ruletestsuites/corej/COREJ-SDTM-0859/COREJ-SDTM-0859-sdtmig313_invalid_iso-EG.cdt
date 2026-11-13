@@ -1,0 +1,24 @@
+#!RuleTest
+#test COREJ-SDTM-0859 expect=violation domain=EG
+# S31-3 2026-11-12 (meta PLAN-corej-coverage-four-families): SDTMIG 3.1.3 leg of COREJ-SDTM-0859-invalid_iso-EG.cdt; pin = the source's pin, derived before any run: the 3.1.3 Check is the source Check and the SDTMIG 3.1.3 Ground item quotes the same sentence
+#library-ref standard=sdtmig version=3-1-3
+#note "EGDTC 2003-02-30 (row 3) and EGRFTDTC 2003/11/26 (row 5) are not ISO 8601; a partial date and a fractional-second time (Ex 4 shape) are valid"
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=3
+#expectViolationAt row=5
+dataset EG
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col EGSEQ    type=Num
+col EGTESTCD type=Char
+col EGDTC    type=Char
+col EGRFTDTC type=Char
+---
+S1 | EG | S1-001 | 1 | QTAG | 2003-11-26T09:02 | 2003-11-26T08:00
+S1 | EG | S1-001 | 2 | QTAG | 2003-11 | 
+S1 | EG | S1-001 | 3 | QTAG | 2003-02-30 | 
+S1 | EG | S1-001 | 4 | PRSB | 2014-02-11T14:32:12.3 | 2014-02-11T13:30
+S1 | EG | S1-001 | 5 | QTAG | 2003-11-26 | 2003/11/26
+---
