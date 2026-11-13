@@ -20,7 +20,8 @@ so the CDASHIG packages overlap with nothing.
 metadata store's dataset lists): every dataset that SDTMIG 3.2 (46 datasets), 3.3 (59) and 3.4 (63)
 and SENDIG 3.0 (28), 3.1 and 3.1.1 (30 each) define has domain-specific `COREJ` rules. Some
 datasets have only a few; for those, the class and general rules carry the rest. The measure
-covers SDTMIG and SENDIG only; it is not derived for the CDASHIG packages.
+covers SDTMIG 3.2 / 3.3 / 3.4 and SENDIG only; it is not derived for SDTMIG 3.1.2 / 3.1.3 or the
+CDASHIG packages.
 
 Licensed under the **GNU Affero General Public License v3.0 only**
 (see [`LICENSE`](LICENSE)).
