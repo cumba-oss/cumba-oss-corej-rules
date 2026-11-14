@@ -40,8 +40,10 @@ import org.junit.jupiter.params.provider.MethodSource;
  * <p>
  * The red cases, each a self-test below on a fixture and, against the real corpus, a planted
  * control of the lane that built it: a changed rule at an unchanged version; a raised version the
- * register does not record; a lowered version; a rule missing from the register; a register row
- * whose rule is gone. An editorial edit (Description, Status, References, Source) stays green.
+ * register does not record; a raised version whose logic did not change (EG-D7,
+ * {@code PLAN-corej-engine-coverage-gaps}); a lowered version; a rule missing from the register; a
+ * register row whose rule is gone. An editorial edit (Description, Status, References, Source)
+ * stays green.
  */
 class RuleVersionRegisterTest
 {
@@ -258,14 +260,27 @@ class RuleVersionRegisterTest
     @Test
     void aRaisedVersionTheRegisterDoesNotRecordIsRed()
     {
-        // whether or not the content moved: the register is re-seated with every raise
-        for (String hash : List.of(H1, H2))
-        {
-            List<Violation> v = RuleVersionRegister.compare(rows(new Entry("R-1", "2", hash)),
-                    rows(new Entry("R-1", "1", H1)));
-            assertEquals(List.of(Kind.BUMP_NOT_REGISTERED), kinds(v));
-            assertTrue(v.get(0).message().contains(RuleVersionRegister.REGEN), v.get(0).message());
-        }
+        // a raise with a logic change: the register is re-seated with it
+        List<Violation> v = RuleVersionRegister.compare(rows(new Entry("R-1", "2", H2)),
+                rows(new Entry("R-1", "1", H1)));
+        assertEquals(List.of(Kind.BUMP_NOT_REGISTERED), kinds(v));
+        assertTrue(v.get(0).message().contains(RuleVersionRegister.REGEN), v.get(0).message());
+    }
+
+
+    /**
+     * EG-D7: a raised {@code Core.Version} whose logic hash equals the register row's is its own
+     * kind, not {@link Kind#BUMP_NOT_REGISTERED} — the data browser would flag a rule that did not
+     * change as <i>RULE CHANGED</i>. The message names the rule and the version to restore.
+     */
+    @Test
+    void aRaisedVersionAtAnEqualShaIsRaisedWithoutChange()
+    {
+        List<Violation> v = RuleVersionRegister.compare(rows(new Entry("R-1", "2", H1)),
+                rows(new Entry("R-1", "1", H1)));
+        assertEquals(List.of(Kind.RAISED_WITHOUT_CHANGE), kinds(v));
+        assertTrue(v.get(0).message().startsWith("R-1: "), v.get(0).message());
+        assertTrue(v.get(0).message().contains("restore \"1\""), v.get(0).message());
     }
 
 
@@ -301,11 +316,14 @@ class RuleVersionRegisterTest
     {
         // "10" > "9" numerically; as text it would read as lowered
         assertEquals(List.of(Kind.BUMP_NOT_REGISTERED), kinds(RuleVersionRegister
-                .compare(rows(new Entry("R-1", "10", H1)), rows(new Entry("R-1", "9", H1)))));
+                .compare(rows(new Entry("R-1", "10", H2)), rows(new Entry("R-1", "9", H1)))));
     }
 
 
-    /** ⛔ The writer adopts a raise, a new rule and a deletion — and refuses an un-bumped change. */
+    /**
+     * ⛔ The writer adopts a raise, a new rule and a deletion — and refuses an un-bumped change, a
+     * lowered version and a raise with no logic change (EG-D7).
+     */
     @Test
     void theWriterCannotLaunderAnUnbumpedChange()
     {
@@ -326,6 +344,17 @@ class RuleVersionRegisterTest
         assertThrows(IllegalStateException.class,
                 () -> RuleVersionRegister.reseat(lowered, rows(new Entry("R-1", "2", H1),
                         new Entry("R-2", "1", H1), new Entry("R-3", "1", H1))));
+
+        // EG-D7 negative control: a version raised on an unchanged rule is refused, named per rule
+        Corpus raisedUnchanged = new Corpus(rows(new Entry("R-1", "2", H1),
+                new Entry("R-2", "1", H1), new Entry("R-3", "2", H1)), List.of());
+        IllegalStateException raised = assertThrows(IllegalStateException.class,
+                () -> RuleVersionRegister.reseat(raisedUnchanged, register));
+        assertTrue(raised.getMessage().contains("(2 rule(s))"), raised.getMessage());
+        assertTrue(raised.getMessage().contains("R-1: Core.Version raised"), raised.getMessage());
+        assertTrue(raised.getMessage().contains("R-3: Core.Version raised"), raised.getMessage());
+        assertEquals(List.of(Kind.RAISED_WITHOUT_CHANGE, Kind.RAISED_WITHOUT_CHANGE),
+                kinds(RuleVersionRegister.compare(raisedUnchanged.entries(), register)));
 
         Corpus unreadable = new Corpus(rows(new Entry("R-1", "1", H1)), List.of("R-9: broken"));
         assertThrows(IllegalStateException.class,

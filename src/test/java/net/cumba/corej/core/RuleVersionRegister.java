@@ -63,10 +63,13 @@ import java.util.stream.Stream;
  *
  * <h2>The writer cannot launder a change</h2> {@link #reseat} re-seats only what a version raise, a
  * new rule or a deleted rule explains, and refuses — writing nothing — while any rule changed at an
- * unchanged version or lowered its version. Regenerating the register is therefore never a way to
- * green the guard over an un-bumped change (memory <i>silent self-disarming guards</i>; RD-30: the
- * catalog does not derive the version from the register either). A first seed ({@code --seed}) is
- * refused once a register exists: re-seeding is a deliberate deletion first.
+ * unchanged version, lowered its version, or raised its version with no logic change (EG-D7,
+ * {@code PLAN-corej-engine-coverage-gaps}: such a raise makes the data browser's review flag a rule
+ * that did not change as <i>RULE CHANGED</i>; an editorial-only edit keeps its version).
+ * Regenerating the register is therefore never a way to green the guard over an un-bumped change
+ * (memory <i>silent self-disarming guards</i>; RD-30: the catalog does not derive the version from
+ * the register either). A first seed ({@code --seed}) is refused once a register exists: re-seeding
+ * is a deliberate deletion first.
  *
  * <h2>Where the register lives</h2> {@code registers/rule-versions.tsv} in this repository. The
  * published twin carries no {@code registers/} tree (its identity guard asserts that tree empty),
@@ -136,6 +139,11 @@ public final class RuleVersionRegister
         CHANGED_WITHOUT_BUMP,
         /** {@code Core.Version} was raised and the register still records the old version. */
         BUMP_NOT_REGISTERED,
+        /**
+         * {@code Core.Version} was raised while the logic hash stayed (EG-D7): a raise with no
+         * logic change, which the data browser would flag as a changed rule.
+         */
+        RAISED_WITHOUT_CHANGE,
         /** {@code Core.Version} went down. */
         LOWERED,
         /** The register names a rule no check file carries. */
@@ -149,7 +157,8 @@ public final class RuleVersionRegister
     }
 
     /** The kinds {@link #reseat} refuses: a regeneration must never adopt them. */
-    static final Set<Kind> REFUSED = Set.of(Kind.CHANGED_WITHOUT_BUMP, Kind.LOWERED);
+    static final Set<Kind> REFUSED = Set.of(Kind.CHANGED_WITHOUT_BUMP, Kind.LOWERED,
+            Kind.RAISED_WITHOUT_CHANGE);
 
     /**
      * The register file for a module directory: {@code registers/rule-versions.tsv} where the
@@ -424,6 +433,16 @@ public final class RuleVersionRegister
                 out.add(new Violation(Kind.LOWERED, id, id + ": Core.Version lowered \"" + vWas
                         + "\" → \"" + vNow + "\" — a rule version is never lowered (owner ruling"
                         + " 2: id + version is immutable); restore \"" + vWas + "\" or raise it"));
+            }
+            else if (vNow > vWas && now.sha256().equals(was.sha256()))
+            {
+                out.add(new Violation(Kind.RAISED_WITHOUT_CHANGE, id, id
+                        + ": Core.Version raised \"" + vWas + "\" → \"" + vNow
+                        + "\" but the rule's logic is unchanged (its sha256"
+                        + " equals the register row's) — a version is raised only with a logic"
+                        + " change (EG-D7); restore \"" + vWas + "\" (a COREJ rule: its catalog"
+                        + " entry's `Rule version`, then regenerate). Editorial fields (Description,"
+                        + " Core.Status, References, Source, Source_Proposed) do not count."));
             }
             else if (vNow > vWas)
             {
