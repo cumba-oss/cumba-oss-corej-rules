@@ -454,10 +454,14 @@ class CustomDomainModelWalkStoreTest
 
 
     @Test
-    void anAssociatedPersonsDatasetIsJudgedExactlyWhereScopePlacesIt() throws IOException
+    void anAssociatedPersonsDatasetIsJudgedWhereScopePlacesItWithOrWithoutItsParent()
+        throws IOException
     {
-        // Review round 1, LOW-2: APXX carries no APXXTERM, so scope inherits the parent's class —
-        // and places APXX nowhere when the parent XX is absent. The walk takes the same answer.
+        // Review round 1, LOW-2: APXX carries no APXXTERM, so scope inherits the parent's class.
+        // G-610 (PLAN-corej-engine-coverage-gaps EG-D1, AP-REACH F4): with the parent XX absent,
+        // scope classifies the code XX — a sponsor code, so the sniffer over APXX's own columns
+        // with the prefix XX (XXTERM -> EVENTS) — where it used to place APXX nowhere. The walk
+        // takes the same answer either way, so XXFOO is reported with and without XX.
         IDataTable apxx = table("APXX",
                 List.of("STUDYID", "DOMAIN", "APID", "RSUBJID", "SREL", "XXSEQ", "XXTERM", "XXFOO"),
                 new String[]
@@ -468,9 +472,9 @@ class CustomDomainModelWalkStoreTest
         RuleExecutionResult withParent = run(FDA_34, SDTMIG_34, "FDA-SD0058", apxx, xx);
         assertEquals(Map.of("XXFOO", Severity.ERROR), byVariable(withParent, "APXX with XX"));
         RuleExecutionResult orphan = run(FDA_34, SDTMIG_34, "FDA-SD0058", apxx);
-        assertTrue(orphan.isSkipped(), "no parent, no class, no model list: " + orphan);
+        assertEquals(Map.of("XXFOO", Severity.ERROR), byVariable(orphan, "APXX alone"));
         MetadataProvider provider = provider(SDTMIG_34);
-        assertNull(ScopeClassLadder.classOf(provider, "APXX", "APXX", apxx, _ -> null));
+        assertEquals("EVENTS", ScopeClassLadder.classOf(provider, "APXX", "APXX", apxx, _ -> null));
         assertEquals("EVENTS", ScopeClassLadder.classOf(provider, "APXX", "APXX", apxx,
                 name -> "XX".equals(name) ? xx : null));
     }
