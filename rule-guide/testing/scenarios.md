@@ -138,12 +138,13 @@ A rule that reads metadata needs it supplied, or it will skip:
 > store serves the product and the rule is skipped because the store cannot answer **what it
 > asked** — a codelist the bound CT (`ct=`) does not hold, a field table the CDASHIG does not
 > publish — an `expect=violation`, `noViolation` or `executionError` scenario **fails**, naming the
-> request (*"… declares expect=noViolation but the metadata store serves sdtmig 3-4
-> (ct=sdtmct-2024-03-29) and not what the rule asked …"*). It used to be skipped, so it passed the
-> build while exercising nothing. If the store is right not to serve it, pin the skip:
-> `expect=skipped` with `#expect-skip-reason "<substring>"`, the substring the failure quotes
-> (e.g. `"library returned no data for codelist_terms"`); otherwise bind a `ct=` or `product=` that
-> answers it.
+> request (*"… declares expect=noViolation but the rule never executed: a library request was
+> answered with nothing usable while the metadata store serves sdtmig 3-4 (ct=sdtmct-2024-03-29): …"*).
+> It used to be skipped, so it passed the build while exercising nothing. If the skip is right (the
+> store lacks what was asked, or the scenario's own data leaves the request without an answer), pin
+> it: `expect=skipped` with `#expect-skip-reason "<substring>"`, the substring the failure quotes
+> (e.g. `"library returned no data for codelist_terms"`); otherwise bind a `ct=` or `product=`, or
+> give the scenario data, that answers it.
 
 `#runLevel <LEVEL>` sets the run's severity threshold — the weakest check level the scenario
 evaluates.
