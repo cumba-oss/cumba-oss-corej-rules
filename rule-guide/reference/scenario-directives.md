@@ -17,7 +17,8 @@ lookup.
 A scenario is a `.cdt` file: the `#!RuleTest` line, then the **prelude** — one directive per line —
 then the `dataset` blocks. A directive is `#` followed **immediately** by its keyword (`#test`); a
 line that starts `# ` (a hash and a space) or is a lone `#` is a comment and may sit anywhere in the
-prelude. The prelude ends at the first line that does not start with `#`.
+prelude. The prelude ends at the first line that does not start with `#`; a blank line does not end
+it.
 
 - **Values** are separated by spaces. A value holding a space is written in double quotes
   (`#note "two words"`); inside the quotes a backslash escapes the next character (`\"`).
@@ -60,7 +61,8 @@ dataset the rule is judged on. Required, once. The four verdicts are explained i
 
 **Constraints**
 
-- The rule id is the first value; `expect=` and `domain=` are the only keys, both required.
+- The rule id is the one value without an `=` (written first by convention; a second such value is
+  refused); `expect=` and `domain=` are the only keys, both required.
 - The verdict is matched without regard to case; `expect=error` is refused (see
   [one word on ERROR](../testing/scenarios.md#one-word-on-error)).
 - `domain=` must name a `dataset` block of the file (without regard to case).
@@ -130,8 +132,8 @@ NAUSEA
 
 `#expectViolationAt [row=<N>] [severity=<LEVEL>] [nameOnly=<COLUMN> …] [<COLUMN>=<value> …]`
 
-Pins one place the rule fires. Repeatable: with one or more lines the fired places must be
-**exactly** the declared ones, none missing and none extra.
+Pins one place the rule fires. Repeatable: with one or more lines the fired places must be exactly
+the declared ones, none missing and none extra.
 
 **Constraints**
 
@@ -143,7 +145,8 @@ Pins one place the rule fires. Repeatable: with one or more lines the fired plac
 - `nameOnly=<COLUMN>` (one column per value, repeatable) pins that the violation lists the column
   by name without a value, as a dataset-level or variable-level finding does.
 - `row`, `severity` and `nameOnly` are reserved keys, never column pins. A column may be pinned
-  once. A numeric pin compares numerically (`AESEQ=1` matches `1.0`).
+  once per line: a second pin (by value or by `nameOnly=`) is refused. A numeric pin compares
+  numerically (`AESEQ=1` matches `1.0`).
 
 **Example**
 
@@ -571,8 +574,9 @@ The metadata product the run validates against, such as `sendig/3-1-1`, `adam/ad
 `tig/1-0/sdtm`; it sets the run's rule package and CT roots. Without it the run uses
 `sdtmig/3-4`. Once.
 
-**Constraints** Exactly one product key, written lower-case (a leading `standards/` is dropped). A
-TIG product names its leg, and the leg must agree with a `#library-ref substandard=`.
+**Constraints** Exactly one product key, written lower-case (a leading `standards/` is dropped). For a
+TIG product, write its leg (`tig/<version>/<leg>`): the parser checks it only when the scenario also
+carries a TIG `#library-ref`, and then the two legs must agree.
 
 **Example**
 

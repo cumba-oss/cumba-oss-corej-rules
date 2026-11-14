@@ -100,6 +100,79 @@ class ScenarioDirectiveReferenceTest
 
 
     /**
+     * RV-O12-M-A M2: a sub-section opens only at a paragraph start from
+     * {@link DirectiveHelp#TITLES}. The parsed sections hold only those titles, and no paragraph of
+     * the page starts with another bold title (it would be dropped from the help without a word) —
+     * outside fenced blocks and after the page's own closing thematic break.
+     */
+    @Test
+    void everySubSectionTitleIsAKnownTitle() throws IOException
+    {
+        List<String> problems = new ArrayList<>();
+        for (DirectiveHelp.Entry e : page().entries().values())
+        {
+            for (String title : e.sections().keySet())
+            {
+                if (!DirectiveHelp.TITLES.contains(title))
+                {
+                    problems.add(e.name() + ": a section titled " + title);
+                }
+            }
+        }
+        problems.addAll(unknownTitles(Files.readString(
+                CorpusPaths.moduleDir().resolve("rule-guide/reference/scenario-directives.md"),
+                StandardCharsets.UTF_8)));
+        assertEquals(List.of(), problems);
+        assertEquals(List.of("line 5: **Notes** opens a paragraph but is no known title"),
+                unknownTitles("### #x\n\n`#x`\n\n**Notes** dropped.\n\n**Constraints** kept.\n"),
+                "the scan sees an unknown title (in-code control)");
+    }
+
+
+    /** Paragraph-start {@code **Title**} lines of a directive section whose title is unknown. */
+    static List<String> unknownTitles(String aPage)
+    {
+        List<String> out = new ArrayList<>();
+        String[] lines = aPage.split("\\R", -1);
+        boolean fence = false;
+        boolean inSection = false;
+        boolean paragraphStart = true;
+        for (int i = 0; i < lines.length; i++)
+        {
+            String t = lines[i].strip();
+            if (t.startsWith("```"))
+            {
+                fence = !fence;
+                paragraphStart = false;
+                continue;
+            }
+            if (fence)
+            {
+                continue;
+            }
+            if (t.startsWith("### #"))
+            {
+                inSection = true;
+            }
+            else if (t.startsWith("## ") || t.matches("^([-*_])(\\s*\\1){2,}$"))
+            {
+                inSection = false;
+            }
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("^\\*\\*([^*]+)\\*\\*")
+                    .matcher(t);
+            if (inSection && paragraphStart && m.find()
+                    && !DirectiveHelp.TITLES.contains(m.group(1).strip()))
+            {
+                out.add("line " + (i + 1) + ": **" + m.group(1) + "** opens a paragraph but is no"
+                        + " known title");
+            }
+            paragraphStart = t.isEmpty();
+        }
+        return out;
+    }
+
+
+    /**
      * The risk the plan names: the page is authority-like for authors, and a syntax line the parser
      * rejects would be a silent defect. Every Example is a complete scenario, parsed by the engine
      * here, and it uses the directive of its own section.
