@@ -296,7 +296,9 @@ On an **interval** the part is its **start's** (an interval is judged by its sta
 has no time, and the end's `12:00` is never read. The start is normalised to UTC on its own, as a single value is
 (`date_part("2003-12-15T23:30-05:00/PT2H")` is `2003-12-16`). A duration before its end (`PT2H/2003-12-15T10:00`)
 has the `date_part` of its computed start, in UTC — so both spellings of one interval agree — when every
-consistent start falls on one day, and no `time_part`. A part that is not there compares as no part: `==` is
+consistent start falls on one day, none when no start reaches its end (`P1M/2003-03-30T10:00+05:00`: no day plus a
+month is 30 March), and no `time_part`. Text whose first half is neither a date nor a duration is no interval: its
+part is the whole text (`date_part("12/2003")` is `12/2003`). A part that is not there compares as no part: `==` is
 false, `!=` fires.
 
 **`str` renders a value as text** — a cell's own text, a computed number in plain notation — so
