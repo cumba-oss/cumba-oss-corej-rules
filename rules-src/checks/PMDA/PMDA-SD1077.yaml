@@ -3,7 +3,7 @@
 Core:
   Id: "PMDA-SD1077"
   Status: "Published"
-  Version: "2"
+  Version: "3"
 Description: "Raise a warning when the expected variable EPOCH is not present in a\
   \ subject-level observation-class dataset."
 Severity: "Warning"
@@ -11,12 +11,24 @@ Executability: "Partially Executable - Possible Underreporting"
 Scope:
   Classes:
     Include:
+    - "SPECIAL PURPOSE"
     - "INTERVENTIONS"
     - "FINDINGS"
     - "EVENTS"
+    - "FINDINGS ABOUT"
   Domains:
     Exclude:
-    - "DD"
+    - "CO"
+    - "DM"
+    - "SV"
+    - "DX"
+    - "SU"
+    - "DO"
+    - "DU"
+    - "SC"
+    - "DE"
+    - "DT"
+    - "MH"
     - "AP--"
 Check:
   expression: >-
@@ -37,7 +49,16 @@ Source:
     \ that associated persons \"are not in the study, do not have their own visits,\
     \ do not participate in epochs, and are not dispositioned\". The engine gives\
     \ an AP-- dataset its parent domain's observation class, which brought the rule\
-    \ onto AP data."
+    \ onto AP data. Scope aligned to the rule's own sheet since version 3 (2026-11-14,\
+    \ PLAN-corej-engine-coverage-gaps P0R; owner ruling 2026-11-14: \"if we have not\
+    \ opened an issue for this and we confirmed, the sheet is correct. The rule should\
+    \ be aligned to the sheet\"). PMDA Validation Rules v6.0, SDTM Rules tab, row\
+    \ 165, DOMAINS: \"SPECIAL PURPOSE (-CO, -DM, -SV), INTERVENTIONS (-DX, -SU), FINDINGS\
+    \ (-DO, -DU, -SC), EVENTS (-DE, -DT, -MH), FINDINGS ABOUT\". Version 1 carried\
+    \ the FDA twin's scope (Interventions, Findings and Events, DD excluded); version\
+    \ 3 judges SPECIAL PURPOSE (except CO, DM, SV) and DD, and no longer DX, SU, DO,\
+    \ DU, SC, DE, DT or MH; FINDINGS ABOUT, which the engine already judged under\
+    \ FINDINGS, is now named as the sheet names it. AP-- stays excluded (version 2)."
 Standards:
 - Organization: "PMDA"
   Standards:
