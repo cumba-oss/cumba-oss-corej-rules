@@ -1,0 +1,21 @@
+#!RuleTest
+#test PMDA-SD1044 expect=skipped domain=APLB
+#note "SDTMIG-AP 1.0 APLB Example 2 shape (p. 20), no LBBLFL. An AP-- dataset is the Associated Persons form of a standard domain, not a custom domain (SDTMIG-AP 1.0 section 2.1, p. 6:17; section 2.1.4, p. 7:42-8:3), while domain_is_custom() answers true for it (no IG product lists it; #library-ref, the production store, so the custom-domain answer is the engine's own); the rule excludes AP-- datasets, as CDISC-CG0349 version 2. The class is declared because a .cdt judges the class axis only from class=; on the production path an AP-- dataset gets its parent domain's class. Before the exclusion this case fired (red-first, PLAN-corej-engine-coverage-gaps P0R, 2026-11-14; standing ruling SDTMIG-AP section 2.1, owner 2026-11-14)."
+#library-ref standard=sdtmig version=3-2
+#expect-skip-reason "Scope.Domains.Exclude"
+dataset APLB class="FINDINGS" label="Associated Persons Laboratory Test Results"
+col STUDYID type=Char
+col DOMAIN type=Char
+col APID type=Char
+col LBSEQ type=Num
+col RSUBJID type=Char
+col SREL type=Char
+col LBTESTCD type=Char
+col LBTEST type=Char
+col LBORRES type=Char
+col LBSTRESC type=Char
+col LBDTC type=Char
+---
+ABC | APLB | AP001 | 1 | ABC-001 | MOTHER, BIOLOGICAL | BADSTUFF | Bad Stuff | NEGATIVE | NEGATIVE | 2006-04-01
+ABC | APLB | AP003 | 1 | ABC-001 | FATHER, BIOLOGICAL | BADSTUFF | Bad Stuff | NEGATIVE | NEGATIVE | 2006-04-01
+---
