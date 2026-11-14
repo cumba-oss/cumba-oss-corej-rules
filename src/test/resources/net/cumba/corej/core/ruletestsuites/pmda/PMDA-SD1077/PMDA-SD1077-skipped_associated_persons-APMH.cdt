@@ -1,0 +1,20 @@
+#!RuleTest
+#test PMDA-SD1077 expect=skipped domain=APMH
+#note "SDTMIG-AP 1.0 APMH Example 1 (pp. 16-17), no EPOCH. Associated persons 'are not in the study, do not have their own visits, do not participate in epochs' (SDTMIG-AP 1.0 section 1.1, p. 4:26-28), so the expected-EPOCH rule, written for subject-level datasets, excludes AP-- datasets. The class is declared because a .cdt judges the class axis only from class=; on the production path an AP-- dataset gets its parent domain's class. Before the exclusion this case fired (red-first, PLAN-corej-engine-coverage-gaps P0R, 2026-11-14; standing ruling SDTMIG-AP section 2.1, owner 2026-11-14)."
+#library standard=sdtmig version=3-4
+#expect-skip-reason "Scope.Domains.Exclude"
+dataset APMH class="EVENTS" label="Associated Persons Medical History"
+col STUDYID type=Char
+col DOMAIN type=Char
+col APID type=Char
+col MHSEQ type=Num
+col RSUBJID type=Char
+col SREL type=Char
+col MHTERM type=Char
+col MHPRESP type=Char
+col MHOCCUR type=Char
+col MHDTC type=Char
+---
+2011-02-02 | APMH | 2011-02-02-N120 | 1 | 2011-02-02-031 | MOTHER, BIOLOGICAL | POMPE DISEASE | Y | N | 2011-02-02
+2011-02-02 | APMH | 2011-02-02-N121 | 1 | 2011-02-02-031 | FATHER, BIOLOGICAL | POMPE DISEASE | Y | Y | 2011-02-02
+---
