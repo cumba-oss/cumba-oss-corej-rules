@@ -3,9 +3,9 @@
 Core:
   Id: "PMDA-SD1077"
   Status: "Published"
-  Version: "3"
+  Version: "4"
 Description: "Raise a warning when the expected variable EPOCH is not present in a\
-  \ subject-level observation-class dataset."
+  \ special-purpose or general observation class dataset."
 Severity: "Warning"
 Executability: "Partially Executable - Possible Underreporting"
 Scope:
@@ -29,6 +29,8 @@ Scope:
     - "DE"
     - "DT"
     - "MH"
+    - "DD"
+    - "SM"
     - "AP--"
 Check:
   expression: >-
@@ -56,9 +58,19 @@ Source:
     \ 165, DOMAINS: \"SPECIAL PURPOSE (-CO, -DM, -SV), INTERVENTIONS (-DX, -SU), FINDINGS\
     \ (-DO, -DU, -SC), EVENTS (-DE, -DT, -MH), FINDINGS ABOUT\". Version 1 carried\
     \ the FDA twin's scope (Interventions, Findings and Events, DD excluded); version\
-    \ 3 judges SPECIAL PURPOSE (except CO, DM, SV) and DD, and no longer DX, SU, DO,\
+    \ 3 judged SPECIAL PURPOSE (except CO, DM, SV) and DD, and no longer DX, SU, DO,\
     \ DU, SC, DE, DT or MH; FINDINGS ABOUT, which the engine already judged under\
-    \ FINDINGS, is now named as the sheet names it. AP-- stays excluded (version 2)."
+    \ FINDINGS, is now named as the sheet names it. AP-- stays excluded (version 2).\
+    \ DD and SM excluded since version 4 (2026-11-14, PLAN-corej-engine-coverage-gaps\
+    \ P0R, review RV-O22-P0R MED-1), coordinator call: \"The owner's ruling was conditional\
+    \ (\"if we have not opened an issue for this and we confirmed, the sheet is correct\"\
+    ). For DD and SM the sheet is NOT confirmed correct: their SDTMIG specs define\
+    \ no EPOCH (DD 3.4 pp. 183-185 / 3.2 pp. 165-168; SM 3.4 pp. 84-86).\" and \"\
+    keep DD and SM EXCLUDED in PMDA-SD1077. The rest of the sheet-aligned scope stands\
+    \ (SE judged).\" The row's reach to them is filed as PMDA sheet issue #498, with\
+    \ HO at SDTMIG 3.2 (no EPOCH in its specification either) as the existing case.\
+    \ FDA-SD1077 keeps its version 1 scope (the FDAB022 reading); the FDA validator\
+    \ row 161 reads ALL (FDA sheet issue #497)."
 Standards:
 - Organization: "PMDA"
   Standards:
