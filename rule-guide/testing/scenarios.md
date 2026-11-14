@@ -12,7 +12,8 @@ expect, and it is the only thing that will tell you — or the next person — t
 does what it says.
 
 Scenarios are `.cdt` files: the data written out where a reviewer can read it, rather than built
-up in code.
+up in code. Every directive, with its syntax and the constraints the parser enforces, is in the
+[scenario directive reference](../reference/scenario-directives.md).
 
 ## The shape
 
