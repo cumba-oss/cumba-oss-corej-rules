@@ -847,8 +847,9 @@ What the rule is judged against:
   expect=violation but the rule never executed: SKIPPED: Rule skipped — codetable_terms: <reason>"). In a
   `#library-ref` scenario the codetable part and the CT are the scenario's own input (`#codetable` lines,
   `ct=`), so a forgotten line, an edition after the bound CT or a codelist the CT lacks is a fixture error,
-  not an unavailable store (review REV-A H1; it used to abort as `REF_NOT_EXECUTED`). Only a provider that
-  serves no codetables at all still aborts. An `expect=skipped` case pins its arm with
+  not an unavailable store (review REV-A H1; it used to abort as `REF_NOT_EXECUTED`). A provider that
+  serves no codetables at all fails it too, as every store that cannot answer the rule does since EG-D3 (below:
+  *Skip behaviour*). An `expect=skipped` case pins its arm with
   `#expect-skip-reason "<substring>"`, e.g. `#expect-skip-reason "is dated on or before the bound CT"` for
   an edition after `ct=`, `"no codetables are seeded"` for no line at all.
 
@@ -1188,7 +1189,9 @@ explicitly; nothing sets a system property. ⚠ Until 2026-09-28 the corpus buil
 variable, so both `#library-ref` scenarios skipped on every run
 (`PLAN-cdisc-library-access-cleanup` D1).
 
-**Skip behaviour** — a `#library-ref` scenario is *skipped* (not failed) at one of three gates:
+**Skip behaviour** — a `#library-ref` scenario is *skipped* (not failed) at one of two gates, both
+before the rule runs; a store that serves the product but not the rule's request **fails** it (the third
+gate below):
 
 1. **Before the rule runs** (`ScenarioLibrarySupport.resolveOrSkip`): there is no store (none
    configured, and the fixture cannot seed one because neither `CDISC_PICKLE_CACHE_DIR` nor
@@ -1200,15 +1203,23 @@ variable, so both `#library-ref` scenarios skipped on every run
    `PRODUCT_NOT_SERVED`): the primary is checked first (when both are missing the skip names
    it), then each extra product in order; the first one the store lacks stops the scenario,
    and the message names that product.
-3. **After the rule ran** (`ScenarioRunner.judge`, `REF_NOT_EXECUTED`): the provider was built
-   but the rule reported `SKIPPED` **because the store could not serve what it asked**
-   (`SkipReason.storeUnservable()`, the engine's `STORE_UNSERVABLE` cause: no Library metadata, a
-   Library that could not be consulted, a store that answered nothing for a resolved question) —
-   only that skip becomes `REF_NOT_EXECUTED` (not applied to an `expect=skipped` scenario, whose skip
-   is the contract under test). A rule SKIPPED by its own gates — its `Requirements`, its
-   precondition, its levels, an expansion, a Library read whose input resolved nothing to ask — ran
-   on data the store served and is **judged**: an `expect=violation` / `noViolation` scenario fails,
-   naming the gate (`PLAN-engine-limits-unowned` EL-R1). A rule that ERRORED is judged, not skipped.
+3. **After the rule ran — a FAIL, not a skip** (`ScenarioRunner.judge`, `VERDICT`;
+   `PLAN-corej-engine-coverage-gaps` EG-D3): the provider was built but the rule reported `SKIPPED`
+   **because the store could not serve what it asked** (`SkipReason.storeUnservable()`, the engine's
+   `STORE_UNSERVABLE` cause: a codelist the bound CT lacks, no Library metadata, a Library that could
+   not be consulted, a store that answered nothing for a resolved question). An `expect=violation`,
+   `noViolation` or `executionError` scenario **fails**, and the message names the request and the pin:
+   *"… declares expect=noViolation but the metadata store serves sdtmig 3-4 (ct=…) and not what the rule
+   asked, so the rule never executed: SKIPPED: Rule skipped — library returned no data for codelist_terms
+   — … pin the skip: declare 'expect=skipped' with #expect-skip-reason "library returned no data for
+   codelist_terms" …"*. Until EG-D3 this skip aborted the scenario (`REF_NOT_EXECUTED`, a JUnit SKIP), so an
+   unpinned scenario passed the build while exercising nothing. `REF_NOT_EXECUTED` is no longer a SKIP, and
+   no outcome after the rule ran is (EG-C8). An `expect=skipped` scenario is judged as declared: its skip is
+   the contract under test, and `#expect-skip-reason` pins which request went unanswered. A rule SKIPPED by
+   its own gates — its `Requirements`, its precondition, its levels, an expansion, a Library read whose
+   input resolved nothing to ask — ran on data the store served and is judged the same way: an
+   `expect=violation` / `noViolation` scenario fails, naming the gate (`PLAN-engine-limits-unowned`
+   EL-R1). A rule that ERRORED is judged, not skipped.
 
 A **missing CT package is neither**: the store factory substitutes an empty package for it (a
 `WARNING` in the log; an ADaM ref's `sdtmct` fallback is dropped instead) and the rule runs
