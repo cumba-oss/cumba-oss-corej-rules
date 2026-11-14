@@ -1,0 +1,29 @@
+#!RuleTest
+#test CDISC-CG0007 expect=violation domain=AE
+# Rule:Description: Raise an error when Collection Study Day (--DY) is populated but the date portion of Collection Study Date/Time (--DTC) or Subject Reference Start Date/Time (RFSTDTC) is not a complete date, i.e. empty, invalid, or only partially specified.
+#note "PLAN-corej-iso-forms-date-portion (DP-Q1 (b), DP-C11, DP-C12): a duration before its end has no date portion when its consistent starts do not fall on one day, so a populated AEDY is reported. Row 1: P1M/2003-02-28 - the month-end clamp admits every start from 28 to 31 January. Row 2: P0.5M/2003-12-15T10:00 - a fractional month has no shortest reading (DP-C11). Row 3: P1M/2003-03-30 - no start reaches the end at all (no day plus one month is 30 March), so there is no start day (DP-C12; answered 28 February before)."
+#expectViolationCount 3
+#expectViolationAt row=1 AESEQ=1 USUBJID=01-701-1015
+#expectViolationAt row=2 AESEQ=2 USUBJID=01-701-1015
+#expectViolationAt row=3 AESEQ=3 USUBJID=01-701-1015
+dataset AE label="Adverse Events"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col AESEQ type=Num label="Sequence Number"
+col AEDTC type=Char label="Date/Time of Collection"
+col AEDY type=Num label="Study Day of Collection"
+---
+CDISCPILOT01 | AE | 01-701-1015 | 1 | P1M/2003-02-28 | 1
+CDISCPILOT01 | AE | 01-701-1015 | 2 | P0.5M/2003-12-15T10:00 | 1
+CDISCPILOT01 | AE | 01-701-1015 | 3 | P1M/2003-03-30 | 1
+---
+
+dataset DM label=Demographics
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col RFSTDTC type=Char label="Subject Reference Start Date/Time"
+---
+CDISCPILOT01 | DM | 01-701-1015 | 2003-01-02
+---

@@ -1432,6 +1432,8 @@ Check:
 
 **When there is nothing to answer** — **missing** — the date or the reference lacks a complete `yyyy-MM-dd` part, a column is absent, or the aggregation has no answer for the record's group (no group, an absent dataset, an [indeterminate](#max_date) extreme). A missing input's own missing is handed through. `empty()` on it is true, and a populated column compared with `!=` against it **fires**: a derived day whose inputs cannot support it is reported, not skipped (EC-45) — declare the reference dataset's columns in `Requirements` if the rule should not run without them.
 
+**The date portion of an interval** (SDTMIG 3.4 §4.4.4 reads *"the date portion"* of `--DTC`) — an interval is judged by its **start**. Written from its start (`2003-12-15/2003-12-20`, `2003-12-15T10:00/PT2H`), the start's date is the date portion. A duration before its end (`PT2H/2003-12-15T10:00`, §4.4.3.2) has the date portion of its **computed** start — the end minus the duration — when every start consistent with the value falls on one calendar day, read in the end's own clock (its offset ignored): `PT2H/2003-12-15T10:00` → `2003-12-15`, `PT2H/2003-12-15T01:00` → `2003-12-14`, `P2D/2003-12-15` → `2003-12-13`, `P1M/2003-03-15` → `2003-02-15`, `P1MT2H/2003-12-31` → `2003-11-30` (only from 30 November 22:00 does a start reach 31 December). It has **none** when the starts span two days (`PT2H/2003-12-15`; `P1M/2003-02-28`, whose month-end clamp admits 28–31 January), when no start reaches the end at all (`P1M/2003-03-30`: no day plus a month is 30 March), when the duration carries a fractional year or month (`P0.5M/…`), or without a year.
+
 
 ### date_overlaps
 
@@ -1465,6 +1467,8 @@ The day component of an ISO value, or missing
 ```yaml
 expression: 'is_complete_date(AESTDTC) and day(AESTDTC) > 28'
 ```
+
+**Omitted components and intervals** — each written component is read on its own: a component omitted with a single hyphen (SDTMIG 3.4 §4.4.2) is missing, and one written after it is still read (`day("2003---15T07:15")` is 15, `day("--12-15T07:15")` is 15). Whatever the positional `YYYY-MM-DD` reading answers is kept (`year("2024-03-15+05:00")` is 2024). An interval is read at its **start** (`day("2003-12-15T10:00/2003-12-17")` is 15). A duration before its end answers a component of its computed start only when every consistent start shares that component **and every component before it**: `year("P2D/2003-12")` is 2003, while `month` and `day` of it are missing, and `day("P1D/2003-12")` is missing although both of its extreme starts fall on a 30th (30 November, 30 December).
 
 **Missing and empty** — A missing input yields **that missing value**, identity kept (`day(.A)` is `.A`, rulings register `D85c`). `""` carries no date component and yields the plain missing (`MIS`).
 
@@ -1550,6 +1554,8 @@ Check:
   expression: 'not empty(--DY) and is_complete_date_part(--DTC) and is_complete_date_part(DM.RFSTDTC) and --DY != $value_dy_algorithm'
 ```
 
+**The date portion of an interval** (SDTMIG 3.4 §4.4.4 reads *"the date portion"* of `--DTC`) — an interval is judged by its **start**. Written from its start (`2003-12-15/2003-12-20`, `2003-12-15T10:00/PT2H`), the start's date is the date portion. A duration before its end (`PT2H/2003-12-15T10:00`, §4.4.3.2) has the date portion of its **computed** start — the end minus the duration — when every start consistent with the value falls on one calendar day, read in the end's own clock (its offset ignored): `PT2H/2003-12-15T10:00` → `2003-12-15`, `PT2H/2003-12-15T01:00` → `2003-12-14`, `P2D/2003-12-15` → `2003-12-13`, `P1M/2003-03-15` → `2003-02-15`, `P1MT2H/2003-12-31` → `2003-11-30` (only from 30 November 22:00 does a start reach 31 December). It has **none** when the starts span two days (`PT2H/2003-12-15`; `P1M/2003-02-28`, whose month-end clamp admits 28–31 January), when no start reaches the end at all (`P1M/2003-03-30`: no day plus a month is 30 March), when the duration carries a fractional year or month (`P0.5M/…`), or without a year.
+
 **When there is nothing to answer** — **missing** — the date or the reference lacks a complete `yyyy-MM-dd` part, or a column is absent. `!=` against it fires (a missing is not equal to any value — rulings register `D34a`); `==` is true only against the same missing; an order comparison treats it as the lowest value (`D34 #5`): `X > it` and `it < X` fire, `X < it` does not; `empty()` is true.
 
 **Missing and empty** — A missing date or reference yields **that missing value**, decided before the dates are parsed: with `X` = `.A`, `dy(X, R)` is `.A` whatever present value `R` holds (even an incomplete date), and with `X` = `.A`, `R` = `.B` it is the plain missing (rulings register `D85c` / `D86a`). Only present but incomplete or unparsable dates give the plain missing (`MIS`).
@@ -1610,7 +1616,7 @@ expression: 'not empty(MHENDTC) and date(latest_possible(MHENDTC)) >= date(earli
 
 **An omitted component with a known year** is placed: each unknown component, omitted or truncated, at its minimum. `earliest_possible("2003-12-15T-:15")` (unknown hour) is `2003-12-15T00:15`, `earliest_possible("2003-12-15T13:-:17")` (unknown minute) `2003-12-15T13:00:17`, `earliest_possible("2003---15T07:15")` `2003-01-15T07:15` — rendered at the value's finest present component. A UTC offset shifts the instant as on any date-time (`2003-12-15T-:15+05:30` ⇒ `2003-12-14T18:45`).
 
-**An interval with a duration half** (SDTMIG 3.4 §4.4.3.2) is placed by its hull: the date half's hull moved by the duration. `earliest_possible("2003-12-15T10:00/PT2H")` is `2003-12-15T10:00` and `latest_possible` `2003-12-15T12:00`; `PT2H/2003-12-15T10:00` lies in `[2003-12-15T08:00, 2003-12-15T10:00]`. Years and months are calendar months counted in the date half's own UTC offset, the day clamped to the month's last day (`2003-01-31/P1M` ends `2003-02-28`). Backwards — a duration before its end — the start is the earlier of subtracting the months first and the time first, so every start that reaches the end lies inside (`P1MT2H/2003-03-01T01:00` starts from `2003-01-28T23:00`: 28–31 January plus one month all give 28 February). A fractional second widens the hull to the whole second. The bounds render at the date half's precision, each half normalised with its own offset (`PT2H/2003-12-15T10+05:30` lies in `[2003-12-15T02:30, 2003-12-15T05:29]`).
+**An interval with a duration half** (SDTMIG 3.4 §4.4.3.2) is placed by its hull: the date half's hull moved by the duration. `earliest_possible("2003-12-15T10:00/PT2H")` is `2003-12-15T10:00` and `latest_possible` `2003-12-15T12:00`; `PT2H/2003-12-15T10:00` lies in `[2003-12-15T08:00, 2003-12-15T10:00]`. Years and months are calendar months counted in the date half's own UTC offset, the day clamped to the month's last day (`2003-01-31/P1M` ends `2003-02-28`). Backwards — a duration before its end — the start is the earliest start whose addition reaches the end: the time comes off first, then the months, a month-end clamp taken to the first day it admits (`P1MT2H/2003-03-01T01:00` starts from `2003-01-28T23:00`: 28–31 January plus one month all give 28 February; `P1MT2H/2003-12-31` from `2003-11-30T22:00`, because 29 November 22:00 plus the duration ends on 30 December 00:00). A fractional second widens the hull to the whole second. The bounds render at the date half's precision, each half normalised with its own offset (`PT2H/2003-12-15T10+05:30` lies in `[2003-12-15T02:30, 2003-12-15T05:29]`).
 
 **Over a [`duration`](#duration)** — `earliest_possible(duration(X))` / `latest_possible(duration(X))` answer the
 shortest / longest duration `X` could denote, as point durations: `P1M` bounds as `P28D` and `P31D`,
@@ -1690,7 +1696,7 @@ expression: 'is_complete_date(--DTC)'
 
 `is_complete_date_part(x)` → **boolean**
 
-True when the leading `YYYY-MM-DD` portion is complete, ignoring any time. Its negation is written `not is_complete_date_part(x)` — over a list, `not all(is_complete_date_part(L))`.
+True when the value's date portion — its leading `YYYY-MM-DD`, ignoring any time; an interval's start — is complete. Its negation is written `not is_complete_date_part(x)` — over a list, `not all(is_complete_date_part(L))`.
 
 | parameter | type | required | description |
 |---|---|---|---|
@@ -1710,6 +1716,8 @@ the values with `values([X, Y])`.
 ```yaml
 expression: 'not is_complete_date_part(--ENDTC)'
 ```
+
+**The date portion of an interval** (SDTMIG 3.4 §4.4.4 reads *"the date portion"* of `--DTC`) — an interval is judged by its **start**. Written from its start (`2003-12-15/2003-12-20`, `2003-12-15T10:00/PT2H`), the start's date is the date portion (a masked or truncated start has none complete: `2003---15/2003-12-20`, `2012/2012`). A duration before its end (`PT2H/2003-12-15T10:00`, §4.4.3.2) has the date portion of its **computed** start — the end minus the duration — when every start consistent with the value falls on one calendar day, read in the end's own clock (its offset ignored): `PT2H/2003-12-15T10:00` → `2003-12-15`, `PT2H/2003-12-15T01:00` → `2003-12-14`, `P2D/2003-12-15` → `2003-12-13`, `P1M/2003-03-15` → `2003-02-15`, `P1MT2H/2003-12-31` → `2003-11-30` (only from 30 November 22:00 does a start reach 31 December). It has **none** when the starts span two days (`PT2H/2003-12-15`; `P1M/2003-02-28`, whose month-end clamp admits 28–31 January), when no start reaches the end at all (`P1M/2003-03-30`: no day plus a month is 30 March), when the duration carries a fractional year or month (`P0.5M/…`), or without a year.
 
 ### is_partial_date
 
@@ -1886,6 +1894,8 @@ The month component of an ISO value, or missing
 expression: 'is_complete_date(AESTDTC) and month(AESTDTC) > 12'
 ```
 
+**Omitted components and intervals** — each written component is read on its own: a component omitted with a single hyphen (SDTMIG 3.4 §4.4.2) is missing, and one written after it is still read (`month("--12-15T07:15")` is 12, `month("2003---15T07:15")` is missing). Whatever the positional `YYYY-MM-DD` reading answers is kept (`year("2024-03-15+05:00")` is 2024). An interval is read at its **start** (`day("2003-12-15T10:00/2003-12-17")` is 15). A duration before its end answers a component of its computed start only when every consistent start shares that component **and every component before it**: `year("P2D/2003-12")` is 2003, while `month` and `day` of it are missing, and `day("P1D/2003-12")` is missing although both of its extreme starts fall on a 30th (30 November, 30 December).
+
 **Missing and empty** — A missing input yields **that missing value**, identity kept (`month(.A)` is `.A`, rulings register `D85c`). `""` carries no date component and yields the plain missing (`MIS`).
 
 **List form (element-wise)** — over a list at `x` — the cells of several columns ([`values`](#values): `month(values([X, Y]))`), a per-row list such as `split_by(…)`, or a `$`-list — the function answers **a list of the same length**, each element's month, exactly as the scalar call answers it; a missing element answers as the scalar call answers a missing value, in its position, `[]` gives `[]` and a missing list stays that missing. The list is a per-row membership set on the right of `in`, and on the left of `in` it asks whether **any** element is a member; compared with a single value (`==`, `<`, …) it fails the rule's load when the list is known statically — over an unknown-typed `$` value it is the rule's run-time ERROR. `[X, Y]` with bare names is a list of column *names*: read the values with `values([X, Y])`.
@@ -1939,6 +1949,8 @@ The year component of an ISO value, or missing
 ```yaml
 expression: 'year(BRTHDTC) < 1900'
 ```
+
+**Omitted components and intervals** — each written component is read on its own: a component omitted with a single hyphen (SDTMIG 3.4 §4.4.2) is missing, and one written after it is still read (`year("--12-15T07:15")` is missing, `year("2003---15T07:15")` is 2003). Whatever the positional `YYYY-MM-DD` reading answers is kept (`year("2024-03-15+05:00")` is 2024). An interval is read at its **start** (`day("2003-12-15T10:00/2003-12-17")` is 15). A duration before its end answers a component of its computed start only when every consistent start shares that component **and every component before it**: `year("P2D/2003-12")` is 2003, while `month` and `day` of it are missing, and `day("P1D/2003-12")` is missing although both of its extreme starts fall on a 30th (30 November, 30 December).
 
 **Missing and empty** — A missing input yields **that missing value**, identity kept (`year(.A)` is `.A`, rulings register `D85c`). `""` carries no date component and yields the plain missing (`MIS`).
 

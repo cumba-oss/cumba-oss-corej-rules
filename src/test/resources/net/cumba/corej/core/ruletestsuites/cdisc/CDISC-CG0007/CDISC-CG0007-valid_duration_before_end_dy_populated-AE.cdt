@@ -1,0 +1,24 @@
+#!RuleTest
+#test CDISC-CG0007 expect=noViolation domain=AE
+# Rule:Description: Raise an error when Collection Study Day (--DY) is populated but the date portion of Collection Study Date/Time (--DTC) or Subject Reference Start Date/Time (RFSTDTC) is not a complete date, i.e. empty, invalid, or only partially specified.
+#note "PLAN-corej-iso-forms-date-portion (DP-Q1 (b), owner 2026-11-14): a duration before its end (SDTMIG 3.4 section 4.4.3.2, PnYnMnDTnHnMnS/YYYY-MM-DDThh:mm:ss) has the date portion of its computed start when every consistent start falls on one day. Row 1: AEDTC PT2H/2003-12-15T10:00 starts at 08:00 on 15 December -> a complete date portion, so a populated AEDY is silent (reported before: the start was not written). Row 2: P1MT2H/2003-12-31 starts only from 30 November 22:00 (29 November 22:00 + P1MT2H is 30 December 00:00), so every start is on 30 November -> silent (DP-C12: the exact earliest start; the earlier backward order missed the day)."
+dataset AE label="Adverse Events"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col AESEQ type=Num label="Sequence Number"
+col AEDTC type=Char label="Date/Time of Collection"
+col AEDY type=Num label="Study Day of Collection"
+---
+CDISCPILOT01 | AE | 01-701-1015 | 1 | PT2H/2003-12-15T10:00 | 14
+CDISCPILOT01 | AE | 01-701-1015 | 2 | P1MT2H/2003-12-31 | -2
+---
+
+dataset DM label=Demographics
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col RFSTDTC type=Char label="Subject Reference Start Date/Time"
+---
+CDISCPILOT01 | DM | 01-701-1015 | 2003-12-02
+---

@@ -290,6 +290,15 @@ and they are erased once that choice is made.
 expression: 'date_part(AESTDTC) == date_part(AEENDTC)'
 ```
 
+On an **interval** the part is its **start's** (an interval is judged by its start, as
+[`dy`](functions.md#dy) judges it): `date_part("2003-12-15/PT2H")` is `2003-12-15`,
+`time_part("2003-12-15T10:00/PT2H")` is `10:00`, and `2003-12-15/2003-12-15T12:00` has no `time_part` — its start
+has no time, and the end's `12:00` is never read. The start is normalised to UTC on its own, as a single value is
+(`date_part("2003-12-15T23:30-05:00/PT2H")` is `2003-12-16`). A duration before its end (`PT2H/2003-12-15T10:00`)
+has the `date_part` of its computed start, in UTC — so both spellings of one interval agree — when every
+consistent start falls on one day, and no `time_part`. A part that is not there compares as no part: `==` is
+false, `!=` fires.
+
 **`str` renders a value as text** — a cell's own text, a computed number in plain notation — so
 `str(A) == str(B)` is an ordinary string equality of two converted values, whatever the two
 columns' types. (Until 2026-09-30 `str` was a comparison marker that selected type-insensitive
@@ -623,7 +632,7 @@ the few read by keyword only or by position only that [Arguments](#arguments) li
 | [`earliest_possible(x)`](functions.md#earliest_possible) | value | The earliest instant an incomplete value could denote |
 | [`interval_uncertainty_precision_mismatch(name, delimiter=)`](functions.md#interval_uncertainty_precision_mismatch) | boolean | True when the two halves of an ISO `a/b` interval of uncertainty are stated at different precisions |
 | [`is_complete_date(x)`](functions.md#is_complete_date) | boolean | True when every date component is present |
-| [`is_complete_date_part(x)`](functions.md#is_complete_date_part) | boolean | True when the leading `YYYY-MM-DD` portion is complete, ignoring any time. Its negation is written `not is_complete_date_part(x)`. |
+| [`is_complete_date_part(x)`](functions.md#is_complete_date_part) | boolean | True when the value's date portion — its leading `YYYY-MM-DD`, ignoring any time; an interval's start — is complete. Its negation is written `not is_complete_date_part(x)`. |
 | [`is_partial_date(x)`](functions.md#is_partial_date) | boolean | True when the value is calendar-valid but has missing components. |
 | [`is_valid_date(x)`](functions.md#is_valid_date) | boolean | True when the value is a calendar-valid ISO date at any precision. Its negation is written `not is_valid_date(x)` (it fires on a missing value and on `""`). |
 | [`is_valid_duration(x, negative=)`](functions.md#is_valid_duration) | boolean | True when the value is a valid ISO-8601 duration. `negative=` (default `false`) decides whether a negative duration counts. Its negation is written `not is_valid_duration(x, negative=B)`. |

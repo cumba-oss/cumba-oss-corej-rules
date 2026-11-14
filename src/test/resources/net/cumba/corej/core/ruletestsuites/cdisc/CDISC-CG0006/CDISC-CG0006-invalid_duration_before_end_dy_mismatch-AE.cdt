@@ -1,0 +1,26 @@
+#!RuleTest
+#test CDISC-CG0006 expect=violation domain=AE
+# Rule:Description: Raise an error when the collection Study Day (--DY) is populated and both the date portion of --DTC and the date portion of RFSTDTC are complete dates, but --DY does not equal the value computed by the SDTM study day algorithm (a non-zero integer).
+#note "PLAN-corej-iso-forms-date-portion (DP-Q1 (b), owner 2026-11-14): the date portion of a duration before its end is its computed start's day, not the end's. AEDTC PT2H/2003-12-15T01:00 starts at 23:00 on 14 December; RFSTDTC 2003-12-01, so the study-day algorithm gives 14. Row 1 carries 14 -> silent (the start is judged); row 2 carries 15, the end's day -> REPORTED. Both were silent before: the value had no complete date portion."
+#expectViolationCount 1
+#expectViolationAt row=2 AESEQ=2 USUBJID=01-701-1015
+dataset AE label="Adverse Events"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col AESEQ type=Num label="Sequence Number"
+col AEDTC type=Char label="Date/Time of Collection"
+col AEDY type=Num label="Study Day of Collection"
+---
+CDISCPILOT01 | AE | 01-701-1015 | 1 | PT2H/2003-12-15T01:00 | 14
+CDISCPILOT01 | AE | 01-701-1015 | 2 | PT2H/2003-12-15T01:00 | 15
+---
+
+dataset DM label=Demographics
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col RFSTDTC type=Char label="Subject Reference Start Date/Time"
+---
+CDISCPILOT01 | DM | 01-701-1015 | 2003-12-01
+---
