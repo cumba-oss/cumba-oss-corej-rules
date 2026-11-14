@@ -1,0 +1,20 @@
+#!RuleTest
+#test PMDA-SD0026 expect=violation domain=APLB
+#note "A numeric LBORRES without a unit in APLB. Only the AP twins of the excluded domains (APQS / APSC / APSS) are excluded; LB is not, so APLB is judged as LB is (SDTMIG-AP 1.0 section 2.1, p. 6:19-20). The class is declared because a .cdt judges the class axis only from class= (PLAN-corej-engine-coverage-gaps P0R, 2026-11-14; standing ruling SDTMIG-AP section 2.1, owner 2026-11-14)."
+#library standard=sdtmig version=3-4
+#expectViolationCount 1
+dataset APLB class="FINDINGS" label="Associated Persons Laboratory Test Results"
+col STUDYID type=Char
+col DOMAIN type=Char
+col APID type=Char
+col LBSEQ type=Num
+col RSUBJID type=Char
+col SREL type=Char
+col LBTESTCD type=Char
+col LBTEST type=Char
+col LBORRES type=Char
+col LBORRESU type=Char
+col LBDTC type=Char
+---
+ABC | APLB | AP001 | 1 | ABC-001 | MOTHER, BIOLOGICAL | GLUC | Glucose | 5.4 |  | 2006-04-01
+---
