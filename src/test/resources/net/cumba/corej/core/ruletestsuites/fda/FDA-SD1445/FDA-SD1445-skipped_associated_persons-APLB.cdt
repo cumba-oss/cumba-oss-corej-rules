@@ -1,0 +1,21 @@
+#!RuleTest
+#test FDA-SD1445 expect=skipped domain=APLB
+#note "Two associated persons (AP001, AP003) and no USUBJID (SDTMIG-AP 1.0 section 2.1, p. 6:17-19). The subject key column is absent and dropped, so the old rule grouped the two persons' records as one subject's; the rule keys by subject and excludes AP-- datasets. The class is declared because a .cdt judges the class axis only from class=; on the production path an AP-- dataset gets its parent domain's class. Before the exclusion this case fired (red-first, PLAN-corej-engine-coverage-gaps P0R, 2026-11-14; standing ruling SDTMIG-AP section 2.1, owner 2026-11-14)."
+#library standard=sdtmig version=3-4
+#expect-skip-reason "Scope.Domains.Exclude"
+dataset APLB class="FINDINGS" label="Associated Persons Laboratory Test Results"
+col STUDYID type=Char
+col DOMAIN type=Char
+col APID type=Char
+col LBSEQ type=Num
+col RSUBJID type=Char
+col SREL type=Char
+col LBTESTCD type=Char
+col LBTEST type=Char
+col LBORRES type=Char
+col LBSTRESC type=Char
+col LBLOBXFL type=Char
+---
+ABC | APLB | AP001 | 1 | ABC-001 | MOTHER, BIOLOGICAL | BADSTUFF | Bad Stuff | NEGATIVE | NEGATIVE | Y
+ABC | APLB | AP003 | 1 | ABC-001 | FATHER, BIOLOGICAL | BADSTUFF | Bad Stuff | NEGATIVE | NEGATIVE | Y
+---

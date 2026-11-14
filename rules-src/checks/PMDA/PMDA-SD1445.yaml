@@ -3,7 +3,7 @@
 Core:
   Id: "PMDA-SD1445"
   Status: "Published"
-  Version: "1"
+  Version: "2"
 Description: "Raise a warning when a subject (USUBJID) has more than one record with\
   \ Last Observation Before Exposure Flag (--LOBXFL) equal to 'Y' for the same assessment,\
   \ identified by the combination of --TESTCD, --TSTDTL, --CAT, --SCAT, --METHOD,\
@@ -15,6 +15,9 @@ Scope:
     Include:
     - "FINDINGS"
     - "FINDINGS ABOUT"
+  Domains:
+    Exclude:
+    - "AP--"
 Requirements:
   Variables:
     All:
@@ -37,6 +40,16 @@ Source:
     \ Location (--LOC) and Laterality (--LAT)."
   Domains: "FINDINGS, FINDINGS ABOUT"
   Severity: "Warning"
+  Rationale: "AP-- excluded since version 2 (2026-11-14, PLAN-corej-engine-coverage-gaps\
+    \ P0R; standing ruling SDTMIG-AP section 2.1, owner 2026-11-14). The rule keys\
+    \ records by the subject (USUBJID). SDTMIG-AP 1.0 section 2.1 (p. 6:17-19) gives\
+    \ AP data the structure of the subject domain \"with the exception of variables\
+    \ that are only applicable to study subjects (such as the identifiers USUBJID\
+    \ and SPDEVID)\", and a key column the dataset lacks is dropped from the key,\
+    \ so on AP data the records of different associated persons (APID) fall into one\
+    \ group and are reported as one subject's duplicates (SDTMIG-AP 1.0 APMH Examples\
+    \ 1-2, pp. 16-18; APLB Example 2, p. 20). The rule's own text names the subject;\
+    \ AP data is outside it."
 Standards:
 - Organization: "PMDA"
   Standards:

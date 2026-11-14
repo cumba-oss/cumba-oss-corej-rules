@@ -3,7 +3,7 @@
 Core:
   Id: "PMDA-SD1117"
   Status: "Published"
-  Version: "1"
+  Version: "2"
 Description: "Raise a warning when a Findings-class dataset has more than one record\
   \ for the same subject, test, and qualifier/timing key (duplicate Finding Result)."
 Severity: "Warning"
@@ -21,6 +21,7 @@ Scope:
     - "RS"
     - "TR"
     - "TU"
+    - "AP--"
 Bindings:
 - name: "$natural_key"
   expression: "natural_key_variables()"
@@ -41,6 +42,16 @@ Source:
     \ (USUBJID) are expected."
   Domains: "FINDINGS (-DA, -MB, -MS, -RS, -TR, -TU), FINDINGS ABOUT"
   Severity: "Warning"
+  Rationale: "AP-- excluded since version 2 (2026-11-14, PLAN-corej-engine-coverage-gaps\
+    \ P0R; standing ruling SDTMIG-AP section 2.1, owner 2026-11-14). The rule keys\
+    \ records by the subject (USUBJID). SDTMIG-AP 1.0 section 2.1 (p. 6:17-19) gives\
+    \ AP data the structure of the subject domain \"with the exception of variables\
+    \ that are only applicable to study subjects (such as the identifiers USUBJID\
+    \ and SPDEVID)\", and a key column the dataset lacks is dropped from the key,\
+    \ so on AP data the records of different associated persons (APID) fall into one\
+    \ group and are reported as one subject's duplicates (SDTMIG-AP 1.0 APMH Examples\
+    \ 1-2, pp. 16-18; APLB Example 2, p. 20). The rule's own text names the subject;\
+    \ AP data is outside it."
 Standards:
 - Organization: "PMDA"
   Standards:
