@@ -1,0 +1,22 @@
+#!RuleTest
+#test FDA-SD1091 expect=skipped domain=APAE
+#note "SDTMIG-AP 1.0 APAE Example (p. 15): AESTDTC and AEENDTC without AESTDY / AEENDY. Study day variables 'can be used' for an AP related to a subject and are 'not appropriate' for an AP related only to the study or a device (SDTMIG-AP 1.0 section 2.1.3, p. 7:34-37): permitted, never expected, so the rule excludes AP-- datasets. The class is declared because a .cdt judges the class axis only from class=; on the production path an AP-- dataset gets its parent domain's class. Before the exclusion this case fired (red-first, PLAN-corej-engine-coverage-gaps P0R, 2026-11-14; standing ruling SDTMIG-AP section 2.1, owner 2026-11-14)."
+#library standard=sdtmig version=3-4
+#expect-skip-reason "Scope.Domains.Exclude"
+dataset APAE class="EVENTS" label="Associated Persons Adverse Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col APID type=Char
+col AESEQ type=Num
+col RSUBJID type=Char
+col SREL type=Char
+col AETERM type=Char
+col AEDECOD type=Char
+col AESEV type=Char
+col AESER type=Char
+col AESTDTC type=Char
+col AEENDTC type=Char
+---
+Y6AOF7 | APAE | AP_01 | 1 | ABC_123 | FAMILY MEMBER | Rash | Rash | MODERATE | N | 2005-05-05 | 2005-05-08
+Y6AOF7 | APAE | AP_02 | 1 | ABC_123 | FAMILY MEMBER | Rash | Rash | MODERATE | N | 2005-05-05 | 2005-05-08
+---
