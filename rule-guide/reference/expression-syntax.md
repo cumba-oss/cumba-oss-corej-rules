@@ -297,9 +297,10 @@ has no time, and the end's `12:00` is never read. The start is normalised to UTC
 (`date_part("2003-12-15T23:30-05:00/PT2H")` is `2003-12-16`). A duration before its end (`PT2H/2003-12-15T10:00`)
 has the `date_part` of its computed start, in UTC — so both spellings of one interval agree — when every
 consistent start falls on one day, none when no start reaches its end (`P1M/2003-03-30T10:00+05:00`: no day plus a
-month is 30 March), and no `time_part`. Text whose first half is neither a date nor a duration is no interval: its
-part is the whole text (`date_part("12/2003")` is `12/2003`). A part that is not there compares as no part: `==` is
-false, `!=` fires.
+month is 30 March), and no `time_part`. Text whose first half is neither a date the calendar places nor a duration
+is no interval: its part is the whole text (`date_part("12/2003")` is `12/2003`). That includes a start the calendar
+cannot place, a day it lacks or a masked year: `date_part("2003-02-30/2003-03-01")` is the whole text, and so is
+`date_part("--06-15/2003-06-20")`. A part that is not there compares as no part: `==` is false, `!=` fires.
 
 **`str` renders a value as text** — a cell's own text, a computed number in plain notation — so
 `str(A) == str(B)` is an ordinary string equality of two converted values, whatever the two
