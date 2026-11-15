@@ -25,10 +25,11 @@ import org.junit.jupiter.api.Assumptions;
  *
  * <p>
  * ⛔ The seeding stays HERE, in the corpus test tree ({@code PLAN-rule-authoring-api} §3.1): the
- * runner never seeds, it only reads what it is given. The two skip gates (no usable store /
- * store-but-rule-not-executed) and the pinned-CT check now live in
- * {@link ScenarioRunner#resolveLibrary} and {@link ScenarioRunner#judge}; {@link #resolveOrSkip} is
- * the JUnit face of the first for the tests that call it directly.
+ * runner never seeds, it only reads what it is given. The skip gate (no usable store, or a store
+ * that does not serve the product) and the pinned-CT check live in
+ * {@link ScenarioRunner#resolveLibrary}; a rule the store could not answer fails the scenario in
+ * {@link ScenarioRunner#judge} (EG-D3). {@link #resolveOrSkip} is the JUnit face of the first for
+ * the tests that call it directly.
  * </p>
  */
 final class ScenarioLibrarySupport

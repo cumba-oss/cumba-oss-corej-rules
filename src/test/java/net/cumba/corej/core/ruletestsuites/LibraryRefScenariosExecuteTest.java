@@ -23,14 +23,16 @@ import org.opentest4j.TestAbortedException;
  *
  * <p>
  * The suite factories deliberately <em>skip</em> a {@code #library-ref} scenario when no store is
- * available, the store does not serve its product, or the rule did not execute against it
- * ({@link ScenarioLibrarySupport}). That is the right answer on a machine without the pickle corpus
- * — and exactly how both {@code CDISC-AD0200-*-libref} scenarios skipped on every run until
- * 2026-09-28 (PLAN-cdisc-library-access-cleanup D1): nothing set the store, every gate stayed
- * green, and a skip count is read by nobody. This test drives every {@code #library-ref} scenario
- * through the factory's own {@code runScenario} and turns an abort into a <b>failure</b> whenever
- * {@link MetadataStoreFixture#storeFile()} is present. (When it is absent this test skips;
- * {@code LibraryProviderGuardTest} is what fails loudly for a build without the corpus.)
+ * available or the store does not serve its product ({@link ScenarioLibrarySupport}); a rule the
+ * store could not answer on a served product <b>fails</b> the scenario unless it pins
+ * {@code expect=skipped} (PLAN-corej-engine-coverage-gaps EG-D3). The skip is the right answer on a
+ * machine without the pickle corpus — and exactly how both {@code CDISC-AD0200-*-libref} scenarios
+ * skipped on every run until 2026-09-28 (PLAN-cdisc-library-access-cleanup D1): nothing set the
+ * store, every gate stayed green, and a skip count is read by nobody. This test drives every
+ * {@code #library-ref} scenario through the factory's own {@code runScenario} and turns an abort
+ * into a <b>failure</b> whenever {@link MetadataStoreFixture#storeFile()} is present. (When it is
+ * absent this test skips; {@code LibraryProviderGuardTest} is what fails loudly for a build without
+ * the corpus.)
  * </p>
  *
  * <p>
