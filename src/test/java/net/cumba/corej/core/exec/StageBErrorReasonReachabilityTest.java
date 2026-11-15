@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * {@code ViolationNormaliser.ErrorReason.STAGE_B} is <b>reachable</b>, and this is the proof —
- * D104e of {@code plans/PLAN-typed-expression-engine.md}.
+ * D104e of {@code plans/done/PLAN-typed-expression-engine.md}.
  *
  * <h2>⛔ Why a classification unit test was not enough</h2> The classifier's own tests in
  * {@code ExpectedErrorsTest} feed it a message <em>they</em> wrote. That pins the branch's logic

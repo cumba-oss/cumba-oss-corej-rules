@@ -42,7 +42,7 @@ import org.junit.jupiter.api.Test;
  * declares</b>. Reported so a typo fails CI.
  * <p>
  * ⭐ <b>Widened 2026-09-10 from per-rule to corpus-wide</b> (owner ruling, disposition (a) of
- * {@code plans/PLAN-qualified-requirements-cross-standard.md} §8.4). It used to require the
+ * {@code plans/done/PLAN-qualified-requirements-cross-standard.md} §8.4). It used to require the
  * qualifier to be declared by the <em>same</em> rule's {@code Match_Datasets} or {@code Operations}
  * {@code domain:}, which made a legitimate <b>resolver-only</b> reference a finding — and its own
  * suggested remedy (<i>"add the dataset to the rule's Match_Datasets"</i>) was actively harmful:

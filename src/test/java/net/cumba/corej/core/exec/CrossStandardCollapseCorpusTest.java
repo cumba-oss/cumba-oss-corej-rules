@@ -346,7 +346,7 @@ class CrossStandardCollapseCorpusTest
 
     /**
      * ⭐ <b>Inventory-capable, and that is load-bearing</b> (2026-09-10, phase (a) of
-     * {@code plans/PLAN-qualified-requirements-cross-standard.md} §8.4).
+     * {@code plans/done/PLAN-qualified-requirements-cross-standard.md} §8.4).
      *
      * <p>
      * The probe used to pass the bare lambda {@code _ -> null}. That is a resolver which resolves

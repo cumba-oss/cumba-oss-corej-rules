@@ -33,8 +33,8 @@ import java.util.stream.Stream;
  * population to <b>one</b> spec with every gate green. The {@code .cdt} half of the same corpus is
  * instrumented ({@code ScenarioFixtureCoverageRatchetTest.MIN_SHIPPED}) and would hard-fail; that
  * asymmetry is the defect this census closes, and the owner made the census a hard precondition of
- * retiring any spec ({@code plans/PLAN-cdt-coverage-for-spec-only-rules.md} §6,
- * {@code plans/PLAN-retire-core-family.md} D4 — both of which delete or re-key specs in bulk).
+ * retiring any spec ({@code plans/done/PLAN-cdt-coverage-for-spec-only-rules.md} §6,
+ * {@code plans/done/PLAN-retire-core-family.md} D4 — both of which delete or re-key specs in bulk).
  * </p>
  *
  * <h2>The census is per-file, and the rule key is part of the row</h2>

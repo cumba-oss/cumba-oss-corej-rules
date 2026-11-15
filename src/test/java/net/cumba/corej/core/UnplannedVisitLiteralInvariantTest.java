@@ -16,11 +16,11 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 /**
- * D3 of {@code plans/PLAN-unplanned-visit-cascade.md} (owner, 2026-09-18): the two unplanned-visit
- * name literals stay <b>inline in every {@code Check}</b> — no named constant, no shared
- * {@code Bindings} entry — and every copy is <b>byte-identical</b>. With the cascade the literals
- * appear in ~28 files instead of 10, so drift between copies is now a real hazard; this lint pins
- * the spelling.
+ * D3 of {@code plans/done/PLAN-unplanned-visit-cascade.md} (owner, 2026-09-18): the two
+ * unplanned-visit name literals stay <b>inline in every {@code Check}</b> — no named constant, no
+ * shared {@code Bindings} entry — and every copy is <b>byte-identical</b>. With the cascade the
+ * literals appear in ~28 files instead of 10, so drift between copies is now a real hazard; this
+ * lint pins the spelling.
  *
  * <p>
  * The canonical spelling is {@code contains(VISIT, "UNSCHEDUL", case_sensitive=false)} /
@@ -274,7 +274,8 @@ class UnplannedVisitLiteralInvariantTest
                         + JOINED_COUNT + " should (CDISC-CG0033). Either the constant no longer"
                         + " matches what is authored, the fallback was reverted, or a new joined"
                         + " carrier was added without moving this number —"
-                        + " see plans/PLAN-unplanned-visit-name-fallback.md. Carriers: " + joined);
+                        + " see plans/done/PLAN-unplanned-visit-name-fallback.md. Carriers: "
+                        + joined);
         assertTrue(population.size() >= FILE_FLOOR,
                 "only " + population.size() + " authored Checks carry the visit-name literals"
                         + " (floor " + FILE_FLOOR + ") — either the walk is broken or the"

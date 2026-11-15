@@ -43,7 +43,7 @@ import org.junit.jupiter.api.DynamicTest;
  *
  * <p>
  * ⚑ This used to pass {@code EnumSet.of(RuleCategory.WILDCARD_EXPANSION)} to select one of the
- * generator's categories. {@code plans/PLAN-remove-rule-generator.md} deleted the in-Java
+ * generator's categories. {@code plans/done/PLAN-remove-rule-generator.md} deleted the in-Java
  * generators and with them the category set, so there is nothing left to select — the class now
  * does only wildcard expansion and {@code --}-prefix delivery.
  * </p>
@@ -90,7 +90,8 @@ abstract class AbstractAdamTemplateTest extends AbstractAdamRuleTest
         // expanded rule gets a fixture built for its wildcard shape, so a rule that never carried a
         // wildcard has no fixture and reads as "should fire but found no violations".
         //
-        // Until plans/PLAN-remove-rule-generator.md this filtering was implicit and accidental: the
+        // Until plans/done/PLAN-remove-rule-generator.md this filtering was implicit and
+        // accidental: the
         // harness passed EnumSet.of(RuleCategory.WILDCARD_EXPANSION), which ALSO switched off
         // SDTM_PREFIX_EXPANSION — and that category is what copies the scoped concrete rules into
         // the executed set at all. With the category set gone (the resolver always does both

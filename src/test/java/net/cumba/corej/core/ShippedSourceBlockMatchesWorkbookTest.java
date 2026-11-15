@@ -331,14 +331,14 @@ class ShippedSourceBlockMatchesWorkbookTest
         assertTrue(scan.comparisons() >= MIN_COMPARISONS, "control: only " + scan.comparisons()
                 + " comparisons were performed; the scan is broken, not the corpus clean");
 
-        assertEquals(List.of(), scan.mismatches(),
-                scan.mismatches().size() + " of " + scan.comparisons() + " Source cells no longer"
-                        + " match '" + SHEET + "' in " + WORKBOOK + ". The Source block is a"
-                        + " verbatim transcription of the workbook row; it is written by the"
-                        + " offline tool OriginalTextBackfill and must never be hand-edited. If the"
-                        + " workbook itself was upgraded, re-run scripts/backfill-rules.sh and"
-                        + " re-read plans/PLAN-adam-sheet-scope-realignment.md before re-pinning"
-                        + " anything.");
+        assertEquals(List.of(), scan.mismatches(), scan.mismatches().size() + " of "
+                + scan.comparisons() + " Source cells no longer" + " match '" + SHEET + "' in "
+                + WORKBOOK + ". The Source block is a"
+                + " verbatim transcription of the workbook row; it is written by the"
+                + " offline tool OriginalTextBackfill and must never be hand-edited. If the"
+                + " workbook itself was upgraded, re-run scripts/backfill-rules.sh and"
+                + " re-read plans/done/PLAN-adam-sheet-scope-realignment.md before re-pinning"
+                + " anything.");
     }
 
 
@@ -502,7 +502,7 @@ class ShippedSourceBlockMatchesWorkbookTest
                         + " DIFFERENT DOMAINS cell in all 22 cases ('ALL' on the SDTM tab, an"
                         + " enumerated ADaM structure list here). coreJ transcribes only the SDTM"
                         + " tab for them. If this set moved, the workbook changed and"
-                        + " plans/PLAN-adam-sheet-scope-realignment.md needs re-reading.");
+                        + " plans/done/PLAN-adam-sheet-scope-realignment.md needs re-reading.");
     }
 
 

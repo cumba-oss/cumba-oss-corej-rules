@@ -68,7 +68,7 @@
       "description": "The granularity a finding reports at: Record, Dataset, Group or Study. Optional - when absent the loader derives it from the Check and the grouping (RuleClassifier), and the generator refuses a rule whose value is neither authored nor derivable; author it when the derivation has no basis or must be overridden (Group must agree with the grouping key, a load error otherwise)."
     },
     "Variable_Universe": {
-      "description": "Which set of variables the VAR cursor iterates for a rule whose inferred evaluation domain carries one (plans/PLAN-leaf-scope-domain-inference.md §3.7): 'Data' (the default when absent — the dataset's columns) or 'Define' (the domain's Define-XML ItemDefs). Never derived; the successor of the retired 'Define Item Metadata Check against Library Metadata' Rule_Type.",
+      "description": "Which set of variables the VAR cursor iterates for a rule whose inferred evaluation domain carries one (plans/done/PLAN-leaf-scope-domain-inference.md §3.7): 'Data' (the default when absent — the dataset's columns) or 'Define' (the domain's Define-XML ItemDefs). Never derived; the successor of the retired 'Define Item Metadata Check against Library Metadata' Rule_Type.",
       "anyOf": [
         {
           "enum": [
@@ -127,7 +127,7 @@
         "object",
         "null"
       ],
-      "description": "Which datasets the rule is ABOUT - selection, never a verdict (plans/PLAN-scope-requirements-split.md section 4.1). Classes, Domains, Datasets, Data_Structures, Subclasses, Scenarios, Use_Case. Untyped apart from Datasets and Scenarios, matching rule-format.schema.json. Scope itself is closed: its seven keys are declared, so an unknown sibling of them fails here as it fails at load; an unknown key INSIDE one of them is the loader's to reject (PLAN-rule-unknown-keys-gate T1-9). Scope carries NO Variables block: it retired to Requirements.Variables (Include -> All, Exclude -> None) and a surviving one is a load error on a corpus rule (loader gate R1), because the engine model no longer binds it and the restriction would simply disappear.",
+      "description": "Which datasets the rule is ABOUT - selection, never a verdict (plans/done/PLAN-scope-requirements-split.md section 4.1). Classes, Domains, Datasets, Data_Structures, Subclasses, Scenarios, Use_Case. Untyped apart from Datasets and Scenarios, matching rule-format.schema.json. Scope itself is closed: its seven keys are declared, so an unknown sibling of them fails here as it fails at load; an unknown key INSIDE one of them is the loader's to reject (PLAN-rule-unknown-keys-gate T1-9). Scope carries NO Variables block: it retired to Requirements.Variables (Include -> All, Exclude -> None) and a surviving one is a load error on a corpus rule (loader gate R1), because the engine model no longer binds it and the restriction would simply disappear.",
       "additionalProperties": false,
       "properties": {
         "Classes": {
@@ -396,7 +396,7 @@
         "object",
         "null"
       ],
-      "description": "What the rule needs in order to be able to answer AT ALL (plans/PLAN-scope-requirements-split.md section 4). An unmet requirement is a SKIPPED status naming it, never a finding. All facets are ANDed with each other and with Scope. Typed strictly: this block has no legacy shapes to tolerate, and the loader itself rejects an unknown key under it (gate R2).",
+      "description": "What the rule needs in order to be able to answer AT ALL (plans/done/PLAN-scope-requirements-split.md section 4). An unmet requirement is a SKIPPED status naming it, never a finding. All facets are ANDed with each other and with Scope. Typed strictly: this block has no legacy shapes to tolerate, and the loader itself rejects an unknown key under it (gate R2).",
       "additionalProperties": false,
       "properties": {
         "Variables": {
@@ -784,7 +784,7 @@
           ]
         }
       ],
-      "$comment": "The operator-leaf alternative ({ operator:, name:, value:, value_is_literal:, regex:, prefix:, suffix:, within:, ordering:, ... }) was REMOVED on 2026-09-17 together with its leaf $def. Phase 7d of plans/PLAN-typed-expression-engine.md deleted the v1 operator-leaf model whole (ExprLowering, CheckConditionLeaf, CheckOperator), and CheckConditionDeserializer now REJECTS a Check node carrying operator: with a message naming expression: as the replacement. While the alternative stood, this schema validated a rule the loader refuses - a machine-readable document asserting the opposite of the engine, which is worse than a stale sentence because something downstream believes it. Corpus at removal: 0 files with an operator-leaf Check. DELIBERATELY OPEN (PLAN-rule-unknown-keys-gate, review H2): additionalProperties:false here would reject a level's Message through levelCheck's allOf. A key beside a condition's dispatch key ({expression, Mesage}, {all, expression}) is rejected by the loader instead - per rule under Check."
+      "$comment": "The operator-leaf alternative ({ operator:, name:, value:, value_is_literal:, regex:, prefix:, suffix:, within:, ordering:, ... }) was REMOVED on 2026-09-17 together with its leaf $def. Phase 7d of plans/done/PLAN-typed-expression-engine.md deleted the v1 operator-leaf model whole (ExprLowering, CheckConditionLeaf, CheckOperator), and CheckConditionDeserializer now REJECTS a Check node carrying operator: with a message naming expression: as the replacement. While the alternative stood, this schema validated a rule the loader refuses - a machine-readable document asserting the opposite of the engine, which is worse than a stale sentence because something downstream believes it. Corpus at removal: 0 files with an operator-leaf Check. DELIBERATELY OPEN (PLAN-rule-unknown-keys-gate, review H2): additionalProperties:false here would reject a level's Message through levelCheck's allOf. A key beside a condition's dispatch key ({expression, Mesage}, {all, expression}) is rejected by the loader instead - per rule under Check."
     },
     "binding": {
       "type": "object",

@@ -322,7 +322,7 @@ class GuardPositionLintTest
      * surfaces, and this population grew <em>because ten rules used it</em>. So the count now
      * conflates "the engine cannot express a guard here" with "a guard is expressed, just not as a
      * Check leaf". ⛔ Do not read 221 as the size of the engine gap until the two are separated; see
-     * {@code <meta>/plans/PLAN-qualified-requirements-cross-standard.md}, which is where the
+     * {@code <meta>/plans/done/PLAN-qualified-requirements-cross-standard.md}, which is where the
      * qualified-entry mechanism is being grounded anyway.
      * </p>
      *

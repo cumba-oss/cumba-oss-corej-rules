@@ -42,7 +42,7 @@ import org.junit.jupiter.api.Test;
  * <p>
  * ⚠⚠ <b>The Check half of that comparison was a cross-rule equality until 2026-09-17, and it is not
  * one any more — deliberately, and it is an OPEN ITEM, not a closed one.</b> D110f / D114 / D118 of
- * {@code plans/PLAN-typed-expression-engine.md} re-authored the four hand-written
+ * {@code plans/done/PLAN-typed-expression-engine.md} re-authored the four hand-written
  * {@code empty()}-proxy carriers ({@code CDISC-AD0053}, {@code CDISC-AD0256}, {@code PMDA-AD0258},
  * {@code PMDA-AD0053}) onto the phase-5b-J join match flag, so {@code PMDA-AD0258} now reads
  * {@code not AE._matched_} while {@code CDISC-AD0898} still templates

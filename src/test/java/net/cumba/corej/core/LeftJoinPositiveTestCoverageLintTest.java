@@ -25,7 +25,7 @@ import org.junit.jupiter.api.Test;
  * Corpus lint for <b>R-7.9</b> — a {@code left} join followed by a <b>positive</b> test on a joined
  * column silently excludes the unmatched primary row: no finding, no {@code SKIPPED}, nothing in
  * the report to say the row was never checked
- * ({@code <meta>/plans/PLAN-left-join-silent-exclusion.md} §1).
+ * ({@code <meta>/plans/done/PLAN-left-join-silent-exclusion.md} §1).
  *
  * <h2>Why a lint and not a fix</h2> The owner ruled 2026-09-10 that the silence is <b>authored</b>,
  * because the unmatched row is already reported — by rules that read the joined dataset through a
@@ -86,8 +86,8 @@ class LeftJoinPositiveTestCoverageLintTest
     /**
      * Operators a <b>null</b> joined column can SATISFY — so they keep the unmatched row in play
      * and are not the R-7.9 idiom. For the thirteen rules of
-     * {@code <meta>/plans/PLAN-left-join-silent-exclusion.md} §3 the unmatched row is the finding,
-     * and this is the set that says so.
+     * {@code <meta>/plans/done/PLAN-left-join-silent-exclusion.md} §3 the unmatched row is the
+     * finding, and this is the set that says so.
      *
      * <p>
      * ⭐ <b>The default is INVERTED deliberately</b> (review finding 3, 2026-09-10): every operator

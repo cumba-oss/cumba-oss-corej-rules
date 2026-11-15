@@ -652,7 +652,7 @@ Validation: `#expectViolationAt` and `#expectViolationCount ≥ 1` require
 #### Name-only columns
 
 **A raw column's value is printed only on a record-level finding** (owner, 2026-10-04;
-`<meta>/plans/PLAN-finding-values-record-level-only.md` V1–V8). A dataset verdict (a
+`<meta>/plans/done/PLAN-finding-values-record-level-only.md` V1–V8). A dataset verdict (a
 presence-class rule such as `var_exists("AETERM") and not var_exists("AEDECOD")`, a
 `record_count()` comparison, a Study rule), a Dataset-sensitivity rule evaluated row by row
 (one finding at its first firing row) and a column-level per-variable finding all **list** their
