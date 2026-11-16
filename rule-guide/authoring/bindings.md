@@ -58,7 +58,7 @@ Bindings:
 ```
 
 A binding's **level** follows its expression: `upper(AETERM)` has a value per row (reported at the
-finding's row), `record_count() + 0` or a list literal has one value for the dataset. Three rules
+finding's row), `record_count() + 0` or a list literal has one value for the dataset. Four rules
 hold whatever the expression:
 
 - **A name is declared once.** A second binding with the same `name` is a load error.
@@ -68,6 +68,9 @@ hold whatever the expression:
   written inline (`minus($a, subtract=split_by(X, ","))`), is a load error with one message for both
   spellings: the operand has no row to pick the value at. Any dataset-level list expression is an
   operand, inline or through a binding — a binding is only a name for its expression.
+- **A per-variable map is not mixed with the current variable.** A binding whose expression is a
+  per-variable map such as `cross_dataset_variable_metadata(…)` that also reads the current
+  variable (`varname()`, `value()`) is a load error — split them into two bindings.
 
 A **list** binding (a list literal, or a list-valued function such as `get_codelist_attributes`) is
 read with `in` / `not in`, `empty(…)` or by a list function such as `minus`; comparing it with `==` / `!=` / `<` … is a
