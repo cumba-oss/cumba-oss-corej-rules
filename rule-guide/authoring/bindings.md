@@ -69,8 +69,12 @@ hold whatever the expression:
   spellings: the operand has no row to pick the value at. Any dataset-level list expression is an
   operand, inline or through a binding — a binding is only a name for its expression.
 - **A per-variable map is not mixed with the current variable.** A binding whose expression is a
-  per-variable map such as `cross_dataset_variable_metadata(…)` that also reads the current
-  variable (`varname()`, `value()`) is a load error — split them into two bindings.
+  per-variable map call is a load error when an argument of that call reads the current variable
+  (`varname()`, `value()`, or a binding that reads them) — keep the map call's arguments free of the
+  current variable and read the current variable in a second binding or in the Check; the map is
+  already projected to the current variable wherever it is read. The one shipped map function,
+  `cross_dataset_variable_metadata`, takes string literals only, so a current-variable argument to
+  it is refused earlier, as not a static string literal.
 
 A **list** binding (a list literal, or a list-valued function such as `get_codelist_attributes`) is
 read with `in` / `not in`, `empty(…)` or by a list function such as `minus`; comparing it with `==` / `!=` / `<` … is a
