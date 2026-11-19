@@ -1,0 +1,87 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-1187"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a variable is populated with a coded value of the\
+  \ codelist declared by the value-level Define-XML definition whose condition the\
+  \ record meets, and the variable paired with it does not hold the decode that codelist\
+  \ gives for that coded value."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Data_Structures:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    not empty(value()) and vlm_decode_matches(varname()) == false
+Outcome:
+  Message: "The variable paired with this code variable does not hold the decode that\
+    \ the value-level Define-XML codelist applying to this record gives for the coded\
+    \ value; a coded value and its decode are expected to match a single item of that\
+    \ codelist, so either one of the two values or the declared decode is wrong."
+Source:
+  Class: "ALL"
+  Variable_or_Item: "every code variable with value-level metadata, with its decode\
+    \ variable"
+  Plain_Text: "Where the value-level definition applying to a record declares, for\
+    \ a code variable, a codelist whose items carry decodes, the variable paired with\
+    \ the code variable is expected to hold the decode that codelist gives for the\
+    \ record's coded value."
+  Severity: "Warning"
+  Rationale: "DA-R1. A CodeListItem is one item: a coded value with its decode; the\
+    \ data matches a single item only when the code and the decode it carries belong\
+    \ together — the ADaM model defines its codelist field the same way (ADaM 2.1\
+    \ §5.2, p. 15:25–26: \"A list of valid values or allowable codes and their corresponding\
+    \ decodes for the variable.\"). The rule fires on a genuine mismatch only: no\
+    \ verdict where the coded value is not in the value-level codelist (that is COREJ-ADAM-1186's\
+    \ finding), where the codelist gives it no decode (an EnumeratedItem list), where\
+    \ no value-level definition matches the record, or where the paired variable cannot\
+    \ be told. The pair is told by name: the code variable's name without its CD,\
+    \ NUM or N suffix must be a column of the dataset — in an ADaM dataset the numeric\
+    \ code of a character variable (CHGCATyN with CHGCATy, SHIFTyN with SHIFTy, AVISITN\
+    \ with AVISIT), PARAMCD with PARAM. The comparison is exact, case included. Bound\
+    \ to every dataset of the run (Data_Structures: [ALL], the carrier's scope): the\
+    \ Define-XML sentence speaks of every variable definition, whatever the class\
+    \ of its dataset, so a dataset of class ADAM OTHER is tested like any other; a\
+    \ dataset the Define-XML does not describe (an SDTM dataset loaded beside the\
+    \ analysis datasets) has no such definition and is never reported. Reads the DEFINE\
+    \ provider only; SKIPS where no Define-XML is supplied (no define_available()\
+    \ arm, DA-D6, Q117)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1187"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1187"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1187"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1187"
+        Version: "1"
+      Version: "1.0"

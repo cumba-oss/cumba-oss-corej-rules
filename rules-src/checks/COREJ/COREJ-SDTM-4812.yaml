@@ -1,0 +1,105 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-4812"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a dataset the SDTMIG Library does not define declares,\
+  \ in the Define-XML, a class other than Interventions, Events, Findings or Findings\
+  \ About."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Exclude:
+    - "SUPP--"
+    - "SQ--"
+    - "SQAP--"
+    - "AP--"
+    - "APRELSUB"
+    - "DI"
+    - "DR"
+    - "OI"
+    - "RELSPEC"
+    - "RELSUB"
+    - "SM"
+    - "TD"
+    - "TM"
+Bindings:
+- name: "$domain_is_custom"
+  expression: "domain_is_custom()"
+Check:
+  expression: >-
+    $domain_is_custom == true and not empty(ds_class("DEFINE")) and upper(ds_class("DEFINE")) not in
+    ["INTERVENTIONS", "INTERVENTION", "EVENTS", "EVENT", "FINDINGS", "FINDING", "FINDINGS ABOUT"]
+Outcome:
+  Message: "This custom domain declares a class in the Define-XML that is not one\
+    \ of the SDTM general observation classes (Interventions, Events, Findings, or\
+    \ its specialization Findings About); a custom domain must be based on one of\
+    \ the three general observation classes."
+Source:
+  Domain: "ALL except SUPP--, SQ--, SQAP--, AP--, APRELSUB, DI, DR, OI, RELSPEC, RELSUB,\
+    \ SM, TD, TM"
+  Plain_Text: "The Define-XML class of a sponsor-defined (custom) domain must be one\
+    \ of the three SDTM general observation classes — Interventions, Events or Findings,\
+    \ Findings About included."
+  Severity: "Error"
+  Rationale: "The SDTM sibling of COREJ-SEND-3037 on the SDTMIG's own sentence (DA-D7).\
+    \ Findings About is admitted: the SDTMIG calls it a specialization of the Findings\
+    \ general observation class (§6.4: 3.4 p. 361:69, 3.2 p. 279:4, 3.1.2 p. 194:5),\
+    \ so a custom domain declared FINDINGS ABOUT is based on Findings; the agency\
+    \ carriers do not admit it. The singular spellings are admitted too, so the check\
+    \ is never stricter than the sentence. A custom domain is a dataset neither the\
+    \ SDTMIG Library nor the SDTM model of the bound version defines; a dataset whose\
+    \ Define-XML entry declares no class is not tested. The Scope takes out by name\
+    \ the datasets that are not general-observation-class domains and that the Library\
+    \ of an earlier version does not serve, so that a study carrying one is not reported.\
+    \ Measured on the metadata store with the unexcluded check: RELSPEC is unserved\
+    \ at 3.3; DI, DR, OI, SM and TM as well at 3.2; RELSUB and TD as well at 3.1.3\
+    \ and 3.1.2; at 3.4 only the SQAP-- and AP-- families are (the four-character\
+    \ token SQ-- does not reach a six-character SQAPxx name, so SQAP-- is written\
+    \ beside it). Where the Library serves one of them it is not a custom domain anyway.\
+    \ Needs the SDTMIG Library as well as the Define-XML: SKIPS without either. One\
+    \ finding per dataset."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4812"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4812"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4812"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4812"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4812"
+        Version: "1"
+      Version: "1.0"

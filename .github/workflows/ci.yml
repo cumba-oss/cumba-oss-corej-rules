@@ -105,6 +105,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          # Full history WITH tags: RuleVersionRegisterTest compares the corpus against the
+          # register in the newest release tag vN.N.N[.N] merged into HEAD, and refuses a
+          # shallow clone (the default depth 1) rather than read it as "no release".
+          fetch-depth: 0
 
       # The pickle cache must exist BEFORE the test passes. Keyed on the pinned
       # upstream ref with NO restore-keys - a ref bump must refetch cold, never

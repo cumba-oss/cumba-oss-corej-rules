@@ -1,0 +1,87 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-1193"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the data type (Char or Num) of a variable of an\
+  \ ADaM dataset differs from the data type declared for it in the Define-XML."
+Executability: "Partially Executable - Possible Overreporting"
+Scope:
+  Data_Structures:
+    Include:
+    - "SUBJECT LEVEL ANALYSIS DATASET"
+    - "BASIC DATA STRUCTURE"
+    - "OCCURRENCE DATA STRUCTURE"
+    - "MEDICAL DEVICE BASIC DATA STRUCTURE"
+    - "MEDICAL DEVICE OCCURRENCE DATA STRUCTURE"
+    - "DEVICE LEVEL ANALYSIS DATASET"
+    - "REFERENCE DATA STRUCTURE"
+Check:
+  expression: >-
+    not empty(var_name("DEFINE")) and var_type() != var_type("DEFINE")
+Outcome:
+  Message: "This variable's data type differs from the data type declared for it in\
+    \ the Define-XML; the analysis variable metadata describe each variable of the\
+    \ dataset, its type included, and an ADaM numeric date is declared as an integer."
+Source:
+  Class: "SUBJECT LEVEL ANALYSIS DATASET; BASIC DATA STRUCTURE; OCCURRENCE DATA STRUCTURE;\
+    \ MEDICAL DEVICE BASIC DATA STRUCTURE; MEDICAL DEVICE OCCURRENCE DATA STRUCTURE;\
+    \ DEVICE LEVEL ANALYSIS DATASET; REFERENCE DATA STRUCTURE"
+  Variable_or_Item: "every variable the Define-XML describes"
+  Plain_Text: "The data type of a variable of an ADaM dataset must be the data type\
+    \ its Define-XML description declares."
+  Severity: "Error"
+  Rationale: "The ADaM sibling of COREJ-SEND-3034 and COREJ-SDTM-4808 on the ADaM\
+    \ model's own sentence (DA-D7). The metadata describes the variable, so its declared\
+    \ type is the variable's type; the Define-XML DataType is read as Char or Num\
+    \ by the specification's own mapping (text, the date and time types ⇒ Char; integer,\
+    \ float ⇒ Num). ADaM holds its analysis dates, times and datetimes as numbers\
+    \ (ADT, ASTDTM, TRTSDT), and the specification says how such a variable is declared:\
+    \ as an integer. A numeric date variable declared with the data type date is therefore\
+    \ a finding (Num in the data, a character type in the Define-XML), and the remedy\
+    \ is the declaration. A variable the Define-XML does not describe is COREJ-ADAM-0861's.\
+    \ One finding per variable. Scoped to the ADaM structures of COREJ-ADAM-0055 and\
+    \ COREJ-ADAM-0861; ADAM OTHER is out, because the model's must speaks of ADaM-compliant\
+    \ datasets and only suggests these metadata for other structures (ADaM 2.1 §5.1,\
+    \ p. 13:29: \"It is suggested that these also be described by the metadata fields\
+    \ in Table 5.1.1.\"). The model's must sets both the rung and the scope of this\
+    \ rule; the Define-XML items are definitional support and set neither (they speak\
+    \ of every dataset definition, a dataset of class ADAM OTHER included, which this\
+    \ rule does not reach). Reads the DEFINE provider only; SKIPS where no Define-XML\
+    \ is supplied (no define_available() arm, DA-D6, Q117)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1193"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1193"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1193"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1193"
+        Version: "1"
+      Version: "1.0"

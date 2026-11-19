@@ -1,0 +1,42 @@
+#!RuleTest
+#test COREJ-SEND-4505 expect=skipped domain=CL
+#note "IG-example stamp: scenarios/igex-bases/CL-SENDIG-3.1.body (sha256 884e43ff355e) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/igex-bases/CL-SENDIG-3.1.overrides.tsv): general scope (lane L-DEF-SEND 2026-11-19, meta PLAN-corej-define-xml-authority W1, DA-D6): a Define reader with no define_available() arm; the example run supplies no Define-XML, so the engine's one Define gate by provider need SKIPs the rule (never a finding, never a silent pass). Firing and silent cases with a Define-XML sidecar are hand-written.
+#expect-skip-reason "no Define-XML metadata available"
+# SENDIG 3.1 §6.3.3.2 CL Example 1, p. 72 (6 rows, as printed; rendered; the CO record is not carried). Exp columns all present (USUBJID, CLORRES, CLSTRESC, CLLOC (empty on every row), CLDTC, CLNOMDY); no POOLID in this example.
+#   Labels: every standard variable carries its SENDIG Library label (metadata-store product, by script; SEND fix pass FIX-D 2026-10-23, review W4-A M1) — the IG prints none.
+#   DM chosen (RFSTDTC 2003-01-14 for all three subjects) so that every printed CLDY holds. Examples 6, 7 and 13 are hand scenarios.
+#library-ref standard=sendig version=3-1
+#runLevel Info
+dataset CL
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col CLSEQ    type=Num label="Sequence Number"
+col CLTESTCD type=Char label="Test Short Name"
+col CLTEST   type=Char label="Test Name"
+col CLCAT    type=Char label="Category for Clinical Observations"
+col CLORRES  type=Char label="Result or Findings as Collected"
+col CLSTRESC type=Char label="Standardized Result in Character Format"
+col CLLOC    type=Char label="Location of a Finding"
+col CLDTC    type=Char label="Date/Time of Observation"
+col CLDY     type=Num label="Study Day of Observation"
+col CLNOMDY  type=Num label="Nominal Study Day for Tabulations"
+---
+13456 | CL | 13456-01 | 1 | AG | Activity/Gait | CLINICAL SIGNS | Difficulty Walking | Difficulty Walking |  | 2003-01-20T15:44:42 | 7 | 7
+13456 | CL | 13456-01 | 2 | AC | Appearance and Condition | CLINICAL SIGNS | Pale | Pale |  | 2003-01-20T15:45:39 | 7 | 7
+13456 | CL | 13456-01 | 3 | EY | Eyes | CLINICAL SIGNS | Squinting | Squinting |  | 2003-01-20T15:45:55 | 7 | 7
+13456 | CL | 13456-02 | 1 | GO | General Observations | CLINICAL SIGNS | Salivation | Salivation |  | 2003-01-28T15:44:42 | 15 | 15
+13456 | CL | 13456-02 | 2 | GO | General Observations | CLINICAL SIGNS | Tremors; >10 mins | Tremors |  | 2003-01-28T15:44:42 | 15 | 15
+13456 | CL | 13456-03 | 1 | GO | General Observations | CLINICAL SIGNS | Normal | NORMAL |  | 2003-01-28T15:48:09 | 15 | 15
+---
+dataset DM
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col RFSTDTC type=Char label="Subject Reference Start Date/Time"
+---
+13456 | DM | 13456-01 | 2003-01-14
+13456 | DM | 13456-02 | 2003-01-14
+13456 | DM | 13456-03 | 2003-01-14
+---

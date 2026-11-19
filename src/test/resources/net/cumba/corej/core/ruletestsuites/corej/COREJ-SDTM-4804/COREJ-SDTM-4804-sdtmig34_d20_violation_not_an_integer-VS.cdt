@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-4804 expect=violation domain=VS
+#note "SDTMIG 3.4 leg: Define-XML 2.0: VSORRES where VSTESTCD EQ PULSE is declared DataType integer. Row 2 (PULSE) carries 72.5 -> 1 finding. Rows 1 and 4 (72, -3) are whole numbers; row 3 (TEMP 36.6) meets no value-level condition; pin derived from the Check and the fixture before any run (lane L-DEF-SDTM 2026-11-19, meta PLAN-corej-define-xml-authority W1 U3); the pin names the variable the finding is on (fix pass FIX-R, review RV-R2 M1: the row alone did not tell it from the where-clause variable)"
+#library-ref standard=sdtmig version=3-4
+#define-xml da-4804-sdtmig34-d20-fire.xml
+#expectViolationCount 1
+#expectViolationAt row=2 VSTESTCD=PULSE variable_name=VSORRES variable_value=72.5
+dataset VS
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col VSSEQ    type=Num
+col VSTESTCD type=Char
+col VSTEST   type=Char
+col VSORRES  type=Char
+col VSORRESU type=Char
+---
+S1 | VS | S1-001 | 1 | PULSE | Pulse Rate | 72 | beats/min
+S1 | VS | S1-001 | 2 | PULSE | Pulse Rate | 72.5 | beats/min
+S1 | VS | S1-001 | 3 | TEMP | Temperature | 36.6 | C
+S1 | VS | S1-002 | 1 | PULSE | Pulse Rate | -3 | beats/min
+---

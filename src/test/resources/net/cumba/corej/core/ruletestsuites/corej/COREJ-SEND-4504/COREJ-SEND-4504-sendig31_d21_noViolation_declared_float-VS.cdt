@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SEND-4504 expect=noViolation domain=VS
+#note "SENDIG 3.1 leg: Define-XML 2.1: the same data; the twin fixture declares the value-level DataType float -> 350.5 conforms, silent (the one attribute changed is DataType); pin derived from the Check and the fixture before any run (lane L-DEF-SEND 2026-11-19, meta PLAN-corej-define-xml-authority W1 U3)"
+#library-ref standard=sendig version=3-1
+#define-xml da-4504-sendig31-d21-silent.xml
+#expectViolationCount 0
+dataset VS
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col VSSEQ    type=Num
+col VSTESTCD type=Char
+col VSTEST   type=Char
+col VSORRES  type=Char
+col VSORRESU type=Char
+---
+S1 | VS | S1-001 | 1 | HR | Heart Rate | 350 | beats/min
+S1 | VS | S1-001 | 2 | HR | Heart Rate | 350.5 | beats/min
+S1 | VS | S1-001 | 3 | TEMP | Temperature | 37.2 | C
+S1 | VS | S1-002 | 1 | HR | Heart Rate | -3 | beats/min
+---

@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-4805 expect=violation domain=VS
+#note "SDTMIG 3.3 leg: Define-XML 2.1: VSORRES where VSTESTCD EQ DIABP is declared integer, Length 2 (the example of the specification itself). Row 2 (DIABP) carries 110, three digits -> 1 finding. Row 1 (80) fits; row 4 (075) is two digits once the leading zero is dropped; row 3 (SYSBP 120) meets no value-level condition; pin derived from the Check and the fixture before any run (lane L-DEF-SDTM 2026-11-19, meta PLAN-corej-define-xml-authority W1 U3); the pin names the variable the finding is on (fix pass FIX-R, review RV-R2 M1: the row alone did not tell it from the where-clause variable)"
+#library-ref standard=sdtmig version=3-3
+#define-xml da-4805-sdtmig33-d21-fire.xml
+#expectViolationCount 1
+#expectViolationAt row=2 VSTESTCD=DIABP variable_name=VSORRES variable_value=110
+dataset VS
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col VSSEQ    type=Num
+col VSTESTCD type=Char
+col VSTEST   type=Char
+col VSORRES  type=Char
+col VSORRESU type=Char
+---
+S1 | VS | S1-001 | 1 | DIABP | Diastolic Blood Pressure | 80 | mmHg
+S1 | VS | S1-001 | 2 | DIABP | Diastolic Blood Pressure | 110 | mmHg
+S1 | VS | S1-001 | 3 | SYSBP | Systolic Blood Pressure | 120 | mmHg
+S1 | VS | S1-002 | 1 | DIABP | Diastolic Blood Pressure | 075 | mmHg
+---

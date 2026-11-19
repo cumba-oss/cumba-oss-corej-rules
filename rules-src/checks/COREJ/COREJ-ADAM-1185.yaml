@@ -1,0 +1,89 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-1185"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a variable is populated with a value that is not\
+  \ a coded value of the non-empty codelist the Define-XML declares for it."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    not empty(value()) and var_has_codelist("DEFINE") == true and not
+    empty(var_codelist_coded_values("DEFINE")) and value() not in
+    var_codelist_coded_values("DEFINE")
+Outcome:
+  Message: "The value is not in the codelist the Define-XML declares for this variable;\
+    \ the value is expected to match one item of that codelist exactly, including\
+    \ case, so either the value is wrong or the declared codelist is incomplete."
+Source:
+  Class: "ALL"
+  Variable_or_Item: "every variable for which the Define-XML declares a codelist"
+  Plain_Text: "A populated value is expected to be a coded value of the codelist the\
+    \ Define-XML declares for its variable, where that codelist lists coded values."
+  Severity: "Warning"
+  Rationale: "DA-R1: the Define-XML specification grounds the data-against-define\
+    \ obligation. The ADaM sibling of COREJ-SDTM-0113 and COREJ-SEND-4500, on the\
+    \ sentence they stand on. That the Define-XML carries the metadata of an ADaM\
+    \ dataset is the specification's own statement (Define-XML 2.0 §1.6, p. 7:14–\
+    15: \"Define-XML version 2.0.0 can be used to transmit metadata for the ADaM Implementation\
+    \ Guide Versions 1.0 and higher.\"; 2.1: Define-XML 2.1 §1.6, p. 8:25: \"metadata\
+    \ for the ADaM Implementation Guide (ADaMIG) v1.0 and higher\"). The ADaM model\
+    \ says the same of its own metadata field for the codelist (ADaM 2.1 §5.2, p.\
+    \ 15:25–26: \"A list of valid values or allowable codes and their corresponding\
+    \ decodes for the variable.\"), and the specification of the element (Define-XML\
+    \ 2.0 §4.2, p. 20:22: \"A CodeList provides a list of allowable values.\"); both\
+    \ define the list and neither speaks of the data, so the sentence that does speak\
+    \ of the data governs the rung (Q20 (b)). The guard COREJ-SDTM-0113 carries is\
+    \ kept: the rule runs only where the declared codelist lists coded values — a\
+    \ variable bound to an external dictionary (an ExternalCodeList, MedDRA on a dictionary-coded\
+    \ term) has a codelist with none, and is never tested. A numeric variable is tested\
+    \ like a character one — the numeric code variables of ADaM (TRTPN, AVISITN, a\
+    \ numeric flag) are bound to codelists as a rule: a number matches a coded value\
+    \ that reads as the same number. Bound to every dataset of the run (Data_Structures:\
+    \ [ALL], the carrier's scope): the Define-XML sentence speaks of every variable\
+    \ definition, whatever the class of its dataset, so a dataset of class ADAM OTHER\
+    \ is tested like any other; a dataset the Define-XML does not describe (an SDTM\
+    \ dataset loaded beside the analysis datasets) has no such definition and is never\
+    \ reported. Reads the DEFINE provider only; SKIPS where no Define-XML is supplied\
+    \ (no define_available() arm, DA-D6, Q117)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1185"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1185"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1185"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1185"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SDTM-4812 expect=skipped domain=SQAPMH
+#note "SDTMIG 3.4 leg: SQAPMH is the supplemental-qualifier dataset of an associated-persons dataset, declared RELATIONSHIP as it should be: Scope Domains.Exclude SQAP-- keeps the rule out (the four-character token SQ-- does not reach the six-character name: measured in the fix pass). The Library defines no SQAPMH, so without the exclusion the conforming dataset was reported as a custom domain (review RV-W1-SDTM, measured in the fix pass); pin derived from the Check and the fixture before any run (lane L-DEF-SDTM 2026-11-19, meta PLAN-corej-define-xml-authority W1 U3); the reason of the skip is pinned, since an unreadable Define-XML skips the rule as well (fix pass FIX-R, review RV-R2 L2)"
+#library-ref standard=sdtmig version=3-4
+#define-xml da-4812-sqap.xml
+#expect-skip-reason "domain SQAPMH matches Scope.Domains.Exclude entry SQAP--"
+dataset SQAPMH
+col STUDYID  type=Char
+col RDOMAIN  type=Char
+col USUBJID  type=Char
+col IDVAR    type=Char
+col IDVARVAL type=Char
+col QNAM     type=Char
+col QLABEL   type=Char
+col QVAL     type=Char
+---
+S1 | APMH | S1-001 | MHSEQ | 1 | MHFLAG | Flag | Y
+---

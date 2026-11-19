@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SEND-4505 expect=noViolation domain=BW
+#note "SENDIG 3.0 leg: Define-XML 2.0: the same data; the twin fixture declares the value-level Length 4 -> silent (the one attribute changed is Length); pin derived from the Check and the fixture before any run (lane L-DEF-SEND 2026-11-19, meta PLAN-corej-define-xml-authority W1 U3)"
+#library-ref standard=sendig version=3-0
+#define-xml da-4505-sendig30-d20-silent.xml
+#expectViolationCount 0
+dataset BW
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col BWSEQ    type=Num
+col BWTESTCD type=Char
+col BWTEST   type=Char
+col BWORRES  type=Char
+---
+S1 | BW | S1-001 | 1 | BW | Body Weight | 250
+S1 | BW | S1-001 | 2 | BW | Body Weight | 1250
+S1 | BW | S1-001 | 3 | TERMBW | Terminal Body Weight | 12500
+S1 | BW | S1-002 | 1 | BW | Body Weight | 0980
+---

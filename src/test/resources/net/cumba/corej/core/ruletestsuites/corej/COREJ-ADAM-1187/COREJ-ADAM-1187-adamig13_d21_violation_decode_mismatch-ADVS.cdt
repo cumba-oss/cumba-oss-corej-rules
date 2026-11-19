@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-ADAM-1187 expect=violation domain=ADVS
+#note "ADaMIG 1.3 leg: Define-XML 2.1: CHGCAT1N where PARAMCD EQ WEIGHT is bound to a value-level codelist 1 = Stable, 2 = Decreased. Row 2 pairs 2 with CHGCAT1 Decrease -> 1 finding on CHGCAT1N (the decode variable is told by name: CHGCAT1N without its N). Row 1 pairs correctly; row 3 (HEIGHT) meets no value-level condition; row 4 (9) is not a term of the codelist, which COREJ-ADAM-1186 reports, not this rule; pin derived from the Check and the fixture before any run (lane L-DEF-ADAM 2026-11-19, meta PLAN-corej-define-xml-authority W1 U3)"
+#library-ref standard=adamig version=1-3
+#define-xml da-1187-adamig13-d21-fire.xml
+#expectViolationCount 1
+#expectViolationAt row=2 variable_name=CHGCAT1N
+dataset ADVS
+col STUDYID  type=Char
+col USUBJID  type=Char
+col PARAMCD  type=Char
+col PARAM    type=Char
+col AVAL     type=Num
+col CHG      type=Num
+col CHGCAT1  type=Char
+col CHGCAT1N type=Num
+---
+S1 | S1-001 | WEIGHT | Weight (kg) | 71.5 | -0.5 | Stable | 1
+S1 | S1-001 | WEIGHT | Weight (kg) | 66 | -6 | Decrease | 2
+S1 | S1-001 | HEIGHT | Height (cm) | 170 | 0 | Decrease | 2
+S1 | S1-002 | WEIGHT | Weight (kg) | 80.2 | 0.1 | Unknown | 9
+---

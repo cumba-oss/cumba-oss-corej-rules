@@ -1,0 +1,96 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-1186"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a variable is populated with a value that is not\
+  \ a coded value of the non-empty codelist declared by the value-level Define-XML\
+  \ definition whose condition the record meets."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Data_Structures:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    not empty(value()) and vlm_has_codelist(varname()) == true and value() not in
+    vlm_codelist_coded_values(varname())
+Outcome:
+  Message: "The value is not in the codelist that the value-level Define-XML definition\
+    \ applying to this record declares for this variable; under that condition the\
+    \ value is expected to match one item of that codelist exactly, including case,\
+    \ so either the value is wrong or the declared codelist is incomplete."
+Source:
+  Class: "ALL"
+  Variable_or_Item: "every variable with value-level metadata"
+  Plain_Text: "A populated value is expected to be a coded value of the codelist that\
+    \ the value-level definition applying to its record — the Define-XML definition\
+    \ of the variable for the condition the record meets — declares, where that definition\
+    \ declares a codelist with coded values."
+  Severity: "Warning"
+  Rationale: "DA-R1: the Define-XML specification grounds the data-against-define\
+    \ obligation. The ADaM model calls the same thing analysis parameter value-level\
+    \ metadata — the metadata of a variable for one value of PARAMCD (ADaM 2.1 §5.2.1,\
+    \ p. 16:13–14: \"A particular value of PARAMCD in the PARAMETER IDENTIFIER for\
+    \ a variable indicates that the specified metadata for that variable should be\
+    \ considered the metadata applicable to the particular PARAMCD\"), which it reads\
+    \ as the BDS form of value-level metadata (ADaM 2.1 §5.2.1, p. 15:48–49: \"This\
+    \ concept is analogous to that of value-level metadata for a single variable in\
+    \ SDTM\") and requires of every BDS dataset (ADaM 2.1 §3.3, p. 9:13–14: \"This\
+    \ type of metadata is required for all ADaM BDS datasets.\"); the specification\
+    \ shows it for an ADaM dataset as a value list with a where clause on PARAMCD.\
+    \ One rule for the value-level codelist (DA-D5): the agency family splits it by\
+    \ extensibility into three rules that report one defect; here the codelist the\
+    \ sponsor declared decides, with no extensibility split and no CDISC Library read.\
+    \ The rule tests a record only where the matched value-level definition's codelist\
+    \ lists coded values: a value-level definition bound to an external dictionary\
+    \ (an ExternalCodeList) lists none and is never tested. A value-level definition\
+    \ without a codelist of its own is not tested (the variable-level codelist is\
+    \ COREJ-ADAM-1185's). A numeric variable (AVAL under a coded parameter) is tested\
+    \ like a character one. A record that meets the condition of no value-level definition\
+    \ is not tested; where several definitions match, the first by OrderNumber decides.\
+    \ Bound to every dataset of the run (Data_Structures: [ALL], the carrier's scope):\
+    \ the Define-XML sentence speaks of every variable definition, whatever the class\
+    \ of its dataset, so a dataset of class ADAM OTHER is tested like any other; a\
+    \ dataset the Define-XML does not describe (an SDTM dataset loaded beside the\
+    \ analysis datasets) has no such definition and is never reported. Reads the DEFINE\
+    \ provider only; SKIPS where no Define-XML is supplied (no define_available()\
+    \ arm, DA-D6, Q117). A Define-XML 1.0 value list has no where clauses, so nothing\
+    \ matches and the rule stays silent there (named gap, DA-D8)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1186"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1186"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1186"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1186"
+        Version: "1"
+      Version: "1.0"

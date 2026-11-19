@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SEND-4503 expect=violation domain=BW
+#note "SENDIG 3.0 leg: Define-XML 2.1: the value-level ItemRef of BWORRES where BWTESTCD EQ TERMBW is Mandatory=Yes. Row 2 (TERMBW) has no BWORRES -> 1 finding. Row 3 (BW, also empty) meets no value-level condition and is not tested; rows 1 and 4 are populated; pin derived from the Check and the fixture before any run (lane L-DEF-SEND 2026-11-19, meta PLAN-corej-define-xml-authority W1 U3); the pin names the variable the finding is on (fix pass FIX-R, review RV-R2 M1: the row alone did not tell it from the where-clause variable)"
+#library-ref standard=sendig version=3-0
+#define-xml da-4503-sendig30-d21-fire.xml
+#expectViolationCount 1
+#expectViolationAt row=2 BWTESTCD=TERMBW variable_name=BWORRES
+dataset BW
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col BWSEQ    type=Num
+col BWTESTCD type=Char
+col BWTEST   type=Char
+col BWORRES  type=Char
+---
+S1 | BW | S1-001 | 1 | TERMBW | Terminal Body Weight | 251.5
+S1 | BW | S1-001 | 2 | TERMBW | Terminal Body Weight | 
+S1 | BW | S1-001 | 3 | BW | Body Weight | 
+S1 | BW | S1-002 | 1 | TERMBW | Terminal Body Weight | 248.0
+---

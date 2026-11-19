@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SEND-4505 expect=violation domain=BW
+#note "SENDIG 3.1 leg: Define-XML 2.1: BWORRES where BWTESTCD EQ BW is declared integer, Length 3. Row 2 (BW) carries 1250, four digits -> 1 finding. Row 1 (250) fits; row 4 (0980) is three digits once the leading zero is dropped; row 3 (TERMBW 12500) meets no value-level condition; pin derived from the Check and the fixture before any run (lane L-DEF-SEND 2026-11-19, meta PLAN-corej-define-xml-authority W1 U3); the pin names the variable the finding is on (fix pass FIX-R, review RV-R2 M1: the row alone did not tell it from the where-clause variable)"
+#library-ref standard=sendig version=3-1
+#define-xml da-4505-sendig31-d21-fire.xml
+#expectViolationCount 1
+#expectViolationAt row=2 BWTESTCD=BW variable_name=BWORRES variable_value=1250
+dataset BW
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col BWSEQ    type=Num
+col BWTESTCD type=Char
+col BWTEST   type=Char
+col BWORRES  type=Char
+---
+S1 | BW | S1-001 | 1 | BW | Body Weight | 250
+S1 | BW | S1-001 | 2 | BW | Body Weight | 1250
+S1 | BW | S1-001 | 3 | TERMBW | Terminal Body Weight | 12500
+S1 | BW | S1-002 | 1 | BW | Body Weight | 0980
+---

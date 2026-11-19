@@ -1,0 +1,70 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4502"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a variable is populated with a coded value of the\
+  \ codelist declared by the value-level Define-XML definition whose condition the\
+  \ record meets, and the variable paired with it does not hold the decode that codelist\
+  \ gives for that coded value."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    not empty(value()) and vlm_decode_matches(varname()) == false
+Outcome:
+  Message: "The variable paired with this code variable does not hold the decode that\
+    \ the value-level Define-XML codelist applying to this record gives for the coded\
+    \ value; a coded value and its decode are expected to match a single item of that\
+    \ codelist, so either one of the two values or the declared decode is wrong."
+Source:
+  Domain: "ALL"
+  Variable: "every code variable with value-level metadata, with its decode variable"
+  Plain_Text: "Where the value-level definition applying to a record declares, for\
+    \ a code variable, a codelist whose items carry decodes, the variable paired with\
+    \ the code variable is expected to hold the decode that codelist gives for the\
+    \ record's coded value."
+  Severity: "Warning"
+  Rationale: "DA-R1. A CodeListItem is one item: a coded value with its decode; the\
+    \ data matches a single item only when the code and the decode it carries belong\
+    \ together. The rule fires on a genuine mismatch only: no verdict where the coded\
+    \ value is not in the value-level codelist (that is COREJ-SEND-4501's finding\
+    \ — a semicolon-delimited value included), where the codelist gives it no decode\
+    \ (an EnumeratedItem list), where no value-level definition matches the record,\
+    \ or where the paired variable cannot be told. The pair is told by name: the code\
+    \ variable's name without its CD, NUM or N suffix must be a column of the dataset\
+    \ (--TESTCD with --TEST, TSPARMCD with TSPARM, TXPARMCD with TXPARM). The comparison\
+    \ is exact, case included. Reads the DEFINE provider only; SKIPS where no Define-XML\
+    \ is supplied (no define_available() arm, DA-D6, Q117)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4502"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4502"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4502"
+        Version: "1"
+      Version: "1.0"

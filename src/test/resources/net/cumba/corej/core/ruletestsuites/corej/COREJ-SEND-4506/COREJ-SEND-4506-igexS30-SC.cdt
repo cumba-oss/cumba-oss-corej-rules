@@ -1,0 +1,40 @@
+#!RuleTest
+#test COREJ-SEND-4506 expect=skipped domain=SC
+#note "IG-example stamp: scenarios/igex-bases/SC-SENDIG-3.0.body (sha256 d4bf068b6770) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/igex-bases/SC-SENDIG-3.0.overrides.tsv): general scope (lane L-DEF-SEND 2026-11-19, meta PLAN-corej-define-xml-authority W1, DA-D6): a Define reader with no define_available() arm; the example run supplies no Define-XML, so the engine's one Define gate by provider need SKIPs the rule (never a finding, never a silent pass). Firing and silent cases with a Define-XML sidecar are hand-written.
+#expect-skip-reason "no Define-XML metadata available"
+# SENDIG 3.0 §6.3.13.2 Example, p. 152 (8 rows, as printed; no SCDY column). Exp columns SCORRES, SCSTRESC present. Row 2 prints NEUtered.
+#   Labels: every standard variable carries its SENDIG Library label (metadata-store product, by script; SEND fix pass FIX-D 2026-10-23, review W4-A M1) — the IG prints none.
+#library-ref standard=sendig version=3-0
+#runLevel Info
+dataset SC
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col SCSEQ    type=Num label="Sequence Number"
+col SCTESTCD type=Char label="Subject Characteristic Short Name"
+col SCTEST   type=Char label="Subject Characteristic"
+col SCORRES  type=Char label="Result or Findings as Collected"
+col SCSTRESC type=Char label="Standardized Result in Character Format"
+col SCDTC    type=Char label="Date/Time of Collection"
+---
+DOG1 | SC | DOG1-001 | 1 | HAIRCOLR | Hair Coat Color | Bluetick | Bluetick | 2008-01-19
+DOG1 | SC | DOG1-001 | 2 | PHYMARK | Physical Marking | NEUtered | NEUtered | 2008-01-19
+DOG1 | SC | DOG1-002 | 1 | HAIRCOLR | Hair Coat Color | Tri-Color | Tri-Color | 2008-01-19
+DOG1 | SC | DOG1-002 | 2 | PHYMARK | Physical Marking | Non-USDA Tattoo # | Non-USDA Tattoo # | 2008-01-19
+DOG1 | SC | DOG1-003 | 1 | HAIRCOLR | Hair Coat Color | Redtick | Redtick | 2008-01-19
+DOG1 | SC | DOG1-003 | 2 | PHYMARK | Physical Marking | Undershot Bite | Undershot Bite | 2008-01-19
+DOG1 | SC | DOG1-004 | 1 | HAIRCOLR | Hair Coat Color | Orange/White | Orange/White | 2008-01-19
+DOG1 | SC | DOG1-004 | 2 | PHYMARK | Physical Marking | Tail Bobbed | Tail Bobbed | 2008-10-19
+---
+dataset DM
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col RFSTDTC type=Char label="Subject Reference Start Date/Time"
+---
+DOG1 | DM | DOG1-001 | 2008-01-19
+DOG1 | DM | DOG1-002 | 2008-01-19
+DOG1 | DM | DOG1-003 | 2008-01-19
+DOG1 | DM | DOG1-004 | 2008-01-19
+---

@@ -1,0 +1,80 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-4803"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable is not populated on a record that meets\
+  \ the condition of a value-level Define-XML definition declared Mandatory."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    vlm_mandatory(varname()) == "Yes" and empty(value())
+Outcome:
+  Message: "The value is not populated although the value-level Define-XML definition\
+    \ applying to this record declares it Mandatory; either the value is missing from\
+    \ the data, or the Mandatory attribute or the condition of that definition is\
+    \ wrong."
+Source:
+  Domain: "ALL"
+  Variable: "every variable with value-level metadata"
+  Plain_Text: "A variable must be populated on every record that meets the condition\
+    \ of a value-level definition the Define-XML declares with Mandatory=\"Yes\"."
+  Severity: "Error"
+  Rationale: "DA-R1. The Mandatory business rule is written once for the ItemRef element,\
+    \ and the section says in its opening that ItemRef elements are also the elements\
+    \ of a ValueListDef: a value-level ItemRef with Mandatory=\"Yes\" therefore declares\
+    \ that the variable is populated on every record of its condition. A sponsor whose\
+    \ value may lawfully stay empty under part of the condition (a test not done)\
+    \ declares Mandatory=\"No\" or narrows the condition; the finding names both remedies.\
+    \ A record that meets the condition of no value-level definition is not tested;\
+    \ where several definitions match, the first by OrderNumber decides. Reads the\
+    \ DEFINE provider only; SKIPS where no Define-XML is supplied (no define_available()\
+    \ arm, DA-D6, Q117)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4803"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4803"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4803"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4803"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4803"
+        Version: "1"
+      Version: "1.0"

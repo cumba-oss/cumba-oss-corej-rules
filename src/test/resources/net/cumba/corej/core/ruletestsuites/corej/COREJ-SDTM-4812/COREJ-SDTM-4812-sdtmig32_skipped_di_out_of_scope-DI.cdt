@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-SDTM-4812 expect=skipped domain=DI
+#note "SDTMIG 3.2 leg: DI (Device Identifiers) is the special-purpose dataset of the medical-device companion guide; the SDTMIG 3.2 Library does not serve it (measured in the fix pass), so it would read as a custom domain declared SPECIAL PURPOSE: Scope Domains.Exclude DI keeps the rule out; pin derived from the Check and the fixture before any run (lane L-DEF-SDTM 2026-11-19, meta PLAN-corej-define-xml-authority W1 U3); the reason of the skip is pinned, since an unreadable Define-XML skips the rule as well (fix pass FIX-R, review RV-R2 L2)"
+#library-ref standard=sdtmig version=3-2
+#define-xml da-4812-di.xml
+#expect-skip-reason "domain DI matches Scope.Domains.Exclude entry DI"
+dataset DI
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col SPDEVID  type=Char
+col DISEQ    type=Num
+col DIPARMCD type=Char
+col DIPARM   type=Char
+col DIVAL    type=Char
+---
+S1 | DI | DEV-001 | 1 | MANUF | Manufacturer | ACME
+---

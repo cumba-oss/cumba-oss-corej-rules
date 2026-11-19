@@ -1,0 +1,46 @@
+#!RuleTest
+#test COREJ-SDTM-4809 expect=skipped domain=TE
+#note "IG-example stamp: scenarios/igex-bases/TE-3.3.body (sha256 b1e652c46f83) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/igex-bases/TE-3.3.overrides.tsv): general scope (lane L-DEF-SDTM 2026-11-19, meta PLAN-corej-define-xml-authority W1, DA-D6): a Define reader with no define_available() arm; the example run supplies no Define-XML, so the engine's one Define gate by provider need SKIPs the rule (never a finding, never a silent pass). Firing and silent cases with a Define-XML sidecar are hand-written.
+#expect-skip-reason "no Define-XML metadata available"
+# SDTMIG 3.3 TE Example 1 (§7.2.2 p. 379, 5 rows as printed) for TA Example Trial 1, with the TA dataset of that trial (§7.2.1 p. 361, 9 rows as printed); header citations corrected by FIX-TS 2026-10-25 (review R-S-TDM-SPEC L5); built by lane S-TDM-SPEC 2026-10-25 (coverage increment arm S, Q119 (a)). Both datasets are printed by the IG for trial EX1 - no invented parent. TABRANCH / TATRANS (Exp) present; TATRANS is empty in every printed row.
+#   Labels: every standard variable of the IG-printed dataset(s) carries its SDTMIG Library label (metadata-store product, by script; fix lane FIX-TS 2026-10-25, review R-S-TDM-SPEC M4 - the 3.2 label rule COREJ-SDTM-2252 reads them) - the IG prints none.
+#library-ref standard=sdtmig version=3-3
+#runLevel Info
+dataset TE label="Trial Elements"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col ETCD type=Char label="Element Code"
+col ELEMENT type=Char label="Description of Element"
+col TESTRL type=Char label="Rule for Start of Element"
+col TEENRL type=Char label="Rule for End of Element"
+col TEDUR type=Char label="Planned Duration of Element"
+---
+EX1 | TE | SCRN | Screen | Informed consent | 1 week after start of Element | P7D
+EX1 | TE | RI | Run-In | Eligibility confirmed | 2 weeks after start of Element | P14D
+EX1 | TE | P | Placebo | First dose of study drug, where drug is placebo | 2 weeks after start of Element | P14D
+EX1 | TE | A | Drug A | First dose of study drug, where drug is Drug A | 2 weeks after start of Element | P14D
+EX1 | TE | B | Drug B | First dose of study drug, where drug is Drug B | 2 weeks after start of Element | P14D
+---
+dataset TA label="Trial Arms"
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col ARMCD type=Char label="Planned Arm Code"
+col ARM type=Char label="Description of Planned Arm"
+col TAETORD type=Num label="Planned Order of Element within Arm"
+col ETCD type=Char label="Element Code"
+col ELEMENT type=Char label="Description of Element"
+col TABRANCH type=Char label="Branch"
+col TATRANS type=Char label="Transition Rule"
+col EPOCH type=Char label="Epoch"
+---
+EX1 | TA | P | Placebo | 1 | SCRN | Screen |  |  | SCREENING
+EX1 | TA | P | Placebo | 2 | RI | Run-In | Randomized to Placebo |  | RUN-IN
+EX1 | TA | P | Placebo | 3 | P | Placebo |  |  | TREATMENT
+EX1 | TA | A | A | 1 | SCRN | Screen |  |  | SCREENING
+EX1 | TA | A | A | 2 | RI | Run-In | Randomized to Drug A |  | RUN-IN
+EX1 | TA | A | A | 3 | A | Drug A |  |  | TREATMENT
+EX1 | TA | B | B | 1 | SCRN | Screen |  |  | SCREENING
+EX1 | TA | B | B | 2 | RI | Run-In | Randomized to Drug B |  | RUN-IN
+EX1 | TA | B | B | 3 | B | Drug B |  |  | TREATMENT
+---

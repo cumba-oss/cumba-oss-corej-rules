@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SEND-4505 expect=violation domain=BW
+#note "SENDIG 3.1.1 leg: Define-XML 2.1: the twin of the scenario noViolation_float_on_numeric_not_measured: the same Define-XML and the same values, the one difference that BWSTRESN is a character column here (declared so only to flip the one attribute the rule reads, the data type of the column) -> a float definition on a character variable IS measured: row 2 holds 249.4758035, whole-number width 3 plus 7 decimal digits = 10 > 4 -> 1 finding on BWSTRESN. Row 1 (250) fits; row 3 meets no value-level condition. Proves that the silent scenario reaches the value-level definition of BWSTRESN and is silent for the data type of the column alone (review RV-R2 M3); pin derived from the Check and the fixture before any run (lane FIX-R 2026-11-19, meta PLAN-corej-define-xml-authority round close, review RV-R2)"
+#library-ref standard=sendig version=3-1-1
+#define-xml da-4505-d21-float-numeric.xml
+#expectViolationCount 1
+#expectViolationAt row=2 BWTESTCD=BW variable_name=BWSTRESN variable_value=249.4758035
+dataset BW
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col BWSEQ    type=Num
+col BWTESTCD type=Char
+col BWTEST   type=Char
+col BWORRES  type=Char
+col BWORRESU type=Char
+col BWSTRESN type=Char
+---
+S1 | BW | S1-001 | 1 | BW | Body Weight | 250 | g | 250
+S1 | BW | S1-001 | 2 | BW | Body Weight | 0.55 | lb | 249.4758035
+S1 | BW | S1-001 | 3 | TERMBW | Terminal Body Weight | 260 | g | 260
+---

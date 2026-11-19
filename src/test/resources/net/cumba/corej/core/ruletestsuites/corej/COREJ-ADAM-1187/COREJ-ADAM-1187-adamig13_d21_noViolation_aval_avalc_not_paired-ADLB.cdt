@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-ADAM-1187 expect=noViolation domain=ADLB
+#note "ADaMIG 1.3 leg: Define-XML 2.1: AVAL where PARAMCD EQ SEV is bound to a value-level codelist 1 = MILD, 2 = MODERATE, and row 2 pairs 2 with AVALC MILD. The decode variable is told by the plain suffix only (CD, NUM, N), which does not pair AVAL with AVALC -> not judged, silent (named engine gap EG-7: under-reports; the scenario turns into a finding when the pair is told); pin derived from the Check and the fixture before any run (lane L-DEF-ADAM 2026-11-19, meta PLAN-corej-define-xml-authority W1 U3)"
+#library-ref standard=adamig version=1-3
+#define-xml da-1187-d21-aval-avalc.xml
+#expectViolationCount 0
+dataset ADLB
+col STUDYID  type=Char
+col USUBJID  type=Char
+col PARAMCD  type=Char
+col PARAM    type=Char
+col AVAL     type=Num
+col AVALC    type=Char
+---
+S1 | S1-001 | SEV | Severity Score | 1 | MILD
+S1 | S1-001 | SEV | Severity Score | 2 | MILD
+---

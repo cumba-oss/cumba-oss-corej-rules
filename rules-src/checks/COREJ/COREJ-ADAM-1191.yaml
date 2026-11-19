@@ -1,0 +1,103 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-1191"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the Define-XML describes, for an ADaM dataset, a\
+  \ variable the dataset does not contain."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "SUBJECT LEVEL ANALYSIS DATASET"
+    - "BASIC DATA STRUCTURE"
+    - "OCCURRENCE DATA STRUCTURE"
+    - "MEDICAL DEVICE BASIC DATA STRUCTURE"
+    - "MEDICAL DEVICE OCCURRENCE DATA STRUCTURE"
+    - "DEVICE LEVEL ANALYSIS DATASET"
+    - "REFERENCE DATA STRUCTURE"
+Bindings:
+- name: "$dataset_variables"
+  expression: "get_column_order_from_dataset()"
+- name: "$dataset_variables_upper"
+  expression: "upper($dataset_variables)"
+- name: "$define_variables"
+  expression: "define_variable_names()"
+- name: "$define_variables_upper"
+  expression: "upper($define_variables)"
+- name: "$missing_define_variables"
+  expression: "minus($define_variables_upper, subtract=$dataset_variables_upper)"
+Check:
+  expression: >-
+    not contains_all($dataset_variables_upper, $define_variables_upper)
+Outcome:
+  Message: "The Define-XML describes a variable this dataset does not contain; the\
+    \ analysis variable metadata describe each variable in the analysis dataset."
+  Output_Variables:
+  - "!$dataset_variables_upper"
+  - "!$define_variables_upper"
+Source:
+  Class: "SUBJECT LEVEL ANALYSIS DATASET; BASIC DATA STRUCTURE; OCCURRENCE DATA STRUCTURE;\
+    \ MEDICAL DEVICE BASIC DATA STRUCTURE; MEDICAL DEVICE OCCURRENCE DATA STRUCTURE;\
+    \ DEVICE LEVEL ANALYSIS DATASET; REFERENCE DATA STRUCTURE"
+  Variable_or_Item: "the Define-XML variables of the dataset"
+  Plain_Text: "The Define-XML must not describe, for an ADaM dataset, a variable the\
+    \ dataset does not contain."
+  Severity: "Error"
+  Rationale: "The ADaM sibling of COREJ-SEND-3033 and COREJ-SDTM-4806 on the ADaM\
+    \ model's own sentence (DA-D7), the reverse of COREJ-ADAM-0861: the analysis variable\
+    \ metadata describe each variable in the analysis dataset — a described variable\
+    \ that is not there is not a variable of the dataset. The Define-XML states the\
+    \ same cardinality for the ItemRef elements of a dataset definition. A variable\
+    \ the study has no data for is no exception: a Define-XML 2.1 ItemRef marked def:HasNoData=\"\
+    Yes\" describes a variable of the dataset that has no values (Define-XML 2.1 §\
+    5.3.9.2, p. 73:68–69: \"Used to indicate that an ItemRef that represent a dataset's\
+    \ variable has no data.\") — the column is there and empty, so a described variable\
+    \ that is absent is a finding either way, the reading COREJ-SDTM-4806 takes. One\
+    \ finding per dataset, naming the variables. Scoped to the ADaM structures of\
+    \ COREJ-ADAM-0055 and COREJ-ADAM-0861; ADAM OTHER is out, because the model's\
+    \ must speaks of ADaM-compliant datasets and only suggests these metadata for\
+    \ other structures (ADaM 2.1 §5.1, p. 13:29: \"It is suggested that these also\
+    \ be described by the metadata fields in Table 5.1.1.\"). The model's must sets\
+    \ both the rung and the scope of this rule; the Define-XML items are definitional\
+    \ support and set neither (they speak of every dataset definition, a dataset of\
+    \ class ADAM OTHER included, which this rule does not reach). A dataset the Define-XML\
+    \ does not describe declares no variable and is not reported. Reads the DEFINE\
+    \ provider only; SKIPS where no Define-XML is supplied (no define_available()\
+    \ arm, DA-D6, Q117)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1191"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1191"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1191"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1191"
+        Version: "1"
+      Version: "1.0"

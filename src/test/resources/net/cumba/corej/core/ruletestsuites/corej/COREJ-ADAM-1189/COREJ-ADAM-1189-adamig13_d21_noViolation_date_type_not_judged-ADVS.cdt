@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-ADAM-1189 expect=noViolation domain=ADVS
+#note "ADaMIG 1.3 leg: Define-XML 2.1: AVALC where PARAMCD EQ LSTALVDT is declared DataType date and row 1 carries the partial date 2020-01. The rule judges integer and float only (the date and time types are a named engine gap, EG-3: the 2.0 and the 2.1 text disagree on them) -> silent; the agency carrier reports row 1; pin derived from the Check and the fixture before any run (lane L-DEF-ADAM 2026-11-19, meta PLAN-corej-define-xml-authority W1 U3)"
+#library-ref standard=adamig version=1-3
+#define-xml da-1189-d21-date.xml
+#expectViolationCount 0
+dataset ADVS
+col STUDYID  type=Char
+col USUBJID  type=Char
+col PARAMCD  type=Char
+col PARAM    type=Char
+col AVAL     type=Num
+col AVALC    type=Char
+---
+S1 | S1-001 | LSTALVDT | Date Last Known Alive |  | 2020-01
+S1 | S1-001 | PULSE | Pulse Rate (beats/min) | 72 | 
+---

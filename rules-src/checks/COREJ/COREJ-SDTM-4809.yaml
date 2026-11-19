@@ -1,0 +1,76 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-4809"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable's label differs from the label declared\
+  \ for it in the Define-XML."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    not empty(var_name("DEFINE")) and not empty(var_label()) and var_label("DEFINE") != var_label()
+Outcome:
+  Message: "This variable's label differs from the label declared for it in the Define-XML;\
+    \ the variable-level metadata describes the variables used in the dataset, their\
+    \ label included."
+Source:
+  Domain: "ALL"
+  Variable: "every variable the Define-XML describes"
+  Plain_Text: "The label of a dataset variable must be the label its Define-XML description\
+    \ declares."
+  Severity: "Error"
+  Rationale: "The SDTM sibling of COREJ-SEND-3035 on the SDTMIG's own sentence (DA-D7).\
+    \ No Define-XML item: its sentence on the Description of an ItemDef compares the\
+    \ define with the standard, not the data with the define (DA-D7). An unlabelled\
+    \ column is not tested (guard; the empty label is not a disagreement the metadata\
+    \ can resolve). A variable the Define-XML does not describe is COREJ-SDTM-2293's.\
+    \ One finding per variable. Reads the DEFINE provider only; SKIPS where no Define-XML\
+    \ is supplied (no define_available() arm, DA-D6, Q117)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4809"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4809"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4809"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4809"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-4809"
+        Version: "1"
+      Version: "1.0"

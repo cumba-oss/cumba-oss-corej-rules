@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-4805 expect=violation domain=VS
+#note "SDTMIG 3.4 leg: Define-XML 2.1: VSORRES where VSTESTCD EQ SKINTYP is declared text, Length 4. Row 2 carries MEDIUM, six characters -> 1 finding; row 1 (FAIR) fits; pin derived from the Check and the fixture before any run (lane L-DEF-SDTM 2026-11-19, meta PLAN-corej-define-xml-authority W1 U3); the pin names the variable the finding is on (fix pass FIX-R, review RV-R2 M1: the row alone did not tell it from the where-clause variable)"
+#library-ref standard=sdtmig version=3-4
+#define-xml da-4805-d21-text-fire.xml
+#expectViolationCount 1
+#expectViolationAt row=2 VSTESTCD=SKINTYP variable_name=VSORRES variable_value=MEDIUM
+dataset VS
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col VSSEQ    type=Num
+col VSTESTCD type=Char
+col VSTEST   type=Char
+col VSORRES  type=Char
+col VSORRESU type=Char
+---
+S1 | VS | S1-001 | 1 | SKINTYP | Skin Type | FAIR | 
+S1 | VS | S1-001 | 2 | SKINTYP | Skin Type | MEDIUM | 
+---

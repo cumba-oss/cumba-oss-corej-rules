@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SEND-4501 expect=violation domain=OM
+#note "SENDIG 3.1.1 leg: Define-XML 2.1: the value-level codelist carries the C-code of a NON-extensible CDISC codelist (C66742); kg is outside it -> exactly 1 finding (DA-D5: no extensibility split; the twin d21_violation_value_outside_vlm_codelist carries an extensible codelist C-code, C71620, and also gives exactly 1); pin derived from the Check and the fixture before any run (lane L-DEF-SEND 2026-11-19, meta PLAN-corej-define-xml-authority W1 U3)"
+#library-ref standard=sendig version=3-1-1
+#define-xml da-4501-d21-nonext.xml
+#expectViolationCount 1
+#expectViolationAt row=2 variable_name=OMORRESU variable_value=kg
+dataset OM
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col OMSEQ    type=Num
+col OMTESTCD type=Char
+col OMTEST   type=Char
+col OMORRES  type=Char
+col OMORRESU type=Char
+col OMSPEC   type=Char
+---
+S1 | OM | S1-001 | 1 | WEIGHT | Weight | 1.52 | g | LIVER
+S1 | OM | S1-001 | 2 | WEIGHT | Weight | 0.0015 | kg | BRAIN
+S1 | OM | S1-001 | 3 | OWBW | Organ to Body Weight Ratio | 0.5 | % | LIVER
+S1 | OM | S1-002 | 1 | WEIGHT | Weight | 310 | mg | KIDNEY
+---

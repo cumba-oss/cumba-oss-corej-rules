@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-ADAM-1188 expect=violation domain=ADLB
+#note "ADaMIG 1.2 leg: Define-XML 2.1: the value-level ItemRef of AVAL where PARAMCD EQ ALT is Mandatory=Yes. Row 2 (ALT) has no AVAL -> 1 finding. Row 3 (UPROT, AVAL also empty) meets no value-level condition and is not tested; rows 1 and 4 are populated; pin derived from the Check and the fixture before any run (lane L-DEF-ADAM 2026-11-19, meta PLAN-corej-define-xml-authority W1 U3); the pin names the variable the finding is on (fix pass FIX-R, review RV-R2 M1: the row alone did not tell it from the where-clause variable)"
+#library-ref standard=adamig version=1-2
+#define-xml da-1188-adamig12-d21-fire.xml
+#expectViolationCount 1
+#expectViolationAt row=2 PARAMCD=ALT variable_name=AVAL
+dataset ADLB
+col STUDYID  type=Char
+col USUBJID  type=Char
+col PARAMCD  type=Char
+col PARAM    type=Char
+col AVAL     type=Num
+col AVALC    type=Char
+---
+S1 | S1-001 | ALT | Alanine Aminotransferase (U/L) | 31 | 
+S1 | S1-001 | ALT | Alanine Aminotransferase (U/L) |  | 
+S1 | S1-001 | UPROT | Urine Protein |  | NEGATIVE
+S1 | S1-002 | ALT | Alanine Aminotransferase (U/L) | 28 | 
+---

@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-4809 expect=violation domain=VS
+#note "SDTMIG 3.2 leg: VSTEST is labelled Vital Signs Test in the dataset and Vital Signs Test Name in the Define-XML -> 1 finding on VSTEST. The other columns agree: the harness labels a column without a label with its name, which is the label the fixture declares for it (note corrected in fix pass FIX-W1-ADAM: the unlabelled-column guard is pinned by the scenario noViolation_unlabelled_column); pin derived from the Check and the fixture before any run (lane L-DEF-SDTM 2026-11-19, meta PLAN-corej-define-xml-authority W1 U3)"
+#library-ref standard=sdtmig version=3-2
+#define-xml da-4809-sdtmig32-fire.xml
+#expectViolationCount 1
+#expectViolationAt variable_name=VSTEST
+dataset VS
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col VSSEQ    type=Num
+col VSTESTCD type=Char
+col VSTEST   type=Char label="Vital Signs Test"
+col VSORRES  type=Char
+col VSORRESU type=Char
+col VSDTC    type=Char
+---
+S1 | VS | S1-001 | 1 | SYSBP | Systolic Blood Pressure | 120 | mmHg | 2020-01-08
+S1 | VS | S1-002 | 1 | SYSBP | Systolic Blood Pressure | 118 | mmHg | 2020-01-08
+---

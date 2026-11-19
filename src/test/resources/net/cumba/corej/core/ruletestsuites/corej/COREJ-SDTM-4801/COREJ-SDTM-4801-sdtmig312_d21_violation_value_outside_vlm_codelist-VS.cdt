@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-4801 expect=violation domain=VS
+#note "SDTMIG 3.1.2 leg: Define-XML 2.1: VSORRESU where VSTESTCD EQ TEMP is bound to the value-level codelist C, F. Row 2 (TEMP) carries K -> 1 finding. Row 3 (SYSBP, mmHg) meets no value-level condition and is not tested; rows 1 and 4 carry terms; pin derived from the Check and the fixture before any run (lane L-DEF-SDTM 2026-11-19, meta PLAN-corej-define-xml-authority W1 U3)"
+#library-ref standard=sdtmig version=3-1-2
+#define-xml da-4801-sdtmig312-d21-fire.xml
+#expectViolationCount 1
+#expectViolationAt row=2 variable_name=VSORRESU variable_value=K
+dataset VS
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col VSSEQ    type=Num
+col VSTESTCD type=Char
+col VSTEST   type=Char
+col VSORRES  type=Char
+col VSORRESU type=Char
+---
+S1 | VS | S1-001 | 1 | TEMP | Temperature | 36.6 | C
+S1 | VS | S1-001 | 2 | TEMP | Temperature | 309.8 | K
+S1 | VS | S1-001 | 3 | SYSBP | Systolic Blood Pressure | 120 | mmHg
+S1 | VS | S1-002 | 1 | TEMP | Temperature | 98.2 | F
+---

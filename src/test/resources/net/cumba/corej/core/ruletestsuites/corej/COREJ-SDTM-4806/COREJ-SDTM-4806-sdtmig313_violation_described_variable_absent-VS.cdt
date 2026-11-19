@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-4806 expect=violation domain=VS
+#note "SDTMIG 3.1.3 leg: the Define-XML describes VSPOS for VS and the dataset has no VSPOS column -> 1 finding for the dataset; pin derived from the Check and the fixture before any run (lane L-DEF-SDTM 2026-11-19, meta PLAN-corej-define-xml-authority W1 U3)"
+#library-ref standard=sdtmig version=3-1-3
+#define-xml da-4806-sdtmig313-fire.xml
+#expectViolationCount 1
+#expectViolationAt "$missing_define_variables"="[VSPOS]"
+dataset VS
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col VSSEQ    type=Num
+col VSTESTCD type=Char
+col VSTEST   type=Char
+col VSORRES  type=Char
+col VSORRESU type=Char
+col VSDTC    type=Char
+---
+S1 | VS | S1-001 | 1 | SYSBP | Systolic Blood Pressure | 120 | mmHg | 2020-01-08
+S1 | VS | S1-002 | 1 | SYSBP | Systolic Blood Pressure | 118 | mmHg | 2020-01-08
+---

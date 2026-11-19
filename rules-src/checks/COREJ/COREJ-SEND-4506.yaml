@@ -1,0 +1,79 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4506"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the Define-XML describes a dataset that is not among\
+  \ the submitted datasets."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Bindings:
+- name: "$study_datasets"
+  expression: "dataset_names()"
+- name: "$define_datasets"
+  expression: "define_dataset_names()"
+- name: "$missing_datasets"
+  expression: "minus($define_datasets, subtract=$study_datasets)"
+Check:
+  expression: >-
+    not contains_all($study_datasets, $define_datasets)
+Outcome:
+  Message: "The Define-XML describes a dataset that is not among the submitted datasets;\
+    \ a dataset definition refers to the file that contains the dataset's data, and\
+    \ a dataset without records is neither submitted nor described, so either the\
+    \ dataset is missing from the submission or its definition does not belong in\
+    \ the Define-XML."
+Source:
+  Domain: "ALL"
+  Plain_Text: "Each dataset the Define-XML describes must be among the submitted datasets."
+  Severity: "Error"
+  Rationale: "DA-R1. The reverse of COREJ-SEND-3020 (a submitted dataset the Define-XML\
+    \ does not describe). All three SENDIG versions state this direction for the one\
+    \ case in which a described dataset could lawfully be missing — the dataset without\
+    \ records, which is not submitted and not described — and the Define-XML specification\
+    \ states it for every dataset definition: it carries the reference to the file\
+    \ with the dataset's data. Define-XML 2.1 knows one dataset definition without\
+    \ a file, the one marked def:HasNoData=\"Yes\" for a planned dataset without data,\
+    \ and leaves it to the sponsor (Define-XML 2.1 §5.3.11, p. 78:27–29: \"May be\
+    \ used at sponsor's discretion or if required by a regulatory authority.\"); every\
+    \ SENDIG version says such a dataset is not described. Define-XML 2.1 itself leaves\
+    \ the datasets required to the implementation guide of the standard (its ItemGroupDef\
+    \ business rule, where 2.0 said one definition for each submitted dataset). In\
+    \ a SENDIG package the SENDIG's sentence governs, so the rule reports it like\
+    \ any other described dataset that is not submitted — the reading COREJ-SDTM-4807\
+    \ takes at SDTMIG 3.1.2 to 3.3; its SDTMIG 3.4 leg is held because SDTMIG 3.4\
+    \ took the sentence out, and no SENDIG version did, so no leg is held here. A\
+    \ study-level comparison of the two name lists; one finding, naming the datasets.\
+    \ Reads the DEFINE provider only; SKIPS where no Define-XML is supplied (no define_available()\
+    \ arm, DA-D6, Q117)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4506"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4506"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4506"
+        Version: "1"
+      Version: "1.0"

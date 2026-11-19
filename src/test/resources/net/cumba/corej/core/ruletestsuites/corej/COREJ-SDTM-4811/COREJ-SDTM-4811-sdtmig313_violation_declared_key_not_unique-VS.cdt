@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SDTM-4811 expect=violation domain=VS
+#note "SDTMIG 3.1.3 leg: the Define-XML declares the keys STUDYID, USUBJID, VSTESTCD; rows 1 and 2 (S1-001, SYSBP) differ only in VSDTC -> 2 findings, one per record of the duplicated key (the count the dup_key scenario of COREJ-SEND-3027 pins for the same Check); row 3 is unique; pin derived from the Check and the fixture before any run (lane L-DEF-SDTM 2026-11-19, meta PLAN-corej-define-xml-authority W1 U3); both records of the duplicated key are pinned by row (fix pass FIX-R, review RV-R2 L5); each finding names the declared key variables in $define_key_variables"
+#library-ref standard=sdtmig version=3-1-3
+#define-xml da-4811-sdtmig313-fire.xml
+#expectViolationCount 2
+#expectViolationAt row=1 USUBJID=S1-001 VSTESTCD=SYSBP "$define_key_variables"="[STUDYID, USUBJID, VSTESTCD]"
+#expectViolationAt row=2 USUBJID=S1-001 VSTESTCD=SYSBP "$define_key_variables"="[STUDYID, USUBJID, VSTESTCD]"
+dataset VS
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col VSSEQ    type=Num
+col VSTESTCD type=Char
+col VSTEST   type=Char
+col VSORRES  type=Char
+col VSORRESU type=Char
+col VSDTC    type=Char
+---
+S1 | VS | S1-001 | 1 | SYSBP | Systolic Blood Pressure | 120 | mmHg | 2020-01-08
+S1 | VS | S1-001 | 2 | SYSBP | Systolic Blood Pressure | 124 | mmHg | 2020-01-15
+S1 | VS | S1-002 | 1 | SYSBP | Systolic Blood Pressure | 118 | mmHg | 2020-01-08
+---

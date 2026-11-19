@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SEND-4505 expect=violation domain=LB
+#note "SENDIG 3.1.1 leg: Define-XML 2.1: LBORRES where LBTESTCD EQ COLOR is declared text, Length 5. Row 2 carries YELLOW, six characters -> 1 finding; row 1 (AMBER) fits; pin derived from the Check and the fixture before any run (lane L-DEF-SEND 2026-11-19, meta PLAN-corej-define-xml-authority W1 U3); the pin names the variable the finding is on (fix pass FIX-R, review RV-R2 M1: the row alone did not tell it from the where-clause variable)"
+#library-ref standard=sendig version=3-1-1
+#define-xml da-4505-d21-text-fire.xml
+#expectViolationCount 1
+#expectViolationAt row=2 LBTESTCD=COLOR variable_name=LBORRES variable_value=YELLOW
+dataset LB
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col LBSEQ    type=Num
+col LBTESTCD type=Char
+col LBTEST   type=Char
+col LBORRES  type=Char
+---
+S1 | LB | S1-001 | 1 | COLOR | Color | AMBER
+S1 | LB | S1-001 | 2 | COLOR | Color | YELLOW
+---

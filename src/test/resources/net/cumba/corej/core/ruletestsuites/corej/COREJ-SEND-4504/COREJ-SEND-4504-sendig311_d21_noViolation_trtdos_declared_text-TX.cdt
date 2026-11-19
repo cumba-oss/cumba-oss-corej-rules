@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SEND-4504 expect=noViolation domain=TX
+#note "SENDIG 3.1.1 leg: Define-XML 2.1: the same data; the twin fixture declares the value-level DataType text -> not judged, silent (the one attribute changed is DataType); pin derived from the Check and the fixture before any run (lane L-DEF-SEND 2026-11-19, meta PLAN-corej-define-xml-authority W1 U3)"
+#library-ref standard=sendig version=3-1-1
+#define-xml da-4504-d21-trtdos-silent.xml
+#expectViolationCount 0
+dataset TX
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col SETCD    type=Char
+col SET      type=Char
+col TXSEQ    type=Num
+col TXPARMCD type=Char
+col TXPARM   type=Char
+col TXVAL    type=Char
+---
+S1 | TX | 1 | Control | 1 | TRTDOS | Dose Level | 0
+S1 | TX | 2 | Escalating dose | 1 | TRTDOS | Dose Level | 100;150;7
+S1 | TX | 2 | Escalating dose | 2 | TRTDOSU | Dose Units | mg/kg
+---

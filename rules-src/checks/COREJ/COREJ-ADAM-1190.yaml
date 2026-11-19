@@ -1,0 +1,93 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-1190"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a populated value is longer than the Length declared\
+  \ by the value-level Define-XML definition whose condition the record meets, where\
+  \ that definition's data type is text or integer, or is float on a character variable."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Data_Structures:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    not empty(value()) and not empty(vlm_length(varname())) and vlm_value_length(varname()) >
+    vlm_length(varname()) and not (vlm_data_type(varname()) == "float" and var_type() == "Num")
+Outcome:
+  Message: "The value is longer than the Length that the value-level Define-XML definition\
+    \ applying to this record declares; a value under that condition must be no longer\
+    \ than the declared Length, so either the value is wrong or the declared Length\
+    \ is too small."
+Source:
+  Class: "ALL"
+  Variable_or_Item: "every variable with value-level metadata"
+  Plain_Text: "A populated value must be no longer than the Length that the value-level\
+    \ definition applying to its record declares, the length measured as the Define-XML\
+    \ specification measures it for the definition's data type."
+  Severity: "Error"
+  Rationale: "DA-R1. The specification reads its own value-level example as a constraint\
+    \ on the data: the values of the condition are of length no greater than the declared\
+    \ Length, and its data type table calls the Length of each type the allowable\
+    \ one. The length is measured per data type as that table states it (owner ruling\
+    \ C18, 2026-10-23): text by its characters; an integer by its digits without leading\
+    \ zeros, a minus sign counted; a float by its whole-number width plus its decimal\
+    \ digits, the decimal point not counted. Only 2.1 says in words that the minus\
+    \ sign counts; the measure is applied to a 2.0 define as well (the width of a\
+    \ negative integer includes its sign). One case is left out, which the agency\
+    \ carrier measures: a definition of data type float on a numeric variable. The\
+    \ analysis value of a BDS dataset is a number held in a numeric column, and the\
+    \ decimal digits of such a number are not in the data — a derived value (a mean,\
+    \ a ratio, a change from baseline) is held at full precision and written with\
+    \ as many digits as the writer chooses; counted as text it exceeds any declared\
+    \ Length although nothing about the value is wrong. A whole number has no such\
+    \ freedom, so an integer definition is measured on a numeric variable too, and\
+    \ a float definition on a character variable (AVALC), whose text is the data.\
+    \ A definition of another data type declares no Length to compare (the specification:\
+    \ Length is present only for text, integer and float) and is not tested, as is\
+    \ a definition without a Length. A record that meets the condition of no value-level\
+    \ definition is not tested; where several definitions match, the first by OrderNumber\
+    \ decides. Bound to every dataset of the run (Data_Structures: [ALL], the carrier's\
+    \ scope): the Define-XML sentence speaks of every variable definition, whatever\
+    \ the class of its dataset, so a dataset of class ADAM OTHER is tested like any\
+    \ other; a dataset the Define-XML does not describe (an SDTM dataset loaded beside\
+    \ the analysis datasets) has no such definition and is never reported. Reads the\
+    \ DEFINE provider only; SKIPS where no Define-XML is supplied (no define_available()\
+    \ arm, DA-D6, Q117)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1190"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1190"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1190"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1190"
+        Version: "1"
+      Version: "1.0"

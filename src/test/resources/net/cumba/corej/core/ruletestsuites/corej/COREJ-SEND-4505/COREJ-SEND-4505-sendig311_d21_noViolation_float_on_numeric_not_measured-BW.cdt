@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SEND-4505 expect=noViolation domain=BW
+#note "SENDIG 3.1.1 leg: Define-XML 2.1: the numeric BWSTRESN where BWTESTCD EQ BW is declared float, Length 4. Row 2 holds 249.4758035, a weight of 0.55 lb converted to grams at full precision: a float definition on a numeric variable is not measured: the decimal digits of a number held in a numeric column are how it is written, not data -> silent. Before fix pass FIX-W1-ADAM (review RV-W1-ADAM M-a2) the rule counted 10 digits against Length 4 and reported row 2, as the agency carrier does. Row 1 (250) would fit; row 3 (TERMBW) meets no value-level condition; pin derived from the Check and the fixture before any run (lane L-DEF-ADAM 2026-11-19, meta PLAN-corej-define-xml-authority W1, fix pass FIX-W1-ADAM)"
+#library-ref standard=sendig version=3-1-1
+#define-xml da-4505-d21-float-numeric.xml
+#expectViolationCount 0
+dataset BW
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col BWSEQ    type=Num
+col BWTESTCD type=Char
+col BWTEST   type=Char
+col BWORRES  type=Char
+col BWORRESU type=Char
+col BWSTRESN type=Num
+---
+S1 | BW | S1-001 | 1 | BW | Body Weight | 250 | g | 250
+S1 | BW | S1-001 | 2 | BW | Body Weight | 0.55 | lb | 249.4758035
+S1 | BW | S1-001 | 3 | TERMBW | Terminal Body Weight | 260 | g | 260
+---

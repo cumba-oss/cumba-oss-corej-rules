@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-ADAM-1196 expect=violation domain=ADLB
+#note "ADaMIG 1.3 leg: Define-XML 2.0: the PARAMCD codelist declares ALT = Alanine Aminotransferase (U/L) and UPROT = Urine Protein. Row 2 pairs UPROT with PARAM Urine protein, which differs from the declared decode in case -> 1 finding on PARAMCD. Row 1 holds the declared decode; row 3 (XYZ) is not a term of the codelist, which COREJ-ADAM-1185 reports, not this rule; row 4 has no PARAM and is not judged; pin derived from the Check and the fixture before any run (lane L-DEF-ADAM 2026-11-19, meta PLAN-corej-define-xml-authority W1 U3); the pin names the variable the finding is on (fix pass FIX-R, review RV-R2 M1: the row alone did not tell it from the where-clause variable)"
+#library-ref standard=adamig version=1-3
+#define-xml da-1196-adamig13-d20-fire.xml
+#expectViolationCount 1
+#expectViolationAt row=2 PARAMCD=UPROT PARAM="Urine protein" variable_name=PARAMCD
+dataset ADLB
+col STUDYID  type=Char
+col USUBJID  type=Char
+col PARAMCD  type=Char
+col PARAM    type=Char
+col AVAL     type=Num
+---
+S1 | S1-001 | ALT | Alanine Aminotransferase (U/L) | 31
+S1 | S1-001 | UPROT | Urine protein | 
+S1 | S1-001 | XYZ | Unknown Parameter | 1
+S1 | S1-002 | ALT |  | 28
+---

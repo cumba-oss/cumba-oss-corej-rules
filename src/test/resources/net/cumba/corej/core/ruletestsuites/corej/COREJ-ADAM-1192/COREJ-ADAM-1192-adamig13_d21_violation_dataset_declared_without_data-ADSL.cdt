@@ -1,0 +1,13 @@
+#!RuleTest
+#test COREJ-ADAM-1192 expect=violation domain=ADSL
+#note "ADaMIG 1.3 leg: Define-XML 2.1: the Define-XML describes ADSL and an ADAE dataset marked def:HasNoData=Yes (a planned dataset without data, no file), and the study submits ADSL only -> 1 finding that names ADAE: the rule cannot tell such a definition apart (engine gap EG-2), and the ADaM model admits no dataset description without a dataset. A decision for the unit review (FOUND-WRONG A): the Define-XML 2.1 specification itself allows the definition; pin derived from the Check and the fixture before any run (lane L-DEF-ADAM 2026-11-19, meta PLAN-corej-define-xml-authority W1 U3)"
+#library-ref standard=adamig version=1-3
+#define-xml da-1192-d21-hasnodata.xml
+#expectViolationCount 1
+#expectViolationAt "$missing_datasets"="[ADAE]"
+dataset ADSL
+col STUDYID  type=Char
+col USUBJID  type=Char
+---
+S1 | S1-001
+---

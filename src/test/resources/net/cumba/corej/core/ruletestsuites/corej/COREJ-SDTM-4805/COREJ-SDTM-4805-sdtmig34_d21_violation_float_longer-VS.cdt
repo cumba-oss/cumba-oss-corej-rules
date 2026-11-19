@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-4805 expect=violation domain=VS
+#note "SDTMIG 3.4 leg: Define-XML 2.1: VSORRES where VSTESTCD EQ TEMP is declared float, Length 3. Row 2 carries 36.65: whole-number width 2 plus 2 decimal digits = 4 > 3 -> 1 finding. Row 1 (36.6) measures 3; row 3 (SYSBP) meets no value-level condition; pin derived from the Check and the fixture before any run (lane L-DEF-SDTM 2026-11-19, meta PLAN-corej-define-xml-authority W1 U3); the pin names the variable the finding is on (fix pass FIX-R, review RV-R2 M1: the row alone did not tell it from the where-clause variable)"
+#library-ref standard=sdtmig version=3-4
+#define-xml da-4805-d21-float-fire.xml
+#expectViolationCount 1
+#expectViolationAt row=2 VSTESTCD=TEMP variable_name=VSORRES variable_value=36.65
+dataset VS
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col VSSEQ    type=Num
+col VSTESTCD type=Char
+col VSTEST   type=Char
+col VSORRES  type=Char
+col VSORRESU type=Char
+---
+S1 | VS | S1-001 | 1 | TEMP | Temperature | 36.6 | C
+S1 | VS | S1-001 | 2 | TEMP | Temperature | 36.65 | C
+S1 | VS | S1-001 | 3 | SYSBP | Systolic Blood Pressure | 120.25 | mmHg
+---

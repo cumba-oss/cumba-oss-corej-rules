@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SEND-4504 expect=violation domain=VS
+#note "SENDIG 3.0 leg: Define-XML 2.1: VSORRES where VSTESTCD EQ HR is declared DataType integer. Row 2 (HR) carries 350.5 -> 1 finding. Rows 1 and 4 (350, -3) are whole numbers; row 3 (TEMP 37.2) meets no value-level condition; pin derived from the Check and the fixture before any run (lane L-DEF-SEND 2026-11-19, meta PLAN-corej-define-xml-authority W1 U3); the pin names the variable the finding is on (fix pass FIX-R, review RV-R2 M1: the row alone did not tell it from the where-clause variable)"
+#library-ref standard=sendig version=3-0
+#define-xml da-4504-sendig30-d21-fire.xml
+#expectViolationCount 1
+#expectViolationAt row=2 VSTESTCD=HR variable_name=VSORRES variable_value=350.5
+dataset VS
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col VSSEQ    type=Num
+col VSTESTCD type=Char
+col VSTEST   type=Char
+col VSORRES  type=Char
+col VSORRESU type=Char
+---
+S1 | VS | S1-001 | 1 | HR | Heart Rate | 350 | beats/min
+S1 | VS | S1-001 | 2 | HR | Heart Rate | 350.5 | beats/min
+S1 | VS | S1-001 | 3 | TEMP | Temperature | 37.2 | C
+S1 | VS | S1-002 | 1 | HR | Heart Rate | -3 | beats/min
+---

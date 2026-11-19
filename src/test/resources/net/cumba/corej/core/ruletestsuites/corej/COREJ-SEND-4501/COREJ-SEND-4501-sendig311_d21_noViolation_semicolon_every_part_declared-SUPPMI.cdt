@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SEND-4501 expect=noViolation domain=SUPPMI
+#note "SENDIG 3.1.1 leg: Define-XML 2.1: the twin of the scenario violation_semicolon_no_part_declared: the same fixture (QVAL where QNAM EQ MIRESMOD bound to ENDOMETRIAL, CYSTIC) and the same data but for row 2, which carries CYSTIC;ENDOMETRIAL — every part a declared coded value -> silent (review RV-R2 L6); pin derived from the Check and the fixture before any run (lane FIX-R 2026-11-19, meta PLAN-corej-define-xml-authority round close, review RV-R2)"
+#library-ref standard=sendig version=3-1-1
+#define-xml da-4501-sendig311-d21-semicolon-fire.xml
+#expectViolationCount 0
+dataset SUPPMI
+col STUDYID  type=Char
+col RDOMAIN  type=Char
+col USUBJID  type=Char
+col IDVAR    type=Char
+col IDVARVAL type=Char
+col QNAM     type=Char
+col QLABEL   type=Char
+col QVAL     type=Char
+---
+S1 | MI | S1-001 | MISEQ | 1 | MIRESMOD | Result Modifiers | ENDOMETRIAL;CYSTIC
+S1 | MI | S1-001 | MISEQ | 2 | MIRESMOD | Result Modifiers | CYSTIC;ENDOMETRIAL
+---

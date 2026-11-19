@@ -1,0 +1,24 @@
+#!RuleTest
+#test COREJ-SEND-4500 expect=violation domain=MI
+#note "SENDIG 3.1 leg: Define-XML 2.0: MIDIR is bound to the codelist VENTRAL, SURFACE. Row 2 carries LATERAL -> 1 finding. Rows 1 and 4 carry declared terms; row 3 has no MIDIR; the other variables have no codelist and are not tested; pin derived from the Check and the fixture before any run (lane L-DEF-SEND 2026-11-19, meta PLAN-corej-define-xml-authority W1 U3)"
+#library-ref standard=sendig version=3-1
+#define-xml da-4500-sendig31-d20-fire.xml
+#expectViolationCount 1
+#expectViolationAt row=2 variable_name=MIDIR variable_value=LATERAL
+dataset MI
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col MISEQ    type=Num
+col MITESTCD type=Char
+col MITEST   type=Char
+col MIORRES  type=Char
+col MISTRESC type=Char
+col MISPEC   type=Char
+col MIDIR    type=Char
+---
+S1 | MI | S1-001 | 1 | MIEXAM | Microscopic Examination | Hypertrophy | HYPERTROPHY | LIVER | VENTRAL
+S1 | MI | S1-001 | 2 | MIEXAM | Microscopic Examination | Necrosis | NECROSIS | LIVER | LATERAL
+S1 | MI | S1-001 | 3 | MIEXAM | Microscopic Examination | Unremarkable | UNREMARKABLE | KIDNEY | 
+S1 | MI | S1-002 | 1 | MIEXAM | Microscopic Examination | Hypertrophy | HYPERTROPHY | LIVER | SURFACE
+---

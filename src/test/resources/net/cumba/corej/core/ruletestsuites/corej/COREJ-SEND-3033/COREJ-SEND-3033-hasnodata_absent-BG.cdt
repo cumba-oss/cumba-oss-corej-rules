@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SEND-3033 expect=violation domain=BG
+#note "SENDIG 3.1.1, Define-XML 2.1: the Define-XML describes BGSTRESC with def:HasNoData=Yes and BG has no BGSTRESC column -> 1 finding, naming BGSTRESC: the SENDIG keeps the column of an Expected variable without data in the dataset (section 4.1.3) and takes a Permissible variable that is left out of the dataset out of the data definition file as well (section 2.3), so described and absent is a finding either way (review RV-R2 L4, the reading of COREJ-SDTM-4806); pin derived from the Check and the fixture before any run (lane FIX-R 2026-11-19, meta PLAN-corej-define-xml-authority round close, review RV-R2)"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt "$missing_define_variables"="[BGSTRESC]"
+#define-xml da-3033-d21-hasnodata.xml
+dataset BG
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col BGSEQ    type=Num
+col BGTESTCD type=Char
+col BGTEST   type=Char
+col BGORRES  type=Char
+col BGORRESU type=Char
+col BGDTC    type=Char
+---
+S1 | BG | S1-1 | 1 | BWGAIN | Body Weight Gain | 20 | g | 2020-01-08
+S1 | BG | S1-2 | 1 | BWGAIN | Body Weight Gain | 22 | g | 2020-01-08
+---

@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-4805 expect=noViolation domain=VS
+#note "SDTMIG 3.4 leg: Define-XML 2.1: the numeric VSSTRESN where VSTESTCD EQ TEMP is declared float, Length 4. Row 2 holds 37.77777777777778, a temperature of 100 F converted to Celsius at full precision: a float definition on a numeric variable is not measured: the decimal digits of a number held in a numeric column are how it is written, not data -> silent. Before fix pass FIX-W1-ADAM (review RV-W1-ADAM M-a2) the rule counted 16 digits against Length 4 and reported row 2, as the agency carrier does. Row 1 (37) would fit; row 3 (PULSE) meets no value-level condition; pin derived from the Check and the fixture before any run (lane L-DEF-ADAM 2026-11-19, meta PLAN-corej-define-xml-authority W1, fix pass FIX-W1-ADAM)"
+#library-ref standard=sdtmig version=3-4
+#define-xml da-4805-d21-float-numeric.xml
+#expectViolationCount 0
+dataset VS
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col VSSEQ    type=Num
+col VSTESTCD type=Char
+col VSTEST   type=Char
+col VSORRES  type=Char
+col VSORRESU type=Char
+col VSSTRESN type=Num
+---
+S1 | VS | S1-001 | 1 | TEMP | Temperature | 98.6 | F | 37
+S1 | VS | S1-001 | 2 | TEMP | Temperature | 100 | F | 37.77777777777778
+S1 | VS | S1-001 | 3 | PULSE | Pulse Rate | 72 | beats/min | 72
+---

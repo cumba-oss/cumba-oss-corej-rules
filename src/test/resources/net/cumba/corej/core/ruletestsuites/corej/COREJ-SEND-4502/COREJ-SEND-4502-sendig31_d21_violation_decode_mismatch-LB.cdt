@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SEND-4502 expect=violation domain=LB
+#note "SENDIG 3.1 leg: Define-XML 2.1: LBTESTCD where LBCAT EQ HEMATOLOGY is bound to a value-level codelist RBC = Erythrocytes, WBC = Leukocytes. Row 2 pairs WBC with LBTEST Leucocytes -> 1 finding on LBTESTCD. Row 1 pairs correctly; row 3 (LBCAT URINALYSIS) meets no value-level condition; row 4 (XYZZ) is not a term of the codelist, which COREJ-SEND-4501 reports, not this rule; pin derived from the Check and the fixture before any run (lane L-DEF-SEND 2026-11-19, meta PLAN-corej-define-xml-authority W1 U3); the pin names the variable the finding is on (fix pass FIX-R, review RV-R2 M1: the row alone did not tell it from the where-clause variable)"
+#library-ref standard=sendig version=3-1
+#define-xml da-4502-sendig31-d21-fire.xml
+#expectViolationCount 1
+#expectViolationAt row=2 variable_name=LBTESTCD variable_value=WBC
+dataset LB
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col LBSEQ    type=Num
+col LBCAT    type=Char
+col LBTESTCD type=Char
+col LBTEST   type=Char
+---
+S1 | LB | S1-001 | 1 | HEMATOLOGY | RBC | Erythrocytes
+S1 | LB | S1-001 | 2 | HEMATOLOGY | WBC | Leucocytes
+S1 | LB | S1-001 | 3 | URINALYSIS | WBC | Leucocytes
+S1 | LB | S1-001 | 4 | HEMATOLOGY | XYZZ | Unknown Test
+---

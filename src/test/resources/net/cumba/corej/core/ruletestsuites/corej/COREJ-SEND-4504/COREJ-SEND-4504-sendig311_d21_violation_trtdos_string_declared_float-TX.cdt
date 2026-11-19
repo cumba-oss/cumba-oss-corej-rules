@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SEND-4504 expect=violation domain=TX
+#note "SENDIG 3.1.1 leg: Define-XML 2.1: TXVAL where TXPARMCD EQ TRTDOS is declared DataType float. Row 2 carries 100;150;7, the semicolon-delimited string the SENDIG lets a sponsor write for dose levels that vary within a set: it is not a number, and the declared data type does not describe it -> 1 finding (the remedy is the data type text). Row 1 (0) is a number; row 3 (TRTDOSU) meets no value-level condition; pin derived from the Check and the fixture before any run (lane L-DEF-SEND 2026-11-19, meta PLAN-corej-define-xml-authority W1 U3); the pin names the variable the finding is on (fix pass FIX-R, review RV-R2 M1: the row alone did not tell it from the where-clause variable)"
+#library-ref standard=sendig version=3-1-1
+#define-xml da-4504-d21-trtdos-fire.xml
+#expectViolationCount 1
+#expectViolationAt row=2 TXPARMCD=TRTDOS variable_name=TXVAL variable_value=100;150;7
+dataset TX
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col SETCD    type=Char
+col SET      type=Char
+col TXSEQ    type=Num
+col TXPARMCD type=Char
+col TXPARM   type=Char
+col TXVAL    type=Char
+---
+S1 | TX | 1 | Control | 1 | TRTDOS | Dose Level | 0
+S1 | TX | 2 | Escalating dose | 1 | TRTDOS | Dose Level | 100;150;7
+S1 | TX | 2 | Escalating dose | 2 | TRTDOSU | Dose Units | mg/kg
+---

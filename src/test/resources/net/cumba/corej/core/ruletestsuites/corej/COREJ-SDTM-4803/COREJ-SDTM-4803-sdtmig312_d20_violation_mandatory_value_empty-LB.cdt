@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-4803 expect=violation domain=LB
+#note "SDTMIG 3.1.2 leg: Define-XML 2.0: the value-level ItemRef of LBORRES where LBTESTCD EQ GLUC is Mandatory=Yes. Row 2 (GLUC) has no LBORRES -> 1 finding. Row 3 (ALB, also empty) meets no value-level condition and is not tested; rows 1 and 4 are populated; pin derived from the Check and the fixture before any run (lane L-DEF-SDTM 2026-11-19, meta PLAN-corej-define-xml-authority W1 U3); the pin names the variable the finding is on (fix pass FIX-R, review RV-R2 M1: the row alone did not tell it from the where-clause variable)"
+#library-ref standard=sdtmig version=3-1-2
+#define-xml da-4803-sdtmig312-d20-fire.xml
+#expectViolationCount 1
+#expectViolationAt row=2 LBTESTCD=GLUC variable_name=LBORRES
+dataset LB
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col LBSEQ    type=Num
+col LBTESTCD type=Char
+col LBTEST   type=Char
+col LBORRES  type=Char
+---
+S1 | LB | S1-001 | 1 | GLUC | Glucose | 5.5
+S1 | LB | S1-001 | 2 | GLUC | Glucose | 
+S1 | LB | S1-001 | 3 | ALB | Albumin | 
+S1 | LB | S1-002 | 1 | GLUC | Glucose | 6.1
+---

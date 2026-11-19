@@ -20,7 +20,7 @@ Bindings:
   expression: "define_variable_names()"
 - name: "$define_variables_upper"
   expression: "upper($define_variables)"
-- name: "$define_variables_absent_upper"
+- name: "$missing_define_variables"
   expression: "minus($define_variables_upper, subtract=$dataset_variables_upper)"
 Check:
   expression: >-
@@ -29,7 +29,8 @@ Outcome:
   Message: "The Define-XML describes a variable this dataset does not contain; the\
     \ metadata definitions describe the variables used in the dataset."
   Output_Variables:
-  - "!$define_variables_absent_upper"
+  - "!$dataset_variables_upper"
+  - "!$define_variables_upper"
 Source:
   Domain: "ALL"
   Variable: "the Define-XML variables of the dataset"

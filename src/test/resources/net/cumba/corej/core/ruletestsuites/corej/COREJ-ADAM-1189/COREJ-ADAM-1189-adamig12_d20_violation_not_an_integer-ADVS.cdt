@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-ADAM-1189 expect=violation domain=ADVS
+#note "ADaMIG 1.2 leg: Define-XML 2.0: the numeric AVAL where PARAMCD EQ PULSE is declared DataType integer. Row 2 (PULSE) carries 72.5 -> 1 finding. Rows 1 and 4 (72, 68) are whole numbers; row 3 (TEMP 36.6) meets no value-level condition; pin derived from the Check and the fixture before any run (lane L-DEF-ADAM 2026-11-19, meta PLAN-corej-define-xml-authority W1 U3); the pin names the variable the finding is on (fix pass FIX-R, review RV-R2 M1: the row alone did not tell it from the where-clause variable)"
+#library-ref standard=adamig version=1-2
+#define-xml da-1189-adamig12-d20-fire.xml
+#expectViolationCount 1
+#expectViolationAt row=2 PARAMCD=PULSE variable_name=AVAL variable_value=72.5
+dataset ADVS
+col STUDYID  type=Char
+col USUBJID  type=Char
+col PARAMCD  type=Char
+col PARAM    type=Char
+col AVAL     type=Num
+col AVALC    type=Char
+---
+S1 | S1-001 | PULSE | Pulse Rate (beats/min) | 72 | 
+S1 | S1-001 | PULSE | Pulse Rate (beats/min) | 72.5 | 
+S1 | S1-001 | TEMP | Temperature (C) | 36.6 | 
+S1 | S1-002 | PULSE | Pulse Rate (beats/min) | 68 | 
+---

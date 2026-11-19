@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-ADAM-1187 expect=noViolation domain=ADVS
+#note "ADaMIG 1.1 leg: Define-XML 2.0: the same data; the twin fixture declares the Decode of 2 as Decrease -> silent (the one attribute changed is that Decode); pin derived from the Check and the fixture before any run (lane L-DEF-ADAM 2026-11-19, meta PLAN-corej-define-xml-authority W1 U3)"
+#library-ref standard=adamig version=1-1
+#define-xml da-1187-adamig11-d20-silent.xml
+#expectViolationCount 0
+dataset ADVS
+col STUDYID  type=Char
+col USUBJID  type=Char
+col PARAMCD  type=Char
+col PARAM    type=Char
+col AVAL     type=Num
+col CHG      type=Num
+col CHGCAT1  type=Char
+col CHGCAT1N type=Num
+---
+S1 | S1-001 | WEIGHT | Weight (kg) | 71.5 | -0.5 | Stable | 1
+S1 | S1-001 | WEIGHT | Weight (kg) | 66 | -6 | Decrease | 2
+S1 | S1-001 | HEIGHT | Height (cm) | 170 | 0 | Decrease | 2
+S1 | S1-002 | WEIGHT | Weight (kg) | 80.2 | 0.1 | Unknown | 9
+---

@@ -2,14 +2,17 @@ package net.cumba.corej.core;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -20,11 +23,13 @@ import java.util.TreeSet;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import net.cumba.corej.core.RuleVersionRegister.Baseline;
 import net.cumba.corej.core.RuleVersionRegister.Corpus;
 import net.cumba.corej.core.RuleVersionRegister.Entry;
 import net.cumba.corej.core.RuleVersionRegister.Kind;
 import net.cumba.corej.core.RuleVersionRegister.Violation;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -38,12 +43,16 @@ import org.junit.jupiter.params.provider.MethodSource;
  * {@link RuleVersionRegister}.
  *
  * <p>
- * The red cases, each a self-test below on a fixture and, against the real corpus, a planted
- * control of the lane that built it: a changed rule at an unchanged version; a raised version the
- * register does not record; a raised version whose logic did not change (EG-D7,
- * {@code PLAN-corej-engine-coverage-gaps}); a lowered version; a rule missing from the register; a
- * register row whose rule is gone. An editorial edit (Description, Status, References, Source)
- * stays green.
+ * Two halves (owner 2026-11-19: <i>"only tags on the rule corpus count as releases"</i>). The raise
+ * is owed relative to the <b>last release</b> — the newest release tag merged into HEAD whose tree
+ * carries the register ({@link RuleVersionRegister#lastRelease}): red for a rule changed since that
+ * tag at the version the tag released, a version below the released one, and a raise whose logic
+ * equals the released logic (EG-D7, {@code PLAN-corej-engine-coverage-gaps}); a rule new or already
+ * raised since the tag may change again at its version. No tag carrying the register ⇒ no raise is
+ * owed. Independently the committed register mirrors the corpus: a missing, gone or stale row is
+ * red until {@code scripts/regen-rule-versions.sh} re-seats it in place. An editorial edit
+ * (Description, Status, References, Source) stays green. A shallow or non-git checkout fails rather
+ * than read as "no release".
  */
 class RuleVersionRegisterTest
 {
@@ -236,6 +245,19 @@ class RuleVersionRegisterTest
         return m;
     }
 
+    private static final String H3 = "c".repeat(64);
+
+    private static final String TAG = "v0.8.0";
+
+    /** A release baseline: the register as the release tag {@link #TAG} carries it. */
+    private static Baseline released(Entry... aEntries)
+    {
+        return new Baseline(TAG, rows(aEntries), TAG + " (test)");
+    }
+
+    private static final Baseline NO_RELEASE = Baseline.none("no release tag (test)");
+
+    // ---- the committed register mirrors the corpus (re-seated in place) -------------------
 
     @Test
     void anUnchangedRulePasses()
@@ -245,50 +267,27 @@ class RuleVersionRegisterTest
     }
 
 
-    @Test
-    void aChangedRuleAtTheSameVersionIsRedAndNamesTheRule()
-    {
-        List<Violation> v = RuleVersionRegister.compare(rows(new Entry("R-1", "2", H2)),
-                rows(new Entry("R-1", "2", H1)));
-        assertEquals(1, v.size());
-        assertEquals(Kind.CHANGED_WITHOUT_BUMP, v.get(0).kind());
-        assertTrue(v.get(0).message().startsWith("R-1: "), v.get(0).message());
-        assertTrue(v.get(0).message().contains("raise Core.Version to \"3\""), v.get(0).message());
-    }
-
-
-    @Test
-    void aRaisedVersionTheRegisterDoesNotRecordIsRed()
-    {
-        // a raise with a logic change: the register is re-seated with it
-        List<Violation> v = RuleVersionRegister.compare(rows(new Entry("R-1", "2", H2)),
-                rows(new Entry("R-1", "1", H1)));
-        assertEquals(List.of(Kind.BUMP_NOT_REGISTERED), kinds(v));
-        assertTrue(v.get(0).message().contains(RuleVersionRegister.REGEN), v.get(0).message());
-    }
-
-
     /**
-     * EG-D7: a raised {@code Core.Version} whose logic hash equals the register row's is its own
-     * kind, not {@link Kind#BUMP_NOT_REGISTERED} — the data browser would flag a rule that did not
-     * change as <i>RULE CHANGED</i>. The message names the rule and the version to restore.
+     * The committed register is the corpus as it stands: any row whose version or hash differs from
+     * the rule is stale and is re-seated, whatever the release says — never a refusal on its own.
      */
     @Test
-    void aRaisedVersionAtAnEqualShaIsRaisedWithoutChange()
+    void aRowThatDiffersFromItsRuleIsStaleAndNamesTheScript()
     {
-        List<Violation> v = RuleVersionRegister.compare(rows(new Entry("R-1", "2", H1)),
-                rows(new Entry("R-1", "1", H1)));
-        assertEquals(List.of(Kind.RAISED_WITHOUT_CHANGE), kinds(v));
-        assertTrue(v.get(0).message().startsWith("R-1: "), v.get(0).message());
-        assertTrue(v.get(0).message().contains("restore \"1\""), v.get(0).message());
-    }
-
-
-    @Test
-    void aLoweredVersionIsRed()
-    {
-        assertEquals(List.of(Kind.LOWERED), kinds(RuleVersionRegister
-                .compare(rows(new Entry("R-1", "1", H1)), rows(new Entry("R-1", "2", H1)))));
+        for (Entry now : List.of(new Entry("R-1", "1", H2), new Entry("R-1", "2", H1),
+                new Entry("R-1", "2", H2), new Entry("R-1", "1", H1)))
+        {
+            List<Violation> v = RuleVersionRegister.compare(rows(now),
+                    rows(new Entry("R-1", "2", H1)));
+            if (now.equals(new Entry("R-1", "2", H1)))
+            {
+                assertEquals(List.of(), v);
+                continue;
+            }
+            assertEquals(List.of(Kind.STALE), kinds(v), now::toString);
+            assertTrue(v.get(0).message().startsWith("R-1: "), v.get(0).message());
+            assertTrue(v.get(0).message().contains(RuleVersionRegister.REGEN), v.get(0).message());
+        }
     }
 
 
@@ -310,55 +309,282 @@ class RuleVersionRegisterTest
                         rows(new Entry("R-1", "1", H1), new Entry("R-2", "1", H2)))));
     }
 
+    // ---- the raise is owed relative to the LAST RELEASE TAG (owner 2026-11-19) -------------
+
+
+    @Test
+    void aRuleUnchangedSinceTheReleasePasses()
+    {
+        assertEquals(List.of(), RuleVersionRegister.compareToRelease(
+                rows(new Entry("R-1", "2", H1)), released(new Entry("R-1", "2", H1))));
+    }
+
+
+    /** Changed since the tag at the version the tag released: red, naming rule, tag and remedy. */
+    @Test
+    void aRuleChangedSinceTheReleaseAtTheReleasedVersionIsRed()
+    {
+        List<Violation> v = RuleVersionRegister.compareToRelease(rows(new Entry("R-1", "2", H2)),
+                released(new Entry("R-1", "2", H1)));
+        assertEquals(List.of(Kind.CHANGED_WITHOUT_BUMP), kinds(v));
+        String m = v.get(0).message();
+        assertTrue(m.startsWith("R-1: "), m);
+        assertTrue(m.contains("since " + TAG), m);
+        assertTrue(m.contains("raise Core.Version to \"3\""), m);
+    }
+
+
+    /**
+     * A rule already raised above its released version may change again at that version (the owner:
+     * the data browser's in-repo version is not a release); so may a rule new since the tag.
+     */
+    @Test
+    void aRuleRaisedOrNewSinceTheReleaseMayChangeAgainAtItsVersion()
+    {
+        Baseline release = released(new Entry("R-1", "1", H1));
+        assertEquals(List.of(), RuleVersionRegister.compareToRelease(
+                rows(new Entry("R-1", "2", H2), new Entry("R-2", "1", H3)), release));
+        assertEquals(List.of(), RuleVersionRegister.compareToRelease(
+                rows(new Entry("R-1", "2", H3), new Entry("R-2", "1", H1)), release));
+    }
+
+
+    /** EG-D7 relative to the tag: a raise whose logic equals the released logic is refused. */
+    @Test
+    void aRaiseWhoseLogicEqualsTheReleasedLogicIsRaisedWithoutChange()
+    {
+        List<Violation> v = RuleVersionRegister.compareToRelease(rows(new Entry("R-1", "3", H1)),
+                released(new Entry("R-1", "2", H1)));
+        assertEquals(List.of(Kind.RAISED_WITHOUT_CHANGE), kinds(v));
+        String m = v.get(0).message();
+        assertTrue(m.startsWith("R-1: "), m);
+        assertTrue(m.contains(TAG), m);
+        assertTrue(m.contains("restore \"2\""), m);
+    }
+
+
+    @Test
+    void aVersionBelowTheReleasedOneIsLoweredAndBetweenUnreleasedOnesIsNot()
+    {
+        List<Violation> v = RuleVersionRegister.compareToRelease(rows(new Entry("R-1", "1", H2)),
+                released(new Entry("R-1", "2", H1)));
+        assertEquals(List.of(Kind.LOWERED), kinds(v));
+        assertTrue(v.get(0).message().contains(TAG), v.get(0).message());
+        // 1 released, 3 in an unreleased commit, now 2 with new logic: no release was lowered
+        assertEquals(List.of(), RuleVersionRegister.compareToRelease(
+                rows(new Entry("R-1", "2", H3)), released(new Entry("R-1", "1", H1))));
+    }
+
+
+    @Test
+    void aRuleGoneSinceTheReleaseIsNoReleaseViolation()
+    {
+        assertEquals(List.of(),
+                RuleVersionRegister.compareToRelease(rows(new Entry("R-1", "1", H1)),
+                        released(new Entry("R-1", "1", H1), new Entry("R-2", "1", H2))));
+    }
+
 
     @Test
     void versionsCompareAsNumbersNotText()
     {
         // "10" > "9" numerically; as text it would read as lowered
-        assertEquals(List.of(Kind.BUMP_NOT_REGISTERED), kinds(RuleVersionRegister
-                .compare(rows(new Entry("R-1", "10", H2)), rows(new Entry("R-1", "9", H1)))));
+        assertEquals(List.of(), RuleVersionRegister.compareToRelease(
+                rows(new Entry("R-1", "10", H2)), released(new Entry("R-1", "9", H1))));
+        assertEquals(List.of(Kind.LOWERED),
+                kinds(RuleVersionRegister.compareToRelease(rows(new Entry("R-1", "9", H2)),
+                        released(new Entry("R-1", "10", H1)))));
+    }
+
+
+    /** No tag carries the register: nothing is released, so no raise is owed for anything. */
+    @Test
+    void withoutAReleaseNoRaiseIsOwed()
+    {
+        assertEquals(List.of(), RuleVersionRegister.compareToRelease(
+                rows(new Entry("R-1", "1", H2), new Entry("R-2", "5", H1)), NO_RELEASE));
     }
 
 
     /**
-     * ⛔ The writer adopts a raise, a new rule and a deletion — and refuses an un-bumped change, a
-     * lowered version and a raise with no logic change (EG-D7).
+     * ⛔ The writer re-seats in place what the release allows — and refuses, naming the tag, a rule
+     * changed since the release at its released version, a version below the released one, and a
+     * raise whose logic equals the released logic (EG-D7). The committed register is not an input:
+     * an earlier unreleased raise is the version the rule carries now.
      */
     @Test
-    void theWriterCannotLaunderAnUnbumpedChange()
+    void theWriterCannotLaunderAChangeSinceTheRelease()
     {
-        SortedMap<String, Entry> register = rows(new Entry("R-1", "1", H1),
-                new Entry("R-2", "1", H1), new Entry("R-3", "1", H1));
+        Baseline release = released(new Entry("R-1", "1", H1), new Entry("R-2", "1", H1),
+                new Entry("R-3", "1", H1));
         Corpus adoptable = new Corpus(rows(new Entry("R-1", "2", H2), new Entry("R-2", "1", H1),
                 new Entry("R-4", "1", H2)), List.of());
-        assertEquals(adoptable.entries(), RuleVersionRegister.reseat(adoptable, register));
+        assertEquals(adoptable.entries(), RuleVersionRegister.reseat(adoptable, release));
+        // R-1 changes again at its raised version, R-4 (new since the tag) changes again
+        Corpus again = new Corpus(rows(new Entry("R-1", "2", H3), new Entry("R-2", "1", H1),
+                new Entry("R-4", "1", H3)), List.of());
+        assertEquals(again.entries(), RuleVersionRegister.reseat(again, release));
 
         Corpus unbumped = new Corpus(rows(new Entry("R-1", "1", H2), new Entry("R-2", "1", H1),
                 new Entry("R-3", "1", H1)), List.of());
         IllegalStateException e = assertThrows(IllegalStateException.class,
-                () -> RuleVersionRegister.reseat(unbumped, register));
-        assertTrue(e.getMessage().contains("R-1: the rule's logic changed"), e.getMessage());
+                () -> RuleVersionRegister.reseat(unbumped, release));
+        assertTrue(e.getMessage().contains("R-1: the rule's logic changed since " + TAG),
+                e.getMessage());
 
-        Corpus lowered = new Corpus(rows(new Entry("R-1", "1", H1), new Entry("R-2", "1", H1),
-                new Entry("R-3", "1", H1)), List.of());
+        Corpus lowered = new Corpus(rows(new Entry("R-1", "1", H2)), List.of());
         assertThrows(IllegalStateException.class,
-                () -> RuleVersionRegister.reseat(lowered, rows(new Entry("R-1", "2", H1),
-                        new Entry("R-2", "1", H1), new Entry("R-3", "1", H1))));
+                () -> RuleVersionRegister.reseat(lowered, released(new Entry("R-1", "2", H1))));
 
-        // EG-D7 negative control: a version raised on an unchanged rule is refused, named per rule
+        // EG-D7 negative control: a version raised on a rule unchanged since the tag, per rule
         Corpus raisedUnchanged = new Corpus(rows(new Entry("R-1", "2", H1),
                 new Entry("R-2", "1", H1), new Entry("R-3", "2", H1)), List.of());
         IllegalStateException raised = assertThrows(IllegalStateException.class,
-                () -> RuleVersionRegister.reseat(raisedUnchanged, register));
+                () -> RuleVersionRegister.reseat(raisedUnchanged, release));
         assertTrue(raised.getMessage().contains("(2 rule(s))"), raised.getMessage());
         assertTrue(raised.getMessage().contains("R-1: Core.Version raised"), raised.getMessage());
         assertTrue(raised.getMessage().contains("R-3: Core.Version raised"), raised.getMessage());
-        assertEquals(List.of(Kind.RAISED_WITHOUT_CHANGE, Kind.RAISED_WITHOUT_CHANGE),
-                kinds(RuleVersionRegister.compare(raisedUnchanged.entries(), register)));
+
+        // no release: everything is re-seated in place, an "unbumped" change included
+        assertEquals(unbumped.entries(), RuleVersionRegister.reseat(unbumped, NO_RELEASE));
 
         Corpus unreadable = new Corpus(rows(new Entry("R-1", "1", H1)), List.of("R-9: broken"));
         assertThrows(IllegalStateException.class,
-                () -> RuleVersionRegister.reseat(unreadable, Map.of()));
+                () -> RuleVersionRegister.reseat(unreadable, NO_RELEASE));
+    }
+
+    // ---- finding the last release: a real git repository, offline -------------------------
+
+    @TempDir
+    Path tmp;
+
+    /** Runs git in a test repository, isolated from the user's and the system's git config. */
+    private static String git(Path aDir, String... aArgs) throws IOException, InterruptedException
+    {
+        List<String> cmd = new ArrayList<>(List.of("git", "-C", aDir.toString(), "-c",
+                "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false",
+                "-c", "tag.gpgsign=false", "-c", "init.defaultBranch=main"));
+        cmd.addAll(List.of(aArgs));
+        ProcessBuilder pb = new ProcessBuilder(cmd).redirectErrorStream(true);
+        pb.environment().putAll(isolatedGit(aDir));
+        Process p = pb.start();
+        String out = new String(p.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+        assertEquals(0, p.waitFor(), () -> String.join(" ", aArgs) + ": " + out);
+        return out;
+    }
+
+
+    /** The git environment of a test repository: no global/system config, no repo above it. */
+    private static Map<String, String> isolatedGit(Path aDir)
+    {
+        return Map.of("GIT_CONFIG_GLOBAL", "/dev/null", "GIT_CONFIG_NOSYSTEM", "1",
+                "GIT_CEILING_DIRECTORIES", aDir.toAbsolutePath().getParent().toString());
+    }
+
+
+    private static Baseline lastRelease(Path aModule)
+    {
+        return RuleVersionRegister.lastRelease(aModule, isolatedGit(aModule));
+    }
+
+
+    private static Path commitRegister(Path aRepo, Path aRelative, Entry... aEntries)
+        throws IOException, InterruptedException
+    {
+        Path file = aRepo.resolve(aRelative);
+        Files.createDirectories(file.getParent());
+        Files.writeString(file, RuleVersionRegister.render(rows(aEntries)), StandardCharsets.UTF_8);
+        git(aRepo, "add", "-A");
+        git(aRepo, "commit", "-q", "-m", "register");
+        return file;
+    }
+
+
+    /**
+     * The baseline is the newest RELEASE tag ({@code vN.N.N[.N]}, by version) merged into HEAD
+     * whose tree carries the register — read from the tag, never from the worktree; a tag without
+     * the register, a non-release tag and a tag off HEAD's history are passed over.
+     */
+    @Test
+    void theLastReleaseIsTheNewestReleaseTagThatCarriesTheRegister()
+        throws IOException, InterruptedException
+    {
+        Path repo = Files.createDirectories(tmp.resolve("corpus"));
+        git(repo, "init", "-q");
+        Files.createDirectories(repo.resolve("registers"));
+        Files.writeString(repo.resolve("README.md"), "corpus\n");
+        git(repo, "add", "-A");
+        git(repo, "commit", "-q", "-m", "first");
+        Baseline none = lastRelease(repo);
+        assertNull(none.tag(), "no tag at all");
+        assertEquals(Map.of(), none.rows());
+
+        git(repo, "tag", "v0.1.0");
+        Path register = Path.of("registers", RuleVersionRegister.FILE_NAME);
+        commitRegister(repo, register, new Entry("R-1", "1", H1));
+        Baseline beforeRegister = lastRelease(repo);
+        assertNull(beforeRegister.tag(), "v0.1.0 predates the register: " + beforeRegister);
+        assertTrue(beforeRegister.account().contains("v0.1.0"), beforeRegister.account());
+
+        git(repo, "tag", "-a", "-m", "release", "v0.10.0"); // annotated, R-1 at H1
+        commitRegister(repo, register, new Entry("R-1", "2", H2));
+        git(repo, "tag", "v0.9.0"); // created later, older version: R-1 at "2"
+        commitRegister(repo, register, new Entry("R-1", "3", H3));
+        git(repo, "tag", "nightly"); // not a release tag
+        git(repo, "checkout", "-q", "-b", "side");
+        commitRegister(repo, register, new Entry("R-1", "4", H1));
+        git(repo, "tag", "v1.0.0"); // not merged into main's HEAD
+        git(repo, "checkout", "-q", "main");
+        Files.writeString(repo.resolve(register), "garbage in the worktree\n");
+
+        Baseline release = lastRelease(repo);
+        assertEquals("v0.10.0", release.tag(), release.account());
+        assertEquals(rows(new Entry("R-1", "1", H1)), release.rows());
+        assertTrue(release.account().contains("v0.10.0"), release.account());
+    }
+
+
+    /** The twin keeps the register at its root; the tagged copy is read from the same place. */
+    @Test
+    void theTwinsRootRegisterIsReadFromTheTag() throws IOException, InterruptedException
+    {
+        Path repo = Files.createDirectories(tmp.resolve("twin"));
+        git(repo, "init", "-q");
+        commitRegister(repo, Path.of(RuleVersionRegister.FILE_NAME), new Entry("R-1", "2", H2));
+        git(repo, "tag", "v0.7.1");
+        assertEquals(rows(new Entry("R-1", "2", H2)), lastRelease(repo).rows());
+    }
+
+
+    /** A shallow clone cannot tell "no release" from "tags not fetched": it fails, loudly. */
+    @Test
+    void aShallowCloneFailsInsteadOfReadingAsNoRelease() throws IOException, InterruptedException
+    {
+        Path origin = Files.createDirectories(tmp.resolve("origin"));
+        git(origin, "init", "-q");
+        commitRegister(origin, Path.of("registers", RuleVersionRegister.FILE_NAME),
+                new Entry("R-1", "1", H1));
+        git(origin, "tag", "v0.1.0");
+        commitRegister(origin, Path.of("registers", RuleVersionRegister.FILE_NAME),
+                new Entry("R-1", "2", H2));
+        Path shallow = tmp.resolve("shallow");
+        git(tmp, "clone", "-q", "--depth", "1", "--no-tags", origin.toUri().toString(),
+                shallow.toString());
+        IllegalStateException e = assertThrows(IllegalStateException.class,
+                () -> lastRelease(shallow));
+        assertTrue(e.getMessage().contains("shallow"), e.getMessage());
+        assertTrue(e.getMessage().contains("fetch-depth: 0"), e.getMessage());
+    }
+
+
+    /** Outside a git checkout there is no way to know the release: fail, never "no release". */
+    @Test
+    void outsideAGitCheckoutItFails() throws IOException
+    {
+        Path plain = Files.createDirectories(tmp.resolve("plain"));
+        IllegalStateException e = assertThrows(IllegalStateException.class,
+                () -> lastRelease(plain));
+        assertTrue(e.getMessage().contains("not a git checkout"), e.getMessage());
     }
 
 
@@ -445,9 +671,18 @@ class RuleVersionRegisterTest
                 .read(RuleVersionRegister.registerPath(MODULE));
         assertTrue(register.size() >= MIN_RULES,
                 () -> "the register holds " + register.size() + " rows, floor " + MIN_RULES);
-        List<Violation> violations = RuleVersionRegister.compare(corpus.entries(), register);
-        assertTrue(violations.isEmpty(), () -> violations.size() + " rule(s) disagree with "
+        // the raise owed since the last release first: it is the actionable half
+        Baseline release = RuleVersionRegister.lastRelease(MODULE);
+        System.out.println("[rule-versions] release baseline: " + release.account());
+        List<Violation> sinceRelease = RuleVersionRegister.compareToRelease(corpus.entries(),
+                release);
+        assertTrue(sinceRelease.isEmpty(),
+                () -> sinceRelease.size() + " rule(s) changed against " + release.account()
+                        + ":\n  " + sinceRelease.stream().map(Violation::message)
+                                .collect(Collectors.joining("\n  ")));
+        List<Violation> stale = RuleVersionRegister.compare(corpus.entries(), register);
+        assertTrue(stale.isEmpty(), () -> stale.size() + " rule(s) disagree with "
                 + RuleVersionRegister.registerPath(MODULE) + ":\n  "
-                + violations.stream().map(Violation::message).collect(Collectors.joining("\n  ")));
+                + stale.stream().map(Violation::message).collect(Collectors.joining("\n  ")));
     }
 }

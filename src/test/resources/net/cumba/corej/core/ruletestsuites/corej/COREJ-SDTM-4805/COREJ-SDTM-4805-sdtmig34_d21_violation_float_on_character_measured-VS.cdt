@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-4805 expect=violation domain=VS
+#note "SDTMIG 3.4 leg: Define-XML 2.1: the twin of the scenario noViolation_float_on_numeric_not_measured: the same Define-XML and the same values, the one difference that VSSTRESN is a character column here (declared so only to flip the one attribute the rule reads, the data type of the column) -> a float definition on a character variable IS measured: row 2 holds 37.77777777777778, whole-number width 2 plus 14 decimal digits = 16 > 4 -> 1 finding on VSSTRESN. Row 1 (37) fits; row 3 meets no value-level condition. Proves that the silent scenario reaches the value-level definition of VSSTRESN and is silent for the data type of the column alone (review RV-R2 M3); pin derived from the Check and the fixture before any run (lane FIX-R 2026-11-19, meta PLAN-corej-define-xml-authority round close, review RV-R2)"
+#library-ref standard=sdtmig version=3-4
+#define-xml da-4805-d21-float-numeric.xml
+#expectViolationCount 1
+#expectViolationAt row=2 VSTESTCD=TEMP variable_name=VSSTRESN variable_value=37.77777777777778
+dataset VS
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col VSSEQ    type=Num
+col VSTESTCD type=Char
+col VSTEST   type=Char
+col VSORRES  type=Char
+col VSORRESU type=Char
+col VSSTRESN type=Char
+---
+S1 | VS | S1-001 | 1 | TEMP | Temperature | 98.6 | F | 37
+S1 | VS | S1-001 | 2 | TEMP | Temperature | 100 | F | 37.77777777777778
+S1 | VS | S1-001 | 3 | PULSE | Pulse Rate | 72 | beats/min | 72
+---

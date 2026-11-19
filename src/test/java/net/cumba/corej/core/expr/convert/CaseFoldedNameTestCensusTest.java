@@ -324,7 +324,10 @@ class CaseFoldedNameTestCensusTest
     // memberships of three of the unit's new rules; re-derived from the run.
     // 303 -> 304 (meta PLAN-corej-coverage-four-families lane AP-FIX, 2026-11-13): the folded
     // membership of the new COREJ-SDTM-5619; re-derived from the run.
-    private static final int EXPECTED_FOLDED_MEMBERSHIP_RULES = 304; // 64 -> 184, COREJ landing
+    // 304 -> 305 (meta PLAN-corej-define-xml-authority round close, 2026-11-19): the new
+    // COREJ-ADAM-1196's upper(varname()) == "PARAMCD" reporting leg, PMDA-CT2003-A's shape (D15);
+    // re-derived from the run.
+    private static final int EXPECTED_FOLDED_MEMBERSHIP_RULES = 305; // 64 -> 184, COREJ landing
                                                                      // 2026-10-25 (COREJ folds;
                                                                      // every literal in the fold's
                                                                      // case)
@@ -386,7 +389,9 @@ class CaseFoldedNameTestCensusTest
     // (folded literals 325 + 450 = 775); re-derived from the run.
     // 450 -> 451 (meta PLAN-corej-coverage-four-families lane AP-FIX, 2026-11-13): its one site
     // (folded literals 326 + 451 = 777); re-derived from the run.
-    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 451; // 160 -> 296, COREJ landing
+    // 451 -> 452 (meta PLAN-corej-define-xml-authority round close, 2026-11-19): COREJ-ADAM-1196's
+    // one site (folded literals 326 + 452 = 778); re-derived from the run.
+    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 452; // 160 -> 296, COREJ landing
                                                                      // 2026-10-25 (COREJ folds;
                                                                      // every literal in the fold's
                                                                      // case)

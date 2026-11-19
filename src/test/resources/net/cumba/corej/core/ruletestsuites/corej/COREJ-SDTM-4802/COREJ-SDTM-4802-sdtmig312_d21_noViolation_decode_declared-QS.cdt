@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-4802 expect=noViolation domain=QS
+#note "SDTMIG 3.1.2 leg: Define-XML 2.1: the same data; the twin fixture declares the Decode of GRIP as Grip Test -> silent (the one attribute changed is that Decode); pin derived from the Check and the fixture before any run (lane L-DEF-SDTM 2026-11-19, meta PLAN-corej-define-xml-authority W1 U3)"
+#library-ref standard=sdtmig version=3-1-2
+#define-xml da-4802-sdtmig312-d21-silent.xml
+#expectViolationCount 0
+dataset QS
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col QSSEQ    type=Num
+col QSCAT    type=Char
+col QSTESTCD type=Char
+col QSTEST   type=Char
+---
+S1 | QS | S1-001 | 1 | FUNC | WALK | Walk Test
+S1 | QS | S1-001 | 2 | FUNC | GRIP | Grip Test
+S1 | QS | S1-001 | 3 | OTHER | GRIP | Grip Test
+S1 | QS | S1-001 | 4 | FUNC | XYZZ | Unknown Test
+---

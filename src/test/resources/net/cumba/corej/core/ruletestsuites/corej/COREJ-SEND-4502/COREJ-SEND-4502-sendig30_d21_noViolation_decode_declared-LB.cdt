@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SEND-4502 expect=noViolation domain=LB
+#note "SENDIG 3.0 leg: Define-XML 2.1: the same data; the twin fixture declares the Decode of WBC as Leucocytes -> silent (the one attribute changed is that Decode); pin derived from the Check and the fixture before any run (lane L-DEF-SEND 2026-11-19, meta PLAN-corej-define-xml-authority W1 U3)"
+#library-ref standard=sendig version=3-0
+#define-xml da-4502-sendig30-d21-silent.xml
+#expectViolationCount 0
+dataset LB
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col LBSEQ    type=Num
+col LBCAT    type=Char
+col LBTESTCD type=Char
+col LBTEST   type=Char
+---
+S1 | LB | S1-001 | 1 | HEMATOLOGY | RBC | Erythrocytes
+S1 | LB | S1-001 | 2 | HEMATOLOGY | WBC | Leucocytes
+S1 | LB | S1-001 | 3 | URINALYSIS | WBC | Leucocytes
+S1 | LB | S1-001 | 4 | HEMATOLOGY | XYZZ | Unknown Test
+---

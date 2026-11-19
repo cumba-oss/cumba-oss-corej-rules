@@ -1,0 +1,99 @@
+#!RuleTest
+#test COREJ-SEND-4501 expect=skipped domain=RELREC
+#note "IG-example stamp: scenarios/igex-bases/RELREC-SENDIG-3.0.body (sha256 de08b5849d8a) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/igex-bases/RELREC-SENDIG-3.0.overrides.tsv): general scope (lane L-DEF-SEND 2026-11-19, meta PLAN-corej-define-xml-authority W1, DA-D6): a Define reader with no define_available() arm; the example run supplies no Define-XML, so the engine's one Define gate by provider need SKIPs the rule (never a finding, never a silent pass). Firing and silent cases with a Define-XML sidecar are hand-written.
+#expect-skip-reason "no Define-XML metadata available"
+# SENDIG 3.0 RELREC §8.3.2 Examples 1–3 pp. 230–231, §8.4.1 Relationship Example p. 232 (rows as printed; merged into one RELREC). Exp columns USUBJID, IDVARVAL present.
+#   Labels: every standard variable carries its SENDIG Library label (metadata-store product, by script; SEND fix pass FIX-D 2026-10-23, review W4-A M1) — the IG prints none.
+#   Parent datasets CL, PM, MI, LB, MA and POOLDEF are MINIMAL and invented (keys only) so that the referential entries run on the stamp.
+#library-ref standard=sendig version=3-0
+#runLevel Info
+dataset RELREC
+col STUDYID  type=Char label="Study Identifier"
+col RDOMAIN  type=Char label="Related Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col POOLID   type=Char label="Pool Identifier"
+col IDVAR    type=Char label="Identifying Variable"
+col IDVARVAL type=Char label="Identifying Variable Value"
+col RELTYPE  type=Char label="Relationship Type"
+col RELID    type=Char label="Relationship Identifier"
+---
+EFC1234 | CL | 123456 |  | CLSEQ | 5 |  | 1
+EFC1234 | PM | 123456 |  | PMSEQ | 11 |  | 1
+EFC1234 | PM | 123456 |  | PMSEQ | 12 |  | 1
+EFC1234 | CL | 123456 |  | CLSEQ | 5 |  | 2
+EFC1234 | MI | 123456 |  | MISEQ | 47 |  | 2
+EFC1234 | MI | 123456 |  | MISEQ | 48 |  | 2
+EFC1234 | CL | 123456 |  | CLGRPID | FECES1 |  | 1
+EFC1234 | LB | 123456 |  | LBSEQ | 47 |  | 1
+EFC1234 | LB | 123456 |  | LBSEQ | 48 |  | 1
+EFC1234 | CL |  | CAGE1 | CLGRPID | FECES1 |  | 1
+EFC1234 | LB | B00001 |  | LBSEQ | 47 |  | 1
+EFC1234 | LB | B00002 |  | LBSEQ | 48 |  | 1
+EFC1234 | CL |  |  | CLSPID |  | ONE | A
+EFC1234 | MI |  |  | MISPID |  | ONE | A
+EFC1234 | MA |  |  | MASPID |  | ONE | A
+EFC1234 | PM |  |  | PMSPID |  | ONE | A
+---
+dataset CL
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col POOLID  type=Char label="Pool Identifier"
+col CLSEQ   type=Num label="Sequence Number"
+col CLGRPID type=Char label="Group Identifier"
+col CLSPID  type=Char label="Mass Identifier"
+---
+EFC1234 | CL | 123456 |  | 5 | FECES1 | MASS 1
+EFC1234 | CL |  | CAGE1 | 6 | FECES1 | 
+---
+dataset PM
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col PMSEQ   type=Num label="Sequence Number"
+col PMSPID  type=Char label="Mass Identifier"
+---
+EFC1234 | PM | 123456 | 11 | MASS 1
+EFC1234 | PM | 123456 | 12 | MASS 2
+---
+dataset MI
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col MISEQ   type=Num label="Sequence Number"
+col MIRECID type=Char
+col MISPID  type=Char label="Mass Identifier"
+---
+EFC1234 | MI | 123456 | 47 |  | MASS 1
+EFC1234 | MI | 123456 | 48 |  | MASS 2
+---
+dataset LB
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col LBSEQ   type=Num label="Sequence Number"
+---
+EFC1234 | LB | 123456 | 47
+EFC1234 | LB | 123456 | 48
+EFC1234 | LB | B00001 | 47
+EFC1234 | LB | B00002 | 48
+---
+dataset MA
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col MASEQ   type=Num label="Sequence Number"
+col MARECID type=Char
+col MASPID  type=Char label="Mass Identifier"
+---
+EFC1234 | MA | 123456 | 1 |  | MASS 1
+---
+dataset POOLDEF
+col STUDYID type=Char label="Study Identifier"
+col POOLID  type=Char label="Pool Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+---
+EFC1234 | CAGE1 | B00001
+EFC1234 | CAGE1 | B00002
+---

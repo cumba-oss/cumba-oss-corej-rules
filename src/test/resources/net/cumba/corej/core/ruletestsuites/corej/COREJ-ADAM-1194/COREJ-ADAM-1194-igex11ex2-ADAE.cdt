@@ -1,0 +1,28 @@
+#!RuleTest
+#test COREJ-ADAM-1194 expect=skipped domain=ADAE
+#note "IG-example stamp: scenarios/igex-bases/ADAE-1.1-ex2.body (sha256 08120bd590b7) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/igex-bases/ADAE-1.1-ex2.overrides.tsv): the example prints no Define-XML (lane L-DEF-ADAM 2026-11-19, meta PLAN-corej-define-xml-authority W1, DA-D6): a Define reader with no define_available() arm; the example run supplies no Define-XML, so the engine's one Define gate by provider need SKIPs the rule (never a finding, never a silent pass). Firing and silent cases with a Define-XML sidecar are hand-written.
+#expect-skip-reason "no Define-XML metadata available"
+# ADaMIG-OCCDS 1.0 §5.3 (Example 2: Hemorrhages (SMQ)), Sample ADaM Data, p. 30; stamped at ADaMIG 1.1 (the document's bound versions, COV-D18). Built by FIX-A2b 2026-11-13 from the PyMuPDF word positions of the printed table, every printed cell located in the text layer (56/56).
+# All 10 printed columns and 6 rows kept in printed order; the Row column dropped; *DT written ISO (date9 converted), *DTM written ISO datetime, *TM HH:MM written as a time; cells wrapped at a hyphen re-joined; a printed SAS missing `.` in a numeric column written empty.
+#library-ref standard=adamig version=1-1
+#runLevel Info
+dataset ADAE structure=OCCDS
+col USUBJID type=Char
+col AETERM type=Char
+col AEDECOD type=Char
+col AEBODSYS type=Char
+col ASTDT type=Date
+col AEPTCD type=Num
+col SMQ01CD type=Num
+col SMQ01NAM type=Char
+col SMQ01SC type=Char
+col SMQ01SCN type=Num
+---
+0092017 | SCLERAL BLEED RIGHT EYE | Scleral haemorrhage | Eye disorders | 2009-06-09 | 10050508 | 20000039 | Haemorrhage terms (excl laboratory terms) (SMQ) | NARROW | 2
+0112012 | BRUISING OF LEFT UPPER ARM | Contusion | Injury, poisoning and procedural complications | 2008-08-27 | 10050584 | 20000039 | Haemorrhage terms (excl laboratory terms) (SMQ) | NARROW | 2
+0112012 | BRUISING TO LEFT WRIST | Contusion | Injury, poisoning and procedural complications | 2007-08-22 | 10050584 | 20000039 | Haemorrhage terms (excl laboratory terms) (SMQ) | NARROW | 2
+0112013 | NAUSEA | Nausea | Gastrointestinal disorders | 2010-06-16 | 10028813 |  |  |  | 
+0112014 | NOSE BLEEDING | Epistaxis | Respiratory, thoracic and mediastinal disorders | 2009-11-22 | 10015090 | 20000039 | Haemorrhage terms (excl laboratory terms) (SMQ) | NARROW | 2
+0122006 | EPISTAXIS | Epistaxis | Respiratory, thoracic and mediastinal disorders | 2009-11-06 | 10015090 | 20000039 | Haemorrhage terms (excl laboratory terms) (SMQ) | NARROW | 2
+---
