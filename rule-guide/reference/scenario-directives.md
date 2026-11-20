@@ -517,6 +517,41 @@ col AETERM
 HEADACHE
 ```
 
+### #absent
+
+`#absent <DATASET> …`
+
+Datasets the rule's scope names (`Scope.Domains.Include`) and **the study lacks**. The scenario is
+judged on the engine's **absence record**, the *Skipped Rules* entry a run writes for each
+explicitly named dataset it does not hold, and never on the `domain=` dataset's scope text: it
+passes only if every listed name has an entry and the `#expect-skip-reason` text occurs in
+**each** entry's reason (a substring match). An entry's reason reads `dataset <DATASET> is not in
+the study; Scope.Domains.Include <the rule's Include list> names it`. Once.
+
+**Constraints**
+
+- Requires `expect=skipped` and `#expect-skip-reason`.
+- At least one name; names are upper-cased and may not repeat.
+- A listed dataset may not be a `dataset` block of the scenario.
+- The `domain=` dataset must be **outside** the rule's scope, so the rule never runs on it, as in
+  production; a `domain=` dataset the rule runs on fails the scenario.
+- Only an explicit name in `Include` is recorded: not `ALL`, a `--` wildcard or a class, and not a
+  name the rule's `Exclude` also matches. A dataset the study holds as a split (`QS1` + `QS2` for
+  `QS`) or as a reference dataset is present, so it gets no entry.
+
+**Example**
+
+```
+#!RuleTest
+#absent EX
+#test CDISC-XX0001 expect=skipped domain=DM
+#expect-skip-reason "dataset EX is not in the study"
+dataset DM
+col USUBJID
+---
+S1-001
+```
+
 ## Run-level CT selection
 
 These directives describe a whole validation run's controlled-terminology selection, for the

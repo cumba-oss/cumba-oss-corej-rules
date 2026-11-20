@@ -81,6 +81,37 @@ A `skipped` scenario proves a requirement is real. What you withhold depends on 
 | `Variables.None` | nothing — it **adds** a listed column |
 | `Variables.All_Or_None` | **one** entry of a group, keeping the others — withholding the whole group is the all-absent case, which runs |
 | `Datasets` | the whole `dataset` block for that name |
+| `Scope.Domains.Include` | the whole dataset the scope names, declared with [`#absent`](../reference/scenario-directives.md#absent) |
+
+### A dataset the scope names and the study lacks: `#absent`
+
+A rule scoped to `EX` cannot run in a study with no `EX`. Pointing `domain=` at another dataset
+proves nothing by itself: the rule is skipped there because that dataset is out of its scope, and
+the scope's mismatch text says so whether or not the study holds `EX`. `#absent EX` asks for the
+evidence instead, the engine's **absence record**: the *Skipped Rules* entry a run writes for an
+explicitly named dataset the study does not hold.
+
+```
+#!RuleTest
+#absent EX
+#test COREJ-SDTM-5000 expect=skipped domain=DM
+#expect-skip-reason "dataset EX is not in the study"
+```
+
+What the harness judges, and what it never judges:
+
+- It computes the record with the function a validation run uses, on the scenario's datasets, its
+  `#define` metadata and its `#use-case`, and PASSes only if every `#absent` name has an entry
+  whose reason contains the `#expect-skip-reason` text. With several names, the one text must
+  occur in **each** entry.
+- The `domain=` dataset's scope text is **never** evidence. A name with no entry fails the
+  scenario and lists what the record holds.
+- The `domain=` dataset must be outside the rule's scope, so the rule is not run on it, as in
+  production. If the rule's scope admits it, the scenario fails: write the scenario on a dataset
+  the scope excludes.
+- No entry is written for `ALL`, a `--` wildcard, a class, a name the rule's `Exclude` matches,
+  a dataset the study holds as a split (`QS1` + `QS2` for `QS`) or as a reference dataset, or a
+  rule the run's use case excludes.
 
 ## Writing a scenario that proves something
 

@@ -31,7 +31,7 @@ class ScenarioDirectiveReferenceTest
 {
 
     /** A floor, so a page that lost its examples cannot pass the example check vacuously. */
-    private static final int MIN_EXAMPLES_PARSED = 24;
+    private static final int MIN_EXAMPLES_PARSED = 25;
 
     /**
      * Minimal sidecars for the examples that name one: any {@code .yaml} name gets a YAML sidecar
