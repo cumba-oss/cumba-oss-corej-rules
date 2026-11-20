@@ -54,8 +54,9 @@ discarded on its own.
 - **Saving asks once and never refuses.** While fields are still empty it offers *Remove the
   empty fields and save* (the default) or *Save as is*; when the analysis still reports
   errors, is running or failed, it says so and asks again.
-- **Never fill `Source_Proposed`.** It is generated from the review register
-  ([Provenance](../authoring/provenance.md)); an empty one is removed with the other empty fields.
+- **Fill `Source_Proposed` only when the source is wrong.** It carries the corrected reading
+  and a `Sheet_Issue` stating what is wrong with the published text
+  ([Provenance](../authoring/provenance.md)); left empty, it is removed with the other empty fields.
 
 A new id touches more than these three files: the corpus's authoring guidelines list the
 generated and hand-maintained files a new id needs before the corpus gates pass.
