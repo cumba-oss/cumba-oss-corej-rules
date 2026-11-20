@@ -227,7 +227,12 @@ public final class RuleCanonicalizer
             // is relocated to the unknown-key slot, which the loop below emits when it reaches
             // "Source" — i.e. the same position. That equivalence holds while the corpus carries no
             // OTHER unknown top-level key, which CanonicalTopOrderCoverageTest asserts outright.
-            "skipIfLibraryDefined", "Source_Proposed", "Source", "Standards");
+            "skipIfLibraryDefined", "Source_Proposed",
+            // "Supp_Merge" / "Supp_Keys" (the declared SUPP merge): named so the order is explicit
+            // (PLAN-feature-rule-editor-add-rule-action NR-C6) — the general template names every
+            // schema field, these two included. ⚑ A NO-OP on the corpus: no rule carries them, and
+            // the unknown-key slot this replaces is the same place, just before "Source".
+            "Supp_Merge", "Supp_Keys", "Source", "Standards");
 
     static final Set<String> KNOWN = Set.copyOf(TOP_ORDER);
 
