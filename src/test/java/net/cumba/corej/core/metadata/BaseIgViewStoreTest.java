@@ -203,10 +203,12 @@ class BaseIgViewStoreTest
 
 
     @Test
-    void scopeIsExactlyTheThreeProducts()
+    void scopeIsTheFourProductsAndGenetoxComposesNothing()
     {
-        // B-SCOPE: GeneTox 1.0 and SENDIG 3.0 get no base view — AR's AC never appears there and
-        // SENDIG 3.0's IG-absent CV stays absent.
+        // B-SCOPE: GeneTox 1.0 is the fourth BASE_IG product, with zero behaviour
+        // (PLAN-engine-gap-genetox-base-ig-view CGX-D1): its product carries SENDIG 3.1.1's
+        // datasets, its base, so nothing is composed in and AR's AC still never appears there.
+        // SENDIG 3.0 gets no base view: its IG-absent CV stays absent.
         assertEquals(List.of(), provider("sendig 3-0").getColumnOrder("CV"));
         assertEquals(Map.of(), provider("sendig genetox-1-0").getDatasetMetadata("AC"));
         for (String pkg : BASE.keySet())
