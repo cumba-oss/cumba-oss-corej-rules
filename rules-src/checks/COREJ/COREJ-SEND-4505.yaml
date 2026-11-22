@@ -15,7 +15,8 @@ Scope:
 Check:
   expression: >-
     not empty(value()) and not empty(vlm_length(varname())) and vlm_value_length(varname()) >
-    vlm_length(varname()) and not (vlm_data_type(varname()) == "float" and var_type() == "Num")
+    vlm_length(varname()) and not (lower(trim(vlm_data_type(varname()))) == "float" and var_type()
+    == "Num")
 Outcome:
   Message: "The value is longer than the Length that the value-level Define-XML definition\
     \ applying to this record declares; a value under that condition must be no longer\
@@ -53,7 +54,11 @@ Source:
     \ a Length. A record that meets the condition of no value-level definition is\
     \ not tested; where several definitions match, the first by OrderNumber decides.\
     \ Reads the DEFINE provider only; SKIPS where no Define-XML is supplied (no define_available()\
-    \ arm, DA-D6, Q117)."
+    \ arm, DA-D6, Q117). The numeric-float exemption reads the declared data type\
+    \ ignoring letter case and surrounding space, as the engine reads it when it measures\
+    \ the value: a definition written Float on a numeric variable is exempt as under\
+    \ float; that the define spells the enumeration wrongly is the Define-XML conformance\
+    \ rules' finding."
 Standards:
 - Organization: "COREJ"
   Standards:

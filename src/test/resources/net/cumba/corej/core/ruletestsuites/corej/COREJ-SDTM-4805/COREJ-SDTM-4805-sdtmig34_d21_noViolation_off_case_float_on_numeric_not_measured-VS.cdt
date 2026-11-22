@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-4805 expect=noViolation domain=VS
+#note "The float-on-numeric fixture with the value-level DataType written Float, not float (Define-XML's DataType is a case-sensitive enumeration: the define itself is wrong, which DEFINE-XML-0140 / PMDA-OD0075 report). The engine measures the value as a float (it reads the type ignoring case), and the rule's numeric-float exemption reads the type the same way, so a numeric variable under a float definition is exempt exactly as under float -> silent; before the exemption read lower(trim(...)) it fired here (over-report); pin derived from the Check and the fixture before any run (lane EG-P41 2026-11-22, member review RV-P41 MED-1, meta PLAN-engine-gap-vlm-decode-partner-pairs)"
+#library-ref standard=sdtmig version=3-4
+#define-xml da-4805-d21-off-case-float-numeric.xml
+#expectViolationCount 0
+dataset VS
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col VSSEQ    type=Num
+col VSTESTCD type=Char
+col VSTEST   type=Char
+col VSORRES  type=Char
+col VSORRESU type=Char
+col VSSTRESN type=Num
+---
+S1 | VS | S1-001 | 1 | TEMP | Temperature | 98.6 | F | 37
+S1 | VS | S1-001 | 2 | TEMP | Temperature | 100 | F | 37.77777777777778
+S1 | VS | S1-001 | 3 | PULSE | Pulse Rate | 72 | beats/min | 72
+---

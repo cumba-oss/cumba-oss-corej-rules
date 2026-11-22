@@ -27,9 +27,9 @@ Requirements:
     - "--ORRES"
 Check:
   expression: >-
-    upper(varname()) =~ /^[A-Z]{2}ORRES$/ and not empty(value()) and vlm_data_type(varname()) in
-    ["date", "datetime", "partialDate", "partialDatetime", "incompleteDatetime"] and not
-    is_valid_date(value())
+    upper(varname()) =~ /^[A-Z]{2}ORRES$/ and not empty(value()) and
+    lower(trim(vlm_data_type(varname()))) in lower(["date", "datetime", "partialDate",
+    "partialDatetime", "incompleteDatetime"]) and not is_valid_date(value())
 Outcome:
   Message: "--ORRES is declared a date in the value-level metadata but is not in ISO\
     \ 8601 date format."
