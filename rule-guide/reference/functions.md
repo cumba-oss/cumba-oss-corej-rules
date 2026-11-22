@@ -5282,6 +5282,10 @@ binding, as here: written inline in the Check, the call gets the rule-wide provi
 missing version SKIPs the whole rule instead of quieting only the leg that reads it. The binding is
 not a report column of its own.
 
+It reads the define's own `def:DefineVersion`, never the run's Define-XML version override (the
+`-dv` option, the data browser's *Define-XML Version*), which only labels the report: the define's
+statement is the authority on what the define is.
+
 **Missing** — a bound Define-XML that states no `def:DefineVersion` (the attribute is required)
 answers **missing**: `starts_with` on it is not true, so only the leg that reads the version stays
 silent.
@@ -5540,8 +5544,10 @@ Whether the record's value conforms to the matched `@DataType`. `integer` takes 
 signed run of digits; `float` takes a decimal number as XML Schema's `xs:decimal` spells it (ODM
 1.3.2 §2.13): an optional sign, digits with at most one point (`36.6`, `.5`, `5.`), no exponent
 (`1.5E-3` does not conform), no blanks around them and none of the JVM's spellings (`NaN`,
-`Infinity`, `1.5f`, `0x1p3`). `date` takes `YYYY-MM-DD` and `datetime`
-takes a value that starts with `YYYY-MM-DDThh:mm`. An empty value, or any other type, conforms.
+`Infinity`, `1.5f`, `0x1p3`). `date` takes `YYYY-MM-DD` naming a real calendar day (`2020-02-30`
+and `2020-13-45` do not conform; `2024-02-29` does) and `datetime` takes a value that starts with
+`YYYY-MM-DDThh:mm` whose date part is such a day (its time part is read for its shape only). An
+empty value, or any other type, conforms.
 
 | parameter | type | required | description |
 |---|---|---|---|
