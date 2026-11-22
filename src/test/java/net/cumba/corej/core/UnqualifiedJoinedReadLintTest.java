@@ -222,8 +222,11 @@ class UnqualifiedJoinedReadLintTest
     // ADaM 262 -> 292 (meta PLAN-corej-coverage-four-families U8, unit A2b, 2026-11-13): the joined
     // (rule, package) pairs of the unit's new COREJ-ADAM rules, each reading no bare joined column
     // (the violation list stayed empty); re-derived from the run.
+    // SEND 355 -> 389 (meta PLAN-corej-cdisc-grounded-ports, B1 round close, 2026-11-22): the
+    // joined (rule, package) pairs of the block's new and widened COREJ-SEND rules, each reading no
+    // bare joined column (the violation list stayed empty); re-derived from the run.
     private static final Map<String, Integer> EXPECTED_REACH = Map.of("ADaM", 292, "SDTM", 889,
-            "SEND", 355);
+            "SEND", 389);
 
     // SEND 6 -> 9 -> 6 on 2026-09-30 (PLAN-rprfdy-offset-tp-join). Phase 4 gave CDISC-SEND-0401/
     // 0402/0403 read_value(RPRFDY, domain="TP", group=[DM.RPATHCD, RPHASE], mode="MAX"), and the

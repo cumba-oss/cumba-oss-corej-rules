@@ -172,7 +172,12 @@ class JoinKeyDeclarationLintTest
     // 455 -> 469 (meta PLAN-corej-coverage-four-families U8, unit A2b, 2026-11-13): the keyed
     // entries of the unit's new COREJ-ADAM rules, each declaring its keys (the violation list
     // stayed empty); re-derived from the run.
-    private static final int EXPECTED_ORDINARY = 469; // 200 -> 321, COREJ landing 2026-10-25: 121
+    // 469 -> 485 (meta PLAN-corej-cdisc-grounded-ports, B1 round close, 2026-11-22): the keyed
+    // entries of the block's new / widened SEND rules COREJ-SEND-4146, 7014, 7015, 7017, 7018,
+    // 7019,
+    // 7028, 7030, 7034..7039, 7086, 7087 (one each), each declaring its keys (the violation list
+    // stayed empty); re-derived from the run.
+    private static final int EXPECTED_ORDINARY = 485; // 200 -> 321, COREJ landing 2026-10-25: 121
                                                       // COREJ keyed entries, each declares its key
 
     // 11 -> 10 on 2026-10-17 (rule round 2026-10-15-b, batch 4, owner 2026-10-16): FDA-SD1143 was

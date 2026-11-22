@@ -533,7 +533,11 @@ class GuardPositionLintTest
     // 383 -> 384 (meta PLAN-corej-coverage-four-families U8, unit U6, 2026-11-13): the AE domain=
     // read of COREJ-CDASH-3241 v2 (AEACN from the subject's AE records; the U6-AUTH4 rewrite);
     // bucket (c); re-derived from the run (generated/derivation/guard-position.tsv rows).
-    private static final int DOMAIN_CALL_ONLY_RULES = 384; // + cat-c +3 // round merge: + cat-a
+    // 384 -> 387 (meta PLAN-corej-cdisc-grounded-ports, B1 round close, 2026-11-22): the domain=
+    // reads of the block's new SEND rules COREJ-SEND-7005 (DM), 7066 (TE) and 7085 (PC); bucket
+    // (c);
+    // re-derived from the run (generated/derivation/guard-position.tsv rows).
+    private static final int DOMAIN_CALL_ONLY_RULES = 387; // + cat-c +3 // round merge: + cat-a
                                                            // CG0407, send-obs
                                                            // SEND-0155, edits-sdtm FDA-SD1143
 
