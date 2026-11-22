@@ -1,0 +1,25 @@
+#!RuleTest
+#test COREJ-ADAM-1189 expect=violation domain=ADVS
+#note "ADaMIG 1.3 leg: Define-XML 2.1: the character AVALC where PARAMCD EQ TEMPC is declared DataType float, a decimal number (Define-XML 2.1 section 4.3.1). Rows 2-5 carry spellings the JVM reads as numbers but that are not decimal numbers: NaN, a type suffix (1.5f), a hexadecimal float (0x1p3) and a leading blank ( 36.6, quoted so the blank is kept) -> 4 findings; row 1 (36.6) conforms; row 6 (PULSE, NORMAL) meets no value-level condition. Pins derived from the Check and the fixture before any run (PACK P lane EG-P39, PLAN-bugfix-vlm-type-conforms-float-grammar row 3)"
+#library-ref standard=adamig version=1-3
+#define-xml da-1189-d21-float-fire.xml
+#expectViolationCount 4
+#expectViolationAt row=2 PARAMCD=TEMPC variable_name=AVALC variable_value=NaN
+#expectViolationAt row=3 PARAMCD=TEMPC variable_name=AVALC variable_value=1.5f
+#expectViolationAt row=4 PARAMCD=TEMPC variable_name=AVALC variable_value=0x1p3
+#expectViolationAt row=5 PARAMCD=TEMPC variable_name=AVALC
+dataset ADVS
+col STUDYID  type=Char
+col USUBJID  type=Char
+col PARAMCD  type=Char
+col PARAM    type=Char
+col AVAL     type=Num
+col AVALC    type=Char
+---
+S1 | S1-001 | TEMPC | Temperature as Reported |  | 36.6
+S1 | S1-001 | TEMPC | Temperature as Reported |  | NaN
+S1 | S1-001 | TEMPC | Temperature as Reported |  | 1.5f
+S1 | S1-001 | TEMPC | Temperature as Reported |  | 0x1p3
+S1 | S1-001 | TEMPC | Temperature as Reported |  | " 36.6"
+S1 | S1-001 | PULSE | Pulse Rate (beats/min) | 72 | NORMAL
+---

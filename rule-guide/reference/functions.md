@@ -5459,7 +5459,11 @@ expression: 'empty(var_origin_type("DEFINE")) and empty(vlm_origin_type(varname(
 
 `vlm_type_conforms(X)` → **value**
 
-Whether the record's value conforms to the matched `@DataType`
+Whether the record's value conforms to the matched `@DataType`. `integer` takes an optionally
+signed run of digits; `float` takes a decimal number: an optional sign, digits with at most one
+point, an optional exponent (`36.6`, `.5`, `1.5E-3`), with no blanks around them and none of the
+JVM's spellings (`NaN`, `Infinity`, `1.5f`, `0x1p3`). `date` takes `YYYY-MM-DD` and `datetime`
+takes a value that starts with `YYYY-MM-DDThh:mm`. An empty value, or any other type, conforms.
 
 | parameter | type | required | description |
 |---|---|---|---|
