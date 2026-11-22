@@ -84,9 +84,9 @@ class MessageFoldedCoverageLintTest
 
     /** One census row. */
     record Row(String id, String file, Sensitivity sensitivity, boolean collapsible,
-            boolean mayAbsentFold, boolean capable, boolean collapsibleByAbsence,
-            String absentColumns, int enumerated, boolean capped, boolean declaresKey,
-            String leaves, boolean residual, String blankTriggers, Rule rule)
+            boolean mayAbsentFold, boolean capable, String absentColumns, int enumerated,
+            boolean capped, boolean declaresKey, String leaves, boolean residual,
+            String blankTriggers, Rule rule)
     {
 
         boolean record()
@@ -201,9 +201,9 @@ class MessageFoldedCoverageLintTest
             absent.add(name.startsWith(PREFIX) ? "--" + name.substring(PREFIX.length()) : name);
         }
         return new Row(id, file, rule.getSensitivity(), FoldCapability.collapsible(rule),
-                FoldCapability.mayAbsentFold(rule), c.capable(), c.collapsibleByAbsence(),
-                String.join(",", absent), c.enumeratedLeaves(), c.capped(), key,
-                String.join(",", leaves), residual, triggerText(t.blank()), rule);
+                FoldCapability.mayAbsentFold(rule), c.capable(), String.join(",", absent),
+                c.enumeratedLeaves(), c.capped(), key, String.join(",", leaves), residual,
+                triggerText(t.blank()), rule);
     }
 
 
@@ -268,19 +268,18 @@ class MessageFoldedCoverageLintTest
         Files.createDirectories(out.getParent());
         StringBuilder sb = new StringBuilder(
                 "id\tfile\tsensitivity\tcollapsible\tmayAbsentFold\tabsentTrueCapable"
-                        + "\tcollapsibleByAbsence\tabsentColumns\tenumerated\tcapped"
+                        + "\tabsentColumns\tenumerated\tcapped"
                         + "\tdeclaresKey\tdemanded\tdeadKey\tleaves\tresidual\tblankTriggers\n");
         for (Row r : rows)
         {
             sb.append(r.id()).append('\t').append(r.file()).append('\t')
                     .append(r.sensitivity() == null ? "-" : r.sensitivity().getJsonValue())
                     .append('\t').append(r.collapsible()).append('\t').append(r.mayAbsentFold())
-                    .append('\t').append(r.capable()).append('\t').append(r.collapsibleByAbsence())
-                    .append('\t').append(r.absentColumns()).append('\t').append(r.enumerated())
-                    .append('\t').append(r.capped()).append('\t').append(r.declaresKey())
-                    .append('\t').append(r.demanded()).append('\t').append(r.deadKey()).append('\t')
-                    .append(r.leaves()).append('\t').append(r.residual()).append('\t')
-                    .append(r.blankTriggers()).append('\n');
+                    .append('\t').append(r.capable()).append('\t').append(r.absentColumns())
+                    .append('\t').append(r.enumerated()).append('\t').append(r.capped())
+                    .append('\t').append(r.declaresKey()).append('\t').append(r.demanded())
+                    .append('\t').append(r.deadKey()).append('\t').append(r.leaves()).append('\t')
+                    .append(r.residual()).append('\t').append(r.blankTriggers()).append('\n');
         }
         Files.writeString(out, sb.toString(), StandardCharsets.UTF_8);
     }
@@ -330,13 +329,9 @@ class MessageFoldedCoverageLintTest
         List<Row> planted = new ArrayList<>();
         for (Row r : rows)
         {
-            planted.add(
-                    r == victim
-                            ? new Row(r.id(), r.file(), r.sensitivity(), r.collapsible(),
-                                    r.mayAbsentFold(), r.capable(), r.collapsibleByAbsence(),
-                                    r.absentColumns(), r.enumerated(), r.capped(), true, r.leaves(),
-                                    r.residual(), r.blankTriggers(), r.rule())
-                            : r);
+            planted.add(r == victim ? new Row(r.id(), r.file(), r.sensitivity(), r.collapsible(),
+                    r.mayAbsentFold(), r.capable(), r.absentColumns(), r.enumerated(), r.capped(),
+                    true, r.leaves(), r.residual(), r.blankTriggers(), r.rule()) : r);
         }
         List<String> dead = deadKeys(planted);
         assertEquals(1, dead.size(), dead.toString());
@@ -354,13 +349,9 @@ class MessageFoldedCoverageLintTest
         List<Row> stripped = new ArrayList<>();
         for (Row r : rows)
         {
-            stripped.add(
-                    r == victim
-                            ? new Row(r.id(), r.file(), r.sensitivity(), r.collapsible(),
-                                    r.mayAbsentFold(), r.capable(), r.collapsibleByAbsence(),
-                                    r.absentColumns(), r.enumerated(), r.capped(), false,
-                                    r.leaves(), r.residual(), r.blankTriggers(), r.rule())
-                            : r);
+            stripped.add(r == victim ? new Row(r.id(), r.file(), r.sensitivity(), r.collapsible(),
+                    r.mayAbsentFold(), r.capable(), r.absentColumns(), r.enumerated(), r.capped(),
+                    false, r.leaves(), r.residual(), r.blankTriggers(), r.rule()) : r);
         }
         List<String> offenders = offenders(stripped);
         assertEquals(1, offenders.size(), offenders.toString());
