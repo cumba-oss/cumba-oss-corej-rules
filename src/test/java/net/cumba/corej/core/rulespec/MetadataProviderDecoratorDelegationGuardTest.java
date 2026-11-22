@@ -354,6 +354,10 @@ class MetadataProviderDecoratorDelegationGuardTest
                     "(?<![\\w.])boolean\\s+%s\\s*\\(\\s*\\)"),
             capability("isLibraryUnavailable()", "(?<![\\w.])boolean\\s+%s\\s*\\(\\s*\\)"),
             capability("getDefineVersion()", "(?<![\\w.])String\\s+%s\\s*\\(\\s*\\)"),
+            // PLAN-engine-gap-define-version-accessor (EG-3): the bound define's version; its
+            // default answers the decorator's own getDefineVersion(), skipping a wrapped define's
+            // parsed ODM, so every decorator forwards it (the engine copy's row, the same rule)
+            capability("getBoundDefineVersion()", "(?<![\\w.])String\\s+%s\\s*\\(\\s*\\)"),
             // PLAN-engine-tig-standard-runs P2 (TX-D5): re-added to the interface; a TIG
             // provider's version carries its leg, read by the family readers below the kind
             capability("getVersion()", "(?<![\\w.])String\\s+%s\\s*\\(\\s*\\)"),
@@ -590,7 +594,7 @@ class MetadataProviderDecoratorDelegationGuardTest
                             + "\\s*String\\s+(\\w+)\\s*,\\s*(?:[\\w.]+\\.)?CdashPlacement\\s+(\\w+)\\s*\\)"));
 
     /** Floor on the capability set itself, so an accidental deletion reds. */
-    private static final int MIN_CAPABILITIES = 45;
+    private static final int MIN_CAPABILITIES = 46;
 
     /** Floor on the interface's own default count, so a truncated parse cannot pass. */
     private static final int MIN_INTERFACE_DEFAULTS = 33;

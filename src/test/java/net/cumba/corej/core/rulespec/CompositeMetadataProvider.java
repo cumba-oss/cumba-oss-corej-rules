@@ -768,6 +768,16 @@ final class CompositeMetadataProvider implements MetadataProvider
     }
 
 
+    /**
+     * PLAN-engine-gap-define-version-accessor (EG-3): the bound define's version, as its sibling.
+     */
+    @Override
+    public @Nullable String getBoundDefineVersion()
+    {
+        return firstNonNull(MetadataProvider::getBoundDefineVersion, mock, stored);
+    }
+
+
     @Override
     public @Nullable String getVersion()
     {

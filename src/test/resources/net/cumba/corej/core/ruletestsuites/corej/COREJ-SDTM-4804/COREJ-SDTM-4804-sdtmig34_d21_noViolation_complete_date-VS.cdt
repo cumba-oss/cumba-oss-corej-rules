@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-4804 expect=noViolation domain=VS
+#note "SDTMIG 3.4 leg: Define-XML 2.1: VSORRES where VSTESTCD EQ LMPDT is declared DataType date. Both rows carry complete dates (2020-01-15, 2021-12-31) -> silent; pin derived from the Check and the fixture before any run (lane EG-P38 2026-11-22, meta PLAN-engine-gap-define-version-accessor P2)"
+#library-ref standard=sdtmig version=3-4
+#define-xml da-4804-d21-date.xml
+#expectViolationCount 0
+dataset VS
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col VSSEQ    type=Num
+col VSTESTCD type=Char
+col VSTEST   type=Char
+col VSORRES  type=Char
+col VSORRESU type=Char
+---
+S1 | VS | S1-001 | 1 | LMPDT | Last Menstrual Period Start Date | 2020-01-15 | 
+S1 | VS | S1-001 | 2 | LMPDT | Last Menstrual Period Start Date | 2021-12-31 | 
+---
