@@ -3325,6 +3325,8 @@ The dataset's observation class; available at every level
 
 At `DATA` it takes no argument: the DATA-level class is the evaluated dataset's, so `ds_class("DM", "DATA")` fails to load — write `ds_class()`, or read another dataset's class at `DEFINE` / `LIBRARY`.
 
+At `DATA` the answer is the class the rule's `Scope.Classes` is matched against — the define's class, else the standard's class for the domain, else the class the dataset's columns show (an `AP--` dataset takes its parent's) — upper-cased: `FINDINGS`, `SPECIAL PURPOSE`. `DEFINE` and `LIBRARY` answer the text as published, so compare those through `upper()`. A dataset nothing places reads a missing class, and so does every `ds_class()` inside a `domain=` call or a `Match_Datasets` Filter, even one that names the evaluated dataset: to use the class in a `domain=` call, bind it at rule level (`$c: ds_class()`) and read `$c` there.
+
 | parameter | type | required | description |
 |---|---|---|---|
 | `x` | string | no | The dataset's name as a string (`"DM"`); a bare column fails to load; defaults to the dataset under evaluation |
