@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SEND-4504 expect=violation domain=TS
+#note "SENDIG 3.1.1 leg: Define-XML 2.1: TSVAL where TSPARMCD EQ STSTDTC is declared DataType date. Row 1 carries the partial date 2020-01, which the 2.1 Note forbids under a Date definition -> 1 finding; row 2 (2020-01-15) is a complete date. Was the pin _noViolation_date_type_not_judged until the date leg (G-613 closed); pin derived from the Check and the fixture before any run (lane EG-P38 2026-11-22, meta PLAN-engine-gap-define-version-accessor P2)"
+#library-ref standard=sendig version=3-1-1
+#define-xml da-4504-d21-date.xml
+#expectViolationCount 1
+#expectViolationAt row=1 TSPARMCD=STSTDTC variable_name=TSVAL variable_value=2020-01
+dataset TS
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col TSSEQ    type=Num
+col TSPARMCD type=Char
+col TSPARM   type=Char
+col TSVAL    type=Char
+---
+S1 | TS | 1 | STSTDTC | Study Start Date | 2020-01
+S1 | TS | 2 | STSTDTC | Study Start Date | 2020-01-15
+---

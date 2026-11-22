@@ -5250,6 +5250,42 @@ if the CT holds it), when the variable is not in the define or binds no codelist
 the define nor the bound CT codes the term. A missing is unequal to every present code, so guard a
 comparison with `not empty(…)` as the example does.
 
+### define_version
+
+`define_version()` → **value**
+
+The `def:DefineVersion` of the sponsor Define-XML the run is bound to, verbatim (`"2.0.0"`,
+`"2.1.0"`) — the one fact a rule needs where the two Define-XML versions differ (the planned
+specificity of the date and time data types: Define-XML 2.1 §4.3.1 forbids a partial date under a
+`date` definition for SDTM and SEND, 2.0 §4.2.1 does not).
+
+A **registry function**. It takes **no argument**, and it is an **aggregate**: one value for the
+run, read by every row. It needs the sponsor Define-XML: without one the rule is **SKIPPED** before
+any row is read. The version is read from the parsed Define-XML's `MetaDataVersion`; when the file
+could not be parsed, from the define's datatable conversion.
+
+**Example**
+
+```yaml
+Bindings:
+- name: "$define_version"
+  expression: 'define_version()'
+Check:
+  expression: >-
+    not empty(value()) and vlm_data_type(varname()) == "date" and
+    starts_with($define_version, "2.1") and vlm_type_conforms(varname()) == false
+```
+
+The example is the date leg of `COREJ-SDTM-4804` / `COREJ-SEND-4504`. Test a **prefix**
+(`starts_with(…, "2.1")`), so a later 2.1 patch version still matches. Read the version through a
+binding, as here: written inline in the Check, the call gets the rule-wide provider gate, so a
+missing version SKIPs the whole rule instead of quieting only the leg that reads it. The binding is
+not a report column of its own.
+
+**Missing** — a bound Define-XML that states no `def:DefineVersion` (the attribute is required)
+answers **missing**: `starts_with` on it is not true, so only the leg that reads the version stays
+silent.
+
 ### vlm_codelist_coded_codes
 
 `vlm_codelist_coded_codes(X)` → **value**
