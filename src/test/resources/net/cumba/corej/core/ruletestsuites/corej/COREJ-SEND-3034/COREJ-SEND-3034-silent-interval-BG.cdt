@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SEND-3034 expect=noViolation domain=BG
+#note "agreeing types, Define-XML 2.1: BGDTC is Char in the dataset (ISO 8601 intervals) and the twin of the silent fixture declares it DataType intervalDatetime, which the Define-XML 2.1 data type table maps to Char (4.3.1, p. 30:19-22) -> silent (the one attribute changed is the DataType of BGDTC; engine gap G-606 reported 1 finding here); pin derived from the Check and the fixture before any run (lane EG-P43 2026-11-22, meta PLAN-engine-gap-define-interval-datetime P2, control C-EG10 of fix pass FIX-R kept)"
+#library-ref standard=sendig version=3-0
+#runLevel Info
+#define-xml l11-3034-interval.xml
+dataset BG
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col BGSEQ    type=Num
+col BGTESTCD type=Char
+col BGTEST   type=Char
+col BGORRES  type=Char
+col BGORRESU type=Char
+col BGDTC    type=Char
+---
+S1 | BG | S1-1 | 1 | BWGAIN | Body Weight Gain | 20 | g | 2020-01-01/2020-01-08
+S1 | BG | S1-2 | 1 | BWGAIN | Body Weight Gain | 22 | g | 2020-01-01/2020-01-08
+---
