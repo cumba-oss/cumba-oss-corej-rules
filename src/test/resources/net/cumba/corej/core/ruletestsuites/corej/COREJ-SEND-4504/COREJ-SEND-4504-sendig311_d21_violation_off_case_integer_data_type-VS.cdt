@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SEND-4504 expect=violation domain=VS
+#note "The leg's Define-XML 2.1 fire fixture with the value-level DataType written Integer, not integer (Define-XML's DataType is a case-sensitive enumeration, so the define itself is wrong, which the Define-XML conformance rules report). The engine reads the data type ignoring case and surrounding space, as it does for the length, so the value is judged as an integer: the not-a-whole-number row -> 1 finding, as under integer; the length rule does not measure it, so without this rule reading the type the same way the COREJ family would report nothing; pin derived from the Check and the fixture before any run (lane EG-P41 2026-11-22, RV-P42 LOW-1 (owner: a bug), meta PLAN-engine-gap-vlm-value-length-nonconforming)"
+#library-ref standard=sendig version=3-1-1
+#define-xml da-4504-sendig311-d21-off-case-integer.xml
+#expectViolationCount 1
+#expectViolationAt row=2 VSTESTCD=HR variable_name=VSORRES variable_value=350.5
+dataset VS
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col VSSEQ    type=Num
+col VSTESTCD type=Char
+col VSTEST   type=Char
+col VSORRES  type=Char
+col VSORRESU type=Char
+---
+S1 | VS | S1-001 | 1 | HR | Heart Rate | 350 | beats/min
+S1 | VS | S1-001 | 2 | HR | Heart Rate | 350.5 | beats/min
+S1 | VS | S1-001 | 3 | TEMP | Temperature | 37.2 | C
+S1 | VS | S1-002 | 1 | HR | Heart Rate | -3 | beats/min
+---
