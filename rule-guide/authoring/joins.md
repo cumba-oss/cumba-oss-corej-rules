@@ -641,9 +641,10 @@ domain**, each as its own set of columns qualified with that domain (`PC.PCRFTDT
 the IG's, not authored: a relationship is the RELREC rows sharing `STUDYID`, `USUBJID` and `RELID`
 under SDTM, and `STUDYID` and `RELID` under SEND, where each row names its record by `USUBJID` or
 by `POOLID`. Under SENDIG 3.0, whose `RELID` is unique within `USUBJID`, two rows naming a subject
-relate only when they name the same `USUBJID`, while a pool's row relates to every subject's row of
-its relationship. Record-level links match `IDVAR` = `IDVARVAL` as text, a numeric column
-canonicalised.
+relate only when they name the same `USUBJID`, two pool rows only when they name the same `POOLID`,
+and a pool's row relates to every subject's row of its relationship; a merged row then never holds
+two animals' records, nor two pools'. Record-level links match `IDVAR` = `IDVARVAL` as text, a
+numeric column canonicalised.
 
 - **The rows are the cross product per relationship.** A primary record related (one `RELID`) to
   one CM record and three LB records becomes three rows, the CM record beside each LB record; two
