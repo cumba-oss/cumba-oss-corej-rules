@@ -1,13 +1,14 @@
 #!RuleTest
 #test COREJ-SEND-4504 expect=violation domain=VS
-#note "SENDIG 3.1.1 leg: Define-XML 2.1: VSORRES where VSTESTCD EQ TEMP is declared DataType float, a decimal number (Define-XML 2.1 section 4.3.1). Rows 2-5 carry spellings the JVM reads as numbers but that are not decimal numbers: NaN, a type suffix (1.5f), a hexadecimal float (0x1p3) and a leading blank ( 37.2, quoted so the blank is kept) -> 4 findings; row 1 (37.2) conforms; row 6 (HR, HIGH) meets no value-level condition. Pins derived from the Check and the fixture before any run (PACK P lane EG-P39, PLAN-bugfix-vlm-type-conforms-float-grammar row 3)"
+#note "SENDIG 3.1.1 leg: Define-XML 2.1: VSORRES where VSTESTCD EQ TEMP is declared DataType float, a decimal number (Define-XML 2.1 section 4.3.1). Rows 2-6 carry spellings that are not decimal numbers (xs:decimal, ODM 1.3.2 section 2.13): NaN, a type suffix (1.5f), a hexadecimal float (0x1p3), a leading blank ( 37.2, quoted so the blank is kept) and an exponent (3.72E1) -> 5 findings; row 1 (37.2) conforms; row 7 (HR, HIGH) meets no value-level condition. Pins derived from the Check and the fixture before any run (PACK P lane EG-P39, PLAN-bugfix-vlm-type-conforms-float-grammar row 3)"
 #library-ref standard=sendig version=3-1-1
 #define-xml da-4504-d21-float-fire.xml
-#expectViolationCount 4
+#expectViolationCount 5
 #expectViolationAt row=2 VSTESTCD=TEMP variable_name=VSORRES variable_value=NaN
 #expectViolationAt row=3 VSTESTCD=TEMP variable_name=VSORRES variable_value=1.5f
 #expectViolationAt row=4 VSTESTCD=TEMP variable_name=VSORRES variable_value=0x1p3
 #expectViolationAt row=5 VSTESTCD=TEMP variable_name=VSORRES
+#expectViolationAt row=6 VSTESTCD=TEMP variable_name=VSORRES variable_value=3.72E1
 dataset VS
 col STUDYID  type=Char
 col DOMAIN   type=Char
@@ -23,5 +24,6 @@ S1 | VS | S1-001 | 2 | TEMP | Temperature | NaN | C
 S1 | VS | S1-001 | 3 | TEMP | Temperature | 1.5f | C
 S1 | VS | S1-001 | 4 | TEMP | Temperature | 0x1p3 | C
 S1 | VS | S1-001 | 5 | TEMP | Temperature | " 37.2" | C
-S1 | VS | S1-001 | 6 | HR | Heart Rate | HIGH | beats/min
+S1 | VS | S1-001 | 6 | TEMP | Temperature | 3.72E1 | C
+S1 | VS | S1-001 | 7 | HR | Heart Rate | HIGH | beats/min
 ---
