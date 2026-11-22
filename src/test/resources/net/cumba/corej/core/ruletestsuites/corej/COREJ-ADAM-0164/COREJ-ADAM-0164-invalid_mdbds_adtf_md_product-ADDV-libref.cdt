@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-ADAM-0164 expect=violation domain=ADDV
+#note "PLAN-engine-gap-adam-products-codelists-domain-wildcard carry-through guard (EGA-D8, not discriminating): MDBDS ADTF 'X' fires before (the stem *DTF) and after (the BDS literal's DATEFL); 0164 reads only *DTF / *TMF names, all stem-covered, so it has no discriminating device shape."
+#library-ref standard=adamig version=1-3 product=adam/adam-md-1-0 ct=adamct-2025-09-26 ct=sdtmct-2025-09-26
+#expectViolationCount 1
+#expectViolationAt variable_name=ADTF variable_value=X
+dataset ADDV
+col STUDYID type=Char
+col USUBJID type=Char
+col SPDEVID type=Char
+col PARAM type=Char
+col PARAMCD type=Char
+col AVAL type=Num
+col DTYPE type=Char
+col ADT type=Num
+col ADTF type=Char
+---
+S1 | S1-001 | DEV-1 | Pressure | PRES | 1 |  | 1 | D
+S1 | S1-002 | DEV-2 | Pressure | PRES | 2 |  | 2 | X
+---

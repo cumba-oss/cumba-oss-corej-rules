@@ -12,16 +12,16 @@ Scope:
     Include:
     - "ALL"
 Bindings:
-- name: "$sdtm_data_type"
-  expression: "cross_dataset_variable_metadata(\"data_type\", domain=\"*\")"
+- name: "$sdtm_data_types"
+  expression: "cross_dataset_variable_metadata(\"data_type_values\", domain=\"*\")"
 Check:
   expression: >-
-    not empty($sdtm_data_type) and var_type() != $sdtm_data_type
+    not empty($sdtm_data_types) and var_type() not in $sdtm_data_types
 Outcome:
   Message: "A variable in SDTM and a variable in ADaM with the same name do not have\
     \ identical data types"
   Output_Variables:
-  - "$sdtm_data_type"
+  - "$sdtm_data_types"
 Source:
   Class: "ALL"
   Variable_or_Item: "ALL"

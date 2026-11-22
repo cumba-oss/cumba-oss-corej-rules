@@ -12,15 +12,15 @@ Scope:
     Include:
     - "ALL"
 Bindings:
-- name: "$sdtm_label"
-  expression: "cross_dataset_variable_metadata(\"label\", domain=\"*\")"
+- name: "$sdtm_labels"
+  expression: "cross_dataset_variable_metadata(\"label_values\", domain=\"*\")"
 Check:
   expression: >-
-    not empty($sdtm_label) and var_label() != $sdtm_label
+    not empty($sdtm_labels) and var_label() not in $sdtm_labels
 Outcome:
   Message: "Variable label does not match the label in the corresponding SDTM dataset."
   Output_Variables:
-  - "$sdtm_label"
+  - "$sdtm_labels"
 Source:
   Class: "ALL"
   Natural_Language_Rule_Failure_Criteria: "A variable is present in ADaM with the\

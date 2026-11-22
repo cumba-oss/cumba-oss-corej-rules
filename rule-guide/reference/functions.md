@@ -3863,14 +3863,20 @@ Check:
 
 `cross_dataset_variable_metadata(name, domain=)` → **value (per variable)**
 
-Per variable of the current dataset, one metadata attribute — `"label"`, `"data_type"` (`Char` / `Num`), `"length"` (a **number**) or `"format"` (the other three are **strings**) — of the **same-named variable in another dataset**: the one `domain=` names, or with `domain="*"` the first dataset of the study that carries the variable (shortest name first, then alphabetical — so an SDTM domain wins over an ADaM dataset), the current dataset excluded by its name.
+Per variable of the current dataset, one metadata attribute — `"label"`, `"data_type"` (`Char` / `Num`), `"length"` (a **number**) or `"format"` (the other three are **strings**) — of the **same-named variable in another dataset**: the one `domain=` names, or with `domain="*"` the first **SDTM** dataset of the study that carries the variable (shortest name first, then alphabetical), the current dataset excluded by its name.
+
+`domain="*"` reads the **SDTM originals of an analysis dataset**: a dataset whose name begins with `AD` (an ADaM dataset, ADaM Model 2.1 §4.1) or `AX` (a non-ADaM analysis dataset, ADaMIG 1.3 §1) is never a carrier — SDTMIG 3.4 forbids both prefixes as custom domain codes — and when the current dataset is not itself an ADaM dataset (its name does not begin with `AD`) every variable answers **missing**: an SDTM dataset has no SDTM original to compare with. So an ADaM-only study compares nothing.
+
+`"label_values"` and `"data_type_values"` answer, per variable, a **list of strings**: the distinct labels / data types of **every** carrier, in visiting order (`[IE label, TI label]` when IE and TI both carry the variable); a named `domain` answers a one-element list. They state *"matches its source, whichever SDTM dataset that was"* — a copy keeps the attributes of the dataset it came from (ADaM Model 2.1 §4.1), and of two SDTM carriers that disagree the first one is not necessarily that source.
+
+⚠ The inline `var_label` / `var_type` / `var_length` / `var_format(…, "DATA", dataset="*")` read is a general accessor: its `"*"` keeps **every** other dataset of the study (ADaM ones included) and is not narrowed.
 
 | parameter | type | required | description |
 |---|---|---|---|
-| `name` | string | yes | The attribute: `label`, `data_type`, `length` or `format` |
+| `name` | string | yes | The attribute: `label`, `data_type`, `length`, `format`, or the lists `label_values` / `data_type_values` |
 | `domain` | string | yes | The dataset to read from, or `"*"` for the whole study |
 
-A **registry function**. It is an **aggregate**: one value for the dataset, computed once per rule and dataset and read by every row. Its arguments are read once per call, so each is a **literal** — a column or any other expression there fails to load. Its one value is the whole **per-variable** answer, which the rule reads variable by variable: a Check comparing `var_label() != $x` runs once per variable and sees that variable's value (reported in the finding too). It is read **only through a binding** — written inline in a Check it fails to load. `domain` is a **string**, since `"*"` is a pattern, not a dataset; an attribute outside the four fails to load (the retired operation answered nothing, silently). The binding is therefore the rule's **variable cursor** — the one declared exception to *"where `$x` is accepted, the expression it holds is accepted too"*: written inline, the call would be the whole map, not the current variable's value, so it is a load error that says why (*"… is read only through a binding: that binding is the rule's variable cursor (the rule runs once per variable, $x is that variable's value), so the inline call — the whole map, not one value — cannot stand for it"*).
+A **registry function**. It is an **aggregate**: one value for the dataset, computed once per rule and dataset and read by every row. Its arguments are read once per call, so each is a **literal** — a column or any other expression there fails to load. Its one value is the whole **per-variable** answer, which the rule reads variable by variable: a Check comparing `var_label() != $x` runs once per variable and sees that variable's value (reported in the finding too). It is read **only through a binding** — written inline in a Check it fails to load. `domain` is a **string**, since `"*"` is a pattern, not a dataset; an attribute outside the six fails to load (the retired operation answered nothing, silently). The binding is therefore the rule's **variable cursor** — the one declared exception to *"where `$x` is accepted, the expression it holds is accepted too"*: written inline, the call would be the whole map, not the current variable's value, so it is a load error that says why (*"… is read only through a binding: that binding is the rule's variable cursor (the rule runs once per variable, $x is that variable's value), so the inline call — the whole map, not one value — cannot stand for it"*).
 
 **Example**
 
@@ -3892,7 +3898,17 @@ Check:
   expression: 'not empty($sdtm_label) and var_label() != $sdtm_label'
 ```
 
-**When there is nothing to answer** — **missing** for a variable the other dataset does not carry, and for every variable when the named dataset is not in the study. `!=` against it fires (a missing is not equal to any value — rulings register `D34a`); `==` is true only against the same missing; an order comparison treats it as the lowest value (`D34 #5`): `X > it` and `it < X` fire, `X < it` does not; `empty()` is true.
+**Every SDTM carrier** (`CDISC-AD0002`): an ADaM copy conforms when its label is that of any SDTM dataset carrying the variable.
+
+```yaml
+Bindings:
+- name: "$sdtm_labels"
+  expression: 'cross_dataset_variable_metadata("label_values", domain="*")'
+Check:
+  expression: 'not empty($sdtm_labels) and var_label() not in $sdtm_labels'
+```
+
+**When there is nothing to answer** — **missing** for a variable the other dataset does not carry (with `"*"`: no SDTM dataset carries it), for every variable when the named dataset is not in the study, and with `"*"` for every variable of a dataset that is no ADaM dataset. `!=` against it fires (a missing is not equal to any value — rulings register `D34a`); `==` is true only against the same missing; an order comparison treats it as the lowest value (`D34 #5`): `X > it` and `it < X` fire, `X < it` does not; `empty()` is true.
 
 ### duplicate_label_variables
 

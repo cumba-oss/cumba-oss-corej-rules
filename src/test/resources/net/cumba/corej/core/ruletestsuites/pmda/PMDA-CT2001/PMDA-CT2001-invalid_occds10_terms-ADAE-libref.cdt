@@ -1,0 +1,19 @@
+#!RuleTest
+#test PMDA-CT2001 expect=violation domain=ADAE
+#note "PLAN-engine-gap-adam-products-codelists-domain-wildcard EGA-D5, ADaMIG 1.1 with the inferred OCCDS 1.0: row 2 AESEV 'VERY BAD' (AESEV) and AEACN 'X' (ACN) are no terms of their non-extensible codelists. RED before (no codelist key on the OCCDS entries)."
+#library-ref standard=adamig version=1-1 ct=adamct-2025-09-26 ct=sdtmct-2025-09-26
+#expectViolationCount 2
+#expectViolationAt variable_name=AESEV variable_value="VERY BAD"
+#expectViolationAt variable_name=AEACN variable_value=X
+dataset ADAE
+col STUDYID type=Char
+col USUBJID type=Char
+col AETERM type=Char
+col AEDECOD type=Char
+col AESEV type=Char
+col AEACN type=Char
+col ASTDT type=Num
+---
+S1 | S1-001 | HEADACHE | HEADACHE | MILD | DOSE NOT CHANGED | 1
+S1 | S1-002 | NAUSEA | NAUSEA | VERY BAD | X | 2
+---
