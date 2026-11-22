@@ -1,0 +1,21 @@
+#!RuleTest
+#test PMDA-SD0058 expect=violation domain=SUPPPC
+#note "SPDEVID joins SUPPQUAL only at SDTM 2.0; SDTMIG 3.3 links SDTM 1.7, so it is in neither list -> reported before and after the model walk reads the model SUPPQUAL (control) (PLAN-engine-gap-model-column-order-supp-relrec)"
+#library-ref standard=sdtmig version=3-3
+#expectViolationCount 1
+#expectViolationAt severity=ERROR variable_name=SPDEVID
+dataset SUPPPC
+col STUDYID type=Char label="Study Identifier"
+col RDOMAIN type=Char label="Related Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col SPDEVID type=Char label="Sponsor Device Identifier"
+col IDVAR type=Char label="Identifying Variable"
+col IDVARVAL type=Char label="Identifying Variable Value"
+col QNAM type=Char label="Qualifier Variable Name"
+col QLABEL type=Char label="Qualifier Variable Label"
+col QVAL type=Char label="Data Value"
+col QORIG type=Char label="Origin"
+col QEVAL type=Char label="Evaluator"
+---
+S1 | PC | S1-001 | D1 | PCSEQ | 1 | PCXTRA | Extra Qualifier | Y | CRF | 
+---

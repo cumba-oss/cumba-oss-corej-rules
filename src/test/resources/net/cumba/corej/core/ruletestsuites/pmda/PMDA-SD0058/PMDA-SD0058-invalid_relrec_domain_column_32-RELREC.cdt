@@ -1,0 +1,18 @@
+#!RuleTest
+#test PMDA-SD0058 expect=violation domain=RELREC
+#note "RELREC carries a stray DOMAIN column (X). The SDTM model gives RELREC no DOMAIN variable, so the dataset is walked as RELREC and DOMAIN is in neither list -> one finding (PLAN-engine-gap-model-column-order-supp-relrec)"
+#library-ref standard=sdtmig version=3-2
+#expectViolationCount 1
+#expectViolationAt severity=ERROR variable_name=DOMAIN
+dataset RELREC
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN type=Char label="Domain Abbreviation"
+col RDOMAIN type=Char label="Related Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col IDVAR type=Char label="Identifying Variable"
+col IDVARVAL type=Char label="Identifying Variable Value"
+col RELTYPE type=Char label="Relationship Type"
+col RELID type=Char label="Relationship Identifier"
+---
+S1 | X | AE | S1-001 | AESEQ | 1 |  | R1
+---
