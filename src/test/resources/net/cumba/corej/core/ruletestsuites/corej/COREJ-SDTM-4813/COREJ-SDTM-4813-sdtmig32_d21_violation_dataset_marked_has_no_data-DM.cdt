@@ -1,0 +1,14 @@
+#!RuleTest
+#test COREJ-SDTM-4813 expect=violation domain=DM
+#note "SDTMIG 3.2 leg: Define-XML 2.1: the Define-XML describes DM and a PC dataset marked def:HasNoData=Yes (a planned dataset without data) and the study submits DM only -> 1 finding that names PC: the SDTMIG says the empty dataset should not be described in the Define-XML document (section 3.2); pin derived from the Check and the fixture before any run (lane EG-P35 2026-11-22, meta PLAN-engine-gap-define-has-no-data P2)"
+#library-ref standard=sdtmig version=3-2
+#define-xml da-4813-sdtmig32-hasnodata.xml
+#expectViolationCount 1
+#expectViolationAt "$no_data_datasets"="[PC]"
+dataset DM
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+---
+S1 | DM | S1-001
+---

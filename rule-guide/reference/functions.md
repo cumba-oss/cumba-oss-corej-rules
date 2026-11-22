@@ -5062,6 +5062,47 @@ The example above is the complete call.
 
 **When there is nothing to answer** — **the empty set**. `X in $s` is then vacuously false; `X not in $s` is vacuously true and **fires**.
 
+The list names **every** dataset definition, those marked `def:HasNoData="Yes"` included; subtract
+[`define_no_data_dataset_names()`](#define_no_data_dataset_names) for the datasets the Define-XML
+says carry data.
+
+
+### define_no_data_dataset_names
+
+`define_no_data_dataset_names()` → **value (a list)**
+
+The dataset names the Define-XML marks as planned but without data — the `ItemGroupDef`s that carry
+`def:HasNoData="Yes"` (Define-XML 2.1 §5.3.11) — upper-cased, as a list, in document order.
+
+A **registry function**. It takes **no column target**, and it is an **aggregate**: one list for the
+dataset, computed once per rule and dataset and read by every row. It needs the sponsor Define-XML:
+without one the rule is **SKIPPED** before any row is read. Exactly the value `"Yes"` marks a
+definition (any other value, or none, marks nothing — a wrong value is the define conformance
+check's finding); a definition without a `Name` is skipped. The attribute is read whatever the
+document's `def:DefineVersion` says.
+
+**Example**
+
+```yaml
+Bindings:
+- name: "$no_data_datasets"
+  expression: 'define_no_data_dataset_names()'
+- name: "$define_datasets"
+  expression: 'minus(define_dataset_names(), subtract=$no_data_datasets)'
+Check:
+  expression: 'not contains_all($study_datasets, $define_datasets)'
+```
+
+The example is `COREJ-SDTM-4807`'s shape: a dataset definition marked `def:HasNoData="Yes"` has no
+file, so it leaves the datasets the rule requires to be submitted. `COREJ-SDTM-4813` and
+`COREJ-SEND-4507` read the list alone (`not empty($no_data_datasets)`). A plain list binding is not a
+report column of its own: name it in `Output_Variables` when the finding should carry it.
+
+**When there is nothing to answer** — a bound Define-XML that marks no definition answers **the
+empty list**, a real answer. ⚠ The mark is read from the parsed Define-XML only: when the file cannot
+be parsed and the run falls back to the datatable conversion of the define, the list is empty — and
+so is `define_dataset_names()` there.
+
 
 ### define_key_variables
 

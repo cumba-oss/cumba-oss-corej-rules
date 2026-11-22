@@ -1,0 +1,69 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4507"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when the Define-XML describes a dataset that it marks\
+  \ as having no data."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Bindings:
+- name: "$no_data_datasets"
+  expression: "define_no_data_dataset_names()"
+Check:
+  expression: >-
+    not empty($no_data_datasets)
+Outcome:
+  Message: "The Define-XML describes a dataset that it marks def:HasNoData=\"Yes\"\
+    , a dataset without records; an empty dataset should not be submitted and should\
+    \ not be described in the data definition file."
+  Output_Variables:
+  - "$no_data_datasets"
+Source:
+  Domain: "ALL"
+  Plain_Text: "A dataset without records should not be described in the Define-XML,\
+    \ so no dataset definition is marked as having no data."
+  Severity: "Warning"
+  Rationale: "The Define-XML's half of the SENDIG sentence on the dataset without\
+    \ records: every SENDIG version says that the empty dataset should not be submitted\
+    \ and should not be described in the data definition file. Define-XML 2.1 marks\
+    \ such a definition def:HasNoData=\"Yes\" (a planned dataset without data, which\
+    \ has no file), and COREJ-SEND-4506 leaves a marked definition out of the datasets\
+    \ it requires to be submitted; this rule reports the description itself, on the\
+    \ SENDIG's sentence. COREJ-SEND-3022 reports a described empty dataset that is\
+    \ submitted; this rule reaches the definition whether or not a dataset is submitted.\
+    \ A study-level read of the Define-XML; one finding, naming the marked datasets.\
+    \ Reads the DEFINE provider only; SKIPS where no Define-XML is supplied (no define_available()\
+    \ arm, DA-D6, Q117)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4507"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4507"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4507"
+        Version: "1"
+      Version: "1.0"

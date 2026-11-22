@@ -699,6 +699,15 @@ class MetadataProviderDecoratorDelegationGuardTest
                             + "declares no datasets\". Same shape as getKeyVariables above and "
                             + "equally inert today: only a Define provider answers it, and the "
                             + "composite wraps a spec mock over a pickle Library provider, neither "
+                            + "of which is one. ScenarioDeclaredScopeProvider DOES delegate it"),
+            // PLAN-engine-gap-define-has-no-data (EG-2): the define's def:HasNoData="Yes" dataset
+            // definitions, behind define_no_data_dataset_names(); classified like getDatasetNames.
+            inheritable("getNoDataDatasetNames()", Why.NOT_YET_ENFORCED,
+                    "CompositeMetadataProvider declares no getNoDataDatasetNames override, so it "
+                            + "inherits List.of() and define_no_data_dataset_names reads \"no "
+                            + "definition is marked\". Same shape as getDatasetNames above and "
+                            + "equally inert today: only the ODM define reader answers it, and the "
+                            + "composite wraps a spec mock over a pickle Library provider, neither "
                             + "of which is one. ScenarioDeclaredScopeProvider DOES delegate it"));
 
     /**

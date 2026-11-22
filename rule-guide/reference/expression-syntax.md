@@ -802,6 +802,7 @@ quantifier over a scalar predicate is that predicate (`any(p(X))` ≡ `p(X)`, `n
 | [`codelist_decode([x])`](functions.md#codelist_decode) | value | Per record, the decode the variable's Define-XML codelist gives the record's value; missing when there is none |
 | [`define_available()`](functions.md#define_available) | boolean | True when a Define-XML was supplied to the run (parsed or not); authorable, needs no define — the presence rule's `not define_available()` |
 | [`define_dataset_names()`](functions.md#define_dataset_names) | value | The dataset names the Define-XML declares, upper-cased, as a list; needs the Define-XML |
+| [`define_no_data_dataset_names()`](functions.md#define_no_data_dataset_names) | value | The dataset names the Define-XML marks `def:HasNoData="Yes"` (planned, without data), upper-cased, as a list; needs the Define-XML |
 | [`define_key_variables()`](functions.md#define_key_variables) | value | The Define-XML key variables of the domain, as a list; `[]` for a dataset the Define declares without a `KeySequence`, SKIPPED when the Define does not declare the dataset |
 | [`define_variable_decode_matches([x])`](functions.md#define_variable_decode_matches) | value | Whether the record's code and decode agree at variable level, per the Define-XML |
 | [`define_variable_names()`](functions.md#define_variable_names) | value | The Define-XML ItemDef names of the domain, as a list; needs the Define-XML |
