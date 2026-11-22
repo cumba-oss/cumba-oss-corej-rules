@@ -141,6 +141,21 @@ class DataStructureSetCorpusNeutralityTest
                     // verdict is the whole point.
                     continue;
                 }
+                String sibling = JUDGED_BY_SIBLING
+                        .get(ruleId(entry.getKey()) + "|" + pair.getKey());
+                if (sibling != null)
+                {
+                    // The pin is honoured only while it is true: the named sibling ships in the
+                    // same package and itself names the specialisation (so it judges the dataset).
+                    if (!siblingJudges(structureScopedRules, packageOf(entry.getKey()), sibling,
+                            pair.getKey()))
+                    {
+                        divergences.add(entry.getKey() + ": pinned as judged by " + sibling + " on "
+                                + pair.getKey() + ", but " + sibling
+                                + " does not ship in that package naming it");
+                    }
+                    continue;
+                }
                 compared++;
                 boolean before = ScopeMatcher.describeDataStructureMismatch(rule,
                         List.of(pair.getValue())) == null;
@@ -193,6 +208,53 @@ class DataStructureSetCorpusNeutralityTest
                             || AdamDataStructureDetector.STRUCTURE_TOKENS.contains(token),
                     "shipped Scope.Data_Structures token outside the vocabulary: " + token);
         }
+    }
+
+    /**
+     * B1 round close (meta PLAN-corej-cdisc-grounded-ports, 2026-11-22): a rule written AFTER Fix
+     * #175 for the folded base only, whose specialisation is judged by a sibling that names it.
+     * {@code COREJ-ADAM-2002} is the ADAM OTHER arm of {@code COREJ-ADAM-0055}; 0055 names DEVICE
+     * LEVEL ANALYSIS DATASET in its own Include, so 2002 matching it too would report the dataset
+     * twice. Not an allowlist entry: each pin is re-proved on every run by {@link #siblingJudges}
+     * (the generator refuses the Exclude form that would say this in the rule itself).
+     */
+    static final Map<String, String> JUDGED_BY_SIBLING = Map
+            .of("COREJ-ADAM-2002|DEVICE LEVEL ANALYSIS DATASET", "COREJ-ADAM-0055");
+
+    static boolean siblingJudges(Map<String, Rule> rules, String pkg, String siblingId,
+            String token)
+    {
+        Rule sibling = rules.get(pkg + "#" + siblingId);
+        return sibling != null && sibling.getScope().getDataStructures().getInclude() != null
+                && sibling.getScope().getDataStructures().getInclude().contains(token);
+    }
+
+
+    private static String ruleId(String key)
+    {
+        return key.substring(key.indexOf('#') + 1);
+    }
+
+
+    private static String packageOf(String key)
+    {
+        return key.substring(0, key.indexOf('#'));
+    }
+
+
+    /** Planted control: the pin's guard rejects a missing sibling and one that does not name it. */
+    @Test
+    void theSiblingPinIsReProvedNotAssumed()
+    {
+        String pkg = "rules-corej-adamig-1-3.json";
+        assertTrue(
+                siblingJudges(structureScopedRules, pkg, "COREJ-ADAM-0055",
+                        "DEVICE LEVEL ANALYSIS DATASET"),
+                "0055 no longer names the device-level dataset");
+        assertTrue(!siblingJudges(structureScopedRules, pkg, "COREJ-ADAM-2002",
+                "DEVICE LEVEL ANALYSIS DATASET"), "a sibling that does not name it passed");
+        assertTrue(!siblingJudges(structureScopedRules, pkg, "COREJ-ADAM-9999",
+                "DEVICE LEVEL ANALYSIS DATASET"), "a missing sibling passed");
     }
 
 

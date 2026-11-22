@@ -506,6 +506,41 @@ class LeftJoinPositiveTestCoverageLintTest
 
 
     /**
+     * B1 round close (meta PLAN-corej-cdisc-grounded-ports, 2026-11-22): a rule whose Check implies
+     * {@code not X._matched_} under a left join on X fires exactly on a primary row X has no
+     * partner for, so it reports the unmatched row ({@code COREJ-SEND-4010} / {@code 4023} for TT).
+     * Planted controls: the positive flag, a disjunct, and the flag without a left join cover
+     * nothing.
+     */
+    @Test
+    void aConjunctNotMatchedFlagUnderALeftJoinCoversItsDataset()
+    {
+        Rule rule = new Rule();
+        MatchDataset tt = new MatchDataset();
+        tt.setName("TT");
+        tt.setJoinType("left");
+        rule.setMatchDatasets(List.of(tt));
+        assertEquals(Set.of("TT"),
+                reported(rule, "not empty(RSTGCD) and RSTGCD != \"UNPLAN\" and not TT._matched_"));
+        assertEquals(Set.of("TT"), reported(rule, "not TT._matched_"));
+        assertEquals(Set.of(), reported(rule, "not empty(RSTGCD) and TT._matched_"));
+        assertEquals(Set.of(), reported(rule, "not empty(RSTGCD) or not TT._matched_"));
+        Rule inner = new Rule();
+        MatchDataset ttInner = new MatchDataset();
+        ttInner.setName("TT");
+        inner.setMatchDatasets(List.of(ttInner));
+        assertEquals(Set.of(), reported(inner, "not empty(RSTGCD) and not TT._matched_"));
+    }
+
+
+    private static Set<String> reported(Rule rule, String check)
+    {
+        return reportedUnmatchedRowDatasets(rule,
+                CheckExprUnits.units(net.cumba.corej.core.expr.CheckExpressionParser.parse(check)));
+    }
+
+
+    /**
      * Datasets this rule reports an unmatched row for: it reads the dataset through an
      * <b>operation</b> (so an absent row is simply not in the result — no join, no null-filled
      * columns) and tests membership negatively against that operation's id.
@@ -538,7 +573,36 @@ class LeftJoinPositiveTestCoverageLintTest
                 }
             }
         }
+        // ⭐ (meta PLAN-corej-cdisc-grounded-ports, B1 round close, 2026-11-22) A rule that reports
+        // the unmatched row itself: a `not X._matched_` the whole Check implies (a conjunct,
+        // CheckExprUnits conjunctive) (the _matched_ join flag
+        // of a left join on X, emitted as an opaque negated unit) fires exactly on a primary row X
+        // has no partner for. COREJ-SEND-4010 (SJ) / 4023 (TP) are the reporters of RSTGCD values
+        // TT lacks, which COREJ-SEND-4146's positive TT.RSTAGE test leaves to them; without this
+        // arm the lint saw no reporter and its first derived carrier read as uncovered.
+        for (CheckExprUnits.Unit unit : units)
+        {
+            if (unit.operator() == null && unit.conjunctive() && unit.negated()
+                    && unit.node() instanceof Expr.Ref ref
+                    && ref.kind() == net.cumba.corej.core.expr.OperandKind.MATCHED_FLAG
+                    && ref.name().indexOf('.') > 0)
+            {
+                String dataset = ref.name().substring(0, ref.name().indexOf('.'));
+                if (leftJoins(rule, dataset))
+                {
+                    covered.add(dataset.toUpperCase(Locale.ROOT));
+                }
+            }
+        }
         return covered;
+    }
+
+
+    private static boolean leftJoins(Rule rule, String dataset)
+    {
+        return rule.getMatchDatasets() != null && rule.getMatchDatasets().stream()
+                .anyMatch(md -> md != null && dataset.equalsIgnoreCase(md.getName())
+                        && "left".equalsIgnoreCase(md.getJoinType()));
     }
 
 

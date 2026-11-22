@@ -135,6 +135,21 @@ class CodelistTermListOutputExclusionLintTest
      */
     static String defectOf(String aExpressions, List<String> aOutputVariables)
     {
+        return defectOf(aExpressions, Map.of(), aOutputVariables);
+    }
+
+
+    /**
+     * As {@link #defectOf(String, List)}, binding-aware (B1 round close, meta
+     * PLAN-corej-cdisc-grounded-ports, 2026-11-22; {@code COREJ-SEND-7052}): a whole-list read in
+     * the Check derives the library key, so the key's exclusion is owed; a whole-list read BOUND to
+     * a name derives that name instead, so the bound name's exclusion ({@code !$name}) is owed and
+     * the library key is not (the loader refuses it there: "names nothing the rule derives").
+     */
+    static String defectOf(String aCheck, Map<String, String> aBindings,
+            List<String> aOutputVariables)
+    {
+        String aExpressions = aCheck + "\n" + String.join("\n", aBindings.values());
         Form form = formOf(aExpressions);
         boolean syn = aOutputVariables.contains(EXCL_SYNONYMS);
         boolean pref = aOutputVariables.contains(EXCL_PREF_TERMS);
@@ -146,7 +161,7 @@ class CodelistTermListOutputExclusionLintTest
         }
         if (form == Form.CURSOR || form == Form.BOTH)
         {
-            Matcher w = WHOLE_LIST_CALL.matcher(aExpressions);
+            Matcher w = WHOLE_LIST_CALL.matcher(aCheck);
             while (w.find())
             {
                 String excl = "values".equals(w.group(1)) ? EXCL_CODED_VALUES : EXCL_CODED_CODES;
@@ -155,6 +170,17 @@ class CodelistTermListOutputExclusionLintTest
                     return "reads the field's whole term or code list per variable but"
                             + " Output_Variables lacks " + excl
                             + " (the engine derives it: every finding carries the whole codelist)";
+                }
+            }
+            for (Map.Entry<String, String> b : aBindings.entrySet())
+            {
+                if (WHOLE_LIST_CALL.matcher(b.getValue()).find()
+                        && !aOutputVariables.contains("!" + b.getKey()))
+                {
+                    return "binds the field's whole term or code list per variable as " + b.getKey()
+                            + " but Output_Variables lacks !" + b.getKey()
+                            + " (the engine derives the bound name: every finding carries the whole"
+                            + " codelist)";
                 }
             }
         }
@@ -196,6 +222,32 @@ class CodelistTermListOutputExclusionLintTest
     }
 
 
+    private static String checkOf(Map<String, Object> aDoc)
+    {
+        return aDoc.get("Check") instanceof Map<?, ?> c && c.get("expression") instanceof String e
+                ? e
+                : "";
+    }
+
+
+    private static Map<String, String> bindingsOf(Map<String, Object> aDoc)
+    {
+        Map<String, String> out = new TreeMap<>();
+        if (aDoc.get("Bindings") instanceof List<?> bs)
+        {
+            for (Object b : bs)
+            {
+                if (b instanceof Map<?, ?> bm && bm.get("name") instanceof String n
+                        && bm.get("expression") instanceof String e)
+                {
+                    out.put(n, e);
+                }
+            }
+        }
+        return out;
+    }
+
+
     private static List<String> outputVariablesOf(Map<String, Object> aDoc)
     {
         List<String> out = new ArrayList<>();
@@ -233,7 +285,7 @@ class CodelistTermListOutputExclusionLintTest
                 {
                     named++;
                 }
-                String d = defectOf(text, outputVariablesOf(doc));
+                String d = defectOf(checkOf(doc), bindingsOf(doc), outputVariablesOf(doc));
                 if (d != null)
                 {
                     defects.put(CHECKS_DIR.relativize(p).toString(), d);
@@ -290,6 +342,23 @@ class CodelistTermListOutputExclusionLintTest
                 "every list excluded but no positive entry: must be flagged");
         assertEquals(null, defectOf(cursorWithTerms, List.of("library_variable_codelist",
                 EXCL_CODED_VALUES, EXCL_SYNONYMS, EXCL_PREF_TERMS)));
+        // B1 round close (meta PLAN-corej-cdisc-grounded-ports, 2026-11-22; COREJ-SEND-7052): a
+        // whole-list read BOUND to a name derives that name, not the library key - the bound
+        // name's exclusion is the conforming form (the loader refuses the library key there), and
+        // a bound read left unexcluded is still flagged.
+        Map<String, String> bound = Map.of("$cv", "var_codelist_coded_values(\"LIBRARY\")");
+        assertEquals(null, defectOf(cursor, bound,
+                List.of("library_variable_codelist", "!$cv", EXCL_SYNONYMS, EXCL_PREF_TERMS)));
+        assertTrue(
+                defectOf(cursor, bound,
+                        List.of("library_variable_codelist", EXCL_SYNONYMS,
+                                EXCL_PREF_TERMS)) != null,
+                "bound whole term list not excluded: must be flagged");
+        assertTrue(
+                defectOf(cursorWithTerms, Map.of(),
+                        List.of("library_variable_codelist", "!$cv", EXCL_SYNONYMS,
+                                EXCL_PREF_TERMS)) != null,
+                "an unbound whole-list read is not excused by an unrelated binding exclusion");
         // planted: a named-field reader that excludes a key it never derives
         assertTrue(defectOf(named, List.of(EXCL_SYNONYMS, EXCL_PREF_TERMS)) != null,
                 "named form with the exclusions: must be flagged");
