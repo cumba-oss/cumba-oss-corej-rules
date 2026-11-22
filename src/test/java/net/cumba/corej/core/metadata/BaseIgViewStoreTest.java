@@ -209,6 +209,11 @@ class BaseIgViewStoreTest
         // (PLAN-engine-gap-genetox-base-ig-view CGX-D1): its product carries SENDIG 3.1.1's
         // datasets, its base, so nothing is composed in and AR's AC still never appears there.
         // SENDIG 3.0 gets no base view: its IG-absent CV stays absent.
+        // ⚠ What this real-store test asserts at GeneTox is that the run lacks no base dataset and
+        // shows no AC; both hold whether or not composing adds a dataset (SENDIG 3.1.1 has no AC
+        // either). That composing GeneTox returns the IG itself is decided by cumba-cdisc's
+        // BaseIgViewTest.aGenetoxShapedIgCarryingEveryBaseDatasetComposesToItself (RV-T2b P40
+        // LOW-2).
         assertEquals(List.of(), provider("sendig 3-0").getColumnOrder("CV"));
         assertEquals(Map.of(), provider("sendig genetox-1-0").getDatasetMetadata("AC"));
         for (String pkg : BASE.keySet())

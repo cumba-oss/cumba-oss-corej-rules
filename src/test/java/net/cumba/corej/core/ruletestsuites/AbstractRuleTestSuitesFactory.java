@@ -27,6 +27,7 @@ import net.cumba.corej.ruletest.cdt.ruletest.ReportedAbsentCoverage;
 import net.cumba.corej.ruletest.cdt.ruletest.RuleTestCdt;
 import net.cumba.corej.ruletest.cdt.ruletest.RuleTestScenario;
 import net.cumba.corej.ruletest.cdt.ruletest.RunEnvironment;
+import net.cumba.corej.ruletest.cdt.ruletest.ScenarioDeclaredScopeProvider;
 import net.cumba.corej.ruletest.cdt.ruletest.ScenarioLocationBackfill;
 import net.cumba.corej.ruletest.cdt.ruletest.ScenarioRuleSelector;
 import net.cumba.corej.ruletest.cdt.ruletest.ScenarioRunner;
@@ -458,8 +459,10 @@ abstract class AbstractRuleTestSuitesFactory
 
         if (ScenarioOutcomeDump.enabled())
         {
-            // Recorded before the gate judges it, so a rejected expectation still shows the axis.
-            aDump.scope(ScenarioScopeGate.describeScopeMismatch(rule, s.getUseCase(), primary));
+            // Recorded before the gate judges it, so a rejected expectation still shows the axis -
+            // on the class the runner's gate judges (the scenario's library slot and resolver)
+            aDump.scope(ScenarioScopeGate.describeScopeMismatch(rule, s.getUseCase(), primary,
+                    scenarioClass(s, primary)));
         }
         ScenarioEvaluation evaluation = ScenarioRunner.evaluate(rule, s, primary, aFile,
                 environment(), NULL_GUARD);
@@ -585,10 +588,34 @@ abstract class AbstractRuleTestSuitesFactory
     }
 
 
-    /** {@link ScenarioScopeGate#describeScopeMismatch}, the name the corpus tests cite. */
-    static @Nullable String describeScopeMismatch(Rule aRule, OverlayDataTable aPrimary)
+    /**
+     * {@link ScenarioScopeGate#describeScopeMismatch}, the name the corpus tests cite: judged on
+     * the class {@link #scenarioClass} gives the scenario's primary, as
+     * {@code ScenarioRunner.evaluate} judges it, for a run that names no use case.
+     */
+    static @Nullable String describeScopeMismatch(Rule aRule, RuleTestScenario aScenario,
+            OverlayDataTable aPrimary)
     {
-        return ScenarioScopeGate.describeScopeMismatch(aRule, aPrimary);
+        return ScenarioScopeGate.describeScopeMismatch(aRule, aPrimary,
+                scenarioClass(aScenario, aPrimary));
+    }
+
+
+    /**
+     * The class the runner's scope gate judges for {@code aPrimary}
+     * ({@link ScenarioDeclaredScopeProvider#datasetClass}): the declared {@code class=}, else the
+     * ladder over the scenario's library slot and its resolver (an {@code AP--} dataset's parent,
+     * an inline {@code #library dataset-class}, the store's ladder under {@code #library-ref}).
+     * Judged on the primary alone, an {@code AP--} scenario classified by its own code and an
+     * inline {@code dataset-class} answered nothing, so a caller could show an in-scope axis for a
+     * scenario the runner judges out of scope, or the reverse (RV-T2d LOW-1).
+     */
+    static @Nullable String scenarioClass(RuleTestScenario aScenario, OverlayDataTable aPrimary)
+    {
+        RunEnvironment env = environment();
+        return ScenarioDeclaredScopeProvider.datasetClass(aPrimary,
+                ScenarioRunner.resolveLibrary(aScenario, env.store(), env.companions()).provider(),
+                aScenario.resolver());
     }
 
 
