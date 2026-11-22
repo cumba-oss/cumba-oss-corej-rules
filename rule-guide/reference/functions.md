@@ -5578,8 +5578,10 @@ The stored length of the record's value under the matched type
 | `name` | any | no | The column to read |
 
 A missing value under a matched value-level entry is handed through with its own missing identity
-(`.A` stays `.A`); a record that no value-level entry matches, or a type whose length is not measured,
-gives the plain missing — so `vlm_value_length(X) > vlm_length(X)` never fires on either.
+(`.A` stays `.A`); a record that no value-level entry matches, a type whose length is not measured,
+or an `integer` / `float` value that does not conform to its type (`72.5` under `integer`, `<5` under
+`float`: it has no length in the Define-XML sense, and `vlm_type_conforms` reports it) gives the plain
+missing — so `vlm_value_length(X) > vlm_length(X)` never fires on any of them.
 
 **Example**
 
