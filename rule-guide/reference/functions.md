@@ -5167,9 +5167,13 @@ expression: 'not empty(DTYPE) and vlm_has_method(AVAL) != true and empty(codelis
 
 Whether the record's code and decode agree at variable level, per the Define-XML: the current
 variable is the **code** variable, its ItemDef codelist supplies the coded-value → decode map, and
-the record's decode partner (the code name without its trailing `N`, `NUM` or `CD` — `AVISITN` →
-`AVISIT`, `VISITNUM` → `VISIT`, `PARAMCD` → `PARAM`) must hold the decode of the record's coded
-value. The variable-level twin of [`vlm_decode_matches`](#vlm_decode_matches), read by a `Value
+the record's decode partner — the code name without its trailing `N`, `NUM` or `CD` where that is a column (`AVISITN` →
+`AVISIT`, `VISITNUM` → `VISIT`, `PARAMCD` → `PARAM`); otherwise the first column of a closed list of
+the IG pairs no suffix tells (`AVAL` → `AVALC`, `BASE` → `BASEC`, `APERIOD` → `APERIODC`, `ASPER` →
+`ASPERC`, the BDS shortened names with their index such as `AVALCA1N` → `AVALCAT1`, `ETCD` →
+`ELEMENT`, `QNAM` → `QLABEL`); otherwise the one column the Define-XML confirms (its own codelist
+holds exactly the decodes) — must hold the decode of the
+record's coded value. A numeric flag `xFN` is not paired with `xFL` by name. The variable-level twin of [`vlm_decode_matches`](#vlm_decode_matches), read by a `Value
 Check against Define XML Variable` rule (the bare operand `define_variable_decode_matches` is
 retired in expressions; it stays an `Output_Variables` report column).
 
@@ -5184,9 +5188,9 @@ expression: 'not empty(value()) and define_variable_decode_matches(varname()) ==
 ```
 
 **When there is nothing to answer** — No decision, so the row does not fire: an empty code value, a
-variable whose codelist carries no decodes, a decode partner that cannot be resolved, or a code value
-that is not a term of the codelist (an out-of-codelist value is another rule's concern). Without a
-Define-XML the rule is SKIPPED.
+variable whose codelist carries no decodes, a decode partner that cannot be resolved, a code value
+that is not a term of the codelist (an out-of-codelist value is another rule's concern), or a decode
+variable that is not populated on the record. Without a Define-XML the rule is SKIPPED.
 
 ### define_variable_names
 
@@ -5390,7 +5394,16 @@ Check:
 
 `vlm_decode_matches(X)` → **value**
 
-Whether the record's code and decode agree at value level
+Whether the record's code and decode agree at value level: the value-level codelist the record's
+condition selects supplies the coded-value → decode map, and the decode partner must hold the decode
+of the record's coded value. The partner is told by name only (the value level has no Define-XML
+confirmation of a partner): the code name without its trailing `N`, `NUM` or `CD` where that is a
+column, otherwise the first column of the closed list of IG pairs no suffix tells (`AVAL` → `AVALC`,
+`BASE` → `BASEC`, `APERIOD` → `APERIODC`, `ASPER` → `ASPERC`, the BDS shortened names with their
+index such as `AVALCA1N` → `AVALCAT1`, `ETCD` → `ELEMENT`, `QNAM` → `QLABEL`). Not paired: a numeric
+flag `xFN` with `xFL`, and any partner named neither way (`AEPTCD` / `AEDECOD`). No decision (the row
+does not fire) for an empty code value, no matching value-level definition, a code value the
+codelist does not carry, no partner, or a decode variable that is not populated on the record.
 
 | parameter | type | required | description |
 |---|---|---|---|
@@ -5953,8 +5966,10 @@ Takes no arguments.
 `library_variable_code_pair_matches([name])` → **value**
 
 Whether the record's code and its paired decode map to the **same** CDISC CT term: the current
-variable is the code variable (e.g. `--TESTCD`), its decode partner follows the CDISC convention
-(drop the trailing `CD` — `--TEST`), and each value is mapped to its term's concept id (C-code)
+variable is the code variable (e.g. `--TESTCD`), its decode partner is told as for
+[`define_variable_decode_matches`](#define_variable_decode_matches) — the suffix (`--TESTCD` →
+`--TEST`), then the closed list of IG pairs, then the one column the CT confirms — each candidate
+confirmed by the CT concept ids, and each value is mapped to its term's concept id (C-code)
 through its own variable's bound codelist; `true` when the two concept ids are equal. Read by a
 `Value Check against Library Metadata` rule (the bare operand `library_variable_code_pair_matches`
 is retired in expressions; it stays an `Output_Variables` report column).
