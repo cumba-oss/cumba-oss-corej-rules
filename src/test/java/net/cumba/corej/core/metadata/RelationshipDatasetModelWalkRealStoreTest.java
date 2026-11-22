@@ -143,14 +143,19 @@ class RelationshipDatasetModelWalkRealStoreTest
     }
 
 
+    /**
+     * An {@code SQAP--} walk is the linked model's SUPPQUAL without the variables only applicable
+     * to study subjects (SDTMIG-AP 1.0 §2.1): {@code SPDEVID} and {@code POOLID} (MCO-D13).
+     */
     @Test
-    void anApSupplementWalksTheModelsSuppQualWithoutSpdevid() throws IOException
+    void anApSupplementWalksTheModelsSuppQualWithoutSpdevidOrPoolid() throws IOException
     {
         try (MetadataStore store = store())
         {
             List<String> expected = new ArrayList<>(Objects
                     .requireNonNull(modelTable(linkedModel(store, "sdtmig 3-4"), "SUPPQUAL")));
             assertTrue(expected.remove("SPDEVID"), "SDTM 2.0 SUPPQUAL lists SPDEVID");
+            assertTrue(expected.remove("POOLID"), "SDTM 2.0 SUPPQUAL lists POOLID");
             assertEquals(expected, walk(provider("sdtmig 3-4"), dataset("SQAPAE", null)));
         }
     }
