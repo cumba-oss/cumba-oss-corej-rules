@@ -1,0 +1,56 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-7080"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PCTPTREF is empty or absent on a PC record that\
+  \ is not flagged unscheduled (PCUSCHFL not 'Y')."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "PC"
+Check:
+  expression: >-
+    (empty(PCUSCHFL) or PCUSCHFL != "Y") and empty(PCTPTREF)
+Outcome:
+  Message: "PCTPTREF is empty on this scheduled PC record; PCTPTREF is one of the\
+    \ timing variables the toxicokinetic analysis needs and must identify the dose\
+    \ the profile refers to."
+  Message_Folded: "PCTPTREF absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: PCTPTREF is empty on\
+    \ this scheduled PC record; PCTPTREF is one of the timing variables the toxicokinetic\
+    \ analysis needs and must identify the dose the profile refers to."
+  Keep_Row_Findings:
+  - "PCUSCHFL"
+Source:
+  Class: "Findings"
+  Domain: "PC"
+  Variable: "PCTPTREF"
+  Plain_Text: "A PC record that is not flagged unscheduled (PCUSCHFL not \"Y\") carries\
+    \ the reference time point PCTPTREF."
+  Severity: "Error"
+  Rationale: "Assumption 4 names PCTPTREF among the toxicokinetic timing variables,\
+    \ 5b says it must identify a unique dose, and assumption 6 builds the profile\
+    \ on PCELTM relative to it, so a scheduled PC record without PCTPTREF has no reference\
+    \ for its profile. The exemption is assumption 8's: an unscheduled record leaves\
+    \ PCTPTREF empty, so PCUSCHFL Y is not reported (narrowed, S; the carriers fire\
+    \ on every record assumption 8 empties). The owner of wave-1 CDISC-SEND-0348-B's\
+    \ residue: a scheduled record with neither PCTPTREF nor PCELTM, which COREJ-SEND-1242\
+    \ (PCELTM where PCTPTREF is populated) cannot reach. 3.1.1 PC Example 1 is unscheduled\
+    \ (and carries PCTPTREF against assumption 8, 1250's pinned reporter), so it is\
+    \ not judged here; every scheduled record of §6.3.12.3 PC and §6.3.13.1–3 PC carries\
+    \ PCTPTREF. The house shape of COREJ-SEND-1242. Roles: PCTPTREF the SUBJECT, ungated\
+    \ and folded (Message folded); PCUSCHFL an EXEMPTION (Type 1, kept per row)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7080"
+        Version: "1"
+      Version: "1.0"

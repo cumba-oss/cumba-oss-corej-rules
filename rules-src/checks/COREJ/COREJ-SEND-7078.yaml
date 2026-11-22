@@ -1,0 +1,75 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-7078"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when PCULOQ is populated, PCSTRESC is not 'ALQ' and\
+  \ the result is above PCULOQ (PCSTRESN above it, a numeric PCORRES above it in PCSTRESU's\
+  \ units, or an empty PCSTRESN beside a PCSTRESC led by '>')."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "PC"
+Requirements:
+  Variables:
+    All:
+    - "PCULOQ:N"
+    - "PCSTRESN:N"
+Check:
+  expression: >-
+    not empty(PCULOQ) and PCSTRESC != "ALQ" and (not empty(PCSTRESN) and PCSTRESN > PCULOQ or not
+    empty(PCORRESU) and PCORRESU == PCSTRESU and is_numeric(PCORRES) and num(PCORRES) > PCULOQ or
+    empty(PCSTRESN) and starts_with(PCSTRESC, ">"))
+Outcome:
+  Message: "The result is above PCULOQ but PCSTRESC is not ALQ; results beyond the\
+    \ limits of quantitation should be represented with the term ALQ for results above\
+    \ the limit."
+  Message_Folded: "PCSTRESN not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: The result is above PCULOQ but PCSTRESC\
+    \ is not ALQ; results beyond the limits of quantitation should be represented\
+    \ with the term ALQ for results above the limit."
+  Keep_Row_Findings:
+  - "PCSTRESC"
+Source:
+  Class: "Findings"
+  Domain: "PC"
+  Variable: "PCSTRESC, PCSTRESN"
+  Plain_Text: "In a PC dataset that carries the upper limit of quantitation PCULOQ,\
+    \ a result above it should be represented by \"ALQ\" in PCSTRESC."
+  Severity: "Warning"
+  Rationale: "The PCSTRESC cell names the representation of a result above the limit:\
+    \ ALQ. SENDIG's PC table has no upper-limit variable, but §2.3 lets a sponsor\
+    \ add a qualifier of the Findings class, and SDTM v1.5 (the model SENDIG 3.1.1\
+    \ names) defines --ULOQ there, in --STRESU's units; Appendix E (SDTM Variables\
+    \ to Never Use in SEND) does not list it. So where PCULOQ is carried, a result\
+    \ above it whose PCSTRESC is not ALQ contradicts the cell; where it is not carried\
+    \ the rule skips (auditable, Requirements), never a silent pass. Above the limit\
+    \ is read as COREJ-SEND-1246 reads below it: PCSTRESN above PCULOQ, a numeric\
+    \ PCORRES above PCULOQ where PCORRESU equals PCSTRESU (narrowed, S), or an empty\
+    \ PCSTRESN beside a PCSTRESC led by > (the 3.0 / 3.1 <2 form turned over, 1209's\
+    \ reading). The carrier's num(PCORRES) is guarded here by is_numeric (a text result\
+    \ such as >50 is no number). No SENDIG example carries PCULOQ or ALQ. 3.1 and\
+    \ 3.0 name no ALQ: no leg. The ALQ sibling of 1246 (W5-SEND Y7 FW-Y7-4 rewrote\
+    \ that entry's sentence). Roles: PCULOQ an OPERAND, gated (Requirements, verdict\
+    \ 2-2: a dataset without it states no upper limit); PCSTRESC a TRIGGER, never\
+    \ gated (an absent PCSTRESC reads empty, which is no ALQ: Type 1, kept per row:\
+    \ Keep row findings); PCSTRESN an OPERAND of the numeric arm and the TRIGGER of\
+    \ the > arm (empty(PCSTRESN)), gated as in 1246 (2-2: PCSTRESN is Exp in PC, and\
+    \ a dataset without it holds no standard numeric result to place against PCULOQ),\
+    \ blank on every record it collapses the > arm's findings to one (Message folded);\
+    \ PCORRES, PCORRESU, PCSTRESU OPERANDs read under not empty(…) / is_numeric(…\
+    )."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7078"
+        Version: "1"
+      Version: "1.0"

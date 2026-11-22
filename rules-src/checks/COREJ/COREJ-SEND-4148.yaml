@@ -1,0 +1,76 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4148"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when an IC record with ICRESCAT FETUS has an empty or\
+  \ absent FETUSID at an implantation site where the subject has two or more FETUS\
+  \ records of the same test."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "IC"
+Requirements:
+  Variables:
+    All:
+    - "ICRESCAT:C"
+    - "ICIMPLBL"
+Check:
+  expression: >-
+    ICRESCAT == "FETUS" and empty(FETUSID) and not is_unique_set([USUBJID, ICTESTCD, ICRESLOC,
+    ICIMPLBL, ICRESCAT])
+Outcome:
+  Message: "FETUSID is empty on a fetus record at an implantation site shared by two\
+    \ or more fetuses; where fetuses share a site there should be one record per fetus,\
+    \ each uniquely identified by FETUSID."
+  Message_Folded: "FETUSID absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: FETUSID is empty on a fetus\
+    \ record at an implantation site shared by two or more fetuses; where fetuses\
+    \ share a site there should be one record per fetus, each uniquely identified\
+    \ by FETUSID."
+Source:
+  Class: "Findings"
+  Domain: "IC"
+  Variable: "FETUSID"
+  Plain_Text: "Where two or more IC records of one subject and test at one implantation\
+    \ site (ICRESLOC, ICIMPLBL) have ICRESCAT \"FETUS\", each of them should carry\
+    \ a FETUSID."
+  Severity: "Warning"
+  Rationale: "Assumption 1b: where two or more fetuses share an implantation site\
+    \ there is one record per fetus, each uniquely identified by FETUSID; a fetus\
+    \ record at such a site without a FETUSID is not identified. A fetus is witnessed\
+    \ by ICRESCAT FETUS, the cell's category; FETUSID may be left empty for an implantation\
+    \ with no further findings such as a resorption (1.2 assumption 2c), and a resorption\
+    \ sharing a site with one fetus is not \"2 or more fetuses\", so only the FETUS\
+    \ records count and only a FETUS record is judged. The site is the subject's (USUBJID),\
+    \ the test's (ICTESTCD) and the site's own ICRESLOC and ICIMPLBL; an absent ICRESLOC\
+    \ drops out of the site key, an empty one is a value of it. Two FETUS records\
+    \ at one site that both lack FETUSID are reported here and, as a shared (empty)\
+    \ FETUSID, by COREJ-SEND-4047 — a double report, named; one fetus with a FETUSID\
+    \ beside one without is reported here only. FETUSID is read ungated: a dataset\
+    \ without the column cannot identify any fetus, and reports once (Message folded).\
+    \ Roles: FETUSID the SUBJECT, read ungated (2-1); ICRESCAT the TRIGGER, gated;\
+    \ ICIMPLBL a KEY, gated (Req; the site label, as COREJ-SEND-4047 gates it); USUBJID,\
+    \ ICTESTCD, ICRESLOC KEYs."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4148"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4148"
+        Version: "1"
+      Version: "1.0"

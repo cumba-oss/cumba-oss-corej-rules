@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SDTM-7001 expect=violation domain=CM
+#note "SDTMIG 3.4 leg: H-VLM (P29): the value list declares Collected where CMCAT EQ GENERAL and Derived where CMCAT NE GENERAL; row 2 leaves CMCAT blank: the post-P29 matcher reads the missing cell as matched by NE (and not by EQ), so row 2 is Derived -> 1 finding at row 2; the pre-P29 matcher matched neither entry and reported nothing; pin derived from the Check and the fixture before any run (lane L-DEF2 2026-11-21, meta PLAN-corej-cdisc-grounded-ports W5-DEF part 2 U3)"
+#library-ref standard=sdtmig version=3-4
+#define-xml w5d2-7001-sdtmig34-vlm-ne.xml
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset CM label="Concomitant/Prior Medications"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CMSEQ type=Num
+col CMCAT type=Char
+col CMTRT type=Char
+---
+S1 | CM | S1-001 | 1 | GENERAL | ASPIRIN
+S1 | CM | S1-001 | 2 |  | IBUPROFEN
+---

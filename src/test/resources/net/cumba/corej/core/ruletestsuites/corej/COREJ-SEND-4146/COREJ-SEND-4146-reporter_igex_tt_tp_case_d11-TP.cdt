@@ -1,0 +1,33 @@
+#!RuleTest
+#test COREJ-SEND-4146 expect=violation domain=TP
+#note "SENDIG-DART 1.1: the IG pair - TP Example 1 (p. 37, the igex base TP-SENDIG-DART-1.1-ex1) beside TT Example 1 (p. 34, base TT-SENDIG-DART-1.1-ex1), which says its paths are those of TP Example 1: TT names the stages GESTATION18D / GESTATION12D, TP Gestation18D / Gestation12D. Compared exactly, both TP records are reported - the example contradicts the TP RSTGCD cell, which governs (Q6·B26): a pinned reporter, never an exemption; pin derived from the Check and the fixture before any run (lane L-SEND2 2026-11-21, meta PLAN-corej-cdisc-grounded-ports W2-F part 2 U3)"
+#library-ref standard=sendig version=dart-1-1
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset TP
+col STUDYID type=Char
+col DOMAIN type=Char
+col RPATHCD type=Char
+col RPATH type=Char
+col TPSTGORD type=Num
+col RSTGCD type=Char
+col RSTAGE type=Char
+col RPHASE type=Char
+---
+EFD111 | TP | EFD | Embryo-Fetal Development | 1 | GEST | Gestation18D | GESTATION
+EFD111 | TP | EFDTK | Embryo-Fetal Development with TK | 1 | GESTTK | Gestation12D | GESTATION
+---
+dataset TT
+col STUDYID type=Char
+col DOMAIN type=Char
+col RSTGCD type=Char
+col RSTAGE type=Char
+col TTSTRL type=Char
+col TTENRL type=Char
+col TTDUR type=Char
+---
+111209 | TT | GEST | GESTATION18D | Confirmation of Mating | Scheduled C-section Sacrifice | P19D
+111209 | TT | GESTTK | GESTATION12D | Confirmation of Mating | Scheduled TK Sacrifice | P13D
+---

@@ -1,0 +1,26 @@
+#!RuleTest
+#test COREJ-SEND-7074 expect=violation domain=LB
+#note "SENDIG 3.1.1: LBSTRESC YELLOW (row 1) and 1+ (row 7) carry a LBSTNRLO / LBSTNRHI range and fire; BLQ and <LLOQ (rows 2-3, below quantification), 5.2 and <4000 (numbers) are silent; TRACE carries no range; pin derived from the Check and the fixture before any run (lane W5R-B6 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B6)"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=7
+dataset LB
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col LBSEQ type=Num
+col LBTESTCD type=Char
+col LBSTRESC type=Char
+col LBSTNRLO type=Num
+col LBSTNRHI type=Num
+---
+ABC | LB | ABC-001-001 | 1 | COLOR | YELLOW | 1 | 2
+ABC | LB | ABC-001-001 | 2 | KETONES | BLQ | 0 | 1
+ABC | LB | ABC-001-001 | 3 | PARENT | <LLOQ | 0 | 1
+ABC | LB | ABC-001-001 | 4 | GLUC | 5.2 | 3.5 | 6.1
+ABC | LB | ABC-001-001 | 5 | ALT | <4000 | 0 | 50
+ABC | LB | ABC-001-001 | 6 | RBC | TRACE |  | 
+ABC | LB | ABC-001-001 | 7 | WBC | 1+ |  | 2
+---

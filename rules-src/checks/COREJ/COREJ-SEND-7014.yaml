@@ -1,0 +1,67 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-7014"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a TA record's ELEMENT differs from the ELEMENT of\
+  \ the TE record with the same ETCD."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TA"
+Requirements:
+  Variables:
+    All:
+    - "ETCD"
+    - "ELEMENT"
+    - "TE.ELEMENT"
+    All_Or_None:
+    - - "ETCD"
+      - "TE.ETCD"
+  Datasets:
+  - "TE"
+Match_Datasets:
+- Name: "TE"
+  Keys:
+  - "ETCD"
+  Join_Type: "left"
+Check:
+  expression: >-
+    not empty(ELEMENT) and not empty(TE.ELEMENT) and ELEMENT != TE.ELEMENT
+Outcome:
+  Message: "ELEMENT of this TA record differs from the ELEMENT TE defines for its\
+    \ ETCD; ETCD and ELEMENT name one Element of the Trial Elements (TE) dataset,\
+    \ so the ELEMENT used in TA must be the one TE gives that ETCD."
+  Output_Variables:
+  - "ETCD"
+Source:
+  Class: "Trial Design"
+  Domain: "TA"
+  Variable: "ELEMENT"
+  Plain_Text: "A populated ELEMENT of TA must be the ELEMENT that TE gives the same\
+    \ ETCD."
+  Severity: "Error"
+  Rationale: "The SENDIG 3.0 leg of COREJ-SEND-0062. SENDIG 3.0 has no TE Assumption\
+    \ 3 (coincide), but its TA ETCD cell states that the values of ETCD used in the\
+    \ Trial Arms dataset must match values for the same Element in the Trial Elements\
+    \ dataset, and TE Assumption 2 makes ELEMENT and ETCD each unique per Element:\
+    \ so the TA record's ETCD is the TE ETCD of the Element its ELEMENT names, and\
+    \ the TE record with that ETCD has the same ELEMENT — 0062's check. An ETCD TE\
+    \ does not define is COREJ-SEND-0011's, not this one's; the declared join on ETCD\
+    \ meets at most one TE row (COREJ-SEND-0007). Skips without TE (S3). Written as\
+    \ a split entry, because widening 0062 would change a shipped rule's logic at\
+    \ a version it does not bind, and Version ids would re-id it. Roles: ELEMENT the\
+    \ SUBJECT, gated; ETCD the KEY; TE.ELEMENT an OPERAND, gated — as 0062."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7014"
+        Version: "1"
+      Version: "1.0"

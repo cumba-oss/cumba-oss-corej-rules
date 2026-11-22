@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SEND-0922 expect=violation domain=CL
+#note "W5-SEND-R B7 undated arm at SENDIG 3.0: rows 1-2 repeat one finding without CLDTC on one VISITDY (3.0 assumption 5a names VISITDY); row 3 another finding; pin derived from the Check and the fixture before any run (lane W5R-B7 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B7)"
+#library-ref standard=sendig version=3-0
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset CL
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col CLSEQ    type=Num
+col CLTESTCD type=Char
+col CLORRES  type=Char
+col VISITDY  type=Num
+col CLDTC    type=Char
+---
+ABC1 | CL | A1 | 1 | EY | Squinting | 7 | 
+ABC1 | CL | A1 | 2 | EY | Squinting | 7 | 
+ABC1 | CL | A1 | 3 | AC | Pale | 7 | 
+---

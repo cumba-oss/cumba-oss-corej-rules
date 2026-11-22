@@ -4,7 +4,8 @@ Core:
   Id: "COREJ-SEND-1236"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when PCSTRESC is 'BLQ' and PCLLOQ is empty or absent."
+Description: "Raise an error when PCSTRESC is 'BLQ' or 'BQL' and PCLLOQ is empty or\
+  \ absent."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -16,26 +17,32 @@ Requirements:
     - "PCSTRESC:C"
 Check:
   expression: >-
-    PCSTRESC == "BLQ" and empty(PCLLOQ)
+    PCSTRESC in ["BLQ", "BQL"] and empty(PCLLOQ)
 Outcome:
-  Message: "PCSTRESC is BLQ but PCLLOQ is empty; when a measurement is identified\
-    \ as below a limit of quantification in PCSTRESC, PCLLOQ must be populated to\
-    \ state the level."
+  Message: "PCSTRESC identifies a result below the limit of quantification (BLQ or\
+    \ BQL) but PCLLOQ is empty; when a measurement is identified as below a limit\
+    \ of quantification in PCSTRESC, PCLLOQ must be populated to state the level."
   Message_Folded: "PCLLOQ absent or not populated in any record of the dataset, and\
-    \ at least one record meets the rest of the condition: PCSTRESC is BLQ but PCLLOQ\
-    \ is empty; when a measurement is identified as below a limit of quantification\
-    \ in PCSTRESC, PCLLOQ must be populated to state the level."
+    \ at least one record meets the rest of the condition: PCSTRESC identifies a result\
+    \ below the limit of quantification (BLQ or BQL) but PCLLOQ is empty; when a measurement\
+    \ is identified as below a limit of quantification in PCSTRESC, PCLLOQ must be\
+    \ populated to state the level."
 Source:
   Class: "Findings"
   Domain: "PC"
   Variable: "PCLLOQ"
-  Plain_Text: "Where PCSTRESC is \"BLQ\", PCLLOQ must be populated."
+  Plain_Text: "Where PCSTRESC is \"BLQ\" or \"BQL\", PCLLOQ must be populated."
   Severity: "Error"
   Rationale: "One sentence, two operands: this entry is PCLLOQ, 1237 PCSTRESU. PCLLOQ\
     \ the SUBJECT, read ungated and folded; PCSTRESC a gated TRIGGER. Identified as\
-    \ below the limit in PCSTRESC is the term the PCSTRESC cell fixes, BLQ (p. 123:50).\
-    \ New at 3.1.1 (RETIRE-ABSENT at 3.1); §6.3.13.1 and §6.3.13.2 restate it at should\
-    \ (p. 141:100, 144:20), which the assumption's must outranks."
+    \ below the limit in PCSTRESC is the term the PCSTRESC cell fixes, BLQ (p. 123:50),\
+    \ and the IG's own other word for it, BQL (assumption 2, p. 125:41: Transformations\
+    \ for toxicokinetics (e.g., BQL values treated as zero) can be described in SUPPPC\
+    \ and PC CALCN.; W5-SEND Y7 FDA-SE2278). Whether BQL is an acceptable PCSTRESC\
+    \ term (the cell names BLQ) is another question, not this entry's. The twin 1237\
+    \ (PCSTRESU) is not widened in this release (its carrier names BLQ only; W5-SEND-R\
+    \ B8-8). New at 3.1.1 (RETIRE-ABSENT at 3.1); §6.3.13.1 and §6.3.13.2 restate\
+    \ it at should (p. 141:100, 144:20), which the assumption's must outranks."
 Standards:
 - Organization: "COREJ"
   Standards:

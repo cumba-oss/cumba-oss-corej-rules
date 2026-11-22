@@ -1,0 +1,65 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4152"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when two or more FX records of one subject and FETUSID\
+  \ repeat the same FXTESTCD, FXLOC, FXRESLOC, FXSTRESC, FXLAT, FXDIR and FXANTREG."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "FX"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "FETUSID"
+    - "FXTESTCD"
+Check:
+  expression: >-
+    not is_unique_set([USUBJID, FETUSID, FXTESTCD, FXLOC, FXRESLOC, FXSTRESC, FXLAT, FXDIR,
+    FXANTREG])
+Outcome:
+  Message: "Two or more FX records of this fetus repeat the same test, location and\
+    \ finding; FX holds one record per test per location per finding per fetus per\
+    \ subject."
+Source:
+  Class: "Findings"
+  Domain: "FX"
+  Variable: "FETUSID, FXTESTCD"
+  Plain_Text: "Within a subject, a fetus (FETUSID) must not carry the same test, location\
+    \ and finding (FXTESTCD, FXLOC, FXRESLOC, FXSTRESC, FXLAT, FXDIR, FXANTREG) on\
+    \ two FX records."
+  Severity: "Error"
+  Rationale: "The structure line states the grain: one record per test, per location,\
+    \ per finding, per fetus, per subject. Assumption 3 names the location (FXLOC,\
+    \ where the protocol said to look) and the finding (FXSTRESC, with its base location\
+    \ FXRESLOC); FXLAT, FXDIR (1.2) and FXANTREG qualify FXLOC (their cells), so they\
+    \ are part of the location. Two records of one fetus and test equal on all of\
+    \ them are one finding twice. FETUSID is Req in FX. An absent qualifier column\
+    \ drops out of the key (FXDIR is not in the 1.1 model); an empty value is a value\
+    \ of it. Example 1 row 9 carries two lateralities of one finding in one record\
+    \ (its FXRESMOD), which keeps one record per finding and location. Roles: USUBJID,\
+    \ FETUSID, FXTESTCD KEYs, gated; FXLOC, FXRESLOC, FXSTRESC, FXLAT, FXDIR, FXANTREG\
+    \ KEYs, read ungated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4152"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4152"
+        Version: "1"
+      Version: "1.0"

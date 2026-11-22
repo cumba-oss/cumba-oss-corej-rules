@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SEND-7047 expect=violation domain=XE
+#note "SENDIG 3.1.1: sponsor-defined Events dataset XE: row 1 XESCAT with XECAT empty; row 2 both populated; pin derived from the Check and the fixture before any run (lane W5R-B4 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B4 U3)"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset XE class=EVENTS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col XESEQ type=Num
+col XETERM type=Char
+col XECAT type=Char
+col XESCAT type=Char
+---
+S1 | XE | S1-1 | 1 | CAGE FLOODED |  | HOUSING
+S1 | XE | S1-1 | 2 | CAGE FLOODED | ENVIRONMENT | HOUSING
+---

@@ -1,0 +1,30 @@
+#!RuleTest
+#test COREJ-SEND-7017 expect=violation domain=BW
+#note "SENDIG 3.1.1: subject S1-2 has RFSTDTC 2020-01 (no complete date); its BW record carries a complete BWDTC and BWDY (row 2); S1-1 complete (row 1); pin derived from the Check and the fixture before any run (lane W5S-B1 2026-11-21, meta PLAN-corej-cdisc-grounded-ports W5-SEND B1 U3)"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset DM class="SPECIAL PURPOSE"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+S1 | DM | S1-1 | 2020-01-10
+S1 | DM | S1-2 | 2020-01
+---
+
+dataset BW class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col BWSEQ type=Num
+col BWTESTCD type=Char
+col BWORRES type=Char
+col BWDTC type=Char
+col BWDY type=Num
+---
+S1 | BW | S1-1 | 1 | BW | 250 | 2020-01-14 | 5
+S1 | BW | S1-2 | 2 | BW | 255 | 2020-01-14 | 5
+---

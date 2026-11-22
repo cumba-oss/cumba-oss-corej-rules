@@ -4,10 +4,11 @@ Core:
   Id: "COREJ-SEND-1209"
   Status: "Published"
   Version: "1"
-Description: "Raise a warning when PCSTRESC marks a result below or above the limit\
-  \ of quantitation and PCSTRESN is populated."
+Description: "Raise a warning when PCSTRESN is populated and PCSTRESC marks a result\
+  \ below or above the limit of quantitation, or PCSTRESN, or a numeric PCORRES in\
+  \ PCSTRESU's units, is below PCLLOQ."
 Severity: "Warning"
-Executability: "Fully Executable"
+Executability: "Partially Executable - Possible Underreporting"
 Scope:
   Domains:
     Include:
@@ -15,30 +16,46 @@ Scope:
 Requirements:
   Variables:
     All:
-    - "PCSTRESC:C"
-    - "PCSTRESN"
+    - "PCSTRESN:N"
 Check:
   expression: >-
     not empty(PCSTRESN) and (PCSTRESC in ["BLQ", "ALQ"] or starts_with(PCSTRESC, "<") or
-    starts_with(PCSTRESC, ">"))
+    starts_with(PCSTRESC, ">") or not empty(PCLLOQ) and (PCSTRESN < PCLLOQ or not empty(PCORRESU)
+    and PCORRESU == PCSTRESU and is_numeric(PCORRES) and num(PCORRES) < PCLLOQ))
 Outcome:
-  Message: "PCSTRESN is populated although PCSTRESC marks a result beyond the limits\
-    \ of quantitation; for such results PCSTRESN should be left empty and not populated\
-    \ with zero."
+  Message: "PCSTRESN is populated although the result is beyond the limits of quantitation\
+    \ (PCSTRESC marks it, or the result is below PCLLOQ); for such results PCSTRESN\
+    \ should be left empty and not populated with zero."
 Source:
   Class: "Findings"
   Domain: "PC"
   Variable: "PCSTRESN"
   Plain_Text: "Where PCSTRESC marks a result beyond the limits of quantitation (BLQ,\
-    \ ALQ, or a value led by < or >), PCSTRESN should be empty."
+    \ ALQ, or a value led by < or >), or the result is below the lower limit of quantitation\
+    \ PCLLOQ (PCSTRESN below it, or a numeric PCORRES below it in the units of PCSTRESU),\
+    \ PCSTRESN should be empty."
   Severity: "Warning"
-  Rationale: "The cell's examples name the two markers the versions use — BLQ (3.1.1,\
-    \ with ALQ for above, p. 123:50–51) and <2 (3.1, 3.0) — so the check reads both\
-    \ forms in every version: either marks a result beyond the limits. 3.0 Example\
-    \ 1 rows 11–12 print <0.1 in PCSTRESN — a character value in a numeric column,\
-    \ which its own cell says should be left empty; the base carries the cells empty.\
-    \ Roles: PCSTRESC a TRIGGER and PCSTRESN the SUBJECT, both read by positive leaves\
-    \ (2-2)."
+  Rationale: "Two arms, one sentence (PCSTRESN is left empty for a result beyond the\
+    \ limits). The marker arm: the cell's examples name the two markers the versions\
+    \ use — BLQ (3.1.1, with ALQ for above, p. 123:50–51) and <2 (3.1, 3.0) — so the\
+    \ check reads both forms in every version: either marks a result beyond the limits.\
+    \ The LLOQ arm (W5-SEND Y7 CDISC-SEND-0194): assumption 2 (3.0, 3.1) and 7a (3.1.1)\
+    \ say a PCORRES below the lower limit leaves PCSTRESN empty, whatever PCSTRESC\
+    \ holds. PCLLOQ is stated in PCSTRESU's units (its cell, every version), so below\
+    \ the limit is read where the units agree: a populated PCSTRESN below PCLLOQ (PCSTRESN\
+    \ is the standardized result), or a numeric PCORRES below PCLLOQ where PCORRESU\
+    \ equals PCSTRESU. A PCORRES in other units is not compared (narrowed, S); a dataset\
+    \ without PCLLOQ leaves the arm inert. A named double report at SENDIG 3.1.1:\
+    \ a populated PCSTRESN below PCLLOQ also fires COREJ-SEND-1246 (represent it as\
+    \ BLQ), another sentence about the same record; the engine cannot gate a Check\
+    \ by version, so the PCSTRESN half of this arm is not withheld at 3.1.1 (W5-SEND-R\
+    \ SPLIT T10). 3.0 Example 1 rows 11–12 print <0.1 in PCSTRESN — a character value\
+    \ in a numeric column, which its own cell says should be left empty; the base\
+    \ carries the cells empty. Roles: PCSTRESN the SUBJECT, read by a positive top-level\
+    \ leaf (2-2); PCSTRESC a TRIGGER of the marker arm only, so no longer gated (R-4.29:\
+    \ a column only some branches read is not gated; with no PCSTRESC column no value\
+    \ carries a marker); PCLLOQ, PCORRES, PCORRESU, PCSTRESU OPERANDs of the LLOQ\
+    \ arm, read only under not empty(…) / is_numeric(…), never gated."
 Standards:
 - Organization: "COREJ"
   Standards:

@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SEND-7080 expect=violation domain=PC
+#note "SENDIG 3.1.1: row 1 scheduled with neither PCTPTREF nor PCELTM (the 0348-B residue; fires); row 2 unscheduled without PCTPTREF, row 3 scheduled with PCTPTREF (silent); pin derived from the Check and the fixture before any run (lane W5R-B8 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B8 U3)"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset PC
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col PCSEQ type=Num
+col PCTESTCD type=Char
+col PCUSCHFL type=Char
+col PCNOMDY type=Num
+col PCTPTREF type=Char
+col PCELTM type=Char
+---
+S1 | PC | S1-01 | 1 | XYZ123 |  | 1 |  | 
+S1 | PC | S1-01 | 2 | XYZ123 | Y | 1 |  | 
+S1 | PC | S1-01 | 3 | XYZ123 |  | 1 | Day 1 Dose | PT2H
+---

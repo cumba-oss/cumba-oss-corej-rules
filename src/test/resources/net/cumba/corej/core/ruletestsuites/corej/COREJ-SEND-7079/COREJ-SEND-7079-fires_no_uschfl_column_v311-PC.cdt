@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SEND-7079 expect=violation domain=PC
+#note "SENDIG 3.1.1: no PCUSCHFL column: every record is scheduled; row 2 has PCNOMDY empty (fires); pin derived from the Check and the fixture before any run (lane W5R-B8 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B8 U3)"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset PC
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col PCSEQ type=Num
+col PCTESTCD type=Char
+col PCNOMDY type=Num
+col PCTPTREF type=Char
+col PCELTM type=Char
+---
+S1 | PC | S1-01 | 1 | XYZ123 | 1 | Day 1 Dose | PT1H
+S1 | PC | S1-01 | 2 | XYZ123 |  | Day 1 Dose | PT2H
+---

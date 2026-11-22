@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SEND-2413 expect=violation domain=MI
+#note "SENDIG 3.0 (SDTM 1.2 --STAT row): row 2 MISTAT DONE fires; row 1 empty, row 3 NOT DONE; pin derived from the Check and the fixture before any run (lane W5R-B6 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B6)"
+#library-ref standard=sendig version=3-0
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset MI
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col MISEQ type=Num
+col MITESTCD type=Char
+col MISTRESC type=Char
+col MISTAT type=Char
+col MIREASND type=Char
+---
+S1 | MI | S1-01 | 1 | MIEXAM | NORMAL |  | 
+S1 | MI | S1-01 | 2 | MIEXAM | NORMAL | DONE | 
+S1 | MI | S1-01 | 3 | MIEXAM |  | NOT DONE | Tissue not present
+---

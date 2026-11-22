@@ -1,0 +1,63 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4150"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when two or more PY records of one subject and test carry\
+  \ the same PYRESLOC, or both lack it (two totals)."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "PY"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "PYTESTCD"
+Check:
+  expression: >-
+    not is_unique_set([USUBJID, PYTESTCD, PYRESLOC])
+Outcome:
+  Message: "Two or more PY records of this subject and test share the location PYRESLOC\
+    \ (or are both totals without one); PY holds one record per test per subject per\
+    \ finding, a record for each location where the count is recorded per location,\
+    \ and one total where PYRESLOC is empty or absent."
+Source:
+  Class: "Findings"
+  Domain: "PY"
+  Variable: "PYTESTCD, PYRESLOC"
+  Plain_Text: "Within a subject, the pair (PYTESTCD, PYRESLOC) must occur once in\
+    \ PY; a record without PYRESLOC is the total."
+  Severity: "Error"
+  Rationale: "The structure line gives one record per test per subject (per finding).\
+    \ The location assumption gives a record its place: a count recorded per location\
+    \ has a record per location, and a record without PYRESLOC — or with no PYRESLOC\
+    \ column — is the total; 1.2 applies the same to the uterine horns against the\
+    \ total uterine count (p. 22:81–82). So two PY records of one subject and test\
+    \ at the same PYRESLOC, or two totals, are two results for one count. An absent\
+    \ PYRESLOC column drops out of the key, so every record of a test is a total and\
+    \ a second one is reported (assumption 8, \"or not in the dataset\"); an empty\
+    \ PYRESLOC is a value of the key (the total). The completeness half of the same\
+    \ assumption (a record for each location) is catalogued as COREJ-SEND-4074. Roles:\
+    \ USUBJID, PYTESTCD KEYs, gated; PYRESLOC a KEY, read ungated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4150"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4150"
+        Version: "1"
+      Version: "1.0"

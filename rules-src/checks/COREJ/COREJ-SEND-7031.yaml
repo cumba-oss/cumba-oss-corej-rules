@@ -1,0 +1,76 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-7031"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EXVAMT is populated and EXTRTV is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EX"
+Requirements:
+  Variables:
+    All:
+    - "EXVAMT"
+Check:
+  expression: >-
+    not empty(EXVAMT) and empty(EXTRTV)
+Outcome:
+  Message: "EXVAMT is populated but EXTRTV is empty; EXVAMT is the amount of the treatment\
+    \ compound plus vehicle, so the vehicle must be named in EXTRTV."
+  Message_Folded: "EXTRTV absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: EXVAMT is populated but\
+    \ EXTRTV is empty; EXVAMT is the amount of the treatment compound plus vehicle,\
+    \ so the vehicle must be named in EXTRTV."
+Source:
+  Class: "Interventions"
+  Domain: "EX"
+  Variable: "EXTRTV"
+  Plain_Text: "Where EXVAMT is populated, EXTRTV must be populated."
+  Severity: "Error"
+  Rationale: "The EXVAMT cell defines the amount as that of the compound plus its\
+    \ vehicle, so a populated EXVAMT presupposes a vehicle, and EXTRTV is the variable\
+    \ that describes it (Q80: a definition that presupposes another variable carries\
+    \ a requirement on it). An amount of an unnamed vehicle cannot be read. Roles:\
+    \ EXVAMT the TRIGGER (Perm, gated by Variables.All); EXTRTV the SUBJECT (Exp,\
+    \ verdict 2-1, read ungated, so an absent EXTRTV beside a populated EXVAMT is\
+    \ one dataset finding through Message folded). The SDTMIG 3.1.x shape of COREJ-SDTM-0025\
+    \ (its first arm) and the SEND sibling of COREJ-SEND-0713 (EXVAMT ⇒ EXVAMTU).\
+    \ Every IG EX example that prints EXVAMT also prints EXTRTV on the same record\
+    \ (3.1.1 Examples 1, 4, 6–9, pp. 60–63; 3.1 Examples 1, 4, 6–9, pp. 56–60; 3.0\
+    \ Examples 1 and 4, pp. 55 and 57). The one exception is a misprint: the EX table\
+    \ of SENDIG 3.1.1's PC PP Cross-domain Example 1 heads its vehicle column EXRTV\
+    \ (§6.3.13.1 p. 141:19), with Saline beside EXVAMT 5 mL. Read as printed, that\
+    \ dataset has no EXTRTV column beside a populated EXVAMT, and the rule reports\
+    \ it once (Message folded); an example never relaxes a rule, so the misprint is\
+    \ a reporter, not an exemption. A pooled EX record is judged like a subject record:\
+    \ the obligation is per record."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7031"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7031"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7031"
+        Version: "1"
+      Version: "1.0"

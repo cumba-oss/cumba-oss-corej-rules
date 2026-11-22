@@ -1,0 +1,96 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-7042"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --REASND is populated and --STAT is empty, absent\
+  \ or not \"NOT DONE\"."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "INTERVENTIONS"
+    - "EVENTS"
+    - "FINDINGS"
+  Domains:
+    Exclude:
+    - "BG"
+    - "BW"
+    - "CL"
+    - "CV"
+    - "EG"
+    - "FW"
+    - "LB"
+    - "MA"
+    - "OM"
+    - "PP"
+    - "RE"
+    - "TF"
+    - "VS"
+Requirements:
+  Variables:
+    All:
+    - "--REASND"
+Check:
+  expression: >-
+    not empty(--REASND) and (empty(--STAT) or --STAT != "NOT DONE")
+Outcome:
+  Message: "--REASND is populated but --STAT is not \"NOT DONE\"; --REASND is the\
+    \ reason a test was not done and is used in conjunction with --STAT when its value\
+    \ is NOT DONE."
+  Message_Folded: "--STAT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: --REASND is populated but\
+    \ --STAT is not \"NOT DONE\"; --REASND is the reason a test was not done and is\
+    \ used in conjunction with --STAT when its value is NOT DONE."
+Source:
+  Class: "INTERVENTIONS, EVENTS, FINDINGS"
+  Domain: "ALL except BG, BW, CL, CV, EG, FW, LB, MA, OM, PP, RE, TF, VS"
+  Variable: "--STAT, --REASND"
+  Plain_Text: "Where --REASND is populated, --STAT is \"NOT DONE\" on the same record."
+  Severity: "Error"
+  Rationale: "The SDTM model each SENDIG version implements (SDTM v1.2 for SENDIG\
+    \ 3.0, v1.5 for SENDIG 3.1 and 3.1.1) defines --REASND in each general-observation-class\
+    \ table as the reason for a NOT DONE status, and the SENDIG PC, MI and PM cells\
+    \ say the same for their prefix. Thirteen SENDIG domains carry the instance in\
+    \ their own entry (the house shape COREJ-SEND-0908) and are excluded; this entry\
+    \ reaches PC, MI and PM (their cells) and every sponsor-defined dataset of the\
+    \ three classes (the model rows). The Exclude list is version-true at the round\
+    \ head: every excluded entry binds every version at which its domain carries --REASND\
+    \ — CV and RE are SENDIG 3.1 domains, and TF carries TFREASND at SENDIG 3.0 only\
+    \ (2750 binds 3.0), so at the other versions those domains carry no --REASND and\
+    \ the exclusion removes no record this entry would judge. No SENDIG domain outside\
+    \ Findings carries --REASND, so the Interventions and Events reach is the sponsor-defined\
+    \ datasets. The converse — a NOT DONE record without a reason — is not this check:\
+    \ LB (2153) and MI (2414) state it in an assumption; for PC and PM no cell or\
+    \ assumption requires a reason on every NOT DONE record, so it is not grounded\
+    \ there. Roles: --STAT the SUBJECT, read ungated through the explicit empty()\
+    \ arm with Message folded (an absent --STAT beside a populated --REASND folds\
+    \ to one dataset finding, as 0908); --REASND the TRIGGER, gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7042"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7042"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7042"
+        Version: "1"
+      Version: "1.0"

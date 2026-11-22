@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SEND-7069 expect=violation domain=CO
+#note "SENDIG 3.0: row 1 a comment on a BW record (IDVAR BWSEQ) with CODTC populated fires; row 2 the same with CODTC empty; row 3 a domain comment (IDVAR empty) with CODTC; row 4 a study comment with CODTC; pin derived from the Check and the fixture before any run (lane W5R-B6 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B6)"
+#library-ref standard=sendig version=3-0
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset CO
+col STUDYID type=Char
+col DOMAIN type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col IDVAR type=Char
+col IDVARVAL type=Char
+col COSEQ type=Num
+col COVAL type=Char
+col CODTC type=Char
+---
+S1 | CO | BW | S1-01 | BWSEQ | 1 | 1 | Animal agitated at weighing | 2006-07-19
+S1 | CO | BW | S1-01 | BWSEQ | 2 | 2 | Scale recalibrated | 
+S1 | CO | BW |  |  |  | 3 | All weights taken in the afternoon | 2006-07-19
+S1 | CO |  |  |  |  | 4 | Study comment | 2006-07-19
+---

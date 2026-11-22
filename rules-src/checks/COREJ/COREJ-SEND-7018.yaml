@@ -1,0 +1,96 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-7018"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --STDY is populated and the date portion of --STDTC\
+  \ is empty or not complete, or of the subject's RFSTDTC on a subject record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Exclude:
+    - "DM"
+Requirements:
+  Variables:
+    All:
+    - "--STDY"
+    - "--STDTC"
+    - "USUBJID"
+    - "DM.RFSTDTC"
+    All_Or_None:
+    - - "USUBJID"
+      - "DM.USUBJID"
+  Datasets:
+  - "DM"
+Match_Datasets:
+- Name: "DM"
+  Keys:
+  - "USUBJID"
+  Join_Type: "left"
+Check:
+  expression: >-
+    not empty(--STDY) and (not is_complete_date_part(--STDTC) or not empty(USUBJID) and DM._matched_
+    and not is_complete_date_part(DM.RFSTDTC))
+Outcome:
+  Message: "--STDY is populated although --STDTC or the subject's RFSTDTC has no complete\
+    \ date portion; the study day is determined by comparing the two date portions,\
+    \ so --STDY should be empty where either date portion is incomplete."
+Source:
+  Domain: "ALL except DM"
+  Variable: "--STDY"
+  Plain_Text: "A populated --STDY stands only where the date portions of --STDTC and\
+    \ of the subject's RFSTDTC are complete."
+  Severity: "Error"
+  Rationale: "The SEND sibling of COREJ-SDTM-1505, on the shape of COREJ-SEND-7017.\
+    \ At SENDIG 3.1 and 3.1.1, §4.4.4 pairs --STDY with --STDTC. SENDIG 3.0 names\
+    \ --STDY among the study-day variables but pairs only --DTC and --ENDTC with a\
+    \ date (p. 30:20–22); its two --STDY cells say the rest: EXSTDY (cited) and DSSTDY\
+    \ (\"Study day of the disposition event, in integer days. The algorithm for calculations\
+    \ must be relative to the sponsor-defined RFSTDTC variable in the Demographics\
+    \ (DM) domain.\", §6.2.1 p. 59:43–45) define the day of the start date relative\
+    \ to RFSTDTC, which is the 3.1 pairing. An empty --STDTC is no complete date and\
+    \ is reported, as COREJ-SDTM-1505 reports it: §4.4's \"either --DTC or --DY must\
+    \ be used\" (3.1.1 p. 28:4–5) speaks of --DTC and --DY in the Findings class and\
+    \ permits no --STDY without its start date. A dataset with a populated --STDY\
+    \ and no --STDTC column is COREJ-SEND-3625's at 3.1 / 3.1.1 (its 3.0 leg is parked\
+    \ FDA-SD1089-A, U2-Y Y1), so the absent column gates this rule and is not reported\
+    \ twice. The RFSTDTC arm reads a subject record that has its DM record (DM._matched_):\
+    \ the DM join is a left join, so a pooled record (POOLID, USUBJID empty), which\
+    \ has no DM partner, stays in the view and its own empty or incomplete date is\
+    \ reported, while its RFSTDTC arm is not read (a pool has no RFSTDTC of its own;\
+    \ the per-domain pool rules read its members' dates); under the default inner\
+    \ join it left the view, a blank key kept but unpaired. A subject without a DM\
+    \ record is likewise judged on its own date only (its DM record is COREJ-SEND-3916's).\
+    \ The per-domain algorithm rules (COREJ-SEND-2778 DSSTDY, 0715 EXSTDY; pooled\
+    \ EX records 0716) judge only complete dates; DM is excluded as in COREJ-SDTM-1505.\
+    \ Roles: --STDY the SUBJECT (gated, 2-2); --STDTC a TRIGGER, gated: its absent\
+    \ column is COREJ-SEND-3625's (2-2); DM.RFSTDTC an OPERAND (2-2); USUBJID a TRIGGER\
+    \ (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7018"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7018"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7018"
+        Version: "1"
+      Version: "1.0"

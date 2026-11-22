@@ -1,0 +1,29 @@
+#!RuleTest
+#test COREJ-SEND-7018 expect=violation domain=EX
+#note "SENDIG 3.1: a pooled EX record (USUBJID empty, POOLID P1) with EXSTDY 1 and EXSTDTC empty: kept by the left DM join, its own empty date is reported (row 1); row 2 pooled with a complete EXSTDTC is silent (no RFSTDTC read for a pool); pin derived from the Check and the fixture before any run (lane W5S-B1 2026-11-21, meta PLAN-corej-cdisc-grounded-ports W5-SEND B1 U3)"
+#library-ref standard=sendig version=3-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset DM class="SPECIAL PURPOSE"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+S1 | DM | S1-1 | 2020-01-10
+---
+
+dataset EX class=INTERVENTIONS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col POOLID type=Char
+col EXSEQ type=Num
+col EXTRT type=Char
+col EXSTDTC type=Char
+col EXSTDY type=Num
+---
+S1 | EX |  | P1 | 1 | DRUG A |  | 1
+S1 | EX |  | P1 | 2 | DRUG A | 2020-01-10 | 1
+---

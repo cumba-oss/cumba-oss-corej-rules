@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SEND-7032 expect=violation domain=TS
+#note "SENDIG 3.1, real bound CT sendct-2025-09-26: row 2 TRTV NA fires (a NULLFLAV term and an IG code, TRTV has no codelist); row 1 TRT Drug A silent; pin derived from the Check and the fixture before any run (lane W5S-B2 2026-11-21, meta PLAN-corej-cdisc-grounded-ports W5-SEND B2 U3)"
+#library-ref standard=sendig version=3-1 ct=sendct-2025-09-26
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset TS
+col STUDYID type=Char
+col DOMAIN type=Char
+col TSSEQ type=Num
+col TSGRPID type=Char
+col TSPARMCD type=Char
+col TSPARM type=Char
+col TSVAL type=Char
+col TSVALNF type=Char
+---
+XYZ | TS | 1 |  | TRT | Investigational Therapy or Treatment | Drug A | 
+XYZ | TS | 1 |  | TRTV | Treatment Vehicle | NA | 
+---

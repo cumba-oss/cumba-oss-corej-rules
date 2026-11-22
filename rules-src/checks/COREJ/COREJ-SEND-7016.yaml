@@ -1,0 +1,73 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-7016"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --RESCAT is populated and --STRESC is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+Requirements:
+  Variables:
+    All:
+    - "--RESCAT"
+Check:
+  expression: >-
+    not empty(--RESCAT) and empty(--STRESC)
+Outcome:
+  Message: "--RESCAT is populated but --STRESC is empty; --RESCAT categorizes the\
+    \ result of the finding, so the standardized result must be populated wherever\
+    \ --RESCAT is."
+  Message_Folded: "--STRESC absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: --RESCAT is populated\
+    \ but --STRESC is empty; --RESCAT categorizes the result of the finding, so the\
+    \ standardized result must be populated wherever --RESCAT is."
+Source:
+  Class: "FINDINGS"
+  Domain: "ALL"
+  Variable: "--STRESC"
+  Plain_Text: "A record whose result category --RESCAT is populated carries the result\
+    \ it categorizes in --STRESC."
+  Severity: "Error"
+  Rationale: "The SEND sibling of COREJ-SDTM-2184. The SDTM model each SENDIG version\
+    \ implements (SDTM v1.2 for SENDIG 3.0, v1.5 for SENDIG 3.1 and 3.1.1, the version\
+    \ SENDIG 3.1.1 §2.3 names) defines --RESCAT as a Variable Qualifier of --ORRES\
+    \ that categorizes the result of a finding, and every SENDIG --RESCAT cell (CL,\
+    \ DD, MI, TF) says the same (CLRESCAT is cited). A category of a result presupposes\
+    \ the result (Q80); §4.5.1.1 then requires the standardized result wherever the\
+    \ original result is populated. A record that carries --ORRES and no --STRESC\
+    \ is reported by COREJ-SEND-3902 as well; this entry adds the record whose --RESCAT\
+    \ stands beside neither result. No COREJ-SEND per-domain entry carries this Check,\
+    \ so the class scope excludes nothing. A dataset with --RESCAT and no --STRESC\
+    \ column is reported once through the fold. Roles: --STRESC the SUBJECT, read\
+    \ ungated with Message folded (2-1); --RESCAT the TRIGGER, gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7016"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7016"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7016"
+        Version: "1"
+      Version: "1.0"

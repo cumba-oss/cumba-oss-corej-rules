@@ -1,0 +1,78 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-7087"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --ENDY is populated, the date portions of --ENDTC\
+  \ and of the subject's RFSTDTC are complete, and --ENDY differs from the study day\
+  \ derived from them, in a dataset without its own --ENDY entry (SENDIG 3.0)."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Exclude:
+    - "BG"
+    - "DM"
+    - "EG"
+    - "EX"
+    - "FW"
+    - "LB"
+    - "PC"
+    - "VS"
+Requirements:
+  Variables:
+    All:
+    - "--ENDY"
+    - "--ENDTC"
+    - "USUBJID"
+    - "DM.RFSTDTC"
+    All_Or_None:
+    - - "USUBJID"
+      - "DM.USUBJID"
+  Datasets:
+  - "DM"
+Match_Datasets:
+- Name: "DM"
+  Keys:
+  - "USUBJID"
+Bindings:
+- name: "$value_endy_algorithm"
+  expression: "dy(--ENDTC, DM.RFSTDTC)"
+Check:
+  expression: >-
+    not empty(--ENDY) and is_complete_date_part(--ENDTC) and is_complete_date_part(DM.RFSTDTC) and
+    --ENDY != $value_endy_algorithm
+Outcome:
+  Message: "--ENDY differs from the study day derived from --ENDTC and the subject's\
+    \ RFSTDTC; the study day of the end of the observation is the date portion of\
+    \ --ENDTC minus the date portion of RFSTDTC, plus one when on or after RFSTDTC,\
+    \ with no day 0."
+Source:
+  Domain: "ALL except BG, DM, EG, EX, FW, LB, PC, VS"
+  Variable: "--ENDY"
+  Plain_Text: "Where --ENDY is populated and the date portions of --ENDTC and the\
+    \ subject's RFSTDTC are complete, --ENDY equals the study day the §4.4.4 algorithm\
+    \ derives from them."
+  Severity: "Error"
+  Rationale: "The SENDIG 3.0 leg of COREJ-SEND-7039, with the same Check; its own\
+    \ entry because the exclusions differ by version (the 7010 / 7011 precedent).\
+    \ SENDIG 3.0 §4.4.4 names --ENDTC among the dates the study days are determined\
+    \ from, so the 3.0 leg holds (unlike --STDY, COREJ-SEND-7038). CL (0946 / 0963),\
+    \ CV and RE have their own --ENDY entries only at 3.1 / 3.1.1, so at 3.0 a CLENDY\
+    \ (a sponsor-added timing variable, SENDIG 3.0 §4.1.1) or a CV / RE dataset is\
+    \ judged here; this is the settlement of SW30 O-1, and 0946 is not revived. Every\
+    \ other SENDIG 3.0 dataset that carries --ENDY has its own entry binding 3.0 (excluded,\
+    \ TH-D5). DM is excluded, as in 7039. Pooled records and the date-portion gates\
+    \ as in 7030. Roles: --ENDY the SUBJECT and --ENDTC, DM.RFSTDTC OPERANDs (2-2,\
+    \ in Variables.All); USUBJID the KEY."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7087"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,31 @@
+#!RuleTest
+#test COREJ-SEND-7085 expect=violation domain=PP
+#note "SENDIG 3.1: no PC record of the subject at the PPRFTDTC: PP 1 PPCAT DRUG Z names no PCTEST of the study (fires, row 1); PP 2 DRUG A is a PCTEST of the study (silent); pin derived from the Check and the fixture before any run (lane W5R-B8 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B8 U3)"
+#library-ref standard=sendig version=3-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset PP
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col PPSEQ type=Num
+col PPTESTCD type=Char
+col PPCAT type=Char
+col PPRFTDTC type=Char
+---
+S1 | PP | S1-01 | 1 | CMAX | DRUG Z | 2020-01-17T09:00
+S1 | PP | S1-01 | 2 | CMAX | DRUG A | 2020-01-17T09:00
+---
+
+dataset PC
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col PCSEQ type=Num
+col PCTESTCD type=Char
+col PCTEST type=Char
+col PCRFTDTC type=Char
+---
+S1 | PC | S1-01 | 1 | DRUGA | DRUG A | 2020-01-10T09:00
+---

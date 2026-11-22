@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SEND-7022 expect=violation domain=FW
+#note "SENDIG 3.0: row 1 FWDTC and FWENDTC both mismatched (one finding for the record); row 2 FWENDTC 2003-01/2003-02-15 mismatched; row 3 both sides match; pin derived from the Check and the fixture before any run (lane W5S-B1 2026-11-21, meta PLAN-corej-cdisc-grounded-ports W5-SEND B1 U3)"
+#library-ref standard=sendig version=3-0
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset FW class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col FWSEQ type=Num
+col FWTESTCD type=Char
+col FWORRES type=Char
+col FWDTC type=Char
+col FWENDTC type=Char
+---
+S1 | FW | S1-1 | 1 | FC | 400 | 2003-01-01T14:30/2003-01-02 | 2003-01-27/2003-01-28T08:00
+S1 | FW | S1-1 | 2 | FC | 410 | 2003-01-20 | 2003-01/2003-02-15
+S1 | FW | S1-1 | 3 | FC | 420 | 2003-01-01/2003-01-02 | 2003-01-27/2003-01-28
+---

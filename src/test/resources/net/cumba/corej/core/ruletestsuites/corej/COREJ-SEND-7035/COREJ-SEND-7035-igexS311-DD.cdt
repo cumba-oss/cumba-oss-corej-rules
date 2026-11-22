@@ -1,0 +1,36 @@
+#!RuleTest
+#test COREJ-SEND-7035 expect=skipped domain=DD
+#note "IG-example stamp: scenarios/igex-bases/DD-SENDIG-3.1.1.body (sha256 e2c38cad6240) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/igex-bases/DD-SENDIG-3.1.1.overrides.tsv): the example prints no DS (Datasets: [DS], S3), as COREJ-SEND-7015 on TE; the DD examples carry no DS records of their own subjects
+#expect-skip-reason "dataset DS not available"
+# SENDIG 3.1.1 §6.3.4.2 Example 1, p. 86 (3 rows, as printed; rendered). Exp column DDSTRESC present. Example 2 is a hand scenario of COREJ-SEND-0962 with DS Example 2.
+#   Labels: every standard variable carries its SENDIG Library label (metadata-store product, by script; SEND fix pass FIX-D 2026-10-23, review W4-A M1) — the IG prints none.
+#   DM chosen (RFSTDTC 1995-03-13) so that every printed DDDY holds.
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+dataset DD
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col DDSEQ    type=Num label="Sequence Number"
+col DDTESTCD type=Char label="Death Diagnosis Short Name"
+col DDTEST   type=Char label="Death Diagnosis Name"
+col DDORRES  type=Char label="Result or Findings as Collected"
+col DDSTRESC type=Char label="Standardized Result in Character Format"
+col DDDTC    type=Char label="Date/Time"
+col DDDY     type=Num label="Study Day"
+---
+123456 | DD | 123456-1001 | 1 | DEATHD | Death Diagnosis | SYSTEMIC: Gastric reflux | Gastric reflux | 1996-03-06 | 360
+123456 | DD | 123456-1002 | 1 | DEATHD | Death Diagnosis | MUSCULOSKELETAL MISCELLANEOUS: Inflammation, SEVERE | Inflammation | 1996-03-02 | 356
+123456 | DD | 123456-1003 | 1 | DEATHD | Death Diagnosis | SYSTEMIC: Amyloidosis | Amyloidosis | 1996-03-05 | 359
+---
+dataset DM
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col RFSTDTC type=Char label="Subject Reference Start Date/Time"
+---
+123456 | DM | 123456-1001 | 1995-03-13
+123456 | DM | 123456-1002 | 1995-03-13
+123456 | DM | 123456-1003 | 1995-03-13
+---

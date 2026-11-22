@@ -1,0 +1,25 @@
+#!RuleTest
+#test COREJ-SEND-7070 expect=violation domain=MI
+#note "SENDIG 3.1.1, real bound CT sendct-2025-09-26: row 1 MIRESCAT MALIGNANT with MISTRESC INFLAMMATION (a NONNEO term NEOPLASM lacks) fires; row 2 BENIGN with Necrosis (NONNEO, case ignored) fires; row 3 a NEOPLASM name on a tumor; row 4 INFLAMMATION on a NON-NEOPLASTIC record; row 5 a NONNEO term with MIRESCAT empty (not judged); pin derived from the Check and the fixture before any run (lane W5R-B6 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B6)"
+#library-ref standard=sendig version=3-1-1 ct=sendct-2025-09-26
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset MI class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col MISEQ type=Num
+col MITESTCD type=Char
+col MIORRES type=Char
+col MISTRESC type=Char
+col MIRESCAT type=Char
+col MISPEC type=Char
+---
+S1 | MI | S1-01 | 1 | MIEXAM | Inflammation | INFLAMMATION | MALIGNANT | LIVER
+S1 | MI | S1-01 | 2 | MIEXAM | Necrosis | Necrosis | BENIGN | LIVER
+S1 | MI | S1-01 | 3 | MIEXAM | Adenocarcinoma | ADENOCARCINOMA, MALIGNANT | MALIGNANT | LIVER
+S1 | MI | S1-01 | 4 | MIEXAM | Inflammation | INFLAMMATION | NON-NEOPLASTIC | KIDNEY
+S1 | MI | S1-01 | 5 | MIEXAM | Necrosis | NECROSIS |  | KIDNEY
+---

@@ -1,0 +1,77 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-7033"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the GLP type parameter (TSPARMCD equal to 'GLPTYP')\
+  \ has a TSVAL that is, in any letter case, a term of the NY codelist of the bound\
+  \ CT other than Y and N (for example NA or U)."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "TS"
+Requirements:
+  Variables:
+    All:
+    - "TSPARMCD:C"
+    - "TSVAL"
+Bindings:
+- name: "$ny"
+  expression: "codelist_terms(codelists=[\"NY\"], level=\"term\", returntype=\"value\"\
+    )"
+Check:
+  expression: >-
+    TSPARMCD == "GLPTYP" and upper(TSVAL) in upper($ny) and upper(TSVAL) not in ["Y", "N", "YES",
+    "NO"]
+Outcome:
+  Message: "TSVAL of the GLPTYP parameter is a term of the No Yes Response codelist\
+    \ (such as NA or U); GLPTYP gives the type of regulation the study adheres to\
+    \ (for example FDA, OECD or NONE), not a response."
+Source:
+  Class: "Trial Design"
+  Domain: "TS"
+  Variable: "TSVAL"
+  Plain_Text: "Where TSPARMCD is GLPTYP, TSVAL must not be a term of the NY codelist\
+    \ other than the yes/no answers COREJ-SEND-0060 reports (Y, N)."
+  Severity: "Error"
+  Rationale: "The other terms of the NY codelist — NA (not applicable) and U (unknown)\
+    \ in every SEND CT package of our metadata store — are answers to a flag question,\
+    \ as Y and N are, and name no regulation type: the reading of COREJ-SEND-0060,\
+    \ carried to the rest of the codelist. A study under no regulation is NONE by\
+    \ the same row, not NA. At 3.1 and 3.1.1 the response itself has its own parameter,\
+    \ GLPFL, coded by NY (3.1.1 p. 215:13; 3.1 p. 210:53). A separate rule beside\
+    \ COREJ-SEND-0060, which keeps its own list, so the two never report the same\
+    \ record: Y and N (and YES and NO) are COREJ-SEND-0060's, every other NY term\
+    \ is this rule's. The NY terms come from the bound CT only; without one the rule\
+    \ skips. Letter case is folded on both sides, as COREJ-SEND-0060 folds it. Roles:\
+    \ TSPARMCD the TRIGGER (2-2); TSVAL the SUBJECT, read by a positive membership\
+    \ leaf (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7033"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7033"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7033"
+        Version: "1"
+      Version: "1.0"

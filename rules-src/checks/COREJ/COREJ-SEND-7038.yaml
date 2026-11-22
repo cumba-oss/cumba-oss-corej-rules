@@ -1,0 +1,85 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-7038"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --STDY is populated, the date portions of --STDTC\
+  \ and of the subject's RFSTDTC are complete, and --STDY differs from the study day\
+  \ derived from them, in a dataset without its own --STDY entry."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Exclude:
+    - "DM"
+    - "DS"
+    - "EX"
+Requirements:
+  Variables:
+    All:
+    - "--STDY"
+    - "--STDTC"
+    - "USUBJID"
+    - "DM.RFSTDTC"
+    All_Or_None:
+    - - "USUBJID"
+      - "DM.USUBJID"
+  Datasets:
+  - "DM"
+Match_Datasets:
+- Name: "DM"
+  Keys:
+  - "USUBJID"
+Bindings:
+- name: "$value_stdy_algorithm"
+  expression: "dy(--STDTC, DM.RFSTDTC)"
+Check:
+  expression: >-
+    not empty(--STDY) and is_complete_date_part(--STDTC) and is_complete_date_part(DM.RFSTDTC) and
+    --STDY != $value_stdy_algorithm
+Outcome:
+  Message: "--STDY differs from the study day derived from --STDTC and the subject's\
+    \ RFSTDTC; the study day of the start of the observation is the date portion of\
+    \ --STDTC minus the date portion of RFSTDTC, plus one when on or after RFSTDTC,\
+    \ with no day 0."
+Source:
+  Domain: "ALL except DM, DS, EX"
+  Variable: "--STDY"
+  Plain_Text: "Where --STDY is populated and the date portions of --STDTC and the\
+    \ subject's RFSTDTC are complete, --STDY equals the study day the §4.4.4 algorithm\
+    \ derives from them."
+  Severity: "Error"
+  Rationale: "The SEND sibling of COREJ-SDTM-1503, on the house shape of COREJ-SEND-0916.\
+    \ §4.4.4 determines --STDY from the date portion of --STDTC (\"the respective\
+    \ date/time variables\", the sentence COREJ-SEND-3625 rests on), with the formula\
+    \ it gives for --DY, \"across all domains\". The SENDIG datasets that carry --STDY,\
+    \ EX and DS, have their own entries (excluded; each binds 3.1 and 3.1.1, TH-D5),\
+    \ so this entry reads --STDY on a sponsor-defined dataset or a sponsor-added --STDY\
+    \ in another SENDIG dataset. DM is excluded, as in COREJ-SEND-7030. Keyed to DM\
+    \ on USUBJID; skips without DM or without DM.RFSTDTC. The date-portion gates make\
+    \ it disjoint from COREJ-SEND-7018 (a --STDY beside an incomplete date); a pooled\
+    \ record is left out by the inner join, as in 7030. No 3.0 leg: SENDIG 3.0 §4.4.4\
+    \ determines the study days from \"(--DTC and --ENDTC)\" (p. 30:20–22) and names\
+    \ no --STDTC (COREJ-SEND-3625's stop); the 3.0 EX and DS entries rest on their\
+    \ own cells, which a sponsor-defined dataset lacks (W5-SEND Y1, FDA-SD1090 NOT-GROUNDED\
+    \ at 3.0). Roles: --STDY the SUBJECT and --STDTC, DM.RFSTDTC OPERANDs (2-2, in\
+    \ Variables.All); USUBJID the KEY."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7038"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7038"
+        Version: "1"
+      Version: "1.0"

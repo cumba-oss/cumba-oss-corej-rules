@@ -1,0 +1,80 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-7000"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when AGE or AGEU is populated (not blank on every record)\
+  \ and declared in the Define-XML with origin Derived (or the SENDIG origin term\
+  \ DERIVED) but has no derivation method, at the variable level or, where the variable\
+  \ level carries no origin, for a value-level entry of that origin without a method\
+  \ (one finding per variable)."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "DM"
+Bindings:
+- name: "$derived"
+  expression: "[\"Derived\"]"
+- name: "$send_derived"
+  expression: "[\"DERIVED\"]"
+Check:
+  expression: >-
+    upper(varname()) in ["AGE", "AGEU"] and not empty(var_name("DEFINE")) and not
+    var_is_empty(varname()) and var_has_method("DEFINE") == false and (var_origin_type("DEFINE") in
+    ["Derived", "DERIVED"] and var_vlm_has_method("DEFINE") != true or
+    empty(var_origin_type("DEFINE")) and
+    (contains_all(var_vlm_origin_types_without_method("DEFINE"), $derived) or
+    contains_all(var_vlm_origin_types_without_method("DEFINE"), $send_derived)))
+Outcome:
+  Message: "AGE or AGEU is declared Derived in the Define-XML but no method (MethodDef)\
+    \ documents its derivation; a method is required wherever the origin of a variable\
+    \ is Derived."
+Source:
+  Class: "Special-Purpose"
+  Domain: "DM"
+  Variable: "AGE, AGEU"
+  Plain_Text: "Where DM populates AGE or AGEU and the Define-XML declares its origin\
+    \ Derived, the Define-XML must carry the method (MethodDef) of the derivation,\
+    \ at the variable level or for every value-level entry of origin Derived."
+  Severity: "Error"
+  Rationale: "DA-R1: the Define-XML specification grounds a COREJ rule. Both versions\
+    \ make the method required wherever a variable's origin is Derived; this entry\
+    \ asks it of the DM age pair, the carrier's scope. A variable the Define-XML does\
+    \ not describe, and a variable blank on every record, are not judged. The value\
+    \ level counts: where the variable level carries a method, or where every value-level\
+    \ entry of origin Derived carries one, the variable is documented. The SENDIG\
+    \ origin term DERIVED (SENDIG 3.1.1 §3.2.2.1) is read as Derived; COLLECTED, OTHER\
+    \ and NOT AVAILABLE owe no method. One finding per variable, never one per record\
+    \ (every read is variable-level metadata). Reads the DEFINE provider; SKIPS where\
+    \ no Define-XML is supplied. The sentence is general: a derived variable without\
+    \ a method anywhere in a SEND submission is the same defect, and no COREJ-SEND\
+    \ rule reports it outside AGE / AGEU."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7000"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7000"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7000"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,31 @@
+#!RuleTest
+#test COREJ-SEND-7019 expect=violation domain=FW
+#note "SENDIG 3.1.1: a pooled FW record (USUBJID empty, POOLID P1) with FWENDY 8 and FWENDTC 2020-01: kept by the left DM join, its own incomplete date is reported (row 1); row 2 pooled with a complete FWENDTC is silent; pin derived from the Check and the fixture before any run (lane W5S-B1 2026-11-21, meta PLAN-corej-cdisc-grounded-ports W5-SEND B1 U3)"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset DM class="SPECIAL PURPOSE"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+S1 | DM | S1-1 | 2020-01-10
+---
+
+dataset FW class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col POOLID type=Char
+col FWSEQ type=Num
+col FWTESTCD type=Char
+col FWORRES type=Char
+col FWDTC type=Char
+col FWENDTC type=Char
+col FWENDY type=Num
+---
+S1 | FW |  | P1 | 1 | FC | 400 | 2020-01-10 | 2020-01 | 8
+S1 | FW |  | P1 | 2 | FC | 410 | 2020-01-10 | 2020-01-17 | 8
+---

@@ -1,0 +1,24 @@
+#!RuleTest
+#test COREJ-SEND-7033 expect=violation domain=TS
+#note "SENDIG 3.1.1, real bound CT sendct-2025-09-26 (NY = N, NA, U, Y): rows 2 GLPTYP NA and 3 GLPTYP U fire; row 1 GLPTYP FDA silent; row 4 GLPTYP Y silent here (COREJ-SEND-0060 reports it); row 5 GLPFL NA silent (another parameter). COREJ-SEND-0060 is silent on rows 2-3: the scenario that fails under the old rule; pin derived from the Check and the fixture before any run (lane W5S-B2 2026-11-21, meta PLAN-corej-cdisc-grounded-ports W5-SEND B2 U3)"
+#library-ref standard=sendig version=3-1-1 ct=sendct-2025-09-26
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=3
+dataset TS
+col STUDYID type=Char
+col DOMAIN type=Char
+col TSSEQ type=Num
+col TSGRPID type=Char
+col TSPARMCD type=Char
+col TSPARM type=Char
+col TSVAL type=Char
+col TSVALNF type=Char
+---
+XYZ | TS | 1 |  | GLPTYP | Good Laboratory Practice Type | FDA | 
+XYZ | TS | 1 |  | GLPTYP | Good Laboratory Practice Type | NA | 
+XYZ | TS | 1 |  | GLPTYP | Good Laboratory Practice Type | U | 
+XYZ | TS | 1 |  | GLPTYP | Good Laboratory Practice Type | Y | 
+XYZ | TS | 1 |  | GLPFL | GLP Flag | NA | 
+---

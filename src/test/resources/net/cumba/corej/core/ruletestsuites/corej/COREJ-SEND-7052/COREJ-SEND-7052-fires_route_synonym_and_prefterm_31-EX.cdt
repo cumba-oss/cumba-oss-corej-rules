@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SEND-7052 expect=violation domain=EX
+#note "SENDIG 3.1: EX, CT sendct-2025-09-26: row 2 EXROUTE PO (a synonym of ORAL), row 3 Oral Route of Administration (its NCI preferred term); row 1 ORAL; pin derived from the Check and the fixture before any run (lane W5R-B4 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B4 U3)"
+#library-ref standard=sendig version=3-1 ct=sendct-2025-09-26
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=3
+dataset EX class=INTERVENTIONS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col EXSEQ type=Num
+col EXTRT type=Char
+col EXROUTE type=Char
+---
+S1 | EX | S1-001 | 1 | DRUG X | ORAL
+S1 | EX | S1-001 | 2 | DRUG X | PO
+S1 | EX | S1-001 | 3 | DRUG X | Oral Route of Administration
+---

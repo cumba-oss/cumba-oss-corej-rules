@@ -1,0 +1,82 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-7001"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when SESTDTC is populated (not blank on every record)\
+  \ and declared in the Define-XML with an origin other than collected (Collected,\
+  \ CRF, eDT, the SENDIG term COLLECTED; NOT AVAILABLE owes nothing), at the variable\
+  \ level or, where the variable level carries no origin, for an entry of its value\
+  \ list, and the Define-XML gives it no comment (one finding per variable)."
+Severity: "Warning"
+Executability: "Partially Executable"
+Scope:
+  Domains:
+    Include:
+    - "SE"
+Bindings:
+- name: "$origin_collected"
+  expression: "[\"Collected\", \"CRF\", \"eDT\", \"COLLECTED\", \"NOT AVAILABLE\"\
+    , \"Not Available\", \"\"]"
+Check:
+  expression: >-
+    upper(varname()) == "SESTDTC" and not empty(var_name("DEFINE")) and not var_is_empty(varname())
+    and var_has_comment("DEFINE") == false and var_vlm_has_comment("DEFINE") != true and (not
+    empty(var_origin_type("DEFINE")) and var_origin_type("DEFINE") not in ["Collected", "CRF",
+    "eDT", "COLLECTED", "NOT AVAILABLE", "Not Available"] or empty(var_origin_type("DEFINE")) and
+    not contains_all($origin_collected, var_vlm_origin_types("DEFINE")))
+Outcome:
+  Message: "SESTDTC is declared not collected in the Define-XML but carries no comment;\
+    \ the method used to infer the element start date/time should be explained in\
+    \ the comments of the data definition file."
+Source:
+  Class: "Special-Purpose"
+  Domain: "SE"
+  Variable: "SESTDTC"
+  Plain_Text: "Where SE populates SESTDTC and the Define-XML declares it not collected,\
+    \ the Define-XML should carry a comment explaining how the element start date/time\
+    \ was inferred, at the variable level or on every entry of its value list."
+  Severity: "Warning"
+  Rationale: "SE assumption 3. A start date/time not collected directly is one whose\
+    \ Define-XML origin is not a collected origin (the SENDIG origin terms, SENDIG\
+    \ 3.1.1 §3.2.2.1, read as the Define-XML ones). The sentence names the place of\
+    \ the explanation, the Comments column, so a comment is asked for whatever else\
+    \ the Define-XML carries: a MethodDef alone does not discharge it (the reading\
+    \ of COREJ-SEND-0634, whose DM sentence names \"the define file comments\"; COREJ-SEND-0613,\
+    \ whose sentence names no place, accepts a method). The value level counts: a\
+    \ value list whose every entry carries a comment explains the variable. A variable\
+    \ the Define-XML does not describe, and a variable blank on every record, are\
+    \ not judged. One finding per variable (every read is variable-level metadata).\
+    \ Reads the DEFINE provider; SKIPS where no Define-XML is supplied. Whether a\
+    \ present comment explains the inference is not decidable (under-reporting); where\
+    \ only the value level carries origins, a value list with a non-collected entry\
+    \ and an uncommented collected one is reported (the engine has no per-origin comment\
+    \ read; over-reporting on that shape)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7001"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7001"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7001"
+        Version: "1"
+      Version: "1.0"

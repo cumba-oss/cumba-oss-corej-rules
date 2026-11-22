@@ -1,0 +1,38 @@
+#!RuleTest
+#test COREJ-SEND-0612 expect=violation domain=DM
+#note "SENDIG 3.1.1 (FDA-SD1206 arm, pooled grain): A1's RFXENDTC 2008-04-10 equals the latest EXENDTC over its own and its pool's records, but the pooled record of P1 starts 2008-04-12 (EXENDTC not collected): row 1 fires; A2 belongs to no pool and conforms (silent). Silent before the B5 widening; pin derived from the Check and the fixture before any run (lane W5R-B5 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B5 U3)"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset DM
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RFXENDTC type=Char
+---
+ABC | DM | A1 | 2008-04-10
+ABC | DM | A2 | 2008-04-10
+---
+
+dataset EX
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col POOLID type=Char
+col EXSEQ type=Num
+col EXSTDTC type=Char
+col EXENDTC type=Char
+---
+ABC | EX | A1 |  | 1 | 2008-04-01 | 2008-04-10
+ABC | EX | A2 |  | 1 | 2008-04-01 | 2008-04-10
+ABC | EX |  | P1 | 1 | 2008-04-12 | 
+---
+
+dataset POOLDEF
+col STUDYID type=Char
+col POOLID type=Char
+col USUBJID type=Char
+---
+ABC | P1 | A1
+---

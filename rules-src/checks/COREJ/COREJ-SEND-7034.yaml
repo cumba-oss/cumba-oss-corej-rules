@@ -1,0 +1,72 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-7034"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the date portions of DDDTC and of the subject's\
+  \ DSSTDTC in DS are both complete and differ."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "DD"
+Requirements:
+  Variables:
+    All:
+    - "DDDTC"
+    - "USUBJID"
+    - "DS.DSSTDTC"
+    All_Or_None:
+    - - "USUBJID"
+      - "DS.USUBJID"
+  Datasets:
+  - "DS"
+Match_Datasets:
+- Name: "DS"
+  Keys:
+  - "USUBJID"
+Check:
+  expression: >-
+    is_complete_date_part(DDDTC) and is_complete_date_part(DS.DSSTDTC) and date(DDDTC) !=
+    date(DS.DSSTDTC)
+Outcome:
+  Message: "DDDTC is not the date of the subject's disposition in DS; DDDTC is the\
+    \ date/time of subject disposition."
+Source:
+  Class: "Findings"
+  Domain: "DD"
+  Variable: "DDDTC"
+  Plain_Text: "Where the date portions of DDDTC and of the subject's DS.DSSTDTC are\
+    \ both complete, they must be the same date."
+  Severity: "Error"
+  Rationale: "The DDDTC cell defines the value as the date/time of the subject's disposition,\
+    \ without condition, and DD holds records only for subjects with an unscheduled\
+    \ death, whose disposition is that death. DS holds one record per subject, so\
+    \ the join matches once. Dates are compared, not times: a date-only DDDTC beside\
+    \ a timed DSSTDTC is no contradiction. The DD twin of MA COREJ-SEND-2188, MI COREJ-SEND-2419\
+    \ and TF COREJ-SEND-3936. The IG's DD examples carry no DS records of their own\
+    \ subjects at 3.1 or 3.1.1, so no example contradicts the rule. No 3.0 leg (Q70\
+    \ (a)): the 3.0 cell reads \"Date/time of the diagnosis, in ISO 8601 format.\"\
+    \ (SENDIG 3.0 §6.3.4 p. 80:64), a different date. Roles: DDDTC the SUBJECT and\
+    \ DS.DSSTDTC the OPERAND, both read by positive is_complete_date_part leaves (gated,\
+    \ 2-2); USUBJID the join KEY."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7034"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7034"
+        Version: "1"
+      Version: "1.0"

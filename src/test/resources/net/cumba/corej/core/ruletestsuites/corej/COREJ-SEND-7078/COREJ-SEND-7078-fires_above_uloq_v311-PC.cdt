@@ -1,0 +1,29 @@
+#!RuleTest
+#test COREJ-SEND-7078 expect=violation domain=PC
+#note "SENDIG 3.1.1: PCULOQ 50: row 1 PCSTRESN 75, row 3 PCSTRESC >50 with PCSTRESN empty, row 4 a numeric PCORRES 60 in PCSTRESU units with PCSTRESC HIGH (fire); row 2 ALQ, row 5 PCORRES in other units, row 6 within the limit, row 7 PCULOQ empty (silent); pin derived from the Check and the fixture before any run (lane W5R-B8 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B8 U3)"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 3
+#expectViolationAt row=1
+#expectViolationAt row=3
+#expectViolationAt row=4
+dataset PC
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col PCSEQ type=Num
+col PCORRES type=Char
+col PCORRESU type=Char
+col PCSTRESC type=Char
+col PCSTRESN type=Num
+col PCSTRESU type=Char
+col PCULOQ type=Num
+---
+S1 | PC | S1-01 | 1 | 75 | ug/mL | 75 | 75 | ug/mL | 50
+S1 | PC | S1-01 | 2 | >50 | ug/mL | ALQ |  | ug/mL | 50
+S1 | PC | S1-01 | 3 | >50 | ug/mL | >50 |  | ug/mL | 50
+S1 | PC | S1-01 | 4 | 60 | ug/mL | HIGH |  | ug/mL | 50
+S1 | PC | S1-01 | 5 | 60 | ng/mL | HIGH |  | ug/mL | 50
+S1 | PC | S1-01 | 6 | 20 | ug/mL | 20 | 20 | ug/mL | 50
+S1 | PC | S1-01 | 7 | 75 | ug/mL | 75 | 75 | ug/mL | 
+---

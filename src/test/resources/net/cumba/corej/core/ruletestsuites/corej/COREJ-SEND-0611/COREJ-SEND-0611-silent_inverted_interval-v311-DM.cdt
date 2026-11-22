@@ -1,0 +1,25 @@
+#!RuleTest
+#test COREJ-SEND-0611 expect=noViolation domain=DM
+#note "SENDIG 3.1.1 (review RV-W5R-B5 MED-1): A1's second EX record starts 2008-04-12 but ends 2008-04-08, at or before RFXENDTC 2008-04-10 (= the latest EXENDTC): an inverted interval, COREJ-SEND-3613's; the FDA-SD1206 operand reads only records with no collected end, so silent here; pin derived from the Check and the fixture before any run (lane W5R-B5 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B5 U3)"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+dataset DM
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RFXENDTC type=Char
+---
+ABC | DM | A1 | 2008-04-10
+---
+
+dataset EX
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col EXSEQ type=Num
+col EXSTDTC type=Char
+col EXENDTC type=Char
+---
+ABC | EX | A1 | 1 | 2008-04-01 | 2008-04-10
+ABC | EX | A1 | 2 | 2008-04-12 | 2008-04-08
+---

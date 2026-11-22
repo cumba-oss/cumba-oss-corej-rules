@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SEND-7057 expect=violation domain=SE
+#note "SENDIG 3.1: SCRN carries Screen twice and Screening once: every SCRN record fires (rows 1-3; which value is wrong is not decidable); pin derived from the Check and the fixture before any run (lane W5R-B5 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B5 U3)"
+#library-ref standard=sendig version=3-1
+#runLevel Info
+#expectViolationCount 3
+#expectViolationAt row=1
+#expectViolationAt row=2
+#expectViolationAt row=3
+dataset SE
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SESEQ type=Num
+col ETCD type=Char
+col ELEMENT type=Char
+col SESTDTC type=Char
+col SEENDTC type=Char
+---
+CDF2 | SE | S-1 | 1 | SCRN | Screen | 2008-01-07 | 2008-01-14
+CDF2 | SE | S-2 | 1 | SCRN | Screen | 2008-01-07 | 2008-01-14
+CDF2 | SE | S-3 | 1 | SCRN | Screening | 2008-01-07 | 2008-01-14
+---

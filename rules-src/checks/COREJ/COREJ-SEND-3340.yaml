@@ -5,8 +5,7 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise a warning when a semicolon-delimited --LAT, --DIR or --PORTOT\
-  \ value has a part that is not a term of a non-extensible codelist, or a part that\
-  \ is a term of an extensible codelist only when letter case is ignored."
+  \ value has a part that is not a submission value of the variable's codelist."
 Severity: "Warning"
 Executability: "Partially Executable - Possible Underreporting"
 Scope:
@@ -21,8 +20,7 @@ Check:
     (ends_with(upper(varname()), "LAT") or ends_with(upper(varname()), "DIR") or
     ends_with(upper(varname()), "PORTOT")) and not empty(value()) and contains(value(), ";") and not
     empty($coded_values) and value() not in $coded_values and not contains_all($coded_values,
-    split_by(value(), ";")) and (var_codelist_extensible("LIBRARY") == false or
-    contains_all(upper($coded_values), upper(split_by(value(), ";"))))
+    split_by(value(), ";"))
 Outcome:
   Message: "A term of this multiple --LAT, --DIR or --PORTOT value is not written\
     \ in its controlled terminology submission value format; each contributing term\
@@ -36,11 +34,15 @@ Source:
     ;\", each is written in its controlled terminology submission value format."
   Severity: "Warning"
   Rationale: "Lesson 5: 3.0 names --LAT, --DIR and --PORTOT (its section title) and\
-    \ says should; the name test reads the three suffixes. Same carve-out as COREJ-SEND-3339.\
-    \ Bound CT only (owner 2026-10-12): the codelist and its terms are read from the\
-    \ Library product and the CT package the run binds; a run that binds no CT package\
-    \ gets no coded values, and the not empty(...) guard leaves the rule inert (no\
-    \ finding, never a self-selected package)."
+    \ says should; the name test reads the three suffixes. As COREJ-SEND-3339, every\
+    \ part must be a term, over an extensible codelist too (Q48 (c), which names --LAT\
+    \ among the IG-closed lists; the section's own title names --DIR and --PORTOT\
+    \ beside it); the E22 / Q37 carve-out the entry carried until 2026-11-22 is withdrawn\
+    \ (W5-SEND Y3 FW-Y3-1). LAT, DIR and PORTOT are extensible in every SEND CT package\
+    \ of our metadata store. Bound CT only (owner 2026-10-12): the codelist and its\
+    \ terms are read from the Library product and the CT package the run binds; a\
+    \ run that binds no CT package gets no coded values, and the not empty(...) guard\
+    \ leaves the rule inert (no finding, never a self-selected package)."
 Standards:
 - Organization: "COREJ"
   Standards:

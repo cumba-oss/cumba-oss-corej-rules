@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SEND-7065 expect=violation domain=TX
+#note "SENDIG 3.1: row 2 ARMCD TXVAL of 21 characters fires; row 1 ARMCD 1 silent; row 3 a 20-character ARMCD silent; row 4 another parameter with a long value silent; no TA in the study (the residual COREJ-SEND-0022 cannot see); pin derived from the Check and the fixture before any run (lane W5R-B5 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B5 U3)"
+#library-ref standard=sendig version=3-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset TX
+col STUDYID type=Char
+col DOMAIN type=Char
+col SETCD type=Char
+col SET type=Char
+col TXSEQ type=Num
+col TXPARMCD type=Char
+col TXPARM type=Char
+col TXVAL type=Char
+---
+EXP1 | TX | 1 | Set 1 | 1 | ARMCD | Arm Code | 1
+EXP1 | TX | 2 | Set 2 | 1 | ARMCD | Arm Code | ARMCODE-HIGH-DOSE-021
+EXP1 | TX | 3 | Set 3 | 1 | ARMCD | Arm Code | ARMCODE-HIGHDOSE-020
+EXP1 | TX | 3 | Set 3 | 2 | GRPLBL | Group Label | High dose group with recovery animals
+---

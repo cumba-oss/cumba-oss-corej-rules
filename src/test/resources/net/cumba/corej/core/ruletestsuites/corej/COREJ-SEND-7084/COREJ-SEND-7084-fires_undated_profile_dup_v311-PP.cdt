@@ -1,0 +1,38 @@
+#!RuleTest
+#test COREJ-SEND-7084 expect=violation domain=PP
+#note "SENDIG 3.1.1: rows 1-2 two CMAX of pool P1 without PPRFTDTC, one PPNOMDY and PPTPTREF (fire); row 3 another PPNOMDY, row 4 a dated record, rows 5-6 two AUCINT over different intervals (silent); pin derived from the Check and the fixture before any run (lane W5R-B8 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B8 U3)"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset PP
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col POOLID type=Char
+col PPSEQ type=Num
+col PPTESTCD type=Char
+col PPCAT type=Char
+col PPSPEC type=Char
+col PPNOMDY type=Num
+col PPTPTREF type=Char
+col PPRFTDTC type=Char
+col PPSTINT type=Char
+col PPENINT type=Char
+---
+S1 | PP |  | P1 | 1 | CMAX | LMN-123 | PLASMA | 42 | Day 42 Dose |  |  | 
+S1 | PP |  | P1 | 2 | CMAX | LMN-123 | PLASMA | 42 | Day 42 Dose |  |  | 
+S1 | PP |  | P1 | 3 | CMAX | LMN-123 | PLASMA | 14 | Day 14 Dose |  |  | 
+S1 | PP |  | P1 | 4 | CMAX | LMN-123 | PLASMA | 42 | Day 42 Dose | 2015-05-10 |  | 
+S1 | PP |  | P1 | 5 | AUCINT | LMN-123 | PLASMA | 42 | Day 42 Dose |  | PT0H | PT24H
+S1 | PP |  | P1 | 6 | AUCINT | LMN-123 | PLASMA | 42 | Day 42 Dose |  | PT0H | PT72H
+---
+
+dataset POOLDEF
+col STUDYID type=Char
+col POOLID type=Char
+col USUBJID type=Char
+---
+S1 | P1 | S1-01
+---

@@ -1,0 +1,33 @@
+#!RuleTest
+#test COREJ-SEND-0612 expect=violation domain=DM
+#note "W4-1S (FW-Y5-3): RFXENDTC equals the latest EXSTDTC over own and pooled EX, but the pool's collected EXENDTC is later; silent before the fix"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+dataset DM
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col RFXENDTC type=Char
+---
+ABC | DM | A1 | 2008-04-10
+---
+dataset EX
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col POOLID  type=Char
+col EXSEQ   type=Num
+col EXSTDTC type=Char
+col EXENDTC type=Char
+---
+ABC | EX | A1 |  | 1 | 2008-04-10 | 
+ABC | EX |  | P1 | 1 | 2008-04-01 | 2008-04-20
+---
+dataset POOLDEF
+col STUDYID type=Char
+col POOLID  type=Char
+col USUBJID type=Char
+---
+ABC | P1 | A1
+---

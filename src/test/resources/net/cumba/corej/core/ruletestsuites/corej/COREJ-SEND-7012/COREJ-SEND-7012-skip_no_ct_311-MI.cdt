@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SEND-7012 expect=skipped domain=MI
+#note "SENDIG 3.1.1 with no CT bound: codelist_terms returns no NONNEO / NEOPLASM terms and the rule skips, so the record that fires under a bound CT (MISTRESC INFLAMMATION, CHRONIC with MICHRON CHRONIC) is not reported - bound CT only; pin derived from the Check, the fixture and the store's terms before any run (fix pass FIX-W2-F2 2026-11-21, review RV-W2-F2, meta PLAN-corej-cdisc-grounded-ports W2-F part 2)"
+#expect-skip-reason "library returned no data for codelist_terms"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+dataset MI class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col MISEQ type=Num
+col MITESTCD type=Char
+col MIORRES type=Char
+col MISTRESC type=Char
+col MICHRON type=Char
+col MIDISTR type=Char
+---
+S1 | MI | S1-1 | 1 | MIEXAM | INFLAMMATION, CHRONIC | INFLAMMATION, CHRONIC | CHRONIC | 
+---

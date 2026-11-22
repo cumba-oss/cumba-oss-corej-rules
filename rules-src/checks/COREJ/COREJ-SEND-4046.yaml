@@ -5,7 +5,8 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise an error when two IC records of one subject and test carry the\
-  \ same populated FETUSID."
+  \ same populated FETUSID, or when IC records of one subject place the same populated\
+  \ FETUSID at two implantation sites (different ICRESLOC or ICIMPLBL)."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -17,21 +18,38 @@ Requirements:
     - "FETUSID"
 Check:
   expression: >-
-    not empty(FETUSID) and not is_unique_set([USUBJID, ICTESTCD, FETUSID])
+    not empty(FETUSID) and (not is_unique_set([USUBJID, ICTESTCD, FETUSID]) or
+    var_exists("ICRESLOC") and has_multiple_values_for(ICRESLOC, FETUSID, within=[USUBJID]) or
+    var_exists("ICIMPLBL") and has_multiple_values_for(ICIMPLBL, FETUSID, within=[USUBJID]))
 Outcome:
-  Message: "FETUSID repeats for this subject and test within IC; FETUSID is a unique\
-    \ embryo/fetus identifier that must be unique per subject within a study."
+  Message: "FETUSID repeats for this subject and test within IC, or names two implantation\
+    \ sites of the subject; FETUSID is a unique embryo/fetus identifier that must\
+    \ be unique per subject within a study."
 Source:
   Class: "Findings"
   Domain: "IC"
   Variable: "FETUSID"
-  Plain_Text: "A populated FETUSID must not repeat within a subject and test of IC\
-    \ (one fetus, one implantation record per test)."
+  Plain_Text: "A populated FETUSID must not repeat within a subject and test of IC,\
+    \ and must not stand at two implantation sites of the subject (another ICRESLOC,\
+    \ or another ICIMPLBL) in any IC records."
   Severity: "Error"
   Rationale: "IC has one record per implantation site per fetus (assumption 1b), so\
     \ a fetus has one record per IC test; the same FETUSID twice within a subject\
     \ and test is two fetuses sharing an identifier, or one fetus recorded twice.\
-    \ An empty FETUSID (assumption 2c: resorptions) is not judged."
+    \ Assumption 2b makes FETUSID unique per subject, not per test, so the same FETUSID\
+    \ placed at two implantation sites — another uterine horn (ICRESLOC) or another\
+    \ site label (ICIMPLBL) — by records of different tests also names two fetuses\
+    \ with one identifier. The test-wise repeat is reported whatever the sites; the\
+    \ site comparison is across all IC records of the subject: a FETUSID with two\
+    \ ICRESLOC values, or with two ICIMPLBL values (two labels are two sites whatever\
+    \ the horn), is reported on every record that carries it. An empty FETUSID (assumption\
+    \ 2c: resorptions) is not judged; an empty ICRESLOC or ICIMPLBL takes no part\
+    \ in the site comparison; the site arms are read only where their column exists.\
+    \ The cross-test arm matters at 1.1, whose IC test list is extensible; at 1.2\
+    \ implantation site characterization is the only expected test (SENDIG-DART 1.2\
+    \ p. 16:81–82), so the arm is near-empty there. Roles: FETUSID the SUBJECT, gated;\
+    \ USUBJID, ICTESTCD KEYs; ICRESLOC, ICIMPLBL OPERANDs, each read only inside its\
+    \ var_exists test."
 Standards:
 - Organization: "COREJ"
   Standards:

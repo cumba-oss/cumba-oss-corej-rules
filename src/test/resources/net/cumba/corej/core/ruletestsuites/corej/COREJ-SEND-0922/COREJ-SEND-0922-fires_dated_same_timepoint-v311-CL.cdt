@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SEND-0922 expect=violation domain=CL
+#note "fold RV-W5R-B7 LOW-4: rows 1-2 repeat one finding at one date-only CLDTC at the same time point (CLTPTNUM 1); row 3 at CLTPTNUM 2 is silent; pin derived from the Check and the fixture before any run (lane W5R-B7 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B7)"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset CL
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col CLSEQ    type=Num
+col CLTESTCD type=Char
+col CLORRES  type=Char
+col CLDTC    type=Char
+col CLTPTNUM type=Num
+col CLTPTREF type=Char
+---
+ABC1 | CL | A1 | 1 | GO | Salivation | 2004-07-19 | 1 | DAY 1 DOSING
+ABC1 | CL | A1 | 2 | GO | Salivation | 2004-07-19 | 1 | DAY 1 DOSING
+ABC1 | CL | A1 | 3 | GO | Salivation | 2004-07-19 | 2 | DAY 1 DOSING
+---

@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SEND-4145 expect=violation domain=SJ
+#note "SENDIG-DART 1.1: SJ GESTTK carries GestationTK twice and Gestation TK once (row 3); pin derived from the Check and the fixture before any run (lane L-SEND2 2026-11-21, meta PLAN-corej-cdisc-grounded-ports W2-F part 2 U3)"
+#library-ref standard=sendig version=dart-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=3
+dataset SJ
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SJSEQ type=Num
+col RSTGCD type=Char
+col RSTAGE type=Char
+col SJSTDTC type=Char
+---
+S1 | SJ | S1-1 | 1 | GESTTK | GestationTK | 2020-01-01
+S1 | SJ | S1-2 | 1 | GESTTK | GestationTK | 2020-01-01
+S1 | SJ | S1-3 | 1 | GESTTK | Gestation TK | 2020-01-01
+---

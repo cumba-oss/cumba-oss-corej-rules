@@ -1,0 +1,16 @@
+#!RuleTest
+#test COREJ-SEND-7000 expect=violation domain=DM
+#note "SENDIG 3.1.1 leg: twin of violation_age_derived_no_method with TWO subjects: every read is variable-level metadata, so ONE finding for AGE, never one per record; pin derived from the Check and the fixture before any run (lane L-DEF2 2026-11-21, meta PLAN-corej-cdisc-grounded-ports W5-DEF part 2 U3)"
+#library-ref standard=sendig version=3-1-1
+#define-xml w5d2-s7000-sendig311-nomethod.xml
+#expectViolationCount 1
+#expectViolationAt variable_name=AGE
+dataset DM
+col STUDYID type=Char
+col USUBJID type=Char
+col AGE     type=Num
+col AGEU    type=Char
+---
+S1 | S1-001 | 56 | WEEKS
+S1 | S1-002 | 57 | WEEKS
+---

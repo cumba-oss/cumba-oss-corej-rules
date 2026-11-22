@@ -1,0 +1,63 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7001"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when CMTRT is populated and the Define-XML declares its\
+  \ origin Derived, at the variable level or at the value level matched for the record\
+  \ (one finding per record)."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "CM"
+Check:
+  expression: >-
+    upper(varname()) == "CMTRT" and not empty(value()) and (upper(var_origin_type("DEFINE")) ==
+    "DERIVED" or upper(vlm_origin_type(varname())) == "DERIVED")
+Outcome:
+  Message: "CMTRT is declared Derived in the Define-XML; CMTRT is the verbatim medication\
+    \ name, either pre-printed or collected on a CRF, so its origin cannot be Derived."
+Source:
+  Class: "Interventions"
+  Domain: "CM"
+  Variable: "CMTRT"
+  Plain_Text: "A populated CMTRT must not be declared Derived in the Define-XML, at\
+    \ the variable level or at the value level that applies to the record: CMTRT is\
+    \ the verbatim medication name, pre-printed or collected on a CRF."
+  Severity: "Error"
+  Rationale: "The CMTRT cell defines the variable as the verbatim name, pre-printed\
+    \ on or collected on the CRF; a name an algorithm produced is neither. The Define-XML\
+    \ origin is where a submission states it, at the variable level or for the records\
+    \ a value list's where clause selects; this rule reads both. Only Derived is judged:\
+    \ an Assigned or Protocol origin may describe a pre-printed name. Per record and\
+    \ variable (the Check dispatches on CMTRT). Reads the DEFINE provider; SKIPS where\
+    \ no Define-XML is supplied."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7001"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7001"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7001"
+        Version: "1"
+      Version: "1.0"

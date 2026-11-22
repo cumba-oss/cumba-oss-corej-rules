@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-7001 expect=violation domain=CM
+#note "SDTMIG 3.2 leg: the Define-XML 2.1 declares CMTRT def:Origin Type=Derived at the variable level: each populated record is reported -> 2 findings; the blank CMTRT of row 3 is not judged; pin derived from the Check and the fixture before any run (lane L-DEF2 2026-11-21, meta PLAN-corej-cdisc-grounded-ports W5-DEF part 2 U3)"
+#library-ref standard=sdtmig version=3-2
+#define-xml w5d2-7001-sdtmig32-derived.xml
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset CM label="Concomitant/Prior Medications"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CMSEQ type=Num
+col CMCAT type=Char
+col CMTRT type=Char
+---
+S1 | CM | S1-001 | 1 | GENERAL | ASPIRIN
+S1 | CM | S1-001 | 2 | GENERAL | IBUPROFEN
+S1 | CM | S1-002 | 1 | GENERAL |
+---

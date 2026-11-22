@@ -1,0 +1,82 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-7043"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when --STRESC holds a numeric value, --ORRESU is populated\
+  \ and --STRESU is empty or absent."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+  Domains:
+    Exclude:
+    - "FW"
+    - "VS"
+Requirements:
+  Variables:
+    All:
+    - "--STRESC"
+    - "--ORRESU"
+Check:
+  expression: >-
+    not empty(--STRESC) and is_numeric(--STRESC) and not empty(--ORRESU) and empty(--STRESU)
+Outcome:
+  Message: "--STRESU is empty although --STRESC holds a numeric result and the original\
+    \ result carries a unit in --ORRESU; --STRESU is the standardized unit used for\
+    \ --STRESC and --STRESN."
+  Message_Folded: "--STRESU absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: --STRESU is empty although\
+    \ --STRESC holds a numeric result and the original result carries a unit in --ORRESU;\
+    \ --STRESU is the standardized unit used for --STRESC and --STRESN."
+Source:
+  Class: "FINDINGS"
+  Domain: "ALL except FW, VS"
+  Variable: "--STRESU, --STRESC"
+  Plain_Text: "Where --STRESC holds a number and the record's original result carries\
+    \ a unit in --ORRESU, --STRESU should be populated."
+  Severity: "Warning"
+  Rationale: "The SEND sibling of COREJ-SDTM-1195's --ORRESU arm (CDISC-CG0425's trigger).\
+    \ The model row defines --STRESU as the unit of --STRESC and --STRESN; §4.5.1.1\
+    \ derives --STRESC from --ORRES by conversion to values with standard units or\
+    \ by assignment, so a numeric --STRESC whose --ORRES carries a unit carries a\
+    \ unit either way. A dimensionless test carries no --ORRESU and is not reached\
+    \ (1195's narrowing). 1195's second arm (the same test carries --STRESU on another\
+    \ record) is an Inference of ours and is not taken: the yield releases the --ORRESU\
+    \ trigger. FW and VS keep their --STRESN-anchored entries (2114, 1838: a populated\
+    \ --STRESN without --STRESU) and are excluded; what they leave out — a numeric\
+    \ --STRESC beside an empty --STRESN — is reported already by FW 2112 and VS 1811\
+    \ (a numeric --STRESC is also stored in --STRESN). Both entries bind every version.\
+    \ Numeric is is_numeric(), the SEND house test (3922, 3923). Roles: --STRESU the\
+    \ SUBJECT, read ungated with Message folded (2-1); --STRESC and --ORRESU TRIGGERs,\
+    \ gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7043"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7043"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7043"
+        Version: "1"
+      Version: "1.0"

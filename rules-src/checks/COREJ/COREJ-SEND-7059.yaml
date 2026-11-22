@@ -1,0 +1,71 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-7059"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when more than one SE record of the same subject has\
+  \ the same ETCD and the same populated SESTDTC."
+Executability: "Partially Executable - Possible Overreporting"
+Scope:
+  Domains:
+    Include:
+    - "SE"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "ETCD"
+    - "SESTDTC"
+Check:
+  expression: >-
+    not empty(SESTDTC) and not is_unique_set([USUBJID, ETCD, SESTDTC])
+Outcome:
+  Message: "More than one SE record of this subject has this ETCD and SESTDTC; SE\
+    \ holds one record per element experienced per subject, and SESTDTC places each\
+    \ occurrence of an element."
+Source:
+  Class: "Special-Purpose"
+  Domain: "SE"
+  Variable: "USUBJID, ETCD, SESTDTC"
+  Plain_Text: "Among SE records with a populated SESTDTC, the triple (USUBJID, ETCD,\
+    \ SESTDTC) must not repeat."
+  Severity: "Error"
+  Rationale: "The structure line keys SE by element experienced per subject; an element\
+    \ can recur (the ETCD row), so a record stands for one occurrence, and SESTDTC\
+    \ places it (the chronological order of the actual elements). Two records of one\
+    \ subject with the same ETCD and the same SESTDTC describe one occurrence twice.\
+    \ The SE table defines no other key; COREJ-SEND-0652 keys (USUBJID, SESEQ), another\
+    \ constraint. Records without a start are not compared. At date precision two\
+    \ short occurrences of one element on the same day share the key (for example\
+    \ two unplanned periods recorded without a time): reported (over-reporting, pinned\
+    \ as a reporter); no IG example has such a pair. 3.1.1 SE Example 3 has CDF2-020\
+    \ in TREATC twice, at 2008-01-14T07:00 and 2008-01-21T07:00 — two occurrences,\
+    \ two starts (p. 55:8–10). Roles: the three key columns, gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7059"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7059"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7059"
+        Version: "1"
+      Version: "1.0"

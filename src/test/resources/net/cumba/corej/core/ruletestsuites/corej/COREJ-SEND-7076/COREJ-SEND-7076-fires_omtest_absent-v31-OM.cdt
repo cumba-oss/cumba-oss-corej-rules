@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SEND-7076 expect=violation domain=OM
+#note "landing fold R-4.29: no OMTEST column; OMTESTCD TERMBW (row 2) still fires on the column present (Variables.Any); row 1 WEIGHT; pin derived from the Check and the fixture before any run (lane W5R-B7 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B7)"
+#library-ref standard=sendig version=3-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset OM
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col OMSEQ    type=Num
+col OMSPEC   type=Char
+col OMTESTCD type=Char
+col OMORRES  type=Char
+col OMORRESU type=Char
+---
+ABC | OM | ABC-001-001 | 1 | LIVER | WEIGHT | 10.2 | g
+ABC | OM | ABC-001-001 | 2 |  | TERMBW | 225 | g
+---

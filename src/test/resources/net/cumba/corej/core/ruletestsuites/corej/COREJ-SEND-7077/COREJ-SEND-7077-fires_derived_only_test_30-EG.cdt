@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SEND-7077 expect=violation domain=EG
+#note "QTCF is derived on every record (rows 2 and 4, EGDRVFL Y) and collected on none, so the flag is used on a test code without collected data; QTMEAN has a collected (row 1) and a derived (row 3) record and is silent; pin derived from the Check and the fixture before any run (lane W5R-B7 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B7)"
+#library-ref standard=sendig version=3-0
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=4
+dataset EG
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col EGSEQ    type=Num
+col EGTESTCD type=Char
+col EGTEST   type=Char
+col EGORRES  type=Char
+col EGDRVFL  type=Char
+---
+XYZ | EG | XYZ-001-001 | 1 | QTMEAN | Summary (Mean) QT Duration | 132.17 | 
+XYZ | EG | XYZ-001-001 | 2 | QTCF | QTcF - Fridericia's Correction Formula | 211.91 | Y
+XYZ | EG | XYZ-001-002 | 1 | QTMEAN | Summary (Mean) QT Duration | 140.02 | Y
+XYZ | EG | XYZ-001-002 | 2 | QTCF | QTcF - Fridericia's Correction Formula | 205.3 | Y
+---

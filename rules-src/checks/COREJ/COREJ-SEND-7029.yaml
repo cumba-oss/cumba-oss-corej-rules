@@ -1,0 +1,64 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-7029"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --ELTM is populated and --TPTREF is empty on the\
+  \ same record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Exclude:
+    - "BG"
+    - "CL"
+    - "EG"
+    - "EX"
+    - "LB"
+    - "VS"
+Requirements:
+  Variables:
+    All:
+    - "--ELTM"
+Check:
+  expression: >-
+    not empty(--ELTM) and empty(--TPTREF)
+Outcome:
+  Message: "--ELTM is populated but --TPTREF is empty; --ELTM is the planned elapsed\
+    \ time relative to the fixed reference point that --TPTREF names, so a record\
+    \ with --ELTM carries --TPTREF."
+  Message_Folded: "--TPTREF absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: --ELTM is populated\
+    \ but --TPTREF is empty; --ELTM is the planned elapsed time relative to the fixed\
+    \ reference point that --TPTREF names, so a record with --ELTM carries --TPTREF."
+Source:
+  Domain: "ALL except BG, CL, EG, EX, LB, VS"
+  Variable: "--TPTREF, --ELTM"
+  Plain_Text: "A record with --ELTM populated also populates --TPTREF, the fixed reference\
+    \ point the planned elapsed time is relative to."
+  Severity: "Error"
+  Rationale: "The SENDIG 3.0 sibling of COREJ-SEND-3619. 3619's sentence (§4.4.7.2.2,\
+    \ should be used) is new at 3.1: SENDIG 3.0 §4.4.7 only enumerates the time point\
+    \ variables (p. 31:27–28), so 3619 stays without a 3.0 leg. This entry rests on\
+    \ what the six 3.0 per-domain instances rest on: the --ELTM cell defines the elapsed\
+    \ time relative to the reference that --TPTREF names (Q80). PC states it in its\
+    \ own 3.0 cells (cited) and has no 3.0 instance. Any other dataset that carries\
+    \ --ELTM at 3.0, sponsor-defined included, has only the SDTM v1.2 model row that\
+    \ SENDIG 3.0 implements (SENDIG 3.0 §1.1, p. 8:13–14), which says the same. BG,\
+    \ CL, EG, EX, LB and VS carry their own 3.0 instance (0920, 0949, 1545, 0723,\
+    \ 2158, 1832), and each binds SENDIG 3.0, so this exclusion holds at the only\
+    \ version the entry binds (TH-D5). What remains: PC, and a sponsor-defined dataset\
+    \ with --ELTM. The Check is 3619's, and the two entries share no version, so they\
+    \ never report one record twice. Roles: --TPTREF the SUBJECT, read ungated with\
+    \ Message folded (2-1, as 3619); --ELTM the TRIGGER, gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7029"
+        Version: "1"
+      Version: "1.0"

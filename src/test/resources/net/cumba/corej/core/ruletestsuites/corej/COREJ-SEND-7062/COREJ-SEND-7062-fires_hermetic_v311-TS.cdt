@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SEND-7062 expect=violation domain=TS
+#note "SENDIG 3.1.1: hermetic non-extensible codelist NY = N, NA, U, Y (Q119 (a)); row 2 SRANDOM TSVAL Yes is no term; row 1 SRANDOM Y silent; row 3 another parameter silent; pin derived from the Check and the fixture before any run (lane W5R-B5 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B5 U3)"
+#library standard=sendig version=3-1-1
+#library codelist-terms NY N NA U Y
+#library codelist-extensible NY false
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset TS
+col STUDYID type=Char
+col DOMAIN type=Char
+col TSSEQ type=Num
+col TSGRPID type=Char
+col TSPARMCD type=Char
+col TSPARM type=Char
+col TSVAL type=Char
+col TSVALNF type=Char
+---
+XYZ | TS | 1 |  | SRANDOM | Study is Randomized | Y | 
+XYZ | TS | 1 |  | SRANDOM | Study is Randomized | Yes | 
+XYZ | TS | 1 |  | SSTYP | Study Type | Yes | 
+---

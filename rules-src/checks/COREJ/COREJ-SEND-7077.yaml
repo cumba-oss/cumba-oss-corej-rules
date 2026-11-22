@@ -1,0 +1,60 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-7077"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when EGDRVFL is Y and no record of the EG dataset with\
+  \ the same EGTESTCD has EGDRVFL empty."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EG"
+Requirements:
+  Variables:
+    All:
+    - "EGDRVFL:C"
+    - "EGTESTCD"
+Check:
+  expression: >-
+    EGDRVFL == "Y" and record_count(filter=empty(EGDRVFL), group=[EGTESTCD]) == 0
+Outcome:
+  Message: "EGDRVFL is Y although no record of this EGTESTCD in EG is collected (EGDRVFL\
+    \ empty); the derived flag should only be used where a test code contains both\
+    \ collected and derived data within the dataset."
+Source:
+  Class: "Findings"
+  Domain: "EG"
+  Variable: "EGDRVFL"
+  Plain_Text: "EGDRVFL = \"Y\" is used only on a test code that, within the EG dataset,\
+    \ also has collected records (EGDRVFL empty)."
+  Severity: "Warning"
+  Rationale: "The cell states where the flag may be used: a test code that, within\
+    \ the dataset, holds both collected and derived data. A flagged (derived) record\
+    \ whose test code has no collected record in EG contradicts it. Collected is a\
+    \ record with EGDRVFL empty, the cell's own reading of the flag (\"The value should\
+    \ be Y or null\"; another value is COREJ-SEND-1517's finding and is neither collected\
+    \ nor derived here). The cell's last sentence (the data definition file explains\
+    \ the derivation) reads the Define-XML and is not judged (CG-D12). No 3.1 / 3.1.1\
+    \ leg: their EGDRVFL cell (3.1.1 p. 161:57; 3.1 p. 154:105) does not carry the\
+    \ should only be used sentence, and no other SENDIG --DRVFL cell carries the sentence\
+    \ (W5-SEND Y7, FW-Y7-6). Twin read (T4): CDISC-SEND-0172 (the --DRVFL Y or empty\
+    \ value set, W5-SEND-R B4) is another claim on the same column: it accepts Y,\
+    \ the only value this entry reports, so the two never report one record. Example\
+    \ walk: SENDIG 3.0 EG Examples 1–5 print no EGDRVFL column (the igex base lacks\
+    \ it, so the rule is withheld there). Roles: EGDRVFL the SUBJECT and the grouping\
+    \ filter (Perm, gated; the positive leaf EGDRVFL == \"Y\" is false on its absence);\
+    \ EGTESTCD the KEY (Req, gated)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7077"
+        Version: "1"
+      Version: "1.0"

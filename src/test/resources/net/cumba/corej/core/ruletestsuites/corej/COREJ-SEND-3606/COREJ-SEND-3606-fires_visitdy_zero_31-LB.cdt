@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SEND-3606 expect=violation domain=LB
+#note "SENDIG 3.1: row 2 VISITDY 0 (the planned study day has no day 0); rows 1 and 3 carry 1 and -1; pin derived from the Check and the fixture before any run (lane W5R-B3 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B3 U3)"
+#library-ref standard=sendig version=3-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset LB class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col LBSEQ type=Num
+col LBTESTCD type=Char
+col VISITDY type=Num
+---
+S1 | LB | S1-1 | 1 | ALT | 1
+S1 | LB | S1-1 | 2 | ALT | 0
+S1 | LB | S1-1 | 3 | ALT | -1
+---

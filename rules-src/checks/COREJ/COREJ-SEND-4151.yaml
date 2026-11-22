@@ -1,0 +1,61 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4151"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when two or more FM records of one subject and populated\
+  \ FETUSID repeat the same FMTESTCD, FMSTRESC, FMLOC, FMLAT and FMANTREG."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "FM"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "FETUSID"
+    - "FMTESTCD"
+Check:
+  expression: >-
+    not empty(FETUSID) and not is_unique_set([USUBJID, FETUSID, FMTESTCD, FMSTRESC, FMLOC, FMLAT,
+    FMANTREG])
+Outcome:
+  Message: "Two or more FM records of this fetus repeat the same test, finding and\
+    \ location; FM holds one record per finding per fetus per subject per test."
+Source:
+  Class: "Findings"
+  Domain: "FM"
+  Variable: "FETUSID, FMTESTCD"
+  Plain_Text: "Within a subject, a fetus (FETUSID) must not carry the same test, standardized\
+    \ finding and location (FMTESTCD, FMSTRESC, FMLOC, FMLAT, FMANTREG) on two FM\
+    \ records."
+  Severity: "Error"
+  Rationale: "The structure line states the grain: one record per finding, per fetus,\
+    \ per subject, per test; assumption 3 names the fetus (FETUSID within the maternal\
+    \ USUBJID). Two FM records of one fetus and test with the same standardized finding\
+    \ at the same location qualifiers are one finding twice. A record with an empty\
+    \ FETUSID is not judged: FETUSID is Exp in FM, and records without it cannot be\
+    \ told apart by fetus. An absent location column drops out of the key; an empty\
+    \ value is a value of it. Roles: FETUSID the SUBJECT, gated; USUBJID, FMTESTCD\
+    \ KEYs, gated; FMSTRESC, FMLOC, FMLAT, FMANTREG KEYs, read ungated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4151"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4151"
+        Version: "1"
+      Version: "1.0"

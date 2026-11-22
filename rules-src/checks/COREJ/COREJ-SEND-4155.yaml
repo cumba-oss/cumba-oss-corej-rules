@@ -1,0 +1,56 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4155"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when two or more DP records of one subject and test carry\
+  \ the same populated DPDTC."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "DP"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "DPTESTCD"
+    - "DPDTC"
+Check:
+  expression: >-
+    not empty(DPDTC) and not is_unique_set([USUBJID, DPTESTCD, DPDTC])
+Outcome:
+  Message: "Two or more DP records of this subject and test carry the same DPDTC;\
+    \ DP holds one record per test per observation time per subject."
+Source:
+  Class: "Findings"
+  Domain: "DP"
+  Variable: "DPTESTCD, DPDTC"
+  Plain_Text: "Within a subject, a test (DPTESTCD) must not occur on two DP records\
+    \ with the same populated observation date/time (DPDTC)."
+  Severity: "Error"
+  Rationale: "The structure line states the grain: one record per test per observation\
+    \ time per subject, and the DPDTC cell makes DPDTC the date/time of the observation.\
+    \ Two DP records of one subject and test with the same populated DPDTC are one\
+    \ observation twice. Records without DPDTC are not judged: DP assumption 3 asks\
+    \ for a timing variable beside RPHASE (p. 35:17) but does not say that a day identifies\
+    \ the observation, and the parent timing row (SENDIG 3.1.1 §4.4) obliges a timing\
+    \ variable and nothing more, so two undated records of one test are not shown\
+    \ to be one observation. DPDTC values are compared as written. DP is new in SENDIG-DART\
+    \ 1.2. DP Example 1 rows 6–7 (AN1007 VAGOPEN, FAIL then PASS) both print DPDTC\
+    \ 2009-02-08 while their DPRPDY read 28 and 29; this entry reports them, and the\
+    \ stamp pins them as a reporter (Q6·B26), as the base already does for COREJ-SEND-4127\
+    \ (DPSEQ). Roles: USUBJID, DPTESTCD KEYs, gated; DPDTC the SUBJECT and a KEY,\
+    \ gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4155"
+        Version: "1"
+      Version: "1.0"

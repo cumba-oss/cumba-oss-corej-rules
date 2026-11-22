@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SEND-0342 expect=violation domain=CO
+#note "SENDIG 3.0: row 1 COVAL full, COVAL1 100 characters before a populated COVAL2 (fires on COVAL1); row 2 COVAL and COVAL1 full - silent; pin derived from the Check and the fixture before any run (lane W5R-B6 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B6)"
+#library-ref standard=sendig version=3-0
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset CO
+col STUDYID type=Char
+col DOMAIN  type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col COSEQ   type=Num
+col COVAL   type=Char
+col COVAL1  type=Char label="Comment1"
+col COVAL2  type=Char label="Comment2"
+---
+S1 | CO |  | S1-01 | 1 | abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij | abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij | tail
+S1 | CO |  | S1-01 | 2 | abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij | abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij | tail
+---

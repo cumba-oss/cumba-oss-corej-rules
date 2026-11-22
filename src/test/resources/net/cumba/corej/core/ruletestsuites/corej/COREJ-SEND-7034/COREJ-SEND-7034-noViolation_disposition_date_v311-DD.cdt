@@ -1,0 +1,35 @@
+#!RuleTest
+#test COREJ-SEND-7034 expect=noViolation domain=DD
+#note "SENDIG 3.1.1: each DDDTC date equals its subject's DSSTDTC date; pin derived from the Check and the fixture before any run (lane W5S-B2 2026-11-21, meta PLAN-corej-cdisc-grounded-ports W5-SEND B2 U3)"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+dataset DD
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col DDSEQ type=Num
+col DDTESTCD type=Char
+col DDTEST type=Char
+col DDORRES type=Char
+col DDSTRESC type=Char
+col DDDTC type=Char
+col DDDY type=Num
+---
+S1 | DD | S1-01 | 1 | PRCDTH | Primary Cause of Death | NEOPLASIA | NEOPLASIA | 2020-04-12T08:30 | 42
+S1 | DD | S1-02 | 1 | PRCDTH | Primary Cause of Death | NEOPLASIA | NEOPLASIA | 2020-04-11 | 41
+---
+
+dataset DS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col DSSEQ type=Num
+col DSTERM type=Char
+col DSDECOD type=Char
+col DSUSCHFL type=Char
+col DSSTDTC type=Char
+col DSSTDY type=Num
+---
+S1 | DS | S1-01 | 1 | Found dead | FOUND DEAD | Y | 2020-04-12 | 42
+S1 | DS | S1-02 | 1 | Found dead | FOUND DEAD | Y | 2020-04-11T07:00 | 41
+---

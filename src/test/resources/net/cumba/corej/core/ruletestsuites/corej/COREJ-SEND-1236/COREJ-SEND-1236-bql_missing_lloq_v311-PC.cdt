@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SEND-1236 expect=violation domain=PC
+#note "SENDIG 3.1.1: PCSTRESC BQL with PCLLOQ empty (row 1, fires); BLQ with PCLLOQ (row 2) and a numeric result (row 3) silent; pin derived from the Check and the fixture before any run (lane W5R-B8 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B8 U3)"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset PC
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col PCSEQ type=Num
+col PCSTRESC type=Char
+col PCLLOQ type=Num
+---
+S1 | PC | S1-01 | 1 | BQL | 
+S1 | PC | S1-01 | 2 | BLQ | 0.1
+S1 | PC | S1-01 | 3 | 5.4 | 0.1
+---

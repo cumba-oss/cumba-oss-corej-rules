@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SEND-3923 expect=violation domain=XA
+#note "SENDIG 3.1: XA with neither unit column: row 1 differs (7 against 8), row 2 agrees; both units absent on every record, so the finding collapses to one dataset finding (Message folded); pin derived from the Check and the fixture before any run (lane W5R-B4 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B4 U3)"
+#library-ref standard=sendig version=3-1
+#runLevel Info
+#expectViolationCount 1
+dataset XA class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col XASEQ type=Num
+col XATESTCD type=Char
+col XATEST type=Char
+col XAORRES type=Char
+col XASTRESC type=Char
+---
+S1 | XA | S1-1 | 1 | XT1 | Test 1 | 7 | 8
+S1 | XA | S1-1 | 2 | XT1 | Test 1 | 9 | 9
+---

@@ -1,0 +1,76 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-7036"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MADY and the subject's DSSTDY in DS are both populated\
+  \ and differ."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "MA"
+Requirements:
+  Variables:
+    All:
+    - "MADY"
+    - "USUBJID"
+    - "DS.DSSTDY"
+    All_Or_None:
+    - - "USUBJID"
+      - "DS.USUBJID"
+  Datasets:
+  - "DS"
+Match_Datasets:
+- Name: "DS"
+  Keys:
+  - "USUBJID"
+Check:
+  expression: >-
+    not empty(MADY) and not empty(DS.DSSTDY) and MADY != DS.DSSTDY
+Outcome:
+  Message: "MADY is not the study day of the subject's disposition in DS; for a specimen\
+    \ collected or observed post mortem, and every macroscopic finding is dated at\
+    \ the disposition, MADY is the study day of subject disposition."
+Source:
+  Class: "Findings"
+  Domain: "MA"
+  Variable: "MADY"
+  Plain_Text: "Where MADY and the subject's DS.DSSTDY are both populated, they must\
+    \ be the same study day."
+  Severity: "Error"
+  Rationale: "The MADY cell makes the study day that of the subject's disposition\
+    \ for a specimen collected or observed post mortem, and assumption 3 dates every\
+    \ MA record at the disposition without condition (the reading of COREJ-SEND-2188),\
+    \ so the cell binds every MA record: MA's examinations are made at necropsy (assumptions\
+    \ 1b and 2b). The subject's disposition study day is DS's own DSSTDY (one DS record\
+    \ per subject), so the comparison is integer against integer — no re-derivation\
+    \ (that is COREJ-SEND-2189's, from MADTC and RFSTDTC). This rule reaches what\
+    \ 2189 and 2188 together cannot: a MADY beside an empty or partial MADTC, or a\
+    \ MADTC that is itself wrong. The IG's MA examples carry no DS records, so no\
+    \ example contradicts the rule. No 3.0 leg (Q70 (a)): the 3.0 cell reads \"Study\
+    \ day of specimen collection, in integer days.\" (SENDIG 3.0 §6.3.7 p. 99:84),\
+    \ and 3.0 assumption 3 dates MA at the finding, typically the necropsy, as COREJ-SEND-2188\
+    \ records. Roles: MADY the SUBJECT and DS.DSSTDY the OPERAND, both read by positive\
+    \ not empty leaves (gated, 2-2); USUBJID the join KEY. A DS without DSSTDY (Perm)\
+    \ skips the rule."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7036"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7036"
+        Version: "1"
+      Version: "1.0"

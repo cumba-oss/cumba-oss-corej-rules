@@ -1,0 +1,56 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-7079"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PCNOMDY is empty or absent on a PC record that is\
+  \ not flagged unscheduled (PCUSCHFL not 'Y')."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "PC"
+Check:
+  expression: >-
+    (empty(PCUSCHFL) or PCUSCHFL != "Y") and empty(PCNOMDY)
+Outcome:
+  Message: "PCNOMDY is empty on this scheduled PC record; PCNOMDY is one of the timing\
+    \ variables the toxicokinetic analysis needs and the grouping variable of the\
+    \ PC time series."
+  Message_Folded: "PCNOMDY absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: PCNOMDY is empty on this\
+    \ scheduled PC record; PCNOMDY is one of the timing variables the toxicokinetic\
+    \ analysis needs and the grouping variable of the PC time series."
+  Keep_Row_Findings:
+  - "PCUSCHFL"
+Source:
+  Class: "Findings"
+  Domain: "PC"
+  Variable: "PCNOMDY"
+  Plain_Text: "A PC record that is not flagged unscheduled (PCUSCHFL not \"Y\") carries\
+    \ the nominal day PCNOMDY."
+  Severity: "Error"
+  Rationale: "Assumption 4 names PCNOMDY first among the timing variables the toxicokinetic\
+    \ analysis needs, 5a makes NOMDY the PC grouping variable, and §6.3.13.2 calls\
+    \ the three \"required for the analysis\". A scheduled PC record is a record of\
+    \ the planned analysis, so an empty PCNOMDY leaves it without its grouping day.\
+    \ Narrowed (S): an unscheduled record (PCUSCHFL Y) is not reported: no sentence\
+    \ requires PCNOMDY there (assumption 8 does not list it among the fields left\
+    \ empty, and 3.1.1 Example 1 populates it with the actual day, which describes\
+    \ the example). The carriers fire on every record. 3.1 has PCNOMDY but no toxicokinetic\
+    \ timing assumption: no leg. Every example walked carries PCNOMDY (3.1.1 PC Example\
+    \ 1, §6.3.12.3 PC, §6.3.13.1–3 PC). The house shape of COREJ-SEND-1242. Roles:\
+    \ PCNOMDY the SUBJECT, ungated and folded (Message folded); PCUSCHFL an EXEMPTION\
+    \ (Type 1, kept per row)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7079"
+        Version: "1"
+      Version: "1.0"

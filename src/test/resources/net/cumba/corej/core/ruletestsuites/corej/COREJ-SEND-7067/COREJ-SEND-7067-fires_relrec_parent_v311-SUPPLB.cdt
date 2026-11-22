@@ -1,0 +1,24 @@
+#!RuleTest
+#test COREJ-SEND-7067 expect=violation domain=SUPPLB
+#note "SENDIG 3.1.1: a Relationship parent named by RDOMAIN inside an ordinary SUPP-- dataset is reported: RDOMAIN RELREC (row 1) and POOLDEF (row 2) name Relationship datasets in the bound SENDIG product; row 3's LB parent (Findings) is not reported; fold lane W5R-B6F 2026-11-22, pin derived from the Check and the fixture before the run (meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B6)"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset SUPPLB
+col STUDYID type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col POOLID type=Char
+col IDVAR type=Char
+col IDVARVAL type=Char
+col QNAM type=Char
+col QLABEL type=Char
+col QVAL type=Char
+col QORIG type=Char
+---
+S1 | RELREC | S1-01 |  | RELID | R1 | LBNOTE | Laboratory Note | text | COLLECTED
+S1 | POOLDEF |  | P1 | POOLID | P1 | LBNOTE | Laboratory Note | text | COLLECTED
+S1 | LB | S1-01 |  | LBSEQ | 1 | LBNOTE | Laboratory Note | text | COLLECTED
+---

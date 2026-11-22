@@ -1,0 +1,89 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7006"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a dataset the SDTMIG Library does not define declares,\
+  \ in the Define-XML, a general observation class in a spelling other than its controlled\
+  \ term: the singular (INTERVENTION, EVENT, FINDING) or another letter case (for\
+  \ example Findings)."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Exclude:
+    - "SUPP--"
+    - "SQ--"
+    - "SQAP--"
+    - "AP--"
+    - "APRELSUB"
+    - "DI"
+    - "DR"
+    - "OI"
+    - "RELSPEC"
+    - "RELSUB"
+    - "SM"
+    - "TD"
+    - "TM"
+Bindings:
+- name: "$domain_is_custom"
+  expression: "domain_is_custom()"
+Check:
+  expression: >-
+    $domain_is_custom == true and upper(ds_class("DEFINE")) in ["INTERVENTIONS", "INTERVENTION",
+    "EVENTS", "EVENT", "FINDINGS", "FINDING", "FINDINGS ABOUT"] and ds_class("DEFINE") not in
+    ["INTERVENTIONS", "EVENTS", "FINDINGS", "FINDINGS ABOUT"]
+Outcome:
+  Message: "This custom domain declares its general observation class in the Define-XML\
+    \ in a spelling other than the controlled term; the class must be written exactly\
+    \ as INTERVENTIONS, EVENTS or FINDINGS (or FINDINGS ABOUT), e.g. FINDINGS, not\
+    \ Finding."
+Source:
+  Domain: "ALL except SUPP--, SQ--, SQAP--, AP--, APRELSUB, DI, DR, OI, RELSPEC, RELSUB,\
+    \ SM, TD, TM"
+  Variable: "(dataset metadata: Class)"
+  Plain_Text: "The Define-XML class of a sponsor-defined (custom) domain that names\
+    \ one of the general observation classes must be written exactly as the controlled\
+    \ term: INTERVENTIONS, EVENTS or FINDINGS (or FINDINGS ABOUT), plural and in upper\
+    \ case."
+  Severity: "Error"
+  Rationale: "The SDTM sibling of COREJ-ADAM-2000. COREJ-SDTM-4812 reports a custom\
+    \ domain whose declared class is none of the general observation classes and admits\
+    \ the singular spellings and any letter case on purpose, so that it is never stricter\
+    \ than the SDTMIG sentence; the Define-XML specification makes the class the controlled\
+    \ term exactly as specified (2.0 lists FINDINGS, EVENTS and INTERVENTIONS, §5.3.10,\
+    \ p. 70:59–65; 2.1 takes the text from the CT and calls a lower-case class not\
+    \ valid). This rule reports exactly the spellings COREJ-SDTM-4812 admits and the\
+    \ specification does not, so the two together report every custom-domain class\
+    \ that is not exactly a general observation class term, and they never fire on\
+    \ the same dataset. A custom domain is a dataset neither the SDTMIG Library nor\
+    \ the SDTM model of the bound version defines; a dataset whose Define-XML entry\
+    \ declares no class is not tested (as for 4812). One finding per dataset. Needs\
+    \ the SDTMIG Library as well as the Define-XML: SKIPS without either."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7006"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7006"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7006"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SEND-7056 expect=violation domain=EX
+#note "SENDIG 3.1.1: row 2 EXVAMTU mL with EXVAMT empty fires; row 1 carries both (silent); row 3 neither (silent); pin derived from the Check and the fixture before any run (lane W5R-B5 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B5 U3)"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset EX
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col POOLID type=Char
+col EXSEQ type=Num
+col EXTRT type=Char
+col EXTRTV type=Char
+col EXVAMT type=Num
+col EXVAMTU type=Char
+col EXSTDTC type=Char
+---
+S1 | EX | S1-01 |  | 1 | CX2345 | Saline | 5 | mL | 2008-04-09T09:00
+S1 | EX | S1-02 |  | 1 | CX2345 | Saline |  | mL | 2008-04-09T09:00
+S1 | EX | S1-03 |  | 1 | CX2345 | Saline |  |  | 2008-04-09T09:00
+---

@@ -1,0 +1,73 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7007"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when no Define-XML is supplied and AESER, AESCAN, AESCONG,\
+  \ AESDISAB, AESDTH, AESHOSP, AESLIFE, AESOD, AESMIE or AECONTRT (one finding per\
+  \ record and variable) is 'U' or 'NA'."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "AE"
+Check:
+  expression: >-
+    not define_available() and upper(varname()) in ["AESER", "AESCAN", "AESCONG", "AESDISAB",
+    "AESDTH", "AESHOSP", "AESLIFE", "AESOD", "AESMIE", "AECONTRT"] and value() in ["U", "NA"]
+Outcome:
+  Message: "This Y/N response (AESER, AESCAN, AESCONG, AESDISAB, AESDTH, AESHOSP,\
+    \ AESLIFE, AESOD, AESMIE or AECONTRT) is 'U' or 'NA', outside the SDTMIG default\
+    \ ('Y', 'N'), and no Define-XML is supplied to declare the sponsor's value set,\
+    \ so the value cannot be verified; supply the Define-XML that declares 'U' / 'NA'\
+    \ for the variable, or use 'Y' or 'N'."
+Source:
+  Class: "Events"
+  Domain: "AE"
+  Variable: "AESER, AESCAN, AESCONG, AESDISAB, AESDTH, AESHOSP, AESLIFE, AESOD, AESMIE,\
+    \ AECONTRT"
+  Plain_Text: "Where no Define-XML declares the sponsor's value set, a populated AESER,\
+    \ AESCAN, AESCONG, AESDISAB, AESDTH, AESHOSP, AESLIFE, AESOD, AESMIE or AECONTRT\
+    \ should hold the SDTMIG default value \"Y\" or \"N\"; \"U\" or \"NA\" is the\
+    \ sponsor's practice only where that practice is declared."
+  Severity: "Warning"
+  Rationale: "Q1 (e), arm 3. The ten cells give the default — \"Valid values are \"\
+    Y\" and \"N\"\" — and §4.3.7 lets the sponsor extend a Y/N variable to U / NA\
+    \ where that is its practice; the Define-XML is where the practice is declared,\
+    \ and COREJ-SDTM-0113 judges a value against the declared set where a Define-XML\
+    \ is supplied. Without one, nothing declares the practice: a U or NA is neither\
+    \ confirmed nor refuted, so the IG default is applied at the level that reports\
+    \ unverifiable, not ERROR (Q1 (e) arm 3). A value outside {Y, N, U, NA} is COREJ-SDTM-0112's\
+    \ on every run that carries the Library (the non-extensible NY codelist). Not\
+    \ a Q117 twin. Q117 (a) retired the Define-free --PRESP twins because they reported\
+    \ records their parent rule already reported on a Define-free run. Here no other\
+    \ COREJ rule reports these records without a Define-XML: 0113 and 0114 read the\
+    \ Define with no define_available() arm and SKIP by provider need (EB4), and 0112\
+    \ admits U and NA (NY terms). The owner released this entry as such (2026-11-21,\
+    \ the U2-Y yield of W5-DEF). The check dispatches on the variable name, so each\
+    \ finding names its variable (R-5.25 keep-case 2, as COREJ-SDTM-0736–0738); no\
+    \ Requirements, so no variable's absence silences another's test. SDTMIG 3.2 is\
+    \ not a leg: its cells carry no Valid values sentence, so the default there is\
+    \ the NY codelist itself, which holds U and NA. The other Y/N responses Q1 counts\
+    \ (47 at 3.4) are outside this entry, which takes the ten carriers' variables."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7007"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7007"
+        Version: "1"
+      Version: "1.0"

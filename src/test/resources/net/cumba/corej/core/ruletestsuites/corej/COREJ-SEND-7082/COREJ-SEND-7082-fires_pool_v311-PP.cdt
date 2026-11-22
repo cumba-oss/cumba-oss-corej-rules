@@ -1,0 +1,55 @@
+#!RuleTest
+#test COREJ-SEND-7082 expect=violation domain=PP
+#note "SENDIG 3.1.1: a pooled PP record (POOLID P1, date-only PPRFTDTC 2015-05-10) related through RELREC on POOLID to a pooled PC record with PCRFTDTC 2015-05-11T09:56 (fires, row 1); pin derived from the Check and the fixture before any run (lane W5R-B8 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B8 U3)"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset PP
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col POOLID type=Char
+col PPSEQ type=Num
+col PPTESTCD type=Char
+col PPCAT type=Char
+col PPRFTDTC type=Char
+---
+S1 | PP |  | P1 | 1 | CMAX | LMN-123 | 2015-05-10
+---
+
+dataset PC
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col POOLID type=Char
+col PCSEQ type=Num
+col PCTESTCD type=Char
+col PCTEST type=Char
+col PCRFTDTC type=Char
+---
+S1 | PC |  | P1 | 1 | LMN123 | LMN-123 | 2015-05-11T09:56
+---
+
+dataset RELREC
+col STUDYID type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col POOLID type=Char
+col IDVAR type=Char
+col IDVARVAL type=Char
+col RELTYPE type=Char
+col RELID type=Char
+---
+S1 | PP |  | P1 | PPSEQ | 1 |  | R1
+S1 | PC |  | P1 | PCSEQ | 1 |  | R1
+---
+
+dataset POOLDEF
+col STUDYID type=Char
+col POOLID type=Char
+col USUBJID type=Char
+---
+S1 | P1 | S1-01
+S1 | P1 | S1-02
+---

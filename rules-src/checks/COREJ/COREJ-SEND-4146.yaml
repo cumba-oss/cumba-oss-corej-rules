@@ -1,0 +1,81 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4146"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a TP or SJ record's populated RSTAGE differs, letter\
+  \ case included, from the RSTAGE of the TT record with the same RSTGCD."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TP"
+    - "SJ"
+Requirements:
+  Variables:
+    All:
+    - "RSTGCD:C"
+    - "RSTAGE"
+    - "TT.RSTAGE"
+    All_Or_None:
+    - - "RSTGCD"
+      - "TT.RSTGCD"
+  Datasets:
+  - "TT"
+Match_Datasets:
+- Name: "TT"
+  Keys:
+  - "RSTGCD"
+  Join_Type: "left"
+Check:
+  expression: >-
+    not empty(RSTAGE) and RSTGCD != "UNPLAN" and not empty(TT.RSTAGE) and RSTAGE != TT.RSTAGE
+Outcome:
+  Message: "RSTAGE of this record differs from the RSTAGE TT gives its RSTGCD; the\
+    \ values of RSTGCD used must match values for the same repro stage in the Trial\
+    \ Stages (TT) dataset, so the stage's name is the one TT gives it."
+Source:
+  Class: "Special-Purpose, Trial Design"
+  Domain: "TP, SJ"
+  Variable: "RSTAGE"
+  Plain_Text: "A populated RSTAGE of a planned TP or SJ record (RSTGCD other than\
+    \ \"UNPLAN\") must be the RSTAGE that TT gives the same RSTGCD."
+  Severity: "Error"
+  Rationale: "The name half of the TP RSTGCD cell (\"must match values for the same\
+    \ Repro Stage in the Trial Stages dataset\") and of the SJ introduction (SJ's\
+    \ stages are those \"defined in the TT domain\"): RSTAGE is the name of the stage\
+    \ in each dataset, and TT's RSTGCD cell pairs the code with that name, so the\
+    \ populated name of a planned TP or SJ record is the name TT gives its code —\
+    \ the shape of COREJ-SEND-0063 (SE ELEMENT against TE). Only the name half is\
+    \ tested: joined on RSTGCD, a code TT lacks finds no TT record and is COREJ-SEND-4010\
+    \ (SJ) / COREJ-SEND-4023 (TP)'s finding, not reported twice; UNPLAN is excluded\
+    \ (TT holds planned stages only; an unplanned record's name is COREJ-SEND-4001's).\
+    \ RSTAGE is Perm in TP and SJ, so an empty RSTAGE is not compared. The comparison\
+    \ is exact, letter case included: data values are compared as written (no normalisation\
+    \ applies to a data cell), and a name that matches TT's only when case is ignored\
+    \ is not TT's name (the letter-case doctrine). Q6·B26: SENDIG-DART 1.1 TT Example\
+    \ 1 prints RSTAGE GESTATION18D / GESTATION12D and says its paths are those of\
+    \ TP Example 1, which prints Gestation18D / Gestation12D; the example contradicts\
+    \ the cell, which governs, and the paired example is a pinned reporter, never\
+    \ an exemption. At 1.2 the examples agree. Skips without TT (S3). Roles: RSTAGE\
+    \ the SUBJECT, gated; RSTGCD the KEY; TT.RSTAGE an OPERAND, gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4146"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4146"
+        Version: "1"
+      Version: "1.0"

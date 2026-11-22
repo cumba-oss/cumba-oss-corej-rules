@@ -1,0 +1,55 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4153"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when FXDISTR contains a semicolon, the separator of multiple\
+  \ terms."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "FX"
+Requirements:
+  Variables:
+    All:
+    - "FXDISTR"
+Check:
+  expression: >-
+    not empty(FXDISTR) and contains(FXDISTR, ";")
+Outcome:
+  Message: "FXDISTR holds more than one term (it contains a semicolon); multiple terms\
+    \ are not allowed for this variable."
+Source:
+  Class: "Findings"
+  Domain: "FX"
+  Variable: "FXDISTR"
+  Plain_Text: "FXDISTR must not hold more than one term; a semicolon marks a second\
+    \ term."
+  Severity: "Error"
+  Rationale: "The FXDISTR cell forbids multiple terms. The FX cells name the semicolon\
+    \ as the separator of multiple terms (the FXRESLOC cell, SENDIG-DART 1.2 p. 28:106–\
+    108: multiple terms \"should be separated by a semicolon unless they only make\
+    \ sense together\"; FXRESMOD's QVAL the same), so a semicolon in FXDISTR marks\
+    \ a second term. Terms joined otherwise (a comma, a space) are not seen. Roles:\
+    \ FXDISTR the SUBJECT, gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4153"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4153"
+        Version: "1"
+      Version: "1.0"

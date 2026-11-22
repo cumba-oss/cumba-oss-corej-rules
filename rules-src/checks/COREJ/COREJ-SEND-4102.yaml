@@ -5,7 +5,9 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise an error when FXSTRESC is empty or absent on a record whose FXSTAT\
-  \ is not 'NOT DONE'."
+  \ is not 'NOT DONE', or when a populated FXSTRESC other than UNREMARKABLE says that\
+  \ nothing was found (FXSTRESC NORMAL or UNREMARKABLE in another letter case, or\
+  \ FXORRES UNREMARKABLE, NOT REMARKABLE, NO ABNORMALITIES DETECTED or NORMAL)."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -13,13 +15,17 @@ Scope:
     - "FX"
 Check:
   expression: >-
-    empty(FXSTRESC) and (empty(FXSTAT) or FXSTAT != "NOT DONE")
+    empty(FXSTRESC) and (empty(FXSTAT) or FXSTAT != "NOT DONE") or not empty(FXSTRESC) and FXSTRESC
+    != "UNREMARKABLE" and (upper(FXSTRESC) in ["NORMAL", "UNREMARKABLE"] or upper(trim(FXORRES)) in
+    ["UNREMARKABLE", "NOT REMARKABLE", "NO ABNORMALITIES DETECTED", "NORMAL"])
 Outcome:
-  Message: "FXSTRESC is empty on a completed examination; if the examination was completed\
+  Message: "FXSTRESC is empty on a completed examination, or a record that says nothing\
+    \ was found has an FXSTRESC other than UNREMARKABLE; if the examination was completed\
     \ and there were no findings, the value must be UNREMARKABLE."
   Message_Folded: "FXSTRESC absent or not populated in any record of the dataset,\
     \ and at least one record meets the rest of the condition: FXSTRESC is empty on\
-    \ a completed examination; if the examination was completed and there were no\
+    \ a completed examination, or a record that says nothing was found has an FXSTRESC\
+    \ other than UNREMARKABLE; if the examination was completed and there were no\
     \ findings, the value must be UNREMARKABLE."
   Keep_Row_Findings:
   - "FXSTAT"
@@ -28,11 +34,26 @@ Source:
   Domain: "FX"
   Variable: "FXSTRESC"
   Plain_Text: "Where FXSTAT is not \"NOT DONE\", FXSTRESC must be populated: the finding,\
-    \ or UNREMARKABLE where there were no findings."
+    \ or UNREMARKABLE where there were no findings; a record that says nothing was\
+    \ found writes UNREMARKABLE as it stands."
   Severity: "Error"
   Rationale: "The cell gives FXSTRESC two populated states for a completed examination\
     \ (the finding, or UNREMARKABLE); an examination not completed is FXSTAT NOT DONE.\
-    \ So an empty FXSTRESC on a record that is not NOT DONE is wrong either way."
+    \ So an empty FXSTRESC on a record that is not NOT DONE is wrong either way. The\
+    \ cell also fixes the value of a completed examination with no findings: it must\
+    \ be UNREMARKABLE. A record that itself says nothing was found and carries another\
+    \ FXSTRESC fails that: an FXSTRESC of NORMAL, or of UNREMARKABLE in another letter\
+    \ case; or an FXORRES (trimmed, letter case ignored) of UNREMARKABLE, NOT REMARKABLE,\
+    \ NO ABNORMALITIES DETECTED or NORMAL beside a populated FXSTRESC other than UNREMARKABLE.\
+    \ The IG's own collected wordings for no findings are Not Remarkable (Example\
+    \ 1, rows 3 and 7) and No abnormalities detected (Example 2, rows 1–3), each standardized\
+    \ to UNREMARKABLE; NORMAL is not a term of the FXFINDRS codelist, UNREMARKABLE\
+    \ is (our store, sendct-2025-09-26). The letter-case slice (FXSTRESC Unremarkable)\
+    \ is also within the reach of COREJ-SEND-3319's DART leg (the DART-legs plan)\
+    \ where UNREMARKABLE is a term of the bound CT's FXFINDRS: a double report, named.\
+    \ Roles: FXSTRESC the SUBJECT, read ungated; FXSTAT the EXEMPTION of the first\
+    \ arm (absent = not NOT DONE, the record is judged); FXORRES a TRIGGER of the\
+    \ second arm, read ungated (absent = no wording, nothing reported)."
 Standards:
 - Organization: "COREJ"
   Standards:

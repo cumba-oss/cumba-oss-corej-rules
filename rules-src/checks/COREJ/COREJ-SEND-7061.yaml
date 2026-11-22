@@ -1,0 +1,76 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-7061"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when TATRANS is populated on the TA record whose TAETORD\
+  \ is the highest of its arm (ARMCD)."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TA"
+Requirements:
+  Variables:
+    All:
+    - "ARMCD"
+    - "TAETORD"
+    - "TATRANS"
+Check:
+  expression: >-
+    not empty(TATRANS) and is_last_in_group(by=TAETORD, group=[ARMCD])
+Outcome:
+  Message: "TATRANS is populated on the last element of this arm; TATRANS describes\
+    \ a decision that could lead to a shortened path within the arm, and after the\
+    \ arm's last element no element remains to be skipped, so its TATRANS is left\
+    \ empty."
+Source:
+  Class: "Trial Design"
+  Domain: "TA"
+  Variable: "TATRANS"
+  Plain_Text: "TATRANS is empty on the last element of an arm (the highest TAETORD\
+    \ of its ARMCD): after it no element of the arm remains to be skipped."
+  Severity: "Warning"
+  Rationale: "The assumption states the condition: an element that does not end with\
+    \ a decision that could shorten the path within the arm has no TATRANS, and TATRANS\
+    \ exists to describe such decisions (if some elements within the arm are skipped).\
+    \ Assumption 3 fixes the last element of an arm as the one with the highest TAETORD,\
+    \ and TA holds the complete planned sequence of each arm (Assumption 1), so after\
+    \ the last element nothing of the arm remains to be skipped. The TATRANS cell\
+    \ says the same from the other side: a transition to an element other than the\
+    \ next sequential Element, as defined by TAETORD (3.1.1 p. 183:31–33), and the\
+    \ last element has none. On a TAETORD tie at the top every tied record counts\
+    \ as last (is_last_in_group); the tie itself is COREJ-SEND-0012's, and a populated\
+    \ TATRANS on a tied record is reported here as well (two constraints). No TA example\
+    \ carries a TATRANS column, so the IG-example stamps are skipped. Roles: TATRANS\
+    \ the SUBJECT (Perm), gated (an absent TATRANS is the conforming case); ARMCD\
+    \ the group and TAETORD the order, gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7061"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7061"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7061"
+        Version: "1"
+      Version: "1.0"

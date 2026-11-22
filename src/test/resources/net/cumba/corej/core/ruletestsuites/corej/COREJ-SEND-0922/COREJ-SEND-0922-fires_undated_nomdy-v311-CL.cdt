@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SEND-0922 expect=violation domain=CL
+#note "W5-SEND-R B7 undated arm: rows 1-2 repeat one finding without CLDTC on one CLNOMDY (a legacy study timed by CLNOMDY alone, assumption 5a); row 3 the same finding on another day is silent; pin derived from the Check and the fixture before any run (lane W5R-B7 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B7)"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset CL
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col CLSEQ    type=Num
+col CLTESTCD type=Char
+col CLORRES  type=Char
+col CLDTC    type=Char
+col CLDY     type=Num
+col CLNOMDY  type=Num
+---
+ABC1 | CL | A1 | 1 | CS | Feces, Watery |  |  | 7
+ABC1 | CL | A1 | 2 | CS | Feces, Watery |  |  | 7
+ABC1 | CL | A1 | 3 | CS | Feces, Watery |  |  | 14
+---

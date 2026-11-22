@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SEND-0005 expect=violation domain=TE
+#note "neither end"
+# SENDIG 3.0: assumption 12 (p. 179:18), at least one of TEENRL and TEDUR populated. Row 2 has neither: one record
+# finding, no fold (TEENRL and TEDUR are populated on row 1).
+#library standard=sendig version=3-0
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset TE
+col STUDYID type=Char
+col DOMAIN  type=Char
+col ETCD    type=Char
+col ELEMENT type=Char
+col TESTRL  type=Char
+col TEENRL  type=Char
+col TEDUR   type=Char
+---
+EXP1 | TE | SCRN | Screen | Start of Pretreatment | 1 week after start of Element | P7D
+EXP1 | TE | TRT01 | Vehicle Control | First day of dosing with vehicle control |  |
+---

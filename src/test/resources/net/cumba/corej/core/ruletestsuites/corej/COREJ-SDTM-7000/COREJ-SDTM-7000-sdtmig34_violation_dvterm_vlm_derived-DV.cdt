@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SDTM-7000 expect=violation domain=DV
+#note "SDTMIG 3.4 leg: DVTERM has no variable-level origin; its value list declares Collected where DVCAT = CRF and Derived where DVCAT = COMPUTED -> only the COMPUTED record (row 2) is reported; pin derived from the Check and the fixture before any run (lane L-DEF2 2026-11-21, meta PLAN-corej-cdisc-grounded-ports W5-DEF part 2 U3)"
+#library-ref standard=sdtmig version=3-4
+#define-xml w5d2-7000-sdtmig34-vlm-eq.xml
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset DV label="Protocol Deviations"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col DVSEQ type=Num
+col DVCAT type=Char
+col DVTERM type=Char
+---
+S1 | DV | S1-001 | 1 | CRF | MISSED VISIT
+S1 | DV | S1-001 | 2 | COMPUTED | DOSE OUTSIDE WINDOW
+---

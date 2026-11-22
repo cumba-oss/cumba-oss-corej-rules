@@ -4,8 +4,9 @@ Core:
   Id: "COREJ-SEND-3923"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when --ORRESU equals --STRESU, --ORRES and --STRESC are\
-  \ numeric, and their numeric values differ."
+Description: "Raise an error when --ORRES and --STRESC are numeric, their numeric\
+  \ values differ, and --ORRESU equals a populated --STRESU or both unit columns are\
+  \ empty or absent."
 Executability: "Fully Executable"
 Scope:
   Classes:
@@ -16,27 +17,49 @@ Requirements:
     All:
     - "--ORRES"
     - "--STRESC"
-    - "--ORRESU"
-    - "--STRESU"
 Check:
   expression: >-
-    not empty(--ORRESU) and --ORRESU == --STRESU and is_numeric(--ORRES) and is_numeric(--STRESC)
-    and num(--ORRES) != num(--STRESC)
+    is_numeric(--ORRES) and is_numeric(--STRESC) and num(--ORRES) != num(--STRESC) and (not
+    empty(--ORRESU) and --ORRESU == --STRESU or empty(--ORRESU) and empty(--STRESU))
 Outcome:
-  Message: "--STRESC differs from --ORRES although both carry the same unit; --STRESC\
-    \ is derived by converting --ORRES to the standard unit or by assigning the value\
-    \ of --ORRES."
+  Message: "--STRESC differs from --ORRES although both carry the same unit or neither\
+    \ carries a unit; --STRESC is derived by converting --ORRES to the standard unit\
+    \ or by assigning the value of --ORRES."
+  Message_Folded: "--ORRESU and --STRESU absent or not populated in any record of\
+    \ the dataset, and at least one record meets the rest of the condition: --STRESC\
+    \ differs from --ORRES although both carry the same unit or neither carries a\
+    \ unit; --STRESC is derived by converting --ORRES to the standard unit or by assigning\
+    \ the value of --ORRES."
 Source:
   Class: "FINDINGS"
   Domain: "ALL"
-  Variable: "--STRESC, --ORRES"
-  Plain_Text: "Where --ORRESU and --STRESU are the same unit and --ORRES and --STRESC\
-    \ are numeric, the two values should be equal as numbers."
+  Variable: "--STRESC, --ORRES, --ORRESU, --STRESU"
+  Plain_Text: "Where --ORRES and --STRESC are numeric and either --ORRESU and --STRESU\
+    \ are the same unit or neither carries a unit, the two values should be equal\
+    \ as numbers."
   Severity: "Error"
   Rationale: "With the original unit already the standard one there is no conversion,\
     \ so --STRESC is the value of --ORRES (§4.5.1.5 row 1: no conversion calculation\
-    \ is necessary). Compared as numbers (num()), so 1.0 and 1 agree; empty units\
-    \ are not compared."
+    \ is necessary). Both units empty (since 2026-11-22, W5-SEND Y2 FDA-SD1353, released\
+    \ by the owner): a conversion is \"to values with standard units\", and the standard\
+    \ unit of --STRESC is --STRESU (\"Standardized units used for --STRESC and --STRESN\"\
+    , the SDTM model's Findings --STRESU row: SDTM 1.5 p. 13:77, SDTM 1.2 p. 12:60–\
+    61); a record whose --STRESU is empty presents its --STRESC as carrying no standard\
+    \ unit, hence as not converted, and with --ORRESU empty too there is no unit on\
+    \ either side to convert from — so the only derivation the sentence leaves is\
+    \ the assignment, and the two values agree. An absent unit column reads as empty:\
+    \ that arm reads both columns ungated, and a dataset in which both are absent\
+    \ or empty on every record is reported once through the fold (Message folded),\
+    \ a dataset with a unit on some record per record. Roles: --ORRES and --STRESC\
+    \ the OPERANDs, gated; --ORRESU and --STRESU read ungated (2-1, the fold reports\
+    \ their joint absence once). One unit populated and the other empty is not judged:\
+    \ that is the missing-unit case (COREJ-SEND-3922 for --ORRESU, COREJ-SEND-7043\
+    \ for --STRESU), not a value mismatch. Compared as numbers (num()), so 1.0 and\
+    \ 1 agree: a string-only difference is not reported (§4.5.1.2 governs significant\
+    \ figures for derived data only; the FDA-SD1353 carrier's string comparison is\
+    \ NOT-GROUNDED there). The IG-example bases carry no record with a numeric --ORRES,\
+    \ a numeric --STRESC and no unit on either side that differ (walked at authoring,\
+    \ W5-SEND-R B4)."
 Standards:
 - Organization: "COREJ"
   Standards:

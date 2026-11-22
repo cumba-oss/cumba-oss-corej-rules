@@ -1,0 +1,77 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-7084"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when PPRFTDTC is empty and more than one PP record of\
+  \ a subject or pool has the same PPTESTCD, PPCAT, PPSCAT, PPSPEC, PPNOMDY, PPTPTREF,\
+  \ PPSTINT and PPENINT."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "PP"
+Requirements:
+  Variables:
+    All:
+    - "PPTESTCD"
+    - "PPCAT"
+    - "PPSPEC"
+    - "PPRFTDTC"
+    - "PPNOMDY"
+    - "PPTPTREF"
+Check:
+  expression: >-
+    empty(PPRFTDTC) and not is_unique_set([USUBJID, POOLID, PPTESTCD, PPCAT, PPSCAT, PPSPEC,
+    PPRFTDTC, PPNOMDY, PPTPTREF, PPSTINT, PPENINT])
+Outcome:
+  Message: "More than one PP record without PPRFTDTC for this subject or pool has\
+    \ the same parameter for the same profile (PPNOMDY, PPTPTREF) and specimen; PP\
+    \ holds one record per pharmacokinetic parameter per time-concentration profile\
+    \ per specimen per subject or pool."
+  Message_Folded: "PPRFTDTC not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: More than one PP record without\
+    \ PPRFTDTC for this subject or pool has the same parameter for the same profile\
+    \ (PPNOMDY, PPTPTREF) and specimen; PP holds one record per pharmacokinetic parameter\
+    \ per time-concentration profile per specimen per subject or pool."
+Source:
+  Class: "Findings"
+  Domain: "PP"
+  Variable: "PPTESTCD, PPCAT, PPSPEC, PPNOMDY, PPTPTREF"
+  Plain_Text: "Among PP records with no reference date/time, (USUBJID, POOLID, PPTESTCD,\
+    \ PPCAT, PPSCAT, PPSPEC, PPNOMDY, PPTPTREF, PPSTINT, PPENINT) must not repeat."
+  Severity: "Error"
+  Rationale: "The structure line keys on the profile. For a dated profile the reference\
+    \ date/time identifies it (COREJ-SEND-1369). Assumption 4 lets a sparse-sampling\
+    \ profile leave PPRFTDTC empty, and §6.3.13.3 names what then identifies it: grouped\
+    \ by PPNOMDY and PPTPTREF (assumption 3 says the same of --NOMDY with --TPTREF).\
+    \ So two PP records without PPRFTDTC, of one subject or pool, that agree on the\
+    \ parameter (PPTESTCD with PPSCAT, PPSTINT and PPENINT, as in 1369), the analyte\
+    \ (PPCAT), the specimen (PPSPEC), PPNOMDY and PPTPTREF are one parameter of one\
+    \ profile twice. PPRFTDTC is in the key so a dated record never joins an undated\
+    \ group. A split entry, not a widening of 1369: the arm binds SENDIG 3.1.1 only\
+    \ — 3.1's PP assumptions are 1–2, with no sparse-sampling or grouping sentence\
+    \ — and 1369 binds 3.0–3.1.1; a Check cannot be gated by version. This is the\
+    \ split shape of TDM COREJ-SEND-7014, written beside a shipped rule whose logic\
+    \ may not change at a version it does not bind. The carrier's interval / PPSCAT\
+    \ part is not ported (W5-SEND Y7 CDISC-SEND-0195 (a)): X, it fires on 3.1.1 PP\
+    \ Example 1 rows 4–5 (two AUCINT of one profile, PPENINT PT24H and PT72H), which\
+    \ carry PPRFTDTC and are not judged here. Example walk: §6.3.13.3 PP (7 rows,\
+    \ POOLID PP-Group 2, PPRFTDTC empty, PPNOMDY 42, Day 42 Dose): every PPTESTCD\
+    \ distinct, silent. Absent optional columns (PPSCAT, PPSTINT, PPENINT, POOLID)\
+    \ read empty. Roles: the key members, gated (Requirements); PPRFTDTC the TRIGGER\
+    \ (empty(PPRFTDTC)), gated (2-2, as 1369 gates it: without the column the dated\
+    \ and undated profiles cannot be told apart). With PPRFTDTC blank on every record\
+    \ (the §6.3.13.3 shape) the findings collapse to one (Message folded)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7084"
+        Version: "1"
+      Version: "1.0"

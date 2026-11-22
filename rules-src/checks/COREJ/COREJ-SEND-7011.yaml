@@ -1,0 +1,54 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-7011"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a duration, elapsed-time or evaluation-interval\
+  \ variable that no domain entry judges is populated with a value that is not a valid\
+  \ ISO 8601 duration, a negative value being valid for --ELTM and --EVLINT and not\
+  \ for --DUR."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    upper(varname()) =~ /^[A-Z][A-Z](DUR|ELTM|EVLINT)$/ and upper(varname()) not in ["EXDUR",
+    "TEDUR", "EXELTM", "CLELTM", "PCELTM", "PCEVLINT", "EGELTM", "EGEVLINT", "VSELTM", "LBELTM",
+    "BGELTM"] and not empty(value()) and (upper(varname()) =~ /DUR$/ and not
+    is_valid_duration(value(), negative=false) or upper(varname()) !~ /DUR$/ and not
+    is_valid_duration(value(), negative=true))
+Outcome:
+  Message: "This duration, elapsed-time or evaluation-interval variable does not hold\
+    \ a valid ISO 8601 duration; the letter P must precede the other values in the\
+    \ ISO 8601 representation of a duration (for example P28D or PT4H; an elapsed\
+    \ time or evaluation interval may be negative, for example -P2M)."
+Source:
+  Domain: "ALL"
+  Variable: "--DUR, --ELTM, --EVLINT (every one the domain entries do not judge)"
+  Plain_Text: "A populated duration, elapsed-time or evaluation-interval variable\
+    \ (--DUR, --ELTM, --EVLINT) holds an ISO 8601 duration; an elapsed time or evaluation\
+    \ interval may be negative, a duration may not."
+  Severity: "Error"
+  Rationale: "The SENDIG 3.0 leg of COREJ-SEND-7010: the SDTM model SENDIG 3.0 implements\
+    \ (SDTM v1.2) defines --DUR, --ELTM and --EVLINT as ISO 8601, and SENDIG 3.0 §\
+    4.4.3 states that the letter P must precede the other values and that --EVLINT\
+    \ and --ELTM should be represented in accordance with ISO 8601. SDTM v1.2 has\
+    \ no --STINT or --ENINT, so this leg does not read them. Every standard SENDIG\
+    \ 3.0 variable of these kinds has its own domain entry; the instances of the entries\
+    \ that bind 3.0 are excluded by name (TH-D5): EX COREJ-SEND-0721, 0722; TE 0006;\
+    \ CL 0948; PC 1228, 1234; EG 1527, 1530; VS 1822; LB 2156; BG 0919. The sign is\
+    \ read as in COREJ-SEND-7010."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7011"
+        Version: "1"
+      Version: "1.0"

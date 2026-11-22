@@ -1,0 +1,72 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-2002"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an analysis dataset whose name starts with AD and\
+  \ that the engine files as ADAM OTHER is not described in the submitted define.xml."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "ADAM OTHER"
+Check:
+  expression: >-
+    upper(ds_name()) =~ /^AD/ and empty(ds_name("DEFINE"))
+Outcome:
+  Message: "This ADaM dataset (class ADAM OTHER) is not described in define.xml; every\
+    \ ADaM dataset, including one that follows none of the defined structures, must\
+    \ be accompanied by its metadata in define.xml."
+Source:
+  Class: "ADAM OTHER"
+  Variable_or_Item: "(dataset metadata)"
+  Plain_Text: "Every ADaM dataset outside the defined structures (class ADAM OTHER)\
+    \ must be described in the submitted define.xml."
+  Severity: "Error"
+  Rationale: "The ADAM OTHER arm of COREJ-ADAM-0055, which keeps ADAM OTHER out of\
+    \ its Scope because the engine files every dataset it cannot place in a structure\
+    \ — an SDTM dataset loaded beside the ADaM ones included — as ADAM OTHER. The\
+    \ obligation reaches an ADAM OTHER dataset all the same (ADaMIG 1.1–1.3 §1.6:\
+    \ such a dataset is an ADaM dataset; ADaM 2.1: an ADaM dataset of a structure\
+    \ ADaM does not specify has the class OTHER). This entry takes only the ADAM OTHER\
+    \ datasets named with the prefix AD, which ADaM reserves for its own datasets,\
+    \ so an SDTM dataset beside the ADaM ones is not reported. Together COREJ-ADAM-0055\
+    \ and this entry report every AD-named ADaM dataset the define does not describe.\
+    \ One finding per dataset. A run with no define.xml at all skips (ds_name(\"DEFINE\"\
+    ) needs the provider), as for COREJ-ADAM-0055."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2002"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2002"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2002"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2002"
+        Version: "1"
+      Version: "1.0"

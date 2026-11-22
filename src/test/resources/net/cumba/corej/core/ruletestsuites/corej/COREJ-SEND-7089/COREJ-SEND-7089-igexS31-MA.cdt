@@ -1,0 +1,65 @@
+#!RuleTest
+#test COREJ-SEND-7089 expect=noViolation domain=MA
+#note "IG-example stamp: scenarios/igex-bases/MA-SENDIG-3.1.body (sha256 c790b9d3f44f) — tools/stamp-igex.py; edit the base, not this file"
+# SENDIG 3.1 §6.3.7.2 Example 1, p. 99 (10 rows, as printed; rendered). Exp columns all present (MAORRES, MASTRESC, MASPEC; all printed, none added empty).
+#   Labels: every standard variable carries its SENDIG Library label (metadata-store product, by script; SEND fix pass FIX-D 2026-10-23, review W4-A M1) — the IG prints none.
+#   DM chosen (RFSTDTC 2010-03-24 for all four subjects) so that every printed MADY holds (365 on 2011-03-23, 366 on 2011-03-24). DS is invented (keys only, one TERMINAL SACRIFICE record per subject, DSSTDTC = printed MADTC, DSSTDY = printed MADY) for the disposition-date and disposition-day rules (DSSTDY added 2026-11-21, W5-SEND B2 fold of RV-W5S-B2 LOW-4).
+#library-ref standard=sendig version=3-1
+#runLevel Info
+dataset MA
+col STUDYID   type=Char label="Study Identifier"
+col DOMAIN    type=Char label="Domain Abbreviation"
+col USUBJID   type=Char label="Unique Subject Identifier"
+col MASEQ     type=Num label="Sequence Number"
+col MASPID    type=Char label="Mass Identifier"
+col MATESTCD  type=Char label="Macroscopic Examination Short Name"
+col MATEST    type=Char label="Macroscopic Examination Name"
+col MAORRES   type=Char label="Result or Findings as Collected"
+col MASTRESC  type=Char label="Standardized Result in Character Format"
+col MASTAT    type=Char label="Completion Status"
+col MAREASND  type=Char label="Reason Not Done"
+col MASPEC    type=Char label="Specimen Material Type"
+col MAANTREG  type=Char label="Anatomical Region of Specimen"
+col MALAT     type=Char label="Specimen Laterality within Subject"
+col MADIR     type=Char label="Specimen Directionality within Subject"
+col MASEV     type=Char label="Severity"
+col MADTC     type=Char label="Date/Time"
+col MADY      type=Num label="Study Day"
+---
+123456 | MA | 123456-1001 | 1 |  | GROSPATH | Gross Pathological Examination | Discoloration dark, mucosa | Discoloration |  |  | LARGE INTESTINE, CECUM |  |  |  |  | 2011-03-23 | 365
+123456 | MA | 123456-1001 | 2 |  | GROSPATH | Gross Pathological Examination | Foci dark, mucosa | Foci |  |  | LARGE INTESTINE, COLON |  |  | DISTAL |  | 2011-03-23 | 365
+123456 | MA | 123456-1001 | 3 |  | GROSPATH | Gross Pathological Examination | Congestion, left lobe moderate | Congestion |  |  | LUNG |  |  |  | MODERATE | 2011-03-23 | 365
+123456 | MA | 123456-1001 | 4 |  | GROSPATH | Gross Pathological Examination | Bulla, right caudal lobe, 1 cm in diameter, one section | Bulla |  |  | LUNG |  |  |  |  | 2011-03-23 | 365
+123456 | MA | 123456-1001 | 5 |  | GROSPATH | Gross Pathological Examination | Small | Small |  |  | THYMUS |  |  |  |  | 2011-03-23 | 365
+123456 | MA | 123456-1002 | 6 | MASS 1 | GROSPATH | Gross Pathological Examination | Mass, approximately 8 mm long, 6 mm wide, 4 mm thick, pale firm well defined | Mass |  |  | BONE, FEMUR | STIFLE | LEFT | MEDIAL |  | 2011-03-23 | 365
+123456 | MA | 123456-1002 | 7 |  | GROSPATH | Gross Pathological Examination |  |  | NOT DONE | Tissue lost | GLAND, PITUITARY |  |  |  |  | 2011-03-23 | 365
+123456 | MA | 123456-1003 | 8 |  | GROSPATH | Gross Pathological Examination | No necropsy observations noted. | UNREMARKABLE |  |  | ALL TISSUES |  |  |  |  | 2011-03-23 | 365
+123456 | MA | 123456-1004 | 9 |  | GROSPATH | Gross Pathological Examination | Normal | UNREMARKABLE |  |  | LARGE INTESTINE, CECUM |  |  |  |  | 2011-03-24 | 366
+123456 | MA | 123456-1004 | 10 |  | GROSPATH | Gross Pathological Examination | Adhesion | Adhesion |  |  | LUNG |  |  |  |  | 2011-03-24 | 366
+---
+dataset DM
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col RFSTDTC  type=Char label="Subject Reference Start Date/Time"
+---
+123456 | DM | 123456-1001 | 2010-03-24
+123456 | DM | 123456-1002 | 2010-03-24
+123456 | DM | 123456-1003 | 2010-03-24
+123456 | DM | 123456-1004 | 2010-03-24
+---
+dataset DS
+col STUDYID  type=Char label="Study Identifier"
+col DOMAIN   type=Char label="Domain Abbreviation"
+col USUBJID  type=Char label="Unique Subject Identifier"
+col DSSEQ    type=Num label="Sequence Number"
+col DSTERM   type=Char label="Reported Term for the Disposition Event"
+col DSDECOD  type=Char label="Standardized Disposition Term"
+col DSSTDTC  type=Char label="Date/Time of Disposition"
+col DSSTDY   type=Num label="Study Day of Disposition"
+---
+123456 | DS | 123456-1001 | 1 | Terminal sacrifice | TERMINAL SACRIFICE | 2011-03-23 | 365
+123456 | DS | 123456-1002 | 1 | Terminal sacrifice | TERMINAL SACRIFICE | 2011-03-23 | 365
+123456 | DS | 123456-1003 | 1 | Terminal sacrifice | TERMINAL SACRIFICE | 2011-03-23 | 365
+123456 | DS | 123456-1004 | 1 | Terminal sacrifice | TERMINAL SACRIFICE | 2011-03-24 | 366
+---

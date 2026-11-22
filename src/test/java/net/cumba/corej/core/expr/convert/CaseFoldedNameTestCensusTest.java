@@ -186,7 +186,17 @@ class CaseFoldedNameTestCensusTest
     // tests of two of the unit's new rules; re-derived from the run.
     // 198 -> 199 (meta PLAN-corej-coverage-four-families lane AP-FIX, 2026-11-13): the folded name
     // test of the new COREJ-SDTM-5619 (the AP-- twin of 2183); re-derived from the run.
-    private static final int EXPECTED_FOLDED_RULES = 199; // 121 -> 148, COREJ landing 2026-10-26:
+    // 199 -> 201 (meta PLAN-corej-cdisc-grounded-ports W2-F part 2, landing 2026-11-21): the new
+    // COREJ-SEND-7010 and 7011 (durations outside the domain entries), each folded; re-derived from
+    // the run.
+    // 201 -> 203 (meta PLAN-corej-cdisc-grounded-ports W5-SEND B1, landing 2026-11-22): the new
+    // COREJ-SEND-7026 and 7027 (the COVALn / TSVALn admissions), each folded; re-derived from the
+    // run.
+    // 203 -> 204 (meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B3, landing 2026-11-22): the
+    // new COREJ-SEND-7089 folds its --NOMDY name test; re-derived from the run.
+    // 204 -> 205 (meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B4, landing 2026-11-22): the
+    // new COREJ-SEND-7052 folds its --ORRESU name exclusion; re-derived from the run.
+    private static final int EXPECTED_FOLDED_RULES = 205; // 121 -> 148, COREJ landing 2026-10-26:
                                                           // +27, all COREJ rules (121 holds
                                                           // without COREJ, gate at cf1f77c8)
 
@@ -247,7 +257,22 @@ class CaseFoldedNameTestCensusTest
     // (folded literals 325 + 450 = 775); re-derived from the run.
     // 325 -> 326 (meta PLAN-corej-coverage-four-families lane AP-FIX, 2026-11-13): its site (folded
     // literals 326 + 451 = 777); re-derived from the run.
-    private static final int EXPECTED_FOLDED_SITES = 326; // 221 -> 267, COREJ landing 2026-10-26:
+    // 326 -> 332 (meta PLAN-corej-cdisc-grounded-ports W2-F part 2, landing 2026-11-21): three
+    // sites each of COREJ-SEND-7010 and 7011 (the name pattern, =~ /DUR$/, !~ /DUR$/; folded
+    // literals 332 + 459 = 791); re-derived from the run.
+    // 332 -> 336 (meta PLAN-corej-cdisc-grounded-ports W5-SEND B1, landing 2026-11-22): two sites
+    // each of COREJ-SEND-7026 and 7027 (=~ /^COVAL…/, =~ /^TSVAL…/; folded literals 336 + 464 =
+    // 800); re-derived from the run.
+    // 336 -> 337 (meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B6, landing 2026-11-22): one
+    // folded name-test site of the widened COREJ-SEND-0342 (folded literals 337 + 465 = 802);
+    // re-derived from the run.
+    // 337 -> 338 (meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B3, landing 2026-11-22): the
+    // name-test site of the new COREJ-SEND-7089 (folded literals 338 + 466 = 804); re-derived
+    // from the run.
+    // 338 -> 339 (meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B4, landing 2026-11-22): the
+    // name-test site of the new COREJ-SEND-7052 (folded literals 339 + 466 = 805); re-derived
+    // from the run.
+    private static final int EXPECTED_FOLDED_SITES = 339; // 221 -> 267, COREJ landing 2026-10-26:
                                                           // +46 sites, all in COREJ rules
 
     // 2026-10-16 (PLAN-ct-class-exemption-data-rules C9): +4 rules — FDA/PMDA-CT2001 / -CT2002
@@ -327,7 +352,21 @@ class CaseFoldedNameTestCensusTest
     // 304 -> 305 (meta PLAN-corej-define-xml-authority round close, 2026-11-19): the new
     // COREJ-ADAM-1196's upper(varname()) == "PARAMCD" reporting leg, PMDA-CT2003-A's shape (D15);
     // re-derived from the run.
-    private static final int EXPECTED_FOLDED_MEMBERSHIP_RULES = 305; // 64 -> 184, COREJ landing
+    // 305 -> 310 (meta PLAN-corej-cdisc-grounded-ports W5-DEF part 2, landing 2026-11-21): the
+    // folded name memberships of the new COREJ-SDTM-7000 (DVTERM), 7001 (CMTRT), 7007 (the ten AE
+    // Y/N names), COREJ-SEND-7000 (AGE, AGEU) and 7001 (SESTDTC); re-derived from the run.
+    // 310 -> 312 (meta PLAN-corej-cdisc-grounded-ports W2-F part 2, landing 2026-11-21): the folded
+    // name memberships of the new COREJ-SEND-7010 and 7011 (the domain entries' names they leave
+    // out); re-derived from the run.
+    // 312 -> 314 (meta PLAN-corej-cdisc-grounded-ports W5-SEND B1, landing 2026-11-22): the folded
+    // name memberships of the new COREJ-SEND-7026 and 7027 (the SENDIG table, the CO list, at 3.0
+    // DMDTC / DMDY); re-derived from the run.
+    // 314 -> 315 (meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B6, landing 2026-11-22): the
+    // widened COREJ-SEND-0342 now carries a folded name membership; re-derived from the run.
+    // 315 -> 316 (meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B3, landing 2026-11-22): the
+    // widened COREJ-SEND-3606 adds the upper(varname()) == "VISITDY" probe; re-derived from the
+    // run.
+    private static final int EXPECTED_FOLDED_MEMBERSHIP_RULES = 316; // 64 -> 184, COREJ landing
                                                                      // 2026-10-25 (COREJ folds;
                                                                      // every literal in the fold's
                                                                      // case)
@@ -391,7 +430,19 @@ class CaseFoldedNameTestCensusTest
     // (folded literals 326 + 451 = 777); re-derived from the run.
     // 451 -> 452 (meta PLAN-corej-define-xml-authority round close, 2026-11-19): COREJ-ADAM-1196's
     // one site (folded literals 326 + 452 = 778); re-derived from the run.
-    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 452; // 160 -> 296, COREJ landing
+    // 452 -> 457 (meta PLAN-corej-cdisc-grounded-ports W5-DEF part 2, landing 2026-11-21): one site
+    // each of COREJ-SDTM-7000, 7001, 7007, COREJ-SEND-7000 and 7001 (folded literals 326 + 457 =
+    // 783); re-derived from the run.
+    // 457 -> 459 (meta PLAN-corej-cdisc-grounded-ports W2-F part 2, landing 2026-11-21): one site
+    // each of COREJ-SEND-7010 and 7011 (folded literals 332 + 459 = 791); re-derived from the run.
+    // 459 -> 464 (meta PLAN-corej-cdisc-grounded-ports W5-SEND B1, landing 2026-11-22): two sites
+    // of COREJ-SEND-7026, three of 7027 (folded literals 336 + 464 = 800); re-derived from the run.
+    // 464 -> 465 (meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B6, landing 2026-11-22): one site
+    // of the widened COREJ-SEND-0342 (folded literals 337 + 465 = 802); re-derived from the run.
+    // 465 -> 466 (meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B3, landing 2026-11-22): the
+    // VISITDY probe of the widened COREJ-SEND-3606 (folded literals 338 + 466 = 804); re-derived
+    // from the run.
+    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 466; // 160 -> 296, COREJ landing
                                                                      // 2026-10-25 (COREJ folds;
                                                                      // every literal in the fold's
                                                                      // case)

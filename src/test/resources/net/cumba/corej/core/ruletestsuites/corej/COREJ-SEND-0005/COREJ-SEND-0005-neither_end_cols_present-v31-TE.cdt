@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SEND-0005 expect=violation domain=TE
+#note "neither end, both columns present"
+# SENDIG 3.1 states the requirement in the TEENRL and TEDUR rows (p. 177:25-26, 31-32), per Element; TE holds one record
+# per planned Element (p. 177:6). Both columns carried, row 3 leaves both empty: one record finding, no fold (TEENRL is
+# populated on row 1, TEDUR on row 2). Rows 1 and 2 meet the rule with one of the two each.
+#library standard=sendig version=3-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=3
+dataset TE
+col STUDYID type=Char
+col DOMAIN  type=Char
+col ETCD    type=Char
+col ELEMENT type=Char
+col TESTRL  type=Char
+col TEENRL  type=Char
+col TEDUR   type=Char
+---
+EXP7 | TE | PRETEST | Pretreatment Feeding Period | Start of pretreatment period | When body weight is at least 750 g |
+EXP7 | TE | CONTROL | Control Period | After completion of PRETEST Element |  | P30D
+EXP7 | TE | RECOVERY | Recovery Period | After last dose with treatment or vehicle control |  |
+---

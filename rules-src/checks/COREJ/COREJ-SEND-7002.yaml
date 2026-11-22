@@ -1,0 +1,78 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-7002"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when, in a domain the SENDIG defines, the Role the Define-XML\
+  \ declares for a variable differs from the role the SENDIG domain model assigns\
+  \ to that variable."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Bindings:
+- name: "$domain_is_custom"
+  expression: "domain_is_custom()"
+Check:
+  expression: >-
+    $domain_is_custom == false and not empty(var_role("DEFINE")) and not empty(var_role("LIBRARY"))
+    and var_role("DEFINE") != var_role("LIBRARY")
+Outcome:
+  Message: "The Role declared for this variable in the Define-XML is not the role\
+    \ the SENDIG domain model assigns to it; for a standard variable in a standard\
+    \ domain the Define-XML Role is the role the SENDIG provides."
+Source:
+  Domain: "ALL"
+  Variable: "every variable of a standard domain that the Define-XML gives a Role\
+    \ and the SENDIG domain model defines"
+  Plain_Text: "In a standard domain, the Role the Define-XML declares for a standard\
+    \ variable must be the role the SENDIG domain model assigns to it."
+  Severity: "Error"
+  Rationale: "The SENDIG lists the Role among the variable-level metadata of the data\
+    \ definition file and specifies each standard variable's role in the Role column\
+    \ of its domain model; both Define-XML versions state that for the standard domains\
+    \ the role values the IG provides are the ones used. The SENDIG role is read from\
+    \ our metadata store (var_role(\"LIBRARY\")). Only a domain the SENDIG defines\
+    \ is judged (domain_is_custom() false): Define-XML speaks of the standard domains,\
+    \ and a custom domain's variables have no SENDIG role. A variable the domain model\
+    \ does not define (no Library role), and a variable the Define-XML gives no Role,\
+    \ are not judged. Whether the declared Role is a SENDIG role at all is COREJ-SEND-3031's;\
+    \ a declared Role that is no SENDIG role is reported twice, by COREJ-SEND-3031\
+    \ and by this entry, because it also differs from the role the domain model assigns.\
+    \ Letter case is not compared: the engine title-cases both roles before the comparison\
+    \ (var_role is normalised, Normalization.ROLE), and no function reads the declared\
+    \ Role as written, so a Role that differs from the model's only in letter case\
+    \ is not reported, and the letter-case doctrine of the 2026-10-15-b round cannot\
+    \ reach the Role: that is a named engine gap. The SDTMIG sibling COREJ-SDTM-2240\
+    \ reads the same normalised value. One finding per variable (every read is variable-level\
+    \ metadata). Needs the SENDIG Library as well as the Define-XML: SKIPS without\
+    \ either."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7002"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7002"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7002"
+        Version: "1"
+      Version: "1.0"

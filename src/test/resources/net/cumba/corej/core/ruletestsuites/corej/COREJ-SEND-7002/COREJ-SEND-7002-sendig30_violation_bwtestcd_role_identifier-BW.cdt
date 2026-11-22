@@ -1,0 +1,16 @@
+#!RuleTest
+#test COREJ-SEND-7002 expect=violation domain=BW
+#note "SENDIG 3.0 leg: the Define-XML 2.1 declares BWTESTCD Role=Identifier; the SENDIG BW domain model (our metadata store) assigns Topic -> one finding for BWTESTCD; the other variables carry the model's Identifier role; pin derived from the Check and the fixture before any run (lane L-DEF2 2026-11-21, meta PLAN-corej-cdisc-grounded-ports W5-DEF part 2 U3)"
+#library-ref standard=sendig version=3-0
+#define-xml w5d2-s7002-sendig30-mismatch.xml
+#expectViolationCount 1
+#expectViolationAt variable_name=BWTESTCD
+dataset BW
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col BWSEQ    type=Num
+col BWTESTCD type=Char
+---
+S1 | BW | 001 | 1 | BW
+---

@@ -1,10 +1,10 @@
 #!RuleTest
 #test COREJ-SEND-3030 expect=skipped domain=MI
-#note "IG-example stamp: scenarios/igex-bases/MI-SENDIG-3.1.1.body (sha256 84322092f23b) — tools/stamp-igex.py; edit the base, not this file"
+#note "IG-example stamp: scenarios/igex-bases/MI-SENDIG-3.1.1.body (sha256 cfab764454ec) — tools/stamp-igex.py; edit the base, not this file"
 # override (scenarios/igex-bases/MI-SENDIG-3.1.1.overrides.tsv): SENDIG 3.1.1 IG examples carry no Define-XML; the Define-reading rule SKIPS. Firing and silent cases are hand-written with Define-XML fixtures (LANE-L11 scenarios). (merge lane 2026-10-23: the same pin on a base the lane never stamped, W4-A H1)
 # SENDIG 3.1.1 §6.3.8.2 Example 1, p. 110 (19 rows, as printed; MITESTCD read for the header's misprinted MISTESTCD). Exp columns all present (MIORRES, MISTRESC, MICHRON, MIDISTR, MISPCCND, MISPCUFL, MISEV).
 #   Labels: every standard variable carries its SENDIG Library label (metadata-store product, by script; SEND fix pass FIX-D 2026-10-23, review W4-A M1) — the IG prints none.
-#   DM chosen (RFSTDTC 2014-10-28 for all six subjects) so that every printed MIDY holds (silent by construction, lesson 13). DS is invented (keys only, one TERMINAL SACRIFICE record per subject, DSSTDTC = the printed MIDTC) so the disposition-date entry walks IG data; silent by construction. SUPPMI / CO not included.
+#   DM chosen (RFSTDTC 2014-10-28 for all six subjects) so that every printed MIDY holds (silent by construction, lesson 13). DS is invented (keys only, one TERMINAL SACRIFICE record per subject, DSSTDTC = the printed MIDTC, DSSTDY = the printed MIDY) so the disposition-date and disposition-day entries walk IG data (DSSTDY added 2026-11-21, W5-SEND B2 fold of RV-W5S-B2 LOW-4); silent by construction. SUPPMI / CO not included.
 #library-ref standard=sendig version=3-1-1
 #runLevel Info
 dataset MI
@@ -75,11 +75,12 @@ col DSSEQ   type=Num label="Sequence Number"
 col DSTERM  type=Char label="Reported Term for the Disposition Event"
 col DSDECOD type=Char label="Standardized Disposition Term"
 col DSSTDTC type=Char label="Date/Time of Disposition"
+col DSSTDY  type=Num label="Study Day of Disposition"
 ---
-123 | DS | 123-01 | 1 | Terminal sacrifice | TERMINAL SACRIFICE | 2015-10-27
-123 | DS | 123-02 | 1 | Terminal sacrifice | TERMINAL SACRIFICE | 2015-05-15
-123 | DS | 123-03 | 1 | Terminal sacrifice | TERMINAL SACRIFICE | 2015-10-27
-123 | DS | 123-04 | 1 | Terminal sacrifice | TERMINAL SACRIFICE | 2015-10-27
-123 | DS | 123-05 | 1 | Terminal sacrifice | TERMINAL SACRIFICE | 2015-10-27
-123 | DS | 123-06 | 1 | Terminal sacrifice | TERMINAL SACRIFICE | 2015-10-07
+123 | DS | 123-01 | 1 | Terminal sacrifice | TERMINAL SACRIFICE | 2015-10-27 | 365
+123 | DS | 123-02 | 1 | Terminal sacrifice | TERMINAL SACRIFICE | 2015-05-15 | 200
+123 | DS | 123-03 | 1 | Terminal sacrifice | TERMINAL SACRIFICE | 2015-10-27 | 365
+123 | DS | 123-04 | 1 | Terminal sacrifice | TERMINAL SACRIFICE | 2015-10-27 | 365
+123 | DS | 123-05 | 1 | Terminal sacrifice | TERMINAL SACRIFICE | 2015-10-27 | 365
+123 | DS | 123-06 | 1 | Terminal sacrifice | TERMINAL SACRIFICE | 2015-10-07 | 345
 ---

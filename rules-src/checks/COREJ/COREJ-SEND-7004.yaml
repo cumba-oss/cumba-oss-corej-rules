@@ -1,0 +1,73 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-7004"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --TPTNUM is populated and --TPT is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "INTERVENTIONS"
+    - "EVENTS"
+    - "FINDINGS"
+Requirements:
+  Variables:
+    All:
+    - "--TPTNUM"
+Check:
+  expression: >-
+    not empty(--TPTNUM) and empty(--TPT)
+Outcome:
+  Message: "--TPTNUM is populated but --TPT is empty; --TPTNUM is the numeric version\
+    \ of the planned time point, so a time-point number needs its time-point name."
+  Message_Folded: "--TPT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: --TPTNUM is populated but\
+    \ --TPT is empty; --TPTNUM is the numeric version of the planned time point, so\
+    \ a time-point number needs its time-point name."
+Source:
+  Class: "INTERVENTIONS, EVENTS, FINDINGS"
+  Domain: "ALL"
+  Variable: "--TPT"
+  Plain_Text: "Where --TPTNUM is populated, --TPT is populated."
+  Severity: "Error"
+  Rationale: "The SEND sibling of COREJ-SDTM-3851. The SDTM model's --TPTNUM row (SDTM\
+    \ v1.2 for SENDIG 3.0, v1.5 for SENDIG 3.1 and 3.1.1) and every SENDIG --TPTNUM\
+    \ cell define the number as the numeric version of the planned time point that\
+    \ --TPT holds (EXTPTNUM is cited; the CL, LB, PC, EG, CV, VS and RE cells say\
+    \ the same), and SENDIG 3.1 and 3.1.1 §4.4.7.2 make --TPT and --TPTNUM one-to-one:\
+    \ a number with no time point is the numeric version of nothing. This is the converse\
+    \ of COREJ-SEND-3620 (a time point needs its --TPTNUM, on §4.4.7.2.2's anticipated),\
+    \ and rests on the definitional cells, not on that sentence. No COREJ-SEND per-domain\
+    \ entry carries this Check, so the class scope excludes nothing (TH-D5). A dataset\
+    \ with --TPTNUM and no --TPT column is reported once through the fold. Roles:\
+    \ --TPT the SUBJECT, read ungated with Message folded (2-1); --TPTNUM the TRIGGER,\
+    \ gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7004"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7004"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7004"
+        Version: "1"
+      Version: "1.0"

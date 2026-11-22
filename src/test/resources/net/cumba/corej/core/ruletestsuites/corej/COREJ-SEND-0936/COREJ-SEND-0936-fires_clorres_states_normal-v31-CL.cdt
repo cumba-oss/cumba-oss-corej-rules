@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SEND-0936 expect=violation domain=CL
+#note "W5-SEND-R B7: CLORRES Normal with CLSTRESC empty (row 1) and CLORRES NO ABNORMAL FINDINGS with CLSTRESC Pale (row 2): the collected value states no abnormal finding, so CLSTRESC must be NORMAL; row 3 Pale / Pale; pin derived from the Check and the fixture before any run (lane W5R-B7 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B7)"
+#library-ref standard=sendig version=3-1
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset CL
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col CLSEQ    type=Num
+col CLORRES  type=Char
+col CLSTRESC type=Char
+---
+ABC1 | CL | A1 | 1 | Normal | 
+ABC1 | CL | A1 | 2 | NO ABNORMAL FINDINGS | Pale
+ABC1 | CL | A1 | 3 | Pale | Pale
+---

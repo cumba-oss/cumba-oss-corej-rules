@@ -1,0 +1,25 @@
+#!RuleTest
+#test COREJ-SEND-4155 expect=noViolation domain=DP
+#note "SENDIG-DART 1.2 · §5.5 · p. 33:28 (DP structure line): two VAGOPEN records of AN1 without DPDTC (days 28 and 29) are not compared (the undated slice is not grounded); AN2 dated once is silent; pin derived from the Check and the fixture before any run (lane W5R-B9 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SEND batch B9)"
+#library-ref standard=sendig version=dart-1-2
+#runLevel Info
+dataset DP
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col DPSEQ type=Num
+col DPTESTCD type=Char
+col DPTEST type=Char
+col DPORRES type=Char
+col DPSTRESC type=Char
+col DPSTAT type=Char
+col DPREASND type=Char
+col DPDTC type=Char
+col RPHASE type=Char
+col RPPLDY type=Num
+col DPRPDY type=Num
+---
+S1 | DP | S1-AN1 | 1 | VAGOPEN | Vaginal Opening | Fail | FAIL |  |  |  | POSTNATAL | 28 | 28
+S1 | DP | S1-AN1 | 2 | VAGOPEN | Vaginal Opening | Pass | PASS |  |  |  | POSTNATAL | 29 | 29
+S1 | DP | S1-AN2 | 3 | VAGOPEN | Vaginal Opening | Pass | PASS |  |  | 2009-02-09 | POSTNATAL | 29 | 29
+---

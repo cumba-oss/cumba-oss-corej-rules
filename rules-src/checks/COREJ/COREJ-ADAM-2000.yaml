@@ -1,0 +1,76 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-2000"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when define.xml declares for a dataset a class that is\
+  \ an ADaM dataset class only when letter case is ignored (for example Basic Data\
+  \ Structure for BASIC DATA STRUCTURE)."
+Executability: "Fully Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    not empty(ds_class("DEFINE")) and upper(ds_class("DEFINE")) in
+    ["SUBJECT LEVEL ANALYSIS DATASET", "BASIC DATA STRUCTURE", "OCCURRENCE DATA STRUCTURE",
+    "ADAM OTHER", "MEDICAL DEVICE BASIC DATA STRUCTURE", "MEDICAL DEVICE OCCURRENCE DATA STRUCTURE",
+    "DEVICE LEVEL ANALYSIS DATASET", "REFERENCE DATA STRUCTURE"] and ds_class("DEFINE") not in
+    ["SUBJECT LEVEL ANALYSIS DATASET", "BASIC DATA STRUCTURE", "OCCURRENCE DATA STRUCTURE",
+    "ADAM OTHER", "MEDICAL DEVICE BASIC DATA STRUCTURE", "MEDICAL DEVICE OCCURRENCE DATA STRUCTURE",
+    "DEVICE LEVEL ANALYSIS DATASET", "REFERENCE DATA STRUCTURE"]
+Outcome:
+  Message: "The class declared for this dataset in define.xml names an ADaM class\
+    \ in the wrong letter case; the class must be the controlled term exactly as specified,\
+    \ e.g. BASIC DATA STRUCTURE, not Basic Data Structure."
+Source:
+  Class: "ALL"
+  Variable_or_Item: "(dataset metadata: Class)"
+  Plain_Text: "A Class that define.xml declares for a dataset and that names an ADaM\
+    \ dataset class must be written exactly as the controlled term, letter case included\
+    \ (SUBJECT LEVEL ANALYSIS DATASET, BASIC DATA STRUCTURE, OCCURRENCE DATA STRUCTURE,\
+    \ ADAM OTHER, or a medical-device or reference-data class of the ADaM model)."
+  Severity: "Error"
+  Rationale: "DA-R1. Each ADaMIG version takes the class element's value from Controlled\
+    \ Terminology, and the Define-XML specification states that the class values are\
+    \ case sensitive and are used as specified (2.0), that the class text follows\
+    \ the Controlled Terminology (2.1), and that a lower-case class is not valid while\
+    \ the capitalized term is (2.1). A declared class that equals an ADaM class only\
+    \ when letter case is ignored is therefore not the controlled term. COREJ-ADAM-0050\
+    \ reports a declared class outside every ADaM class and folds letter case on purpose,\
+    \ so it stays silent on such a value; this rule reports exactly that value, and\
+    \ the two together report every declared class that is not exactly one of the\
+    \ eight terms COREJ-ADAM-0050 accepts. The list is COREJ-ADAM-0050's, so the two\
+    \ rules never disagree about which classes exist. An empty class is not reported\
+    \ (a non-ADaM AX dataset kept in the define may carry none, as for COREJ-ADAM-0050).\
+    \ One finding per dataset. Reads the DEFINE provider only; SKIPS where no Define-XML\
+    \ is supplied (no define_available() arm, DA-D6, Q117)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2000"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2000"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2000"
+        Version: "1"
+      Version: "1.0"

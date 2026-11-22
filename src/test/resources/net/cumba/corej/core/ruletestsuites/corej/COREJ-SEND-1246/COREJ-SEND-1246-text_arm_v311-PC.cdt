@@ -1,0 +1,26 @@
+#!RuleTest
+#test COREJ-SEND-1246 expect=violation domain=PC
+#note "SENDIG 3.1.1: text arm: row 1 PCSTRESC <0.6 with PCSTRESN empty, row 3 a numeric PCORRES 0.3 below PCLLOQ 0.6 in PCSTRESU units with PCSTRESC empty (fire); row 2 BLQ, row 4 PCORRES in other units, row 5 a quantified result (silent); pin derived from the Check and the fixture before any run (lane W5R-B8 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B8 U3)"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=3
+dataset PC
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col PCSEQ type=Num
+col PCORRES type=Char
+col PCORRESU type=Char
+col PCSTRESC type=Char
+col PCSTRESN type=Num
+col PCSTRESU type=Char
+col PCLLOQ type=Num
+---
+S1 | PC | S1-01 | 1 | <0.6 | ug/mL | <0.6 |  | ug/mL | 0.6
+S1 | PC | S1-01 | 2 | <0.6 | ug/mL | BLQ |  | ug/mL | 0.6
+S1 | PC | S1-01 | 3 | 0.3 | ug/mL |  |  | ug/mL | 0.6
+S1 | PC | S1-01 | 4 | 0.3 | ng/mL | LOW |  | ug/mL | 0.6
+S1 | PC | S1-01 | 5 | 5.4 | ug/mL | 5.4 | 5.4 | ug/mL | 0.6
+---

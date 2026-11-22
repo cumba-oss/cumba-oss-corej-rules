@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-SEND-7080 expect=violation domain=PC
+#note "SENDIG 3.1.1: no PCTPTREF and no PCUSCHFL column (every record scheduled), two records: the absent SUBJECT folds to one dataset finding (Message folded); pin derived from the Check and the fixture before any run (lane W5R-B8 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B8 U3)"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+dataset PC
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col PCSEQ type=Num
+col PCTESTCD type=Char
+col PCNOMDY type=Num
+---
+S1 | PC | S1-01 | 1 | XYZ123 | 1
+S1 | PC | S1-01 | 2 | XYZ123 | 1
+---

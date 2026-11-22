@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SEND-7024 expect=violation domain=LB
+#note "SENDIG 3.1: a sponsor-added LBSTINT: row 2 LBSTINT -PT2H with LBTPTREF empty; row 1 has both, row 3 neither; pin derived from the Check and the fixture before any run (lane W5S-B1 2026-11-21, meta PLAN-corej-cdisc-grounded-ports W5-SEND B1 U3)"
+#library-ref standard=sendig version=3-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset LB class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col LBSEQ type=Num
+col LBTESTCD type=Char
+col LBORRES type=Char
+col LBTPTREF type=Char
+col LBSTINT type=Char
+---
+S1 | LB | S1-1 | 1 | GLUC | 5.1 | DOSE | -PT2H
+S1 | LB | S1-1 | 2 | GLUC | 5.2 |  | -PT2H
+S1 | LB | S1-1 | 3 | GLUC | 5.3 |  | 
+---

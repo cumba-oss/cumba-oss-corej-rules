@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SEND-4144 expect=violation domain=TP
+#note "SENDIG-DART 1.1 · §6.3.1 · p. 35:41–42, 35:51 (TP RSTGCD, RSTAGE rows); the name Gestation carries GEST on two paths and GESTTK on a third: the record outside the most frequent code (row 3) is reported; pin derived from the Check and the fixture before any run (lane L-SEND3 2026-11-21, meta PLAN-corej-cdisc-grounded-ports W2-G U3)"
+#library-ref standard=sendig version=dart-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=3
+dataset TP
+col STUDYID type=Char
+col DOMAIN type=Char
+col RPATHCD type=Char
+col RPATH type=Char
+col TPSTGORD type=Num
+col RSTGCD type=Char
+col RSTAGE type=Char
+col RPHASE type=Char
+col RPRFDY type=Num
+---
+S1 | TP | EFD | Embryo-Fetal Development | 1 | GEST | Gestation | GESTATION | 0
+S1 | TP | EFDB | Embryo-Fetal Development B | 1 | GEST | Gestation | GESTATION | 0
+S1 | TP | EFDTK | Embryo-Fetal Development with TK | 1 | GESTTK | Gestation | GESTATION | 0
+---

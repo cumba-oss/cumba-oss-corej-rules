@@ -1,0 +1,28 @@
+#!RuleTest
+#test COREJ-SEND-7032 expect=violation domain=TS
+#note "SENDIG 3.1.1, real bound CT sendct-2025-09-26 (NULLFLAV holds UNKNOWN and NA; NY holds NA; ROUTE holds UNKNOWN; SPECIES holds neither): row 1 STDIR UNKNOWN fires (a NULLFLAV term, STDIR has no codelist); row 2 TRTCAS UNK fires (an IG-printed NULLFLAVOR code); row 3 SPECIES UNKNOWN fires (not a SPECIES term); row 4 GLPFL NA silent (a term of NY, GLPFL's codelist); row 5 ROUTE UNKNOWN silent (a term of ROUTE); row 6 DIET UNKNOWN silent (DIET is no Should-Include parameter); row 7 TRTUNII empty with TSVALNF NAV silent (the conforming form); row 8 SSPONSOR Example Sponsor Inc. silent; pin derived from the Check and the fixture before any run (lane W5S-B2 2026-11-21, meta PLAN-corej-cdisc-grounded-ports W5-SEND B2 U3)"
+#library-ref standard=sendig version=3-1-1 ct=sendct-2025-09-26
+#runLevel Info
+#expectViolationCount 3
+#expectViolationAt row=1
+#expectViolationAt row=2
+#expectViolationAt row=3
+dataset TS
+col STUDYID type=Char
+col DOMAIN type=Char
+col TSSEQ type=Num
+col TSGRPID type=Char
+col TSPARMCD type=Char
+col TSPARM type=Char
+col TSVAL type=Char
+col TSVALNF type=Char
+---
+XYZ | TS | 1 |  | STDIR | Study Director | UNKNOWN | 
+XYZ | TS | 1 |  | TRTCAS | Primary Treatment CAS Registry Number | UNK | 
+XYZ | TS | 1 |  | SPECIES | Species | UNKNOWN | 
+XYZ | TS | 1 |  | GLPFL | GLP Flag | NA | 
+XYZ | TS | 1 |  | ROUTE | Route of Administration | UNKNOWN | 
+XYZ | TS | 1 |  | DIET | Basal Diet | UNKNOWN | 
+XYZ | TS | 1 |  | TRTUNII | Primary Treatment Unique Ingredient ID |  | NAV
+XYZ | TS | 1 |  | SSPONSOR | Sponsoring Organization | Example Sponsor Inc. | 
+---

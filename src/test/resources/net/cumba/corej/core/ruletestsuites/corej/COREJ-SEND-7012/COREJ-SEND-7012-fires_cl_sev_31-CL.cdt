@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SEND-7012 expect=violation domain=CL
+#note "SENDIG 3.1 (WARNING rung): CLSTRESC SALIVATION, SLIGHT carries CLSEV SLIGHT (row 1); row 2 CLSTRESC SALIVATION is correct; real bound CT sendct-2025-09-26 (NONNEO and NEOPLASM present; none of these --STRESC values is a term of either) - fix pass FIX-W2-F2; pin derived from the Check and the fixture before any run (lane L-SEND2 2026-11-21, meta PLAN-corej-cdisc-grounded-ports W2-F part 2 U3)"
+#library-ref standard=sendig version=3-1 ct=sendct-2025-09-26
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset CL class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CLSEQ type=Num
+col CLTESTCD type=Char
+col CLORRES type=Char
+col CLSTRESC type=Char
+col CLSEV type=Char
+---
+S1 | CL | S1-1 | 1 | CLSIGN | SALIVATION, SLIGHT | SALIVATION, SLIGHT | SLIGHT
+S1 | CL | S1-1 | 2 | CLSIGN | SALIVATION, SLIGHT | SALIVATION | SLIGHT
+---

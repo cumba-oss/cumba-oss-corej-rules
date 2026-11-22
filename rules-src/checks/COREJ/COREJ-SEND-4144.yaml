@@ -1,0 +1,74 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4144"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when records of TT, TP or SJ with the same RSTAGE carry\
+  \ different RSTGCD values."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TT"
+    - "TP"
+    - "SJ"
+Requirements:
+  Variables:
+    All:
+    - "RSTGCD"
+    - "RSTAGE"
+Check:
+  expression: >-
+    is_inconsistent_across_dataset(RSTGCD, keys=[RSTAGE])
+Outcome:
+  Message: "RSTGCD differs between records with the same RSTAGE; RSTGCD is the short\
+    \ name of the repro stage that RSTAGE names, so one stage name has one stage code."
+Source:
+  Class: "Special-Purpose, Trial Design"
+  Domain: "TT, TP, SJ"
+  Variable: "RSTGCD"
+  Plain_Text: "Within TT, TP or SJ, all records with the same populated RSTAGE must\
+    \ carry the same RSTGCD."
+  Severity: "Error"
+  Rationale: "The TT RSTGCD cell makes RSTGCD the short name of RSTAGE, and RSTAGE\
+    \ is the name of the stage in all three datasets (TP and SJ RSTAGE rows: 1.2 p.\
+    \ 39:65, p. 13:51; 1.1 p. 35:51, p. 9:31; their RSTGCD rows read \"Short name\
+    \ of the Repro Stage used for programming and sorting\", 1.2 p. 39:55–56, p. 13:43–\
+    44; 1.1 p. 35:41–42, p. 9:24). Assumption 5 gives stages that share a condition\
+    \ different names once they are different stages, as the TT example does (GESTATION18D\
+    \ and GESTATION12D, 1.1 p. 34:18–19). A name carried by two stage codes therefore\
+    \ names two stages with one name. The house shape of COREJ-SEND-4143 and COREJ-SEND-2163\
+    \ (one test name, one short name), one entry over the three datasets as COREJ-SEND-4013.\
+    \ The comparison is within one dataset: TP repeats a stage on each path that passes\
+    \ through it, SJ on each subject that experiences it. A record with an empty RSTAGE\
+    \ is in no group, so the unplanned stages of SJ, whose RSTAGE the RSTAGE row asks\
+    \ to be left empty (1.2 p. 13:51–52), are not compared; an empty RSTGCD is not\
+    \ compared either. The records outside the most frequent RSTGCD of a name are\
+    \ reported, every record of the name when two or more codes tie for the most frequent.\
+    \ Values are compared as written. The other direction, one stage code under two\
+    \ names, is COREJ-SEND-4016 on TT (one record per stage) and COREJ-SEND-4145 on\
+    \ TP and SJ. An unplanned SJ record that carries a planned stage's name is reported\
+    \ by COREJ-SEND-4001 and can also be reported here (as the minority code). The\
+    \ IG examples print one code per name (TT, TP and SJ Example 1 at 1.1 and 1.2,\
+    \ Appendix D at 1.2). Roles: RSTGCD the SUBJECT, RSTAGE the KEY, both gated (RSTAGE\
+    \ is Perm in TP and SJ)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4144"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4144"
+        Version: "1"
+      Version: "1.0"

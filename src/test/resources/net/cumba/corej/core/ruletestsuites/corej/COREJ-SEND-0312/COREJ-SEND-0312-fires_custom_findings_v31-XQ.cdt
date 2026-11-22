@@ -1,0 +1,29 @@
+#!RuleTest
+#test COREJ-SEND-0312 expect=violation domain=XQ
+#note "SENDIG 3.1: a sponsor-defined Findings dataset XQ carrying POOLID; row 1's P9 is undefined, row 2's P1 defined, row 3 a subject record; pin derived from the Check and the fixture before any run (lane W5R-B6 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B6)"
+#library-ref standard=sendig version=3-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset XQ class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col POOLID type=Char
+col XQSEQ type=Num
+col XQTESTCD type=Char
+col XQORRES type=Char
+---
+S1 | XQ |  | P9 | 1 | TEST1 | 5
+S1 | XQ |  | P1 | 2 | TEST1 | 6
+S1 | XQ | S1-01 |  | 3 | TEST1 | 7
+---
+
+dataset POOLDEF
+col STUDYID type=Char
+col POOLID type=Char
+col USUBJID type=Char
+---
+S1 | P1 | S1-01
+S1 | P1 | S1-02
+---

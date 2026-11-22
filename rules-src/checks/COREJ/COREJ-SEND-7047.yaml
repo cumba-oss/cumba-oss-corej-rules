@@ -1,0 +1,74 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-7047"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --SCAT is populated and --CAT is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "INTERVENTIONS"
+    - "EVENTS"
+    - "FINDINGS"
+  Domains:
+    Exclude:
+    - "VS"
+Requirements:
+  Variables:
+    All:
+    - "--SCAT"
+Check:
+  expression: >-
+    not empty(--SCAT) and empty(--CAT)
+Outcome:
+  Message: "--SCAT is populated but --CAT is empty; --SCAT is a further categorization\
+    \ of the category in --CAT, so --CAT must be populated wherever --SCAT is."
+  Message_Folded: "--CAT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: --SCAT is populated but\
+    \ --CAT is empty; --SCAT is a further categorization of the category in --CAT,\
+    \ so --CAT must be populated wherever --SCAT is."
+Source:
+  Class: "INTERVENTIONS, EVENTS, FINDINGS"
+  Domain: "ALL except VS"
+  Variable: "--CAT"
+  Plain_Text: "A record with a populated subcategory --SCAT carries the category --CAT\
+    \ it further categorizes."
+  Severity: "Error"
+  Rationale: "The class-wide form of VS COREJ-SEND-1834. The model rows of all three\
+    \ general observation classes define --SCAT as a further categorization of --CAT\
+    \ values, and §4.2.6 places --SCAT under --CAT. VS carries the instance (1834,\
+    \ binding every version) and is excluded; the entry reaches CL, LB, PC, PP (the\
+    \ other SENDIG domains with --SCAT) and every sponsor-defined dataset of the three\
+    \ classes. A dataset with --SCAT and no --CAT column is reported once through\
+    \ the fold — the shape of slice (a) of CDISC-CG0430, which binds SDTMIG only.\
+    \ COREJ-SEND-7003 (a --SCAT equal to --CAT) is another check. Roles: --CAT the\
+    \ SUBJECT, read ungated with Message folded (2-1); --SCAT the TRIGGER, gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7047"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7047"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7047"
+        Version: "1"
+      Version: "1.0"

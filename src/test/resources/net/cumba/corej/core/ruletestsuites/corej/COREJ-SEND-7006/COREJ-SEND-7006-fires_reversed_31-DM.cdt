@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SEND-7006 expect=violation domain=DM
+#note "SENDIG 3.1: row 2 RFXSTDTC 2020-02-10 after RFXENDTC 2020-01-15; row 1 in order, row 3 equal (one dose), row 4 RFXENDTC empty; pin derived from the Check and the fixture before any run (lane L-SEND2 2026-11-21, meta PLAN-corej-cdisc-grounded-ports W2-F part 2 U3)"
+#library-ref standard=sendig version=3-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset DM
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RFXSTDTC type=Char
+col RFXENDTC type=Char
+---
+S1 | DM | S1-1 | 2020-01-01 | 2020-01-28
+S1 | DM | S1-2 | 2020-02-10 | 2020-01-15
+S1 | DM | S1-3 | 2020-01-05 | 2020-01-05
+S1 | DM | S1-4 | 2020-01-05 | 
+---

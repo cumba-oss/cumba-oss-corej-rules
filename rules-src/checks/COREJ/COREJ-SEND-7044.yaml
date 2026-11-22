@@ -1,0 +1,75 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-7044"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --STRESU is populated and --STRESC is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+  Domains:
+    Exclude:
+    - "EG"
+    - "VS"
+Requirements:
+  Variables:
+    All:
+    - "--STRESU"
+Check:
+  expression: >-
+    not empty(--STRESU) and empty(--STRESC)
+Outcome:
+  Message: "--STRESU is populated but --STRESC is empty; --STRESU is the standardized\
+    \ unit used for --STRESC and --STRESN, so --STRESC must be populated wherever\
+    \ --STRESU is."
+  Message_Folded: "--STRESC absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: --STRESU is populated\
+    \ but --STRESC is empty; --STRESU is the standardized unit used for --STRESC and\
+    \ --STRESN, so --STRESC must be populated wherever --STRESU is."
+Source:
+  Class: "FINDINGS"
+  Domain: "ALL except EG, VS"
+  Variable: "--STRESC"
+  Plain_Text: "A Findings record carrying a standardized unit in --STRESU carries\
+    \ the standardized result in --STRESC."
+  Severity: "Error"
+  Rationale: "The SEND sibling of COREJ-SDTM-1534. A unit defined as the unit used\
+    \ for --STRESC presupposes the result it qualifies (Q80); §4.5.1.1 writes --STRESN\
+    \ from the numeric values of --STRESC, so --STRESC carries every standardized\
+    \ result and an --STRESU beside an empty --STRESC qualifies nothing (the 3.0 cells'\
+    \ \"or\" changes nothing: --STRESN is empty wherever --STRESC is). EG and VS keep\
+    \ their own entries (1548, 1837, both binding every version) and are excluded;\
+    \ the entry reaches every other SENDIG Findings domain with --STRESU (BG, BW,\
+    \ CV, FW, LB, OM, PC, PM, PP, RE, SC) and every sponsor-defined Findings dataset.\
+    \ Roles: --STRESC the SUBJECT, read ungated with Message folded (2-1); --STRESU\
+    \ the TRIGGER, gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7044"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7044"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7044"
+        Version: "1"
+      Version: "1.0"

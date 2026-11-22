@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SEND-7052 expect=violation domain=MA
+#note "SENDIG 3.1.1: MA, CT sendct-2025-09-26: row 2 MASPEC Testicle is the CDISC synonym of the SPEC term TESTIS; row 1 the submission value, row 3 TESTIS in another case (COREJ-SEND-3319, not here); pin derived from the Check and the fixture before any run (lane W5R-B4 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B4 U3)"
+#library-ref standard=sendig version=3-1-1 ct=sendct-2025-09-26
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset MA class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col MASEQ type=Num
+col MATESTCD type=Char
+col MATEST type=Char
+col MAORRES type=Char
+col MASPEC type=Char
+---
+S1 | MA | S1-001 | 1 | GROSPATH | Gross Pathological Examination | Enlarged | TESTIS
+S1 | MA | S1-001 | 2 | GROSPATH | Gross Pathological Examination | Enlarged | Testicle
+S1 | MA | S1-001 | 3 | GROSPATH | Gross Pathological Examination | Enlarged | Testis
+---

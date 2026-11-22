@@ -1,0 +1,79 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-7071"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when MIRESCAT is NON-NEOPLASTIC and MISTRESC is a term\
+  \ of the NEOPLASM codelist of the bound CT that is not a term of its NONNEO codelist."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "MI"
+Requirements:
+  Variables:
+    All:
+    - "MIRESCAT"
+    - "MISTRESC"
+Bindings:
+- name: "$nonneo"
+  expression: "codelist_terms(codelists=[\"NONNEO\"], level=\"term\", returntype=\"\
+    value\")"
+- name: "$neoplasm"
+  expression: "codelist_terms(codelists=[\"NEOPLASM\"], level=\"term\", returntype=\"\
+    value\")"
+Check:
+  expression: >-
+    upper(MIRESCAT) == "NON-NEOPLASTIC" and not empty(MISTRESC) and upper(MISTRESC) in
+    upper($neoplasm) and upper(MISTRESC) not in upper($nonneo)
+Outcome:
+  Message: "MISTRESC holds a tumor name (a NEOPLASM term) on a record categorized\
+    \ NON-NEOPLASTIC; for non-neoplastic findings MISTRESC contains only the base\
+    \ pathological process, mapped to a term of the NONNEO list where possible."
+Source:
+  Class: "Findings"
+  Domain: "MI"
+  Variable: "MISTRESC"
+  Plain_Text: "For a non-neoplastic finding (MIRESCAT NON-NEOPLASTIC) MISTRESC contains\
+    \ only the base pathological process, so it is not a term of the NEOPLASM list\
+    \ (a tumor name) that the non-neoplastic list NONNEO lacks."
+  Severity: "Error"
+  Rationale: "The MISTRESC cell defines the value of a non-neoplastic finding: it\
+    \ \"contains only the base pathological process\", mapped to NONNEO where possible.\
+    \ MIRESCAT categorizes the result (NON-NEOPLASTIC \"for pathology findings\").\
+    \ A record categorized NON-NEOPLASTIC whose MISTRESC is a NEOPLASM term NONNEO\
+    \ lacks carries a tumor name where the cell asks for a base process. The \"where\
+    \ possible\" sentence alone would not ground the rule (it admits a non-NONNEO\
+    \ value where no synonym exists); the ground is the definitional first sentence,\
+    \ which presupposes the finding's category, carried by MIRESCAT (Q80). Both lists\
+    \ are extensible, so only the NEOPLASM-and-not-NONNEO value is reported; letter\
+    \ case is ignored; an empty MIRESCAT is not judged. Bound CT only, as COREJ-SEND-7070:\
+    \ without NONNEO or NEOPLASM in the bound CT the rule skips the dataset. The NON-NEOPLASTIC\
+    \ rows of the IG's examples (AMYLOID, INFLAMMATION, DEGENERATION/REGENERATION,\
+    \ HYPERPLASIA, INFILTRATE, ATROPHY, HEMORRHAGE, CYST) carry no tumor name. No\
+    \ 3.0 leg: the 3.0 MISTRESC cell defines the base process for every finding, tumors\
+    \ included, without the non-neoplastic category, and says \"MISTRESC is not currently\
+    \ controlled for non-neoplastic/non-tumor findings\" (SENDIG 3.0 p. 105:65–70);\
+    \ the carrier binds 3.1 / 3.1.1 only. Roles: MIRESCAT a TRIGGER and MISTRESC the\
+    \ SUBJECT, both read by positive leaves, gated (2-2); the NONNEO and NEOPLASM\
+    \ terms read through the operations from the bound CT."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7071"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7071"
+        Version: "1"
+      Version: "1.0"

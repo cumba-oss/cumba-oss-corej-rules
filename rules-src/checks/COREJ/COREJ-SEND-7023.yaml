@@ -1,0 +1,71 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-7023"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when, in a Findings dataset of a domain the SENDIG does\
+  \ not define, --STAT is populated with a value other than \"NOT DONE\"."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+Requirements:
+  Variables:
+    All:
+    - "--STAT:C"
+Bindings:
+- name: "$domain_is_custom"
+  expression: "domain_is_custom()"
+Check:
+  expression: >-
+    $domain_is_custom == true and not empty(--STAT) and --STAT != "NOT DONE"
+Outcome:
+  Message: "--STAT is populated with a value other than \"NOT DONE\"; the completion\
+    \ status should be empty or have the value NOT DONE."
+Source:
+  Class: "FINDINGS"
+  Domain: "ALL"
+  Variable: "--STAT"
+  Plain_Text: "In a Findings dataset of a domain the SENDIG does not define, a populated\
+    \ --STAT is \"NOT DONE\"."
+  Severity: "Warning"
+  Rationale: "The SDTM model's own --STAT row states the condition for every Findings\
+    \ dataset (SDTM v1.2 for SENDIG 3.0, v1.5 for SENDIG 3.1 and 3.1.1). For the SENDIG\
+    \ standard domains the condition is COREJ-SEND-3333's: their --STAT cells bind\
+    \ the ND codelist, non-extensible, read from the Library product. A sponsor-defined\
+    \ Findings domain has no Library binding, so nothing judged its --STAT; this entry\
+    \ reaches exactly those datasets (domain_is_custom() true: a domain neither the\
+    \ SENDIG nor the SDTM model defines — the binding COREJ-SEND-7002 uses), so no\
+    \ record is reported twice. The value is compared exactly: \"NOT DONE\" in another\
+    \ letter case is reported (the letter-case doctrine). Roles: --STAT the SUBJECT,\
+    \ read by a positive leaf and gated (2-2: the absent column states no status)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7023"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7023"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7023"
+        Version: "1"
+      Version: "1.0"

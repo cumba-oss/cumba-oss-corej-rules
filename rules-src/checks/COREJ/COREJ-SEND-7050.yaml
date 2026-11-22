@@ -1,0 +1,72 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-7050"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when --BLFL is populated with a value other than Y."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+  Domains:
+    Exclude:
+    - "BW"
+    - "CV"
+    - "EG"
+    - "LB"
+    - "PC"
+    - "RE"
+    - "VS"
+Requirements:
+  Variables:
+    All:
+    - "--BLFL:C"
+Check:
+  expression: >-
+    not empty(--BLFL) and --BLFL != "Y"
+Outcome:
+  Message: "--BLFL holds a value other than Y; the baseline indicator should be Y\
+    \ or empty."
+Source:
+  Class: "FINDINGS"
+  Domain: "ALL except BW, CV, EG, LB, PC, RE, VS"
+  Variable: "--BLFL"
+  Plain_Text: "A populated --BLFL should be \"Y\"."
+  Severity: "Warning"
+  Rationale: "The model's Findings --BLFL row states the condition directly at both\
+    \ model versions; no Inference. Every SENDIG domain that defines --BLFL repeats\
+    \ it in its cell and has its own entry, each binding every version at which the\
+    \ domain exists (CV and RE are SENDIG 3.1 domains), so the entry reaches the sponsor-defined\
+    \ Findings datasets that carry --BLFL. The value is compared exactly (a lower-case\
+    \ \"y\" is reported, the letter-case doctrine). Roles: --BLFL the SUBJECT, gated\
+    \ (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7050"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7050"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7050"
+        Version: "1"
+      Version: "1.0"

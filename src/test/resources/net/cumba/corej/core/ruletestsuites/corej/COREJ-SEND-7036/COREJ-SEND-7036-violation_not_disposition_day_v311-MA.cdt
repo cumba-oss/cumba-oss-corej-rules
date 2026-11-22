@@ -1,0 +1,40 @@
+#!RuleTest
+#test COREJ-SEND-7036 expect=violation domain=MA
+#note "SENDIG 3.1.1: S1-01 MADY 94 differs from its DSSTDY 92 (row 1; MADTC empty, so only this rule can see it); S1-02 MADY 93 = DSSTDY 93 (silent); S1-03 MADY empty (not judged); pin derived from the Check and the fixture before any run (lane W5S-B2 2026-11-21, meta PLAN-corej-cdisc-grounded-ports W5-SEND B2 U3)"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset MA
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col MASEQ type=Num
+col MATESTCD type=Char
+col MATEST type=Char
+col MAORRES type=Char
+col MASTRESC type=Char
+col MASPEC type=Char
+col MADTC type=Char
+col MADY type=Num
+---
+S1 | MA | S1-01 | 1 | GROSPATH | Gross Pathological Examination | Discoloration | Discoloration | LIVER |  | 94
+S1 | MA | S1-02 | 1 | GROSPATH | Gross Pathological Examination | Discoloration | Discoloration | LIVER | 2020-04-11 | 93
+S1 | MA | S1-03 | 1 | GROSPATH | Gross Pathological Examination | Discoloration | Discoloration | LIVER | 2020-04-12 | 
+---
+
+dataset DS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col DSSEQ type=Num
+col DSTERM type=Char
+col DSDECOD type=Char
+col DSUSCHFL type=Char
+col DSSTDTC type=Char
+col DSSTDY type=Num
+---
+S1 | DS | S1-01 | 1 | Terminal sacrifice | TERMINAL SACRIFICE |  | 2020-04-10T09:00 | 92
+S1 | DS | S1-02 | 1 | Terminal sacrifice | TERMINAL SACRIFICE |  | 2020-04-11 | 93
+S1 | DS | S1-03 | 1 | Terminal sacrifice | TERMINAL SACRIFICE |  | 2020-04-12 | 94
+---

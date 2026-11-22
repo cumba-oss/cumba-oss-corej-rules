@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SEND-0936 expect=violation domain=CL
+#note "W5-SEND-R B7: CLSTRESC UNREMARKABLE (row 1) and No Abnormal Findings (row 2) state no abnormal finding but are not NORMAL; row 3 maps Unremarkable to NORMAL; pin derived from the Check and the fixture before any run (lane W5R-B7 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B7)"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset CL
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col CLSEQ    type=Num
+col CLORRES  type=Char
+col CLSTRESC type=Char
+---
+ABC1 | CL | A1 | 1 | Unremarkable | UNREMARKABLE
+ABC1 | CL | A1 | 2 | No abnormal findings | No Abnormal Findings
+ABC1 | CL | A2 | 1 | Unremarkable | NORMAL
+---

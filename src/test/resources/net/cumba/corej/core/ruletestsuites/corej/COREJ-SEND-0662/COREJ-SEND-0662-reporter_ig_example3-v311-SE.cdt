@@ -1,0 +1,50 @@
+#!RuleTest
+#test COREJ-SEND-0662 expect=violation domain=SE
+#note "SENDIG 3.1.1 SE Example 3 (pp. 54:37-55:16, as printed), read in the context of Example 2's TA (p. 54:20-31) as the TE basis: CDF2-040's TREATE (row 16) is in no printed arm: reported - a pinned reporter (Q6 B26), never an exemption; pin derived from the Check and the fixture before any run (lane W5R-B5 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B5 U3)"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=16
+dataset SE
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SESEQ type=Num
+col ETCD type=Char
+col ELEMENT type=Char
+col SESTDTC type=Char
+col SEENDTC type=Char
+col SEUPDES type=Char
+---
+CDF2 | SE | CDF2-001 | 1 | PRETEST | Screen | 2008-01-08 | 2008-01-14T07:00 | 
+CDF2 | SE | CDF2-001 | 2 | TREATA | Vehicle Control | 2008-01-14T07:00 | 2008-01-27T09:00 | 
+CDF2 | SE | CDF2-001 | 3 | RECOVERY | Rest | 2008-01-27T09:00 | 2008-02-02T07:00 | 
+CDF2 | SE | CDF2-010 | 1 | PRETEST | Screen | 2008-01-08 | 2008-01-14T07:00 | 
+CDF2 | SE | CDF2-010 | 2 | TREATB | 100 mg/kg Drug A | 2008-01-14T07:00 | 2008-01-27T9:30 | 
+CDF2 | SE | CDF2-010 | 3 | RECOVERY | Rest | 2008-01-27T09:30 | 2008-02-02T07:00 | 
+CDF2 | SE | CDF2-020 | 1 | PRETEST | Screen | 2008-01-08 | 2008-01-14T07:00 | 
+CDF2 | SE | CDF2-020 | 2 | TREATC | 300 mg/kg Drug A | 2008-01-14T07:00 | 2008-01-20T10:30 | 
+CDF2 | SE | CDF2-020 | 3 | UNPLAN |  | 2008-01-20T10:30 | 2008-01-21T07:00 | Misdosed with 900 mg/kg A
+CDF2 | SE | CDF2-020 | 4 | TREATC | 300 mg/kg Drug A | 2008-01-21T07:00 | 2008-01-27T10:30 | 
+CDF2 | SE | CDF2-020 | 5 | RECOVERY | Rest | 2008-01-27T10:30 | 2008-02-02T07:00 | 
+CDF2 | SE | CDF2-030 | 1 | PRETEST | Screen | 2008-01-08 | 2008-01-14T07:00 | 
+CDF2 | SE | CDF2-030 | 2 | TREATD | 900 mg/kg Drug A | 2008-01-14T07:00 | 2008-01-27T10:30 | 
+CDF2 | SE | CDF2-030 | 3 | RECOVERY | Rest | 2008-01-27T10:30 | 2008-02-02T07:00 | 
+CDF2 | SE | CDF2-040 | 1 | PRETEST | Screen | 2008-01-08 | 2008-01-14T07:00 | 
+CDF2 | SE | CDF2-040 | 2 | TREATE | Positive Control Drug XY | 2008-01-14T07:00 | 2008-01-27T10:30 | 
+---
+
+dataset TE
+col STUDYID type=Char
+col DOMAIN type=Char
+col ETCD type=Char
+col ELEMENT type=Char
+col TESTRL type=Char
+---
+CDF2 | TE | PRETEST | Screen | Start of Screen
+CDF2 | TE | TREATA | Vehicle Control | Start of Vehicle Control
+CDF2 | TE | TREATB | 100 mg/kg Drug A | Start of 100 mg/kg Drug A
+CDF2 | TE | TREATC | 300 mg/kg Drug A | Start of 300 mg/kg Drug A
+CDF2 | TE | TREATD | 900 mg/kg Drug A | Start of 900 mg/kg Drug A
+CDF2 | TE | RECOVERY | Rest | Start of Rest
+---

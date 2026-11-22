@@ -1,0 +1,29 @@
+#!RuleTest
+#test COREJ-SEND-4148 expect=violation domain=IC
+#note "SENDIG-DART 1.2 · §5.1 · p. 16:62-63 (IC assumptions, 1b): site LEFT 9 holds two FETUS records, FETUSID F6 and empty (row 2): row 2 reported; row 3 a single FETUS without FETUSID at its own site is silent; pin derived from the Check and the fixture before any run (lane W5R-B9 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SEND batch B9)"
+#library-ref standard=sendig version=dart-1-2
+#runLevel Info
+#expectViolationCount 1
+dataset IC
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col FETUSID type=Char
+col ICSEQ type=Num
+col ICTESTCD type=Char
+col ICTEST type=Char
+col ICORRES type=Char
+col ICSTRESC type=Char
+col ICIMPLBL type=Char
+col ICRESCAT type=Char
+col ICRESLOC type=Char
+col ICSTAT type=Char
+col ICREASND type=Char
+col ICSPEC type=Char
+col RPHASE type=Char
+col RPPLDY type=Num
+---
+S1 | IC | S1-1 | F6 | 1 | IMPSCHCT | Implantation Site Characterization | Twin, Dead | DEAD | 9 | FETUS | LEFT |  |  | UTERUS | GESTATION | 20
+S1 | IC | S1-1 |  | 2 | IMPSCHCT | Implantation Site Characterization | Twin, Alive | ALIVE | 9 | FETUS | LEFT |  |  | UTERUS | GESTATION | 20
+S1 | IC | S1-1 |  | 3 | IMPSCHCT | Implantation Site Characterization | Alive | ALIVE | 10 | FETUS | LEFT |  |  | UTERUS | GESTATION | 20
+---

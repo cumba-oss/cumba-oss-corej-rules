@@ -1,0 +1,76 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-7048"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when a record carries --CALCN (through its SUPP-- record)\
+  \ and --STRESN is populated."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+Requirements:
+  Variables:
+    All:
+    - "--STRESN"
+    - "--CALCN"
+Check:
+  expression: >-
+    not empty(--CALCN) and not empty(--STRESN)
+Outcome:
+  Message: "A numeric interpretation for calculations (--CALCN) is supplied for a\
+    \ record whose --STRESN is populated; --CALCN is linked to a record whose result\
+    \ did not convert to a number, and that record should leave --STRESN empty."
+Source:
+  Class: "FINDINGS"
+  Domain: "ALL"
+  Variable: "--STRESN, --CALCN"
+  Plain_Text: "A record to which a --CALCN supplemental qualifier is linked has an\
+    \ empty --STRESN."
+  Severity: "Warning"
+  Rationale: "§4.5.1.1 treats numeric data collected with characters attached (>10,000,\
+    \ <1): such values \"should have a null result in the --STRESN column\", and a\
+    \ numeric equivalent for calculation goes to a SUPP-- record with QNAM --CALCN\
+    \ \"linked to the record that contains the non-numeric --ORRES value\". A --CALCN\
+    \ beside a populated --STRESN therefore marks one of the two as wrong. --CALCN\
+    \ is read through the engine's SUPP-- merge into the parent record (the carrier's\
+    \ scenarios: IDVAR = PCSEQ); a record without a --CALCN qualifier reads it as\
+    \ empty and is not reported, and a dataset whose SUPP-- sources carry no --CALCN\
+    \ qualifier skips the rule (the requirement is met through the merge's existence\
+    \ pivot, R-4.11). A value-group link (IDVAR = PCSTRESC, IDVARVAL = BLQ, SENDIG\
+    \ 3.1.1 §6.3.13 PC PP examples) is not measured to merge. The other half of the\
+    \ paragraph — a --CALCN owed where a calculation needs one — is the sponsor's\
+    \ decision and is not in the data. Roles: --STRESN the SUBJECT, gated (a positive\
+    \ leaf); --CALCN the TRIGGER, read through the SUPP-- merge by a positive top-level\
+    \ conjunct and so gated (Variables.All, R-4.11: a requirement naming a qualifier\
+    \ is met when the dataset's SUPP-- sources deliver it)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7048"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7048"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7048"
+        Version: "1"
+      Version: "1.0"

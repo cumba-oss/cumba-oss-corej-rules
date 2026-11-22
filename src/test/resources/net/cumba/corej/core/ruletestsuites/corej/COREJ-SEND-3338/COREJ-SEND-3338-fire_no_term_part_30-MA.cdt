@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SEND-3338 expect=violation domain=MA
+#note "SENDIG 3.0: MA, CT sendct-2025-09-26: row 2 TESTIS/FOOTISSUE: FOOTISSUE is no SPEC term (CDISC-SEND-0056 3.0 arm; silent before 2026-11-22); row 1 TESTIS/EPIDIDYMIS is itself a term, row 3 TESTIS/KIDNEY all terms; pin derived from the Check and the fixture before any run (lane W5R-B4 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B4 U3)"
+#library-ref standard=sendig version=3-0 ct=sendct-2025-09-26
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset MA
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col MASEQ type=Num
+col MASPEC type=Char
+col MADIR type=Char
+---
+S1 | MA | S1-001 | 1 | TESTIS/EPIDIDYMIS | 
+S1 | MA | S1-001 | 2 | TESTIS/FOOTISSUE | 
+S1 | MA | S1-001 | 3 | TESTIS/KIDNEY | 
+---

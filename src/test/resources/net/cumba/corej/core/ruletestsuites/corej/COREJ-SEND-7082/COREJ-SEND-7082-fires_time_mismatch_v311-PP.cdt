@@ -1,0 +1,52 @@
+#!RuleTest
+#test COREJ-SEND-7082 expect=violation domain=PP
+#note "SENDIG 3.1.1: PP 1 (PPRFTDTC 09:00) is related to PC 1 (09:00) and PC 2 (09:30): one finding, on the PC 2 pair (row 1); PP 2 related to an equal PCRFTDTC (silent); pin derived from the Check and the fixture before any run (lane W5R-B8 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B8 U3)"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset PP
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col POOLID type=Char
+col PPSEQ type=Num
+col PPTESTCD type=Char
+col PPCAT type=Char
+col PPRFTDTC type=Char
+---
+S1 | PP | S1-01 |  | 1 | CMAX | XYZ-123 | 2020-01-10T09:00
+S1 | PP | S1-01 |  | 2 | CMAX | XYZ-123 | 2020-01-17T09:00
+---
+
+dataset PC
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col POOLID type=Char
+col PCSEQ type=Num
+col PCTESTCD type=Char
+col PCTEST type=Char
+col PCRFTDTC type=Char
+---
+S1 | PC | S1-01 |  | 1 | XYZ123 | XYZ-123 | 2020-01-10T09:00
+S1 | PC | S1-01 |  | 2 | XYZ123 | XYZ-123 | 2020-01-10T09:30
+S1 | PC | S1-01 |  | 3 | XYZ123 | XYZ-123 | 2020-01-17T09:00
+---
+
+dataset RELREC
+col STUDYID type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col POOLID type=Char
+col IDVAR type=Char
+col IDVARVAL type=Char
+col RELTYPE type=Char
+col RELID type=Char
+---
+S1 | PP | S1-01 |  | PPSEQ | 1 |  | R1
+S1 | PC | S1-01 |  | PCSEQ | 1 |  | R1
+S1 | PC | S1-01 |  | PCSEQ | 2 |  | R1
+S1 | PP | S1-01 |  | PPSEQ | 2 |  | R2
+S1 | PC | S1-01 |  | PCSEQ | 3 |  | R2
+---

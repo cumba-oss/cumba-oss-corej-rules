@@ -1,0 +1,79 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-7063"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the GLP type parameter (TSPARMCD equal to 'GLPTYP')\
+  \ has a TSVAL that is not itself a term of the GLPTYP codelist of the bound CT but\
+  \ splits at ';', '; ', ',' or ', ' into terms of it."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "TS"
+Requirements:
+  Variables:
+    All:
+    - "TSPARMCD:C"
+    - "TSVAL"
+Bindings:
+- name: "$glptyp"
+  expression: "codelist_terms(codelists=[\"GLPTYP\"], level=\"term\", returntype=\"\
+    value\")"
+Check:
+  expression: >-
+    TSPARMCD == "GLPTYP" and not empty(TSVAL) and count($glptyp) > 0 and TSVAL not in $glptyp and
+    (contains_all($glptyp, split_by(TSVAL, ";")) or contains_all($glptyp, split_by(TSVAL, "; ")) or
+    contains_all($glptyp, split_by(TSVAL, ",")) or contains_all($glptyp, split_by(TSVAL, ", ")))
+Outcome:
+  Message: "TSVAL of the GLPTYP parameter holds several GLP types in one value; TS\
+    \ holds one record per trial summary parameter value, so each GLP type goes on\
+    \ its own GLPTYP record."
+Source:
+  Class: "Trial Design"
+  Domain: "TS"
+  Variable: "TSVAL"
+  Plain_Text: "Where TSPARMCD is GLPTYP, TSVAL must not hold several terms of the\
+    \ GLPTYP codelist joined by a semicolon or a comma: each GLP type is a record\
+    \ of its own."
+  Severity: "Error"
+  Rationale: "The structure line keys TS by parameter value (COREJ-SEND-0040's reading),\
+    \ and Assumption 5 applies it to GLPTYP: a study under several GLP guidances carries\
+    \ one GLPTYP record per guidance (the may allows the second record; it is not\
+    \ the ground). TS Example 1 carries FDA and OECD as two records (3.1.1 p. 212:13–\
+    14, 3.1 p. 208:20–21). A GLPTYP value that is no term of the codelist but splits\
+    \ at a delimiter into its terms holds two values in one record. Narrowed (S):\
+    \ the sentence covers every parameter, the check only GLPTYP, where the codelist\
+    \ decides what one value is. The terms come from the bound CT only (owner 2026-10-12):\
+    \ in our metadata store only sendct-2026-03-27 holds GLPTYP (C225357, extensible;\
+    \ EMA, EPA, FDA, MHLW, MHRA, NMPA, OECD), so on every older bound CT the codelist\
+    \ is absent and the rule is inert (count($glptyp) > 0; the COREJ-SEND-4072 precedent,\
+    \ a real-CT case pins it), and without CT it skips. No extensibility guard: the\
+    \ rule judges no membership, it reports a value whose every part is a term while\
+    \ the whole is none (a sponsor term spelled with a delimiter would itself be a\
+    \ term and stays silent). T8: a GLPTYP value that is a term of the NY codelist\
+    \ (COREJ-SEND-0060 / 7033) never fires here — it does not split into GLPTYP terms\
+    \ (no NY term is a GLPTYP term in the store) — so the two never report one record\
+    \ (pinned). SENDIG 3.0 states the same structure line and Assumption 5, but 3.0\
+    \ binds no TSVAL terminology (COREJ-SEND-7009), so no 3.0 leg. Roles: TSPARMCD\
+    \ the TRIGGER (2-2); TSVAL the SUBJECT, gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7063"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7063"
+        Version: "1"
+      Version: "1.0"

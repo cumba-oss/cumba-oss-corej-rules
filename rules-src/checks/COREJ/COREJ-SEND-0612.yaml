@@ -6,7 +6,9 @@ Core:
   Version: "1"
 Description: "Raise an error when RFXENDTC is populated, the subject has EX records\
   \ of its own or belongs to a pool with EX records, and RFXENDTC equals neither the\
-  \ latest EXENDTC nor the latest EXSTDTC over those records."
+  \ latest EXENDTC nor the latest EXSTDTC over those records, or is earlier than the\
+  \ latest EXENDTC, or earlier than the latest EXSTDTC of those records whose EXENDTC\
+  \ is empty."
 Executability: "Partially Executable - Possible Underreporting"
 Scope:
   Domains:
@@ -48,27 +50,48 @@ Bindings:
   expression: "latest_date($max_ex_exendtc, $pool_max_exendtc, ties=\"precise\")"
 - name: "$last_exstdtc"
   expression: "latest_date($max_ex_exstdtc, $pool_max_exstdtc, ties=\"precise\")"
+- name: "$open_ex_exstdtc"
+  expression: "max_date(EXSTDTC, domain=\"EX\", group=[USUBJID], filter=(empty(EXENDTC)),\
+    \ ties=\"precise\")"
+- name: "$pool_open_exstdtc"
+  expression: "max_date(max_date(EXSTDTC, domain=\"EX\", group=[POOLID], filter=(not\
+    \ empty(POOLID) and empty(EXENDTC)), ties=\"precise\"), domain=\"POOLDEF\", group=[USUBJID],\
+    \ ties=\"precise\")"
+- name: "$last_open_exstdtc"
+  expression: "latest_date($open_ex_exstdtc, $pool_open_exstdtc, ties=\"precise\")"
 - name: "$ex_pooled_rows"
   expression: "record_count(domain=\"EX\", filter=(not empty(POOLID)))"
 Check:
   expression: >-
-    not empty(RFXENDTC) and (USUBJID in $ex_usubjid or $pool_ex_rows > 0) and RFXENDTC !=
-    $last_exendtc and RFXENDTC != $last_exstdtc and $ex_pooled_rows > 0
+    not empty(RFXENDTC) and (USUBJID in $ex_usubjid or $pool_ex_rows > 0) and $ex_pooled_rows > 0
+    and (RFXENDTC != $last_exendtc and RFXENDTC != $last_exstdtc or not empty($last_exendtc) and
+    date(RFXENDTC) < date($last_exendtc) or not empty($last_open_exstdtc) and date(RFXENDTC) <
+    date($last_open_exstdtc))
 Outcome:
-  Message: "RFXENDTC is neither the latest EXENDTC nor the latest EXSTDTC over this\
-    \ subject's own EX records and the EX records of its pools; the date/time of last\
-    \ study treatment is equal to the latest EXENDTC, or the latest EXSTDTC if EXENDTC\
-    \ was not collected or is missing."
+  Message: "RFXENDTC is not the last date/time of this subject's exposure: it equals\
+    \ neither the latest EXENDTC nor the latest EXSTDTC over the subject's own EX\
+    \ records and the EX records of its pools, or one of those records ends after\
+    \ it, or starts after it with no end collected; the date/time of last study treatment\
+    \ is equal to the latest EXENDTC, or the latest EXSTDTC if EXENDTC was not collected\
+    \ or is missing."
 Source:
   Class: "Special-Purpose"
   Domain: "DM"
   Variable: "RFXENDTC"
   Plain_Text: "Where EX records pools, a populated RFXENDTC must equal the latest\
     \ EXENDTC (or the latest EXSTDTC) over the subject's own EX records and the EX\
-    \ records of its pools."
+    \ records of its pools, and none of those records may end after it, nor start\
+    \ after it where its end was not collected."
   Severity: "Error"
   Rationale: "The pooled grain of COREJ-SEND-0611, in COREJ-SEND-0610's shape (max_date\
-    \ through POOLDEF). Lenient on the fallback as 0611."
+    \ through POOLDEF). Lenient on the fallback as 0611, with 0611's two exceptions\
+    \ over these records: a RFXENDTC earlier than the latest collected EXENDTC is\
+    \ reported even when it equals the latest EXSTDTC (FDA-SD1207, W5-SEND Y5 FW-Y5-3),\
+    \ and one earlier than the latest EXSTDTC of the records with no collected end\
+    \ even when it equals the latest EXENDTC (FDA-SD1206; an inverted interval is\
+    \ COREJ-SEND-3613's). An EX without EXENDTC is not judged (the Variables.All gate\
+    \ on EX.EXENDTC, as 0611), although the open-record filter would read every record\
+    \ as open there, the IG's own reading."
 Standards:
 - Organization: "COREJ"
   Standards:

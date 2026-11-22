@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-SEND-7002 expect=violation domain=BW
+#note "SENDIG 3.1.1 leg: twin of violation_bwtestcd_role_identifier with TWO records: every read is variable-level metadata, so ONE finding for BWTESTCD; pin derived from the Check and the fixture before any run (lane L-DEF2 2026-11-21, meta PLAN-corej-cdisc-grounded-ports W5-DEF part 2 U3)"
+#library-ref standard=sendig version=3-1-1
+#define-xml w5d2-s7002-sendig311-mismatch.xml
+#expectViolationCount 1
+#expectViolationAt variable_name=BWTESTCD
+dataset BW
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col BWSEQ    type=Num
+col BWTESTCD type=Char
+---
+S1 | BW | 001 | 1 | BW
+S1 | BW | 001 | 2 | TERMBW
+---

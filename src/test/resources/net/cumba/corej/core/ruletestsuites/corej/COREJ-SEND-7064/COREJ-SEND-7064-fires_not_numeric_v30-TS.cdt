@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SEND-7064 expect=violation domain=TS
+#note "SENDIG 3.0: row 2 SPLANSUB 40 animals is not numeric and fires; row 1 SPLANSUB 40 silent; row 3 another parameter silent; pin derived from the Check and the fixture before any run (lane W5R-B5 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B5 U3)"
+#library-ref standard=sendig version=3-0
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset TS
+col STUDYID type=Char
+col DOMAIN type=Char
+col TSSEQ type=Num
+col TSGRPID type=Char
+col TSPARMCD type=Char
+col TSPARM type=Char
+col TSVAL type=Char
+col TSVALNF type=Char
+---
+XYZ | TS | 1 |  | SPLANSUB | Planned Number of Subjects | 40 | 
+XYZ | TS | 1 |  | SPLANSUB | Planned Number of Subjects | 40 animals | 
+XYZ | TS | 1 |  | SSTYP | Study Type | BASIC | 
+---

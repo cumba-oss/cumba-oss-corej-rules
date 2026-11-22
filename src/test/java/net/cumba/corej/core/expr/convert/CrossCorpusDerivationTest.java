@@ -197,6 +197,20 @@ class CrossCorpusDerivationTest
             // of FDA-SD1089-A / -SD1093-A, SEND twins of COREJ-SDTM-1191 / 1192).
             "COREJ-SEND-0625", "COREJ-SEND-0626", "COREJ-SEND-3019", "COREJ-SEND-3028",
             "COREJ-SEND-3625", "COREJ-SEND-3626",
+            // meta PLAN-corej-cdisc-grounded-ports W5-SEND B1 (landing 2026-11-22):
+            // COREJ-SEND-7020 / 7021 (a split dataset whose records carry another domain's
+            // DOMAIN) report each offending record; ds_name() makes the derivation read
+            // Dataset, so Record is authored.
+            "COREJ-SEND-7020", "COREJ-SEND-7021",
+            // meta PLAN-corej-cdisc-grounded-ports W4-1 SEND share (landing 2026-11-22, FW-B1-11):
+            // COREJ-SEND-3308 / 3309 carry the same Check as 7020 / 7021 and now report each
+            // offending record as well; Record is authored.
+            "COREJ-SEND-3308", "COREJ-SEND-3309",
+            // meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B5 (landing 2026-11-22):
+            // COREJ-SEND-7054 (SITEID submitted in DM although single-valued across the
+            // study - the 0625 shape: var_is_single_value is a whole-column verdict, the
+            // derivation reads Record from the not empty(SITEID) leaf); Dataset is authored.
+            "COREJ-SEND-7054",
             // COREJ increment unit (PLAN-corej-coverage-increment phase 1, 2026-10-26): the MDBDS
             // counterparts of the listed COREJ-ADAM-0237 / 0162 (catalog adam/MD.md: "owed the
             // same SENSITIVITY_OVERRIDES row at landing") - 0647, BASETYPE absent although a

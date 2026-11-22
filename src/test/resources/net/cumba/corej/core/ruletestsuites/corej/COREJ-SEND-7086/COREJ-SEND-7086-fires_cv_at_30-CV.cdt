@@ -1,0 +1,28 @@
+#!RuleTest
+#test COREJ-SEND-7086 expect=violation domain=CV
+#note "SENDIG 3.0: CV has no SENDIG 3.0 table and no 3.0 entry (COREJ-SEND-1616 binds 3.1 / 3.1.1), so a 3.0 CV dataset is judged here: row 1 CVDY 7 on 2020-01-17 should be 8; pin derived from the Check and the fixture before any run (lane W5R-B3 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B3 U3)"
+#library-ref standard=sendig version=3-0
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset CV class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CVSEQ type=Num
+col CVDTC type=Char
+col CVDY type=Num
+---
+S1 | CV | S1-1 | 1 | 2020-01-17 | 7
+S1 | CV | S1-1 | 2 | 2020-01-18 | 9
+---
+
+dataset DM class="SPECIAL PURPOSE"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+S1 | DM | S1-1 | 2020-01-10
+S1 | DM | S1-2 | 2020-01
+---

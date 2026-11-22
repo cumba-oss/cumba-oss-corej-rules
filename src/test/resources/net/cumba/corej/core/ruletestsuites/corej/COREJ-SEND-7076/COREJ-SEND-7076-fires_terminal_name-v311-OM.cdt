@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SEND-7076 expect=violation domain=OM
+#note "OMTEST Terminal Body Weight under OMTESTCD BW (row 1) and OMTESTCD TERMBW under another name (row 2) name a terminal body weight; row 3 the organ-to-body-weight ratio is an OM test; pin derived from the Check and the fixture before any run (lane W5R-B7 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B7)"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset OM
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col OMSEQ    type=Num
+col OMSPEC   type=Char
+col OMTESTCD type=Char
+col OMTEST   type=Char
+col OMORRES  type=Char
+col OMORRESU type=Char
+---
+ABC | OM | ABC-001-001 | 1 |  | BW | Terminal Body Weight | 225 | g
+ABC | OM | ABC-001-001 | 2 |  | TERMBW | Body Weight | 225 | g
+ABC | OM | ABC-001-001 | 3 | LIVER | OWBW | Organ to Body Weight Ratio | 4.5 | %
+---

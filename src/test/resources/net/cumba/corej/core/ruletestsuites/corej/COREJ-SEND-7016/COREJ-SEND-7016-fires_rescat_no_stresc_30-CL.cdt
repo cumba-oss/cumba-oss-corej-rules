@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SEND-7016 expect=violation domain=CL
+#note "SENDIG 3.0: row 2 CLRESCAT populated with CLSTRESC (and CLORRES) empty; row 1 has both, row 3 neither; pin derived from the Check and the fixture before any run (lane W5S-B1 2026-11-21, meta PLAN-corej-cdisc-grounded-ports W5-SEND B1 U3)"
+#library-ref standard=sendig version=3-0
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset CL class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CLSEQ type=Num
+col CLTESTCD type=Char
+col CLTEST type=Char
+col CLORRES type=Char
+col CLSTRESC type=Char
+col CLRESCAT type=Char
+---
+S1 | CL | S1-1 | 1 | CLSIGN | Clinical Sign | ALOPECIA | ALOPECIA | SKIN
+S1 | CL | S1-1 | 2 | CLSIGN | Clinical Sign |  |  | SKIN
+S1 | CL | S1-1 | 3 | CLSIGN | Clinical Sign | NORMAL | NORMAL | 
+---

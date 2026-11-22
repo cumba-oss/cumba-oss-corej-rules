@@ -1,0 +1,64 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4147"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when two or more SJ records of one subject carry the\
+  \ same planned RSTGCD (a code other than UNPLAN)."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SJ"
+Requirements:
+  Variables:
+    All:
+    - "USUBJID"
+    - "RSTGCD:C"
+Check:
+  expression: >-
+    not empty(RSTGCD) and RSTGCD != "UNPLAN" and not is_unique_set([USUBJID, RSTGCD])
+Outcome:
+  Message: "This planned repro stage (RSTGCD) occurs on more than one SJ record of\
+    \ the subject; SJ holds one record per actual repro stage per subject, and the\
+    \ subject experiences a planned stage of its path once."
+Source:
+  Class: "Special-Purpose"
+  Domain: "SJ"
+  Variable: "RSTGCD"
+  Plain_Text: "Within a subject, a planned repro stage (RSTGCD other than \"UNPLAN\"\
+    ) must occur on one SJ record only."
+  Severity: "Error"
+  Rationale: "The SJ structure line states the grain: one record per actual repro\
+    \ stage per subject. A planned stage occurs once on a path (TP: one record per\
+    \ planned stage per path), and a subject follows one path (DM RPATHCD), so a subject\
+    \ experiences a planned stage once and its RSTGCD identifies that stage; two SJ\
+    \ records of one subject with the same planned RSTGCD describe one stage twice.\
+    \ The unplanned stages are excluded: SJ assumption 5 represents every period no\
+    \ planned stage covers as an unplanned stage (SENDIG-DART 1.2 p. 14:4–5, 1.1 p.\
+    \ 10:13–14), and assumption 6 gives each of them the one code UNPLAN (1.2 p. 14:6,\
+    \ 1.1 p. 10:15), so a subject with two unplanned periods carries two lawful UNPLAN\
+    \ records. An empty RSTGCD is not judged (RSTGCD is Req; its population is COREJ-SEND-3305's\
+    \ DART leg). The order of the stages is COREJ-SEND-4009's, the uniqueness of SJSEQ\
+    \ COREJ-SEND-4032's. Roles: RSTGCD the SUBJECT and a KEY, gated; USUBJID the KEY,\
+    \ gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4147"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4147"
+        Version: "1"
+      Version: "1.0"

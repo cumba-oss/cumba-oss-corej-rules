@@ -1,0 +1,54 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-7068"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when IDVAR is empty on a RELREC record."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "RELREC"
+Check:
+  expression: >-
+    empty(IDVAR)
+Outcome:
+  Message: "IDVAR is empty on this RELREC record; records expressing a relationship\
+    \ are specified using STUDYID, RDOMAIN, USUBJID, IDVAR and IDVARVAL, and IDVAR\
+    \ identifies the keys used to merge/join records between the datasets."
+  Message_Folded: "IDVAR absent or not populated in any record of the dataset: IDVAR\
+    \ is empty on this RELREC record; records expressing a relationship are specified\
+    \ using STUDYID, RDOMAIN, USUBJID, IDVAR and IDVARVAL, and IDVAR identifies the\
+    \ keys used to merge/join records between the datasets."
+Source:
+  Class: "Relationship"
+  Domain: "RELREC"
+  Variable: "IDVAR"
+  Plain_Text: "Every RELREC record, whether it relates records or datasets, names\
+    \ in IDVAR the identifying variable (the key) of the related record(s) or dataset."
+  Severity: "Error"
+  Rationale: "Both kinds of SENDIG 3.0 RELREC record carry IDVAR: a record relationship\
+    \ is \"specified using\" IDVAR and IDVARVAL (§8.3), and a dataset relationship\
+    \ names the key of the dataset, which is IDVAR (§8.4; the §8.4.1 example populates\
+    \ IDVAR on every row and leaves only USUBJID and IDVARVAL empty). Every 3.0 RELREC\
+    \ example row carries IDVAR, so no example contradicts the rule. The 3.0 RELREC\
+    \ table gives IDVAR Core Exp (p. 230:21–23), and an Expected variable may be empty\
+    \ on some records (§4.1.3): that is the general Core definition, not a sentence\
+    \ that admits a RELREC record without IDVAR, so it does not relax §8.3 / §8.4.\
+    \ The carrier's exemption of RDOMAIN = DM is the SUPP-- rule's (COREJ-SEND-0325\
+    \ / 0326), not RELREC's, and is not kept. No 3.1 / 3.1.1 leg here: RELREC's IDVAR\
+    \ is Req there, and the presence rule COREJ-SEND-3305 reports an empty IDVAR on\
+    \ every record (it carries the register row FDA-SD1072). Roles: IDVAR the SUBJECT\
+    \ (2-1), ungated with Message folded."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7068"
+        Version: "1"
+      Version: "1.0"

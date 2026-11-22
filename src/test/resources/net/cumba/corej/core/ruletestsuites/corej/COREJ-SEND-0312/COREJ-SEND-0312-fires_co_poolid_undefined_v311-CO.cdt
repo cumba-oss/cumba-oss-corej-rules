@@ -1,0 +1,28 @@
+#!RuleTest
+#test COREJ-SEND-0312 expect=violation domain=CO
+#note "SENDIG 3.1.1: CO is reached by the widened scope; row 2's POOLID P9 is in no POOLDEF record, row 1's P1 is; pin derived from the Check and the fixture before any run (lane W5R-B6 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B6)"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset CO
+col STUDYID type=Char
+col DOMAIN type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col POOLID type=Char
+col COSEQ type=Num
+col COVAL type=Char
+---
+S1 | CO |  |  | P1 | 1 | Pool comment
+S1 | CO |  |  | P9 | 2 | Pool comment
+---
+
+dataset POOLDEF
+col STUDYID type=Char
+col POOLID type=Char
+col USUBJID type=Char
+---
+S1 | P1 | S1-01
+S1 | P1 | S1-02
+---

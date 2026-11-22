@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SEND-7010 expect=violation domain=LB
+#note "SENDIG 3.1: sponsor-added LBEVLINT 2 WEEKS (row 2) is no ISO 8601 duration; row 1 -P2W (a negative evaluation interval is valid); LBELTM is the LB entry COREJ-SEND-2156's and is not judged here (row 2 LBELTM 1H); pin derived from the Check and the fixture before any run (lane L-SEND2 2026-11-21, meta PLAN-corej-cdisc-grounded-ports W2-F part 2 U3)"
+#library-ref standard=sendig version=3-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset LB class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col LBSEQ type=Num
+col LBTESTCD type=Char
+col LBEVLINT type=Char
+col LBELTM type=Char
+---
+S1 | LB | S1-1 | 1 | ALT | -P2W | PT1H
+S1 | LB | S1-1 | 2 | ALT | 2 WEEKS | 1H
+---

@@ -1,0 +1,76 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-7076"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when an OM record carries the test code TERMBW in OMTESTCD\
+  \ or the test name Terminal Body Weight (in any case) in OMTEST."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "OM"
+Requirements:
+  Variables:
+    Any:
+    - "OMTESTCD:C"
+    - "OMTEST"
+Check:
+  expression: >-
+    OMTESTCD == "TERMBW" or upper(OMTEST) == "TERMINAL BODY WEIGHT"
+Outcome:
+  Message: "OMTESTCD is TERMBW or OMTEST is Terminal Body Weight; a terminal body\
+    \ weight is recorded in the BW domain, not in OM."
+Source:
+  Class: "Findings"
+  Domain: "OM"
+  Variable: "OMTESTCD, OMTEST"
+  Plain_Text: "A terminal body weight must not be submitted as an OM record (it is\
+    \ recorded in BW)."
+  Severity: "Error"
+  Rationale: "A placement rule, stated in the OM assumptions themselves: the terminal\
+    \ body weight is recorded in BW, and BW is defined as holding the weights at the\
+    \ end of the study (terminal body weights). An OM record that is a terminal body\
+    \ weight is misplaced — the form COREJ-SEND-0918 takes for BW assumption 2 (gains\
+    \ belong in BG, so no gain in BW; ERROR). An OM record names itself a terminal\
+    \ body weight by OMTESTCD TERMBW (the BW test code of the 3.0 sentence) or by\
+    \ OMTEST Terminal Body Weight (any case); a terminal body weight under another\
+    \ OM test name is not seen (under-reporting). OMTESTCD / OMTEST are extensible\
+    \ in every SEND CT package of our store, so COREJ-SEND-3333 never reports OMTESTCD\
+    \ TERMBW. The ratios to body weight (OWBW and the like) are OM tests that read\
+    \ the terminal body weight; they are not one. The carrier's other half (a terminal\
+    \ body weight is included in BW) is not judged: whether a terminal weighing exists\
+    \ is study design. Example walk: OM Example 1 at 3.0 (21 rows) and OM Examples\
+    \ 1–2 at 3.1 / 3.1.1 (WEIGHT, OWBW, OWBR, OWHT): silent. Roles: OMTESTCD and OMTEST\
+    \ TRIGGERs, each read by a positive leaf in one branch of a top-level disjunction,\
+    \ so they form one Variables.Any group (R-4.29): the rule runs where either column\
+    \ is present, and a record is judged on the column it carries (an absent column\
+    \ reads empty and its branch is false)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7076"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7076"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7076"
+        Version: "1"
+      Version: "1.0"

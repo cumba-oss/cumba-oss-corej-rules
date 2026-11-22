@@ -1,0 +1,29 @@
+#!RuleTest
+#test COREJ-SEND-0611 expect=violation domain=DM
+#note "SENDIG 3.1 (FDA-SD1206 arm): A1's RFXENDTC 2008-04-10 equals the latest EXENDTC, but its second EX record starts 2008-04-12 (EXENDTC not collected): an exposure after the absolute last one, reported on row 1; A2 conforms (silent). Silent before the B5 widening; pin derived from the Check and the fixture before any run (lane W5R-B5 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B5 U3)"
+#library-ref standard=sendig version=3-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset DM
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RFXENDTC type=Char
+---
+ABC | DM | A1 | 2008-04-10
+ABC | DM | A2 | 2008-04-10
+---
+
+dataset EX
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col EXSEQ type=Num
+col EXSTDTC type=Char
+col EXENDTC type=Char
+---
+ABC | EX | A1 | 1 | 2008-04-01 | 2008-04-10
+ABC | EX | A1 | 2 | 2008-04-12 | 
+ABC | EX | A2 | 1 | 2008-04-01 | 2008-04-10
+---

@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SEND-7012 expect=violation domain=MI
+#note "SENDIG 3.1.1 (ERROR rung): row 2 MISTRESC NECROSIS, MILD carries MISEV MILD; row 1 MISTRESC NECROSIS with MISEV MILD is correct (the carrier FDA-SE2244 fires there: MISTRESC = MIORRES); real bound CT sendct-2025-09-26 (NONNEO and NEOPLASM present; of these --STRESC values only NECROSIS is a term, NONNEO, on a row not reported) - fix pass FIX-W2-F2; pin derived from the Check and the fixture before any run (lane L-SEND2 2026-11-21, meta PLAN-corej-cdisc-grounded-ports W2-F part 2 U3)"
+#library-ref standard=sendig version=3-1-1 ct=sendct-2025-09-26
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset MI class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col MISEQ type=Num
+col MITESTCD type=Char
+col MIORRES type=Char
+col MISTRESC type=Char
+col MISEV type=Char
+---
+S1 | MI | S1-1 | 1 | MIEXAM | NECROSIS | NECROSIS | MILD
+S1 | MI | S1-1 | 2 | MIEXAM | NECROSIS, MILD | NECROSIS, MILD | MILD
+---

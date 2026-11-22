@@ -1,0 +1,39 @@
+#!RuleTest
+#test COREJ-SEND-7034 expect=violation domain=DD
+#note "SENDIG 3.1.1: S1-01 DDDTC 2020-04-10 against DSSTDTC 2020-04-12 fires (row 1); S1-02 DDDTC 2020-04-11T10:00 against a date-only DSSTDTC 2020-04-11 is silent (dates compared); S1-03 DDDTC 2020-04 is partial (silent); pin derived from the Check and the fixture before any run (lane W5S-B2 2026-11-21, meta PLAN-corej-cdisc-grounded-ports W5-SEND B2 U3)"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset DD
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col DDSEQ type=Num
+col DDTESTCD type=Char
+col DDTEST type=Char
+col DDORRES type=Char
+col DDSTRESC type=Char
+col DDDTC type=Char
+col DDDY type=Num
+---
+S1 | DD | S1-01 | 1 | PRCDTH | Primary Cause of Death | NEOPLASIA | NEOPLASIA | 2020-04-10 | 40
+S1 | DD | S1-02 | 1 | PRCDTH | Primary Cause of Death | NEOPLASIA | NEOPLASIA | 2020-04-11T10:00 | 41
+S1 | DD | S1-03 | 1 | PRCDTH | Primary Cause of Death | NEOPLASIA | NEOPLASIA | 2020-04 | 
+---
+
+dataset DS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col DSSEQ type=Num
+col DSTERM type=Char
+col DSDECOD type=Char
+col DSUSCHFL type=Char
+col DSSTDTC type=Char
+col DSSTDY type=Num
+---
+S1 | DS | S1-01 | 1 | Found dead | FOUND DEAD | Y | 2020-04-12 | 42
+S1 | DS | S1-02 | 1 | Found dead | FOUND DEAD | Y | 2020-04-11 | 41
+S1 | DS | S1-03 | 1 | Found dead | FOUND DEAD | Y | 2020-04-15 | 45
+---

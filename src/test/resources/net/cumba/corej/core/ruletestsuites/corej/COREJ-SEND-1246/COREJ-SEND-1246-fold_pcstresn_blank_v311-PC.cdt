@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SEND-1246 expect=violation domain=PC
+#note "SENDIG 3.1.1: PCSTRESN present but blank on every record: rows 1 and 3 (PCSTRESC <0.6 and <0.2) meet the text arm, row 2 is BLQ: one Message folded finding anchored at row 1 (per row it would be 2); pin derived from the Check and the fixture before any run (fold lane W5R-B8F 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B8 fold)"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset PC
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col PCSEQ type=Num
+col PCORRES type=Char
+col PCORRESU type=Char
+col PCSTRESC type=Char
+col PCSTRESN type=Num
+col PCSTRESU type=Char
+col PCLLOQ type=Num
+---
+S1 | PC | S1-01 | 1 | <0.6 | ug/mL | <0.6 |  | ug/mL | 0.6
+S1 | PC | S1-01 | 2 | <0.6 | ug/mL | BLQ |  | ug/mL | 0.6
+S1 | PC | S1-01 | 3 | <0.2 | ug/mL | <0.2 |  | ug/mL | 0.6
+---

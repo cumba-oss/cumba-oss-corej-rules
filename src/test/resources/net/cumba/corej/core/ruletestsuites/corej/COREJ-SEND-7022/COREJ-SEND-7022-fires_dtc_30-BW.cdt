@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SEND-7022 expect=violation domain=BW
+#note "SENDIG 3.0: row 2 BWDTC 2003-12-15T10:00/2003-12-15 (minute against day); row 1 both sides to the minute, row 3 a plain date, row 4 a start plus a duration (no interval of uncertainty); pin derived from the Check and the fixture before any run (lane W5S-B1 2026-11-21, meta PLAN-corej-cdisc-grounded-ports W5-SEND B1 U3)"
+#library-ref standard=sendig version=3-0
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset BW class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col BWSEQ type=Num
+col BWTESTCD type=Char
+col BWORRES type=Char
+col BWDTC type=Char
+---
+S1 | BW | S1-1 | 1 | BW | 250 | 2003-12-15T10:00/2003-12-15T10:30
+S1 | BW | S1-1 | 2 | BW | 251 | 2003-12-15T10:00/2003-12-15
+S1 | BW | S1-1 | 3 | BW | 252 | 2003-12-16
+S1 | BW | S1-1 | 4 | BW | 253 | 2003-12-17T10:00/PT2H
+---

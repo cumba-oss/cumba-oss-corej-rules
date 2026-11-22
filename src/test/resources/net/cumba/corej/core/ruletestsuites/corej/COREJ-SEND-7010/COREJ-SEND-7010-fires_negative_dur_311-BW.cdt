@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SEND-7010 expect=violation domain=BW
+#note "SENDIG 3.1.1: sponsor-added BWDUR -P1D (row 2) - a negative duration is not valid for --DUR; row 1 P1D; pin derived from the Check and the fixture before any run (lane L-SEND2 2026-11-21, meta PLAN-corej-cdisc-grounded-ports W2-F part 2 U3)"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset BW class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col BWSEQ type=Num
+col BWTESTCD type=Char
+col BWDUR type=Char
+---
+S1 | BW | S1-1 | 1 | BW | P1D
+S1 | BW | S1-1 | 2 | BW | -P1D
+---

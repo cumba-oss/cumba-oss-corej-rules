@@ -1,0 +1,76 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-7056"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when EXVAMTU is populated on an EX record on which EXVAMT\
+  \ is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "EX"
+Requirements:
+  Variables:
+    All:
+    - "EXVAMTU"
+Check:
+  expression: >-
+    not empty(EXVAMTU) and empty(EXVAMT)
+Outcome:
+  Message: "EXVAMTU is populated but EXVAMT is empty; EXVAMTU holds the units for\
+    \ EXVAMT and, as a variable qualifier, is only meaningful in the context of the\
+    \ variable it qualifies."
+  Message_Folded: "EXVAMT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: EXVAMTU is populated but\
+    \ EXVAMT is empty; EXVAMTU holds the units for EXVAMT and, as a variable qualifier,\
+    \ is only meaningful in the context of the variable it qualifies."
+Source:
+  Class: "Interventions"
+  Domain: "EX"
+  Variable: "EXVAMTU, EXVAMT"
+  Plain_Text: "EXVAMTU must not be populated on a record whose EXVAMT is empty."
+  Severity: "Error"
+  Rationale: "Every EX table gives EXVAMTU the Role Variable Qualifier and the cell\
+    \ Units for EXVAMT, and §2.4 makes a variable qualifier meaningful only in the\
+    \ context of the variable it qualifies: a unit beside an empty amount qualifies\
+    \ nothing. The carrier's set (empty(--TRTV) and not empty(--VAMTU)) splits in\
+    \ two: with EXVAMT populated it is COREJ-SEND-7031's (EXVAMT ⇒ EXTRTV); with EXVAMT\
+    \ empty it is this entry's, re-shaped (P) to the condition the cells state — EXTRTV\
+    \ is not its consequent. The converse of COREJ-SEND-0713 (EXVAMT ⇒ EXVAMTU), in\
+    \ COREJ-SEND-3018's shape (--DOSU only with --DOSE), except that EXVAMT is read\
+    \ ungated: EXVAMT is Perm, so its absence beside a populated EXVAMTU is this rule's\
+    \ finding, reported once per dataset through Message folded (D1), where 3018's\
+    \ --DOSE is Exp and its absence is COREJ-SEND-3306's. Every IG EX row that prints\
+    \ EXVAMTU prints EXVAMT beside it (3.0 pp. 55–58, 3.1 pp. 56–61, 3.1.1 pp. 60–\
+    64). A pooled EX record is judged like a subject record. Roles: EXVAMTU the TRIGGER\
+    \ (gated); EXVAMT the SUBJECT (2-1: read ungated, Message folded), as COREJ-SEND-0713's\
+    \ EXVAMTU and 7031's EXTRTV."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7056"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7056"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7056"
+        Version: "1"
+      Version: "1.0"

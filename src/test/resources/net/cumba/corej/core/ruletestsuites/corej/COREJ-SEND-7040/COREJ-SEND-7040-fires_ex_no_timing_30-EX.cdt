@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SEND-7040 expect=violation domain=EX
+#note "SENDIG 3.0: row 2 EXTPT PM DOSE with EXSTDTC and EXSTDY empty and no other timing column; pin derived from the Check and the fixture before any run (lane W5R-B3 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B3 U3)"
+#library-ref standard=sendig version=3-0
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset EX class=INTERVENTIONS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col EXSEQ type=Num
+col EXTRT type=Char
+col EXTPT type=Char
+col EXSTDTC type=Char
+col EXSTDY type=Num
+---
+S1 | EX | S1-1 | 1 | DRUG A | AM DOSE | 2006-08-01T08:00 | 1
+S1 | EX | S1-1 | 2 | DRUG A | PM DOSE |  | 
+---

@@ -5,8 +5,8 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise a warning when a slash-delimited --SPEC value is not itself a\
-  \ term and every tissue in it is a term of the codelist only when letter case is\
-  \ ignored, at least one tissue differing in case."
+  \ term and a tissue in it is not a submission value of the codelist (a term in another\
+  \ letter case, or no term at all)."
 Severity: "Warning"
 Executability: "Partially Executable - Possible Underreporting"
 Scope:
@@ -19,32 +19,48 @@ Requirements:
     - "--SPEC"
 Bindings:
 - name: "$coded_values"
-  expression: "var_codelist_coded_values(\"LIBRARY\")"
+  expression: "var_codelist_coded_values(\"--SPEC\", \"LIBRARY\")"
 Check:
   expression: >-
     not empty(--SPEC) and contains(--SPEC, "/") and not empty($coded_values) and --SPEC not in
-    $coded_values and not contains_all($coded_values, split_by(--SPEC, "/")) and
-    contains_all(upper($coded_values), upper(split_by(--SPEC, "/")))
+    $coded_values and not contains_all($coded_values, split_by(--SPEC, "/"))
 Outcome:
   Message: "A tissue of this combined --SPEC value is a controlled term written in\
     \ a different case; each contributing tissue should be included in its controlled\
     \ terminology submission value format."
   Output_Variables:
-  - "library_variable_codelist"
   - "!$coded_values"
 Source:
   Class: "FINDINGS"
   Domain: "ALL"
   Variable: "--SPEC"
-  Plain_Text: "In a --SPEC value that combines tissues with \"/\", a tissue that is\
-    \ a term of the SPEC codelist apart from letter case is written as that term."
+  Plain_Text: "In a --SPEC value that combines tissues with \"/\" and is not itself\
+    \ a term of the SPEC codelist, each tissue is a term of the codelist, written\
+    \ as its submission value."
   Severity: "Warning"
-  Rationale: "Lesson 5: 3.0 states it for --SPEC only. The SPEC codelist is extensible\
-    \ (3.0 says so in the same section), so a tissue that is no term is not judged;\
-    \ same narrowing as COREJ-SEND-3337. Bound CT only (owner 2026-10-12): the codelist\
-    \ and its terms are read from the Library product and the CT package the run binds;\
-    \ a run that binds no CT package gets no coded values, and the not empty(...)\
-    \ guard leaves the rule inert (no finding, never a self-selected package)."
+  Rationale: "Lesson 5: 3.0 states it for --SPEC only. The sentence is unhedged: each\
+    \ contributing tissue is written in its controlled terminology submission value\
+    \ format. The section's extensibility sentence is about the combinations, not\
+    \ about a contributing tissue (\"the intent is that tissue combinations used for\
+    \ submissions will be submitted and that common cases will be added to the (SPEC)\
+    \ codelist\", p. 26:15–17), so a combination that is itself a term is not judged,\
+    \ and a tissue that is no term of the codelist at all is reported beside one written\
+    \ in another case (the SENDIG 3.0 arm of CDISC-SEND-0056, released by the owner\
+    \ 2026-11-22). Until 2026-11-22 the Check reported only a tissue that is a term\
+    \ apart from letter case: the no-term tissue was the unjudged arm (W5-SEND Y3\
+    \ FW-Y3-2). The codelist is read for --SPEC by name (var_codelist_coded_values(\"\
+    --SPEC\", \"LIBRARY\"), the COREJ-SDTM-0713 / 1524 form), so the rule judges the\
+    \ record once: the level-less read iterates every variable of the dataset (the\
+    \ variable cursor), and once the case-only clause was gone it judged --SPEC against\
+    \ every other codelist-bound variable's codelist (DIR, LAT …) and reported one\
+    \ finding per such variable (B4 landing L1 run 1, 2026-11-22: 3 / 4 / 2 findings\
+    \ on 2 / 3 / 2 rows). 3.1 and 3.1.1 hedge the same paragraph (\"should abide by\
+    \ controlled terminology where possible\", 3.1.1 p. 27:11–12), so their only decidable\
+    \ failure — a part that is a term apart from case — is COREJ-SEND-3337's. Bound\
+    \ CT only (owner 2026-10-12): the codelist and its terms are read from the Library\
+    \ product and the CT package the run binds; a run that binds no CT package gets\
+    \ no coded values, and the not empty(...) guard leaves the rule inert (no finding,\
+    \ never a self-selected package)."
 Standards:
 - Organization: "COREJ"
   Standards:

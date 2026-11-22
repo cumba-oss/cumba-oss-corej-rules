@@ -1,0 +1,56 @@
+#!RuleTest
+#test COREJ-SEND-7082 expect=noViolation domain=PP
+#note "SENDIG 3.1.1 PP assumption 4: all subjects of pool P1 share the reference date, and the pooled PP record carries that date alone (2015-05-10); its members' related PC records carry 2015-05-10T08:00 and 2015-05-10T09:30: silent; pin derived from the Check and the fixture before any run (fold lane W5R-B8F 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B8 fold)"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 0
+dataset PP
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col POOLID type=Char
+col PPSEQ type=Num
+col PPTESTCD type=Char
+col PPCAT type=Char
+col PPRFTDTC type=Char
+---
+S1 | PP |  | P1 | 1 | CMAX | LMN-123 | 2015-05-10
+---
+
+dataset PC
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col POOLID type=Char
+col PCSEQ type=Num
+col PCTESTCD type=Char
+col PCTEST type=Char
+col PCRFTDTC type=Char
+---
+S1 | PC | S1-01 |  | 1 | LMN123 | LMN-123 | 2015-05-10T08:00
+S1 | PC | S1-02 |  | 1 | LMN123 | LMN-123 | 2015-05-10T09:30
+---
+
+dataset RELREC
+col STUDYID type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col POOLID type=Char
+col IDVAR type=Char
+col IDVARVAL type=Char
+col RELTYPE type=Char
+col RELID type=Char
+---
+S1 | PP |  | P1 | PPSEQ | 1 |  | R1
+S1 | PC | S1-01 |  | PCSEQ | 1 |  | R1
+S1 | PC | S1-02 |  | PCSEQ | 1 |  | R1
+---
+
+dataset POOLDEF
+col STUDYID type=Char
+col POOLID type=Char
+col USUBJID type=Char
+---
+S1 | P1 | S1-01
+S1 | P1 | S1-02
+---

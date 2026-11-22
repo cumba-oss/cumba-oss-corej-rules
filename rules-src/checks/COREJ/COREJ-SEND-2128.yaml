@@ -4,8 +4,10 @@ Core:
   Id: "COREJ-SEND-2128"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when LBDTC is populated and more than one LB record of\
-  \ a subject or pool has the same test, specimen, observation time and derived flag."
+Description: "Raise an error when more than one LB record of a subject or pool has\
+  \ the same test, specimen, observation time and derived flag, the observation time\
+  \ of a record with LBDTC empty including its study day, nominal study day and planned\
+  \ study day."
 Executability: "Partially Executable - Possible Underreporting"
 Scope:
   Domains:
@@ -16,30 +18,45 @@ Requirements:
     All:
     - "LBTESTCD"
     - "LBSPEC"
-    - "LBDTC"
 Check:
   expression: >-
     not empty(LBDTC) and not is_unique_set([USUBJID, POOLID, LBTESTCD, LBSPEC, LBANTREG, LBLOC,
-    LBLAT, LBDIR, LBPORTOT, LBMETHOD, LBDTC, LBENDTC, LBTPTNUM, LBELTM, LBDRVFL])
+    LBLAT, LBDIR, LBPORTOT, LBMETHOD, LBDTC, LBENDTC, LBTPTNUM, LBELTM, LBDRVFL]) or empty(LBDTC)
+    and not is_unique_set([USUBJID, POOLID, LBTESTCD, LBSPEC, LBANTREG, LBLOC, LBLAT, LBDIR,
+    LBPORTOT, LBMETHOD, LBDTC, LBENDTC, LBTPTNUM, LBELTM, LBDRVFL, LBDY, LBNOMDY, VISITDY])
 Outcome:
   Message: "More than one LB record for this subject or pool has the same LBTESTCD,\
     \ specimen and observation time; LB holds one record per test per specimen per\
     \ observation time per subject or pool."
+  Keep_Row_Findings:
+  - "LBDTC"
 Source:
   Class: "Findings"
   Domain: "LB"
   Variable: "LBTESTCD, LBSPEC, LBDTC"
-  Plain_Text: "Among dated LB records, (USUBJID, POOLID, LBTESTCD, the specimen, the\
-    \ observation time, LBDRVFL) must not repeat; the specimen is LBSPEC with LBANTREG,\
-    \ LBLOC, LBLAT, LBDIR, LBPORTOT and LBMETHOD, the time LBDTC with LBENDTC, LBTPTNUM\
-    \ and LBELTM."
+  Plain_Text: "(USUBJID, POOLID, LBTESTCD, the specimen, the observation time, LBDRVFL)\
+    \ must not repeat; the specimen is LBSPEC with LBANTREG, LBLOC, LBLAT, LBDIR,\
+    \ LBPORTOT and LBMETHOD, the time LBDTC with LBENDTC, LBTPTNUM and LBELTM — and,\
+    \ on a record without LBDTC, also LBDY, LBNOMDY and VISITDY."
   Severity: "Error"
   Rationale: "The structure line is the key. Subject or pool is USUBJID / POOLID (both\
     \ in the key). The specimen and time qualifiers sit in the key so that no record\
     \ the IG describes as distinct collides (sound, under-reporting). IG Example 1\
     \ rows 2 and 4 share test, specimen and LBDTC: row 4 is the derived average (LBDRVFL\
-    \ Y), so LBDRVFL is in the key. Undated (legacy, LBNOMDY-only) records are not\
-    \ judged."
+    \ Y), so LBDRVFL is in the key and the pair stays silent. Assumption 4a makes\
+    \ the time of collection identify the record and names its carriers — LBDTC, LBDY\
+    \ or, where neither is collected, LBNOMDY (VISITDY at 3.0) — so a record without\
+    \ LBDTC is keyed on the timing variables it does carry: two such records that\
+    \ agree on the key and on LBDY, LBNOMDY and VISITDY are not told apart by their\
+    \ time (an absent timing column is one constant value for every record, so it\
+    \ separates none). The undated key includes the empty LBDTC, so an undated record\
+    \ never collides with a dated one; VISITDY and LBNOMDY are both in it at every\
+    \ version (each is absent where the version's table lacks it, and a populated\
+    \ one only separates records further). No IG example has an undated LB record.\
+    \ Roles: LBTESTCD, LBSPEC KEY columns, gated; LBDTC a TRIGGER whose absent reading\
+    \ is intended (a study that did not collect LBDTC is the undated case 4a describes),\
+    \ ungated and in Keep row findings; the other key columns read inside the key\
+    \ only."
 Standards:
 - Organization: "COREJ"
   Standards:

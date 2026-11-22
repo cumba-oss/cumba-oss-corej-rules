@@ -1,0 +1,34 @@
+#!RuleTest
+#test COREJ-SEND-7084 expect=violation domain=PP
+#note "SENDIG 3.1.1: PPRFTDTC blank on every record (the 6.3.13.3 shape): rows 1-2 (CMAX) and rows 3-4 (TMAX) of pool P1 repeat a parameter of one profile, row 5 another PPNOMDY: one Message folded finding anchored at row 1 (per row it would be 4); pin derived from the Check and the fixture before any run (fold lane W5R-B8F 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B8 fold)"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset PP
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col POOLID type=Char
+col PPSEQ type=Num
+col PPTESTCD type=Char
+col PPCAT type=Char
+col PPSPEC type=Char
+col PPNOMDY type=Num
+col PPTPTREF type=Char
+col PPRFTDTC type=Char
+---
+S1 | PP |  | P1 | 1 | CMAX | LMN-123 | PLASMA | 42 | Day 42 Dose | 
+S1 | PP |  | P1 | 2 | CMAX | LMN-123 | PLASMA | 42 | Day 42 Dose | 
+S1 | PP |  | P1 | 3 | TMAX | LMN-123 | PLASMA | 42 | Day 42 Dose | 
+S1 | PP |  | P1 | 4 | TMAX | LMN-123 | PLASMA | 42 | Day 42 Dose | 
+S1 | PP |  | P1 | 5 | CMAX | LMN-123 | PLASMA | 14 | Day 14 Dose | 
+---
+
+dataset POOLDEF
+col STUDYID type=Char
+col POOLID type=Char
+col USUBJID type=Char
+---
+S1 | P1 | S1-01
+---

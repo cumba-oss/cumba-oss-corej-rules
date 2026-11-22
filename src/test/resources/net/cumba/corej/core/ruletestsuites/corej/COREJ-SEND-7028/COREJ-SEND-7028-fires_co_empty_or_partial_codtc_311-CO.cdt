@@ -1,0 +1,31 @@
+#!RuleTest
+#test COREJ-SEND-7028 expect=violation domain=CO
+#note "SENDIG 3.1.1: CO is no Findings dataset, so the 4.4 permission does not reach it: row 2 CODY 5 with CODTC empty, row 3 CODY 6 with CODTC 2020-01; row 1 complete; pin derived from the Check and the fixture before any run (lane W5S-B1 2026-11-21, meta PLAN-corej-cdisc-grounded-ports W5-SEND B1 U3)"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=3
+dataset DM class="SPECIAL PURPOSE"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+S1 | DM | S1-1 | 2020-01-10
+---
+
+dataset CO class="SPECIAL PURPOSE"
+col STUDYID type=Char
+col DOMAIN type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col COSEQ type=Num
+col COVAL type=Char
+col CODTC type=Char
+col CODY type=Num
+---
+S1 | CO |  | S1-1 | 1 | Animal calm | 2020-01-14 | 5
+S1 | CO |  | S1-1 | 2 | Animal calm |  | 5
+S1 | CO |  | S1-1 | 3 | Animal calm | 2020-01 | 6
+---

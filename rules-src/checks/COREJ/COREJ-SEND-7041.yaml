@@ -1,0 +1,80 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-7041"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when VISITDY is populated with a value that is not an\
+  \ integer, in a dataset without its own VISITDY entry."
+Severity: "Warning"
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Exclude:
+    - "BW"
+    - "CL"
+    - "DS"
+    - "EG"
+    - "PC"
+    - "PP"
+    - "VS"
+Requirements:
+  Variables:
+    All:
+    - "VISITDY"
+Check:
+  expression: >-
+    not empty(VISITDY) and not is_integer(VISITDY)
+Outcome:
+  Message: "VISITDY is not an integer; VISITDY is the planned study day and should\
+    \ be an integer."
+Source:
+  Domain: "ALL except BW, CL, DS, EG, PC, PP, VS"
+  Variable: "VISITDY"
+  Plain_Text: "VISITDY, when populated, should be a whole number."
+  Severity: "Warning"
+  Rationale: "The general VISITDY-integer entry beside the per-domain ones (SW30 O-2,\
+    \ owner release 2026-11-22). LB and PM carry VISITDY in every version's table\
+    \ and had no entry at any version; at 3.1 / 3.1.1 their own cells state Should\
+    \ be an integer. Any other dataset that carries VISITDY, sponsor-defined included,\
+    \ has the SDTM model row the SENDIG version implements (v1.2 for 3.0, v1.5 for\
+    \ 3.1 and 3.1.1; SENDIG 3.0 §1.1, p. 8:13–14; model documents are an authority,\
+    \ owner 2026-11-02), which says the same. At 3.0 the LB and PM cells read \"This\
+    \ is the planned study day of collection.\" (p. 92:17, p. 117:29): they do not\
+    \ repeat the sentence and do not contradict it, so the 3.0 leg is the model's,\
+    \ as the revived 3.0 legs of the per-domain entries are (SW30). BW, CL, DS, EG,\
+    \ PC, PP and VS carry their own entry, and each binds 3.0, 3.1 and 3.1.1 (BW,\
+    \ CL, EG, PC, PP and VS since the B7 / B8 revivals of their 3.0 legs), so the\
+    \ exclusion is version-true (TH-D5). What remains: LB, PM, and any other dataset\
+    \ with VISITDY. VISITDY is phased out and not recommended at 3.1 / 3.1.1 (COREJ-SEND-3607,\
+    \ Kind PERMISSION); that releases its use, not the value of a VISITDY that is\
+    \ submitted. 3605 (study days are integers) reaches --DY / --STDY / --ENDY only,\
+    \ so nothing is reported twice. Roles: VISITDY the SUBJECT, gated (as the per-domain\
+    \ entries)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7041"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7041"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7041"
+        Version: "1"
+      Version: "1.0"

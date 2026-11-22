@@ -1,0 +1,36 @@
+#!RuleTest
+#test COREJ-SEND-7083 expect=violation domain=PC
+#note "SENDIG 3.1.1: rows 1-2 undated records of pool P1 with one nominal time point (fire); row 3 pool P2, row 4 a dated record of pool P2 (silent; PCDTC is populated on one record, so the findings stay per row); pin derived from the Check and the fixture before any run (lane W5R-B8 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B8 U3; row 4 added by fold lane W5R-B8F, Message folded)"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset PC
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col POOLID type=Char
+col PCSEQ type=Num
+col PCTESTCD type=Char
+col PCSPEC type=Char
+col PCUSCHFL type=Char
+col PCDTC type=Char
+col PCNOMDY type=Num
+col PCTPTREF type=Char
+col PCELTM type=Char
+---
+S1 | PC |  | P1 | 1 | XYZ123 | PLASMA |  |  | 42 | Day 42 Dose | PT2H
+S1 | PC |  | P1 | 2 | XYZ123 | PLASMA |  |  | 42 | Day 42 Dose | PT2H
+S1 | PC |  | P2 | 3 | XYZ123 | PLASMA |  |  | 42 | Day 42 Dose | PT2H
+S1 | PC |  | P2 | 4 | XYZ123 | PLASMA |  | 2015-05-10T10:00 | 42 | Day 42 Dose | PT4H
+---
+
+dataset POOLDEF
+col STUDYID type=Char
+col POOLID type=Char
+col USUBJID type=Char
+---
+S1 | P1 | S1-01
+S1 | P2 | S1-02
+---

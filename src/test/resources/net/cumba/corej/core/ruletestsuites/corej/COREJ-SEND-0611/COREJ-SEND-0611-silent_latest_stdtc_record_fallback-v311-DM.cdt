@@ -1,0 +1,25 @@
+#!RuleTest
+#test COREJ-SEND-0611 expect=noViolation domain=DM
+#note "W4-1S (FW-Y5-3): RFXENDTC equals the latest EXSTDTC and no collected EXENDTC is later (the record-level fallback reading): accepted"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 0
+dataset DM
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col RFXENDTC type=Char
+---
+ABC | DM | A1 | 2008-04-10
+---
+dataset EX
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col EXSEQ   type=Num
+col EXSTDTC type=Char
+col EXENDTC type=Char
+---
+ABC | EX | A1 | 1 | 2008-04-01 | 2008-04-05
+ABC | EX | A1 | 2 | 2008-04-10 | 
+---

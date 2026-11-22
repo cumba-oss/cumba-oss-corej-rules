@@ -1,0 +1,26 @@
+#!RuleTest
+#test COREJ-SEND-7005 expect=violation domain=BW
+#note "SENDIG 3.0: BW row 2 carries STUDYID S2, which DM does not carry (DM: S1 only); row 1 S1, row 3 STUDYID empty (not judged); pin derived from the Check and the fixture before any run (lane L-SEND2 2026-11-21, meta PLAN-corej-cdisc-grounded-ports W2-F part 2 U3)"
+#library-ref standard=sendig version=3-0
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset BW class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col BWSEQ type=Num
+col BWTESTCD type=Char
+col BWORRES type=Char
+---
+S1 | BW | S1-1 | 1 | BW | 250
+S2 | BW | S1-1 | 2 | BW | 255
+ | BW | S1-1 | 3 | BW | 260
+---
+dataset DM
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+---
+S1 | DM | S1-1
+---

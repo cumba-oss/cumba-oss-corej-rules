@@ -1,0 +1,30 @@
+#!RuleTest
+#test COREJ-SEND-7028 expect=violation domain=CO
+#note "SENDIG 3.1: S1-2 has RFSTDTC 2020-01; its CO record carries a complete CODTC and CODY (row 2); pin derived from the Check and the fixture before any run (lane W5S-B1 2026-11-21, meta PLAN-corej-cdisc-grounded-ports W5-SEND B1 U3)"
+#library-ref standard=sendig version=3-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset DM class="SPECIAL PURPOSE"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+S1 | DM | S1-1 | 2020-01-10
+S1 | DM | S1-2 | 2020-01
+---
+
+dataset CO class="SPECIAL PURPOSE"
+col STUDYID type=Char
+col DOMAIN type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col COSEQ type=Num
+col COVAL type=Char
+col CODTC type=Char
+col CODY type=Num
+---
+S1 | CO |  | S1-1 | 1 | Animal calm | 2020-01-14 | 5
+S1 | CO |  | S1-2 | 2 | Animal calm | 2020-01-14 | 5
+---

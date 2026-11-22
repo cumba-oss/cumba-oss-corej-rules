@@ -1,0 +1,35 @@
+#!RuleTest
+#test COREJ-SEND-7048 expect=violation domain=PC
+#note "SENDIG 3.0: PC: PCSEQ 1 has PCSTRESN 7.3 and a PCCALCN record (row 1); PCSEQ 2 (BLQ, PCSTRESN empty) carries PCCALCN as intended; pin derived from the Check and the fixture before any run (lane W5R-B4 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B4 U3)"
+#library-ref standard=sendig version=3-0
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset PC class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col PCSEQ type=Num
+col PCTESTCD type=Char
+col PCTEST type=Char
+col PCORRES type=Char
+col PCSTRESC type=Char
+col PCSTRESN type=Num
+---
+S1 | PC | S1-1 | 1 | DRUGX | Drug X | 7.3 | 7.3 | 7.3
+S1 | PC | S1-1 | 2 | DRUGX | Drug X | <0.5 | BLQ | 
+---
+
+dataset SUPPPC
+col STUDYID type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col IDVAR type=Char
+col IDVARVAL type=Char
+col QNAM type=Char
+col QLABEL type=Char
+col QVAL type=Char
+---
+S1 | PC | S1-1 | PCSEQ | 1 | PCCALCN | Numeric Interpretation for Calculations | 7.3
+S1 | PC | S1-1 | PCSEQ | 2 | PCCALCN | Numeric Interpretation for Calculations | 0
+---

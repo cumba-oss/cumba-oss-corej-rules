@@ -1,0 +1,63 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7000"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when DVTERM is populated and the Define-XML declares\
+  \ its origin Derived, at the variable level or at the value level matched for the\
+  \ record (one finding per record)."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "DV"
+Check:
+  expression: >-
+    upper(varname()) == "DVTERM" and not empty(value()) and (upper(var_origin_type("DEFINE")) ==
+    "DERIVED" or upper(vlm_origin_type(varname())) == "DERIVED")
+Outcome:
+  Message: "DVTERM is declared Derived in the Define-XML; the DV domain is an Events\
+    \ model for collected protocol deviations, not for derived ones, so a derived\
+    \ deviation does not belong in DV."
+Source:
+  Class: "Events"
+  Domain: "DV"
+  Variable: "DVTERM"
+  Plain_Text: "A populated DVTERM must not be declared Derived in the Define-XML,\
+    \ at the variable level or at the value level that applies to the record: the\
+    \ DV domain holds collected protocol deviations, not derived ones."
+  Severity: "Error"
+  Rationale: "DV assumption 1 keeps derived protocol deviations out of DV. The one\
+    \ place a submission states that a deviation was derived is the Define-XML origin\
+    \ of its topic variable, at the variable level or, through a value list, for the\
+    \ records a where clause selects; this rule reads both. Origins other than Derived\
+    \ are not judged. Per record and variable (the Check dispatches on DVTERM). Reads\
+    \ the DEFINE provider; SKIPS where no Define-XML is supplied."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7000"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7000"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7000"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,29 @@
+#!RuleTest
+#test COREJ-SEND-7017 expect=violation domain=FW
+#note "SENDIG 3.0: a pooled FW record whose own FWDTC 2020-01 is incomplete carries FWDY 5 (row 1); pin derived from the Check and the fixture before any run (lane W5S-B1 2026-11-21, meta PLAN-corej-cdisc-grounded-ports W5-SEND B1 U3)"
+#library-ref standard=sendig version=3-0
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset DM class="SPECIAL PURPOSE"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+S1 | DM | S1-1 | 2020-01-10
+---
+
+dataset FW class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col POOLID type=Char
+col FWSEQ type=Num
+col FWTESTCD type=Char
+col FWORRES type=Char
+col FWDTC type=Char
+col FWDY type=Num
+---
+S1 | FW |  | P1 | 1 | FC | 400 | 2020-01 | 5
+---

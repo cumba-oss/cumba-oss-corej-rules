@@ -1,0 +1,32 @@
+#!RuleTest
+#test COREJ-SEND-0317 expect=violation domain=SUPPCL
+#note "SENDIG 3.1.1: row 1 QNAM LBORRES is a variable of LB, not of the parent CL dataset nor of CL's model, and is reported through the SENDIG's variable names; row 2 QNAM CLNOTE is no SENDIG variable; pin derived from the Check and the fixture before any run (lane W5R-B6 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B6)"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset SUPPCL
+col STUDYID type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col POOLID type=Char
+col IDVAR type=Char
+col IDVARVAL type=Char
+col QNAM type=Char
+col QLABEL type=Char
+col QVAL type=Char
+col QORIG type=Char
+---
+S1 | CL | S1-01 |  | CLSEQ | 1 | LBORRES | Result | 5 | COLLECTED
+S1 | CL | S1-01 |  | CLSEQ | 1 | CLNOTE | Clinical Note | text | COLLECTED
+---
+
+dataset CL
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CLSEQ type=Num
+col CLTESTCD type=Char
+---
+S1 | CL | S1-01 | 1 | CLEXAM
+---

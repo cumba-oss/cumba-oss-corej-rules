@@ -1,0 +1,88 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-7073"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when LBORNRLO or LBORNRHI is populated and LBORRES is\
+  \ populated with a value that is not a number (optionally after a comparison sign),\
+  \ is not BLQ or ALQ and does not start with \"<\" or \">\"."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "LB"
+Requirements:
+  Variables:
+    All:
+    - "LBORRES:C"
+Check:
+  expression: >-
+    not empty(LBORRES) and LBORRES !~ /^(<=|>=|<|>)?
+    *[+-]?([0-9][0-9,]*([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?$/ and upper(LBORRES) not in ["BLQ",
+    "ALQ"] and not starts_with(LBORRES, "<") and not starts_with(LBORRES, ">") and (not
+    empty(LBORNRLO) or not empty(LBORNRHI))
+Outcome:
+  Message: "LBORNRLO or LBORNRHI is populated although LBORRES is not a continuous\
+    \ numeric result; the reference range in original units should be populated only\
+    \ for continuous results, and the normal range of a non-continuous result goes\
+    \ in LBSTNRC."
+Source:
+  Class: "Findings"
+  Domain: "LB"
+  Variable: "LBORNRLO, LBORNRHI"
+  Plain_Text: "LBORNRLO and LBORNRHI are populated only beside a continuous result:\
+    \ not beside an LBORRES that does not read as a number, unless that result is\
+    \ outside a limit of quantitation (below or above)."
+  Severity: "Warning"
+  Rationale: "The LBORNRLO and LBORNRHI cells state it: the original-unit reference\
+    \ range \"Should be populated only for continuous results\", and assumption 2c\
+    \ names a non-continuous result — a test without \"continuous numeric results\"\
+    , such as a dipstick or a colour, whose normal range goes to LBSTNRC. A result\
+    \ that does not read as a number (after an optional comparison sign, a sign, digit-grouping\
+    \ commas, a decimal point or an exponent) is reported. A result below the limit\
+    \ of quantitation is exempt: the cells define the range for \"continuous measurements\"\
+    , and a BLQ result is the result of such a measurement — the IG records it as\
+    \ \"BLQ\" with its unit (§4.5.1.4 Lab Data Example row 6, \"A result of \"BLQ\"\
+    \ was collected\", 3.1.1 p. 40:10; 3.1 p. 37:21; 3.0 p. 34:23), and the PC convention\
+    \ writes it \"BLQ\" or with a leading \"<\" (PC COREJ-SEND-1209's markers, also\
+    \ used by COREJ-SEND-3906). The twin markers of a result above the limit of quantitation\
+    \ — ALQ, a value led by > — are the same kind of result of a continuous measurement\
+    \ and are exempt with them, by the 1209 / 3906 precedent. So BLQ and ALQ (any\
+    \ case) and a value led by < or > are not judged. A semi-quantitative result written\
+    \ with a leading < or > and a word rather than a number (e.g. \"<TRACE\") is exempt\
+    \ too: a possible under-report, accepted for the markers' sake. The IG's LB examples\
+    \ are silent: every result with a range is a number, the colour and the dipstick\
+    \ rows carry none, Example 5 uses LBSTNRC. An ordinal result coded as a number\
+    \ (30, 100) reads as a number and is not judged (under-reporting, as Example 5's\
+    \ text warns). Roles: LBORRES a TRIGGER read by positive leaves, gated (2-2);\
+    \ LBORNRLO, LBORNRHI the SUBJECT, read by positive not empty leaves (an absent\
+    \ range column holds no range to report)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7073"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7073"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7073"
+        Version: "1"
+      Version: "1.0"

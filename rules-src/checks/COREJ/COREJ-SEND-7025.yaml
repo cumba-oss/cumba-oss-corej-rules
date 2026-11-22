@@ -1,0 +1,71 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-7025"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --ENINT is populated and --TPTREF is empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
+  Domains:
+    Exclude:
+    - "CV"
+    - "EG"
+    - "PP"
+    - "RE"
+Requirements:
+  Variables:
+    All:
+    - "--ENINT"
+Check:
+  expression: >-
+    not empty(--ENINT) and empty(--TPTREF)
+Outcome:
+  Message: "--ENINT is populated but --TPTREF is empty; --ENINT is the end of the\
+    \ assessment interval relative to the time point reference --TPTREF, so --TPTREF\
+    \ must be populated wherever --ENINT is."
+  Message_Folded: "--TPTREF absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: --ENINT is populated\
+    \ but --TPTREF is empty; --ENINT is the end of the assessment interval relative\
+    \ to the time point reference --TPTREF, so --TPTREF must be populated wherever\
+    \ --ENINT is."
+Source:
+  Class: "FINDINGS"
+  Domain: "ALL except CV, EG, PP, RE"
+  Variable: "--TPTREF"
+  Plain_Text: "Where --ENINT is populated, --TPTREF is populated."
+  Severity: "Error"
+  Rationale: "The generic sibling of the per-domain entries: EG COREJ-SEND-1537, CV\
+    \ 1624, RE 1925 and PP 1377 carry the instance with their own cells and are excluded\
+    \ (PP also accepts PPRFTDTC, by its own examples). SENDIG 3.1 and 3.1.1 define\
+    \ --STINT / --ENINT in no other Findings dataset, so the rule reaches a sponsor-added\
+    \ interval in another Findings dataset or a sponsor-defined Findings domain. §\
+    4.4.7.2.3 makes the interval relative to the --TPTREF anchor and the SDTM v1.5\
+    \ row defines it so: an interval with no anchor bounds nothing (Q80). One operand\
+    \ per entry, as the EG pair: COREJ-SEND-7024 is the start side. A dataset with\
+    \ --ENINT and no --TPTREF column is reported once through the fold. No 3.0 leg:\
+    \ SENDIG 3.0 defines --ENINT in PP only, and SDTM v1.2 has no --STINT / --ENINT,\
+    \ as COREJ-SEND-1552 states. Roles: --TPTREF the SUBJECT, read ungated with Message\
+    \ folded (2-1); --ENINT the TRIGGER, gated (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7025"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7025"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,24 @@
+#!RuleTest
+#test COREJ-SEND-7007 expect=violation domain=CL
+#note "SENDIG 3.1.1: row 2 CLENRTPT ONGOING with CLENTPT empty (end arm), row 3 CLSTRTPT BEFORE with CLSTTPT empty (start arm); row 1 both pairs populated, row 4 none; pin derived from the Check and the fixture before any run (lane L-SEND2 2026-11-21, meta PLAN-corej-cdisc-grounded-ports W2-F part 2 U3)"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=3
+dataset CL class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CLSEQ type=Num
+col CLTESTCD type=Char
+col CLSTRTPT type=Char
+col CLSTTPT type=Char
+col CLENRTPT type=Char
+col CLENTPT type=Char
+---
+S1 | CL | S1-1 | 1 | CLSIGN | BEFORE | FIRST DOSE | ONGOING | END OF STUDY
+S1 | CL | S1-1 | 2 | CLSIGN |  |  | ONGOING | 
+S1 | CL | S1-1 | 3 | CLSIGN | BEFORE |  |  | 
+S1 | CL | S1-1 | 4 | CLSIGN |  |  |  | 
+---

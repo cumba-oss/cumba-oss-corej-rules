@@ -1,0 +1,27 @@
+#!RuleTest
+#test COREJ-SEND-7083 expect=violation domain=PC
+#note "SENDIG 3.1.1: PCDTC blank on every record (the 6.3.13.2 shape): rows 1-2 (S1-01) and rows 3-4 (S1-02) repeat a nominal time point, row 5 is distinct: one Message folded finding anchored at row 1 (per row it would be 4); pin derived from the Check and the fixture before any run (fold lane W5R-B8F 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B8 fold)"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset PC
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col POOLID type=Char
+col PCSEQ type=Num
+col PCTESTCD type=Char
+col PCSPEC type=Char
+col PCUSCHFL type=Char
+col PCDTC type=Char
+col PCNOMDY type=Num
+col PCTPTREF type=Char
+col PCELTM type=Char
+---
+S1 | PC | S1-01 |  | 1 | XYZ123 | PLASMA |  |  | 1 | Day 1 Dose | PT1H
+S1 | PC | S1-01 |  | 2 | XYZ123 | PLASMA |  |  | 1 | Day 1 Dose | PT1H
+S1 | PC | S1-02 |  | 1 | XYZ123 | PLASMA |  |  | 1 | Day 1 Dose | PT2H
+S1 | PC | S1-02 |  | 2 | XYZ123 | PLASMA |  |  | 1 | Day 1 Dose | PT2H
+S1 | PC | S1-02 |  | 3 | XYZ123 | PLASMA |  |  | 1 | Day 1 Dose | PT4H
+---

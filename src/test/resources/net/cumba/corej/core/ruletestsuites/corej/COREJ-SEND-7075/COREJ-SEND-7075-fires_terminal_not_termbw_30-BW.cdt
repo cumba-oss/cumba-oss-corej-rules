@@ -1,0 +1,25 @@
+#!RuleTest
+#test COREJ-SEND-7075 expect=violation domain=BW
+#note "BWTEST Terminal Body Weight under BWTESTCD BW (row 2) and terminal body weight in lower case under BWTERM (row 4) are not indicated by TERMBW; row 1 BW / Body Weight, row 3 TERMBW / Terminal Body Weight; pin derived from the Check and the fixture before any run (lane W5R-B7 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B7)"
+#library-ref standard=sendig version=3-0
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=4
+dataset BW
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col BWSEQ    type=Num
+col BWTESTCD type=Char
+col BWTEST   type=Char
+col BWORRES  type=Char
+col BWORRESU type=Char
+col VISITDY  type=Num
+col BWDTC    type=Char
+---
+ABC | BW | ABC-001-001 | 1 | BW | Body Weight | 250 | g | 1 | 1999-06-19
+ABC | BW | ABC-001-001 | 2 | BW | Terminal Body Weight | 225 | g | 75 | 1999-09-03
+ABC | BW | ABC-001-002 | 1 | TERMBW | Terminal Body Weight | 231 | g | 75 | 1999-09-03
+ABC | BW | ABC-001-003 | 1 | BWTERM | terminal body weight | 219 | g | 75 | 1999-09-03
+---

@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SEND-7063 expect=violation domain=TS
+#note "SENDIG 3.1: hermetic codelist GLPTYP = FDA, OECD (Q119 (a)): row 2 OECD; FDA fires (the '; ' delimiter); row 1 OECD silent; pin derived from the Check and the fixture before any run (lane W5R-B5 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B5 U3)"
+#library standard=sendig version=3-1
+#library codelist-terms GLPTYP FDA OECD
+#library codelist-extensible GLPTYP true
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset TS
+col STUDYID type=Char
+col DOMAIN type=Char
+col TSSEQ type=Num
+col TSGRPID type=Char
+col TSPARMCD type=Char
+col TSPARM type=Char
+col TSVAL type=Char
+col TSVALNF type=Char
+---
+XYZ | TS | 1 |  | GLPTYP | Good Laboratory Practice Type | OECD | 
+XYZ | TS | 1 |  | GLPTYP | Good Laboratory Practice Type | OECD; FDA | 
+---

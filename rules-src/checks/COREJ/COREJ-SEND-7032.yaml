@@ -1,0 +1,127 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-7032"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when TSPARMCD is one of the 27 Should-Include parameters\
+  \ and TSVAL is a term of the NULLFLAV codelist or one of the NULLFLAVOR codes NI,\
+  \ INV, OTH, PINF, NINF, UNC, DER, UNK, ASKU, NAV, NASK, QS, TRC, MSK or NA, and\
+  \ TSVAL is not a term of the codelist the Trial Summary Codes table names for that\
+  \ parameter."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "TS"
+Requirements:
+  Variables:
+    All:
+    - "TSPARMCD:C"
+    - "TSVAL:C"
+Bindings:
+- name: "$nullflav"
+  expression: "codelist_terms(codelists=[\"NULLFLAV\"], level=\"term\", returntype=\"\
+    value\")"
+- name: "$ageu"
+  expression: "codelist_terms(codelists=[\"AGEU\"], level=\"term\", returntype=\"\
+    value\")"
+- name: "$design"
+  expression: "codelist_terms(codelists=[\"DESIGN\"], level=\"term\", returntype=\"\
+    value\")"
+- name: "$ny"
+  expression: "codelist_terms(codelists=[\"NY\"], level=\"term\", returntype=\"value\"\
+    )"
+- name: "$route"
+  expression: "codelist_terms(codelists=[\"ROUTE\"], level=\"term\", returntype=\"\
+    value\")"
+- name: "$sndigver"
+  expression: "codelist_terms(codelists=[\"SNDIGVER\"], level=\"term\", returntype=\"\
+    value\")"
+- name: "$species"
+  expression: "codelist_terms(codelists=[\"SPECIES\"], level=\"term\", returntype=\"\
+    value\")"
+- name: "$stcat"
+  expression: "codelist_terms(codelists=[\"STCAT\"], level=\"term\", returntype=\"\
+    value\")"
+- name: "$strain"
+  expression: "codelist_terms(codelists=[\"STRAIN\"], level=\"term\", returntype=\"\
+    value\")"
+- name: "$sstyp"
+  expression: "codelist_terms(codelists=[\"SSTYP\"], level=\"term\", returntype=\"\
+    value\")"
+- name: "$country"
+  expression: "codelist_terms(codelists=[\"COUNTRY\"], level=\"term\", returntype=\"\
+    value\")"
+Check:
+  expression: >-
+    TSPARMCD in ["AGEU", "SDESIGN", "DOSDUR", "EXPENDTC", "EXPSTDTC", "GLPFL", "ROUTE", "SNDIGVER",
+    "SNDCTVER", "SPECIES", "SPLRNAM", "SPREFID", "SSPONSOR", "STCAT", "STDIR", "STRAIN", "STSTDTC",
+    "STITLE", "SSTYP", "TRT", "TFCNTRY", "TSTFLOC", "TSTFNAM", "TRMSAC", "TRTCAS", "TRTV",
+    "TRTUNII"] and not empty(TSVAL) and (TSVAL in $nullflav or TSVAL in ["NI", "INV", "OTH", "PINF",
+    "NINF", "UNC", "DER", "UNK", "ASKU", "NAV", "NASK", "QS", "TRC", "MSK", "NA"]) and (TSPARMCD !=
+    "AGEU" or TSVAL not in $ageu) and (TSPARMCD != "SDESIGN" or TSVAL not in $design) and (TSPARMCD
+    != "GLPFL" or TSVAL not in $ny) and (TSPARMCD != "ROUTE" or TSVAL not in $route) and (TSPARMCD
+    != "SNDIGVER" or TSVAL not in $sndigver) and (TSPARMCD != "SPECIES" or TSVAL not in $species)
+    and (TSPARMCD != "STCAT" or TSVAL not in $stcat) and (TSPARMCD != "STRAIN" or TSVAL not in
+    $strain) and (TSPARMCD != "SSTYP" or TSVAL not in $sstyp) and (TSPARMCD != "TFCNTRY" or TSVAL
+    not in $country)
+Outcome:
+  Message: "TSVAL holds a NULLFLAVOR value on a Should-Include parameter; when the\
+    \ value cannot be populated, the TSPARMCD record should still be present with\
+    \ an empty TSVAL and the NULLFLAVOR code in TSVALNF."
+Source:
+  Class: "Trial Design"
+  Domain: "TS"
+  Variable: "TSVAL"
+  Plain_Text: "On a TS record of one of the 27 Should-Include parameters, TSVAL should\
+    \ not hold a NULLFLAVOR value — a term of the NULLFLAV codelist of the bound CT,\
+    \ or one of the 15 NULLFLAVOR codes the IG prints — unless that value is also\
+    \ a term of the parameter's own TSVAL codelist; a value that cannot be given is\
+    \ an empty TSVAL with the NULLFLAVOR code in TSVALNF."
+  Severity: "Warning"
+  Rationale: "Assumption 8 says where a Should-Include parameter's value goes when\
+    \ it cannot be populated: the record stays, TSVAL is empty and TSVALNF carries\
+    \ the NULLFLAVOR value. A NULLFLAVOR value written into TSVAL is that case represented\
+    \ the wrong way round. The NULLFLAVOR values are the terms of the NULLFLAV codelist\
+    \ of the bound CT and the 15 codes the IG itself prints for TSVALNF (§7.6.3 at\
+    \ 3.1.1, §7.6.4 at 3.1; the list COREJ-SEND-0046 checks). A value that is also\
+    \ a term of the parameter's own TSVAL codelist is a real value and is exempt:\
+    \ the Trial Summary Codes table names a codelist for ten of the 27 parameters\
+    \ — AGEU (AGEU), SDESIGN (DESIGN), GLPFL (NY), ROUTE (ROUTE), SNDIGVER (SNDIGVER),\
+    \ SPECIES (SPECIES), STCAT (STCAT), STRAIN (STRAIN), SSTYP (SSTYP) and TFCNTRY\
+    \ (COUNTRY), the same at 3.1.1 (pp. 214:38–216:22) and 3.1 (pp. 210:39–212:17)\
+    \ — so NA for GLPFL (a term of NY) and UNKNOWN for ROUTE (a term of ROUTE) are\
+    \ not reported. The 27 codes are COREJ-SEND-0047's, the rows marked Yes at both\
+    \ versions. Only the bound CT is read: without a bound CT, or with one that lacks\
+    \ NULLFLAV or one of the ten parameter codelists (SEND CT holds NULLFLAV from\
+    \ 2018-06-29 on), the rule skips. Values are compared exactly, as the controlled\
+    \ terms are written. A parameter without the Yes mark is not reached: assumption\
+    \ 8 speaks of the Should-Include values only. The IG's own TS Example 2 writes\
+    \ NOT AVAILABLE as the SPREFID value (3.1.1 p. 214:6; 3.1 p. 209:47), a value\
+    \ that could not be given written into TSVAL — a remnant of SENDIG 3.0's SPREFID\
+    \ note, which allowed it and which SENDIG 3.1 deleted (SENDIG 3.1 p. 277:33);\
+    \ it is no NULLFLAV term, so this rule cannot see it, and the example is pinned\
+    \ silent as a named limit, never as an exemption. SENDIG 3.0 has no TSVALNF, so\
+    \ it has no leg. Roles: TSPARMCD the TRIGGER (2-2); TSVAL the SUBJECT, gated (2-2):\
+    \ an empty TSVAL is the conforming form, COREJ-SEND-0043's concern."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7032"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7032"
+        Version: "1"
+      Version: "1.0"

@@ -1,0 +1,68 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-7066"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when ETCD is populated with a value other than 'UNPLAN'\
+  \ that is not an ETCD value of the Trial Elements (TE) dataset."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "SE"
+Requirements:
+  Variables:
+    All:
+    - "ETCD:C"
+    - "TE.ETCD"
+  Datasets:
+  - "TE"
+Bindings:
+- name: "$te_etcd"
+  expression: "distinct(ETCD, domain=\"TE\")"
+Check:
+  expression: >-
+    not empty(ETCD) and ETCD != "UNPLAN" and ETCD not in $te_etcd
+Outcome:
+  Message: "ETCD is not an element defined in TE; an element that is not one of the\
+    \ planned elements of TE is an unplanned element, and UNPLAN is used as its ETCD."
+Source:
+  Class: "Special-Purpose"
+  Domain: "SE"
+  Variable: "ETCD"
+  Plain_Text: "A populated ETCD other than \"UNPLAN\" must be one of the ETCD values\
+    \ of TE: an SE period is a planned element, or an unplanned one coded UNPLAN."
+  Severity: "Error"
+  Rationale: "The SENDIG 3.0 leg of COREJ-SEND-0662. The ETCD cell and Assumption\
+    \ 4 make every SE period either one of the planned elements or an unplanned element,\
+    \ and an element that is no planned one takes ETCD UNPLAN; TE holds one record\
+    \ per planned element, and Assumption 1 names TE and TA as the datasets that define\
+    \ them. An SE ETCD that is neither UNPLAN nor an ETCD of TE names neither a planned\
+    \ element nor an unplanned one: a new element not coded UNPLAN (against the cell),\
+    \ or a planned element under a code TE does not define. 3.0 Example 4 says of\
+    \ a protocol-amended element that it would appear in both Trial Elements and Subject\
+    \ Elements (p. 50:6). Without TE nothing is judged (S3). Severity differs from\
+    \ 0662, so a split entry, not a widening (one entry carries one severity): at\
+    \ 3.1 / 3.1.1 the governing sentence is the SE assumption's \"should match\" (Q20\
+    \ (b)); 3.0 has no such sentence, and the statements that decide this check are\
+    \ the ETCD cell's unhedged \"use UNPLAN\" and Assumption 5's \"The value of ETCD\
+    \ for an unplanned Element is “UNPLAN”\" (Q78.1; Q134 in doubt the higher rung)\
+    \ — the COREJ-SEND-0656 / 0657 precedent of one check at two rungs by version.\
+    \ Q6·B26 / Q71: 3.0 SE Example 3 (p. 49:21–41), to be read in the context of Example\
+    \ 2's TA (PRETEST, TREATA–TREATD, RECOVERY), adds subject CDF2-040 with ETCD TREATE,\
+    \ which that TA does not plan and whose TE is not printed: a transcription with\
+    \ Example 2's arms as the TE basis is reported — pinned as a reporter, never an\
+    \ exemption (SENDIG 3.1.1 Example 3 repeats the row, p. 55:15–16). Roles: ETCD\
+    \ the SUBJECT, gated; TE.ETCD the REFERENTIAL_TARGET, as 0662."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7066"
+        Version: "1"
+      Version: "1.0"

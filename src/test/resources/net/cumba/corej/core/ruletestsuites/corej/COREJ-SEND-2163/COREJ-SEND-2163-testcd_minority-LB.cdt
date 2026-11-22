@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SEND-2163 expect=violation domain=LB
+#note "the minority reading of is_inconsistent_across_dataset (RV-W2-G L-3 / FW-4): Albumin under ALB on rows 1-2 and under ALBX on row 3; ALB is the group's unique most frequent short name, so only the ALBX record (row 3) is reported, not every record of the inconsistent group; pin derived from the Check and the engine rule (GroupSemantics.flagInconsistentGroupMinority) before any run (lane FIX-W2-G 2026-11-21, meta PLAN-corej-cdisc-grounded-ports W2-G)"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=3
+dataset LB
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col POOLID   type=Char
+col LBTESTCD type=Char
+col LBTEST   type=Char
+---
+ABC | LB | ABC-001-001 |  | ALB | Albumin
+ABC | LB | ABC-001-002 |  | ALB | Albumin
+ABC | LB | ABC-001-003 |  | ALBX | Albumin
+---

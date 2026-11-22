@@ -1,0 +1,53 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-7022"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --DTC, --STDTC or --ENDTC holds an interval of uncertainty\
+  \ whose two sides, on either side of the solidus, are represented with different\
+  \ completeness."
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "ALL"
+Check:
+  expression: >-
+    interval_uncertainty_precision_mismatch(--DTC, delimiter="/") or
+    interval_uncertainty_precision_mismatch(--STDTC, delimiter="/") or
+    interval_uncertainty_precision_mismatch(--ENDTC, delimiter="/")
+Outcome:
+  Message: "A date/time variable of this record holds an interval of uncertainty whose\
+    \ two sides differ in completeness; the completeness of the representation of\
+    \ the date/time must be the same on both sides of the solidus."
+Source:
+  Domain: "ALL"
+  Variable: "--DTC, --STDTC, --ENDTC"
+  Plain_Text: "A date/time written as an interval of uncertainty (two date/times separated\
+    \ by a solidus) represents both sides with the same completeness."
+  Severity: "Error"
+  Rationale: "SENDIG 3.0 §4.4.2 represents an interval of uncertainty as two date/times\
+    \ joined by a solidus and adds that both sides carry the same completeness; every\
+    \ example interval it prints does (p. 28:34–37). SENDIG 3.1 removed the sentence\
+    \ (Appendix D, p. 244:17–18: \"removed last sentence\"), so the entry binds 3.0\
+    \ only and the carriers' 3.1 / 3.1.1 legs are DO-NOT-PORT. One entry reads the\
+    \ three date/time variables the carriers read, each through interval_uncertainty_precision_mismatch\
+    \ (precision tiers compared after the time-zone offset and fractional seconds\
+    \ are stripped; a half that is a duration is no interval of uncertainty and answers\
+    \ false), one finding per record. --RFTDTC and the DM date/times (RFSTDTC, RFENDTC,\
+    \ BRTHDTC) are not read: no carrier reads them, and an interval in them is left\
+    \ unreported (under-reporting, named). Roles: --DTC, --STDTC, --ENDTC the SUBJECTs,\
+    \ each read by a function that is false on an absent column (no absence finding\
+    \ is due)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7022"
+        Version: "1"
+      Version: "1.0"

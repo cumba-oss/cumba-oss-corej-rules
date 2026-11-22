@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SEND-2452 expect=violation domain=PM
+#note "W5-SEND-R B7 undated arm at SENDIG 3.0 (the Example 4 timing: VISITDY and PMDY, PMDTC empty): rows 1-2 WIDTH of MASS 2 twice on PMDY 21; row 3 is another mass; pin derived from the Check and the fixture before any run (lane W5R-B7 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B7)"
+#library-ref standard=sendig version=3-0
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset PM
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col PMSPID   type=Char
+col PMTESTCD type=Char
+col PMLOC    type=Char
+col VISITDY  type=Num
+col PMDTC    type=Char
+col PMDY     type=Num
+---
+13456 | PM | 13456-02 | MASS 2 | WIDTH | RIGHT SHOULDER | 21 |  | 21
+13456 | PM | 13456-02 | MASS 2 | WIDTH | RIGHT SHOULDER | 21 |  | 21
+13456 | PM | 13456-02 | MASS 3 | WIDTH | MID TAIL | 21 |  | 21
+---

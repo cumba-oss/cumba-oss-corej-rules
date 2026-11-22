@@ -77,6 +77,13 @@ class PreciseTiesRosterTest
                     Map.entry("COREJ-SEND-0612 $max_ex_exstdtc", 1),
                     Map.entry("COREJ-SEND-0612 $pool_max_exendtc", 2),
                     Map.entry("COREJ-SEND-0612 $pool_max_exstdtc", 2),
+                    // W5-SEND-R B5 (landing 2026-11-22, FDA-SD1206 arm): 0611 / 0612 take the
+                    // latest start of the EX records without a collected end, copied as precisely
+                    // as the max / pool / last bindings beside them.
+                    Map.entry("COREJ-SEND-0611 $open_ex_exstdtc", 1),
+                    Map.entry("COREJ-SEND-0612 $open_ex_exstdtc", 1),
+                    Map.entry("COREJ-SEND-0612 $pool_open_exstdtc", 2),
+                    Map.entry("COREJ-SEND-0612 $last_open_exstdtc", 1),
                     // COREJ increment unit (PLAN-corej-coverage-increment phase 1, 2026-10-26):
                     // COREJ-SDTM-2199, the COREJ twin of CDISC-CG0143 (catalog sdtm/DM.md
                     // Equivalences: "the same check"), copies its precise first-consent date.
@@ -89,7 +96,8 @@ class PreciseTiesRosterTest
      */
     // 26 -> 41, SEND COREJ unit 2026-10-26: the 15 calls of COREJ-SEND-0609 - 0612 in the roster.
     // 41 -> 42, COREJ increment unit 2026-10-26: COREJ-SDTM-2199 $min_ic_dsstdtc (CG0143's twin).
-    private static final int EXPECTED_PRECISE_CALLS = 42; // 23 -> 26, COREJ landing 2026-10-25
+    // 42 -> 47, W5-SEND-R B5 2026-11-22: the open-record bindings of 0611 / 0612 (1 + 1 + 2 + 1).
+    private static final int EXPECTED_PRECISE_CALLS = 47; // 23 -> 26, COREJ landing 2026-10-25
                                                           // (1323 / 1324)
 
     /**

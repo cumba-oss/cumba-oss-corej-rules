@@ -1,0 +1,66 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-7064"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the planned number of subjects parameter of TS (TSPARMCD\
+  \ equal to 'SPLANSUB') has a TSVAL that is not numeric."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TS"
+Requirements:
+  Variables:
+    All:
+    - "TSPARMCD:C"
+    - "TSVAL"
+Check:
+  expression: >-
+    TSPARMCD == "SPLANSUB" and not empty(TSVAL) and not is_numeric(TSVAL)
+Outcome:
+  Message: "TSVAL of the SPLANSUB parameter is not numeric; SPLANSUB is the planned\
+    \ total number of subjects that will participate in the study, a numeric parameter."
+Source:
+  Class: "Trial Design"
+  Domain: "TS"
+  Variable: "TSVAL"
+  Plain_Text: "Where TSPARMCD is SPLANSUB, a populated TSVAL must be a number."
+  Severity: "Error"
+  Rationale: "The SPLANSUB row of the Trial Summary Codes table carries Type Num and\
+    \ defines the value as a number of subjects in every version; TSVAL is Char, so\
+    \ the number is its text — COREJ-SEND-0030's reading of the TX rows and COREJ-SEND-0051's\
+    \ of the TS AGE row (a TS type cell binds at 3.0 too: it is the parameter's type,\
+    \ not the Draft terminology 3.0's Assumption 3 speaks of). Numeric, not integer:\
+    \ the type cell says Num (Q140, as 0030). No TS example has a SPLANSUB record;\
+    \ every SPLANSUB TXVAL of the TX examples is numeric. A separate entry, not a\
+    \ widening of 0030, whose variables are TX's. Roles: TSPARMCD the TRIGGER; TSVAL\
+    \ the SUBJECT, gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7064"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7064"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7064"
+        Version: "1"
+      Version: "1.0"

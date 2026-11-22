@@ -1,0 +1,77 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-7074"
+  Status: "Published"
+  Version: "1"
+Description: "Raise a warning when LBSTNRLO or LBSTNRHI is populated and LBSTRESC\
+  \ is populated with a value that is not a number (optionally after a comparison\
+  \ sign), is not BLQ or ALQ and does not start with \"<\" or \">\"."
+Severity: "Warning"
+Executability: "Partially Executable - Possible Underreporting"
+Scope:
+  Domains:
+    Include:
+    - "LB"
+Requirements:
+  Variables:
+    All:
+    - "LBSTRESC:C"
+Check:
+  expression: >-
+    not empty(LBSTRESC) and LBSTRESC !~ /^(<=|>=|<|>)?
+    *[+-]?([0-9][0-9,]*([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?$/ and upper(LBSTRESC) not in
+    ["BLQ", "ALQ"] and not starts_with(LBSTRESC, "<") and not starts_with(LBSTRESC, ">") and (not
+    empty(LBSTNRLO) or not empty(LBSTNRHI))
+Outcome:
+  Message: "LBSTNRLO or LBSTNRHI is populated although LBSTRESC is not a continuous\
+    \ numeric result; the reference range in standardized units should be populated\
+    \ only for continuous results, and the normal range of a non-continuous result\
+    \ goes in LBSTNRC."
+Source:
+  Class: "Findings"
+  Domain: "LB"
+  Variable: "LBSTNRLO, LBSTNRHI"
+  Plain_Text: "LBSTNRLO and LBSTNRHI are populated only beside a continuous result:\
+    \ not beside an LBSTRESC that does not read as a number, unless that result is\
+    \ outside a limit of quantitation (below or above)."
+  Severity: "Warning"
+  Rationale: "The standard-unit twin of COREJ-SEND-7073, on the LBSTNRLO and LBSTNRHI\
+    \ cells (\"Should be populated only for continuous results\") and assumption 2c,\
+    \ which sends a non-continuous result's normal range to LBSTNRC. A standardized\
+    \ result that does not read as a number is reported, with the same limit-of-quantitation\
+    \ exemption (BLQ or ALQ in any case, or a value led by < or >: the IG copies \"\
+    BLQ\" to LBSTRESC, §4.5.1.4 Lab Data Example row 6, 3.1.1 p. 40:10; 3.1 p. 37:21;\
+    \ 3.0 p. 34:23; the above-limit twins by the 1209 / 3906 precedent). A semi-quantitative\
+    \ LBSTRESC led by < or > and a word is exempt too: a possible under-report. The\
+    \ IG's LB examples are silent: every LBSTRESC beside a standard-unit range is\
+    \ a number (Example 1 row 8, pH 7.5 with 5.00–9.00). Roles: LBSTRESC a TRIGGER\
+    \ read by positive leaves, gated (2-2); LBSTNRLO, LBSTNRHI the SUBJECT, read by\
+    \ positive not empty leaves."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7074"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7074"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7074"
+        Version: "1"
+      Version: "1.0"

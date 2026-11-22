@@ -1,0 +1,70 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-4145"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when records of TP or SJ with the same RSTGCD, other\
+  \ than UNPLAN, carry different RSTAGE values."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TP"
+    - "SJ"
+Requirements:
+  Variables:
+    All:
+    - "RSTGCD:C"
+    - "RSTAGE"
+Check:
+  expression: >-
+    RSTGCD != "UNPLAN" and is_inconsistent_across_dataset(RSTAGE, keys=[RSTGCD])
+Outcome:
+  Message: "RSTAGE differs between records with the same RSTGCD; RSTGCD is the short\
+    \ name of one repro stage defined in TT, and RSTAGE is that stage's name, so one\
+    \ stage code has one stage name."
+Source:
+  Class: "Special-Purpose, Trial Design"
+  Domain: "TP, SJ"
+  Variable: "RSTAGE"
+  Plain_Text: "Within TP or SJ, all records with the same populated RSTGCD of a planned\
+    \ stage (other than \"UNPLAN\") must carry the same RSTAGE."
+  Severity: "Error"
+  Rationale: "The mirror of COREJ-SEND-4144 (one stage name, one code). TT holds one\
+    \ record per planned stage, and its RSTGCD cell makes the code the short name\
+    \ of RSTAGE, the stage's name; the TP RSTGCD cell ties each TP code to \"the same\
+    \ Repro Stage in the Trial Stages dataset\" and the SJ introduction makes SJ's\
+    \ stages those TT defines; the RSTAGE cell reads \"Name of the Repro Stage\" in\
+    \ TT, TP and SJ. So a stage code carries one name in TP and in SJ, as it does\
+    \ in TT. The comparison is within one dataset (TP repeats a stage on each path\
+    \ through it, SJ on each subject that experiences it), so it reports the records\
+    \ that disagree with each other, with or without TT; the comparison against TT\
+    \ is COREJ-SEND-4146. On TT itself one record per stage leaves no second name\
+    \ (COREJ-SEND-4016), so TT is not in the scope. A record with an empty RSTAGE\
+    \ or RSTGCD is not compared, so the unplanned SJ stages, whose RSTAGE the SJ RSTAGE\
+    \ row asks to be left empty, are not; an unplanned record that does carry a name\
+    \ is COREJ-SEND-4001's finding, so the records with RSTGCD UNPLAN are not compared\
+    \ at all (UNPLAN names no stage of TT, and two unplanned stages may differ; as\
+    \ COREJ-SEND-4146). The records outside the most frequent RSTAGE of a code are\
+    \ reported, every record of the code when two or more names tie. Values are compared\
+    \ as written. Roles: RSTAGE the SUBJECT, RSTGCD the KEY, both gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4145"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4145"
+        Version: "1"
+      Version: "1.0"

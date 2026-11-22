@@ -5,7 +5,7 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise an error when both USUBJID and POOLID are populated on a record\
-  \ of an Interventions, Events or Findings dataset."
+  \ of an Interventions, Events or Findings dataset or of CO."
 Executability: "Fully Executable"
 Scope:
   Classes:
@@ -13,14 +13,17 @@ Scope:
     - "INTERVENTIONS"
     - "EVENTS"
     - "FINDINGS"
+    - "SPECIAL PURPOSE"
   Domains:
     Exclude:
     - "CL"
+    - "DM"
     - "EX"
     - "FW"
     - "LB"
     - "PC"
     - "PP"
+    - "SE"
 Requirements:
   Variables:
     All:
@@ -33,16 +36,27 @@ Outcome:
   Message: "USUBJID and POOLID are both populated on this record; POOLID and USUBJID\
     \ are mutually exclusive."
 Source:
-  Class: "INTERVENTIONS, EVENTS, FINDINGS"
-  Domain: "ALL except CL, EX, FW, LB, PC, PP"
+  Class: "INTERVENTIONS, EVENTS, FINDINGS, SPECIAL PURPOSE"
+  Domain: "ALL except CL, DM, EX, FW, LB, PC, PP, SE"
   Variable: "USUBJID, POOLID"
-  Plain_Text: "On a general-observation-class record, USUBJID and POOLID are mutually\
-    \ exclusive: at most one is populated."
+  Plain_Text: "On a general-observation-class or CO record, USUBJID and POOLID are\
+    \ mutually exclusive: at most one is populated."
   Severity: "Error"
   Rationale: "Both columns gated (a dataset without POOLID has no pooled record).\
     \ SEND rule 1: the entry is the pooling text itself; its scenarios carry a pooled\
-    \ and a subject record. RELREC and SUPP-- carry their own instance (COREJ-SEND-0313);\
-    \ CO and POOLDEF are not general-class (POOLDEF defines a pool by its USUBJIDs)."
+    \ and a subject record. RELREC and SUPP-- carry their own instance (COREJ-SEND-0313).\
+    \ CO is reached (since 2026-11-22): it carries POOLID (the 3.1 / 3.1.1 CO table,\
+    \ POOLID row, Perm; at 3.0 through §8.6's key list, so a 3.0 CO dataset that carries\
+    \ the column is judged), and the CO cells speak of the two identifiers as alternatives\
+    \ (COSEQ \"within a USUBJID or POOLID, whichever applies\"; 3.0 \"USUBJID (or\
+    \ POOLID)\"); until then the entry left CO out on a scope reason, not a sentence\
+    \ (W5-SEND Y4 FW-Y4-1, CDISC-CG0362, released by the owner 2026-11-22). The scope\
+    \ adds the Special-Purpose class and excludes DM and SE, whose tables carry no\
+    \ POOLID, so the reach is CO (and a sponsor-defined Special-Purpose dataset that\
+    \ carries POOLID). POOLDEF is out on purpose: a Relationship dataset that defines\
+    \ a pool by its USUBJIDs. The other CO POOLID claims are COREJ-SEND-0312 (POOLDEF\
+    \ membership; W5-SEND-R B6 widens it with CDISC-SEND-0139) and COREJ-SEND-7027\
+    \ (POOLID admitted in a 3.0 CO) — T9."
 Standards:
 - Organization: "COREJ"
   Standards:

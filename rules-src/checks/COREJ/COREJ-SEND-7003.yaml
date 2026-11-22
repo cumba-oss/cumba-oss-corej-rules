@@ -1,0 +1,70 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SEND-7003"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --SCAT is populated and equals --CAT on the same\
+  \ record."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "INTERVENTIONS"
+    - "EVENTS"
+    - "FINDINGS"
+Requirements:
+  Variables:
+    All:
+    - "--SCAT"
+    - "--CAT"
+Check:
+  expression: >-
+    not empty(--SCAT) and --SCAT == --CAT
+Outcome:
+  Message: "--SCAT has the same value as --CAT; --SCAT is a further categorization\
+    \ of the category in --CAT and does not repeat it."
+Source:
+  Class: "INTERVENTIONS, EVENTS, FINDINGS"
+  Domain: "ALL"
+  Variable: "--SCAT"
+  Plain_Text: "A populated subcategory --SCAT is a further categorization of --CAT,\
+    \ so it differs from --CAT on the record."
+  Severity: "Error"
+  Rationale: "The SEND sibling of COREJ-SDTM-2244. The SDTM model each SENDIG version\
+    \ implements (SENDIG 3.0: SDTM v1.2; SENDIG 3.1 and 3.1.1: SDTM v1.5) defines\
+    \ --SCAT by --CAT in each general-observation-class table (the Interventions row\
+    \ is cited; Events and Findings repeat it), and the SENDIG domain cells say the\
+    \ same per domain (LBSCAT is cited). A subcategory equal to its category categorizes\
+    \ nothing further; literal equality is the one observable form. The scope is the\
+    \ carriers' three general-observation classes (FINDINGS ABOUT is reached through\
+    \ FINDINGS). No COREJ-SEND entry compares the two variables, so nothing is excluded.\
+    \ Roles: --SCAT the SUBJECT (gated, read by a positive leaf, 2-2); --CAT an OPERAND\
+    \ (2-2)."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7003"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7003"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7003"
+        Version: "1"
+      Version: "1.0"
