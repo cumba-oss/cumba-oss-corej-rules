@@ -44,7 +44,8 @@ class SplitFamilyScenarioRosterTest
     /** {@code domain="--"} as the YAML spells it: inside a quoted scalar or a folded block. */
     private static final Pattern OWN_FAMILY = Pattern.compile("domain\\s*=\\s*\\\\?\"--\\\\?\"");
 
-    private static final Set<String> EXPECTED = Set.of("COREJ-SDTM-3403");
+    private static final Set<String> EXPECTED = Set.of("COREJ-SDTM-3403", "FDA-SD0006",
+            "PMDA-SD0006", "CDISC-CG0077", "COREJ-SDTM-0143", "COREJ-SDTM-0144");
 
     private static final Path BASE = Path.of(System.getProperty("projectBasedir"));
 

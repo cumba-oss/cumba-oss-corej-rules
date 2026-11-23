@@ -15,9 +15,12 @@ Requirements:
   Variables:
     All:
     - "MHCAT"
+Bindings:
+- name: "$mhcat_all"
+  expression: "distinct(MHCAT, domain=\"--\")"
 Check:
   expression: >-
-    not empty(MHCAT) and has_same_values(MHCAT)
+    not empty(MHCAT) and count($mhcat_all) == 1
 Outcome:
   Message: "MHCAT is populated with the same value for all records."
 Source:
