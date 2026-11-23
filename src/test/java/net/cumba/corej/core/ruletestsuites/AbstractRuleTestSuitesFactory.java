@@ -460,21 +460,8 @@ abstract class AbstractRuleTestSuitesFactory
 
         if (ScenarioOutcomeDump.enabled())
         {
-            // Recorded before the gate judges it, so a rejected expectation still shows the axis -
-            // on the class and the resolver the runner's gate judges (the scenario's library slot
-            // and its Define's declarations, #define-xml included: SRI-D7)
-            try
-            {
-                DatasetResolver.WithInventory declared = ScenarioRunner.declaredResolver(s, aFile,
-                        environment());
-                aDump.scope(ScenarioScopeGate.describeScopeMismatch(rule, s.getUseCase(), primary,
-                        scenarioClass(s, primary, declared), declared));
-            }
-            catch (UncheckedIOException e)
-            {
-                // the runner stops SIDECAR before its gate (SRI-D6); the dump says so
-                aDump.scope("SIDECAR: " + e.getMessage());
-            }
+            // Recorded before the gate judges it, so a rejected expectation still shows the axis
+            aDump.scope(dumpScope(rule, s, primary, aFile, environment()));
         }
         ScenarioEvaluation evaluation = ScenarioRunner.evaluate(rule, s, primary, aFile,
                 environment(), NULL_GUARD);
@@ -602,20 +589,61 @@ abstract class AbstractRuleTestSuitesFactory
 
 
     /**
-     * {@link ScenarioScopeGate#describeScopeMismatch}, the name the corpus tests cite: judged on
-     * the class {@link #scenarioClass} gives the scenario's primary and on the scenario's declared
-     * resolver ({@link ScenarioRunner#declaredResolver}; no file here, so its inline
-     * {@code #define}'s declarations, as {@code ScenarioRunner.engineDomainOf(RuleTestScenario)}
-     * documents it), as {@code ScenarioRunner.evaluate} judges it, for a run that names no use
-     * case.
+     * {@link ScenarioScopeGate#describeScopeMismatch}, the name the corpus tests cite: judged as
+     * {@link #scopeMismatch} judges it (the runner's class and declared resolver, the scenario
+     * file's {@code #define-xml} sidecar included), for a run that names no use case.
+     *
+     * @param aFile
+     *            the scenario's file, whose directory the {@code #define-xml} sidecar resolves
+     *            against; {@code null} only for an in-memory scenario (its inline {@code #define}
+     *            alone)
+     * @throws UncheckedIOException
+     *             when the sidecar cannot be read (the runner stops {@code SIDECAR} there)
      */
     static @Nullable String describeScopeMismatch(Rule aRule, RuleTestScenario aScenario,
-            OverlayDataTable aPrimary)
+            OverlayDataTable aPrimary, @Nullable Path aFile)
     {
-        DatasetResolver.WithInventory declared = ScenarioRunner.declaredResolver(aScenario, null,
-                environment());
-        return ScenarioScopeGate.describeScopeMismatch(aRule, null, aPrimary,
-                scenarioClass(aScenario, aPrimary, declared), declared);
+        return scopeMismatch(aRule, null, aScenario, aPrimary, aFile, environment());
+    }
+
+
+    /**
+     * The outcome dump's scope axis ({@code PLAN-bugfix-split-member-row-identity} SRI-D7): the
+     * mismatch {@link #scopeMismatch} gives for the scenario's own use case, or
+     * {@code "SIDECAR: <reason>"} when the {@code #define-xml} sidecar cannot be read — the runner
+     * stops there before its gate (SRI-D6). One method, so {@code DeclaredScopeAgreementTest}
+     * (SRI-T6) checks the very call the dump makes.
+     */
+    static @Nullable String dumpScope(Rule aRule, RuleTestScenario aScenario,
+            OverlayDataTable aPrimary, Path aFile, RunEnvironment aEnvironment)
+    {
+        try
+        {
+            return scopeMismatch(aRule, aScenario.getUseCase(), aScenario, aPrimary, aFile,
+                    aEnvironment);
+        }
+        catch (UncheckedIOException e)
+        {
+            return "SIDECAR: " + e.getMessage();
+        }
+    }
+
+
+    /**
+     * The scope gate's answer for {@code aPrimary}, judged as {@code ScenarioRunner.evaluate}
+     * judges it: on the class {@link #scenarioClass} gives the primary and on the scenario's
+     * declared resolver ({@link ScenarioRunner#declaredResolver} — its library slot and its
+     * Define's declarations, the {@code #define-xml} sidecar of {@code aFile} included: SRI-D7).
+     * The one reading the outcome dump and the corpus tests share.
+     */
+    static @Nullable String scopeMismatch(Rule aRule, @Nullable String aUseCase,
+            RuleTestScenario aScenario, OverlayDataTable aPrimary, @Nullable Path aFile,
+            RunEnvironment aEnvironment)
+    {
+        DatasetResolver.WithInventory declared = ScenarioRunner.declaredResolver(aScenario, aFile,
+                aEnvironment);
+        return ScenarioScopeGate.describeScopeMismatch(aRule, aUseCase, aPrimary,
+                scenarioClass(aScenario, aPrimary, declared, aEnvironment), declared);
     }
 
 
@@ -629,11 +657,12 @@ abstract class AbstractRuleTestSuitesFactory
      * scenario the runner judges out of scope, or the reverse (RV-T2d LOW-1).
      */
     static @Nullable String scenarioClass(RuleTestScenario aScenario, OverlayDataTable aPrimary,
-            DatasetResolver.WithInventory aDeclared)
+            DatasetResolver.WithInventory aDeclared, RunEnvironment aEnvironment)
     {
-        RunEnvironment env = environment();
         return ScenarioDeclaredScopeProvider.datasetClass(aPrimary,
-                ScenarioRunner.resolveLibrary(aScenario, env.store(), env.companions()).provider(),
+                ScenarioRunner
+                        .resolveLibrary(aScenario, aEnvironment.store(), aEnvironment.companions())
+                        .provider(),
                 aDeclared);
     }
 

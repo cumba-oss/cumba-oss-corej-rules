@@ -130,10 +130,10 @@ class SplitUnionTwinScenarioTest
         // the first out-of-scope scenario in a twin directory (CDISC-CG0371-skipped_sqap-SQAPAE,
         // `SQ--` is SQ + a two-character domain) EXECUTED here, 0 violations, and reddened its
         // expect=skipped for all three twins although every production path refuses it.
-        String twinScope = AbstractRuleTestSuitesFactory.describeScopeMismatch(twinRule, s,
-                primary);
-        String baseScope = AbstractRuleTestSuitesFactory.describeScopeMismatch(baseRule, s,
-                primary);
+        String twinScope = AbstractRuleTestSuitesFactory.describeScopeMismatch(twinRule, s, primary,
+                aFile);
+        String baseScope = AbstractRuleTestSuitesFactory.describeScopeMismatch(baseRule, s, primary,
+                aFile);
         assertEquals(baseScope == null, twinScope == null,
                 aTwinId + " and " + aBaseId + " must agree on the scope verdict for " + aFile
                         + " (base: " + baseScope + ", twin: " + twinScope + ")");
