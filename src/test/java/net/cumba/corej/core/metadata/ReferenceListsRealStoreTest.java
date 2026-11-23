@@ -30,8 +30,8 @@ import org.junit.jupiter.api.Test;
  * CT family that carries it; each older held package carrying C66786 differs from the list by its
  * pinned diff only ({@link #PINNED_DIFFS}, empty when written: 51 packages measured, one set). A
  * later ISO change that the older packages froze out is recorded there, never made unsatisfiable
- * (RV-P56 LOW-1). The C66786 copy is the oracle, never the source: the list is compiled from Unicode
- * CLDR (ISO-D1), so the two agree only if both are right.
+ * (RV-P56 LOW-1). The C66786 copy is the oracle, never the source: the list is compiled from
+ * Unicode CLDR (ISO-D1), so the two agree only if both are right.
  */
 class ReferenceListsRealStoreTest
 {
@@ -47,7 +47,6 @@ class ReferenceListsRealStoreTest
      * code the list has and the package lacks, {@code -X} the reverse. Empty when written.
      */
     private static final Map<String, Set<String>> PINNED_DIFFS = Map.of();
-
 
     private static MetadataStore store() throws IOException
     {
@@ -89,7 +88,9 @@ class ReferenceListsRealStoreTest
     }
 
 
-    /** {@code +X} for a list code the package lacks, {@code -X} for a package value the list lacks. */
+    /**
+     * {@code +X} for a list code the package lacks, {@code -X} for a package value the list lacks.
+     */
     static Set<String> diff(List<String> aList, Set<String> aPackage)
     {
         Set<String> out = new TreeSet<>();
@@ -125,7 +126,7 @@ class ReferenceListsRealStoreTest
 
     @Test
     void theListEqualsTheNewestCountryCodelistOfEveryFamilyAndOlderOnesByTheirPinnedDiff()
-            throws IOException
+        throws IOException
     {
         try (MetadataStore store = store())
         {
@@ -133,15 +134,16 @@ class ReferenceListsRealStoreTest
             Map<String, TreeMap<String, Set<String>>> byFamily = new TreeMap<>();
             for (String id : store.heldCtPackageIds())
             {
-                StoredCtPackage pkg = store.ctPackage(id)
-                        .orElseThrow(() -> new AssertionError("held package " + id + " unreadable"));
+                StoredCtPackage pkg = store.ctPackage(id).orElseThrow(
+                        () -> new AssertionError("held package " + id + " unreadable"));
                 country(pkg).ifPresent(values -> byFamily
                         .computeIfAbsent(family(id), f -> new TreeMap<>()).put(id, values));
             }
             int carrying = byFamily.values().stream().mapToInt(Map::size).sum();
-            assertTrue(carrying >= MIN_PACKAGES_WITH_COUNTRY, "only " + carrying
-                    + " held CT packages carry C66786; the oracle needs at least "
-                    + MIN_PACKAGES_WITH_COUNTRY + " (" + byFamily.keySet() + ")");
+            assertTrue(carrying >= MIN_PACKAGES_WITH_COUNTRY,
+                    "only " + carrying
+                            + " held CT packages carry C66786; the oracle needs at least "
+                            + MIN_PACKAGES_WITH_COUNTRY + " (" + byFamily.keySet() + ")");
             assertEquals(Set.of("sdtmct", "sendct"), byFamily.keySet(),
                     "the CT families carrying C66786");
             List<String> mismatches = new ArrayList<>();
@@ -163,7 +165,8 @@ class ReferenceListsRealStoreTest
                     }
                 }
             }
-            assertEquals(List.of(), mismatches, "the shipped ISO 3166-1 alpha-3 list against C66786");
+            assertEquals(List.of(), mismatches,
+                    "the shipped ISO 3166-1 alpha-3 list against C66786");
             for (String pinned : PINNED_DIFFS.keySet())
             {
                 assertTrue(byFamily.values().stream().anyMatch(m -> m.containsKey(pinned)),
