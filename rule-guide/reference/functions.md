@@ -3605,7 +3605,7 @@ The CDISC Library observation class of the domain **named in a column value**, p
 
 On SDTMIG 3.2 and later, an Associated Persons domain code (`APMH`, four characters, `AP` + the base domain) the Library does not classify itself answers its base domain's class (`EVENTS` for `APMH`) when that base is a general observation class domain, Demographics or Comments, per SDTMIG-AP 1.0 section 2.1; `APDM` keeps its own (Special-Purpose).
 
-Any other base (`APTA`: a Trial Design domain is no Associated Persons domain's parallel), a base the Library cannot classify, and a code that is not four characters long (`APMH1`) answer `""`. On SDTMIG 3.1.x, SEND and the other standards an Associated Persons code answers only its own class; where the provider names no standard or version (a degraded Define-XML fallback) the base domain's class applies.
+Any other base (`APTA`: a Trial Design domain is no Associated Persons domain's parallel), a base the Library cannot classify, and a code that is not four characters long (`APMH1`) answer `""`. On SDTMIG 3.1.x, SEND, ADaM and CDASH an Associated Persons code answers only its own class; on a TIG SDTM leg, and where the provider names no standard or version (a Define-XML that names no standard), the base domain's class applies.
 
 **Example**
 
