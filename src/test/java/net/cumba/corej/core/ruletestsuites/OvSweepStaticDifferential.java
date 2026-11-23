@@ -33,6 +33,7 @@ import net.cumba.corej.core.gen.WildcardExpander;
 import net.cumba.corej.core.model.Rule;
 import net.cumba.corej.ruletest.cdt.ruletest.RuleTestCdt;
 import net.cumba.corej.ruletest.cdt.ruletest.RuleTestScenario;
+import net.cumba.corej.ruletest.cdt.ruletest.ScenarioRunner;
 import net.cumba.datatable.IDataTable;
 import net.cumba.datatable.manager.IDataTableLibraryRef;
 import net.cumba.datatable.manager.IDataTableManager;
@@ -571,7 +572,8 @@ public final class OvSweepStaticDifferential
                     }
                     ledger.expansionScenarios++;
                     TokenExpander.Context ctx = new TokenExpander.Context(
-                            ScopeVariableSource.of(s.resolver(), primary), null, s.getDomain());
+                            ScopeVariableSource.of(s.resolver(), primary), null,
+                            ScenarioRunner.engineDomainOf(s)); // SDF-D2: the harness's domain
                     compareExpansion(id, file.getFileName().toString(),
                             WildcardExpander.tryExpand(b, primary.getMetaData(), ctx),
                             WildcardExpander.tryExpand(a, primary.getMetaData(), ctx), row, ledger);

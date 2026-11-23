@@ -390,8 +390,8 @@ class RedundantOvSweepDifferentialTest
         // primary, the effective list carried over with its names resolved (no re-derivation).
         // A template is expanded inside the factory and is not order-judged (class javadoc).
         judge(rel, coreId, s.getDomain(), state(b), state(c), rowsB, rowsC,
-                scenarioEffectiveList(base, primary, s.getDomain()),
-                scenarioEffectiveList(current, primary, s.getDomain()), ledger);
+                scenarioEffectiveList(base, primary, ScenarioRunner.engineDomainOf(s)),
+                scenarioEffectiveList(current, primary, ScenarioRunner.engineDomainOf(s)), ledger);
     }
 
 
@@ -488,8 +488,11 @@ class RedundantOvSweepDifferentialTest
         {
             return Basis.TEMPLATE;
         }
+        // SDF-D2: the product's domain code (LibraryValidator's cdiscDomainOf; testdata/study
+        // populates DOMAIN, so the Define slot the product adds decides nothing here)
         Rule specialised = RuleSpecialiser.specialise(rule, table,
-                dataset.toUpperCase(Locale.ROOT));
+                table == null ? dataset.toUpperCase(Locale.ROOT)
+                        : net.cumba.corej.core.metadata.CdiscDomainResolver.cdiscDomainOf(table));
         if (specialised == null)
         {
             return new Basis(null);

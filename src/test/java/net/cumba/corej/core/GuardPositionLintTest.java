@@ -1540,6 +1540,39 @@ class GuardPositionLintTest
 
 
     /**
+     * {@code domain="--"} names the evaluated dataset's own domain family
+     * ({@code PLAN-engine-gap-split-domain-family-seq} SDF-D4), never another dataset: it is no
+     * foreign surface, while {@code domain="SUPP--"} (a supplemental dataset) and a literal
+     * {@code domain="DM"} stay in bucket (c).
+     */
+    @Test
+    void theOwnFamilyIsNoForeignSurface()
+    {
+        String head = """
+                Core:
+                  Id: "SYNTHETIC-0003"
+                Scope:
+                  Domains:
+                    Exclude:
+                    - "TS"
+                Bindings:
+                """;
+        String check = """
+                Check:
+                  expression: "$n > 1"
+                """;
+        assertEquals(List.of(), GuardPositionAudit.operationOnlyDatasets(parse(head + """
+                - name: "$n"
+                  expression: "record_count(domain=\\"--\\", group=[USUBJID, --SEQ])"
+                """ + check)), "domain=\"--\" is the evaluated dataset's own family");
+        assertEquals(List.of("DM"), GuardPositionAudit.operationOnlyDatasets(parse(head + """
+                - name: "$n"
+                  expression: "record_count(domain=\\"DM\\", group=[USUBJID])"
+                """ + check)), "a literal domain= stays foreign");
+    }
+
+
+    /**
      * Foreignness and the presence-operator set. Each of these must produce <b>no</b> finding, and
      * each corresponds to one way the predicate could silently widen.
      */

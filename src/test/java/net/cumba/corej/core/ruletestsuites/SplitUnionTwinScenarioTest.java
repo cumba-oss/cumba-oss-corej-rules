@@ -19,6 +19,7 @@ import net.cumba.corej.core.exec.Violation;
 import net.cumba.corej.core.model.Rule;
 import net.cumba.corej.ruletest.cdt.ruletest.RuleTestCdt;
 import net.cumba.corej.ruletest.cdt.ruletest.RuleTestScenario;
+import net.cumba.corej.ruletest.cdt.ruletest.ScenarioRunner;
 import net.cumba.datatable.view.OverlayDataTable;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.TestFactory;
@@ -200,8 +201,10 @@ class SplitUnionTwinScenarioTest
     private static RuleExecutionResult execute(Rule aRule, OverlayDataTable aPrimary,
             RuleTestScenario aScenario)
     {
-        return RuleRunnerCalls.execute(aRule, aPrimary, aScenario.resolver(), aScenario.getDomain(),
-                null, null, null, Integer.MAX_VALUE, null, null, null);
+        // SDF-D2: the harness's domain code (the product's cdiscDomainOf), never the file name
+        return RuleRunnerCalls.execute(aRule, aPrimary, aScenario.resolver(),
+                ScenarioRunner.engineDomainOf(aScenario), null, null, null, Integer.MAX_VALUE, null,
+                null, null);
     }
 
 

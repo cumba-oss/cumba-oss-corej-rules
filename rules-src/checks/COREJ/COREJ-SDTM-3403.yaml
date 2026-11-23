@@ -4,39 +4,42 @@ Core:
   Id: "COREJ-SDTM-3403"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when two records of the FA domain, in the same or in\
-  \ different split datasets, share USUBJID and FASEQ."
+Description: "Raise an error when two records of the same subject (USUBJID) in different\
+  \ datasets of a split domain share --SEQ."
 Executability: "Fully Executable"
 Scope:
   Domains:
-    Include:
-    - "FA"
+    Exclude:
+    - "TS"
 Requirements:
   Variables:
     All:
     - "USUBJID"
-    - "FASEQ"
+    - "--SEQ"
 Bindings:
-- name: "$fa_seq_n"
-  expression: "record_count(domain=\"FA\", group=[USUBJID, FASEQ])"
+- name: "$union_n"
+  expression: "record_count(domain=\"--\", group=[USUBJID, --SEQ])"
+- name: "$own_n"
+  expression: "record_count(group=[USUBJID, --SEQ])"
 Check:
   expression: >-
-    not empty(USUBJID) and not empty(FASEQ) and $fa_seq_n > 1
+    not empty(USUBJID) and not empty(--SEQ) and $union_n > $own_n
 Outcome:
-  Message: "FASEQ is not unique within USUBJID across the datasets of the split FA\
-    \ domain; FASEQ must be unique within USUBJID for all records across the split\
-    \ datasets."
+  Message: "--SEQ is not unique within USUBJID across the datasets of the split domain;\
+    \ --SEQ must be unique within USUBJID for all records across all the split datasets."
 Source:
-  Class: "Findings About"
-  Domain: "FA"
-  Variable: "FASEQ"
-  Plain_Text: "Within USUBJID, no two records of the FA domain share FASEQ, counting\
-    \ every dataset the FA domain is split into (FACE, FAMH, …)."
+  Domain: "ALL except TS"
+  Variable: "--SEQ"
+  Plain_Text: "Within USUBJID, no record of one dataset of a split domain shares --SEQ\
+    \ with a record of another dataset of the same domain (LBCH and LBHE, FACE and\
+    \ FAMH, LB and LBCH, …)."
   Severity: "Error"
-  Rationale: "The general COREJ-SDTM-1501 reads one dataset at a time, so two split\
-    \ FA datasets that reuse a sequence number pass it; record_count(domain=\"FA\"\
-    , …) reads the split domain whole. Within one dataset this rule and 1501 report\
-    \ the same pair. Roles: FASEQ the SUBJECT and USUBJID the KEY, both gated (2-2)."
+  Rationale: "record_count(domain=\"--\", …) counts the evaluated dataset's whole\
+    \ split domain, record_count(…) the dataset alone, so the Check reports a record\
+    \ exactly when a partner sits in another dataset of the family. A duplicate within\
+    \ one dataset is COREJ-SDTM-1501's (or its per-domain sibling's). Covers the split\
+    \ arm of FDA-SD0005 / PMDA-SD0005. Roles: --SEQ the SUBJECT and USUBJID the KEY,\
+    \ both gated (2-2)."
 Standards:
 - Organization: "COREJ"
   Standards:

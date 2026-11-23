@@ -25,6 +25,7 @@ import net.cumba.corej.core.model.Rule;
 import net.cumba.corej.core.model.RulePackage;
 import net.cumba.corej.ruletest.cdt.ruletest.RuleTestCdt;
 import net.cumba.corej.ruletest.cdt.ruletest.RuleTestScenario;
+import net.cumba.corej.ruletest.cdt.ruletest.ScenarioRunner;
 import net.cumba.datatable.view.OverlayDataTable;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -353,7 +354,9 @@ class ExcludedOutputVariableShippedRuleTest
     private static RuleExecutionResult run(Rule aRule, RuleTestScenario aScenario,
             OverlayDataTable aPrimary)
     {
-        return RuleRunnerCalls.execute(aRule, aPrimary, aScenario.resolver(), aScenario.getDomain(),
+        // SDF-D2: the harness's domain code (the product's cdiscDomainOf), never the file name
+        return RuleRunnerCalls.execute(aRule, aPrimary, aScenario.resolver(),
+                ScenarioRunner.engineDomainOf(aScenario),
                 ScenarioLibrarySupport.resolveOrSkip(aScenario), null, aScenario.getDefine(),
                 Integer.MAX_VALUE, null, null, null);
     }

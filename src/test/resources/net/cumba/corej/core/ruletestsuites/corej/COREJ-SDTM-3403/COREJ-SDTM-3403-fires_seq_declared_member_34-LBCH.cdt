@@ -1,0 +1,28 @@
+#!RuleTest
+#test COREJ-SDTM-3403 expect=violation domain=LBCH
+#note "P57 2026-11-23 (PLAN-engine-gap-split-domain-family-seq SDF-D13): LBCH has no DOMAIN column; the run's Define declares it Domain LB, so it is a member of the LB family beside LBHE (DOMAIN LB) and --SEQ is LBSEQ. LBCH row 2 shares S1-01 / LBSEQ 2 with LBHE row 1. SDTMIG 3.4 section 4.1.7 Splitting Domains rule 3: --SEQ must be unique within USUBJID for all records across all the split datasets; pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-4
+#define-xml COREJ-SDTM-3403-declared-member-define.xml
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset LBCH class="FINDINGS" label="Laboratory Test Results"
+col STUDYID type=Char
+col USUBJID type=Char
+col LBSEQ type=Num
+col LBTESTCD type=Char
+col LBTEST type=Char
+---
+S1 | S1-01 | 1 | ALB | Albumin
+S1 | S1-01 | 2 | BILI | Bilirubin
+---
+dataset LBHE class="FINDINGS" label="Laboratory Test Results"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col LBSEQ type=Num
+col LBTESTCD type=Char
+col LBTEST type=Char
+---
+S1 | LB | S1-01 | 2 | HGB | Hemoglobin
+---
