@@ -1,0 +1,18 @@
+#!RuleTest
+#test CDISC-AD0002 expect=noViolation domain=ADAE
+#note "RV-P52T2 MED-1: the SDTM AE carries AESEQ with a blank label (a loaded label is right-trimmed, so it arrives empty); a blank label is no SDTM label to compare with -> no finding, as before the list form. RED before the fold: the list form counted the blank as a one-element list -> 1 violation."
+dataset ADAE
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col AESEQ type=Num label="Sequence Number"
+---
+CDISCPILOT01 | 01-701-1015 | 1
+---
+
+dataset AE label="Adverse Events"
+col STUDYID type=Char label="Study Identifier"
+col USUBJID type=Char label="Unique Subject Identifier"
+col AESEQ type=Num label=""
+---
+CDISCPILOT01 | 01-701-1015 | 1
+---
