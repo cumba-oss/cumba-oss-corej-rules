@@ -19,6 +19,7 @@ import java.util.stream.Stream;
 import net.cumba.corej.authoring.PackageStandardsMap;
 import net.cumba.corej.core.CorpusPaths;
 import net.cumba.corej.core.FindingValuesNullGuard;
+import net.cumba.corej.core.exec.DatasetResolver;
 import net.cumba.corej.core.model.Rule;
 import net.cumba.corej.core.model.StandardRef;
 import net.cumba.corej.ruletest.cdt.ruletest.CompanionProducts;
@@ -460,9 +461,20 @@ abstract class AbstractRuleTestSuitesFactory
         if (ScenarioOutcomeDump.enabled())
         {
             // Recorded before the gate judges it, so a rejected expectation still shows the axis -
-            // on the class the runner's gate judges (the scenario's library slot and resolver)
-            aDump.scope(ScenarioScopeGate.describeScopeMismatch(rule, s.getUseCase(), primary,
-                    scenarioClass(s, primary)));
+            // on the class and the resolver the runner's gate judges (the scenario's library slot
+            // and its Define's declarations, #define-xml included: SRI-D7)
+            try
+            {
+                DatasetResolver.WithInventory declared = ScenarioRunner.declaredResolver(s, aFile,
+                        environment());
+                aDump.scope(ScenarioScopeGate.describeScopeMismatch(rule, s.getUseCase(), primary,
+                        scenarioClass(s, primary, declared), declared));
+            }
+            catch (UncheckedIOException e)
+            {
+                // the runner stops SIDECAR before its gate (SRI-D6); the dump says so
+                aDump.scope("SIDECAR: " + e.getMessage());
+            }
         }
         ScenarioEvaluation evaluation = ScenarioRunner.evaluate(rule, s, primary, aFile,
                 environment(), NULL_GUARD);
@@ -481,8 +493,9 @@ abstract class AbstractRuleTestSuitesFactory
         {
             boolean valueBased = rule.getEvaluationDomain() == null
                     || rule.getEvaluationDomain().rowCursor();
+            // SRI-D12: the column the run read the sequence from, sidecar included (RV-P64 M3)
             ScenarioLocationBackfill.run(aFile, s, outcome.violations(), outcome.totalCount(),
-                    outcome.truncated(), valueBased);
+                    outcome.truncated(), valueBased, outcome.sequenceColumn());
             return;
         }
 
@@ -590,14 +603,19 @@ abstract class AbstractRuleTestSuitesFactory
 
     /**
      * {@link ScenarioScopeGate#describeScopeMismatch}, the name the corpus tests cite: judged on
-     * the class {@link #scenarioClass} gives the scenario's primary, as
-     * {@code ScenarioRunner.evaluate} judges it, for a run that names no use case.
+     * the class {@link #scenarioClass} gives the scenario's primary and on the scenario's declared
+     * resolver ({@link ScenarioRunner#declaredResolver}; no file here, so its inline
+     * {@code #define}'s declarations, as {@code ScenarioRunner.engineDomainOf(RuleTestScenario)}
+     * documents it), as {@code ScenarioRunner.evaluate} judges it, for a run that names no use
+     * case.
      */
     static @Nullable String describeScopeMismatch(Rule aRule, RuleTestScenario aScenario,
             OverlayDataTable aPrimary)
     {
-        return ScenarioScopeGate.describeScopeMismatch(aRule, aPrimary,
-                scenarioClass(aScenario, aPrimary));
+        DatasetResolver.WithInventory declared = ScenarioRunner.declaredResolver(aScenario, null,
+                environment());
+        return ScenarioScopeGate.describeScopeMismatch(aRule, null, aPrimary,
+                scenarioClass(aScenario, aPrimary, declared), declared);
     }
 
 
@@ -610,12 +628,13 @@ abstract class AbstractRuleTestSuitesFactory
      * inline {@code dataset-class} answered nothing, so a caller could show an in-scope axis for a
      * scenario the runner judges out of scope, or the reverse (RV-T2d LOW-1).
      */
-    static @Nullable String scenarioClass(RuleTestScenario aScenario, OverlayDataTable aPrimary)
+    static @Nullable String scenarioClass(RuleTestScenario aScenario, OverlayDataTable aPrimary,
+            DatasetResolver.WithInventory aDeclared)
     {
         RunEnvironment env = environment();
         return ScenarioDeclaredScopeProvider.datasetClass(aPrimary,
                 ScenarioRunner.resolveLibrary(aScenario, env.store(), env.companions()).provider(),
-                aScenario.resolver());
+                aDeclared);
     }
 
 

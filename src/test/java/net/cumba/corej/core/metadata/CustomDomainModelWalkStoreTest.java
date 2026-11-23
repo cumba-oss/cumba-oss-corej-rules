@@ -815,8 +815,12 @@ class CustomDomainModelWalkStoreTest
         {
             MetadataProvider provider = provider(c[0]);
             IDataTable t = "XX".equals(c[1]) ? outOfOrder("XX") : standardFindings(c[1]);
-            RowKeySpec spec = RecordKeyResolver.resolve(t, c[1], FindingKeyMode.FULL, null,
-                    provider, _ -> null, "R1");
+            // P64 SRI-D3: resolve takes the run's variable prefix; this case keeps the one it
+            // derived for itself before (the one-argument domain's)
+            RowKeySpec spec = RecordKeyResolver.resolve(t,
+                    net.cumba.corej.core.exec.DatasetIdentity.variableWildcardPrefix(t,
+                            net.cumba.corej.core.exec.DatasetIdentity.domainPrefix(t)),
+                    c[1], FindingKeyMode.FULL, null, provider, _ -> null, "R1");
             List<String> expected = naturalTierColumns(provider, t);
             assertTrue(expected.contains(c[1] + "TESTCD"), c[0] + " " + c[1] + ": " + expected);
             assertEquals(KeySource.NATURAL, spec.source(), c[0] + " " + c[1]);
