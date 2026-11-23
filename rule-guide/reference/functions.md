@@ -5855,6 +5855,42 @@ A **library function**: the codetable is read once per rule and dataset, and eac
 tuple in it. Scenarios supply the pairings with `#codetable` ([scenarios](../testing/scenarios.md#codetables)).
 
 
+### reference_terms
+
+`reference_terms(list=)` → **value (a list)**
+
+The codes of a **reference list our metadata store ships** beside the CDISC content — a code list of an external
+standard the IG names where no CDISC codelist applies. Today one list: `ISO3166-1-ALPHA3`, the **ISO 3166-1
+alpha-3** country code elements (249 codes: `ABW` … `ZWE`), compiled from Unicode CLDR release 49, **codes only**
+(no country names, no alpha-2, no numeric). It is not CDISC Controlled Terminology: no CT package is selected for
+it, and there is one shipped edition, whatever the run's bound CT.
+
+| parameter | type | required | description |
+|---|---|---|---|
+| `list` | string | yes | The list's id, a string literal of the closed list `ISO3166-1-ALPHA3`. Any other value, a column or a computed value fails to load |
+
+**Matching is exact**, as for any submission value: `USA` is a member, `usa`, `US`, `840` and `United States` are
+not; a withdrawn code (`ANT`, `SCG`) is not either. Guard on the empty value — completeness is other rules':
+
+```yaml
+Bindings:
+- name: "$iso_alpha3"
+  expression: 'reference_terms(list="ISO3166-1-ALPHA3")'
+Check:
+  expression: >-
+    not empty(COUNTRY) and COUNTRY not in $iso_alpha3
+```
+
+**When there is nothing to answer**, the rule is **SKIPPED**, never passed and never a finding per record:
+*"Rule skipped — reference_terms: the metadata store holds no reference list ISO3166-1-ALPHA3; re-seed the metadata
+store with this build"* for a store seeded before the list shipped (desktop *Seed…*, CLI `--seed-cache`; the REST
+service and the rule editor re-seed on their own), *"… were written by a newer build (revision n): upgrade this
+tool"* for a store a newer build seeded, and the run's own cause without a metadata store.
+
+A **library function**: the list is read once per rule and dataset. A `#library-ref` scenario reads the real
+fixture store's list; no scenario directive supplies one.
+
+
 ### define_available
 
 `define_available()` → **boolean**

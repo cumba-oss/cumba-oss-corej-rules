@@ -563,6 +563,12 @@ class MetadataProviderDecoratorDelegationGuardTest
                     "(?<![\\w.])(?:[\\w.]+\\.)?CodetableAnswer\\s+%s\\s*\\(\\s*String\\s+(\\w+)"
                             + "\\s*,\\s*String\\s+(\\w+)\\s*,\\s*List<String>\\s+(\\w+)\\s*,"
                             + "\\s*(?:[\\w.]+\\.)?CodetableRole\\s+(\\w+)\\s*\\)"),
+            // PLAN-feature-store-iso3166-countries ISO-D7: the reference-list answer. The default
+            // is NO_STORE (a SKIP), so an inheriting decorator would SKIP every reference_terms
+            // rule its base could answer.
+            capability("getReferenceTerms(String)",
+                    "(?<![\\w.])(?:[\\w.]+\\.)?ReferenceTermsAnswer\\s+%s\\s*\\(\\s*String\\s+(\\w+)"
+                            + "\\s*\\)"),
             // PLAN-corej-engine-cdash-metadata C-8 / C-8b, as in the engine copy: CE-Q1's IG fields
             // by core, and the per-call refusal whose "refuses nothing" default would let a
             // decorator answer, for a CDASH provider, the core obligations it refuses.
@@ -594,7 +600,7 @@ class MetadataProviderDecoratorDelegationGuardTest
                             + "\\s*String\\s+(\\w+)\\s*,\\s*(?:[\\w.]+\\.)?CdashPlacement\\s+(\\w+)\\s*\\)"));
 
     /** Floor on the capability set itself, so an accidental deletion reds. */
-    private static final int MIN_CAPABILITIES = 46;
+    private static final int MIN_CAPABILITIES = 47;
 
     /** Floor on the interface's own default count, so a truncated parse cannot pass. */
     private static final int MIN_INTERFACE_DEFAULTS = 33;
