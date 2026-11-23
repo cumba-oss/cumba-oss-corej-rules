@@ -1,0 +1,30 @@
+#!RuleTest
+#test COREJ-SDTM-3403 expect=violation domain=LBCH
+#note "P57 2026-11-23 (PLAN-engine-gap-split-domain-family-seq SDF-D11 case 3, RV-P57T2 LOW-5): LBCH and LBHE both DOMAIN LB; LBCH rows 1 and 2 share S1-01 / LBSEQ 2 with each other (a within-file pair, the within-dataset rule's) and with LBHE row 1 (a cross-file partner): $union_n 3 > $own_n 2 on both, so both report here as well (two reasons, accepted under Q121 (a)); LBCH row 3 (LBSEQ 4) has no partner. SDTMIG 3.4 section 4.1.7 Splitting Domains rule 3: --SEQ must be unique within USUBJID for all records across all the split datasets; pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset LBCH class="FINDINGS" label="Laboratory Test Results"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col LBSEQ type=Num
+col LBTESTCD type=Char
+col LBTEST type=Char
+---
+S1 | LB | S1-01 | 2 | ALB | Albumin
+S1 | LB | S1-01 | 2 | BILI | Bilirubin
+S1 | LB | S1-01 | 4 | CHOL | Cholesterol
+---
+dataset LBHE class="FINDINGS" label="Laboratory Test Results"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col LBSEQ type=Num
+col LBTESTCD type=Char
+col LBTEST type=Char
+---
+S1 | LB | S1-01 | 2 | HGB | Hemoglobin
+---

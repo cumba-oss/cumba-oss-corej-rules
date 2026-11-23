@@ -1569,6 +1569,12 @@ class GuardPositionLintTest
                 - name: "$n"
                   expression: "record_count(domain=\\"DM\\", group=[USUBJID])"
                 """ + check)), "a literal domain= stays foreign");
+        // RV-P57T2 LOW-7: the javadoc's SUPP-- half - a supplemental dataset is another dataset,
+        // the exclusion is the bare "--" only
+        assertEquals(List.of("SUPP--"), GuardPositionAudit.operationOnlyDatasets(parse(head + """
+                - name: "$n"
+                  expression: "record_count(domain=\\"SUPP--\\", group=[USUBJID])"
+                """ + check)), "domain=\"SUPP--\" stays foreign");
     }
 
 
