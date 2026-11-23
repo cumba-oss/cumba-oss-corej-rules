@@ -148,9 +148,14 @@ left side being the primary and the right side the joined dataset. It is a separ
   `RELTYPE` ([below](#forward-relrec--name-relrec-with-no-keys)). A keyless entry other than `RELREC`
   builds nothing to check, so anything but `n:m` there is a load error.
 
-> ⭐ **Join `DM` and `ADSL` on `[STUDYID, USUBJID]`, `Cardinality: "n:1"`.** That is how every
-> corpus rule joins them. One subject has one `DM` / `ADSL` record, so a duplicate is a data defect
-> the rule must not paper over — it errors, and the dedicated duplicate-subject rules report it.
+> ⭐ **Join `DM` and `ADSL` on `[STUDYID, USUBJID]`.** That key is how every CDISC, FDA and PMDA
+> rule of the corpus joins them; most `COREJ` rules do not yet (they key on `USUBJID` alone and are
+> being re-keyed, `COREJ-ADAM-0004`, `0013` and `0070` first) — copy the key above, not a `COREJ`
+> neighbour. One subject has one `DM` / `ADSL` record **per study**, so a duplicate
+> `[STUDYID, USUBJID]` is a data defect, and the dedicated duplicate-subject rules report it
+> (`COREJ-ADAM-0003` for ADSL). `Cardinality: "n:1"` is optional for these joins: the CDISC, FDA
+> and PMDA rules declare it, so a duplicate stops them with an error; the `COREJ` rules leave it out
+> and leave the duplicate to those rules.
 > `STUDYID` belongs in the key: a pooled submission may carry the same `USUBJID` in two studies,
 > and that is not a duplicate. Declare it like any key (`All_Or_None: [["STUDYID", "DM.STUDYID"],
 > …]`).
