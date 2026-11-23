@@ -1,0 +1,60 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7230"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when the planned country parameter (TSPARMCD equal to\
+  \ 'FCNTRY') has a populated TSVALCD that is not an ISO 3166-1 alpha-3 country code."
+Executability: "Fully Executable"
+Scope:
+  Domains:
+    Include:
+    - "TS"
+Requirements:
+  Variables:
+    All:
+    - "TSPARMCD:C"
+    - "TSVALCD"
+Bindings:
+- name: "$iso_alpha3"
+  expression: "reference_terms(list=\"ISO3166-1-ALPHA3\")"
+Check:
+  expression: >-
+    TSPARMCD == "FCNTRY" and not empty(TSVALCD) and TSVALCD not in $iso_alpha3
+Outcome:
+  Message: "TSVALCD of this FCNTRY record is not an ISO 3166-1 alpha-3 country code;\
+    \ Appendix C1 takes the value of this parameter from ISO 3166-1 alpha-3, and TSVALCD\
+    \ is the code of the term in TSVAL."
+Source:
+  Class: "Trial Design"
+  Domain: "TS"
+  Variable: "TSVALCD"
+  Plain_Text: "Where TSPARMCD is FCNTRY, a populated TSVALCD is an ISO 3166-1 alpha-3\
+    \ country code."
+  Severity: "Error"
+  Rationale: "At SDTMIG 3.3 the FCNTRY row names the external standard ISO 3166-1\
+    \ alpha-3, no CDISC codelist, so the codes are read from the ISO 3166-1 alpha-3\
+    \ reference list our metadata store ships (reference_terms), never from CDISC\
+    \ CT (a CT read would stand in for the external standard, CG-D16) and never a\
+    \ hand list; where the store holds no such list (a store seeded before it shipped,\
+    \ or no store) the rule is SKIPPED with the reason, never passed. The code of\
+    \ the term is TSVALCD (the Inference), so a TSVAL holding the country name is\
+    \ not judged, nor a record whose TSVALCD is empty; values compare exactly, as\
+    \ submission values (usa, US, 840 and a withdrawn code such as ANT are no codes).\
+    \ Not reported: a misspelt name in TSVAL with an empty TSVALCD (a completeness\
+    \ defect, Q121). TSVCDREF naming ISO 3166 is COREJ-SDTM-1420's; SDTMIG 3.1.3 and\
+    \ 3.2 are COREJ-SDTM-7135's (TSVAL against the COUNTRY codelist). Not bound: SDTMIG\
+    \ 3.4 — it removed Appendix C1 and the TS codetable pairs no codelist with FCNTRY.\
+    \ Roles: TSVALCD the SUBJECT, TSPARMCD the trigger; both gated."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7230"
+        Version: "1"
+      Version: "1.0"

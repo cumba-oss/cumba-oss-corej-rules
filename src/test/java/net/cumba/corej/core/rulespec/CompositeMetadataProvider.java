@@ -342,6 +342,25 @@ final class CompositeMetadataProvider implements MetadataProvider
     }
 
 
+    // PLAN-feature-store-iso3166-countries ISO-D7: a spec mock's served list wins; otherwise the
+    // store-backed library answers. Inheriting the NO_STORE default would SKIP every
+    // reference_terms rule its store could answer.
+    @Override
+    public net.cumba.corej.core.exec.ReferenceTermsAnswer getReferenceTerms(String aList)
+    {
+        if (mock != null)
+        {
+            net.cumba.corej.core.exec.ReferenceTermsAnswer fromMock = mock.getReferenceTerms(aList);
+            if (fromMock.isServed() || stored == null)
+            {
+                return fromMock;
+            }
+        }
+        return stored != null ? stored.getReferenceTerms(aList)
+                : net.cumba.corej.core.exec.ReferenceTermsAnswer.NO_STORE;
+    }
+
+
     // G-400: a spec mock's label wins; otherwise the store-backed library answers, and without one
     // the label cannot be served. Inheriting the UNSERVABLE default would SKIP every FA label rule.
     @Override
