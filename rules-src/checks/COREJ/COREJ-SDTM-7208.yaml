@@ -6,12 +6,13 @@ Core:
   Version: "1"
 Description: "Raise an error when RDOMAIN on a SUPP-- record names a domain the CDISC\
   \ Library classifies outside the Events, Interventions, Findings and Findings About\
-  \ classes and other than DM."
+  \ classes and other than DM or APDM."
 Executability: "Partially Executable - Possible Underreporting"
 Scope:
   Domains:
     Include:
     - "SUPP--"
+    - "SQAP--"
 Requirements:
   Variables:
     All:
@@ -22,16 +23,16 @@ Bindings:
 Check:
   expression: >-
     not empty(RDOMAIN) and not empty($rdomain_class) and $rdomain_class not in ["EVENTS",
-    "INTERVENTIONS", "FINDINGS", "FINDINGS ABOUT"] and RDOMAIN != "DM"
+    "INTERVENTIONS", "FINDINGS", "FINDINGS ABOUT"] and RDOMAIN not in ["DM", "APDM"]
 Outcome:
   Message: "RDOMAIN names a domain that is neither of a general observation class\
-    \ (Events, Findings, Interventions) nor DM; the Supplemental Qualifiers model\
-    \ captures non-standard variables of parent records in general-observation-class\
-    \ datasets and Demographics only."
+    \ (Events, Findings, Interventions) nor DM (or its Associated Persons parallel\
+    \ APDM); the Supplemental Qualifiers model captures non-standard variables of\
+    \ parent records in general-observation-class datasets and Demographics only."
   Output_Variables:
   - "QNAM"
 Source:
-  Domain: "SUPP--"
+  Domain: "SUPP--, SQAP--"
   Variable: "RDOMAIN"
   Plain_Text: "A supplemental qualifier relates a non-standard variable to a parent\
     \ record in an Events, Findings or Interventions dataset or in Demographics, so\
@@ -48,7 +49,10 @@ Source:
     \ — the agency carriers exempt SV before 3.4 and not at 3.4, the inverse of the\
     \ IG, which governs (Q71 (a); the clash is pinned by scenario, the FDA carrier\
     \ is a filing candidate, FW-Y24-5). Roles: RDOMAIN the SUBJECT, read by positive\
-    \ leaves (2-2, gated; Req)."
+    \ leaves (2-2, gated; Req). An SQAP-- record (SDTMIG-AP 1.0 8:10–11: its RDOMAIN\
+    \ is the four-character AP-- code) is judged by the class of the AP domain, which\
+    \ parallels its base domain (SDTMIG-AP 1.0 §2.1, referenced_domain_class on SDTMIG\
+    \ 3.2 and later); APDM is exempt as DM is."
 Standards:
 - Organization: "COREJ"
   Standards:

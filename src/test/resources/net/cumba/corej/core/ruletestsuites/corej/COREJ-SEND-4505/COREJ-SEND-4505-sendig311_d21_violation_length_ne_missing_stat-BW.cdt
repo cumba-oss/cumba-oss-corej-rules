@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SEND-4505 expect=violation domain=BW
+#note "SENDIG 3.1.1 leg: Define-XML 2.1: BWORRES where BWTESTCD EQ BW and BWSTAT NE NOT DONE declares an integer of Length 3. Row 2 (BWSTAT not populated) carries 1250 (4 digits) -> 1 finding: NE matches a missing BWSTAT. Row 3 (BWSTAT NOT DONE, the same value) meets no value-level condition and is not tested; row 1 fits. BWSTAT is written as a bare . (a missing value, as a Dataset-JSON null; a value stored as the empty string was selected by NE already before P29); pin derived from the Check and the fixture before any run (lane VLM 2026-11-23, rule round 2026-11-CG unit U2, the P29 corpus re-measure; held row of L-DEF-SEND HELD-P29.tsv, meta PLAN-bugfix-vlm-matcher-missing-ne owner ruling R0)"
+#library-ref standard=sendig version=3-1-1
+#define-xml da-4505-sendig311-d21-ne-missing-fire.xml
+#expectViolationCount 1
+#expectViolationAt row=2 BWTESTCD=BW variable_name=BWORRES variable_value=1250
+dataset BW
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col BWSEQ    type=Num
+col BWTESTCD type=Char
+col BWTEST   type=Char
+col BWORRES  type=Char
+col BWORRESU type=Char
+col BWSTAT   type=Char
+---
+S1 | BW | S1-001 | 1 | BW | Body Weight | 250 | g | .
+S1 | BW | S1-001 | 2 | BW | Body Weight | 1250 | g | .
+S1 | BW | S1-001 | 3 | BW | Body Weight | 1250 | g | NOT DONE
+---

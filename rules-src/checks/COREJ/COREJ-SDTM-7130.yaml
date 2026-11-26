@@ -4,8 +4,9 @@ Core:
   Id: "COREJ-SDTM-7130"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when --DOSE, --DOSTXT or --DOSTOT is populated and --DOSU\
+Description: "Raise a warning when --DOSE, --DOSTXT or --DOSTOT is populated and --DOSU\
   \ is empty or absent (the AG leg at SDTMIG 3.2)."
+Severity: "Warning"
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -22,18 +23,18 @@ Check:
     empty(--DOSU) and (not empty(--DOSE) or not empty(--DOSTXT) or not empty(--DOSTOT))
 Outcome:
   Message: "--DOSE, --DOSTXT or --DOSTOT is populated but --DOSU is empty; --DOSU\
-    \ holds the units for --DOSE, --DOSTOT and --DOSTXT, so a dose amount must carry\
+    \ holds the units for --DOSE, --DOSTOT and --DOSTXT, so a dose amount should carry\
     \ its unit."
   Message_Folded: "--DOSU absent or not populated in any record of the dataset, and\
     \ at least one record meets the rest of the condition: --DOSE, --DOSTXT or --DOSTOT\
     \ is populated but --DOSU is empty; --DOSU holds the units for --DOSE, --DOSTOT\
-    \ and --DOSTXT, so a dose amount must carry its unit."
+    \ and --DOSTXT, so a dose amount should carry its unit."
 Source:
   Domain: "AG"
   Variable: "--DOSU"
   Plain_Text: "An AG record in an SDTMIG 3.2 study with an amount in --DOSE, --DOSTXT\
     \ or --DOSTOT carries its unit in --DOSU."
-  Severity: "Error"
+  Severity: "Warning"
   Rationale: "The SDTMIG 3.2 leg of COREJ-SDTM-1539 for AG. 1539 excludes AG because\
     \ the per-domain entry (AG COREJ-SDTM-1092) states the constraint there, but that\
     \ entry binds SDTMIG 3.3 and 3.4 only, and a Domains.Exclude holds at every version\

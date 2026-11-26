@@ -4,8 +4,8 @@ Core:
   Id: "COREJ-ADAM-1026"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when, on an OCCDS record whose USUBJID and CMSEQ match\
-  \ an SDTM CM record supplied as reference data, a variable named as a CM variable\
+Description: "Raise an error when, on an OCCDS record whose STUDYID, USUBJID and CMSEQ\
+  \ match an SDTM CM record supplied as reference data, a variable named as a CM variable\
   \ (DOMAIN excepted) holds a different value from that CM record, including where\
   \ one is populated and the other empty."
 Executability: "Fully Executable"
@@ -20,16 +20,20 @@ Requirements:
     - "CMSEQ"
     - "CM.USUBJID"
     - "CM.CMSEQ"
+    - "STUDYID"
     All_Or_None:
     - - "USUBJID"
       - "CM.USUBJID"
     - - "CMSEQ"
       - "CM.CMSEQ"
+    - - "STUDYID"
+      - "CM.STUDYID"
   Datasets:
   - "CM"
 Match_Datasets:
 - Name: "CM"
   Keys:
+  - "STUDYID"
   - "USUBJID"
   - "CMSEQ"
   Join_Type: "left"
@@ -38,8 +42,8 @@ Check:
     "&VAR&" != "DOMAIN" and not empty(CMSEQ) and CM._matched_ and &VAR& != CM.&VAR&
 Outcome:
   Message: "The value of &VAR& on this record differs from &VAR& on the SDTM CM record\
-    \ it comes from (matched on USUBJID and CMSEQ); a variable named as an SDTM variable\
-    \ holds exactly the SDTM values."
+    \ it comes from (matched on STUDYID, USUBJID and CMSEQ); a variable named as an\
+    \ SDTM variable holds exactly the SDTM values."
   Output_Variables:
   - "USUBJID"
 Expansion:
@@ -52,7 +56,7 @@ Source:
     \ excepted"
   Plain_Text: "On a record of an OCCDS dataset identified by CMSEQ, a variable whose\
     \ name is the same as an SDTM CM variable must hold exactly the value of the CM\
-    \ record with that USUBJID and CMSEQ."
+    \ record with that STUDYID, USUBJID and CMSEQ."
   Severity: "Error"
   Rationale: "\"same name, same meaning, same values\" (p. 26:5): an occurrence record\
     \ whose copied SDTM variable differs from its source makes the analysis and the\

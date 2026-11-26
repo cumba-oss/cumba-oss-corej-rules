@@ -1,0 +1,27 @@
+#!RuleTest
+#test COREJ-ADAM-1049 expect=noViolation domain=ADTTE
+# ADAM 2026-11-23 (rule round 2026-11-CG unit ADAM), the named narrowing (was adamig10_invalid_studyid_differs, 1 finding): row 2
+# carries STUDYID S2 where ADSL holds S1-002 for S1 only. Keyed on [STUDYID, USUBJID] the record has no ADSL record of its own
+# study, so it is unpaired and not compared here; COREJ-ADAM-1050 reports it at ADaMIG 1.0: silent.
+#library-ref standard=adamig version=1-0
+#define standard=adamig version=1-0
+dataset ADTTE structure=BDS subclass=TTE
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL type=Num
+col CNSR type=Num
+col TRT01P type=Char
+---
+S1 | S1-001 | OS | 120 | 0 | Drug A
+S2 | S1-002 | OS | 95 | 1 | Placebo
+---
+
+dataset ADSL structure=ADSL
+col STUDYID type=Char
+col USUBJID type=Char
+col TRT01P type=Char
+---
+S1 | S1-001 | Drug A
+S1 | S1-002 | Placebo
+---

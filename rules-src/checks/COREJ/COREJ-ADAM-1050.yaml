@@ -5,7 +5,7 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise an error when a populated USUBJID in a time-to-event dataset has\
-  \ no matching record in ADSL."
+  \ no matching record in ADSL for the same study (matched on STUDYID and USUBJID)."
 Executability: "Fully Executable"
 Scope:
   Data_Structures:
@@ -19,22 +19,26 @@ Requirements:
     All:
     - "USUBJID"
     - "ADSL.USUBJID"
+    - "STUDYID"
     All_Or_None:
     - - "USUBJID"
       - "ADSL.USUBJID"
+    - - "STUDYID"
+      - "ADSL.STUDYID"
   Datasets:
   - "ADSL"
 Match_Datasets:
 - Name: "ADSL"
   Keys:
+  - "STUDYID"
   - "USUBJID"
   Join_Type: "left"
 Check:
   expression: >-
     not empty(USUBJID) and not ADSL._matched_
 Outcome:
-  Message: "This USUBJID has no record in ADSL; in a time-to-event dataset USUBJID\
-    \ must be identical to the ADSL variable."
+  Message: "This USUBJID has no record in ADSL for this STUDYID; in a time-to-event\
+    \ dataset USUBJID must be identical to the ADSL variable."
   Output_Variables:
   - "USUBJID"
 Source:
@@ -42,7 +46,7 @@ Source:
   Subclass: "TIME-TO-EVENT"
   Variable_or_Item: "USUBJID"
   Plain_Text: "A populated USUBJID in a time-to-event dataset must have its record\
-    \ in ADSL."
+    \ in ADSL for the same study (STUDYID)."
   Severity: "Error"
   Rationale: "A subject analysed for time to event but absent from ADSL has no treatment\
     \ or population flags, so it falls out of the analysis without an error."

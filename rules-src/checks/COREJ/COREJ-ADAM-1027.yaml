@@ -4,8 +4,8 @@ Core:
   Id: "COREJ-ADAM-1027"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when, on an OCCDS record whose USUBJID and MHSEQ match\
-  \ an SDTM MH record supplied as reference data, a variable named as a MH variable\
+Description: "Raise an error when, on an OCCDS record whose STUDYID, USUBJID and MHSEQ\
+  \ match an SDTM MH record supplied as reference data, a variable named as a MH variable\
   \ (DOMAIN excepted) holds a different value from that MH record, including where\
   \ one is populated and the other empty."
 Executability: "Fully Executable"
@@ -20,16 +20,20 @@ Requirements:
     - "MHSEQ"
     - "MH.USUBJID"
     - "MH.MHSEQ"
+    - "STUDYID"
     All_Or_None:
     - - "USUBJID"
       - "MH.USUBJID"
     - - "MHSEQ"
       - "MH.MHSEQ"
+    - - "STUDYID"
+      - "MH.STUDYID"
   Datasets:
   - "MH"
 Match_Datasets:
 - Name: "MH"
   Keys:
+  - "STUDYID"
   - "USUBJID"
   - "MHSEQ"
   Join_Type: "left"
@@ -38,8 +42,8 @@ Check:
     "&VAR&" != "DOMAIN" and not empty(MHSEQ) and MH._matched_ and &VAR& != MH.&VAR&
 Outcome:
   Message: "The value of &VAR& on this record differs from &VAR& on the SDTM MH record\
-    \ it comes from (matched on USUBJID and MHSEQ); a variable named as an SDTM variable\
-    \ holds exactly the SDTM values."
+    \ it comes from (matched on STUDYID, USUBJID and MHSEQ); a variable named as an\
+    \ SDTM variable holds exactly the SDTM values."
   Output_Variables:
   - "USUBJID"
 Expansion:
@@ -52,7 +56,7 @@ Source:
     \ excepted"
   Plain_Text: "On a record of an OCCDS dataset identified by MHSEQ, a variable whose\
     \ name is the same as an SDTM MH variable must hold exactly the value of the MH\
-    \ record with that USUBJID and MHSEQ."
+    \ record with that STUDYID, USUBJID and MHSEQ."
   Severity: "Error"
   Rationale: "\"same name, same meaning, same values\" (p. 26:5): an occurrence record\
     \ whose copied SDTM variable differs from its source makes the analysis and the\

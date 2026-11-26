@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-7032 expect=violation domain=EG
+#note "FX-QSDTM 2026-11-23: moved to SDTMIG 3.4 with the entry's narrowing (review RV-QSDTM (7)); the same fixture and pin; formerly: B2-S2 2026-11-22 (lane W5Y-S2): SDTMIG 3.2 leg: row 1 baseline flag Y with no standardized result -> 1; row 2 baseline with a result, row 3 no flag and no result -> silent; pin derived from the Check before the run"
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 1
+dataset EG class="FINDINGS" label="ECG Test Results"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col EGSEQ type=Num
+col EGTESTCD type=Char
+col EGORRES type=Char
+col EGSTRESC type=Char
+col EGBLFL type=Char
+---
+S1 | EG | S1-01 | 1 | T1 |  |  | Y
+S1 | EG | S1-01 | 2 | T1 | 72 | 72 | Y
+S1 | EG | S1-02 | 3 | T1 |  |  | 
+---

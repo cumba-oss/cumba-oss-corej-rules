@@ -1,0 +1,14 @@
+#!RuleTest
+#test COREJ-ADAM-2018 expect=violation domain=ADDL
+# RR-FIX 2026-11-23 hand case (red-first for the Scope fix): an undeclared ADDL with SPDEVID and no BDS/OCCDS indicator detects as DEVICE LEVEL ANALYSIS DATASET (no ADAM OTHER supertype since Fix #179); at ADaMIG 1.1 it is ADaM Other (the MD guide binds 1.3 only): ITTRFN = 0, one finding (skipped under the old [BDS, ADAM OTHER] scope)
+#library-ref standard=adamig version=1-1
+#expectViolationCount 1
+dataset ADDL
+col STUDYID type=Char
+col USUBJID type=Char
+col SPDEVID type=Char
+col ITTRFN type=Num
+---
+S1 | S1-001 | D1 | 0
+S1 | S1-002 | D2 | 1
+---

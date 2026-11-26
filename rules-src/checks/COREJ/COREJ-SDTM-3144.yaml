@@ -4,42 +4,57 @@ Core:
   Id: "COREJ-SDTM-3144"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when MOLAT is populated and MOLOC is empty or absent\
-  \ and no specimen is given in MOSPEC."
+Description: "Raise an error when the MO dataset contains MOLAT and contains neither\
+  \ MOLOC nor MOSPEC."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "MO"
-Requirements:
-  Variables:
-    All:
-    - "MOLAT"
 Check:
   expression: >-
-    not empty(MOLAT) and empty(MOLOC) and empty(MOSPEC)
+    var_exists("MOLAT") and not var_exists("MOLOC") and not var_exists("MOSPEC")
 Outcome:
-  Message: "MOLAT is populated but neither MOLOC nor MOSPEC is; MOLAT qualifies the\
-    \ laterality of a location or specimen, so a location or a specimen must be present\
-    \ for it to qualify."
-  Message_Folded: "MOLOC absent or not populated in any record of the dataset, and\
-    \ at least one record meets the rest of the condition: MOLAT is populated but\
-    \ neither MOLOC nor MOSPEC is; MOLAT qualifies the laterality of a location or\
-    \ specimen, so a location or a specimen must be present for it to qualify."
-  Keep_Row_Findings:
-  - "MOSPEC"
+  Message: "The dataset carries MOLAT but not MOLOC or MOSPEC; MOLAT is a qualifier\
+    \ further detailing the laterality of the anatomical location or specimen, so\
+    \ a dataset that carries MOLAT must also carry MOLOC or MOSPEC."
 Source:
   Class: "Findings"
   Domain: "MO"
-  Variable: "MOLOC"
-  Plain_Text: "Where MOLAT is populated, MOLOC (or a specimen in MOSPEC) is populated."
+  Variable: "MOLAT, MOLOC, MOSPEC"
+  Plain_Text: "An MO dataset that carries MOLAT also carries MOLOC or MOSPEC, the\
+    \ anatomical location (or specimen) the laterality qualifies."
   Severity: "Error"
-  Rationale: "A laterality of nothing qualifies nothing (Q80). The per-domain shape\
-    \ of VS COREJ-SDTM-0631; the census row's --DIR and --PORTOT arms are the general\
-    \ COREJ-SDTM-2197 and COREJ-SDTM-1540 (Findings, MO not excluded, 3.2–3.4), and\
-    \ the general --LAT entry COREJ-SDTM-3850 excludes MO (TH-D5). Roles: MOLOC the\
-    \ SUBJECT, read ungated with Message folded (2-1); MOLAT the TRIGGER, gated; MOSPEC\
-    \ an EXEMPTION (verdict 1)."
+  Rationale: "The presence reading (Q80, the owner's 2026-11-22 ruling #5: a variable\
+    \ defined through another presupposes that variable's presence, not its value\
+    \ on each record): MOLAT is a Qualifier for laterality of the specimen within\
+    \ the subject for paired specimens: an MO dataset that carries MOLAT and no MOLOC\
+    \ nor MOSPEC column carries a laterality with nothing to qualify — one finding\
+    \ per dataset, whether MOLAT is populated or not. The specimen arm stays (Q129,\
+    \ owner 2026-10-21, extending Q123: a column the IG permits is allowed, so the\
+    \ MOSPEC leaf is kept; MOSPEC is a qualifier the IG permits beside MOLAT — the\
+    \ cell's or specimen, the SDTM 2.0 Findings role Variable Qualifier --LOC; --SPEC\
+    \ — though no SDTMIG MO table prints it): a MO dataset that carries MOSPEC in\
+    \ place of MOLOC is not reported. As a var_exists leaf it is outside DeadAbsentTrueLeafLintTest's\
+    \ population (ungated empty() / != leaves only), so its row in registers/derivation/dead-absent-true-leaves.tsv\
+    \ leaves with the re-shape: the leaf is kept by Q129 (0631 / 0810 by name) and\
+    \ the 2026-11-03 precedent (PLAN-corej-sdtm-gap-increment: the CV / MK / NV /\
+    \ MO copies), recorded as not finally ruled (Q123 (a)); with the register row\
+    \ gone this entry is its record (review RV-QSDTM MED-3; confirmation look CL-QSDTM\
+    \ NIT, fold FD-QSDTM). The record-level co-population is its own rule (Q-SDTM-DOM,\
+    \ 2026-11-23: re-shaped from not empty(MOLAT) and empty(MOLOC) and empty(MOSPEC);\
+    \ the owner's amended Q80 method): Q80 grounds the presence only; the value check\
+    \ — a populated MOLAT with an empty MOLOC and MOSPEC on its record — is the class\
+    \ form COREJ-SDTM-3890 / 3891 (the SDTMIG 3.3 / 3.2 legs), which judges this domain\
+    \ from the same landing on (the domain leaves their Domains.Exclude), on its own\
+    \ content sentence: the SDTM model's Variable Qualifier sentence (Variable Qualifiers\
+    \ are used to further modify or describe a specific variable within an observation\
+    \ and are only meaningful in the context of the variable they qualify, SDTM 1.2–\
+    2.0 §2.1; SDTMIG 3.4 p. 11:32–33), with the model's --LAT row naming the qualifier\
+    \ a Variable Qualifier of --LOC — the CG-Q5 content sentence, at its rung. The\
+    \ same presence check modulo the domain as COREJ-SDTM-0631 (VS); copy set DOM-A\
+    \ for the round's final merge unit (owner merge doctrine, 2026-11-22; not merged\
+    \ here). Roles: the dataset's column list the SUBJECT, read by var_exists."
 Standards:
 - Organization: "COREJ"
   Standards:

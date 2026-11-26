@@ -4,8 +4,8 @@ Core:
   Id: "COREJ-SDTM-0025"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when EXVAMT is populated and EXTRTV is empty or absent,\
-  \ or when EXVAMTU is populated and EXVAMT is empty or absent, on an EX record."
+Description: "Raise an error when the EX dataset contains EXVAMT and not EXTRTV, or\
+  \ contains EXVAMTU and not EXVAMT."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -13,35 +13,39 @@ Scope:
     - "EX"
 Check:
   expression: >-
-    not empty(EXVAMT) and empty(EXTRTV) or not empty(EXVAMTU) and empty(EXVAMT)
+    var_exists("EXVAMT") and not var_exists("EXTRTV") or var_exists("EXVAMTU") and not
+    var_exists("EXVAMT")
 Outcome:
-  Message: "A treatment-vehicle amount or unit is populated without what it qualifies:\
-    \ EXVAMT is the amount of the vehicle named in EXTRTV, and EXVAMTU is the unit\
-    \ of the amount in EXVAMT, so an EXVAMT needs an EXTRTV and an EXVAMTU needs an\
-    \ EXVAMT on the same record."
-  Message_Folded: "EXTRTV or EXVAMT absent or not populated in any record of the dataset,\
-    \ and at least one record meets the rest of the condition: A treatment-vehicle\
-    \ amount or unit is populated without what it qualifies: EXVAMT is the amount\
-    \ of the vehicle named in EXTRTV, and EXVAMTU is the unit of the amount in EXVAMT,\
-    \ so an EXVAMT needs an EXTRTV and an EXVAMTU needs an EXVAMT on the same record."
+  Message: "The dataset carries EXVAMT without EXTRTV, or EXVAMTU without EXVAMT;\
+    \ EXVAMT is the amount of the vehicle EXTRTV names and EXVAMTU the unit of the\
+    \ amount in EXVAMT, so each needs the column it is defined through."
 Source:
   Class: "Interventions"
   Domain: "EX"
   Variable: "EXVAMT, EXTRTV, EXVAMTU"
-  Plain_Text: "Where EXVAMT is populated, EXTRTV must be populated; where EXVAMTU\
-    \ is populated, EXVAMT must be populated."
+  Plain_Text: "An EX dataset that carries EXVAMT also carries EXTRTV; one that carries\
+    \ EXVAMTU also carries EXVAMT."
   Severity: "Error"
-  Rationale: "EXVAMT's cell defines it as the amount of the vehicle EXTRTV names,\
-    \ and EXVAMTU's cell defines it as the unit of the amount in EXVAMT (Q80: a definition\
-    \ that presupposes another variable carries a requirement on it); an amount of\
-    \ an unnamed vehicle, or a unit of no amount, cannot be read. Roles: EXVAMT and\
-    \ EXVAMTU are the TRIGGERs, each read by a positive leaf of its own arm and ungated\
-    \ since U6-FIX (2026-11-12: the Any group removed; EXVAMT is also the SUBJECT\
-    \ of the second arm); EXTRTV and EXVAMT are the SUBJECTs, verdict 2-1 (Q91 D1),\
-    \ their empty leaves live fold triggers read ungated, so Message folded reports\
-    \ an absent subject once per dataset (R-4.11c). The two arms stay one rule (R-5.25\
-    \ reason 1): they are the one vehicle chain of the EX table. The vehicle variables\
-    \ exist in the EX table of SDTMIG 3.1.2 / 3.1.3 only."
+  Rationale: "The presence reading (Q80, the owner's 2026-11-22 ruling #5: a variable\
+    \ defined through another presupposes that variable's presence, not its value\
+    \ on each record): EXVAMT's cell defines it as the amount of the vehicle indicated\
+    \ by EXTRTV, and EXVAMTU's as the unit of the amount indicated by EXVAMT: an EX\
+    \ dataset that carries either without the column it is defined through carries\
+    \ a value with nothing to read it by — one finding per dataset and arm. The record-level\
+    \ co-population (Q-SDTM-DOM, 2026-11-23: re-shaped from (not empty(EXVAMT) and\
+    \ empty(EXTRTV)) or (not empty(EXVAMTU) and empty(EXVAMT)); the owner's amended\
+    \ Q80 method): Q80 grounds the presence only. Arm 2's value check — a populated\
+    \ EXVAMTU with an empty EXVAMT — is the class form COREJ-SDTM-7133 (SDTMIG 3.1.2\
+    \ / 3.1.3), which judges EX from the same landing on (EX leaves its Domains.Exclude),\
+    \ on the SDTM model's Variable Qualifier sentence (… only meaningful in the context\
+    \ of the variable they qualify, §2.1; the model's --VAMTU row: Variable Qualifier\
+    \ of --VAMT), the CG-Q5 content sentence at its rung. Arm 1's record test (EXVAMT\
+    \ populated, EXTRTV empty) is not carried: --VAMT is a Record Qualifier and only\
+    \ the cell's indicated by EXTRTV names the dependency, a definition (a named gap;\
+    \ FDA-SD0043 / PMDA-SD0043 carry it; the SEND COREJ-SEND-7031 precedent). The\
+    \ two arms stay one rule (R-5.25 reason 1): they are the one vehicle chain of\
+    \ the EX table, which exists at SDTMIG 3.1.2 / 3.1.3 only. Roles: the dataset's\
+    \ column list the SUBJECT, read by var_exists; the two arms under an or."
 Standards:
 - Organization: "COREJ"
   Standards:

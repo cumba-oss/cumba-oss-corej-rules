@@ -4,10 +4,11 @@ Core:
   Id: "COREJ-ADAM-1049"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when STUDYID or a period treatment variable (TRTxxP,\
-  \ TRTxxPN, TRTxxA, TRTxxAN) on a record of a time-to-event dataset differs from\
-  \ the same variable in ADSL for the subject matched on USUBJID, including where\
-  \ one is populated and the other empty."
+Description: "Raise an error when a period treatment variable (TRTxxP, TRTxxPN, TRTxxA,\
+  \ TRTxxAN) on a record of a time-to-event dataset differs from the same variable\
+  \ in ADSL for the subject matched on STUDYID and USUBJID, including where one is\
+  \ populated and the other empty (a record whose STUDYID matches no ADSL record of\
+  \ its subject is COREJ-ADAM-0004's finding, at ADaMIG 1.0 COREJ-ADAM-1050's)."
 Executability: "Fully Executable"
 Scope:
   Data_Structures:
@@ -21,20 +22,24 @@ Requirements:
     All:
     - "USUBJID"
     - "ADSL.USUBJID"
+    - "STUDYID"
     All_Or_None:
     - - "USUBJID"
       - "ADSL.USUBJID"
+    - - "STUDYID"
+      - "ADSL.STUDYID"
   Datasets:
   - "ADSL"
 Match_Datasets:
 - Name: "ADSL"
   Keys:
+  - "STUDYID"
   - "USUBJID"
   Join_Type: "left"
 Check:
   expression: >-
-    ("&VAR&" == "STUDYID" or starts_with("&VAR&", "TRT") and is_numeric(substring("&VAR&", 4, 2)))
-    and ADSL._matched_ and &VAR& != ADSL.&VAR&
+    starts_with("&VAR&", "TRT") and is_numeric(substring("&VAR&", 4, 2)) and ADSL._matched_ and
+    &VAR& != ADSL.&VAR&
 Outcome:
   Message: "&VAR& on this record differs from &VAR& in ADSL for the same subject;\
     \ in a time-to-event dataset &VAR& must be identical to the ADSL variable."

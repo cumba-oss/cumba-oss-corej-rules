@@ -4,42 +4,42 @@ Core:
   Id: "COREJ-SDTM-1002"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when PRSCAT is populated and PRCAT is empty or absent\
-  \ on a PR record."
+Description: "Raise an error when the PR dataset contains PRSCAT and does not contain\
+  \ PRCAT."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "PR"
-Requirements:
-  Variables:
-    All:
-    - "PRSCAT"
 Check:
   expression: >-
-    not empty(PRSCAT) and empty(PRCAT)
+    var_exists("PRSCAT") and not var_exists("PRCAT")
 Outcome:
-  Message: "PRSCAT is populated but PRCAT is empty; PRSCAT is a further categorization\
-    \ of PRCAT values, so PRCAT must be populated wherever PRSCAT is."
-  Message_Folded: "PRCAT absent or not populated in any record of the dataset, and\
-    \ at least one record meets the rest of the condition: PRSCAT is populated but\
-    \ PRCAT is empty; PRSCAT is a further categorization of PRCAT values, so PRCAT\
-    \ must be populated wherever PRSCAT is."
+  Message: "The dataset carries PRSCAT but not PRCAT; PRSCAT is a further categorization\
+    \ of PRCAT, so a dataset that carries PRSCAT must also carry PRCAT."
 Source:
   Class: "Interventions"
   Domain: "PR"
   Variable: "PRSCAT, PRCAT"
-  Plain_Text: "Where PRSCAT is populated, PRCAT must be populated."
+  Plain_Text: "A PR dataset that carries PRSCAT also carries PRCAT, the category the\
+    \ subcategory subdivides."
   Severity: "Error"
-  Rationale: "PRSCAT is defined by reference to PRCAT's values (Q80): a subcategory\
-    \ of nothing is an orphan. Unlike CM's cell (\"A further categorization of medications/treatment\"\
-    ), PR's names PRCAT itself, so the dependency is stated by the cell rather than\
-    \ read from §4.2.6. Roles: PRSCAT a TRIGGER read by a positive leaf, gated; PRCAT\
-    \ the SUBJECT, verdict 2-1 (Q91 D1), its leaf empty(PRCAT) a live fold trigger\
-    \ — read ungated with Message folded (R-4.11c), which also carries CDISC-CG0430's\
-    \ presence report. No 2-1 sister is minted (R-4.11b (e)); AE's sister COREJ-SDTM-0060\
-    \ was withdrawn under Q356 (2026-11-01): no category sister remains. The COREJ-SDTM-0413\
-    \ shape."
+  Rationale: "The presence reading (Q80, the owner's 2026-11-22 ruling #5: a variable\
+    \ defined through another presupposes that variable's presence, not its value\
+    \ on each record): PRSCAT is Used to define a further categorization of PRCAT\
+    \ values: a PR dataset that carries PRSCAT and no PRCAT column carries a subcategory\
+    \ with no category — one finding per dataset, whether PRSCAT is populated or not.\
+    \ The record-level co-population is not carried (Q-SDTM-DOM, 2026-11-23: re-shaped\
+    \ from not empty(PRSCAT) and empty(PRCAT); the owner's amended Q80 method): Q80\
+    \ grounds the presence only, and no sentence of SDTMIG 3.1.2–3.4 or of the SDTM\
+    \ model states that a populated PRSCAT needs PRCAT on its record — searched twice\
+    \ (the PR cells, §4.1.2.6 / §4.2.6 Grouping Variables and Categorization, the\
+    \ model's --SCAT row); the SEND COREJ-SEND-7047 precedent (a named gap; the publisher's\
+    \ CDISC-CG0429 and FDA-SD1098 / PMDA-SD1098 carry the record test). Interim inconsistency,\
+    \ named: the class form COREJ-SDTM-1511 and its other per-domain instances keep\
+    \ the same definitional reading as a record rule at ERROR for every other dataset;\
+    \ they are listed for the Q21 neighbour triage, which decides them together. Roles:\
+    \ the dataset's column list the SUBJECT, read by var_exists."
 Standards:
 - Organization: "COREJ"
   Standards:

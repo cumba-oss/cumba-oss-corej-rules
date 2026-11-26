@@ -1,0 +1,34 @@
+#!RuleTest
+#test COREJ-ADAM-1036 expect=noViolation domain=ADPPK
+# ADAM 2026-11-23 (rule round 2026-11-CG unit ADAM), the named narrowing (was adamig11_invalid_studyid_differs, 1 finding): row 2
+# carries STUDYID S2 where ADSL holds S1-001 for S1 only. Keyed on [STUDYID, USUBJID] the record has no ADSL record of its own
+# study, so it is unpaired and not compared here; COREJ-ADAM-0004 reports it (no ADSL record for this STUDYID): silent.
+#library-ref standard=adamig version=1-1
+#define standard=adamig version=1-1
+dataset ADPPK structure=BDS subclass=POPPK
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col EVID type=Num
+col MDV type=Num
+col DV type=Num
+col AMT type=Num
+col SUBJID type=Char
+col SITEID type=Char
+col SEX type=Char
+---
+S1 | S1-001 | CONC | 1 | 1 |  | 100 | 001 | 01 | F
+S2 | S1-001 | CONC | 0 | 0 | 12.5 |  | 001 | 01 | F
+S1 | S1-002 | CONC | 0 | 0 | 8.2 |  | 002 | 01 | M
+---
+
+dataset ADSL structure=ADSL
+col STUDYID type=Char
+col USUBJID type=Char
+col SUBJID type=Char
+col SITEID type=Char
+col SEX type=Char
+---
+S1 | S1-001 | 001 | 01 | F
+S1 | S1-002 | 002 | 01 | M
+---

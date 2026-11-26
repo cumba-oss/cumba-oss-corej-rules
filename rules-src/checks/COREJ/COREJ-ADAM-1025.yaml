@@ -4,8 +4,8 @@ Core:
   Id: "COREJ-ADAM-1025"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when, on an OCCDS record whose USUBJID and AESEQ match\
-  \ an SDTM AE record supplied as reference data, a variable named as a AE variable\
+Description: "Raise an error when, on an OCCDS record whose STUDYID, USUBJID and AESEQ\
+  \ match an SDTM AE record supplied as reference data, a variable named as a AE variable\
   \ (DOMAIN excepted) holds a different value from that AE record, including where\
   \ one is populated and the other empty."
 Executability: "Fully Executable"
@@ -20,16 +20,20 @@ Requirements:
     - "AESEQ"
     - "AE.USUBJID"
     - "AE.AESEQ"
+    - "STUDYID"
     All_Or_None:
     - - "USUBJID"
       - "AE.USUBJID"
     - - "AESEQ"
       - "AE.AESEQ"
+    - - "STUDYID"
+      - "AE.STUDYID"
   Datasets:
   - "AE"
 Match_Datasets:
 - Name: "AE"
   Keys:
+  - "STUDYID"
   - "USUBJID"
   - "AESEQ"
   Join_Type: "left"
@@ -38,8 +42,8 @@ Check:
     "&VAR&" != "DOMAIN" and not empty(AESEQ) and AE._matched_ and &VAR& != AE.&VAR&
 Outcome:
   Message: "The value of &VAR& on this record differs from &VAR& on the SDTM AE record\
-    \ it comes from (matched on USUBJID and AESEQ); a variable named as an SDTM variable\
-    \ holds exactly the SDTM values."
+    \ it comes from (matched on STUDYID, USUBJID and AESEQ); a variable named as an\
+    \ SDTM variable holds exactly the SDTM values."
   Output_Variables:
   - "USUBJID"
 Expansion:
@@ -52,7 +56,7 @@ Source:
     \ excepted"
   Plain_Text: "On a record of an OCCDS dataset identified by AESEQ, a variable whose\
     \ name is the same as an SDTM AE variable must hold exactly the value of the AE\
-    \ record with that USUBJID and AESEQ."
+    \ record with that STUDYID, USUBJID and AESEQ."
   Severity: "Error"
   Rationale: "\"same name, same meaning, same values\" (p. 26:5): an occurrence record\
     \ whose copied SDTM variable differs from its source makes the analysis and the\

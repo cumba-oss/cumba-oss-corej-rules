@@ -11,9 +11,6 @@ Scope:
   Classes:
     Include:
     - "INTERVENTIONS"
-  Domains:
-    Exclude:
-    - "EX"
 Requirements:
   Variables:
     All:
@@ -30,19 +27,25 @@ Outcome:
     \ without an amount qualifies nothing."
 Source:
   Class: "INTERVENTIONS"
-  Domain: "ALL except EX"
+  Domain: "ALL"
   Variable: "--VAMT"
   Plain_Text: "Outside EX, where --VAMTU is populated, --VAMT must be populated."
   Severity: "Error"
   Rationale: "The SDTMIG 3.1.2 / 3.1.3 leg of COREJ-SDTM-7132, split by version for\
     \ one reason: at these two versions the EX table carries EXVAMT and EXVAMTU, and\
-    \ COREJ-SDTM-0025 (arm 2) already reports a populated EXVAMTU without EXVAMT on\
-    \ the IG's own EX cells, so EX is excluded here — one owner per finding; the rule\
-    \ language has no IG-version predicate, hence two entries (the 7009 / 7010 split).\
-    \ The model (SDTM 1.2 / 1.3) makes --VAMTU the Variable Qualifier of --VAMT, the\
-    \ unit of that amount (Q80). Outside EX no SDTMIG 3.1.2 / 3.1.3 Interventions\
-    \ table (CM, SU) lists --VAMTU, so the rule judges what a sponsor carries from\
-    \ the model's Interventions qualifiers. Roles: --VAMTU the TRIGGER (gated); --VAMT\
+    \ COREJ-SDTM-0025 (arm 2) carried a populated EXVAMTU without EXVAMT on the IG's\
+    \ own EX cells; since 2026-11-23 that arm is this entry's, so EX is in scope (it\
+    \ was excluded until then — one owner per finding); the entry stays split from\
+    \ 7132 by version (the 7009 / 7010 split). The model (SDTM 1.2 / 1.3) makes --VAMTU\
+    \ the Variable Qualifier of --VAMT, the unit of that amount, and the IG's Variable\
+    \ Qualifier sentence (§2.1, its Ground items) makes a qualifier only meaningful\
+    \ in the context of the variable they qualify: the content sentence of the record\
+    \ test (CG-Q5). Outside EX no SDTMIG 3.1.2 / 3.1.3 Interventions table (CM, SU)\
+    \ lists --VAMTU, so the rule judges what a sponsor carries from the model's Interventions\
+    \ qualifiers. Named double report (Q121 (a), two defects): an EX dataset that\
+    \ carries EXVAMTU and no EXVAMT column is reported by COREJ-SDTM-0025's presence\
+    \ arm and here, folded once per dataset, when at least one record has EXVAMTU\
+    \ populated (review RV-QSDTM NIT). Roles: --VAMTU the TRIGGER (gated); --VAMT\
     \ the SUBJECT (verdict 2-1, read ungated, Message folded)."
 Standards:
 - Organization: "COREJ"

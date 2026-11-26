@@ -4,8 +4,9 @@ Core:
   Id: "COREJ-SDTM-7128"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when EXDOSE or EXDOSTOT is populated and EXDOSU is empty\
+Description: "Raise a warning when EXDOSE or EXDOSTOT is populated and EXDOSU is empty\
   \ or absent on an EX record."
+Severity: "Warning"
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -31,7 +32,7 @@ Source:
   Domain: "EX"
   Variable: "EXDOSU"
   Plain_Text: "Where EXDOSE or EXDOSTOT is populated, EXDOSU must be populated."
-  Severity: "Error"
+  Severity: "Warning"
   Rationale: "The SDTMIG 3.1.2 / 3.1.3 leg of COREJ-SDTM-0479, in the form of CM's\
     \ COREJ-SDTM-0395. At these two versions the EXDOSU cell names EXDOSE and EXDOSTOT\
     \ only — the one EX --DOSU cell that leaves out --DOSTXT (SDTMIG 3.2–3.4 print\
@@ -44,7 +45,20 @@ Source:
     \ on every record once per dataset (R-4.11c); EXDOSE, EXDOSTOT alternative TRIGGERs\
     \ read positively, one Any group (R-4.29). EXDOSTOT is named by the cell though\
     \ the SDTMIG 3.1.2 / 3.1.3 EX table does not list it; it is kept because the cell\
-    \ names it (0479's reading)."
+    \ names it (0479's reading). Re-grounded 2026-11-23 on the owner's amended Q80\
+    \ method: the cells define EXDOSU as the unit of EXDOSE and EXDOSTOT — definitions,\
+    \ which Q80 confines to presence (owner 2026-11-22 ruling #5) — and no sentence\
+    \ of SDTMIG 3.1.2–3.4 or of the SDTM model 1.2–2.0 states that a populated amount\
+    \ needs its unit on its record: searched twice (the EX cells and assumptions,\
+    \ the general assumptions of §4, the model's --DOSU / --DOSTOT rows and §2.1).\
+    \ The model's Variable Qualifier sentence (--DOSU, which is a Variable Qualifier\
+    \ of --DOSE) grounds the converse — a unit needs the amount it qualifies, the\
+    \ Interventions class rule beside this one (the CG-Q5 shape). The record rule\
+    \ is therefore kept on Q148 by analogy (a populated result needs its unit where\
+    \ no sentence states the dependency: COREJ-SDTM-1195), at that ruling's rung —\
+    \ the SEND EX COREJ-SEND-0711 / 0712 precedent (FX-QSEND). The Message folded\
+    \ report of an absent EXDOSU column stays (the presence + folded-value double\
+    \ report of the 7242 / 7245 precedent)."
 Standards:
 - Organization: "COREJ"
   Standards:

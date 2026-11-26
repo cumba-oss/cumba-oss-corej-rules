@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-7018 expect=violation domain=PP
+#note "FX-QSDTM 2026-11-23 (rule round 2026-11-CG, fold of review RV-QSDTM LOW-8): the trigger column is present but empty on every record and the partner column is absent: the presence form reads the column list, so it fires once per dataset whether the trigger is populated or not; pin derived from the Check and the fixture before any run"
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+#expectViolationCount 1
+dataset PP class="FINDINGS"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col PPSEQ type=Num
+col PPTESTCD type=Char
+col PPTEST type=Char
+col PPORRES type=Char
+col PPSTRESC type=Char
+col PPRFTDTC type=Char
+col PPSTINT type=Char
+---
+S1 | PP | S1-01 | 1 | AUCINT | AUC from T1 to T2 | 120 | 120 | 2020-01-01T08:00 | 
+S1 | PP | S1-01 | 2 | AUCINT | AUC from T1 to T2 | 120 | 120 | 2020-01-01T08:00 | 
+---

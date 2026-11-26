@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-4801 expect=violation domain=VS
+#note "SDTMIG 3.4 leg: Define-XML 2.1: VSORRESU where VSTESTCD EQ TEMP and VSLOC NOTIN (ORAL CAVITY) is bound to the value-level codelist of the fixture. Row 2 (VSLOC not populated) carries K -> 1 finding: NOTIN matches a missing VSLOC. Row 3 (VSLOC ORAL CAVITY, K) meets no value-level condition and is not tested; row 1 carries a term. VSLOC is written as a bare . (a missing value, as a Dataset-JSON null; a value stored as the empty string was selected by NE already before P29); pin derived from the Check and the fixture before any run (lane VLM 2026-11-23, rule round 2026-11-CG unit U2, the P29 corpus re-measure; held row of L-DEF-SDTM HELD-P29.tsv, meta PLAN-bugfix-vlm-matcher-missing-ne owner ruling R0)"
+#library-ref standard=sdtmig version=3-4
+#define-xml da-4801-sdtmig34-d21-notin-missing.xml
+#expectViolationCount 1
+#expectViolationAt row=2 variable_name=VSORRESU variable_value=K
+dataset VS
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col VSSEQ    type=Num
+col VSTESTCD type=Char
+col VSTEST   type=Char
+col VSORRES  type=Char
+col VSORRESU type=Char
+col VSLOC    type=Char
+---
+S1 | VS | S1-001 | 1 | TEMP | Temperature | 36.6 | C | .
+S1 | VS | S1-001 | 2 | TEMP | Temperature | 309.8 | K | .
+S1 | VS | S1-001 | 3 | TEMP | Temperature | 309.8 | K | ORAL CAVITY
+---

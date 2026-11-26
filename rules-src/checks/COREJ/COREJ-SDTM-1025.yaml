@@ -4,38 +4,48 @@ Core:
   Id: "COREJ-SDTM-1025"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when PRTPTNUM is populated and PRTPT is empty or absent\
-  \ on a PR record."
+Description: "Raise an error when the PR dataset contains PRTPTNUM and does not contain\
+  \ PRTPT."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "PR"
-Requirements:
-  Variables:
-    All:
-    - "PRTPTNUM"
 Check:
   expression: >-
-    not empty(PRTPTNUM) and empty(PRTPT)
+    var_exists("PRTPTNUM") and not var_exists("PRTPT")
 Outcome:
-  Message: "PRTPTNUM is populated but PRTPT is empty; PRTPTNUM is the numerical version\
-    \ of the planned time point named in PRTPT, so PRTPT must be populated wherever\
-    \ PRTPTNUM is."
-  Message_Folded: "PRTPT absent or not populated in any record of the dataset, and\
-    \ at least one record meets the rest of the condition: PRTPTNUM is populated but\
-    \ PRTPT is empty; PRTPTNUM is the numerical version of the planned time point\
-    \ named in PRTPT, so PRTPT must be populated wherever PRTPTNUM is."
+  Message: "The dataset carries PRTPTNUM but not PRTPT; PRTPTNUM is the numerical\
+    \ version of PRTPT, so a dataset that carries PRTPTNUM must also carry PRTPT."
 Source:
   Class: "Interventions"
   Domain: "PR"
-  Variable: "PRTPT"
-  Plain_Text: "Where PRTPTNUM is populated, PRTPT must be populated."
+  Variable: "PRTPTNUM, PRTPT"
+  Plain_Text: "A PR dataset that carries PRTPTNUM also carries PRTPT, the time point\
+    \ the number is a version of."
   Severity: "Error"
-  Rationale: "Q80: PRTPTNUM is defined as a version of the planned time point PRTPT\
-    \ names, so it presupposes it. PRTPT is the SUBJECT, read ungated with Message\
-    \ folded, which also reports the counterpart's column-presence case. The converse\
-    \ is COREJ-SDTM-1026 (3.4) / 1027 (3.2, 3.3)."
+  Rationale: "The presence reading (Q80, the owner's 2026-11-22 ruling #5: a variable\
+    \ defined through another presupposes that variable's presence, not its value\
+    \ on each record): PRTPTNUM is the Numerical version of planned time point used\
+    \ in sorting, the time point PRTPT names: a PR dataset that carries PRTPTNUM and\
+    \ no PRTPT column carries a time-point number with no time point — one finding\
+    \ per dataset, whether PRTPTNUM is populated or not. The record-level co-population\
+    \ is its own rule at SDTMIG 3.4 only (Q-SDTM-DOM, 2026-11-23: re-shaped from not\
+    \ empty(PRTPTNUM) and empty(PRTPT); the owner's amended Q80 method): Q80 grounds\
+    \ the presence only. At SDTMIG 3.4 the value check — a populated PRTPTNUM with\
+    \ an empty PRTPT on its record — is the class form COREJ-SDTM-3851, which judges\
+    \ this domain from the same landing on (the domain leaves its Domains.Exclude),\
+    \ on §4.4.10's content sentence (When time points are represented in SDTMIG domains,\
+    \ both --TPT and --TPTNUM must be used, 3.4 p. 46:35; the sentence COREJ-SDTM-7155\
+    \ reads the other way). At SDTMIG 3.1.2–3.3 no sentence states it: §4.1.4.10 /\
+    \ §4.4.10 say only When time points are used, --TPTNUM is expected (3.1.2 / 3.1.3\
+    \ p. 45:19, 3.2 p. 48:18, 3.3 p. 48:6), the converse, and the cells define PRTPTNUM\
+    \ as the Numerical version of PRTPT; so the record test is not carried at those\
+    \ versions (a named gap, the publisher's FDA-SD0032 / PMDA-SD0032, SDTMIG 3.1.2–\
+    3.4, carries it; the SEND COREJ-SEND-7004 precedent). The same presence check\
+    \ modulo the domain as COREJ-SDTM-0492 (EX); copy set DOM-C for the round's final\
+    \ merge unit (owner merge doctrine, 2026-11-22; not merged here). Roles: the dataset's\
+    \ column list the SUBJECT, read by var_exists."
 Standards:
 - Organization: "COREJ"
   Standards:

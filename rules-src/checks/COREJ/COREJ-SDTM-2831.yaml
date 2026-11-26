@@ -4,43 +4,57 @@ Core:
   Id: "COREJ-SDTM-2831"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when NVLAT is populated and NVLOC is empty or absent\
-  \ and no specimen is given in NVSPEC."
+Description: "Raise an error when the NV dataset contains NVLAT and contains neither\
+  \ NVLOC nor NVSPEC."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "NV"
-Requirements:
-  Variables:
-    All:
-    - "NVLAT"
 Check:
   expression: >-
-    not empty(NVLAT) and empty(NVLOC) and empty(NVSPEC)
+    var_exists("NVLAT") and not var_exists("NVLOC") and not var_exists("NVSPEC")
 Outcome:
-  Message: "NVLAT is populated but neither NVLOC nor NVSPEC is; NVLAT is a qualifier\
-    \ for anatomical location or specimen further detailing laterality, so a location\
-    \ or a specimen must be present for it to qualify."
-  Message_Folded: "NVLOC absent or not populated in any record of the dataset, and\
-    \ at least one record meets the rest of the condition: NVLAT is populated but\
-    \ neither NVLOC nor NVSPEC is; NVLAT is a qualifier for anatomical location or\
-    \ specimen further detailing laterality, so a location or a specimen must be present\
-    \ for it to qualify."
-  Keep_Row_Findings:
-  - "NVSPEC"
+  Message: "The dataset carries NVLAT but not NVLOC or NVSPEC; NVLAT is a qualifier\
+    \ further detailing the laterality of the anatomical location or specimen, so\
+    \ a dataset that carries NVLAT must also carry NVLOC or NVSPEC."
 Source:
   Class: "Findings"
   Domain: "NV"
-  Variable: "NVLOC"
-  Plain_Text: "Where NVLAT is populated, NVLOC (or a specimen in NVSPEC) is populated."
+  Variable: "NVLAT, NVLOC, NVSPEC"
+  Plain_Text: "An NV dataset that carries NVLAT also carries NVLOC or NVSPEC, the\
+    \ anatomical location (or specimen) the laterality qualifies."
   Severity: "Error"
-  Rationale: "A laterality of nothing qualifies nothing (Q80). The per-domain shape\
-    \ of VS COREJ-SDTM-0631 and TU COREJ-SDTM-2506; the --DIR arm of the census row\
-    \ is the general COREJ-SDTM-2197's (Findings, NV not excluded, 3.2–3.4), and the\
-    \ general --LAT entry COREJ-SDTM-3850 excludes NV (TH-D5). Roles: NVLOC the SUBJECT,\
-    \ read ungated with Message folded (2-1); NVLAT the TRIGGER, gated; NVSPEC an\
-    \ EXEMPTION (verdict 1)."
+  Rationale: "The presence reading (Q80, the owner's 2026-11-22 ruling #5: a variable\
+    \ defined through another presupposes that variable's presence, not its value\
+    \ on each record): NVLAT is a Qualifier for anatomical location or specimen further\
+    \ detailing laterality: an NV dataset that carries NVLAT and no NVLOC nor NVSPEC\
+    \ column carries a laterality with nothing to qualify — one finding per dataset,\
+    \ whether NVLAT is populated or not. The specimen arm stays (Q129, owner 2026-10-21,\
+    \ extending Q123: a column the IG permits is allowed, so the NVSPEC leaf is kept;\
+    \ NVSPEC is a qualifier the IG permits beside NVLAT — the cell's or specimen,\
+    \ the SDTM 2.0 Findings role Variable Qualifier --LOC; --SPEC — though no SDTMIG\
+    \ NV table prints it): a NV dataset that carries NVSPEC in place of NVLOC is not\
+    \ reported. As a var_exists leaf it is outside DeadAbsentTrueLeafLintTest's population\
+    \ (ungated empty() / != leaves only), so its row in registers/derivation/dead-absent-true-leaves.tsv\
+    \ leaves with the re-shape: the leaf is kept by Q129 (0631 / 0810 by name) and\
+    \ the 2026-11-03 precedent (PLAN-corej-sdtm-gap-increment: the CV / MK / NV /\
+    \ MO copies), recorded as not finally ruled (Q123 (a)); with the register row\
+    \ gone this entry is its record (review RV-QSDTM MED-3; confirmation look CL-QSDTM\
+    \ NIT, fold FD-QSDTM). The record-level co-population is its own rule (Q-SDTM-DOM,\
+    \ 2026-11-23: re-shaped from not empty(NVLAT) and empty(NVLOC) and empty(NVSPEC);\
+    \ the owner's amended Q80 method): Q80 grounds the presence only; the value check\
+    \ — a populated NVLAT with an empty NVLOC and NVSPEC on its record — is the class\
+    \ form COREJ-SDTM-3850 / 3890 (the SDTMIG 3.4 / 3.3 legs), which judges this domain\
+    \ from the same landing on (the domain leaves their Domains.Exclude), on its own\
+    \ content sentence: the SDTM model's Variable Qualifier sentence (Variable Qualifiers\
+    \ are used to further modify or describe a specific variable within an observation\
+    \ and are only meaningful in the context of the variable they qualify, SDTM 1.2–\
+    2.0 §2.1; SDTMIG 3.4 p. 11:32–33), with the model's --LAT row naming the qualifier\
+    \ a Variable Qualifier of --LOC — the CG-Q5 content sentence, at its rung. The\
+    \ same presence check modulo the domain as COREJ-SDTM-0631 (VS); copy set DOM-A\
+    \ for the round's final merge unit (owner merge doctrine, 2026-11-22; not merged\
+    \ here). Roles: the dataset's column list the SUBJECT, read by var_exists."
 Standards:
 - Organization: "COREJ"
   Standards:

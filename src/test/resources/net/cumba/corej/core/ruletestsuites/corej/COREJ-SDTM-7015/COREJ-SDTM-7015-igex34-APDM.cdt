@@ -1,7 +1,7 @@
 #!RuleTest
 #test COREJ-SDTM-7015 expect=skipped domain=APDM
 #note "IG-example stamp: scenarios/igex-bases/APDM-3.4.body (sha256 3efb7fee44d1) — tools/stamp-igex.py; edit the base, not this file"
-# override (scenarios/igex-bases/APDM-3.4.overrides.tsv): general scope (lane B2-S1 2026-11-22, the COREJ-SDTM-1196 override form): the APDM example carries no --STDY / --ENDY column (the stamp tool cannot resolve the -- prefix of an associated-persons dataset); Requirements withhold the rule (the gate: Requirements.Variables.All --STDY:N / --ENDY:N)
+# override (scenarios/igex-bases/APDM-3.4.overrides.tsv): general scope (lane B2-S1 2026-11-22, the COREJ-SDTM-1196 override form; reason re-verified lane U1-S4 2026-11-23): the engine reads -- in APDM as DM (its row-0 DOMAIN code APDM less AP, the data set carrying APID; cumba-corej DatasetIdentity.variableWildcardPrefix) and the example carries no DMSTDY / DMENDY column, so Requirements.Variables.All --STDY:N / --ENDY:N withholds the rule: SKIPPED (the engine names the first: '--STDY:N (resolved DMSTDY) not present'). stamp-igex resolves the prefix as the engine does since STAMP-PREFIX (S-TOOL, rule round U1) and withholds the rule too; the row keeps the stamp as the pin of the gate that skips it (EG-C6).
 # SDTMIG-AP 1.0 §3.3.1 APDM Example (p. 12) + §3.4 Example 2 apdm.xpt (p. 26), one APDM table (distinct studies and APIDs; merging changes no verdict).
 # Row 2 (p. 26:27) prints DOMAIN ADDM — census AP-X01, an IG example defect: COREJ-SDTM-5600 reports it (pinned reporter, Q6·B26).
 #library-ref standard=sdtmig version=3-4

@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-4802 expect=violation domain=QS
+#note "SDTMIG 3.4 leg: Define-XML 2.1: QSTESTCD where QSCAT NE OTHER is bound to a value-level codelist with decodes; QSTESTCD pairs with QSTEST. Row 2 (QSCAT not populated) pairs GRIP with a QSTEST that is not its decode -> 1 finding on QSTESTCD: NE matches a missing QSCAT. Row 3 (QSCAT OTHER, the same mismatch) meets no value-level condition and is not tested; row 1 pairs correctly. QSCAT is written as a bare . (a missing value, as a Dataset-JSON null; a value stored as the empty string was selected by NE already before P29); pin derived from the Check and the fixture before any run (lane VLM 2026-11-23, rule round 2026-11-CG unit U2, the P29 corpus re-measure; held row of L-DEF-SDTM HELD-P29.tsv, meta PLAN-bugfix-vlm-matcher-missing-ne owner ruling R0)"
+#library-ref standard=sdtmig version=3-4
+#define-xml da-4802-sdtmig34-d21-ne-missing.xml
+#expectViolationCount 1
+#expectViolationAt row=2 variable_name=QSTESTCD variable_value=GRIP
+dataset QS
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col QSSEQ    type=Num
+col QSCAT    type=Char
+col QSTESTCD type=Char
+col QSTEST   type=Char
+---
+S1 | QS | S1-001 | 1 | . | WALK | Walk Test
+S1 | QS | S1-001 | 2 | . | GRIP | Grip Test
+S1 | QS | S1-001 | 3 | OTHER | GRIP | Grip Test
+---

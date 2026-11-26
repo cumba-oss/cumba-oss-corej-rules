@@ -4,41 +4,48 @@ Core:
   Id: "COREJ-SDTM-0492"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when EXTPTNUM is populated and EXTPT is empty or absent\
-  \ on an EX record."
+Description: "Raise an error when the EX dataset contains EXTPTNUM and does not contain\
+  \ EXTPT."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "EX"
-Requirements:
-  Variables:
-    All:
-    - "EXTPTNUM"
 Check:
   expression: >-
-    not empty(EXTPTNUM) and empty(EXTPT)
+    var_exists("EXTPTNUM") and not var_exists("EXTPT")
 Outcome:
-  Message: "EXTPTNUM is populated but EXTPT is empty; EXTPTNUM is the numerical version\
-    \ of the planned time point name in EXTPT, so EXTPT must be populated wherever\
-    \ EXTPTNUM is."
-  Message_Folded: "EXTPT absent or not populated in any record of the dataset, and\
-    \ at least one record meets the rest of the condition: EXTPTNUM is populated but\
-    \ EXTPT is empty; EXTPTNUM is the numerical version of the planned time point\
-    \ name in EXTPT, so EXTPT must be populated wherever EXTPTNUM is."
+  Message: "The dataset carries EXTPTNUM but not EXTPT; EXTPTNUM is the numerical\
+    \ version of EXTPT, so a dataset that carries EXTPTNUM must also carry EXTPT."
 Source:
   Class: "Interventions"
   Domain: "EX"
-  Variable: "EXTPT"
-  Plain_Text: "Where EXTPTNUM is populated, EXTPT must be populated."
+  Variable: "EXTPTNUM, EXTPT"
+  Plain_Text: "An EX dataset that carries EXTPTNUM also carries EXTPT, the time point\
+    \ the number is a version of."
   Severity: "Error"
-  Rationale: "Q80: EXTPTNUM is defined as a version of EXTPT, so it presupposes it.\
-    \ EXTPT is the SUBJECT, read ungated with Message folded, which also reports the\
-    \ counterpart's column-presence case. Wrong — the converse is stated, generally,\
-    \ by §4.4.10 (3.4 p. 46:35 \"both --TPT and --TPTNUM must be used\"; 3.3 p. 48:6\
-    \ / 3.2 p. 48:18 \"--TPTNUM is expected\"), and Example 6 does not conform: it\
-    \ is an IG example that contradicts its own rule, which never relaxes it. The\
-    \ converse is now COREJ-SDTM-0510 (3.4) / 0511 (3.2, 3.3), the mirror of EC 0573/0574."
+  Rationale: "The presence reading (Q80, the owner's 2026-11-22 ruling #5: a variable\
+    \ defined through another presupposes that variable's presence, not its value\
+    \ on each record): EXTPTNUM is the Numerical version of EXTPT to aid in sorting:\
+    \ an EX dataset that carries EXTPTNUM and no EXTPT column carries a time-point\
+    \ number with no time point — one finding per dataset, whether EXTPTNUM is populated\
+    \ or not. The record-level co-population is its own rule at SDTMIG 3.4 only (Q-SDTM-DOM,\
+    \ 2026-11-23: re-shaped from not empty(EXTPTNUM) and empty(EXTPT); the owner's\
+    \ amended Q80 method): Q80 grounds the presence only. At SDTMIG 3.4 the value\
+    \ check — a populated EXTPTNUM with an empty EXTPT on its record — is the class\
+    \ form COREJ-SDTM-3851, which judges this domain from the same landing on (the\
+    \ domain leaves its Domains.Exclude), on §4.4.10's content sentence (When time\
+    \ points are represented in SDTMIG domains, both --TPT and --TPTNUM must be used,\
+    \ 3.4 p. 46:35; the sentence COREJ-SDTM-7155 reads the other way). At SDTMIG 3.1.2–\
+    3.3 no sentence states it: §4.1.4.10 / §4.4.10 say only When time points are used,\
+    \ --TPTNUM is expected (3.1.2 / 3.1.3 p. 45:19, 3.2 p. 48:18, 3.3 p. 48:6), the\
+    \ converse, and the cells define EXTPTNUM as the Numerical version of EXTPT; so\
+    \ the record test is not carried at those versions (a named gap, the publisher's\
+    \ FDA-SD0032 / PMDA-SD0032, SDTMIG 3.1.2–3.4, carries it; the SEND COREJ-SEND-7004\
+    \ precedent). The same presence check modulo the domain as COREJ-SDTM-0647 (VS),\
+    \ 0866 (EG), 1025 (PR), 3154 (MO); copy set DOM-C for the round's final merge\
+    \ unit (owner merge doctrine, 2026-11-22; not merged here). Roles: the dataset's\
+    \ column list the SUBJECT, read by var_exists."
 Standards:
 - Organization: "COREJ"
   Standards:

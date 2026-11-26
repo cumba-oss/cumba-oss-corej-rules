@@ -4,39 +4,43 @@ Core:
   Id: "COREJ-SDTM-3154"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when MOTPTNUM is populated and MOTPT is empty or absent."
+Description: "Raise an error when the MO dataset contains MOTPTNUM and does not contain\
+  \ MOTPT."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "MO"
-Requirements:
-  Variables:
-    All:
-    - "MOTPTNUM"
 Check:
   expression: >-
-    not empty(MOTPTNUM) and empty(MOTPT)
+    var_exists("MOTPTNUM") and not var_exists("MOTPT")
 Outcome:
-  Message: "MOTPTNUM is populated but MOTPT is empty; MOTPTNUM is the numerical version\
-    \ of MOTPT, so a time-point number needs its time-point name."
-  Message_Folded: "MOTPT absent or not populated in any record of the dataset, and\
-    \ at least one record meets the rest of the condition: MOTPTNUM is populated but\
-    \ MOTPT is empty; MOTPTNUM is the numerical version of MOTPT, so a time-point\
-    \ number needs its time-point name."
+  Message: "The dataset carries MOTPTNUM but not MOTPT; MOTPTNUM is the numerical\
+    \ version of MOTPT, so a dataset that carries MOTPTNUM must also carry MOTPT."
 Source:
   Class: "Findings"
   Domain: "MO"
-  Variable: "MOTPT"
-  Plain_Text: "Where MOTPTNUM is populated, MOTPT is populated."
+  Variable: "MOTPTNUM, MOTPT"
+  Plain_Text: "An MO dataset that carries MOTPTNUM also carries MOTPT, the time point\
+    \ the number is a version of."
   Severity: "Error"
-  Rationale: "The cell defines MOTPTNUM as the numerical version of MOTPT: a number\
-    \ with no time point is the numeric version of nothing (Q80). Only this direction\
-    \ is stated by MO's own cells; the converse (both --TPT and --TPTNUM) is the general\
-    \ timing statement of the IG's time-point section, not an MO cell. The per-domain\
-    \ shape of EG COREJ-SDTM-0866 / PC COREJ-SDTM-2688; the general COREJ-SDTM-2263\
-    \ / 2264 compare the two where both are populated. Roles: MOTPT the SUBJECT, read\
-    \ ungated with Message folded (2-1); MOTPTNUM the TRIGGER, gated."
+  Rationale: "The presence reading (Q80, the owner's 2026-11-22 ruling #5: a variable\
+    \ defined through another presupposes that variable's presence, not its value\
+    \ on each record): MOTPTNUM is the Numerical version of MOTPT to aid in sorting:\
+    \ an MO dataset that carries MOTPTNUM and no MOTPT column carries a time-point\
+    \ number with no time point — one finding per dataset, whether MOTPTNUM is populated\
+    \ or not. The record-level co-population is not carried (Q-SDTM-DOM, 2026-11-23:\
+    \ re-shaped from not empty(MOTPTNUM) and empty(MOTPT); the owner's amended Q80\
+    \ method): Q80 grounds the presence only, and no sentence of SDTMIG 3.2 / 3.3\
+    \ states that a populated MOTPTNUM needs MOTPT on its record — §4.1.4.10 / §4.4.10\
+    \ say only When time points are used, --TPTNUM is expected (3.2 p. 48:18, 3.3\
+    \ p. 48:6), the converse (a named gap; the publisher's FDA-SD0032 / PMDA-SD0032\
+    \ carries the record test; the SEND COREJ-SEND-7004 precedent). SDTMIG 3.4's both\
+    \ --TPT and --TPTNUM must be used judges an MO dataset through the class form\
+    \ COREJ-SDTM-3851, which never excluded MO. The same presence check modulo the\
+    \ domain as COREJ-SDTM-0492 (EX); copy set DOM-C for the round's final merge unit\
+    \ (owner merge doctrine, 2026-11-22; not merged here). Roles: the dataset's column\
+    \ list the SUBJECT, read by var_exists."
 Standards:
 - Organization: "COREJ"
   Standards:

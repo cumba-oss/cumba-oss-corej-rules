@@ -4,8 +4,9 @@ Core:
   Id: "COREJ-SDTM-1092"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when AGDOSE is populated and AGDOSU is empty or absent\
+Description: "Raise a warning when AGDOSE is populated and AGDOSU is empty or absent\
   \ on an AG record."
+Severity: "Warning"
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -30,18 +31,30 @@ Source:
   Domain: "AG"
   Variable: "AGDOSU, AGDOSE"
   Plain_Text: "Where AGDOSE is populated, AGDOSU must be populated."
-  Severity: "Error"
-  Rationale: "AGDOSU's cell names AGDOSE's unit as its content (Q80: a definition\
-    \ that presupposes another variable carries a requirement on it); an amount with\
-    \ no unit cannot be summed or compared, and AG Example 1 doses the same allergen\
-    \ at 250, 1000 and 2000 SQ-u/mL. AGDOSTXT is not carried. Its own cell says \"\
-    Units may be stored in AGDOSU\" — a permission — so the counterpart's --DOSTXT\
-    \ arm reports a text dose the IG licenses. No --DOSTOT arm: AG's AGDOSU cell names\
-    \ only AGDOSE and AGDOSTXT, and Assumption 5b says --DOSTOT would generally not\
-    \ be used (COREJ-SDTM-1077), unlike CM's 0395. Roles: AGDOSE a TRIGGER read by\
-    \ a positive leaf, gated; AGDOSU the SUBJECT, verdict 2-1 (Q91 D1), its leaf empty(AGDOSU)\
-    \ a live fold trigger — read ungated, Message folded reports its absence once\
-    \ per dataset (R-4.11c)."
+  Severity: "Warning"
+  Rationale: "AGDOSU's cell names AGDOSE's unit as its content (a definition; see\
+    \ the re-grounding below); an amount with no unit cannot be summed or compared,\
+    \ and AG Example 1 doses the same allergen at 250, 1000 and 2000 SQ-u/mL. AGDOSTXT\
+    \ is not carried. Its own cell says \"Units may be stored in AGDOSU\" — a permission\
+    \ — so the counterpart's --DOSTXT arm reports a text dose the IG licenses. No\
+    \ --DOSTOT arm: AG's AGDOSU cell names only AGDOSE and AGDOSTXT, and Assumption\
+    \ 5b says --DOSTOT would generally not be used (COREJ-SDTM-1077), unlike CM's\
+    \ 0395. Roles: AGDOSE a TRIGGER read by a positive leaf, gated; AGDOSU the SUBJECT,\
+    \ verdict 2-1 (Q91 D1), its leaf empty(AGDOSU) a live fold trigger — read ungated,\
+    \ Message folded reports its absence once per dataset (R-4.11c). Re-grounded 2026-11-23\
+    \ on the owner's amended Q80 method: the cells define AGDOSU as the unit of AGDOSE\
+    \ and AGDOSTXT — definitions, which Q80 confines to presence (owner 2026-11-22\
+    \ ruling #5) — and no sentence of SDTMIG 3.1.2–3.4 or of the SDTM model 1.2–2.0\
+    \ states that a populated amount needs its unit on its record: searched twice\
+    \ (the AG cells and assumptions, the general assumptions of §4, the model's --DOSU\
+    \ / --DOSTOT rows and §2.1). The model's Variable Qualifier sentence (--DOSU,\
+    \ which is a Variable Qualifier of --DOSE) grounds the converse — a unit needs\
+    \ the amount it qualifies, the Interventions class rule beside this one (the CG-Q5\
+    \ shape). The record rule is therefore kept on Q148 by analogy (a populated result\
+    \ needs its unit where no sentence states the dependency: COREJ-SDTM-1195), at\
+    \ that ruling's rung — the SEND EX COREJ-SEND-0711 / 0712 precedent (FX-QSEND).\
+    \ The Message folded report of an absent AGDOSU column stays (the presence + folded-value\
+    \ double report of the 7242 / 7245 precedent)."
 Standards:
 - Organization: "COREJ"
   Standards:

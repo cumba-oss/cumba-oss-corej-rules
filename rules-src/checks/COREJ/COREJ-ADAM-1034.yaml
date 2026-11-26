@@ -4,8 +4,8 @@ Core:
   Id: "COREJ-ADAM-1034"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when, on an NCA record whose USUBJID and PCSEQ match\
-  \ an SDTM PC record supplied as reference data, PCLLOQ differs from that record's\
+Description: "Raise an error when, on an NCA record whose STUDYID, USUBJID and PCSEQ\
+  \ match an SDTM PC record supplied as reference data, PCLLOQ differs from that record's\
   \ PCLLOQ, including where one is populated and the other empty."
 Executability: "Fully Executable"
 Scope:
@@ -24,16 +24,20 @@ Requirements:
     - "PC.USUBJID"
     - "PC.PCSEQ"
     - "PC.PCLLOQ"
+    - "STUDYID"
     All_Or_None:
     - - "USUBJID"
       - "PC.USUBJID"
     - - "PCSEQ"
       - "PC.PCSEQ"
+    - - "STUDYID"
+      - "PC.STUDYID"
   Datasets:
   - "PC"
 Match_Datasets:
 - Name: "PC"
   Keys:
+  - "STUDYID"
   - "USUBJID"
   - "PCSEQ"
   Join_Type: "left"
@@ -42,7 +46,8 @@ Check:
     not empty(PCSEQ) and PC._matched_ and PCLLOQ != PC.PCLLOQ
 Outcome:
   Message: "PCLLOQ on this record differs from PCLLOQ on the SDTM PC record it comes\
-    \ from (matched on USUBJID and PCSEQ); PCLLOQ must be a direct copy of PC.PCLLOQ."
+    \ from (matched on STUDYID, USUBJID and PCSEQ); PCLLOQ must be a direct copy of\
+    \ PC.PCLLOQ."
 Source:
   Class: "BASIC DATA STRUCTURE"
   Subclass: "NON-COMPARTMENTAL ANALYSIS"

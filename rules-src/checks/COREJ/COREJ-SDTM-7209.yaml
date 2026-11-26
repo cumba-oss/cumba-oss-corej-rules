@@ -6,12 +6,13 @@ Core:
   Version: "1"
 Description: "Raise an error when RDOMAIN on a SUPP-- record names a domain the CDISC\
   \ Library classifies outside the Events, Interventions, Findings and Findings About\
-  \ classes and other than DM and SV."
+  \ classes and other than DM, SV and APDM."
 Executability: "Partially Executable - Possible Underreporting"
 Scope:
   Domains:
     Include:
     - "SUPP--"
+    - "SQAP--"
 Requirements:
   Variables:
     All:
@@ -22,16 +23,17 @@ Bindings:
 Check:
   expression: >-
     not empty(RDOMAIN) and not empty($rdomain_class) and $rdomain_class not in ["EVENTS",
-    "INTERVENTIONS", "FINDINGS", "FINDINGS ABOUT"] and RDOMAIN not in ["DM", "SV"]
+    "INTERVENTIONS", "FINDINGS", "FINDINGS ABOUT"] and RDOMAIN not in ["DM", "SV", "APDM"]
 Outcome:
   Message: "RDOMAIN names a domain that is neither of a general observation class\
-    \ (Events, Findings, Interventions) nor DM or SV; the Supplemental Qualifiers\
-    \ model captures non-standard variables of parent records in general-observation-class\
-    \ datasets, Demographics and Subject Visits only."
+    \ (Events, Findings, Interventions) nor DM or SV (or APDM, the Associated Persons\
+    \ parallel of DM); the Supplemental Qualifiers model captures non-standard variables\
+    \ of parent records in general-observation-class datasets, Demographics and Subject\
+    \ Visits only."
   Output_Variables:
   - "QNAM"
 Source:
-  Domain: "SUPP--"
+  Domain: "SUPP--, SQAP--"
   Variable: "RDOMAIN"
   Plain_Text: "A supplemental qualifier relates a non-standard variable to a parent\
     \ record in an Events, Findings or Interventions dataset, in Demographics or in\
@@ -43,7 +45,8 @@ Source:
     \ the agency 3.4 carriers report it, which the IG permits (Q71 (a): the IG governs;\
     \ the clash is pinned by scenario). As 7208, a parent the CDISC Library cannot\
     \ classify is not judged. Roles: RDOMAIN the SUBJECT, read by positive leaves\
-    \ (2-2, gated; Req)."
+    \ (2-2, gated; Req). An SQAP-- record is judged by the class of its AP domain,\
+    \ as in COREJ-SDTM-7208; APDM is exempt as DM is."
 Standards:
 - Organization: "COREJ"
   Standards:

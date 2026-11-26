@@ -1,0 +1,30 @@
+#!RuleTest
+#test COREJ-ADAM-1025 expect=noViolation domain=ADAE
+# ADAM 2026-11-23 (rule round 2026-11-CG unit ADAM, RR-SCOPE U3 C5; the W4-ADAM-JOIN class FW-AR5-5), red first, the AE class pin.
+# An integrated package: P-001's AE records are numbered from 1 in each study (AESEQ is unique within a subject within one
+# study's domain); each ADAE record copies its own study's AE record: silent. Pin derived before the run; the old
+# [USUBJID, AESEQ] key paired each record with the other study's AE record too and reported AETERM and AEDECOD as modified.
+#library-ref standard=adamig version=1-3
+#define standard=adamig version=1-3
+dataset ADAE structure=OCCDS subclass=AE
+col STUDYID type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEDECOD type=Char
+---
+S1 | P-001 | 1 | HEADACHE | Headache
+S2 | P-001 | 1 | NAUSEA | Nausea
+---
+
+dataset AE label="AE reference"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEDECOD type=Char
+---
+S1 | AE | P-001 | 1 | HEADACHE | Headache
+S2 | AE | P-001 | 1 | NAUSEA | Nausea
+---

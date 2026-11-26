@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-4805 expect=violation domain=VS
+#note "SDTMIG 3.4 leg: Define-XML 2.1: two value-level definitions of VSORRES: OrderNumber 1 where VSTESTCD EQ DIABP and VSSTAT NE NOT DONE, Length 2; OrderNumber 2 where VSTESTCD EQ DIABP, Length 3. Row 2 (VSSTAT not populated, 110): NE matches the missing VSSTAT, so the OrderNumber 1 definition decides (Length 2) -> 1 finding; before P29 the OrderNumber 2 definition decided and the row was silent. Row 3 (VSSTAT NOT DONE, 110) meets only OrderNumber 2 (Length 3) -> silent; row 1 fits both. VSSTAT is written as a bare . (a missing value, as a Dataset-JSON null; a value stored as the empty string was selected by NE already before P29); pin derived from the Check and the fixture before any run (lane VLM 2026-11-23, rule round 2026-11-CG unit U2, the P29 corpus re-measure; held row of L-DEF-SDTM HELD-P29.tsv, meta PLAN-bugfix-vlm-matcher-missing-ne owner ruling R0)"
+#library-ref standard=sdtmig version=3-4
+#define-xml da-4805-sdtmig34-d21-order.xml
+#expectViolationCount 1
+#expectViolationAt row=2 VSTESTCD=DIABP variable_name=VSORRES variable_value=110
+dataset VS
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col VSSEQ    type=Num
+col VSTESTCD type=Char
+col VSTEST   type=Char
+col VSORRES  type=Char
+col VSORRESU type=Char
+col VSSTAT   type=Char
+---
+S1 | VS | S1-001 | 1 | DIABP | Diastolic Blood Pressure | 80 | mmHg | .
+S1 | VS | S1-001 | 2 | DIABP | Diastolic Blood Pressure | 110 | mmHg | .
+S1 | VS | S1-001 | 3 | DIABP | Diastolic Blood Pressure | 110 | mmHg | NOT DONE
+---

@@ -1,0 +1,15 @@
+#!RuleTest
+#test COREJ-ADAM-2017 expect=violation domain=ADAE
+# FD-RRFIX 2026-11-23 hand case (review RV-RRFIX MED-1, red-first for the OCCDS reach): an undeclared ADaMIG 1.1 ADAE (AETERM / AEDECOD, no BDS indicator) detects as OCCURRENCE DATA STRUCTURE; item 8 binds its added record-level population flag to item 6: SAFRFL = N on one record, one finding (skipped under the [BDS, ADAM OTHER, DEVICE, REFERENCE] scope)
+#library-ref standard=adamig version=1-1
+#expectViolationCount 1
+dataset ADAE
+col STUDYID type=Char
+col USUBJID type=Char
+col AETERM type=Char
+col AEDECOD type=Char
+col SAFRFL type=Char
+---
+S1 | S1-001 | HEADACHE | Headache | N
+S1 | S1-002 | NAUSEA | Nausea | Y
+---

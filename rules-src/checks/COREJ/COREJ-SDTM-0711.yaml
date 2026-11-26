@@ -4,37 +4,44 @@ Core:
   Id: "COREJ-SDTM-0711"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when LBSCAT is populated and LBCAT is empty or absent\
-  \ on an LB record."
+Description: "Raise an error when the LB dataset contains LBSCAT and does not contain\
+  \ LBCAT."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "LB"
-Requirements:
-  Variables:
-    All:
-    - "LBSCAT"
 Check:
   expression: >-
-    not empty(LBSCAT) and empty(LBCAT)
+    var_exists("LBSCAT") and not var_exists("LBCAT")
 Outcome:
-  Message: "LBSCAT is populated but LBCAT is empty; LBSCAT is a further categorization\
-    \ of a test category, so LBCAT must be populated wherever LBSCAT is."
-  Message_Folded: "LBCAT absent or not populated in any record of the dataset, and\
-    \ at least one record meets the rest of the condition: LBSCAT is populated but\
-    \ LBCAT is empty; LBSCAT is a further categorization of a test category, so LBCAT\
-    \ must be populated wherever LBSCAT is."
+  Message: "The dataset carries LBSCAT but not LBCAT; LBSCAT is a further categorization\
+    \ of LBCAT, so a dataset that carries LBSCAT must also carry LBCAT."
 Source:
   Class: "Findings"
   Domain: "LB"
   Variable: "LBSCAT, LBCAT"
-  Plain_Text: "Where LBSCAT is populated, LBCAT must be populated."
+  Plain_Text: "An LB dataset that carries LBSCAT also carries LBCAT, the category\
+    \ the subcategory subdivides."
   Severity: "Error"
-  Rationale: "Q80: a further categorization of a test category presupposes the category.\
-    \ LBCAT is the SUBJECT, read ungated with Message folded (2-1), which also reports\
-    \ the counterpart's column-presence form (CG0430), so no sister is minted (R-4.11c).\
-    \ LBCAT is Core Exp, so its absence is also reported by COREJ-SDTM-0754 and 0115."
+  Rationale: "The presence reading (Q80, the owner's 2026-11-22 ruling #5: a variable\
+    \ defined through another presupposes that variable's presence, not its value\
+    \ on each record): LBSCAT is A further categorization of a test category: an LB\
+    \ dataset that carries LBSCAT and no LBCAT column carries a subcategory with no\
+    \ category — one finding per dataset, whether LBSCAT is populated or not. The\
+    \ record-level co-population is not carried (Q-SDTM-DOM, 2026-11-23: re-shaped\
+    \ from not empty(LBSCAT) and empty(LBCAT); the owner's amended Q80 method): Q80\
+    \ grounds the presence only, and no sentence of SDTMIG 3.1.2–3.4 or of the SDTM\
+    \ model states that a populated LBSCAT needs LBCAT on its record — searched twice\
+    \ (the LB cells, §4.1.2.6 / §4.2.6 Grouping Variables and Categorization, the\
+    \ model's --SCAT row); the SEND COREJ-SEND-7047 precedent (a named gap; the publisher's\
+    \ CDISC-CG0429 and FDA-SD1098 / PMDA-SD1098 carry the record test). Interim inconsistency,\
+    \ named: the class form COREJ-SDTM-1511 and its other per-domain instances keep\
+    \ the same definitional reading as a record rule at ERROR for every other dataset;\
+    \ they are listed for the Q21 neighbour triage, which decides them together. LBCAT\
+    \ is Core Exp: its absence is also reported by COREJ-SDTM-0754 and 0115 (a named\
+    \ double report, Q121 (a)). Roles: the dataset's column list the SUBJECT, read\
+    \ by var_exists."
 Standards:
 - Organization: "COREJ"
   Standards:

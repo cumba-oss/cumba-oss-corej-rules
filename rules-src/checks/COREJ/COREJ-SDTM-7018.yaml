@@ -4,47 +4,44 @@ Core:
   Id: "COREJ-SDTM-7018"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when --STINT is populated and --ENINT is empty or absent\
-  \ on the same record."
+Description: "Raise an error when a dataset contains --STINT and does not contain\
+  \ --ENINT."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "ALL"
-Requirements:
-  Variables:
-    All:
-    - "--STINT"
 Check:
   expression: >-
-    not empty(--STINT) and empty(--ENINT)
+    var_exists("--STINT") and not var_exists("--ENINT")
 Outcome:
-  Message: "--STINT is populated but --ENINT is empty; --STINT and --ENINT are the\
-    \ start and the end of one planned assessment interval, so the interval needs\
-    \ both."
-  Message_Folded: "--ENINT absent or not populated in any record of the dataset, and\
-    \ at least one record meets the rest of the condition: --STINT is populated but\
-    \ --ENINT is empty; --STINT and --ENINT are the start and the end of one planned\
-    \ assessment interval, so the interval needs both."
+  Message: "The dataset carries --STINT but not --ENINT; --STINT and --ENINT are the\
+    \ start and the end of one planned assessment interval, so a dataset that carries\
+    \ one must also carry the other."
 Source:
   Domain: "ALL"
   Variable: "--STINT, --ENINT"
-  Plain_Text: "A record with --STINT populated also populates --ENINT."
+  Plain_Text: "A dataset that carries --STINT also carries --ENINT, the other bound\
+    \ of the planned assessment interval."
   Severity: "Error"
-  Rationale: "The model each version implements (SDTM v1.4 for SDTMIG 3.2, v1.7 for\
-    \ 3.3, v2.0 for 3.4) defines --STINT and --ENINT as the start and the end of one\
-    \ planned assessment interval relative to the time point reference, and the PP\
-    \ cells say the same; a bound alone states no interval (Q80). The SDTM sibling\
-    \ of COREJ-SEND-3623. No COREJ-SDTM rule tests the pair's co-population (CG-D2\
-    \ content check, corpus 39ca923b9: 1196 compares the two durations, 1197 / 1198\
-    \ ask for the anchor, 2268 the format), so the scope excludes nothing. SDTMIG\
-    \ 3.1.2 / 3.1.3 and their models (SDTM v1.2, v1.3) define neither variable, so\
-    \ there is no 3.1.x leg. A dataset with the --STINT column and no --ENINT column\
-    \ is reported once, through the fold. The carriers' column-presence form (FDA-SD1450\
-    \ / SD1451: the --STINT column present, the --ENINT column absent, whatever the\
-    \ records hold) is NOT-GROUNDED where --STINT is empty on every record — no interval\
-    \ is stated — and is not ported (U1). Roles: --ENINT the SUBJECT, read ungated\
-    \ with Message folded (2-1); --STINT the TRIGGER, gated (2-2)."
+  Rationale: "The presence reading (Q80, the owner's 2026-11-22 ruling #5: a variable\
+    \ defined through another presupposes that variable's presence, not its value\
+    \ on each record): the model each version implements (SDTM v1.4 for SDTMIG 3.2,\
+    \ v1.7 for 3.3, v2.0 for 3.4) defines --STINT and --ENINT as the start and the\
+    \ end of one planned assessment interval relative to the time point reference,\
+    \ and the PP cells say the same, so a dataset that carries --STINT and no --ENINT\
+    \ column carries a bound of no interval — one finding per dataset. The record-level\
+    \ co-population is not carried (Q-SDTM-GEN, 2026-11-23: re-shaped from not empty(--STINT)\
+    \ and empty(--ENINT); the owner's amended Q80 method, CLOSE-OUT §D.3: the content\
+    \ sentence searched and not found): no SDTMIG 3.2–3.4 sentence and no model row\
+    \ states the pair's co-population on a record (the PP cells and the model rows\
+    \ define the two bounds; SENDIG's §4.4.7.2.3 specify the start and end of the\
+    \ period is SENDIG's, COREJ-SEND-3623 / 3624), so Q80 grounds the presence only\
+    \ — a named gap; FDA-SD1350 carries the record test as its own Published carrier.\
+    \ The earlier reading that the column-presence form is not grounded (U1) is superseded\
+    \ by ruling #5. SDTMIG 3.1.2 / 3.1.3 and their models define neither variable,\
+    \ so there is no 3.1.x leg. Roles: the dataset's column list the SUBJECT, read\
+    \ by var_exists."
 Standards:
 - Organization: "COREJ"
   Standards:

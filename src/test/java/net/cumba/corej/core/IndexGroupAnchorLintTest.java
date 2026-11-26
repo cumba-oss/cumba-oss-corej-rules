@@ -104,19 +104,20 @@ class IndexGroupAnchorLintTest
 
     /**
      * Population rules anchored by a REQUIRED template carrying the full set
-     * ({@code Requirements.Variables.All}). Measured as above.
+     * ({@code Requirements.Variables.All}). Measured as above; 2 -> 4 in rule round 2026-11-CG unit
+     * ADAM (RR-SCOPE U3 C9): COREJ-ADAM-0028 / 0029 gained {@code Variables.All: [TRxxPGy, TRTxxP]}
+     * / {@code [TRxxAGy, TRTxxA]} (R-7.8) and left {@link #KNOWN_UNANCHORED}.
      */
-    private static final int EXPECTED_REQUIREMENT_ANCHORED_RULES = 2;
+    private static final int EXPECTED_REQUIREMENT_ANCHORED_RULES = 4;
 
     /**
      * LOW (c)'s measured residue, EXACT both ways: mixed-group rules without a presence call whose
-     * disjunct has no anchor the walk can see. Both read {@code has_multiple_values_for(TRxxPGy,
-     * TRTxxP)} (TRxxAGy / TRTxxA), which is false over an absent TRxxPGy, so no finding is lost
-     * today; the fix is {@code Requirements.Variables.All} naming the compared columns (R-7.8), in
-     * a rule unit — then an entry leaves this set and the test asks for its removal.
+     * disjunct has no anchor the walk can see. Empty since rule round 2026-11-CG unit ADAM: its two
+     * members, COREJ-ADAM-0028 / 0029 ({@code has_multiple_values_for(TRxxPGy, TRTxxP)} /
+     * {@code (TRxxAGy, TRTxxA)}), now require the compared columns (R-7.8) and are
+     * requirement-anchored. A new unanchored rule is an offender, not a member: fix the rule.
      */
-    private static final Set<String> KNOWN_UNANCHORED = Set.of("COREJ-ADAM-0028",
-            "COREJ-ADAM-0029");
+    private static final Set<String> KNOWN_UNANCHORED = Set.of();
 
     private static final Set<String> PRESENCE_CALLS = Set.of("var_exists", "ds_exists");
 

@@ -1,0 +1,26 @@
+#!RuleTest
+#test COREJ-ADAM-0145 expect=noViolation domain=ADLB
+# ADAM 2026-11-23 (rule round 2026-11-CG unit ADAM, RR-SCOPE U3 C5; the W4-ADAM-JOIN class FW-AR5-5), red first, the ADSL inner-join class pin.
+# An integrated package: P-001 rolled over from S1 into S2 (one USUBJID in two studies, ADaMIG 1.3 p. 21:46-47). Each ADLB
+# record's TRTP equals the TRT01P of its own study's ADSL record: silent. Pin derived before the run; the old USUBJID-only key
+# paired each record with the other study's ADSL record too and reported its TRTP as matching no planned treatment.
+#library-ref standard=adamig version=1-3
+dataset ADLB structure=BDS
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL type=Num
+col TRTP type=Char
+---
+S1 | P-001 | ALT | 10 | Drug A
+S2 | P-001 | ALT | 12 | Drug B
+---
+
+dataset ADSL
+col STUDYID type=Char
+col USUBJID type=Char
+col TRT01P type=Char
+---
+S1 | P-001 | Drug A
+S2 | P-001 | Drug B
+---

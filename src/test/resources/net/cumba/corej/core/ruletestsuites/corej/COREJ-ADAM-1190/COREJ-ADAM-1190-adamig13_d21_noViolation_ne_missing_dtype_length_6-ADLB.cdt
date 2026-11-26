@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-ADAM-1190 expect=noViolation domain=ADLB
+#note "ADaMIG 1.3 leg: Define-XML 2.1: the same data; the twin fixture declares Length 6 -> silent (the one attribute changed is the Length). DTYPE is written as a bare . (a missing value, as a Dataset-JSON null; a DTYPE stored as the empty string was selected by NE already before P29); pin derived from the Check and the fixture before any run (lane VLM 2026-11-23, rule round 2026-11-CG unit U2, the P29 corpus re-measure; held row of L-DEF-ADAM HELD-P29.tsv, meta PLAN-bugfix-vlm-matcher-missing-ne owner ruling R0)"
+#library-ref standard=adamig version=1-3
+#define-xml da-1190-adamig13-d21-ne-missing-silent.xml
+#expectViolationCount 0
+dataset ADLB
+col STUDYID  type=Char
+col USUBJID  type=Char
+col PARAMCD  type=Char
+col PARAM    type=Char
+col DTYPE    type=Char
+col AVAL     type=Num
+col AVALC    type=Char
+---
+S1 | S1-001 | SEVC | Severity | . |  | MILD
+S1 | S1-001 | SEVC | Severity | . |  | SEVERE
+S1 | S1-001 | SEVC | Severity | LOCF |  | SEVERE
+---

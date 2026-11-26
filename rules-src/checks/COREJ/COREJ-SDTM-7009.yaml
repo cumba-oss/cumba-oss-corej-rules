@@ -4,60 +4,44 @@ Core:
   Id: "COREJ-SDTM-7009"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when --VAMT is populated and --TRTV is empty or absent."
+Description: "Raise an error when an Interventions dataset contains --VAMT and does\
+  \ not contain --TRTV."
 Executability: "Fully Executable"
 Scope:
   Classes:
     Include:
     - "INTERVENTIONS"
-Requirements:
-  Variables:
-    All:
-    - "--VAMT"
 Check:
   expression: >-
-    not empty(--VAMT) and empty(--TRTV)
+    var_exists("--VAMT") and not var_exists("--TRTV")
 Outcome:
-  Message: "--VAMT is populated but --TRTV is empty; --VAMT is the amount of the prepared\
-    \ product, the treatment plus its vehicle, so the vehicle must be named in --TRTV."
-  Message_Folded: "--TRTV absent or not populated in any record of the dataset, and\
-    \ at least one record meets the rest of the condition: --VAMT is populated but\
-    \ --TRTV is empty; --VAMT is the amount of the prepared product, the treatment\
-    \ plus its vehicle, so the vehicle must be named in --TRTV."
+  Message: "The dataset carries --VAMT but not --TRTV; --VAMT is the amount of the\
+    \ prepared product, the treatment plus its vehicle, so a dataset that carries\
+    \ --VAMT must also carry --TRTV."
 Source:
   Class: "INTERVENTIONS"
   Domain: "ALL"
   Variable: "--TRTV"
-  Plain_Text: "Where --VAMT is populated, --TRTV must be populated."
+  Plain_Text: "An Interventions dataset that carries --VAMT also carries --TRTV, the\
+    \ vehicle whose amount --VAMT holds."
   Severity: "Error"
-  Rationale: "The model defines --VAMT as the amount of the prepared product, the\
-    \ treatment together with its vehicle, so a populated --VAMT presupposes a vehicle,\
-    \ and --TRTV is the Interventions qualifier that names it (Q80: a definition that\
-    \ presupposes another variable carries a requirement on it). An amount of an unnamed\
-    \ vehicle cannot be read. Roles: --VAMT the TRIGGER (gated by Variables.All);\
-    \ --TRTV the SUBJECT (verdict 2-1, read ungated, so an absent --TRTV beside a\
-    \ populated --VAMT is one dataset finding through Message folded). No SDTMIG 3.2–\
-    3.4 domain table lists --VAMT (the EX tables dropped it after 3.1.3; SDTMIG 3.4\
-    \ EX Assumption 6c names ECVAMT / ECVAMTU \"as needed\"), so the rule judges a\
-    \ --VAMT a sponsor carries from the model's Interventions qualifiers, in any Interventions\
-    \ dataset; the class scope also reaches the AP-- Interventions datasets (the engine\
-    \ gives an AP dataset its parent domain's class, APEX that of EX), to which the\
-    \ model's definitions apply (SDTMIG-AP 1.0 §2.1, p. 6:19–20); CDISC-CG0423 excludes\
-    \ AP-- by the CDISC family's own ruling (owner 2026-11-13: its sheet's Class column\
-    \ reads INT and the CDISC Conformance Rules file AP under a class of their own),\
-    \ which governs that rule's family, not COREJ. Relation to COREJ-SDTM-0474 (EX\
-    \ carries no EXVAMT / EXVAMTU where EC is implemented, 3.2–3.4) and COREJ-SDTM-0546\
-    \ (ECVAMT / ECVAMTU would generally not be used in EC, 3.2–3.3, INFO): they judge\
-    \ whether the column belongs in the dataset, this rule judges that a populated\
-    \ amount names its vehicle; an EX with EC, a populated EXVAMT and no EXTRTV is\
-    \ reported by both, each for its own obligation (named, not subtracted). At SDTMIG\
-    \ 3.1.2 / 3.1.3 the same check is COREJ-SDTM-7010 outside EX and COREJ-SDTM-0025\
-    \ (arm 1) on EX; the SEND sibling is COREJ-SEND-7031. The IG examples clash (Q6·\
-    B26 / Q71: an example never relaxes a rule): the SR examples print an Interventions\
-    \ table with --VAMT 0.1 mL and no --TRTV column — EX at SDTMIG 3.2 (SR Example\
-    \ 3, p. 302:9–11), AG at 3.3 (§6.4.5 Example 3, p. 352:39–41) and at 3.4 (§6.4.5\
-    \ Example 3, p. 380:77–79); read as printed, each table is reported once (Message\
-    \ folded), pinned as reporters."
+  Rationale: "The presence reading (Q80, the owner's 2026-11-22 ruling #5: a variable\
+    \ defined through another presupposes that variable's presence, not its value\
+    \ on each record): the model defines --VAMT as the amount of the prepared product,\
+    \ the treatment together with its vehicle (SDTM 1.4 / 1.7 / 2.0), so --VAMT presupposes\
+    \ a vehicle, and --TRTV is the Interventions qualifier that names it — a dataset\
+    \ that carries --VAMT and no --TRTV column carries the amount of an unnamed vehicle,\
+    \ one finding per dataset. The record-level co-population is not carried (Q-SDTM-GEN,\
+    \ 2026-11-23: re-shaped from not empty(--VAMT) and empty(--TRTV); the owner's\
+    \ amended Q80 method, CLOSE-OUT §D.3: the content sentence searched and not found):\
+    \ no SDTMIG 3.2–3.4 sentence and no SDTM 1.4 / 1.7 / 2.0 row states when --TRTV\
+    \ is populated beside --VAMT (both are Record Qualifiers; no SDTMIG 3.2–3.4 domain\
+    \ table lists --VAMT; SDTMIG 3.4 EX Assumption 6c names ECVAMT / ECVAMTU \"as\
+    \ needed\"), so Q80 grounds the presence only — a named gap; CDISC-CG0423 and\
+    \ FDA-SD0043 / PMDA-SD0043 carry the record test as their own Published carriers\
+    \ (the SEND COREJ-SEND-7031 precedent). The class scope reaches the AP-- Interventions\
+    \ datasets too (the engine gives an AP dataset its parent domain's class). Roles:\
+    \ the dataset's column list the SUBJECT, read by var_exists."
 Standards:
 - Organization: "COREJ"
   Standards:

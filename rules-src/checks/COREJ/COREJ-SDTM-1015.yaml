@@ -4,52 +4,49 @@ Core:
   Id: "COREJ-SDTM-1015"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when PRLOC is empty or absent on a PR record whose PRLAT,\
-  \ PRDIR or PRPORTOT is populated."
+Description: "Raise an error when the PR dataset contains PRLAT, PRDIR or PRPORTOT\
+  \ and does not contain PRLOC."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "PR"
-Requirements:
-  Variables:
-    Any:
-    - "PRLAT"
-    - "PRDIR"
-    - "PRPORTOT"
 Check:
   expression: >-
-    empty(PRLOC) and (not empty(PRLAT) or not empty(PRDIR) or not empty(PRPORTOT))
+    not var_exists("PRLOC") and (var_exists("PRLAT") or var_exists("PRDIR") or
+    var_exists("PRPORTOT"))
 Outcome:
-  Message: "PRLOC is empty although PRLAT, PRDIR or PRPORTOT is populated; these qualifiers\
-    \ further detail the anatomical location in PRLOC, so the location must be given\
-    \ wherever they are."
-  Message_Folded: "PRLOC absent or not populated in any record of the dataset, and\
-    \ at least one record meets the rest of the condition: PRLOC is empty although\
-    \ PRLAT, PRDIR or PRPORTOT is populated; these qualifiers further detail the anatomical\
-    \ location in PRLOC, so the location must be given wherever they are."
+  Message: "The dataset carries PRLAT, PRDIR or PRPORTOT but not PRLOC; these qualifiers\
+    \ further detail the anatomical location in PRLOC, so a dataset that carries one\
+    \ of them must also carry PRLOC."
 Source:
   Class: "Interventions"
   Domain: "PR"
-  Variable: "PRLOC"
-  Plain_Text: "Where PRLAT, PRDIR or PRPORTOT is populated, PRLOC must be populated:\
-    \ the three further detail the anatomical location of the procedure."
+  Variable: "PRLOC, PRLAT, PRDIR, PRPORTOT"
+  Plain_Text: "A PR dataset that carries PRLAT, PRDIR or PRPORTOT also carries PRLOC:\
+    \ the three further detail the location."
   Severity: "Error"
-  Rationale: "Each of the three is defined as a qualifier for anatomical location\
-    \ — the location PRLOC holds (\"Anatomical location of a procedure\"); \"RIGHT\"\
-    \ with no location qualifies nothing. The cells' \"or specimen\" half is unreachable\
-    \ in PR, so no specimen exemption is authored (contrast PE 0810's PESPEC and VS\
-    \ 0631's VSSPEC, Q129): --SPEC is a Findings-class variable in every SDTM model\
-    \ version (v1.4, v1.7, v2.0; standards_models.pkl), and §2.6 forbids adding another\
-    \ class's variables, so a PR record can never carry a specimen for the qualifier\
-    \ to detail. One rule for the three cells: the finding is about the one SUBJECT,\
-    \ PRLOC (R-5.25; the EC 0560 form). Roles: PRLOC the SUBJECT, verdict 2-1, its\
-    \ leaf empty(PRLOC) a live fold trigger — read ungated with Message folded (R-4.11c),\
-    \ which also reports what the corpus's presence rules (CG0095, CG0115, CG0116)\
-    \ report, narrowed to a dataset where a qualifier is populated; the three qualifiers\
-    \ are alternative TRIGGERs, one Any group (R-4.29). The reverse is not a defect:\
-    \ Example 3 rows 2–3 carry PRLOC alone. The lower rung first shipped rested on\
-    \ the inference, which Q101 (a) withdrew."
+  Rationale: "The presence reading (Q80, the owner's 2026-11-22 ruling #5: a variable\
+    \ defined through another presupposes that variable's presence, not its value\
+    \ on each record): PRLAT, PRDIR and PRPORTOT are each a Qualifier for anatomical\
+    \ location or specimen further detailing laterality, directionality or distribution:\
+    \ a PR dataset that carries one of the three and no PRLOC column carries a qualifier\
+    \ with nothing to qualify — one finding per dataset. The record-level co-population\
+    \ is its own rule (Q-SDTM-DOM, 2026-11-23: re-shaped from empty(PRLOC) and (not\
+    \ empty(PRLAT) or not empty(PRDIR) or not empty(PRPORTOT)); the owner's amended\
+    \ Q80 method): Q80 grounds the presence only; the value check — a populated PRLAT,\
+    \ PRDIR or PRPORTOT with an empty PRLOC on its record — is the class form COREJ-SDTM-3850\
+    \ / 3890 / 3891 (--LAT), 2197 (--DIR) and 1540 (--PORTOT), which judges this domain\
+    \ from the same landing on (the domain leaves their Domains.Exclude), on its own\
+    \ content sentence: the SDTM model's Variable Qualifier sentence (Variable Qualifiers\
+    \ are used to further modify or describe a specific variable within an observation\
+    \ and are only meaningful in the context of the variable they qualify, SDTM 1.2–\
+    2.0 §2.1; SDTMIG 3.4 p. 11:32–33), with the model's --LAT / --DIR / --PORTOT row\
+    \ naming the qualifier a Variable Qualifier of --LOC — the CG-Q5 content sentence,\
+    \ at its rung. The same presence check modulo the domain as COREJ-SDTM-0560 (EC);\
+    \ copy set DOM-B for the round's final merge unit (owner merge doctrine, 2026-11-22;\
+    \ not merged here). Roles: the dataset's column list the SUBJECT, read by var_exists;\
+    \ the three triggers under an or (R-4.29)."
 Standards:
 - Organization: "COREJ"
   Standards:

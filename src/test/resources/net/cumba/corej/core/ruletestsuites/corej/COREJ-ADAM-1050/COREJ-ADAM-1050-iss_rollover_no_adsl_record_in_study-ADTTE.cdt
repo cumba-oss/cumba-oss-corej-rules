@@ -1,0 +1,29 @@
+#!RuleTest
+#test COREJ-ADAM-1050 expect=violation domain=ADTTE
+# ADAM 2026-11-23 (rule round 2026-11-CG unit ADAM, RR-SCOPE U3 C5; the W4-ADAM-JOIN class FW-AR5-5), red first.
+# An integrated package: P-001 rolled over from S1 into S2, but ADSL holds P-001 for S1 only, so its S2 record (row 2) has no
+# ADSL record of its own study: 1 finding. Pin derived before the run; the old USUBJID-only key matched that record to the S1
+# ADSL record and reported 0.
+#library-ref standard=adamig version=1-0
+#expectViolationCount 1
+#expectViolationAt row=2
+#define standard=adamig version=1-0
+dataset ADTTE structure=BDS subclass=TTE
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL type=Num
+col CNSR type=Num
+---
+S1 | P-001 | OS | 120 | 0
+S2 | P-001 | OS | 300 | 1
+S1 | P-002 | OS | 95 | 1
+---
+
+dataset ADSL structure=ADSL
+col STUDYID type=Char
+col USUBJID type=Char
+---
+S1 | P-001
+S1 | P-002
+---

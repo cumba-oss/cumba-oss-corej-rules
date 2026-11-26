@@ -5,13 +5,14 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise an error when APID is empty on a record of an Associated Persons\
-  \ dataset or of APRELSUB."
+  \ dataset, of APRELSUB or of an SQAP-- dataset."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "AP--"
     - "APRELSUB"
+    - "SQAP--"
 Requirements:
   Variables:
     All:
@@ -26,16 +27,22 @@ Outcome:
     \ record meets the rest of the condition: APID is empty on this Associated Persons\
     \ record; Associated Persons records require the population of the APID variable."
 Source:
-  Domain: "AP--, APRELSUB"
+  Domain: "AP--, APRELSUB, SQAP--"
   Variable: "APID"
-  Plain_Text: "Every record of an AP-- dataset and of APRELSUB carries a value in\
-    \ APID."
+  Plain_Text: "Every record of an AP-- dataset, of APRELSUB and of an SQAP-- dataset\
+    \ carries a value in APID."
   Severity: "Error"
   Rationale: "APID is how an AP record names the person it is about, and the AP IG\
     \ states its population as one of the four mechanisms that keep AP data apart\
-    \ from subject data; APRELSUB lists APID as Required too. The column's absence\
-    \ is COREJ-SDTM-5603 / 5605. Roles: APID the SUBJECT (2-2, gated; folded where\
-    \ it is empty on every record)."
+    \ from subject data; APRELSUB lists APID as Required too, and an SQAP-- record\
+    \ is an AP record kept in the supplemental qualifier dataset of an AP-- parent\
+    \ (SDTMIG-AP 1.0 §2.1.4, its Ground sub-cite; the SQ naming is SDTMIG §8.4.2),\
+    \ so it carries APID where a SUPP-- record carries USUBJID; COREJ-SDTM-7214 /\
+    \ 7215 read APID only where it is populated, so an empty one is this entry's.\
+    \ The column's absence is COREJ-SDTM-5603's on AP-- and 5605's on APRELSUB; on\
+    \ an SQAP-- dataset no rule reports a missing APID column (this entry, 7214 and\
+    \ 7215 are all gated on APID) — a named gap, not widened here. Roles: APID the\
+    \ SUBJECT (2-2, gated; folded where it is empty on every record)."
 Standards:
 - Organization: "COREJ"
   Standards:

@@ -1,0 +1,94 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-SDTM-7246"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when --DOSU is populated and --DOSE, --DOSTXT and --DOSTOT\
+  \ are all empty or absent."
+Executability: "Fully Executable"
+Scope:
+  Classes:
+    Include:
+    - "INTERVENTIONS"
+Requirements:
+  Variables:
+    All:
+    - "--DOSU"
+Check:
+  expression: >-
+    not empty(--DOSU) and empty(--DOSE) and empty(--DOSTXT) and empty(--DOSTOT)
+Outcome:
+  Message: "--DOSU is populated but no dose it is the unit of (--DOSE, --DOSTXT, --DOSTOT)\
+    \ is populated; a Variable Qualifier is only meaningful in the context of the\
+    \ variable it qualifies."
+  Message_Folded: "--DOSE absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: --DOSU is populated but\
+    \ no dose it is the unit of (--DOSE, --DOSTXT, --DOSTOT) is populated; a Variable\
+    \ Qualifier is only meaningful in the context of the variable it qualifies."
+Source:
+  Class: "INTERVENTIONS"
+  Domain: "ALL"
+  Variable: "--DOSE, --DOSTXT, --DOSTOT"
+  Plain_Text: "Where --DOSU is populated, a dose it is the unit of is populated on\
+    \ the same record: --DOSE, --DOSTXT or --DOSTOT."
+  Severity: "Error"
+  Rationale: "The record-level value rule of the dose-unit pair on its own sentence\
+    \ (owner 2026-11-22 ruling #5; owner 2026-11-23, the amended Q80 method), as COREJ-SDTM-7244\
+    \ / 7245 for the result units: the IG's §2.1 names --DOSU as its own example of\
+    \ the concept (--DOSU, which is a Variable Qualifier of --DOSE, the sentence after\
+    \ each Ground quote), the concept speaks of a record (within an observation) and\
+    \ makes a qualifier only meaningful in the context of the variable they qualify;\
+    \ a populated --DOSU on a record where no dose it is the unit of is populated\
+    \ is a unit with nothing to qualify. The qualified set is taken at its widest,\
+    \ the model's --DOSU row from SDTM 1.3 on (Variable Qualifier of --DOSE, --DOSTXT\
+    \ or --DOSTOT; SDTM 1.2's role names --DOSE, its description Units for --DOSE,\
+    \ --DOSTOT, or --DOSTXT), at every version (S, looser at 3.1.2, never stricter).\
+    \ --DOSE the SUBJECT, --DOSTXT and --DOSTOT OPERANDS, each read ungated (an absent\
+    \ one is empty), with Message folded; --DOSU a gated TRIGGER. Not a Q80 reading:\
+    \ Q80 grounds the presence of a dose column beside a unit only, and the other\
+    \ direction (a populated dose needs its unit) is 1539's, on Q148 by analogy. No\
+    \ per-domain entry tests this direction, so the scope excludes nothing."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7246"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7246"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7246"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7246"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7246"
+        Version: "1"
+      Version: "1.0"

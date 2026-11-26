@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SEND-4502 expect=violation domain=LB
+#note "SENDIG 3.1.1 leg: Define-XML 2.1: LBTESTCD where LBCAT NE URINALYSIS is bound to a value-level codelist with decodes; LBTESTCD pairs with LBTEST. Row 2 (LBCAT not populated) pairs WBC with a LBTEST that is not its decode -> 1 finding on LBTESTCD: NE matches a missing LBCAT. Row 3 (LBCAT URINALYSIS, the same mismatch) meets no value-level condition and is not tested; row 1 pairs correctly. LBCAT is written as a bare . (a missing value, as a Dataset-JSON null; a value stored as the empty string was selected by NE already before P29); pin derived from the Check and the fixture before any run (lane VLM 2026-11-23, rule round 2026-11-CG unit U2, the P29 corpus re-measure; held row of L-DEF-SEND HELD-P29.tsv, meta PLAN-bugfix-vlm-matcher-missing-ne owner ruling R0)"
+#library-ref standard=sendig version=3-1-1
+#define-xml da-4502-sendig311-d21-ne-missing.xml
+#expectViolationCount 1
+#expectViolationAt row=2 variable_name=LBTESTCD variable_value=WBC
+dataset LB
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col LBSEQ    type=Num
+col LBCAT    type=Char
+col LBTESTCD type=Char
+col LBTEST   type=Char
+---
+S1 | LB | S1-001 | 1 | . | RBC | Erythrocytes
+S1 | LB | S1-001 | 2 | . | WBC | Leucocytes
+S1 | LB | S1-001 | 3 | URINALYSIS | WBC | Leucocytes
+---

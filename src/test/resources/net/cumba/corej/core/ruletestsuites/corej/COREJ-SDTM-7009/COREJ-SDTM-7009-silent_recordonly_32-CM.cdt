@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-7009 expect=noViolation domain=CM
+# Q-SDTM-GEN 2026-11-23 (rule round 2026-11-CG, Q80 sweep): re-pinned to the presence form var_exists("--VAMT") and not var_exists("--TRTV") - the dataset carries both columns: silent whatever the records hold (the record-level co-population is not carried); pin derived from the Check and the fixture before any run
+#note "(record form, before the 2026-11-23 presence re-shape) SDTMIG 3.2: CM with a sponsor-carried CMVAMT: row 2 has CMVAMT 5 and no CMTRTV -> 1 (row 2); row 1 names SALINE, row 3 has no amount; pin derived from the Check and the fixture before any run (lane B2-BW 2026-11-22, meta PLAN-corej-cdisc-grounded-ports B2 BW)"
+#library-ref standard=sdtmig version=3-2
+#runLevel Info
+dataset CM class=INTERVENTIONS label="Concomitant/Prior Medications"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CMSEQ type=Num
+col CMTRT type=Char
+col CMTRTV type=Char
+col CMVAMT type=Num
+col CMVAMTU type=Char
+---
+S1 | CM | S1-001 | 1 | ASPIRIN | SALINE | 10 | mL
+S1 | CM | S1-001 | 2 | ASPIRIN |  | 5 | mL
+S1 | CM | S1-002 | 1 | IBUPROFEN |  |  | 
+---

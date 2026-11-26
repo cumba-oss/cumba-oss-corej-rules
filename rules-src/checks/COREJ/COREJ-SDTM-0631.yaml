@@ -4,52 +4,58 @@ Core:
   Id: "COREJ-SDTM-0631"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when VSLAT is populated and both VSLOC and VSSPEC are\
-  \ empty or absent."
+Description: "Raise an error when the VS dataset contains VSLAT and contains neither\
+  \ VSLOC nor VSSPEC."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "VS"
-Requirements:
-  Variables:
-    All:
-    - "VSLAT"
 Check:
   expression: >-
-    not empty(VSLAT) and empty(VSLOC) and empty(VSSPEC)
+    var_exists("VSLAT") and not var_exists("VSLOC") and not var_exists("VSSPEC")
 Outcome:
-  Message: "VSLAT is populated but neither VSLOC nor VSSPEC is; VSLAT is a qualifier\
-    \ for anatomical location or specimen further detailing laterality, so a location\
-    \ or a specimen must be present for it to qualify."
-  Message_Folded: "VSLOC absent or not populated in any record of the dataset, and\
-    \ at least one record meets the rest of the condition: VSLAT is populated but\
-    \ neither VSLOC nor VSSPEC is; VSLAT is a qualifier for anatomical location or\
-    \ specimen further detailing laterality, so a location or a specimen must be present\
-    \ for it to qualify."
-  Keep_Row_Findings:
-  - "VSSPEC"
+  Message: "The dataset carries VSLAT but not VSLOC or VSSPEC; VSLAT is a qualifier\
+    \ further detailing the laterality of the anatomical location or specimen, so\
+    \ a dataset that carries VSLAT must also carry VSLOC or VSSPEC."
 Source:
   Class: "Findings"
   Domain: "VS"
-  Variable: "VSLOC"
-  Plain_Text: "Where VSLAT is populated, VSLOC or VSSPEC must be populated."
+  Variable: "VSLAT, VSLOC, VSSPEC"
+  Plain_Text: "A VS dataset that carries VSLAT also carries VSLOC or VSSPEC, the anatomical\
+    \ location (or specimen) the laterality qualifies."
   Severity: "Error"
-  Rationale: "Q80: laterality further details an anatomical location; \"LEFT\" with\
-    \ no location says nothing (left arm, left leg). The converse is not a rule: the\
-    \ IG's TEMP records carry VSLOC \"SUBLINGUAL REGION\" with no laterality. VSLOC\
-    \ is the SUBJECT, read ungated with Message folded (2-1), which also reports the\
-    \ counterpart's column-presence form; VSLAT a gated TRIGGER. The cell admits a\
-    \ specimen too, so a populated VSSPEC now satisfies it — PE COREJ-SDTM-0810's\
-    \ shape. VSSPEC is an EXEMPTION whose absent reading is intended (with no VSSPEC\
-    \ column no record has a specimen, so the location must carry the laterality):\
-    \ verdict 1, ungated, in Keep row findings. No version's VS table carries VSSPEC,\
-    \ and VS Assumption 4 (3.4; 3.3 Assumption 3, 3.2 Assumption 4) names --SPEC as\
-    \ a qualifier that \"would not generally be used\", which §4.1.5 says does not\
-    \ prohibit. So the leaf is the Q123 (0553 ECSTAT) shape: DeadAbsentTrueLeafLintTest\
-    \ will report it; its register row is unruled. The struck Executability (Possible\
-    \ Overreporting, a specimen laterality reported) goes with the over-report it\
-    \ named."
+  Rationale: "The presence reading (Q80, the owner's 2026-11-22 ruling #5: a variable\
+    \ defined through another presupposes that variable's presence, not its value\
+    \ on each record): VSLAT is a Qualifier for anatomical location or specimen further\
+    \ detailing laterality: a VS dataset that carries VSLAT and no VSLOC nor VSSPEC\
+    \ column carries a laterality with nothing to qualify — one finding per dataset,\
+    \ whether VSLAT is populated or not. The specimen arm stays (Q129, owner 2026-10-21,\
+    \ extending Q123: a column the IG permits is allowed, so the VSSPEC leaf is kept;\
+    \ VSSPEC is a qualifier the IG permits beside VSLAT — the cell's or specimen,\
+    \ the SDTM 2.0 Findings role Variable Qualifier --LOC; --SPEC — though no SDTMIG\
+    \ VS table prints it): a VS dataset that carries VSSPEC in place of VSLOC is not\
+    \ reported. As a var_exists leaf it is outside DeadAbsentTrueLeafLintTest's population\
+    \ (ungated empty() / != leaves only), so its row in registers/derivation/dead-absent-true-leaves.tsv\
+    \ leaves with the re-shape: the leaf is kept by Q129 (0631 / 0810 by name) and\
+    \ the 2026-11-03 precedent (PLAN-corej-sdtm-gap-increment: the CV / MK / NV /\
+    \ MO copies), recorded as not finally ruled (Q123 (a)); with the register row\
+    \ gone this entry is its record (review RV-QSDTM MED-3; confirmation look CL-QSDTM\
+    \ NIT, fold FD-QSDTM). The record-level co-population is its own rule (Q-SDTM-DOM,\
+    \ 2026-11-23: re-shaped from not empty(VSLAT) and empty(VSLOC) and empty(VSSPEC);\
+    \ the owner's amended Q80 method): Q80 grounds the presence only; the value check\
+    \ — a populated VSLAT with an empty VSLOC and VSSPEC on its record — is the class\
+    \ form COREJ-SDTM-3850 / 3890 / 3891 (the SDTMIG 3.4 / 3.3 / 3.2 legs), which\
+    \ judges this domain from the same landing on (the domain leaves their Domains.Exclude),\
+    \ on its own content sentence: the SDTM model's Variable Qualifier sentence (Variable\
+    \ Qualifiers are used to further modify or describe a specific variable within\
+    \ an observation and are only meaningful in the context of the variable they qualify,\
+    \ SDTM 1.2–2.0 §2.1; SDTMIG 3.4 p. 11:32–33), with the model's --LAT row naming\
+    \ the qualifier a Variable Qualifier of --LOC — the CG-Q5 content sentence, at\
+    \ its rung. The same presence check modulo the domain as COREJ-SDTM-0810 (PE),\
+    \ 2809 (CV), 2820 (MK), 2831 (NV) and 3144 (MO); copy set DOM-A for the round's\
+    \ final merge unit (owner merge doctrine, 2026-11-22; not merged here). Roles:\
+    \ the dataset's column list the SUBJECT, read by var_exists."
 Standards:
 - Organization: "COREJ"
   Standards:
