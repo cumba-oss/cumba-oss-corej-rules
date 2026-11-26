@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-ADAM-2057 expect=noViolation domain=ADXX
+# R1 2026-11-26 hand case (lane R1; pin derived before the run): AGE is defined by ADaMIG (COREJ-ADAM-0107 reads its label), so the SDTM label list is empty; DM carries AGE with another label -> silent here
+#library-ref standard=adamig version=1-3
+dataset ADXX structure=BDS
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL type=Num
+col AGE type=Num label="Age at Baseline"
+---
+S1 | S1-001 | X | 1 | 34
+---
+dataset DM
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AGE type=Num label="Age"
+---
+S1 | DM | S1-001 | 34
+---

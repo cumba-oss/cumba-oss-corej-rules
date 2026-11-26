@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-ADAM-2057 expect=violation domain=ADXX
+# R1 2026-11-26 hand case (lane R1; pin derived before the run): IETESTCD carries TI's published label (Incl/Excl Criterion Short Name); the submitted IE carries IE's (Inclusion/Exclusion Criterion Short Name) and no submitted dataset carries TI's -> 1
+#expectViolationCount 1
+#library-ref standard=adamig version=1-1
+dataset ADXX structure=BDS
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL type=Num
+col IETESTCD type=Char label="Incl/Excl Criterion Short Name"
+---
+S1 | S1-001 | X | 1 | IN01
+---
+dataset IE
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col IESEQ type=Num
+col IETESTCD type=Char label="Inclusion/Exclusion Criterion Short Name"
+---
+S1 | IE | S1-001 | 1 | IN01
+---

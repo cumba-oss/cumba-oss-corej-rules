@@ -1,0 +1,77 @@
+# Copyright (C) 2025-2026 P-300.com
+# SPDX-License-Identifier: AGPL-3.0-only
+Core:
+  Id: "COREJ-ADAM-2057"
+  Status: "Published"
+  Version: "1"
+Description: "Raise an error when a variable that ADaMIG does not define, or defines\
+  \ only as a -- template, but the companion SDTM standard does carries a label the\
+  \ SDTM standard publishes for that name, and that label matches none of the labels\
+  \ the same-named variable carries in the submitted SDTM datasets."
+Executability: "Partially Executable"
+Scope:
+  Data_Structures:
+    Include:
+    - "ALL"
+Bindings:
+- name: "$sdtm_labels"
+  expression: "cross_dataset_variable_metadata(\"label_values\", domain=\"*\")"
+Check:
+  expression: >-
+    not empty(library_variable_label_values) and not empty(var_label()) and
+    upper(normalize_space(var_label())) in upper(library_variable_label_values) and not
+    empty($sdtm_labels) and upper(normalize_space(var_label())) not in upper($sdtm_labels)
+Outcome:
+  Message: "This variable carries a label SDTM gives its name, but not the label of\
+    \ the same-named variable in the submitted SDTM datasets; an ADaM variable named\
+    \ as an SDTM variable must be a copy of the submitted SDTM variable, with its\
+    \ label unmodified."
+Source:
+  Class: "ALL"
+  Variable_or_Item: "every variable the ADaM standard does not define, or defines\
+    \ only as a -- template, whose name the companion SDTM standard publishes and\
+    \ the submitted SDTM datasets carry"
+  Plain_Text: "An ADaM variable whose name is the same as an SDTM variable must be\
+    \ a copy of it; its label must be the label the same-named variable carries in\
+    \ the submitted SDTM datasets, even where it is another label the SDTM standard\
+    \ publishes for that name."
+  Severity: "Error"
+  Rationale: "Where the SDTM standard gives one name several labels (IETESTCD in IE\
+    \ and in TI), a label taken from the wrong domain still reads as an SDTM label,\
+    \ yet it no longer says which source variable the copy came from; a reviewer tracing\
+    \ the value back then looks in the wrong dataset."
+Standards:
+- Organization: "COREJ"
+  Standards:
+  - Name: "ADaMIG"
+    Version: "1.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2057"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2057"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2057"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2057"
+        Version: "1"
+      Version: "1.0"

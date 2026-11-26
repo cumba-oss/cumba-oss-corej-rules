@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-ADAM-2057 expect=noViolation domain=ADXX
+# R1 2026-11-26 hand case (lane R1; pin derived before the run): IETESTCD carries the label of the submitted IE variable (Inclusion/Exclusion Criterion Short Name) -> silent
+#library-ref standard=adamig version=1-3
+dataset ADXX structure=BDS
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL type=Num
+col IETESTCD type=Char label="Inclusion/Exclusion Criterion Short Name"
+---
+S1 | S1-001 | X | 1 | IN01
+---
+dataset IE
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col IESEQ type=Num
+col IETESTCD type=Char label="Inclusion/Exclusion Criterion Short Name"
+---
+S1 | IE | S1-001 | 1 | IN01
+---

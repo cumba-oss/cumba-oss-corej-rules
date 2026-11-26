@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-ADAM-2057 expect=violation domain=ADXX
+# R1 2026-11-26 hand case (lane R1; pin derived before the run): VISITNUM is published with one label (Visit Number), which the ADaM copy carries; the submitted VS carries VISITNUM with another label (Visit Num): the copy is no copy of the submitted variable -> 1
+#expectViolationCount 1
+#library-ref standard=adamig version=1-3
+dataset ADXX structure=BDS
+col STUDYID type=Char
+col USUBJID type=Char
+col PARAMCD type=Char
+col AVAL type=Num
+col VISITNUM type=Num label="Visit Number"
+---
+S1 | S1-001 | X | 1 | 1
+---
+dataset VS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col VSSEQ type=Num
+col VISITNUM type=Num label="Visit Num"
+---
+S1 | VS | S1-001 | 1 | 1
+---
