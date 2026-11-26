@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-0613 expect=violation domain=PE
+#note "SDTMIG 3.2 PE Example 1 rows 7 and 12: Cardiovascular under CV and CARDIO -> violation (catalog-ruled report)"
+# PIN (lane S04-PE, written before the run, from the Check and the IG).
+# 0e fix pass (FX-SDTM-B, review batch 1 L6): count pinned from the spec before the run — a 1-1 tie (CV, CARDIO) flags every row of the group -> 2.
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=3
+#runLevel Info
+dataset PE
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col PESEQ    type=Num
+col PETESTCD type=Char
+col PETEST   type=Char
+col VISITNUM type=Num
+---
+ABC | PE | ABC-001-001 | 1 | CV | Cardiovascular | 1
+ABC | PE | ABC-001-001 | 2 | HEAD | Head | 1
+ABC | PE | ABC-001-001 | 3 | CARDIO | Cardiovascular | 2
+---

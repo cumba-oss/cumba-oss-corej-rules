@@ -4,45 +4,46 @@ Core:
   Id: "COREJ-SDTM-0714"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when LBSTRESC is empty or absent on an LB record whose\
-  \ LBORRES or LBSTRESN is populated or whose LBDRVFL is 'Y'."
+Description: "Raise an error when --STRESC is empty or absent on a record whose --ORRES\
+  \ or --STRESN is populated or whose --DRVFL is 'Y'."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
+    - "EG"
     - "LB"
 Requirements:
   Variables:
     Any:
-    - "LBORRES"
-    - "LBSTRESN"
+    - "--ORRES"
+    - "--STRESN"
 Check:
   expression: >-
-    empty(LBSTRESC) and (not empty(LBORRES) or not empty(LBSTRESN) or LBDRVFL == "Y")
+    empty(--STRESC) and (not empty(--ORRES) or not empty(--STRESN) or --DRVFL == "Y")
 Outcome:
-  Message: "LBSTRESC is empty although LBORRES or LBSTRESN holds a result or the record\
-    \ is derived (LBDRVFL = 'Y'); LBSTRESC contains the result value for all findings,\
-    \ copied or derived from LBORRES, and LBSTRESN is copied from it."
-  Message_Folded: "LBSTRESC absent or not populated in any record of the dataset,\
-    \ and at least one record meets the rest of the condition: LBSTRESC is empty although\
-    \ LBORRES or LBSTRESN holds a result or the record is derived (LBDRVFL = 'Y');\
-    \ LBSTRESC contains the result value for all findings, copied or derived from\
-    \ LBORRES, and LBSTRESN is copied from it."
+  Message: "--STRESC is empty although --ORRES or --STRESN holds a result or the record\
+    \ is derived (--DRVFL = 'Y'); --STRESC contains the result value for all findings,\
+    \ copied or derived from --ORRES, and --STRESN is copied from it."
+  Message_Folded: "--STRESC absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: --STRESC is empty although\
+    \ --ORRES or --STRESN holds a result or the record is derived (--DRVFL = 'Y');\
+    \ --STRESC contains the result value for all findings, copied or derived from\
+    \ --ORRES, and --STRESN is copied from it."
 Source:
   Class: "Findings"
-  Domain: "LB"
-  Variable: "LBSTRESC"
-  Plain_Text: "Where LBORRES or LBSTRESN is populated, or LBDRVFL = \"Y\", LBSTRESC\
+  Domain: "EG, LB"
+  Variable: "--STRESC"
+  Plain_Text: "Where --ORRES or --STRESN is populated, or --DRVFL = \"Y\", --STRESC\
     \ must be populated."
   Severity: "Error"
-  Rationale: "Three cells name LBSTRESC as the carrier of the standardized result:\
-    \ the copy of LBORRES, the source of LBSTRESN, and the home of a derived value.\
-    \ A record with any of the three and no LBSTRESC has lost the result every non-numeric\
-    \ consumer reads. LBSTRESC is the SUBJECT, its leaf empty(LBSTRESC) a live fold\
+  Rationale: "Three cells name --STRESC as the carrier of the standardized result:\
+    \ the copy of --ORRES, the source of --STRESN, and the home of a derived value.\
+    \ A record with any of the three and no --STRESC has lost the result every non-numeric\
+    \ consumer reads. --STRESC is the SUBJECT, its leaf empty(--STRESC) a live fold\
     \ trigger, read ungated with Message folded (2-1, R-4.11c); it is Core Exp, so\
     \ COREJ-SDTM-0754 and 0115 also report its absence. The three triggers are alternatives\
     \ read positively, gated as one Any group (R-4.11; the EX 0479 shape). The converse\
-    \ is not authored: a non-numeric result legitimately populates LBSTRESC alone\
+    \ is not authored: a non-numeric result legitimately populates --STRESC alone\
     \ (Example 1 rows 7, 10, 18; the R-LB-013 anti-rule)."
 Standards:
 - Organization: "COREJ"
@@ -55,12 +56,22 @@ Standards:
         Id: "COREJ-SDTM-0714"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0845"
+        Version: "2"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.1.3"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0714"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0845"
         Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
@@ -71,6 +82,11 @@ Standards:
         Id: "COREJ-SDTM-0714"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0845"
+        Version: "2"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
     References:
@@ -79,11 +95,21 @@ Standards:
         Id: "COREJ-SDTM-0714"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0845"
+        Version: "2"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0714"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0845"
         Version: "2"
       Version: "1.0"

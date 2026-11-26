@@ -4,46 +4,47 @@ Core:
   Id: "COREJ-CDASH-6006"
   Status: "Published"
   Version: "2"
-Description: "Raise an informational issue when CMDOSFRM, bound to an extensible codelist\
-  \ (FRM, CMDOSFRM), holds a value the codelist represents neither as a submission\
-  \ value, a CDISC synonym nor an NCI preferred term."
+Description: "Raise an informational issue when --DOSFRM, bound to an extensible codelist\
+  \ (FRM), holds a value the codelist represents neither as a submission value, a\
+  \ CDISC synonym nor an NCI preferred term."
 Severity: "Info"
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "CM"
+    - "EX"
 Requirements:
   Variables:
     All:
-    - "CMDOSFRM"
+    - "--DOSFRM"
 Bindings:
-- name: "$cmdosfrm_terms"
-  expression: "codelist_terms(codelists=[\"FRM\", \"CMDOSFRM\"], level=\"term\", returntype=\"\
-    value\")"
+- name: "$exdosfrm_terms"
+  expression: "codelist_terms(codelists=[\"FRM\"], level=\"term\", returntype=\"value\"\
+    )"
 Check:
   expression: >-
-    var_codelist_extensible("CMDOSFRM", "LIBRARY") == true and not empty(CMDOSFRM) and CMDOSFRM not
-    in $cmdosfrm_terms and CMDOSFRM not in var_codelist_term_synonyms("CMDOSFRM", "LIBRARY") and
-    CMDOSFRM not in var_codelist_term_pref_terms("CMDOSFRM", "LIBRARY")
+    var_codelist_extensible("--DOSFRM", "LIBRARY") == true and not empty(--DOSFRM) and --DOSFRM not
+    in $exdosfrm_terms and --DOSFRM not in var_codelist_term_synonyms("--DOSFRM", "LIBRARY") and
+    --DOSFRM not in var_codelist_term_pref_terms("--DOSFRM", "LIBRARY")
 Outcome:
-  Message: "CMDOSFRM holds a value not among the published terms of an extensible\
-    \ codelist (FRM, CMDOSFRM); check it is an intended sponsor extension."
+  Message: "--DOSFRM holds a value not among the published terms of an extensible\
+    \ codelist (FRM); check it is an intended sponsor extension."
 Source:
   Class: "Interventions"
-  Domain: "CM"
-  Variable: "CMDOSFRM"
-  Plain_Text: "A populated CMDOSFRM bound to an extensible codelist (FRM, CMDOSFRM)\
+  Domain: "AG, CM, EX"
+  Variable: "--DOSFRM"
+  Plain_Text: "A populated --DOSFRM bound to an extensible codelist (FRM, --DOSFRM)\
     \ is a term of it, or a value the study adds to it as needed (a value the codelist\
     \ represents nowhere)."
   Severity: "Info"
-  Rationale: "The INFO twin of COREJ-CDASH-0840 (CMDOSFRM holds a term of the CDISC\
-    \ FRM codelist subset CMDOSFRM). FRM, CMDOSFRM are extensible: a study may add\
+  Rationale: "The INFO twin of COREJ-CDASH-0632 (--DOSFRM holds a term of the CDISC\
+    \ FRM codelist subset --DOSFRM). FRM, --DOSFRM are extensible: a study may add\
     \ values not already represented in the list (the extensibility quote), and those\
     \ additions are study metadata no collected field carries (Q360), so a value the\
     \ codelist represents nowhere is either a lawful extension or an error, which\
     \ no record decides; it is reported for review, not judged. A value represented\
-    \ as a synonym or an NCI preferred term is COREJ-CDASH-0840's finding, and a value\
+    \ as a synonym or an NCI preferred term is COREJ-CDASH-0632's finding, and a value\
     \ outside a non-extensible codelist too: this rule reads the field's extensibility\
     \ from the CT the run binds (flag first) and is silent there. The terms come from\
     \ the CT the run binds; where that CT lacks the codelist the rule is skipped."
@@ -58,6 +59,11 @@ Standards:
         Id: "COREJ-CDASH-6006"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6033"
+        Version: "2"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.1"
     References:
@@ -66,19 +72,56 @@ Standards:
         Id: "COREJ-CDASH-6006"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6033"
+        Version: "2"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.2"
+    Scope:
+      Domains:
+        Include:
+        - "AG"
+        - "CM"
+        - "EX"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-6006"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6033"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6169"
+        Version: "1"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.3"
+    Scope:
+      Domains:
+        Include:
+        - "AG"
+        - "CM"
+        - "EX"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-6006"
         Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6033"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6169"
+        Version: "1"
       Version: "1.0"

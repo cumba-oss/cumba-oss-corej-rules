@@ -4,8 +4,8 @@ Core:
   Id: "COREJ-SDTM-0395"
   Status: "Published"
   Version: "2"
-Description: "Raise a warning when CMDOSE or CMDOSTOT is populated and CMDOSU is empty\
-  \ or absent on a CM record."
+Description: "Raise a warning when --DOSE or --DOSTOT is populated and --DOSU is empty\
+  \ or absent on a record."
 Severity: "Warning"
 Executability: "Fully Executable"
 Scope:
@@ -15,39 +15,39 @@ Scope:
 Requirements:
   Variables:
     Any:
-    - "CMDOSE"
-    - "CMDOSTOT"
+    - "--DOSE"
+    - "--DOSTOT"
 Check:
   expression: >-
-    empty(CMDOSU) and (not empty(CMDOSE) or not empty(CMDOSTOT))
+    empty(--DOSU) and (not empty(--DOSE) or not empty(--DOSTOT))
 Outcome:
-  Message: "CMDOSE or CMDOSTOT is populated but CMDOSU is empty; CMDOSU holds the\
-    \ units for CMDOSE and CMDOSTOT, and the total daily dose is expressed in the\
-    \ units in CMDOSU, so a dose amount must carry its unit."
-  Message_Folded: "CMDOSU absent or not populated in any record of the dataset, and\
-    \ at least one record meets the rest of the condition: CMDOSE or CMDOSTOT is populated\
-    \ but CMDOSU is empty; CMDOSU holds the units for CMDOSE and CMDOSTOT, and the\
-    \ total daily dose is expressed in the units in CMDOSU, so a dose amount must\
+  Message: "--DOSE or --DOSTOT is populated but --DOSU is empty; --DOSU holds the\
+    \ units for --DOSE and --DOSTOT, and the total daily dose is expressed in the\
+    \ units in --DOSU, so a dose amount must carry its unit."
+  Message_Folded: "--DOSU absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: --DOSE or --DOSTOT is populated\
+    \ but --DOSU is empty; --DOSU holds the units for --DOSE and --DOSTOT, and the\
+    \ total daily dose is expressed in the units in --DOSU, so a dose amount must\
     \ carry its unit."
 Source:
   Class: "Interventions"
-  Domain: "CM"
-  Variable: "CMDOSU, CMDOSE, CMDOSTOT"
-  Plain_Text: "Where CMDOSE or CMDOSTOT is populated, CMDOSU must be populated."
+  Domain: "CM, EX"
+  Variable: "--DOSU, --DOSE, --DOSTOT"
+  Plain_Text: "Where --DOSE or --DOSTOT is populated, --DOSU must be populated."
   Severity: "Warning"
-  Rationale: "CMDOSTOT's cell names CMDOSU as the place of its unit (a definition;\
-    \ see the re-grounding below), and CMDOSU's cell names CMDOSE's unit there too;\
-    \ an amount with no unit cannot be summed or compared. CMDOSTXT is not carried.\
-    \ Its own cell says \"Units may be stored in CMDOSU\" — a permission (dose text\
+  Rationale: "--DOSTOT's cell names --DOSU as the place of its unit (a definition;\
+    \ see the re-grounding below), and --DOSU's cell names --DOSE's unit there too;\
+    \ an amount with no unit cannot be summed or compared. --DOSTXT is not carried.\
+    \ Its own cell says \"Units may be stored in --DOSU\" — a permission (dose text\
     \ such as \"200-400 mg\" may carry its unit) — so the counterpart's --DOSTXT arm\
-    \ reports a text dose the IG licenses. Roles: CMDOSE/CMDOSTOT are TRIGGERs, each\
+    \ reports a text dose the IG licenses. Roles: --DOSE/--DOSTOT are TRIGGERs, each\
     \ read by a positive leaf in one branch, so they form one Any group (R-4.29);\
-    \ CMDOSU is the SUBJECT, verdict 2-1 (Q91 D1), its leaf empty(CMDOSU) a live fold\
+    \ --DOSU is the SUBJECT, verdict 2-1 (Q91 D1), its leaf empty(--DOSU) a live fold\
     \ trigger — read ungated, Message folded reports its absence once per dataset\
     \ (R-4.11c). The two branches stay one rule (R-5.25 reason 1): a record with both\
     \ amounts and no unit is one defect. Re-grounded 2026-11-23 on the owner's amended\
-    \ Q80 method: the cells define CMDOSU as the unit of CMDOSE, CMDOSTOT and CMDOSTXT\
-    \ and CMDOSTOT through the units in CMDOSU — definitions, which Q80 confines to\
+    \ Q80 method: the cells define --DOSU as the unit of --DOSE, --DOSTOT and --DOSTXT\
+    \ and --DOSTOT through the units in --DOSU — definitions, which Q80 confines to\
     \ presence (owner 2026-11-22 ruling #5) — and no sentence of SDTMIG 3.1.2–3.4\
     \ or of the SDTM model 1.2–2.0 states that a populated amount needs its unit on\
     \ its record: searched twice (the CM cells and assumptions, the general assumptions\
@@ -57,26 +57,46 @@ Source:
     \ this one (the CG-Q5 shape). The record rule is therefore kept on Q148 by analogy\
     \ (a populated result needs its unit where no sentence states the dependency:\
     \ COREJ-SDTM-1195), at that ruling's rung — the SEND EX COREJ-SEND-0711 / 0712\
-    \ precedent (FX-QSEND). The Message folded report of an absent CMDOSU column stays\
+    \ precedent (FX-QSEND). The Message folded report of an absent --DOSU column stays\
     \ (the presence + folded-value double report of the 7242 / 7245 precedent)."
 Standards:
 - Organization: "COREJ"
   Standards:
   - Name: "SDTMIG"
     Version: "3.1.2"
+    Scope:
+      Domains:
+        Include:
+        - "CM"
+        - "EX"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0395"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7128"
+        Version: "1"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.1.3"
+    Scope:
+      Domains:
+        Include:
+        - "CM"
+        - "EX"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0395"
         Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7128"
+        Version: "1"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.2"

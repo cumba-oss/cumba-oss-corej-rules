@@ -4,39 +4,41 @@ Core:
   Id: "COREJ-SDTM-2510"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when TUORRES is populated and is not a result the Oncology\
-  \ codetable allows for the record's TUTESTCD."
+Description: "Raise an error when --ORRES is populated and is not a result the Oncology\
+  \ codetable allows for the record's --TESTCD."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
+    - "RS"
+    - "TR"
     - "TU"
 Requirements:
   Variables:
     All:
-    - "TUORRES"
-    - "TUTESTCD"
+    - "--ORRES"
+    - "--TESTCD"
 Bindings:
 - name: "$oncology_results"
-  expression: "codetable_terms(codetable=\"ONCOLOGY\", key=TUTESTCD)"
+  expression: "codetable_terms(codetable=\"ONCOLOGY\", key=--TESTCD)"
 Check:
   expression: >-
-    count($oncology_results) > 0 and not empty(TUORRES) and TUORRES not in $oncology_results
+    count($oncology_results) > 0 and not empty(--ORRES) and --ORRES not in $oncology_results
 Outcome:
-  Message: "TUORRES is not a result the Oncology codetable allows for this TUTESTCD;\
+  Message: "--ORRES is not a result the Oncology codetable allows for this --TESTCD;\
     \ for these tests CDISC CT includes the codelist of allowed results, and the codetable\
     \ states which codelist goes with which test."
 Source:
   Class: "Findings"
-  Domain: "TU"
-  Variable: "TUORRES"
-  Plain_Text: "Where CDISC CT publishes a result codelist for the record's TUTESTCD\
-    \ (the Oncology codetable), TUORRES is a term of that codelist."
+  Domain: "RS, TR, TU"
+  Variable: "--ORRES"
+  Plain_Text: "Where CDISC CT publishes a result codelist for the record's --TESTCD\
+    \ (the Oncology codetable), --ORRES is a term of that codelist."
   Severity: "Error"
   Rationale: "The IG binds the result of these tests to the codelist the codetable\
     \ pairs with the test; a result outside it is not a CDISC term for that test.\
-    \ 3.2 and 3.3 send TUORRES to no codetable, so 3.4 only. Roles: TUORRES the SUBJECT,\
-    \ TUTESTCD the KEY; both gated."
+    \ 3.2 and 3.3 send --ORRES to no codetable, so 3.4 only. Roles: --ORRES the SUBJECT,\
+    \ --TESTCD the KEY; both gated."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -46,5 +48,15 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-2510"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2524"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3261"
         Version: "1"
       Version: "1.0"

@@ -4,45 +4,63 @@ Core:
   Id: "COREJ-SDTM-2511"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when RS records with the same RSCAT and RSTESTCD do not\
-  \ all carry the same RSTEST."
+Description: "Raise an error when records with the same --CAT and --TESTCD do not\
+  \ all carry the same --TEST."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
+    - "QS"
     - "RS"
 Requirements:
   Variables:
     All:
-    - "RSTEST"
-    - "RSTESTCD"
+    - "--TEST"
+    - "--TESTCD"
 Check:
   expression: >-
-    not empty(RSTESTCD) and is_inconsistent_across_dataset(RSTEST, keys=[RSCAT, RSTESTCD])
+    not empty(--TESTCD) and is_inconsistent_across_dataset(--TEST, keys=[--CAT, --TESTCD])
 Outcome:
-  Message: "RSTEST differs between RS records that share the same RSCAT and RSTESTCD;\
-    \ RSTESTCD is the short name of the test in RSTEST, so one short name names one\
+  Message: "--TEST differs between records that share the same --CAT and --TESTCD;\
+    \ --TESTCD is the short name of the test in --TEST, so one short name names one\
     \ test within its criterion or instrument."
 Source:
   Class: "Findings"
-  Domain: "RS"
-  Variable: "RSTEST"
-  Plain_Text: "RS records that share RSCAT and RSTESTCD carry the same RSTEST."
+  Domain: "FT, QS, RS"
+  Variable: "--TEST"
+  Plain_Text: "Records that share --CAT and --TESTCD carry the same --TEST."
   Severity: "Error"
-  Rationale: "The TU COREJ-SDTM-2503 shape with RSCAT in the key: from 3.3 RS carries\
+  Rationale: "The TU COREJ-SDTM-0612 shape with --CAT in the key: from 3.3 RS carries\
     \ clinical classifications whose test codes come from each instrument's own codelist\
     \ (3.4 p. 330:9–13), so the pairing is asserted within one criterion or instrument;\
-    \ that is never stricter than the cell. Roles: RSTEST the SUBJECT, RSTESTCD and\
-    \ RSCAT KEYs (an absent RSCAT reads as one category)."
+    \ that is never stricter than the cell. Roles: --TEST the SUBJECT, --TESTCD and\
+    \ --CAT KEYs (an absent --CAT reads as one category)."
 Standards:
 - Organization: "COREJ"
   Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    Scope:
+      Domains:
+        Include:
+        - "QS"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2950"
+        Version: "2"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.1.3"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-2511"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2950"
         Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
@@ -53,19 +71,56 @@ Standards:
         Id: "COREJ-SDTM-2511"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2950"
+        Version: "2"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
+    Scope:
+      Domains:
+        Include:
+        - "FT"
+        - "QS"
+        - "RS"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-2511"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2950"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2964"
+        Version: "1"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
+    Scope:
+      Domains:
+        Include:
+        - "FT"
+        - "QS"
+        - "RS"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-2511"
         Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2950"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2964"
+        Version: "1"
       Version: "1.0"

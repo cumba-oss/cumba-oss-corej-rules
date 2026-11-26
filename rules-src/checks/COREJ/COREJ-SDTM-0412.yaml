@@ -4,18 +4,19 @@ Core:
   Id: "COREJ-SDTM-0412"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when TAETORD is populated and CMSTDTC is definitely before\
+Description: "Raise an error when TAETORD is populated and --STDTC is definitely before\
   \ the subject's date of informed consent (RFICDTC in DM)."
 Executability: "Partially Executable - Possible Underreporting"
 Scope:
   Domains:
     Include:
     - "CM"
+    - "SU"
 Requirements:
   Variables:
     All:
     - "TAETORD"
-    - "CMSTDTC"
+    - "--STDTC"
     - "USUBJID"
     - "DM.RFICDTC"
     All_Or_None:
@@ -29,18 +30,18 @@ Match_Datasets:
   - "USUBJID"
 Check:
   expression: >-
-    not empty(TAETORD) and not empty(CMSTDTC) and not empty(DM.RFICDTC) and date(CMSTDTC) <
+    not empty(TAETORD) and not empty(--STDTC) and not empty(DM.RFICDTC) and date(--STDTC) <
     date(DM.RFICDTC)
 Outcome:
-  Message: "TAETORD is populated although the medication started (CMSTDTC) before\
-    \ the subject's informed consent (RFICDTC); TAETORD is left empty for medications\
+  Message: "TAETORD is populated although the intervention started (--STDTC) before\
+    \ the subject's informed consent (RFICDTC); TAETORD is left empty for interventions\
     \ that started before study participation."
 Source:
   Class: "Interventions"
-  Domain: "CM"
-  Variable: "TAETORD, CMSTDTC, USUBJID, DM.RFICDTC"
-  Plain_Text: "TAETORD must be empty on a record whose medication started before the\
-    \ subject's participation in the study."
+  Domain: "CM, SU"
+  Variable: "TAETORD, --STDTC, USUBJID, DM.RFICDTC"
+  Plain_Text: "TAETORD must be empty on a record whose intervention started before\
+    \ the subject's participation in the study."
   Severity: "Error"
   Rationale: "As COREJ-SDTM-0411, for TAETORD: no element of the arm contains a start\
     \ before participation. SDTMIG 3.2's CM table has no TAETORD row."
@@ -55,11 +56,21 @@ Standards:
         Id: "COREJ-SDTM-0412"
         Version: "1"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0936"
+        Version: "1"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0412"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0936"
         Version: "1"
       Version: "1.0"

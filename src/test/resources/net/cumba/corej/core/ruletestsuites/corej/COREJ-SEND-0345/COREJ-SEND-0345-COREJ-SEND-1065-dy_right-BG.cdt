@@ -1,0 +1,27 @@
+#!RuleTest
+#test COREJ-SEND-0345 expect=noViolation domain=BG
+#note "BGDY 1 on RFSTDTC, -7 a week before (no day 0); a partial BGDTC is not judged"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+dataset BG
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col BGSEQ type=Num
+col BGDTC type=Char
+col BGDY type=Num
+col BGENDTC type=Char
+col BGENDY type=Num
+---
+ABC | BG | ABC-001-001 | 1 | 2008-04-27 | 1 | 2008-05-04 | 8
+ABC | BG | ABC-001-001 | 2 | 2008-04-20 | -7 | 2008-04-26 | -1
+ABC | BG | ABC-001-001 | 3 | 2008-05 | 9 | 2008-05 | 9
+---
+dataset DM
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+ABC | DM | ABC-001-001 | 2008-04-27
+---

@@ -1,0 +1,25 @@
+#!RuleTest
+#test COREJ-SDTM-0159 expect=noViolation domain=EG
+#note "EGDY populated only where EGDTC and RFSTDTC are complete; partial EGDTC with EGDY empty."
+#expectViolationCount 0
+dataset EG
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col EGSEQ type=Num
+col EGTESTCD type=Char
+col EGDTC type=Char
+col EGDY type=Num
+---
+S1 | EG | S1-001 | 1 | INTP | 2003-11-26 | -2
+S1 | EG | S1-001 | 2 | INTP | 2003-12 | 
+---
+dataset DM
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+col RFXSTDTC type=Char
+---
+S1 | DM | S1-001 | 2003-11-28 | 2003-11-28
+---

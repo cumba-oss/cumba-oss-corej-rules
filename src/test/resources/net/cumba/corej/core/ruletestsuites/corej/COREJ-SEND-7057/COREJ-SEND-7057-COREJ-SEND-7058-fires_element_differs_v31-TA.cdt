@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SEND-7057 expect=violation domain=TA
+#note "SENDIG 3.1: SCRN carries Screen twice and Pre-test once: every SCRN record fires (rows 1-3); pin derived from the Check and the fixture before any run (lane W5R-B5 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B5 U3)"
+#library-ref standard=sendig version=3-1
+#runLevel Info
+#expectViolationCount 3
+#expectViolationAt row=1
+#expectViolationAt row=2
+#expectViolationAt row=3
+dataset TA
+col STUDYID type=Char
+col DOMAIN type=Char
+col ARMCD type=Char
+col ARM type=Char
+col TAETORD type=Num
+col ETCD type=Char
+col ELEMENT type=Char
+col EPOCH type=Char
+---
+EXP1 | TA | 1 | Control | 1 | SCRN | Screen | Screening
+EXP1 | TA | 2 | Low | 1 | SCRN | Screen | Screening
+EXP1 | TA | 3 | High | 1 | SCRN | Pre-test | Screening
+---

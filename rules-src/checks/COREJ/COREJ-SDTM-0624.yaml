@@ -4,7 +4,7 @@ Core:
   Id: "COREJ-SDTM-0624"
   Status: "Published"
   Version: "1"
-Description: "Raise a warning when VSLOBXFL is populated with a value other than 'Y'."
+Description: "Raise a warning when --LOBXFL is populated with a value other than 'Y'."
 Severity: "Warning"
 Executability: "Fully Executable"
 Scope:
@@ -14,23 +14,23 @@ Scope:
 Requirements:
   Variables:
     All:
-    - "VSLOBXFL:C"
+    - "--LOBXFL:C"
 Check:
   expression: >-
-    not empty(VSLOBXFL) and VSLOBXFL != "Y"
+    not empty(--LOBXFL) and --LOBXFL != "Y"
 Outcome:
-  Message: "VSLOBXFL holds a value other than 'Y'; the last-observation-before-exposure\
+  Message: "--LOBXFL holds a value other than 'Y'; the last-observation-before-exposure\
     \ flag should be 'Y' or empty."
 Source:
   Class: "Findings"
-  Domain: "VS"
-  Variable: "VSLOBXFL"
-  Plain_Text: "VSLOBXFL, when populated, should be \"Y\"."
+  Domain: "BS, VS"
+  Variable: "--LOBXFL"
+  Plain_Text: "--LOBXFL, when populated, should be \"Y\"."
   Severity: "Warning"
   Rationale: "The cell narrows the (NY) codelist to one term: \"N\" is a valid NY\
     \ term and fails here, so a codelist check passes it silently. Q1 (e) does not\
     \ extend this flag to the declared Y/N set — it is one of the flag-shaped variables\
-    \ Q1 excluded (EG COREJ-SDTM-0015). 3.2 gets no item: its VS table has no VSLOBXFL.\
+    \ Q1 excluded (EG COREJ-SDTM-0015). 3.2 gets no item: its VS table has no --LOBXFL.\
     \ Split from COREJ-SDTM-0625/0626 per variable (R-4.29: EG 0015's top-level or\
     \ of three flags is the pre-doctrine shape)."
 Standards:
@@ -46,9 +46,19 @@ Standards:
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
+    Scope:
+      Domains:
+        Include:
+        - "BS"
+        - "VS"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0624"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7187"
         Version: "1"
       Version: "1.0"

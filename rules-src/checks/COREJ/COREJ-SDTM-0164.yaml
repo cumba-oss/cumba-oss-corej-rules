@@ -4,19 +4,31 @@ Core:
   Id: "COREJ-SDTM-0164"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when TAETORD is populated and MHDTC has a complete date\
+Description: "Raise an error when TAETORD is populated and --DTC has a complete date\
   \ portion strictly inside the date range (SESTDTC to SEENDTC) of one of the subject's\
-  \ Subject Elements (SE) records whose TAETORD differs from the MH record's TAETORD."
-Executability: "Fully Executable"
+  \ Subject Elements (SE) records whose TAETORD differs from the record's TAETORD."
+Executability: "Partially Executable - Possible Underreporting"
 Scope:
   Domains:
     Include:
+    - "CV"
+    - "EG"
+    - "FT"
     - "MH"
+    - "MK"
+    - "MO"
+    - "NV"
+    - "OE"
+    - "PE"
+    - "QS"
+    - "RE"
+    - "RP"
+    - "UR"
 Requirements:
   Variables:
     All:
     - "TAETORD"
-    - "MHDTC"
+    - "--DTC"
     - "USUBJID"
     - "SE.TAETORD"
     - "SE.SESTDTC"
@@ -32,31 +44,30 @@ Match_Datasets:
   - "USUBJID"
 Check:
   expression: >-
-    not empty(TAETORD) and is_complete_date_part(MHDTC) and not empty(SE.SESTDTC) and not
-    empty(SE.SEENDTC) and date(MHDTC) > date(SE.SESTDTC) and date(MHDTC) < date(SE.SEENDTC) and not
+    not empty(TAETORD) and is_complete_date_part(--DTC) and not empty(SE.SESTDTC) and not
+    empty(SE.SEENDTC) and date(--DTC) > date(SE.SESTDTC) and date(--DTC) < date(SE.SEENDTC) and not
     empty(SE.TAETORD) and TAETORD != SE.TAETORD
 Outcome:
   Message: "TAETORD differs from the TAETORD of the subject's element in SE whose\
-    \ dates contain MHDTC; TAETORD in MH gives the planned order of the element in\
-    \ which the medical history assessment was made."
+    \ dates contain --DTC; TAETORD gives the planned order of the element in which\
+    \ the assessment was made."
 Source:
-  Class: "Events"
-  Domain: "MH"
-  Variable: "TAETORD, MHDTC, USUBJID, SE.TAETORD, SE.SESTDTC, SE.SEENDTC"
-  Plain_Text: "Where TAETORD is populated and MHDTC — the date the assessment was\
+  Class: "Events, Findings"
+  Domain: "CV, EG, FT, MH, MK, MO, NV, OE, PE, QS, RE, RP, UR"
+  Variable: "TAETORD, --DTC, USUBJID, SE.TAETORD, SE.SESTDTC, SE.SEENDTC"
+  Plain_Text: "Where TAETORD is populated and --DTC — the date the assessment was\
     \ made — falls inside one of the subject's elements, TAETORD must be that element's\
     \ planned order."
   Severity: "Error"
   Rationale: "The two timing variables anchor to different dates in the same table:\
     \ EPOCH to the event's start (COREJ-SDTM-0163), TAETORD to the element in which\
-    \ the assessment was made — the collection, MHDTC. The candidate flagged the ambiguity\
-    \ and anchored both on MHSTDTC; this entry follows the cell's own word. Resolution\
+    \ the assessment was made — the collection, --DTC. The candidate flagged the ambiguity\
+    \ and anchored both on --STDTC; this entry follows the cell's own word. Resolution\
     \ through SE with strict containment, as 0163; skips without SE (S3). SDTMIG 3.2's\
     \ MH table has no TAETORD row. An element whose TAETORD is empty is not compared:\
     \ SE leaves TAETORD unpopulated for an element not planned for the subject's arm\
     \ (SE Assumption 6 at SDTMIG 3.3 / 3.4; Assumption 8 at 3.2), so a populated TAETORD\
-    \ beside it is no finding (the not empty(SE.TAETORD) guard of COREJ-SDTM-3876;\
-    \ D34 #5-2)."
+    \ beside it is no finding (the not empty(SE.TAETORD) guard; D34 #5-2)."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -68,11 +79,141 @@ Standards:
         Id: "COREJ-SDTM-0164"
         Version: "1"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0820"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0875"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2850"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2868"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2871"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2873"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2876"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3148"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3876"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3877"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3878"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3879"
+        Version: "1"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
+    Scope:
+      Domains:
+        Include:
+        - "CV"
+        - "EG"
+        - "FT"
+        - "MH"
+        - "MK"
+        - "NV"
+        - "OE"
+        - "PE"
+        - "QS"
+        - "RE"
+        - "RP"
+        - "UR"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0164"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0820"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0875"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2850"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2868"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2871"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2873"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2876"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3876"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3877"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3878"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3879"
         Version: "1"
       Version: "1.0"

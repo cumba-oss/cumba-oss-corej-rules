@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-0124 expect=violation domain=CM
+# W3-b 2026-11-22 (meta PLAN-corej-cdisc-grounded-ports B2 W3-b, lane B2-W3b): SDTMIG 3.1.3 leg of COREJ-SDTM-0124-r13_stenrf_cm_3-2-CM.cdt; pin = the source's pin, derived before any run: the 3.1.3 Check is the source Check (the 3.2 rule's; the 3.1.x views bind AESEV / AESER / AEACN / AEOUT / AEENRF and CMOCCUR / CMSTRF / CMENRF to the same non-extensible codelists, store `14517e59…`; AE defines no AESTRF / AESTRTPT / AEENRTPT and CM no CMSTRTPT / CMENRTPT at 3.1.x, which leaves those columns unbound: silent either way)
+# R13 PIN (written AFTER the Library binding census showed CM binds all four timing variables to C66728 at 3.2/3.3/3.4, BEFORE this run): 0124: the four U and CMSTRF=PRIOR silent (name test); CMOCCUR=MAYBE -> 1
+#expectViolationCount 1
+#library-ref standard=sdtmig version=3-1-3 ct=sdtmct-2025-09-26
+dataset CM
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col CMSEQ    type=Num
+col CMTRT    type=Char
+col CMOCCUR  type=Char
+col CMSTRF   type=Char
+col CMENRF   type=Char
+col CMSTRTPT type=Char
+col CMENRTPT type=Char
+---
+S1 | CM | S1-001 | 1 | ASPIRIN     | Y     | U      | U       | U          | U
+S1 | CM | S1-001 | 2 | PARACETAMOL | MAYBE | BEFORE | AFTER   | BEFORE     | ONGOING
+S1 | CM | S1-002 | 1 | IBUPROFEN   | N     | PRIOR  | UNKNOWN | COINCIDENT | AFTER
+---

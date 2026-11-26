@@ -4,63 +4,83 @@ Core:
   Id: "COREJ-SDTM-0575"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when ECTPTNUM is populated and ECTPT differs between\
-  \ EC records that share VISITNUM, ECTPTREF and ECTPTNUM (where those columns are\
-  \ present, an empty VISITNUM or ECTPTREF counting as a value of its own)."
+Description: "Raise an error when records with the same --TPTNUM (and the same VISITNUM\
+  \ and --TPTREF, where the dataset carries them) do not all carry the same --TPT."
 Executability: "Fully Executable"
 Scope:
   Domains:
-    Include:
-    - "EC"
+    Exclude:
+    - "EG"
+    - "EX"
+    - "PR"
+    - "VS"
 Requirements:
   Variables:
     All:
-    - "ECTPT"
-    - "ECTPTNUM"
+    - "--TPT"
+    - "--TPTNUM"
 Check:
   expression: >-
-    not empty(ECTPTNUM) and is_inconsistent_across_dataset(ECTPT, keep_missings=true,
-    keys=[VISITNUM, ECTPTREF, ECTPTNUM])
+    not empty(--TPTNUM) and is_inconsistent_across_dataset(--TPT, keep_missings=true,
+    keys=[VISITNUM, --TPTREF, --TPTNUM])
 Outcome:
-  Message: "ECTPT differs between records with the same VISITNUM, ECTPTREF and ECTPTNUM;\
-    \ within the context that defines a time point there must be a one-to-one relationship\
-    \ between ECTPT and ECTPTNUM."
+  Message: "--TPT differs between records that share --TPTNUM, VISITNUM and --TPTREF;\
+    \ within the context that defines a time point, values of --TPT and --TPTNUM must\
+    \ be one-to-one."
 Source:
   Class: "Interventions"
-  Domain: "EC"
-  Variable: "ECTPT, ECTPTNUM"
-  Plain_Text: "Records sharing VISITNUM, ECTPTREF and ECTPTNUM must carry the same\
-    \ ECTPT."
+  Domain: "ALL except EG, EX, PR, VS"
+  Variable: "--TPT"
+  Plain_Text: "Records that share --TPTNUM, VISITNUM and --TPTREF (where the dataset\
+    \ carries them) carry the same --TPT."
   Severity: "Error"
-  Rationale: "The IG spells this direction out (\"may not have different time point\
-    \ descriptions\"), across subjects. VISITNUM and ECTPTREF are KEYs that may be\
-    \ absent: dropping an absent one is the IG's own \"may include\" (a time point\
-    \ not tied to a visit, or with no reference). ECTPTNUM is gated (R-4.11a, a key\
-    \ whose drop makes the rule fire where it would not): without it the rule would\
-    \ regroup on the reference alone and compare different time points. DOMAIN is\
-    \ constant in one dataset and not a key. The converse is COREJ-SDTM-0576 (R-5.25).\
-    \ Walked: Example 5 (1 ⇒ AM, 2 ⇒ PM for all three subjects; no VISITNUM, no ECTPTREF)\
-    \ — consistent; Example 6 has no ECTPTNUM — SKIPPED; no finding, all versions.\
-    \ keep_missings=true, mirroring the EX fix of COREJ-SDTM-0493–0495. Without it\
-    \ the engine's grouping default drops every record whose key carries an empty\
-    \ member (operator-examples.md D.2: a blank key component drops its group), so\
-    \ an EC whose time-point records carry an empty ECTPTREF, or an empty VISITNUM\
-    \ on unscheduled records, was never tested — P22-2 measured it (0575/ref_blank_dropped,\
-    \ 0575/all_blank_ref: 0 findings where the EX mirror reports the row). With the\
-    \ kwarg each empty value keys a group of its own, so records sharing an empty\
-    \ ECTPTREF (or VISITNUM) and the same ECTPTNUM are compared like any others; an\
-    \ absent key column is still dropped from the key. The row guard not empty(ECTPTNUM)\
-    \ the Check already carries is what makes the kwarg safe: keep_missings=true applies\
-    \ to every key member, the essential one included, so without the guard all records\
-    \ with an empty ECTPTNUM would pool into one group and be reported against each\
-    \ other (the F2 finding on 0493). The Description now says that an empty key value\
-    \ counts as a value. Walked again: Example 5 (3.2/3.3/3.4; no VISITNUM, no ECTPTREF\
-    \ column — both dropped, as before) — 1 ⇒ AM, 2 ⇒ PM for all three subjects, consistent,\
-    \ silent; Example 6 — no ECTPTNUM, SKIPPED; no other EC table carries ECTPT or\
-    \ ECTPTNUM. No finding before or after."
+  Rationale: "§4.4.10 makes --TPT ↔ --TPTNUM one-to-one within the context (domain,\
+    \ visit, reference) that defines a time point; this entry is the --TPT direction,\
+    \ COREJ-SDTM-0576 the other. The three sources split the context by which of VISITNUM\
+    \ and --TPTREF exist (CG0571 VISITNUM only, CG0572 --TPTREF only, CG0573 both);\
+    \ one key [VISITNUM, --TPTREF, --TPTNUM] covers all three, an absent member being\
+    \ dropped by the engine and keep_missings=true keeping an empty one a key value\
+    \ of its own (the EG 0869 shape). SDTMIG 3.4 states the same must (p. 48:24–25),\
+    \ so the entry binds 3.4 too, where the sources stop at 3.3. --TPTNUM is gated\
+    \ and the row guard keeps empty-key records out of one pooled group. The per-domain\
+    \ instances of EG, EX, PR and VS keep their own rules; their domains are excluded.\
+    \ Roles: --TPT the SUBJECT and --TPTNUM a KEY (2-2, the sentence relates present\
+    \ values); VISITNUM and --TPTREF KEYs read ungated."
 Standards:
 - Organization: "COREJ"
   Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    Scope:
+      Domains:
+        Exclude:
+        - "EC"
+        - "EG"
+        - "EX"
+        - "PR"
+        - "VS"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2263"
+        Version: "2"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    Scope:
+      Domains:
+        Exclude:
+        - "EC"
+        - "EG"
+        - "EX"
+        - "PR"
+        - "VS"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2263"
+        Version: "2"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.2"
     References:
@@ -68,6 +88,11 @@ Standards:
       Rule_Identifier:
         Id: "COREJ-SDTM-0575"
         Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2263"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
@@ -77,6 +102,11 @@ Standards:
         Id: "COREJ-SDTM-0575"
         Version: "1"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2263"
+        Version: "2"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
     References:
@@ -84,4 +114,9 @@ Standards:
       Rule_Identifier:
         Id: "COREJ-SDTM-0575"
         Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2263"
+        Version: "2"
       Version: "1.0"

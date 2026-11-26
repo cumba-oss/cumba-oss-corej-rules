@@ -4,39 +4,40 @@ Core:
   Id: "COREJ-SDTM-0239"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when CEOCCUR is populated and CEPRESP is not 'Y', including\
-  \ when CEPRESP is empty."
+Description: "Raise an error when --OCCUR is populated and --PRESP is not 'Y', including\
+  \ when --PRESP is empty."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "CE"
+    - "SU"
 Requirements:
   Variables:
     All:
-    - "CEOCCUR"
-    - "CEPRESP:C"
+    - "--OCCUR"
+    - "--PRESP:C"
 Check:
   expression: >-
-    not empty(CEOCCUR) and CEPRESP != "Y"
+    not empty(--OCCUR) and --PRESP != "Y"
 Outcome:
-  Message: "CEOCCUR is populated but CEPRESP is not 'Y'; CEOCCUR holds the response\
-    \ to a probing question about a prespecified event and is empty for a spontaneously\
-    \ reported event, so a populated CEOCCUR requires CEPRESP 'Y'."
+  Message: "--OCCUR is populated but --PRESP is not 'Y'; --OCCUR holds the response\
+    \ to a probing question about a prespecified item and is empty for a spontaneously\
+    \ reported one, so a populated --OCCUR requires --PRESP 'Y'."
 Source:
-  Class: "Events"
-  Domain: "CE"
-  Variable: "CEPRESP, CEOCCUR"
-  Plain_Text: "Where CEOCCUR is populated, CEPRESP must be \"Y\"."
+  Class: "Interventions, Events"
+  Domain: "CE, SU"
+  Variable: "--PRESP, --OCCUR"
+  Plain_Text: "Where --OCCUR is populated, --PRESP must be \"Y\"."
   Severity: "Error"
-  Rationale: "An answer with no question: CEOCCUR is the response to a probing question,\
+  Rationale: "An answer with no question: --OCCUR is the response to a probing question,\
     \ and CE Example 2 ships the licensed converse — a write-in event with both empty\
-    \ (3.4 p. 152:51–52, 152:60). Roles: CEOCCUR is a TRIGGER read by a positive leaf,\
-    \ gated (R-4.11); CEPRESP is the SUBJECT, gated with verdict 2-1′: its absence\
-    \ beside a populated CEOCCUR is reported once per dataset by COREJ-SDTM-0242 (CE\
-    \ carries CEPRESP wherever it carries CEOCCUR), released into the same SDTMIG\
+    \ (3.4 p. 152:51–52, 152:60). Roles: --OCCUR is a TRIGGER read by a positive leaf,\
+    \ gated (R-4.11); --PRESP is the SUBJECT, gated with verdict 2-1′: its absence\
+    \ beside a populated --OCCUR is reported once per dataset by COREJ-SDTM-0242 (CE\
+    \ carries --PRESP wherever it carries --OCCUR), released into the same SDTMIG\
     \ 3.2–3.4 packages over the same CE scope, and the remaining condition (a populated\
-    \ CEOCCUR) implies that reporter's trigger. The counterparts' fire-when-absent\
+    \ --OCCUR) implies that reporter's trigger. The counterparts' fire-when-absent\
     \ form (not var_exists(\"--PRESP\") or --PRESP != \"Y\") reports the absent column\
     \ once per record, the flood the doctrine removes."
 Standards:
@@ -50,12 +51,22 @@ Standards:
         Id: "COREJ-SDTM-0239"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0914"
+        Version: "2"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.1.3"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0239"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0914"
         Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
@@ -66,6 +77,11 @@ Standards:
         Id: "COREJ-SDTM-0239"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0914"
+        Version: "2"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
     References:
@@ -74,11 +90,21 @@ Standards:
         Id: "COREJ-SDTM-0239"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0914"
+        Version: "2"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0239"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0914"
         Version: "2"
       Version: "1.0"

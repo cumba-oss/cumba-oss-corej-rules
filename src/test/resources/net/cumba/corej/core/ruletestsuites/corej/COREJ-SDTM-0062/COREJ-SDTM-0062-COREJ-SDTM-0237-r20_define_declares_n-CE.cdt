@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SDTM-0062 expect=violation domain=CE
+# P20 PIN (lane P20, written before the run): Q21 (c): Define declares CEPRESP codelist {Y, N, MAYBE}. Y, empty -> clean; N declared -> accepted;
+#   U not declared -> ERROR (row 4); MAYBE declared but not N/U/NA -> ERROR (row 5). Pinned 2.
+#expectViolationCount 2
+#expectViolationAt row=4
+#expectViolationAt row=5
+#define-xml r20-sdtm-0237-define_declares_n.xml
+dataset CE
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col CESEQ   type=Num
+col CETERM  type=Char
+col CEPRESP type=Char
+col CEOCCUR type=Char
+---
+S1 | CE | S1-001 | 1 | FEVER | Y | Y
+S1 | CE | S1-001 | 2 | CHILLS | N | N
+S1 | CE | S1-001 | 3 | FATIGUE |  | 
+S1 | CE | S1-001 | 4 | MYALGIA | U | U
+S1 | CE | S1-001 | 5 | HEADACHE | MAYBE | Y
+---

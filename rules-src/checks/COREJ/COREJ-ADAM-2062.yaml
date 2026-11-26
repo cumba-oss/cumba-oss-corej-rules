@@ -4,9 +4,9 @@ Core:
   Id: "COREJ-ADAM-2062"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when ADSL contains TRxxPGyN but not TRxxPGy of the same\
-  \ period and pooling algorithm, or TRxxAGyN but not TRxxAGy of the same period and\
-  \ pooling algorithm."
+Description: "Raise an error when an ADSL or ADDL dataset contains TRxxPGyN but not\
+  \ TRxxPGy of the same period and pooling algorithm, or TRxxAGyN but not TRxxAGy\
+  \ of the same period and pooling algorithm."
 Executability: "Fully Executable"
 Scope:
   Data_Structures:
@@ -17,19 +17,20 @@ Check:
     var_exists("TRxxPGyN") and not var_exists("TRxxPGy") or var_exists("TRxxAGyN") and not
     var_exists("TRxxAGy")
 Outcome:
-  Message: "A pooled treatment code (TRxxPGyN or TRxxAGyN) is present in ADSL without\
-    \ the pooled treatment variable of the same period and pooling algorithm (TRxxPGy\
+  Message: "A pooled treatment code (TRxxPGyN or TRxxAGyN) is present without the\
+    \ pooled treatment variable of the same period and pooling algorithm (TRxxPGy\
     \ or TRxxAGy); TRxxPGyN and TRxxAGyN are the numeric codes of TRxxPGy and TRxxAGy\
     \ and are included only with them."
 Source:
-  Class: "SUBJECT LEVEL ANALYSIS DATASET"
+  Class: "SUBJECT LEVEL ANALYSIS DATASET; DEVICE LEVEL ANALYSIS DATASET"
   Variable_or_Item: "TRxxPGyN/TRxxPGy, TRxxAGyN/TRxxAGy"
-  Plain_Text: "An ADSL dataset must not contain TRxxPGyN unless it contains TRxxPGy\
-    \ of the same period and pooling, nor TRxxAGyN unless it contains TRxxAGy of the\
-    \ same period and pooling."
+  Plain_Text: "A dataset must not contain TRxxPGyN unless it contains TRxxPGy of the\
+    \ same period and pooling, nor TRxxAGyN unless it contains TRxxAGy of the same\
+    \ period and pooling."
   Severity: "Error"
   Rationale: "A pooled treatment code is the code of its pooled treatment; alone it\
-    \ is a column of codes whose decode is nowhere in the dataset."
+    \ is a column of codes whose decode is nowhere in the dataset. The rule reaches\
+    \ ADSL at ADaMIG 1.0 and ADDL at ADaMIG 1.3."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -39,5 +40,17 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-ADAM-2062"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.3"
+    Scope:
+      Data_Structures:
+        Include:
+        - "DEVICE LEVEL ANALYSIS DATASET"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2063"
         Version: "1"
       Version: "1.0"

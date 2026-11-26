@@ -5,13 +5,14 @@ Core:
   Status: "Published"
   Version: "2"
 Description: "Raise an informational issue when VISIT or VISITDY is populated and\
-  \ VISITNUM is empty or absent on an EX record."
+  \ VISITNUM is empty or absent on a record."
 Severity: "Info"
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "EX"
+    - "SU"
 Requirements:
   Variables:
     Any:
@@ -21,20 +22,20 @@ Check:
   expression: >-
     (not empty(VISIT) or not empty(VISITDY)) and empty(VISITNUM)
 Outcome:
-  Message: "VISIT or VISITDY is populated but VISITNUM is empty; in EX, VISITNUM may\
-    \ be added as a timing variable when exposure occurs within a clinical encounter,\
-    \ and VISIT and VISITDY are then permissible beside it."
+  Message: "VISIT or VISITDY is populated but VISITNUM is empty; VISITNUM may be added\
+    \ as a timing variable when the record occurs within a clinical encounter, and\
+    \ VISIT and VISITDY are then permissible beside it."
   Message_Folded: "VISITNUM absent or not populated in any record of the dataset,\
     \ and at least one record meets the rest of the condition: VISIT or VISITDY is\
-    \ populated but VISITNUM is empty; in EX, VISITNUM may be added as a timing variable\
-    \ when exposure occurs within a clinical encounter, and VISIT and VISITDY are\
+    \ populated but VISITNUM is empty; VISITNUM may be added as a timing variable\
+    \ when the record occurs within a clinical encounter, and VISIT and VISITDY are\
     \ then permissible beside it."
 Source:
   Class: "Interventions"
-  Domain: "EX"
+  Domain: "EX, SU"
   Variable: "VISITNUM"
-  Plain_Text: "VISIT and VISITDY are permissible in EX only as companions of VISITNUM;\
-    \ where VISIT or VISITDY is populated, VISITNUM should be populated."
+  Plain_Text: "VISIT and VISITDY are permissible only as companions of VISITNUM; where\
+    \ VISIT or VISITDY is populated, VISITNUM should be populated."
   Severity: "Info"
   Rationale: "None of VISITNUM, VISIT or VISITDY is in the EX table; Assumption 4a\
     \ admits them conditionally and in order — VISITNUM first, VISIT/VISITDY then.\
@@ -53,12 +54,22 @@ Standards:
         Id: "COREJ-SDTM-0498"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0942"
+        Version: "2"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.1.3"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0498"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0942"
         Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
@@ -69,6 +80,11 @@ Standards:
         Id: "COREJ-SDTM-0498"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0942"
+        Version: "2"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
     References:
@@ -77,11 +93,21 @@ Standards:
         Id: "COREJ-SDTM-0498"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0942"
+        Version: "2"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0498"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0942"
         Version: "2"
       Version: "1.0"

@@ -1,0 +1,27 @@
+#!RuleTest
+#test COREJ-SDTM-0085 expect=noViolation domain=LB
+#note "SDTMIG 3.3: complete LBENDTC with LBENDY, partial without -> silent"
+#library-ref standard=sdtmig version=3-3 ct=sdtmct-2025-09-26
+#runLevel Info
+#expectViolationCount 0
+dataset LB
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col LBSEQ    type=Num
+col LBTESTCD type=Char
+col LBENDTC  type=Char
+col LBENDY   type=Num
+---
+S1 | LB | S1-001 | 1 | GLUC | 1999-06-21 | 1
+S1 | LB | S1-001 | 2 | GLUC | 1999-06 | 
+---
+dataset DM
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col RFSTDTC  type=Char
+col RFXSTDTC type=Char
+---
+S1 | DM | S1-001 | 1999-06-21 | 1999-06-21
+---

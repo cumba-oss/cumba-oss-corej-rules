@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-0479 expect=violation domain=EC
+#note "SDTMIG 3.1.2: EC (no EC table at SDTMIG 3.1.2: sponsor-defined, the SDTM model --DOSU row): row 1 ECDOSE 5 without ECDOSU, row 2 ECDOSTXT 1-2 without ECDOSU -> 2 (rows 1, 2); row 3 dose with its unit; pin derived from the Check and the fixture before any run (lane W5YR-R2 2026-11-22, meta PLAN-corej-cdisc-grounded-ports B2 release R2)"
+#library-ref standard=sdtmig version=3-1-2
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset EC class=INTERVENTIONS label="Exposure as Collected"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col ECSEQ type=Num
+col ECTRT type=Char
+col ECDOSE type=Num
+col ECDOSTXT type=Char
+col ECDOSU type=Char
+---
+S1 | EC | S1-001 | 1 | DRUG A | 5 |  | 
+S1 | EC | S1-001 | 2 | DRUG A |  | 1-2 | 
+S1 | EC | S1-002 | 1 | DRUG A | 5 |  | mg
+---

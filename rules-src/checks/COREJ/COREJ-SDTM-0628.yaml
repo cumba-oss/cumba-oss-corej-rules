@@ -4,37 +4,41 @@ Core:
   Id: "COREJ-SDTM-0628"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when VSDRVFL is 'Y' and VSSTRESC is empty or absent."
+Description: "Raise an error when --DRVFL is 'Y' and --STRESC is empty or absent."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
+    - "MB"
+    - "MS"
+    - "PC"
+    - "QS"
     - "VS"
 Requirements:
   Variables:
     All:
-    - "VSDRVFL:C"
+    - "--DRVFL:C"
 Check:
   expression: >-
-    VSDRVFL == "Y" and empty(VSSTRESC)
+    --DRVFL == "Y" and empty(--STRESC)
 Outcome:
-  Message: "VSDRVFL is 'Y' but VSSTRESC is empty; a derived record may leave VSORRES\
-    \ empty only with VSSTRESC holding the derived value."
-  Message_Folded: "VSSTRESC absent or not populated in any record of the dataset,\
-    \ and at least one record meets the rest of the condition: VSDRVFL is 'Y' but\
-    \ VSSTRESC is empty; a derived record may leave VSORRES empty only with VSSTRESC\
-    \ holding the derived value."
+  Message: "--DRVFL is 'Y' but --STRESC is empty; a derived record may leave the original\
+    \ result empty only with --STRESC holding the derived value."
+  Message_Folded: "--STRESC absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: --DRVFL is 'Y' but\
+    \ --STRESC is empty; a derived record may leave the original result empty only\
+    \ with --STRESC holding the derived value."
 Source:
   Class: "Findings"
-  Domain: "VS"
-  Variable: "VSSTRESC"
-  Plain_Text: "Where VSDRVFL is \"Y\", VSSTRESC must be populated."
+  Domain: "CP, IS, MB, MS, PC, QS, RE, RP, VS"
+  Variable: "--STRESC"
+  Plain_Text: "Where --DRVFL is \"Y\", --STRESC must be populated."
   Severity: "Error"
-  Rationale: "The sentence licenses an empty VSORRES on condition that the derived\
-    \ value is in VSSTRESC, the variable that holds all findings; a derived record\
+  Rationale: "The sentence licenses an empty --ORRES on condition that the derived\
+    \ value is in --STRESC, the variable that holds all findings; a derived record\
     \ empty in both has no result at all, and COREJ-SDTM-0623 exempts it. The numeric\
-    \ half of the same sentence (VSSTRESN) is COREJ-SDTM-0614, which applies to every\
-    \ record. VSSTRESC is the SUBJECT, read ungated with Message folded; VSDRVFL a\
+    \ half of the same sentence (--STRESN) is COREJ-SDTM-0614, which applies to every\
+    \ record. --STRESC is the SUBJECT, read ungated with Message folded; --DRVFL a\
     \ gated TRIGGER."
 Standards:
 - Organization: "COREJ"
@@ -47,6 +51,26 @@ Standards:
         Id: "COREJ-SDTM-0628"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2953"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7065"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7066"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7067"
+        Version: "1"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.1.3"
     References:
@@ -55,27 +79,149 @@ Standards:
         Id: "COREJ-SDTM-0628"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2953"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7065"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7066"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7067"
+        Version: "1"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.2"
+    Scope:
+      Domains:
+        Include:
+        - "MB"
+        - "MS"
+        - "PC"
+        - "QS"
+        - "RP"
+        - "VS"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0628"
         Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2953"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3013"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7065"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7066"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7067"
+        Version: "1"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
+    Scope:
+      Domains:
+        Include:
+        - "PC"
+        - "QS"
+        - "RE"
+        - "RP"
+        - "VS"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0628"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2861"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2953"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3013"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7067"
+        Version: "1"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
+    Scope:
+      Domains:
+        Include:
+        - "CP"
+        - "IS"
+        - "PC"
+        - "QS"
+        - "RE"
+        - "RP"
+        - "VS"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0628"
         Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2703"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2861"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2953"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3013"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7067"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7068"
+        Version: "1"
       Version: "1.0"

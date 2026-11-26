@@ -4,19 +4,22 @@ Core:
   Id: "COREJ-SEND-0346"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when POOLID is populated, CODY is populated and differs\
-  \ from VISITDY, the date portion of CODTC is complete, and CODY differs from the\
-  \ study day derived from CODTC and the RFSTDTC in DM of every member of the pool."
+Description: "Raise an error when POOLID is populated, --DY is populated and differs\
+  \ from VISITDY, the date portion of --DTC is complete, and --DY differs from the\
+  \ study day derived from --DTC and the RFSTDTC in DM of every member of the pool."
 Executability: "Partially Executable - Possible Underreporting"
 Scope:
   Domains:
     Include:
+    - "CL"
     - "CO"
+    - "LB"
+    - "PC"
 Requirements:
   Variables:
     All:
-    - "CODY"
-    - "CODTC"
+    - "--DY"
+    - "--DTC"
     - "POOLID"
     - "POOLDEF.USUBJID"
     - "DM.RFSTDTC"
@@ -39,11 +42,11 @@ Match_Datasets:
   Join_Type: "inner"
 Check:
   expression: >-
-    not empty(POOLID) and not empty(CODY) and is_complete_date_part(CODTC) and (empty(VISITDY) or
-    CODY != VISITDY) and all(joined(is_complete_date_part(DM.RFSTDTC) and CODY != dy(CODTC,
+    not empty(POOLID) and not empty(--DY) and is_complete_date_part(--DTC) and (empty(VISITDY) or
+    --DY != VISITDY) and all(joined(is_complete_date_part(DM.RFSTDTC) and --DY != dy(--DTC,
     DM.RFSTDTC)))
 Outcome:
-  Message: "CODY on this pooled comment matches the study day of no pool member and\
+  Message: "--DY on this pooled record matches the study day of no pool member and\
     \ is not VISITDY; the study day must be relative to the sponsor-defined RFSTDTC\
     \ in DM of the subjects that make up the pool."
   Keep_Row_Findings:
@@ -51,20 +54,20 @@ Outcome:
   Output_Variables:
   - "!DM.RFSTDTC"
 Source:
-  Class: "Special-Purpose"
-  Domain: "CO"
-  Variable: "CODY"
-  Plain_Text: "On a pooled CO record, a populated CODY that is not the record's VISITDY\
-    \ equals the study day derived from CODTC and the RFSTDTC of at least one pool\
+  Class: "Findings, Special-Purpose"
+  Domain: "CL, CO, LB, PC"
+  Variable: "--DY"
+  Plain_Text: "On a pooled record, a populated --DY that is not the record's VISITDY\
+    \ equals the study day derived from --DTC and the RFSTDTC of at least one pool\
     \ member."
   Severity: "Error"
-  Rationale: "The pooled grain of COREJ-SEND-0345 (SEND rule 1), the COREJ-SEND-0953\
-    \ shape: the rule fires only where CODY agrees with no member, so a pool whose\
-    \ members share one RFSTDTC is judged exactly and a mixed pool only for a CODY\
-    \ relative to no member at all; a CODY equal to VISITDY is exempt (3.0's recommendation;\
-    \ 3.0 CO assumption 6 permits VISITDY, p. 44:19–20). 3.0's CO table prints no\
-    \ POOLID; the rule needs the column and so runs only where a 3.0 CO carries one\
-    \ (§8.6). Roles: VISITDY an EXEMPTION (Type 1), kept per row."
+  Rationale: "The pooled grain of COREJ-SEND-0345 (SEND rule 1): the rule fires only\
+    \ where --DY agrees with no member, so a pool whose members share one RFSTDTC\
+    \ is judged exactly and a mixed pool only for a --DY relative to no member at\
+    \ all; a --DY equal to VISITDY is exempt (3.0's recommendation; 3.0 CO assumption\
+    \ 6 permits VISITDY, p. 44:19–20). 3.0's CO table prints no POOLID; the rule needs\
+    \ the column and so runs only where a 3.0 CO carries one (§8.6). Roles: VISITDY\
+    \ an EXEMPTION (Type 1), kept per row."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -76,6 +79,21 @@ Standards:
         Id: "COREJ-SEND-0346"
         Version: "1"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0953"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1224"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2148"
+        Version: "1"
+      Version: "1.0"
   - Name: "SENDIG"
     Version: "3.1"
     References:
@@ -84,11 +102,41 @@ Standards:
         Id: "COREJ-SEND-0346"
         Version: "1"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0953"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1224"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2148"
+        Version: "1"
+      Version: "1.0"
   - Name: "SENDIG"
     Version: "3.1.1"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SEND-0346"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0953"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1224"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2148"
         Version: "1"
       Version: "1.0"

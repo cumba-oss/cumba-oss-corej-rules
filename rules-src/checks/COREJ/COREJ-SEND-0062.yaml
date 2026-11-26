@@ -4,12 +4,13 @@ Core:
   Id: "COREJ-SEND-0062"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when a TA record's ELEMENT differs from the ELEMENT of\
-  \ the TE record with the same ETCD."
+Description: "Raise an error when a record's ELEMENT differs from the ELEMENT of the\
+  \ TE record with the same ETCD."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
+    - "SE"
     - "TA"
 Requirements:
   Variables:
@@ -31,16 +32,15 @@ Check:
   expression: >-
     not empty(ELEMENT) and not empty(TE.ELEMENT) and ELEMENT != TE.ELEMENT
 Outcome:
-  Message: "ELEMENT of this TA record differs from the ELEMENT TE defines for its\
-    \ ETCD; ELEMENT and ETCD values in TE, SE and TA must coincide."
+  Message: "ELEMENT of this record differs from the ELEMENT TE defines for its ETCD;\
+    \ ELEMENT and ETCD values in TE, SE and TA must coincide."
   Output_Variables:
   - "ETCD"
 Source:
-  Class: "Trial Design"
-  Domain: "TA"
+  Class: "Trial Design, Special-Purpose"
+  Domain: "SE, TA"
   Variable: "ELEMENT"
-  Plain_Text: "A populated ELEMENT of TA must be the ELEMENT that TE gives the same\
-    \ ETCD."
+  Plain_Text: "A populated ELEMENT must be the ELEMENT that TE gives the same ETCD."
   Severity: "Error"
   Rationale: "The ELEMENT half of TE assumption 3; the ETCD half is COREJ-SEND-0011\
     \ / COREJ-SEND-0662. TE holds one record per element (COREJ-SEND-0007), so the\
@@ -57,11 +57,29 @@ Standards:
 - Organization: "COREJ"
   Standards:
   - Name: "SENDIG"
+    Version: "3.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7014"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7015"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
     Version: "3.1"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SEND-0062"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0063"
         Version: "1"
       Version: "1.0"
   - Name: "SENDIG"
@@ -70,5 +88,10 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SEND-0062"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0063"
         Version: "1"
       Version: "1.0"

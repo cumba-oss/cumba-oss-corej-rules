@@ -4,67 +4,359 @@ Core:
   Id: "COREJ-SDTM-0572"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when ECTPTNUM is populated and ECTPT is empty or absent\
-  \ on the same EC record."
+Description: "Raise an error when --TPTNUM is populated and --TPT is empty or absent."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
-    - "EC"
+    - "MB"
+    - "MS"
+    - "PC"
+    - "QS"
 Requirements:
   Variables:
     All:
-    - "ECTPTNUM"
+    - "--TPTNUM"
 Check:
   expression: >-
-    not empty(ECTPTNUM) and empty(ECTPT)
+    not empty(--TPTNUM) and empty(--TPT)
 Outcome:
-  Message: "ECTPTNUM is populated but ECTPT is empty; ECTPTNUM is the numerical version\
-    \ of the planned time point name in ECTPT, so ECTPT must be populated wherever\
-    \ ECTPTNUM is."
-  Message_Folded: "ECTPT absent or not populated in any record of the dataset, and\
-    \ at least one record meets the rest of the condition: ECTPTNUM is populated but\
-    \ ECTPT is empty; ECTPTNUM is the numerical version of the planned time point\
-    \ name in ECTPT, so ECTPT must be populated wherever ECTPTNUM is."
+  Message: "--TPTNUM is populated but --TPT is empty; --TPTNUM is the numeric version\
+    \ of the planned time point, so a time-point number needs its time-point name."
+  Message_Folded: "--TPT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: --TPTNUM is populated but\
+    \ --TPT is empty; --TPTNUM is the numeric version of the planned time point, so\
+    \ a time-point number needs its time-point name."
 Source:
-  Class: "Interventions"
-  Domain: "EC"
-  Variable: "ECTPT"
-  Plain_Text: "Where ECTPTNUM is populated, ECTPT must be populated: ECTPTNUM is the\
-    \ numerical version of ECTPT."
+  Class: "Interventions, Events, Findings, Findings About"
+  Domain: "ALL"
+  Variable: "--TPT"
+  Plain_Text: "Where --TPTNUM is populated, --TPT is populated."
   Severity: "Error"
-  Rationale: "A numerical version of a name with no name. The ECTPT ⇒ ECTPTNUM direction\
-    \ is a different statement (§4.4.10 only, and contradicted by the IG's Example\
-    \ 6) and is held apart (COREJ-SDTM-0573/0574). Roles: ECTPTNUM a TRIGGER read\
-    \ by a positive leaf, gated (R-4.11); ECTPT the SUBJECT, verdict 2-1, its leaf\
-    \ empty(ECTPT) a live fold trigger — read ungated with Message folded (R-4.11c),\
-    \ which also carries the presence report of CDISC-CG0661/CG0091. Walked: Example\
-    \ 5 (AM/1, PM/2, all versions) — ECTPT populated beside every ECTPTNUM; Example\
-    \ 6 has no ECTPTNUM (the rule SKIPS) — no finding."
+  Rationale: "Every --TPTNUM cell defines the variable as the numeric version of the\
+    \ planned time point that --TPT holds (A6-R15: \"Numerical version of --TPT\"\
+    \ and \"Numeric version of planned time point used in sorting\" say the same),\
+    \ and the SDTM model's --TPTNUM row defines it so for every general-observation\
+    \ class (SDTM v1.7 p. 10:40; the model is an authority, owner 2026-11-02): a number\
+    \ with no time point is the numeric version of nothing. The content sentence of\
+    \ the record test is SDTMIG 3.4 §4.4.10's both --TPT and --TPTNUM must be used\
+    \ (its last Ground item): where a time point is represented, the record uses both.\
+    \ Only this direction is carried here; a --TPT without its number is not reported\
+    \ here (the per-domain §4.4.10 entries carry that converse), and no co-population\
+    \ entry is funded here. COREJ-SDTM-0575 / 2264 compare the two where both are\
+    \ populated. Each domain's own cell states the same constraint, so one rule covers\
+    \ them all. EG 0866, EX 0492, PR 1025 and VS 0647 read the column-presence form\
+    \ since 2026-11-23, so the record test is this entry's in EG, EX, PR and VS at\
+    \ SDTMIG 3.4. Named double report (Q121 (a), two defects; the SEND precedent):\
+    \ an EG, EX, PR or VS dataset that carries --TPTNUM and no --TPT column is reported\
+    \ by its presence entry and here, folded once per dataset, when at least one record\
+    \ has --TPTNUM populated (review RV-QSDTM NIT). MO 3154 binds SDTMIG 3.2 and 3.3\
+    \ only, so an MO dataset is judged here. Roles: --TPT the SUBJECT, read ungated\
+    \ with Message folded (2-1); --TPTNUM the TRIGGER, gated."
 Standards:
 - Organization: "COREJ"
   Standards:
   - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2688"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2733"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3029"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3437"
+        Version: "2"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2688"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2733"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3029"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3437"
+        Version: "2"
+      Version: "1.0"
+  - Name: "SDTMIG"
     Version: "3.2"
+    Scope:
+      Domains:
+        Include:
+        - "EC"
+        - "MB"
+        - "MS"
+        - "PC"
+        - "QS"
+        - "SR"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0572"
         Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2688"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2733"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3029"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3041"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3437"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
+    Scope:
+      Domains:
+        Include:
+        - "CV"
+        - "EC"
+        - "FT"
+        - "MB"
+        - "MK"
+        - "ML"
+        - "MS"
+        - "NV"
+        - "OE"
+        - "PC"
+        - "QS"
+        - "RE"
+        - "RP"
+        - "RS"
+        - "SR"
+        - "UR"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0572"
         Version: "1"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2534"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2688"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2733"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2879"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2880"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2881"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2882"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2883"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3029"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3041"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3048"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3049"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3050"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3155"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3437"
+        Version: "2"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
+    Scope:
+      Classes:
+        Include:
+        - "INTERVENTIONS"
+        - "EVENTS"
+        - "FINDINGS"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0572"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2534"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2658"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2688"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2731"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2732"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2733"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2879"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2880"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2881"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2882"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2883"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3029"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3041"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3048"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3049"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3050"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3155"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3281"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3437"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3851"
         Version: "1"
       Version: "1.0"

@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-0660 expect=noViolation domain=MO
+#note "FIX-C 2026-11-03: VISIT with VISITNUM (row 1) and with VISITDY alone (row 2) are inside the permission; row 3 has no VISIT (SDTMIG 3.2 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-2
+#expectViolationCount 0
+dataset MO class="FINDINGS" label="Morphology"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col MOSEQ type=Num
+col MOTESTCD type=Char
+col MOTEST type=Char
+col VISITNUM type=Num
+col VISIT type=Char
+col VISITDY type=Num
+---
+S1 | MO | S1-01 | 1 | VOLUME | Volume | 1 | SCREENING | 
+S1 | MO | S1-01 | 2 | INTP | Interpretation |  | WEEK 4 | 29
+S1 | MO | S1-01 | 3 | VOLUME | Volume |  |  | 
+---

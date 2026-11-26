@@ -4,8 +4,8 @@ Core:
   Id: "COREJ-SEND-0901"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when BWDTC is populated and more than one BW record of\
-  \ a subject has the same BWTESTCD and BWDTC."
+Description: "Raise an error when --DTC is populated and more than one record of a\
+  \ subject has the same --TESTCD and --DTC."
 Executability: "Partially Executable - Possible Underreporting"
 Scope:
   Domains:
@@ -15,23 +15,23 @@ Requirements:
   Variables:
     All:
     - "USUBJID"
-    - "BWTESTCD"
-    - "BWDTC"
+    - "--TESTCD"
+    - "--DTC"
 Check:
   expression: >-
-    not empty(BWDTC) and not is_unique_set([USUBJID, BWTESTCD, BWDTC])
+    not empty(--DTC) and not is_unique_set([USUBJID, --TESTCD, --DTC])
 Outcome:
-  Message: "More than one BW record for this subject has the same BWTESTCD and BWDTC;\
-    \ BW holds one record per test per observation time per subject."
+  Message: "More than one record for this subject has the same --TESTCD and --DTC;\
+    \ the dataset holds one record per test per observation time per subject."
 Source:
   Class: "Findings"
-  Domain: "BW"
-  Variable: "BWTESTCD, BWDTC"
-  Plain_Text: "Among dated BW records, the triple (USUBJID, BWTESTCD, BWDTC) must\
-    \ not repeat."
+  Domain: "BW, DP"
+  Variable: "--TESTCD, --DTC"
+  Plain_Text: "Among dated records, the triple (USUBJID, --TESTCD, --DTC) must not\
+    \ repeat."
   Severity: "Error"
-  Rationale: "The structure line is the dataset's key. Observation time is BWDTC,\
-    \ the only BW timing variable that holds a time; an undated record (BWDTC Exp,\
+  Rationale: "The structure line is the dataset's key. Observation time is --DTC,\
+    \ the only BW timing variable that holds a time; an undated record (--DTC Exp,\
     \ not Req) is not judged, because two undated weights of one subject are not shown\
     \ to share an observation time (sound, under-reporting)."
 Standards:
@@ -59,5 +59,17 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SEND-0901"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    Scope:
+      Domains:
+        Include:
+        - "DP"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4155"
         Version: "1"
       Version: "1.0"

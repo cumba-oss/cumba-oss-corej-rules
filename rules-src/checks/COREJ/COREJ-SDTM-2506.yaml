@@ -4,48 +4,57 @@ Core:
   Id: "COREJ-SDTM-2506"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when TULAT is populated and TULOC is empty or absent\
-  \ and no specimen is given in TUSPEC."
+Description: "Raise an error when --LAT is populated and --LOC is empty or absent\
+  \ and no specimen is given in --SPEC."
 Executability: "Fully Executable"
 Scope:
-  Domains:
+  Classes:
     Include:
-    - "TU"
+    - "INTERVENTIONS"
+    - "EVENTS"
+    - "FINDINGS"
+  Domains:
+    Exclude:
+    - "MB"
+    - "MI"
+    - "MS"
 Requirements:
   Variables:
     All:
-    - "TULAT"
+    - "--LAT"
 Check:
   expression: >-
-    not empty(TULAT) and empty(TULOC) and empty(TUSPEC)
+    not empty(--LAT) and empty(--LOC) and empty(--SPEC)
 Outcome:
-  Message: "TULAT is populated but TULOC is empty; TULAT is a qualifier for the anatomical\
-    \ location in TULOC, so the location must be given wherever TULAT is."
-  Message_Folded: "TULOC absent or not populated in any record of the dataset, and\
-    \ at least one record meets the rest of the condition: TULAT is populated but\
-    \ TULOC is empty; TULAT is a qualifier for the anatomical location in TULOC, so\
-    \ the location must be given wherever TULAT is."
+  Message: "--LAT is populated but --LOC is empty; --LAT is a qualifier for the anatomical\
+    \ location in --LOC, so the location must be given wherever --LAT is."
+  Message_Folded: "--LOC absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: --LAT is populated but\
+    \ --LOC is empty; --LAT is a qualifier for the anatomical location in --LOC, so\
+    \ the location must be given wherever --LAT is."
   Keep_Row_Findings:
-  - "TUSPEC"
+  - "--SPEC"
 Source:
-  Class: "Findings"
-  Domain: "TU"
-  Variable: "TULOC"
-  Plain_Text: "Where TULAT is populated, TULOC (or a specimen in TUSPEC) is populated."
+  Class: "Interventions, Events, Findings"
+  Domain: "ALL"
+  Variable: "--LOC"
+  Plain_Text: "Where --LAT is populated, --LOC (or a specimen in --SPEC) is populated."
   Severity: "Error"
   Rationale: "A laterality of nothing qualifies nothing. The general entries reach\
     \ TU for the other two location qualifiers (COREJ-SDTM-2197 for --DIR, COREJ-SDTM-1540\
-    \ for --PORTOT, the same cell wording); the general --LAT entry COREJ-SDTM-3850\
-    \ (O-950, authored 2026-11-05) excludes TU, so TU's instance stays authored per\
-    \ domain (GI-D7, TH-D5). The cell says location or specimen: a record naming a\
-    \ specimen is not reported, as in 2197. Roles: TULOC the SUBJECT, read ungated\
-    \ with Message folded (2-1); TULAT the TRIGGER, gated; TUSPEC an EXEMPTION (verdict\
-    \ 1, Keep row findings)."
+    \ for --PORTOT, the same cell wording); the --LAT reading covers TU with them\
+    \ (O-950). The cell says location or specimen: a record naming a specimen is not\
+    \ reported, as in 2197. Roles: --LOC the SUBJECT, read ungated with Message folded\
+    \ (2-1); --LAT the TRIGGER, gated; --SPEC an EXEMPTION (verdict 1, Keep row findings)."
 Standards:
 - Organization: "COREJ"
   Standards:
   - Name: "SDTMIG"
     Version: "3.1.3"
+    Scope:
+      Domains:
+        Include:
+        - "TU"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
@@ -54,11 +63,22 @@ Standards:
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.2"
+    Scope:
+      Classes:
+        Include:
+        - "INTERVENTIONS"
+        - "EVENTS"
+        - "FINDINGS"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-2506"
         Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3891"
+        Version: "1"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
@@ -68,6 +88,11 @@ Standards:
         Id: "COREJ-SDTM-2506"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3890"
+        Version: "1"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
     References:
@@ -75,4 +100,9 @@ Standards:
       Rule_Identifier:
         Id: "COREJ-SDTM-2506"
         Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3850"
+        Version: "1"
       Version: "1.0"

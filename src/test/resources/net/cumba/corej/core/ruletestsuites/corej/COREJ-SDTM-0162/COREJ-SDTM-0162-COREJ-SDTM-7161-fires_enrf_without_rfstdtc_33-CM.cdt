@@ -1,0 +1,29 @@
+#!RuleTest
+#test COREJ-SDTM-0162 expect=violation domain=CM
+#note "SDTMIG 3.3: row 2 CMENRF for S1-02, whose RFSTDTC is empty; row 1 S1-01 has RFSTDTC; row 3 CMENRF empty; pin derived from the Check and the fixture before any run (lane W5YR-R5 2026-11-22, meta PLAN-corej-cdisc-grounded-ports B2 released arms R5)"
+#library-ref standard=sdtmig version=3-3
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset CM class=INTERVENTIONS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CMSEQ type=Num
+col CMTRT type=Char
+col CMENRF type=Char
+---
+S1 | CM | S1-01 | 1 | ASPIRIN | DURING
+S1 | CM | S1-02 | 1 | ASPIRIN | AFTER
+S1 | CM | S1-02 | 2 | IBUPROFEN | 
+---
+
+dataset DM class="SPECIAL PURPOSE"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+S1 | DM | S1-01 | 2020-01-01
+S1 | DM | S1-02 | 
+---

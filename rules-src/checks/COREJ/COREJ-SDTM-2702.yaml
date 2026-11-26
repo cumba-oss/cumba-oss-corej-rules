@@ -4,32 +4,32 @@ Core:
   Id: "COREJ-SDTM-2702"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when ISSTNRLO is greater than ISSTNRHI, or numeric ISORNRLO\
-  \ is greater than numeric ISORNRHI."
+Description: "Raise an error when --STNRLO is greater than --STNRHI, or numeric --ORNRLO\
+  \ is greater than numeric --ORNRHI."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
-    - "IS"
+    - "OE"
 Requirements:
   Variables:
     Any:
-    - "ISORNRLO"
-    - "ISSTNRLO"
+    - "--ORNRLO"
+    - "--STNRLO"
 Check:
   expression: >-
-    is_numeric(ISSTNRLO) and is_numeric(ISSTNRHI) and num(ISSTNRLO) > num(ISSTNRHI) or
-    is_numeric(ISORNRLO) and is_numeric(ISORNRHI) and num(ISORNRLO) > num(ISORNRHI)
+    is_numeric(--STNRLO) and is_numeric(--STNRHI) and num(--STNRLO) > num(--STNRHI) or
+    is_numeric(--ORNRLO) and is_numeric(--ORNRHI) and num(--ORNRLO) > num(--ORNRHI)
 Outcome:
   Message: "The reference range is inverted (its lower end is greater than its upper\
-    \ end); ISORNRLO / ISSTNRLO is the lower end and ISORNRHI / ISSTNRHI the upper\
+    \ end); --ORNRLO / --STNRLO is the lower end and --ORNRHI / --STNRHI the upper\
     \ end of the reference range."
 Source:
   Class: "Findings"
-  Domain: "IS"
-  Variable: "ISORNRLO, ISORNRHI, ISSTNRLO, ISSTNRHI"
+  Domain: "CP, IS, OE"
+  Variable: "--ORNRLO, --ORNRHI, --STNRLO, --STNRHI"
   Plain_Text: "Where both limits of a range are populated (numeric), the lower end\
-    \ is not greater than the upper end: ISSTNRLO ≤ ISSTNRHI, and ISORNRLO ≤ ISORNRHI."
+    \ is not greater than the upper end: --STNRLO ≤ --STNRHI, and --ORNRLO ≤ --ORNRHI."
   Severity: "Error"
   Rationale: "A range whose lower end lies above its upper end contains no value.\
     \ The original-unit limits are character (Char), so they are compared only where\
@@ -40,10 +40,34 @@ Standards:
 - Organization: "COREJ"
   Standards:
   - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-6303"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
     Version: "3.4"
+    Scope:
+      Domains:
+        Include:
+        - "CP"
+        - "IS"
+        - "OE"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-2702"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-6302"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-6303"
         Version: "1"
       Version: "1.0"

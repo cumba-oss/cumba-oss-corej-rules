@@ -4,9 +4,8 @@ Core:
   Id: "COREJ-SEND-0657"
   Status: "Published"
   Version: "1"
-Description: "Raise a warning when SEENDTC is populated and differs from the SESTDTC\
+Description: "Raise an error when --ENDTC is populated and differs from the --STDTC\
   \ of the subject's next element in start order."
-Severity: "Warning"
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -16,23 +15,23 @@ Requirements:
   Variables:
     All:
     - "USUBJID"
-    - "SESTDTC"
-    - "SEENDTC"
+    - "--STDTC"
+    - "--ENDTC"
 Check:
   expression: >-
-    not empty(SEENDTC) and not has_next_corresponding_record(SEENDTC, SESTDTC, by=SESTDTC,
+    not empty(--ENDTC) and not has_next_corresponding_record(--ENDTC, --STDTC, by=--STDTC,
     within=USUBJID)
 Outcome:
-  Message: "SEENDTC is not the start of this subject's next element; there are no\
-    \ time gaps between elements, so SEENDTC for one element is the same as SESTDTC\
+  Message: "--ENDTC is not the start of this subject's next element; there are no\
+    \ time gaps between elements, so --ENDTC for one element is the same as --STDTC\
     \ for the next."
 Source:
   Class: "Special-Purpose"
-  Domain: "SE"
-  Variable: "SEENDTC"
-  Plain_Text: "A subject's SEENDTC should be the same as the SESTDTC of the subject's\
+  Domain: "SE, SJ"
+  Variable: "--ENDTC"
+  Plain_Text: "A subject's --ENDTC should be the same as the --STDTC of the subject's\
     \ next element."
-  Severity: "Warning"
+  Severity: "Error"
   Rationale: "3.0 states equality (its Example 1 ends SCRN at 2008-01-14T07:00 and\
     \ starts the next element at 2008-01-14T07:00), a stronger test than 3.1's, so\
     \ it is a separate entry. The last element of a subject is not judged."
@@ -45,5 +44,17 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SEND-0657"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    Scope:
+      Domains:
+        Include:
+        - "SJ"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4007"
         Version: "1"
       Version: "1.0"

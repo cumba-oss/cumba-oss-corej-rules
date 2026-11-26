@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-0660 expect=noViolation domain=DA
+#note "FIX-C 2026-11-03: VISIT with VISITNUM (row 1) and with VISITDY alone (row 2) are inside the permission; row 3 has no VISIT (SDTMIG 3.4 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 0
+dataset DA class="FINDINGS" label="Drug Accountability"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col DASEQ type=Num
+col DATESTCD type=Char
+col DATEST type=Char
+col VISITNUM type=Num
+col VISIT type=Char
+col VISITDY type=Num
+---
+S1 | DA | S1-01 | 1 | DISPAMT | Dispensed Amount | 1 | SCREENING | 
+S1 | DA | S1-01 | 2 | RETAMT | Returned Amount |  | WEEK 4 | 29
+S1 | DA | S1-01 | 3 | DISPAMT | Dispensed Amount |  |  | 
+---

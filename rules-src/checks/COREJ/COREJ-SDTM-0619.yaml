@@ -4,51 +4,58 @@ Core:
   Id: "COREJ-SDTM-0619"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when the VS dataset contains VSSTRESU and does not contain\
-  \ VSSTRESC."
+Description: "Raise an error when a Findings dataset contains --STRESU and does not\
+  \ contain --STRESC."
 Executability: "Fully Executable"
 Scope:
-  Domains:
+  Classes:
     Include:
-    - "VS"
+    - "FINDINGS"
 Check:
   expression: >-
-    var_exists("VSSTRESU") and not var_exists("VSSTRESC")
+    var_exists("--STRESU") and not var_exists("--STRESC")
 Outcome:
-  Message: "The dataset carries VSSTRESU but not VSSTRESC; VSSTRESU is the standardized\
-    \ unit used for VSSTRESC and VSSTRESN, so a dataset that carries VSSTRESU must\
-    \ also carry VSSTRESC."
+  Message: "The dataset carries --STRESU but not --STRESC; --STRESU is the standardized\
+    \ unit used for --STRESC and for the numeric standardized result, so a dataset\
+    \ that carries --STRESU must also carry --STRESC."
 Source:
   Class: "Findings"
-  Domain: "VS"
-  Variable: "VSSTRESU, VSSTRESC"
-  Plain_Text: "A VS dataset that carries VSSTRESU also carries VSSTRESC, the standardized\
-    \ result the unit is defined for."
+  Domain: "ALL"
+  Variable: "--STRESU, --STRESC"
+  Plain_Text: "A Findings dataset that carries --STRESU also carries --STRESC, the\
+    \ standardized result the unit is defined for."
   Severity: "Error"
   Rationale: "The presence reading (Q80, the owner's 2026-11-22 ruling #5: a variable\
     \ defined through another presupposes that variable's presence, not its value\
-    \ on each record): VSSTRESU is defined as the standardized unit used for VSSTRESC\
-    \ and VSSTRESN, so it presupposes VSSTRESC, the variable that holds the result\
-    \ of all findings: a VS dataset that carries VSSTRESU and no VSSTRESC column carries\
+    \ on each record): a unit defined as the unit used for --STRESC presupposes a\
+    \ --STRESC column, so a dataset that carries --STRESU and no --STRESC carries\
     \ a unit with no standardized result to qualify — one finding per dataset, whether\
-    \ VSSTRESU is populated or not. The record-level co-population is its own rule\
-    \ (W4-Q80, 2026-11-23: re-shaped from not empty(VSSTRESU) and empty(VSSTRESC);\
+    \ --STRESU is populated or not. The record-level co-population is its own rule\
+    \ (W4-1534, 2026-11-23: re-shaped from not empty(--STRESU) and empty(--STRESC);\
     \ RQ-30, 2026-11-23, the owner's amended Q80 method): Q80 grounds the presence\
-    \ only; the value check — a populated VSSTRESU with no standardized value it is\
-    \ the unit of on its record — is COREJ-SDTM-7245 (every Findings dataset, ERROR),\
-    \ on the model's Variable Qualifier sentence (within an observation … only meaningful\
-    \ in the context of the variable they qualify); it exempts a record that carries\
-    \ a range or a quantitation limit, so COREJ-SDTM-7234 / 7235 (LOQ-UNITS) leave\
-    \ a NOT DONE record with a limit a conforming state (the interim double bind of\
-    \ the old record form is gone). Named double report (Q121 (a), two defects): VSSTRESC\
-    \ is an Exp variable of the VS table, so a dataset that carries VSSTRESU and no\
-    \ VSSTRESC is reported here (the unit's result column is absent) and by the Expected-variable\
-    \ presence rules COREJ-SDTM-0115 (SDTMIG 3.1.3–3.4, ERROR) / COREJ-SDTM-5203 (SDTMIG\
-    \ 3.1.2, WARNING) (an Exp column is absent). The same check modulo the domain\
-    \ as the class form COREJ-SDTM-1534 (Findings minus EG, LB and VS, W4-1534), which\
-    \ excludes this domain for this entry; copy set C for the round's final merge\
-    \ unit (owner merge doctrine, 2026-11-22; not merged here). Roles: the dataset's\
-    \ column list the SUBJECT, read by var_exists."
+    \ only (the owner's 2026-11-22 ruling #5, on which the re-shape rests); the value\
+    \ check — a populated --STRESU with no standardized value it is the unit of on\
+    \ its record — is COREJ-SDTM-7245 (every Findings dataset, ERROR, CG-Q5), on the\
+    \ model's Variable Qualifier sentence (within an observation … only meaningful\
+    \ in the context of the variable they qualify). It is no record dependency on\
+    \ the result alone: --STRESU is the unit of the reference range and of the quantitation\
+    \ limits as well (SDTM 1.2–1.7 --STNRLO / --STNRHI rows, represented in standardized\
+    \ units (--STRESU); the --LLOQ / --ULOQ rows and the SDTMIG 3.4 generic cells\
+    \ p. 196:39 / 196:42, Units will be those used for --STRESU; SDTM 2.0 p. 26:116–\
+    127 lists --STNRLO, --STNRHI, --LLOQ and --ULOQ among the variables --STRESU qualifies),\
+    \ so a record that carries a limit or a range and no result (a NOT DONE PC record\
+    \ with PCLLOQ) carries a meaningful --STRESU. So 7245 exempts a record that carries\
+    \ a range or a quantitation limit, which removes the double bind with COREJ-SDTM-7179\
+    \ / 7180 (RV-W5YR-R7 MED-1) and with LOQ-UNITS 7234 / 7235: their populated limit\
+    \ asks for --STRESU, and nothing then asks for a --STRESC on that record. A populated\
+    \ --ORRES with an empty --STRESC stays COREJ-SDTM-0659's (§4.5.1.1, its own sentence).\
+    \ Named double report (Q121 (a), two defects): where --STRESC is an Exp variable\
+    \ of the dataset's table, a dataset that carries --STRESU and no --STRESC is reported\
+    \ here (the unit's result column is absent) and by the Expected-variable presence\
+    \ rules COREJ-SDTM-0115 (SDTMIG 3.1.3–3.4, ERROR) / COREJ-SDTM-5203 (SDTMIG 3.1.2,\
+    \ WARNING) (an Exp column is absent); where --STRESC is not Exp (a sponsor-defined\
+    \ Findings dataset) only this entry reports it. The record-level value check is\
+    \ COREJ-SDTM-7245. Roles: the dataset's column list the SUBJECT, read by var_exists."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -60,12 +67,42 @@ Standards:
         Id: "COREJ-SDTM-0619"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0775"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0849"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1534"
+        Version: "2"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.1.3"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0619"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0775"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0849"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1534"
         Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
@@ -76,6 +113,21 @@ Standards:
         Id: "COREJ-SDTM-0619"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0775"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0849"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1534"
+        Version: "2"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
     References:
@@ -84,11 +136,41 @@ Standards:
         Id: "COREJ-SDTM-0619"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0775"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0849"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1534"
+        Version: "2"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0619"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0775"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0849"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1534"
         Version: "2"
       Version: "1.0"

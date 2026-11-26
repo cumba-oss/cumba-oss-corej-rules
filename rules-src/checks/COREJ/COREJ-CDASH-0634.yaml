@@ -4,7 +4,7 @@ Core:
   Id: "COREJ-CDASH-0634"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when EXDOSFRQ is populated with a value that is not a\
+Description: "Raise an error when --DOSFRQ is populated with a value that is not a\
   \ term of the FREQ codelist, where the codelist the run binds is non-extensible;\
   \ or when it holds a CDISC synonym or NCI preferred term of a term in place of its\
   \ submission value."
@@ -12,36 +12,38 @@ Executability: "Partially Executable - Possible Underreporting"
 Scope:
   Domains:
     Include:
+    - "CM"
     - "EX"
 Requirements:
   Variables:
     All:
-    - "EXDOSFRQ"
+    - "--DOSFRQ"
 Bindings:
 - name: "$exdosfrq_terms"
   expression: "codelist_terms(codelists=[\"FREQ\"], level=\"term\", returntype=\"\
     value\")"
 Check:
   expression: >-
-    (var_codelist_extensible("EXDOSFRQ", "LIBRARY") == false or EXDOSFRQ in
-    var_codelist_term_synonyms("EXDOSFRQ", "LIBRARY") or EXDOSFRQ in
-    var_codelist_term_pref_terms("EXDOSFRQ", "LIBRARY")) and not empty(EXDOSFRQ) and EXDOSFRQ not in
+    (var_codelist_extensible("--DOSFRQ", "LIBRARY") == false or --DOSFRQ in
+    var_codelist_term_synonyms("--DOSFRQ", "LIBRARY") or --DOSFRQ in
+    var_codelist_term_pref_terms("--DOSFRQ", "LIBRARY")) and not empty(--DOSFRQ) and --DOSFRQ not in
     $exdosfrq_terms
 Outcome:
-  Message: "EXDOSFRQ is not a term of the CDISC Frequency codelist (FREQ): a value\
+  Message: "--DOSFRQ is not a term of the CDISC Frequency codelist (FREQ): a value\
     \ outside a non-extensible codelist, or a CDISC synonym or NCI preferred term\
-    \ written in place of the submission value; the CDISC Controlled Terminology in\
-    \ the CDASHIG metadata tables must be used."
+    \ written in place of the submission value; --DOSFRQ uses the CDISC Controlled\
+    \ Terminology its metadata row names (a CDASH subset of FREQ may be offered on\
+    \ the CRF; a term of FREQ outside it conforms)."
 Source:
   Class: "Interventions"
-  Domain: "EX"
-  Variable: "EXDOSFRQ"
-  Plain_Text: "A populated EXDOSFRQ is a term of the CDISC Controlled Terminology\
+  Domain: "AG, CM, EX"
+  Variable: "--DOSFRQ"
+  Plain_Text: "A populated --DOSFRQ is a term of the CDISC Controlled Terminology\
     \ codelist bound to it (FREQ); on an extensible codelist, a value the codelist\
     \ represents as a CDISC synonym or an NCI preferred term of a term is recorded\
     \ as that term's submission value."
   Severity: "Error"
-  Rationale: "The EXDOSFRQ row names the codelist FREQ; the conformance rule (the\
+  Rationale: "The --DOSFRQ row names the codelist FREQ; the conformance rule (the\
     \ second quote) makes the metadata-table terminology the one used to collect the\
     \ data. The codelists are versioned CT outside the IG. FREQ is extensible in the\
     \ CT editions the store holds, and the check reads the field's extensibility from\
@@ -51,7 +53,7 @@ Source:
     \ term of a term is not a lawful addition (the extensibility quote: a study adds\
     \ only values not already represented), so it is an error; a value the codelist\
     \ represents nowhere may be the study's own addition, study metadata no collected\
-    \ field carries (Q360), and is reported at INFO by COREJ-CDASH-6035. The check\
+    \ field carries (Q360), and is reported at INFO by COREJ-CDASH-6007. The check\
     \ reads the terms from the CT the run binds; where that CT lacks the codelist\
     \ the rule is skipped, never judged against an empty list."
 Standards:
@@ -65,6 +67,11 @@ Standards:
         Id: "COREJ-CDASH-0634"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0841"
+        Version: "2"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.1"
     References:
@@ -73,19 +80,56 @@ Standards:
         Id: "COREJ-CDASH-0634"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0841"
+        Version: "2"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.2"
+    Scope:
+      Domains:
+        Include:
+        - "AG"
+        - "CM"
+        - "EX"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-0634"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0841"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0871"
+        Version: "1"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.3"
+    Scope:
+      Domains:
+        Include:
+        - "AG"
+        - "CM"
+        - "EX"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-0634"
         Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0841"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0871"
+        Version: "1"
       Version: "1.0"

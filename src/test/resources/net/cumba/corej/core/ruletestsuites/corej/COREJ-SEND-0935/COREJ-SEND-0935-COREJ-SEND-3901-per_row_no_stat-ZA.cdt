@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SEND-0935 expect=violation domain=ZA
+#note "no ZASTAT column, ZAORRES populated on row 1 and empty on rows 2 and 3: --STAT is an EXEMPTION kept per row, so each empty result is its own finding (measured: the pre-fix rule, which declared --STAT a folded TRIGGER, reports the same two located findings here - the fix makes the per-row reading explicit, it moves no finding)"
+# PIN (lane S-TRIAGE 2026-10-26, written before the run, from Keep_Row_Findings and the Check).
+#library standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=3
+dataset ZA class=FINDINGS
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col ZASEQ    type=Num
+col ZATESTCD type=Char
+col ZAORRES  type=Char
+---
+S1 | ZA | D-1 | 1 | T1 | 5
+S1 | ZA | D-2 | 1 | T1 | 
+S1 | ZA | D-3 | 1 | T1 | 
+---

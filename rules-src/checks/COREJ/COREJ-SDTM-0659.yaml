@@ -4,47 +4,56 @@ Core:
   Id: "COREJ-SDTM-0659"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when VSSTRESC is empty or absent on a VS record whose\
-  \ VSORRES or VSSTRESN is populated."
+Description: "Raise an error when --ORRES or --STRESN is populated and --STRESC is\
+  \ empty or absent."
 Executability: "Fully Executable"
 Scope:
-  Domains:
+  Classes:
     Include:
-    - "VS"
+    - "FINDINGS"
+  Domains:
+    Exclude:
+    - "EG"
+    - "LB"
+    - "PE"
 Requirements:
   Variables:
     Any:
-    - "VSORRES"
-    - "VSSTRESN"
+    - "--ORRES"
+    - "--STRESN"
 Check:
   expression: >-
-    empty(VSSTRESC) and (not empty(VSORRES) or not empty(VSSTRESN))
+    empty(--STRESC) and (not empty(--ORRES) or not empty(--STRESN))
 Outcome:
-  Message: "VSSTRESC is empty although VSORRES or VSSTRESN holds a result; VSSTRESC\
-    \ contains the result value for all findings, copied or derived from VSORRES,\
-    \ and VSSTRESN is copied from it."
-  Message_Folded: "VSSTRESC absent or not populated in any record of the dataset,\
-    \ and at least one record meets the rest of the condition: VSSTRESC is empty although\
-    \ VSORRES or VSSTRESN holds a result; VSSTRESC contains the result value for all\
-    \ findings, copied or derived from VSORRES, and VSSTRESN is copied from it."
+  Message: "--ORRES or --STRESN is populated but --STRESC is empty; when --ORRES is\
+    \ populated, --STRESC must also be populated, and --STRESN is written from the\
+    \ numeric values of --STRESC."
+  Message_Folded: "--STRESC absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: --ORRES or --STRESN\
+    \ is populated but --STRESC is empty; when --ORRES is populated, --STRESC must\
+    \ also be populated, and --STRESN is written from the numeric values of --STRESC."
 Source:
   Class: "Findings"
-  Domain: "VS"
-  Variable: "VSSTRESC"
-  Plain_Text: "Where VSORRES or VSSTRESN is populated, VSSTRESC must be populated."
+  Domain: "ALL except EG, LB, PE"
+  Variable: "--STRESC"
+  Plain_Text: "A Findings record with a result in --ORRES or a numeric standardized\
+    \ result in --STRESN carries the standardized result in --STRESC."
   Severity: "Error"
-  Rationale: "Two cells name VSSTRESC as the carrier of the standard result: the copy\
-    \ of VSORRES and the source of VSSTRESN. A record with either and no VSSTRESC\
-    \ has lost the result every non-numeric consumer reads. It is word for word LB's\
-    \ cell, the ground of LB COREJ-SDTM-0714. The third trigger LB carries, the derived\
-    \ record (--DRVFL = \"Y\"), is VS's COREJ-SDTM-0628, authored from VS's own VSDRVFL\
-    \ cell, and is not repeated here: one derived record would otherwise draw two\
-    \ findings. Roles: VSSTRESC is the SUBJECT, its leaf empty(VSSTRESC) a live fold\
-    \ trigger, read ungated with Message folded (2-1, R-4.11c); it is Core Exp, so\
-    \ COREJ-SDTM-0655/0656 and 0115 also report its absence. The two triggers are\
-    \ alternatives read positively, gated as one Any group (R-4.11; LB 0714's shape).\
-    \ The converse is not authored: a non-numeric result legitimately populates VSSTRESC\
-    \ with VSSTRESN empty."
+  Rationale: "Stated outright for every Findings domain: the first sentence makes\
+    \ --STRESC the companion of every --ORRES result, the second makes --STRESN a\
+    \ step taken from --STRESC's numeric values, so a populated --STRESN beside an\
+    \ empty --STRESC has lost the value it was written from (a derived record with\
+    \ no --ORRES included). The source's second trigger, a derived record (--DRVFL\
+    \ = \"Y\") without --STRESC, is not taken: §4.5.1.1 exempts a derived record from\
+    \ --ORRES but states no --STRESC obligation for it; COREJ-SDTM-0628 keeps that\
+    \ arm for QS and RP from their own --DRVFL cells. The per-domain instances COREJ-SDTM-0714\
+    \ (EG and LB) and COREJ-SDTM-0799 (PE) keep their own rules and are related, not\
+    \ retired (each domain's own cell states the constraint); their domains are excluded\
+    \ here, and VS's own instance is merged into this rule. The per-domain --STRESN\
+    \ instances FT COREJ-SDTM-2967, SC 2981, SR 2993 and UR 3003 stated exactly this\
+    \ arm in domains this entry reaches, and are withdrawn (Q510). Roles: --STRESC\
+    \ the SUBJECT, 2-1, ungated with Message folded; --ORRES and --STRESN TRIGGERS,\
+    \ alternatives read positively and gated as one Any group (2-2; VS 0659's shape)."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -56,12 +65,22 @@ Standards:
         Id: "COREJ-SDTM-0659"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1532"
+        Version: "2"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.1.3"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0659"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1532"
         Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
@@ -72,6 +91,11 @@ Standards:
         Id: "COREJ-SDTM-0659"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1532"
+        Version: "2"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
     References:
@@ -80,11 +104,21 @@ Standards:
         Id: "COREJ-SDTM-0659"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1532"
+        Version: "2"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0659"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1532"
         Version: "2"
       Version: "1.0"

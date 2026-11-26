@@ -4,38 +4,62 @@ Core:
   Id: "COREJ-CDASH-3093"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when the HO dataset has neither the HOTERM nor the HODECOD\
+Description: "Raise an error when the dataset has neither the --TERM nor the --DECOD\
   \ field."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
+    - "DV"
     - "HO"
 Check:
   expression: >-
-    not var_exists("HOTERM") and not var_exists("HODECOD")
+    not var_exists("--TERM") and not var_exists("--DECOD")
 Outcome:
-  Message: "The HO dataset has neither HOTERM nor HODECOD; sponsors must use either\
-    \ HODECOD or HOTERM to collect the healthcare encounter."
+  Message: "The dataset has neither --TERM nor --DECOD; sponsors must use either --DECOD\
+    \ or --TERM to collect the event."
 Source:
   Class: "Events"
-  Domain: "HO"
-  Variable: "HOTERM, HODECOD"
-  Plain_Text: "The HO dataset has at least one of the fields HOTERM and HODECOD."
+  Domain: "DS, DV, HO"
+  Variable: "--TERM, --DECOD"
+  Plain_Text: "The dataset has at least one of the fields --TERM and --DECOD."
   Severity: "Error"
-  Rationale: "The cell requires one of the two fields that name the encounter (a verbatim\
-    \ term or a sponsor-defined standardized term); a collected HO dataset with neither\
-    \ names no encounter at all. The finding is about the dataset, once; both fields\
-    \ together are permitted by the same sentence."
+  Rationale: "The cell requires one of the two fields that name the record's topic\
+    \ (a verbatim term or a sponsor-defined standardized term); a collected dataset\
+    \ with neither names nothing at all. The finding is about the dataset, once; both\
+    \ fields together are permitted by the same sentence."
 Standards:
 - Organization: "COREJ"
   Standards:
+  - Name: "CDASHIG"
+    Version: "1.1.1"
+    Scope:
+      Domains:
+        Include:
+        - "DS"
+        - "DV"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3430"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6607"
+        Version: "1"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.0"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-3093"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3430"
         Version: "2"
       Version: "1.0"
   - Name: "CDASHIG"
@@ -46,6 +70,11 @@ Standards:
         Id: "COREJ-CDASH-3093"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3430"
+        Version: "2"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.2"
     References:
@@ -54,11 +83,21 @@ Standards:
         Id: "COREJ-CDASH-3093"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3430"
+        Version: "2"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.3"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-3093"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3430"
         Version: "2"
       Version: "1.0"

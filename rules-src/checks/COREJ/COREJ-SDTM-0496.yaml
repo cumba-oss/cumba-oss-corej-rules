@@ -4,48 +4,127 @@ Core:
   Id: "COREJ-SDTM-0496"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when the EX dataset contains EXRFTDTC and does not contain\
-  \ EXTPTREF."
+Description: "Raise an error when an Interventions, Events or Findings dataset other\
+  \ than PP contains --RFTDTC and does not contain --TPTREF."
 Executability: "Fully Executable"
 Scope:
-  Domains:
+  Classes:
     Include:
-    - "EX"
+    - "INTERVENTIONS"
+    - "EVENTS"
+    - "FINDINGS"
+  Domains:
+    Exclude:
+    - "PP"
+    - "APPP"
 Check:
   expression: >-
-    var_exists("EXRFTDTC") and not var_exists("EXTPTREF")
+    var_exists("--RFTDTC") and not var_exists("--TPTREF")
 Outcome:
-  Message: "The dataset carries EXRFTDTC but not EXTPTREF; EXRFTDTC is the date/time\
-    \ of the fixed reference point defined by EXTPTREF, so a dataset that carries\
-    \ EXRFTDTC must also carry EXTPTREF."
+  Message: "The dataset carries --RFTDTC but not --TPTREF; --RFTDTC is the date/time\
+    \ of the fixed reference time point defined by --TPTREF, so a dataset that carries\
+    \ --RFTDTC must also carry --TPTREF."
 Source:
-  Class: "Interventions"
-  Domain: "EX"
-  Variable: "EXRFTDTC, EXTPTREF"
-  Plain_Text: "An EX dataset that carries EXRFTDTC also carries EXTPTREF, the reference\
-    \ point the date belongs to."
+  Class: "Interventions, Events, Findings"
+  Domain: "ALL except PP, APPP"
+  Variable: "--RFTDTC, --TPTREF"
+  Plain_Text: "An Interventions, Events or Findings dataset that carries --RFTDTC\
+    \ also carries --TPTREF, the reference point the date belongs to."
   Severity: "Error"
   Rationale: "The presence reading (Q80, the owner's 2026-11-22 ruling #5: a variable\
     \ defined through another presupposes that variable's presence, not its value\
-    \ on each record): EXRFTDTC is defined as the date/time for a fixed reference\
-    \ time point defined by EXTPTREF: an EX dataset that carries EXRFTDTC and no EXTPTREF\
-    \ column carries a reference date with no named reference point — one finding\
-    \ per dataset, whether EXRFTDTC is populated or not. The record-level co-population\
-    \ is its own rule (W4-Q80, 2026-11-23: re-shaped from not empty(EXRFTDTC) and\
-    \ empty(EXTPTREF); RQ-30, 2026-11-23, the owner's amended Q80 method): Q80 grounds\
-    \ the presence only; the value check — a populated EXRFTDTC with an empty --TPTREF\
-    \ on its record — is COREJ-SDTM-7243 (every general-observation dataset but PP\
-    \ / APPP, WARNING), on §4.4.10's populate sentence (If the protocol describes\
+    \ on each record): a date for a fixed reference time point defined by --TPTREF\
+    \ presupposes the reference (§4.4.10: the two anchors, --TPTREF (text description)\
+    \ and --RFTDTC (the date/time)) — a dataset that carries --RFTDTC and no --TPTREF\
+    \ column carries a reference date nobody named, one finding per dataset, whether\
+    \ --RFTDTC is populated or not; the form of CDISC-CG0090 / FDA-SD1245. The converse\
+    \ is not a rule (Time points may or may not have an associated --TPTREF). PP stays\
+    \ excluded: its RFTDTC cell does not define the date through PPTPTREF, and its\
+    \ Example 3 carries PPRFTDTC with no PPTPTREF column (COREJ-SDTM-1197). The record-level\
+    \ co-population is its own rule (W4-Q80, 2026-11-23: re-shaped from not empty(--RFTDTC)\
+    \ and empty(--TPTREF); RQ-30, 2026-11-23, the owner's amended Q80 method): Q80\
+    \ grounds the presence only; the value check — a populated --RFTDTC with an empty\
+    \ --TPTREF on its record — is COREJ-SDTM-7243 (every general-observation dataset\
+    \ but PP / APPP, WARNING), on §4.4.10's populate sentence (If the protocol describes\
     \ the scheduling of a dose using a reference intervention or assessment, then\
     \ --TPTREF should be populated): a populated --RFTDTC dates the reference time\
-    \ point, so the sentence's condition holds on its record. The same check modulo\
-    \ the domain as COREJ-SDTM-2196 (Interventions, Events and Findings outside EC,\
-    \ EG, EX, LB, PR, VS and PP), which excludes this domain for this entry; copy\
-    \ set F for the round's final merge unit (owner merge doctrine, 2026-11-22; not\
-    \ merged here). Roles: the dataset's column list the SUBJECT, read by var_exists."
+    \ point, so the sentence's condition holds on its record. Roles: the dataset's\
+    \ column list the SUBJECT, read by var_exists."
 Standards:
 - Organization: "COREJ"
   Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    Scope:
+      Classes:
+        Include:
+        - "INTERVENTIONS"
+        - "EVENTS"
+        - "FINDINGS"
+      Domains:
+        Exclude:
+        - "EC"
+        - "EX"
+        - "PR"
+        - "PP"
+        - "APPP"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0646"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0751"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0865"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2196"
+        Version: "2"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    Scope:
+      Classes:
+        Include:
+        - "INTERVENTIONS"
+        - "EVENTS"
+        - "FINDINGS"
+      Domains:
+        Exclude:
+        - "EC"
+        - "EX"
+        - "PR"
+        - "PP"
+        - "APPP"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0646"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0751"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0865"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2196"
+        Version: "2"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.2"
     References:
@@ -53,6 +132,36 @@ Standards:
       Rule_Identifier:
         Id: "COREJ-SDTM-0496"
         Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0578"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0646"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0751"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0865"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1031"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2196"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
@@ -62,6 +171,36 @@ Standards:
         Id: "COREJ-SDTM-0496"
         Version: "1"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0578"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0646"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0751"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0865"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1031"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2196"
+        Version: "2"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
     References:
@@ -69,4 +208,34 @@ Standards:
       Rule_Identifier:
         Id: "COREJ-SDTM-0496"
         Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0578"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0646"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0751"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0865"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1031"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2196"
+        Version: "2"
       Version: "1.0"

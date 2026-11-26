@@ -4,7 +4,7 @@ Core:
   Id: "COREJ-SDTM-2003"
   Status: "Published"
   Version: "2"
-Description: "Raise a warning when SESEQ is not in the chronological order of SESTDTC\
+Description: "Raise a warning when --SEQ is not in the chronological order of --STDTC\
   \ within USUBJID."
 Severity: "Warning"
 Executability: "Fully Executable"
@@ -16,24 +16,24 @@ Requirements:
   Variables:
     All:
     - "USUBJID"
-    - "SESEQ"
-    - "SESTDTC"
+    - "--SEQ"
+    - "--STDTC"
 Check:
   expression: >-
-    not is_sorted_by(SESEQ, by=[asc(SESTDTC)], within=USUBJID)
+    not is_sorted_by(--SEQ, by=[asc(--STDTC)], within=USUBJID)
 Outcome:
-  Message: "SESEQ is not consistent with the chronological order of SESTDTC for the\
-    \ subject; SESEQ should number the elements in the order they started."
+  Message: "--SEQ is not consistent with the chronological order of --STDTC for the\
+    \ subject; --SEQ should number the records in the order they started."
 Source:
   Class: "Special-Purpose"
-  Domain: "SE"
-  Variable: "SESEQ"
-  Plain_Text: "Within a subject, ordering the SE records by SESEQ orders them by SESTDTC."
+  Domain: "SE, SM"
+  Variable: "--SEQ"
+  Plain_Text: "Within a subject, ordering the records by --SEQ orders them by --STDTC."
   Severity: "Warning"
   Rationale: "SE is the one special-purpose domain whose sequence number carries order:\
     \ the assumption adds that this is more stringent than in most other domains.\
     \ Walked: SE Examples 1 and 2 of every version number the elements in start order.\
-    \ Roles: SESEQ the SUBJECT, SESTDTC the OPERAND, USUBJID the KEY (2-2)."
+    \ Roles: --SEQ the SUBJECT, --STDTC the OPERAND, USUBJID the KEY (2-2)."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -63,17 +63,37 @@ Standards:
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
+    Scope:
+      Domains:
+        Include:
+        - "SE"
+        - "SM"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-2003"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2015"
+        Version: "1"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
+    Scope:
+      Domains:
+        Include:
+        - "SE"
+        - "SM"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-2003"
         Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2015"
+        Version: "1"
       Version: "1.0"

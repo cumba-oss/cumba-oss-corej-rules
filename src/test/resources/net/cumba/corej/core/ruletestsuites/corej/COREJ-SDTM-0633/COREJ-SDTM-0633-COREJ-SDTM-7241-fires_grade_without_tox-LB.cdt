@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-0633 expect=violation domain=LB
+#note "Row 1 LBTOXGR 2 with LBTOX empty -> fires; row 2 carries both; row 3 neither; pin derived from the Check and the fixture before any run (lane W4-B2b 2026-11-23, meta PLAN-corej-cdisc-grounded-ports B2 in-round unit W4-0731)"
+#library-ref standard=sdtmig version=3-4
+#expectViolationAt row=1
+#expectViolationCount 1
+dataset LB class="FINDINGS"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col LBSEQ type=Num
+col LBTESTCD type=Char
+col LBTOX type=Char
+col LBTOXGR type=Char
+---
+S1 | LB | S1-001 | 1 | CA |  | 2
+S1 | LB | S1-001 | 2 | CA | HYPERCALCEMIA | 1
+S1 | LB | S1-001 | 3 | ALB |  | 
+---

@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-0614 expect=violation domain=EG
+#note "numeric EGSTRESC 62 and 0.15 without EGSTRESN (rows 2, 4) fire; text NORMAL is silent"
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=4
+dataset EG
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col EGSEQ    type=Num
+col EGTESTCD type=Char
+col EGSTRESC type=Char
+col EGSTRESN type=Num
+---
+S1 | EG | S1-001 | 1 | EGHRMN | 62 | 62
+S1 | EG | S1-001 | 2 | EGHRMN | 62 | .
+S1 | EG | S1-001 | 3 | INTP | NORMAL | .
+S1 | EG | S1-001 | 4 | PRAG | 0.15 | .
+---

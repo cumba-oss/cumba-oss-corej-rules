@@ -4,19 +4,19 @@ Core:
   Id: "COREJ-SEND-0715"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when EXSTDY is populated, the date portions of EXSTDTC\
-  \ and of the subject's RFSTDTC in DM are complete, and EXSTDY differs from the study\
+Description: "Raise an error when --STDY is populated, the date portions of --STDTC\
+  \ and of the subject's RFSTDTC in DM are complete, and --STDY differs from the study\
   \ day derived from them."
 Executability: "Fully Executable"
 Scope:
   Domains:
-    Include:
-    - "EX"
+    Exclude:
+    - "DM"
 Requirements:
   Variables:
     All:
-    - "EXSTDY"
-    - "EXSTDTC"
+    - "--STDY"
+    - "--STDTC"
     - "USUBJID"
     - "DM.RFSTDTC"
     All_Or_None:
@@ -30,23 +30,23 @@ Match_Datasets:
   - "USUBJID"
 Bindings:
 - name: "$value_dy_algorithm"
-  expression: "dy(EXSTDTC, DM.RFSTDTC)"
+  expression: "dy(--STDTC, DM.RFSTDTC)"
 Check:
   expression: >-
-    not empty(EXSTDY) and is_complete_date_part(EXSTDTC) and is_complete_date_part(DM.RFSTDTC) and
-    EXSTDY != $value_dy_algorithm
+    not empty(--STDY) and is_complete_date_part(--STDTC) and is_complete_date_part(DM.RFSTDTC) and
+    --STDY != $value_dy_algorithm
 Outcome:
-  Message: "EXSTDY does not match the study day derived from EXSTDTC and RFSTDTC in\
+  Message: "--STDY does not match the study day derived from --STDTC and RFSTDTC in\
     \ DM; the algorithm for calculations must be relative to the sponsor-defined RFSTDTC\
     \ variable in the Demographics (DM) domain."
 Source:
-  Class: "Interventions"
-  Domain: "EX"
-  Variable: "EXSTDY"
-  Plain_Text: "A populated EXSTDY must equal the study day derived from EXSTDTC and\
+  Class: "Interventions, Events"
+  Domain: "ALL except DM"
+  Variable: "--STDY"
+  Plain_Text: "A populated --STDY must equal the study day derived from --STDTC and\
     \ the subject's RFSTDTC."
   Severity: "Error"
-  Rationale: "The subject grain, in the pilot's COREJ-SEND-0945 shape (dy() has no\
+  Rationale: "The subject grain, in the pilot's COREJ-SEND-0345 shape (dy() has no\
     \ day 0, SENDIG §4.4.4). A pooled record (USUBJID empty) finds no DM row and is\
     \ not judged here; its grain is COREJ-SEND-0716."
 Standards:
@@ -54,10 +54,20 @@ Standards:
   Standards:
   - Name: "SENDIG"
     Version: "3.0"
+    Scope:
+      Domains:
+        Include:
+        - "DS"
+        - "EX"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SEND-0715"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2778"
         Version: "1"
       Version: "1.0"
   - Name: "SENDIG"
@@ -68,11 +78,31 @@ Standards:
         Id: "COREJ-SEND-0715"
         Version: "1"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2778"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7038"
+        Version: "1"
+      Version: "1.0"
   - Name: "SENDIG"
     Version: "3.1.1"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SEND-0715"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2778"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7038"
         Version: "1"
       Version: "1.0"

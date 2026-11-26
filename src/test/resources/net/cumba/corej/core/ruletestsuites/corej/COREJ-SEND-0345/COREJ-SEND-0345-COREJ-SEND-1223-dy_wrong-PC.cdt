@@ -1,0 +1,25 @@
+#!RuleTest
+#test COREJ-SEND-0345 expect=violation domain=PC
+#note "PCDY 3 for PCDTC 2001-02-02 with RFSTDTC 2001-02-01 (day 2)"
+#library standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+dataset PC
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col PCSEQ   type=Num
+col PCDTC   type=Char
+col PCDY    type=Num
+---
+S1 | PC | S1-1 | 1 | 2001-02-02T08:00 | 3
+S1 | PC | S1-1 | 2 | 2001-02-01T07:45 | 1
+---
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+S1 | DM | S1-1 | 2001-02-01
+---

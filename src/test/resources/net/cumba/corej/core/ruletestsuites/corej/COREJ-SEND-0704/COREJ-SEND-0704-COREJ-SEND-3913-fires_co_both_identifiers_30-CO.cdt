@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SEND-0704 expect=violation domain=CO
+#note "SENDIG 3.0: CO: row 1 carries USUBJID and POOLID (silent before 2026-11-22: CO was out of scope); row 2 a pooled comment, row 3 a subject comment; pin derived from the Check and the fixture before any run (lane W5R-B4 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B4 U3)"
+#library-ref standard=sendig version=3-0
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset CO class="SPECIAL PURPOSE"
+col STUDYID type=Char
+col DOMAIN type=Char
+col RDOMAIN type=Char
+col USUBJID type=Char
+col POOLID type=Char
+col COSEQ type=Num
+col COVAL type=Char
+---
+S1 | CO | CL | S1-1 | P1 | 1 | Comment one
+S1 | CO | CL |  | P1 | 2 | Pool comment
+S1 | CO | CL | S1-2 |  | 3 | Subject comment
+---

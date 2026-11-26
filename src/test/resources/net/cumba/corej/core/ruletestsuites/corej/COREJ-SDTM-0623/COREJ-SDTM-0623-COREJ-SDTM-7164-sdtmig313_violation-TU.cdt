@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SDTM-0623 expect=violation domain=TU
+#note "Row 1: --ORRES empty, --STAT not NOT DONE, --DRVFL not Y -> fires; NOT DONE (2), derived (3) and a result (4) silent"
+# PIN (written before the run, lane W5YR-R6 2026-11-22): violation, 1 finding(s) at rows [1].
+#runLevel Info
+#library standard=sdtmig version=3-1-3
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset TU class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col TUSEQ type=Num
+col TUTESTCD type=Char
+col TUORRES type=Char
+col TUSTAT type=Char
+col TUDRVFL type=Char
+---
+S1 | TU | 001 | 1 | A |  |  | 
+S1 | TU | 001 | 2 | A |  | NOT DONE | 
+S1 | TU | 002 | 3 | A |  |  | Y
+S1 | TU | 002 | 4 | A | 5 |  | 
+---

@@ -4,40 +4,46 @@ Core:
   Id: "COREJ-SDTM-0511"
   Status: "Published"
   Version: "2"
-Description: "Raise a warning when EXTPT is populated and EXTPTNUM is empty or absent\
-  \ on the same EX record."
+Description: "Raise a warning when --TPT is populated and --TPTNUM is empty or absent\
+  \ on the same record."
 Severity: "Warning"
 Executability: "Fully Executable"
 Scope:
-  Domains:
+  Classes:
     Include:
-    - "EX"
+    - "INTERVENTIONS"
+    - "EVENTS"
+    - "FINDINGS"
+  Domains:
+    Exclude:
+    - "EC"
+    - "PR"
 Requirements:
   Variables:
     All:
-    - "EXTPT"
+    - "--TPT"
 Check:
   expression: >-
-    not empty(EXTPT) and empty(EXTPTNUM)
+    not empty(--TPT) and empty(--TPTNUM)
 Outcome:
-  Message: "EXTPT is populated but EXTPTNUM is empty; when time points are used, the\
-    \ time point number EXTPTNUM is expected beside the time point name EXTPT."
-  Message_Folded: "EXTPTNUM absent or not populated in any record of the dataset,\
-    \ and at least one record meets the rest of the condition: EXTPT is populated\
-    \ but EXTPTNUM is empty; when time points are used, the time point number EXTPTNUM\
-    \ is expected beside the time point name EXTPT."
+  Message: "--TPT is populated but --TPTNUM is empty; when time points are used, the\
+    \ time point number --TPTNUM is expected beside the time point name --TPT."
+  Message_Folded: "--TPTNUM absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: --TPT is populated\
+    \ but --TPTNUM is empty; when time points are used, the time point number --TPTNUM\
+    \ is expected beside the time point name --TPT."
 Source:
-  Class: "Interventions"
-  Domain: "EX"
-  Variable: "EXTPTNUM"
-  Plain_Text: "When time points are used, EXTPTNUM is expected beside EXTPT: a populated\
-    \ EXTPT should have a populated EXTPTNUM."
+  Class: "Interventions, Events, Findings"
+  Domain: "ALL"
+  Variable: "--TPTNUM"
+  Plain_Text: "When time points are used, --TPTNUM is expected beside --TPT: a populated\
+    \ --TPT should have a populated --TPTNUM."
   Severity: "Warning"
   Rationale: "The 3.2/3.3 statement of COREJ-SDTM-0510's pairing, at the is expected\
-    \ rung (Q101 (a)); the EX mirror of EC COREJ-SDTM-0574. Example 6 carries EXTPT\
-    \ without EXTPTNUM in both versions (3.3 pp. 113–114, 3.2 pp. 108–109) and the\
-    \ rule fires once on each; not relaxed. Roles as 0510. Walked: Example 5 (3.3\
-    \ p. 110, 3.2 p. 106) — no finding; Example 6 — fires, one folded finding."
+    \ rung (Q101 (a)). Example 6 carries --TPT without --TPTNUM in both versions (3.3\
+    \ pp. 113–114, 3.2 pp. 108–109) and the rule fires once on each; not relaxed.\
+    \ Roles as 0510. Walked: Example 5 (3.3 p. 110, 3.2 p. 106) — no finding; Example\
+    \ 6 — fires, one folded finding."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -49,6 +55,21 @@ Standards:
         Id: "COREJ-SDTM-0511"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0649"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0868"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7154"
+        Version: "1"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.1.3"
     References:
@@ -57,19 +78,96 @@ Standards:
         Id: "COREJ-SDTM-0511"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0649"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0868"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7154"
+        Version: "1"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.2"
+    Scope:
+      Classes:
+        Include:
+        - "INTERVENTIONS"
+        - "EVENTS"
+        - "FINDINGS"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0511"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0574"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0649"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0868"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1027"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7154"
+        Version: "1"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
+    Scope:
+      Classes:
+        Include:
+        - "INTERVENTIONS"
+        - "EVENTS"
+        - "FINDINGS"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0511"
         Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0574"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0649"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0868"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1027"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7154"
+        Version: "1"
       Version: "1.0"

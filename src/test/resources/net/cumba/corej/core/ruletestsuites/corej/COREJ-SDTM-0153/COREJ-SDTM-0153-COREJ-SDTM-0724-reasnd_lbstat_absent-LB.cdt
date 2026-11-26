@@ -1,0 +1,16 @@
+#!RuleTest
+#test COREJ-SDTM-0153 expect=violation domain=LB
+#note "LBREASND populated and no LBSTAT column at all: LBSTAT is not NOT DONE -> fires"
+# PIN (lane S03-LB, written before the run): an absent LBSTAT reads as a constant missing value, so != "NOT DONE" holds (never-null doctrine).
+#runLevel Info
+#expectViolationCount 1
+dataset LB
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col LBSEQ    type=Num
+col LBTESTCD type=Char
+col LBREASND type=Char
+---
+S1 | LB | S1-001 | 1 | HCG | INSUFFICIENT SAMPLE
+---

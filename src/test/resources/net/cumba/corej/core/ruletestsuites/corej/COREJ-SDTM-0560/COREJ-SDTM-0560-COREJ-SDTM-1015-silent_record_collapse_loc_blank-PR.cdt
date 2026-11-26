@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-SDTM-0560 expect=noViolation domain=PR
+#note "silent: both columns present, so the record-level co-population this pin tested is judged by the class value form, not here (Q80 presence only, Q-SDTM-DOM); formerly: PRLOC present but blank on every record while PRLAT is populated: the present-but-empty collapse; pin derived from the Check and the fixture before any run (lane Q-SDTM-DOM 2026-11-23, meta PLAN-corej-cdisc-grounded-ports B2 rule round 2026-11-CG Q80 sweep)"
+# PIN (lane S08-SU-PR, written before the run): empty(PRLOC) decided blank on every record -> ONE dataset-level finding.
+#expectViolationCount 0
+dataset PR
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col PRSEQ    type=Num
+col PRTRT    type=Char
+col PRLOC    type=Char
+col PRLAT    type=Char
+---
+XYZ | PR | ABC123-1001 | 1 | Biopsy |  | RIGHT
+XYZ | PR | ABC123-1001 | 2 | Biopsy |  | LEFT
+---

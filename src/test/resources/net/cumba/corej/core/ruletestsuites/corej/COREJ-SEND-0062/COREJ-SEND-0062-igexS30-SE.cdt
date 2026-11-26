@@ -1,0 +1,26 @@
+#!RuleTest
+#test COREJ-SEND-0062 expect=skipped domain=SE
+#note "IG-example stamp: scenarios/igex-bases/SE-SENDIG-3.0.body (sha256 9450aa2b6280) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/igex-bases/SE-SENDIG-3.0.overrides.tsv): the example prints no TE (Datasets: [TE], S3), as COREJ-SEND-0063 on the 3.1 base
+#expect-skip-reason "dataset TE not available"
+# SENDIG 3.0 §5.3.1.2 SE Example 1, p. 47 (6 rows, as printed; text layer). Exp column SEENDTC present; the TA table printed beside it is not carried.
+#   Labels: every standard variable carries its SENDIG Library label (metadata-store product, by script; SEND fix pass FIX-D 2026-10-23, review W4-A M1) — the IG prints none.
+#library-ref standard=sendig version=3-0
+#runLevel Info
+dataset SE
+col STUDYID type=Char label="Study Identifier"
+col DOMAIN  type=Char label="Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col SESEQ   type=Num label="Sequence Number"
+col ETCD    type=Char label="Element Code"
+col ELEMENT type=Char label="Description of Element"
+col SESTDTC type=Char label="Start Date/Time of Element"
+col SEENDTC type=Char label="End Date/Time of Element"
+---
+ABC1 | SE | ABC1-001 | 1 | SCRN | Screen | 2008-01-08 | 2008-01-14T07:00
+ABC1 | SE | ABC1-001 | 2 | GP 01 | Vehicle Control | 2008-01-14T07:00 | 2008-01-27T09:00
+ABC1 | SE | ABC1-021 | 1 | SCRN | Screen | 2008-01-08 | 2008-01-14T07:00
+ABC1 | SE | ABC1-021 | 2 | GP 02 | 100 mg/kg Drug A | 2008-01-14T07:00 | 2008-01-27T09:30
+ABC1 | SE | ABC1-041 | 1 | SCRN | Screen | 2008-01-08 | 2008-01-14T07:00
+ABC1 | SE | ABC1-041 | 2 | GP 03 | 500 mg/kg Drug A | 2008-01-14T07:00 | 2008-01-27T10:30
+---

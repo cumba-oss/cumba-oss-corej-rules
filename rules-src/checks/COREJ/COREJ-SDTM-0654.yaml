@@ -4,12 +4,13 @@ Core:
   Id: "COREJ-SDTM-0654"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when VS records with the same VISITNUM, of subjects with\
+Description: "Raise an error when records with the same VISITNUM, of subjects with\
   \ the same planned arm (DM.ARMCD), do not all carry the same VISITDY."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
+    - "EG"
     - "VS"
 Requirements:
   Variables:
@@ -31,15 +32,16 @@ Check:
   expression: >-
     is_inconsistent_across_dataset(VISITDY, keys=[VISITNUM, DM.ARMCD])
 Outcome:
-  Message: "VISITDY differs between VS records that share this VISITNUM within one\
-    \ planned arm (DM.ARMCD); VISITDY is the planned study day of the visit, so one\
-    \ visit of one arm has one planned study day."
+  Message: "VISITDY differs between records that share this VISITNUM within one planned\
+    \ arm (DM.ARMCD); VISITDY is the planned study day of the visit, so one visit\
+    \ of one arm has one planned study day."
 Source:
   Class: "Findings"
-  Domain: "VS"
+  Domain: "EG, VS"
   Variable: "VISITDY"
-  Plain_Text: "The VS records that share VISITNUM across the subjects of one planned\
-    \ arm (DM.ARMCD) must carry the same VISITDY — a subject's own records included."
+  Plain_Text: "The records of a dataset that share VISITNUM across the subjects of\
+    \ one planned arm (DM.ARMCD) must carry the same VISITDY — a subject's own records\
+    \ included."
   Severity: "Error"
   Rationale: "VISITDY is the planned day of the visit: a property of the visit, not\
     \ of the record. Two planned days for one visit of one arm mean the schedule was\
@@ -52,11 +54,11 @@ Source:
     \ key would pool every arm of a visit and report a conforming arm-specific schedule,\
     \ while a blank ARMCD cell forms no group (the function leaves a blank key out).\
     \ The absence of the column is reported by COREJ-SDTM-0115 (DM ARMCD is Exp in\
-    \ 3.3 and 3.4) and COREJ-SDTM-0023 (Req in 3.2). Not checked against VSDTC — the\
-    \ actual day is VSDY's (COREJ-SDTM-0642). An empty VISITDY is excluded (an unplanned\
+    \ 3.3 and 3.4) and COREJ-SDTM-0023 (Req in 3.2). Not checked against --DTC — the\
+    \ actual day is --DY's (COREJ-SDTM-0158). An empty VISITDY is excluded (an unplanned\
     \ visit has none, CDISC-CG0225), and a record without VISITNUM forms no group\
     \ (is_inconsistent_across_dataset leaves a blank key out). The study-wide form\
-    \ against TV is COREJ-SDTM-1541's. Roles: VISITDY the SUBJECT; VISITNUM a KEY;\
+    \ against TV is COREJ-SDTM-0817's. Roles: VISITDY the SUBJECT; VISITNUM a KEY;\
     \ DM.ARMCD a KEY, gated, verdict 2-1′ (absence reported by COREJ-SDTM-0115 / COREJ-SDTM-0023)."
 Standards:
 - Organization: "COREJ"
@@ -69,12 +71,22 @@ Standards:
         Id: "COREJ-SDTM-0654"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0873"
+        Version: "2"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.1.3"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0654"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0873"
         Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
@@ -85,6 +97,11 @@ Standards:
         Id: "COREJ-SDTM-0654"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0873"
+        Version: "2"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
     References:
@@ -93,11 +110,21 @@ Standards:
         Id: "COREJ-SDTM-0654"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0873"
+        Version: "2"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0654"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0873"
         Version: "2"
       Version: "1.0"

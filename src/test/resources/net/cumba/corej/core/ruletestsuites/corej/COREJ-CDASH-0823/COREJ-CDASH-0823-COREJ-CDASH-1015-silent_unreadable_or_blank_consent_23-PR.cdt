@@ -1,0 +1,25 @@
+#!RuleTest
+#test COREJ-CDASH-0823 expect=noViolation domain=PR
+#note "PACK L round R lane F 2026-11-06 (E9b-R1, Q511: the study start is DM RFICDAT): subject 001 has a consent date in a local-language month (15-ENE-2020, unreadable), subject 002 a blank one: neither places a date after consent (CDASHIG 2.3 leg); pin derived from the Check before the run"
+#runLevel Info
+#library standard=cdashig version=2-3
+#expectViolationCount 0
+dataset PR
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col PRPRIOR type=Char
+col PRSTDAT type=Char
+---
+S1 | 01 | 001 |  | UN-MAR-2020
+S1 | 01 | 002 |  | UN-MAR-2020
+---
+dataset DM
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col RFICDAT type=Char
+---
+S1 | 01 | 001 | 15-ENE-2020
+S1 | 01 | 002 | 
+---

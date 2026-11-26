@@ -4,9 +4,9 @@ Core:
   Id: "COREJ-SDTM-0073"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when AETOXGR is populated with a value containing the\
+Description: "Raise an error when --TOXGR is populated with a value containing the\
   \ word 'grade' (in any letter case), such as 'Grade 2' instead of '2'."
-Executability: "Fully Executable"
+Executability: "Partially Executable - Possible Underreporting"
 Scope:
   Domains:
     Include:
@@ -14,18 +14,18 @@ Scope:
 Requirements:
   Variables:
     All:
-    - "AETOXGR"
+    - "--TOXGR"
 Check:
   expression: >-
-    not empty(AETOXGR) and upper(AETOXGR) =~ /GRADE/
+    not empty(--TOXGR) and upper(--TOXGR) =~ /GRADE/
 Outcome:
-  Message: "AETOXGR holds a 'Grade n' phrase; a toxicity grade from a numeric scale\
+  Message: "--TOXGR holds a 'Grade n' phrase; a toxicity grade from a numeric scale\
     \ must be represented by the number alone (for example '2', not 'Grade 2')."
 Source:
-  Class: "Events"
-  Domain: "AE"
-  Variable: "AETOXGR"
-  Plain_Text: "Where AETOXGR holds a value from a numeric scale, it must contain the\
+  Class: "Events, Findings"
+  Domain: "AE, CE, VS"
+  Variable: "--TOXGR"
+  Plain_Text: "Where --TOXGR holds a value from a numeric scale, it must contain the\
     \ number alone, not a Grade n phrase."
   Severity: "Error"
   Rationale: "An explicit instruction with a worked counter-example — the most testable\
@@ -69,9 +69,25 @@ Standards:
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
+    Scope:
+      Domains:
+        Include:
+        - "AE"
+        - "CE"
+        - "VS"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0073"
         Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0248"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0634"
+        Version: "1"
       Version: "1.0"

@@ -1,0 +1,28 @@
+#!RuleTest
+#test COREJ-SDTM-0163 expect=noViolation domain=AE
+#note "EPOCH is the SE epoch containing AESTDTC on every record (rows 1-2); row 3 on the element boundary is not judged -> silent"
+# PIN (lane X01-AE, written before the run, from the Check and the IG).
+dataset AE
+col STUDYID type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AESTDTC type=Char
+col EPOCH type=Char
+---
+S1 | S1-001 | 1 | 2020-01-05 | SCREENING
+S1 | S1-001 | 2 | 2020-01-15 | TREATMENT
+S1 | S1-001 | 3 | 2020-01-10 | TREATMENT
+---
+
+dataset SE
+col STUDYID type=Char
+col USUBJID type=Char
+col SESEQ type=Num
+col ETCD type=Char
+col SESTDTC type=Char
+col SEENDTC type=Char
+col EPOCH type=Char
+---
+S1 | S1-001 | 1 | SCRN | 2020-01-01 | 2020-01-10 | SCREENING
+S1 | S1-001 | 2 | TRT | 2020-01-10 | 2020-02-10 | TREATMENT
+---

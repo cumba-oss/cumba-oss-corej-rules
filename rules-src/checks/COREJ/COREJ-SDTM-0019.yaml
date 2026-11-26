@@ -4,38 +4,79 @@ Core:
   Id: "COREJ-SDTM-0019"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when EGEVALID is populated and EGEVAL is empty or absent."
+Description: "Raise an error when --EVALID is populated and --EVAL is empty or absent."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
-    - "EG"
+    - "ALL"
 Requirements:
   Variables:
     All:
-    - "EGEVALID"
+    - "--EVALID"
 Check:
   expression: >-
-    not empty(EGEVALID) and empty(EGEVAL)
+    not empty(--EVALID) and empty(--EVAL)
 Outcome:
-  Message: "EGEVALID is populated but EGEVAL is empty; EGEVALID distinguishes evaluators\
-    \ within the role recorded in EGEVAL, so EGEVAL must be populated whenever EGEVALID\
-    \ is."
-  Message_Folded: "EGEVAL absent or not populated in any record of the dataset, and\
-    \ at least one record meets the rest of the condition: EGEVALID is populated but\
-    \ EGEVAL is empty; EGEVALID distinguishes evaluators within the role recorded\
-    \ in EGEVAL, so EGEVAL must be populated whenever EGEVALID is."
+  Message: "--EVALID is populated but --EVAL is empty; --EVALID distinguishes multiple\
+    \ evaluators with the same role recorded in --EVAL, so --EVAL must be populated\
+    \ whenever --EVALID is."
+  Message_Folded: "--EVAL absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: --EVALID is populated but\
+    \ --EVAL is empty; --EVALID distinguishes multiple evaluators with the same role\
+    \ recorded in --EVAL, so --EVAL must be populated whenever --EVALID is."
 Source:
   Class: "Findings"
-  Domain: "EG"
-  Variable: "EGEVAL, EGEVALID"
-  Plain_Text: "EGEVALID must not be populated where EGEVAL is empty."
+  Domain: "ALL"
+  Variable: "--EVAL, --EVALID"
+  Plain_Text: "--EVALID must not be populated where --EVAL is empty: the evaluator\
+    \ identifier distinguishes evaluators within the role recorded in --EVAL."
   Severity: "Error"
-  Rationale: "A Variable Qualifier with no parent value is a dangling reference —\
-    \ it distinguishes evaluators of a role that was never recorded."
+  Rationale: "The oncology domains state the dependency in so many words (must also\
+    \ be populated); every other dataset that carries --EVALID defines it as a Variable\
+    \ Qualifier of --EVAL that distinguishes evaluators with the same role recorded\
+    \ in --EVAL, so a populated --EVALID with no --EVAL qualifies a role that was\
+    \ never recorded — the COREJ-SDTM-0019 reading, extended to every dataset that\
+    \ carries the variable (no class scope: COEVALID is a Special-Purpose variable).\
+    \ Library census (metadata store, 2026-11-01): --EVALID is in CO, EG, MS, CV,\
+    \ MK, NV, OE, RE, UR, RS, TU, TR (3.4). At SDTMIG 3.2 and 3.3 QS and FT are not\
+    \ excluded. Excluded: QS and FT, which must not carry --EVAL/--EVALID at all (COREJ-SDTM-2186,\
+    \ SDTMIG 3.4; SDTM 2.0's Not in QS, FT) — reporting their records here would report\
+    \ one defect twice; that prohibition binds 3.4 alone, so the exclusion is this\
+    \ 3.4 rule's only. An RS clinical-classification record with RSEVALID populated\
+    \ and RSEVAL empty is reported both here and by COREJ-SDTM-2187 (which forbids\
+    \ either on such a record); both statements hold, so neither is excluded. Roles:\
+    \ --EVALID a TRIGGER read by a positive leaf, gated (R-4.11); --EVAL the SUBJECT,\
+    \ verdict 2-1, its leaf empty(--EVAL) a live fold trigger — read ungated with\
+    \ Message folded (R-4.11c)."
 Standards:
 - Organization: "COREJ"
   Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    Scope:
+      Domains:
+        Exclude:
+        - "EG"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2296"
+        Version: "2"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2296"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-6220"
+        Version: "1"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
     References:
@@ -44,11 +85,26 @@ Standards:
         Id: "COREJ-SDTM-0019"
         Version: "1"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2296"
+        Version: "2"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
+    Scope:
+      Domains:
+        Exclude:
+        - "QS"
+        - "FT"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0019"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2276"
         Version: "1"
       Version: "1.0"

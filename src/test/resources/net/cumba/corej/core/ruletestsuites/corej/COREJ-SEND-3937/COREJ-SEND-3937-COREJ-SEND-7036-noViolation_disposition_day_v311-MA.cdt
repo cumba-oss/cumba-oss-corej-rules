@@ -1,0 +1,36 @@
+#!RuleTest
+#test COREJ-SEND-3937 expect=noViolation domain=MA
+#note "SENDIG 3.1.1: MADY equals each subject's DSSTDY; an empty MADY is not judged; pin derived from the Check and the fixture before any run (lane W5S-B2 2026-11-21, meta PLAN-corej-cdisc-grounded-ports W5-SEND B2 U3)"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+dataset MA
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col MASEQ type=Num
+col MATESTCD type=Char
+col MATEST type=Char
+col MAORRES type=Char
+col MASTRESC type=Char
+col MASPEC type=Char
+col MADTC type=Char
+col MADY type=Num
+---
+S1 | MA | S1-01 | 1 | GROSPATH | Gross Pathological Examination | Discoloration | Discoloration | LIVER | 2020-04-10 | 92
+S1 | MA | S1-02 | 1 | GROSPATH | Gross Pathological Examination | Discoloration | Discoloration | LIVER | 2020-04-11 | 
+---
+
+dataset DS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col DSSEQ type=Num
+col DSTERM type=Char
+col DSDECOD type=Char
+col DSUSCHFL type=Char
+col DSSTDTC type=Char
+col DSSTDY type=Num
+---
+S1 | DS | S1-01 | 1 | Terminal sacrifice | TERMINAL SACRIFICE |  | 2020-04-10T09:00 | 92
+S1 | DS | S1-02 | 1 | Terminal sacrifice | TERMINAL SACRIFICE |  | 2020-04-11 | 93
+---

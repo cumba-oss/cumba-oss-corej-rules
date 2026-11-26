@@ -4,45 +4,45 @@ Core:
   Id: "COREJ-SEND-2200"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when MASTAT and MASTRESC are both empty on an MA record."
+Description: "Raise an error when --STAT and --STRESC are both empty on a record."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "MA"
+    - "MI"
 Requirements:
   Variables:
     All:
-    - "MASTRESC"
+    - "--STRESC"
 Check:
   expression: >-
-    empty(MASTAT) and empty(MASTRESC)
+    empty(--STAT) and empty(--STRESC)
 Outcome:
-  Message: "MASTAT is not NOT DONE but MASTRESC is empty; if the examination was completed\
+  Message: "--STAT is not NOT DONE but --STRESC is empty; if the examination was completed\
     \ and there were no findings, the value must be UNREMARKABLE (NORMAL at SENDIG\
     \ 3.0)."
-  Message_Folded: "MASTRESC not populated in any record of the dataset, and at least\
-    \ one record meets the rest of the condition: MASTAT is not NOT DONE but MASTRESC\
+  Message_Folded: "--STRESC not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: --STAT is not NOT DONE but --STRESC\
     \ is empty; if the examination was completed and there were no findings, the value\
     \ must be UNREMARKABLE (NORMAL at SENDIG 3.0)."
   Keep_Row_Findings:
-  - "MASTAT"
+  - "--STAT"
 Source:
   Class: "Findings"
-  Domain: "MA"
-  Variable: "MASTRESC"
-  Plain_Text: "Where MASTAT is empty (the examination was done and has a result),\
-    \ MASTRESC must be populated: with the observation, or with the no-finding value."
+  Domain: "MA, MI"
+  Variable: "--STRESC"
+  Plain_Text: "Where --STAT is empty (the examination was done and has a result),\
+    \ --STRESC must be populated: with the observation, or with the no-finding value."
   Severity: "Error"
-  Rationale: "The MI COREJ-SEND-2411 model: a completed examination either has an\
-    \ observation (MASTRESC holds it) or none (the no-finding value), and MASTAT marks\
-    \ the not-done or missing result, so an empty MASTRESC on a record without MASTAT\
-    \ breaks one of the two. Roles: MASTRESC the SUBJECT, gated (Exp in MA: an absent\
-    \ column is the Expected-presence entry's finding, COREJ-SEND-3306); MASTAT an\
-    \ EXEMPTION, read ungated and kept per row — where MASTAT is not submitted no\
-    \ record is marked not done, so every empty MASTRESC is its own finding (owner\
-    \ 2026-10-12 on CDISC-SEND-0085.1: --STAT an EXEMPTION, Type 1, ungated). IG Example\
-    \ 1 row 7 (NOT DONE) is silent by construction."
+  Rationale: "The model: a completed examination either has an observation (--STRESC\
+    \ holds it) or none (the no-finding value), and --STAT marks the not-done or missing\
+    \ result, so an empty --STRESC on a record without --STAT breaks one of the two.\
+    \ Roles: --STRESC the SUBJECT, gated (Exp in MA: an absent column is the Expected-presence\
+    \ entry's finding, COREJ-SEND-3306); --STAT an EXEMPTION, read ungated and kept\
+    \ per row — where --STAT is not submitted no record is marked not done, so every\
+    \ empty --STRESC is its own finding (owner 2026-10-12 on CDISC-SEND-0085.1: --STAT\
+    \ an EXEMPTION, Type 1, ungated). IG Example 1 row 7 (NOT DONE) is silent by construction."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -54,6 +54,11 @@ Standards:
         Id: "COREJ-SEND-2200"
         Version: "1"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2411"
+        Version: "1"
+      Version: "1.0"
   - Name: "SENDIG"
     Version: "3.1"
     References:
@@ -62,11 +67,21 @@ Standards:
         Id: "COREJ-SEND-2200"
         Version: "1"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2411"
+        Version: "1"
+      Version: "1.0"
   - Name: "SENDIG"
     Version: "3.1.1"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SEND-2200"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2411"
         Version: "1"
       Version: "1.0"

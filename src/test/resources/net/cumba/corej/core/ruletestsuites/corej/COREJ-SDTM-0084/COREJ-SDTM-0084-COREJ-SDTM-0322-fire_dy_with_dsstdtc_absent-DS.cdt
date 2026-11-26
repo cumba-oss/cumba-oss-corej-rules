@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SDTM-0084 expect=violation domain=DS
+#note "Q146 (owner 2026-10-22): the DSSTDTC column is ABSENT and RFSTDTC is complete. Row 1 has DSSTDY populated and fires (no DSSTDTC, so no complete date to derive it from); row 2 has DSSTDY empty and is silent. Per record: DSSTDTC is in Keep_Row_Findings."
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset DS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col DSSEQ type=Num
+col DSTERM type=Char
+col DSSTDY type=Num
+---
+ABC | DS | ABC-001-001 | 1 | COMPLETED | 33
+ABC | DS | ABC-001-001 | 2 | COMPLETED | 
+---
+
+dataset DM
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+ABC-001-001 | 1999-06-19
+---

@@ -5,14 +5,12 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise an error when two or more records of the same subject (USUBJID)\
-  \ in a BDS dataset carry the same ASEQ."
+  \ in a BDS or OCCDS dataset carry the same ASEQ."
 Executability: "Fully Executable"
 Scope:
   Data_Structures:
     Include:
     - "BASIC DATA STRUCTURE"
-    Exclude:
-    - "MEDICAL DEVICE BASIC DATA STRUCTURE"
 Requirements:
   Variables:
     All:
@@ -25,10 +23,11 @@ Outcome:
   Message: "Another record of this subject carries the same ASEQ; ASEQ must uniquely\
     \ index the records of a subject within the dataset."
 Source:
-  Class: "BASIC DATA STRUCTURE except MEDICAL DEVICE BASIC DATA STRUCTURE"
+  Class: "BASIC DATA STRUCTURE except MEDICAL DEVICE BASIC DATA STRUCTURE; OCCURRENCE\
+    \ DATA STRUCTURE"
   Variable_or_Item: "ASEQ, USUBJID"
-  Plain_Text: "Where a BDS dataset carries ASEQ, no two records of one subject may\
-    \ carry the same ASEQ."
+  Plain_Text: "Where a BDS or OCCDS dataset carries ASEQ, no two records of one subject\
+    \ may carry the same ASEQ."
   Severity: "Error"
   Rationale: "ASEQ is what SRCSEQ in a successor dataset points at (p. 31:34–36);\
     \ a duplicated value makes that pointer ambiguous. The guide fixes nothing else\
@@ -37,10 +36,48 @@ Standards:
 - Organization: "COREJ"
   Standards:
   - Name: "ADaMIG"
+    Version: "1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0501"
+        Version: "2"
+      Version: "1.0"
+  - Name: "ADaMIG"
+    Version: "1.2"
+    Scope:
+      Data_Structures:
+        Include:
+        - "BASIC DATA STRUCTURE"
+        - "OCCURRENCE DATA STRUCTURE"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0501"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1005"
+        Version: "1"
+      Version: "1.0"
+  - Name: "ADaMIG"
     Version: "1.3"
+    Scope:
+      Data_Structures:
+        Include:
+        - "BASIC DATA STRUCTURE"
+        - "OCCURRENCE DATA STRUCTURE"
+        Exclude:
+        - "MEDICAL DEVICE BASIC DATA STRUCTURE"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-ADAM-0142"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-1005"
         Version: "1"
       Version: "1.0"

@@ -1,0 +1,28 @@
+#!RuleTest
+#test COREJ-SDTM-0159 expect=violation domain=IE
+#note "A1 2026-11-05 (PACK L rule round R): S1-02 has an empty RFSTDTC (a screen failure, SV 3.4 p. 90:26-28 shape) yet IEDY 1; S1-01 complete (SDTMIG 3.4 leg); pin derived from the Check and the IG before the run"
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+S1 | DM | S1-01 | 2020-01-10
+S1 | DM | S1-02 | 
+---
+
+dataset IE class="FINDINGS"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col IESEQ type=Num
+col IETESTCD type=Char
+col IEDTC type=Char
+col IEDY type=Num
+---
+S1 | IE | S1-01 | 1 | TEST1 | 2020-01-10 | 1
+S1 | IE | S1-02 | 2 | TEST1 | 2020-01-05 | 1
+---

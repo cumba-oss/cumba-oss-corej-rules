@@ -1,0 +1,47 @@
+#!RuleTest
+#test COREJ-SDTM-0653 expect=skipped domain=CP
+#note "IG-example hand scenario: scenarios/igex-bases/CP-3.4-ex4.body (sha256 b17052988b60) — LANE-P1/scripts/b-bases.py; pin derived from the Check before the run"
+# override (scenarios/igex-bases/CP-3.4-ex4.overrides.tsv): SDTMIG 3.4 CP example: Requirements.Variables.All EPOCH, SE.EPOCH, SE.SESTDTC, SE.SEENDTC not in the example; Requirements.Datasets SE not in the example; the rule is withheld (computed by LANE-P1/scripts/b-bases.py). Firing and silent cases are hand-written.
+# SDTMIG 3.4 §6.3.5.3 CP Example 4 (cp.xpt p. 214), as printed: its own table, NOT stamped (lane P1B 2026-11-03, Q119 (a), A6-R10: each CP example is its own study table with its own column set).
+#   The four Exp columns CPMRKSTR, CPORRES, CPSTRESC, CPDTC are printed; no synthetic value. "|" in CPGATDEF (sub-gate separator) is carried as "¦" (the .cdt row syntax cannot hold "|"). CPREPNUM is printed by the example though the CP spec table has no such variable; carried as printed.
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+dataset CP class="FINDINGS" label="Cell Phenotype Findings"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CPSEQ type=Num
+col CPGRPID type=Char
+col CPTESTCD type=Char
+col CPTEST type=Char
+col CPCELSTA type=Char
+col CPCSMRKS type=Char
+col CPTSTCND type=Char
+col CPCNDAGT type=Char
+col CPMRKSTR type=Char
+col CPGATE type=Char
+col CPGATDEF type=Char
+col CPCAT type=Char
+col CPTSTPNL type=Char
+col CPORRES type=Char
+col CPORRESU type=Char
+col CPRESSCL type=Char
+col CPRESTYP type=Char
+col CPCOLSRT type=Char
+col CPSTRESC type=Char
+col CPSTRESN type=Num
+col CPSTRESU type=Char
+col CPSPEC type=Char
+col CPMETHOD type=Char
+col CPANMETH type=Char
+col CPDTC type=Char
+col CPREPNUM type=Num
+---
+ABC-123 | CP | ABCD-001-001 | 1 | 1 | TLCSTLC | TLym Cytx Sub/TLym Cytx | ACTIVATED | pCCR5+ | WITHOUT STIMULATING AGENT |  | CD3+CD8+pCCR5+/CD3+CD8+ | TLym Cytx | FSC SSC¦CD3+CD8+ | CELL FUNCTION | pCCR5 T-LYMPHOCYTES | 0.9 | % | QUANTITATIVE | NUMBER FRACTION |  | 0.9 | 0.9 | % | BLOOD | FLOW CYTOMETRY |  | 2021-03-20T09:52:00 | 1
+ABC-123 | CP | ABCD-001-001 | 2 | 1 | TLCSTLC | TLym Cytx Sub/TLym Cytx | ACTIVATED | pCCR5+ | WITHOUT STIMULATING AGENT |  | CD3+CD8+pCCR5+/CD3+CD8+ | TLym Cytx | FSC SSC¦CD3+CD8+ | CELL FUNCTION | pCCR5 T-LYMPHOCYTES | 0.6 | % | QUANTITATIVE | NUMBER FRACTION |  | 0.6 | 0.6 | % | BLOOD | FLOW CYTOMETRY |  | 2021-03-20T09:52:00 | 2
+ABC-123 | CP | ABCD-001-001 | 3 | 1 | TLCSTLC | TLym Cytx Sub/TLym Cytx | ACTIVATED | pCCR5+ | WITHOUT STIMULATING AGENT |  | CD3+CD8+pCCR5+/CD3+CD8+ | TLym Cytx | FSC SSC¦CD3+CD8+ | CELL FUNCTION | pCCR5 T-LYMPHOCYTES | 0.8 | % | QUANTITATIVE | NUMBER FRACTION | MEAN | 0.8 | 0.8 | % | BLOOD | CALCULATION |  | 2021-03-20T09:52:00 | 
+ABC-123 | CP | ABCD-001-002 | 1 | 2 | TLCSTLC | TLym Cytx Sub/TLym Cytx | ACTIVATED | pCCR5+ | WITH STIMULATING AGENT | MACROPHAGE INFLAMMATORY PROTEIN 1BETA | CD3+CD8+pCCR5+/CD3+CD8+ | TLym Cytx | FSC SSC¦CD3+CD8+ | CELL FUNCTION | pCCR5 T-LYMPHOCYTES | 2.9 | % | QUANTITATIVE | NUMBER FRACTION |  | 2.9 | 2.9 | % | BLOOD | FLOW CYTOMETRY |  | 2021-03-20T09:52:00 | 1
+ABC-123 | CP | ABCD-001-002 | 2 | 2 | TLCSTLC | TLym Cytx Sub/TLym Cytx | ACTIVATED | pCCR5+ | WITH STIMULATING AGENT | MACROPHAGE INFLAMMATORY PROTEIN 1BETA | CD3+CD8+pCCR5+/CD3+CD8+ | TLym Cytx | FSC SSC¦CD3+CD8+ | CELL FUNCTION | pCCR5 T-LYMPHOCYTES | 2.6 | % | QUANTITATIVE | NUMBER FRACTION |  | 2.6 | 2.6 | % | BLOOD | FLOW CYTOMETRY |  | 2021-03-20T09:52:00 | 2
+ABC-123 | CP | ABCD-001-002 | 3 | 2 | TLCSTLC | TLym Cytx Sub/TLym Cytx | ACTIVATED | pCCR5+ | WITH STIMULATING AGENT | MACROPHAGE INFLAMMATORY PROTEIN 1BETA | CD3+CD8+pCCR5+/CD3+CD8+ | TLym Cytx | FSC SSC¦CD3+CD8+ | CELL FUNCTION | pCCR5 T-LYMPHOCYTES | 2.8 | % | QUANTITATIVE | NUMBER FRACTION | MEAN | 2.8 | 2.8 | % | BLOOD | CALCULATION |  | 2021-03-20T09:52:00 | 
+ABC-123 | CP | ABCD-001-002 | 4 |  | STIMDX | Stimulation Index | ACTIVATED | pCCR5+ |  | MACROPHAGE INFLAMMATORY PROTEIN 1BETA |  |  |  | CELL FUNCTION | pCCR5 T-LYMPHOCYTES | 3.5 | RATIO | QUANTITATIVE | RATIO |  | 3.5 | 3.5 | RATIO | BLOOD | CALCULATION | STIMULATED/UNSTIMULATED | 2021-03-20T09:52:00 | 
+---

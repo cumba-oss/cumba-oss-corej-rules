@@ -1,0 +1,34 @@
+#!RuleTest
+#test COREJ-SDTM-0263 expect=violation domain=SU
+# S08 PIN (lane S08-SU-PR, written before the run): SU twin of CM COREJ-SDTM-0421-r22_fires-CM.cdt; the SU rule's Check, Requirements, Bindings, Match_Datasets and fold keys are the CM rule's with the SU prefix (compared on gen-0e2), so the pin below carries over, re-read for SU.
+# P22 PIN (lane P22, written before the run): 3.3/3.4: SUSTDTC inside the TREATMENT element, TAETORD says the screening one (row 2); row 3 partial date -> 1.
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset SU
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col SUSEQ   type=Num
+col SUTRT   type=Char
+col SUSTDTC type=Char
+col TAETORD type=Num
+---
+S1 | SU | S1-001 | 1 | A | 2020-01-05 | 1
+S1 | SU | S1-001 | 2 | B | 2020-02-01 | 1
+S1 | SU | S1-001 | 3 | C | 2020-02 | 1
+---
+
+dataset SE
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col SESEQ   type=Num
+col ETCD    type=Char
+col EPOCH   type=Char
+col TAETORD type=Num
+col SESTDTC type=Char
+col SEENDTC type=Char
+---
+S1 | SE | S1-001 | 1 | SCRN | SCREENING | 1 | 2020-01-01 | 2020-01-10
+S1 | SE | S1-001 | 2 | TRTA | TREATMENT | 2 | 2020-01-10 | 2020-03-01
+---

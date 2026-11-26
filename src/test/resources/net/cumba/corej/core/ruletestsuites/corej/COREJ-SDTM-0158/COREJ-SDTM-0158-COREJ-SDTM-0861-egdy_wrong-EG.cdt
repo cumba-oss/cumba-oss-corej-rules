@@ -1,0 +1,30 @@
+#!RuleTest
+#test COREJ-SDTM-0158 expect=violation domain=EG
+#note "RFSTDTC 2003-11-28: EGDY 14 on 2003-12-12 (row 4) should be 15; -2, 1, 10 are right; a partial EGDTC is not judged"
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=4
+dataset EG
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col EGSEQ    type=Num
+col EGTESTCD type=Char
+col EGDTC    type=Char
+col EGDY     type=Num
+---
+S1 | EG | S1-001 | 1 | INTP | 2003-11-26 | -2
+S1 | EG | S1-001 | 2 | INTP | 2003-11-28 | 1
+S1 | EG | S1-001 | 3 | INTP | 2003-12-07T09:02 | 10
+S1 | EG | S1-001 | 4 | INTP | 2003-12-12 | 14
+S1 | EG | S1-001 | 5 | INTP | 2003-11 | 3
+---
+dataset DM
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col RFSTDTC  type=Char
+col RFXSTDTC type=Char
+---
+S1 | DM | S1-001 | 2003-11-28 | 2003-11-28
+---

@@ -4,40 +4,40 @@ Core:
   Id: "COREJ-SDTM-2654"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when BSSTRESN is populated and BSSTRESC is empty, or\
-  \ BSSTRESC is numeric and differs from BSSTRESN."
+Description: "Raise an error when --STRESN is populated and --STRESC is empty, or\
+  \ --STRESC is numeric and differs from --STRESN."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
-    - "BS"
+    - "MB"
 Requirements:
   Variables:
     All:
-    - "BSSTRESN:N"
-    - "BSSTRESC"
+    - "--STRESN:N"
+    - "--STRESC"
 Check:
   expression: >-
-    not empty(BSSTRESN) and (empty(BSSTRESC) or is_numeric(BSSTRESC) and BSSTRESN != num(BSSTRESC))
+    not empty(--STRESN) and (empty(--STRESC) or is_numeric(--STRESC) and --STRESN != num(--STRESC))
 Outcome:
-  Message: "BSSTRESN is populated but BSSTRESC is empty or holds a different numeric\
-    \ value; BSSTRESN is copied in numeric format from BSSTRESC."
-  Message_Folded: "BSSTRESC not populated in any record of the dataset, and at least\
-    \ one record meets the rest of the condition: BSSTRESN is populated but BSSTRESC\
-    \ is empty or holds a different numeric value; BSSTRESN is copied in numeric format\
-    \ from BSSTRESC."
+  Message: "--STRESN is populated but --STRESC is empty or holds a different numeric\
+    \ value; --STRESN is copied in numeric format from --STRESC."
+  Message_Folded: "--STRESC not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: --STRESN is populated but --STRESC\
+    \ is empty or holds a different numeric value; --STRESN is copied in numeric format\
+    \ from --STRESC."
 Source:
   Class: "Findings"
-  Domain: "BS"
-  Variable: "BSSTRESN"
-  Plain_Text: "Where BSSTRESN is populated, BSSTRESC is populated, and where BSSTRESC\
+  Domain: "BS, GF, IS, MB, MI"
+  Variable: "--STRESN"
+  Plain_Text: "Where --STRESN is populated, --STRESC is populated, and where --STRESC\
     \ is numeric the two carry the same number."
   Severity: "Error"
-  Rationale: "The cell makes BSSTRESN a copy of BSSTRESC: a numeric value with no\
+  Rationale: "The cell makes --STRESN a copy of --STRESC: a numeric value with no\
     \ character original, or a copy that differs from its source, breaks the pair.\
-    \ The per-domain shape of EG COREJ-SDTM-0847, with the empty-source arm the census\
+    \ The per-domain shape of EG COREJ-SDTM-0615, with the empty-source arm the census\
     \ row names (EG 0845 states it as a result in EGSTRESN needs EGSTRESC). Roles:\
-    \ BSSTRESN the SUBJECT and BSSTRESC the OPERAND, both gated (an absent BSSTRESC\
+    \ --STRESN the SUBJECT and --STRESC the OPERAND, both gated (an absent --STRESC\
     \ column is the general Core-Exp reporter's, Q102 (b)); Message folded in the\
     \ gated form, because the lint's collapse census cannot decide the empty leaf\
     \ beside the numeric arm (MessageFoldedCoverageLintTest)."
@@ -45,10 +45,102 @@ Standards:
 - Organization: "COREJ"
   Standards:
   - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2709"
+        Version: "2"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2709"
+        Version: "2"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    Scope:
+      Domains:
+        Include:
+        - "IS"
+        - "MB"
+        - "MI"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2675"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2694"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2709"
+        Version: "2"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    Scope:
+      Domains:
+        Include:
+        - "IS"
+        - "MB"
+        - "MI"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2675"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2694"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2709"
+        Version: "2"
+      Version: "1.0"
+  - Name: "SDTMIG"
     Version: "3.4"
+    Scope:
+      Domains:
+        Include:
+        - "BS"
+        - "GF"
+        - "IS"
+        - "MB"
+        - "MI"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-2654"
         Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2663"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2675"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2694"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2709"
+        Version: "2"
       Version: "1.0"

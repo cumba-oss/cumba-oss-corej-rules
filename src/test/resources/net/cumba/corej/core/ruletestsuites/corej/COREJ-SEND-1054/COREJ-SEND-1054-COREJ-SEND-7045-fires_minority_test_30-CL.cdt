@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SEND-1054 expect=violation domain=CL
+#note "SENDIG 3.0: CL: CLTESTCD CLSIGN carries Clinical Signs twice and Clinical Sign once: the minority record (row 3) is reported; pin derived from the Check and the fixture before any run (lane W5R-B4 2026-11-22, meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B4 U3)"
+#library-ref standard=sendig version=3-0
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=3
+dataset CL class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CLSEQ type=Num
+col CLTESTCD type=Char
+col CLTEST type=Char
+col CLORRES type=Char
+col CLSTRESC type=Char
+---
+S1 | CL | S1-1 | 1 | CLSIGN | Clinical Signs | Alopecia | ALOPECIA
+S1 | CL | S1-1 | 2 | CLSIGN | Clinical Signs | Salivation | SALIVATION
+S1 | CL | S1-2 | 3 | CLSIGN | Clinical Sign | Alopecia | ALOPECIA
+---

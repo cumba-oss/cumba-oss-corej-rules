@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-SDTM-0496 expect=noViolation domain=PR
+#note "silent: both columns present, so the record-level co-population this pin tested is not carried (Q80 presence only, W4-Q80); formerly: Row 2: PRRFTDTC populated, PRTPTREF empty (SDTMIG 3.4 PRRFTDTC: date/time of the reference PRTPTREF names).; pin derived from the Check and the fixture before any run (lane W4-Q80 2026-11-23, meta PLAN-corej-cdisc-grounded-ports B2 in-round unit W4-Q80)"
+# S08 PIN (lane S08-SU-PR, written before the run): PR twin of VS COREJ-SDTM-0646-fire_rftdtc_without_ref-VS.cdt; the PR rule's Check, Requirements, Bindings, Match_Datasets and fold keys are the VS rule's with the PR prefix (compared on gen-0e2), so the pin below carries over, re-read for PR.
+#expectViolationCount 0
+dataset PR
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col PRSEQ type=Num
+col PRTRT    type=Char
+col PRRFTDTC type=Char
+col PRTPTREF type=Char
+---
+ABC | PR | ABC-001-001 | 1 | SYSBP | 1999-06-19T08:00 | PREVIOUS DOSE
+ABC | PR | ABC-001-001 | 2 | SYSBP | 1999-06-19T08:00 | 
+---

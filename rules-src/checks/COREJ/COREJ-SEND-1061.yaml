@@ -4,37 +4,40 @@ Core:
   Id: "COREJ-SEND-1061"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when BGORRES is populated and BGSTRESC is empty or absent."
+Description: "Raise an error when --ORRES is populated and --STRESC is empty or absent."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "BG"
+    - "LB"
+    - "MI"
+    - "OM"
 Requirements:
   Variables:
     All:
-    - "BGORRES"
+    - "--ORRES"
 Check:
   expression: >-
-    not empty(BGORRES) and empty(BGSTRESC)
+    not empty(--ORRES) and empty(--STRESC)
 Outcome:
-  Message: "BGORRES holds a result but BGSTRESC is empty; BGSTRESC contains the result\
-    \ value for all findings, copied or derived from BGORRES."
-  Message_Folded: "BGSTRESC absent or not populated in any record of the dataset,\
-    \ and at least one record meets the rest of the condition: BGORRES holds a result\
-    \ but BGSTRESC is empty; BGSTRESC contains the result value for all findings,\
-    \ copied or derived from BGORRES."
+  Message: "--ORRES holds a result but --STRESC is empty; --STRESC contains the result\
+    \ value for all findings, copied or derived from --ORRES."
+  Message_Folded: "--STRESC absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: --ORRES holds a result\
+    \ but --STRESC is empty; --STRESC contains the result value for all findings,\
+    \ copied or derived from --ORRES."
 Source:
   Class: "Findings"
-  Domain: "BG"
-  Variable: "BGSTRESC"
-  Plain_Text: "Where BGORRES is populated, BGSTRESC must be populated."
+  Domain: "BG, DP, FM, GV, IC, LB, MI, OM, PY"
+  Variable: "--STRESC"
+  Plain_Text: "Where --ORRES is populated, --STRESC must be populated."
   Severity: "Error"
-  Rationale: "\"for all findings, copied or derived from BGORRES\": an original result\
-    \ has a standard-format copy. BGSTRESC is the SUBJECT (2-1), read ungated with\
-    \ Message folded; BGORRES a gated TRIGGER. SDTM COREJ-SDTM-0659 (VS) is the same\
+  Rationale: "\"for all findings, copied or derived from --ORRES\": an original result\
+    \ has a standard-format copy. --STRESC is the SUBJECT (2-1), read ungated with\
+    \ Message folded; --ORRES a gated TRIGGER. SDTM COREJ-SDTM-0659 (VS) is the same\
     \ shape. 3.0 reads for all findings or derived from (a dropped copied); the obligation\
-    \ is the same. The LB / OM halves are catalogued with the LB and OM domains."
+    \ is the same."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -46,6 +49,21 @@ Standards:
         Id: "COREJ-SEND-1061"
         Version: "1"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2168"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2408"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2444"
+        Version: "1"
+      Version: "1.0"
   - Name: "SENDIG"
     Version: "3.1"
     References:
@@ -54,11 +72,107 @@ Standards:
         Id: "COREJ-SEND-1061"
         Version: "1"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2168"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2408"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2444"
+        Version: "1"
+      Version: "1.0"
   - Name: "SENDIG"
     Version: "3.1.1"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SEND-1061"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2168"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2408"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2444"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    Scope:
+      Domains:
+        Include:
+        - "FM"
+        - "IC"
+        - "PY"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4128"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4129"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4130"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    Scope:
+      Domains:
+        Include:
+        - "DP"
+        - "FM"
+        - "IC"
+        - "PY"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4128"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4129"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4130"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4131"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-GENETOX"
+    Version: "1.0"
+    Scope:
+      Domains:
+        Include:
+        - "GV"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4428"
         Version: "1"
       Version: "1.0"

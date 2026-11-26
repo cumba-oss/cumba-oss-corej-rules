@@ -4,35 +4,41 @@ Core:
   Id: "COREJ-SEND-0906"
   Status: "Published"
   Version: "1"
-Description: "Raise a warning when BWSTRESC holds a numeric value and BWSTRESN is\
-  \ empty or absent."
-Severity: "Warning"
+Description: "Raise an error when --STRESC holds a numeric value and --STRESN is empty\
+  \ or absent."
 Executability: "Fully Executable"
 Scope:
-  Domains:
+  Classes:
     Include:
-    - "BW"
+    - "FINDINGS"
+  Domains:
+    Exclude:
+    - "CL"
+    - "DD"
+    - "MA"
+    - "MI"
+    - "TF"
 Requirements:
   Variables:
     All:
-    - "BWSTRESC"
+    - "--STRESC"
 Check:
   expression: >-
-    not empty(BWSTRESC) and is_numeric(BWSTRESC) and empty(BWSTRESN)
+    not empty(--STRESC) and is_numeric(--STRESC) and empty(--STRESN)
 Outcome:
-  Message: "BWSTRESC holds a numeric result but BWSTRESN is empty; numeric results\
-    \ should also be submitted in numeric format in BWSTRESN."
-  Message_Folded: "BWSTRESN absent or not populated in any record of the dataset,\
-    \ and at least one record meets the rest of the condition: BWSTRESC holds a numeric\
-    \ result but BWSTRESN is empty; numeric results should also be submitted in numeric\
-    \ format in BWSTRESN."
+  Message: "--STRESC holds a numeric result but --STRESN is empty; numeric results\
+    \ should also be submitted in numeric format in --STRESN."
+  Message_Folded: "--STRESN absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: --STRESC holds a numeric\
+    \ result but --STRESN is empty; numeric results should also be submitted in numeric\
+    \ format in --STRESN."
 Source:
   Class: "Findings"
-  Domain: "BW"
-  Variable: "BWSTRESN"
-  Plain_Text: "Where BWSTRESC holds a numeric value, BWSTRESN should be populated."
-  Severity: "Warning"
-  Rationale: "BWSTRESN is the SUBJECT (2-1), read ungated with Message folded; BWSTRESC\
+  Domain: "ALL except CL, DD, MA, MI, TF"
+  Variable: "--STRESN"
+  Plain_Text: "Where --STRESC holds a numeric value, --STRESN should be populated."
+  Severity: "Error"
+  Rationale: "--STRESN is the SUBJECT (2-1), read ungated with Message folded; --STRESC\
     \ a gated TRIGGER. is_numeric is a strict decimal scan, so a character result\
     \ never triggers."
 Standards:
@@ -46,6 +52,61 @@ Standards:
         Id: "COREJ-SEND-0906"
         Version: "1"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1062"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1208"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1360"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1513"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1811"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2112"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2169"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2445"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2455"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2711"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3904"
+        Version: "1"
+      Version: "1.0"
   - Name: "SENDIG"
     Version: "3.1"
     References:
@@ -54,11 +115,169 @@ Standards:
         Id: "COREJ-SEND-0906"
         Version: "1"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1062"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1208"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1360"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1513"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1811"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2112"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2169"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2445"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2455"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2711"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3904"
+        Version: "1"
+      Version: "1.0"
   - Name: "SENDIG"
     Version: "3.1.1"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SEND-0906"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1062"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1208"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1360"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1513"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1811"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2112"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2169"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2445"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2455"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2711"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3904"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    Scope:
+      Domains:
+        Include:
+        - "FM"
+        - "PY"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4064"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4086"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    Scope:
+      Domains:
+        Include:
+        - "FM"
+        - "PY"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4064"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4086"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-GENETOX"
+    Version: "1.0"
+    Scope:
+      Domains:
+        Include:
+        - "GV"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4407"
         Version: "1"
       Version: "1.0"

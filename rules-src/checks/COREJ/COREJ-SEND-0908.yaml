@@ -4,47 +4,126 @@ Core:
   Id: "COREJ-SEND-0908"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when BWREASND is populated and BWSTAT is empty, absent\
+Description: "Raise an error when --REASND is populated and --STAT is empty, absent\
   \ or not 'NOT DONE'."
 Executability: "Fully Executable"
 Scope:
-  Domains:
+  Classes:
     Include:
-    - "BW"
+    - "INTERVENTIONS"
+    - "EVENTS"
+    - "FINDINGS"
+  Domains:
+    Exclude:
+    - "TF"
 Requirements:
   Variables:
     All:
-    - "BWREASND"
+    - "--REASND"
 Check:
   expression: >-
-    not empty(BWREASND) and (empty(BWSTAT) or BWSTAT != "NOT DONE")
+    not empty(--REASND) and (empty(--STAT) or --STAT != "NOT DONE")
 Outcome:
-  Message: "BWREASND is populated but BWSTAT is not 'NOT DONE'; BWREASND describes\
-    \ why BWSTAT is NOT DONE, so BWSTAT must be 'NOT DONE' wherever BWREASND is populated."
-  Message_Folded: "BWSTAT absent or not populated in any record of the dataset, and\
-    \ at least one record meets the rest of the condition: BWREASND is populated but\
-    \ BWSTAT is not 'NOT DONE'; BWREASND describes why BWSTAT is NOT DONE, so BWSTAT\
-    \ must be 'NOT DONE' wherever BWREASND is populated."
+  Message: "--REASND is populated but --STAT is not 'NOT DONE'; --REASND describes\
+    \ why --STAT is NOT DONE, so --STAT must be 'NOT DONE' wherever --REASND is populated."
+  Message_Folded: "--STAT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: --REASND is populated but\
+    \ --STAT is not 'NOT DONE'; --REASND describes why --STAT is NOT DONE, so --STAT\
+    \ must be 'NOT DONE' wherever --REASND is populated."
 Source:
-  Class: "Findings"
-  Domain: "BW"
-  Variable: "BWSTAT, BWREASND"
-  Plain_Text: "Where BWREASND is populated, BWSTAT must be \"NOT DONE\"."
+  Class: "Interventions, Events, Findings"
+  Domain: "ALL"
+  Variable: "--STAT, --REASND"
+  Plain_Text: "Where --REASND is populated, --STAT must be \"NOT DONE\"."
   Severity: "Error"
-  Rationale: "The cell defines BWREASND as the reason for a NOT DONE status, so a\
-    \ reason beside any other status is contradictory. BWSTAT is the SUBJECT; it is\
-    \ read ungated through an explicit empty() arm so that an absent BWSTAT column\
-    \ beside a populated BWREASND folds to one dataset finding (no guarded sister\
-    \ is needed). BWREASND is a gated TRIGGER."
+  Rationale: "The SDTM model each SENDIG version implements (SDTM v1.2 for SENDIG\
+    \ 3.0, v1.5 for SENDIG 3.1 and 3.1.1) defines --REASND in each general-observation-class\
+    \ table as the reason for a NOT DONE status, and every SENDIG, SENDIG-DART and\
+    \ SENDIG-GENETOX domain cell of --REASND says the same for its prefix, so a reason\
+    \ beside any other status is contradictory. The rule reaches every domain that\
+    \ carries --REASND at the versions its cell binds and, at SENDIG 3.0, 3.1 and\
+    \ 3.1.1, through the model rows, every sponsor-defined dataset of the Interventions,\
+    \ Events and Findings classes; at SENDIG 3.0 it leaves out CV and RE, at SENDIG\
+    \ 3.1 and 3.1.1 TF, which carry no --REASND there. The SENDIG-DART and SENDIG-GENETOX\
+    \ legs reach the domains their own cells name, and no sponsor-defined dataset.\
+    \ The converse (a NOT DONE record without a reason) is not this check. Roles:\
+    \ --STAT the SUBJECT, read ungated through an explicit empty() arm, so an absent\
+    \ --STAT beside a populated --REASND folds to one dataset finding; --REASND the\
+    \ TRIGGER, gated."
 Standards:
 - Organization: "COREJ"
   Standards:
   - Name: "SENDIG"
     Version: "3.0"
+    Scope:
+      Classes:
+        Include:
+        - "INTERVENTIONS"
+        - "EVENTS"
+        - "FINDINGS"
+      Domains:
+        Exclude:
+        - "CV"
+        - "RE"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SEND-0908"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0938"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1057"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1362"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1515"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1813"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2117"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2165"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2184"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2441"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2750"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7042"
         Version: "1"
       Version: "1.0"
   - Name: "SENDIG"
@@ -55,11 +134,209 @@ Standards:
         Id: "COREJ-SEND-0908"
         Version: "1"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0938"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1057"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1362"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1515"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1606"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1813"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1907"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2117"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2165"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2184"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2441"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7042"
+        Version: "1"
+      Version: "1.0"
   - Name: "SENDIG"
     Version: "3.1.1"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SEND-0908"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0938"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1057"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1362"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1515"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1606"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1813"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1907"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2117"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2165"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2184"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2441"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7042"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    Scope:
+      Domains:
+        Include:
+        - "FM"
+        - "FX"
+        - "IC"
+        - "PY"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4040"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4058"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4080"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4096"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    Scope:
+      Domains:
+        Include:
+        - "DP"
+        - "FM"
+        - "FX"
+        - "IC"
+        - "PY"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4040"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4058"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4080"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4096"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4110"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-GENETOX"
+    Version: "1.0"
+    Scope:
+      Domains:
+        Include:
+        - "GV"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4404"
         Version: "1"
       Version: "1.0"

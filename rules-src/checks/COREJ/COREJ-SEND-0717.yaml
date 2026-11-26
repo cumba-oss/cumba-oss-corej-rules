@@ -4,19 +4,19 @@ Core:
   Id: "COREJ-SEND-0717"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when EXENDY is populated, the date portions of EXENDTC\
-  \ and of the subject's RFSTDTC in DM are complete, and EXENDY differs from the study\
+Description: "Raise an error when --ENDY is populated, the date portions of --ENDTC\
+  \ and of the subject's RFSTDTC in DM are complete, and --ENDY differs from the study\
   \ day derived from them."
 Executability: "Fully Executable"
 Scope:
   Domains:
-    Include:
-    - "EX"
+    Exclude:
+    - "DM"
 Requirements:
   Variables:
     All:
-    - "EXENDY"
-    - "EXENDTC"
+    - "--ENDY"
+    - "--ENDTC"
     - "USUBJID"
     - "DM.RFSTDTC"
     All_Or_None:
@@ -30,20 +30,20 @@ Match_Datasets:
   - "USUBJID"
 Bindings:
 - name: "$value_dy_algorithm"
-  expression: "dy(EXENDTC, DM.RFSTDTC)"
+  expression: "dy(--ENDTC, DM.RFSTDTC)"
 Check:
   expression: >-
-    not empty(EXENDY) and is_complete_date_part(EXENDTC) and is_complete_date_part(DM.RFSTDTC) and
-    EXENDY != $value_dy_algorithm
+    not empty(--ENDY) and is_complete_date_part(--ENDTC) and is_complete_date_part(DM.RFSTDTC) and
+    --ENDY != $value_dy_algorithm
 Outcome:
-  Message: "EXENDY does not match the study day derived from EXENDTC and RFSTDTC in\
+  Message: "--ENDY does not match the study day derived from --ENDTC and RFSTDTC in\
     \ DM; the algorithm for calculations must be relative to the sponsor-defined RFSTDTC\
     \ variable in the Demographics (DM) domain."
 Source:
-  Class: "Interventions"
-  Domain: "EX"
-  Variable: "EXENDY"
-  Plain_Text: "A populated EXENDY must equal the study day derived from EXENDTC and\
+  Class: "Interventions, Findings"
+  Domain: "ALL except DM"
+  Variable: "--ENDY"
+  Plain_Text: "A populated --ENDY must equal the study day derived from --ENDTC and\
     \ the subject's RFSTDTC."
   Severity: "Error"
   Rationale: "As COREJ-SEND-0715, for the end."
@@ -58,6 +58,41 @@ Standards:
         Id: "COREJ-SEND-0717"
         Version: "1"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1066"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1225"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1539"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1825"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2124"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2149"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7087"
+        Version: "1"
+      Version: "1.0"
   - Name: "SENDIG"
     Version: "3.1"
     References:
@@ -66,11 +101,111 @@ Standards:
         Id: "COREJ-SEND-0717"
         Version: "1"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0946"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1066"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1225"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1539"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1617"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1825"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1918"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2124"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2149"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7039"
+        Version: "1"
+      Version: "1.0"
   - Name: "SENDIG"
     Version: "3.1.1"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SEND-0717"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0946"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1066"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1225"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1539"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1617"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1825"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1918"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2124"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2149"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7039"
         Version: "1"
       Version: "1.0"

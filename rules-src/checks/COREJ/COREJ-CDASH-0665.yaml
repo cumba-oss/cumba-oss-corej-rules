@@ -4,37 +4,38 @@ Core:
   Id: "COREJ-CDASH-0665"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when MLDOSE is populated and MLDOSU is empty or absent."
-Executability: "Fully Executable"
+Description: "Raise an error when --DOSE is populated and --DOSU is empty or absent."
+Executability: "Partially Executable - Possible Underreporting"
 Scope:
   Domains:
     Include:
+    - "AG"
     - "ML"
 Requirements:
   Variables:
     All:
-    - "MLDOSE"
+    - "--DOSE"
 Check:
   expression: >-
-    not empty(MLDOSE) and empty(MLDOSU)
+    not empty(--DOSE) and empty(--DOSU)
 Outcome:
-  Message: "MLDOSE is populated but MLDOSU is empty; when the quantity of a meal or\
-    \ food product is collected, its unit must be collected as well."
-  Message_Folded: "MLDOSU absent or not populated in any record of the dataset, and\
-    \ at least one record meets the rest of the condition: MLDOSE is populated but\
-    \ MLDOSU is empty; when the quantity of a meal or food product is collected, its\
-    \ unit must be collected as well."
+  Message: "--DOSE is populated but --DOSU is empty; when a dose quantity is collected,\
+    \ its unit must be collected as well."
+  Message_Folded: "--DOSU absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: --DOSE is populated but\
+    \ --DOSU is empty; when a dose quantity is collected, its unit must be collected\
+    \ as well."
 Source:
   Class: "Interventions"
-  Domain: "ML"
-  Variable: "MLDOSU"
-  Plain_Text: "Where MLDOSE is populated, MLDOSU is populated on the same record."
+  Domain: "AG, ML"
+  Variable: "--DOSU"
+  Plain_Text: "Where --DOSE is populated, --DOSU is populated on the same record."
   Severity: "Error"
   Rationale: "A numeric quantity without a unit cannot be read; the IG's own example\
     \ CRFs carry the unit beside the amount (a prepopulated percent unit, or fluid\
-    \ ounces and millilitres for infant feeding). Only the numeric quantity MLDOSE\
-    \ is judged: a text quantity in MLDSTXT may be one for which a unit does not apply\
-    \ (\"if applicable\"). A dataset that collects MLDOSE without any MLDOSU field\
+    \ ounces and millilitres for infant feeding). Only the numeric quantity --DOSE\
+    \ is judged: a text quantity in --DSTXT may be one for which a unit does not apply\
+    \ (\"if applicable\"). A dataset that collects --DOSE without any --DOSU field\
     \ is reported once."
 Standards:
 - Organization: "COREJ"
@@ -47,11 +48,21 @@ Standards:
         Id: "COREJ-CDASH-0665"
         Version: "1"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0854"
+        Version: "1"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.3"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-0665"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0854"
         Version: "1"
       Version: "1.0"

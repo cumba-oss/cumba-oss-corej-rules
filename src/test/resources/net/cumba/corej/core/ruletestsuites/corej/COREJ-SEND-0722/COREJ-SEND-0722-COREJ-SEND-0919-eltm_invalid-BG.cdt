@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SEND-0722 expect=violation domain=BG
+#note "PT15 and 15M are not durations; -PT15M and PT8H (the cell examples) are"
+#library-ref standard=sendig version=3-0
+#runLevel Info
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset BG
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col BGSEQ    type=Num
+col BGELTM   type=Char
+col BGTPTREF type=Char
+---
+ABC | BG | ABC-001-001 | 1 | PT15 | START OF WEEK ONE
+ABC | BG | ABC-001-001 | 2 | 15M | START OF WEEK ONE
+ABC | BG | ABC-001-001 | 3 | -PT15M | START OF WEEK ONE
+ABC | BG | ABC-001-001 | 4 | PT8H | START OF WEEK ONE
+---

@@ -4,52 +4,53 @@ Core:
   Id: "COREJ-SDTM-2305"
   Status: "Published"
   Version: "1"
-Description: "Raise a warning when ISNRIND is populated and ISORNRLO, ISORNRHI, ISSTNRLO,\
-  \ ISSTNRHI and ISSTNRC are all empty or absent."
+Description: "Raise a warning when --NRIND is populated and --ORNRLO, --ORNRHI, --STNRLO,\
+  \ --STNRHI and --STNRC are all empty or absent."
 Severity: "Warning"
 Executability: "Partially Executable - Possible Overreporting"
 Scope:
   Domains:
     Include:
+    - "CP"
     - "IS"
 Requirements:
   Variables:
     All:
-    - "ISNRIND"
+    - "--NRIND"
 Check:
   expression: >-
-    not empty(ISNRIND) and empty(ISORNRLO) and empty(ISORNRHI) and empty(ISSTNRLO) and
-    empty(ISSTNRHI) and empty(ISSTNRC)
+    not empty(--NRIND) and empty(--ORNRLO) and empty(--ORNRHI) and empty(--STNRLO) and
+    empty(--STNRHI) and empty(--STNRC)
 Outcome:
-  Message: "ISNRIND is populated but no reference range is populated in ISORNRLO,\
-    \ ISORNRHI, ISSTNRLO, ISSTNRHI or ISSTNRC; ISNRIND indicates where the value falls\
+  Message: "--NRIND is populated but no reference range is populated in --ORNRLO,\
+    \ --ORNRHI, --STNRLO, --STNRHI or --STNRC; --NRIND indicates where the value falls\
     \ with respect to the reference range those variables define."
-  Message_Folded: "ISORNRLO, ISORNRHI, ISSTNRLO, ISSTNRHI and ISSTNRC absent or not\
+  Message_Folded: "--ORNRLO, --ORNRHI, --STNRLO, --STNRHI and --STNRC absent or not\
     \ populated in any record of the dataset, and at least one record meets the rest\
-    \ of the condition: ISNRIND is populated but no reference range is populated in\
-    \ ISORNRLO, ISORNRHI, ISSTNRLO, ISSTNRHI or ISSTNRC; ISNRIND indicates where the\
+    \ of the condition: --NRIND is populated but no reference range is populated in\
+    \ --ORNRLO, --ORNRHI, --STNRLO, --STNRHI or --STNRC; --NRIND indicates where the\
     \ value falls with respect to the reference range those variables define."
 Source:
   Class: "Findings"
-  Domain: "IS"
-  Variable: "ISNRIND, ISORNRLO, ISORNRHI, ISSTNRLO, ISSTNRHI, ISSTNRC"
-  Plain_Text: "Where ISNRIND is populated, at least one of the reference ranges the\
-    \ ISNRIND cell names — ISORNRLO/ISORNRHI, ISSTNRLO/ISSTNRHI, or ISSTNRC — should\
+  Domain: "CP, IS"
+  Variable: "--NRIND, --ORNRLO, --ORNRHI, --STNRLO, --STNRHI, --STNRC"
+  Plain_Text: "Where --NRIND is populated, at least one of the reference ranges the\
+    \ --NRIND cell names — --ORNRLO/--ORNRHI, --STNRLO/--STNRHI, or --STNRC — should\
     \ be populated."
   Severity: "Warning"
-  Rationale: "The IS twin of COREJ-SDTM-0723 (LB): the ISNRIND cell is the LBNRIND\
-    \ cell word for word with the IS prefix (SDTMIG 3.4 p. 230:79–80 against p. 243:87–\
-    88), so a populated ISNRIND with none of the three range forms populated has nothing\
-    \ it is placed against. The five range columns are Permissible: where one is not\
-    \ a column, an absent character or numeric column reads as missing, so its conjunct\
-    \ is true and nothing skips on its absence. A warning, labelled Possible Overreporting:\
-    \ the SDTM model's --NRIND row also admits \"other objective criteria\", which\
-    \ leave no trace in the dataset. Roles: ISNRIND a TRIGGER read by a positive leaf,\
-    \ gated (R-4.11); the five range columns are alternative SUBJECTs, each read by\
-    \ an empty() leaf over a plain column, read ungated with Message folded (verdict\
-    \ 2-1, R-4.11c; the COREJ-SDTM-0723 shape). With all five absent, or blank on\
-    \ every record, the rule reports one dataset finding where some record carries\
-    \ ISNRIND; otherwise it reports per record."
+  Rationale: "The twin of COREJ-SDTM-0723 (LB): each --NRIND cell is the LBNRIND cell\
+    \ word for word with its own prefix, as IS's is (SDTMIG 3.4 p. 230:79–80 against\
+    \ p. 243:87–88), so a populated --NRIND with none of the three range forms populated\
+    \ has nothing it is placed against. The five range columns are Permissible: where\
+    \ one is not a column, an absent character or numeric column reads as missing,\
+    \ so its conjunct is true and nothing skips on its absence. A warning, labelled\
+    \ Possible Overreporting: the SDTM model's --NRIND row also admits \"other objective\
+    \ criteria\", which leave no trace in the dataset. Roles: --NRIND a TRIGGER read\
+    \ by a positive leaf, gated (R-4.11); the five range columns are alternative SUBJECTs,\
+    \ each read by an empty() leaf over a plain column, read ungated with Message\
+    \ folded (verdict 2-1, R-4.11c; the COREJ-SDTM-0723 shape). With all five absent,\
+    \ or blank on every record, the rule reports one dataset finding where some record\
+    \ carries --NRIND; otherwise it reports per record."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -59,5 +60,10 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-2305"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2306"
         Version: "1"
       Version: "1.0"

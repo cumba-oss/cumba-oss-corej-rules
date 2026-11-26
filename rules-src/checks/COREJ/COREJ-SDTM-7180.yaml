@@ -4,53 +4,61 @@ Core:
   Id: "COREJ-SDTM-7180"
   Status: "Published"
   Version: "1"
-Description: "Raise a warning when PCLLOQ is populated and PCSTRESU is empty or absent."
+Description: "Raise a warning when --LLOQ is populated and --STRESU is empty or absent."
 Severity: "Warning"
-Executability: "Fully Executable"
+Executability: "Partially Executable - Possible Overreporting"
 Scope:
-  Domains:
+  Classes:
     Include:
-    - "PC"
+    - "FINDINGS"
 Requirements:
   Variables:
     All:
-    - "PCLLOQ"
+    - "--LLOQ"
 Check:
   expression: >-
-    not empty(PCLLOQ) and empty(PCSTRESU)
+    not empty(--LLOQ) and empty(--STRESU)
 Outcome:
-  Message: "PCLLOQ is populated but PCSTRESU is empty; the units of the lower limit\
-    \ of quantitation should be those used in PCSTRESU."
-  Message_Folded: "PCSTRESU absent or not populated in any record of the dataset,\
-    \ and at least one record meets the rest of the condition: PCLLOQ is populated\
-    \ but PCSTRESU is empty; the units of the lower limit of quantitation should be\
-    \ those used in PCSTRESU."
+  Message: "--LLOQ is populated but --STRESU is empty; the units of the lower limit\
+    \ of quantitation will be those used for --STRESU."
+  Message_Folded: "--STRESU absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: --LLOQ is populated\
+    \ but --STRESU is empty; the units of the lower limit of quantitation will be\
+    \ those used for --STRESU."
 Source:
   Class: "Findings"
-  Domain: "PC"
-  Variable: "PCSTRESU"
-  Plain_Text: "Where PCLLOQ is populated, PCSTRESU should be populated, since it carries\
-    \ the units of PCLLOQ."
+  Domain: "ALL"
+  Variable: "--STRESU"
+  Plain_Text: "Where --LLOQ is populated, --STRESU is populated, since it carries\
+    \ the units of --LLOQ."
   Severity: "Warning"
-  Rationale: "The SDTM twin of COREJ-SEND-1215: PCLLOQ is a bare number, and the cell\
-    \ gives its units only as those of PCSTRESU, so a populated PCLLOQ beside an empty\
-    \ PCSTRESU has no stated units. The cell stands word for word at every version\
-    \ from SDTMIG 3.1.2 (the 3.1.3 base is the 3.1.2 page; the 3.1.3 leg the yield\
-    \ left owed is read on its own item in the 3.1.3 text layer). COREJ-SDTM-7179\
-    \ is the PCULOQ entry (one column each, R-4.29). The generic --LLOQ cell (3.4\
-    \ §6.3.5.1, p. 196:39) reads \"Units will be those used for --STRESU\"; PC's own\
-    \ cell is the more specific statement and carries the rung (Q20 (b)). The carrier's\
-    \ PCSTRESN / PCCAT narrowing is not taken (the cell speaks of any record carrying\
-    \ PCLLOQ); not a Q80 reading, as 7179. Named double report (Q121 (a), another\
-    \ reason): COREJ-SDTM-1195 on a numeric PCSTRESC with PCORRESU populated, or whose\
-    \ test carries a standard unit on another record. No double bind with COREJ-SDTM-1534\
-    \ (RV-W5YR-R7 MED-1, resolved by the in-round unit W4-1534, 2026-11-23): 1534\
-    \ reads only the column list since its Q80 presence re-shape (a Findings dataset\
-    \ that carries --STRESU also carries --STRESC), so a NOT DONE PC record carrying\
-    \ PCLLOQ and no result conforms with PCSTRESU filled (PC Example 1 row 11 is that\
-    \ record, its PCSTRESU empty: this entry's pinned reporter). This entry is not\
-    \ gated on a result. Roles: PCSTRESU the SUBJECT, read ungated with Message folded\
-    \ (2-1); PCLLOQ a TRIGGER read only by a positive leaf, gated (2-2)."
+  Rationale: "--LLOQ is a bare number, and every statement that defines it — the Findings-class\
+    \ row of the model at each version, the generic specimen-based cell of SDTMIG\
+    \ 3.4 and the GF, IS and MS cells — gives its units only as those of --STRESU,\
+    \ so a populated --LLOQ beside an empty --STRESU has no stated units. The model\
+    \ row is the ground at every version, so a Findings dataset whose own table lacks\
+    \ the column but carries it (the model defines --LLOQ for the whole class from\
+    \ SDTM 1.2 on) is held to the same definition without an inference; the IG cells\
+    \ repeat it where a domain table prints the column (SDTMIG 3.2 IS; 3.3 IS, MS;\
+    \ 3.4 generic, GF, IS, MS — no LB, MB or MI cell at any version). The SDTM counterpart\
+    \ of COREJ-SEND-1215; COREJ-SDTM-7179 is the --ULOQ entry — one column each, so\
+    \ that neither limit's absence silences the other (R-4.29). PC's own cell reads\
+    \ \"should be those used in\", the same WARNING rung (Q101 / Q106). Not a Q80\
+    \ reading (owner 2026-11-22: a qualifier definition grounds presence only): the\
+    \ definition's own sentence states where the limit's units are given (as 7179\
+    \ / 7180). Named double report (Q121 (a), another reason): a record whose --STRESC\
+    \ is numeric and whose --ORRESU is populated, or whose test carries a standard\
+    \ unit on another record, is also reported by COREJ-SDTM-1195 (the result's missing\
+    \ unit; LB, VS and EG by their own entries). Named double bind with the shipped\
+    \ COREJ-SDTM-0619 (Q121; --STRESC is populated where --STRESU is, every Findings\
+    \ dataset outside EG / LB / VS, ERROR; in EG / LB / VS its per-domain instances):\
+    \ a NOT DONE record carrying --LLOQ but no result has no conforming state — with\
+    \ --STRESU empty this entry reports it, with --STRESU filled 1534 reports the\
+    \ empty --STRESC. This entry is not gated on a result; 1534 is routed to its own\
+    \ in-round unit (W4-1534: re-grounded or re-shaped per Q80, presence only), which\
+    \ resolves the bind. Roles: --STRESU the SUBJECT, read ungated with Message folded\
+    \ (2-1, its empty leaf a live fold trigger); --LLOQ a TRIGGER read only by a positive\
+    \ leaf, gated (2-2)."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -62,12 +70,22 @@ Standards:
         Id: "COREJ-SDTM-7180"
         Version: "1"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7234"
+        Version: "1"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.1.3"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-7180"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7234"
         Version: "1"
       Version: "1.0"
   - Name: "SDTMIG"
@@ -78,6 +96,11 @@ Standards:
         Id: "COREJ-SDTM-7180"
         Version: "1"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7234"
+        Version: "1"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
     References:
@@ -86,11 +109,21 @@ Standards:
         Id: "COREJ-SDTM-7180"
         Version: "1"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7234"
+        Version: "1"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-7180"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7234"
         Version: "1"
       Version: "1.0"

@@ -4,44 +4,46 @@ Core:
   Id: "COREJ-CDASH-0002"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when AEYN is 'Y' and the same subject (STUDYID, SITEID,\
-  \ SUBJID) has no AE record with AETERM populated that reports an event."
+Description: "Raise an error when --YN is 'Y' and the same subject (STUDYID, SITEID,\
+  \ SUBJID) has no record of the dataset with --TERM populated that reports an event."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "AE"
+    - "CE"
+    - "MH"
 Requirements:
   Variables:
     All:
-    - "AEYN:C"
-    - "AETERM"
+    - "--YN:C"
+    - "--TERM"
     - "STUDYID"
     - "SITEID"
     - "SUBJID"
 Bindings:
 - name: "$ae_events"
-  expression: "record_count(filter=(not empty(AETERM) and (empty(AEOCCUR) or AEOCCUR\
+  expression: "record_count(filter=(not empty(--TERM) and (empty(--OCCUR) or --OCCUR\
     \ == \"Y\")), group=[STUDYID, SITEID, SUBJID])"
 Check:
   expression: >-
-    AEYN == "Y" and $ae_events == 0
+    --YN == "Y" and $ae_events == 0
 Outcome:
-  Message: "AEYN is 'Y' but no adverse event is recorded in AETERM for this subject;\
-    \ when the answer is Yes the details of each adverse event must be recorded."
+  Message: "--YN is 'Y' but no event is recorded in --TERM for this subject; when\
+    \ the answer is Yes the details of each event must be recorded."
 Source:
   Class: "Events"
-  Domain: "AE"
-  Variable: "AEYN"
-  Plain_Text: "Where AEYN is \"Y\" for a subject, the subject has at least one AE\
-    \ record with AETERM populated that reports an event."
+  Domain: "AE, CE, MH"
+  Variable: "--YN"
+  Plain_Text: "Where --YN is \"Y\" for a subject, the subject has at least one record\
+    \ of the dataset with --TERM populated that reports an event."
   Severity: "Error"
   Rationale: "The completion instruction ties a \"Yes\" to the event details: a \"\
-    Y\" with no event recorded leaves the reported events missing, the very gap AEYN\
-    \ is meant to expose. An adverse event is a record whose AETERM is populated and\
-    \ whose AEOCCUR is empty (a spontaneously reported event) or \"Y\" (a prespecified\
-    \ event that occurred); a prespecified term answered \"N\" or \"U\" in AEOCCUR\
-    \ is no event, so a subject whose prespecified list is all \"N\" may answer AEYN\
+    Y\" with no event recorded leaves the reported events missing, the very gap --YN\
+    \ is meant to expose. An adverse event is a record whose --TERM is populated and\
+    \ whose --OCCUR is empty (a spontaneously reported event) or \"Y\" (a prespecified\
+    \ event that occurred); a prespecified term answered \"N\" or \"U\" in --OCCUR\
+    \ is no event, so a subject whose prespecified list is all \"N\" may answer --YN\
     \ \"N\". Subjects are keyed by STUDYID, SITEID and SUBJID: CDASH collects no USUBJID,\
     \ and the SUBJID row defines it as \"A unique subject identifier within a site\
     \ and a study\"."
@@ -56,12 +58,32 @@ Standards:
         Id: "COREJ-CDASH-0002"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3002"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3051"
+        Version: "2"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.1"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-0002"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3002"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3051"
         Version: "2"
       Version: "1.0"
   - Name: "CDASHIG"
@@ -72,11 +94,31 @@ Standards:
         Id: "COREJ-CDASH-0002"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3002"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3051"
+        Version: "2"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.3"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-0002"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3002"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3051"
         Version: "2"
       Version: "1.0"

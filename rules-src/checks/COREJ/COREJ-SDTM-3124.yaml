@@ -4,7 +4,7 @@ Core:
   Id: "COREJ-SDTM-3124"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when MLSTDY is populated and is not an integer."
+Description: "Raise an error when --STDY is populated and is not an integer."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -13,22 +13,22 @@ Scope:
 Requirements:
   Variables:
     All:
-    - "MLSTDY"
+    - "--STDY"
 Check:
   expression: >-
-    not empty(MLSTDY) and not is_integer(MLSTDY)
+    not empty(--STDY) and not is_integer(--STDY)
 Outcome:
-  Message: "MLSTDY is not an integer; the study day is expressed in integer days."
+  Message: "--STDY is not an integer; the study day is expressed in integer days."
 Source:
-  Class: "Interventions"
-  Domain: "ML"
-  Variable: "MLSTDY"
-  Plain_Text: "A populated MLSTDY is a whole number of days."
+  Class: "Interventions, Events"
+  Domain: "BE, ML"
+  Variable: "--STDY"
+  Plain_Text: "A populated --STDY is a whole number of days."
   Severity: "Error"
   Rationale: "The half of the study-day constraint that needs no DM, the per-domain\
     \ shape of VS COREJ-SDTM-0644: a fractional study day is wrong whatever the reference.\
-    \ The algorithm half is the general COREJ-SDTM-1503, a different Check that also\
-    \ reaches ML. Roles: MLSTDY the SUBJECT, read by a positive leaf and gated (2-2)."
+    \ The algorithm half is the general COREJ-SDTM-0082, a different Check that also\
+    \ reaches ML. Roles: --STDY the SUBJECT, read by a positive leaf and gated (2-2)."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -42,9 +42,19 @@ Standards:
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
+    Scope:
+      Domains:
+        Include:
+        - "BE"
+        - "ML"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-3124"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3703"
         Version: "1"
       Version: "1.0"

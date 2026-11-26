@@ -1,0 +1,35 @@
+#!RuleTest
+#test COREJ-SEND-0346 expect=violation domain=PC
+#note "G-202: members RFSTDTC differ, PCDY 9 agrees with neither (2 or 3) - IG-true one finding; engine double-counts per member row (held)"
+#library standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+dataset PC
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col POOLID  type=Char
+col PCSEQ   type=Num
+col VISITDY type=Num
+col PCDTC   type=Char
+col PCDY    type=Num
+---
+S1 | PC |  | P1 | 1 |  | 2001-02-02T08:00 | 9
+---
+dataset POOLDEF
+col STUDYID type=Char
+col POOLID  type=Char
+col USUBJID type=Char
+---
+S1 | P1 | S1-1
+S1 | P1 | S1-2
+---
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+S1 | DM | S1-1 | 2001-02-01
+S1 | DM | S1-2 | 2001-01-31
+---

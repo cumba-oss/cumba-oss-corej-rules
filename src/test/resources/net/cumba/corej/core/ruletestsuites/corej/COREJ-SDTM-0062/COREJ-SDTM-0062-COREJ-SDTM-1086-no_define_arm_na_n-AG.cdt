@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-0062 expect=violation domain=AG
+#note "Define-free arm (2026-10-25 JA follow-up, EB-Q1b (b) precedent): no Define-XML -> not define_available() holds; NA (row 2) and N (row 4) are values other than Y -> 2; Y (row 1) and empty (row 3) silent"
+# PIN (lane JA, written before the run, from the Check and the IG: "only the value Y is allowed in --PRESP variables", SDTMIG 3.4 §4.3.3; Q21 (c) ERROR stands with nothing declared).
+#expectViolationCount 2
+#expectViolationAt row=2
+#expectViolationAt row=4
+dataset AG
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col AGSEQ   type=Num
+col AGTRT   type=Char
+col AGPRESP type=Char
+---
+S1 | AG | S1-001 | 1 | CONTRAST-A | Y
+S1 | AG | S1-001 | 2 | TRACER-B | NA
+S1 | AG | S1-001 | 3 | CONTRAST-A | 
+S1 | AG | S1-002 | 4 | TRACER-B | N
+---

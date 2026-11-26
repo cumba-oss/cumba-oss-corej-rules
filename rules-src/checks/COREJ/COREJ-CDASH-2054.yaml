@@ -4,28 +4,28 @@ Core:
   Id: "COREJ-CDASH-2054"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when NVSTAT is populated with a value other than NOT\
+Description: "Raise an error when --STAT is populated with a value other than NOT\
   \ DONE."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
-    - "NV"
+    - "FA"
 Requirements:
   Variables:
     All:
-    - "NVSTAT"
+    - "--STAT"
 Check:
   expression: >-
-    not empty(NVSTAT) and upper(NVSTAT) != "NOT DONE"
+    not empty(--STAT) and upper(--STAT) != "NOT DONE"
 Outcome:
-  Message: "NVSTAT holds a value other than NOT DONE; NVSTAT is used only when the\
+  Message: "--STAT holds a value other than NOT DONE; --STAT is used only when the\
     \ response value is collected as NOT DONE or left empty."
 Source:
-  Class: "Findings"
-  Domain: "NV"
-  Variable: "NVSTAT"
-  Plain_Text: "A populated NVSTAT holds \"NOT DONE\" (in any case)."
+  Class: "Findings, Findings About"
+  Domain: "CV, FA, NV, RE, UR"
+  Variable: "--STAT"
+  Plain_Text: "A populated --STAT holds \"NOT DONE\" (in any case)."
   Severity: "Error"
   Rationale: "The completion status records only that a test was not done: the response\
     \ is NOT DONE or nothing, so any other value (a \"completed\", a result) is misplaced.\
@@ -35,10 +35,52 @@ Standards:
 - Organization: "COREJ"
   Standards:
   - Name: "CDASHIG"
+    Version: "2.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4804"
+        Version: "2"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4804"
+        Version: "2"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    Scope:
+      Domains:
+        Include:
+        - "FA"
+        - "RE"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4803"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
     Version: "2.3"
+    Scope:
+      Domains:
+        Include:
+        - "CV"
+        - "FA"
+        - "NV"
+        - "RE"
+        - "UR"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-2054"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4802"
         Version: "1"
       Version: "1.0"

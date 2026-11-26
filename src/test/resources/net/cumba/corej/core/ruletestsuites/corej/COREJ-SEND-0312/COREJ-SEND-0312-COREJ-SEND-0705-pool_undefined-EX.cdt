@@ -1,0 +1,26 @@
+#!RuleTest
+#test COREJ-SEND-0312 expect=violation domain=EX
+#note "P2 is not in POOLDEF"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset EX
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col POOLID  type=Char
+col EXSEQ   type=Num
+---
+ABC | EX |  | P1 | 1
+ABC | EX |  | P2 | 2
+ABC | EX | A1 |  | 1
+---
+dataset POOLDEF
+col STUDYID type=Char
+col POOLID  type=Char
+col USUBJID type=Char
+---
+ABC | P1 | A1
+ABC | P1 | A2
+---

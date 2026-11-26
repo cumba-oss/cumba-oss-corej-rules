@@ -1,0 +1,25 @@
+#!RuleTest
+#test COREJ-SDTM-0159 expect=violation domain=MH
+#note "A1 2026-11-05 (PACK L rule round R): MH is excluded (COREJ-SDTM-0159 reports it per domain, TH-D5); the row would fire otherwise (SDTMIG 3.4 leg); pin derived from the Check and the IG before the run"
+#library-ref standard=sdtmig version=3-4
+dataset DM class="SPECIAL PURPOSE" label="Demographics"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+S1 | DM | S1-01 | 2020-01-10
+S1 | DM | S1-02 | 2020-01-10
+---
+
+dataset MH class="EVENTS"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col MHSEQ type=Num
+col MHTERM type=Char
+col MHDTC type=Char
+col MHDY type=Num
+---
+S1 | MH | S1-01 | 1 | EVENT | 2020-01 | 5
+---

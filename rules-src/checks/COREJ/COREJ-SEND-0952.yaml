@@ -4,31 +4,32 @@ Core:
   Id: "COREJ-SEND-0952"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when CLDTC, CLDY and VISITDY are all empty or absent\
-  \ on a CL record."
+Description: "Raise an error when --DTC, --DY and VISITDY are all empty or absent\
+  \ on a record."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "CL"
+    - "LB"
 Check:
   expression: >-
-    empty(CLDTC) and empty(CLDY) and empty(VISITDY)
+    empty(--DTC) and empty(--DY) and empty(VISITDY)
 Outcome:
-  Message: "This CL record has no CLDTC, no CLDY and no VISITDY; where CLDTC and CLDY\
+  Message: "This record has no --DTC, no --DY and no VISITDY; where --DTC and --DY\
     \ are not collected, VISITDY must be populated."
   Message_Folded: "VISITDY absent or not populated in any record of the dataset, and\
-    \ at least one record meets the rest of the condition: This CL record has no CLDTC,\
-    \ no CLDY and no VISITDY; where CLDTC and CLDY are not collected, VISITDY must\
+    \ at least one record meets the rest of the condition: This record has no --DTC,\
+    \ no --DY and no VISITDY; where --DTC and --DY are not collected, VISITDY must\
     \ be populated."
   Keep_Row_Findings:
-  - "CLDTC"
-  - "CLDY"
+  - "--DTC"
+  - "--DY"
 Source:
   Class: "Findings"
-  Domain: "CL"
+  Domain: "CL, LB"
   Variable: "VISITDY"
-  Plain_Text: "A CL record with neither CLDTC nor CLDY must carry VISITDY."
+  Plain_Text: "A record with neither --DTC nor --DY must carry VISITDY."
   Severity: "Error"
   Rationale: "3.0's form of 0951 (disposition AMEND: a different variable, so a separate\
     \ entry). VISITDY is Exp at 3.0."
@@ -41,5 +42,10 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SEND-0952"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2155"
         Version: "1"
       Version: "1.0"

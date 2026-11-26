@@ -4,37 +4,38 @@ Core:
   Id: "COREJ-SDTM-2678"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when MILAT is populated and MILOC is empty or absent."
+Description: "Raise an error when --LAT is populated and --LOC is empty or absent."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
+    - "MB"
     - "MI"
 Requirements:
   Variables:
     All:
-    - "MILAT"
+    - "--LAT"
 Check:
   expression: >-
-    not empty(MILAT) and empty(MILOC)
+    not empty(--LAT) and empty(--LOC)
 Outcome:
-  Message: "MILAT is populated but MILOC is empty; MILAT is a qualifier for the specimen\
-    \ collection location in MILOC, so the location must be given wherever MILAT is."
-  Message_Folded: "MILOC absent or not populated in any record of the dataset, and\
-    \ at least one record meets the rest of the condition: MILAT is populated but\
-    \ MILOC is empty; MILAT is a qualifier for the specimen collection location in\
-    \ MILOC, so the location must be given wherever MILAT is."
+  Message: "--LAT is populated but --LOC is empty; --LAT is a qualifier for the specimen\
+    \ collection location in --LOC, so the location must be given wherever --LAT is."
+  Message_Folded: "--LOC absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: --LAT is populated but\
+    \ --LOC is empty; --LAT is a qualifier for the specimen collection location in\
+    \ --LOC, so the location must be given wherever --LAT is."
 Source:
   Class: "Findings"
-  Domain: "MI"
-  Variable: "MILOC"
-  Plain_Text: "Where MILAT is populated, MILOC is populated."
+  Domain: "MB, MI"
+  Variable: "--LOC"
+  Plain_Text: "Where --LAT is populated, --LOC is populated."
   Severity: "Error"
   Rationale: "A laterality of nothing qualifies nothing. The pilot TU COREJ-SDTM-2506\
-    \ shape (the general --LAT entry COREJ-SDTM-3850, O-950, excludes MI: TH-D5);\
-    \ unlike TU's cell, the MILAT cell names only the location, so no specimen exemption.\
-    \ MIDIR is the general COREJ-SDTM-2197's. Roles: MILOC the SUBJECT, read ungated\
-    \ with Message folded (2-1); MILAT the TRIGGER, gated."
+    \ shape (the general --LAT entry COREJ-SDTM-2506, O-950, excludes MI: TH-D5);\
+    \ unlike TU's cell, the --LAT cell names only the location, so no specimen exemption.\
+    \ --DIR is the general COREJ-SDTM-2197's. Roles: --LOC the SUBJECT, read ungated\
+    \ with Message folded (2-1); --LAT the TRIGGER, gated."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -46,11 +47,21 @@ Standards:
         Id: "COREJ-SDTM-2678"
         Version: "1"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2712"
+        Version: "1"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-2678"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2712"
         Version: "1"
       Version: "1.0"

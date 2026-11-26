@@ -4,44 +4,45 @@ Core:
   Id: "COREJ-SDTM-0554"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when ECREASOC is populated and ECOCCUR is empty or absent\
-  \ on the same EC record."
+Description: "Raise an error when --REASOC is populated and --OCCUR is empty or absent\
+  \ on the same record."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "EC"
+    - "SV"
 Requirements:
   Variables:
     All:
-    - "ECREASOC"
+    - "--REASOC"
 Check:
   expression: >-
-    not empty(ECREASOC) and empty(ECOCCUR)
+    not empty(--REASOC) and empty(--OCCUR)
 Outcome:
-  Message: "ECREASOC is populated but ECOCCUR is empty; ECREASOC is the reason for\
-    \ the value in ECOCCUR, so ECOCCUR must be populated wherever ECREASOC is."
-  Message_Folded: "ECOCCUR absent or not populated in any record of the dataset, and\
-    \ at least one record meets the rest of the condition: ECREASOC is populated but\
-    \ ECOCCUR is empty; ECREASOC is the reason for the value in ECOCCUR, so ECOCCUR\
-    \ must be populated wherever ECREASOC is."
+  Message: "--REASOC is populated but --OCCUR is empty; --REASOC is the reason for\
+    \ the value in --OCCUR, so --OCCUR must be populated wherever --REASOC is."
+  Message_Folded: "--OCCUR absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: --REASOC is populated but\
+    \ --OCCUR is empty; --REASOC is the reason for the value in --OCCUR, so --OCCUR\
+    \ must be populated wherever --REASOC is."
 Source:
-  Class: "Interventions"
-  Domain: "EC"
-  Variable: "ECOCCUR, ECREASOC"
-  Plain_Text: "Where ECREASOC is populated, ECOCCUR must be populated: a reason is\
-    \ the reason for the value in ECOCCUR."
+  Class: "Interventions, Special-Purpose"
+  Domain: "EC, SV"
+  Variable: "--OCCUR, --REASOC"
+  Plain_Text: "Where --REASOC is populated, --OCCUR must be populated: a reason is\
+    \ the reason for the value in --OCCUR."
   Severity: "Error"
-  Rationale: "A reason for a value that does not exist. Only the presence of ECOCCUR\
-    \ is required, not ECOCCUR = \"N\": the cell's first sentence licenses a reason\
-    \ for any value. SDTMIG 3.2 and 3.3 get no item: their EC tables have no ECREASOC\
+  Rationale: "A reason for a value that does not exist. Only the presence of --OCCUR\
+    \ is required, not --OCCUR = \"N\": the cell's first sentence licenses a reason\
+    \ for any value. SDTMIG 3.2 and 3.3 get no item: their EC tables have no --REASOC\
     \ row, and their Examples 1 and 7 carry the reason as a SUPPEC qualifier (QNAM\
-    \ = \"ECREASOC\", 3.3 p. 106:44 and p. 116:19; 3.2 p. 101:4 and p. 110:31) — a\
-    \ supplemental qualifier this dataset rule cannot see. Roles: ECREASOC a TRIGGER\
-    \ read by a positive leaf, gated (R-4.11); ECOCCUR the SUBJECT, verdict 2-1, its\
-    \ leaf empty(ECOCCUR) a live fold trigger — read ungated with Message folded (R-4.11c).\
+    \ = \"--REASOC\", 3.3 p. 106:44 and p. 116:19; 3.2 p. 101:4 and p. 110:31) — a\
+    \ supplemental qualifier this dataset rule cannot see. Roles: --REASOC a TRIGGER\
+    \ read by a positive leaf, gated (R-4.11); --OCCUR the SUBJECT, verdict 2-1, its\
+    \ leaf empty(--OCCUR) a live fold trigger — read ungated with Message folded (R-4.11c).\
     \ Walked: 3.4 Example 1 row 3 (N, PATIENT MISTAKE) and Example 7 row 6 (N, PERSONAL\
-    \ REASON) — ECOCCUR populated; no finding."
+    \ REASON) — --OCCUR populated; no finding."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -51,5 +52,10 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0554"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2278"
         Version: "1"
       Version: "1.0"

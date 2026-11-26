@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-0153 expect=violation domain=PR
+# COV RS-Q127 2026-11-12 re-pin (owner ruling Q127 (a), the folded form; pinned from the Check before the run): --STAT is absent, so the populated --REASND records give ONE dataset-level finding (Message folded); Rule version 1 reported every such record (2)
+# SUPERSEDED by the RS-Q127 re-pin above (it pinned Rule version 1): S08 PIN (lane S08-SU-PR, written before the run): PR twin of CM COREJ-SDTM-0392-stat_absent-CM.cdt; Check and Requirements are CM 0392's with the PR prefix (gen-0e2); PR adds Keep_Row_Findings [PRSTAT], which on a rule without Message_Folded keeps the per-record evaluation CM 0392 already has, so the pin carries over.
+#note "the absent arm: PRREASND populated and no PRSTAT column at all (PRSTAT read by != stays per row)"
+# SUPERSEDED by the RS-Q127 re-pin above (it pinned Rule version 1): PIN (lane S07-PR-AG, written before the run): PRSTAT absent -> not NOT DONE on every record; rows 1 and 2 carry PRREASND -> 2; row 3 none -> no.
+#expectViolationCount 1
+dataset PR
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col PRSEQ    type=Num
+col PRTRT    type=Char
+col PRPRESP  type=Char
+col PRREASND type=Char
+---
+S1 | PR | S1-001 | 1 | A | Y | NOT ASKED
+S1 | PR | S1-001 | 2 | B | Y | PATIENT REFUSED
+S1 | PR | S1-001 | 3 | C | Y | 
+---

@@ -4,8 +4,8 @@ Core:
   Id: "COREJ-CDASH-0826"
   Status: "Published"
   Version: "2"
-Description: "Raise a warning when a CM record reports a medication taken (CMTRT populated,\
-  \ CMOCCUR empty or 'Y') and has neither CMENDAT populated nor CMONGO = 'Y' or 'Yes'."
+Description: "Raise a warning when a record reports an intervention given (--TRT populated,\
+  \ --OCCUR empty or 'Y') and has neither --ENDAT populated nor --ONGO = 'Y' or 'Yes'."
 Severity: "Warning"
 Executability: "Fully Executable"
 Scope:
@@ -15,37 +15,37 @@ Scope:
 Requirements:
   Variables:
     All:
-    - "CMTRT"
-    - "CMONGO:C"
-    - "CMENDAT"
+    - "--TRT"
+    - "--ONGO:C"
+    - "--ENDAT"
 Check:
   expression: >-
-    not empty(CMTRT) and (empty(CMOCCUR) or CMOCCUR == "Y") and empty(CMENDAT) and CMONGO !~
+    not empty(--TRT) and (empty(--OCCUR) or --OCCUR == "Y") and empty(--ENDAT) and --ONGO !~
     /(?i)^(Y|YES)$/
 Outcome:
-  Message: "This medication has neither an end date in CMENDAT nor CMONGO = 'Y' or\
-    \ 'Yes'; every recorded medication should have either an end date or be checked\
-    \ as ongoing."
-  Message_Folded: "CMENDAT not populated in any record of the dataset, and at least\
-    \ one record meets the rest of the condition: This medication has neither an end\
-    \ date in CMENDAT nor CMONGO = 'Y' or 'Yes'; every recorded medication should\
-    \ have either an end date or be checked as ongoing."
+  Message: "This record has neither an end date in --ENDAT nor --ONGO = 'Y' or 'Yes';\
+    \ every recorded intervention should have either an end date or be checked as\
+    \ ongoing."
+  Message_Folded: "--ENDAT not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: This record has neither an end date\
+    \ in --ENDAT nor --ONGO = 'Y' or 'Yes'; every recorded intervention should have\
+    \ either an end date or be checked as ongoing."
   Keep_Row_Findings:
-  - "CMOCCUR"
+  - "--OCCUR"
 Source:
   Class: "Interventions"
-  Domain: "CM"
-  Variable: "CMENDAT, CMONGO"
-  Plain_Text: "In a dataset that carries both CMENDAT and CMONGO, a CM record reporting\
-    \ a medication taken has CMENDAT populated or CMONGO = \"Y\" or \"Yes\"."
+  Domain: "AG, CM"
+  Variable: "--ENDAT, --ONGO"
+  Plain_Text: "In a dataset that carries both --ENDAT and --ONGO, a record reporting\
+    \ an intervention given has --ENDAT populated or --ONGO = \"Y\" or \"Yes\"."
   Severity: "Warning"
   Rationale: "A recorded medication either stopped (end date) or continues (ongoing);\
     \ with neither answered the record leaves its duration open. The two permissions\
     \ of the same rows bound the rule: a CRF may carry no Ongoing field where ongoing\
     \ medications are not permitted, and no End Date field where the end date follows\
     \ from other dates, so a dataset without either field is not judged. A prespecified\
-    \ medication answered \"N\" or \"U\" in CMOCCUR was not taken and is not judged.\
-    \ The other half of the sentence (\"but not both\") is COREJ-CDASH-0827. CDASHIG\
+    \ medication answered \"N\" or \"U\" in --OCCUR was not taken and is not judged.\
+    \ The other half of the sentence (\"but not both\") is COREJ-CDASH-0030. CDASHIG\
     \ 2.x Best Practice 5 (\"Check if ongoing\") lets the box's operational variable\
     \ hold \"Yes\": \"If the box is checked, the operational variable may contain\
     \ \"Yes\"\" (CDASHIG 2.3 p. 23:18–19; the same sentence at 2.2 p. 22:24–25 and\
@@ -72,17 +72,37 @@ Standards:
       Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.2"
+    Scope:
+      Domains:
+        Include:
+        - "AG"
+        - "CM"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-0826"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0858"
+        Version: "2"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.3"
+    Scope:
+      Domains:
+        Include:
+        - "AG"
+        - "CM"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-0826"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0858"
         Version: "2"
       Version: "1.0"

@@ -4,17 +4,20 @@ Core:
   Id: "COREJ-SEND-2188"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when the date portions of MADTC and of the subject's\
+Description: "Raise an error when the date portions of --DTC and of the subject's\
   \ DSSTDTC in DS are both complete and differ."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
+    - "DD"
     - "MA"
+    - "MI"
+    - "TF"
 Requirements:
   Variables:
     All:
-    - "MADTC"
+    - "--DTC"
     - "USUBJID"
     - "DS.DSSTDTC"
     All_Or_None:
@@ -28,23 +31,23 @@ Match_Datasets:
   - "USUBJID"
 Check:
   expression: >-
-    is_complete_date_part(MADTC) and is_complete_date_part(DS.DSSTDTC) and date(MADTC) !=
+    is_complete_date_part(--DTC) and is_complete_date_part(DS.DSSTDTC) and date(--DTC) !=
     date(DS.DSSTDTC)
 Outcome:
-  Message: "MADTC is not the date of the subject's disposition in DS; the date/time\
-    \ of the subject disposition is used to populate MADTC."
+  Message: "--DTC is not the date of the subject's disposition in DS; the date/time\
+    \ of the subject disposition is used to populate --DTC."
 Source:
   Class: "Findings"
-  Domain: "MA"
-  Variable: "MADTC"
-  Plain_Text: "Where the date portions of MADTC and of the subject's DS.DSSTDTC are\
+  Domain: "DD, MA, MI, TF"
+  Variable: "--DTC"
+  Plain_Text: "Where the date portions of --DTC and of the subject's DS.DSSTDTC are\
     \ both complete, they must be the same date."
   Severity: "Error"
-  Rationale: "Assumption 3 states it without condition; the MADTC cell says the same\
+  Rationale: "Assumption 3 states it without condition; the --DTC cell says the same\
     \ for a specimen observed post mortem. DS holds one record per subject (the DS\
     \ structure line, 3.1.1 p. 64:30), so the join is one-to-one. Dates are compared,\
-    \ not times (a date-only MADTC beside a timed DSSTDTC is not a contradiction).\
-    \ No 3.0 leg: 3.0 assumption 3 reads \"MADTC is used for the date/time of the\
+    \ not times (a date-only --DTC beside a timed DSSTDTC is not a contradiction).\
+    \ No 3.0 leg: 3.0 assumption 3 reads \"--DTC is used for the date/time of the\
     \ finding, typically the date/time of necropsy\" (§6.3.7.1 p. 100:14) — CARRY-ABSENT-AT-3.0\
     \ (Q70 (a))."
 Standards:
@@ -58,11 +61,41 @@ Standards:
         Id: "COREJ-SEND-2188"
         Version: "1"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2419"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3936"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7034"
+        Version: "1"
+      Version: "1.0"
   - Name: "SENDIG"
     Version: "3.1.1"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SEND-2188"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2419"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3936"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7034"
         Version: "1"
       Version: "1.0"

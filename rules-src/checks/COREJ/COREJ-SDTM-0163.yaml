@@ -4,19 +4,19 @@ Core:
   Id: "COREJ-SDTM-0163"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when EPOCH is populated and MHSTDTC has a complete date\
+Description: "Raise an error when EPOCH is populated and --STDTC has a complete date\
   \ portion strictly inside the date range (SESTDTC to SEENDTC) of one of the subject's\
-  \ Subject Elements (SE) records whose EPOCH differs from the MH record's EPOCH."
-Executability: "Fully Executable"
+  \ Subject Elements (SE) records whose EPOCH differs from the record's EPOCH."
+Executability: "Partially Executable - Possible Underreporting"
 Scope:
   Domains:
     Include:
-    - "MH"
+    - "DV"
 Requirements:
   Variables:
     All:
     - "EPOCH"
-    - "MHSTDTC"
+    - "--STDTC"
     - "USUBJID"
     - "SE.EPOCH"
     - "SE.SESTDTC"
@@ -32,20 +32,19 @@ Match_Datasets:
   - "USUBJID"
 Check:
   expression: >-
-    not empty(EPOCH) and is_complete_date_part(MHSTDTC) and not empty(SE.SESTDTC) and not
-    empty(SE.SEENDTC) and date(MHSTDTC) > date(SE.SESTDTC) and date(MHSTDTC) < date(SE.SEENDTC) and
+    not empty(EPOCH) and is_complete_date_part(--STDTC) and not empty(SE.SESTDTC) and not
+    empty(SE.SEENDTC) and date(--STDTC) > date(SE.SESTDTC) and date(--STDTC) < date(SE.SEENDTC) and
     not empty(SE.EPOCH) and EPOCH != SE.EPOCH
 Outcome:
   Message: "EPOCH differs from the EPOCH of the subject's element in SE whose dates\
-    \ contain MHSTDTC; EPOCH in MH is the epoch associated with the start date/time\
-    \ of the medical history event."
+    \ contain --STDTC; EPOCH is the epoch associated with the start date/time of the\
+    \ record."
 Source:
-  Class: "Events"
-  Domain: "MH"
-  Variable: "EPOCH, MHSTDTC, USUBJID, SE.EPOCH, SE.SESTDTC, SE.SEENDTC"
-  Plain_Text: "Where EPOCH is populated and MHSTDTC falls inside one of the subject's\
-    \ elements, EPOCH must be the epoch of that element — the epoch of the start of\
-    \ the medical history event."
+  Class: "Interventions, Events"
+  Domain: "AG, CE, CM, DS, DV, HO, MH, ML, PR, SU"
+  Variable: "EPOCH, --STDTC, USUBJID, SE.EPOCH, SE.SESTDTC, SE.SEENDTC"
+  Plain_Text: "Where EPOCH is populated and --STDTC falls inside one of the subject's\
+    \ elements, EPOCH must be the epoch of that element — the epoch of the start."
   Severity: "Error"
   Rationale: "The cell names the anchor — the event's start — which makes EPOCH a\
     \ function of a value the dataset carries; resolution is through SE, as the corpus\
@@ -59,23 +58,175 @@ Source:
     \ 3c; owner ruling Q128 (b)). Skips without SE (S3). An element whose EPOCH is\
     \ empty is not compared: SE's EPOCH is Perm and the sponsor decides what value,\
     \ if any, an unplanned element carries, so a populated EPOCH beside an empty one\
-    \ is no finding (D34 #5-2; the guard of COREJ-SDTM-3285)."
+    \ is no finding (D34 #5-2; the guard of COREJ-SDTM-0653)."
 Standards:
 - Organization: "COREJ"
   Standards:
   - Name: "SDTMIG"
-    Version: "3.3"
+    Version: "3.1.2"
     References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3102"
+        Version: "2"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3102"
+        Version: "2"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3102"
+        Version: "2"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    Scope:
+      Domains:
+        Include:
+        - "AE"
+        - "AG"
+        - "CE"
+        - "CM"
+        - "DS"
+        - "DV"
+        - "HO"
+        - "MH"
+        - "ML"
+        - "PR"
+        - "SU"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0092"
+        Version: "2"
+      Version: "1.0"
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0163"
         Version: "1"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0262"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0324"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0420"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0937"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1037"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1105"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3102"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3127"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3720"
+        Version: "1"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
+    Scope:
+      Domains:
+        Include:
+        - "AE"
+        - "AG"
+        - "CE"
+        - "CM"
+        - "DS"
+        - "DV"
+        - "HO"
+        - "MH"
+        - "ML"
+        - "PR"
+        - "SU"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
+        Id: "COREJ-SDTM-0092"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
         Id: "COREJ-SDTM-0163"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0262"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0324"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0420"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0937"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1037"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1105"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3102"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3127"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3720"
         Version: "1"
       Version: "1.0"

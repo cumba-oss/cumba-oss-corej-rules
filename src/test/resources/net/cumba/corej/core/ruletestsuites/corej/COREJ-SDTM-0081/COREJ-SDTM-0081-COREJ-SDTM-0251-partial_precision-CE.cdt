@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-0081 expect=violation domain=CE
+#note "start/end compared at the precision both share"
+# PIN (lane S05-EVENTS, written before the run): row 1 2005-10 vs 2005-10-12 (same month: not definitely after) silent; row 2 2005-10-12T10:00 vs 2005-10-12 (same day) silent; row 3 2005-11 vs 2005-10-12 definitely after -> 1 at row 3.
+#expectViolationCount 1
+#expectViolationAt row=3
+dataset CE
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CESEQ type=Num
+col CETERM type=Char
+col CESTDTC type=Char
+col CEENDTC type=Char
+---
+S1 | CE | S1-001 | 1 | NAUSEA | 2005-10 | 2005-10-12
+S1 | CE | S1-001 | 2 | VOMIT | 2005-10-12T10:00 | 2005-10-12
+S1 | CE | S1-001 | 3 | RASH | 2005-11 | 2005-10-12
+---

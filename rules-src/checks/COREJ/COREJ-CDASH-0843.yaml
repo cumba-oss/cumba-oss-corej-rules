@@ -4,35 +4,36 @@ Core:
   Id: "COREJ-CDASH-0843"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when CMPRIOR is populated with a value that is not a\
+Description: "Raise an error when --PRIOR is populated with a value that is not a\
   \ term of the NY codelist."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "CM"
+    - "MH"
 Requirements:
   Variables:
     All:
-    - "CMPRIOR"
+    - "--PRIOR"
 Bindings:
 - name: "$cmprior_terms"
   expression: "codelist_terms(codelists=[\"NY\"], level=\"term\", returntype=\"value\"\
     )"
 Check:
   expression: >-
-    not empty(CMPRIOR) and CMPRIOR not in $cmprior_terms
+    not empty(--PRIOR) and --PRIOR not in $cmprior_terms
 Outcome:
-  Message: "CMPRIOR is not a term of the CDISC No Yes Response codelist (NY); CMPRIOR\
+  Message: "--PRIOR is not a term of the CDISC No Yes Response codelist (NY); --PRIOR\
     \ uses the CDISC Controlled Terminology its metadata row names."
 Source:
-  Class: "Interventions"
-  Domain: "CM"
-  Variable: "CMPRIOR"
-  Plain_Text: "A populated CMPRIOR is a term of the CDISC Controlled Terminology codelist\
+  Class: "Interventions, Events"
+  Domain: "AG, CM, MH"
+  Variable: "--PRIOR"
+  Plain_Text: "A populated --PRIOR is a term of the CDISC Controlled Terminology codelist\
     \ bound to it (NY)."
   Severity: "Error"
-  Rationale: "The CMPRIOR row names the codelist NY; the codelist is published CT,\
+  Rationale: "The --PRIOR row names the codelist NY; the codelist is published CT,\
     \ versioned outside the IG, and the IG prints no term list for it, so a literal\
     \ value list would be a copy of a moving codelist. The check reads the terms from\
     \ the CT the run binds; where that CT lacks the codelist the rule is skipped,\
@@ -48,6 +49,11 @@ Standards:
         Id: "COREJ-CDASH-0843"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3044"
+        Version: "2"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.1"
     References:
@@ -56,19 +62,56 @@ Standards:
         Id: "COREJ-CDASH-0843"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3044"
+        Version: "2"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.2"
+    Scope:
+      Domains:
+        Include:
+        - "AG"
+        - "CM"
+        - "MH"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-0843"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0873"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3044"
+        Version: "2"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.3"
+    Scope:
+      Domains:
+        Include:
+        - "AG"
+        - "CM"
+        - "MH"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-0843"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0873"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3044"
         Version: "2"
       Version: "1.0"

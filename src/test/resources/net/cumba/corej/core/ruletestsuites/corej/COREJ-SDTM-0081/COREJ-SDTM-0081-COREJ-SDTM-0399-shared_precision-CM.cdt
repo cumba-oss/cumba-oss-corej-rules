@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-0081 expect=violation domain=CM
+#note "start after end compared at the precision both share: time precision, date-vs-datetime, month precision"
+# PIN (lane S07-CM-AG, written before the run): row 1 same day 10:00 > 08:00 -> fires; row 2 datetime vs date only, equal at the shared date -> no; row 3 2020-01 vs 2019-12-31, after at month -> fires -> 2.
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=3
+dataset CM
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col CMSEQ    type=Num
+col CMTRT    type=Char
+col CMSTDTC  type=Char
+col CMENDTC  type=Char
+---
+S1 | CM | S1-001 | 1 | A | 2020-01-05T10:00 | 2020-01-05T08:00
+S1 | CM | S1-001 | 2 | B | 2020-01-05T10:00 | 2020-01-05
+S1 | CM | S1-001 | 3 | C | 2020-01 | 2019-12-31
+---

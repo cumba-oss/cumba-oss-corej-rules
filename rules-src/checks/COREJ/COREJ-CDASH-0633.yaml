@@ -4,7 +4,7 @@ Core:
   Id: "COREJ-CDASH-0633"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when EXDOSU is populated with a value that is not a term\
+Description: "Raise an error when --DOSU is populated with a value that is not a term\
   \ of the UNIT codelist, where the codelist the run binds is non-extensible; or when\
   \ it holds a CDISC synonym or NCI preferred term of a term in place of its submission\
   \ value."
@@ -12,36 +12,38 @@ Executability: "Partially Executable - Possible Underreporting"
 Scope:
   Domains:
     Include:
+    - "CM"
     - "EX"
 Requirements:
   Variables:
     All:
-    - "EXDOSU"
+    - "--DOSU"
 Bindings:
 - name: "$exdosu_terms"
   expression: "codelist_terms(codelists=[\"UNIT\"], level=\"term\", returntype=\"\
     value\")"
 Check:
   expression: >-
-    (var_codelist_extensible("EXDOSU", "LIBRARY") == false or EXDOSU in
-    var_codelist_term_synonyms("EXDOSU", "LIBRARY") or EXDOSU in
-    var_codelist_term_pref_terms("EXDOSU", "LIBRARY")) and not empty(EXDOSU) and EXDOSU not in
+    (var_codelist_extensible("--DOSU", "LIBRARY") == false or --DOSU in
+    var_codelist_term_synonyms("--DOSU", "LIBRARY") or --DOSU in
+    var_codelist_term_pref_terms("--DOSU", "LIBRARY")) and not empty(--DOSU) and --DOSU not in
     $exdosu_terms
 Outcome:
-  Message: "EXDOSU is not a term of the CDISC Unit codelist (UNIT): a value outside\
+  Message: "--DOSU is not a term of the CDISC Unit codelist (UNIT): a value outside\
     \ a non-extensible codelist, or a CDISC synonym or NCI preferred term written\
-    \ in place of the submission value; the CDISC Controlled Terminology in the CDASHIG\
-    \ metadata tables must be used."
+    \ in place of the submission value; --DOSU uses the CDISC Controlled Terminology\
+    \ its metadata row names (a CDASH subset of UNIT may be offered on the CRF; a\
+    \ term of UNIT outside it conforms)."
 Source:
   Class: "Interventions"
-  Domain: "EX"
-  Variable: "EXDOSU"
-  Plain_Text: "A populated EXDOSU is a term of the CDISC Controlled Terminology codelist\
+  Domain: "AG, CM, EX, ML"
+  Variable: "--DOSU"
+  Plain_Text: "A populated --DOSU is a term of the CDISC Controlled Terminology codelist\
     \ bound to it (UNIT); on an extensible codelist, a value the codelist represents\
     \ as a CDISC synonym or an NCI preferred term of a term is recorded as that term's\
     \ submission value."
   Severity: "Error"
-  Rationale: "The EXDOSU row names the codelist UNIT; the conformance rule (the second\
+  Rationale: "The --DOSU row names the codelist UNIT; the conformance rule (the second\
     \ quote) makes the metadata-table terminology the one used to collect the data.\
     \ The codelists are versioned CT outside the IG. UNIT is extensible in the CT\
     \ editions the store holds, and the check reads the field's extensibility from\
@@ -51,7 +53,7 @@ Source:
     \ term of a term is not a lawful addition (the extensibility quote: a study adds\
     \ only values not already represented), so it is an error; a value the codelist\
     \ represents nowhere may be the study's own addition, study metadata no collected\
-    \ field carries (Q360), and is reported at INFO by COREJ-CDASH-6034. The check\
+    \ field carries (Q360), and is reported at INFO by COREJ-CDASH-6005. The check\
     \ reads the terms from the CT the run binds; where that CT lacks the codelist\
     \ the rule is skipped, never judged against an empty list."
 Standards:
@@ -65,6 +67,11 @@ Standards:
         Id: "COREJ-CDASH-0633"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0839"
+        Version: "2"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.1"
     References:
@@ -73,19 +80,68 @@ Standards:
         Id: "COREJ-CDASH-0633"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0839"
+        Version: "2"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.2"
+    Scope:
+      Domains:
+        Include:
+        - "AG"
+        - "CM"
+        - "EX"
+        - "ML"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-0633"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0684"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0839"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0869"
+        Version: "1"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.3"
+    Scope:
+      Domains:
+        Include:
+        - "AG"
+        - "CM"
+        - "EX"
+        - "ML"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-0633"
         Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0684"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0839"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0869"
+        Version: "1"
       Version: "1.0"

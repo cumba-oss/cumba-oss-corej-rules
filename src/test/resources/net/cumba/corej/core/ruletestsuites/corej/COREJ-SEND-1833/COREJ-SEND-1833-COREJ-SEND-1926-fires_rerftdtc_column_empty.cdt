@@ -1,0 +1,16 @@
+#!RuleTest
+#test COREJ-SEND-1833 expect=violation domain=RE
+#note "RE carries a RERFTDTC column that is empty on every record and no RETPTREF column: the presence form reads the column list, not the values -> one finding; pin derived from the Check and the fixture before any run (lane Q-SEND-B 2026-11-23, meta PLAN-corej-cdisc-grounded-ports rule round 2026-11-CG Q80 sweep)"
+#library-ref standard=sendig version=3-1-1
+#expectViolationCount 1
+dataset RE class="FINDINGS" label="RE"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col RESEQ type=Num
+col RETESTCD type=Char
+col RERFTDTC type=Char
+---
+S1 | RE | S1-01 | 1 | T1 | 
+S1 | RE | S1-01 | 2 | T1 | 
+---

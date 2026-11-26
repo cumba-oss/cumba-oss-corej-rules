@@ -4,7 +4,7 @@ Core:
   Id: "COREJ-CDASH-6015"
   Status: "Published"
   Version: "1"
-Description: "Raise an informational issue when CVMETHOD, bound to an extensible codelist\
+Description: "Raise an informational issue when --METHOD, bound to an extensible codelist\
   \ (METHOD), holds a value the codelist represents neither as a submission value,\
   \ a CDISC synonym nor an NCI preferred term."
 Severity: "Info"
@@ -12,38 +12,39 @@ Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
-    - "CV"
+    - "FA"
+    - "PE"
 Requirements:
   Variables:
     All:
-    - "CVMETHOD"
+    - "--METHOD"
 Bindings:
 - name: "$cvmethod_terms"
   expression: "codelist_terms(codelists=[\"METHOD\"], level=\"term\", returntype=\"\
     value\")"
 Check:
   expression: >-
-    var_codelist_extensible("CVMETHOD", "LIBRARY") == true and not empty(CVMETHOD) and CVMETHOD not
-    in $cvmethod_terms and CVMETHOD not in var_codelist_term_synonyms("CVMETHOD", "LIBRARY") and
-    CVMETHOD not in var_codelist_term_pref_terms("CVMETHOD", "LIBRARY")
+    var_codelist_extensible("--METHOD", "LIBRARY") == true and not empty(--METHOD) and --METHOD not
+    in $cvmethod_terms and --METHOD not in var_codelist_term_synonyms("--METHOD", "LIBRARY") and
+    --METHOD not in var_codelist_term_pref_terms("--METHOD", "LIBRARY")
 Outcome:
-  Message: "CVMETHOD holds a value not among the published terms of an extensible\
+  Message: "--METHOD holds a value not among the published terms of an extensible\
     \ codelist (METHOD); check it is an intended sponsor extension."
 Source:
-  Class: "Findings"
-  Domain: "CV"
-  Variable: "CVMETHOD"
-  Plain_Text: "A populated CVMETHOD bound to an extensible codelist (METHOD) is a\
+  Class: "Findings, Findings About"
+  Domain: "CV, FA, MB, MK, MS, NV, OE, PE, RE, TU, UR"
+  Variable: "--METHOD"
+  Plain_Text: "A populated --METHOD bound to an extensible codelist (METHOD) is a\
     \ term of it, or a value the study adds to it as needed (a value the codelist\
     \ represents nowhere)."
   Severity: "Info"
-  Rationale: "The INFO twin of COREJ-CDASH-2808 (CVMETHOD holds a term of the CDISC\
+  Rationale: "The INFO twin of COREJ-CDASH-1427 (--METHOD holds a term of the CDISC\
     \ METHOD codelist). METHOD is extensible: a study may add values not already represented\
     \ in the list (the extensibility quote), and those additions are study metadata\
     \ no collected field carries (Q360), so a value the codelist represents nowhere\
     \ is either a lawful extension or an error, which no record decides; it is reported\
     \ for review, not judged. A value represented as a synonym or an NCI preferred\
-    \ term is COREJ-CDASH-2808's finding, and a value outside a non-extensible codelist\
+    \ term is COREJ-CDASH-1427's finding, and a value outside a non-extensible codelist\
     \ too: this rule reads the field's extensibility from the CT the run binds (flag\
     \ first) and is silent there. The terms come from the CT the run binds; where\
     \ that CT lacks the codelist the rule is skipped."
@@ -51,10 +52,171 @@ Standards:
 - Organization: "COREJ"
   Standards:
   - Name: "CDASHIG"
+    Version: "2.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6051"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6114"
+        Version: "2"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.1"
+    Scope:
+      Domains:
+        Include:
+        - "FA"
+        - "MB"
+        - "MS"
+        - "PE"
+        - "TU"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6051"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6062"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6087"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6114"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6148"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.2"
+    Scope:
+      Domains:
+        Include:
+        - "FA"
+        - "MB"
+        - "MS"
+        - "OE"
+        - "PE"
+        - "RE"
+        - "TU"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6051"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6062"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6087"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6102"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6114"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6122"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6148"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
     Version: "2.3"
+    Scope:
+      Domains:
+        Include:
+        - "CV"
+        - "FA"
+        - "MB"
+        - "MK"
+        - "MS"
+        - "NV"
+        - "OE"
+        - "PE"
+        - "RE"
+        - "TU"
+        - "UR"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-6015"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6051"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6062"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6077"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6087"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6096"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6102"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6114"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6122"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6148"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6158"
         Version: "1"
       Version: "1.0"

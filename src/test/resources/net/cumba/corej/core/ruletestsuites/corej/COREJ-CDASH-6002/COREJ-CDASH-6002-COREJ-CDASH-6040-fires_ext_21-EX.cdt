@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-CDASH-6002 expect=violation domain=EX
+#note "Q-E9-1 lane Q 2026-11-06: CDASHIG 2.1 leg on the metadata store, bound CT cdashct and sdtmct 2025-03-28; field row binds LAT, extensible; pin derived from the Check, the field table and the CT before the run: 'BILATERAL' is a term; 'Bilateral' is a synonym or NCI preferred term, not a submission value; 'ZZ NOT A TERM' is represented nowhere; an empty value is not judged"
+#runLevel Info
+#library-ref standard=cdashig version=2-1 ct=cdashct-2025-03-28 ct=sdtmct-2025-03-28
+#expectViolationCount 1
+#expectViolationAt row=3
+dataset EX
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col EXLAT type=Char
+---
+S1 | 01 | 001 | BILATERAL
+S1 | 01 | 002 | Bilateral
+S1 | 01 | 003 | ZZ NOT A TERM
+S1 | 01 | 004 |
+---

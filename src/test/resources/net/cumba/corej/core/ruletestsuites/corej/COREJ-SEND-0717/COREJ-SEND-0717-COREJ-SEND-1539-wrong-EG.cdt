@@ -1,0 +1,25 @@
+#!RuleTest
+#test COREJ-SEND-0717 expect=violation domain=EG
+#note "ENDY 3 for ENDTC 2009-04-16 with RFSTDTC 2009-04-15 (day 2)"
+#library standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+dataset EG
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col EGSEQ   type=Num
+col EGENDTC type=Char
+col EGENDY  type=Num
+---
+S1 | EG | S1-1 | 1 | 2009-04-16T06:00 | 3
+S1 | EG | S1-1 | 2 | 2009-04-15T06:00 | 1
+---
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+S1 | DM | S1-1 | 2009-04-15
+---

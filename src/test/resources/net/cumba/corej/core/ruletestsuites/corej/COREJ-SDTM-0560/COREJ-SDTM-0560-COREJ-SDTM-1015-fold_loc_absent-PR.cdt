@@ -1,0 +1,16 @@
+#!RuleTest
+#test COREJ-SDTM-0560 expect=violation domain=PR
+#note "PRLAT carried and populated with no PRLOC column: the absent-column fold"
+# PIN (lane S08-SU-PR, written before the run): PRLOC absent, PRLAT populated on two rows -> ONE dataset-level finding.
+#expectViolationCount 1
+dataset PR
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col PRSEQ    type=Num
+col PRTRT    type=Char
+col PRLAT    type=Char
+---
+XYZ | PR | ABC123-1001 | 1 | Biopsy | RIGHT
+XYZ | PR | ABC123-1001 | 2 | Biopsy | LEFT
+---

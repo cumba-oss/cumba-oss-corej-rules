@@ -4,58 +4,56 @@ Core:
   Id: "COREJ-SDTM-0631"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when the VS dataset contains VSLAT and contains neither\
-  \ VSLOC nor VSSPEC."
+Description: "Raise an error when the dataset contains --LAT and contains neither\
+  \ --LOC nor --SPEC."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
+    - "MO"
     - "VS"
 Check:
   expression: >-
-    var_exists("VSLAT") and not var_exists("VSLOC") and not var_exists("VSSPEC")
+    var_exists("--LAT") and not var_exists("--LOC") and not var_exists("--SPEC")
 Outcome:
-  Message: "The dataset carries VSLAT but not VSLOC or VSSPEC; VSLAT is a qualifier\
+  Message: "The dataset carries --LAT but not --LOC or --SPEC; --LAT is a qualifier\
     \ further detailing the laterality of the anatomical location or specimen, so\
-    \ a dataset that carries VSLAT must also carry VSLOC or VSSPEC."
+    \ a dataset that carries --LAT must also carry --LOC or --SPEC."
 Source:
   Class: "Findings"
-  Domain: "VS"
-  Variable: "VSLAT, VSLOC, VSSPEC"
-  Plain_Text: "A VS dataset that carries VSLAT also carries VSLOC or VSSPEC, the anatomical\
+  Domain: "CV, MK, MO, NV, PE, VS"
+  Variable: "--LAT, --LOC, --SPEC"
+  Plain_Text: "A dataset that carries --LAT also carries --LOC or --SPEC, the anatomical\
     \ location (or specimen) the laterality qualifies."
   Severity: "Error"
   Rationale: "The presence reading (Q80, the owner's 2026-11-22 ruling #5: a variable\
     \ defined through another presupposes that variable's presence, not its value\
-    \ on each record): VSLAT is a Qualifier for anatomical location or specimen further\
-    \ detailing laterality: a VS dataset that carries VSLAT and no VSLOC nor VSSPEC\
-    \ column carries a laterality with nothing to qualify — one finding per dataset,\
-    \ whether VSLAT is populated or not. The specimen arm stays (Q129, owner 2026-10-21,\
-    \ extending Q123: a column the IG permits is allowed, so the VSSPEC leaf is kept;\
-    \ VSSPEC is a qualifier the IG permits beside VSLAT — the cell's or specimen,\
-    \ the SDTM 2.0 Findings role Variable Qualifier --LOC; --SPEC — though no SDTMIG\
-    \ VS table prints it): a VS dataset that carries VSSPEC in place of VSLOC is not\
-    \ reported. As a var_exists leaf it is outside DeadAbsentTrueLeafLintTest's population\
-    \ (ungated empty() / != leaves only), so its row in registers/derivation/dead-absent-true-leaves.tsv\
+    \ on each record): --LAT is a Qualifier for anatomical location or specimen further\
+    \ detailing laterality: a dataset that carries --LAT and no --LOC nor --SPEC column\
+    \ carries a laterality with nothing to qualify — one finding per dataset, whether\
+    \ --LAT is populated or not. The specimen arm stays (Q129, owner 2026-10-21, extending\
+    \ Q123: a column the IG permits is allowed, so the --SPEC leaf is kept; --SPEC\
+    \ is a qualifier the IG permits beside --LAT — the cell's or specimen, the SDTM\
+    \ 2.0 Findings role Variable Qualifier --LOC; --SPEC — though no SDTMIG VS table\
+    \ prints it): a dataset that carries --SPEC in place of --LOC is not reported.\
+    \ As a var_exists leaf it is outside DeadAbsentTrueLeafLintTest's population (ungated\
+    \ empty() / != leaves only), so its row in registers/derivation/dead-absent-true-leaves.tsv\
     \ leaves with the re-shape: the leaf is kept by Q129 (0631 / 0810 by name) and\
     \ the 2026-11-03 precedent (PLAN-corej-sdtm-gap-increment: the CV / MK / NV /\
     \ MO copies), recorded as not finally ruled (Q123 (a)); with the register row\
     \ gone this entry is its record (review RV-QSDTM MED-3; confirmation look CL-QSDTM\
     \ NIT, fold FD-QSDTM). The record-level co-population is its own rule (Q-SDTM-DOM,\
-    \ 2026-11-23: re-shaped from not empty(VSLAT) and empty(VSLOC) and empty(VSSPEC);\
+    \ 2026-11-23: re-shaped from not empty(--LAT) and empty(--LOC) and empty(--SPEC);\
     \ the owner's amended Q80 method): Q80 grounds the presence only; the value check\
-    \ — a populated VSLAT with an empty VSLOC and VSSPEC on its record — is the class\
-    \ form COREJ-SDTM-3850 / 3890 / 3891 (the SDTMIG 3.4 / 3.3 / 3.2 legs), which\
+    \ — a populated --LAT with an empty --LOC and --SPEC on its record — is the class\
+    \ form COREJ-SDTM-2506 / 3890 / 3891 (the SDTMIG 3.4 / 3.3 / 3.2 legs), which\
     \ judges this domain from the same landing on (the domain leaves their Domains.Exclude),\
     \ on its own content sentence: the SDTM model's Variable Qualifier sentence (Variable\
     \ Qualifiers are used to further modify or describe a specific variable within\
     \ an observation and are only meaningful in the context of the variable they qualify,\
     \ SDTM 1.2–2.0 §2.1; SDTMIG 3.4 p. 11:32–33), with the model's --LAT row naming\
     \ the qualifier a Variable Qualifier of --LOC — the CG-Q5 content sentence, at\
-    \ its rung. The same presence check modulo the domain as COREJ-SDTM-0810 (PE),\
-    \ 2809 (CV), 2820 (MK), 2831 (NV) and 3144 (MO); copy set DOM-A for the round's\
-    \ final merge unit (owner merge doctrine, 2026-11-22; not merged here). Roles:\
-    \ the dataset's column list the SUBJECT, read by var_exists."
+    \ its rung. Roles: the dataset's column list the SUBJECT, read by var_exists."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -67,19 +65,86 @@ Standards:
         Id: "COREJ-SDTM-0631"
         Version: "1"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3144"
+        Version: "1"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
+    Scope:
+      Domains:
+        Include:
+        - "CV"
+        - "MK"
+        - "MO"
+        - "NV"
+        - "PE"
+        - "VS"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0631"
         Version: "1"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0810"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2809"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2820"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2831"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3144"
+        Version: "1"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
+    Scope:
+      Domains:
+        Include:
+        - "CV"
+        - "MK"
+        - "NV"
+        - "PE"
+        - "VS"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0631"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0810"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2809"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2820"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2831"
         Version: "1"
       Version: "1.0"

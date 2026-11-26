@@ -4,34 +4,35 @@ Core:
   Id: "COREJ-SEND-2153"
   Status: "Published"
   Version: "1"
-Description: "Raise a warning when LBSTAT is 'NOT DONE' and LBREASND is empty or absent."
+Description: "Raise a warning when --STAT is 'NOT DONE' and --REASND is empty or absent."
 Severity: "Warning"
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "LB"
+    - "MI"
 Requirements:
   Variables:
     All:
-    - "LBSTAT:C"
+    - "--STAT:C"
 Check:
   expression: >-
-    LBSTAT == "NOT DONE" and empty(LBREASND)
+    --STAT == "NOT DONE" and empty(--REASND)
 Outcome:
-  Message: "LBSTAT is 'NOT DONE' but LBREASND is empty; LBREASND should contain the\
+  Message: "--STAT is 'NOT DONE' but --REASND is empty; --REASND should contain the\
     \ reason for not completing the test."
-  Message_Folded: "LBREASND absent or not populated in any record of the dataset,\
-    \ and at least one record meets the rest of the condition: LBSTAT is 'NOT DONE'\
-    \ but LBREASND is empty; LBREASND should contain the reason for not completing\
+  Message_Folded: "--REASND absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: --STAT is 'NOT DONE'\
+    \ but --REASND is empty; --REASND should contain the reason for not completing\
     \ the test."
 Source:
   Class: "Findings"
-  Domain: "LB"
-  Variable: "LBREASND"
-  Plain_Text: "Where LBSTAT is \"NOT DONE\", LBREASND should be populated."
+  Domain: "GV, LB, MI, PY"
+  Variable: "--REASND"
+  Plain_Text: "Where --STAT is \"NOT DONE\", --REASND should be populated."
   Severity: "Warning"
-  Rationale: "LBREASND is the SUBJECT, read ungated (folded when absent); LBSTAT the\
+  Rationale: "--REASND is the SUBJECT, read ungated (folded when absent); --STAT the\
     \ gated TRIGGER."
 Standards:
 - Organization: "COREJ"
@@ -44,6 +45,11 @@ Standards:
         Id: "COREJ-SEND-2153"
         Version: "1"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2414"
+        Version: "1"
+      Version: "1.0"
   - Name: "SENDIG"
     Version: "3.1"
     References:
@@ -52,11 +58,57 @@ Standards:
         Id: "COREJ-SEND-2153"
         Version: "1"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2414"
+        Version: "1"
+      Version: "1.0"
   - Name: "SENDIG"
     Version: "3.1.1"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SEND-2153"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2414"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    Scope:
+      Domains:
+        Include:
+        - "PY"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4069"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    Scope:
+      Domains:
+        Include:
+        - "PY"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4069"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-GENETOX"
+    Version: "1.0"
+    Scope:
+      Domains:
+        Include:
+        - "GV"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4425"
         Version: "1"
       Version: "1.0"

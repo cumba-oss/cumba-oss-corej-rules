@@ -4,36 +4,47 @@ Core:
   Id: "COREJ-CDASH-1029"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when PRPORTOT is populated and PRLOC is empty."
+Description: "Raise an error when --PORTOT is populated and --LOC is empty in a dataset\
+  \ that collects --LOC."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
+    - "AE"
+    - "CE"
+    - "FA"
+    - "MH"
+    - "PE"
     - "PR"
 Requirements:
   Variables:
     All:
-    - "PRPORTOT"
-    - "PRLOC"
+    - "--PORTOT"
+    - "--LOC"
 Check:
   expression: >-
-    not empty(PRPORTOT) and empty(PRLOC)
+    not empty(--PORTOT) and empty(--LOC)
 Outcome:
-  Message: "PRPORTOT is populated but PRLOC is empty; PRPORTOT further describes the\
-    \ anatomical location in PRLOC."
-  Message_Folded: "PRLOC not populated in any record of the dataset, and at least\
-    \ one record meets the rest of the condition: PRPORTOT is populated but PRLOC\
-    \ is empty; PRPORTOT further describes the anatomical location in PRLOC."
+  Message: "--PORTOT is populated but --LOC is empty; the portion or totality further\
+    \ describes the anatomical location recorded in --LOC, which must be populated."
+  Message_Folded: "--LOC not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: --PORTOT is populated but --LOC\
+    \ is empty; the portion or totality further describes the anatomical location\
+    \ recorded in --LOC, which must be populated."
 Source:
-  Class: "Interventions"
-  Domain: "PR"
-  Variable: "PRLOC"
-  Plain_Text: "Where PRPORTOT is populated, PRLOC is populated on the same record."
+  Class: "Interventions, Events, Findings, Findings About"
+  Domain: "AE, CE, FA, MH, PE, PR"
+  Variable: "--LOC"
+  Plain_Text: "In a dataset that collects --LOC, a record with --PORTOT populated\
+    \ has --LOC populated."
   Severity: "Error"
-  Rationale: "PRPORTOT qualifies the anatomical location; without a location it qualifies\
-    \ nothing. PRLOC is gated: a CRF may preprint the location instead of collecting\
-    \ it, and a dataset without the field is not judged, and one that carries PRLOC\
-    \ empty on every record is reported once."
+  Rationale: "The portion or totality qualifies a location; without the location it\
+    \ describes nothing. The --LOC row of each of these domains carries the same Implementation\
+    \ Note at every version that defines the domain (AE, CE, PE); the AE row is quoted.\
+    \ The same rows let the location be collected or preprinted, so a dataset without\
+    \ --LOC is not judged, and a dataset that carries --LOC empty on every record\
+    \ is reported once. Domains with their own entry for this qualifier are not in\
+    \ scope."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -45,12 +56,42 @@ Standards:
         Id: "COREJ-CDASH-1029"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2233"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3034"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4605"
+        Version: "2"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.1"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-1029"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2233"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3034"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4605"
         Version: "2"
       Version: "1.0"
   - Name: "CDASHIG"
@@ -61,11 +102,41 @@ Standards:
         Id: "COREJ-CDASH-1029"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2233"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3034"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4605"
+        Version: "2"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.3"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-1029"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2233"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3034"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4605"
         Version: "2"
       Version: "1.0"

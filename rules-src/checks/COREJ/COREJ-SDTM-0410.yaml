@@ -4,47 +4,48 @@ Core:
   Id: "COREJ-SDTM-0410"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when CMENRTPT is 'ONGOING', CMENDTC is populated and\
-  \ CMENDTC is definitely before the date in CMENTPT, comparing at the precision both\
+Description: "Raise an error when --ENRTPT is 'ONGOING', --ENDTC is populated and\
+  \ --ENDTC is definitely before the date in --ENTPT, comparing at the precision both\
   \ share."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "CM"
+    - "SU"
 Requirements:
   Variables:
     All:
-    - "CMENRTPT:C"
-    - "CMENDTC"
-    - "CMENTPT"
+    - "--ENRTPT:C"
+    - "--ENDTC"
+    - "--ENTPT"
 Check:
   expression: >-
-    CMENRTPT == "ONGOING" and not empty(CMENDTC) and not empty(CMENTPT) and date(CMENDTC) <
-    date(CMENTPT)
+    --ENRTPT == "ONGOING" and not empty(--ENDTC) and not empty(--ENTPT) and date(--ENDTC) <
+    date(--ENTPT)
 Outcome:
-  Message: "CMENRTPT is 'ONGOING' but CMENDTC is before the reference time point in\
-    \ CMENTPT; 'ONGOING' records that the medication had not ended at that reference\
+  Message: "--ENRTPT is 'ONGOING' but --ENDTC is before the reference time point in\
+    \ --ENTPT; 'ONGOING' records that the intervention had not ended at that reference\
     \ point, so its end date/time cannot precede it."
 Source:
   Class: "Interventions"
-  Domain: "CM"
-  Variable: "CMENRTPT, CMENDTC, CMENTPT"
-  Plain_Text: "Where CMENRTPT = \"ONGOING\", CMENDTC must not be earlier than the\
-    \ reference time point in CMENTPT."
+  Domain: "AG, CM, SU"
+  Variable: "--ENRTPT, --ENDTC, --ENTPT"
+  Plain_Text: "Where --ENRTPT = \"ONGOING\", --ENDTC must not be earlier than the\
+    \ reference time point in --ENTPT."
   Severity: "Error"
   Rationale: "\"ONGOING\" is defined as known that it did not end by the reference\
     \ time point; an end date definitely before that point says it did. Narrowed from\
-    \ the candidate, whose check (CMENRTPT == \"ONGOING\" and not empty(CMENDTC))\
+    \ the candidate, whose check (--ENRTPT == \"ONGOING\" and not empty(--ENDTC))\
     \ also fires on a medication ongoing at the reference point that ended later —\
     \ which §4.4.7's \"If the reference time point is prior to the date of collection\"\
     \ case (3.4 p. 44:13–18) lets a dataset record, since an end date collected afterwards\
-    \ is a fact, not a contradiction. Assumption 4a's \"CMENDTC is null\" describes\
-    \ its example (Q71), not a prohibition. CMENTPT may hold a description such as\
-    \ \"VISIT 2\": the engine's date() reads an unpositionable value as comparing\
-    \ false, so such a record is not judged, and a partial date compares only where\
-    \ the order is definite. CM Example 5 row 6 (CMENRTPT = \"ONGOING\", CMENTPT =\
-    \ \"2020-01-25\", no CMENDTC; 3.4 p. 103) does not fire."
+    \ is a fact, not a contradiction. Assumption 4a's empty --ENDTC describes its\
+    \ example (Q71), not a prohibition. --ENTPT may hold a description such as \"\
+    VISIT 2\": the engine's date() reads an unpositionable value as comparing false,\
+    \ so such a record is not judged, and a partial date compares only where the order\
+    \ is definite. CM Example 5 row 6 (--ENRTPT = \"ONGOING\", --ENTPT = \"2020-01-25\"\
+    , no --ENDTC; 3.4 p. 103) does not fire."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -56,12 +57,22 @@ Standards:
         Id: "COREJ-SDTM-0410"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0934"
+        Version: "2"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.1.3"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0410"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0934"
         Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
@@ -72,19 +83,56 @@ Standards:
         Id: "COREJ-SDTM-0410"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0934"
+        Version: "2"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
+    Scope:
+      Domains:
+        Include:
+        - "AG"
+        - "CM"
+        - "SU"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0410"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0934"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1121"
+        Version: "1"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
+    Scope:
+      Domains:
+        Include:
+        - "AG"
+        - "CM"
+        - "SU"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0410"
         Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0934"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1121"
+        Version: "1"
       Version: "1.0"

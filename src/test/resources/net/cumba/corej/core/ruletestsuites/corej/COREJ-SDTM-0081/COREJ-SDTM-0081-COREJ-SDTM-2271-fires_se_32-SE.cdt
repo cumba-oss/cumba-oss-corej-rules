@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-0081 expect=violation domain=SE
+#note "SDTMIG 3.2 leg: SE row 2 SESTDTC 2003-12-20T08:00 after SEENDTC 2003-12-20T07:00 (same day, definite at the shared precision)."
+# G12.6 PIN (written before the run): violation, 1 finding on row 2.
+#library-ref standard=sdtmig version=3-2
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset SE class="SPECIAL PURPOSE" label="Subject Elements"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SESEQ type=Num
+col ETCD type=Char
+col SESTDTC type=Char
+col SEENDTC type=Char
+---
+S1 | SE | S1-01 | 1 | SCRN | 2003-12-01 | 2003-12-20T07:00
+S1 | SE | S1-01 | 2 | RI | 2003-12-20T08:00 | 2003-12-20T07:00
+---

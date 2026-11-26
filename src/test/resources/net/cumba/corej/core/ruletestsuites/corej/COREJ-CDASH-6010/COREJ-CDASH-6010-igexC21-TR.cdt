@@ -1,0 +1,38 @@
+#!RuleTest
+#test COREJ-CDASH-6010 expect=noViolation domain=TR
+#note "IG-example stamp: scenarios/cdash-bases/TR-CDASHIG-2.1.body (sha256 90eae91b9e14) — tools/stamp-igex.py; edit the base, not this file"
+# CDASHIG 2.1 §8.3.17 pp. 379-389 (TR - Tumor/Lesion Results), built by lane A-14 2026-11-03: the TR field list, its HR fields (STUDYID, SITEID, SUBJID, TRTEST, TRORRES) plus every field the TR-scoped rules read, in the version order. The example CRFs print CRF metadata and permissible values only, so the records are synthetic (Q119 (a)): subject 001 has a measured target lesion (independent assessor with identifier) and an assessed non-target lesion, subject 002 has a measurement marked not done with its reason. LDIAM / Longest Diameter follows TR Example 1; the TU parent records (dataset TU, the lesions of the TU base) carry the TULNKID codes every TRLNKID names. Categories, units, results and visits are synthetic.
+#library-ref standard=cdashig version=2-1 ct=cdashct-2025-03-28 ct=sdtmct-2025-03-28
+#runLevel Info
+dataset TR
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col VISIT type=Char
+col TRCAT type=Char
+col TRSCAT type=Char
+col TRSTAT type=Char
+col TRREASND type=Char
+col TREVAL type=Char
+col TREVALID type=Char
+col TRLNKID type=Char
+col TRTEST type=Char
+col TRORRES type=Char
+col TRORRESU type=Char
+---
+CDASH01 | 01 | 001 | WEEK 8 | TUMOR MEASUREMENT | TARGET |  |  | INDEPENDENT ASSESSOR | RADIOLOGIST 1 | T01 | Longest Diameter | 25 | mm
+CDASH01 | 01 | 001 | WEEK 8 | TUMOR MEASUREMENT | NON-TARGET |  |  | INVESTIGATOR |  | T02 | Tumor State | PRESENT | 
+CDASH01 | 01 | 002 | WEEK 8 | TUMOR MEASUREMENT |  | NOT DONE | SUBJECT REFUSED | INVESTIGATOR |  | T01 | Longest Diameter |  | 
+---
+dataset TU
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col TULNKID type=Char
+col TUTEST type=Char
+col TUORRES type=Char
+---
+CDASH01 | 01 | 001 | T01 | Tumor Identification | TARGET
+CDASH01 | 01 | 001 | T02 | Tumor Identification | NON-TARGET
+CDASH01 | 01 | 002 | T01 | Tumor Identification | TARGET
+---

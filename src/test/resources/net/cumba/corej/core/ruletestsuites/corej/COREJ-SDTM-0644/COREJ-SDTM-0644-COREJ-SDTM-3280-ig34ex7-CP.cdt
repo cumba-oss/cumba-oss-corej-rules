@@ -1,0 +1,37 @@
+#!RuleTest
+#test COREJ-SDTM-0644 expect=skipped domain=CP
+#note "IG-example hand scenario: scenarios/igex-bases/CP-3.4-ex7.body (sha256 c4833589d4f0) — LANE-FIX-D/scripts/cp.py; pin derived from the Check before the run"
+# override (scenarios/igex-bases/CP-3.4-ex7.overrides.tsv): SDTMIG 3.4 CP example: Requirements.Variables.All CPDY not in the example; the rule is withheld (computed by LANE-FIX-D/scripts/cp.py). Firing and silent cases are hand-written.
+# SDTMIG 3.4 §6.3.5.3 CP Example 7 (cp.xpt p. 218) as printed: its own table, NOT stamped (lane FIX-D 2026-11-03, thin A6 bases pass, Q119 (a), A6-R10: each CP example is its own study table with its own column set). Hand scenarios <ID>-ig34ex7-CP.cdt.
+#   The four Exp columns CPMRKSTR, CPORRES, CPSTRESC, CPDTC are printed; no synthetic value. "|" in CPGATDEF (sub-gate separator) is carried as "¦" (the .cdt row syntax cannot hold "|"; A6-R11). The three TGOCC records all print CPSEQ 1, as printed.
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+dataset CP class="FINDINGS" label="Cell Phenotype Findings"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CPSEQ type=Num
+col CPTESTCD type=Char
+col CPTEST type=Char
+col CPBDAGNT type=Char
+col CPMRKSTR type=Char
+col CPGATE type=Char
+col CPGATDEF type=Char
+col CPCAT type=Char
+col CPSCAT type=Char
+col CPTSTPNL type=Char
+col CPORRES type=Char
+col CPORRESU type=Char
+col CPRESSCL type=Char
+col CPRESTYP type=Char
+col CPSTRESC type=Char
+col CPSTRESN type=Num
+col CPSTRESU type=Char
+col CPSPEC type=Char
+col CPMETHOD type=Char
+col CPDTC type=Char
+---
+ABC-123 | CP | ABCD-001-001 | 1 | TGOCC | Target Occupancy | CDxx BINDING MOLECULE | CD45+CD14+CDxx+ | MONOCYTES | FSC SSC¦CD45+CD14+ | TARGET ENGAGEMENT | RECEPTOR OCCUPANCY | MONOCYTE CDxx RO | 83 | % | QUANTITATIVE | NUMBER FRACTION | 83 | 83 | % | BLOOD | FLOW CYTOMETRY | 2020-07-24T09:00
+ABC-123 | CP | ABCD-001-001 | 1 | TGOCC | Target Occupancy | CDxx BINDING MOLECULE | CD45+CD14+CDxx+ | CDxx+ MONOCYTES | FSC SSC¦CD45+CD14+¦CDxx+ | TARGET ENGAGEMENT | RECEPTOR OCCUPANCY | MONOCYTE CDxx RO | 83 | % | QUANTITATIVE | NUMBER FRACTION | 83 | 83 | % | BLOOD | FLOW CYTOMETRY | 2020-07-24T09:00
+ABC-123 | CP | ABCD-001-001 | 1 | TGOCC | Target Occupancy | CD16 BINDING MOLECULE | CD45+CD14+CD16+HLADRhi | MONOCYTES, PROINFLAMMATORY | FSC SSC¦CD45+CD14+¦CD16+HLADRhi | TARGET ENGAGEMENT | RECEPTOR OCCUPANCY | MONOCYTE CD16 RO | 83 | % | QUANTITATIVE | NUMBER FRACTION | 83 | 83 | % | BLOOD | FLOW CYTOMETRY | 2020-07-24T09:00
+---

@@ -1,0 +1,27 @@
+#!RuleTest
+#test COREJ-SEND-0717 expect=violation domain=FW
+#note "row 2 FWENDY should be 8; row 3, a pooled record, is not judged here"
+#library-ref standard=sendig version=3-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset FW
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col POOLID  type=Char
+col FWENDTC type=Char
+col FWENDY  type=Num
+---
+13456 | FW | ABC1-101 |  | 2003-01-20 | 1
+13456 | FW | ABC1-101 |  | 2003-01-27 | 7
+13456 | FW |  | C1-101-102 | 2003-01-27 | 7
+---
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+13456 | DM | ABC1-101 | 2003-01-20
+---

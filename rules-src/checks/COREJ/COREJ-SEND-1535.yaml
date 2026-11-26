@@ -4,34 +4,36 @@ Core:
   Id: "COREJ-SEND-1535"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when EGEVLINT and EGTPTREF are both populated on an EG\
-  \ record."
+Description: "Raise an error when --EVLINT and --TPTREF are both populated on a record."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
+    - "CV"
     - "EG"
+    - "RE"
 Requirements:
   Variables:
     All:
-    - "EGEVLINT"
-    - "EGTPTREF"
+    - "--EVLINT"
+    - "--TPTREF"
 Check:
   expression: >-
-    not empty(EGEVLINT) and not empty(EGTPTREF)
+    not empty(--EVLINT) and not empty(--TPTREF)
 Outcome:
-  Message: "EGEVLINT is populated although EGTPTREF is available; EGEVLINT is used\
-    \ in place of EGSTINT and EGENINT when EGTPTREF is not available."
+  Message: "--EVLINT is populated although --TPTREF is available; --EVLINT is used\
+    \ in place of the start and the end of the interval only when --TPTREF is not\
+    \ available."
 Source:
   Class: "Findings"
-  Domain: "EG"
-  Variable: "EGEVLINT, EGTPTREF"
-  Plain_Text: "EGEVLINT is used when EGTPTREF is not available: where EGTPTREF is\
-    \ populated, EGEVLINT must be empty (the interval goes to EGSTINT/EGENINT)."
+  Domain: "CV, EG, RE"
+  Variable: "--EVLINT, --TPTREF"
+  Plain_Text: "--EVLINT is used when --TPTREF is not available: where --TPTREF is\
+    \ populated, --EVLINT must be empty (the interval goes to --STINT/--ENINT)."
   Severity: "Error"
   Rationale: "The condition of the replacement: with a time point reference present\
     \ the interval is stated relative to it. No 3.0 leg (Q70 (a)): absent at 3.0,\
-    \ whose Example 1 populates EGEVLINT beside EGTPTREF (pp. 169–170)."
+    \ whose Example 1 populates --EVLINT beside --TPTREF (pp. 169–170)."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -43,11 +45,31 @@ Standards:
         Id: "COREJ-SEND-1535"
         Version: "1"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1628"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1927"
+        Version: "1"
+      Version: "1.0"
   - Name: "SENDIG"
     Version: "3.1.1"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SEND-1535"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1628"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1927"
         Version: "1"
       Version: "1.0"

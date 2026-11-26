@@ -1,0 +1,27 @@
+#!RuleTest
+#test COREJ-SDTM-0083 expect=violation domain=LB
+#note "SDTMIG 3.4: LBENDTC 1999-06-22 is day 2 after RFSTDTC 1999-06-21; row 1 says 3 -> fires; row 2 right"
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset LB
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col LBSEQ    type=Num
+col LBTESTCD type=Char
+col LBENDTC  type=Char
+col LBENDY   type=Num
+---
+S1 | LB | S1-001 | 1 | GLUC | 1999-06-22T00:00 | 3
+S1 | LB | S1-001 | 2 | GLUC | 1999-06-20T08:00 | -1
+---
+dataset DM
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col RFSTDTC  type=Char
+col RFXSTDTC type=Char
+---
+S1 | DM | S1-001 | 1999-06-21 | 1999-06-21
+---

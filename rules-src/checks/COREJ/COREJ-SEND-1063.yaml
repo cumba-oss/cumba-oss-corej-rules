@@ -4,42 +4,72 @@ Core:
   Id: "COREJ-SEND-1063"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when BGDTC and BGENDTC are both populated and BGDTC is\
-  \ definitely later than BGENDTC."
+Description: "Raise an error when --DTC and --ENDTC are both populated and --DTC is\
+  \ definitely later than --ENDTC."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
-    - "BG"
+    - "ALL"
 Requirements:
   Variables:
     All:
-    - "BGDTC"
-    - "BGENDTC"
+    - "--DTC"
+    - "--ENDTC"
 Check:
   expression: >-
-    not empty(BGDTC) and not empty(BGENDTC) and date(BGDTC) > date(BGENDTC)
+    not empty(--DTC) and not empty(--ENDTC) and date(--DTC) > date(--ENDTC)
 Outcome:
-  Message: "BGENDTC is earlier than BGDTC; BGDTC is the start and BGENDTC the end\
-    \ of the weight interval, so the interval cannot end before it starts."
+  Message: "--ENDTC is earlier than --DTC; --DTC is the start and --ENDTC the end\
+    \ of the interval, so the interval cannot end before it starts."
 Source:
   Class: "Findings"
-  Domain: "BG"
-  Variable: "BGENDTC"
-  Plain_Text: "Where BGDTC and BGENDTC are both populated, BGENDTC must not be earlier\
-    \ than BGDTC."
+  Domain: "ALL"
+  Variable: "--ENDTC"
+  Plain_Text: "Where --DTC and --ENDTC are both populated, --ENDTC must not be earlier\
+    \ than --DTC."
   Severity: "Error"
   Rationale: "An interval that ends before it starts is not an interval. date() reads\
-    \ a partial date as a range and fires only when the order is definite (SDTM COREJ-SDTM-0251)."
+    \ a partial date as a range and fires only when the order is definite (SDTM COREJ-SDTM-0081)."
 Standards:
 - Organization: "COREJ"
   Standards:
   - Name: "SENDIG"
     Version: "3.0"
+    Scope:
+      Domains:
+        Exclude:
+        - "CV"
+        - "RE"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SEND-1063"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1525"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1821"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2126"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2146"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3612"
         Version: "1"
       Version: "1.0"
   - Name: "SENDIG"
@@ -50,11 +80,81 @@ Standards:
         Id: "COREJ-SEND-1063"
         Version: "1"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1525"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1631"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1821"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1932"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2126"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2146"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3612"
+        Version: "1"
+      Version: "1.0"
   - Name: "SENDIG"
     Version: "3.1.1"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SEND-1063"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1525"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1631"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1821"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1932"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2126"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2146"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3612"
         Version: "1"
       Version: "1.0"

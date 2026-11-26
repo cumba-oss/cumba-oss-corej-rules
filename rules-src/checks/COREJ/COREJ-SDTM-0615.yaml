@@ -4,35 +4,57 @@ Core:
   Id: "COREJ-SDTM-0615"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when VSSTRESN is populated, VSSTRESC holds a numeric\
-  \ value, and VSSTRESN does not equal the numeric value of VSSTRESC."
+Description: "Raise an error when --STRESN is populated, --STRESC holds a numeric\
+  \ value, and --STRESN does not equal the numeric value of --STRESC on a Findings\
+  \ record."
 Executability: "Fully Executable"
 Scope:
-  Domains:
+  Classes:
     Include:
-    - "VS"
+    - "FINDINGS"
+  Domains:
+    Exclude:
+    - "BS"
+    - "CP"
+    - "CV"
+    - "GF"
+    - "IS"
+    - "MB"
+    - "MI"
+    - "MK"
+    - "MO"
+    - "NV"
+    - "OE"
+    - "RE"
+    - "TR"
 Requirements:
   Variables:
     All:
-    - "VSSTRESN:N"
-    - "VSSTRESC"
+    - "--STRESN:N"
+    - "--STRESC"
 Check:
   expression: >-
-    not empty(VSSTRESN) and is_numeric(VSSTRESC) and VSSTRESN != num(VSSTRESC)
+    not empty(--STRESN) and is_numeric(--STRESC) and --STRESN != num(--STRESC)
 Outcome:
-  Message: "VSSTRESN does not equal the numeric value of VSSTRESC; VSSTRESN is copied\
-    \ in numeric format from VSSTRESC, so the two must agree."
+  Message: "--STRESN does not equal the numeric value of --STRESC; numeric values\
+    \ of --STRESC are converted to numeric type and written to --STRESN, so the two\
+    \ must agree."
 Source:
-  Class: "Findings"
-  Domain: "VS"
-  Variable: "VSSTRESN"
-  Plain_Text: "Where VSSTRESN is populated and VSSTRESC holds a numeric value, VSSTRESN\
+  Class: "Findings, Findings About"
+  Domain: "ALL except BS, GF, IS, MB, MI"
+  Variable: "--STRESN"
+  Plain_Text: "Where --STRESN is populated and --STRESC holds a numeric value, --STRESN\
     \ must equal that value."
   Severity: "Error"
-  Rationale: "\"Copied … from\" states an equality: two standard-result columns that\
-    \ disagree give two answers to one measurement. num(VSSTRESC) reads the text as\
-    \ a number, so \"36.2\" and 36.2 compare equal. Both columns are read by positive\
-    \ leaves and gated."
+  Rationale: "One rule for every Findings dataset: the chapter 4 sentence states the\
+    \ conversion for every Findings dataset in -- names. \"Converted to numeric type\
+    \ and written to --STRESN\" is an equality: two standard-result columns that disagree\
+    \ give two answers to one measurement. num(--STRESC) reads the text as a number,\
+    \ so \"36.2\" and 36.2 compare equal. The BS / GF / IS / MB / MI siblings also\
+    \ report an empty --STRESC beside --STRESN — a second arm this entry does not\
+    \ take (COREJ-SDTM-7168 reports the non-numeric --STRESC). AP reach (K1): the\
+    \ excluded entries are plain copies, so their AP twins stay in scope. Roles: both\
+    \ columns read by positive leaves and gated (R-7.8: the compared pair)."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -44,35 +66,354 @@ Standards:
         Id: "COREJ-SDTM-0615"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0716"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0847"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3107"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3407"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3422"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3442"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7166"
+        Version: "1"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.1.3"
+    Scope:
+      Classes:
+        Include:
+        - "FINDINGS"
+      Domains:
+        Exclude:
+        - "BS"
+        - "CP"
+        - "CV"
+        - "GF"
+        - "IS"
+        - "MB"
+        - "MI"
+        - "MK"
+        - "MO"
+        - "NV"
+        - "OE"
+        - "RE"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0615"
         Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0716"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0847"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3107"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3253"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3407"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3422"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3442"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7166"
+        Version: "1"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.2"
+    Scope:
+      Classes:
+        Include:
+        - "FINDINGS"
+      Domains:
+        Exclude:
+        - "BS"
+        - "CP"
+        - "CV"
+        - "GF"
+        - "IS"
+        - "MB"
+        - "MI"
+        - "MK"
+        - "NV"
+        - "OE"
+        - "RE"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0615"
         Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0716"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0847"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3107"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3139"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3253"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3407"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3422"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3442"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7166"
+        Version: "1"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
+    Scope:
+      Classes:
+        Include:
+        - "FINDINGS"
+      Domains:
+        Exclude:
+        - "BS"
+        - "CP"
+        - "GF"
+        - "IS"
+        - "MB"
+        - "MI"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0615"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0716"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0847"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2804"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2815"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2826"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2837"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2855"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3107"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3139"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3253"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3407"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3422"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3442"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7166"
+        Version: "1"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
+    Scope:
+      Classes:
+        Include:
+        - "FINDINGS"
+      Domains:
+        Exclude:
+        - "BS"
+        - "GF"
+        - "IS"
+        - "MB"
+        - "MI"
+        - "MO"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0615"
         Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0716"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0847"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2804"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2815"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2826"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2837"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2855"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3107"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3253"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3274"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3407"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3422"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3442"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7166"
+        Version: "1"
       Version: "1.0"

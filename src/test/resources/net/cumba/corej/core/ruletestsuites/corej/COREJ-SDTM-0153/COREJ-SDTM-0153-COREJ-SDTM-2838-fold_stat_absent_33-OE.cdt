@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-SDTM-0153 expect=violation domain=OE
+#note "COV RS-Q127 2026-11-12: OESTAT absent and OEREASND populated on two records: ONE dataset-level finding (Message folded); Rule version 1 skipped (gated); pin derived from the Check before the run"
+#runLevel Info
+#library standard=sdtmig version=3-3
+#expectViolationCount 1
+dataset OE class="FINDINGS" label="Ophthalmic Examinations"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col OESEQ type=Num
+col OETESTCD type=Char
+col OEREASND type=Char
+---
+S1 | OE | S1-01 | 1 | X1 | SUBJECT REFUSED
+S1 | OE | S1-02 | 1 | X1 | EQUIPMENT FAILURE
+---

@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SEND-0912 expect=violation domain=FW
+#note "row 2 has a reason but no flag"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset FW
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col POOLID   type=Char
+col FWEXCLFL type=Char
+col FWREASEX type=Char
+---
+13456 | FW | ABC1-101 |  | Y | SPILLAGE
+13456 | FW | ABC1-101 |  |  | SPILLAGE
+13456 | FW | ABC1-101 |  |  | 
+---

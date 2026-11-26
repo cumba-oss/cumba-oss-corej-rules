@@ -4,35 +4,36 @@ Core:
   Id: "COREJ-CDASH-3027"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when MHSOCCD and MHSOC are both populated and MHSOCCD\
-  \ is not the MedDRA code of the term in MHSOC."
+Description: "Raise an error when --SOCCD and --SOC are both populated and --SOCCD\
+  \ is not the MedDRA code of the term in --SOC."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
+    - "CE"
     - "MH"
 Requirements:
   Variables:
     All:
-    - "MHSOCCD"
-    - "MHSOC"
+    - "--SOCCD"
+    - "--SOC"
 Bindings:
 - name: "$soc_pair"
-  expression: "valid_external_dictionary_code_term_pair(MHSOCCD, MHSOC, external_dictionary_type=\"\
+  expression: "valid_external_dictionary_code_term_pair(--SOCCD, --SOC, external_dictionary_type=\"\
     meddra\", case_sensitive=false)"
 Check:
   expression: >-
-    not empty(MHSOCCD) and not empty(MHSOC) and $soc_pair == false
+    not empty(--SOCCD) and not empty(--SOC) and $soc_pair == false
 Outcome:
-  Message: "MHSOCCD is not the MedDRA code of the term in MHSOC; both are derived\
+  Message: "--SOCCD is not the MedDRA code of the term in --SOC; both are derived\
     \ from the dictionary for the same primary system organ class, so the code must\
     \ decode to the term."
 Source:
   Class: "Events"
-  Domain: "MH"
-  Variable: "MHSOCCD"
-  Plain_Text: "Where the history is coded in MedDRA and both are populated, MHSOCCD\
-    \ is the MedDRA code of the primary system organ class named in MHSOC."
+  Domain: "CE, MH"
+  Variable: "--SOCCD"
+  Plain_Text: "Where the history is coded in MedDRA and both are populated, --SOCCD\
+    \ is the MedDRA code of the primary system organ class named in --SOC."
   Severity: "Error"
   Rationale: "The two definition cells derive the code and the text of the same primary\
     \ system organ class from the dictionary; a code that decodes to another term\
@@ -50,12 +51,22 @@ Standards:
         Id: "COREJ-CDASH-3027"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-5615"
+        Version: "2"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.1"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-3027"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-5615"
         Version: "2"
       Version: "1.0"
   - Name: "CDASHIG"
@@ -66,11 +77,21 @@ Standards:
         Id: "COREJ-CDASH-3027"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-5615"
+        Version: "2"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.3"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-3027"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-5615"
         Version: "2"
       Version: "1.0"

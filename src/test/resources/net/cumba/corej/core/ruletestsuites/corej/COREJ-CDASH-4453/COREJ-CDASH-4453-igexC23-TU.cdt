@@ -1,0 +1,28 @@
+#!RuleTest
+#test COREJ-CDASH-4453 expect=skipped domain=TU
+#note "IG-example stamp: scenarios/cdash-bases/TU-CDASHIG-2.3.body (sha256 084bc46da909) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/cdash-bases/TU-CDASHIG-2.3.overrides.tsv): FIX-R5: Requirements not met by the TU base: TUSTAT absent
+# CDASHIG 2.3 §8.3.24 pp. 466-477 (TU - Tumor/Lesion Identification), built by lane A-14 2026-11-03: the TU field list, its HR fields (STUDYID, SITEID, SUBJID, TULNKID, TUTEST, TUORRES) plus every field the TU-scoped rules read, in the version order. The example CRFs print CRF metadata and permissible values only, so the records are synthetic (Q119 (a)): subject 001 has a target lesion in the liver (with a location detail, an independent assessor and an evaluator identifier) and a non-target lesion in the lung (investigator, no identifier), subject 002 one target lesion. TARGET / NON-TARGET are permissible values of TU Example 1 (Tumor Identification/Evaluation); INVESTIGATOR is an example value of the TUEVAL row; categories, locations, methods, lesion codes and visits are synthetic.
+#library-ref standard=cdashig version=2-3 ct=cdashct-2025-03-28 ct=sdtmct-2025-03-28
+#runLevel Info
+dataset TU
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col VISIT type=Char
+col TUCAT type=Char
+col TUSCAT type=Char
+col TUYN type=Char
+col TUEVAL type=Char
+col TUEVALID type=Char
+col TULNKID type=Char
+col TUMETHOD type=Char
+col TUTEST type=Char
+col TUORRES type=Char
+col TULOC type=Char
+col TULOCDTL type=Char
+---
+CDASH01 | 01 | 001 | SCREENING | TUMOR IDENTIFICATION | BASELINE | Y | INDEPENDENT ASSESSOR | RADIOLOGIST 1 | T01 | CT SCAN | Tumor Identification | TARGET | LIVER | SEGMENT 4
+CDASH01 | 01 | 001 | SCREENING | TUMOR IDENTIFICATION | BASELINE | Y | INVESTIGATOR |  | T02 | MRI | Tumor Identification | NON-TARGET | LUNG | 
+CDASH01 | 01 | 002 | SCREENING | TUMOR IDENTIFICATION |  | Y | INVESTIGATOR |  | T01 | CT SCAN | Tumor Identification | TARGET | LYMPH NODE | 
+---

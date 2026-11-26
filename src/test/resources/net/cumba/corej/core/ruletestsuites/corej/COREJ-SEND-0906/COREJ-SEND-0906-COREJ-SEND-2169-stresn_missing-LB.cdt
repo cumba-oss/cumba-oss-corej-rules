@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SEND-0906 expect=violation domain=LB
+#note "row 2 numeric LBSTRESC without LBSTRESN; row 3 text"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset LB
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col POOLID   type=Char
+col LBSTRESC type=Char
+col LBSTRESN type=Num
+---
+ABC | LB | ABC-001-001 |  | 3.0 | 3
+ABC | LB | ABC-001-001 |  | 398 | 
+ABC | LB | ABC-001-001 |  | NEGATIVE | 
+---

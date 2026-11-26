@@ -1,0 +1,39 @@
+#!RuleTest
+#test COREJ-SDTM-0817 expect=noViolation domain=AG
+#note "Rule round 2026-11-01 close fold: TV carries no ARMCD column; both records give a day TV plans for visit 2 -> silent."
+#library-ref standard=sdtmig version=3-3
+dataset AG
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col AGSEQ type=Num
+col AGTRT type=Char
+col VISITNUM type=Num
+col VISITDY  type=Num
+---
+S1 | AG | S1-001 | 1 | GRASS | 2 | 8
+S1 | AG | S1-002 | 2 | GRASS | 2 | 15
+---
+
+dataset TV class="TRIAL DESIGN" label="Trial Visits"
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col VISITNUM type=Num
+col VISIT    type=Char
+col VISITDY  type=Num
+---
+S1 | TV | 1 | SCREENING | -7
+S1 | TV | 2 | VISIT 2   | 8
+S1 | TV | 2 | VISIT 2   | 15
+S1 | TV | 3 | FOLLOW-UP | 30
+---
+
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col ARMCD   type=Char
+---
+S1 | DM | S1-001 | A
+S1 | DM | S1-002 | B
+---

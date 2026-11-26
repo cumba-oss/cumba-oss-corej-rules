@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-0153 expect=violation domain=PR
+# S08 PIN (lane S08-SU-PR, written before the run): PR twin of CM COREJ-SDTM-0392-r22_fires-CM.cdt; Check and Requirements are CM 0392's with the PR prefix (gen-0e2); PR adds Keep_Row_Findings [PRSTAT], which on a rule without Message_Folded keeps the per-record evaluation CM 0392 already has, so the pin carries over.
+# P22 PIN (lane P22, written before the run): PRREASND without PRSTAT NOT DONE (row 2) -> 1.
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset PR
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col PRSEQ    type=Num
+col PRTRT    type=Char
+col PRPRESP  type=Char
+col PROCCUR  type=Char
+col PRSTAT   type=Char
+col PRREASND type=Char
+---
+S1 | PR | S1-001 | 1 | A | Y |  | NOT DONE | X
+S1 | PR | S1-001 | 2 | B | Y | Y |  | X
+---

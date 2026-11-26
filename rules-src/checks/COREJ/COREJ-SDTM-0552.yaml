@@ -4,37 +4,38 @@ Core:
   Id: "COREJ-SDTM-0552"
   Status: "Published"
   Version: "1"
-Description: "Raise a warning when the EC dataset contains ECOCCUR but does not contain\
-  \ ECPRESP."
+Description: "Raise a warning when the dataset contains --OCCUR but does not contain\
+  \ --PRESP."
 Severity: "Warning"
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "EC"
+    - "PR"
 Check:
   expression: >-
-    not var_exists("ECPRESP") and var_exists("ECOCCUR")
+    not var_exists("--PRESP") and var_exists("--OCCUR")
 Outcome:
-  Message: "EC contains ECOCCUR but not ECPRESP; ECOCCUR answers whether a prespecified\
-    \ intervention occurred, so a dataset carrying it should carry ECPRESP to show\
-    \ which interventions were prespecified."
+  Message: "The dataset contains --OCCUR but not --PRESP; --OCCUR answers whether\
+    \ a prespecified intervention occurred, so a dataset carrying it should carry\
+    \ --PRESP to show which interventions were prespecified."
 Source:
   Class: "Interventions"
-  Domain: "EC"
-  Variable: "ECPRESP"
-  Plain_Text: "An EC dataset that carries ECOCCUR should carry ECPRESP."
+  Domain: "EC, PR"
+  Variable: "--PRESP"
+  Plain_Text: "A dataset that carries --OCCUR should carry --PRESP."
   Severity: "Warning"
-  Rationale: "The dataset-level reporter that makes COREJ-SDTM-0551's ECPRESP gate\
-    \ legitimate (2-1′): with ECPRESP absent that rule skips, and this rule reports\
+  Rationale: "The dataset-level reporter that makes COREJ-SDTM-0551's --PRESP gate\
+    \ legitimate (2-1′): with --PRESP absent that rule skips, and this rule reports\
     \ the absence once per dataset. It is the corpus's own presence row (CDISC-CG0088)\
     \ — \"the authority publishes a separate presence row\", the doctrine's discharge\
     \ test — over its one SUBJECT, which is never gated (R-4.27). A presence-only\
-    \ Check, so the engine derives Dataset. ECSTAT and ECREASND, whose presence the\
+    \ Check, so the engine derives Dataset. --STAT and --REASND, whose presence the\
     \ corpus also ties to --PRESP (CG0056, CG0053), would generally not be used in\
     \ EC (COREJ-SDTM-0545) and are not EC table variables, so no arm is authored for\
     \ them here (the general §4.5.7 form is _GENERAL's). Walked: every example carrying\
-    \ ECOCCUR carries ECPRESP — no finding."
+    \ --OCCUR carries --PRESP — no finding."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -46,6 +47,11 @@ Standards:
         Id: "COREJ-SDTM-0552"
         Version: "1"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1007"
+        Version: "1"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
     References:
@@ -54,11 +60,21 @@ Standards:
         Id: "COREJ-SDTM-0552"
         Version: "1"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1007"
+        Version: "1"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0552"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1007"
         Version: "1"
       Version: "1.0"

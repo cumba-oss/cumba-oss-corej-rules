@@ -4,10 +4,13 @@ Core:
   Id: "COREJ-SDTM-3404"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when a standard domain other than FA and SR contains\
-  \ a variable ending in OBJ."
+Description: "Raise an error when a standard domain other than FA and SR (at SDTMIG\
+  \ 3.3 and 3.4, a standard Findings domain) contains a variable ending in OBJ."
 Executability: "Fully Executable"
 Scope:
+  Classes:
+    Include:
+    - "FINDINGS"
   Domains:
     Exclude:
     - "FA"
@@ -22,26 +25,48 @@ Outcome:
   Message: "A standard domain contains an --OBJ variable; the --OBJ variable cannot\
     \ be added to any standard domain, it identifies a Findings About domain."
 Source:
+  Class: "Findings"
   Domain: "ALL except FA, SR"
   Variable: "every variable of the dataset"
-  Plain_Text: "A standard SDTMIG 3.2 domain other than the Findings About domains\
-    \ FA and SR carries no --OBJ variable."
+  Plain_Text: "A standard domain other than the Findings About domains FA and SR carries\
+    \ no --OBJ variable (at SDTMIG 3.3 and 3.4, a standard Findings domain)."
   Severity: "Error"
   Rationale: "SDTMIG 3.2 states the ban for any standard domain; 3.3 and 3.4 narrow\
-    \ it to standard Findings domains (COREJ-SDTM-3405), so two rules. A domain is\
-    \ either a Findings domain or a Findings About domain; --OBJ is what makes it\
-    \ the second. The library's domain classification (domain_is_custom()) tells a\
-    \ standard domain from a custom one (a custom domain that carries --OBJ is by\
-    \ that a Findings About domain, which the IG permits). Roles: the dataset's column\
-    \ list, read by the variable cursor."
+    \ it to standard Findings domains (a per-version Scope). A domain is either a\
+    \ Findings domain or a Findings About domain; --OBJ is what makes it the second.\
+    \ The library's domain classification (domain_is_custom()) tells a standard domain\
+    \ from a custom one (a custom domain that carries --OBJ is by that a Findings\
+    \ About domain, which the IG permits). Roles: the dataset's column list, read\
+    \ by the variable cursor."
 Standards:
 - Organization: "COREJ"
   Standards:
   - Name: "SDTMIG"
     Version: "3.2"
+    Scope:
+      Domains:
+        Exclude:
+        - "FA"
+        - "SR"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-3404"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3405"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.4"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3405"
         Version: "1"
       Version: "1.0"

@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-SDTM-3739 expect=violation domain=LB
+#note "A1 2026-11-05 (PACK L rule round R): LB populates POOLID on one record and the submission has no POOLDEF: one dataset-level finding (SDTMIG 3.2 leg); pin derived from the Check and the IG before the run"
+#library-ref standard=sdtmig version=3-2
+#expectViolationCount 1
+dataset LB class="FINDINGS"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col POOLID type=Char
+col LBSEQ type=Num
+col LBTESTCD type=Char
+col LBORRES type=Char
+---
+S1 | LB |  | P1 | 1 | GLUC | 5.1
+S1 | LB | S1-03 |  | 2 | GLUC | 4.9
+---

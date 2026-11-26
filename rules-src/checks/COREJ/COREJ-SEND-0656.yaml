@@ -4,7 +4,7 @@ Core:
   Id: "COREJ-SEND-0656"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when SEENDTC is populated and is after the SESTDTC of\
+Description: "Raise an error when --ENDTC is populated and is after the --STDTC of\
   \ the subject's next element in start order, or leaves a gap of two or more calendar\
   \ days before it."
 Executability: "Fully Executable"
@@ -16,22 +16,22 @@ Requirements:
   Variables:
     All:
     - "USUBJID"
-    - "SESTDTC"
-    - "SEENDTC"
+    - "--STDTC"
+    - "--ENDTC"
 Check:
   expression: >-
-    not empty(SEENDTC) and not has_next_corresponding_record(SEENDTC, SESTDTC, by=SESTDTC,
+    not empty(--ENDTC) and not has_next_corresponding_record(--ENDTC, --STDTC, by=--STDTC,
     relation="same_or_next_day", within=USUBJID)
 Outcome:
-  Message: "SEENDTC is after the start of this subject's next element; there are no\
+  Message: "--ENDTC is after the start of this subject's next element; there are no\
     \ gaps or overlaps between elements and a subject must be in only one element\
-    \ at a time, so SEENDTC is immediately before or the same as the next element's\
-    \ SESTDTC."
+    \ at a time, so --ENDTC is immediately before or the same as the next element's\
+    \ --STDTC."
 Source:
   Class: "Special-Purpose"
-  Domain: "SE"
-  Variable: "SEENDTC"
-  Plain_Text: "A subject's SEENDTC must be immediately before or the same as the SESTDTC\
+  Domain: "SE, SJ"
+  Variable: "--ENDTC"
+  Plain_Text: "A subject's --ENDTC must be immediately before or the same as the --STDTC\
     \ of the subject's next element: on the same calendar day or the day before, never\
     \ after it and never with a gap of days between them."
   Severity: "Error"
@@ -42,9 +42,9 @@ Source:
     \ elements at once, an end two or more days before it leaves a gap. Partial dates\
     \ the hulls leave open are not reported. Was the overlap alone (relation=\"<=\"\
     , Possible Underreporting) until the engine gained the relation, as CDISC-SEND-0398\
-    \ took it. The next element is the next by SESTDTC (Assumption 7: SESTDTC gives\
+    \ took it. The next element is the next by --STDTC (Assumption 7: --STDTC gives\
     \ the chronological order). The last element of a subject has no next and is not\
-    \ judged; an empty SEENDTC is not judged. 3.0's the same as is COREJ-SEND-0657."
+    \ judged; an empty --ENDTC is not judged. 3.0's the same as is COREJ-SEND-0657."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -62,5 +62,17 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SEND-0656"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    Scope:
+      Domains:
+        Include:
+        - "SJ"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4008"
         Version: "1"
       Version: "1.0"

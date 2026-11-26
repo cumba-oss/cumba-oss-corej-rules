@@ -4,36 +4,38 @@ Core:
   Id: "COREJ-SDTM-0740"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when LBDTC and LBENDTC are both populated and the start\
+Description: "Raise an error when --DTC and --ENDTC are both populated and the start\
   \ of the collection is definitely after its end, comparing at the precision both\
   \ share."
 Executability: "Fully Executable"
 Scope:
-  Domains:
+  Classes:
     Include:
-    - "LB"
+    - "FINDINGS"
 Requirements:
   Variables:
     All:
-    - "LBDTC"
-    - "LBENDTC"
+    - "--DTC"
+    - "--ENDTC"
 Check:
   expression: >-
-    not empty(LBDTC) and not empty(LBENDTC) and date(LBDTC) > date(LBENDTC)
+    not empty(--DTC) and not empty(--ENDTC) and date(--DTC) > date(--ENDTC)
 Outcome:
-  Message: "LBDTC is after LBENDTC; for a specimen collected over time LBDTC is the\
-    \ start and LBENDTC the end of the collection, so the end cannot precede the start."
+  Message: "--DTC is after --ENDTC; for a collection over an interval --DTC is the\
+    \ start and --ENDTC the end of the collection, so the end cannot precede the start."
 Source:
   Class: "Findings"
-  Domain: "LB"
-  Variable: "LBDTC, LBENDTC"
-  Plain_Text: "Where both are populated, LBENDTC must not be earlier than LBDTC."
+  Domain: "ALL"
+  Variable: "--DTC, --ENDTC"
+  Plain_Text: "Where both are populated, --ENDTC must not be earlier than --DTC."
   Severity: "Error"
-  Rationale: "In a Findings domain LBDTC and LBENDTC bound the collection interval,\
-    \ so an end before the start is not an interval. The engine's date() comparison\
-    \ reads a partial date as a range and fires only when the order is definite, so\
-    \ unequal precisions never produce a false finding (the AE 0081 reading). LB Example\
-    \ 2 ships three conforming intervals."
+  Rationale: "§4.4.8 makes --DTC the start and --ENDTC the end of an interval collection\
+    \ in every Findings dataset, so an end before the start is not an interval. The\
+    \ reading of each domain's own cell (its Ground already points at §4.4.8); Reaches\
+    \ IS (3.4), MS (3.3), PC, and every Findings or Findings About dataset carrying\
+    \ the pair (custom included); a dataset without both columns is withheld by the\
+    \ gate. The comparison is definite (0081, 0740). Roles: --DTC and --ENDTC are\
+    \ OPERANDs (2-2, in Variables.All)."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -45,12 +47,22 @@ Standards:
         Id: "COREJ-SDTM-0740"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2272"
+        Version: "2"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.1.3"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0740"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2272"
         Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
@@ -61,6 +73,11 @@ Standards:
         Id: "COREJ-SDTM-0740"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2272"
+        Version: "2"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
     References:
@@ -69,11 +86,21 @@ Standards:
         Id: "COREJ-SDTM-0740"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2272"
+        Version: "2"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0740"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-2272"
         Version: "2"
       Version: "1.0"

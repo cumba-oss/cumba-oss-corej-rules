@@ -1,0 +1,48 @@
+#!RuleTest
+#test COREJ-SDTM-0653 expect=skipped domain=CP
+#note "IG-example hand scenario: scenarios/igex-bases/CP-3.4-ex3.body (sha256 4db1da5680c6) — LANE-P1/scripts/b-bases.py; pin derived from the Check before the run"
+# override (scenarios/igex-bases/CP-3.4-ex3.overrides.tsv): SDTMIG 3.4 CP example: Requirements.Variables.All EPOCH, SE.EPOCH, SE.SESTDTC, SE.SEENDTC not in the example; Requirements.Datasets SE not in the example; the rule is withheld (computed by LANE-P1/scripts/b-bases.py). Firing and silent cases are hand-written.
+# SDTMIG 3.4 §6.3.5.3 CP Example 3 (cp.xpt p. 213), as printed: its own table, NOT stamped (lane P1B 2026-11-03, Q119 (a), A6-R10: each CP example is its own study table with its own column set).
+#   The four Exp columns CPMRKSTR, CPORRES, CPSTRESC, CPDTC are printed; no synthetic value. "|" in CPGATDEF (sub-gate separator) is carried as "¦" (the .cdt row syntax cannot hold "|").
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+dataset CP class="FINDINGS" label="Cell Phenotype Findings"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CPSEQ type=Num
+col CPGRPID type=Char
+col CPTESTCD type=Char
+col CPTEST type=Char
+col CPSBMRKS type=Char
+col CPCELSTA type=Char
+col CPCSMRKS type=Char
+col CPMRKSTR type=Char
+col CPGATE type=Char
+col CPGATDEF type=Char
+col CPCAT type=Char
+col CPTSTPNL type=Char
+col CPORRES type=Char
+col CPORRESU type=Char
+col CPRESSCL type=Char
+col CPRESTYP type=Char
+col CPSTRESC type=Char
+col CPSTRESN type=Num
+col CPSTRESU type=Char
+col CPSPEC type=Char
+col CPMETHOD type=Char
+col CPDTC type=Char
+---
+ABC-123 | CP | ABCD-001-001 | 1 | 1 | MONO | Monocytes |  |  |  | CD14+ | MONO | FSC+SSC+¦CD14+ | IMMUNOPHENOTYPING | MONOCYTES | 394 | 10^6/L | QUANTITATIVE | NUMBER CONCENTRATION | 394 | 394 | 10^6/L | BLOOD | FLOW CYTOMETRY | 2020-08-16T08:00
+ABC-123 | CP | ABCD-001-001 | 2 | 1 | MNS | MonoSub |  | PROLIFERATING | Ki67+ | CD14+Ki67+ | MONO | FSC+SSC+¦CD14+ | IMMUNOPHENOTYPING | MONOCYTES | 50 | 10^6/L | QUANTITATIVE | NUMBER CONCENTRATION | 50 | 50 | 10^6/L | BLOOD | FLOW CYTOMETRY | 2020-08-16T08:00
+ABC-123 | CP | ABCD-001-001 | 3 | 1 | MNS | Mono Sub |  | NON-PROLIFERATING | Ki67- | CD14+Ki67- | MONO | FSC+SSC+¦CD14+ | IMMUNOPHENOTYPING | MONOCYTES | 344 | 10^6/L | QUANTITATIVE | NUMBER CONCENTRATION | 344 | 344 | 10^6/L | BLOOD | FLOW CYTOMETRY | 2020-08-16T08:00
+ABC-123 | CP | ABCD-001-001 | 4 | 1 | MNSMN | Mono Sub/Mono |  | PROLIFERATING | Ki67+ | CD14+Ki67+/CD14+ | MONO | FSC+SSC+¦CD14+ | IMMUNOPHENOTYPING | MONOCYTES | 12.69 | % | QUANTITATIVE | NUMBER FRACTION | 12.69 | 12.69 | % | BLOOD | FLOW CYTOMETRY | 2020-08-16T08:00
+ABC-123 | CP | ABCD-001-001 | 5 | 1 | MNSMN | Mono Sub/Mono |  | NON-PROLIFERATING | Ki67- | CD14+Ki67-/CD14+ | MONO | FSC+SSC+¦CD14+ | IMMUNOPHENOTYPING | MONOCYTES | 87.31 | % | QUANTITATIVE | NUMBER FRACTION | 87.31 | 87.31 | % | BLOOD | FLOW CYTOMETRY | 2020-08-16T08:00
+ABC-123 | CP | ABCD-001-001 | 6 | 1 | MNPMNNP | Mono Prolif/Mono NonProlif |  |  |  | CD14+Ki67+/CD14+Ki67- | MONO | FSC+SSC+¦CD14+ | IMMUNOPHENOTYPING | MONOCYTES | 0.15 |  | QUANTITATIVE | RATIO | 0.15 | 0.15 |  | BLOOD | CALCULATION | 2020-08-16T08:00
+ABC-123 | CP | ABCD-001-001 | 7 | 2 | MONO | Monocytes |  |  |  | CD14+ | MONO | FSC+SSC+¦CD14+ | IMMUNOPHENOTYPING | MONOCYTE CD SUBSETS | 394 | 10^6/L | QUANTITATIVE | NUMBER CONCENTRATION | 394 | 394 | 10^6/L | BLOOD | FLOW CYTOMETRY | 2020-08-16T08:00
+ABC-123 | CP | ABCD-001-001 | 8 | 2 | MNS | Mono Sub | CDxx+CDyy- |  |  | CD14+CDxx+CDyy- | MONO | FSC+SSC+¦CD14+ | IMMUNOPHENOTYPING | MONOCYTE CD SUBSETS | 366 | 10^6/L | QUANTITATIVE | NUMBER CONCENTRATION | 366 | 366 | 10^6/L | BLOOD | FLOW CYTOMETRY | 2020-08-16T08:00
+ABC-123 | CP | ABCD-001-001 | 9 | 2 | MNS | Mono Sub | CDxx-CDyy+ |  |  | CD14+CDxx-CDyy+ | MONO | FSC+SSC+¦CD14+ | IMMUNOPHENOTYPING | MONOCYTE CD SUBSETS | 20 | 10^6/L | QUANTITATIVE | NUMBER CONCENTRATION | 20 | 20 | 10^6/L | BLOOD | FLOW CYTOMETRY | 2020-08-16T08:00
+ABC-123 | CP | ABCD-001-001 | 10 | 2 | MNSMN | Mono Sub/Mono | CDxx+CDyy- |  |  | CD14+CDxx+CDyy- /CD14+ | MONO | FSC+SSC+¦CD14+ | IMMUNOPHENOTYPING | MONOCYTE CD SUBSETS | 93.00 | % | QUANTITATIVE | NUMBER FRACTION | 93.00 | 93.00 | % | BLOOD | FLOW CYTOMETRY | 2020-08-16T08:00
+ABC-123 | CP | ABCD-001-001 | 11 | 2 | MNSMN | Mono Sub/Mono | CDxx-CDyy+ |  |  | CD14+CDxx-CDyy+/CD14+ | MONO | FSC+SSC+¦CD14+ | IMMUNOPHENOTYPING | MONOCYTE CD SUBSETS | 5.00 | % | QUANTITATIVE | NUMBER FRACTION | 5.00 | 5.00 | % | BLOOD | FLOW CYTOMETRY | 2020-08-16T08:00
+ABC-123 | CP | ABCD-001-001 | 12 | 3 | MNS | Mono Sub | CDxx+CDyy- | APOPTOTIC | ANXV+ | CD14+CDxx+CDyy-ANXV+ | MONO | FSC+SSC+¦CD14+ | IMMUNOPHENOTYPING | MONOCYTE CD SUBSETS | 5 | 10^6/L | QUANTITATIVE | NUMBER CONCENTRATION | 5 | 5 | 10^6/L | BLOOD | FLOW CYTOMETRY | 2020-08-16T08:00
+---

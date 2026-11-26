@@ -4,36 +4,37 @@ Core:
   Id: "COREJ-SDTM-0610"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when VSTESTCD is populated with a value that is longer\
-  \ than 8 characters, starts with a number, or contains characters other than letters,\
-  \ numbers or underscores."
+Description: "Raise an error when --TESTCD is longer than 8 characters, starts with\
+  \ a number, or contains characters other than letters, numbers or underscores."
 Executability: "Fully Executable"
 Scope:
-  Domains:
+  Classes:
     Include:
-    - "VS"
+    - "FINDINGS"
 Requirements:
   Variables:
     All:
-    - "VSTESTCD:C"
+    - "--TESTCD:C"
 Check:
   expression: >-
-    not empty(VSTESTCD) and VSTESTCD !~ /^[A-Za-z_][A-Za-z0-9_]{0,7}$/
+    not empty(--TESTCD) and --TESTCD !~ /^[A-Za-z_][A-Za-z0-9_]{0,7}$/
 Outcome:
-  Message: "VSTESTCD is longer than 8 characters, starts with a number, or contains\
-    \ characters other than letters, numbers or underscores; VSTESTCD must be a valid\
+  Message: "--TESTCD is longer than 8 characters, starts with a number, or contains\
+    \ characters other than letters, numbers or underscores; --TESTCD must be a valid\
     \ short name, because it can be used as a column name when the dataset is transposed."
 Source:
   Class: "Findings"
-  Domain: "VS"
-  Variable: "VSTESTCD"
-  Plain_Text: "VSTESTCD must be at most 8 characters, must not start with a number,\
-    \ and must contain only letters, numbers and underscores."
+  Domain: "ALL"
+  Variable: "--TESTCD"
+  Plain_Text: "--TESTCD is at most 8 characters, does not start with a digit, and\
+    \ holds only letters, digits and underscores."
   Severity: "Error"
-  Rationale: "Three explicit cannot clauses, and the cell gives the reason: VSTESTCD\
-    \ becomes a column name under vertical-to-horizontal transposition, so a violation\
-    \ breaks downstream tooling. The regular expression is the counterpart's: a letter\
-    \ or underscore, then up to seven letters, digits or underscores."
+  Rationale: "Explicit cannot clauses with their reason: --TESTCD becomes a column\
+    \ name under vertical-to-horizontal transposition. The regular expression is the\
+    \ source's: a letter or underscore, then up to seven letters, digits or underscores.\
+    \ The Trial Design reach of the source (TI's IETESTCD) has its own cell and is\
+    \ not taken here. Each domain's own cell states the same constraint, so one rule\
+    \ covers them all. Roles: --TESTCD the SUBJECT, read in a character position (2-2)."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -45,12 +46,52 @@ Standards:
         Id: "COREJ-SDTM-0610"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0707"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0789"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0841"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1530"
+        Version: "2"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.1.3"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0610"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0707"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0789"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0841"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1530"
         Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
@@ -61,6 +102,26 @@ Standards:
         Id: "COREJ-SDTM-0610"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0707"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0789"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0841"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1530"
+        Version: "2"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
     References:
@@ -69,11 +130,51 @@ Standards:
         Id: "COREJ-SDTM-0610"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0707"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0789"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0841"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1530"
+        Version: "2"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0610"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0707"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0789"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0841"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1530"
         Version: "2"
       Version: "1.0"

@@ -4,19 +4,19 @@ Core:
   Id: "COREJ-SDTM-0082"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when AESTDY is populated, the date portions of AESTDTC\
-  \ and of the subject's RFSTDTC in DM are both complete, and AESTDY differs from\
-  \ the study day the SDTM study-day algorithm derives from them."
+Description: "Raise an error when --STDY is populated, the date portions of --STDTC\
+  \ and of the subject's RFSTDTC are complete, and --STDY differs from the study day\
+  \ derived from them."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
-    - "AE"
+    - "ALL"
 Requirements:
   Variables:
     All:
-    - "AESTDY"
-    - "AESTDTC"
+    - "--STDY"
+    - "--STDTC"
     - "USUBJID"
     - "DM.RFSTDTC"
     All_Or_None:
@@ -30,46 +30,119 @@ Match_Datasets:
   - "USUBJID"
 Bindings:
 - name: "$value_stdy_algorithm"
-  expression: "dy(AESTDTC, DM.RFSTDTC)"
+  expression: "dy(--STDTC, DM.RFSTDTC)"
 Check:
   expression: >-
-    not empty(AESTDY) and is_complete_date_part(AESTDTC) and is_complete_date_part(DM.RFSTDTC) and
-    AESTDY != $value_stdy_algorithm
+    not empty(--STDY) and is_complete_date_part(--STDTC) and is_complete_date_part(DM.RFSTDTC) and
+    --STDY != $value_stdy_algorithm
 Outcome:
-  Message: "AESTDY differs from the study day derived from AESTDTC and the subject's\
-    \ RFSTDTC; the study day of the start of the adverse event should be the date\
-    \ portion of AESTDTC minus the date portion of RFSTDTC, plus one when on or after\
-    \ RFSTDTC, with no day 0."
+  Message: "--STDY differs from the study day derived from --STDTC and the subject's\
+    \ RFSTDTC; the study day of the start of the observation should be the date portion\
+    \ of --STDTC minus the date portion of RFSTDTC, plus one when on or after RFSTDTC,\
+    \ with no day 0."
 Source:
-  Class: "Events"
-  Domain: "AE"
-  Variable: "AESTDY, AESTDTC, USUBJID, DM.RFSTDTC"
-  Plain_Text: "Where AESTDTC and the subject's DM.RFSTDTC are both complete dates,\
-    \ a populated AESTDY must equal the study day the IG's algorithm derives from\
-    \ them — a non-zero integer."
+  Class: "Interventions, Events"
+  Domain: "ALL"
+  Variable: "--STDY"
+  Plain_Text: "Where --STDY is populated and the date portions of --STDTC and the\
+    \ subject's RFSTDTC are complete, --STDY equals the study day the §4.4.4 algorithm\
+    \ derives from them."
   Severity: "Error"
-  Rationale: "The IG states the algorithm as an equality with a worked formula; the\
-    \ engine's dy() is that formula, so zero and non-integer values fail it as a consequence.\
-    \ Keyed to DM on USUBJID (REQ-4, the CG0220 shape); skips without DM (S3). AE\
-    \ Example 1 row 1 (p. 141:21) ships AESTDY = -1, the IG demonstrating the negative\
-    \ branch."
+  Rationale: "§4.4.4 gives one algorithm for every study day variable and says it\
+    \ is to be used across all domains; the engine's dy() is that formula, so a zero\
+    \ or a non-integer fails it as a consequence. Keyed to DM on USUBJID; skips without\
+    \ DM (S3) or without DM.RFSTDTC. Each domain's own cell states the same constraint,\
+    \ so one rule covers them all. Roles: --STDY the SUBJECT and --STDTC, DM.RFSTDTC\
+    \ OPERANDs (2-2, in Variables.All); USUBJID the KEY."
 Standards:
 - Organization: "COREJ"
   Standards:
   - Name: "SDTMIG"
     Version: "3.1.2"
+    Scope:
+      Domains:
+        Exclude:
+        - "AG"
+        - "EC"
+        - "PR"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0082"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0253"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0320"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0400"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0485"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0924"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1503"
+        Version: "2"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.1.3"
+    Scope:
+      Domains:
+        Exclude:
+        - "AG"
+        - "EC"
+        - "PR"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0082"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0253"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0320"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0400"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0485"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0924"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1503"
         Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
@@ -80,6 +153,51 @@ Standards:
         Id: "COREJ-SDTM-0082"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0253"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0320"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0400"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0485"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0564"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0924"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1018"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1503"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-6202"
+        Version: "1"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
     References:
@@ -88,11 +206,101 @@ Standards:
         Id: "COREJ-SDTM-0082"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0253"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0320"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0400"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0485"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0564"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0924"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1018"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1095"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1503"
+        Version: "2"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0082"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0253"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0320"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0400"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0485"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0564"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0924"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1018"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1095"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1503"
         Version: "2"
       Version: "1.0"

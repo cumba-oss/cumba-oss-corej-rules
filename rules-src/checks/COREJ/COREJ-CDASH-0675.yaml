@@ -4,61 +4,133 @@ Core:
   Id: "COREJ-CDASH-0675"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when MLYN is 'Y' and the same subject (STUDYID, SITEID,\
-  \ SUBJID) has no ML record with MLTRT populated that reports a meal taken."
+Description: "Raise an error when --YN is 'Y' and the same subject (STUDYID, SITEID,\
+  \ SUBJID) has no record of the dataset with --TRT populated that reports an intervention\
+  \ taken."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
-    - "ML"
+    - "CM"
+    - "PR"
 Requirements:
   Variables:
     All:
-    - "MLYN:C"
-    - "MLTRT"
+    - "--YN:C"
+    - "--TRT"
     - "STUDYID"
     - "SITEID"
     - "SUBJID"
 Bindings:
 - name: "$ml_meals"
-  expression: "record_count(filter=(not empty(MLTRT) and (empty(MLOCCUR) or MLOCCUR\
+  expression: "record_count(filter=(not empty(--TRT) and (empty(--OCCUR) or --OCCUR\
     \ == \"Y\")), group=[STUDYID, SITEID, SUBJID])"
 Check:
   expression: >-
-    MLYN == "Y" and $ml_meals == 0
+    --YN == "Y" and $ml_meals == 0
 Outcome:
-  Message: "MLYN is 'Y' but no meal or food product is recorded in MLTRT for this\
-    \ subject; when the answer is Yes the details must be recorded."
+  Message: "--YN is 'Y' but this subject has no record of the dataset with --TRT populated;\
+    \ when the answer is Yes the details must be recorded."
 Source:
   Class: "Interventions"
-  Domain: "ML"
-  Variable: "MLYN"
-  Plain_Text: "Where MLYN is \"Y\" for a subject, the subject has at least one ML\
-    \ record with MLTRT populated that reports a meal taken."
+  Domain: "AG, CM, ML, PR"
+  Variable: "--YN"
+  Plain_Text: "Where --YN is \"Y\" for a subject, the subject has at least one record\
+    \ of the dataset with --TRT populated that reports an intervention taken."
   Severity: "Error"
   Rationale: "The completion instruction ties a \"Yes\" to the meal details: a \"\
-    Y\" with no meal recorded leaves the meals missing. A meal is a record whose MLTRT\
-    \ is populated and whose MLOCCUR is empty (a meal reported as free text) or \"\
+    Y\" with no meal recorded leaves the meals missing. A meal is a record whose --TRT\
+    \ is populated and whose --OCCUR is empty (a meal reported as free text) or \"\
     Y\" (a prespecified item that was taken); a prespecified item answered \"N\" in\
-    \ MLOCCUR is no meal. Subjects are keyed by STUDYID, SITEID and SUBJID: CDASH\
+    \ --OCCUR is no meal. Subjects are keyed by STUDYID, SITEID and SUBJID: CDASH\
     \ collects no USUBJID, and the SUBJID row defines it as \"A unique subject identifier\
     \ within a site and a study\"."
 Standards:
 - Organization: "COREJ"
   Standards:
   - Name: "CDASHIG"
+    Version: "2.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0802"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1002"
+        Version: "2"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0802"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1002"
+        Version: "2"
+      Version: "1.0"
+  - Name: "CDASHIG"
     Version: "2.2"
+    Scope:
+      Domains:
+        Include:
+        - "AG"
+        - "CM"
+        - "ML"
+        - "PR"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-0675"
         Version: "1"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0802"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0846"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1002"
+        Version: "2"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.3"
+    Scope:
+      Domains:
+        Include:
+        - "AG"
+        - "CM"
+        - "ML"
+        - "PR"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-0675"
         Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0802"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0846"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1002"
+        Version: "2"
       Version: "1.0"

@@ -4,60 +4,42 @@ Core:
   Id: "COREJ-SDTM-7179"
   Status: "Published"
   Version: "1"
-Description: "Raise a warning when PCULOQ is populated and PCSTRESU is empty or absent."
+Description: "Raise a warning when --ULOQ is populated and --STRESU is empty or absent."
 Severity: "Warning"
-Executability: "Fully Executable"
+Executability: "Partially Executable - Possible Overreporting"
 Scope:
-  Domains:
+  Classes:
     Include:
-    - "PC"
+    - "FINDINGS"
 Requirements:
   Variables:
     All:
-    - "PCULOQ"
+    - "--ULOQ"
 Check:
   expression: >-
-    not empty(PCULOQ) and empty(PCSTRESU)
+    not empty(--ULOQ) and empty(--STRESU)
 Outcome:
-  Message: "PCULOQ is populated but PCSTRESU is empty; the units of the upper limit\
-    \ of quantitation should be those used in PCSTRESU."
-  Message_Folded: "PCSTRESU absent or not populated in any record of the dataset,\
-    \ and at least one record meets the rest of the condition: PCULOQ is populated\
-    \ but PCSTRESU is empty; the units of the upper limit of quantitation should be\
-    \ those used in PCSTRESU."
+  Message: "--ULOQ is populated but --STRESU is empty; the units of the upper limit\
+    \ of quantitation will be those used for --STRESU."
+  Message_Folded: "--STRESU absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: --ULOQ is populated\
+    \ but --STRESU is empty; the units of the upper limit of quantitation will be\
+    \ those used for --STRESU."
 Source:
   Class: "Findings"
-  Domain: "PC"
-  Variable: "PCSTRESU"
-  Plain_Text: "Where PCULOQ is populated, PCSTRESU should be populated, since it carries\
-    \ the units of PCULOQ."
+  Domain: "ALL"
+  Variable: "--STRESU"
+  Plain_Text: "Where --ULOQ is populated, --STRESU is populated, since it carries\
+    \ the units of --ULOQ."
   Severity: "Warning"
-  Rationale: "PCULOQ is a bare number, and the cell gives its units only as those\
-    \ of PCSTRESU, so a populated PCULOQ beside an empty PCSTRESU has no stated units.\
-    \ The SDTM sibling of COREJ-SEND-1215 (SEND, PCLLOQ); COREJ-SDTM-7180 is the PCLLOQ\
-    \ entry — one column each, so that neither limit's absence silences the other\
-    \ (R-4.29). PCULOQ first appears in the PC table at SDTMIG 3.2. The generic specimen-based\
-    \ specification's --ULOQ cell (3.4 §6.3.5.1, p. 196:42) reads \"Units will be\
-    \ those used for --STRESU\"; PC's own cell is the more specific statement and\
-    \ carries the rung (Q20 (b)). The carrier's narrowing to records with PCSTRESN\
-    \ populated and PCCAT not SPECIMEN PROPERTY is not taken: the cell speaks of any\
-    \ record carrying PCULOQ. Not a Q80 reading (owner 2026-11-22: a qualifier definition\
-    \ grounds presence only): the cell's own sentence states where the limit's units\
-    \ are given. Named double report (Q121 (a), another reason): a record whose PCSTRESC\
-    \ is numeric and whose PCORRESU is populated, or whose test carries a standard\
-    \ unit on another record, is also reported by COREJ-SDTM-1195 (the result's missing\
-    \ unit). X PC Example 1 (3.2 pp. 215–217, 3.3 pp. 272–274, 3.4 p. 270) row 11,\
-    \ a NOT DONE record, prints PCULOQ 20 with PCSTRESU and PCLLOQ empty: the example\
-    \ is a pinned reporter, never a relaxation (Q6·B26 / Q71); every other example\
-    \ record carrying a limit carries PCSTRESU. No double bind with COREJ-SDTM-1534\
-    \ (RV-W5YR-R7 MED-1, resolved by the in-round unit W4-1534, 2026-11-23): 1534\
-    \ reads only the column list since its Q80 presence re-shape (a Findings dataset\
-    \ that carries --STRESU also carries --STRESC), so a NOT DONE PC record carrying\
-    \ PCULOQ and no result conforms with PCSTRESU filled (PC Example 1 row 11 is that\
-    \ record, its PCSTRESU empty: this entry's pinned reporter). This entry is not\
-    \ gated on a result. Roles: PCSTRESU the SUBJECT, read ungated with Message folded\
-    \ (2-1, its empty leaf a live fold trigger); PCULOQ a TRIGGER read only by a positive\
-    \ leaf, gated (2-2)."
+  Rationale: "As COREJ-SDTM-7180, for the upper limit: the model's --ULOQ row (from\
+    \ SDTM 1.4) and the SDTMIG 3.4 generic and MS cells (3.3: MS) give its units only\
+    \ as those of --STRESU. One column each with COREJ-SDTM-7180 (R-4.29). Not a Q80\
+    \ reading, as 7234. Named double report with COREJ-SDTM-1195 (Q121 (a)) and named\
+    \ double bind with the shipped COREJ-SDTM-0619 (Q121; a NOT DONE record carrying\
+    \ --ULOQ but no result has no conforming state; W4-1534 resolves it), as 7234.\
+    \ Roles: --STRESU the SUBJECT, read ungated with Message folded (2-1); --ULOQ\
+    \ a TRIGGER read only by a positive leaf, gated (2-2)."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -69,6 +51,11 @@ Standards:
         Id: "COREJ-SDTM-7179"
         Version: "1"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7235"
+        Version: "1"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
     References:
@@ -77,11 +64,21 @@ Standards:
         Id: "COREJ-SDTM-7179"
         Version: "1"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7235"
+        Version: "1"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-7179"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7235"
         Version: "1"
       Version: "1.0"

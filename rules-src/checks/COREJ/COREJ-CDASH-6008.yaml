@@ -4,46 +4,47 @@ Core:
   Id: "COREJ-CDASH-6008"
   Status: "Published"
   Version: "2"
-Description: "Raise an informational issue when CMROUTE, bound to an extensible codelist\
-  \ (ROUTE, CMROUTE), holds a value the codelist represents neither as a submission\
-  \ value, a CDISC synonym nor an NCI preferred term."
+Description: "Raise an informational issue when --ROUTE, bound to an extensible codelist\
+  \ (ROUTE), holds a value the codelist represents neither as a submission value,\
+  \ a CDISC synonym nor an NCI preferred term."
 Severity: "Info"
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "CM"
+    - "EX"
 Requirements:
   Variables:
     All:
-    - "CMROUTE"
+    - "--ROUTE"
 Bindings:
-- name: "$cmroute_terms"
-  expression: "codelist_terms(codelists=[\"ROUTE\", \"CMROUTE\"], level=\"term\",\
-    \ returntype=\"value\")"
+- name: "$exroute_terms"
+  expression: "codelist_terms(codelists=[\"ROUTE\"], level=\"term\", returntype=\"\
+    value\")"
 Check:
   expression: >-
-    var_codelist_extensible("CMROUTE", "LIBRARY") == true and not empty(CMROUTE) and CMROUTE not in
-    $cmroute_terms and CMROUTE not in var_codelist_term_synonyms("CMROUTE", "LIBRARY") and CMROUTE
-    not in var_codelist_term_pref_terms("CMROUTE", "LIBRARY")
+    var_codelist_extensible("--ROUTE", "LIBRARY") == true and not empty(--ROUTE) and --ROUTE not in
+    $exroute_terms and --ROUTE not in var_codelist_term_synonyms("--ROUTE", "LIBRARY") and --ROUTE
+    not in var_codelist_term_pref_terms("--ROUTE", "LIBRARY")
 Outcome:
-  Message: "CMROUTE holds a value not among the published terms of an extensible codelist\
-    \ (ROUTE, CMROUTE); check it is an intended sponsor extension."
+  Message: "--ROUTE holds a value not among the published terms of an extensible codelist\
+    \ (ROUTE); check it is an intended sponsor extension."
 Source:
   Class: "Interventions"
-  Domain: "CM"
-  Variable: "CMROUTE"
-  Plain_Text: "A populated CMROUTE bound to an extensible codelist (ROUTE, CMROUTE)\
+  Domain: "AG, CM, EX"
+  Variable: "--ROUTE"
+  Plain_Text: "A populated --ROUTE bound to an extensible codelist (ROUTE, --ROUTE)\
     \ is a term of it, or a value the study adds to it as needed (a value the codelist\
     \ represents nowhere)."
   Severity: "Info"
-  Rationale: "The INFO twin of COREJ-CDASH-0842 (CMROUTE holds a term of the CDISC\
-    \ ROUTE codelist subset CMROUTE). ROUTE, CMROUTE are extensible: a study may add\
+  Rationale: "The INFO twin of COREJ-CDASH-0635 (--ROUTE holds a term of the CDISC\
+    \ ROUTE codelist subset --ROUTE). ROUTE, --ROUTE are extensible: a study may add\
     \ values not already represented in the list (the extensibility quote), and those\
     \ additions are study metadata no collected field carries (Q360), so a value the\
     \ codelist represents nowhere is either a lawful extension or an error, which\
     \ no record decides; it is reported for review, not judged. A value represented\
-    \ as a synonym or an NCI preferred term is COREJ-CDASH-0842's finding, and a value\
+    \ as a synonym or an NCI preferred term is COREJ-CDASH-0635's finding, and a value\
     \ outside a non-extensible codelist too: this rule reads the field's extensibility\
     \ from the CT the run binds (flag first) and is silent there. The terms come from\
     \ the CT the run binds; where that CT lacks the codelist the rule is skipped."
@@ -58,6 +59,11 @@ Standards:
         Id: "COREJ-CDASH-6008"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6036"
+        Version: "2"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.1"
     References:
@@ -66,19 +72,56 @@ Standards:
         Id: "COREJ-CDASH-6008"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6036"
+        Version: "2"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.2"
+    Scope:
+      Domains:
+        Include:
+        - "AG"
+        - "CM"
+        - "EX"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-6008"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6036"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6171"
+        Version: "1"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.3"
+    Scope:
+      Domains:
+        Include:
+        - "AG"
+        - "CM"
+        - "EX"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-6008"
         Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6036"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6171"
+        Version: "1"
       Version: "1.0"

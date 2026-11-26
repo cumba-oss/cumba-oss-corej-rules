@@ -4,32 +4,63 @@ Core:
   Id: "COREJ-SDTM-0014"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when EGSTAT is populated with a value other than 'NOT\
+Description: "Raise an error when --STAT is populated with a value other than 'NOT\
   \ DONE'."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
-    - "EG"
+    - "PR"
+Requirements:
+  Variables:
+    All:
+    - "--STAT:C"
 Check:
   expression: >-
-    not empty(EGSTAT) and EGSTAT != "NOT DONE"
+    not empty(--STAT) and --STAT != "NOT DONE"
 Outcome:
-  Message: "EGSTAT holds a value other than 'NOT DONE'; EGSTAT must be 'NOT DONE'\
+  Message: "--STAT holds a value other than 'NOT DONE'; --STAT must be 'NOT DONE'\
     \ or empty."
 Source:
-  Class: "Findings"
-  Domain: "EG"
-  Plain_Text: "EGSTAT, when populated, must be \"NOT DONE\"."
+  Class: "Interventions, Findings"
+  Domain: "EG, PR"
+  Variable: "--STAT"
+  Plain_Text: "--STAT, when populated, must be \"NOT DONE\"."
   Severity: "Error"
 Standards:
 - Organization: "COREJ"
   Standards:
   - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1011"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1011"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
     Version: "3.4"
+    Scope:
+      Domains:
+        Include:
+        - "EG"
+        - "PR"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0014"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1011"
         Version: "1"
       Version: "1.0"

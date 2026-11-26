@@ -4,8 +4,8 @@ Core:
   Id: "COREJ-CDASH-1205"
   Status: "Published"
   Version: "2"
-Description: "Raise a warning when an LB record not answered 'N' in LBPERF has LBDAT\
-  \ empty and VISDAT empty or absent, in a dataset that collects LBDAT."
+Description: "Raise a warning when a record not answered 'N' in --PERF has --DAT empty\
+  \ and VISDAT empty or absent, in a dataset that collects --DAT."
 Severity: "Warning"
 Executability: "Fully Executable"
 Scope:
@@ -15,33 +15,33 @@ Scope:
 Requirements:
   Variables:
     All:
-    - "LBDAT"
+    - "--DAT"
 Check:
   expression: >-
-    empty(LBDAT) and empty(VISDAT) and LBPERF != "N"
+    empty(--DAT) and empty(VISDAT) and --PERF != "N"
 Outcome:
-  Message: "This LB record has neither a specimen collection date (LBDAT) nor a visit\
-    \ date (VISDAT); a complete collection date is expected, taken from LBDAT or from\
+  Message: "This record has neither a specimen collection date (--DAT) nor a visit\
+    \ date (VISDAT); a complete collection date is expected, taken from --DAT or from\
     \ the visit date."
-  Message_Folded: "LBDAT not populated in any record of the dataset and VISDAT absent\
+  Message_Folded: "--DAT not populated in any record of the dataset and VISDAT absent\
     \ or not populated in any record of the dataset, and at least one record meets\
-    \ the rest of the condition: This LB record has neither a specimen collection\
-    \ date (LBDAT) nor a visit date (VISDAT); a complete collection date is expected,\
-    \ taken from LBDAT or from the visit date."
+    \ the rest of the condition: This record has neither a specimen collection date\
+    \ (--DAT) nor a visit date (VISDAT); a complete collection date is expected, taken\
+    \ from --DAT or from the visit date."
   Keep_Row_Findings:
-  - "LBPERF"
+  - "--PERF"
 Source:
   Class: "Findings"
-  Domain: "LB"
-  Variable: "LBDAT, VISDAT"
-  Plain_Text: "Where the LB dataset carries LBDAT, every record not answered \"N\"\
-    \ in LBPERF has LBDAT or VISDAT populated."
+  Domain: "GF, LB"
+  Variable: "--DAT, VISDAT"
+  Plain_Text: "Where the dataset carries --DAT, every record not answered \"N\" in\
+    \ --PERF has --DAT or VISDAT populated."
   Severity: "Warning"
   Rationale: "The collection date is expected on every specimen record; the two permissions\
     \ quoted beside it let the date come from the visit date instead of a separate\
-    \ LBDAT, so a record is reported only where neither is populated. A record answered\
-    \ \"N\" in LBPERF had no specimen collected and is not judged. A dataset that\
-    \ carries no LBDAT field (the sponsor takes every date from the visit) is not\
+    \ --DAT, so a record is reported only where neither is populated. A record answered\
+    \ \"N\" in --PERF had no specimen collected and is not judged. A dataset that\
+    \ carries no --DAT field (the sponsor takes every date from the visit) is not\
     \ judged either, since the visit date may sit on another form. The completeness\
     \ half of the same sentence is COREJ-CDASH-1206."
 Standards:
@@ -73,9 +73,19 @@ Standards:
       Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.3"
+    Scope:
+      Domains:
+        Include:
+        - "GF"
+        - "LB"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-1205"
         Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1246"
+        Version: "1"
       Version: "1.0"

@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-0493 expect=violation domain=EG
+#note "EGTPTNUM 1 at visit 2 names 1 HR twice and 1 HOUR once -> minority row 3 fires; 60 MIN at visit 3 is another group"
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=3
+dataset EG
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col EGSEQ    type=Num
+col EGTESTCD type=Char
+col EGTPTNUM type=Num
+col EGTPT    type=Char
+col EGTPTREF type=Char
+col VISITNUM type=Num
+---
+S1 | EG | S1-001 | 1 | QTAG | 1 | 1 HR | DOSE | 2
+S1 | EG | S1-001 | 2 | PRAG | 1 | 1 HR | DOSE | 2
+S1 | EG | S1-001 | 3 | RRAG | 1 | 1 HOUR | DOSE | 2
+S1 | EG | S1-001 | 4 | QTAG | 1 | 60 MIN | DOSE | 3
+---

@@ -1,0 +1,31 @@
+#!RuleTest
+#test COREJ-CDASH-4455 expect=skipped domain=GF
+#note "IG-example stamp: scenarios/cdash-bases/GF-CDASHIG-2.3.body (sha256 5c0af541adc6) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/cdash-bases/GF-CDASHIG-2.3.overrides.tsv): FIX-R5: Requirements not met by the GF base: GFREASND absent
+# CDASHIG 2.3 §8.3.7 pp. 291-301 (GF - Genomic Findings), built by lane A-06 2026-11-03: the union of the GF scenario field sets at 2.3 (HR: GFORRES, GFPERF, GFTEST, SITEID, STUDYID, SUBJID), which holds every field the GF-scoped rules read, in scenario order. The GF example CRFs print CRF metadata only: subject 001 has a genotype and a gene expression result at the PRE-DOSE time point (the value the example CRF pre-populates), the second dated by the visit only; subject 002 has a test answered GFPERF N. Every other value is synthetic (Q119 (a)).
+#library-ref standard=cdashig version=2-3 ct=cdashct-2025-03-28 ct=sdtmct-2025-03-28
+#runLevel Info
+dataset GF
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col VISIT type=Char
+col VISDAT type=Char
+col GFCAT type=Char
+col GFSCAT type=Char
+col GFPERF type=Char
+col GFNAM type=Char
+col GFTEST type=Char
+col GFTSTDTL type=Char
+col GFMETHOD type=Char
+col GFREFID type=Char
+col GFTPT type=Char
+col GFDAT type=Char
+col GFTIM type=Char
+col GFORRES type=Char
+col GFORRESU type=Char
+---
+CDASH01 | 01 | 001 | WEEK 1 | 15-JAN-2020 | PHARMACOGENOMICS | PANEL A | Y | SITE LAB A | Genetic Variation | GENOTYPE | POLYMERASE CHAIN REACTION | GSPEC-0001 | PRE-DOSE | 15-JAN-2020 | 08:30 | *1/*1 | 
+CDASH01 | 01 | 001 | WEEK 1 | 15-JAN-2020 | TRANSCRIPTION |  | Y | SITE LAB A | Gene Expression |  | RNA SEQUENCING | GSPEC-0001 | PRE-DOSE |  |  | 12.5 | TPM
+CDASH01 | 01 | 002 | WEEK 1 | 16-JAN-2020 | PHARMACOGENOMICS |  | N |  |  |  |  |  | PRE-DOSE |  |  |  | 
+---

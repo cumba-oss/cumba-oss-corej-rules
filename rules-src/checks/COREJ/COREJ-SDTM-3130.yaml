@@ -4,13 +4,13 @@ Core:
   Id: "COREJ-SDTM-3130"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when an ML record has MIDS populated and the study has\
-  \ no Subject Disease Milestones (SM) dataset."
+Description: "Raise an error when a dataset other than SM populates MIDS and the submission\
+  \ has no SM dataset (one finding for the dataset)."
 Executability: "Fully Executable"
 Scope:
   Domains:
-    Include:
-    - "ML"
+    Exclude:
+    - "SM"
 Requirements:
   Variables:
     All:
@@ -22,22 +22,20 @@ Check:
   expression: >-
     not ds_exists("SM") and $ml_mids_rows > 0
 Outcome:
-  Message: "ML records carry MIDS but the study has no SM dataset; the subject's disease\
-    \ milestones that MIDS names are summarized in SM, so SM must be submitted."
+  Message: "This dataset populates MIDS but the submission has no SM dataset; MIDS\
+    \ is populated with the name of a disease milestone for the subject, whose timing\
+    \ SM records."
 Source:
   Class: "Interventions"
-  Domain: "ML"
+  Domain: "ALL except SM"
   Variable: "MIDS"
-  Plain_Text: "A study whose ML dataset has a record with MIDS populated also submits\
-    \ the SM dataset."
+  Plain_Text: "A submission in which a dataset other than SM populates MIDS includes\
+    \ an SM dataset."
   Severity: "Error"
-  Rationale: "The dataset-level arm of COREJ-SDTM-3129, which skips without SM: with\
-    \ no SM dataset every MIDS of ML names nothing, and one finding says so. COREJ-SDTM-2260\
-    \ reports a missing TM beside a milestone timing variable, a different dataset.\
-    \ Presence-shaped: B4 owes its MintedParentageLintTest.COREJ_PRESENCE_NOT_A_SISTER\
-    \ / minted-rule-parentage.tsv row. Roles: MIDS the TRIGGER, read only inside the\
-    \ count's filter and gated (2-2); the SM dataset's presence the SUBJECT, read\
-    \ by ds_exists."
+  Rationale: "The presence twin of COREJ-SDTM-3722: that rule needs SM to read and\
+    \ is withheld without it, so a submission with milestone names and no SM would\
+    \ report nothing. Reported once per dataset. The SM-needs-TM arm is the general\
+    \ COREJ-SDTM-2260. Roles: MIDS the TRIGGER, gated; the absence of SM is the finding."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -49,11 +47,21 @@ Standards:
         Id: "COREJ-SDTM-3130"
         Version: "1"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3723"
+        Version: "1"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-3130"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3723"
         Version: "1"
       Version: "1.0"

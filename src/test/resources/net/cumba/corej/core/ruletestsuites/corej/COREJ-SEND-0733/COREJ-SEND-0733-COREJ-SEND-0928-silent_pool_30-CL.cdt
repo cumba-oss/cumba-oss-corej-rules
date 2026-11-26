@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SEND-0733 expect=noViolation domain=CL
+#note "SENDIG 3.0: pooled records sharing CLSEQ (3.0 states uniqueness for subject records only)"
+#library-ref standard=sendig version=3-0
+#runLevel Info
+#expectViolationCount 0
+dataset CL
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col POOLID   type=Char
+col CLSEQ    type=Num
+col CLTESTCD type=Char
+---
+ABC1 | CL |  | CAGE1 | 1 | CS
+ABC1 | CL |  | CAGE2 | 1 | CS
+ABC1 | CL | ABC1-1001 |  | 1 | CS
+---

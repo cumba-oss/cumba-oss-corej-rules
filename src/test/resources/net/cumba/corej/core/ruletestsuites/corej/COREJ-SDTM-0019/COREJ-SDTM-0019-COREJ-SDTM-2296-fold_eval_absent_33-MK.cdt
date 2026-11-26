@@ -1,0 +1,20 @@
+#!RuleTest
+# Close fold 2 PIN (written before the run): violation, ONE Message_Folded finding: MKEVAL absent at SDTMIG 3.3, MKEVALID populated from row 2 -> anchored at row 2
+#test COREJ-SDTM-0019 expect=violation domain=MK
+#note "Rule round 2026-11-01 close fold 2 (LOW-5): fold_eval_absent_33 - the SDTMIG 3.3 leg of COREJ-SDTM-2276-fold_eval_absent: no MKEVAL column, MKEVALID populated on two records -> one Message_Folded finding (verdict 2-1 Message_Folded)."
+#library-ref standard=sdtmig version=3-3
+#expectViolationCount 1
+#expectViolationAt row=2 nameOnly=MKEVALID
+dataset MK class="FINDINGS" label="Musculoskeletal System Findings"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col MKSEQ type=Num
+col MKTESTCD type=Char
+col MKORRES type=Char
+col MKEVALID type=Char
+---
+S1 | MK | S1-001 | 1 | SHARPSC | 12 | 
+S1 | MK | S1-001 | 2 | SHARPSC | 14 | READER 1
+S1 | MK | S1-001 | 3 | SHARPSC | 13 | READER 2
+---

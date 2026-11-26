@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SEND-0904 expect=violation domain=XA
+# merge lane 2026-10-23: re-targeted from OM to the sponsor domain XA (OM now in Domains.Exclude: OM 2436 carries the instance); pins unchanged
+# L12 PIN (derived from the Check and the IG before the run): 1WEIGHT (digit first) and a 13-character value -> 2
+#expectViolationCount 2
+#library-ref standard=sendig version=3-1-1
+dataset XA class=FINDINGS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col XASEQ type=Num
+col XATESTCD type=Char
+col XATEST type=Char
+---
+S1 | XA | S1-001 | 1 | 1WEIGHT | Weight
+S1 | XA | S1-001 | 2 | WEIGHTTOOLONG | Weight
+S1 | XA | S1-001 | 3 | OWBR | Organ to Brain
+---

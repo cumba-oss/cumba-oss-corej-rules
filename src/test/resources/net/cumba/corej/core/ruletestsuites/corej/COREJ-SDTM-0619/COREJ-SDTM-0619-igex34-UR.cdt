@@ -1,0 +1,38 @@
+#!RuleTest
+#test COREJ-SDTM-0619 expect=noViolation domain=UR
+#note "IG-example stamp: scenarios/igex-bases/UR-3.4.body (sha256 366900feb1d5) — tools/stamp-igex.py; edit the base, not this file"
+# SDTMIG 3.4 §6.3.7.8 UR Examples 1-2 (ur.xpt p. 315:4-35, 315:39-76); built by lane D-QRS 2026-11-03 (REV-P1 M3; Q119 (a)). Example 1 prints no VISITNUM (empty on its rows).
+#   Exp columns of 3.4 UR: URORRES, URSTRESC, URLOBXFL, VISITNUM, URDTC (URORRESU, URSTRESU, URLOC, URLAT, URMETHOD are Perm, p. 313). Example 1 prints no VISITNUM: empty on its rows, which decides nothing for the lane rules: only the structure key of `COREJ-SDTM-3008` reads VISITNUM there, and the five Example 1 rows differ by URTESTCD / URLOC (R-b2 L2).
+#   FIX-B (A6, R-b2 M3; Q119 (a)): URLOBXFL (Exp, p. 313:83-89) is printed by no row: present and empty (synthetic column); no lane Check reads --LOBXFL.
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+dataset UR class="FINDINGS" label="Urinary System Findings"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col URSEQ type=Num
+col URTESTCD type=Char
+col URTEST type=Char
+col URORRES type=Char
+col URORRESU type=Char
+col URSTRESC type=Char
+col URSTRESN type=Num
+col URSTRESU type=Char
+col URLOC type=Char
+col URLAT type=Char
+col URDIR type=Char
+col URMETHOD type=Char
+col URLOBXFL type=Char
+col VISITNUM type=Num
+col VISIT type=Char
+col URDTC type=Char
+---
+ABC | UR | ABC-001-011 | 1 | LENGTH | Length | 12.6 | cm | 126 | 126 | mm | KIDNEY | LEFT |  | CT SCAN |  |  |  | 2016-03-30
+ABC | UR | ABC-001-011 | 2 | RNLANUM | Number of Renal Arteries | 2 |  | 2 | 2 |  | KIDNEY | LEFT |  | CT SCAN |  |  |  | 2016-03-30
+ABC | UR | ABC-001-011 | 3 | RNLVNUM | Number of Renal Veins | 1 |  | 1 | 1 |  | KIDNEY | LEFT |  | CT SCAN |  |  |  | 2016-03-30
+ABC | UR | ABC-001-011 | 4 | HEMAIND | Hematoma Indicator | N |  | N |  |  | KIDNEY |  |  | CT SCAN |  |  |  | 2016-03-30
+ABC | UR | ABC-001-011 | 5 | SGDMGIND | Surgical Damage Indicator | Y |  | Y |  |  | KIDNEY, CORTEX | LEFT | SUPERIOR | CT SCAN |  |  |  | 2016-03-30
+DEF | UR | DEF-0123 | 1 | BLDFLRT | Blood Flow Rate | 20 | mL/min | 20 | 20 | mL/min | KIDNEY | BILATERAL |  | PARA-AMINO HIPPURIC ACID CLEARANCE |  | 1 | VISIT 1 | 2016-03-15
+DEF | UR | DEF-0123 | 2 | BLDFLRT | Blood Flow Rate | 10 | mL/min | 10 | 10 | mL/min | KIDNEY | LEFT |  | PARA-AMINO HIPPURIC ACID CLEARANCE |  | 2 | VISIT 2 | 2016-03-20
+DEF | UR | DEF-0123 | 3 | BLDFLRT | Blood Flow Rate | 10 | mL/min | 10 | 10 | mL/min | KIDNEY | RIGHT |  | PARA-AMINO HIPPURIC ACID CLEARANCE |  | 3 | VISIT 3 | 2016-04-07
+---

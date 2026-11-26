@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SEND-0906 expect=violation domain=FW
+#note "row 2 numeric FWSTRESC without FWSTRESN; row 3 non-numeric"
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset FW
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col POOLID   type=Char
+col FWSTRESC type=Char
+col FWSTRESN type=Num
+---
+13456 | FW | ABC1-101 |  | 28.6 | 28.6
+13456 | FW | ABC1-101 |  | 21.4 | 
+13456 | FW | ABC1-101 |  | NOT CALCULATED | 
+---

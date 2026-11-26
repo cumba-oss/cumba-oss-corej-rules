@@ -4,48 +4,49 @@ Core:
   Id: "COREJ-SDTM-2508"
   Status: "Published"
   Version: "2"
-Description: "Raise a warning when TUEVAL is empty on a TU record of a dataset in\
-  \ which another record names an evaluator other than the investigator."
+Description: "Raise a warning when --EVAL is empty on a record of a dataset in which\
+  \ another record names an evaluator other than the investigator."
 Severity: "Warning"
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
+    - "TR"
     - "TU"
 Requirements:
   Variables:
     All:
-    - "TUEVAL"
+    - "--EVAL"
 Bindings:
-- name: "$tu_independent"
-  expression: "distinct(TUEVAL, filter=(not empty(TUEVAL) and upper(TUEVAL) != \"\
+- name: "$independent"
+  expression: "distinct(--EVAL, filter=(not empty(--EVAL) and upper(--EVAL) != \"\
     INVESTIGATOR\"))"
 Check:
   expression: >-
-    empty(TUEVAL) and count($tu_independent) > 0
+    empty(--EVAL) and count($independent) > 0
 Outcome:
-  Message: "TUEVAL is empty although the TU dataset includes data from an independent\
-    \ assessor; TUEVAL should then be populated on every record, with 'INVESTIGATOR'\
+  Message: "--EVAL is empty although the dataset includes data from an independent\
+    \ assessor; --EVAL should then be populated on every record, with 'INVESTIGATOR'\
     \ on the investigator's rows."
-  Message_Folded: "TUEVAL not populated in any record of the dataset, and at least\
-    \ one record meets the rest of the condition: TUEVAL is empty although the TU\
-    \ dataset includes data from an independent assessor; TUEVAL should then be populated\
+  Message_Folded: "--EVAL not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: --EVAL is empty although the dataset\
+    \ includes data from an independent assessor; --EVAL should then be populated\
     \ on every record, with 'INVESTIGATOR' on the investigator's rows."
 Source:
   Class: "Findings"
-  Domain: "TU"
-  Variable: "TUEVAL"
-  Plain_Text: "Where any TU record carries an evaluator other than \"INVESTIGATOR\"\
-    \ in TUEVAL, every TU record has TUEVAL populated (the investigator's rows with\
-    \ \"INVESTIGATOR\")."
+  Domain: "TR, TU"
+  Variable: "--EVAL"
+  Plain_Text: "Where any record carries an evaluator other than \"INVESTIGATOR\" in\
+    \ --EVAL, every record has --EVAL populated (the investigator's rows with \"INVESTIGATOR\"\
+    )."
   Severity: "Warning"
-  Rationale: "Once two kinds of evaluator are mixed, an empty TUEVAL no longer means\
+  Rationale: "Once two kinds of evaluator are mixed, an empty --EVAL no longer means\
     \ the investigator, and selecting one evaluator's identifications breaks. An independent\
-    \ assessor's data is recognised by a populated TUEVAL other than \"INVESTIGATOR\"\
-    \ in any letter case (the cell's own value for the investigator's rows). The TUEVALID→\
-    TUEVAL pairing is COREJ-SDTM-2276/2296's; the codelist is the general CT entries'.\
-    \ Roles: TUEVAL the SUBJECT and, through the distinct set, its own trigger; gated\
-    \ (2-2: an absent TUEVAL names no independent assessor, so the condition cannot\
+    \ assessor's data is recognised by a populated --EVAL other than \"INVESTIGATOR\"\
+    \ in any letter case (the cell's own value for the investigator's rows). The --EVALID→\
+    --EVAL pairing is COREJ-SDTM-0019/2296's; the codelist is the general CT entries'.\
+    \ Roles: --EVAL the SUBJECT and, through the distinct set, its own trigger; gated\
+    \ (2-2: an absent --EVAL names no independent assessor, so the condition cannot\
     \ arise); Message folded in the gated form, because the lint's collapse census\
     \ cannot decide the empty leaf (MessageFoldedCoverageLintTest)."
 Standards:
@@ -59,6 +60,11 @@ Standards:
         Id: "COREJ-SDTM-2508"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3257"
+        Version: "2"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.2"
     References:
@@ -67,8 +73,17 @@ Standards:
         Id: "COREJ-SDTM-2508"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3257"
+        Version: "2"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
+    Scope:
+      Domains:
+        Include:
+        - "TU"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
@@ -77,6 +92,10 @@ Standards:
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
+    Scope:
+      Domains:
+        Include:
+        - "TU"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:

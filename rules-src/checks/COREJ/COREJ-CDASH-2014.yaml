@@ -4,7 +4,7 @@ Core:
   Id: "COREJ-CDASH-2014"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when OERESOTH is populated and OERES on the same record\
+Description: "Raise an error when --RESOTH is populated and --RES on the same record\
   \ is not 'OTHER'."
 Executability: "Fully Executable"
 Scope:
@@ -14,26 +14,26 @@ Scope:
 Requirements:
   Variables:
     All:
-    - "OERESOTH"
-    - "OERES"
+    - "--RESOTH"
+    - "--RES"
 Check:
   expression: >-
-    not empty(OERESOTH) and upper(OERES) != "OTHER"
+    not empty(--RESOTH) and upper(--RES) != "OTHER"
 Outcome:
-  Message: "OERESOTH holds a value but OERES is not 'OTHER'; OERESOTH carries the\
-    \ specification of an \"OTHER\" result recorded in OERES."
+  Message: "--RESOTH holds a value but --RES is not 'OTHER'; --RESOTH carries the\
+    \ specification of an \"OTHER\" result recorded in --RES."
 Source:
   Class: "Findings"
-  Domain: "OE"
-  Variable: "OERESOTH"
-  Plain_Text: "Where OERESOTH is populated, OERES on the same record is \"OTHER\"."
+  Domain: "OE, UR"
+  Variable: "--RESOTH"
+  Plain_Text: "Where --RESOTH is populated, --RES on the same record is \"OTHER\"."
   Severity: "Error"
-  Rationale: "OERESOTH is the \"Specify Other\" of the OERES result: its question\
+  Rationale: "--RESOTH is the \"Specify Other\" of the --RES result: its question\
     \ is asked if other is selected (the second quote), and the mapping pairs the\
-    \ \"OTHER\" recorded in OERES with the text in OERESOTH. A specification beside\
-    \ a result that is not \"OTHER\" (NORMAL, ABNORMAL, an empty OERES) has no \"\
+    \ \"OTHER\" recorded in --RES with the text in --RESOTH. A specification beside\
+    \ a result that is not \"OTHER\" (NORMAL, ABNORMAL, an empty --RES) has no \"\
     OTHER\" to specify. The value is compared without regard to case (\"Other\" is\
-    \ the same answer). A dataset without OERES is not read: OERESOTH then specifies\
+    \ the same answer). A dataset without --RES is not read: --RESOTH then specifies\
     \ no collected result field."
 Standards:
 - Organization: "COREJ"
@@ -48,9 +48,19 @@ Standards:
       Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.3"
+    Scope:
+      Domains:
+        Include:
+        - "OE"
+        - "UR"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-2014"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2843"
         Version: "1"
       Version: "1.0"

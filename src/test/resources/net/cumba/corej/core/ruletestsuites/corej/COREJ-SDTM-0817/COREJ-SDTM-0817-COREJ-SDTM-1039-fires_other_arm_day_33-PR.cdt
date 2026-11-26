@@ -1,0 +1,42 @@
+#!RuleTest
+#test COREJ-SDTM-0817 expect=violation domain=PR
+#note "PACK K rule round G11.2: S1-001 is on arm A, whose TV day for visit 2 is 8; its record gives 15, arm B's day -> one finding. The arm-free form (any arm's day) was silent here."
+#library-ref standard=sdtmig version=3-3
+#expectViolationCount 1
+dataset PR
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col PRSEQ    type=Num
+col PRTRT type=Char
+col VISITNUM type=Num
+col VISITDY  type=Num
+---
+S1 | PR | S1-001 | 1 | BIOPSY | 2 | 15
+S1 | PR | S1-002 | 2 | BIOPSY | 2 | 15
+---
+
+dataset TV class="TRIAL DESIGN" label="Trial Visits"
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col VISITNUM type=Num
+col VISIT    type=Char
+col VISITDY  type=Num
+col ARMCD    type=Char
+---
+S1 | TV | 1 | SCREENING | -7 | A
+S1 | TV | 1 | SCREENING | -7 | B
+S1 | TV | 2 | VISIT 2   | 8  | A
+S1 | TV | 2 | VISIT 2   | 15 | B
+S1 | TV | 3 | FOLLOW-UP | 30 |
+---
+
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col ARMCD   type=Char
+---
+S1 | DM | S1-001 | A
+S1 | DM | S1-002 | B
+---

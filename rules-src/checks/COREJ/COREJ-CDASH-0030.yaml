@@ -4,32 +4,35 @@ Core:
   Id: "COREJ-CDASH-0030"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when AEONGO is 'Y' or 'Yes' and AEENDAT is populated."
+Description: "Raise an error when --ONGO is 'Y' or 'Yes' and --ENDAT is populated."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "AE"
+    - "CE"
+    - "CM"
+    - "PR"
 Requirements:
   Variables:
     All:
-    - "AEONGO:C"
-    - "AEENDAT"
+    - "--ONGO:C"
+    - "--ENDAT"
 Check:
   expression: >-
-    AEONGO =~ /(?i)^(Y|YES)$/ and not empty(AEENDAT)
+    --ONGO =~ /(?i)^(Y|YES)$/ and not empty(--ENDAT)
 Outcome:
-  Message: "AEENDAT is populated although AEONGO is 'Y' or 'Yes'; for an ongoing adverse\
-    \ event the end date is left blank."
+  Message: "--ENDAT is populated although --ONGO is 'Y' or 'Yes'; for an ongoing record\
+    \ the end date is left blank."
 Source:
-  Class: "Events"
-  Domain: "AE"
-  Variable: "AEENDAT"
-  Plain_Text: "Where AEONGO is \"Y\" or \"Yes\", AEENDAT is empty."
+  Class: "Interventions, Events"
+  Domain: "AE, AG, CE, CM, PR"
+  Variable: "--ENDAT"
+  Plain_Text: "Where --ONGO is \"Y\" or \"Yes\", --ENDAT is empty."
   Severity: "Error"
   Rationale: "An event is either ongoing or has ended; both answers on one record\
-    \ contradict each other, and AEONGO exists to confirm that the end date was deliberately\
-    \ left blank (AEONGO row). The ongoing status is read from AEONGO alone: the IG\
+    \ contradict each other, and --ONGO exists to confirm that the end date was deliberately\
+    \ left blank (--ONGO row). The ongoing status is read from --ONGO alone: the IG\
     \ lets it be determined from the outcome in some cases, but names no outcome value\
     \ for it. The same cell's format clause (\"using this format (DD-MON-YYYY)\")\
     \ is a CRF instruction for the site: the date best practice makes DD-MON-YYYY\
@@ -43,11 +46,44 @@ Standards:
 - Organization: "COREJ"
   Standards:
   - Name: "CDASHIG"
+    Version: "1.1.1"
+    Scope:
+      Domains:
+        Include:
+        - "AE"
+        - "CM"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6610"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6615"
+        Version: "1"
+      Version: "1.0"
+  - Name: "CDASHIG"
     Version: "2.0"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-0030"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0827"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1014"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3058"
         Version: "2"
       Version: "1.0"
   - Name: "CDASHIG"
@@ -58,19 +94,90 @@ Standards:
         Id: "COREJ-CDASH-0030"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0827"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1014"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3058"
+        Version: "2"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.2"
+    Scope:
+      Domains:
+        Include:
+        - "AE"
+        - "AG"
+        - "CE"
+        - "CM"
+        - "PR"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-0030"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0827"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0859"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1014"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3058"
+        Version: "2"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.3"
+    Scope:
+      Domains:
+        Include:
+        - "AE"
+        - "AG"
+        - "CE"
+        - "CM"
+        - "PR"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-0030"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0827"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0859"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1014"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3058"
         Version: "2"
       Version: "1.0"

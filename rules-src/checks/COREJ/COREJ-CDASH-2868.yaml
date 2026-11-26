@@ -4,30 +4,31 @@ Core:
   Id: "COREJ-CDASH-2868"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when PEDAT is populated with a partial date."
+Description: "Raise an error when --DAT is populated with a partial date."
 Executability: "Partially Executable - Possible Underreporting"
 Scope:
   Domains:
     Include:
+    - "IE"
     - "PE"
 Requirements:
   Variables:
     All:
-    - "PEDAT"
+    - "--DAT"
 Check:
   expression: >-
-    is_partial_date(PEDAT, format="DD-MON-YYYY")
+    is_partial_date(--DAT, format="DD-MON-YYYY")
 Outcome:
-  Message: "PEDAT is a partial date; the site records the complete date of examination."
+  Message: "--DAT is a partial date; the site records the complete date."
 Source:
   Class: "Findings"
-  Domain: "PE"
-  Variable: "PEDAT"
-  Plain_Text: "A populated PEDAT is a complete date (day, month and year known)."
+  Domain: "IE, PE"
+  Variable: "--DAT"
+  Plain_Text: "A populated --DAT is a complete date (day, month and year known)."
   Severity: "Error"
   Rationale: "The completion instruction asks for the complete date of the examination,\
     \ so a partial date (an unknown day or month) is what it rules out. Where the\
-    \ date comes from the visit date (the second quote), PEDAT is not collected and\
+    \ date comes from the visit date (the second quote), --DAT is not collected and\
     \ nothing is read. The date is read in the house convention for a collected date\
     \ (format=\"DD-MON-YYYY\": an English month abbreviation in any letter case, an\
     \ unknown day, month or year written with the run's unknown-part token), so UN-JAN-2020\
@@ -44,6 +45,10 @@ Standards:
   Standards:
   - Name: "CDASHIG"
     Version: "1.1.1"
+    Scope:
+      Domains:
+        Include:
+        - "PE"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
@@ -58,12 +63,22 @@ Standards:
         Id: "COREJ-CDASH-2868"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3416"
+        Version: "2"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.1"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-2868"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3416"
         Version: "2"
       Version: "1.0"
   - Name: "CDASHIG"
@@ -74,11 +89,21 @@ Standards:
         Id: "COREJ-CDASH-2868"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3416"
+        Version: "2"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.3"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-2868"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3416"
         Version: "2"
       Version: "1.0"

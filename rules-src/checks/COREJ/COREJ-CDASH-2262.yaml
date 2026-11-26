@@ -4,56 +4,129 @@ Core:
   Id: "COREJ-CDASH-2262"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when RERES is ABNORMAL and REDESC is empty in a dataset\
-  \ that collects REDESC."
+Description: "Raise an error when --RES is ABNORMAL and --DESC is empty in a dataset\
+  \ that collects --DESC."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
-    - "RE"
+    - "PE"
 Requirements:
   Variables:
     All:
-    - "RERES"
-    - "REDESC"
+    - "--RES"
+    - "--DESC"
 Check:
   expression: >-
-    upper(RERES) == "ABNORMAL" and empty(REDESC)
+    upper(--RES) == "ABNORMAL" and empty(--DESC)
 Outcome:
-  Message: "RERES is ABNORMAL but REDESC is empty; the site records all abnormal findings\
-    \ for the respiratory test in REDESC."
-  Message_Folded: "REDESC not populated in any record of the dataset, and at least\
-    \ one record meets the rest of the condition: RERES is ABNORMAL but REDESC is\
-    \ empty; the site records all abnormal findings for the respiratory test in REDESC."
+  Message: "--RES is ABNORMAL but --DESC is empty; the site records all abnormal findings\
+    \ for the test in --DESC."
+  Message_Folded: "--DESC not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: --RES is ABNORMAL but --DESC is\
+    \ empty; the site records all abnormal findings for the test in --DESC."
 Source:
   Class: "Findings"
-  Domain: "RE"
-  Variable: "REDESC"
-  Plain_Text: "In a dataset that collects REDESC, a record whose RERES is \"ABNORMAL\"\
-    \ has REDESC populated."
+  Domain: "CV, MK, NV, PE, RE, UR"
+  Variable: "--DESC"
+  Plain_Text: "In a dataset that collects --DESC, a record whose --RES is \"ABNORMAL\"\
+    \ has --DESC populated."
   Severity: "Error"
-  Rationale: "RERES and REDESC are the normal / abnormal question and its follow-up\
+  Rationale: "--RES and --DESC are the normal / abnormal question and its follow-up\
     \ description, and the completion instruction asks the site to record every abnormal\
     \ finding in the space provided; an \"ABNORMAL\" with no description leaves the\
-    \ finding unstated. Where the CRF asks no follow-up question, REDESC is not collected\
+    \ finding unstated. Where the CRF asks no follow-up question, --DESC is not collected\
     \ and the dataset is not judged; one that carries it empty on every record is\
     \ reported once. The value is compared without regard to case."
 Standards:
 - Organization: "COREJ"
   Standards:
   - Name: "CDASHIG"
+    Version: "1.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2854"
+        Version: "2"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.0"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2854"
+        Version: "2"
+      Version: "1.0"
+  - Name: "CDASHIG"
+    Version: "2.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2854"
+        Version: "2"
+      Version: "1.0"
+  - Name: "CDASHIG"
     Version: "2.2"
+    Scope:
+      Domains:
+        Include:
+        - "PE"
+        - "RE"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-2262"
         Version: "1"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2854"
+        Version: "2"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.3"
+    Scope:
+      Domains:
+        Include:
+        - "CV"
+        - "MK"
+        - "NV"
+        - "PE"
+        - "RE"
+        - "UR"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-2262"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2416"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2817"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2842"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2854"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4801"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-5403"
         Version: "1"
       Version: "1.0"

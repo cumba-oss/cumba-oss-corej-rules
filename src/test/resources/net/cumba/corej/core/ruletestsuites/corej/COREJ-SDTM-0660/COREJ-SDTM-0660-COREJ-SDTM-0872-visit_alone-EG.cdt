@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-0660 expect=violation domain=EG
+#note "VISIT UNSCHEDULED with neither VISITNUM nor VISITDY (row 2) fires; VISIT with VISITDY only is silent"
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset EG
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col EGSEQ    type=Num
+col EGTESTCD type=Char
+col VISIT    type=Char
+col VISITNUM type=Num
+col VISITDY  type=Num
+---
+S1 | EG | S1-001 | 1 | QTAG | SCREEN I | 1 | -2
+S1 | EG | S1-001 | 2 | QTAG | UNSCHEDULED | . | .
+S1 | EG | S1-001 | 3 | QTAG | WEEK 1 | . | 8
+---

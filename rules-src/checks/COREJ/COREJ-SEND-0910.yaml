@@ -4,33 +4,35 @@ Core:
   Id: "COREJ-SEND-0910"
   Status: "Published"
   Version: "1"
-Description: "Raise a warning when BWFAST is populated with a value other than 'Y'."
+Description: "Raise a warning when --FAST is populated with a value other than 'Y'."
 Severity: "Warning"
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "BW"
+    - "LB"
+    - "PC"
 Requirements:
   Variables:
     All:
-    - "BWFAST:C"
+    - "--FAST:C"
 Check:
   expression: >-
-    not empty(BWFAST) and BWFAST != "Y"
+    not empty(--FAST) and --FAST != "Y"
 Outcome:
-  Message: "BWFAST holds a value other than 'Y'; the fasting status indicator should\
+  Message: "--FAST holds a value other than 'Y'; the fasting status indicator should\
     \ be Y or empty."
 Source:
   Class: "Findings"
-  Domain: "BW"
-  Variable: "BWFAST"
-  Plain_Text: "BWFAST, when populated, should be \"Y\"."
+  Domain: "BW, GV, LB, PC"
+  Variable: "--FAST"
+  Plain_Text: "--FAST, when populated, should be \"Y\"."
   Severity: "Warning"
   Rationale: "The cell narrows (NY) to one value; the printed by is read as be. No\
-    \ 3.0 leg: 3.0's cell is a permission, \"Indicator used to identify fasting status.\
-    \ May be left null if not relevant.\" (SENDIG 3.0 §6.3.1 p. 63:9) — no value restriction\
-    \ (disposition AMEND at 3.0 is a change of intent, so the leg is retired)."
+    \ 3.0 leg: 3.0's cell is a permission, which lets the fasting indicator be left\
+    \ empty if not relevant (SENDIG 3.0 §6.3.1 p. 63:9) — no value restriction (disposition\
+    \ AMEND at 3.0 is a change of intent, so the leg is retired)."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -42,11 +44,43 @@ Standards:
         Id: "COREJ-SEND-0910"
         Version: "1"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1213"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2139"
+        Version: "1"
+      Version: "1.0"
   - Name: "SENDIG"
     Version: "3.1.1"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SEND-0910"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1213"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2139"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-GENETOX"
+    Version: "1.0"
+    Scope:
+      Domains:
+        Include:
+        - "GV"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4413"
         Version: "1"
       Version: "1.0"

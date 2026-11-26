@@ -1,0 +1,34 @@
+#!RuleTest
+#test COREJ-SDTM-0653 expect=noViolation domain=IE
+#note "A3-FIN 2026-11-24: the 3575 IE / SE.EPOCH order group (plan 3.10): the survivor's order reads SE's dates before not empty(SE.EPOCH), so an unplanned element with an empty EPOCH and an invalid SESTDTC is now read; 3575's order skipped it"
+#runLevel Info
+#library-ref standard=sdtmig version=3-4
+dataset IE class="FINDINGS" label="Inclusion/Exclusion Criteria Not Met"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col IESEQ type=Num
+col IETESTCD type=Char
+col IETEST type=Char
+col IECAT type=Char
+col IEORRES type=Char
+col IESTRESC type=Char
+col IEDTC type=Char
+col EPOCH type=Char
+---
+S1 | IE | S1-01 | 1 | INCL01 | Age 18 or greater | INCLUSION | N | N | 2020-01-20 | SCREENING
+---
+dataset SE class="SPECIAL PURPOSE" label="Subject Elements"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col SESEQ type=Num
+col ETCD type=Char
+col SESTDTC type=Char
+col SEENDTC type=Char
+col TAETORD type=Num
+col EPOCH type=Char
+---
+S1 | SE | S1-01 | 1 | SCRN | 2020-01-01 | 2020-01-15 | 1 | SCREENING
+S1 | SE | S1-01 | 2 | UNPL | 2020-13-45 | 2020-02-12 |  | 
+---

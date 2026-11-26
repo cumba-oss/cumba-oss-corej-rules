@@ -1,0 +1,29 @@
+#!RuleTest
+#test COREJ-SDTM-0654 expect=violation domain=EG
+#note "PACK K rule round G11.2: S1-001 and S1-002 are both on arm A and give visit 2 days 8 and 9 - two planned days for one visit of one arm -> both records (a tie has no majority). The per-subject form was silent here."
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 2
+dataset EG
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col EGSEQ    type=Num
+col EGTESTCD type=Char
+col VISITNUM type=Num
+col VISITDY  type=Num
+---
+S1 | EG | S1-001 | 1 | QTCF | 2 | 8
+S1 | EG | S1-002 | 2 | QTCF | 2 | 9
+S1 | EG | S1-003 | 3 | QTCF | 2 | 15
+---
+
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col ARMCD   type=Char
+---
+S1 | DM | S1-001 | A
+S1 | DM | S1-002 | A
+S1 | DM | S1-003 | B
+---

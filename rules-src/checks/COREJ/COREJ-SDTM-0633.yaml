@@ -4,36 +4,37 @@ Core:
   Id: "COREJ-SDTM-0633"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when VSTOXGR is populated and VSTOX is empty or absent."
+Description: "Raise an error when --TOXGR is populated and --TOX is empty or absent."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
+    - "LB"
     - "VS"
 Requirements:
   Variables:
     All:
-    - "VSTOXGR"
+    - "--TOXGR"
 Check:
   expression: >-
-    not empty(VSTOXGR) and empty(VSTOX)
+    not empty(--TOXGR) and empty(--TOX)
 Outcome:
-  Message: "VSTOXGR is populated but VSTOX is empty; when toxicity grading is available,\
-    \ values would be represented in both VSTOX and VSTOXGR."
-  Message_Folded: "VSTOX absent or not populated in any record of the dataset, and\
-    \ at least one record meets the rest of the condition: VSTOXGR is populated but\
-    \ VSTOX is empty; when toxicity grading is available, values would be represented\
-    \ in both VSTOX and VSTOXGR."
+  Message: "--TOXGR is populated but --TOX is empty; when toxicity grading is available,\
+    \ values would be represented in both --TOX and --TOXGR."
+  Message_Folded: "--TOX absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: --TOXGR is populated but\
+    \ --TOX is empty; when toxicity grading is available, values would be represented\
+    \ in both --TOX and --TOXGR."
 Source:
   Class: "Findings"
-  Domain: "VS"
-  Variable: "VSTOX"
-  Plain_Text: "Where VSTOXGR is populated, VSTOX should be populated."
+  Domain: "LB, VS"
+  Variable: "--TOX"
+  Plain_Text: "Where --TOXGR is populated, --TOX should be populated."
   Severity: "Error"
   Rationale: "Assumption 2 names the pair; the direction from the grade is weaker\
-    \ than COREJ-SDTM-0632's, because the VSTOXGR cell stands alone (\"Records toxicity\
-    \ grade value using a standard toxicity scale\") and never names VSTOX. VSTOX\
-    \ is the SUBJECT, read ungated with Message folded; VSTOXGR a gated TRIGGER."
+    \ than COREJ-SDTM-0632's, because the --TOXGR cell stands alone (\"Records toxicity\
+    \ grade value using a standard toxicity scale\") and never names --TOX. --TOX\
+    \ is the SUBJECT, read ungated with Message folded; --TOXGR a gated TRIGGER."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -43,5 +44,10 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0633"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7241"
         Version: "1"
       Version: "1.0"

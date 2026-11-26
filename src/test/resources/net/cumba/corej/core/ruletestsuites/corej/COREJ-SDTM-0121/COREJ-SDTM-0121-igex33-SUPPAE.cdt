@@ -1,0 +1,32 @@
+#!RuleTest
+#test COREJ-SDTM-0121 expect=skipped domain=SUPPAE
+#note "IG-example stamp: scenarios/igex-bases/SUPPAE-3.3.body (sha256 78687b78c68c) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/igex-bases/SUPPAE-3.3.overrides.tsv): general scope (FIX-TS 2026-10-25, review R-S-TDM-SPEC M4; reason re-verified lane FD-U1S4 2026-11-23): the engine reads -- in SUPPAE as '' (SUPPAE is a SUPP-- data set, which the Model names: its -- is empty, so --X is X; cumba-corej DatasetIdentity.variableWildcardPrefix), and the example carries none of STRTPT / ENRTPT, so the rule's Requirements withhold it: SKIPPED (the engine: 'no variable of Requirements.Variables.Any group 1 [--STRTPT, --ENRTPT] present'). stamp-igex reads the prefix as the engine does since MODEL-PREFIX (S-TOOL, rule round U1) and withholds the rule too (unmet: Variables.Any ['--STRTPT', '--ENRTPT']); the row keeps the stamp as the pin of the gate that skips it (EG-C6).
+# SDTMIG 3.3 SUPP-- §8.4.3 Example 1 (p. 407, suppae.xpt, 2 rows as printed). Built by lane S-TDM-SPEC 2026-10-25 (coverage increment arm S, Q119 (a)). Exp columns IDVAR, IDVARVAL, QEVAL present. Parent dataset AE is MINIMAL and INVENTED (the record AESEQ 1 of subject 99-401): the parent-record stamps are true by construction and count as no evidence (brief lesson 5).
+#   Labels: every standard variable of the IG-printed dataset(s) carries its SDTMIG Library label (metadata-store product, by script; fix lane FIX-TS 2026-10-25, review R-S-TDM-SPEC M4 - the 3.2 label rule COREJ-SDTM-2252 reads them) - the IG prints none.
+#library-ref standard=sdtmig version=3-3
+#runLevel Info
+dataset SUPPAE class=RELATIONSHIP
+col STUDYID type=Char label="Study Identifier"
+col RDOMAIN type=Char label="Related Domain Abbreviation"
+col USUBJID type=Char label="Unique Subject Identifier"
+col IDVAR type=Char label="Identifying Variable"
+col IDVARVAL type=Char label="Identifying Variable Value"
+col QNAM type=Char label="Qualifier Variable Name"
+col QLABEL type=Char label="Qualifier Variable Label"
+col QVAL type=Char label="Data Value"
+col QORIG type=Char label="Origin"
+col QEVAL type=Char label="Evaluator"
+---
+1996001 | AE | 99-401 | AESEQ | 1 | AESOSP | Other Medically Important SAE | Spontaneous Abortion | CRF | 
+1996001 | AE | 99-401 | AESEQ | 1 | AETRTEM | Treatment Emergent Flag | N | Derived | SPONSOR
+---
+dataset AE label="Adverse Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+---
+1996001 | AE | 99-401 | 1 | SPONTANEOUS ABORTION
+---

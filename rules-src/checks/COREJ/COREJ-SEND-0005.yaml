@@ -4,7 +4,7 @@ Core:
   Id: "COREJ-SEND-0005"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when both TEENRL and TEDUR are empty on a TE record."
+Description: "Raise an error when both --ENRL and --DUR are empty on a record."
 Executability: "Fully Executable"
 Scope:
   Domains:
@@ -12,29 +12,29 @@ Scope:
     - "TE"
 Check:
   expression: >-
-    empty(TEENRL) and empty(TEDUR)
+    empty(--ENRL) and empty(--DUR)
 Outcome:
-  Message: "Neither TEENRL nor TEDUR is populated for this element; either the rule\
-    \ for the end of the element (TEENRL) or its planned duration (TEDUR) must be\
+  Message: "Neither --ENRL nor --DUR is populated for this element; either the rule\
+    \ for the end of the element (--ENRL) or its planned duration (--DUR) must be\
     \ present for each element."
-  Message_Folded: "TEENRL and TEDUR not populated in any record of the dataset: Neither\
-    \ TEENRL nor TEDUR is populated for this element; either the rule for the end\
-    \ of the element (TEENRL) or its planned duration (TEDUR) must be present for\
+  Message_Folded: "--ENRL and --DUR not populated in any record of the dataset: Neither\
+    \ --ENRL nor --DUR is populated for this element; either the rule for the end\
+    \ of the element (--ENRL) or its planned duration (--DUR) must be present for\
     \ each element."
 Source:
   Class: "Trial Design"
-  Domain: "TE"
-  Variable: "TEENRL, TEDUR"
-  Plain_Text: "Each TE record must carry a populated TEENRL or a populated TEDUR (both\
+  Domain: "TE, TT"
+  Variable: "--ENRL, --DUR"
+  Plain_Text: "Each record must carry a populated --ENRL or a populated --DUR (both\
     \ may be populated)."
   Severity: "Error"
   Rationale: "Both columns are Perm, but the row makes one of them obligatory per\
-    \ element; an absent column is an empty one, so a TE dataset with neither column\
+    \ element; an absent column is an empty one, so a dataset with neither column\
     \ is reported once (the fold). Present is read as populated. At 3.0, assumption\
     \ 12 says so. SENDIG 3.1 deleted that assumption and in the same change put the\
-    \ requirement into both rows: the TEDUR row gained the TEENRL row's sentence,\
+    \ requirement into both rows: the --DUR row gained the --ENRL row's sentence,\
     \ and both rows end by allowing both, as the assumption's second sentence did.\
-    \ So 3.1 and 3.1.1 state the requirement in the two rows instead: TEENRL or TEDUR\
+    \ So 3.1 and 3.1.1 state the requirement in the two rows instead: --ENRL or --DUR\
     \ must be present for each Element, and TE holds one record per planned Element,\
     \ so a column can be present for an Element only as a value on that Element's\
     \ record. A TE dataset that carries both columns but leaves both empty on a record\
@@ -64,5 +64,29 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SEND-0005"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    Scope:
+      Domains:
+        Include:
+        - "TT"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4014"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    Scope:
+      Domains:
+        Include:
+        - "TT"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4014"
         Version: "1"
       Version: "1.0"

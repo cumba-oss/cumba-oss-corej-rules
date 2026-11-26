@@ -1,0 +1,27 @@
+#!RuleTest
+#test COREJ-SEND-0345 expect=violation domain=LB
+#note "row 2 LBDY should be 6; row 3, a pooled record, is not judged here"
+#library-ref standard=sendig version=3-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset LB
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col POOLID  type=Char
+col LBDTC   type=Char
+col LBDY    type=Num
+---
+ABC | LB | ABC-001-001 |  | 2006-07-19 | 1
+ABC | LB | ABC-001-001 |  | 2006-07-24 | 5
+ABC | LB |  | P1 | 2006-07-24 | 5
+---
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+ABC | DM | ABC-001-001 | 2006-07-19
+---

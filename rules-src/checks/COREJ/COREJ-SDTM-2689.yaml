@@ -4,40 +4,45 @@ Core:
   Id: "COREJ-SDTM-2689"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when PCLLOQ and PCULOQ are both populated and PCLLOQ\
-  \ is greater than PCULOQ."
+Description: "Raise an error when --LLOQ and --ULOQ are both populated and --LLOQ\
+  \ is greater than --ULOQ."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
+    - "MS"
     - "PC"
 Requirements:
   Variables:
     All:
-    - "PCLLOQ:N"
-    - "PCULOQ:N"
+    - "--LLOQ:N"
+    - "--ULOQ:N"
 Check:
   expression: >-
-    not empty(PCLLOQ) and not empty(PCULOQ) and PCLLOQ > PCULOQ
+    not empty(--LLOQ) and not empty(--ULOQ) and --LLOQ > --ULOQ
 Outcome:
-  Message: "PCLLOQ is greater than PCULOQ; they are the lower and the upper limit\
-    \ of quantitation of the assay, in the same units (PCSTRESU), so the lower limit\
+  Message: "--LLOQ is greater than --ULOQ; they are the lower and the upper limit\
+    \ of quantitation of the assay, in the same standard units, so the lower limit\
     \ cannot exceed the upper."
 Source:
   Class: "Findings"
-  Domain: "PC"
-  Variable: "PCLLOQ, PCULOQ"
-  Plain_Text: "Where both are populated, PCLLOQ is not greater than PCULOQ."
+  Domain: "MS, PC"
+  Variable: "--LLOQ, --ULOQ"
+  Plain_Text: "Where both are populated, --LLOQ is not greater than --ULOQ."
   Severity: "Error"
   Rationale: "A quantitation range whose lower limit lies above its upper limit quantifies\
-    \ nothing; both limits are in the units of PCSTRESU (the cells), so the numbers\
-    \ compare directly. Roles: PCLLOQ and PCULOQ the SUBJECTS, both gated (2-2: an\
+    \ nothing; both limits are in the units of --STRESU (the cells), so the numbers\
+    \ compare directly. Roles: --LLOQ and --ULOQ the SUBJECTS, both gated (2-2: an\
     \ absent limit states no range)."
 Standards:
 - Organization: "COREJ"
   Standards:
   - Name: "SDTMIG"
     Version: "3.2"
+    Scope:
+      Domains:
+        Include:
+        - "PC"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
@@ -52,11 +57,21 @@ Standards:
         Id: "COREJ-SDTM-2689"
         Version: "1"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3463"
+        Version: "1"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-2689"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3463"
         Version: "1"
       Version: "1.0"

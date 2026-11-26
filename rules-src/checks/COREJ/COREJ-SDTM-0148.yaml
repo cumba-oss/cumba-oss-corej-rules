@@ -4,59 +4,132 @@ Core:
   Id: "COREJ-SDTM-0148"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when MHSTAT is populated on an MH record whose MHPRESP\
-  \ is not 'Y', including when MHPRESP is empty or absent."
+Description: "Raise an error when --STAT is populated and --PRESP is not 'Y' or is\
+  \ absent."
 Executability: "Fully Executable"
 Scope:
-  Domains:
+  Classes:
     Include:
-    - "MH"
+    - "EVENTS"
+    - "INTERVENTIONS"
+  Domains:
+    Exclude:
+    - "AE"
+    - "DS"
+    - "DV"
+    - "EX"
+    - "CE"
+    - "EC"
+    - "SU"
+    - "APSU"
 Requirements:
   Variables:
     All:
-    - "MHSTAT"
+    - "--STAT"
 Check:
   expression: >-
-    not empty(MHSTAT) and MHPRESP != "Y"
+    not empty(--STAT) and --PRESP != "Y"
 Outcome:
-  Message: "MHSTAT is populated on a record that is not prespecified (MHPRESP is not\
-    \ 'Y'); MHSTAT records that a prespecified medical history question was not asked\
-    \ or answered, so it applies only to records with MHPRESP equal to 'Y'."
+  Message: "--STAT is populated on a record that is not prespecified (--PRESP is not\
+    \ 'Y'); --STAT records that a prespecified question has no response, so it applies\
+    \ only to records with --PRESP equal to 'Y'."
 Source:
-  Class: "Events"
-  Domain: "MH"
-  Variable: "MHSTAT, MHPRESP"
-  Plain_Text: "MHSTAT must be empty on a record that was not prespecified (MHPRESP\
-    \ not \"Y\"): only a prespecified question can be recorded as not asked or not\
-    \ answered."
+  Class: "Interventions, Events"
+  Domain: "ALL except AE, DS, DV, EX, CE, EC, SU, APSU"
+  Variable: "--STAT"
+  Plain_Text: "In an Events or Interventions dataset, --STAT (no response to a prespecified\
+    \ question) is populated only on a record whose --PRESP is \"Y\"."
   Severity: "Error"
-  Rationale: "A free-text record answered no question, so nothing about it can be\
-    \ not asked/answered; the situation table puts NOT DONE only on the MHPRESP =\
-    \ \"Y\" row. The counterparts test only the column-level form (--STAT present\
-    \ while --PRESP is absent); the cell and Assumption 4d state the record-level\
-    \ constraint, which this entry carries (STRONGER: start from the counterpart,\
-    \ extend to the IG). Roles as COREJ-SDTM-0147: MHSTAT the gated SUBJECT, MHPRESP\
-    \ a TRIGGER whose absent reading is intended (verdict 1, ungated) — an MH with\
-    \ MHSTAT and no MHPRESP is reported record by record, which also covers the counterparts'\
-    \ presence case."
+  Rationale: "§4.5.7 uses --STAT for prespecified terms with no response, and the\
+    \ situation table puts NOT DONE only on a prespecified row. SU is excluded: its\
+    \ own assumption lets SUSTAT record that substance use was not assessed at all,\
+    \ with no prespecified list (COREJ-SDTM-0918), so this general form would fire\
+    \ on conforming SU data. Each domain's own cell states the same constraint, so\
+    \ one rule covers them all. APSU is excluded with SU: SDTMIG-AP 1.0 §2.1 (p. 6:17–\
+    20) reads \"AP domains parallel general observation class domains as well as the\
+    \ Demographics and potentially the Comments domains. The structure of AP domains\
+    \ is therefore the same as those for study subject domains, with the exception\
+    \ of variables that are only applicable to study subjects … all other general\
+    \ assumptions about SDTM and SDTMIG variables and domains will apply to AP data\"\
+    : an AP domain parallels its subject domain, with that domain's structure, so\
+    \ the reason SU is excluded holds for APSU too; measured on the production path\
+    \ (LibraryValidator, store provider, SDTMIG 3.4): an APSU record with SUSTAT NOT\
+    \ DONE and no SUPRESP (SU's own assumption, COREJ-SDTM-0918) — reported on APSU\
+    \ beside a silent SU before the exclusion. Roles: --STAT the SUBJECT (2-2, gated);\
+    \ --PRESP a TRIGGER read ungated (its absence reports every --STAT record, the\
+    \ source's presence form)."
 Standards:
 - Organization: "COREJ"
   Standards:
   - Name: "SDTMIG"
     Version: "3.1.2"
+    Scope:
+      Classes:
+        Include:
+        - "EVENTS"
+        - "INTERVENTIONS"
+      Domains:
+        Exclude:
+        - "AE"
+        - "DS"
+        - "DV"
+        - "EX"
+        - "AG"
+        - "CE"
+        - "EC"
+        - "PR"
+        - "SU"
+        - "APSU"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0148"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0391"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1526"
+        Version: "3"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.1.3"
+    Scope:
+      Classes:
+        Include:
+        - "EVENTS"
+        - "INTERVENTIONS"
+      Domains:
+        Exclude:
+        - "AE"
+        - "DS"
+        - "DV"
+        - "EX"
+        - "AG"
+        - "CE"
+        - "EC"
+        - "PR"
+        - "SU"
+        - "APSU"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0148"
         Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0391"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1526"
+        Version: "3"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.2"
@@ -66,6 +139,26 @@ Standards:
         Id: "COREJ-SDTM-0148"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0391"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1009"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1526"
+        Version: "3"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-6212"
+        Version: "1"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
     References:
@@ -74,6 +167,26 @@ Standards:
         Id: "COREJ-SDTM-0148"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0391"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1009"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1089"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1526"
+        Version: "3"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
     References:
@@ -81,4 +194,24 @@ Standards:
       Rule_Identifier:
         Id: "COREJ-SDTM-0148"
         Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0391"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1009"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1089"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1526"
+        Version: "3"
       Version: "1.0"

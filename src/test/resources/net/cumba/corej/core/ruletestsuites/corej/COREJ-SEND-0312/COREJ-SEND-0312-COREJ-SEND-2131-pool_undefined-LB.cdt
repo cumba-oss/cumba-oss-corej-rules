@@ -1,0 +1,25 @@
+#!RuleTest
+#test COREJ-SEND-0312 expect=violation domain=LB
+#note "row 2 POOLID P2 has no POOLDEF records"
+#library-ref standard=sendig version=3-0
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset LB
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col POOLID   type=Char
+col LBTESTCD type=Char
+---
+ABC | LB |  | P1 | ALB
+ABC | LB |  | P2 | ALB
+---
+dataset POOLDEF
+col STUDYID type=Char
+col POOLID  type=Char
+col USUBJID type=Char
+---
+ABC | P1 | ABC-001-001
+ABC | P1 | ABC-001-002
+---

@@ -4,37 +4,40 @@ Core:
   Id: "COREJ-SDTM-0494"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when EX records with the same EXTPT (and the same EXTPTREF\
-  \ and VISITNUM, where EX carries them) do not all carry the same EXTPTNUM."
+Description: "Raise an error when records with the same --TPT (and the same --TPTREF\
+  \ and VISITNUM, where the dataset carries them) do not all carry the same --TPTNUM."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
+    - "EG"
     - "EX"
+    - "PR"
+    - "VS"
 Requirements:
   Variables:
     All:
-    - "EXTPTNUM"
-    - "EXTPT"
+    - "--TPTNUM"
+    - "--TPT"
 Check:
   expression: >-
-    not empty(EXTPT) and is_inconsistent_across_dataset(EXTPTNUM, keep_missings=true, keys=[EXTPT,
-    EXTPTREF, VISITNUM])
+    not empty(--TPT) and is_inconsistent_across_dataset(--TPTNUM, keep_missings=true, keys=[--TPT,
+    --TPTREF, VISITNUM])
 Outcome:
-  Message: "EXTPTNUM differs between EX records that share the same EXTPT, EXTPTREF\
-    \ and VISITNUM; EXTPTNUM is the numerical version of EXTPT, so one planned time\
-    \ point has one number."
+  Message: "--TPTNUM differs between records that share the same --TPT, --TPTREF and\
+    \ VISITNUM; --TPTNUM is the numerical version of --TPT, so one planned time point\
+    \ has one number."
 Source:
-  Class: "Interventions"
-  Domain: "EX"
-  Variable: "EXTPTNUM"
-  Plain_Text: "EX records that share EXTPT (and, where EX carries them, EXTPTREF and\
-    \ VISITNUM) must carry the same EXTPTNUM."
+  Class: "Interventions, Findings"
+  Domain: "EG, EX, PR, VS"
+  Variable: "--TPTNUM"
+  Plain_Text: "Records that share --TPT (and, where the dataset carries them, --TPTREF\
+    \ and VISITNUM) must carry the same --TPTNUM."
   Severity: "Error"
   Rationale: "The other direction of COREJ-SDTM-0493 (two subjects, R-5.25): one name\
-    \ with two numbers sorts twice. Key handling as 0493, with EXTPT gated. Row guard\
-    \ not empty(EXTPT), as 0493's — without it every record with an empty EXTPT pooled\
-    \ into one group, so a populated EXTPTNUM with no EXTPT, which COREJ-SDTM-0492\
+    \ with two numbers sorts twice. Key handling as 0493, with --TPT gated. Row guard\
+    \ not empty(--TPT), as 0493's — without it every record with an empty --TPT pooled\
+    \ into one group, so a populated --TPTNUM with no --TPT, which COREJ-SDTM-0492\
     \ already reports, was reported again here whenever two such records carried different\
     \ numbers. Walked as 0493: silent."
 Standards:
@@ -42,18 +45,50 @@ Standards:
   Standards:
   - Name: "SDTMIG"
     Version: "3.1.2"
+    Scope:
+      Domains:
+        Include:
+        - "EG"
+        - "EX"
+        - "VS"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0494"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0651"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0870"
+        Version: "2"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.1.3"
+    Scope:
+      Domains:
+        Include:
+        - "EG"
+        - "EX"
+        - "VS"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0494"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0651"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0870"
         Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
@@ -64,6 +99,21 @@ Standards:
         Id: "COREJ-SDTM-0494"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0651"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0870"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1029"
+        Version: "1"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
     References:
@@ -72,6 +122,21 @@ Standards:
         Id: "COREJ-SDTM-0494"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0651"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0870"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1029"
+        Version: "1"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
     References:
@@ -79,4 +144,19 @@ Standards:
       Rule_Identifier:
         Id: "COREJ-SDTM-0494"
         Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0651"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0870"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1029"
+        Version: "1"
       Version: "1.0"

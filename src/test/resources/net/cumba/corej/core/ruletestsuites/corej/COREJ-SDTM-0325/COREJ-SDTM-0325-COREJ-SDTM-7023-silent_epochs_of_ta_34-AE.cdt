@@ -1,0 +1,33 @@
+#!RuleTest
+#test COREJ-SDTM-0325 expect=noViolation domain=AE
+#note "SDTMIG 3.4: every populated EPOCH is a TA epoch; pin derived from the Check and the fixture before any run (lane B2-S1 2026-11-22, meta PLAN-corej-cdisc-grounded-ports B2 W5-SDTM S1 U3)"
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+dataset AE class=EVENTS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEDECOD type=Char
+col AESTDTC type=Char
+col EPOCH type=Char
+---
+S1 | AE | S1-01 | 1 | HEADACHE | Headache | 2020-01-15 | TREATMENT
+S1 | AE | S1-01 | 2 | NAUSEA | Nausea | 2020-03-02 | FOLLOW-UP
+---
+
+dataset TA class="TRIAL DESIGN"
+col STUDYID type=Char
+col DOMAIN type=Char
+col ARMCD type=Char
+col ARM type=Char
+col TAETORD type=Num
+col ETCD type=Char
+col ELEMENT type=Char
+col EPOCH type=Char
+---
+S1 | TA | A | Drug A | 1 | SCRN | Screening | SCREENING
+S1 | TA | A | Drug A | 2 | TRT | Treatment | TREATMENT
+S1 | TA | A | Drug A | 3 | FU | Follow-up | FOLLOW-UP
+---

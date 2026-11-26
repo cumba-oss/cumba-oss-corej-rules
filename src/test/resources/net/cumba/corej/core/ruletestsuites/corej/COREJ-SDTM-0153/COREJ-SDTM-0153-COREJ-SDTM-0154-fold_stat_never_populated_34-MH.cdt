@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SDTM-0153 expect=violation domain=MH
+#note "COV RS-Q127 2026-11-12: MHSTAT present but populated on no record, MHREASND populated on two: ONE dataset-level finding (Message folded); Rule version 1 reported both records; pin derived from the Check before the run"
+#runLevel Info
+#library standard=sdtmig version=3-4
+#expectViolationCount 1
+dataset MH class="EVENTS" label="Medical History"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col MHSEQ type=Num
+col MHTERM type=Char
+col MHSTAT type=Char
+col MHREASND type=Char
+---
+S1 | MH | S1-01 | 1 | X1 |  | SUBJECT REFUSED
+S1 | MH | S1-02 | 1 | X1 |  | EQUIPMENT FAILURE
+---

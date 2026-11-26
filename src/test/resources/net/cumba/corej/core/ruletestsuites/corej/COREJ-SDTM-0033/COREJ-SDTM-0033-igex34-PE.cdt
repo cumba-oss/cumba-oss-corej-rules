@@ -1,0 +1,53 @@
+#!RuleTest
+#test COREJ-SDTM-0033 expect=noViolation domain=PE
+#note "IG-example stamp: scenarios/igex-bases/PE-3.4.body (sha256 0eebd81961a4) — tools/stamp-igex.py; edit the base, not this file"
+# SDTMIG 3.4 §6.3.8 (PE), Example 1 (p. 318), one PE table (3.3 §6.3.12 Example 1, p. 290, prints the same rows); built by lane S04-PE 2026-10-22 (method/SCENARIOS.md, Q119 (a)).
+# Exp columns of 3.4 (PEORRES, PESTRESC, VISITNUM, PEDTC) are printed by the example. Synthetic: DM (RFSTDTC/RFXSTDTC 1999-06-09, RFICDTC 1999-06-01)
+#   chosen so that the printed PEDY -3 at PEDTC 1999-06-06 holds; TV (VISITNUM -1, BASELINE, VISITDY -1) restating the printed planned visit.
+#library-ref standard=sdtmig version=3-4
+#runLevel Info
+dataset PE
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col PESEQ    type=Num
+col PESPID   type=Char
+col PETESTCD type=Char
+col PETEST   type=Char
+col PELOC    type=Char
+col PELAT    type=Char
+col PEBODSYS type=Char
+col PEORRES  type=Char
+col PESTRESC type=Char
+col VISITNUM type=Num
+col VISIT    type=Char
+col VISITDY  type=Num
+col PEDTC    type=Char
+col PEDY     type=Num
+---
+ABC | PE | ABC-001-001 | 1 |  | HEAD | Head |  |  |  | NORMAL | NORMAL | -1 | BASELINE | -1 | 1999-06-06 | -3
+ABC | PE | ABC-001-001 | 2 |  | ENT | Ear/Nose/Throat |  |  |  | NORMAL | NORMAL | -1 | BASELINE | -1 | 1999-06-06 | -3
+ABC | PE | ABC-001-001 | 3 | 1 | SKIN | Skin | FACE |  | Skin and subcutaneous tissue disorder | ACNE | Acne | -1 | BASELINE | -1 | 1999-06-06 | -3
+ABC | PE | ABC-001-001 | 4 | 2 | SKIN | Skin | HANDS |  | Skin and subcutaneous tissue disorder | DERMATITIS | Dermatitis | -1 | BASELINE | -1 | 1999-06-06 | -3
+ABC | PE | ABC-001-001 | 5 | 3 | SKIN | Skin | ARM | LEFT | Skin and subcutaneous tissue disorder | SKIN RASH | Rash | -1 | BASELINE | -1 | 1999-06-06 | -3
+ABC | PE | ABC-001-001 | 6 |  | HEART | Heart |  |  |  | NORMAL | NORMAL | -1 | BASELINE | -1 | 1999-06-06 | -3
+---
+dataset DM
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col RFSTDTC  type=Char
+col RFXSTDTC type=Char
+col RFICDTC  type=Char
+---
+ABC | DM | ABC-001-001 | 1999-06-09 | 1999-06-09 | 1999-06-01
+---
+dataset TV
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col VISITNUM type=Num
+col VISIT    type=Char
+col VISITDY  type=Num
+---
+ABC | TV | -1 | BASELINE | -1
+---

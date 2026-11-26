@@ -4,30 +4,31 @@ Core:
   Id: "COREJ-SEND-4067"
   Status: "Published"
   Version: "1"
-Description: "Raise a warning when PYEXCLFL is populated on a record whose PYSTAT\
+Description: "Raise a warning when --EXCLFL is populated on a record whose --STAT\
   \ is 'NOT DONE'."
 Severity: "Warning"
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
+    - "FM"
     - "PY"
 Requirements:
   Variables:
     All:
-    - "PYEXCLFL"
-    - "PYSTAT:C"
+    - "--EXCLFL"
+    - "--STAT:C"
 Check:
   expression: >-
-    not empty(PYEXCLFL) and PYSTAT == "NOT DONE"
+    not empty(--EXCLFL) and --STAT == "NOT DONE"
 Outcome:
-  Message: "PYEXCLFL is populated on a NOT DONE record; PYEXCLFL should not be used\
-    \ when PYSTAT is NOT DONE."
+  Message: "--EXCLFL is populated on a NOT DONE record; --EXCLFL should not be used\
+    \ when --STAT is NOT DONE."
 Source:
   Class: "Findings"
-  Domain: "PY"
-  Variable: "PYEXCLFL"
-  Plain_Text: "Where PYSTAT is \"NOT DONE\", PYEXCLFL should be empty."
+  Domain: "FM, PY"
+  Variable: "--EXCLFL"
+  Plain_Text: "Where --STAT is \"NOT DONE\", --EXCLFL should be empty."
   Severity: "Warning"
   Rationale: "A record with no result has nothing to exclude."
 Standards:
@@ -41,11 +42,21 @@ Standards:
         Id: "COREJ-SEND-4067"
         Version: "1"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4089"
+        Version: "1"
+      Version: "1.0"
   - Name: "SENDIG-DART"
     Version: "1.2"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SEND-4067"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4089"
         Version: "1"
       Version: "1.0"

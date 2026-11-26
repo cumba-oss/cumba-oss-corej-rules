@@ -1,0 +1,36 @@
+#!RuleTest
+#test COREJ-CDASH-2017 expect=skipped domain=FA
+#note "IG-example stamp: scenarios/cdash-bases/FA-CDASHIG-2.3.body (sha256 dc4a86d9e788) — tools/stamp-igex.py; edit the base, not this file"
+# override (scenarios/cdash-bases/FA-CDASHIG-2.3.overrides.tsv): Q-E9-1 lane Q 2026-11-06: Requirements not met by the base: FANRIND absent (the field is not on the base's example CRF)
+#expect-skip-reason "Requirements"
+# CDASHIG 2.3 §8.4.1 pp. 506-519 (FA - Findings About Events or Interventions), built by lane A-12 2026-11-03: the FA field list of the version, its HR fields (STUDYID, SITEID, SUBJID, FAOBJ, FATEST, FAORRES) plus every field the FA-scoped rules read, in the field-list order. The example CRFs print CRF metadata and permissible values only, so the records are synthetic (Q119 (a)): subject 001 answered two migraine symptom occurrences (Y, N), subject 002 answered FAYN N and has no result, subject 003 has a GERD vomiting volume and a test answered FAPERF N without result, subject 004 has an injection site reaction diameter with location qualifiers and an identified evaluator. FACAT MIGRAINE SYMPTOMS and the FAOBJ values SENSITIVITY TO LIGHT, NAUSEA and VOMITING are the pre-populated / mapped values of FA Examples 1 and 2 (Migraine Symptoms, GERD Symptoms); test names, results, FASCAT, the location, evaluator and identifier values are synthetic. P9 2026-11-05: FASTAT, FAFAST, FACLSIG appended (fields the CT rules read; FASTAT empty on every record, else a synthetic term of the codelist on the records whose topic field is populated).
+#library-ref standard=cdashig version=2-3 ct=cdashct-2025-03-28 ct=sdtmct-2025-03-28
+#runLevel Info
+dataset FA
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col FAOBJ type=Char
+col FAYN type=Char
+col FAPERF type=Char
+col FATEST type=Char
+col FACAT type=Char
+col FASCAT type=Char
+col FAORRES type=Char
+col FALOC type=Char
+col FALAT type=Char
+col FADIR type=Char
+col FAPORTOT type=Char
+col FAEVAL type=Char
+col FAEVALID type=Char
+col FASTAT type=Char
+col FAFAST type=Char
+col FACLSIG type=Char
+---
+CDASH01 | 01 | 001 | SENSITIVITY TO LIGHT | Y | Y | Occurrence | MIGRAINE SYMPTOMS |  | Y |  |  |  |  |  | | | N | N
+CDASH01 | 01 | 001 | NAUSEA | Y | Y | Occurrence | MIGRAINE SYMPTOMS |  | N |  |  |  |  |  | | | N | N
+CDASH01 | 01 | 002 | NAUSEA | N |  | Occurrence | MIGRAINE SYMPTOMS |  |  |  |  |  |  |  | | | N | N
+CDASH01 | 01 | 003 | VOMITING |  | Y | Volume | GERD SYMPTOMS | DAILY ASSESSMENT | 150 |  |  |  |  |  | | | N | N
+CDASH01 | 01 | 003 | VOMITING |  | N | Number of Episodes | GERD SYMPTOMS | DAILY ASSESSMENT |  |  |  |  |  |  | | | N | N
+CDASH01 | 01 | 004 | INJECTION SITE REACTION |  | Y | Diameter |  |  | 5 | ARM | LEFT | DISTAL | PARTIAL | INVESTIGATOR | EVALUATOR 1 | | N | N
+---

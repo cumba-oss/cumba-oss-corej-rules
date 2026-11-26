@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-0040 expect=violation domain=CE
+#note "B2-S2 fold 2026-11-22 (RV-B2-S2 LOW-1, Q134 severity repair): CEDECOD Headache carries two codes on rows 1 and 2 -> both reported in a run at level Error, which evaluates only ERROR-level rules (RED-FIRST: the pre-fold WARNING rule is not evaluated at that level; a single-level rule's finding carries no level, so a severity= pin cannot match); row 3 one term one code -> silent; pin derived before the run"
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+#runLevel Error
+dataset CE class="EVENTS" label="Clinical Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CESEQ type=Num
+col CETERM type=Char
+col CEDECOD type=Char
+col CEPTCD type=Num
+---
+S1 | CE | S1-01 | 1 | HEADACHE | Headache | 10019211
+S1 | CE | S1-01 | 2 | HEAD ACHE | Headache | 10019212
+S1 | CE | S1-01 | 3 | NAUSEA | Nausea | 10028813
+---

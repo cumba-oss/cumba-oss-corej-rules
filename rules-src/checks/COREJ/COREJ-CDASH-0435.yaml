@@ -4,40 +4,56 @@ Core:
   Id: "COREJ-CDASH-0435"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when ECLAT is populated and ECLOC is empty in a dataset\
-  \ that collects ECLOC."
+Description: "Raise an error when --LAT is populated and --LOC is empty in a dataset\
+  \ that collects --LOC."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
+    - "AE"
+    - "CE"
     - "EC"
+    - "EX"
+    - "FA"
+    - "MB"
+    - "MH"
+    - "MI"
+    - "MS"
+    - "PE"
+    - "PR"
+    - "SR"
+    - "TU"
+    - "VS"
 Requirements:
   Variables:
     All:
-    - "ECLAT"
-    - "ECLOC"
+    - "--LAT"
+    - "--LOC"
 Check:
   expression: >-
-    not empty(ECLAT) and empty(ECLOC)
+    not empty(--LAT) and empty(--LOC)
 Outcome:
-  Message: "ECLAT is populated but ECLOC is empty; ECLAT further describes the anatomical\
-    \ location recorded in ECLOC, which must be populated."
-  Message_Folded: "ECLOC not populated in any record of the dataset, and at least\
-    \ one record meets the rest of the condition: ECLAT is populated but ECLOC is\
-    \ empty; ECLAT further describes the anatomical location recorded in ECLOC, which\
-    \ must be populated."
+  Message: "--LAT is populated but --LOC is empty; the laterality further describes\
+    \ the anatomical location recorded in --LOC, which must be populated."
+  Message_Folded: "--LOC not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: --LAT is populated but --LOC is\
+    \ empty; the laterality further describes the anatomical location recorded in\
+    \ --LOC, which must be populated."
 Source:
-  Class: "Interventions"
-  Domain: "EC"
-  Variable: "ECLOC"
-  Plain_Text: "In a dataset that collects ECLOC, a record with ECLAT populated has\
-    \ ECLOC populated."
+  Class: "Interventions, Events, Findings, Findings About"
+  Domain: "AE, CE, CV, EC, EX, FA, MB, MH, MI, MK, MS, NV, PE, PR, RE, SR, TU, UR,\
+    \ VS"
+  Variable: "--LOC"
+  Plain_Text: "In a dataset that collects --LOC, a record with --LAT populated has\
+    \ --LOC populated."
   Severity: "Error"
-  Rationale: "A side qualifies a location; without the location it describes nothing.\
-    \ The ECLOC row lets the location be collected or preprinted, so a dataset without\
-    \ ECLOC is not judged (a preprinted site may not reach the export). A dataset\
-    \ that carries ECLOC empty on every record is reported once. EC has no ECPORTOT\
-    \ field."
+  Rationale: "The laterality qualifies a location; without the location it describes\
+    \ nothing. The --LOC row of each domain in scope carries the same Implementation\
+    \ Note at every version that defines the domain; the AE row is quoted. The same\
+    \ rows let the location be collected or preprinted, so a dataset without --LOC\
+    \ is not judged, and a dataset that carries --LOC empty on every record is reported\
+    \ once. One rule covers every domain whose --LOC row carries the note, at the\
+    \ versions that define it."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -49,6 +65,31 @@ Standards:
         Id: "COREJ-CDASH-0435"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1027"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1812"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2231"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3032"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4601"
+        Version: "2"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.1"
     References:
@@ -57,19 +98,149 @@ Standards:
         Id: "COREJ-CDASH-0435"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1027"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1812"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2231"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3032"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4601"
+        Version: "2"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.2"
+    Scope:
+      Domains:
+        Include:
+        - "AE"
+        - "CE"
+        - "EC"
+        - "EX"
+        - "FA"
+        - "MB"
+        - "MH"
+        - "MI"
+        - "MS"
+        - "PE"
+        - "PR"
+        - "RE"
+        - "SR"
+        - "TU"
+        - "VS"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-0435"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1027"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1812"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2231"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2272"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3032"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4601"
+        Version: "2"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.3"
+    Scope:
+      Domains:
+        Include:
+        - "AE"
+        - "CE"
+        - "CV"
+        - "EC"
+        - "EX"
+        - "FA"
+        - "MB"
+        - "MH"
+        - "MI"
+        - "MK"
+        - "MS"
+        - "NV"
+        - "PE"
+        - "PR"
+        - "RE"
+        - "SR"
+        - "TU"
+        - "UR"
+        - "VS"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-0435"
         Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1027"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1812"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2231"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2272"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3032"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4601"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-4602"
+        Version: "1"
       Version: "1.0"

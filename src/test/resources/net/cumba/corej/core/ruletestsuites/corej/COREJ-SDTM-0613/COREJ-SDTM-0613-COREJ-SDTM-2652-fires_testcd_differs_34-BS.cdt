@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-0613 expect=violation domain=BS
+#note "D-SPEC 2026-11-03: fires testcd differs (SDTMIG 3.4 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 1
+#expectViolationAt row=3
+dataset BS class="FINDINGS" label="Biospecimen Findings"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col BSSEQ type=Num
+col BSTESTCD type=Char
+col BSTEST type=Char
+---
+S1 | BS | S1-01 | 1 | VOLUME | Volume
+S1 | BS | S1-01 | 2 | VOLUME | Volume
+S1 | BS | S1-01 | 3 | VOLUMEX | Volume
+---

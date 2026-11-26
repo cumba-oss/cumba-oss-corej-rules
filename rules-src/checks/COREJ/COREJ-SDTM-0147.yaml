@@ -4,58 +4,117 @@ Core:
   Id: "COREJ-SDTM-0147"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when MHOCCUR is populated on an MH record whose MHPRESP\
-  \ is not 'Y', including when MHPRESP is empty or absent."
+Description: "Raise an error when --OCCUR is populated and --PRESP is not 'Y' or is\
+  \ absent."
 Executability: "Fully Executable"
 Scope:
-  Domains:
+  Classes:
     Include:
-    - "MH"
+    - "EVENTS"
+    - "INTERVENTIONS"
+  Domains:
+    Exclude:
+    - "AE"
+    - "DS"
+    - "DV"
+    - "EX"
+    - "CE"
+    - "EC"
+    - "PR"
+    - "SU"
 Requirements:
   Variables:
     All:
-    - "MHOCCUR"
+    - "--OCCUR"
 Check:
   expression: >-
-    not empty(MHOCCUR) and MHPRESP != "Y"
+    not empty(--OCCUR) and --PRESP != "Y"
 Outcome:
-  Message: "MHOCCUR is populated on a record that is not prespecified (MHPRESP is\
-    \ not 'Y'); MHOCCUR answers a solicited occurrence question, so for a spontaneously\
-    \ reported event it should be empty."
+  Message: "--OCCUR is populated on a record that is not prespecified (--PRESP is\
+    \ not 'Y'); --OCCUR answers a question about a prespecified intervention or event,\
+    \ so for a spontaneously reported one it should be empty."
 Source:
-  Class: "Events"
-  Domain: "MH"
-  Variable: "MHOCCUR, MHPRESP"
-  Plain_Text: "MHOCCUR should be empty on a record that was not prespecified (MHPRESP\
-    \ not \"Y\"), i.e. on a spontaneously reported, free-text event."
+  Class: "Interventions, Events"
+  Domain: "ALL except AE, DS, DV, EX, CE, EC, PR, SU"
+  Variable: "--OCCUR"
+  Plain_Text: "--OCCUR is populated only on a record whose --PRESP is \"Y\"."
   Severity: "Error"
-  Rationale: "MHOCCUR answers a solicited question; where nothing was solicited there\
-    \ is no question to answer, and a did not occur without a recorded solicitation\
-    \ asserts an absence nobody asked about. The situation table (Assumption 4d) populates\
-    \ MHOCCUR only on MHPRESP = \"Y\" rows. Roles (guidelines §4.4 at 3f0f86eb): MHOCCUR\
-    \ is the SUBJECT — the finding is that it is populated — read by a positive leaf,\
-    \ so it is gated (an absent MHOCCUR cannot violate); MHPRESP is a TRIGGER whose\
-    \ absent reading is intended — Assumption 4c lets MHPRESP be omitted if all medical\
-    \ history events were collected as free text, so an absent MHPRESP means no record\
-    \ was prespecified and every populated MHOCCUR is the violation — verdict 1, read\
-    \ ungated. Its leaf is !=, so nothing can fold and no Keep row findings is needed."
+  Rationale: "§4.5.7 populates --OCCUR for prespecified terms and leaves it empty\
+    \ for free text, and its situation table has no row with --OCCUR beside an empty\
+    \ --PRESP. --PRESP is read ungated, so a dataset carrying --OCCUR without --PRESP\
+    \ is reported on every --OCCUR record — the source's column-presence row CG0088\
+    \ in record form. Each domain's own cell states the same constraint, so one rule\
+    \ covers them all. Roles: --OCCUR the SUBJECT (2-2, gated); --PRESP a TRIGGER\
+    \ whose absent reading is intended (not a fold leaf: !=)."
 Standards:
 - Organization: "COREJ"
   Standards:
   - Name: "SDTMIG"
     Version: "3.1.2"
+    Scope:
+      Classes:
+        Include:
+        - "EVENTS"
+        - "INTERVENTIONS"
+      Domains:
+        Exclude:
+        - "AE"
+        - "DS"
+        - "DV"
+        - "EX"
+        - "AG"
+        - "CE"
+        - "EC"
+        - "PR"
+        - "SU"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0147"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0389"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1525"
+        Version: "2"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.1.3"
+    Scope:
+      Classes:
+        Include:
+        - "EVENTS"
+        - "INTERVENTIONS"
+      Domains:
+        Exclude:
+        - "AE"
+        - "DS"
+        - "DV"
+        - "EX"
+        - "AG"
+        - "CE"
+        - "EC"
+        - "PR"
+        - "SU"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0147"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0389"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1525"
         Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
@@ -66,6 +125,21 @@ Standards:
         Id: "COREJ-SDTM-0147"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0389"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1525"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-6211"
+        Version: "1"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
     References:
@@ -74,11 +148,41 @@ Standards:
         Id: "COREJ-SDTM-0147"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0389"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1087"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1525"
+        Version: "2"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0147"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0389"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1087"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1525"
         Version: "2"
       Version: "1.0"

@@ -1,0 +1,31 @@
+#!RuleTest
+#test COREJ-SEND-0345 expect=noViolation domain=PC
+#note "a pooled record matches no DM record and is the pooled grain"
+#library standard=sendig version=3-1-1
+#runLevel Info
+dataset PC
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col POOLID  type=Char
+col PCSEQ   type=Num
+col PCDTC   type=Char
+col PCDY    type=Num
+---
+S1 | PC |  | P1 | 1 | 2001-02-02T08:00 | 9
+---
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+S1 | DM | S1-1 | 2001-02-01
+---
+dataset POOLDEF
+col STUDYID type=Char
+col POOLID  type=Char
+col USUBJID type=Char
+---
+S1 | P1 | S1-1
+---

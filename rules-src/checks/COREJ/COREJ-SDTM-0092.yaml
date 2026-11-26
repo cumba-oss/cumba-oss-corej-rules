@@ -4,11 +4,11 @@ Core:
   Id: "COREJ-SDTM-0092"
   Status: "Published"
   Version: "2"
-Description: "Raise a warning when EPOCH is populated and AESTDTC has a complete date\
+Description: "Raise a warning when EPOCH is populated and --STDTC has a complete date\
   \ portion strictly inside the date range (SESTDTC to SEENDTC) of one of the subject's\
-  \ Subject Elements (SE) records whose EPOCH differs from the AE record's EPOCH."
+  \ Subject Elements (SE) records whose EPOCH differs from the record's EPOCH."
 Severity: "Warning"
-Executability: "Fully Executable"
+Executability: "Partially Executable - Possible Underreporting"
 Scope:
   Domains:
     Include:
@@ -17,7 +17,7 @@ Requirements:
   Variables:
     All:
     - "EPOCH"
-    - "AESTDTC"
+    - "--STDTC"
     - "USUBJID"
     - "SE.EPOCH"
     - "SE.SESTDTC"
@@ -33,30 +33,28 @@ Match_Datasets:
   - "USUBJID"
 Check:
   expression: >-
-    not empty(EPOCH) and is_complete_date_part(AESTDTC) and not empty(SE.SESTDTC) and not
-    empty(SE.SEENDTC) and date(AESTDTC) > date(SE.SESTDTC) and date(AESTDTC) < date(SE.SEENDTC) and
+    not empty(EPOCH) and is_complete_date_part(--STDTC) and not empty(SE.SESTDTC) and not
+    empty(SE.SEENDTC) and date(--STDTC) > date(SE.SESTDTC) and date(--STDTC) < date(SE.SEENDTC) and
     not empty(SE.EPOCH) and EPOCH != SE.EPOCH
 Outcome:
   Message: "EPOCH differs from the EPOCH of the subject's element in SE whose dates\
-    \ contain AESTDTC; when EPOCH is included in AE it should be the epoch of the\
-    \ start of the adverse event, based on AESTDTC."
+    \ contain --STDTC; where EPOCH is included it is the epoch in which --STDTC falls."
 Source:
-  Class: "Events"
-  Domain: "AE"
-  Variable: "EPOCH, AESTDTC, USUBJID, SE.EPOCH, SE.SESTDTC, SE.SEENDTC"
+  Class: "Interventions, Events"
+  Domain: "AE, EC, EX"
+  Variable: "EPOCH, --STDTC, USUBJID, SE.EPOCH, SE.SESTDTC, SE.SEENDTC"
   Plain_Text: "Where EPOCH is populated, it must be the epoch of the subject's element\
-    \ whose SE date range contains AESTDTC — the epoch of the start of the adverse\
-    \ event, not of its end."
+    \ whose SE date range contains --STDTC — the epoch of the start, not of the end."
   Severity: "Warning"
-  Rationale: "Stated twice, and the trigger the IG names is AESTDTC. Resolution is\
+  Rationale: "Stated twice, and the trigger the IG names is --STDTC. Resolution is\
     \ through SE, as the corpus does for SV (CDISC-CG0218). The assumption itself\
     \ flags the same-day boundary as ambiguous (p. 140:13–15), so the check fires\
-    \ only when AESTDTC lies strictly inside an element's range — no verdict at a\
+    \ only when --STDTC lies strictly inside an element's range — no verdict at a\
     \ boundary, and an element with no end date is not consulted. Skips without SE\
     \ (S3). Under-reports by design. An element whose EPOCH is empty is not compared:\
     \ SE's EPOCH is Perm and the sponsor decides what value, if any, an unplanned\
     \ element carries, so a populated EPOCH beside an empty one is no finding (D34\
-    \ #5-2; the guard of COREJ-SDTM-3285)."
+    \ #5-2; the guard of COREJ-SDTM-0653)."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -86,17 +84,37 @@ Standards:
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
+    Scope:
+      Domains:
+        Include:
+        - "EC"
+        - "EX"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
-        Id: "COREJ-SDTM-0092"
-        Version: "2"
+        Id: "COREJ-SDTM-0500"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0579"
+        Version: "1"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
+    Scope:
+      Domains:
+        Include:
+        - "EC"
+        - "EX"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
-        Id: "COREJ-SDTM-0092"
-        Version: "2"
+        Id: "COREJ-SDTM-0500"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0579"
+        Version: "1"
       Version: "1.0"

@@ -4,12 +4,19 @@ Core:
   Id: "COREJ-SEND-0704"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when both POOLID and USUBJID are populated on an EX record."
+Description: "Raise an error when a record has both POOLID and USUBJID populated."
 Executability: "Fully Executable"
 Scope:
-  Domains:
+  Classes:
     Include:
-    - "EX"
+    - "INTERVENTIONS"
+    - "EVENTS"
+    - "FINDINGS"
+    - "SPECIAL PURPOSE"
+  Domains:
+    Exclude:
+    - "DM"
+    - "SE"
 Requirements:
   Variables:
     All:
@@ -19,15 +26,15 @@ Check:
   expression: >-
     not empty(POOLID) and not empty(USUBJID)
 Outcome:
-  Message: "USUBJID is populated on a pooled EX record; if POOLID is entered, USUBJID\
+  Message: "USUBJID is populated on a pooled record; if POOLID is entered, USUBJID\
     \ must be empty."
 Source:
-  Class: "Interventions"
-  Domain: "EX"
+  Class: "Interventions, Events, Findings, Special Purpose"
+  Domain: "ALL except DM, SE"
   Variable: "USUBJID"
   Plain_Text: "Where POOLID is populated, USUBJID must be empty."
   Severity: "Error"
-  Rationale: "The USUBJID operand of the POOLID cell (POOLDEF: COREJ-SEND-0705)."
+  Rationale: "The USUBJID operand of the POOLID cell (POOLDEF: COREJ-SEND-0312)."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -39,6 +46,36 @@ Standards:
         Id: "COREJ-SEND-0704"
         Version: "1"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0925"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1203"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1353"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2104"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2130"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3913"
+        Version: "1"
+      Version: "1.0"
   - Name: "SENDIG"
     Version: "3.1"
     References:
@@ -47,11 +84,71 @@ Standards:
         Id: "COREJ-SEND-0704"
         Version: "1"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0925"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1203"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1353"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2104"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2130"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3913"
+        Version: "1"
+      Version: "1.0"
   - Name: "SENDIG"
     Version: "3.1.1"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SEND-0704"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0925"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1203"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1353"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2104"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2130"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3913"
         Version: "1"
       Version: "1.0"

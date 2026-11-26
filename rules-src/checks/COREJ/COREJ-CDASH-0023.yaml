@@ -4,33 +4,35 @@ Core:
   Id: "COREJ-CDASH-0023"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when AEDECOD is populated with a value that is not a\
+Description: "Raise an error when --DECOD is populated with a value that is not a\
   \ Preferred Term of the MedDRA dictionary supplied for the run."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "AE"
+    - "CE"
+    - "MH"
 Requirements:
   Variables:
     All:
-    - "AEDECOD"
+    - "--DECOD"
 Bindings:
 - name: "$decod_valid"
-  expression: "valid_external_dictionary_value(AEDECOD, external_dictionary_type=\"\
+  expression: "valid_external_dictionary_value(--DECOD, external_dictionary_type=\"\
     meddra\", dictionary_term_type=\"PT\", case_sensitive=false)"
 Check:
   expression: >-
-    not empty(AEDECOD) and $decod_valid == false
+    not empty(--DECOD) and $decod_valid == false
 Outcome:
-  Message: "AEDECOD is not a valid MedDRA Preferred Term; AEDECOD is equivalent to\
+  Message: "--DECOD is not a valid MedDRA Preferred Term; --DECOD is equivalent to\
     \ the Preferred Term in MedDRA, so its value must be a Preferred Term of the MedDRA\
     \ version used for coding."
 Source:
   Class: "Events"
-  Domain: "AE"
-  Variable: "AEDECOD"
-  Plain_Text: "Where the events are coded in MedDRA, a populated AEDECOD is a Preferred\
+  Domain: "AE, CE, MH"
+  Variable: "--DECOD"
+  Plain_Text: "Where the events are coded in MedDRA, a populated --DECOD is a Preferred\
     \ Term of the MedDRA dictionary."
   Severity: "Error"
   Rationale: "The cell pins the hierarchy level (PT); a value valid only at another\
@@ -49,12 +51,32 @@ Standards:
         Id: "COREJ-CDASH-0023"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3022"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-5610"
+        Version: "2"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.1"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-0023"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3022"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-5610"
         Version: "2"
       Version: "1.0"
   - Name: "CDASHIG"
@@ -65,11 +87,31 @@ Standards:
         Id: "COREJ-CDASH-0023"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3022"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-5610"
+        Version: "2"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.3"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-0023"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3022"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-5610"
         Version: "2"
       Version: "1.0"

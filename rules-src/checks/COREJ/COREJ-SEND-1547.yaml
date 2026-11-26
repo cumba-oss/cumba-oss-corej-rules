@@ -4,34 +4,35 @@ Core:
   Id: "COREJ-SEND-1547"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when EGORRESU is populated and EGORRES is empty or absent."
-Executability: "Fully Executable"
+Description: "Raise an error when --ORRESU is populated and --ORRES is empty or absent."
+Executability: "Partially Executable - Possible Underreporting"
 Scope:
-  Domains:
+  Classes:
     Include:
-    - "EG"
+    - "FINDINGS"
 Requirements:
   Variables:
     All:
-    - "EGORRESU"
+    - "--ORRESU"
+    - "--ORRES"
 Check:
   expression: >-
-    not empty(EGORRESU) and empty(EGORRES)
+    not empty(--ORRESU) and empty(--ORRES)
 Outcome:
-  Message: "EGORRESU is populated but EGORRES is empty; EGORRESU is the unit for the\
+  Message: "--ORRESU is populated but --ORRES is empty; --ORRESU is the unit for the\
     \ original result, so a unit needs a result."
-  Message_Folded: "EGORRES absent or not populated in any record of the dataset, and\
-    \ at least one record meets the rest of the condition: EGORRESU is populated but\
-    \ EGORRES is empty; EGORRESU is the unit for the original result, so a unit needs\
+  Message_Folded: "--ORRES absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: --ORRESU is populated but\
+    \ --ORRES is empty; --ORRESU is the unit for the original result, so a unit needs\
     \ a result."
 Source:
   Class: "Findings"
-  Domain: "EG"
-  Variable: "EGORRES"
-  Plain_Text: "Where EGORRESU is populated, EGORRES must be populated."
+  Domain: "ALL"
+  Variable: "--ORRES"
+  Plain_Text: "Where --ORRESU is populated, --ORRES must be populated."
   Severity: "Error"
-  Rationale: "A unit of nothing is meaningless; EGORRES the SUBJECT (folded). SDTM\
-    \ COREJ-SDTM-0848 is the same shape."
+  Rationale: "A unit of nothing is meaningless; --ORRES the SUBJECT (folded). SDTM\
+    \ COREJ-SDTM-0617 is the same shape."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -43,6 +44,11 @@ Standards:
         Id: "COREJ-SEND-1547"
         Version: "1"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3015"
+        Version: "1"
+      Version: "1.0"
   - Name: "SENDIG"
     Version: "3.1"
     References:
@@ -51,11 +57,21 @@ Standards:
         Id: "COREJ-SEND-1547"
         Version: "1"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3015"
+        Version: "1"
+      Version: "1.0"
   - Name: "SENDIG"
     Version: "3.1.1"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SEND-1547"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3015"
         Version: "1"
       Version: "1.0"

@@ -1,0 +1,27 @@
+#!RuleTest
+#test COREJ-SDTM-0084 expect=violation domain=PR
+# S08 PIN (lane S08-SU-PR, written before the run): PR twin of CM COREJ-SDTM-0402-iso_unknown_components-CM.cdt; the PR rule's Check, Requirements, Bindings, Match_Datasets and fold keys are the CM rule's with the PR prefix (compared on gen-0e2), so the pin below carries over, re-read for PR.
+#note "SDTMIG 3.4 §4.4.2 (p. 40): an unknown hour keeps the date part complete (STDY allowed); an unknown month makes it incomplete (STDY not allowed)"
+# PIN (lane S07-PR-AG, written before the run): row 1 2003-12-15T-:15 with STDY 6 -> no; row 2 2003---15 with STDY 6 -> fires -> 1.
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset PR
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col PRSEQ    type=Num
+col PRTRT    type=Char
+col PRSTDTC  type=Char
+col PRSTDY   type=Num
+---
+S1 | PR | S1-001 | 1 | A | 2003-12-15T-:15 | 6
+S1 | PR | S1-001 | 2 | B | 2003---15 | 6
+---
+dataset DM
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col RFSTDTC  type=Char
+---
+S1 | DM | S1-001 | 2003-12-10
+---

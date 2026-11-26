@@ -1,0 +1,16 @@
+#!RuleTest
+#test COREJ-SDTM-0492 expect=violation domain=VS
+#note "one dataset-level finding (presence form: the trigger column is present, the qualified column absent); formerly: Fold branch: VSTPT absent; the rest of the Check holds on row 2 (first) and later rows -> ONE Message_Folded finding anchored at row 2.; pin derived from the Check and the fixture before any run (lane Q-SDTM-DOM 2026-11-23, meta PLAN-corej-cdisc-grounded-ports B2 rule round 2026-11-CG Q80 sweep)"
+#expectViolationCount 1
+dataset VS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col VSSEQ type=Num
+col VSTESTCD type=Char
+col VSTPTNUM type=Num
+---
+ABC | VS | ABC-001-001 | 1 | SYSBP | 
+ABC | VS | ABC-001-001 | 2 | SYSBP | 1
+ABC | VS | ABC-001-001 | 3 | SYSBP | 2
+---

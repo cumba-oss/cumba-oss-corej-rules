@@ -4,37 +4,40 @@ Core:
   Id: "COREJ-SEND-4043"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when RPPLDY or ICRPDY is populated and RPHASE is empty\
+Description: "Raise an error when RPPLDY or --RPDY is populated and RPHASE is empty\
   \ or absent."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
+    - "FM"
+    - "FX"
     - "IC"
+    - "PY"
 Requirements:
   Variables:
     Any:
     - "RPPLDY"
-    - "ICRPDY"
+    - "--RPDY"
 Check:
   expression: >-
-    empty(RPHASE) and (not empty(RPPLDY) or not empty(ICRPDY))
+    empty(RPHASE) and (not empty(RPPLDY) or not empty(--RPDY))
 Outcome:
-  Message: "A repro phase day (RPPLDY or ICRPDY) is populated but RPHASE is empty;\
+  Message: "A repro phase day (RPPLDY or --RPDY) is populated but RPHASE is empty;\
     \ RPHASE is required when any repro phase timing variable is used."
   Message_Folded: "RPHASE absent or not populated in any record of the dataset, and\
     \ at least one record meets the rest of the condition: A repro phase day (RPPLDY\
-    \ or ICRPDY) is populated but RPHASE is empty; RPHASE is required when any repro\
+    \ or --RPDY) is populated but RPHASE is empty; RPHASE is required when any repro\
     \ phase timing variable is used."
 Source:
   Class: "Findings"
-  Domain: "IC"
+  Domain: "DP, FM, FX, IC, PY"
   Variable: "RPHASE"
-  Plain_Text: "Where RPPLDY or ICRPDY is populated, RPHASE must be populated."
+  Plain_Text: "Where RPPLDY or --RPDY is populated, RPHASE must be populated."
   Severity: "Error"
-  Rationale: "The repro phase timing variables of IC are RPPLDY and ICRPDY (the specification\
+  Rationale: "The repro phase timing variables of IC are RPPLDY and --RPDY (the specification\
     \ table); each is \"used in conjunction with RPHASE\". Roles: RPHASE the SUBJECT,\
-    \ read ungated (Message folded); RPPLDY and ICRPDY TRIGGERs (positive leaves;\
+    \ read ungated (Message folded); RPPLDY and --RPDY TRIGGERs (positive leaves;\
     \ Variables.Any)."
 Standards:
 - Organization: "COREJ"
@@ -47,11 +50,54 @@ Standards:
         Id: "COREJ-SEND-4043"
         Version: "1"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4061"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4083"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4099"
+        Version: "1"
+      Version: "1.0"
   - Name: "SENDIG-DART"
     Version: "1.2"
+    Scope:
+      Domains:
+        Include:
+        - "DP"
+        - "FM"
+        - "FX"
+        - "IC"
+        - "PY"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SEND-4043"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4061"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4083"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4099"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4113"
         Version: "1"
       Version: "1.0"

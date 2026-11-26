@@ -4,18 +4,18 @@ Core:
   Id: "COREJ-CDASH-0031"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when CMAENO is populated on a concomitant medication\
-  \ record and no AE record of the same subject (STUDYID, SITEID, SUBJID) has that\
-  \ value in AESPID."
+Description: "Raise an error when --AENO is populated and no AE record of the same\
+  \ subject (STUDYID, SITEID, SUBJID) has that value in AESPID."
 Executability: "Partially Executable - Possible Underreporting"
 Scope:
   Domains:
     Include:
     - "CM"
+    - "PR"
 Requirements:
   Variables:
     All:
-    - "CMAENO:C"
+    - "--AENO:C"
     - "STUDYID"
     - "SITEID"
     - "SUBJID"
@@ -30,25 +30,24 @@ Bindings:
   expression: "distinct(AESPID, domain=\"AE\", group=[STUDYID, SITEID, SUBJID])"
 Check:
   expression: >-
-    not empty(CMAENO) and CMAENO !~ /[,;&\\x2F\\s]/ and CMAENO not in $ae_spids
+    not empty(--AENO) and --AENO !~ /[,;&\\x2F\\s]/ and --AENO not in $ae_spids
 Outcome:
-  Message: "CMAENO does not match the AESPID of any AE record of this subject; CMAENO\
+  Message: "--AENO does not match the AESPID of any AE record of this subject; --AENO\
     \ refers to the AE identifier AESPID, so an AE record of the same subject with\
     \ that AESPID must exist."
 Source:
   Class: "Interventions"
-  Domain: "CM"
-  Variable: "CMAENO"
-  Plain_Text: "A populated CMAENO on a CM record equals the AESPID of an AE record\
-    \ of the same subject."
+  Domain: "CM, PR"
+  Variable: "--AENO"
+  Plain_Text: "A populated --AENO equals the AESPID of an AE record of the same subject."
   Severity: "Error"
-  Rationale: "The AESPID row defines AESPID as the identifier CMAENO refers to; a\
-    \ CMAENO naming no AE identifier of the subject links the concomitant medication\
-    \ to no adverse event. The CM record is the one that is wrong, so the rule is\
-    \ scoped to CM. The CMAENO question text asks for the identifier of the \"adverse\
-    \ event(s)\" (second Ground quote), so one value may name several events; the\
-    \ IG names no separator, so a value holding a comma, semicolon, slash, ampersand\
-    \ or space is not judged (under-reporting) rather than read as one identifier.\
+  Rationale: "The AESPID row defines AESPID as the identifier --AENO refers to; a\
+    \ --AENO naming no AE identifier of the subject links the record to no adverse\
+    \ event. The record carrying --AENO is the one that is wrong, so the rule reads\
+    \ the datasets that carry it. The --AENO question text asks for the identifier\
+    \ of the \"adverse event(s)\" (second Ground quote), so one value may name several\
+    \ events; the IG names no separator, so a value holding a comma, semicolon, slash,\
+    \ ampersand or space is not judged (under-reporting) rather than read as one identifier.\
     \ Subjects are keyed by STUDYID, SITEID and SUBJID: CDASH collects no USUBJID,\
     \ and the SUBJID row defines it as \"A unique subject identifier within a site\
     \ and a study\"."
@@ -57,6 +56,10 @@ Standards:
   Standards:
   - Name: "CDASHIG"
     Version: "1.1.1"
+    Scope:
+      Domains:
+        Include:
+        - "CM"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
@@ -71,12 +74,22 @@ Standards:
         Id: "COREJ-CDASH-0031"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0032"
+        Version: "2"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.1"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-0031"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0032"
         Version: "2"
       Version: "1.0"
   - Name: "CDASHIG"
@@ -87,11 +100,21 @@ Standards:
         Id: "COREJ-CDASH-0031"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0032"
+        Version: "2"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.3"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-0031"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0032"
         Version: "2"
       Version: "1.0"

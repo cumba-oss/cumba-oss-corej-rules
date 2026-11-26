@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-0644 expect=violation domain=TU
+#note "P1 2026-11-03: A6-R2: a fractional study day with a partial date, which 1502 cannot judge (SDTMIG 3.2 leg); pin derived from the Check and the IG before the run"
+#runLevel Info
+#library-ref standard=sdtmig version=3-2
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset TU class="FINDINGS" label="Tumor/Lesion Identification"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col TUSEQ type=Num
+col TUTESTCD type=Char
+col TUDTC type=Char
+col TUDY type=Num
+---
+S1 | TU | S1-01 | 1 | TUMIDENT | 2020-01-10 | 8
+S1 | TU | S1-01 | 2 | TUMIDENT | 2020-01 | 8.5
+---

@@ -1,0 +1,20 @@
+#!RuleTest
+#test COREJ-SDTM-0119 expect=violation domain=CM
+#note "R12 2026-11-22: SDTMIG 3.1.3 leg; COINCIDENT (row 1) and ONGOING (row 2) are in 3.2's --STRF / --ENRF set but not in the 3.1.x sentence's -> 2; BEFORE / U (row 3) and AFTER / UNKNOWN (row 4) pass; pin derived from the Check before the run"
+#library standard=sdtmig version=3-1-3
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset CM
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CMSEQ type=Num
+col CMSTRF type=Char
+col CMENRF type=Char
+---
+S1 | CM | S1-001 | 1 | COINCIDENT | 
+S1 | CM | S1-001 | 2 |  | ONGOING
+S1 | CM | S1-001 | 3 | BEFORE | U
+S1 | CM | S1-001 | 4 | AFTER | UNKNOWN
+---

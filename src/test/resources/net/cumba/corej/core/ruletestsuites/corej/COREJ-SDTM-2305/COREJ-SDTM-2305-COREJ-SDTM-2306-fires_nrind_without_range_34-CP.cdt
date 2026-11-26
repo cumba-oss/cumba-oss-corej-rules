@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-SDTM-2305 expect=violation domain=CP
+#note "SDTMIG 3.4 CPNRIND cell: the indicator is placed against CPORNRLO/CPORNRHI, CPSTNRLO/CPSTNRHI or CPSTNRC. Row 2 carries CPNRIND HIGH with every range column empty (no CPSTNRC column: the CP table defines none) -> 1 finding; row 1 has a range."
+#library standard=sdtmig version=3-4
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset CP class=FINDINGS label="Cell Phenotype Findings"
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col CPSEQ    type=Num
+col CPTESTCD type=Char
+col CPORRES  type=Char
+col CPORNRLO type=Char
+col CPORNRHI type=Char
+col CPSTNRLO type=Num
+col CPSTNRHI type=Num
+col CPNRIND  type=Char
+---
+S1 | CP | S1-001 | 1 | CD4 | 40 | 10 | 50 | 10 | 50 | NORMAL
+S1 | CP | S1-001 | 2 | CD4 | 90 |  |  |  |  | HIGH
+---

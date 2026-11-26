@@ -1,0 +1,35 @@
+#!RuleTest
+#test COREJ-CDASH-4484 expect=noViolation domain=OE
+#note "IG-example stamp: scenarios/cdash-bases/OE-CDASHIG-2.2.body (sha256 2719f31eb6c2) — tools/stamp-igex.py; edit the base, not this file"
+# CDASHIG 2.2 §8.3.19 pp. 363-374 (OE - Ophthalmic Examinations), built by lane A-11 2026-11-03: the domain field list, its HR fields (STUDYID, SITEID, SUBJID, FOCID, OETEST, OEORRES) plus every field the OE-scoped rules read, in the version order. The example CRFs print CRF metadata and permissible values only, so the records are synthetic (Q119 (a)): subject 001 has an intraocular pressure per eye and a cup to disc ratio of the right eye read by an independent assessor, subject 002 answered OEPERF N and has no result, subject 003 has a corneal staining result recorded as OTHER with its specification. OEMETHOD (TONOMETRY, OPHTHALMOSCOPY), OELOC (EYE, OPTIC DISC), OEORRESU mmHg, FOCID OD / OS and OELAT RIGHT / LEFT are the values of OE Examples 1-2 (Cup to Disc Ratio, Intraocular Pressure); test names, results, OECAT / OESCAT, the corneal record, evaluator values, visits and dates are synthetic. P9 2026-11-05: OEACPTFL appended (fields the CT rules read; a synthetic term of the codelist on the records whose topic field is populated).
+#library-ref standard=cdashig version=2-2 ct=cdashct-2025-03-28 ct=sdtmct-2025-03-28
+#runLevel Info
+dataset OE
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col VISIT type=Char
+col VISDAT type=Char
+col FOCID type=Char
+col OEPERF type=Char
+col OEDAT type=Char
+col OETEST type=Char
+col OECAT type=Char
+col OESCAT type=Char
+col OEORRES type=Char
+col OEORRESU type=Char
+col OERES type=Char
+col OERESOTH type=Char
+col OELOC type=Char
+col OELAT type=Char
+col OEMETHOD type=Char
+col OEEVAL type=Char
+col OEEVALID type=Char
+col OEACPTFL type=Char
+---
+CDASH01 | 01 | 001 | VISIT 1 | 15-JAN-2020 | OD | Y | 15-JAN-2020 | Intraocular Pressure | GLAUCOMA ASSESSMENT |  | 15 | mmHg |  |  | EYE | RIGHT | TONOMETRY |  | | N
+CDASH01 | 01 | 001 | VISIT 1 | 15-JAN-2020 | OS | Y | 15-JAN-2020 | Intraocular Pressure | GLAUCOMA ASSESSMENT |  | 16 | mmHg |  |  | EYE | LEFT | TONOMETRY |  | | N
+CDASH01 | 01 | 001 | VISIT 1 | 15-JAN-2020 | OD | Y | 15-JAN-2020 | Cup to Disc Ratio | GLAUCOMA ASSESSMENT | OPTIC NERVE | 0.3 |  |  |  | OPTIC DISC | RIGHT | OPHTHALMOSCOPY | INDEPENDENT ASSESSOR | READER 1 | N
+CDASH01 | 01 | 002 | VISIT 1 | 16-JAN-2020 | OD | N |  | Intraocular Pressure | GLAUCOMA ASSESSMENT |  |  |  |  |  | EYE | RIGHT |  |  | | N
+CDASH01 | 01 | 003 | VISIT 1 | 16-JAN-2020 | OU | Y | 16-JAN-2020 | Corneal Staining |  |  |  |  | OTHER | PUNCTATE STAINING | CORNEA | BILATERAL |  |  | | N
+---

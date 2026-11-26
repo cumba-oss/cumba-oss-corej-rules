@@ -4,20 +4,24 @@ Core:
   Id: "COREJ-SDTM-0263"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when TAETORD is populated and CESTDTC has a complete\
+Description: "Raise an error when TAETORD is populated and --STDTC has a complete\
   \ date portion strictly inside the date range (SESTDTC to SEENDTC) of one of the\
-  \ subject's Subject Elements (SE) records whose TAETORD differs from the CE record's\
+  \ subject's Subject Elements (SE) records whose TAETORD differs from the record's\
   \ TAETORD."
 Executability: "Partially Executable - Possible Underreporting"
 Scope:
   Domains:
     Include:
+    - "AG"
     - "CE"
+    - "CM"
+    - "ML"
+    - "SU"
 Requirements:
   Variables:
     All:
     - "TAETORD"
-    - "CESTDTC"
+    - "--STDTC"
     - "USUBJID"
     - "SE.TAETORD"
     - "SE.SESTDTC"
@@ -33,28 +37,28 @@ Match_Datasets:
   - "USUBJID"
 Check:
   expression: >-
-    not empty(TAETORD) and is_complete_date_part(CESTDTC) and not empty(SE.SESTDTC) and not
-    empty(SE.SEENDTC) and date(CESTDTC) > date(SE.SESTDTC) and date(CESTDTC) < date(SE.SEENDTC) and
+    not empty(TAETORD) and is_complete_date_part(--STDTC) and not empty(SE.SESTDTC) and not
+    empty(SE.SEENDTC) and date(--STDTC) > date(SE.SESTDTC) and date(--STDTC) < date(SE.SEENDTC) and
     not empty(SE.TAETORD) and TAETORD != SE.TAETORD
 Outcome:
   Message: "TAETORD differs from the TAETORD of the subject's element in SE whose\
-    \ dates contain CESTDTC; TAETORD in CE gives the planned order of the element\
-    \ in which the clinical event started."
+    \ dates contain --STDTC; TAETORD gives the planned order of the element in which\
+    \ the record started."
 Source:
-  Class: "Events"
-  Domain: "CE"
-  Variable: "TAETORD, CESTDTC, USUBJID, SE.TAETORD, SE.SESTDTC, SE.SEENDTC"
+  Class: "Interventions, Events"
+  Domain: "AG, CE, CM, ML, SU"
+  Variable: "TAETORD, --STDTC, USUBJID, SE.TAETORD, SE.SESTDTC, SE.SEENDTC"
   Plain_Text: "Where TAETORD is populated, it must be the TAETORD of the subject's\
-    \ element whose SE date range contains CESTDTC."
+    \ element whose SE date range contains --STDTC."
   Severity: "Error"
   Rationale: "CE states this in the variable's own note, where AE needs an assumption\
-    \ to say it. Same resolution and boundary rule as COREJ-SDTM-0262; the corpus\
+    \ to say it. Same resolution and boundary rule as COREJ-SDTM-0163; the corpus\
     \ has the SV analogue (CDISC-CG0217). SDTMIG 3.2's CE table has no TAETORD row\
     \ and no 3.2 sentence states it for CE, so 3.2 gets no item. An element whose\
     \ TAETORD is empty is not compared: SE leaves TAETORD unpopulated for an element\
     \ not planned for the subject's arm (SE Assumption 6 at SDTMIG 3.3 / 3.4; Assumption\
     \ 8 at 3.2), so a populated TAETORD beside it is no finding (the not empty(SE.TAETORD)\
-    \ guard of COREJ-SDTM-3876; D34 #5-2)."
+    \ guard of COREJ-SDTM-0164; D34 #5-2)."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -66,11 +70,51 @@ Standards:
         Id: "COREJ-SDTM-0263"
         Version: "1"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0421"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0938"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1106"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3128"
+        Version: "1"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0263"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0421"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0938"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1106"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3128"
         Version: "1"
       Version: "1.0"

@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SDTM-0551 expect=noViolation domain=PR
+#note "PROCCUR only on prespecified rows (PRPRESP Y); the free-text row leaves PROCCUR empty"
+# PIN (lane S08-SU-PR, written before the run): rows 1-2 PRPRESP Y; row 3 PROCCUR empty -> 0.
+#expectViolationCount 0
+dataset PR
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col PRSEQ    type=Num
+col PRTRT    type=Char
+col PRPRESP  type=Char
+col PROCCUR  type=Char
+---
+XYZ | PR | XYZ789-002 | 1 | Endoscopy | Y | Y
+XYZ | PR | XYZ789-002 | 2 | Biopsy | Y | N
+XYZ | PR | XYZ789-003 | 1 | Biopsy |  | 
+---

@@ -4,44 +4,44 @@ Core:
   Id: "COREJ-SEND-0935"
   Status: "Published"
   Version: "1"
-Description: "Raise a warning when CLORRES is empty and CLSTAT is empty, absent or\
+Description: "Raise a warning when --ORRES is empty and --STAT is empty, absent or\
   \ not 'NOT DONE'."
 Severity: "Warning"
 Executability: "Fully Executable"
 Scope:
-  Domains:
+  Classes:
     Include:
-    - "CL"
+    - "FINDINGS"
 Requirements:
   Variables:
     All:
-    - "CLORRES"
+    - "--ORRES"
 Check:
   expression: >-
-    empty(CLORRES) and (empty(CLSTAT) or CLSTAT != "NOT DONE")
+    empty(--ORRES) and (empty(--STAT) or --STAT != "NOT DONE")
 Outcome:
-  Message: "CLORRES is empty but CLSTAT is not 'NOT DONE'; if the examination was\
-    \ not performed the result should be empty and NOT DONE should appear in CLSTAT."
-  Message_Folded: "CLORRES not populated in any record of the dataset, and at least\
-    \ one record meets the rest of the condition: CLORRES is empty but CLSTAT is not\
+  Message: "--ORRES is empty but --STAT is not 'NOT DONE'; if the examination was\
+    \ not performed the result should be empty and NOT DONE should appear in --STAT."
+  Message_Folded: "--ORRES not populated in any record of the dataset, and at least\
+    \ one record meets the rest of the condition: --ORRES is empty but --STAT is not\
     \ 'NOT DONE'; if the examination was not performed the result should be empty\
-    \ and NOT DONE should appear in CLSTAT."
+    \ and NOT DONE should appear in --STAT."
   Keep_Row_Findings:
-  - "CLSTAT"
+  - "--STAT"
 Source:
   Class: "Findings"
-  Domain: "CL"
-  Variable: "CLSTAT"
-  Plain_Text: "Where CLORRES is empty, CLSTAT should be \"NOT DONE\"."
+  Domain: "ALL"
+  Variable: "--STAT"
+  Plain_Text: "Where --ORRES is empty, --STAT should be \"NOT DONE\"."
   Severity: "Warning"
-  Rationale: "The examination not being performed is not in the data; an empty CLORRES\
-    \ is its trace, and CLSTAT also covers a missing result (\"examination not done\
+  Rationale: "The examination not being performed is not in the data; an empty --ORRES\
+    \ is its trace, and --STAT also covers a missing result (\"examination not done\
     \ or result is missing\", p. 74:22), so an empty result with no status is unexplained.\
-    \ Roles: CLORRES the SUBJECT, gated (Exp in CL: an absent column is the Expected-presence\
-    \ entry's finding, COREJ-SEND-3306); CLSTAT an EXEMPTION (NOT DONE excuses the\
-    \ empty result), read ungated and kept per row — with no CLSTAT column no record\
-    \ is marked not done, so every empty CLORRES is its own finding (the duplicate\
-    \ COREJ-SEND-3901; corpus CDISC-SEND-0085.1 / FDA-SD0047)."
+    \ Roles: --ORRES the SUBJECT, gated (Exp in CL: an absent column is the Expected-presence\
+    \ entry's finding, COREJ-SEND-3306); --STAT an EXEMPTION (NOT DONE excuses the\
+    \ empty result), read ungated and kept per row — with no --STAT column no record\
+    \ is marked not done, so every empty --ORRES is its own finding (corpus CDISC-SEND-0085.1\
+    \ / FDA-SD0047)."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -53,6 +53,16 @@ Standards:
         Id: "COREJ-SEND-0935"
         Version: "1"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2454"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3901"
+        Version: "1"
+      Version: "1.0"
   - Name: "SENDIG"
     Version: "3.1"
     References:
@@ -61,11 +71,31 @@ Standards:
         Id: "COREJ-SEND-0935"
         Version: "1"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2454"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3901"
+        Version: "1"
+      Version: "1.0"
   - Name: "SENDIG"
     Version: "3.1.1"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SEND-0935"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2454"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3901"
         Version: "1"
       Version: "1.0"

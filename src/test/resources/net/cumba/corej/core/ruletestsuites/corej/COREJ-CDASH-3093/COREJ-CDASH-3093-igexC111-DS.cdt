@@ -1,0 +1,23 @@
+#!RuleTest
+#test COREJ-CDASH-3093 expect=noViolation domain=DS
+#note "IG-example stamp: scenarios/cdash-bases/DS-CDASHIG-1.1.1.body (sha256 7bb3d785e674) — tools/stamp-igex.py; edit the base, not this file"
+# CDASHIG 1.1.1 §5.7 layer pp. 63-69 (printed pp. 59-65) (DS - Disposition), built by the FIX-C1b bases lane 2026-11-12: every field of the 1.1.1 DS table, all core levels, in table order (rows 1-8: EPOCH, DSDECOD, DSTERM, DSSTDAT, DSSTTIM, DSUNBLND, DSCONT, DSNEXT) after the §5.1 identifiers. 1.1.1 has no DSCAT / DSSCAT. 1.1.1 prints no example data, so every value is synthetic: subject 001 completed the treatment epoch, was not unblinded and continues into the open label epoch (DSCONT Yes, DSNEXT named); subject 002 discontinued the treatment epoch for "Other" with the Other, Specify text in DSTERM (p.65 row 3) and does not continue (DSCONT N, no DSNEXT); subject 003 is a screen failure. DSTERM is populated only as the Other, Specify field (p.64 row 2: "Both may be used if DSTERM is use as an Other, Specify field"). EPOCH and DSDECOD are submission values of EPOCH / {NCOMPLT}; "OTHER" is the IG's own "Other" status (p.65 row 3) and is not a term of NCOMPLT 2025-03-28 (extensible). A subject-level Y/N prompt (--YN, --PERF) is carried on each of the subject's records. Y/N spellings (coordinator H2): subject 001 uses the IG spelling "Yes"/"No" in every Y/N question and checkbox (1.1.1 p.16:20-21 / 17:61-63: a checked box "will contain 'Yes'"; p.6:24: code lists "use or map to" CDISC CT), subjects 002 and 003 the NY submission values "Y"/"N"; an unchecked checkbox is left blank.
+#library-ref standard=cdashig version=1-1-1 ct=cdashct-2025-03-28 ct=sdtmct-2025-03-28
+#runLevel Info
+dataset DS
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col EPOCH type=Char
+col DSDECOD type=Char
+col DSTERM type=Char
+col DSSTDAT type=Char
+col DSSTTIM type=Char
+col DSUNBLND type=Char
+col DSCONT type=Char
+col DSNEXT type=Char
+---
+CDASH01 | 01 | 001 | TREATMENT | COMPLETED |  | 30-JUN-2020 | 14:00 | No | Yes | OPEN LABEL TREATMENT
+CDASH01 | 01 | 002 | TREATMENT | OTHER | Relocated to another country | 02-JUL-2020 |  | N | N |
+CDASH01 | 01 | 003 | SCREENING | SCREEN FAILURE |  | 20-JAN-2020 |  |  |  |
+---

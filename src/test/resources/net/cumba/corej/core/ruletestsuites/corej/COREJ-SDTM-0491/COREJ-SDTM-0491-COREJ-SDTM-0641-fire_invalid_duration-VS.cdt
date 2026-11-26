@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SDTM-0491 expect=violation domain=VS
+#note "Row 2: 15 MIN is not an ISO 8601 duration (SDTMIG 3.4 VSELTM: -PT15M, PT8H)."
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset VS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col VSSEQ type=Num
+col VSTESTCD type=Char
+col VSELTM type=Char
+---
+ABC | VS | ABC-001-001 | 1 | SYSBP | -PT15M
+ABC | VS | ABC-001-001 | 2 | SYSBP | 15 MIN
+ABC | VS | ABC-001-001 | 3 | SYSBP | PT8H
+ABC | VS | ABC-001-001 | 4 | SYSBP | 
+---

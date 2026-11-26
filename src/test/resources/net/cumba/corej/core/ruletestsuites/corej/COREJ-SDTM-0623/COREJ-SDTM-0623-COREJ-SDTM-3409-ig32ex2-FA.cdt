@@ -1,0 +1,56 @@
+#!RuleTest
+#test COREJ-SDTM-0623 expect=noViolation domain=FA
+#note "COV S3 (L-SDTM) 2026-11-12: IG-example hand scenario of scenarios/igex-bases/FA-3.2-ex2.body (sha256 f6f7a13ab6a9), S3/scripts/fa.py; pin derived from the Check and the IG before the run: every row with an empty FAORRES carries FASTAT NOT DONE"
+#expectViolationCount 0
+# SDTMIG 3.2 §6.4 (FA) FA Example 2 (p. 287:13-287:28) as printed: its own table, NOT stamped (COV S3, lane L-SDTM, 2026-11-12, Q119 (a), A6-R10). Hand scenarios <ID>-ig32ex2-FA.cdt.
+#   Every FA Exp column at 3.2 (FAORRES, FASTRESC, VISITNUM) is carried; one not printed is carried EMPTY (no synthetic value). ae.xpt carried with its printed columns. As printed: FASEQ 123451 … 123465 skips 123458; no FASTRESN column.
+#library-ref standard=sdtmig version=3-2
+#runLevel Info
+dataset FA class="FINDINGS ABOUT" label="Findings About Events or Interventions"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col FASEQ type=Num
+col FASPID type=Char
+col FATESTCD type=Char
+col FATEST type=Char
+col FAOBJ type=Char
+col FAORRES type=Char
+col FAORRESU type=Char
+col FASTRESC type=Char
+col FASTRESU type=Char
+col VISITNUM type=Num
+col FADTC type=Char
+---
+XYZ | FA | XYZ-789 | 123451 | 5 | DIAM | Diameter | Injection Site Rash | 2.5 | IN | 2.5 | IN | 3 | 2007-05-12
+XYZ | FA | XYZ-789 | 123452 | 5 | COUNT | Count | Macules | 26 to 100 |  | 26 to 100 |  | 3 | 2007-05-12
+XYZ | FA | XYZ-789 | 123453 | 5 | COUNT | Count | Papules | 1 to 25 |  | 1 to 25 |  | 3 | 2007-05-12
+XYZ | FA | XYZ-789 | 123454 | 5 | COUNT | Count | Vesicles | 0 |  | 0 |  | 3 | 2007-05-12
+XYZ | FA | XYZ-789 | 123455 | 5 | COUNT | Count | Pustules | 0 |  | 0 |  | 3 | 2007-05-12
+XYZ | FA | XYZ-789 | 123456 | 5 | COUNT | Count | Scabs | 0 |  | 0 |  | 3 | 2007-05-12
+XYZ | FA | XYZ-789 | 123457 | 5 | COUNT | Count | Scars | 0 |  | 0 |  | 3 | 2007-05-12
+XYZ | FA | XYZ-789 | 123459 | 5 | DIAM | Diameter | Injection Site Rash | 1 | IN | 1 | IN | 4 | 2007-05-19
+XYZ | FA | XYZ-789 | 123460 | 5 | COUNT | Count | Macules | 1 to 25 |  | 1 to 25 |  | 4 | 2007-05-19
+XYZ | FA | XYZ-789 | 123461 | 5 | COUNT | Count | Papules | 1 to 25 |  | 1 to 25 |  | 4 | 2007-05-19
+XYZ | FA | XYZ-789 | 123462 | 5 | COUNT | Count | Vesicles | 0 |  | 0 |  | 4 | 2007-05-19
+XYZ | FA | XYZ-789 | 123463 | 5 | COUNT | Count | Pustules | 0 |  | 0 |  | 4 | 2007-05-19
+XYZ | FA | XYZ-789 | 123464 | 5 | COUNT | Count | Scabs | 0 |  | 0 |  | 4 | 2007-05-19
+XYZ | FA | XYZ-789 | 123465 | 5 | COUNT | Count | Scars | 0 |  | 0 |  | 4 | 2007-05-19
+---
+dataset AE class="EVENTS" label="Adverse Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AESPID type=Char
+col AETERM type=Char
+col AEBODSYS type=Char
+col AELOC type=Char
+col AELAT type=Char
+col AESEV type=Char
+col AESER type=Char
+col AEACN type=Char
+col AESTDTC type=Char
+---
+XYZ | AE | XYZ-789 | 47869 | 5 | Injection site rash | General disorders and administration site conditions | ARM | LEFT | MILD | N | NOT APPLICABLE | 2007-05-10
+---

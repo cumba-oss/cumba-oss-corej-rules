@@ -4,27 +4,35 @@ Core:
   Id: "COREJ-ADAM-0630"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when a device-level analysis dataset (ADDL) does not\
-  \ contain SPDEVID."
+Description: "Raise an error when a device-level analysis dataset (ADDL), a medical-device\
+  \ occurrence dataset (MDOCCDS) or a medical-device basic data structure dataset\
+  \ (MDBDS) does not contain SPDEVID."
 Executability: "Fully Executable"
 Scope:
   Data_Structures:
     Include:
     - "DEVICE LEVEL ANALYSIS DATASET"
+    - "MEDICAL DEVICE BASIC DATA STRUCTURE"
+    - "MEDICAL DEVICE OCCURRENCE DATA STRUCTURE"
 Check:
   expression: >-
     not var_exists("SPDEVID")
 Outcome:
-  Message: "SPDEVID is absent from this ADDL dataset; SPDEVID (Sponsor Device Identifier)\
-    \ is a required variable of the device-level analysis dataset."
+  Message: "SPDEVID is absent from this dataset; SPDEVID (Sponsor Device Identifier)\
+    \ is a required variable of the device-level analysis dataset and of the medical-device\
+    \ occurrence and basic data structures."
 Source:
-  Class: "DEVICE LEVEL ANALYSIS DATASET"
+  Class: "DEVICE LEVEL ANALYSIS DATASET; MEDICAL DEVICE OCCURRENCE DATA STRUCTURE;\
+    \ MEDICAL DEVICE BASIC DATA STRUCTURE"
   Variable_or_Item: "SPDEVID"
-  Plain_Text: "A dataset of the DEVICE LEVEL ANALYSIS DATASET class must contain SPDEVID\
+  Plain_Text: "A dataset of the DEVICE LEVEL ANALYSIS DATASET, MEDICAL DEVICE OCCURRENCE\
+    \ DATA STRUCTURE or MEDICAL DEVICE BASIC DATA STRUCTURE class must contain SPDEVID\
     \ (Sponsor Device Identifier)."
   Severity: "Error"
-  Rationale: "ADDL is the device-level source every other device dataset merges from;\
-    \ without the device identifier no record can be tied to a device."
+  Rationale: "SPDEVID is what makes these structures device-level: ADDL is the device-level\
+    \ source every other device dataset merges from, and MDOCCDS and MDBDS count their\
+    \ records per device; without the device identifier no record can be tied to a\
+    \ device."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -34,5 +42,10 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-ADAM-0630"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0641"
         Version: "1"
       Version: "1.0"

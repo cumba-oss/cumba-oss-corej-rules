@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-0491 expect=violation domain=PR
+# S08 PIN (lane S08-SU-PR, written before the run): PR twin of VS COREJ-SDTM-0641-fire_invalid_duration-VS.cdt; the PR rule's Check, Requirements, Bindings, Match_Datasets and fold keys are the VS rule's with the PR prefix (compared on gen-0e2), so the pin below carries over, re-read for PR.
+#note "Row 2: 15 MIN is not an ISO 8601 duration (SDTMIG 3.4 PRELTM: -PT15M, PT8H)."
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset PR
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col PRSEQ type=Num
+col PRTRT    type=Char
+col PRELTM type=Char
+---
+ABC | PR | ABC-001-001 | 1 | SYSBP | -PT15M
+ABC | PR | ABC-001-001 | 2 | SYSBP | 15 MIN
+ABC | PR | ABC-001-001 | 3 | SYSBP | PT8H
+ABC | PR | ABC-001-001 | 4 | SYSBP | 
+---

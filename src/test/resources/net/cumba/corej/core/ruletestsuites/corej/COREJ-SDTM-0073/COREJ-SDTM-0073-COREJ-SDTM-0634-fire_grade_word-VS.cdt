@@ -1,0 +1,19 @@
+#!RuleTest
+#test COREJ-SDTM-0073 expect=violation domain=VS
+#note "SDTMIG 3.4 VSTOXGR: represent only the number, not Grade 2. Row 1 Grade 2 and row 2 grade 3 fire; 2 does not."
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset VS
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col VSSEQ type=Num
+col VSTESTCD type=Char
+col VSTOXGR type=Char
+---
+ABC | VS | ABC-001-001 | 1 | SYSBP | Grade 2
+ABC | VS | ABC-001-001 | 2 | SYSBP | grade 3
+ABC | VS | ABC-001-001 | 3 | SYSBP | 2
+ABC | VS | ABC-001-001 | 4 | SYSBP | 
+---

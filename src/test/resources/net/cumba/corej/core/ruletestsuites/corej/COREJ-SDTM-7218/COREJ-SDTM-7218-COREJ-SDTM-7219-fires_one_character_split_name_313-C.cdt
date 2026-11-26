@@ -1,0 +1,24 @@
+#!RuleTest
+#test COREJ-SDTM-7218 expect=violation domain=C
+#note "SDTMIG 3.1.3: the split dataset C carries DOMAIN CM; its name does not begin with the domain code. One finding for the dataset (the name is the defect), whatever its record count; the sibling split CMPR is well named."
+#library-ref standard=sdtmig version=3-1-3
+#expectViolationCount 1
+dataset C
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CMSEQ type=Num
+col CMTERM type=Char
+---
+S1 | CM | S1-01 | 1 | ASPIRIN
+S1 | CM | S1-01 | 2 | ASPIRIN
+---
+dataset CMPR
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col CMSEQ type=Num
+col CMTERM type=Char
+---
+S1 | CM | S1-01 | 3 | ASPIRIN
+---

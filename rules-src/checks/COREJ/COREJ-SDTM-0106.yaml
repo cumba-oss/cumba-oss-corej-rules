@@ -4,13 +4,15 @@ Core:
   Id: "COREJ-SDTM-0106"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when the variables of the AE dataset that the SDTM model\
-  \ lists for the Events class do not appear in the model's order."
-Executability: "Fully Executable"
+Description: "Raise an error when the variables of an Interventions, Events or Findings\
+  \ dataset that the SDTM model lists do not appear in the model's order."
+Executability: "Partially Executable - Possible Underreporting"
 Scope:
-  Domains:
+  Classes:
     Include:
-    - "AE"
+    - "INTERVENTIONS"
+    - "EVENTS"
+    - "FINDINGS"
 Bindings:
 - name: "$model_column_order"
   expression: "get_model_column_order()"
@@ -29,22 +31,31 @@ Check:
     not empty($model_column_order) and not is_ordered_subset_of($known_order,
     $model_column_order_upper)
 Outcome:
-  Message: "The AE variables are not in the order the SDTM model gives them; variables\
-    \ must be ordered with Identifiers first, followed by Topic, Qualifier and Timing\
-    \ variables, and within each role as the model's Events-class tables show."
+  Message: "The dataset's variables are not in the order the SDTM model gives them;\
+    \ variables must be ordered with Identifiers first, followed by Topic, Qualifier\
+    \ and Timing variables, and within each role as the model's class tables show."
 Source:
-  Class: "Events"
-  Domain: "AE"
-  Plain_Text: "The AE dataset's variables must be ordered with Identifiers first,\
-    \ then Topic, Qualifier and Timing variables, and within each role as the SDTM\
-    \ model orders them."
+  Class: "Interventions, Events, Findings"
+  Domain: "ALL"
+  Variable: "every variable of the dataset"
+  Plain_Text: "The variables of an Interventions, Events or Findings dataset that\
+    \ the SDTM model knows appear in the model's order: identifiers, topic, qualifiers,\
+    \ timing, and within each role as the model's class tables list them."
   Severity: "Error"
-  Rationale: "As a Define-XML/transport property owned by the general sections (reference\
-    \ row M6) it would get no entry; under Q99 the AE assumption points at it and\
-    \ it gets an entry. The counterpart's shape: the dataset's columns that the model\
-    \ knows, in dataset order, must be a subsequence of the model's order (added sponsor\
-    \ variables are ignored). The counterpart binds 3.4 only; whether the model lookup\
-    \ serves a 3.2/3.3 run is a load-probe question, recorded in the report."
+  Rationale: "The source's shape: the dataset's columns that the model knows, in dataset\
+    \ order, must be a subsequence of the model's order; added sponsor variables are\
+    \ ignored. Seven IG example tables print their columns out of the model order\
+    \ (SDTMIG 3.4 CE, CM, MH and SU; PE 3.2 and 3.4; LB 3.3 — MH 3.4 prints MHDY and\
+    \ MHEVLINT before MHENRF, CM prints CMEVLINT before CMDTC): §4.1.4's \"must be\
+    \ ordered\" is an explicit rule of the same version, so it governs and the examples\
+    \ are pinned reporters (Q6·B26, Q71; D31), never a reason to narrow. One rule\
+    \ covers every Interventions, Events and Findings dataset. The AP-- datasets are\
+    \ judged as their subject domains (SDTMIG-AP 1.0 §2.1, p. 6:17–20): for an AP--\
+    \ dataset get_model_column_order() answers SDTMIG-AP 1.0 §2.1.1's identifier order\
+    \ (STUDYID, DOMAIN, APID, --SEQ, RSUBJID, RDEVID, SREL, p. 6:29–7:24), the other\
+    \ general identifiers before RSUBJID as the AP examples print them (APSC: SCSEQ,\
+    \ SCGRPID, RSUBJID); store gap G-611 (CLOSED). Roles: the dataset's column list\
+    \ the SUBJECT (dataset level)."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -56,6 +67,11 @@ Standards:
         Id: "COREJ-SDTM-0106"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1542"
+        Version: "4"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.2"
     References:
@@ -63,6 +79,11 @@ Standards:
       Rule_Identifier:
         Id: "COREJ-SDTM-0106"
         Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1542"
+        Version: "4"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
@@ -72,6 +93,11 @@ Standards:
         Id: "COREJ-SDTM-0106"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1542"
+        Version: "4"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
     References:
@@ -79,4 +105,9 @@ Standards:
       Rule_Identifier:
         Id: "COREJ-SDTM-0106"
         Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1542"
+        Version: "4"
       Version: "1.0"

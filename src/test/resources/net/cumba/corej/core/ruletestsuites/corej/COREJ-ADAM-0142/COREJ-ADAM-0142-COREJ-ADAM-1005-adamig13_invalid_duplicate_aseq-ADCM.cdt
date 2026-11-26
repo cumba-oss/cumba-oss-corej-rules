@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-ADAM-0142 expect=violation domain=ADCM
+# A2b 2026-11-12 hand case (ADaMIG 1.3 leg): subject S1-001 carries ASEQ 1 twice (rows 1, 2) -> two findings; S1-002 ASEQ 1 is another subject
+#library-ref standard=adamig version=1-3
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+#define standard=adamig version=1-3
+dataset ADCM structure=OCCDS
+col STUDYID type=Char
+col USUBJID type=Char
+col CMSEQ type=Num
+col CMTRT type=Char
+col CMDECOD type=Char
+col ASEQ type=Num
+---
+S1 | S1-001 | 1 | ASPIRIN | ACETYLSALICYLIC ACID | 1
+S1 | S1-001 | 2 | TYLENOL | PARACETAMOL | 1
+S1 | S1-002 | 1 | ADVIL | IBUPROFEN | 1
+S1 | S1-002 | 2 | ZANTAC | RANITIDINE | 2
+---

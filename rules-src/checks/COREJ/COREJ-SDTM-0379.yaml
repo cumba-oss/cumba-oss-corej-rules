@@ -37,25 +37,24 @@ Source:
     \ or formulation — those belong in CMDOSE, CMDOSU and CMDOSFRM."
   Severity: "Error"
   Rationale: "The IG decomposes an invalid value into its parts, which makes the constraint\
-    \ concrete: a dose with its unit and a dose form are what CMTRT may not carry.\
+    \ concrete: a dose with its unit and a dose form are what --TRT may not carry.\
     \ The check looks for exactly those things — a number immediately followed by\
-    \ a unit token, the record's own CMDOSE followed by its own CMDOSU (with or without\
+    \ a unit token, the record's own --DOSE followed by its own --DOSU (with or without\
     \ one space; the dose as str() renders it, 100 for a stored 100.0; without regard\
-    \ to case), and the record's own CMDOSFRM value as a separate word of CMTRT —\
+    \ to case), and the record's own --DOSFRM value as a separate word of --TRT —\
     \ and nothing else of other qualifying information, which has no observable form\
     \ (Inference). Group descriptions (\"PRIOR RA MEDICATIONS\", Example 5) carry\
     \ neither, so the licence at the end of Assumption 2a is not touched. Version\
-    \ split: SDTMIG 3.3 and 3.2 state the same constraint with should (COREJ-SDTM-0380);\
-    \ one entry carries one severity (Q20: a split is refused), so the two rungs are\
-    \ two entries of one intent. Roles: CMTRT is the SUBJECT, read by a positive leaf\
-    \ and gated (Core Req, its absence the Req reporter's); CMDOSFRM is an OPERAND\
+    \ split: SDTMIG 3.3 and 3.2 state the same constraint with should; the rule carries\
+    \ the higher rung (Q20, R3). Roles: --TRT is the SUBJECT, read by a positive leaf\
+    \ and gated (Core Req, its absence the Req reporter's); --DOSFRM is an OPERAND\
     \ read in one branch only, so it is never gated (R-4.29: gating it would silence\
-    \ the unit branch where CMDOSFRM is absent) — its not empty leaf is false on an\
-    \ absent column, so no absent-column verdict is owed; CMDOSE and CMDOSU are OPERANDs\
+    \ the unit branch where --DOSFRM is absent) — its not empty leaf is false on an\
+    \ absent column, so no absent-column verdict is owed; --DOSE and --DOSU are OPERANDs\
     \ of the own-dose branch alone, ungated for the same reason (R-4.29), the branch\
     \ that reaches a unit the token list does not name (INSULIN 10 U, ALBUTEROL 2\
     \ PUFF). The branches stay one rule (R-5.25 reason 1, Q93.b): \"ASPIRIN 100MG\
-    \ TABLET\" with CMDOSE = 100, CMDOSU = \"MG\" and CMDOSFRM = \"TABLET\" fires\
+    \ TABLET\" with --DOSE = 100, --DOSU = \"MG\" and --DOSFRM = \"TABLET\" fires\
     \ all three, and it is one defect. The regular expression is respelled \\\\s where\
     \ it read \\s, and keeps \\/. (the brief's direction) would not have passed: the\
     \ engine's printer escapes every backslash (ExpressionPrinter.slashDelimited,\
@@ -64,13 +63,45 @@ Source:
     \ CheckExpressionParser.parse + ExpressionPrinter.print from the 10-09 engine\
     \ jar: \\s alone CHANGED, \\W alone CHANGED, \\\\s … \\/ a FIXED POINT. The corpus's\
     \ own spelling is \\\\d (PMDA-AD0215). Both spellings decode to the same Java\
-    \ pattern, so what the rule matches is unchanged and the walk stands: every CMTRT\
+    \ pattern, so what the rule matches is unchanged and the walk stands: every --TRT\
     \ cell of 3.2 pp. 36, 88–89, 364; 3.3 pp. 35, 90, 95–97, 401; 3.4 pp. 33, 96,\
     \ 101–103, 428 (AG Example 2's cm.xpt, §8.1.1, §4.2.7.3 included) is silent; only\
     \ Assumption 2a's own invalid example fires."
 Standards:
 - Organization: "COREJ"
   Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0380"
+        Version: "2"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0380"
+        Version: "2"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0380"
+        Version: "2"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0380"
+        Version: "2"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
     References:

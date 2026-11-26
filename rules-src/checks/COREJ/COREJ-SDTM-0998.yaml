@@ -5,8 +5,8 @@ Core:
   Status: "Published"
   Version: "1"
 Description: "Raise a warning when the Define-XML describes PRDECOD, declares no codelist\
-  \ values for it (the PROCEDUR codelist is not used), and its external codelist element\
-  \ does not name both the dictionary and its version."
+  \ values for it, and its external codelist element does not name both the dictionary\
+  \ and its version."
 Severity: "Warning"
 Executability: "Fully Executable"
 Scope:
@@ -19,41 +19,53 @@ Check:
     empty(var_codelist_coded_values("DEFINE")) and (empty(var_external_dictionary("DEFINE")) or
     empty(var_external_dictionary_version("DEFINE")))
 Outcome:
-  Message: "The Define-XML binds PRDECOD to no PROCEDUR codelist values and does not\
-    \ declare both the dictionary name and version used to map it; where the PROCEDUR\
-    \ codelist is not used, the sponsor should provide the dictionary name and version\
-    \ in the external codelist element for PRDECOD."
+  Message: "The Define-XML binds PRDECOD to no codelist values and does not declare\
+    \ both the dictionary name and the dictionary version used to map it; the sponsor\
+    \ should provide both through the external codelist element for PRDECOD."
 Source:
   Class: "Interventions"
   Domain: "PR"
   Variable: "PRDECOD"
-  Plain_Text: "Where PR carries PRDECOD and the Define-XML does not bind it to an\
-    \ enumerated codelist (the PROCEDUR codelist is not used), the Define-XML external\
-    \ codelist for PRDECOD must name the dictionary and its version."
+  Plain_Text: "Where the dataset carries --DECOD and the Define-XML declares no coded\
+    \ values for it (no enumerated codelist), the Define-XML external codelist for\
+    \ --DECOD must name the dictionary and its version."
   Severity: "Warning"
-  Rationale: "PR is the one §6.1 domain whose --DECOD carries a CDISC codelist, and\
-    \ the cell supplies the escape in the same sentence: a sponsor may code against\
-    \ a dictionary instead, provided it is declared. \"Not used\" is read from the\
-    \ Define-XML: an enumerated codelist with coded values on PRDECOD is the PROCEDUR\
-    \ (or a subset of it) in use, and its membership is _GENERAL's (COREJ-SDTM-0113/0114);\
-    \ with no coded values declared, PRDECOD is dictionary-coded or undeclared, and\
-    \ the dictionary name and version are then due (Inference). Execution path: the\
-    \ variable-level path — a varname() dispatch — which SKIPS when no Define-XML\
-    \ is supplied, so without a Define-XML this declaration goes unchecked; that is\
-    \ the intended reading, since a study with no Define-XML has nowhere to declare\
-    \ a dictionary, and no Define-free twin is minted. The finding is per variable,\
-    \ once on the PRDECOD column (the COREJ-SDTM-0057 / CM 0383 shape). Narrowed against\
-    \ CM 0383 by not empty(var_name(\"DEFINE\")) (the COREJ-SDTM-0114 guard): a PRDECOD\
-    \ the Define-XML does not describe at all is a different defect, not a missing\
-    \ dictionary. The candidate's sketch fired only where PRDECOD is populated somewhere;\
-    \ the cell has no such condition (the R5 M5 precedent dropped the populated trigger\
-    \ in AE). The candidate's PRDECOD not in codelist_terms(\"PROCEDUR\") conjunct\
-    \ read \"not used\" from the data's values; a study coding against a dictionary\
-    \ whose terms happen to equal PROCEDUR terms would then owe no declaration, which\
-    \ the cell does not say, so the Define-XML reading is used instead."
+  Rationale: "The 3.2/3.3 form of COREJ-SDTM-0998's obligation, unconditional: neither\
+    \ version binds --DECOD to a CDISC codelist — the Controlled Terms cell is * (§\
+    4.3.1: CDISC controlled terminology not available at the time), the string PROCEDUR\
+    \ occurs nowhere in either document, the Library binds no codelist to 3.2/3.3\
+    \ --DECOD, and 3.4's change log (p. 455:34–35) records the codelist as new. So\
+    \ there is no \"not used\" branch to state, and one Check over the three versions\
+    \ cannot express both the condition and its absence (Q20: the rung is the same,\
+    \ the condition is not, hence two entries). Execution path, the not empty(var_name(\"\
+    DEFINE\")) guard and the dropped populated trigger as 0998. One reading with 0998.\
+    \ The 2026-10-10 Check fired at 3.2/3.3 on a Define-XML that binds --DECOD to\
+    \ a sponsor's enumerated codelist with no ExternalCodeList, where 0998 is silent\
+    \ at 3.4 on the same Define-XML. The cell's dictionary name and version used to\
+    \ map the terms presupposes a dictionary; a sponsor list declared with its coded\
+    \ values is a standardized list, not a dictionary mapping, in every version —\
+    \ so both entries now owe the declaration only where no coded values are declared.\
+    \ A sponsor who enumerates dictionary terms as coded values and omits the dictionary\
+    \ is not reported (Inference)."
 Standards:
 - Organization: "COREJ"
   Standards:
+  - Name: "SDTMIG"
+    Version: "3.2"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0999"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.3"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0999"
+        Version: "1"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
     References:

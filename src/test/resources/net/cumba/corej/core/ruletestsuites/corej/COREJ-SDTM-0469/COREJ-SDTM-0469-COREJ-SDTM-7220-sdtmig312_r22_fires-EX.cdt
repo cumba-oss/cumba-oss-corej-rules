@@ -1,0 +1,24 @@
+#!RuleTest
+#test COREJ-SDTM-0469 expect=violation domain=EX
+# R12 2026-11-22 (meta PLAN-corej-cdisc-grounded-ports B2 R12, lane W5YR-R12): SDTMIG 3.1.2 leg of COREJ-SDTM-0469-r22_fires-EX.cdt; pin = the source's pin, derived before any run: 7220's Check is 0469's word for word (only the Severity differs) (the source carries no library line: the version is bound here by #library-ref)
+#library-ref standard=sdtmig version=3-1-2
+# P22 PIN (lane P22, written before the run): strengths '20 MG', '0.5MG', '2,5 ML', '100 IU' -> 4; 'B12' (no unit) and '10 MGX' (letter follows) -> no.
+#expectViolationCount 4
+#expectViolationAt row=1
+#expectViolationAt row=2
+#expectViolationAt row=3
+#expectViolationAt row=6
+dataset EX
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col EXSEQ   type=Num
+col EXTRT   type=Char
+---
+S1 | EX | S1-001 | 1 | DRUG A 20 MG
+S1 | EX | S1-001 | 2 | DRUG B 0.5MG
+S1 | EX | S1-001 | 3 | DRUG C 2,5 ML
+S1 | EX | S1-001 | 4 | VITAMIN B12
+S1 | EX | S1-001 | 5 | DRUG D 10 MGX
+S1 | EX | S1-001 | 6 | DRUG E 100 IU
+---

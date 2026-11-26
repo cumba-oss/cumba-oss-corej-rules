@@ -1,0 +1,17 @@
+#!RuleTest
+#test COREJ-SEND-2200 expect=violation domain=MI
+#note "no MISTAT column: no record is marked NOT DONE, so the empty MISTRESC of row 2 is a finding of its own (MISTAT an ungated EXEMPTION in Keep_Row_Findings; before the S-TRIAGE fix the MISTAT gate SKIPPED the rule here)"
+# PIN (lane S-TRIAGE 2026-10-26, written before the run, from the Requirements, Keep_Row_Findings and the Check).
+#library-ref standard=sendig version=3-1-1
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset MI
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col MISTRESC type=Char
+---
+123 | MI | 123-01 | AMYLOID
+123 | MI | 123-01 | 
+---

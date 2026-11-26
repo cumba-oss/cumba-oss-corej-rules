@@ -4,56 +4,148 @@ Core:
   Id: "COREJ-SDTM-0059"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when AESCAT is populated and AECAT is empty or absent\
-  \ on an AE record."
+Description: "Raise an error when --SCAT is populated and --CAT is empty or absent."
 Executability: "Fully Executable"
 Scope:
   Domains:
-    Include:
-    - "AE"
+    Exclude:
+    - "LB"
+    - "PR"
 Requirements:
   Variables:
     All:
-    - "AESCAT"
+    - "--SCAT"
 Check:
   expression: >-
-    not empty(AESCAT) and empty(AECAT)
+    not empty(--SCAT) and empty(--CAT)
 Outcome:
-  Message: "AESCAT is populated but AECAT is empty; AESCAT is a further categorization\
-    \ of the category in AECAT, so AECAT must be populated wherever AESCAT is."
-  Message_Folded: "AECAT absent or not populated in any record of the dataset, and\
-    \ at least one record meets the rest of the condition: AESCAT is populated but\
-    \ AECAT is empty; AESCAT is a further categorization of the category in AECAT,\
-    \ so AECAT must be populated wherever AESCAT is."
+  Message: "--SCAT is populated but --CAT is empty; --SCAT is a further categorization\
+    \ of the category in --CAT, so --CAT must be populated wherever --SCAT is."
+  Message_Folded: "--CAT absent or not populated in any record of the dataset, and\
+    \ at least one record meets the rest of the condition: --SCAT is populated but\
+    \ --CAT is empty; --SCAT is a further categorization of the category in --CAT,\
+    \ so --CAT must be populated wherever --SCAT is."
 Source:
-  Class: "Events"
-  Domain: "AE"
-  Variable: "AESCAT, AECAT"
-  Plain_Text: "Where AESCAT is populated, AECAT must be populated."
+  Class: "Interventions, Events, Findings"
+  Domain: "ALL except LB, PR"
+  Variable: "--CAT"
+  Plain_Text: "A record whose subcategory --SCAT is populated carries the category\
+    \ --CAT it subdivides."
   Severity: "Error"
   Rationale: "A subcategory with nothing to subdivide is an orphan; a further categorization\
-    \ presupposes the first. The dependency is derived from the definition rather\
-    \ than stated in the AE section — recorded under Inference. AECAT is read ungated\
-    \ and this rule's Message folded reports its absence once per dataset (R-4.11c);\
-    \ COREJ-SDTM-0060 duplicated that and was withdrawn under Q356 (2026-11-01)."
+    \ of --CAT values presupposes the category. --CAT is read ungated, so a dataset\
+    \ without the column is reported once by Message folded — the source's column-presence\
+    \ row CG0430 in the same rule. Each domain's own cell states the same constraint,\
+    \ so one rule covers them all. SDTMIG 3.1.2 / 3.1.3 (W3-b): neither version has\
+    \ HO nor a generic --SCAT sentence (the S31 deferral), so their legs rest on the\
+    \ model each implements (SDTM 1.2 for 3.1.2, SDTM 1.3 for 3.1.3: the store's modelHref),\
+    \ whose general-class row defines --SCAT by --CAT in the same words SDTM 1.4 gives\
+    \ 3.2 (COREJ-SDTM-2244's ground); CDISC-CG0429 / CG0430 bind 3.2–3.4 only, FDA-SD1098\
+    \ (3.1.2–3.4) is the publisher carrier of the 3.1.x legs. AG, EC and PR are not\
+    \ 3.1.x datasets. Roles: --CAT the SUBJECT, 2-1, ungated with Message folded;\
+    \ --SCAT a TRIGGER (2-2, in Variables.All)."
 Standards:
 - Organization: "COREJ"
   Standards:
   - Name: "SDTMIG"
     Version: "3.1.2"
+    Scope:
+      Domains:
+        Exclude:
+        - "AG"
+        - "EC"
+        - "LB"
+        - "PR"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0059"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0145"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0247"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0413"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0501"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0796"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0939"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1511"
+        Version: "1"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.1.3"
+    Scope:
+      Domains:
+        Exclude:
+        - "AG"
+        - "EC"
+        - "LB"
+        - "PR"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0059"
         Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0145"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0247"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0413"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0501"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0796"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0939"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1511"
+        Version: "1"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.2"
@@ -63,6 +155,51 @@ Standards:
         Id: "COREJ-SDTM-0059"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0145"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0247"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0413"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0501"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0580"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0796"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0939"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1511"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-6208"
+        Version: "1"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
     References:
@@ -71,6 +208,51 @@ Standards:
         Id: "COREJ-SDTM-0059"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0145"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0247"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0413"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0501"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0580"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0796"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0939"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1109"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1511"
+        Version: "1"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
     References:
@@ -78,4 +260,49 @@ Standards:
       Rule_Identifier:
         Id: "COREJ-SDTM-0059"
         Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0145"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0247"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0413"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0501"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0580"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0796"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0939"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1109"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1511"
+        Version: "1"
       Version: "1.0"

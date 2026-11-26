@@ -5,43 +5,47 @@ Core:
   Status: "Published"
   Version: "2"
 Description: "Raise an error when a MedDRA text variable and its code variable present\
-  \ in AE (AELLT/AELLTCD, AEDECOD/AEPTCD, AEHLT/AEHLTCD, AEHLGT/AEHLGTCD, AEBODSYS/AEBDSYCD\
-  \ or AESOC/AESOCCD) do not have a one-to-one relationship across the dataset."
+  \ in the dataset (--LLT/--LLTCD, --DECOD/--PTCD, --HLT/--HLTCD, --HLGT/--HLGTCD,\
+  \ --BODSYS/--BDSYCD or --SOC/--SOCCD) do not have a one-to-one relationship across\
+  \ the dataset."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "AE"
+    - "CE"
+    - "MH"
 Check:
   expression: >-
-    var_exists("AELLT") and var_exists("AELLTCD") and not is_unique_relationship(AELLT,
-    keys=[AELLTCD]) or var_exists("AEDECOD") and var_exists("AEPTCD") and not
-    is_unique_relationship(AEDECOD, keys=[AEPTCD]) or var_exists("AEHLT") and var_exists("AEHLTCD")
-    and not is_unique_relationship(AEHLT, keys=[AEHLTCD]) or var_exists("AEHLGT") and
-    var_exists("AEHLGTCD") and not is_unique_relationship(AEHLGT, keys=[AEHLGTCD]) or
-    var_exists("AEBODSYS") and var_exists("AEBDSYCD") and not is_unique_relationship(AEBODSYS,
-    keys=[AEBDSYCD]) or var_exists("AESOC") and var_exists("AESOCCD") and not
-    is_unique_relationship(AESOC, keys=[AESOCCD])
+    var_exists("--LLT") and var_exists("--LLTCD") and not is_unique_relationship(--LLT,
+    keys=[--LLTCD]) or var_exists("--DECOD") and var_exists("--PTCD") and not
+    is_unique_relationship(--DECOD, keys=[--PTCD]) or var_exists("--HLT") and var_exists("--HLTCD")
+    and not is_unique_relationship(--HLT, keys=[--HLTCD]) or var_exists("--HLGT") and
+    var_exists("--HLGTCD") and not is_unique_relationship(--HLGT, keys=[--HLGTCD]) or
+    var_exists("--BODSYS") and var_exists("--BDSYCD") and not is_unique_relationship(--BODSYS,
+    keys=[--BDSYCD]) or var_exists("--SOC") and var_exists("--SOCCD") and not
+    is_unique_relationship(--SOC, keys=[--SOCCD])
 Outcome:
-  Message: "A MedDRA text value and its code value (AELLT/AELLTCD, AEDECOD/AEPTCD,\
-    \ AEHLT/AEHLTCD, AEHLGT/AEHLGTCD, AEBODSYS/AEBDSYCD or AESOC/AESOCCD) do not correspond\
-    \ one-to-one across AE; the two are renderings of one dictionary node, so one\
-    \ code must always carry one text and one text one code."
+  Message: "A MedDRA text value and its code value (--LLT/--LLTCD, --DECOD/--PTCD,\
+    \ --HLT/--HLTCD, --HLGT/--HLGTCD, --BODSYS/--BDSYCD or --SOC/--SOCCD) do not correspond\
+    \ one-to-one across the dataset; the two are renderings of one dictionary node,\
+    \ so one code must always carry one text and one text one code."
 Source:
   Class: "Events"
-  Domain: "AE"
-  Variable: "AELLT, AELLTCD, AEDECOD, AEPTCD, AEHLT, AEHLTCD, AEHLGT, AEHLGTCD, AEBODSYS,\
-    \ AEBDSYCD, AESOC, AESOCCD"
-  Plain_Text: "Within AE, each MedDRA code value must map to exactly one text value\
-    \ and each text value to exactly one code value, for every level pair present."
+  Domain: "AE, CE, MH"
+  Variable: "--LLT, --LLTCD, --DECOD, --PTCD, --HLT, --HLTCD, --HLGT, --HLGTCD, --BODSYS,\
+    \ --BDSYCD, --SOC, --SOCCD"
+  Plain_Text: "Within the dataset, each MedDRA code value must map to exactly one\
+    \ text value and each text value to exactly one code value, for every level pair\
+    \ present."
   Severity: "Error"
   Rationale: "A one-to-many mapping in either direction means two dictionary versions,\
     \ or a hand edit, reached the dataset — a defect the both-or-neither test (COREJ-SDTM-0039)\
     \ cannot see. The one-to-one property is entailed by \"the code value associated\
     \ with it\", not stated outright — recorded under Inference. Gated per pair, as\
     \ COREJ-SDTM-0039: the Check's var_exists guards test a pair only where both its\
-    \ columns are present; the one flat Any group skips only an AE that carries none\
-    \ of the twelve."
+    \ columns are present; the one flat Any group skips only a dataset that carries\
+    \ none of the twelve."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -53,12 +57,32 @@ Standards:
         Id: "COREJ-SDTM-0040"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-6300"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-6301"
+        Version: "2"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.2"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0040"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-6300"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-6301"
         Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
@@ -69,11 +93,31 @@ Standards:
         Id: "COREJ-SDTM-0040"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-6300"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-6301"
+        Version: "2"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0040"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-6300"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-6301"
         Version: "2"
       Version: "1.0"

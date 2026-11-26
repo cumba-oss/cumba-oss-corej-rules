@@ -4,35 +4,38 @@ Core:
   Id: "COREJ-CDASH-0844"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when CMONGO is populated with a value that is not a term\
+Description: "Raise an error when --ONGO is populated with a value that is not a term\
   \ of the NY codelist."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
+    - "CE"
     - "CM"
+    - "HO"
+    - "MH"
 Requirements:
   Variables:
     All:
-    - "CMONGO"
+    - "--ONGO"
 Bindings:
 - name: "$cmongo_terms"
   expression: "codelist_terms(codelists=[\"NY\"], level=\"term\", returntype=\"value\"\
     )"
 Check:
   expression: >-
-    not empty(CMONGO) and CMONGO not in $cmongo_terms
+    not empty(--ONGO) and --ONGO not in $cmongo_terms
 Outcome:
-  Message: "CMONGO is not a term of the CDISC No Yes Response codelist (NY); CMONGO\
+  Message: "--ONGO is not a term of the CDISC No Yes Response codelist (NY); --ONGO\
     \ uses the CDISC Controlled Terminology its metadata row names."
 Source:
-  Class: "Interventions"
-  Domain: "CM"
-  Variable: "CMONGO"
-  Plain_Text: "A populated CMONGO is a term of the CDISC Controlled Terminology codelist\
+  Class: "Interventions, Events"
+  Domain: "AG, CE, CM, HO, MH"
+  Variable: "--ONGO"
+  Plain_Text: "A populated --ONGO is a term of the CDISC Controlled Terminology codelist\
     \ bound to it (NY)."
   Severity: "Error"
-  Rationale: "The CMONGO row names the codelist NY; the codelist is published CT,\
+  Rationale: "The --ONGO row names the codelist NY; the codelist is published CT,\
     \ versioned outside the IG, and the IG prints no term list for it, so a literal\
     \ value list would be a copy of a moving codelist. The check reads the terms from\
     \ the CT the run binds; where that CT lacks the codelist the rule is skipped,\
@@ -48,6 +51,21 @@ Standards:
         Id: "COREJ-CDASH-0844"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3042"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3086"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3104"
+        Version: "2"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.1"
     References:
@@ -56,19 +74,90 @@ Standards:
         Id: "COREJ-CDASH-0844"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3042"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3086"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3104"
+        Version: "2"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.2"
+    Scope:
+      Domains:
+        Include:
+        - "AG"
+        - "CE"
+        - "CM"
+        - "HO"
+        - "MH"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-0844"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0874"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3042"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3086"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3104"
+        Version: "2"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.3"
+    Scope:
+      Domains:
+        Include:
+        - "AG"
+        - "CE"
+        - "CM"
+        - "HO"
+        - "MH"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-0844"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0874"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3042"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3086"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3104"
         Version: "2"
       Version: "1.0"

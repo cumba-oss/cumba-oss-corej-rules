@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-0090 expect=violation domain=CM
+#note "CMENTPT present but blank on every record while CMENRTPT is populated -> no collapse while the partner is populated: per row"
+# PIN (lane S07-CM-AG, written before the run): CMENTPT blank everywhere, CMENRTPT on rows 1-2 -> ONE dataset finding (per-row would be 2).
+# RE-PIN (lane S07-CM-AG, after run 1, pin was wrong): the collapse fires only when EVERY live empty-family leaf is decided (CORE-RULES-AUTHORING-GUIDELINES "The trigger", owner 2026-10-07); empty(CMENRTPT) is live and CMENRTPT is populated on rows 1-2, so the rule stays per row -> rows 1, 2 -> 2. The fold/collapse branch of this rule is unreachable (FOUND-WRONG L1).
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset CM
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col CMSEQ    type=Num
+col CMTRT    type=Char
+col CMENRTPT type=Char
+col CMENTPT  type=Char
+---
+S1 | CM | S1-001 | 1 | A | ONGOING | 
+S1 | CM | S1-001 | 2 | B | BEFORE | 
+S1 | CM | S1-001 | 3 | C |  | 
+---

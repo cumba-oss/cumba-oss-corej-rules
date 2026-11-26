@@ -1,0 +1,22 @@
+#!RuleTest
+#test COREJ-SDTM-0612 expect=violation domain=PE
+#note "PETESTCD SKIN carries PETEST Skin (rows 1-2) and Integument (row 3) -> violation on the minority row 3 only (2-1 split, not a tie)"
+# PIN (lane S04-PE, written before the run, from the Check and the IG).
+# 0e fix pass (FX-SDTM-B, review batch 1 L6): count pinned from the spec before the run — is_inconsistent_across_dataset flags the
+#   minority rows of a mixed group, all rows only on a tie (spec row is_inconsistent_across_dataset; GroupSemantics.flagInconsistentGroupMinority):
+#   Skin 2 vs Integument 1 -> 1 (the review's "pin 2" read it as a tie).
+#expectViolationCount 1
+#expectViolationAt row=3
+#runLevel Info
+dataset PE
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col PESEQ    type=Num
+col PETESTCD type=Char
+col PETEST   type=Char
+---
+ABC | PE | ABC-001-001 | 1 | SKIN | Skin
+ABC | PE | ABC-001-001 | 2 | SKIN | Skin
+ABC | PE | ABC-001-001 | 3 | SKIN | Integument
+---

@@ -4,27 +4,40 @@ Core:
   Id: "COREJ-SEND-1217"
   Status: "Published"
   Version: "1"
-Description: "Raise a warning when PCEXCLFL is populated with a value other than 'Y'."
+Description: "Raise a warning when --EXCLFL is populated with a value other than 'Y'."
 Severity: "Warning"
 Executability: "Fully Executable"
 Scope:
-  Domains:
+  Classes:
     Include:
+    - "FINDINGS"
+  Domains:
+    Exclude:
+    - "BG"
+    - "BW"
+    - "CL"
+    - "CV"
+    - "EG"
+    - "FW"
+    - "LB"
+    - "OM"
     - "PC"
+    - "RE"
+    - "VS"
 Requirements:
   Variables:
     All:
-    - "PCEXCLFL:C"
+    - "--EXCLFL:C"
 Check:
   expression: >-
-    not empty(PCEXCLFL) and PCEXCLFL != "Y"
+    not empty(--EXCLFL) and --EXCLFL != "Y"
 Outcome:
-  Message: "PCEXCLFL holds a value other than 'Y'; PCEXCLFL should be Y or empty."
+  Message: "--EXCLFL holds a value other than 'Y'; --EXCLFL should be Y or empty."
 Source:
   Class: "Findings"
-  Domain: "PC"
-  Variable: "PCEXCLFL"
-  Plain_Text: "PCEXCLFL, when populated, should be \"Y\"."
+  Domain: "ALL except BG, BW, CL, CV, EG, FW, LB, OM, RE, VS"
+  Variable: "--EXCLFL"
+  Plain_Text: "--EXCLFL, when populated, should be \"Y\"."
   Severity: "Warning"
   Rationale: "3.0's form of 1216: the same value set under should and a narrower meaning\
     \ (summary calculations only), so a separate entry at its own rung."
@@ -33,9 +46,53 @@ Standards:
   Standards:
   - Name: "SENDIG"
     Version: "3.0"
+    Scope:
+      Domains:
+        Include:
+        - "PC"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SEND-1217"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7051"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG"
+    Version: "3.1.1"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-7051"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.1"
+    Scope:
+      Domains:
+        Include:
+        - "FM"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4087"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-DART"
+    Version: "1.2"
+    Scope:
+      Domains:
+        Include:
+        - "FM"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4087"
         Version: "1"
       Version: "1.0"

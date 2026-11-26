@@ -4,47 +4,48 @@ Core:
   Id: "COREJ-CDASH-0823"
   Status: "Published"
   Version: "2"
-Description: "Raise a warning when a medication taken during the study has an incomplete\
-  \ CMSTDAT."
+Description: "Raise a warning when an intervention given during the study has an incomplete\
+  \ --STDAT."
 Severity: "Warning"
 Executability: "Partially Executable - Possible Underreporting"
 Scope:
   Domains:
     Include:
     - "CM"
+    - "PR"
 Requirements:
   Variables:
     All:
-    - "CMSTDAT"
+    - "--STDAT"
 Bindings:
 - name: "$rficdat"
   expression: "read_value(RFICDAT, domain=\"DM\", group=[STUDYID, SITEID, SUBJID],\
     \ mode=\"FIRST\")"
 Check:
   expression: >-
-    (CMPRIOR == "N" or is_valid_date($rficdat, format="DD-MON-YYYY") and date(CMSTDAT,
-    format="DD-MON-YYYY") >= date($rficdat, format="DD-MON-YYYY")) and is_partial_date(CMSTDAT,
+    (--PRIOR == "N" or is_valid_date($rficdat, format="DD-MON-YYYY") and date(--STDAT,
+    format="DD-MON-YYYY") >= date($rficdat, format="DD-MON-YYYY")) and is_partial_date(--STDAT,
     format="DD-MON-YYYY")
 Outcome:
-  Message: "CMSTDAT is incomplete for a medication taken during the study; medications\
-    \ taken during the study are expected to have a complete start date."
+  Message: "--STDAT is incomplete for an intervention given during the study; interventions\
+    \ given during the study are expected to have a complete start date."
   Output_Variables:
   - "!$rficdat"
 Source:
   Class: "Interventions"
-  Domain: "CM"
-  Variable: "CMSTDAT"
-  Plain_Text: "A medication taken during the study has a complete CMSTDAT (day, month\
-    \ and year known)."
+  Domain: "AG, CM, PR"
+  Variable: "--STDAT"
+  Plain_Text: "An intervention given during the study has a complete --STDAT (day,\
+    \ month and year known)."
   Severity: "Warning"
   Rationale: "The same cell accepts an incomplete start date for a medication taken\
     \ long before the study, so only a medication taken during the study is held to\
     \ a complete date. A medication was taken during the study where it was answered\
-    \ \"N\" to the prior question (CMPRIOR: not taken before the study), or where\
+    \ \"N\" to the prior question (--PRIOR: not taken before the study), or where\
     \ its start date lies on or after the subject's study start, DM RFICDAT (Q511,\
     \ owner 2026-11-05): a date wholly on or after the consent date, by the hull rule\
     \ — UN-MAR-2020 after a consent of 15-JAN-2020, or after a partial consent UN-JAN-2020\
-    \ — is during the study, whatever CMPRIOR says; a date the consent date falls\
+    \ — is during the study, whatever --PRIOR says; a date the consent date falls\
     \ inside (UN-JAN-2020 against 15-JAN-2020) cannot be placed and is not read. A\
     \ record with neither, a subject with no DM record or no RFICDAT, and a consent\
     \ date the house reader cannot read are not read. The consent date is the subject's\
@@ -59,10 +60,10 @@ Source:
     \ / --date-layout, REST collectedDates), except a value two declared layouts read\
     \ as two different dates, which stays unread; a date in a convention neither the\
     \ house reader nor the run's declaration reads is not read and not reported: the\
-    \ IG gives DD-MON-YYYY as its recommendation, not as a requirement. Roles: CMSTDAT\
+    \ IG gives DD-MON-YYYY as its recommendation, not as a requirement. Roles: --STDAT\
     \ the SUBJECT, read by a positive leaf of the top-level conjunction and gated\
-    \ (R-4.11); CMPRIOR and the consent comparison two alternative TRIGGERS, read\
-    \ ungated (an absent CMPRIOR answers no record \"N\"; an absent DM or RFICDAT\
+    \ (R-4.11); --PRIOR and the consent comparison two alternative TRIGGERS, read\
+    \ ungated (an absent --PRIOR answers no record \"N\"; an absent DM or RFICDAT\
     \ places no date after consent)."
 Standards:
 - Organization: "COREJ"
@@ -75,6 +76,11 @@ Standards:
         Id: "COREJ-CDASH-0823"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1015"
+        Version: "2"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.1"
     References:
@@ -83,19 +89,56 @@ Standards:
         Id: "COREJ-CDASH-0823"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1015"
+        Version: "2"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.2"
+    Scope:
+      Domains:
+        Include:
+        - "AG"
+        - "CM"
+        - "PR"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-0823"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0857"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1015"
+        Version: "2"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.3"
+    Scope:
+      Domains:
+        Include:
+        - "AG"
+        - "CM"
+        - "PR"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-0823"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0857"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1015"
         Version: "2"
       Version: "1.0"

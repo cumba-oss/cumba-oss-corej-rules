@@ -4,35 +4,36 @@ Core:
   Id: "COREJ-CDASH-6200"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when PRCSTAT is populated on a record whose PROCCUR is\
+Description: "Raise an error when --CSTAT is populated on a record whose --OCCUR is\
   \ also populated."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
+    - "HO"
     - "PR"
 Requirements:
   Variables:
     All:
-    - "PRCSTAT"
-    - "PROCCUR"
+    - "--CSTAT"
+    - "--OCCUR"
 Check:
   expression: >-
-    not empty(PRCSTAT) and not empty(PROCCUR)
+    not empty(--CSTAT) and not empty(--OCCUR)
 Outcome:
-  Message: "PRCSTAT is populated on a record whose PROCCUR is populated; PRCSTAT may\
-    \ only be populated where PROCCUR is empty."
+  Message: "--CSTAT is populated on a record whose --OCCUR is populated; --CSTAT may\
+    \ only be populated where --OCCUR is empty."
 Source:
-  Class: "Interventions"
-  Domain: "PR"
-  Variable: "PRCSTAT"
-  Plain_Text: "Where PRCSTAT is populated, PROCCUR is empty on the same record."
+  Class: "Interventions, Events"
+  Domain: "HO, PR"
+  Variable: "--CSTAT"
+  Plain_Text: "Where --CSTAT is populated, --OCCUR is empty on the same record."
   Severity: "Error"
-  Rationale: "PRCSTAT is the check box recording that the procedure data were not\
-    \ collected; PROCCUR answers whether a solicited procedure occurred. The cell\
+  Rationale: "--CSTAT is the check box recording that the procedure data were not\
+    \ collected; --OCCUR answers whether a solicited procedure occurred. The cell\
     \ restricts the box to records with no occurrence answer, so a record holding\
     \ both says two incompatible things. CDASHIG 2.0 only: later versions carry no\
-    \ PRCSTAT field."
+    \ --CSTAT field."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -42,5 +43,10 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-6200"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6201"
         Version: "1"
       Version: "1.0"

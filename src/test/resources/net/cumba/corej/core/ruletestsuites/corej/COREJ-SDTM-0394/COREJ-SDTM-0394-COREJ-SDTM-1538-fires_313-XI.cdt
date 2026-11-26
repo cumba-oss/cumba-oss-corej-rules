@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-0394 expect=violation domain=XI
+#note "SDTMIG 3.1.3: a sponsor-defined Interventions dataset XI (the model --DOSTXT row): row 1 XIDOSE 1 and XIDOSTXT 1-2 both populated -> 1 (row 1); row 2 dose only, row 3 text only; pin derived from the Check and the fixture before any run (lane W5YR-R2 2026-11-22, meta PLAN-corej-cdisc-grounded-ports B2 release R2)"
+#library-ref standard=sdtmig version=3-1-3
+#runLevel Info
+#expectViolationCount 1
+#expectViolationAt row=1
+dataset XI class=INTERVENTIONS label="Sponsor Interventions"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col XISEQ type=Num
+col XITRT type=Char
+col XIDOSE type=Num
+col XIDOSTXT type=Char
+col XIDOSU type=Char
+---
+S1 | XI | S1-001 | 1 | DRUG A | 1 | 1-2 | mg
+S1 | XI | S1-001 | 2 | DRUG A | 2 |  | mg
+S1 | XI | S1-002 | 1 | DRUG A |  | 1-2 | mg
+---

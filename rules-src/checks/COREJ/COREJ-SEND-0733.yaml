@@ -4,34 +4,37 @@ Core:
   Id: "COREJ-SEND-0733"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when more than one EX record of the same subject (USUBJID)\
-  \ has the same EXSEQ value."
+Description: "Raise an error when more than one record of the same subject (USUBJID)\
+  \ has the same --SEQ value."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
+    - "CL"
     - "EX"
+    - "FW"
+    - "LB"
+    - "PP"
 Requirements:
   Variables:
     All:
-    - "EXSEQ"
+    - "USUBJID"
+    - "--SEQ"
 Check:
   expression: >-
-    not empty(USUBJID) and not is_unique_set([USUBJID, EXSEQ])
+    not empty(USUBJID) and not is_unique_set([USUBJID, --SEQ])
 Outcome:
-  Message: "EXSEQ repeats for this subject within EX; the sequence number is given\
-    \ to ensure uniqueness of subject records within a domain."
+  Message: "--SEQ repeats for this subject within the dataset; the sequence number\
+    \ is given to ensure uniqueness of subject records within a domain."
 Source:
-  Class: "Interventions"
-  Domain: "EX"
-  Variable: "EXSEQ"
-  Plain_Text: "The pair (USUBJID, EXSEQ) must not repeat among the EX records of a\
-    \ subject."
+  Class: "Interventions, Findings"
+  Domain: "CL, EX, FW, LB, PP"
+  Variable: "--SEQ"
+  Plain_Text: "The pair (USUBJID, --SEQ) must not repeat among the records of a subject."
   Severity: "Error"
-  Rationale: "The 3.0 grain of COREJ-SEND-0706: 3.0's EXSEQ cell states uniqueness\
-    \ for subject records only (as PP COREJ-SEND-1356, CL COREJ-SEND-0928); pooled\
-    \ records (USUBJID empty) are not judged at 3.0. Roles: EXSEQ the SUBJECT (Req);\
-    \ USUBJID the KEY, gated."
+  Rationale: "The 3.0 grain of COREJ-SEND-0706: 3.0's --SEQ cell states uniqueness\
+    \ for subject records only; pooled records (USUBJID empty) are not judged at 3.0.\
+    \ Roles: --SEQ the SUBJECT (Req); USUBJID the KEY, gated."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -41,5 +44,25 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SEND-0733"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-0928"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-1356"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2107"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-2133"
         Version: "1"
       Version: "1.0"

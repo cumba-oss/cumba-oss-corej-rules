@@ -1,0 +1,24 @@
+#!RuleTest
+#test COREJ-SDTM-7218 expect=violation domain=V
+#note "SDTMIG 3.3: the split dataset V carries DOMAIN VS; its name does not begin with the domain code. One finding for the dataset (the name is the defect), whatever its record count; the sibling split VSHM is well named."
+#library-ref standard=sdtmig version=3-3
+#expectViolationCount 1
+dataset V
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col VSSEQ type=Num
+col VSTESTCD type=Char
+---
+S1 | VS | S1-01 | 1 | SYSBP
+S1 | VS | S1-01 | 2 | SYSBP
+---
+dataset VSHM
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col VSSEQ type=Num
+col VSTESTCD type=Char
+---
+S1 | VS | S1-01 | 3 | SYSBP
+---

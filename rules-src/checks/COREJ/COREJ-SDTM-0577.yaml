@@ -4,57 +4,92 @@ Core:
   Id: "COREJ-SDTM-0577"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when ECELTM and ECTPTNUM are populated and ECELTM differs\
-  \ between EC records that share VISITNUM, ECTPTREF and ECTPTNUM (where those columns\
-  \ are present, an empty VISITNUM or ECTPTREF counting as a value of its own)."
+Description: "Raise an error when --ELTM and --TPTNUM are populated and --ELTM differs\
+  \ between records that share VISITNUM, --TPTREF and --TPTNUM (where those columns\
+  \ are present, an empty VISITNUM or --TPTREF counting as a value of its own)."
 Executability: "Fully Executable"
 Scope:
   Domains:
-    Include:
-    - "EC"
+    Exclude:
+    - "EG"
+    - "EX"
+    - "PR"
+    - "VS"
 Requirements:
   Variables:
     All:
-    - "ECELTM"
-    - "ECTPTNUM"
+    - "--ELTM"
+    - "--TPTNUM"
 Check:
   expression: >-
-    not empty(ECELTM) and not empty(ECTPTNUM) and is_inconsistent_across_dataset(ECELTM,
-    keep_missings=true, keys=[VISITNUM, ECTPTREF, ECTPTNUM])
+    not empty(--ELTM) and not empty(--TPTNUM) and is_inconsistent_across_dataset(--ELTM,
+    keep_missings=true, keys=[VISITNUM, --TPTREF, --TPTNUM])
 Outcome:
-  Message: "ECELTM differs between records with the same VISITNUM, ECTPTREF and ECTPTNUM;\
+  Message: "--ELTM differs between records with the same VISITNUM, --TPTREF and --TPTNUM;\
     \ records of one planned time point may not have different planned elapsed times."
 Source:
   Class: "Interventions"
-  Domain: "EC"
-  Variable: "ECELTM"
-  Plain_Text: "Where ECELTM is populated, records sharing VISITNUM, ECTPTREF and ECTPTNUM\
-    \ must carry the same ECELTM."
+  Domain: "ALL except EG, EX, PR, VS"
+  Variable: "--ELTM"
+  Plain_Text: "Where --ELTM is populated, records sharing VISITNUM, --TPTREF and --TPTNUM\
+    \ must carry the same --ELTM."
   Severity: "Error"
   Rationale: "Two planned offsets for one planned point. The counterpart's --TPT populated\
     \ condition is dropped (the sentence conditions on --ELTM only). Keys as COREJ-SDTM-0575:\
-    \ ECTPTNUM gated as the essential member — EC Example 6 (no ECTPTNUM) would otherwise\
-    \ regroup on ECTPTREF alone; not empty(ECTPTNUM) keeps a blank number out of the\
-    \ reported rows. Walked: Example 6 — no ECTPTNUM, SKIPPED (and every ECELTM is\
-    \ -PT30M anyway); Example 5 carries no ECELTM — no finding. keep_missings=true,\
+    \ --TPTNUM gated as the essential member — EC Example 6 (no --TPTNUM) would otherwise\
+    \ regroup on --TPTREF alone; not empty(--TPTNUM) keeps a blank number out of the\
+    \ reported rows. Walked: Example 6 — no --TPTNUM, SKIPPED (and every --ELTM is\
+    \ -PT30M anyway); Example 5 carries no --ELTM — no finding. keep_missings=true,\
     \ mirroring the EX fix of COREJ-SDTM-0493–0495. Without it the engine's grouping\
     \ default drops every record whose key carries an empty member (operator-examples.md\
     \ D.2: a blank key component drops its group), so an EC whose time-point records\
-    \ carry an empty ECTPTREF, or an empty VISITNUM on unscheduled records, was never\
+    \ carry an empty --TPTREF, or an empty VISITNUM on unscheduled records, was never\
     \ tested — P22-2 measured it (0575/ref_blank_dropped, 0575/all_blank_ref: 0 findings\
     \ where the EX mirror reports the row). With the kwarg each empty value keys a\
-    \ group of its own, so records sharing an empty ECTPTREF (or VISITNUM) and the\
-    \ same ECTPTNUM are compared like any others; an absent key column is still dropped\
-    \ from the key. The row guard not empty(ECTPTNUM) the Check already carries is\
+    \ group of its own, so records sharing an empty --TPTREF (or VISITNUM) and the\
+    \ same --TPTNUM are compared like any others; an absent key column is still dropped\
+    \ from the key. The row guard not empty(--TPTNUM) the Check already carries is\
     \ what makes the kwarg safe: keep_missings=true applies to every key member, the\
-    \ essential one included, so without the guard all records with an empty ECTPTNUM\
+    \ essential one included, so without the guard all records with an empty --TPTNUM\
     \ would pool into one group and be reported against each other (the F2 finding\
     \ on 0493). The Description now says that an empty key value counts as a value.\
-    \ Walked again: Example 6 — no ECTPTNUM, SKIPPED (every ECELTM -PT30M in any case);\
-    \ Example 5 — no ECELTM column, SKIPPED; no finding before or after."
+    \ Walked again: Example 6 — no --TPTNUM, SKIPPED (every --ELTM -PT30M in any case);\
+    \ Example 5 — no --ELTM column, SKIPPED; no finding before or after."
 Standards:
 - Organization: "COREJ"
   Standards:
+  - Name: "SDTMIG"
+    Version: "3.1.2"
+    Scope:
+      Domains:
+        Exclude:
+        - "EC"
+        - "EG"
+        - "EX"
+        - "PR"
+        - "VS"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1508"
+        Version: "2"
+      Version: "1.0"
+  - Name: "SDTMIG"
+    Version: "3.1.3"
+    Scope:
+      Domains:
+        Exclude:
+        - "EC"
+        - "EG"
+        - "EX"
+        - "PR"
+        - "VS"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1508"
+        Version: "2"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.2"
     References:
@@ -62,6 +97,11 @@ Standards:
       Rule_Identifier:
         Id: "COREJ-SDTM-0577"
         Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1508"
+        Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
@@ -71,6 +111,11 @@ Standards:
         Id: "COREJ-SDTM-0577"
         Version: "1"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1508"
+        Version: "2"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
     References:
@@ -78,4 +123,9 @@ Standards:
       Rule_Identifier:
         Id: "COREJ-SDTM-0577"
         Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1508"
+        Version: "2"
       Version: "1.0"

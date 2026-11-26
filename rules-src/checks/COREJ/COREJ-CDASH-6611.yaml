@@ -4,33 +4,34 @@ Core:
   Id: "COREJ-CDASH-6611"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when DAPERF is 'N' or 'No' and a result is recorded in\
-  \ DAORRES on the same record."
+Description: "Raise an error when --PERF is 'N' or 'No' and a result is recorded in\
+  \ --ORRES on the same record."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
     - "DA"
+    - "VS"
 Requirements:
   Variables:
     All:
-    - "DAPERF:C"
-    - "DAORRES"
+    - "--PERF:C"
+    - "--ORRES"
 Check:
   expression: >-
-    DAPERF =~ /(?i)^(N|NO)$/ and not empty(DAORRES)
+    --PERF =~ /(?i)^(N|NO)$/ and not empty(--ORRES)
 Outcome:
-  Message: "DAPERF is 'N' or 'No' but an accountability result is recorded in DAORRES;\
-    \ DAPERF verifies that missing results are confirmed missing."
+  Message: "--PERF is 'N' or 'No' but a result is recorded in --ORRES; --PERF verifies\
+    \ that missing results are confirmed missing."
 Source:
   Class: "Findings"
-  Domain: "DA"
-  Variable: "DAORRES"
-  Plain_Text: "Where DAPERF is \"N\" or \"No\", DAORRES is empty on the same record."
+  Domain: "DA, VS"
+  Variable: "--ORRES"
+  Plain_Text: "Where --PERF is \"N\" or \"No\", --ORRES is empty on the same record."
   Severity: "Error"
-  Rationale: "DAPERF confirms that a missing accountability result is missing on purpose;\
+  Rationale: "--PERF confirms that a missing accountability result is missing on purpose;\
     \ a result beside a \"No\" contradicts the answer. Only the record that carries\
-    \ both is judged: where DAPERF is collected once per CRF page on its own record,\
+    \ both is judged: where --PERF is collected once per CRF page on its own record,\
     \ the results of the page are not compared with it. At CDASHIG 1.1.1 a checkbox\
     \ \"will contain “Yes”\" (§3.4, p. 16:20–21; the MHONGO row, p. 132:46–48) and\
     \ the CRF code lists use or map to CDISC Controlled Terminology (§1.3, p. 6:24–\
@@ -46,5 +47,10 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-6611"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6616"
         Version: "1"
       Version: "1.0"

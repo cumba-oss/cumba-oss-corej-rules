@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SDTM-0479 expect=noViolation domain=PR
+#note "SDTMIG 3.4 §6.1.5 Example 3 rows 1-2 (PRDOSE with PRDOSU) and an Example 1 row without dose"
+# PIN (lane S08-SU-PR, written before the run): every amount carries its unit; the row without an amount is not read -> 0.
+#expectViolationCount 0
+dataset PR
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col PRSEQ    type=Num
+col PRTRT    type=Char
+col PRDOSE   type=Num
+col PRDOSU   type=Char
+---
+XYZ | PR | ABC123-1001 | 1 | External beam radiation therapy | 70 | Gy
+XYZ | PR | ABC123-2002 | 1 | Brachytherapy | 25 | Gy
+XYZ | PR | XYZ789-002 | 1 | Endoscopy |  | 
+---

@@ -4,32 +4,32 @@ Core:
   Id: "COREJ-SEND-2152"
   Status: "Published"
   Version: "1"
-Description: "Raise a warning when LBSTAT is 'NOT DONE' and LBSTRESN is populated."
+Description: "Raise a warning when --STAT is 'NOT DONE' and --STRESN is populated."
 Severity: "Warning"
 Executability: "Fully Executable"
 Scope:
-  Domains:
+  Classes:
     Include:
-    - "LB"
+    - "FINDINGS"
 Requirements:
   Variables:
     All:
-    - "LBSTAT:C"
-    - "LBSTRESN"
+    - "--STAT:C"
+    - "--STRESN"
 Check:
   expression: >-
-    LBSTAT == "NOT DONE" and not empty(LBSTRESN)
+    --STAT == "NOT DONE" and not empty(--STRESN)
 Outcome:
-  Message: "LBSTRESN is populated on a NOT DONE record; when a test was not completed,\
-    \ LBORRES, LBSTRESC and LBSTRESN should be empty."
+  Message: "--STRESN is populated on a NOT DONE record; when a test was not completed,\
+    \ the original and the standardized results should be empty."
 Source:
   Class: "Findings"
-  Domain: "LB"
-  Variable: "LBSTRESN"
-  Plain_Text: "Where LBSTAT is \"NOT DONE\", LBSTRESN should be empty."
+  Domain: "ALL"
+  Variable: "--STRESN"
+  Plain_Text: "Where --STAT is \"NOT DONE\", --STRESN should be empty."
   Severity: "Warning"
-  Rationale: "One operand per entry (R-4.11): LBORRES is COREJ-SEND-2164 (LBSTAT empty\
-    \ where LBORRES holds a result, which covers it), LBSTRESN / LBSTRESC the sibling."
+  Rationale: "One operand per entry (R-4.11): --ORRES is COREJ-SEND-0907 (--STAT empty\
+    \ where --ORRES holds a result, which covers it), --STRESN / --STRESC the sibling."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -41,6 +41,11 @@ Standards:
         Id: "COREJ-SEND-2152"
         Version: "1"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3909"
+        Version: "1"
+      Version: "1.0"
   - Name: "SENDIG"
     Version: "3.1"
     References:
@@ -49,11 +54,33 @@ Standards:
         Id: "COREJ-SEND-2152"
         Version: "1"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3909"
+        Version: "1"
+      Version: "1.0"
   - Name: "SENDIG"
     Version: "3.1.1"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SEND-2152"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-3909"
+        Version: "1"
+      Version: "1.0"
+  - Name: "SENDIG-GENETOX"
+    Version: "1.0"
+    Scope:
+      Domains:
+        Include:
+        - "GV"
+    References:
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SEND-4424"
         Version: "1"
       Version: "1.0"

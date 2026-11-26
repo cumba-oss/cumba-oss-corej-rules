@@ -5,44 +5,45 @@ Core:
   Status: "Published"
   Version: "2"
 Description: "Raise an error when the Define-XML declares MedDRA as the external dictionary\
-  \ of MHDECOD and MHBODSYS is populated with a value that is not a System Organ Class\
+  \ of --DECOD and --BODSYS is populated with a value that is not a System Organ Class\
   \ in the MedDRA dictionary."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
+    - "CE"
     - "MH"
 Requirements:
   Variables:
     All:
-    - "MHBODSYS"
+    - "--BODSYS"
 Bindings:
 - name: "$bodsys_valid"
-  expression: "valid_external_dictionary_value(MHBODSYS, external_dictionary_type=\"\
+  expression: "valid_external_dictionary_value(--BODSYS, external_dictionary_type=\"\
     meddra\", dictionary_term_type=\"SOC\", case_sensitive=false)"
 Check:
   expression: >-
-    not empty(MHBODSYS) and upper(var_external_dictionary("MHDECOD", "DEFINE")) == "MEDDRA" and
+    not empty(--BODSYS) and upper(var_external_dictionary("--DECOD", "DEFINE")) == "MEDDRA" and
     $bodsys_valid == false
 Outcome:
-  Message: "MHBODSYS is not a MedDRA System Organ Class although the Define-XML declares\
-    \ MedDRA for MHDECOD; MHBODSYS is the body system or organ class derived from\
+  Message: "--BODSYS is not a MedDRA System Organ Class although the Define-XML declares\
+    \ MedDRA for --DECOD; --BODSYS is the body system or organ class derived from\
     \ the coding dictionary, so with MedDRA coding it must be one of MedDRA's system\
     \ organ classes (the sponsor's analysis SOC, not necessarily the primary one)."
 Source:
   Class: "Events"
-  Domain: "MH"
-  Variable: "MHBODSYS"
-  Plain_Text: "Where the Define-XML declares MedDRA as the dictionary of MHDECOD,\
-    \ a populated MHBODSYS must be a system organ class of the MedDRA dictionary —\
+  Domain: "CE, MH"
+  Variable: "--BODSYS"
+  Plain_Text: "Where the Define-XML declares MedDRA as the dictionary of --DECOD,\
+    \ a populated --BODSYS must be a system organ class of the MedDRA dictionary —\
     \ any SOC, not necessarily the primary one."
   Severity: "Error"
-  Rationale: "The cell makes MHBODSYS dictionary-derived and, with MedDRA, an SOC;\
+  Rationale: "The cell makes --BODSYS dictionary-derived and, with MedDRA, an SOC;\
     \ validity at the SOC level is what the engine can test. It is not the primary-SOC\
     \ test: the note and Assumption 2d say twice that the value may differ from the\
     \ primary SOC — the recorded anti-rule — so any SOC of the dictionary passes.\
     \ As COREJ-SDTM-0139, the rule runs only where the Define-XML declares MedDRA\
-    \ for MHDECOD, the study's coding declaration (COREJ-SDTM-0140); the IG names\
+    \ for --DECOD, the study's coding declaration (COREJ-SDTM-0140); the IG names\
     \ MedDRA only as an example (e.g., MedDRA)."
 Standards:
 - Organization: "COREJ"
@@ -55,12 +56,22 @@ Standards:
         Id: "COREJ-SDTM-0141"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0268"
+        Version: "2"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.1.3"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0141"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0268"
         Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
@@ -71,6 +82,11 @@ Standards:
         Id: "COREJ-SDTM-0141"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0268"
+        Version: "2"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
     References:
@@ -79,11 +95,21 @@ Standards:
         Id: "COREJ-SDTM-0141"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0268"
+        Version: "2"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0141"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0268"
         Version: "2"
       Version: "1.0"

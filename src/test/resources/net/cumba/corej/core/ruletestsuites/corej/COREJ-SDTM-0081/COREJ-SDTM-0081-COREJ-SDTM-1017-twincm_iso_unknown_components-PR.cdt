@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-SDTM-0081 expect=noViolation domain=PR
+# S08 PIN (lane S08-SU-PR, written before the run): PR twin of CM COREJ-SDTM-0399-iso_unknown_components-CM.cdt; the PR rule's Check, Requirements, Bindings, Match_Datasets and fold keys are the CM rule's with the PR prefix (compared on gen-0e2), so the pin below carries over, re-read for PR.
+#note "SDTMIG 3.4 §4.4.2 (p. 40) unknown-component forms compared at the shared precision: unknown hour vs a later time the same day, unknown month vs a December date of the year"
+# PIN (lane S07-PR-AG, written before the run): row 1 2003-12-15T-:15 vs 2003-12-15T10:00 (shared: the date, equal); row 2 2003---15 vs 2003-12-20 (shared: the year, equal) -> neither definitely after -> 0.
+#expectViolationCount 0
+dataset PR
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col PRSEQ    type=Num
+col PRTRT    type=Char
+col PRSTDTC  type=Char
+col PRENDTC  type=Char
+---
+S1 | PR | S1-001 | 1 | A | 2003-12-15T-:15 | 2003-12-15T10:00
+S1 | PR | S1-001 | 2 | B | 2003---15 | 2003-12-20
+---

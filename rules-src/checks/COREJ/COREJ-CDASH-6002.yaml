@@ -4,7 +4,7 @@ Core:
   Id: "COREJ-CDASH-6002"
   Status: "Published"
   Version: "2"
-Description: "Raise an informational issue when CELAT, bound to an extensible codelist\
+Description: "Raise an informational issue when --LAT, bound to an extensible codelist\
   \ (LAT), holds a value the codelist represents neither as a submission value, a\
   \ CDISC synonym nor an NCI preferred term."
 Severity: "Info"
@@ -13,37 +13,43 @@ Scope:
   Domains:
     Include:
     - "CE"
+    - "EX"
+    - "FA"
+    - "MH"
+    - "PE"
+    - "SR"
+    - "VS"
 Requirements:
   Variables:
     All:
-    - "CELAT"
+    - "--LAT"
 Bindings:
 - name: "$celat_terms"
   expression: "codelist_terms(codelists=[\"LAT\"], level=\"term\", returntype=\"value\"\
     )"
 Check:
   expression: >-
-    var_codelist_extensible("CELAT", "LIBRARY") == true and not empty(CELAT) and CELAT not in
-    $celat_terms and CELAT not in var_codelist_term_synonyms("CELAT", "LIBRARY") and CELAT not in
-    var_codelist_term_pref_terms("CELAT", "LIBRARY")
+    var_codelist_extensible("--LAT", "LIBRARY") == true and not empty(--LAT) and --LAT not in
+    $celat_terms and --LAT not in var_codelist_term_synonyms("--LAT", "LIBRARY") and --LAT not in
+    var_codelist_term_pref_terms("--LAT", "LIBRARY")
 Outcome:
-  Message: "CELAT holds a value not among the published terms of an extensible codelist\
+  Message: "--LAT holds a value not among the published terms of an extensible codelist\
     \ (LAT); check it is an intended sponsor extension."
 Source:
-  Class: "Events"
-  Domain: "CE"
-  Variable: "CELAT"
-  Plain_Text: "A populated CELAT bound to an extensible codelist (LAT) is a term of\
+  Class: "Interventions, Events, Findings, Findings About"
+  Domain: "CE, CV, EX, FA, MB, MH, MK, MS, NV, OE, PE, RE, SR, TU, UR, VS"
+  Variable: "--LAT"
+  Plain_Text: "A populated --LAT bound to an extensible codelist (LAT) is a term of\
     \ it, or a value the study adds to it as needed (a value the codelist represents\
     \ nowhere)."
   Severity: "Info"
-  Rationale: "The INFO twin of COREJ-CDASH-3083 (CELAT holds a term of the CDISC LAT\
+  Rationale: "The INFO twin of COREJ-CDASH-0642 (--LAT holds a term of the CDISC LAT\
     \ codelist). LAT is extensible: a study may add values not already represented\
     \ in the list (the extensibility quote), and those additions are study metadata\
     \ no collected field carries (Q360), so a value the codelist represents nowhere\
     \ is either a lawful extension or an error, which no record decides; it is reported\
     \ for review, not judged. A value represented as a synonym or an NCI preferred\
-    \ term is COREJ-CDASH-3083's finding, and a value outside a non-extensible codelist\
+    \ term is COREJ-CDASH-0642's finding, and a value outside a non-extensible codelist\
     \ too: this rule reads the field's extensibility from the CT the run binds (flag\
     \ first) and is silent there. The terms come from the CT the run binds; where\
     \ that CT lacks the codelist the rule is skipped."
@@ -58,27 +64,279 @@ Standards:
         Id: "COREJ-CDASH-6002"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6040"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6048"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6067"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6111"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6136"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6163"
+        Version: "2"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.1"
+    Scope:
+      Domains:
+        Include:
+        - "CE"
+        - "EX"
+        - "FA"
+        - "MB"
+        - "MH"
+        - "MS"
+        - "PE"
+        - "SR"
+        - "TU"
+        - "VS"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-6002"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6040"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6048"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6060"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6067"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6083"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6111"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6136"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6151"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6163"
         Version: "2"
       Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.2"
+    Scope:
+      Domains:
+        Include:
+        - "CE"
+        - "EX"
+        - "FA"
+        - "MB"
+        - "MH"
+        - "MS"
+        - "OE"
+        - "PE"
+        - "RE"
+        - "SR"
+        - "TU"
+        - "VS"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-6002"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6040"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6048"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6060"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6067"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6083"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6106"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6111"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6120"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6136"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6151"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6163"
+        Version: "2"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.3"
+    Scope:
+      Domains:
+        Include:
+        - "CE"
+        - "CV"
+        - "EX"
+        - "FA"
+        - "MB"
+        - "MH"
+        - "MK"
+        - "MS"
+        - "NV"
+        - "OE"
+        - "PE"
+        - "RE"
+        - "SR"
+        - "TU"
+        - "UR"
+        - "VS"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-6002"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6013"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6040"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6048"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6060"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6067"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6075"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6083"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6094"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6106"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6111"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6120"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6136"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6151"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6156"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-6163"
         Version: "2"
       Version: "1.0"

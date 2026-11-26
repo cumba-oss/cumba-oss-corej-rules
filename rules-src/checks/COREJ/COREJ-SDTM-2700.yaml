@@ -4,37 +4,38 @@ Core:
   Id: "COREJ-SDTM-2700"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when ISCNDAGT is populated and ISTSTCND is empty or absent."
+Description: "Raise an error when --CNDAGT is populated and --TSTCND is empty or absent."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
+    - "CP"
     - "IS"
 Requirements:
   Variables:
     All:
-    - "ISCNDAGT"
+    - "--CNDAGT"
 Check:
   expression: >-
-    not empty(ISCNDAGT) and empty(ISTSTCND)
+    not empty(--CNDAGT) and empty(--TSTCND)
 Outcome:
-  Message: "ISCNDAGT is populated but ISTSTCND is empty; ISCNDAGT describes the agent\
+  Message: "--CNDAGT is populated but --TSTCND is empty; --CNDAGT describes the agent\
     \ used to impose a test condition, so the test condition must be given wherever\
     \ its agent is."
-  Message_Folded: "ISTSTCND absent or not populated in any record of the dataset,\
-    \ and at least one record meets the rest of the condition: ISCNDAGT is populated\
-    \ but ISTSTCND is empty; ISCNDAGT describes the agent used to impose a test condition,\
+  Message_Folded: "--TSTCND absent or not populated in any record of the dataset,\
+    \ and at least one record meets the rest of the condition: --CNDAGT is populated\
+    \ but --TSTCND is empty; --CNDAGT describes the agent used to impose a test condition,\
     \ so the test condition must be given wherever its agent is."
 Source:
   Class: "Findings"
-  Domain: "IS"
-  Variable: "ISTSTCND"
-  Plain_Text: "Where ISCNDAGT is populated, ISTSTCND is populated."
+  Domain: "CP, IS"
+  Variable: "--TSTCND"
+  Plain_Text: "Where --CNDAGT is populated, --TSTCND is populated."
   Severity: "Error"
-  Rationale: "An agent that imposes no condition qualifies nothing: ISCNDAGT is the\
-    \ agent of the condition ISTSTCND identifies. The TESTCOND codelist of ISTSTCND\
+  Rationale: "An agent that imposes no condition qualifies nothing: --CNDAGT is the\
+    \ agent of the condition --TSTCND identifies. The TESTCOND codelist of --TSTCND\
     \ is the general CT entries' (Q102 (a)). Both variables are new in 3.4, so 3.4\
-    \ only. Roles: ISTSTCND the SUBJECT, read ungated with Message folded (2-1); ISCNDAGT\
+    \ only. Roles: --TSTCND the SUBJECT, read ungated with Message folded (2-1); --CNDAGT\
     \ the TRIGGER, gated."
 Standards:
 - Organization: "COREJ"
@@ -45,5 +46,10 @@ Standards:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-2700"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-3271"
         Version: "1"
       Version: "1.0"

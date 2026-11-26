@@ -1,0 +1,49 @@
+#!RuleTest
+#test COREJ-SDTM-0623 expect=noViolation domain=FA
+#note "COV S3 (L-SDTM) 2026-11-12: IG-example hand scenario of scenarios/igex-bases/FA-3.3-ex5.body (sha256 e50f297695b1), S3/scripts/fa.py; pin derived from the Check and the IG before the run: every row with an empty FAORRES carries FASTAT NOT DONE"
+#expectViolationCount 0
+# SDTMIG 3.3 §6.4.4 FA Example 5 (p. 341:21-341:43) as printed: its own table, NOT stamped (COV S3, lane L-SDTM, 2026-11-12, Q119 (a), A6-R10). Hand scenarios <ID>-ig33ex5-FA.cdt.
+#   Every FA Exp column at 3.3 (FAORRES, FASTRESC, VISITNUM) is carried; one not printed is carried EMPTY (no synthetic value). ae.xpt carried with its printed columns.
+#library-ref standard=sdtmig version=3-3
+#runLevel Info
+dataset FA class="FINDINGS ABOUT" label="Findings About Events or Interventions"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col FASEQ type=Num
+col FATESTCD type=Char
+col FATEST type=Char
+col FAOBJ type=Char
+col FAORRES type=Char
+col FASTRESC type=Char
+col FASTAT type=Char
+col VISITNUM type=Num
+col VISIT type=Char
+col EPOCH type=Char
+col FADTC type=Char
+---
+QRS | FA | 1234 | 1 | OCCUR | Occurrence | Headache | Y | Y |  | 2 | VISIT 2 | TREATMENT | 2005-10-01
+QRS | FA | 1234 | 2 | OCCUR | Occurrence | Respiratory Infection | N | N |  | 2 | VISIT 2 | TREATMENT | 2005-10-01
+QRS | FA | 1234 | 3 | OCCUR | Occurrence | Nausea |  |  | NOT DONE | 2 | VISIT 2 | TREATMENT | 2005-10-01
+QRS | FA | 1234 | 4 | OCCUR | Occurrence | Headache | Y | Y |  | 3 | VISIT 3 | TREATMENT | 2005-10-10
+QRS | FA | 1234 | 5 | OCCUR | Occurrence | Respiratory Infection | N | N |  | 3 | VISIT 3 | TREATMENT | 2005-10-10
+QRS | FA | 1234 | 6 | OCCUR | Occurrence | Nausea | Y | Y |  | 3 | VISIT 3 | TREATMENT | 2005-10-10
+---
+dataset AE class="EVENTS" label="Adverse Events"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col AESEQ type=Num
+col AETERM type=Char
+col AEDECOD type=Char
+col AEPRESP type=Char
+col AEBODSYS type=Char
+col AESEV type=Char
+col AEACN type=Char
+col EPOCH type=Char
+col AESTDTC type=Char
+col AEENDTC type=Char
+---
+QRS | AE | 1234 | 1 | Headache | Headache | Y | Nervous system disorders | MILD | NONE | TREATMENT | 2005-09-30 | 
+QRS | AE | 1234 | 2 | Nausea | Nausea | Y | Gastrointestinal disorders | MODERATE | NONE | TREATMENT | 2005-10-08 | 2005-10-09
+---

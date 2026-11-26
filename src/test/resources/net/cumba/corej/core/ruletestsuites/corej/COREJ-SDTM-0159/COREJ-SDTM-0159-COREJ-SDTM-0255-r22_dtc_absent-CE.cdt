@@ -1,0 +1,28 @@
+#!RuleTest
+#test COREJ-SDTM-0159 expect=violation domain=CE
+# P22 PIN (lane P22, written before the run): F2: CEDTC absent, CEDY populated on rows 1 and 2 -> the guard is gone; per record (Keep_Row_Findings CEDTC) -> 2.
+#expectViolationCount 2
+#expectViolationAt row=1
+#expectViolationAt row=2
+dataset CE
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col CESEQ   type=Num
+col CETERM  type=Char
+col CEDY    type=Num
+---
+S1 | CE | S1-001 | 1 | FEVER | -5
+S1 | CE | S1-001 | 2 | CHILLS | 3
+S1 | CE | S1-001 | 3 | RASH | 
+---
+
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col RFSTDTC type=Char
+---
+S1 | DM | S1-001 | 2020-01-10
+S1 | DM | S1-002 | 
+---

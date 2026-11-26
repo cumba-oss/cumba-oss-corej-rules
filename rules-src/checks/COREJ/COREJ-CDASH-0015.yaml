@@ -4,14 +4,16 @@ Core:
   Id: "COREJ-CDASH-0015"
   Status: "Published"
   Version: "2"
-Description: "Raise a warning when DTHDAT is populated on more than one AE record\
-  \ of the same subject (STUDYID, SITEID, SUBJID)."
+Description: "Raise a warning when DTHDAT is populated on more than one record of\
+  \ the same subject (STUDYID, SITEID, SUBJID) in a dataset."
 Severity: "Warning"
 Executability: "Partially Executable - Possible Underreporting"
 Scope:
   Domains:
     Include:
     - "AE"
+    - "DM"
+    - "DS"
 Requirements:
   Variables:
     All:
@@ -26,21 +28,21 @@ Check:
   expression: >-
     not empty(DTHDAT) and $death_dates > 1
 Outcome:
-  Message: "DTHDAT is populated on more than one AE record of this subject; the death\
-    \ date should only be collected once."
+  Message: "DTHDAT is populated on more than one record of this subject in this dataset;\
+    \ the death date should only be collected once."
 Source:
-  Class: "Events"
-  Domain: "AE"
+  Class: "Events, Special-Purpose"
+  Domain: "AE, DM, DS"
   Variable: "DTHDAT"
-  Plain_Text: "A subject has DTHDAT populated on at most one AE record."
+  Plain_Text: "A subject has DTHDAT populated on at most one record of a dataset."
   Severity: "Warning"
-  Rationale: "A death is recorded once; the same date on two AE records (two fatal\
-    \ events) is a second collection, and two different dates contradict each other.\
-    \ The arm across forms (DTHDAT on AE and on another CRF for the same subject)\
-    \ is COREJ-CDASH-4037, which reads AE, DD and DM; DS against DM is COREJ-CDASH-3220.\
-    \ Subjects are keyed by STUDYID, SITEID and SUBJID: CDASH collects no USUBJID,\
-    \ and the SUBJID row defines it as \"A unique subject identifier within a site\
-    \ and a study\"."
+  Rationale: "A death is recorded once; the same date on two records of one form (two\
+    \ fatal events, two disposition records) is a second collection, and two different\
+    \ dates contradict each other. The arm across forms (DTHDAT on one CRF and on\
+    \ another for the same subject) is COREJ-CDASH-4037 and COREJ-CDASH-3220. Subjects\
+    \ are keyed by STUDYID, SITEID and SUBJID: CDASH collects no USUBJID, and the\
+    \ SUBJID row defines it as \"A unique subject identifier within a site and a study\"\
+    ."
 Standards:
 - Organization: "COREJ"
   Standards:
@@ -52,12 +54,32 @@ Standards:
         Id: "COREJ-CDASH-0015"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0220"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3217"
+        Version: "2"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.1"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-0015"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0220"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3217"
         Version: "2"
       Version: "1.0"
   - Name: "CDASHIG"
@@ -68,11 +90,31 @@ Standards:
         Id: "COREJ-CDASH-0015"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0220"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3217"
+        Version: "2"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.3"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-0015"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-0220"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-3217"
         Version: "2"
       Version: "1.0"

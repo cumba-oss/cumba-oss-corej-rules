@@ -1,0 +1,18 @@
+#!RuleTest
+#test COREJ-CDASH-3027 expect=violation domain=CE
+#note "C1a 2026-11-12: CDASHIG 2.0 leg, the 2.1 case re-declared at 2-0 (Check unchanged, the 2.0 Ground §8.2.3 t1r34c8 states the same obligation); P9 2026-11-05: CDASHIG 2.1 leg, the dummy MedDRA dictionary (decodes at every level); pin derived from the Check and the dummy decodes before the run: row 2 pairs the code of Nervous system disorders with the term Gastrointestinal disorders"
+#library-ref standard=cdashig version=2-0 ct=cdashct-2025-03-28 ct=sdtmct-2025-03-28
+#dictionaries dummy
+#expectViolationCount 1
+#expectViolationAt row=2
+dataset CE
+col STUDYID type=Char
+col SITEID type=Char
+col SUBJID type=Char
+col CETERM type=Char
+col CESOCCD type=Char
+col CESOC type=Char
+---
+S1 | 01 | 001 | HEADACHE | 10029205 | Nervous system disorders
+S1 | 01 | 002 | NAUSEA | 10029205 | Gastrointestinal disorders
+---

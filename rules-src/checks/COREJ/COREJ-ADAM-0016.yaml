@@ -4,36 +4,53 @@ Core:
   Id: "COREJ-ADAM-0016"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when an ADSL variable has a data type (character or numeric)\
-  \ different from the type the CDISC Library defines for it."
+Description: "Raise an error when a variable of an ADaM dataset has a data type (character\
+  \ or numeric) different from the type the CDISC Library defines for it in the dataset's\
+  \ structure."
 Executability: "Fully Executable"
 Scope:
   Data_Structures:
     Include:
+    - "BASIC DATA STRUCTURE"
+    - "OCCURRENCE DATA STRUCTURE"
     - "SUBJECT LEVEL ANALYSIS DATASET"
 Check:
   expression: >-
     not empty(var_type("LIBRARY")) and var_type() != var_type("LIBRARY")
 Outcome:
   Message: "This variable's data type differs from the type the CDISC Library specifies\
-    \ for it in ADSL; it must be Char or Num as the ADSL specification gives."
+    \ for it in this dataset's structure; it must be Char or Num as the structure's\
+    \ specification gives."
 Source:
-  Class: "SUBJECT LEVEL ANALYSIS DATASET"
+  Class: "SUBJECT LEVEL ANALYSIS DATASET; BASIC DATA STRUCTURE; OCCURRENCE DATA STRUCTURE;\
+    \ DEVICE LEVEL ANALYSIS DATASET"
   Variable_or_Item: "every variable of Tables 3.2.1–3.2.9"
-  Plain_Text: "A standard ADSL variable must have the type (Char or Num) its Type\
-    \ column gives."
+  Plain_Text: "A standard variable must have the type (Char or Num) the Type column\
+    \ of its structure's table gives."
   Severity: "Error"
   Rationale: "A numeric date stored as text cannot be compared or sorted as a date,\
-    \ and every downstream merge of ADSL onto BDS then carries the wrong type."
+    \ and every downstream merge of one dataset onto another then carries the wrong\
+    \ type. The rule reaches ADSL and BDS at every ADaMIG version, OCCDS from ADaMIG\
+    \ 1.1, and the device-level analysis dataset (ADDL) at ADaMIG 1.3."
 Standards:
 - Organization: "COREJ"
   Standards:
   - Name: "ADaMIG"
     Version: "1.0"
+    Scope:
+      Data_Structures:
+        Include:
+        - "BASIC DATA STRUCTURE"
+        - "SUBJECT LEVEL ANALYSIS DATASET"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-ADAM-0016"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0213"
         Version: "2"
       Version: "1.0"
   - Name: "ADaMIG"
@@ -44,6 +61,16 @@ Standards:
         Id: "COREJ-ADAM-0016"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0213"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2071"
+        Version: "1"
+      Version: "1.0"
   - Name: "ADaMIG"
     Version: "1.2"
     References:
@@ -52,11 +79,44 @@ Standards:
         Id: "COREJ-ADAM-0016"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0213"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2071"
+        Version: "1"
+      Version: "1.0"
   - Name: "ADaMIG"
     Version: "1.3"
+    Scope:
+      Data_Structures:
+        Include:
+        - "BASIC DATA STRUCTURE"
+        - "DEVICE LEVEL ANALYSIS DATASET"
+        - "MEDICAL DEVICE OCCURRENCE DATA STRUCTURE"
+        - "OCCURRENCE DATA STRUCTURE"
+        - "SUBJECT LEVEL ANALYSIS DATASET"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-ADAM-0016"
         Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-0213"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2059"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-ADAM-2060"
+        Version: "1"
       Version: "1.0"

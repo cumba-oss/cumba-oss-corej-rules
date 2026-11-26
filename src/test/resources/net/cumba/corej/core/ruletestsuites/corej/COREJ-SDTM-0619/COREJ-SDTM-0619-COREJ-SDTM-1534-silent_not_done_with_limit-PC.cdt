@@ -1,0 +1,21 @@
+#!RuleTest
+#test COREJ-SDTM-0619 expect=noViolation domain=PC
+#note "Row 2: a NOT DONE PC record with PCLLOQ and PCSTRESU populated and PCSTRESC empty: the limit carries its units in PCSTRESU (COREJ-SDTM-7180) and no record-level result is asked here, so the double bind of RV-W5YR-R7 MED-1 is gone -> silent; pin derived from the Check and the fixture before any run (lane W4-B2b 2026-11-23, meta PLAN-corej-cdisc-grounded-ports B2 in-round unit W4-1534)"
+#library-ref standard=sdtmig version=3-4
+#expectViolationCount 0
+dataset PC class="FINDINGS" label="Pharmacokinetics Concentrations"
+col STUDYID type=Char
+col DOMAIN type=Char
+col USUBJID type=Char
+col PCSEQ type=Num
+col PCTESTCD type=Char
+col PCORRES type=Char
+col PCSTRESC type=Char
+col PCSTRESN type=Num
+col PCSTRESU type=Char
+col PCSTAT type=Char
+col PCLLOQ type=Num
+---
+S1 | PC | S1-01 | 1 | DRUGA | 12.5 | 12.5 | 12.5 | ng/mL |  | 1
+S1 | PC | S1-01 | 2 | DRUGA |  |  |  | ng/mL | NOT DONE | 1
+---

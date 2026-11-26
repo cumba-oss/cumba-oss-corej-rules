@@ -4,71 +4,133 @@ Core:
   Id: "COREJ-SDTM-0062"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when AEPRESP is populated with a value other than 'Y',\
-  \ unless the value is 'N', 'U' or 'NA' and the Define-XML declares it among the\
-  \ values of AEPRESP's codelist."
+Description: "Raise an error when --PRESP holds a value other than 'Y' that the Define-XML\
+  \ does not declare for it."
 Executability: "Fully Executable"
 Scope:
-  Domains:
+  Classes:
     Include:
-    - "AE"
+    - "EVENTS"
+    - "INTERVENTIONS"
+  Domains:
+    Exclude:
+    - "DS"
+    - "DV"
+    - "EX"
+    - "CM"
+    - "EC"
+    - "PR"
 Requirements:
   Variables:
     All:
-    - "AEPRESP:C"
+    - "--PRESP:C"
 Check:
   expression: >-
-    not empty(AEPRESP) and AEPRESP != "Y" and (not define_available() or AEPRESP not in ["N", "U",
-    "NA"] or define_available() and (empty(var_codelist_coded_values("AEPRESP", "DEFINE")) or
-    AEPRESP not in var_codelist_coded_values("AEPRESP", "DEFINE")))
+    not empty(--PRESP) and --PRESP != "Y" and (not define_available() or --PRESP not in ["N", "U",
+    "NA"] or define_available() and (empty(var_codelist_coded_values("--PRESP", "DEFINE")) or
+    --PRESP not in var_codelist_coded_values("--PRESP", "DEFINE")))
 Outcome:
-  Message: "AEPRESP holds a value other than 'Y' that the Define-XML does not declare\
-    \ for it; AEPRESP is 'Y' for an adverse event prespecified on the CRF and empty\
-    \ for a spontaneously reported one, and another No Yes Response value ('N', 'U'\
-    \ or 'NA') is allowed only where the Define-XML declares it for AEPRESP."
+  Message: "--PRESP holds a value other than 'Y' that the Define-XML does not declare\
+    \ for it; --PRESP is 'Y' for a prespecified intervention or event and empty for\
+    \ a spontaneously reported one."
 Source:
-  Class: "Events"
-  Domain: "AE"
-  Variable: "AEPRESP"
-  Plain_Text: "AEPRESP, when populated, must be \"Y\", or another value of the (NY)\
-    \ codelist (\"N\", \"U\", \"NA\") that the Define-XML declares for AEPRESP."
+  Class: "Interventions, Events"
+  Domain: "ALL except DS, DV, EX, CM, EC, PR"
+  Variable: "--PRESP"
+  Plain_Text: "--PRESP is \"Y\" for a prespecified term and empty for a spontaneously\
+    \ reported one; another No Yes Response value is allowed only where the Define-XML\
+    \ declares it for the variable."
   Severity: "Error"
-  Rationale: "Rewritten 2026-10-09 under the standing ruling Q21 (c): \"The (NY) extension\
-    \ reaches --PRESP where Define-XML declares it, and ERROR stands otherwise.\"\
-    . The (NY) codelist carries four values and the IG narrows --PRESP to \"Y\" —\
-    \ a narrowing a codelist membership check cannot see (COREJ-SDTM-0112). Q21 (c)\
-    \ reads Q1 (e) onto it: a sponsor's declared value set governs, so \"N\", \"U\"\
-    \ or \"NA\" is accepted where the Define-XML lists it in AEPRESP's codelist, and\
-    \ anything else — an undeclared NY value, or a value outside {Y, N, U, NA}, which\
-    \ Q1 (e) says always fails — stays an ERROR. A Define-XML that binds AEPRESP to\
-    \ no codelist declares nothing, so ERROR stands there too (the empty(var_codelist_coded_values(…\
-    )) arm: the membership test is never asked of a missing list). Under Q117 (a)\
-    \ (owner 2026-10-21: \"agree to retire the twins. A real validation will have\
-    \ a define anyway.\"), this rule is not SKIPPED without a Define-XML, as was claimed\
-    \ here. The no-Define skip is applied by execution path, not by the provider need:\
-    \ a per-record rule that reads var_*(\"DEFINE\") RUNS without a Define-XML and\
-    \ answers from an empty Define (engine board G-30, measured 2026-10-09: this rule\
-    \ reported 3 ERROR with no Define-XML). With no Define-XML the empty(var_codelist_coded_values(…\
-    )) arm is true, so an \"N\", \"U\" or \"NA\" stays an ERROR — the Define-free\
-    \ run is this rule's own, and it reports alone; the Define-free twin COREJ-SDTM-0370\
-    \ is withdrawn."
+  Rationale: "§4.5.7 gives --PRESP one value and an empty cell, and §4.3.3 (3.3, 3.4)\
+    \ says only \"Y\" is allowed although the variable is bound to the NY codelist.\
+    \ The Define-XML carve-out (Q21 (c)): a sponsor's declared N/U/NA is not reported.\
+    \ Each domain's own cell states the same constraint, so one rule covers them all.\
+    \ Roles: --PRESP the SUBJECT, read in a character position (2-2, in Variables.All)."
 Standards:
 - Organization: "COREJ"
   Standards:
   - Name: "SDTMIG"
     Version: "3.1.2"
+    Scope:
+      Classes:
+        Include:
+        - "EVENTS"
+        - "INTERVENTIONS"
+      Domains:
+        Exclude:
+        - "DS"
+        - "DV"
+        - "EX"
+        - "AG"
+        - "CM"
+        - "EC"
+        - "PR"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0062"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0146"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0237"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0913"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1524"
+        Version: "2"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.1.3"
+    Scope:
+      Classes:
+        Include:
+        - "EVENTS"
+        - "INTERVENTIONS"
+      Domains:
+        Exclude:
+        - "DS"
+        - "DV"
+        - "EX"
+        - "AG"
+        - "CM"
+        - "EC"
+        - "PR"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0062"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0146"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0237"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0913"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1524"
         Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
@@ -79,6 +141,31 @@ Standards:
         Id: "COREJ-SDTM-0062"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0146"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0237"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0913"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1524"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-6210"
+        Version: "1"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
     References:
@@ -87,11 +174,61 @@ Standards:
         Id: "COREJ-SDTM-0062"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0146"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0237"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0913"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1086"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1524"
+        Version: "2"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0062"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0146"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0237"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0913"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1086"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1524"
         Version: "2"
       Version: "1.0"

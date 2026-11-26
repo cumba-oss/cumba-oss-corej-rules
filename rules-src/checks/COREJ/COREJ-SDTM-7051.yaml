@@ -4,18 +4,19 @@ Core:
   Id: "COREJ-SDTM-7051"
   Status: "Published"
   Version: "1"
-Description: "Raise an error when DVSTDTC and the subject's RFICDTC in DM are both\
-  \ populated and DVSTDTC is definitely before RFICDTC, comparing at the precision\
+Description: "Raise an error when --STDTC and the subject's RFICDTC in DM are both\
+  \ populated and --STDTC is definitely before RFICDTC, comparing at the precision\
   \ both share."
 Executability: "Partially Executable - Possible Underreporting"
 Scope:
   Domains:
     Include:
+    - "DS"
     - "DV"
 Requirements:
   Variables:
     All:
-    - "DVSTDTC"
+    - "--STDTC"
     - "USUBJID"
     - "DM.RFICDTC"
     All_Or_None:
@@ -29,19 +30,17 @@ Match_Datasets:
   - "USUBJID"
 Check:
   expression: >-
-    not empty(DVSTDTC) and not empty(DM.RFICDTC) and date(DVSTDTC) < date(DM.RFICDTC)
+    not empty(--STDTC) and not empty(DM.RFICDTC) and date(--STDTC) < date(DM.RFICDTC)
 Outcome:
-  Message: "DVSTDTC is before the subject's informed consent (RFICDTC in DM); RFICDTC\
+  Message: "--STDTC is before the subject's informed consent (RFICDTC in DM); RFICDTC\
     \ and RFPENDTC represent the entire period of a subject's involvement in the study,\
-    \ from providing informed consent, and DV holds the deviations that occurred during\
-    \ the course of the study."
+    \ from providing informed consent."
 Source:
   Class: "Events"
-  Domain: "DV"
-  Variable: "DVSTDTC"
-  Plain_Text: "A protocol deviation's DVSTDTC lies within the subject's involvement\
-    \ in the study, which begins at informed consent (DM.RFICDTC): it is not before\
-    \ RFICDTC."
+  Domain: "DS, DV"
+  Variable: "--STDTC"
+  Plain_Text: "A record's --STDTC lies within the subject's involvement in the study,\
+    \ which begins at informed consent (DM.RFICDTC): it is not before RFICDTC."
   Severity: "Error"
   Rationale: "DV Assumption 1 holds the deviations \"that occurred during the course\
     \ of the study\", and DM Assumption 10 opens the subject's part of the study at\
@@ -54,7 +53,7 @@ Source:
     \ time between consent and randomization open, which this entry does not judge.\
     \ A named speculative case: a procedure performed before consent, recorded as\
     \ a deviation and dated by the procedure, is reported. SDTMIG 3.2 and earlier\
-    \ state no involvement period and are not bound. Roles: DVSTDTC and DM.RFICDTC\
+    \ state no involvement period and are not bound. Roles: --STDTC and DM.RFICDTC\
     \ OPERANDs, both gated (2-2, R-7.8); keyed to DM on USUBJID (REQ-4). A subject\
     \ without DM or an empty RFICDTC is not judged."
 Standards:
@@ -68,11 +67,21 @@ Standards:
         Id: "COREJ-SDTM-7051"
         Version: "1"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7052"
+        Version: "1"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-7051"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-7052"
         Version: "1"
       Version: "1.0"

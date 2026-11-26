@@ -4,7 +4,7 @@ Core:
   Id: "COREJ-CDASH-1834"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when VSPOS is populated with a value that is not a term\
+Description: "Raise an error when --POS is populated with a value that is not a term\
   \ of the POSITION codelist, where the codelist the run binds is non-extensible;\
   \ or when it holds a CDISC synonym or NCI preferred term of a term in place of its\
   \ submission value."
@@ -12,38 +12,40 @@ Executability: "Partially Executable - Possible Underreporting"
 Scope:
   Domains:
     Include:
+    - "EG"
+    - "FA"
     - "VS"
 Requirements:
   Variables:
     All:
-    - "VSPOS"
+    - "--POS"
 Bindings:
 - name: "$vspos_terms"
   expression: "codelist_terms(codelists=[\"POSITION\"], level=\"term\", returntype=\"\
     value\")"
 Check:
   expression: >-
-    (var_codelist_extensible("VSPOS", "LIBRARY") == false or VSPOS in
-    var_codelist_term_synonyms("VSPOS", "LIBRARY") or VSPOS in var_codelist_term_pref_terms("VSPOS",
-    "LIBRARY")) and not empty(VSPOS) and VSPOS not in $vspos_terms
+    (var_codelist_extensible("--POS", "LIBRARY") == false or --POS in
+    var_codelist_term_synonyms("--POS", "LIBRARY") or --POS in var_codelist_term_pref_terms("--POS",
+    "LIBRARY")) and not empty(--POS) and --POS not in $vspos_terms
 Outcome:
-  Message: "VSPOS is not a term of the CDISC Position codelist (POSITION): a value\
+  Message: "--POS is not a term of the CDISC Position codelist (POSITION): a value\
     \ outside a non-extensible codelist, or a CDISC synonym or NCI preferred term\
-    \ written in place of the submission value; VSPOS uses the CDISC Controlled Terminology\
+    \ written in place of the submission value; --POS uses the CDISC Controlled Terminology\
     \ its metadata row names."
 Source:
-  Class: "Findings"
-  Domain: "VS"
-  Variable: "VSPOS"
-  Plain_Text: "A populated VSPOS is a term of the CDISC Controlled Terminology codelist\
+  Class: "Findings, Findings About"
+  Domain: "CV, EG, FA, MK, NV, RE, VS"
+  Variable: "--POS"
+  Plain_Text: "A populated --POS is a term of the CDISC Controlled Terminology codelist\
     \ bound to it (POSITION); on an extensible codelist, a value the codelist represents\
     \ as a CDISC synonym or an NCI preferred term of a term is recorded as that term's\
     \ submission value."
   Severity: "Error"
-  Rationale: "The VSPOS row names the codelist POSITION and the CDASH subset VSPOS;\
+  Rationale: "The --POS row names the codelist POSITION and the CDASH subset --POS;\
     \ the codelist is published CT, versioned outside the IG, and the IG prints no\
     \ full term list for it, so a literal value list would be a copy of a moving codelist.\
-    \ The CDASH subset VSPOS (the subset cell, second quote) restricts the terms offered\
+    \ The CDASH subset --POS (the subset cell, second quote) restricts the terms offered\
     \ for vital signs; its terms are terms of POSITION, so the check is membership\
     \ of the subset once both reach the run. POSITION is extensible in the CT editions\
     \ the store holds, and the check reads the field's extensibility from the CT the\
@@ -53,7 +55,7 @@ Source:
     \ is not a lawful addition (the extensibility quote: a study adds only values\
     \ not already represented), so it is an error; a value the codelist represents\
     \ nowhere may be the study's own addition, study metadata no collected field carries\
-    \ (Q360), and is reported at INFO by COREJ-CDASH-6166. The check reads the terms\
+    \ (Q360), and is reported at INFO by COREJ-CDASH-6011. The check reads the terms\
     \ from the CT the run binds; where that CT lacks the codelist the rule is skipped,\
     \ never judged against an empty list."
 Standards:
@@ -67,6 +69,16 @@ Standards:
         Id: "COREJ-CDASH-1834"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1879"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2216"
+        Version: "2"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.1"
     References:
@@ -75,19 +87,91 @@ Standards:
         Id: "COREJ-CDASH-1834"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1879"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2216"
+        Version: "2"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.2"
+    Scope:
+      Domains:
+        Include:
+        - "EG"
+        - "FA"
+        - "RE"
+        - "VS"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-1834"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1879"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2216"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2269"
+        Version: "1"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.3"
+    Scope:
+      Domains:
+        Include:
+        - "CV"
+        - "EG"
+        - "FA"
+        - "MK"
+        - "NV"
+        - "RE"
+        - "VS"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-1834"
         Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-1879"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2056"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2216"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2269"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2424"
+        Version: "1"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-2804"
+        Version: "1"
       Version: "1.0"

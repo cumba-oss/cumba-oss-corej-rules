@@ -1,0 +1,31 @@
+#!RuleTest
+#test COREJ-SDTM-0654 expect=violation domain=EG
+# S31-3 2026-11-12 (meta PLAN-corej-coverage-four-families): SDTMIG 3.1.3 leg of COREJ-SDTM-0873-fires_within_one_subject-EG.cdt; pin = the source's pin, derived before any run: the 3.1.3 Check is the source Check and the SDTMIG 3.1.3 Ground item quotes the same sentence
+#note "PACK K rule round G11.2: S1-001 (arm A) gives visit 2 day 8 twice and day 9 once; S1-002 (arm A) gives 8 -> the minority record (day 9) is reported."
+#library-ref standard=sdtmig version=3-1-3
+#expectViolationCount 1
+dataset EG
+col STUDYID  type=Char
+col DOMAIN   type=Char
+col USUBJID  type=Char
+col EGSEQ    type=Num
+col EGTESTCD type=Char
+col VISITNUM type=Num
+col VISITDY  type=Num
+---
+S1 | EG | S1-001 | 1 | QTCF | 2 | 8
+S1 | EG | S1-001 | 2 | QTCF | 2 | 8
+S1 | EG | S1-001 | 3 | QTCF | 2 | 9
+S1 | EG | S1-002 | 4 | QTCF | 2 | 8
+---
+
+dataset DM
+col STUDYID type=Char
+col DOMAIN  type=Char
+col USUBJID type=Char
+col ARMCD   type=Char
+---
+S1 | DM | S1-001 | A
+S1 | DM | S1-002 | A
+S1 | DM | S1-003 | B
+---

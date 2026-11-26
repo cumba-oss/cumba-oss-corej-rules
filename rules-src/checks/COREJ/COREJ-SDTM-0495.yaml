@@ -4,62 +4,97 @@ Core:
   Id: "COREJ-SDTM-0495"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when EX records with the same EXTPT (and the same EXTPTREF\
-  \ and VISITNUM, where EX carries them) do not all carry the same EXELTM."
+Description: "Raise an error when records with the same --TPT (and the same --TPTREF\
+  \ and VISITNUM, where the dataset carries them) do not all carry the same --ELTM."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
+    - "EG"
     - "EX"
+    - "PR"
+    - "VS"
 Requirements:
   Variables:
     All:
-    - "EXELTM"
-    - "EXTPT"
+    - "--ELTM"
+    - "--TPT"
 Check:
   expression: >-
-    not empty(EXTPT) and is_inconsistent_across_dataset(EXELTM, keep_missings=true, keys=[EXTPT,
-    EXTPTREF, VISITNUM])
+    not empty(--TPT) and is_inconsistent_across_dataset(--ELTM, keep_missings=true, keys=[--TPT,
+    --TPTREF, VISITNUM])
 Outcome:
-  Message: "EXELTM differs between EX records that share the same EXTPT, EXTPTREF\
-    \ and VISITNUM; EXELTM is the planned elapsed time of the planned time point relative\
+  Message: "--ELTM differs between records that share the same --TPT, --TPTREF and\
+    \ VISITNUM; --ELTM is the planned elapsed time of the planned time point relative\
     \ to its reference, so one planned time point has one planned elapsed time."
 Source:
-  Class: "Interventions"
-  Domain: "EX"
-  Variable: "EXELTM"
-  Plain_Text: "EX records that share EXTPT (and, where EX carries them, EXTPTREF and\
-    \ VISITNUM) must carry the same EXELTM."
+  Class: "Interventions, Findings"
+  Domain: "EG, EX, PR, VS"
+  Variable: "--ELTM"
+  Plain_Text: "Records that share --TPT (and, where the dataset carries them, --TPTREF\
+    \ and VISITNUM) must carry the same --ELTM."
   Severity: "Error"
   Rationale: "A planned elapsed time belongs to the planned time point, not to the\
     \ record; two planned offsets for one planned point contradict each other. Key\
-    \ as the counterpart's (EXTPT, EXTPTREF, VISITNUM), absent members dropped as\
-    \ in COREJ-SDTM-0493; EXTPT gated (its absence would regroup every elapsed time\
-    \ together). An empty EXELTM is excluded (§4.4.10: --ELTM may not be populated\
-    \ for every time point). RM-11's argument that EXELTM may be empty does not lower\
+    \ as the counterpart's (--TPT, --TPTREF, VISITNUM), absent members dropped as\
+    \ in COREJ-SDTM-0493; --TPT gated (its absence would regroup every elapsed time\
+    \ together). An empty --ELTM is excluded (§4.4.10: --ELTM may not be populated\
+    \ for every time point). RM-11's argument that --ELTM may be empty does not lower\
     \ the rung; that is handled by excluding empty values, not by the rung. Row guard\
-    \ not empty(EXTPT). Without it all records with an empty EXTPT were one group,\
-    \ so a case — EXTPT empty, EXTPTREF \"DOSE\", EXELTM PT0H and PT12H, two different\
+    \ not empty(--TPT). Without it all records with an empty --TPT were one group,\
+    \ so a case — --TPT empty, --TPTREF \"DOSE\", --ELTM PT0H and PT12H, two different\
     \ points of one reference — was reported, though nothing names a planned point\
     \ there. Walked: 3.2/3.3/3.4 Example 6 (30 MINUTES PRIOR ↔ -PT30M, 24 rows) silent\
-    \ before and after; no other EX table carries EXELTM."
+    \ before and after; no other EX table carries --ELTM."
 Standards:
 - Organization: "COREJ"
   Standards:
   - Name: "SDTMIG"
     Version: "3.1.2"
+    Scope:
+      Domains:
+        Include:
+        - "EG"
+        - "EX"
+        - "VS"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0495"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0652"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0871"
+        Version: "2"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.1.3"
+    Scope:
+      Domains:
+        Include:
+        - "EG"
+        - "EX"
+        - "VS"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-SDTM-0495"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0652"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0871"
         Version: "2"
       Version: "1.0"
   - Name: "SDTMIG"
@@ -70,6 +105,21 @@ Standards:
         Id: "COREJ-SDTM-0495"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0652"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0871"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1030"
+        Version: "1"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.3"
     References:
@@ -78,6 +128,21 @@ Standards:
         Id: "COREJ-SDTM-0495"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0652"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0871"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1030"
+        Version: "1"
+      Version: "1.0"
   - Name: "SDTMIG"
     Version: "3.4"
     References:
@@ -85,4 +150,19 @@ Standards:
       Rule_Identifier:
         Id: "COREJ-SDTM-0495"
         Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0652"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-0871"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-SDTM-1030"
+        Version: "1"
       Version: "1.0"

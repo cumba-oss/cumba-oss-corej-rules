@@ -4,35 +4,36 @@ Core:
   Id: "COREJ-CDASH-3025"
   Status: "Published"
   Version: "2"
-Description: "Raise an error when MHHLTCD and MHHLT are both populated and MHHLTCD\
-  \ is not the MedDRA code of the term in MHHLT."
+Description: "Raise an error when --HLTCD and --HLT are both populated and --HLTCD\
+  \ is not the MedDRA code of the term in --HLT."
 Executability: "Fully Executable"
 Scope:
   Domains:
     Include:
+    - "CE"
     - "MH"
 Requirements:
   Variables:
     All:
-    - "MHHLTCD"
-    - "MHHLT"
+    - "--HLTCD"
+    - "--HLT"
 Bindings:
 - name: "$hlt_pair"
-  expression: "valid_external_dictionary_code_term_pair(MHHLTCD, MHHLT, external_dictionary_type=\"\
+  expression: "valid_external_dictionary_code_term_pair(--HLTCD, --HLT, external_dictionary_type=\"\
     meddra\", case_sensitive=false)"
 Check:
   expression: >-
-    not empty(MHHLTCD) and not empty(MHHLT) and $hlt_pair == false
+    not empty(--HLTCD) and not empty(--HLT) and $hlt_pair == false
 Outcome:
-  Message: "MHHLTCD is not the MedDRA code of the term in MHHLT; both are derived\
+  Message: "--HLTCD is not the MedDRA code of the term in --HLT; both are derived\
     \ from the dictionary for the same high level term, so the code must decode to\
     \ the term."
 Source:
   Class: "Events"
-  Domain: "MH"
-  Variable: "MHHLTCD"
-  Plain_Text: "Where the history is coded in MedDRA and both are populated, MHHLTCD\
-    \ is the MedDRA code of the high level term named in MHHLT."
+  Domain: "CE, MH"
+  Variable: "--HLTCD"
+  Plain_Text: "Where the history is coded in MedDRA and both are populated, --HLTCD\
+    \ is the MedDRA code of the high level term named in --HLT."
   Severity: "Error"
   Rationale: "The two definition cells derive the code and the text of the same high\
     \ level term from the dictionary; a code that decodes to another term means one\
@@ -50,12 +51,22 @@ Standards:
         Id: "COREJ-CDASH-3025"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-5613"
+        Version: "2"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.1"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-3025"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-5613"
         Version: "2"
       Version: "1.0"
   - Name: "CDASHIG"
@@ -66,11 +77,21 @@ Standards:
         Id: "COREJ-CDASH-3025"
         Version: "2"
       Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-5613"
+        Version: "2"
+      Version: "1.0"
   - Name: "CDASHIG"
     Version: "2.3"
     References:
     - Origin: "COREJ Conformance Rules"
       Rule_Identifier:
         Id: "COREJ-CDASH-3025"
+        Version: "2"
+      Version: "1.0"
+    - Origin: "COREJ Conformance Rules"
+      Rule_Identifier:
+        Id: "COREJ-CDASH-5613"
         Version: "2"
       Version: "1.0"
