@@ -375,7 +375,7 @@ public final class MergeEquivalenceArm
 
 
     /** Every member's effective scope at one package. */
-    private static List<JsonNode> scopesAt(Map<String, JsonNode> aBefore, List<String> aIds,
+    static List<JsonNode> scopesAt(Map<String, JsonNode> aBefore, List<String> aIds,
             StandardVersion aSv)
     {
         List<JsonNode> out = new ArrayList<>();
@@ -482,7 +482,7 @@ public final class MergeEquivalenceArm
     }
 
 
-    private static Rule load(JsonNode aTree, StandardVersion aSv, String aId)
+    static Rule load(JsonNode aTree, StandardVersion aSv, String aId)
     {
         try
         {

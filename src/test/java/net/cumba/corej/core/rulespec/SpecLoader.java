@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.dataformat.yaml.YAMLMapper;
 import java.io.IOException;
@@ -14,6 +15,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import net.cumba.corej.authoring.AuthoredRuleAssembler;
 import net.cumba.corej.core.CorpusPaths;
 
 /**
@@ -64,14 +66,27 @@ public final class SpecLoader
     /**
      * Core.Id → rule node, indexed across every {@code rules/} package. A rule may appear in
      * several packages (one per standard/version it targets); the bodies must be identical apart
-     * from package membership, and {@link #buildNativeIndex()} <b>asserts</b> that on every build
-     * rather than trusting the one-time 14014/14014 verification (PLAN-classifier-redesign §5e) — a
-     * regen bug producing per-package divergent bodies must fail the resolution loudly, not be
-     * resolved by whichever package sorts first. Cached because the corpus is large and every spec
-     * resolves through it — the same pattern as the Python lane's {@code loader.py} rules-legacy
-     * index.
+     * from package membership, and {@link #buildNativeIndex(Path)} <b>asserts</b> that on every
+     * build rather than trusting the one-time 14014/14014 verification (PLAN-classifier-redesign
+     * §5e) — a regen bug producing per-package divergent bodies must fail the resolution loudly,
+     * not be resolved by whichever package sorts first. Cached because the corpus is large and
+     * every spec resolves through it — the same pattern as the Python lane's {@code loader.py}
+     * rules-legacy index.
+     *
+     * <p>
+     * ⚑ One exception, by design (meta {@code PLAN-bugfix-corej-rule-per-domain-copies} 3.11, lane
+     * MRG-A2): a rule whose Standards legs carry their own {@code Scope} is packaged with that
+     * leg's Scope in each version's package, so its bodies differ in {@code Scope} and in nothing
+     * else (the first ones: the merged {@code COREJ-SDTM-0153} and {@code COREJ-SEND-0908}). Such
+     * an id is indexed as a {@link #SCOPE_VARIANT} — no one body exists for it, so a
+     * {@code coreId:} naming it is refused, loudly — while a body that differs in anything but
+     * {@code Scope} still fails the build of the index.
+     * </p>
      */
     private static volatile Map<String, ObjectNode> nativeIndex;
+
+    /** The index value of an id whose packages differ in {@code Scope} only (3.11). */
+    private static final ObjectNode SCOPE_VARIANT = JsonNodeFactory.instance.objectNode();
 
     private SpecLoader()
     {
@@ -224,6 +239,20 @@ public final class SpecLoader
      */
     static ObjectNode nativeRuleOrNull(String coreId) throws IOException
     {
+        ObjectNode entry = nativeIndexed(coreId);
+        if (entry == SCOPE_VARIANT)
+        {
+            throw new IOException("coreId " + coreId + " carries a per-version Scope (its rules/"
+                    + " packages differ in Scope and in nothing else, PLAN-bugfix-corej-rule-per-"
+                    + "domain-copies 3.11), so no one shipped body exists to resolve — pin the"
+                    + " rule inline, with the Scope of the version the spec runs");
+        }
+        return entry;
+    }
+
+
+    private static ObjectNode nativeIndexed(String coreId) throws IOException
+    {
         Map<String, ObjectNode> index = nativeIndex;
         if (index == null)
         {
@@ -232,7 +261,7 @@ public final class SpecLoader
                 index = nativeIndex;
                 if (index == null)
                 {
-                    index = buildNativeIndex();
+                    index = buildNativeIndex(RULES_NATIVE);
                     nativeIndex = index;
                 }
             }
@@ -241,11 +270,77 @@ public final class SpecLoader
     }
 
 
-    private static Map<String, ObjectNode> buildNativeIndex() throws IOException
+    /**
+     * Whether a native-index value is the marker of a per-version-Scope id.
+     *
+     * @param aEntry
+     *            a value of the native index
+     * @return whether it is the marker of an id whose packages differ in {@code Scope} only
+     */
+    static boolean isScopeVariant(@org.jspecify.annotations.Nullable ObjectNode aEntry)
+    {
+        return aEntry == SCOPE_VARIANT;
+    }
+
+
+    /**
+     * Whether the authored check of the id carries a leg {@code Scope} — the one licence for a
+     * Scope-only difference across packages (RV-MRGA2 LOW-1).
+     *
+     * @param aId
+     *            a Core.Id
+     * @return {@code true} when {@code rules-src/checks/<family>/<id>.yaml} exists and one of its
+     *         {@code Standards} entries carries its own {@code Scope}
+     * @throws IOException
+     *             when the authored check cannot be read
+     */
+    private static boolean authoredWithLegScope(String aId) throws IOException
+    {
+        Path checks = CorpusPaths.moduleDir().resolve("rules-src").resolve("checks");
+        try (var families = Files.list(checks))
+        {
+            for (Path family : families.sorted().toList())
+            {
+                Path check = family.resolve(aId + ".yaml");
+                if (Files.isRegularFile(check))
+                {
+                    return AuthoredRuleAssembler.hasLegScope(
+                            AuthoredRuleAssembler.readYamlTree(Files.readString(check)));
+                }
+            }
+        }
+        return false;
+    }
+
+
+    private static ObjectNode withoutScope(ObjectNode aRule)
+    {
+        ObjectNode copy = aRule.deepCopy();
+        copy.remove("Scope");
+        return copy;
+    }
+
+
+    /**
+     * Indexes every rule of the packages by Core.Id, asserting per-id cross-package identity.
+     *
+     * @param aRules
+     *            the directory of the {@code rules-*.json} packages
+     * @return Core.Id → the one shipped body, or {@link #SCOPE_VARIANT} for an id whose packages
+     *         differ in {@code Scope} only and whose authored check carries a leg {@code Scope}
+     * @throws IOException
+     *             when an id's packages differ in more than {@code Scope}, or in {@code Scope}
+     *             while its authored check has no leg {@code Scope} (RV-MRGA2 LOW-1: an assembler
+     *             regression writing a per-package Scope into a rule without legs is refused, never
+     *             indexed as a variant; which leg's Scope a leg-scoped rule's package carries is
+     *             AuthoredRuleCompositionTest's question, not this index's)
+     */
+    static Map<String, ObjectNode> buildNativeIndex(Path aRules) throws IOException
     {
         Map<String, ObjectNode> index = new LinkedHashMap<>();
+        Map<String, ObjectNode> variantBodies = new LinkedHashMap<>();
         List<Path> packages;
-        try (var files = Files.list(RULES_NATIVE))
+        try (var files = Files.list(aRules))
         {
             packages = files.filter(p -> p.getFileName().toString().startsWith("rules-")
                     && p.toString().endsWith(".json")).sorted().toList();
@@ -264,13 +359,36 @@ public final class SpecLoader
                     continue;
                 }
                 ObjectNode prior = index.putIfAbsent(e.getKey(), rule);
-                if (prior != null && !prior.equals(rule))
+                if (prior != null && prior != SCOPE_VARIANT && !prior.equals(rule))
+                {
+                    if (!withoutScope(prior).equals(withoutScope(rule)))
+                    {
+                        throw new IOException("rules/ package " + pkg.getFileName() + " carries "
+                                + e.getKey() + " with a body different from an earlier package —"
+                                + " per-id cross-package identity is the premise of coreId"
+                                + " resolution; re-run the corpus regen and investigate");
+                    }
+                    if (!authoredWithLegScope(e.getKey()))
+                    {
+                        throw new IOException("rules/ package " + pkg.getFileName() + " carries "
+                                + e.getKey() + " with a Scope different from an earlier package,"
+                                + " but its authored check (rules-src/checks) has no leg Scope:"
+                                + " only a per-version Scope may differ across packages"
+                                + " (PLAN-bugfix-corej-rule-per-domain-copies 3.11) — an assembler"
+                                + " regression wrote a per-package Scope into a rule without legs;"
+                                + " re-run the corpus regen and investigate");
+                    }
+                    index.put(e.getKey(), SCOPE_VARIANT);
+                }
+                else if (prior == SCOPE_VARIANT
+                        && !withoutScope(variantBodies.get(e.getKey())).equals(withoutScope(rule)))
                 {
                     throw new IOException("rules/ package " + pkg.getFileName() + " carries "
-                            + e.getKey() + " with a body different from an earlier package —"
-                            + " per-id cross-package identity is the premise of coreId"
-                            + " resolution; re-run the corpus regen and investigate");
+                            + e.getKey() + " with a body that differs from its other packages in"
+                            + " more than its per-version Scope; re-run the corpus regen and"
+                            + " investigate");
                 }
+                variantBodies.putIfAbsent(e.getKey(), rule);
             }
         }
         return index;

@@ -152,10 +152,12 @@ class DerivedFieldEquivalenceTest
             // 1190-1192, twins of CDISC-CG9686-9688; and the dataset-level reads of the rest, each
             // argued in
             // its catalog entry.
-            "COREJ-ADAM-0162", "COREJ-ADAM-0237", "COREJ-ADAM-0326", "COREJ-ADAM-0505",
-            "COREJ-SDTM-0030", "COREJ-SDTM-0079", "COREJ-SDTM-0143", "COREJ-SDTM-0236",
-            "COREJ-SDTM-1122", "COREJ-SDTM-1190", "COREJ-SDTM-1191", "COREJ-SDTM-1192",
-            "COREJ-SDTM-1544", "COREJ-SDTM-1545",
+            // COREJ-ADAM-0505 left on 2026-11-24 (meta PLAN-bugfix-corej-rule-per-domain-copies A3,
+            // lane A3-FIN3): merged into COREJ-ADAM-0237 (R-4.33), which carries the override.
+            "COREJ-ADAM-0162", "COREJ-ADAM-0237", "COREJ-ADAM-0326", "COREJ-SDTM-0030",
+            "COREJ-SDTM-0079", "COREJ-SDTM-0143", "COREJ-SDTM-0236", "COREJ-SDTM-1122",
+            "COREJ-SDTM-1190", "COREJ-SDTM-1191", "COREJ-SDTM-1192", "COREJ-SDTM-1544",
+            "COREJ-SDTM-1545",
             // PLAN-corej-coverage-four-families U6-RES (2026-11-12): the guarded sisters of 1041 /
             // 1043
             // (R-4.11b (e), owner N1).
@@ -181,11 +183,13 @@ class DerivedFieldEquivalenceTest
             // COREJ-SEND-7020 / 7021 (a split dataset whose records carry another domain's
             // DOMAIN) report each offending record; ds_name() makes the derivation read
             // Dataset, so Record is authored.
-            "COREJ-SEND-7020", "COREJ-SEND-7021",
+            // ⚑ 7020 / 7021 left on 2026-11-24 (A3, lane A3-FIN3): merged into COREJ-SEND-3308.
             // meta PLAN-corej-cdisc-grounded-ports W4-1 SEND share (landing 2026-11-22, FW-B1-11):
             // COREJ-SEND-3308 / 3309 carry the same Check as 7020 / 7021 and now report each
             // offending record as well; Record is authored.
-            "COREJ-SEND-3308", "COREJ-SEND-3309",
+            // ⚑ 3309 left on 2026-11-24 (A3, lane A3-FIN3): merged into COREJ-SEND-3308 (R-4.33),
+            // which keeps the authored Record for the merged set.
+            "COREJ-SEND-3308",
             // meta PLAN-corej-cdisc-grounded-ports W5-SEND-R B5 (landing 2026-11-22):
             // COREJ-SEND-7054 (SITEID submitted in DM although single-valued across the
             // study - the 0625 shape: var_is_single_value is a whole-column verdict, the

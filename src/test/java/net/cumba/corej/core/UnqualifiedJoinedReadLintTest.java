@@ -248,8 +248,17 @@ class UnqualifiedJoinedReadLintTest
     // ADaM 299 -> 303 (meta PLAN-corej-cdisc-grounded-ports B3 release batch AR5, landing lane
     // LND-B23h, 2026-11-23): the joined rule-packages of COREJ-ADAM-2044 (x4); none reads a bare
     // joined column; re-derived from the run.
-    private static final Map<String, Integer> EXPECTED_REACH = Map.of("ADaM", 303, "SDTM", 914,
-            "SEND", 389);
+    // ADaM 303 -> 300, SDTM 914 -> 562, SEND 389 -> 270 (meta
+    // PLAN-bugfix-corej-rule-per-domain-copies A3, lane A3-FIN3, 2026-11-24): the joined
+    // rule-packages of the members the per-domain copy merge removed (R-4.33, Q607) leave (the
+    // pre-merge tree minus the removed ids: 299 / 559 / 268); the survivors' union legs add the
+    // packages only a member joined in (+1 / +3 / +2); none reads a bare joined column;
+    // re-derived from the run.
+    // ADaM 300 -> 296 (rule round 2026-11-CG worklist 1.1, lane W1, 2026-11-26): the joined
+    // rule-packages of COREJ-ADAM-2070 (x4) leave with its merge into COREJ-ADAM-2044, whose
+    // own four stay (R-4.33, Q607); re-derived from the run.
+    private static final Map<String, Integer> EXPECTED_REACH = Map.of("ADaM", 296, "SDTM", 562,
+            "SEND", 270);
 
     // SEND 6 -> 9 -> 6 on 2026-09-30 (PLAN-rprfdy-offset-tp-join). Phase 4 gave CDISC-SEND-0401/
     // 0402/0403 read_value(RPRFDY, domain="TP", group=[DM.RPATHCD, RPHASE], mode="MAX"), and the
@@ -288,8 +297,13 @@ class UnqualifiedJoinedReadLintTest
     // ADaM 5 -> 10 (meta PLAN-corej-coverage-four-families U8, unit A2b, 2026-11-13): five (rule,
     // package, bare read) candidates of the unit's new COREJ-ADAM rules, each cleared by the join /
     // declaration tests below (FLAGS stay 0); re-derived from the run.
-    private static final Map<String, Integer> EXPECTED_CANDIDATES = Map.of("ADaM", 10, "SDTM", 50,
-            "SEND", 6);
+    // SDTM 50 -> 32, SEND 6 -> 2 (meta PLAN-bugfix-corej-rule-per-domain-copies A3, lane A3-FIN3,
+    // 2026-11-24): the candidate bare reads of the members the per-domain copy merge removed
+    // (R-4.33, Q607) leave (the pre-merge tree minus the removed ids: 10 / 32 / 6); SEND's other
+    // -4 is what the survivors' merged scopes and decided edits change against that probe (a
+    // candidate is a bare read NO scoped dataset defines); FLAGS stayed 0; re-derived from the run.
+    private static final Map<String, Integer> EXPECTED_CANDIDATES = Map.of("ADaM", 10, "SDTM", 32,
+            "SEND", 2);
 
     private static final Map<String, Integer> EXPECTED_UNRESOLVED = Map.ofEntries(
             Map.entry("adam/adamig-1-0\t&DOM&", 1), Map.entry("adam/adamig-1-1\t&DOM&", 1),
@@ -322,12 +336,15 @@ class UnqualifiedJoinedReadLintTest
     // they bind: the library publishes no dataset of those subclasses, so their scope selects none
     // and their reads are not examined here; their frozen scenarios carry them. Re-derived from the
     // run.
+    // ⚑ meta PLAN-bugfix-corej-rule-per-domain-copies A3 (lane A3-FIN3, 2026-11-24): the SDTMIG
+    // 3.2 AG legs COREJ-SDTM-6202, 6204 and 6216 merged into COREJ-SDTM-0082, 0084 and 0817
+    // (R-4.33), whose 3.2 scopes select library datasets, so those reads are examined now;
+    // COREJ-ADAM-1050 merged into COREJ-ADAM-0004, whose ADaMIG 1.0 leg is 1050's TIME-TO-EVENT
+    // subclass scope and selects none - the same R-EMPTY pair under the survivor's id. Re-derived
+    // from the run.
     private static final Set<String> EXPECTED_EMPTY = Set.of(
-            "rules-corej-sdtmig-3-2.json\tCOREJ-SDTM-6202",
-            "rules-corej-sdtmig-3-2.json\tCOREJ-SDTM-6204",
-            "rules-corej-sdtmig-3-2.json\tCOREJ-SDTM-6216",
             "rules-corej-adamig-1-0.json\tCOREJ-ADAM-1049",
-            "rules-corej-adamig-1-0.json\tCOREJ-ADAM-1050",
+            "rules-corej-adamig-1-0.json\tCOREJ-ADAM-0004",
             "rules-corej-adamig-1-1.json\tCOREJ-ADAM-1036",
             "rules-corej-adamig-1-1.json\tCOREJ-ADAM-1047",
             "rules-corej-adamig-1-2.json\tCOREJ-ADAM-1031",
@@ -380,10 +397,10 @@ class UnqualifiedJoinedReadLintTest
             // run.
             Map.entry("COREJ-SDTM-0092\tEPOCH\tSE\tAll", 3),
             Map.entry("COREJ-SDTM-0093\tTAETORD\tSE\tAll", 3),
-            // SEND COREJ unit 2026-10-26: COREJ-SEND-0346 reads POOLID on CO, which the SENDIG 3.0
-            // CO table does not define; the POOLDEF join carries it and the rule declares it in
-            // Requirements.Variables.All (an absent CO.POOLID SKIPs), in sendig-3-0 only.
-            Map.entry("COREJ-SEND-0346\tPOOLID\tPOOLDEF\tAll", 1),
+            // COREJ-SEND-0346 / POOLID / POOLDEF left on 2026-11-24 (meta
+            // PLAN-bugfix-corej-rule-per-domain-copies A3, lane A3-FIN3): 0346 merged its CL, LB
+            // and PC members (R-4.33), whose tables define POOLID, so at SENDIG 3.0 the read is no
+            // longer one no scoped dataset defines (the pair, CO's, was declared there only).
             // (COREJ SDTM thin-domain increment, PLAN-corej-sdtm-thin-domain-increment phase B,
             // 2026-11-04):
             // the SV rules COREJ-SDTM-3561 / 3562 read SE's EPOCH / TAETORD bare and declare them

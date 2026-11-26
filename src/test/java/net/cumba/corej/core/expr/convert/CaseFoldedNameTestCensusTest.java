@@ -226,7 +226,10 @@ class CaseFoldedNameTestCensusTest
     // 241 -> 244 (meta PLAN-corej-cdisc-grounded-ports B3 release batch AR8, landing lane LND-B23i,
     // 2026-11-23): the new COREJ-ADAM-2052 / 2053 / 2058 fold their upper(varname()) name tests
     // (lane-measured +3); re-derived from the run.
-    private static final int EXPECTED_FOLDED_RULES = 245; // 121 -> 148, COREJ landing 2026-10-26:
+    // 245 -> 236 (meta PLAN-bugfix-corej-rule-per-domain-copies A3, lane A3-FIN3, 2026-11-24): the
+    // folded name tests of the members the per-domain copy merge removed (R-4.33, Q607); the
+    // pre-merge tree minus the removed ids measures the same 236; re-derived from the run.
+    private static final int EXPECTED_FOLDED_RULES = 236; // 121 -> 148, COREJ landing 2026-10-26:
                                                           // +27, all COREJ rules (121 holds
                                                           // without COREJ, gate at cf1f77c8)
 
@@ -327,7 +330,9 @@ class CaseFoldedNameTestCensusTest
     // 381 -> 390 (meta PLAN-corej-cdisc-grounded-ports B3 release batch AR8, landing lane LND-B23i,
     // 2026-11-23): the folded name-test sites of the new COREJ-ADAM-2052 / 2053 / 2058
     // (lane-measured +9; folded literals 390 + 496 = 886); re-derived from the run.
-    private static final int EXPECTED_FOLDED_SITES = 391; // 221 -> 267, COREJ landing 2026-10-26:
+    // 391 -> 370 (A3, lane A3-FIN3, 2026-11-24): the removed members' sites, as the rule count
+    // above (folded literals 370 + 469 = 839); re-derived from the run.
+    private static final int EXPECTED_FOLDED_SITES = 370; // 221 -> 267, COREJ landing 2026-10-26:
                                                           // +46 sites, all in COREJ rules
 
     // 2026-10-16 (PLAN-ct-class-exemption-data-rules C9): +4 rules — FDA/PMDA-CT2001 / -CT2002
@@ -436,7 +441,12 @@ class CaseFoldedNameTestCensusTest
     // 339 -> 343 (meta PLAN-corej-cdisc-grounded-ports B3 release batch AR1, landing lane LND-B23h,
     // 2026-11-23): the folded membership tests of AR1's new rules (lane-measured +4); re-derived
     // from the run.
-    private static final int EXPECTED_FOLDED_MEMBERSHIP_RULES = 344; // 64 -> 184, COREJ landing
+    // 344 -> 326 (meta PLAN-bugfix-corej-rule-per-domain-copies A3, lane A3-FIN3, 2026-11-24): the
+    // folded memberships of the members the per-domain copy merge removed (R-4.33, Q607: the
+    // pre-merge tree minus the removed ids measures 327) and COREJ-CDASH-2202's decided REWRITE
+    // (3.7, proof-gated): its membership now tests substring(upper(varname()), 3), outside this
+    // census's shape (-1); re-derived from the run.
+    private static final int EXPECTED_FOLDED_MEMBERSHIP_RULES = 326; // 64 -> 184, COREJ landing
                                                                      // 2026-10-25 (COREJ folds;
                                                                      // every literal in the fold's
                                                                      // case)
@@ -524,7 +534,9 @@ class CaseFoldedNameTestCensusTest
     // 492 -> 496 (meta PLAN-corej-cdisc-grounded-ports B3 release batch AR1, landing lane LND-B23h,
     // 2026-11-23): the folded membership sites of AR1's new rules (lane-measured +4); re-derived
     // from the run.
-    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 502; // 160 -> 296, COREJ landing
+    // 502 -> 469 (A3, lane A3-FIN3, 2026-11-24): as the rule count above (470 without the removed
+    // ids' sites, -1 the 2202 REWRITE); re-derived from the run.
+    private static final int EXPECTED_FOLDED_MEMBERSHIP_SITES = 469; // 160 -> 296, COREJ landing
                                                                      // 2026-10-25 (COREJ folds;
                                                                      // every literal in the fold's
                                                                      // case)

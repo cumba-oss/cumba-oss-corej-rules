@@ -145,7 +145,15 @@ class WildcardUniversalAbsenceLintTest
     // 192 -> 193 (meta PLAN-corej-cdisc-grounded-ports B3 release batch AR1, landing lane LND-B23h,
     // 2026-11-23): one presence-template rule of AR1, with its positive anchor (the anchor
     // assertion below stayed green); re-derived from the run.
-    private static final int EXPECTED_PRESENCE_TEMPLATE_RULES = 193; // 140 -> 170, COREJ landing
+    // 193 -> 189 (meta PLAN-bugfix-corej-rule-per-domain-copies A3, lane A3-FIN3, 2026-11-24): four
+    // presence-template members the per-domain copy merge removed (R-4.33, Q607); their survivors
+    // keep their positive anchors (the anchor assertion stayed green); the pre-merge tree minus
+    // the removed ids measures the same 189; re-derived from the run.
+    // 189 -> 185 (rule round 2026-11-CG worklist 1.1, lane W1, 2026-11-26): COREJ-ADAM-0691, 0693,
+    // 0835 and 2046 merged into COREJ-ADAM-0688 (R-4.33, Q607), which carries 2046's *GRyN / *GRy
+    // template with its positive anchor (the anchor assertion stayed green); re-derived from the
+    // run.
+    private static final int EXPECTED_PRESENCE_TEMPLATE_RULES = 185; // 140 -> 170, COREJ landing
                                                                      // 2026-10-25: 30 COREJ
                                                                      // presence-template rules
 

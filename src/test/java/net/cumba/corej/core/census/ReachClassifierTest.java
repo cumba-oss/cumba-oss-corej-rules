@@ -26,8 +26,8 @@ import org.junit.jupiter.api.Test;
 
 /**
  * The reach classifier (meta {@code PLAN-bugfix-corej-rule-per-domain-copies} 3.4): INERT only on
- * the store's reading, a general leg LIVE unless GROUNDED — on synthetic tables, and on the real
- * SDTM pilot against our metadata store.
+ * the store's reading, a general leg LIVE unless GROUNDED — on synthetic tables, and on a real live
+ * SDTM set against our metadata store ({@link #aLiveSetOnTheStore}).
  */
 class ReachClassifierTest
 {
@@ -200,22 +200,31 @@ class ReachClassifierTest
 
 
     /**
-     * The real pilot against our metadata store: a single-Scope union would carry MH to SDTMIG 3.2
-     * — the leg the plan keeps out (0153's Rationale) — which the store cannot call INERT.
+     * A real set against our metadata store: a single-Scope union would carry PE to SDTMIG 3.2 —
+     * the leg its member keeps out (COREJ-SDTM-0816's Rationale: SDTMIG 3.2's VISITDY cell has no
+     * integer sentence) — which the store cannot call INERT. ⚑ MOVED by A2 (lane MRG-A2,
+     * 2026-11-24): until then it read the SDTM --REASND pilot's MH at 3.2, which A2 merged into one
+     * rule (COREJ-SDTM-0153, MH out of its 3.2 leg), so no census set holds it any more; the same
+     * shape — a version the member deliberately does not bind — on a live set. ⚑ MOVED again by A3
+     * (meta PLAN-bugfix-corej-rule-per-domain-copies, lane A3-FIN3, 2026-11-24): A3 merged the 0816
+     * set and every other UNION set; the arm now reads the kept SEV-SPLIT pair COREJ-SDTM-0660 (the
+     * A3 survivor of the VISIT set, whose SDTMIG 3.3 leg keeps MB out: no member bound MB there) /
+     * 3593 (TV at 3.4, ERROR) - a single-Scope union would carry MB to SDTMIG 3.3, which the store
+     * calls LIVE (the domain and every required variable exist there), never INERT.
      */
     @Test
-    void theSdtmPilotOnTheStore() throws IOException
+    void aLiveSetOnTheStore() throws IOException
     {
         Map<String, JsonNode> rules = PerDomainCopyCensus.readCorpus(CorpusPaths.moduleDir());
-        CopySet pilot = PerDomainCopyCensus.census(rules).sets().stream()
-                .filter(s -> s.setClass() == SetClass.UNION && s.ids().contains("COREJ-SDTM-0153"))
-                .findFirst().orElseThrow();
-        List<Leg> gained = ReachClassifier.gainedUnderSingleScopeUnion(pilot, rules,
+        CopySet set = PerDomainCopyCensus.census(rules).sets().stream().filter(
+                s -> s.setClass() == SetClass.SEV_SPLIT && s.ids().contains("COREJ-SDTM-0660"))
+                .findFirst().orElseThrow(() -> new AssertionError("no SEV-SPLIT set holds 0660"));
+        List<Leg> gained = ReachClassifier.gainedUnderSingleScopeUnion(set, rules,
                 ReachClassifier.storeLibraries(), Map.of());
-        Leg mh32 = gained.stream()
-                .filter(l -> l.pkg().equals("SDTMIG 3.2") && l.dataset().equals("MH")).findFirst()
-                .orElseThrow(() -> new AssertionError("MH at 3.2 not gained: " + gained));
-        assertNotEquals(Reach.INERT, mh32.reach(), mh32.toString());
+        Leg mb33 = gained.stream()
+                .filter(l -> l.pkg().equals("SDTMIG 3.3") && l.dataset().equals("MB")).findFirst()
+                .orElseThrow(() -> new AssertionError("MB at 3.3 not gained: " + gained));
+        assertNotEquals(Reach.INERT, mb33.reach(), mb33.toString());
         assertTrue(gained.stream().noneMatch(l -> l.why().startsWith("no store product")),
                 "the store was not read for some SDTMIG package: " + gained);
     }

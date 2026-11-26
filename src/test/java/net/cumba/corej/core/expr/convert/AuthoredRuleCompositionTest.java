@@ -105,8 +105,14 @@ class AuthoredRuleCompositionTest
     // last landing unit, COV-D10: a policy floor re-derived upward): + the rule×package entries of
     // the plan's new and widened COREJ rules in its four new packages and the widened ones, rounded
     // down to the hundred.
+    // COREJ 11_500 -> 8_000 on 2026-11-24 (meta PLAN-bugfix-corej-rule-per-domain-copies A3, lane
+    // A3-FIN3; the floor's policy, measured after the merge): the A3 merge removes 1711 COREJ ids
+    // into 369 survivors (R-4.33, Q607) - 8079 rule×package entries measured on the applied tree:
+    // 7807 (the pre-merge tree without the removed ids, lane probe p1) + 272 the survivors' union
+    // legs add (a survivor ships in every package a member shipped in), rounded down to the
+    // hundred.
     private static final Map<String, Integer> MIN_PER_FAMILY = Map.of("CDISC", 4_800, "FDA", 4_400,
-            "PMDA", 3_281, "DRAFT", 69, "COREJ", 11_500);
+            "PMDA", 3_281, "DRAFT", 69, "COREJ", 8_000);
 
     @Test
     void everyRuleComposesToItsPackagedNodeInEveryPackage() throws IOException
@@ -134,10 +140,15 @@ class AuthoredRuleCompositionTest
                 assertNotNull(check, id + " is packaged in " + e.file() + " but has no check file");
                 assertEquals(e.family(), RuleFamily.of(id), "family of " + id);
                 Path doc = docs.get(id);
+                // the package's view (meta PLAN-bugfix-corej-rule-per-domain-copies 3.11): a leg's
+                // own Scope is the rule's Scope in that leg's package, as RuleStorageAssembler
+                // assembles it (MRG-A2: the rule's own view composed the default Scope into every
+                // package of a merged survivor); byte-equal to the own view for a rule without one
                 AssembledRule r = AuthoredRuleAssembler.assemble(
                         Files.readString(check, StandardCharsets.UTF_8),
                         doc == null ? null : Files.readString(doc, StandardCharsets.UTF_8),
-                        declared);
+                        declared,
+                        new AuthoredRuleAssembler.StandardVersion(e.standard(), e.version()));
                 String packagedText = JSON.writeValueAsString(entry.getValue());
                 String editorText = JSON.writeValueAsString(r.packagedNode());
                 if (!packagedText.equals(editorText))

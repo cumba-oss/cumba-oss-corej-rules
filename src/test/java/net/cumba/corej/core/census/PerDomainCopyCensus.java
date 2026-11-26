@@ -120,6 +120,45 @@ public final class PerDomainCopyCensus
     /** Fields a near-set may differ in (3.10). */
     static final Set<String> NEAR_FIELDS = Set.of("Requirements", "Executability", "Bindings");
 
+    /**
+     * The near fields a per-version difference may sit in (3.8 {@code VERSION-LOGIC}: a per-version
+     * {@code Requirements} / {@code Bindings}; a per-version {@code Check} is no near-set).
+     */
+    static final Set<String> VERSION_FIELDS = Set.of("Requirements", "Bindings");
+
+    /**
+     * Whether the variants of a near-set — the members grouped by their values of the differing
+     * fields — bind pairwise disjoint packages (A3-PREP: SEND 0307 / 0352, one check whose Bindings
+     * differ by version, which OQ-1 keeps as separate ids).
+     */
+    static boolean versionDisjoint(List<Member> aGroup, Set<String> aDiffering)
+    {
+        Map<String, Set<String>> byVariant = new LinkedHashMap<>();
+        for (Member m : aGroup)
+        {
+            StringBuilder v = new StringBuilder();
+            aDiffering.forEach(f -> v.append(m.normalised(f)).append('\u0000'));
+            byVariant.computeIfAbsent(v.toString(), _ -> new TreeSet<>())
+                    .addAll(m.packageScopes().keySet());
+        }
+        if (byVariant.size() < 2)
+        {
+            return false;
+        }
+        Set<String> seen = new TreeSet<>();
+        for (Set<String> pkgs : byVariant.values())
+        {
+            for (String p : pkgs)
+            {
+                if (!seen.add(p))
+                {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
     /** The class of a census set. */
     public enum SetClass
     {
@@ -279,13 +318,23 @@ public final class PerDomainCopyCensus
                 continue;
             }
             List<Member> decided = group;
-            boolean rewrite = group.get(0).key().contains("<DOM>");
+            // A3-PREP: a "<DOM>" literal needs a rewrite only when the members' domains differ — a
+            // set of one domain's rules shares the one literal (SDTM 0116 / 5204: ds_exists("AE")).
+            // Rules of ONE domain whose views are equal as written are copies without the round
+            // trip: neutralising "AEBODSYS" inside a literal changes nothing between them (the
+            // round
+            // trip refused exactly those 7 pairs)
+            boolean oneDomain = group.get(0).domain() != null
+                    && group.stream().map(Member::domain).distinct().count() == 1;
+            boolean rewrite = group.get(0).key().contains("<DOM>") && !oneDomain;
+            boolean asWritten = oneDomain
+                    && group.stream().map(Member::writtenKey).distinct().count() == 1;
             if (!rewrite)
             {
                 decided = new ArrayList<>();
                 for (Member m : group)
                 {
-                    String why = roundTripProblem(m);
+                    String why = asWritten ? null : roundTripProblem(m);
                     if (why == null)
                     {
                         decided.add(m);
@@ -337,7 +386,18 @@ public final class PerDomainCopyCensus
                 // never near-copies
                 continue;
             }
-            sets.add(copySet(group, SetClass.NEAR, List.of("near:" + String.join(",", differing))));
+            List<String> flags = new ArrayList<>(List.of("near:" + String.join(",", differing)));
+            if (VERSION_FIELDS.containsAll(differing) && differing.stream().anyMatch(
+                    f -> group.stream().map(m -> m.renamedNormalised(f)).distinct().count() > 1)
+                    && versionDisjoint(group, differing))
+            {
+                // A3-PREP: a per-version Requirements / Bindings difference (3.8 VERSION-LOGIC);
+                // with OQ-1 ruled no, the owner-ruled keep class (3.12) — report-only
+                flags.add("version-disjoint");
+                sets.add(copySet(group, SetClass.VERSION_CHECK, flags));
+                continue;
+            }
+            sets.add(copySet(group, SetClass.NEAR, flags));
         }
 
         // ---- VERSION-CHECK (report-only, owner-ruled keep class): one catalog entry, one id per
@@ -385,8 +445,11 @@ public final class PerDomainCopyCensus
         if (cls == null)
         {
             boolean legFormer = sorted.stream().skip(1).anyMatch(Member::legScoped);
-            cls = legFormer ? SetClass.LEG_SCOPED_FORMER
-                    : severities.size() > 1 ? SetClass.SEV_SPLIT : SetClass.UNION;
+            // A3-PREP: a severity split outranks a leg-scoped member — the split is kept by its
+            // severity (SEVERITY-SHEET), and its parts' merges refuse a leg-scoped former
+            // themselves
+            cls = severities.size() > 1 ? SetClass.SEV_SPLIT
+                    : legFormer ? SetClass.LEG_SCOPED_FORMER : SetClass.UNION;
             if (legFormer)
             {
                 flags.add("leg-scoped former: " + sorted.stream().skip(1).filter(Member::legScoped)
@@ -399,6 +462,14 @@ public final class PerDomainCopyCensus
                 flags.add("version-only");
             }
             flags.addAll(overlaps(sorted));
+            Set<String> orders = new LinkedHashSet<>();
+            sorted.forEach(m -> orders.add(normalise(
+                    m.tree().path("Requirements").path("Variables").path("All").toString(),
+                    m.domain())));
+            if (orders.size() > 1)
+            {
+                flags.add("requirements-order");
+            }
         }
         SortedMap<String, String> versions = new TreeMap<>();
         Map<String, List<JsonNode>> byPackage = new TreeMap<>();
@@ -415,30 +486,165 @@ public final class PerDomainCopyCensus
     }
 
 
-    /** A general member's scope that reaches a single-domain member's domain (MD-18). */
+    /**
+     * A general member's scope that reaches a single-domain member's domain at a package BOTH bind
+     * (MD-18: two ids report the same finding there): {@code overlap:<general>/<domain>@<packages>}
+     * — A3-PREP: version-aware (each package's own scope, the leg Scope included) and class-aware
+     * (a {@code Classes} scope reaches a domain whose class on our metadata store is in it); a
+     * package whose reach this reading cannot decide (another dataset axis, a class the store does
+     * not know) is flagged {@code overlap?:}.
+     */
     private static List<String> overlaps(List<Member> aMembers)
     {
         List<String> out = new ArrayList<>();
+        // two members of ONE domain at a package both bind (A3-CDASH 2262: 4801 + 5403 both NV at
+        // CDASHIG 2.3) report the same finding twice there
+        for (int i = 0; i < aMembers.size(); i++)
+        {
+            for (int j = i + 1; j < aMembers.size(); j++)
+            {
+                Member a = aMembers.get(i);
+                Member b = aMembers.get(j);
+                if (a.domain() != null && a.domain().equals(b.domain()))
+                {
+                    List<String> shared = a.packageScopes().keySet().stream()
+                            .filter(b.packageScopes()::containsKey).sorted().toList();
+                    if (!shared.isEmpty())
+                    {
+                        out.add("overlap:" + a.id() + "+" + b.id() + "/" + a.domain() + "@"
+                                + String.join(",", shared));
+                    }
+                }
+            }
+        }
         for (Member g : aMembers)
         {
             if (g.domain() != null)
             {
                 continue;
             }
-            JsonNode domains = g.tree().path("Scope").path("Domains");
-            Set<String> include = texts(domains.path("Include"));
-            Set<String> exclude = texts(domains.path("Exclude"));
             for (Member s : aMembers)
             {
                 String d = s.domain();
-                if (d != null && ((!include.isEmpty() && include.contains(d))
-                        || (include.isEmpty() && !exclude.contains(d))))
+                if (d == null)
                 {
-                    out.add("overlap:" + g.id() + "/" + d);
+                    continue;
+                }
+                List<String> sure = new ArrayList<>();
+                List<String> unsure = new ArrayList<>();
+                for (Map.Entry<String, JsonNode> e : g.packageScopes().entrySet())
+                {
+                    if (!s.packageScopes().containsKey(e.getKey()))
+                    {
+                        continue;
+                    }
+                    Boolean r = reaches(e.getValue(), d, e.getKey());
+                    if (r == null)
+                    {
+                        unsure.add(e.getKey());
+                    }
+                    else if (r)
+                    {
+                        sure.add(e.getKey());
+                    }
+                }
+                if (!sure.isEmpty())
+                {
+                    out.add("overlap:" + g.id() + "/" + d + "@" + String.join(",", sure));
+                }
+                if (!unsure.isEmpty())
+                {
+                    out.add("overlap?:" + g.id() + "/" + d + "@" + String.join(",", unsure));
                 }
             }
         }
         return out;
+    }
+
+    /** Store libraries, opened on the first class-scoped overlap question (null: unavailable). */
+    private static java.util.function.@Nullable Function<String, ReachClassifier.Library> libraries;
+
+    private static boolean librariesTried;
+
+    /**
+     * Whether a package scope reaches a domain: {@code Domains} include / exclude, {@code Classes}
+     * by the domain's class on our metadata store; {@code null} when undecidable here.
+     */
+    static @Nullable Boolean reaches(JsonNode aScope, String aDomain, String aPackage)
+    {
+        for (String axis : List.of("Data_Structures", "Subclasses", "Datasets"))
+        {
+            if (aScope.has(axis))
+            {
+                return null;
+            }
+        }
+        Set<String> include = texts(aScope.path("Domains").path("Include"));
+        Set<String> exclude = texts(aScope.path("Domains").path("Exclude"));
+        if (exclude.contains(aDomain)
+                || (!include.isEmpty() && !include.contains(aDomain) && !include.contains("ALL")))
+        {
+            return false;
+        }
+        JsonNode classes = aScope.path("Classes");
+        if (classes.isMissingNode() || classes.isEmpty())
+        {
+            return true;
+        }
+        String cls = classOf(aPackage, aDomain);
+        if (cls == null)
+        {
+            return null;
+        }
+        return classReaches(classes, cls);
+    }
+
+
+    /**
+     * Whether a {@code Classes} scope reaches a dataset of class {@code aClass} — the engine's
+     * membership (RV-A3b L1).
+     */
+    static boolean classReaches(JsonNode aClasses, String aClass)
+    {
+        Set<String> in = texts(aClasses.path("Include"));
+        Set<String> out = texts(aClasses.path("Exclude"));
+        String key = aClass.toUpperCase(Locale.ROOT).replace('_', ' ');
+        // RV-A3b L1: the engine's subsumption (ScopeMatcher.describeClassMismatch) - a FINDINGS
+        // entry, Include or Exclude, also matches a FINDINGS ABOUT dataset, as the merge adopted
+        // in A3-FIN2 (PerDomainCopyMerge.unionScope)
+        java.util.function.Predicate<String> matches = c -> c.replace('_', ' ').equals(key)
+                || ("FINDINGS ABOUT".equals(key) && "FINDINGS".equals(c.replace('_', ' ')));
+        return (in.isEmpty() || in.stream().anyMatch(matches)) && out.stream().noneMatch(matches);
+    }
+
+
+    private static synchronized @Nullable String classOf(String aPackage, String aDomain)
+    {
+        if (!librariesTried)
+        {
+            librariesTried = true;
+            try
+            {
+                libraries = ReachClassifier.storeLibraries();
+            }
+            catch (RuntimeException | LinkageError e)
+            {
+                libraries = null;
+            }
+        }
+        if (libraries == null)
+        {
+            return null;
+        }
+        try
+        {
+            ReachClassifier.Library lib = libraries.apply(aPackage);
+            return lib.known() ? lib.classOf(aDomain) : null;
+        }
+        catch (RuntimeException e)
+        {
+            return null;
+        }
     }
 
 
@@ -621,7 +827,7 @@ public final class PerDomainCopyCensus
                 @Nullable Set<CheckSpelling.Rewrite> aSpelling)
         {
             String domain = singleDomain(aTree);
-            ObjectNode view = spelled(comparedView(aTree), aSpelling, domain);
+            ObjectNode view = renamedLocals(spelled(comparedView(aTree), aSpelling, domain));
             ObjectNode near = view.deepCopy();
             NEAR_FIELDS.forEach(near::remove);
             Set<String> entries = new TreeSet<>();
@@ -655,6 +861,25 @@ public final class PerDomainCopyCensus
         }
 
 
+        /**
+         * One field of the compared view with the binding local names renamed by their order
+         * ({@link #renamedLocals}), neutralised.
+         */
+        String renamedNormalised(String aField)
+        {
+            JsonNode v = renamedLocals(spelled(comparedView(tree), spelling, domain)).get(aField);
+            return v == null ? "-" : normalise(sortedText(v), domain);
+        }
+
+
+        /** The compared view as written (locals renamed, no domain neutralised). */
+        String writtenKey()
+        {
+            return sortedText(renamedLocals(spelled(comparedView(tree, null), spelling, null)))
+                    .replaceAll("\\s+", " ").strip();
+        }
+
+
         /** The rule's dataset scope as text (for the version-only flag). */
         String datasetScopeKey()
         {
@@ -673,6 +898,16 @@ public final class PerDomainCopyCensus
     /** The rule without its combined parts — what two copies must agree on. */
     static ObjectNode comparedView(JsonNode aTree)
     {
+        return comparedView(aTree, singleDomain(aTree));
+    }
+
+
+    /**
+     * {@link #comparedView(JsonNode)} for a rule of one domain ({@code null}: none) — its
+     * {@code Requirements.Variables.All} sorted by the neutral names.
+     */
+    static ObjectNode comparedView(JsonNode aTree, @Nullable String aDomain)
+    {
         ObjectNode view = ((ObjectNode) aTree).deepCopy();
         COMBINE.forEach(view::remove);
         if (view.get("Scope") instanceof ObjectNode scope)
@@ -686,6 +921,21 @@ public final class PerDomainCopyCensus
             outcome.remove("Message_Folded");
             outcome.put("_message_folded_present", folded);
         }
+        if (view.path("Requirements").path("Variables").get("All") instanceof ArrayNode all)
+        {
+            // A3-PREP: the All list is a set — its order only picks which missing variable a skip
+            // reason names first (the merge takes the survivor's order: a skip-reason movement,
+            // flagged "requirements-order")
+            List<String> names = new ArrayList<>();
+            all.forEach(n -> names.add(n.isTextual() ? n.asText() : n.toString()));
+            if (names.stream().allMatch(n -> !n.startsWith("{")))
+            {
+                names.sort(java.util.Comparator.comparing(n -> aDomain == null ? n
+                        : prefixPattern(aDomain).matcher(n).replaceAll("--")));
+                all.removeAll();
+                names.forEach(all::add);
+            }
+        }
         if (view.get("Check") instanceof ObjectNode check)
         {
             check.forEach(level ->
@@ -697,6 +947,141 @@ public final class PerDomainCopyCensus
             });
         }
         return view;
+    }
+
+    /** A binding local name ({@code $name}) at a token boundary. */
+    private static final Pattern LOCAL = Pattern.compile("\\$[A-Za-z_][A-Za-z0-9_]*");
+
+    /**
+     * The view with every binding local name renamed by its position in {@code Bindings}
+     * ({@code $_1}, {@code $_2}, …) in every text of the view — A3-PREP (SEND 0312 / the 0926 set:
+     * two rules that differ only in a local's name are one check up to an ALIGN of the Bindings).
+     * Used for the near key only: a copy set keeps the names verbatim, so the survivor's Check runs
+     * a member's own Bindings unchanged ({@code CheckSpellingEquivalenceGuardTest}).
+     */
+    static ObjectNode renamedLocals(ObjectNode aView)
+    {
+        // named by FIRST USE in the Check (then the unused ones by their place in Bindings), so a
+        // Bindings list that only lists the same locals in another order still differs in Bindings
+        // and nowhere else (SEND 3924 / 3932: a near-set, not two unrelated rules)
+        Set<String> declared = new LinkedHashSet<>();
+        for (JsonNode b : aView.path("Bindings"))
+        {
+            String n = b.path("name").asText("");
+            if (n.startsWith("$"))
+            {
+                declared.add(n);
+            }
+        }
+        Map<String, String> names = new LinkedHashMap<>();
+        Matcher used = LOCAL.matcher(aView.path("Check").toString());
+        while (used.find())
+        {
+            if (declared.contains(used.group()) && !names.containsKey(used.group()))
+            {
+                names.put(used.group(), "$_" + (names.size() + 1));
+            }
+        }
+        for (String n : declared)
+        {
+            names.putIfAbsent(n, "$_" + (names.size() + 1));
+        }
+        ObjectNode copy = aView.deepCopy();
+        if (names.isEmpty())
+        {
+            return copy;
+        }
+        return (ObjectNode) renameTexts(copy, names);
+    }
+
+
+    /**
+     * {@code aNode} (a Check, or any rule part) with the binding local names of {@code aFrom}
+     * renamed to those of {@code aTo} by their position in {@code Bindings} — the survivor's Check
+     * read with a member's own locals (alpha-equivalence, {@link #renamedLocals}); unchanged when
+     * either rule has no Bindings or the lists differ in length.
+     *
+     * @param aNode
+     *            the node to rename in
+     * @param aFrom
+     *            the rule whose local names the node uses
+     * @param aTo
+     *            the rule whose local names it should use
+     * @return the renamed copy
+     */
+    public static JsonNode localsAs(JsonNode aNode, JsonNode aFrom, JsonNode aTo)
+    {
+        List<String> from = localOrder(aFrom);
+        List<String> to = localOrder(aTo);
+        if (from.isEmpty() || from.size() != to.size() || from.equals(to))
+        {
+            return aNode.deepCopy();
+        }
+        Map<String, String> names = new LinkedHashMap<>();
+        for (int i = 0; i < from.size(); i++)
+        {
+            names.putIfAbsent(from.get(i), to.get(i));
+        }
+        return renameTexts(aNode.deepCopy(), names);
+    }
+
+
+    /**
+     * A rule's binding locals in the order {@link #renamedLocals} keys them: first use in the
+     * Check, then the unused ones by their place in Bindings.
+     */
+    static List<String> localOrder(JsonNode aRule)
+    {
+        Set<String> declared = new LinkedHashSet<>();
+        aRule.path("Bindings").forEach(b ->
+        {
+            String n = b.path("name").asText("");
+            if (n.startsWith("$"))
+            {
+                declared.add(n);
+            }
+        });
+        Set<String> out = new LinkedHashSet<>();
+        Matcher used = LOCAL.matcher(aRule.path("Check").toString());
+        while (used.find())
+        {
+            if (declared.contains(used.group()))
+            {
+                out.add(used.group());
+            }
+        }
+        out.addAll(declared);
+        return new ArrayList<>(out);
+    }
+
+
+    private static JsonNode renameTexts(JsonNode aNode, Map<String, String> aNames)
+    {
+        if (aNode.isTextual())
+        {
+            Matcher m = LOCAL.matcher(aNode.asText());
+            StringBuilder sb = new StringBuilder();
+            while (m.find())
+            {
+                m.appendReplacement(sb,
+                        Matcher.quoteReplacement(aNames.getOrDefault(m.group(), m.group())));
+            }
+            m.appendTail(sb);
+            return TextNode.valueOf(sb.toString());
+        }
+        if (aNode instanceof ObjectNode o)
+        {
+            ObjectNode out = JsonNodeFactory.instance.objectNode();
+            o.properties().forEach(e -> out.set(e.getKey(), renameTexts(e.getValue(), aNames)));
+            return out;
+        }
+        if (aNode instanceof ArrayNode a)
+        {
+            ArrayNode out = JsonNodeFactory.instance.arrayNode();
+            a.forEach(e -> out.add(renameTexts(e, aNames)));
+            return out;
+        }
+        return aNode;
     }
 
 
@@ -897,13 +1282,15 @@ public final class PerDomainCopyCensus
      * Writes the census TSV.
      *
      * @param args
-     *            {@code [output path]} (default {@code target/per-domain-copy-census.tsv})
+     *            {@code [output path [module dir]]} (default
+     *            {@code target/per-domain-copy-census.tsv} of {@link CorpusPaths#moduleDir()})
      * @throws IOException
      *             when the corpus cannot be read or the file written
      */
     public static void main(String[] args) throws IOException
     {
-        Census c = corpus();
+        // A3-PREP: [output path [module dir]] — the applier's census of an edited overlay module
+        Census c = args.length > 1 ? census(readCorpus(Path.of(args[1]))) : corpus();
         Path out = args.length > 0 ? Path.of(args[0])
                 : CorpusPaths.moduleDir().resolve("target").resolve("per-domain-copy-census.tsv");
         Files.createDirectories(Objects.requireNonNull(out.toAbsolutePath().getParent()));

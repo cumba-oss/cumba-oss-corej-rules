@@ -91,7 +91,14 @@ class IndexGroupAnchorLintTest
      * (LND-B23i, round corpus {@code f54406e22}): the B3 rules landed since, COREJ-ADAM-2037 / 2038
      * / 2046 / 2062 / 2063, each anchored.
      */
-    private static final int EXPECTED_POPULATION = 174;
+    // 174 -> 171 (meta PLAN-bugfix-corej-rule-per-domain-copies A3, lane A3-FIN3, 2026-11-24):
+    // three members the per-domain copy merge removed (R-4.33, Q607) leave; their survivors stay
+    // in the population, each anchored; the pre-merge tree minus the removed ids measures the same
+    // 171.
+    // 171 -> 167 (rule round 2026-11-CG worklist 1.1, lane W1, 2026-11-26): COREJ-ADAM-0691, 0693,
+    // 0835 and 2046 merged into COREJ-ADAM-0688 (R-4.33, Q607), which stays in the population
+    // with 2046's anchored *GRyN / *GRy disjunct; re-derived from the run.
+    private static final int EXPECTED_POPULATION = 167;
 
     /**
      * Of {@link #EXPECTED_POPULATION}, the rules whose wildcard names carry DIFFERENT index-group

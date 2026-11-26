@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.Locale;
 import java.util.Map;
@@ -82,14 +83,16 @@ public final class RuleExprGenerator
 
 
     /**
-     * Writes the already-assembled packages as the shipped corpus. <b>Pure function of its
-     * inputs</b> — no source directory is read, which is what lets the assembly stage hand this
-     * writer its canonical nodes directly instead of routing them through a corpus on disk.
+     * Writes the already-assembled packages as the shipped corpus, with the module's rule-id map
+     * ({@link RuleIdMapPackaging#load()}: the register {@code merged-rule-ids.tsv}, its rows after
+     * the id-map baseline).
      *
      * <p>
      * The {@code exprDir} overload exists for {@code NativeCorpusRoundTripTest}, which regenerates
      * the whole native corpus into a {@code @TempDir} and compares it byte for byte with the one
-     * the build generated.
+     * the build generated. ⚑ The map is read HERE, not by each caller
+     * ({@code PLAN-bugfix-corej-rule-per-domain-copies} 3.9): every reproduction of the corpus then
+     * carries the same {@code ruleIdMap}, and a caller cannot forget it.
      * </p>
      *
      * @param packages
@@ -100,10 +103,37 @@ public final class RuleExprGenerator
      *            the output directory for the shipped packages
      * @return the carry-through tally accumulated over every package
      * @throws IOException
-     *             if a package cannot be processed or the output cannot be written
+     *             if a package cannot be processed, the register cannot be read or the output
+     *             cannot be written
      */
     public static ConversionReport generate(Map<String, String> packages,
             RulePackageManifest manifest, Path exprDir)
+        throws IOException
+    {
+        return generate(packages, manifest, exprDir, RuleIdMapPackaging.load());
+    }
+
+
+    /**
+     * Writes the already-assembled packages as the shipped corpus. <b>Pure function of its
+     * inputs</b> — no source directory is read, which is what lets the assembly stage hand this
+     * writer its canonical nodes directly instead of routing them through a corpus on disk.
+     *
+     * @param packages
+     *            file name &rarr; serialised package JSON, in emission order
+     * @param manifest
+     *            the authoritative manifest to write into {@code exprDir}
+     * @param exprDir
+     *            the output directory for the shipped packages
+     * @param idMap
+     *            the rule-id map: its shipped rows go into every package carrying their terminal
+     *            survivor, and into {@code packages.json}
+     * @return the carry-through tally accumulated over every package
+     * @throws IOException
+     *             if a package cannot be processed or the output cannot be written
+     */
+    public static ConversionReport generate(Map<String, String> packages,
+            RulePackageManifest manifest, Path exprDir, RuleIdMapPackaging idMap)
         throws IOException
     {
         // Completeness gate: every package the manifest declares must actually have been assembled
@@ -126,6 +156,7 @@ public final class RuleExprGenerator
         Files.createDirectories(exprDir);
 
         ConversionReport report = new ConversionReport();
+        Map<String, Set<String>> idsByFile = new LinkedHashMap<>();
         for (Map.Entry<String, String> pkg : packages.entrySet())
         {
             String name = pkg.getKey();
@@ -136,8 +167,10 @@ public final class RuleExprGenerator
             // those tests thinks it is asserting.
             JsonNode converted = RulePackageConverter
                     .convertPackageNode(RulePackageConverter.readPackage(pkg.getValue()), report);
+            idsByFile.put(name, RuleIdMapPackaging.ruleIdsOf(converted));
+            // 3.9: the shipped rows whose survivor this package carries, after its other keys
             String released = RulePackageConverter
-                    .writePackage(ReleaseShapeTrimmer.trim(converted));
+                    .writePackage(ReleaseShapeTrimmer.trim(idMap.addTo(converted)));
             Files.writeString(exprDir.resolve(name), released, StandardCharsets.UTF_8);
             System.out.printf(Locale.ROOT, "[gen] %-36s -> %s/%s%n", name, exprDir, name);
         }
@@ -149,6 +182,9 @@ public final class RuleExprGenerator
         // The licence section rides on the manifest only (CorpusLicense): injected into the
         // written file, never a component of the lenient manifest record, which would drop it.
         CorpusLicense.addTo(exprDir.resolve(RulePackageManifest.FILE_NAME));
+        // 3.9: the tree's shipped ruleIdMap rows, after the manifest's other keys (none before the
+        // id-map baseline: the manifest is then left as written)
+        idMap.addToManifest(exprDir.resolve(RulePackageManifest.FILE_NAME), idsByFile);
         // Retire the stale legacy text manifest (D7): the typed packages.json replaces it.
         Files.deleteIfExists(exprDir.resolve("packages.txt"));
         // Prune any package no longer in the corpus (e.g. the pre-split

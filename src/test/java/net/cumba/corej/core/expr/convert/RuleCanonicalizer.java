@@ -1087,10 +1087,13 @@ public final class RuleCanonicalizer
      * never moves it — and a leg carries its own {@code Scope} only where it differs from that
      * default, written right after the leg's {@code Version}. A leg without an effective
      * {@code Scope} (neither its own nor the rule's) keeps the default absent. A rule without any
-     * leg {@code Scope} is untouched, and so is a rule with a leg {@code Scope} that is no mapping
-     * (an empty {@code Scope:}, as the general template writes it): that is no per-version
-     * {@code Scope} — the engine refuses it ({@code STANDARDS_SHAPE}: omit it to use the rule's) —
-     * and normalising around it could move the reach the leg gets once it is omitted. Every package
+     * leg {@code Scope} is untouched, and so is a rule with a leg {@code Scope} that is no mapping:
+     * that is no per-version {@code Scope}. An empty one ({@code Scope:}, as the general template
+     * writes it) is absent to the engine (FX-TPL: the leg carries the rule's {@code Scope}); any
+     * other non-mapping is refused ({@code STANDARDS_SHAPE}: omit it to use the rule's). Either is
+     * left as written because this normaliser reads a leg's {@code Scope} raw ({@code has(SCOPE)},
+     * not the engine's absent-aware reading): it would take an empty one for a per-version value (a
+     * null scope that could become the rule's default, the defect a84b552b9 fixed). Every package
      * keeps its effective {@code Scope}; the caller proves it ({@link #packageViewsEqual}).
      *
      * @param rule

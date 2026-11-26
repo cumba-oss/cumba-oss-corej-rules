@@ -563,7 +563,11 @@ class GuardPositionLintTest
     // 401 -> 403 (meta PLAN-corej-cdisc-grounded-ports B3 release batch AR1, landing lane LND-B23h,
     // 2026-11-23): the domain= reads (ADSL) of COREJ-ADAM-2017 and 2018; bucket (c); re-derived
     // from the run.
-    private static final int DOMAIN_CALL_ONLY_RULES = 403; // + cat-c +3 // round merge: + cat-a
+    // 403 -> 387 (meta PLAN-bugfix-corej-rule-per-domain-copies A3, lane A3-FIN3, 2026-11-24):
+    // the per-domain copy merge (R-4.33, Q607) - the domain= reads of the removed members leave
+    // with them (generated/derivation/guard-position.tsv: only removed ids leave bucket (c)); the
+    // pre-merge tree minus the removed ids measures the same 387; re-derived from the run.
+    private static final int DOMAIN_CALL_ONLY_RULES = 387; // + cat-c +3 // round merge: + cat-a
                                                            // CG0407, send-obs
                                                            // SEND-0155, edits-sdtm FDA-SD1143
 
@@ -1338,7 +1342,10 @@ class GuardPositionLintTest
         // 125 -> 104 (meta PLAN-corej-coverage-four-families U8-FIX2, 2026-11-13): the 21
         // var_exists("AE.X") disjunct leaves of COREJ-ADAM-1059 left the Check (R-7.8 D2: one rule
         // per AE variable, AE.X gated in Requirements.Variables.All); measured from the run.
-        assertEquals(104, naive, "the naive reading's leaf count moved");
+        // 104 -> 98 (meta PLAN-bugfix-corej-rule-per-domain-copies A3, lane A3-FIN3, 2026-11-24):
+        // the naive-reading leaves of the members the per-domain copy merge removed (R-4.33); the
+        // pre-merge tree minus the removed ids measures the same 98; measured from the run.
+        assertEquals(98, naive, "the naive reading's leaf count moved");
 
         Set<String> spurious = new TreeSet<>(naiveDefects);
         spurious.removeAll(EXPECTED_DEFECTS.keySet());

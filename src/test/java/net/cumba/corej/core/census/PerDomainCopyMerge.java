@@ -77,6 +77,10 @@ public final class PerDomainCopyMerge
 
     private static final String EXCLUDE = "Exclude";
 
+    private static final String FINDINGS = "FINDINGS";
+
+    private static final String FINDINGS_ABOUT = "FINDINGS ABOUT";
+
     /** A transient field: a merged leg's package key until its union Scope is set. */
     private static final String PACKAGE_KEY = "_package";
 
@@ -90,8 +94,8 @@ public final class PerDomainCopyMerge
     /** The text fields taken from the {@code message_from} member (3.6). */
     private static final List<List<String>> TEXT_FIELDS = List.of(List.of("Description"),
             List.of("Outcome", "Message"), List.of("Outcome", "Message_Folded"),
-            List.of("Source", "Variable"), List.of("Source", "Plain_Text"),
-            List.of("Source", "Rationale"));
+            List.of("Source", "Variable"), List.of("Source", "Variable_or_Item"),
+            List.of("Source", "Plain_Text"), List.of("Source", "Rationale"));
 
     /**
      * The text fields a decision's text file may set (MED-1; {@code Source.Domain} / {@code Class}
@@ -100,6 +104,7 @@ public final class PerDomainCopyMerge
     private static final List<List<String>> DECIDED_TEXT_FIELDS = List.of(List.of("Description"),
             List.of("Outcome", "Message"), List.of("Outcome", "Message_Folded"),
             List.of("Source", "Class"), List.of("Source", "Domain"), List.of("Source", "Variable"),
+            List.of("Source", "Variable_or_Item"), List.of("Source", "Subclass"),
             List.of("Source", "Plain_Text"), List.of("Source", "Rationale"));
 
     /** The fields TEXT-REVIEW reads (the decided ones). */
@@ -146,13 +151,21 @@ public final class PerDomainCopyMerge
      *            domains whose cells ground it)
      */
     public record Request(String setKey, String survivor, List<String> members, String messageFrom,
-            @Nullable JsonNode texts)
+            @Nullable JsonNode texts, String mapClass)
     {
 
         /** A request without decided text. */
         public Request(String setKey, String survivor, List<String> members, String messageFrom)
         {
             this(setKey, survivor, members, messageFrom, null);
+        }
+
+
+        /** A pure union ({@code UNION} map rows). */
+        public Request(String setKey, String survivor, List<String> members, String messageFrom,
+                @Nullable JsonNode texts)
+        {
+            this(setKey, survivor, members, messageFrom, texts, "UNION");
         }
     }
 
@@ -291,27 +304,59 @@ public final class PerDomainCopyMerge
         {
             throw new Refusal("a member binds no Standards leg");
         }
+        // A3-FIN: a union the tool cannot form (a member domain outside the general member's class
+        // scope, several general scopes) is decided by hand per package — the texts file's
+        // Scope_Union, plan 3.3 "decided by hand (scope_form)"; its reach is the 7.2 arms' to prove
+        JsonNode decided = aRequest.texts() == null ? null : aRequest.texts().get("Scope_Union");
+        if (decided != null)
+        {
+            decided.fieldNames().forEachRemaining(p ->
+            {
+                if (!byPackage.containsKey(p))
+                {
+                    throw new Refusal("Scope_Union names " + p + ", which no member binds");
+                }
+            });
+        }
         SortedMap<String, JsonNode> union = new TreeMap<>();
-        byPackage.forEach((p, scopes) -> union.put(p, unionScope(p, scopes, aLibraries)));
+        byPackage.forEach((p, scopes) -> union.put(p,
+                decided != null && decided.has(p) ? decidedScope(p, scopes, decided.get(p))
+                        : unionScope(p, scopes, aLibraries)));
 
         // ---- the survivor tree
         String survivorDomain = PerDomainCopyCensus.singleDomain(survivor);
-        ObjectNode merged = (ObjectNode) PerDomainCopyCensus.neutralTree(survivor, survivorDomain)
-                .deepCopy();
+        // A3-FIN2: a set whose members all have the survivor's one domain keeps the survivor's own
+        // spelling — the neutral form turns a string at a non-name slot ("PRDECOD" compared with
+        // varname()) into "--DECOD", which no specialisation resolves (COREJ-SDTM-0998 / 0999)
+        boolean oneDomain = survivorDomain != null && trees.stream()
+                .allMatch(t -> survivorDomain.equals(PerDomainCopyCensus.singleDomain(t)));
+        ObjectNode merged = (ObjectNode) (oneDomain ? survivor
+                : PerDomainCopyCensus.neutralTree(survivor, survivorDomain)).deepCopy();
         String textDomain = PerDomainCopyCensus.singleDomain(textFrom);
         for (List<String> f : TEXT_FIELDS)
         {
             JsonNode v = path(textFrom, f);
             if (v != null && v.isTextual())
             {
-                set(merged, f, TextNode.valueOf(neutral(v.asText(), textDomain)));
+                // RV-A3b HIGH-1: a one-domain set keeps its text as written too - the report
+                // resolves a --X message token only where the specialised Check read that template
+                // (MessageTokens), and a Check in the survivor's own spelling reads none, so a
+                // neutral token would be printed verbatim (SDTM 0469 / 0470 / 0379 / 0998)
+                set(merged, f,
+                        TextNode.valueOf(oneDomain ? v.asText() : neutral(v.asText(), textDomain)));
             }
         }
         if (merged.get("Source") instanceof ObjectNode source)
         {
-            // RV-MRGb MED-1: one coherent list each, never the members' lists pasted together
-            source.put("Domain", unionDomains(trees));
-            source.put("Class", unionClasses(trees));
+            // RV-MRGb MED-1: one coherent list each, never the members' lists pasted together;
+            // A3-FIN4: a list no member carries stays absent (never an empty field none of them
+            // had)
+            putList(source, "Domain", unionDomains(trees));
+            putList(source, "Class",
+                    PerDomainCopyCensus.familyOf(aRequest.survivor()) != null
+                            && aRequest.survivor().startsWith("COREJ-ADAM-")
+                                    ? unionAdamClasses(trees)
+                                    : unionClasses(trees));
         }
         JsonNode texts = aRequest.texts();
         if (texts != null)
@@ -324,6 +369,10 @@ public final class PerDomainCopyMerge
                     set(merged, f, TextNode.valueOf(v.asText()));
                 }
             }
+        }
+        if (merged.get("Source") instanceof ObjectNode source)
+        {
+            canonicalSourceOrder(source);
         }
         merged.set(STANDARDS, mergedStandards(trees, union));
         merged.set(SCOPE, union.values().iterator().next().deepCopy());
@@ -391,10 +440,49 @@ public final class PerDomainCopyMerge
                             : PerDomainCopyCensus.familyOf(ids.get(i)),
                     own == null ? "{}" : LegScopes.sortedText(own),
                     String.join(",", LegScopes.packageScopes(t).keySet()), aRequest.setKey(),
-                    aRound, "UNION"));
+                    aRound, aRequest.mapClass()));
         }
         return new Merged(aRequest.setKey(), aRequest.survivor(), ids.subList(1, ids.size()), text,
                 views, review, accepted, rows);
+    }
+
+
+    /**
+     * A decided union (A3-FIN): the members' non-dataset {@code Scope} axes with the decided
+     * dataset axes. A decided scope that is no mapping, or that sets a non-dataset axis other than
+     * the members' one value, is refused.
+     */
+    static JsonNode decidedScope(String aPackage, List<JsonNode> aScopes, JsonNode aDecided)
+    {
+        if (!(aDecided instanceof ObjectNode d))
+        {
+            throw new Refusal(aPackage + ": the decided Scope_Union is no mapping: " + aDecided);
+        }
+        Set<String> rest = new LinkedHashSet<>();
+        for (JsonNode s : aScopes)
+        {
+            ObjectNode r = ((ObjectNode) s).deepCopy();
+            DATASET_AXES.forEach(r::remove);
+            rest.add(LegScopes.sortedText(r));
+        }
+        ObjectNode decidedRest = d.deepCopy();
+        DATASET_AXES.forEach(decidedRest::remove);
+        if (rest.size() != 1
+                || (!decidedRest.isEmpty() && !rest.contains(LegScopes.sortedText(decidedRest))))
+        {
+            throw new Refusal(aPackage + ": the decided Scope_Union sets other non-dataset axes"
+                    + " than the members' " + rest);
+        }
+        ObjectNode out = ((ObjectNode) aScopes.get(0)).deepCopy();
+        DATASET_AXES.forEach(out::remove);
+        d.properties().forEach(e ->
+        {
+            if (DATASET_AXES.contains(e.getKey()))
+            {
+                out.set(e.getKey(), e.getValue().deepCopy());
+            }
+        });
+        return out;
     }
 
 
@@ -424,9 +512,13 @@ public final class PerDomainCopyMerge
         {
             ObjectNode r = ((ObjectNode) s).deepCopy();
             ObjectNode a = JsonNodeFactory.instance.objectNode();
-            for (String axis : DATASET_AXES)
+            // A3-FIN5: the member's written axis order - DATASET_AXES is a Set.of, whose iteration
+            // order is drawn per JVM (5 survivors' Scope came back in either order between runs)
+            List<String> written = new ArrayList<>();
+            r.fieldNames().forEachRemaining(written::add);
+            for (String axis : written)
             {
-                if (r.has(axis))
+                if (DATASET_AXES.contains(axis))
                 {
                     a.set(axis, r.remove(axis));
                 }
@@ -440,6 +532,56 @@ public final class PerDomainCopyMerge
         }
         ObjectNode out = ((ObjectNode) aScopes.get(0)).deepCopy();
         DATASET_AXES.forEach(out::remove);
+        // A3-PREP: members of ONE dataset scope at this package (a version-only part of the set) —
+        // that scope; members scoped on ONE same axis by Include only (ADaM Data_Structures,
+        // Subclasses, Datasets — Domains below) — the union of those Includes
+        if (axes.stream().map(LegScopes::sortedText).distinct().count() == 1)
+        {
+            axes.get(0).properties().forEach(e -> out.set(e.getKey(), e.getValue().deepCopy()));
+            return out;
+        }
+        String axis = oneDifferingIncludeAxis(axes);
+        if (axis != null)
+        {
+            // the members agree on every other axis (a class / structure co-restriction they
+            // share) and differ on one Include list only: the union of that list
+            axes.get(0).properties().forEach(e -> out.set(e.getKey(), e.getValue().deepCopy()));
+            Set<String> union = new TreeSet<>();
+            axes.forEach(a -> a.path(axis).path(INCLUDE).forEach(v -> union.add(v.asText())));
+            ArrayNode include = out.putObject(axis).putArray(INCLUDE);
+            union.forEach(include::add);
+            return out;
+        }
+        if (axes.stream().allMatch(
+                a -> a.size() == 1 && a.path(DOMAINS).size() == 1 && a.path(DOMAINS).has(EXCLUDE)))
+        {
+            // several "every domain except …" members: the union excludes what EVERY one excludes
+            Set<String> common = null;
+            for (ObjectNode a : axes)
+            {
+                Set<String> ex = new TreeSet<>();
+                a.path(DOMAINS).path(EXCLUDE).forEach(v -> ex.add(v.asText()));
+                if (common == null)
+                {
+                    common = ex;
+                }
+                else
+                {
+                    common.retainAll(ex);
+                }
+            }
+            ObjectNode d = out.putObject(DOMAINS);
+            if (common == null || common.isEmpty())
+            {
+                d.putArray(INCLUDE).add("ALL");
+            }
+            else
+            {
+                ArrayNode ex = d.putArray(EXCLUDE);
+                common.forEach(ex::add);
+            }
+            return out;
+        }
 
         List<ObjectNode> general = axes.stream().filter(a -> !includeOnly(a)).toList();
         Set<String> included = new TreeSet<>();
@@ -481,7 +623,10 @@ public final class PerDomainCopyMerge
             {
                 Library lib = aLibraries.apply(aPackage);
                 String cls = lib.known() ? lib.classOf(d) : null;
-                if (cls == null || !classes.contains(classKey(cls)))
+                // A3-FIN2: the engine's membership — a FINDINGS class scope reaches a FINDINGS
+                // ABOUT dataset (ScopeMatcher.describeClassMismatch), never the reverse
+                if (cls == null || !(classes.contains(classKey(cls))
+                        || (FINDINGS_ABOUT.equals(classKey(cls)) && classes.contains(FINDINGS))))
                 {
                     throw new Refusal(aPackage + ": " + d + " (class " + cls
                             + " on our store) is outside the class scope " + classes
@@ -501,10 +646,52 @@ public final class PerDomainCopyMerge
         }
         else if (allBut)
         {
-            throw new Refusal(aPackage + ": the union is every domain (an empty Exclude) — no"
-                    + " Scope spells it; decided by hand");
+            // A3-PREP: the per-domain members bring back every domain the general member
+            // excluded — every dataset, spelled as the specification's sole scope marker
+            out.putObject(DOMAINS).putArray(INCLUDE).add("ALL");
         }
         return out;
+    }
+
+
+    /**
+     * The one dataset axis the members' scopes differ on, when every member uses the same axes, the
+     * others agree, and each member's differing axis is an {@code Include} only; else null.
+     */
+    private static @Nullable String oneDifferingIncludeAxis(List<ObjectNode> aAxes)
+    {
+        Set<String> names = new TreeSet<>();
+        aAxes.get(0).fieldNames().forEachRemaining(names::add);
+        String differing = null;
+        for (String n : names)
+        {
+            Set<String> values = new TreeSet<>();
+            for (ObjectNode a : aAxes)
+            {
+                Set<String> own = new TreeSet<>();
+                a.fieldNames().forEachRemaining(own::add);
+                if (!own.equals(names))
+                {
+                    return null;
+                }
+                values.add(LegScopes.sortedText(a.get(n)));
+            }
+            if (values.size() > 1)
+            {
+                if (differing != null)
+                {
+                    return null;
+                }
+                differing = n;
+            }
+        }
+        if (differing == null)
+        {
+            return null;
+        }
+        String d = differing;
+        return aAxes.stream().allMatch(a -> a.path(d).size() == 1 && a.path(d).has(INCLUDE)) ? d
+                : null;
     }
 
 
@@ -678,6 +865,52 @@ public final class PerDomainCopyMerge
         return except.isEmpty() ? "ALL" : "ALL except " + String.join(", ", except);
     }
 
+    /**
+     * The generator's {@code Source} key order (catalog {@code generate-corej-rules.py}, its
+     * {@code src_keys}: SDTM-like {@code Class, Domain, Variable, ...}, ADaM
+     * {@code Class, Subclass,
+     * Variable_or_Item, ...}); a key outside it keeps its place after them.
+     */
+    private static final List<String> SOURCE_ORDER = List.of("Class", "Subclass", "Domain",
+            "Variable", "Variable_or_Item", "Condition", "Rule", "Plain_Text", "Severity",
+            "Rationale");
+
+    /**
+     * A3-FIN4: a key the merge adds to {@code Source} (a decided {@code Variable}, a union list) is
+     * written in the generator's order, not appended - the catalog generator emits the merged rule
+     * in that order, and the canonicaliser keeps a {@code Source} as written (0033 and 0106 drifted
+     * by the position of their decided {@code Variable}).
+     */
+    static void canonicalSourceOrder(ObjectNode aSource)
+    {
+        Map<String, JsonNode> rest = new LinkedHashMap<>();
+        aSource.properties().forEach(e -> rest.put(e.getKey(), e.getValue()));
+        aSource.removeAll();
+        for (String k : SOURCE_ORDER)
+        {
+            JsonNode v = rest.remove(k);
+            if (v != null)
+            {
+                aSource.set(k, v);
+            }
+        }
+        rest.forEach(aSource::set);
+    }
+
+
+    /** A union list into {@code Source}, or the key removed when no member carried one. */
+    private static void putList(ObjectNode aSource, String aKey, String aList)
+    {
+        if (aList.isEmpty())
+        {
+            aSource.remove(aKey);
+        }
+        else
+        {
+            aSource.put(aKey, aList);
+        }
+    }
+
 
     /**
      * The members' {@code Source.Class} lists as ONE list, each class once in the engine's order
@@ -704,6 +937,28 @@ public final class PerDomainCopyMerge
     }
 
 
+    /**
+     * The members' ADaM {@code Source.Class} lists as ONE list (A3-ADAM F1): an ADaM class names a
+     * structure ({@code "BASIC DATA STRUCTURE"}), so the list is {@code "; "}-separated, each class
+     * once, in the members' order (by id) — never the SDTM class order, never comma-split.
+     */
+    static String unionAdamClasses(List<JsonNode> aTrees)
+    {
+        Set<String> seen = new LinkedHashSet<>();
+        for (JsonNode t : aTrees)
+        {
+            for (String c : t.path("Source").path("Class").asText("").split(";", -1))
+            {
+                if (!c.isBlank())
+                {
+                    seen.add(c.strip());
+                }
+            }
+        }
+        return String.join("; ", seen);
+    }
+
+
     private static List<String> split(String aList)
     {
         List<String> out = new ArrayList<>();
@@ -718,13 +973,48 @@ public final class PerDomainCopyMerge
     }
 
 
-    /** {@code <DOM>XXXX} at a name position → {@code --XXXX}. */
+    /**
+     * {@code <DOM>XXXX} at a name position → {@code --XXXX} — never the start of a rule id
+     * ({@code COREJ-SEND-0961}, {@code CORE-000123} for a {@code CO} member: the name is followed
+     * by a hyphen, an optional word and a hyphen, then a digit; A3-FIN2). Text only: the census key
+     * keeps {@link PerDomainCopyCensus#prefixPattern} unchanged (its compared fields carry no id).
+     */
     static String neutral(String aText, @Nullable String aDomain)
     {
-        return aDomain == null ? aText
-                : PerDomainCopyCensus.prefixPattern(aDomain).matcher(aText).replaceAll("--");
+        if (aDomain == null)
+        {
+            return aText;
+        }
+        Matcher m = Pattern
+                .compile("(?<![A-Za-z0-9_\\-])" + Pattern.quote(aDomain)
+                        + "(?=([A-Z][A-Z0-9]{1,6})(?![A-Za-z0-9_])(?!-(?:[A-Z]+-)?[0-9]))")
+                .matcher(aText);
+        StringBuilder out = new StringBuilder();
+        while (m.find())
+        {
+            // RV-A3b L2: a prose word that merely starts with the domain code is no variable name
+            // ("per SENDIG 3.1"@SE, "the COREJ rule"@CO, "SUPPQUAL"@SU); CL-A3 LOW-4: nor is the
+            // name of a dataset the SDTM Model names ("SUPPAE"@SU, "APRELSUB"@AP, "SQAPMH"@SQ)
+            String word = aDomain + m.group(1);
+            m.appendReplacement(out,
+                    PROSE_WORDS.contains(word)
+                            || net.cumba.datatable.study.DomainOfHead.namedByTheModel(word)
+                                    ? aDomain
+                                    : "--");
+        }
+        m.appendTail(out);
+        return out.toString();
     }
 
+    /**
+     * Upper-case words of rule prose that begin with a domain code and name no variable — the
+     * standards, the relationship and supplemental datasets, the products — never neutralised
+     * (RV-A3b L2).
+     */
+    static final Set<String> PROSE_WORDS = Set.of("SENDIG", "SDTMIG", "CDASHIG", "ADAMIG", "SDTM",
+            "SEND", "CDASH", "ADAM", "CDISC", "COREJ", "CORE", "SUPPQUAL", "SUPP", "RELREC",
+            "RELSUB", "RELSPEC", "RELREF", "POOLDEF", "MEDDRA", "TRUE", "FALSE", "NULL", "TEXT",
+            "DEFINE");
 
     /**
      * TEXT-REVIEW (3.6; RV-MRGb MED-1): text of the survivor that speaks for one member — in each
@@ -753,6 +1043,24 @@ public final class PerDomainCopyMerge
                 domains.add(d);
             }
         });
+        // A3-ADAM F1: an ADaM member scoped to ONE structure or subclass speaks for it when the
+        // survivor's text names that structure ("BDS", "TTE") outside the Source lists
+        Set<String> structures = new TreeSet<>();
+        aTrees.forEach(t ->
+        {
+            for (String axis : List.of("Data_Structures", "Subclasses"))
+            {
+                JsonNode inc = t.path("Scope").path(axis).path(INCLUDE);
+                if (inc.size() == 1)
+                {
+                    structures.add(inc.get(0).asText());
+                }
+            }
+        });
+        if (structures.size() < 2)
+        {
+            structures.clear(); // one structure for every member: naming it speaks for all
+        }
         Set<String> suffixes = new TreeSet<>();
         Matcher names = NEUTRAL_NAME.matcher(
                 aSurvivor.path("Check").toString() + aSurvivor.path("Requirements").toString());
@@ -783,6 +1091,16 @@ public final class PerDomainCopyMerge
             }
             String text = v.asText();
             Set<String> hits = new TreeSet<>();
+            if (!f.equals(List.of("Source", "Class")) && !f.equals(List.of("Source", "Subclass")))
+            {
+                for (String st : structures)
+                {
+                    if (word(st).matcher(text).find())
+                    {
+                        hits.add(st);
+                    }
+                }
+            }
             if (!f.equals(List.of("Source", "Domain")))
             {
                 for (String d : domains)
@@ -893,6 +1211,200 @@ public final class PerDomainCopyMerge
         return out;
     }
 
+    /** A neutral prefix {@code --X} at a name position (re-prefixed to a member's own domain). */
+    private static final Pattern NEUTRAL_AT_NAME = Pattern
+            .compile("(?<![A-Za-z0-9_\\-])--(?=[A-Z][A-Z0-9]{1,6}(?![A-Za-z0-9_]))");
+
+    /**
+     * One field edit of a member BEFORE the merge (A3; plan 3.5 severity ALIGN, 3.7 REWRITE, 3.10
+     * near-copy ALIGN — the order is edit → census → merge, so the census, not the decision, says
+     * the edited members are one check).
+     *
+     * @param id
+     *            the member edited
+     * @param path
+     *            the field ({@code Executability}, {@code Requirements}, {@code Severity},
+     *            {@code Check}, …)
+     * @param value
+     *            the new value (texts in the neutral {@code --} form), or {@code null} with
+     *            {@code from}; a JSON {@code null} removes the field
+     * @param from
+     *            the member whose value (neutralised at its own domain) is taken, or {@code null}
+     */
+    public record Edit(String id, List<String> path, @Nullable JsonNode value,
+            @Nullable String from)
+    {
+    }
+
+    /**
+     * A member with its decided field edits, through the canonicaliser: each value in the neutral
+     * form ({@code from}: the source member's value neutralised at its own domain), re-prefixed to
+     * the member's own domain at name positions (a member of no single domain keeps {@code --});
+     * the edited member must still load at every version it binds.
+     *
+     * @param aId
+     *            the member
+     * @param aEdits
+     *            its edits, applied in order
+     * @param aCorpus
+     *            id → authored tree
+     * @return the edited member's canonical check file
+     * @throws Refusal
+     *             when an edit names no member or field, or the edited member does not load
+     */
+    public static String edit(String aId, List<Edit> aEdits, Map<String, JsonNode> aCorpus)
+    {
+        JsonNode own = aCorpus.get(aId);
+        if (own == null)
+        {
+            throw new Refusal(aId + " is not authored (changed since the decision)");
+        }
+        ObjectNode tree = ((ObjectNode) own).deepCopy();
+        for (Edit e : aEdits)
+        {
+            // the domain of the tree AS EDITED so far (a Scope edit that adds a domain leaves the
+            // later texts neutral — the LEG-MOVE arm)
+            String domain = PerDomainCopyCensus.singleDomain(tree);
+            JsonNode v = e.value();
+            if (e.from() != null)
+            {
+                JsonNode src = aCorpus.get(e.from());
+                JsonNode sv = src == null ? null : path(src, e.path());
+                if (sv == null)
+                {
+                    throw new Refusal(aId + ": " + String.join(".", e.path()) + " from " + e.from()
+                            + ": the source member has no such field");
+                }
+                v = PerDomainCopyCensus.neutralCheck(sv, PerDomainCopyCensus.singleDomain(src));
+            }
+            if (v == null || v.isNull())
+            {
+                remove(tree, e.path());
+            }
+            else
+            {
+                set(tree, e.path(), prefixed(v, domain));
+            }
+        }
+        String text;
+        try
+        {
+            text = RuleCanonicalizer.canonicalFile(YAML.writeValueAsString(tree));
+            JsonNode back = AuthoredRuleAssembler.readYamlTree(text);
+            for (StandardVersion sv : AuthoredRuleAssembler.standardsOf(back))
+            {
+                AssembledRule a = AuthoredRuleAssembler.assemble(text, null, List.of(), sv);
+                if (a.hasErrors())
+                {
+                    throw new Refusal(
+                            aId + ": the edited member does not load at " + sv + ": " + a);
+                }
+            }
+        }
+        catch (IOException | IllegalStateException x)
+        {
+            throw new Refusal(
+                    aId + ": the canonicaliser refused the edited member: " + x.getMessage(), x);
+        }
+        return text;
+    }
+
+
+    /** Every text of a node with {@code --X} at a name position re-prefixed to a domain. */
+    static JsonNode prefixed(JsonNode aNode, @Nullable String aDomain)
+    {
+        if (aDomain == null)
+        {
+            return aNode.deepCopy();
+        }
+        if (aNode.isTextual())
+        {
+            return TextNode.valueOf(NEUTRAL_AT_NAME.matcher(aNode.asText())
+                    .replaceAll(Matcher.quoteReplacement(aDomain)));
+        }
+        if (aNode instanceof ObjectNode o)
+        {
+            ObjectNode out = JsonNodeFactory.instance.objectNode();
+            o.properties().forEach(e -> out.set(e.getKey(), prefixed(e.getValue(), aDomain)));
+            return out;
+        }
+        if (aNode instanceof ArrayNode a)
+        {
+            ArrayNode out = JsonNodeFactory.instance.arrayNode();
+            a.forEach(e -> out.add(prefixed(e, aDomain)));
+            return out;
+        }
+        return aNode.deepCopy();
+    }
+
+
+    private static void remove(ObjectNode aTree, List<String> aPath)
+    {
+        JsonNode n = aTree;
+        for (int i = 0; i < aPath.size() - 1; i++)
+        {
+            n = n.get(aPath.get(i));
+            if (n == null)
+            {
+                return;
+            }
+        }
+        if (n instanceof ObjectNode o)
+        {
+            o.remove(aPath.get(aPath.size() - 1));
+        }
+    }
+
+
+    /**
+     * The edit mode of {@link #main}: {@code --edit <module dir> <edits.tsv> <out dir>}; the edits
+     * file's columns are {@code id, path (dotted), from (id or -), value (JSON or -)}; writes
+     * {@code checks/<id>.yaml} per edited member and {@code edit-plan.json} (edited ids, refusals).
+     */
+    static void editMain(String[] args) throws IOException
+    {
+        Path module = Path.of(args[1]);
+        Path out = Path.of(args[3]);
+        SortedMap<String, JsonNode> corpus = PerDomainCopyCensus.readCorpus(module);
+        Map<String, List<Edit>> byId = new LinkedHashMap<>();
+        boolean header = true;
+        for (String line : Files.readAllLines(Path.of(args[2]), StandardCharsets.UTF_8))
+        {
+            if (line.isBlank() || line.startsWith("#") || header)
+            {
+                header = header && (line.isBlank() || line.startsWith("#"));
+                continue;
+            }
+            String[] c = line.split("\t", -1);
+            JsonNode value = "-".equals(c[3]) ? null : JSON.readTree(c[3]);
+            byId.computeIfAbsent(c[0], _ -> new ArrayList<>()).add(new Edit(c[0],
+                    List.of(c[1].split("\\.", -1)), value, "-".equals(c[2]) ? null : c[2]));
+        }
+        Files.createDirectories(out.resolve("checks"));
+        ObjectNode plan = JsonNodeFactory.instance.objectNode();
+        ArrayNode edited = plan.putArray("edited");
+        ArrayNode refused = plan.putArray("refused");
+        for (Map.Entry<String, List<Edit>> e : byId.entrySet())
+        {
+            try
+            {
+                Files.writeString(out.resolve("checks").resolve(e.getKey() + ".yaml"),
+                        edit(e.getKey(), e.getValue(), corpus), StandardCharsets.UTF_8);
+                edited.add(e.getKey());
+            }
+            catch (Refusal x)
+            {
+                ObjectNode r = refused.addObject();
+                r.put("id", e.getKey());
+                r.put("reason", x.getMessage());
+            }
+        }
+        Files.writeString(out.resolve("edit-plan.json"), JSON.writeValueAsString(plan) + "\n",
+                StandardCharsets.UTF_8);
+        System.out.println("[per-domain-copy-merge] edit: " + edited.size() + " edited, "
+                + refused.size() + " refused -> " + out);
+    }
+
 
     /** Lazily opened store libraries (only a class-scope union reads them). */
     static Function<String, Library> lazyLibraries()
@@ -929,6 +1441,11 @@ public final class PerDomainCopyMerge
      */
     public static void main(String[] args) throws IOException
     {
+        if (args.length > 0 && "--edit".equals(args[0]))
+        {
+            editMain(args);
+            return;
+        }
         Path module = Path.of(args[0]);
         Path out = Path.of(args[2]);
         String round = args.length > 3 ? args[3] : "-";
@@ -952,7 +1469,8 @@ public final class PerDomainCopyMerge
             JsonNode texts = c.length > 4 && !c[4].isBlank() && !"-".equals(c[4])
                     ? YAML.readTree(Files.readString(Path.of(c[4]), StandardCharsets.UTF_8))
                     : null;
-            Request r = new Request(c[0], c[1], List.of(c[2].split(",", -1)), c[3], texts);
+            Request r = new Request(c[0], c[1], List.of(c[2].split(",", -1)), c[3], texts,
+                    c.length > 5 && !c[5].isBlank() ? c[5] : "UNION");
             for (String id : r.members())
             {
                 Path d = docsDir.resolve(id + ".yaml");

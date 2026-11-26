@@ -68,7 +68,10 @@ import org.junit.jupiter.api.Test;
  * Every Published COREJ rule outside arm A whose Check a taken negation rewrite changes (the
  * anchors {@code COREJ-SDTM-0068} and {@code COREJ-SDTM-0312}), and a stable sample of
  * {@value #ORDER_SAMPLE} whose NEUTRAL Check the taken order rewrite reorders (so the guard stays
- * armed once the merge has removed the sets): as written against its own neutral normal form.
+ * armed once the merge has removed the sets): as written against its own neutral normal form. The
+ * order claim is armed by both arms together: arm A's order pairs (none once the merge, R-4.33, has
+ * folded every set whose members differ in operand order) and the sample, which must be full and
+ * must have run, rule by rule (A3, lane A3-FIN3).
  * </p>
  *
  * <h2>Plants — ERROR, absent and missing included</h2>
@@ -198,10 +201,16 @@ class CheckSpellingEquivalenceGuardTest
                           // claim
             }
             String survivor = set.ids().get(0);
-            JsonNode ns = neutral(corpus, checks, survivor);
+            JsonNode ns0 = neutral(corpus, checks, survivor);
             for (String id : set.ids().subList(1, set.ids().size()))
             {
                 JsonNode nm = neutral(corpus, checks, id);
+                // A3-PREP: the census keys binding locals by position (alpha-equivalence) — the
+                // survivor's Check is read with the member's own local names, which the member's
+                // Bindings define
+                JsonNode ns = ns0 == null || corpus.get(survivor) == null || corpus.get(id) == null
+                        ? ns0
+                        : PerDomainCopyCensus.localsAs(ns0, corpus.get(survivor), corpus.get(id));
                 if (ns == null || nm == null)
                 {
                     differences.add(id + ">" + survivor + ": no packaged Check");
@@ -237,6 +246,7 @@ class CheckSpellingEquivalenceGuardTest
         // ---- arm B: a taken rewrite on a rule no set folds (negations + an order sample)
         int sampled = 0;
         Set<String> armB = new TreeSet<>();
+        Set<String> orderSample = new TreeSet<>();
         for (Map.Entry<String, JsonNode> e : checks.entrySet())
         {
             String id = e.getKey();
@@ -254,6 +264,10 @@ class CheckSpellingEquivalenceGuardTest
             if (negated || sample)
             {
                 sampled += sample ? 1 : 0;
+                if (sample)
+                {
+                    orderSample.add(id);
+                }
                 armB.add(id);
                 pairs.put(id, List.of(new Pair(id, null, spell(nm, probed), reordered)));
             }
@@ -264,11 +278,17 @@ class CheckSpellingEquivalenceGuardTest
                 "the measured arm-B anchors left the population — the rewrite or the read went"
                         + " blind: " + armB);
         assertTrue(!pairs.isEmpty(), "no rule carries a probed rewrite: the probe is blind");
+        // ⚑ A3 (meta PLAN-bugfix-corej-rule-per-domain-copies, lane A3-FIN3, 2026-11-24): the
+        // order claim's population is arm A's order pairs AND arm B's order sample. The merge
+        // (R-4.33) leaves no census set whose members differ in operand order, so arm A's pairs
+        // may be none; the sample is what keeps the claim armed, so it must be full and every
+        // sampled rule must have RUN with its order differing (below) - before, a sampled rule was
+        // never checked to have run, and the arming demanded arm-A pairs the merge removes.
         assertTrue(
                 orders.isEmpty() || !only.isBlank()
-                        || (!orderPairs.isEmpty() && sampled == ORDER_SAMPLE),
+                        || (sampled == ORDER_SAMPLE && orderSample.size() == ORDER_SAMPLE),
                 "the order rewrite's population went blind: pairs " + orderPairs + ", sample "
-                        + sampled);
+                        + orderSample);
 
         // ---- packages: layer k holds each rule's k-th pair (a member of two sets runs twice)
         Path work = CorpusPaths.moduleDir().resolve("target").resolve("check-spelling");
@@ -351,9 +371,9 @@ class CheckSpellingEquivalenceGuardTest
                     {
                         identities.add(rel);
                     }
-                    if (pair.order() && pair.survivor() != null)
+                    if (pair.order())
                     {
-                        ranOrderPairs.add(pair.label());
+                        ranOrderPairs.add(pair.label()); // arm A's pair or arm B's sampled rule
                     }
                     Run run = new Run(file, s, a, b, pair, tally);
                     run.compare(rel, primary);
@@ -363,18 +383,21 @@ class CheckSpellingEquivalenceGuardTest
         }
         String summary = "[check-spelling-equivalence] rewrites " + new TreeSet<>(probed)
                 + "; arm A: " + armA + " member(s) under their survivor, order pairs " + orderPairs
-                + "; arm B: " + armB + "; scenarios " + tally.scenarios + ", compared outcomes "
-                + tally.compared + ", ERROR outcomes " + tally.errors + ", refused plants "
-                + tally.refused + "; report-order-only outcomes " + tally.orderOnlyCount
+                + "; arm B: " + armB + ", order sample " + orderSample + "; scenarios "
+                + tally.scenarios + ", compared outcomes " + tally.compared + ", ERROR outcomes "
+                + tally.errors + ", refused plants " + tally.refused
+                + "; report-order-only outcomes " + tally.orderOnlyCount
                 + " (the reported values' emission order follows the" + " Check) in arm A "
                 + tally.orderOnlyA + ", arm B " + tally.orderOnlyB;
         System.out.println(summary);
         assertEquals(List.of(), identities,
                 "a compared pair runs one Check twice — an identity proves nothing: " + summary);
         Set<String> missing = new TreeSet<>(orderPairs);
+        missing.addAll(orderSample);
         missing.removeAll(ranOrderPairs);
         assertTrue(!only.isBlank() || missing.isEmpty(),
-                "order pairs that never ran on a scenario of their member: " + missing);
+                "order pairs (arm A) or order-sample rules (arm B) that never ran on a scenario of"
+                        + " their own: " + missing);
         assertEquals(List.of(), withoutScenarios,
                 "population rules no scenario exercises, so nothing proves them: " + summary);
         assertTrue(tally.compared > 10 * tally.scenarios, "the plants ran: " + summary);

@@ -94,7 +94,11 @@ class CodelistTermListOutputExclusionLintTest
      * Round R (lane Q, 2026-11-06): the 171 gated CDASH per-field CT entries and their 171 INFO
      * twins.
      */
-    private static final int NAMED_FLOOR = 342;
+    // 342 -> 99 (meta PLAN-bugfix-corej-rule-per-domain-copies A3, lane A3-FIN3, 2026-11-24): the
+    // per-domain copy merge (R-4.33, Q607) folded the per-field readers into their survivors - the
+    // 243 named-field readers that leave are all removed ids, every survivor still reads its
+    // field by name (measured on the applied tree, the floor's policy).
+    private static final int NAMED_FLOOR = 99;
 
     /**
      * How a rule reads the term lists: not at all, per variable (cursor), per named field, or both.

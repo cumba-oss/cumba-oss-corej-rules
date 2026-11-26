@@ -3,6 +3,7 @@ package net.cumba.corej.core.exec;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -13,13 +14,20 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.stream.Stream;
+import net.cumba.cdisc.metadata.store.MetadataStore;
+import net.cumba.cdisc.metadata.store.StoredClass;
+import net.cumba.cdisc.metadata.store.StoredDataset;
+import net.cumba.cdisc.metadata.store.StoredProduct;
 import net.cumba.corej.core.CorpusPaths;
 import net.cumba.corej.core.RulePackageLoader;
 import net.cumba.corej.core.expr.OperandKind;
 import net.cumba.corej.core.expr.ast.Expr;
 import net.cumba.corej.core.model.Rule;
 import net.cumba.corej.core.model.RulePackage;
+import net.cumba.corej.core.model.StandardRef;
+import net.cumba.corej.core.rulespec.MetadataStoreFixture;
 import net.cumba.datatable.IDataTable;
 import net.cumba.datatable.testkit.MockTable;
 import org.jspecify.annotations.Nullable;
@@ -57,16 +65,10 @@ class CrossStandardCollapseCorpusTest
 {
 
     /**
-     * The companion SDTM domain catalogues, union of sdtmig 3-1-2 / 3-2 / 3-3 / 3-4 as read from
-     * {@code /data/cdisc.metadata.library-cache/api_mdr_sdtmig_<v>_datasets.json.gz} on 2026-08-11.
-     * {@code CompanionSdtmDefaults} maps adamig 1-0/1-1/1-2/1-3 onto exactly those four.
+     * Fewer companion SDTM datasets than this means the store roster was not read: the four
+     * companion SDTMIGs print 32 to 63 datasets each.
      */
-    private static final Set<String> SDTM = Set.of("AE", "AG", "BE", "BS", "CE", "CM", "CO", "CP",
-            "CV", "DA", "DD", "DM", "DS", "DV", "EC", "EG", "EX", "FA", "FT", "GF", "HO", "IE",
-            "IS", "LB", "MB", "MH", "MI", "MK", "ML", "MO", "MS", "NV", "OE", "OI", "PC", "PE",
-            "PP", "PR", "QS", "RE", "RELREC", "RELSPEC", "RELSUB", "RP", "RS", "SC", "SE", "SM",
-            "SR", "SS", "SU", "SUPPQUAL", "SV", "TA", "TD", "TE", "TI", "TM", "TR", "TS", "TU",
-            "TV", "UR", "VS");
+    private static final int MIN_COMPANION_DATASETS = 30;
 
     /** Value cycles probed per rule; the first that makes the CONTROL run fire is the witness. */
     private static final String[][] CYCLES =
@@ -133,10 +135,15 @@ class CrossStandardCollapseCorpusTest
         Map<String, Rule> byId = new TreeMap<>();
         Map<String, String> pkgOf = new LinkedHashMap<>();
         Map<String, Set<String>> reportedOfPkg = new LinkedHashMap<>();
+        Set<String> companions = new TreeSet<>();
         for (Path p : pkgs)
         {
             RulePackage pkg = RulePackageLoader.load(p);
             String file = p.getFileName().toString();
+            if (file.contains("adamig"))
+            {
+                companions.addAll(companionProducts(pkg));
+            }
             reportedOfPkg.put(file, AbsentDatasetSkip.reportedDatasets(pkg.getRules().values()));
             for (Map.Entry<String, Rule> e : pkg.getRules().entrySet())
             {
@@ -148,7 +155,13 @@ class CrossStandardCollapseCorpusTest
                 }
             }
         }
+        Set<String> sdtm = storeDatasets(companions);
         System.out.println("### packages: " + pkgs.size() + ", distinct rule ids: " + byId.size());
+        System.out.println("### companion SDTM products " + companions + ": " + sdtm.size()
+                + " datasets " + sdtm);
+        assertFalse(sdtm.size() < MIN_COMPANION_DATASETS, "the companion SDTM roster of "
+                + companions + " holds " + sdtm.size() + " datasets — the store was not read, so"
+                + " the cross-standard population below would be empty for the wrong reason");
         reportedOfPkg
                 .forEach((f, r) -> System.out.println("### reportedDatasets[" + f + "] = " + r));
 
@@ -170,7 +183,7 @@ class CrossStandardCollapseCorpusTest
             Set<String> read = new LinkedHashSet<>();
             for (String d : AbsentDatasetSkip.referencedDatasets(rule, check))
             {
-                if (SDTM.contains(d) && AbsentDatasetSkip.readsAny(check, rule, Set.of(d)))
+                if (sdtm.contains(d) && AbsentDatasetSkip.readsAny(check, rule, Set.of(d)))
                 {
                     read.add(d);
                 }
@@ -213,6 +226,63 @@ class CrossStandardCollapseCorpusTest
         assertEquals(List.of(), adamLosses,
                 "no ADaM-package rule may lose a finding to the cross-standard arm — that is the "
                         + "half of Fix #218's guarantee that holds, verified by run");
+    }
+
+
+    /**
+     * The companion SDTM products an ADaM package declares — its {@code standards[]} entries of
+     * role {@code companion} ({@code sdtmig/3-4}), which {@code RuleCorpusGenerator} writes from
+     * {@code rules-src/package-standards.json} {@code ADaMIG.companionByVersion} (adamig
+     * 1-0/1-1/1-2/1-3 onto sdtmig 3-1-2/3-2/3-3/3-4). The engine pairs the package with exactly
+     * these, so the population follows the pairing instead of a copy of it.
+     */
+    private static List<String> companionProducts(RulePackage aPackage)
+    {
+        List<String> out = new ArrayList<>();
+        if (aPackage.getStandards() != null)
+        {
+            for (StandardRef ref : aPackage.getStandards())
+            {
+                if (ref.role() == StandardRef.Role.COMPANION)
+                {
+                    out.add(ref.id());
+                }
+            }
+        }
+        return out;
+    }
+
+
+    /**
+     * The union of the datasets the metadata store prints for {@code aProducts} ({@code sdtmig/3-4}
+     * is the store product {@code standards/sdtmig/3-4}), class by class as
+     * {@code StoredSendRosters} reads them. CDISC Library content comes from our store only
+     * ({@code MetadataStoreFixture}); until 2026-11-26 this was a set hand-copied from the API
+     * response cache (rule round 2026-11-CG, lane L2's finding).
+     */
+    private static Set<String> storeDatasets(Set<String> aProducts) throws IOException
+    {
+        Path file = MetadataStoreFixture.storeFile().orElseThrow(() -> new IllegalStateException(
+                "No metadata store: set CDISC_PICKLE_CACHE_DIR (or -Dcdisc.pickle.cache.dir) to a"
+                        + " pickle cache directory — MetadataStoreFixture seeds the store from it."));
+        Set<String> out = new TreeSet<>();
+        try (MetadataStore store = MetadataStore.open(file))
+        {
+            for (String product : aProducts)
+            {
+                StoredProduct stored = store.product("standards/" + product)
+                        .orElseThrow(() -> new AssertionError(
+                                "the metadata store lacks the companion product " + product));
+                for (StoredClass klass : stored.classes())
+                {
+                    for (StoredDataset ds : klass.datasets())
+                    {
+                        out.add(ds.name());
+                    }
+                }
+            }
+        }
+        return out;
     }
 
     // ------------------------------------------------------------------------------- V1 classify

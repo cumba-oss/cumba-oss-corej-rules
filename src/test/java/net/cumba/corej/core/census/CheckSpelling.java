@@ -28,9 +28,10 @@ import net.cumba.corej.core.expr.ast.Expr.BinOp;
 /**
  * The census's spelling normal form of a {@code Check} expression (meta
  * {@code PLAN-bugfix-corej-rule-per-domain-copies} 3.2; RV-MRGb HIGH-1): two copies of one check
- * may be <em>spelled</em> differently — {@code COREJ-SDTM-0621} writes
- * {@code not VSSTAT == "NOT DONE"} where its 40 siblings write {@code --STAT != "NOT DONE"} — and a
- * textual key would leave such a copy out of its set (and its domain firing after the merge).
+ * may be <em>spelled</em> differently — {@code COREJ-SDTM-0621} wrote
+ * {@code not VSSTAT == "NOT DONE"} where its 40 siblings write {@code --STAT != "NOT DONE"} (A2
+ * merged the 41 into {@code COREJ-SDTM-0153}) — and a textual key would leave such a copy out of
+ * its set (and its domain firing after the merge).
  *
  * <p>
  * The expression is parsed and printed back ({@link ExpressionPrinter}, the inverse of the parser:

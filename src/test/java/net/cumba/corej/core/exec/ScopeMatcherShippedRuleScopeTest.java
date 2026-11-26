@@ -100,8 +100,11 @@ class ScopeMatcherShippedRuleScopeTest
             // phase-4 mint this row named since 2026-09-19, left the FDA family (no sheet row);
             // its check lives on in COREJ-SDTM-0386 / 0911 / 1084, and COREJ-SDTM-0911 is the SU
             // arm (Domains.Include ["SU"], sdtmig 3.2/3.3/3.4). The SU case this row exists for is
-            // preserved, not dropped.
-            "rules-corej-sdtmig-3-4.json,   COREJ-SDTM-0911,   SU"
+            // preserved, not dropped. ⚑ Re-pointed 2026-11-24 (meta
+            // PLAN-bugfix-corej-rule-per-domain-copies A3, lane A3-FIN3): 0911 merged into
+            // COREJ-SDTM-0386 (R-4.33), whose SDTMIG 3.4 leg Scope is Domains.Include [AG, CM,
+            // SU] - the SU case is the survivor's, preserved.
+            "rules-corej-sdtmig-3-4.json,   COREJ-SDTM-0386,   SU"
     })
     void shippedRule_selectsOnlyItsOwnDomain(String pkgFile, String coreId, String domain)
         throws IOException

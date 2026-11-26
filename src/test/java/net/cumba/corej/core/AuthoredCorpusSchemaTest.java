@@ -1,5 +1,6 @@
 package net.cumba.corej.core;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -17,6 +18,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Stream;
+import net.cumba.corej.authoring.AuthoredRuleAssembler;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -173,6 +175,23 @@ class AuthoredCorpusSchemaTest
                 "a doc sidecar with no Citations is not a doc sidecar");
     }
 
+    /**
+     * A rule whose SDTMIG 3.2 leg carries the {@code Scope} {@code %s} (the text after
+     * {@code Scope:}) and whose SDTMIG 3.3 leg carries none.
+     */
+    private static final String LEG_SCOPE_FILE = """
+            Core: {Id: "T-0001", Status: "Published", Version: "1"}
+            Standards:
+              - Organization: CDISC
+                Standards:
+                  - Name: SDTMIG
+                    Version: "3.2"
+                    Scope:%s
+                  - Name: SDTMIG
+                    Version: "3.3"
+            Scope: {Domains: {Include: [AE, MH]}}
+            Check: {expression: "a > b"}
+            """;
 
     /**
      * Meta {@code PLAN-bugfix-corej-rule-per-domain-copies} 3.11 (phase A1): a {@code Standards}
@@ -184,23 +203,39 @@ class AuthoredCorpusSchemaTest
     void aStandardsEntryMayCarryItsOwnScopeAndOnlyAMapping() throws Exception
     {
         Schema check = schema("rule-check.schema.json");
-        String file = """
-                Core: {Id: "T-0001", Status: "Published", Version: "1"}
-                Standards:
-                  - Organization: CDISC
-                    Standards:
-                      - Name: SDTMIG
-                        Version: "3.2"
-                        Scope: %s
-                      - Name: SDTMIG
-                        Version: "3.3"
-                Scope: {Domains: {Include: [AE, MH]}}
-                Check: {expression: "a > b"}
-                """;
-        assertTrue(check.validate(YAML.readTree(file.formatted("{Domains: {Include: [AE]}}")))
+        assertTrue(check
+                .validate(YAML.readTree(LEG_SCOPE_FILE.formatted(" {Domains: {Include: [AE]}}")))
                 .isEmpty(), "a leg Scope mapping validates");
-        assertFalse(check.validate(YAML.readTree(file.formatted("AE"))).isEmpty(),
+        assertFalse(check.validate(YAML.readTree(LEG_SCOPE_FILE.formatted(" AE"))).isEmpty(),
                 "a leg Scope that is not a mapping is refused");
+    }
+
+
+    /**
+     * An EMPTY leg {@code Scope} ({@code Scope:} with no value, the leaf the general template
+     * writes) validates, and the engine reads it as ABSENT, as every other empty template field
+     * (meta {@code PLAN-bugfix-corej-rule-per-domain-copies}, FX-TPL / RV-SYNC3 item 5): no leg
+     * {@code Scope}, and the leg's package carries the rule's {@code Scope}. That is what the
+     * schema's {@code object|null} for the leg {@code Scope} means; a scalar stays refused by both
+     * ({@link #aStandardsEntryMayCarryItsOwnScopeAndOnlyAMapping}).
+     */
+    @Test
+    void anEmptyLegScopeValidatesAndIsAbsent() throws Exception
+    {
+        Schema check = schema("rule-check.schema.json");
+        for (String empty : List.of("", " ~", " null"))
+        {
+            JsonNode rule = YAML.readTree(LEG_SCOPE_FILE.formatted(empty));
+            assertTrue(
+                    rule.at("/Standards/0/Standards/0").has("Scope")
+                            && rule.at("/Standards/0/Standards/0/Scope").isNull(),
+                    "'" + empty + "'");
+            assertTrue(check.validate(rule).isEmpty(),
+                    "an empty leg Scope validates: '" + empty + "'");
+            assertFalse(AuthoredRuleAssembler.hasLegScope(rule), "no leg Scope: '" + empty + "'");
+            assertEquals(rule.get("Scope"), AuthoredRuleAssembler.scopeOf(rule, "SDTMIG", "3.2"),
+                    "the 3.2 package carries the rule's Scope: '" + empty + "'");
+        }
     }
 
 

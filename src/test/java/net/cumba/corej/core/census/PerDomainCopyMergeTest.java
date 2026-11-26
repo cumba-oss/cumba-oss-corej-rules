@@ -43,13 +43,13 @@ class PerDomainCopyMergeTest
 
     private static final ObjectMapper YAML = new ObjectMapper(new YAMLFactory());
 
-    /** A store stand-in: every package defines seven domains with their classes. */
+    /** A store stand-in: every package defines eight domains with their classes. */
     private static final Library LIB = new Library()
     {
 
         private final Map<String, String> classes = Map.of("AE", "EVENTS", "CE", "EVENTS", "MH",
-                "EVENTS", "CM", "INTERVENTIONS", "DM", "SPECIAL PURPOSE", "BW", "FINDINGS", "TF",
-                "FINDINGS");
+                "EVENTS", "CM", "INTERVENTIONS", "DM", "SPECIAL PURPOSE", "FA", "FINDINGS ABOUT",
+                "BW", "FINDINGS", "TF", "FINDINGS");
 
         @Override
         public boolean known()
@@ -231,6 +231,106 @@ class PerDomainCopyMergeTest
         Refusal r = assertThrows(Refusal.class,
                 () -> merge(out, "COREJ-SDTM-9001", "COREJ-SDTM-9002"));
         assertTrue(r.getMessage().contains("DM (class SPECIAL PURPOSE"), r.getMessage());
+    }
+
+
+    /**
+     * A3-FIN2: class membership is the engine's — a {@code FINDINGS} class scope reaches a
+     * {@code FINDINGS ABOUT} dataset ({@code ScopeMatcher.describeClassMismatch}), so a Findings
+     * About member joins a Findings class union exactly (its domain leaves the Exclude list) and
+     * the union needs no added class; a {@code FINDINGS ABOUT} class scope does not reach a
+     * Findings domain, so that union is still refused.
+     */
+    @Test
+    void aFindingsAboutMemberJoinsAFindingsClassUnionAsTheEngineMatchesIt()
+    {
+        String general = "  Classes:\n    Include:\n    - \"FINDINGS\"\n  Domains:\n    Exclude:\n"
+                + "    - \"FA\"\n    - \"TF\"\n";
+        String generic = "not empty(--REASND) and --STAT != \"NOT DONE\"";
+        Map<String, JsonNode> c = corpus(
+                rule("COREJ-SDTM-9001", include("FA"),
+                        "not empty(FAREASND) and FASTAT != \"NOT DONE\"", "", "3.4"),
+                rule("COREJ-SDTM-9002", general, generic, "", "3.4"));
+        Merged m = merge(c, "COREJ-SDTM-9001", "COREJ-SDTM-9002");
+        assertEquals(
+                "{\"Classes\":{\"Include\":[\"FINDINGS\"]},\"Domains\":{\"Exclude\":[\"TF\"]}}",
+                m.legScopes().get("SDTMIG 3.4").toString());
+
+        Map<String, JsonNode> reverse = corpus(
+                rule("COREJ-SDTM-9001", include("BW"),
+                        "not empty(BWREASND) and BWSTAT != \"NOT DONE\"", "", "3.4"),
+                rule("COREJ-SDTM-9002", "  Classes:\n    Include:\n    - \"FINDINGS ABOUT\"\n",
+                        generic, "", "3.4"));
+        Refusal r = assertThrows(Refusal.class,
+                () -> merge(reverse, "COREJ-SDTM-9001", "COREJ-SDTM-9002"));
+        assertTrue(r.getMessage().contains("BW (class FINDINGS on our store)"), r.getMessage());
+    }
+
+
+    /**
+     * A3-FIN2 (7.2 arm 1 on the full apply: COREJ-SDTM-0998 / 0999): a set whose members all have
+     * the survivor's one domain keeps the survivor's own spelling — the neutral form turned
+     * {@code upper(varname()) == "PRDECOD"} (a string at a non-name slot) into {@code "--DECOD"},
+     * which no specialisation resolves, so the merged rule went silent on PR. A set of several
+     * domains is neutralised as before.
+     */
+    @Test
+    void aOneDomainSetKeepsItsOwnSpellingInTheCheck()
+    {
+        String check = "upper(varname()) == \"MHDECOD\" and not empty(MHDECOD)";
+        Map<String, JsonNode> c = corpus(rule("COREJ-SDTM-9001", include("MH"), check, "", "3.4"),
+                rule("COREJ-SDTM-9002", include("MH"), check, "", "3.2", "3.3"));
+        Merged m = merge(c, "COREJ-SDTM-9001", "COREJ-SDTM-9002");
+        assertTrue(m.fileText().contains("upper(varname()) == \\\"MHDECOD\\\"")
+                || m.fileText().contains("upper(varname()) == \"MHDECOD\""), m.fileText());
+        assertFalse(m.fileText().contains("\"--DECOD"), m.fileText());
+
+        Merged two = merge(
+                corpus(rule("COREJ-SDTM-9001", include("CE"), CE, "", "3.4"),
+                        rule("COREJ-SDTM-9002", include("MH"), MH, "", "3.4")),
+                "COREJ-SDTM-9001", "COREJ-SDTM-9002");
+        assertTrue(two.fileText().contains("--REASND"), two.fileText());
+    }
+
+
+    /**
+     * A3-FIN: a union the tool cannot form (a member domain outside the general member's class
+     * scope, several general scopes) is decided by hand per package — the texts file's
+     * {@code Scope_Union} — and its reach is the 7.2 arms' to prove; a package without a decided
+     * scope is still refused, and a decided package no member binds is refused.
+     */
+    @Test
+    void aUnionTheToolCannotFormIsTheDecidedScopeOfItsPackage()
+    {
+        String general = "  Classes:\n    Include:\n    - \"FINDINGS\"\n  Domains:\n    Exclude:\n"
+                + "    - \"BW\"\n    - \"TF\"\n";
+        Map<String, JsonNode> c = corpus(
+                rule("COREJ-SDTM-9001", include("DM"),
+                        "not empty(DMREASND) and DMSTAT != \"NOT DONE\"", "", "3.3", "3.4"),
+                rule("COREJ-SDTM-9002", general, "not empty(--REASND) and --STAT != \"NOT DONE\"",
+                        "", "3.3", "3.4"));
+        JsonNode scope = read("Classes:\n  Include:\n  - \"FINDINGS\"\n  - \"SPECIAL PURPOSE\"\n"
+                + "Domains:\n  Exclude:\n  - \"BW\"\n  - \"CO\"\n  - \"SE\"\n  - \"SM\"\n  - \"SV\"\n"
+                + "  - \"TF\"\n");
+        ObjectNode texts = YAML.createObjectNode();
+        ObjectNode decided = texts.putObject("Scope_Union");
+        decided.set("SDTMIG 3.4", scope.deepCopy());
+        Request req = new Request("COREJ-SDTM:COREJ-SDTM-9001", "COREJ-SDTM-9001",
+                List.of("COREJ-SDTM-9001", "COREJ-SDTM-9002"), "COREJ-SDTM-9001", texts);
+        Refusal r = assertThrows(Refusal.class,
+                () -> PerDomainCopyMerge.merge(req, c, PerDomainCopyMergeTest::store, "test"));
+        assertTrue(r.getMessage().startsWith("SDTMIG 3.3: DM"),
+                "a package without a decided scope is still the tool's: " + r.getMessage());
+
+        decided.set("SDTMIG 3.3", scope.deepCopy());
+        Merged m = PerDomainCopyMerge.merge(req, c, PerDomainCopyMergeTest::store, "test");
+        assertEquals(scope.toString(), m.legScopes().get("SDTMIG 3.3").toString());
+        assertEquals(scope.toString(), m.legScopes().get("SDTMIG 3.4").toString());
+
+        decided.set("SDTMIG 3.2", scope.deepCopy());
+        Refusal stale = assertThrows(Refusal.class,
+                () -> PerDomainCopyMerge.merge(req, c, PerDomainCopyMergeTest::store, "test"));
+        assertEquals("Scope_Union names SDTMIG 3.2, which no member binds", stale.getMessage());
     }
 
 
@@ -455,6 +555,57 @@ class PerDomainCopyMergeTest
 
 
     /**
+     * A3-FIN4: a Source list no member carries stays absent - the union of nothing is no list, and
+     * an empty {@code Class: ""} / {@code Domain: ""} written into the survivor is a field none of
+     * its members had (41 survivors of the A3 dry run: 12 SDTM without a class list, 29 ADaM
+     * without a domain list), which the catalog generator then has to reproduce from nothing.
+     */
+    @Test
+    void aSourceListNoMemberCarriesStaysAbsent() throws IOException
+    {
+        ObjectNode a = (ObjectNode) rule("COREJ-SDTM-9001", include("MH"), MH, "", "3.4");
+        a.putObject("Source").put("Domain", "MH").put("Variable", "MHSTAT");
+        ObjectNode b = (ObjectNode) rule("COREJ-SDTM-9002", include("CE"), CE, "", "3.4");
+        b.putObject("Source").put("Domain", "CE").put("Variable", "CESTAT");
+        JsonNode back = AuthoredRuleAssembler
+                .readYamlTree(merge(corpus(a, b), "COREJ-SDTM-9001", "COREJ-SDTM-9002").fileText());
+        assertEquals("CE, MH", back.path("Source").path("Domain").asText());
+        assertFalse(back.path("Source").has("Class"),
+                "no member carries a class list: " + back.path("Source"));
+        ObjectNode c = (ObjectNode) rule("COREJ-SDTM-9001", include("MH"), MH, "", "3.4");
+        c.putObject("Source").put("Class", "Events");
+        ObjectNode d = (ObjectNode) rule("COREJ-SDTM-9002", include("CE"), CE, "", "3.4");
+        d.putObject("Source").put("Class", "EVENTS");
+        JsonNode back2 = AuthoredRuleAssembler
+                .readYamlTree(merge(corpus(c, d), "COREJ-SDTM-9001", "COREJ-SDTM-9002").fileText());
+        assertEquals("Events", back2.path("Source").path("Class").asText());
+        assertFalse(back2.path("Source").has("Domain"),
+                "no member carries a domain list: " + back2.path("Source"));
+    }
+
+
+    /** A3-FIN4: a Source key the merge adds lands in the generator's order, never appended. */
+    @Test
+    void aSourceKeyTheMergeAddsLandsInTheGeneratorsOrder() throws IOException
+    {
+        ObjectNode a = (ObjectNode) rule("COREJ-SDTM-9001", include("MH"), MH, "", "3.4");
+        a.putObject("Source").put("Domain", "MH").put("Plain_Text", "p").put("Rationale", "r");
+        ObjectNode b = (ObjectNode) rule("COREJ-SDTM-9002", include("CE"), CE, "", "3.4");
+        b.putObject("Source").put("Domain", "CE").put("Plain_Text", "p").put("Rationale", "r");
+        ObjectNode texts = YAML.createObjectNode();
+        texts.putObject("Source").put("Variable", "--STAT");
+        Merged m = PerDomainCopyMerge.merge(new Request("COREJ-SDTM:COREJ-SDTM-9001",
+                "COREJ-SDTM-9001", List.of("COREJ-SDTM-9001", "COREJ-SDTM-9002"), "COREJ-SDTM-9001",
+                texts, "UNION"), corpus(a, b), PerDomainCopyMergeTest::store, "test");
+        JsonNode back = AuthoredRuleAssembler.readYamlTree(m.fileText());
+        List<String> keys = new java.util.ArrayList<>();
+        back.path("Source").fieldNames().forEachRemaining(keys::add);
+        assertEquals("[Domain, Variable, Plain_Text, Rationale]", keys.toString(),
+                "the decided Variable is written in the generator's order, not appended");
+    }
+
+
+    /**
      * RV-MRGb MED-1: the decided text replaces the neutralised one, and TEXT-REVIEW flags what
      * speaks for one member — a bare code, one domain's cell wording — unless accepted.
      */
@@ -511,6 +662,40 @@ class PerDomainCopyMergeTest
 
 
     /**
+     * A3-FIN2 (fix LOW): the text neutraliser rewrites a member's domain-prefixed name, never the
+     * start of a rule id that happens to begin with the member's domain code — a CO member's
+     * {@code COREJ-SEND-0961} or {@code CORE-000123} became {@code --REJ-SEND-0961} /
+     * {@code --RE-000123}, an id no TEXT-REVIEW could recognise any more. A name followed by a
+     * hyphen and another name is still neutralised.
+     */
+    @Test
+    void theNeutralTextKeepsARuleIdThatStartsWithTheDomainCode()
+    {
+        assertEquals("The COREJ-SEND-0961 shape (CORE-000123); --SEQ repeats.", PerDomainCopyMerge
+                .neutral("The COREJ-SEND-0961 shape (CORE-000123); COSEQ repeats.", "CO"));
+        assertEquals("--STDTC-AEENDTC and --STDTC.",
+                PerDomainCopyMerge.neutral("AESTDTC-AEENDTC and AESTDTC.", "AE"));
+    }
+
+
+    /**
+     * CL-A3 LOW-4: the name of a dataset the SDTM Model names is no variable name of the member
+     * whose domain code it starts with — {@code SUPPAE} of an SU member stays {@code SUPPAE}
+     * (PROSE_WORDS held only SUPPQUAL and SUPP, so it read {@code --PPAE}), and so does
+     * {@code APRELSUB} next to an AP-prefixed name; the member's own names are still neutralised
+     * ({@code SUPRESP}, SU's pre-specified flag, is no SUPP dataset).
+     */
+    @Test
+    void theNeutralTextKeepsTheNameOfADatasetTheModelNames()
+    {
+        assertEquals("--TRT and --PRESP are in SUPPAE and SUPPQUAL.",
+                PerDomainCopyMerge.neutral("SUTRT and SUPRESP are in SUPPAE and SUPPQUAL.", "SU"));
+        assertEquals("--SEQ is not linked by APRELSUB.",
+                PerDomainCopyMerge.neutral("APSEQ is not linked by APRELSUB.", "AP"));
+    }
+
+
+    /**
      * RV-MRGa NIT: legs are keyed on Name + Substandard + Version (the citation key); a leg's
      * References are ordered by the entry they name, so the catalog generator can reproduce them.
      */
@@ -538,6 +723,153 @@ class PerDomainCopyMergeTest
         ArrayNode split = PerDomainCopyMerge.mergedStandards(List.of(a, b),
                 Map.of("SDTMIG 3.4", a.path("Scope")));
         assertEquals(2, split.path(0).path("Standards").size(), split.toString());
+    }
+
+
+    /**
+     * A3-PREP (A3-SDTM / A3-SEND / A3-CDASH: the near-copy ALIGN, R3 ALIGN and REWRITE arms): a
+     * member's field takes another member's value re-prefixed to its own domain, a JSON null
+     * removes a field (a severity ALIGN to Error), and the edited pair is then ONE census set.
+     */
+    @Test
+    void anEditTakesAnotherMembersFieldAtItsOwnDomain()
+    {
+        JsonNode mh = rule("COREJ-SDTM-9901", include("MH"), MH, "", "3.4");
+        ((ObjectNode) mh).set("Requirements", read("Variables:\n  All:\n  - \"MHREASND\"\n"));
+        JsonNode ce = rule("COREJ-SDTM-9902", include("CE"), CE, "", "3.4");
+        ((ObjectNode) ce).put("Severity", "Warning");
+        Map<String, JsonNode> c = corpus(mh, ce);
+        String edited = PerDomainCopyMerge.edit("COREJ-SDTM-9902",
+                List.of(new PerDomainCopyMerge.Edit("COREJ-SDTM-9902", List.of("Requirements"),
+                        null, "COREJ-SDTM-9901"),
+                        new PerDomainCopyMerge.Edit("COREJ-SDTM-9902", List.of("Severity"),
+                                com.fasterxml.jackson.databind.node.NullNode.getInstance(), null)),
+                c);
+        assertTrue(edited.contains("- \"CEREASND\""), edited);
+        assertFalse(edited.contains("Severity:"), edited);
+        assertTrue(
+                PerDomainCopyCensus.census(c).sets().stream()
+                        .noneMatch(x -> x.setClass() == PerDomainCopyCensus.SetClass.UNION),
+                "the unedited pair is no UNION set: " + PerDomainCopyCensus.census(c).sets());
+        Map<String, JsonNode> after = new TreeMap<>(c);
+        after.put("COREJ-SDTM-9902", read(edited));
+        assertEquals(List.of(PerDomainCopyCensus.SetClass.UNION), PerDomainCopyCensus.census(after)
+                .sets().stream().map(PerDomainCopyCensus.CopySet::setClass).toList());
+        assertThrows(PerDomainCopyMerge.Refusal.class,
+                () -> PerDomainCopyMerge
+                        .edit("COREJ-SDTM-9902",
+                                List.of(new PerDomainCopyMerge.Edit("COREJ-SDTM-9902",
+                                        List.of("Nope"), null, "COREJ-SDTM-9901")),
+                                c),
+                "a field the source member lacks");
+    }
+
+
+    /**
+     * A3-FIN5: one dataset scope shared by every member keeps the members' written axis order. The
+     * axes were collected in {@code SCOPE_COMBINE}'s iteration order - a {@code Set.of}, whose
+     * order is drawn per JVM - so 3404, 7009, 7167, SEND 1217 and 3907 came back Classes-first in
+     * one dry run and Domains-first in the next (the canonicaliser keeps a Scope's axes as
+     * written).
+     */
+    @Test
+    void aSharedScopeKeepsTheMembersWrittenAxisOrder()
+    {
+        for (String text : List.of(
+                "Domains:\n  Exclude:\n  - \"FA\"\nClasses:\n  Include:\n  - \"FINDINGS\"\n",
+                "Classes:\n  Include:\n  - \"FINDINGS\"\nDomains:\n  Exclude:\n  - \"FA\"\n"))
+        {
+            JsonNode s = read(text);
+            assertEquals(s.toString(),
+                    PerDomainCopyMerge
+                            .unionScope("SDTMIG 3.4", List.of(s, s), PerDomainCopyMergeTest::store)
+                            .toString(),
+                    text);
+        }
+    }
+
+
+    /**
+     * A3-PREP (A3-SDTM / A3-SEND / A3-ADAM): the union arms the A1 applier refused — every domain
+     * back (a general "ALL except" member beside the per-domain members of its exclusions) is the
+     * sole marker {@code Include: ["ALL"]}; one dataset scope shared by every member is that scope;
+     * an ADaM union of {@code Data_Structures} Includes is their union.
+     */
+    @Test
+    void theUnionSpellsEveryDomainOneSharedScopeAndAStructureUnion()
+    {
+        JsonNode all = PerDomainCopyMerge
+                .unionScope("SDTMIG 3.4",
+                        List.of(read("Domains:\n  Exclude:\n  - \"DM\"\n"),
+                                read("Domains:\n  Include:\n  - \"DM\"\n")),
+                        PerDomainCopyMergeTest::store);
+        assertEquals("{\"Domains\":{\"Include\":[\"ALL\"]}}", all.toString());
+        JsonNode same = read(
+                "Data_Structures:\n  Include:\n  - \"BDS\"\n  Exclude:\n  - \"MDBDS\"\n");
+        assertEquals(same, PerDomainCopyMerge.unionScope("ADaMIG 1.3", List.of(same, same),
+                PerDomainCopyMergeTest::store));
+        JsonNode ds = PerDomainCopyMerge.unionScope("ADaMIG 1.3",
+                List.of(read("Data_Structures:\n  Include:\n  - \"OCCDS\"\n"),
+                        read("Data_Structures:\n  Include:\n  - \"BDS\"\n")),
+                PerDomainCopyMergeTest::store);
+        assertEquals("{\"Data_Structures\":{\"Include\":[\"BDS\",\"OCCDS\"]}}", ds.toString());
+        JsonNode sub = PerDomainCopyMerge.unionScope("ADaMIG 1.2", List.of(read(
+                "Data_Structures:\n  Include:\n  - \"BDS\"\nSubclasses:\n  Include:\n  - \"TTE\"\n"),
+                read("Data_Structures:\n  Include:\n  - \"BDS\"\nSubclasses:\n  Include:\n  - \"NCA\"\n")),
+                PerDomainCopyMergeTest::store);
+        assertEquals(
+                "{\"Data_Structures\":{\"Include\":[\"BDS\"]},\"Subclasses\":{\"Include\":[\"NCA\",\"TTE\"]}}",
+                LegScopesSorted.of(sub));
+        JsonNode excl = PerDomainCopyMerge.unionScope("SDTMIG 3.3",
+                List.of(read("Domains:\n  Exclude:\n  - \"AG\"\n  - \"CM\"\n"),
+                        read("Domains:\n  Exclude:\n  - \"CM\"\n  - \"EX\"\n")),
+                PerDomainCopyMergeTest::store);
+        assertEquals("{\"Domains\":{\"Exclude\":[\"CM\"]}}", excl.toString());
+    }
+
+    /** Sorted JSON text of a scope (axis order free). */
+    private static final class LegScopesSorted
+    {
+
+        static String of(JsonNode aNode)
+        {
+            return net.cumba.corej.core.LegScopes.sortedText(aNode);
+        }
+    }
+
+    /** A3-PREP: a decided map class (ALIGN / REWRITE) reaches the merge record's rows (MD-10). */
+    @Test
+    void theMapRowsCarryTheDecidedClass()
+    {
+        Map<String, JsonNode> c = corpus(rule("COREJ-SDTM-9901", include("MH"), MH, "", "3.4"),
+                rule("COREJ-SDTM-9902", include("CE"), CE, "", "3.4"));
+        Merged m = PerDomainCopyMerge.merge(new PerDomainCopyMerge.Request("K", "COREJ-SDTM-9901",
+                List.of("COREJ-SDTM-9901", "COREJ-SDTM-9902"), "COREJ-SDTM-9901", null, "ALIGN"), c,
+                PerDomainCopyMergeTest::store, "r");
+        assertEquals("ALIGN", m.mapRows().get(0).get(7));
+    }
+
+
+    /**
+     * A3-ADAM F1: ADaM classes stay one {@code ; } list in the members' order, and a text naming
+     * one member's structure is TEXT-REVIEW.
+     */
+    @Test
+    void adamClassesAndStructureWordsAreAdamShaped()
+    {
+        JsonNode a = read("Source:\n  Class: \"BASIC DATA STRUCTURE\"\n");
+        JsonNode b = read(
+                "Source:\n  Class: \"OCCURRENCE DATA STRUCTURE; BASIC DATA STRUCTURE\"\n");
+        assertEquals("BASIC DATA STRUCTURE; OCCURRENCE DATA STRUCTURE",
+                PerDomainCopyMerge.unionAdamClasses(List.of(a, b)));
+        JsonNode bds = read("Scope:\n  Data_Structures:\n    Include:\n    - \"BDS\"\n");
+        JsonNode occds = read("Scope:\n  Data_Structures:\n    Include:\n    - \"OCCDS\"\n");
+        JsonNode survivor = read(
+                "Description: \"Raise an error when a BDS dataset lacks PARAMCD.\"\n"
+                        + "Source:\n  Class: \"BASIC DATA STRUCTURE\"\n");
+        List<String> review = PerDomainCopyMerge.textReview(survivor, List.of(bds, occds),
+                List.of("COREJ-ADAM-9901", "COREJ-ADAM-9902"));
+        assertEquals(List.of("Description: [BDS]"), review);
     }
 
 
@@ -600,5 +932,55 @@ class PerDomainCopyMergeTest
                 new StandardVersion("ADaMIG", "1.1"));
         assertFalse(a.hasErrors(), a.toString());
         return a.rule();
+    }
+
+
+    /**
+     * RV-A3b HIGH-1: a one-domain set keeps the survivor's own spelling in the Check, so its text
+     * fields stay as written too — the report resolves a {@code --X} message token only where the
+     * specialised Check read that template, and a literal-spelled Check reads none, so a
+     * neutralised {@code --TRT} would print verbatim (SDTM 0469 / 0470 / 0379 / 0998). A set of two
+     * domains still takes the neutral text.
+     */
+    @Test
+    void aOneDomainSetKeepsItsTextAsWritten()
+    {
+        String check = "not empty(EXTRT) and EXTRT == \"X\"";
+        JsonNode a = rule("COREJ-SDTM-9001", include("EX"), check, "", "3.4");
+        JsonNode b = rule("COREJ-SDTM-9002", include("EX"), check, "", "3.2", "3.3");
+        ((ObjectNode) a).put("Description",
+                "Raise an error when EXTRT holds a dose and EXDOSE is empty.");
+        ((ObjectNode) a.get("Outcome")).put("Message",
+                "EXTRT contains a dose strength; see EXDOSE.");
+        Merged m = merge(corpus(a, b), "COREJ-SDTM-9001", "COREJ-SDTM-9002");
+        assertTrue(m.fileText().contains("EXTRT contains a dose strength; see EXDOSE."),
+                m.fileText());
+        assertTrue(m.fileText().contains("when EXTRT holds a dose and EXDOSE is empty"),
+                m.fileText());
+        assertFalse(m.fileText().contains("--TRT"), m.fileText());
+
+        JsonNode c = rule("COREJ-SDTM-9001", include("CE"), CE, "", "3.4");
+        ((ObjectNode) c.get("Outcome")).put("Message", "CEREASND is set while CESTAT is empty.");
+        Merged two = merge(corpus(c, rule("COREJ-SDTM-9002", include("MH"), MH, "", "3.4")),
+                "COREJ-SDTM-9001", "COREJ-SDTM-9002");
+        assertTrue(two.fileText().contains("--REASND is set while --STAT is empty."),
+                two.fileText());
+    }
+
+
+    /**
+     * RV-A3b L2: the text neutraliser rewrites a member's variable name, never a prose word that
+     * merely starts with the domain code — the standard ({@code SENDIG}@SE), the product
+     * ({@code COREJ}@CO), the supplemental dataset ({@code SUPPQUAL}@SU).
+     */
+    @Test
+    void theNeutralTextKeepsAProseWordThatStartsWithTheDomainCode()
+    {
+        assertEquals("--TESTCD per SENDIG 3.1 and SEND.",
+                PerDomainCopyMerge.neutral("SETESTCD per SENDIG 3.1 and SEND.", "SE"));
+        assertEquals("the COREJ rule reads --SEQ",
+                PerDomainCopyMerge.neutral("the COREJ rule reads COSEQ", "CO"));
+        assertEquals("SUPPQUAL holds --QNAM",
+                PerDomainCopyMerge.neutral("SUPPQUAL holds SUQNAM", "SU"));
     }
 }
